@@ -5,6 +5,19 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.9] - 2026-11-28
+
+### Fixed
+
+- A source that had never been scanned and was set to automatic scanning never started. It now starts, and a scheduled source that missed its first run while the server was down is caught up.
+- A new workspace no longer reports one source that is running: the built-in Shared datasets source is left out of source counts, and a source that has never been scanned no longer counts as running. It also no longer takes up a slot of the automatic scan limit or keeps an idle workspace awake.
+- Over SQL connections, Parquet decimal, date and list columns and MySQL unsigned integers now arrive with their types instead of as text or as a smaller number type, and time columns no longer fail the query.
+- CSV, TSV, JSON, JSON Lines and geospatial files in a bucket or folder can now be queried over SQL connections (Power BI, Excel, DBeaver, `psql`), with their columns and types. Run a scan after upgrading: files are read once more to record their columns.
+
+### Security
+
+- Personal data and secrets in `.json` files were not masked for people who read data masked. JSON files are now scanned row by row like other tables (the source's sampling strategy picks the rows), and a file whose sensitive values cannot be matched to a column is closed to masked readers. Run a scan after upgrading.
+
 ## [0.9.8] - 2026-11-28
 
 ### Fixed
