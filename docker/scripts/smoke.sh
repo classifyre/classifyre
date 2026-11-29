@@ -125,6 +125,8 @@ step "Waiting for the first-run workspace"
 wait_for "the '${NS}' workspace" "${BOOT_WAIT}" \
   sh -c "[ \"\$(docker exec ${CONTAINER} psql -U postgres -d classifyre_control -tAc \"SELECT count(*) FROM namespaces WHERE slug = '${NS}' AND status = 'active'\" | tr -d '[:space:]')\" = 1 ]"
 ok "workspace '${NS}' exists in the first tenant"
+wait_for "sign-in readiness" "${BOOT_WAIT}" curl -fsS "${BASE}/auth/ready/"
+ok "sign-in readiness probe answered 200"
 
 # ── What the container serves ─────────────────────────────────────────────────
 step "Checking the routes"
@@ -195,6 +197,9 @@ docker restart "${CONTAINER}" >/dev/null
 wait_for "the API after a restart" "${BOOT_WAIT}" curl -fsS "${API}/ping"
 wait_for "the realm after a restart" "${BOOT_WAIT}" \
   curl -fsSL "${BASE}/iam/realms/classifyre/.well-known/openid-configuration"
+wait_for "sign-in readiness after a restart" "${BOOT_WAIT}" \
+  curl -fsS "${BASE}/auth/ready/"
+ok "sign-in readiness probe answered 200 after the restart"
 [ "${key_before}" = "$(docker exec "${CONTAINER}" cat /var/lib/classifyre/masked-config.key)" ] \
   || fail "the credential encryption key was regenerated — every stored credential would now be unreadable"
 [ "${secrets_before}" = "$(docker exec "${CONTAINER}" cat /var/lib/classifyre/iam.secrets)" ] \
