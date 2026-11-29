@@ -77,6 +77,27 @@ describe('URN authority normalization', () => {
     expect(normalizeUrn('postgresql://db/app/public/t')).toBe(
       'postgres://db/app/public/t',
     );
+    expect(
+      normalizeUrn('dataverse://Contoso.CRM.Dynamics.com/entity/Account'),
+    ).toBe('dynamics365://contoso.crm.dynamics.com/entity/account');
+    expect(
+      normalizeUrn('dynamics_365://Contoso.CRM.Dynamics.com/entity/Account'),
+    ).toBe('dynamics365://contoso.crm.dynamics.com/entity/account');
+  });
+
+  it('folds CRM platform identifiers down', () => {
+    expect(urn('salesforce', 'Acme.My.Salesforce.com', 'object', 'Account')).toBe(
+      'salesforce://acme.my.salesforce.com/object/account',
+    );
+    expect(urn('hubspot', '12345', 'object', 'Contacts')).toBe(
+      'hubspot://12345/object/contacts',
+    );
+    expect(
+      urn('dynamics365', 'Contoso.crm.dynamics.com', 'entity', 'Contact'),
+    ).toBe('dynamics365://contoso.crm.dynamics.com/entity/contact');
+    expect(urn('attio', 'Acme', 'object', 'People')).toBe(
+      'attio://acme/object/people',
+    );
   });
 });
 

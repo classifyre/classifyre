@@ -1,0 +1,66 @@
+---
+title: Attio
+description: Scan Attio CRM objects and lists — Bearer token auth, record-reference relationships, list lineage, and live SQL queries.
+---
+
+import { SourceFacts, SourceParameters, SourceMetadata } from "@/components/source-reference";
+import { LineageNote, QueryNote, SharedSettingsNote } from "@/components/source-notes";
+
+# Attio
+
+<SourceFacts
+  type="ATTIO"
+  vendor={{ label: "Attio", href: "https://attio.com/" }}
+  auth={{ label: "Attio API Authentication", href: "https://docs.attio.com/docs/getting-started" }}
+/>
+
+Attio models modern CRM data as flexible objects (Companies, People, Deals, and custom objects) paired with workflow lists layered on top of a parent object.
+
+## What you need to connect
+
+An **Attio API access token** with read scopes (`object_configuration:read`, `record_permission:read`, `list_configuration:read`, `list_entry:read`). Your workspace slug is auto-discovered from `/v2/self` unless pinned in `optional.connection.workspace`.
+
+## What Classifyre reads
+
+- **Objects** (`object`): standard and custom Attio objects with typed attributes (including multiselect arrays) and column-level record sampling.
+- **Lists** (`list`): workflow lists built over a parent object, with their entry attributes and parent record references.
+
+## Metadata on every asset
+
+<SourceMetadata type="ATTIO" />
+
+## Lineage
+
+<LineageNote>
+  <p>
+    Attio records both list derivation and cross-object links:
+  </p>
+  <ul>
+    <li>
+      <strong>Parent Object → List</strong> as <code>FLOW</code> (<code>VIEW</code>)
+      edges with column-level mapping (<code>record_id → parent_record_id</code>).
+    </li>
+    <li>
+      <strong>Record-reference &amp; relationship attributes</strong> as{" "}
+      <code>REFERENCE</code> (<code>FOREIGN_KEY</code>) edges, preserving
+      out-of-scope targets as <code>attio://</code> URNs.
+    </li>
+  </ul>
+</LineageNote>
+
+## Query data & SQL connections
+
+<QueryNote support="connector">
+  <p>
+    Attio objects are queried as <code>&lt;source&gt;.objects.&lt;slug&gt;</code>{" "}
+    and lists as <code>&lt;source&gt;.lists.&lt;slug&gt;</code> via live Attio v2
+    query endpoints with filter pushdown and automatic flattening of typed
+    attribute values.
+  </p>
+</QueryNote>
+
+## Configuration
+
+<SharedSettingsNote />
+
+<SourceParameters type="ATTIO" />

@@ -114,6 +114,12 @@ _register(_Platform("powerbi"))
 _register(_Platform("kafka"))
 _register(_Platform("file"))
 
+# CRM platforms: org/workspace authority and object/view/report names fold to lower.
+_register(_Platform("salesforce", path_case=CasePolicy.LOWER))
+_register(_Platform("hubspot", path_case=CasePolicy.LOWER))
+_register(_Platform("dynamics365", path_case=CasePolicy.LOWER), "dynamics_365", "dataverse")
+_register(_Platform("attio", path_case=CasePolicy.LOWER))
+
 # Glossary terms (contract C8): ``term://glossary/<key>``. Keys are lower-case
 # by definition, so both halves fold.
 _register(_Platform("term", path_case=CasePolicy.LOWER))
@@ -276,6 +282,22 @@ class Urn:
     @classmethod
     def kafka(cls, bootstrap: str, topic: str) -> Urn:
         return cls.of("kafka", bootstrap, topic)
+
+    @classmethod
+    def salesforce(cls, instance: str, *path: str) -> Urn:
+        return cls.of("salesforce", instance, *path)
+
+    @classmethod
+    def hubspot(cls, portal: str, *path: str) -> Urn:
+        return cls.of("hubspot", portal, *path)
+
+    @classmethod
+    def dynamics365(cls, environment: str, *path: str) -> Urn:
+        return cls.of("dynamics365", environment, *path)
+
+    @classmethod
+    def attio(cls, workspace: str, *path: str) -> Urn:
+        return cls.of("attio", workspace, *path)
 
     @classmethod
     def term(cls, key: str) -> Urn:

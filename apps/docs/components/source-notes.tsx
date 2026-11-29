@@ -262,7 +262,7 @@ export function QueryNote({
   support,
   children,
 }: {
-  support: "database" | "bucket" | "catalog" | "odbc" | "databricks" | "none";
+  support: "database" | "bucket" | "catalog" | "odbc" | "databricks" | "connector" | "none";
   children?: React.ReactNode;
 }) {
   if (support === "none") {
@@ -283,6 +283,13 @@ export function QueryNote({
   return (
     <Note title="Query data & SQL connections">
       {support === "database" && <p>Every scanned table and view.</p>}
+      {support === "connector" && (
+        <p>
+          Every scanned table from this source is read live through its API as
+          an Arrow stream with column projection, safe predicate pushdown, and
+          automatic column masking.
+        </p>
+      )}
       {support === "catalog" && (
         <p>Every scanned table, attached exactly as the scan attaches it.</p>
       )}

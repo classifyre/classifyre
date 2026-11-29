@@ -4447,5 +4447,233 @@
         }
       }
     }
+  ],
+  "SALESFORCE": [
+    {
+      "name": "Salesforce Production (OAuth Client Credentials)",
+      "description": "Scan standard and custom Salesforce SObjects, Analytics reports, and dashboards using OAuth 2.0 Client Credentials",
+      "config": {
+        "type": "SALESFORCE",
+        "required": {
+          "instance_url": "https://acme.my.salesforce.com"
+        },
+        "masked": {
+          "client_id": "3MVG9_your_connected_app_consumer_key",
+          "client_secret": "your_connected_app_consumer_secret"
+        },
+        "optional": {
+          "connection": {
+            "api_version": "v66.0"
+          },
+          "scope": {
+            "include_custom_objects": true,
+            "include_reports": true,
+            "include_dashboards": true,
+            "include_relationships": true
+          }
+        },
+        "sampling": {
+          "strategy": "AUTOMATIC",
+          "rows_per_page": 100
+        }
+      }
+    },
+    {
+      "name": "Salesforce Core CRM Objects (Access Token)",
+      "description": "Scan Account, Contact, Lead, and Opportunity SObjects with a direct Bearer access token",
+      "config": {
+        "type": "SALESFORCE",
+        "required": {
+          "instance_url": "https://acme--sandbox.sandbox.my.salesforce.com"
+        },
+        "masked": {
+          "access_token": "00D000000000001!AQEAQ_example_access_token"
+        },
+        "optional": {
+          "scope": {
+            "include_objects": [
+              "Account",
+              "Contact",
+              "Lead",
+              "Opportunity"
+            ],
+            "include_reports": true,
+            "include_dashboards": false
+          }
+        },
+        "sampling": {
+          "strategy": "LATEST",
+          "rows_per_page": 50,
+          "order_by_column": "LastModifiedDate"
+        }
+      }
+    }
+  ],
+  "HUBSPOT": [
+    {
+      "name": "HubSpot CRM (Private App Token)",
+      "description": "Scan Contacts, Companies, Deals, Tickets, custom objects, and dynamic lists with a Private App token",
+      "config": {
+        "type": "HUBSPOT",
+        "required": {},
+        "masked": {
+          "access_token": "pat-na1-example-private-app-token"
+        },
+        "optional": {
+          "scope": {
+            "include_custom_objects": true,
+            "include_lists": true,
+            "include_associations": true
+          }
+        },
+        "sampling": {
+          "strategy": "AUTOMATIC",
+          "rows_per_page": 100
+        }
+      }
+    },
+    {
+      "name": "HubSpot EU Portal (OAuth Refresh Token)",
+      "description": "Connect to a European HubSpot portal using OAuth 2.0 refresh token credentials",
+      "config": {
+        "type": "HUBSPOT",
+        "required": {},
+        "masked": {
+          "client_id": "your-hubspot-client-id",
+          "client_secret": "your-hubspot-client-secret",
+          "refresh_token": "eu1-example-refresh-token"
+        },
+        "optional": {
+          "connection": {
+            "base_url": "https://api-eu1.hubapi.com",
+            "portal_id": "14482910"
+          },
+          "scope": {
+            "include_objects": [
+              "contacts",
+              "companies",
+              "deals"
+            ],
+            "include_lists": true
+          }
+        },
+        "sampling": {
+          "strategy": "LATEST",
+          "rows_per_page": 50,
+          "order_by_column": "hs_lastmodifieddate"
+        }
+      }
+    }
+  ],
+  "DYNAMICS_365": [
+    {
+      "name": "Dynamics 365 Sales (Entra ID Service Principal)",
+      "description": "Scan Dataverse tables, saved views with FetchXML lineage, and lookup relationships using an Entra ID application user",
+      "config": {
+        "type": "DYNAMICS_365",
+        "required": {
+          "environment_url": "https://contoso.crm4.dynamics.com"
+        },
+        "masked": {
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "client_id": "00000000-0000-0000-0000-000000000002",
+          "client_secret": "your-entra-client-secret"
+        },
+        "optional": {
+          "connection": {
+            "api_version": "v9.2"
+          },
+          "scope": {
+            "include_custom_entities": true,
+            "include_views": true,
+            "include_relationships": true
+          }
+        },
+        "sampling": {
+          "strategy": "AUTOMATIC",
+          "rows_per_page": 100
+        }
+      }
+    },
+    {
+      "name": "Dynamics 365 Core Entities (Access Token)",
+      "description": "Scan Account, Contact, and Opportunity tables with a pre-issued Dataverse Bearer token",
+      "config": {
+        "type": "DYNAMICS_365",
+        "required": {
+          "environment_url": "https://contoso-sandbox.crm.dynamics.com"
+        },
+        "masked": {
+          "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.example"
+        },
+        "optional": {
+          "scope": {
+            "include_entities": [
+              "account",
+              "contact",
+              "opportunity"
+            ],
+            "include_views": true
+          }
+        },
+        "sampling": {
+          "strategy": "LATEST",
+          "rows_per_page": 50,
+          "order_by_column": "modifiedon"
+        }
+      }
+    }
+  ],
+  "ATTIO": [
+    {
+      "name": "Attio Workspace (API Access Token)",
+      "description": "Scan all Attio objects, lists, and record-reference relationships",
+      "config": {
+        "type": "ATTIO",
+        "required": {},
+        "masked": {
+          "access_token": "attio_example_access_token"
+        },
+        "optional": {
+          "scope": {
+            "include_lists": true,
+            "include_relationships": true
+          }
+        },
+        "sampling": {
+          "strategy": "AUTOMATIC",
+          "rows_per_page": 100
+        }
+      }
+    },
+    {
+      "name": "Attio Scoped Objects & Lists",
+      "description": "Scan People, Companies, and Deals with an explicit workspace slug",
+      "config": {
+        "type": "ATTIO",
+        "required": {},
+        "masked": {
+          "access_token": "attio_example_access_token"
+        },
+        "optional": {
+          "connection": {
+            "workspace": "acme-corp"
+          },
+          "scope": {
+            "include_objects": [
+              "companies",
+              "people",
+              "deals"
+            ],
+            "include_lists": true,
+            "include_relationships": true
+          }
+        },
+        "sampling": {
+          "strategy": "RANDOM",
+          "rows_per_page": 50
+        }
+      }
+    }
   ]
 }

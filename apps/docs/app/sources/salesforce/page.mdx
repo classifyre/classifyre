@@ -1,0 +1,80 @@
+---
+title: Salesforce
+description: Scan Salesforce SObjects, Analytics reports, and dashboards — OAuth auth, column-level lineage, foreign-key lookups, and live SOQL SQL queries.
+---
+
+import { SourceFacts, SourceParameters, SourceMetadata } from "@/components/source-reference";
+import { LineageNote, QueryNote, SharedSettingsNote } from "@/components/source-notes";
+
+# Salesforce
+
+<SourceFacts
+  type="SALESFORCE"
+  vendor={{ label: "Salesforce", href: "https://www.salesforce.com/" }}
+  auth={{ label: "Salesforce OAuth 2.0", href: "https://help.salesforce.com/s/articleView?id=sf.remoteaccess_oauth_flows.htm" }}
+/>
+
+Salesforce holds core customer, contact, lead, opportunity, case, and custom business records — often alongside Analytics reports and executive dashboards derived from them.
+
+## What you need to connect
+
+Your **Salesforce instance URL** (for example `https://acme.my.salesforce.com`), plus one of:
+
+- **OAuth 2.0 Client Credentials** (`client_id`, `client_secret`) from a Connected App or External Client App (recommended for scheduled scans and live SQL queries)
+- **OAuth 2.0 Refresh Token** (`client_id`, `client_secret`, `refresh_token`)
+- **Access Token** (direct Bearer token)
+
+Read-only API permissions on the target SObjects, reports, and dashboards are sufficient.
+
+## What Classifyre reads
+
+- **Standard and custom SObjects** (`object`): schema metadata, field types, row count estimates, and sampled records formatted for column-level PII and secrets classification.
+- **Analytics Reports** (`report`): report metadata, detail columns, filters, and detail rows.
+- **Analytics Dashboards** (`dashboard`): dashboard components and their backing reports.
+
+## Metadata on every asset
+
+<SourceMetadata type="SALESFORCE" />
+
+## Lineage
+
+<LineageNote>
+  <p>
+    Salesforce emits typed lineage and relationships directly from Salesforce
+    metadata APIs:
+  </p>
+  <ul>
+    <li>
+      <strong>SObject → Report → Dashboard</strong> as <code>FLOW</code>{" "}
+      (<code>VIEW</code>) edges, with column-level mappings for detail columns
+      and indirect mappings for report filters.
+    </li>
+    <li>
+      <strong>Cross-object formula &amp; roll-up summary fields</strong> as{" "}
+      <code>FLOW</code> (<code>TRANSFORM</code>) edges with column-level
+      mappings.
+    </li>
+    <li>
+      <strong>Lookup and master-detail fields</strong> as{" "}
+      <code>REFERENCE</code> (<code>FOREIGN_KEY</code>) edges. Out-of-scope
+      objects survive as <code>salesforce://</code> URNs.
+    </li>
+  </ul>
+</LineageNote>
+
+## Query data & SQL connections
+
+<QueryNote support="connector">
+  <p>
+    SObjects are queried as <code>&lt;source&gt;.objects.&lt;sobject&gt;</code>{" "}
+    via live SOQL with column projection and safe <code>WHERE</code> predicate
+    pushdown; Analytics reports are queried as{" "}
+    <code>&lt;source&gt;.reports.&lt;report&gt;</code>.
+  </p>
+</QueryNote>
+
+## Configuration
+
+<SharedSettingsNote />
+
+<SourceParameters type="SALESFORCE" />

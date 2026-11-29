@@ -52,6 +52,10 @@ TYPE_TO_DEFINITION = {
     "HUGGING_FACE": "HuggingFaceInput",
     "GIT": "GitInput",
     "CUSTOM": "CustomInput",
+    "SALESFORCE": "SalesforceInput",
+    "HUBSPOT": "HubSpotInput",
+    "DYNAMICS_365": "Dynamics365Input",
+    "ATTIO": "AttioInput",
 }
 
 SCHEMAS_DIR = Path(__file__).parent.parent / "src" / "schemas"

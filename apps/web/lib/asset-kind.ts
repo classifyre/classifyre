@@ -1,13 +1,17 @@
 import {
   Archive,
   Database,
+  Eye,
   File,
+  FileSpreadsheet,
   FileText,
   Globe,
   HardDrive,
   Hash,
   Image,
+  LayoutDashboard,
   Link2,
+  List,
   Mail,
   MessageSquare,
   Music,
@@ -52,6 +56,11 @@ const assetKindIconMap: Record<string, LucideIcon> = {
   audio: Music,
   site: Globe,
   drive: HardDrive,
+  object: Table,
+  list: List,
+  view: Eye,
+  report: FileSpreadsheet,
+  dashboard: LayoutDashboard,
 };
 
 export function getAssetKindIcon(kind?: string | null): LucideIcon {

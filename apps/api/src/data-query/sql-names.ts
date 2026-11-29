@@ -24,6 +24,8 @@ export type AddressStrategy =
   | 'search_index'
   /** Graphs read live: `<source>.nodes.<label>`, `<source>.relationships.<type>`. */
   | 'graph'
+  /** CRM objects, lists, saved views and reports read live via REST/SOQL/OData. */
+  | 'crm'
   /** A CUSTOM notebook's `tables()`, read by its `scan()`: `<source>.main.<table>`. */
   | 'notebook';
 
@@ -280,6 +282,7 @@ function connectorAddress(
   table: string,
   metadata: Metadata,
   database?: string,
+  remoteTable?: string,
 ): TableAddress {
   const columns = recordedColumns(metadata);
   if (!columns.length) {
@@ -296,7 +299,7 @@ function connectorAddress(
     location: {
       kind: 'connector',
       schema,
-      table,
+      table: remoteTable ?? table,
       ...(database ? { database } : {}),
       columns,
     },
@@ -403,6 +406,29 @@ export function tableAddress(
     }
     const label = text(metadata.label) ?? name;
     return connectorAddress('nodes', label, metadata, database);
+  }
+  if (address === 'crm') {
+    if (assetType === 'list') {
+      const sqlTable = text(metadata.api_slug) ?? text(metadata.list_name) ?? name;
+      const remote = text(metadata.api_slug) ?? text(metadata.list_id) ?? sqlTable;
+      const parent = text(metadata.parent_object);
+      return connectorAddress('lists', sqlTable, metadata, parent, remote);
+    }
+    if (assetType === 'view') {
+      const sqlTable = text(metadata.view_name) ?? name;
+      const remote = text(metadata.view_id) ?? sqlTable;
+      const entitySet = text(metadata.entity_set_name) ?? text(metadata.parent_object);
+      return connectorAddress('views', sqlTable, metadata, entitySet, remote);
+    }
+    if (assetType === 'report') {
+      const sqlTable = text(metadata.report_name) ?? name;
+      const remote = text(metadata.report_id) ?? sqlTable;
+      const parent = text(metadata.parent_object);
+      return connectorAddress('reports', sqlTable, metadata, parent, remote);
+    }
+    const sqlTable = text(metadata.object_name) ?? name;
+    const remote = text(metadata.entity_set_name) ?? sqlTable;
+    return connectorAddress('objects', sqlTable, metadata, undefined, remote);
   }
   if (address === 'notebook') {
     // Only what tables() declared is read by scan(); a `table` asset the

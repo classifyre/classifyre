@@ -131,6 +131,18 @@
     },
     {
       "$ref": "#/definitions/CustomInput"
+    },
+    {
+      "$ref": "#/definitions/SalesforceInput"
+    },
+    {
+      "$ref": "#/definitions/HubSpotInput"
+    },
+    {
+      "$ref": "#/definitions/Dynamics365Input"
+    },
+    {
+      "$ref": "#/definitions/AttioInput"
     }
   ],
   "x-query": {
@@ -274,6 +286,42 @@
           "table"
         ],
         "address": "notebook",
+        "extensions": []
+      },
+      "SALESFORCE": {
+        "tier": "connector",
+        "assetKinds": [
+          "object",
+          "report"
+        ],
+        "address": "crm",
+        "extensions": []
+      },
+      "HUBSPOT": {
+        "tier": "connector",
+        "assetKinds": [
+          "object",
+          "list"
+        ],
+        "address": "crm",
+        "extensions": []
+      },
+      "DYNAMICS_365": {
+        "tier": "connector",
+        "assetKinds": [
+          "object",
+          "view"
+        ],
+        "address": "crm",
+        "extensions": []
+      },
+      "ATTIO": {
+        "tier": "connector",
+        "assetKinds": [
+          "object",
+          "list"
+        ],
+        "address": "crm",
         "extensions": []
       }
     }
@@ -459,6 +507,70 @@
           "database",
           "table_name",
           "table_type"
+        ]
+      },
+      "crmColumns": {
+        "type": "object",
+        "description": "Recorded SQL-typed columns on a CRM object, list, saved view, or report",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "description": "Fields or attributes as {name, type} pairs using SQL/DuckDB type names",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Field or attribute API name"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Mapped SQL/DuckDB data type"
+                }
+              },
+              "required": [
+                "name",
+                "type"
+              ]
+            }
+          }
+        }
+      },
+      "crmObject": {
+        "type": "object",
+        "description": "Shared metadata for a CRM object or table (Salesforce SObject, HubSpot object, Dynamics 365 entity, Attio object)",
+        "properties": {
+          "object_name": {
+            "type": "string",
+            "description": "API name or slug of the CRM object"
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable display label of the CRM object"
+          },
+          "is_custom": {
+            "type": "boolean",
+            "description": "True when the object is user-defined rather than a built-in standard CRM object"
+          },
+          "row_count": {
+            "type": "integer",
+            "description": "Reported or estimated record count"
+          },
+          "column_count": {
+            "type": "integer",
+            "description": "Total number of fields or attributes on the object"
+          },
+          "primary_key": {
+            "type": "string",
+            "description": "Primary identifier field name for records in this object"
+          },
+          "queryable": {
+            "type": "boolean",
+            "description": "Whether records in this object can be queried via the CRM API"
+          }
+        },
+        "required": [
+          "object_name"
         ]
       },
       "lakehouseTable": {
@@ -4237,6 +4349,322 @@
           },
           "required": []
         }
+      },
+      "SALESFORCE": {
+        "object": {
+          "description": "A Salesforce standard or custom SObject",
+          "use": [
+            "crmObject",
+            "crmColumns"
+          ],
+          "properties": {
+            "key_prefix": {
+              "type": "string",
+              "description": "Three-character Salesforce record ID prefix (e.g. 001 for Account)"
+            },
+            "api_version": {
+              "type": "string",
+              "description": "Salesforce REST API version used to describe the SObject"
+            },
+            "instance_url": {
+              "type": "string",
+              "description": "Salesforce instance base URL"
+            },
+            "formula_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Calculated formula or roll-up summary field names on this SObject"
+            },
+            "lookup_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Lookup and master-detail reference field names pointing to other SObjects"
+            }
+          },
+          "required": []
+        },
+        "report": {
+          "description": "A Salesforce Analytics report derived from one or more SObjects",
+          "use": [
+            "crmColumns"
+          ],
+          "properties": {
+            "report_id": {
+              "type": "string",
+              "description": "Salesforce report ID"
+            },
+            "report_name": {
+              "type": "string",
+              "description": "Display name of the Salesforce report"
+            },
+            "report_type": {
+              "type": "string",
+              "description": "Salesforce report type API name"
+            },
+            "report_format": {
+              "type": "string",
+              "description": "Report format (TABULAR, SUMMARY, MATRIX, MULTI_BLOCK)"
+            },
+            "folder_name": {
+              "type": "string",
+              "description": "Folder containing the report"
+            },
+            "parent_object": {
+              "type": "string",
+              "description": "Primary Salesforce SObject the report queries"
+            },
+            "row_count": {
+              "type": "integer",
+              "description": "Number of detail rows returned by the report"
+            }
+          },
+          "required": [
+            "report_id",
+            "report_name"
+          ]
+        },
+        "dashboard": {
+          "description": "A Salesforce Analytics dashboard backed by one or more reports",
+          "properties": {
+            "dashboard_id": {
+              "type": "string",
+              "description": "Salesforce dashboard ID"
+            },
+            "dashboard_name": {
+              "type": "string",
+              "description": "Display name of the Salesforce dashboard"
+            },
+            "folder_name": {
+              "type": "string",
+              "description": "Folder containing the dashboard"
+            },
+            "component_count": {
+              "type": "integer",
+              "description": "Number of components in the dashboard"
+            },
+            "report_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Upstream Salesforce report IDs rendered by this dashboard"
+            }
+          },
+          "required": [
+            "dashboard_id",
+            "dashboard_name"
+          ]
+        }
+      },
+      "HUBSPOT": {
+        "object": {
+          "description": "A HubSpot CRM standard or custom object (contacts, companies, deals, tickets, or custom)",
+          "use": [
+            "crmObject",
+            "crmColumns"
+          ],
+          "properties": {
+            "object_type_id": {
+              "type": "string",
+              "description": "HubSpot objectTypeId (e.g. 0-1 for contacts, 2-... for custom objects)"
+            },
+            "portal_id": {
+              "type": "string",
+              "description": "HubSpot portal (hub) ID"
+            },
+            "fully_qualified_name": {
+              "type": "string",
+              "description": "HubSpot fully qualified custom object name"
+            },
+            "association_count": {
+              "type": "integer",
+              "description": "Number of configured object association types"
+            }
+          },
+          "required": []
+        },
+        "list": {
+          "description": "A HubSpot CRM list (segment) built over a base CRM object",
+          "use": [
+            "crmColumns"
+          ],
+          "properties": {
+            "list_id": {
+              "type": "string",
+              "description": "HubSpot list ID"
+            },
+            "list_name": {
+              "type": "string",
+              "description": "Display name of the HubSpot list"
+            },
+            "parent_object": {
+              "type": "string",
+              "description": "Base HubSpot CRM object name this list segments"
+            },
+            "object_type_id": {
+              "type": "string",
+              "description": "HubSpot objectTypeId of the segmented object"
+            },
+            "processing_type": {
+              "type": "string",
+              "description": "List processing mode (DYNAMIC, MANUAL, SNAPSHOT)"
+            },
+            "row_count": {
+              "type": "integer",
+              "description": "Current number of records in the list"
+            }
+          },
+          "required": [
+            "list_id",
+            "list_name",
+            "parent_object"
+          ]
+        }
+      },
+      "DYNAMICS_365": {
+        "object": {
+          "description": "A Microsoft Dynamics 365 / Dataverse table (entity)",
+          "use": [
+            "crmObject",
+            "crmColumns"
+          ],
+          "properties": {
+            "entity_set_name": {
+              "type": "string",
+              "description": "OData entity set name used for Web API queries (e.g. accounts)"
+            },
+            "schema_name": {
+              "type": "string",
+              "description": "Dataverse schema name of the entity"
+            },
+            "object_type_code": {
+              "type": "integer",
+              "description": "Dataverse numeric object type code"
+            },
+            "environment_url": {
+              "type": "string",
+              "description": "Dynamics 365 / Dataverse environment URL"
+            },
+            "lookup_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Lookup attributes referencing other Dataverse tables"
+            }
+          },
+          "required": [
+            "entity_set_name"
+          ]
+        },
+        "view": {
+          "description": "A Dynamics 365 / Dataverse saved view backed by FetchXML",
+          "use": [
+            "crmColumns"
+          ],
+          "properties": {
+            "view_id": {
+              "type": "string",
+              "description": "Dataverse savedqueryid GUID"
+            },
+            "view_name": {
+              "type": "string",
+              "description": "Display name of the saved view"
+            },
+            "parent_object": {
+              "type": "string",
+              "description": "Primary Dataverse entity logical name"
+            },
+            "entity_set_name": {
+              "type": "string",
+              "description": "OData entity set name of the primary entity"
+            },
+            "query_type": {
+              "type": "integer",
+              "description": "Dataverse savedquery querytype code"
+            },
+            "is_default": {
+              "type": "boolean",
+              "description": "Whether this is the default public view for the entity"
+            },
+            "fetchxml": {
+              "type": "string",
+              "description": "FetchXML query definition backing the saved view"
+            }
+          },
+          "required": [
+            "view_id",
+            "view_name",
+            "parent_object",
+            "entity_set_name"
+          ]
+        }
+      },
+      "ATTIO": {
+        "object": {
+          "description": "An Attio standard or custom CRM object (companies, people, deals, or custom)",
+          "use": [
+            "crmObject",
+            "crmColumns"
+          ],
+          "properties": {
+            "object_id": {
+              "type": "string",
+              "description": "Attio internal object UUID"
+            },
+            "plural_noun": {
+              "type": "string",
+              "description": "Plural display name of the object"
+            },
+            "singular_noun": {
+              "type": "string",
+              "description": "Singular display name of the object"
+            },
+            "workspace_slug": {
+              "type": "string",
+              "description": "Attio workspace slug"
+            }
+          },
+          "required": []
+        },
+        "list": {
+          "description": "An Attio list layering workflow attributes over a parent CRM object",
+          "use": [
+            "crmColumns"
+          ],
+          "properties": {
+            "list_id": {
+              "type": "string",
+              "description": "Attio internal list UUID"
+            },
+            "list_name": {
+              "type": "string",
+              "description": "Display name of the Attio list"
+            },
+            "api_slug": {
+              "type": "string",
+              "description": "API slug of the Attio list"
+            },
+            "parent_object": {
+              "type": "string",
+              "description": "Parent Attio object api_slug whose records appear in this list"
+            },
+            "row_count": {
+              "type": "integer",
+              "description": "Number of entries observed or reported in the list"
+            }
+          },
+          "required": [
+            "list_id",
+            "list_name",
+            "api_slug",
+            "parent_object"
+          ]
+        }
       }
     }
   },
@@ -4286,7 +4714,11 @@
         "DUCKLAKE",
         "ICEBERG_REST",
         "GIT",
-        "CUSTOM"
+        "CUSTOM",
+        "SALESFORCE",
+        "HUBSPOT",
+        "DYNAMICS_365",
+        "ATTIO"
       ],
       "description": "Type of the asset or source"
     },
@@ -15010,6 +15442,841 @@
             },
             "optional": {
               "$ref": "#/definitions/RedshiftOptional"
+            },
+            "detectors": {
+              "$ref": "#/definitions/Detectors"
+            },
+            "custom_detectors": {
+              "$ref": "#/definitions/CustomDetectorSelections"
+            },
+            "sampling": {
+              "$ref": "#/definitions/SamplingConfig"
+            },
+            "scan_cache": {
+              "$ref": "#/definitions/ScanCacheConfig"
+            },
+            "resources": {
+              "$ref": "#/definitions/ResourceOverrides"
+            },
+            "cleanup_removed_detector_findings": {
+              "type": "boolean",
+              "default": true,
+              "description": "When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set."
+            },
+            "augmentation": {
+              "$ref": "#/definitions/AugmentationConfig"
+            }
+          },
+          "required": [
+            "required",
+            "masked",
+            "sampling"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "SalesforceRequired": {
+      "title": "SalesforceRequired",
+      "label": "Salesforce Settings",
+      "type": "object",
+      "properties": {
+        "instance_url": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 1,
+          "description": "Salesforce instance base URL (for example https://acme.my.salesforce.com)"
+        }
+      },
+      "required": [
+        "instance_url"
+      ],
+      "additionalProperties": false
+    },
+    "SalesforceMaskedAccessToken": {
+      "title": "SalesforceMaskedAccessToken",
+      "label": "Access Token",
+      "type": "object",
+      "description": "Authenticate directly with an existing Salesforce OAuth 2.0 access token or session ID.",
+      "properties": {
+        "access_token": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Salesforce OAuth 2.0 Bearer access token"
+        }
+      },
+      "required": [
+        "access_token"
+      ],
+      "additionalProperties": false
+    },
+    "SalesforceMaskedOAuthClientCredentials": {
+      "title": "SalesforceMaskedOAuthClientCredentials",
+      "label": "OAuth 2.0 Client Credentials",
+      "type": "object",
+      "description": "Authenticate via the OAuth 2.0 Client Credentials flow using a Salesforce Connected App / External Client App.",
+      "properties": {
+        "client_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Connected App Consumer Key (client_id)"
+        },
+        "client_secret": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Connected App Consumer Secret (client_secret)"
+        }
+      },
+      "required": [
+        "client_id",
+        "client_secret"
+      ],
+      "additionalProperties": false
+    },
+    "SalesforceMaskedOAuthRefreshToken": {
+      "title": "SalesforceMaskedOAuthRefreshToken",
+      "label": "OAuth 2.0 Refresh Token",
+      "type": "object",
+      "description": "Authenticate by exchanging a long-lived OAuth 2.0 refresh token for short-lived access tokens.",
+      "properties": {
+        "client_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Connected App Consumer Key (client_id)"
+        },
+        "client_secret": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Connected App Consumer Secret (client_secret)"
+        },
+        "refresh_token": {
+          "type": "string",
+          "minLength": 1,
+          "description": "OAuth 2.0 refresh token with api and refresh_token scopes"
+        }
+      },
+      "required": [
+        "client_id",
+        "client_secret",
+        "refresh_token"
+      ],
+      "additionalProperties": false
+    },
+    "SalesforceMasked": {
+      "title": "SalesforceMasked",
+      "label": "Salesforce Credentials",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/SalesforceMaskedAccessToken"
+        },
+        {
+          "$ref": "#/definitions/SalesforceMaskedOAuthClientCredentials"
+        },
+        {
+          "$ref": "#/definitions/SalesforceMaskedOAuthRefreshToken"
+        }
+      ]
+    },
+    "SalesforceOptionalConnection": {
+      "title": "SalesforceOptionalConnection",
+      "label": "Connection",
+      "type": "object",
+      "properties": {
+        "api_version": {
+          "type": "string",
+          "default": "v66.0",
+          "description": "Salesforce REST API version (for example v66.0)"
+        },
+        "token_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional OAuth 2.0 token endpoint override (defaults to <instance_url>/services/oauth2/token)"
+        },
+        "verify_ssl": {
+          "type": "boolean",
+          "default": true,
+          "description": "Verify TLS certificates when connecting to Salesforce"
+        },
+        "request_timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 30,
+          "description": "HTTP timeout per Salesforce API request in seconds"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SalesforceOptionalScope": {
+      "title": "SalesforceOptionalScope",
+      "label": "Scope",
+      "type": "object",
+      "properties": {
+        "include_objects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional allow-list of Salesforce SObject API names to scan (defaults to standard CRM objects plus custom objects)"
+        },
+        "exclude_objects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Salesforce SObject API names to exclude from scanning"
+        },
+        "include_custom_objects": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include custom SObjects (*__c) when include_objects is not specified"
+        },
+        "include_reports": {
+          "type": "boolean",
+          "default": true,
+          "description": "Discover Salesforce Analytics reports and emit SObject-to-Report lineage"
+        },
+        "include_dashboards": {
+          "type": "boolean",
+          "default": true,
+          "description": "Discover Salesforce Analytics dashboards and emit Report-to-Dashboard lineage"
+        },
+        "include_relationships": {
+          "type": "boolean",
+          "default": true,
+          "description": "Emit lookup/master-detail foreign-key references and formula/roll-up summary lineage"
+        },
+        "object_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000,
+          "description": "Maximum number of SObjects to scan in a single run"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SalesforceOptional": {
+      "title": "SalesforceOptional",
+      "label": "Salesforce Options",
+      "type": "object",
+      "properties": {
+        "connection": {
+          "$ref": "#/definitions/SalesforceOptionalConnection"
+        },
+        "scope": {
+          "$ref": "#/definitions/SalesforceOptionalScope"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SalesforceInput": {
+      "title": "SalesforceInput",
+      "label": "Salesforce",
+      "allOf": [
+        {
+          "$ref": "#/definitions/CoreInput"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "SALESFORCE"
+            },
+            "required": {
+              "$ref": "#/definitions/SalesforceRequired"
+            },
+            "masked": {
+              "$ref": "#/definitions/SalesforceMasked"
+            },
+            "optional": {
+              "$ref": "#/definitions/SalesforceOptional"
+            },
+            "detectors": {
+              "$ref": "#/definitions/Detectors"
+            },
+            "custom_detectors": {
+              "$ref": "#/definitions/CustomDetectorSelections"
+            },
+            "sampling": {
+              "$ref": "#/definitions/SamplingConfig"
+            },
+            "scan_cache": {
+              "$ref": "#/definitions/ScanCacheConfig"
+            },
+            "resources": {
+              "$ref": "#/definitions/ResourceOverrides"
+            },
+            "cleanup_removed_detector_findings": {
+              "type": "boolean",
+              "default": true,
+              "description": "When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set."
+            },
+            "augmentation": {
+              "$ref": "#/definitions/AugmentationConfig"
+            }
+          },
+          "required": [
+            "required",
+            "masked",
+            "sampling"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "HubSpotRequired": {
+      "title": "HubSpotRequired",
+      "label": "HubSpot Account",
+      "type": "object",
+      "description": "HubSpot has no required connection fields; credentials live in the masked section and optional portal_id/base_url overrides live under optional.connection.",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "HubSpotMaskedAccessToken": {
+      "title": "HubSpotMaskedAccessToken",
+      "label": "Private App Access Token",
+      "type": "object",
+      "description": "Authenticate using a HubSpot Private App access token with read scopes on CRM objects, schemas, and lists.",
+      "properties": {
+        "access_token": {
+          "type": "string",
+          "minLength": 1,
+          "description": "HubSpot Private App Bearer access token (pat-...)"
+        }
+      },
+      "required": [
+        "access_token"
+      ],
+      "additionalProperties": false
+    },
+    "HubSpotMaskedOAuthRefreshToken": {
+      "title": "HubSpotMaskedOAuthRefreshToken",
+      "label": "OAuth 2.0 Refresh Token",
+      "type": "object",
+      "description": "Authenticate using a HubSpot OAuth 2.0 app client ID, client secret, and refresh token.",
+      "properties": {
+        "client_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "HubSpot OAuth app client ID"
+        },
+        "client_secret": {
+          "type": "string",
+          "minLength": 1,
+          "description": "HubSpot OAuth app client secret"
+        },
+        "refresh_token": {
+          "type": "string",
+          "minLength": 1,
+          "description": "HubSpot OAuth 2.0 refresh token"
+        }
+      },
+      "required": [
+        "client_id",
+        "client_secret",
+        "refresh_token"
+      ],
+      "additionalProperties": false
+    },
+    "HubSpotMasked": {
+      "title": "HubSpotMasked",
+      "label": "HubSpot Credentials",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/HubSpotMaskedAccessToken"
+        },
+        {
+          "$ref": "#/definitions/HubSpotMaskedOAuthRefreshToken"
+        }
+      ]
+    },
+    "HubSpotOptionalConnection": {
+      "title": "HubSpotOptionalConnection",
+      "label": "Connection",
+      "type": "object",
+      "properties": {
+        "base_url": {
+          "type": "string",
+          "format": "uri",
+          "default": "https://api.hubapi.com",
+          "description": "HubSpot API base URL (override for regional endpoints such as https://api-eu1.hubapi.com or proxies)"
+        },
+        "portal_id": {
+          "type": "string",
+          "description": "Optional HubSpot portal (hub) ID used for stable URNs and deep links; auto-discovered from /account-info/v3/details when omitted"
+        },
+        "verify_ssl": {
+          "type": "boolean",
+          "default": true,
+          "description": "Verify TLS certificates when connecting to HubSpot"
+        },
+        "request_timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 30,
+          "description": "HTTP timeout per HubSpot API request in seconds"
+        }
+      },
+      "additionalProperties": false
+    },
+    "HubSpotOptionalScope": {
+      "title": "HubSpotOptionalScope",
+      "label": "Scope",
+      "type": "object",
+      "properties": {
+        "include_objects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional allow-list of HubSpot CRM object names to scan (defaults to contacts, companies, deals, tickets, plus custom objects)"
+        },
+        "exclude_objects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "HubSpot CRM object names to exclude from scanning"
+        },
+        "include_custom_objects": {
+          "type": "boolean",
+          "default": true,
+          "description": "Discover custom CRM object schemas via /crm/v3/schemas"
+        },
+        "include_lists": {
+          "type": "boolean",
+          "default": true,
+          "description": "Discover HubSpot CRM lists/segments and emit Object-to-List lineage"
+        },
+        "include_associations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Emit HubSpot object associations as foreign-key references and calculated/rollup properties as lineage"
+        },
+        "object_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000,
+          "description": "Maximum number of CRM objects to scan in a single run"
+        }
+      },
+      "additionalProperties": false
+    },
+    "HubSpotOptional": {
+      "title": "HubSpotOptional",
+      "label": "HubSpot Options",
+      "type": "object",
+      "properties": {
+        "connection": {
+          "$ref": "#/definitions/HubSpotOptionalConnection"
+        },
+        "scope": {
+          "$ref": "#/definitions/HubSpotOptionalScope"
+        }
+      },
+      "additionalProperties": false
+    },
+    "HubSpotInput": {
+      "title": "HubSpotInput",
+      "label": "HubSpot",
+      "allOf": [
+        {
+          "$ref": "#/definitions/CoreInput"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "HUBSPOT"
+            },
+            "required": {
+              "$ref": "#/definitions/HubSpotRequired"
+            },
+            "masked": {
+              "$ref": "#/definitions/HubSpotMasked"
+            },
+            "optional": {
+              "$ref": "#/definitions/HubSpotOptional"
+            },
+            "detectors": {
+              "$ref": "#/definitions/Detectors"
+            },
+            "custom_detectors": {
+              "$ref": "#/definitions/CustomDetectorSelections"
+            },
+            "sampling": {
+              "$ref": "#/definitions/SamplingConfig"
+            },
+            "scan_cache": {
+              "$ref": "#/definitions/ScanCacheConfig"
+            },
+            "resources": {
+              "$ref": "#/definitions/ResourceOverrides"
+            },
+            "cleanup_removed_detector_findings": {
+              "type": "boolean",
+              "default": true,
+              "description": "When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set."
+            },
+            "augmentation": {
+              "$ref": "#/definitions/AugmentationConfig"
+            }
+          },
+          "required": [
+            "required",
+            "masked",
+            "sampling"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Dynamics365Required": {
+      "title": "Dynamics365Required",
+      "label": "Dynamics 365 Environment",
+      "type": "object",
+      "properties": {
+        "environment_url": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 1,
+          "description": "Microsoft Dynamics 365 / Dataverse environment URL (for example https://contoso.crm.dynamics.com)"
+        }
+      },
+      "required": [
+        "environment_url"
+      ],
+      "additionalProperties": false
+    },
+    "Dynamics365MaskedAccessToken": {
+      "title": "Dynamics365MaskedAccessToken",
+      "label": "Access Token",
+      "type": "object",
+      "description": "Authenticate directly with an Entra ID OAuth 2.0 Bearer access token scoped to the Dataverse environment.",
+      "properties": {
+        "access_token": {
+          "type": "string",
+          "minLength": 1,
+          "description": "OAuth 2.0 Bearer access token for the Dataverse Web API"
+        }
+      },
+      "required": [
+        "access_token"
+      ],
+      "additionalProperties": false
+    },
+    "Dynamics365MaskedClientCredentials": {
+      "title": "Dynamics365MaskedClientCredentials",
+      "label": "Entra ID Service Principal",
+      "type": "object",
+      "description": "Authenticate with a Microsoft Entra ID application (client credentials grant) registered as a Dataverse application user.",
+      "properties": {
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Microsoft Entra ID tenant (directory) ID"
+        },
+        "client_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Entra ID application (client) ID"
+        },
+        "client_secret": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Entra ID application client secret"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "client_id",
+        "client_secret"
+      ],
+      "additionalProperties": false
+    },
+    "Dynamics365Masked": {
+      "title": "Dynamics365Masked",
+      "label": "Dynamics 365 Credentials",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/Dynamics365MaskedAccessToken"
+        },
+        {
+          "$ref": "#/definitions/Dynamics365MaskedClientCredentials"
+        }
+      ]
+    },
+    "Dynamics365OptionalConnection": {
+      "title": "Dynamics365OptionalConnection",
+      "label": "Connection",
+      "type": "object",
+      "properties": {
+        "api_version": {
+          "type": "string",
+          "default": "v9.2",
+          "description": "Dataverse Web API version (for example v9.2)"
+        },
+        "token_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional OAuth 2.0 token endpoint override (defaults to https://login.microsoftonline.com/<tenant_id>/oauth2/v2.0/token)"
+        },
+        "verify_ssl": {
+          "type": "boolean",
+          "default": true,
+          "description": "Verify TLS certificates when connecting to Dynamics 365"
+        },
+        "request_timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 30,
+          "description": "HTTP timeout per Dataverse Web API request in seconds"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Dynamics365OptionalScope": {
+      "title": "Dynamics365OptionalScope",
+      "label": "Scope",
+      "type": "object",
+      "properties": {
+        "include_entities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional allow-list of Dataverse entity logical names (defaults to standard CRM entities such as account, contact, lead, opportunity, incident, plus custom entities)"
+        },
+        "exclude_entities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Dataverse entity logical names to exclude from scanning"
+        },
+        "include_custom_entities": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include custom Dataverse tables when include_entities is not specified"
+        },
+        "include_views": {
+          "type": "boolean",
+          "default": true,
+          "description": "Discover Dataverse saved views and parse their FetchXML for table-to-view column lineage"
+        },
+        "include_relationships": {
+          "type": "boolean",
+          "default": true,
+          "description": "Emit Dataverse entity lookup relationships as foreign-key references and calculated/rollup fields as lineage"
+        },
+        "entity_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000,
+          "description": "Maximum number of Dataverse entities to scan in a single run"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Dynamics365Optional": {
+      "title": "Dynamics365Optional",
+      "label": "Dynamics 365 Options",
+      "type": "object",
+      "properties": {
+        "connection": {
+          "$ref": "#/definitions/Dynamics365OptionalConnection"
+        },
+        "scope": {
+          "$ref": "#/definitions/Dynamics365OptionalScope"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Dynamics365Input": {
+      "title": "Dynamics365Input",
+      "label": "Microsoft Dynamics 365",
+      "allOf": [
+        {
+          "$ref": "#/definitions/CoreInput"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "DYNAMICS_365"
+            },
+            "required": {
+              "$ref": "#/definitions/Dynamics365Required"
+            },
+            "masked": {
+              "$ref": "#/definitions/Dynamics365Masked"
+            },
+            "optional": {
+              "$ref": "#/definitions/Dynamics365Optional"
+            },
+            "detectors": {
+              "$ref": "#/definitions/Detectors"
+            },
+            "custom_detectors": {
+              "$ref": "#/definitions/CustomDetectorSelections"
+            },
+            "sampling": {
+              "$ref": "#/definitions/SamplingConfig"
+            },
+            "scan_cache": {
+              "$ref": "#/definitions/ScanCacheConfig"
+            },
+            "resources": {
+              "$ref": "#/definitions/ResourceOverrides"
+            },
+            "cleanup_removed_detector_findings": {
+              "type": "boolean",
+              "default": true,
+              "description": "When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set."
+            },
+            "augmentation": {
+              "$ref": "#/definitions/AugmentationConfig"
+            }
+          },
+          "required": [
+            "required",
+            "masked",
+            "sampling"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AttioRequired": {
+      "title": "AttioRequired",
+      "label": "Attio Workspace",
+      "type": "object",
+      "description": "Attio has no required connection fields; credentials live in the masked section and optional workspace/base_url overrides live under optional.connection.",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "AttioMasked": {
+      "title": "AttioMasked",
+      "label": "Attio Credentials",
+      "type": "object",
+      "description": "Authenticate with an Attio API access token or OAuth 2.0 Bearer token with object_configuration:read, record_permission:read, and list_configuration:read / list_entry:read scopes.",
+      "properties": {
+        "access_token": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Attio API Bearer access token"
+        }
+      },
+      "required": [
+        "access_token"
+      ],
+      "additionalProperties": false
+    },
+    "AttioOptionalConnection": {
+      "title": "AttioOptionalConnection",
+      "label": "Connection",
+      "type": "object",
+      "properties": {
+        "base_url": {
+          "type": "string",
+          "format": "uri",
+          "default": "https://api.attio.com",
+          "description": "Attio API base URL (default https://api.attio.com; override for proxies or testing)"
+        },
+        "workspace": {
+          "type": "string",
+          "description": "Optional Attio workspace slug used for stable URNs and deep links; auto-discovered from /v2/self when omitted"
+        },
+        "verify_ssl": {
+          "type": "boolean",
+          "default": true,
+          "description": "Verify TLS certificates when connecting to Attio"
+        },
+        "request_timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 30,
+          "description": "HTTP timeout per Attio API request in seconds"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AttioOptionalScope": {
+      "title": "AttioOptionalScope",
+      "label": "Scope",
+      "type": "object",
+      "properties": {
+        "include_objects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional allow-list of Attio object API slugs (for example companies, people, deals)"
+        },
+        "exclude_objects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Attio object API slugs to exclude from scanning"
+        },
+        "include_lists": {
+          "type": "boolean",
+          "default": true,
+          "description": "Discover Attio lists and emit Parent Object-to-List lineage"
+        },
+        "include_relationships": {
+          "type": "boolean",
+          "default": true,
+          "description": "Emit record-reference and relationship attributes as foreign-key references"
+        },
+        "object_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000,
+          "description": "Maximum number of Attio objects to scan in a single run"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AttioOptional": {
+      "title": "AttioOptional",
+      "label": "Attio Options",
+      "type": "object",
+      "properties": {
+        "connection": {
+          "$ref": "#/definitions/AttioOptionalConnection"
+        },
+        "scope": {
+          "$ref": "#/definitions/AttioOptionalScope"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AttioInput": {
+      "title": "AttioInput",
+      "label": "Attio",
+      "allOf": [
+        {
+          "$ref": "#/definitions/CoreInput"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "ATTIO"
+            },
+            "required": {
+              "$ref": "#/definitions/AttioRequired"
+            },
+            "masked": {
+              "$ref": "#/definitions/AttioMasked"
+            },
+            "optional": {
+              "$ref": "#/definitions/AttioOptional"
             },
             "detectors": {
               "$ref": "#/definitions/Detectors"

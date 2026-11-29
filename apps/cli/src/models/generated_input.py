@@ -66,6 +66,10 @@ class AssetType(StrEnum):
     ICEBERG_REST = 'ICEBERG_REST'
     GIT = 'GIT'
     CUSTOM = 'CUSTOM'
+    SALESFORCE = 'SALESFORCE'
+    HUBSPOT = 'HUBSPOT'
+    DYNAMICS_365 = 'DYNAMICS_365'
+    ATTIO = 'ATTIO'
 
 
 class DetectorType(StrEnum):
@@ -404,6 +408,10 @@ class Type(StrEnum):
     ICEBERG_REST = 'ICEBERG_REST'
     GIT = 'GIT'
     CUSTOM = 'CUSTOM'
+    SALESFORCE = 'SALESFORCE'
+    HUBSPOT = 'HUBSPOT'
+    DYNAMICS_365 = 'DYNAMICS_365'
+    ATTIO = 'ATTIO'
 
 
 class YouTubeRequired(BaseModel):
@@ -3223,6 +3231,10 @@ class Type23(StrEnum):
     ICEBERG_REST = 'ICEBERG_REST'
     GIT = 'GIT'
     CUSTOM = 'CUSTOM'
+    SALESFORCE = 'SALESFORCE'
+    HUBSPOT = 'HUBSPOT'
+    DYNAMICS_365 = 'DYNAMICS_365'
+    ATTIO = 'ATTIO'
 
 
 class NotionRequired(BaseModel):
@@ -5625,6 +5637,413 @@ class RedshiftOptional(BaseModel):
     extraction: RedshiftOptionalExtraction | None = None
 
 
+class SalesforceRequired(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    instance_url: AnyUrl = Field(
+        ...,
+        description='Salesforce instance base URL (for example https://acme.my.salesforce.com)',
+    )
+
+
+class SalesforceMaskedAccessToken(BaseModel):
+    """
+    Authenticate directly with an existing Salesforce OAuth 2.0 access token or session ID.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    access_token: str = Field(
+        ..., description='Salesforce OAuth 2.0 Bearer access token', min_length=1
+    )
+
+
+class SalesforceMaskedOAuthClientCredentials(BaseModel):
+    """
+    Authenticate via the OAuth 2.0 Client Credentials flow using a Salesforce Connected App / External Client App.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    client_id: str = Field(
+        ..., description='Connected App Consumer Key (client_id)', min_length=1
+    )
+    client_secret: str = Field(
+        ..., description='Connected App Consumer Secret (client_secret)', min_length=1
+    )
+
+
+class SalesforceMaskedOAuthRefreshToken(BaseModel):
+    """
+    Authenticate by exchanging a long-lived OAuth 2.0 refresh token for short-lived access tokens.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    client_id: str = Field(
+        ..., description='Connected App Consumer Key (client_id)', min_length=1
+    )
+    client_secret: str = Field(
+        ..., description='Connected App Consumer Secret (client_secret)', min_length=1
+    )
+    refresh_token: str = Field(
+        ...,
+        description='OAuth 2.0 refresh token with api and refresh_token scopes',
+        min_length=1,
+    )
+
+
+class SalesforceOptionalConnection(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    api_version: str | None = Field(
+        'v66.0', description='Salesforce REST API version (for example v66.0)'
+    )
+    token_url: AnyUrl | None = Field(
+        None,
+        description='Optional OAuth 2.0 token endpoint override (defaults to <instance_url>/services/oauth2/token)',
+    )
+    verify_ssl: bool | None = Field(
+        True, description='Verify TLS certificates when connecting to Salesforce'
+    )
+    request_timeout_seconds: int | None = Field(
+        30,
+        description='HTTP timeout per Salesforce API request in seconds',
+        ge=1,
+        le=300,
+    )
+
+
+class SalesforceOptionalScope(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    include_objects: list[str] | None = Field(
+        None,
+        description='Optional allow-list of Salesforce SObject API names to scan (defaults to standard CRM objects plus custom objects)',
+    )
+    exclude_objects: list[str] | None = Field(
+        None, description='Salesforce SObject API names to exclude from scanning'
+    )
+    include_custom_objects: bool | None = Field(
+        True,
+        description='Include custom SObjects (*__c) when include_objects is not specified',
+    )
+    include_reports: bool | None = Field(
+        True,
+        description='Discover Salesforce Analytics reports and emit SObject-to-Report lineage',
+    )
+    include_dashboards: bool | None = Field(
+        True,
+        description='Discover Salesforce Analytics dashboards and emit Report-to-Dashboard lineage',
+    )
+    include_relationships: bool | None = Field(
+        True,
+        description='Emit lookup/master-detail foreign-key references and formula/roll-up summary lineage',
+    )
+    object_limit: int | None = Field(
+        None,
+        description='Maximum number of SObjects to scan in a single run',
+        ge=1,
+        le=5000,
+    )
+
+
+class SalesforceOptional(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    connection: SalesforceOptionalConnection | None = None
+    scope: SalesforceOptionalScope | None = None
+
+
+class HubSpotRequired(BaseModel):
+    """
+    HubSpot has no required connection fields; credentials live in the masked section and optional portal_id/base_url overrides live under optional.connection.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+
+
+class HubSpotMaskedAccessToken(BaseModel):
+    """
+    Authenticate using a HubSpot Private App access token with read scopes on CRM objects, schemas, and lists.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    access_token: str = Field(
+        ...,
+        description='HubSpot Private App Bearer access token (pat-...)',
+        min_length=1,
+    )
+
+
+class HubSpotMaskedOAuthRefreshToken(BaseModel):
+    """
+    Authenticate using a HubSpot OAuth 2.0 app client ID, client secret, and refresh token.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    client_id: str = Field(..., description='HubSpot OAuth app client ID', min_length=1)
+    client_secret: str = Field(
+        ..., description='HubSpot OAuth app client secret', min_length=1
+    )
+    refresh_token: str = Field(
+        ..., description='HubSpot OAuth 2.0 refresh token', min_length=1
+    )
+
+
+class HubSpotOptionalConnection(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    base_url: AnyUrl | None = Field(
+        'https://api.hubapi.com',
+        description='HubSpot API base URL (override for regional endpoints such as https://api-eu1.hubapi.com or proxies)',
+    )
+    portal_id: str | None = Field(
+        None,
+        description='Optional HubSpot portal (hub) ID used for stable URNs and deep links; auto-discovered from /account-info/v3/details when omitted',
+    )
+    verify_ssl: bool | None = Field(
+        True, description='Verify TLS certificates when connecting to HubSpot'
+    )
+    request_timeout_seconds: int | None = Field(
+        30, description='HTTP timeout per HubSpot API request in seconds', ge=1, le=300
+    )
+
+
+class HubSpotOptionalScope(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    include_objects: list[str] | None = Field(
+        None,
+        description='Optional allow-list of HubSpot CRM object names to scan (defaults to contacts, companies, deals, tickets, plus custom objects)',
+    )
+    exclude_objects: list[str] | None = Field(
+        None, description='HubSpot CRM object names to exclude from scanning'
+    )
+    include_custom_objects: bool | None = Field(
+        True, description='Discover custom CRM object schemas via /crm/v3/schemas'
+    )
+    include_lists: bool | None = Field(
+        True,
+        description='Discover HubSpot CRM lists/segments and emit Object-to-List lineage',
+    )
+    include_associations: bool | None = Field(
+        True,
+        description='Emit HubSpot object associations as foreign-key references and calculated/rollup properties as lineage',
+    )
+    object_limit: int | None = Field(
+        None,
+        description='Maximum number of CRM objects to scan in a single run',
+        ge=1,
+        le=5000,
+    )
+
+
+class HubSpotOptional(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    connection: HubSpotOptionalConnection | None = None
+    scope: HubSpotOptionalScope | None = None
+
+
+class Dynamics365Required(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    environment_url: AnyUrl = Field(
+        ...,
+        description='Microsoft Dynamics 365 / Dataverse environment URL (for example https://contoso.crm.dynamics.com)',
+    )
+
+
+class Dynamics365MaskedAccessToken(BaseModel):
+    """
+    Authenticate directly with an Entra ID OAuth 2.0 Bearer access token scoped to the Dataverse environment.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    access_token: str = Field(
+        ...,
+        description='OAuth 2.0 Bearer access token for the Dataverse Web API',
+        min_length=1,
+    )
+
+
+class Dynamics365MaskedClientCredentials(BaseModel):
+    """
+    Authenticate with a Microsoft Entra ID application (client credentials grant) registered as a Dataverse application user.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    tenant_id: str = Field(
+        ..., description='Microsoft Entra ID tenant (directory) ID', min_length=1
+    )
+    client_id: str = Field(
+        ..., description='Entra ID application (client) ID', min_length=1
+    )
+    client_secret: str = Field(
+        ..., description='Entra ID application client secret', min_length=1
+    )
+
+
+class Dynamics365OptionalConnection(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    api_version: str | None = Field(
+        'v9.2', description='Dataverse Web API version (for example v9.2)'
+    )
+    token_url: AnyUrl | None = Field(
+        None,
+        description='Optional OAuth 2.0 token endpoint override (defaults to https://login.microsoftonline.com/<tenant_id>/oauth2/v2.0/token)',
+    )
+    verify_ssl: bool | None = Field(
+        True, description='Verify TLS certificates when connecting to Dynamics 365'
+    )
+    request_timeout_seconds: int | None = Field(
+        30,
+        description='HTTP timeout per Dataverse Web API request in seconds',
+        ge=1,
+        le=300,
+    )
+
+
+class Dynamics365OptionalScope(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    include_entities: list[str] | None = Field(
+        None,
+        description='Optional allow-list of Dataverse entity logical names (defaults to standard CRM entities such as account, contact, lead, opportunity, incident, plus custom entities)',
+    )
+    exclude_entities: list[str] | None = Field(
+        None, description='Dataverse entity logical names to exclude from scanning'
+    )
+    include_custom_entities: bool | None = Field(
+        True,
+        description='Include custom Dataverse tables when include_entities is not specified',
+    )
+    include_views: bool | None = Field(
+        True,
+        description='Discover Dataverse saved views and parse their FetchXML for table-to-view column lineage',
+    )
+    include_relationships: bool | None = Field(
+        True,
+        description='Emit Dataverse entity lookup relationships as foreign-key references and calculated/rollup fields as lineage',
+    )
+    entity_limit: int | None = Field(
+        None,
+        description='Maximum number of Dataverse entities to scan in a single run',
+        ge=1,
+        le=5000,
+    )
+
+
+class Dynamics365Optional(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    connection: Dynamics365OptionalConnection | None = None
+    scope: Dynamics365OptionalScope | None = None
+
+
+class AttioRequired(BaseModel):
+    """
+    Attio has no required connection fields; credentials live in the masked section and optional workspace/base_url overrides live under optional.connection.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+
+
+class AttioMasked(BaseModel):
+    """
+    Authenticate with an Attio API access token or OAuth 2.0 Bearer token with object_configuration:read, record_permission:read, and list_configuration:read / list_entry:read scopes.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    access_token: str = Field(
+        ..., description='Attio API Bearer access token', min_length=1
+    )
+
+
+class AttioOptionalConnection(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    base_url: AnyUrl | None = Field(
+        'https://api.attio.com',
+        description='Attio API base URL (default https://api.attio.com; override for proxies or testing)',
+    )
+    workspace: str | None = Field(
+        None,
+        description='Optional Attio workspace slug used for stable URNs and deep links; auto-discovered from /v2/self when omitted',
+    )
+    verify_ssl: bool | None = Field(
+        True, description='Verify TLS certificates when connecting to Attio'
+    )
+    request_timeout_seconds: int | None = Field(
+        30, description='HTTP timeout per Attio API request in seconds', ge=1, le=300
+    )
+
+
+class AttioOptionalScope(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    include_objects: list[str] | None = Field(
+        None,
+        description='Optional allow-list of Attio object API slugs (for example companies, people, deals)',
+    )
+    exclude_objects: list[str] | None = Field(
+        None, description='Attio object API slugs to exclude from scanning'
+    )
+    include_lists: bool | None = Field(
+        True, description='Discover Attio lists and emit Parent Object-to-List lineage'
+    )
+    include_relationships: bool | None = Field(
+        True,
+        description='Emit record-reference and relationship attributes as foreign-key references',
+    )
+    object_limit: int | None = Field(
+        None,
+        description='Maximum number of Attio objects to scan in a single run',
+        ge=1,
+        le=5000,
+    )
+
+
+class AttioOptional(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    connection: AttioOptionalConnection | None = None
+    scope: AttioOptionalScope | None = None
+
+
 class SlackOptional(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -6774,6 +7193,116 @@ class RedshiftInput(CoreInput):
     augmentation: AugmentationConfig | None = None
 
 
+class SalesforceInput(CoreInput):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['SALESFORCE'] = Field(..., description='Type of the asset or source')
+    required: SalesforceRequired
+    masked: (
+        SalesforceMaskedAccessToken
+        | SalesforceMaskedOAuthClientCredentials
+        | SalesforceMaskedOAuthRefreshToken
+    ) = Field(..., title='SalesforceMasked')
+    optional: SalesforceOptional | None = None
+    detectors: list[Detector] | None = Field(
+        None, description='Detectors to run on ingested content'
+    )
+    custom_detectors: list[CustomDetectorSelection] | None = Field(
+        None,
+        description='Reusable custom detector IDs selected from the custom detector catalog.',
+    )
+    sampling: SamplingConfig
+    scan_cache: ScanCacheConfig | None = None
+    resources: ResourceOverrides | None = None
+    cleanup_removed_detector_findings: bool | None = Field(
+        True,
+        description='When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set.',
+    )
+    augmentation: AugmentationConfig | None = None
+
+
+class HubSpotInput(CoreInput):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['HUBSPOT'] = Field(..., description='Type of the asset or source')
+    required: HubSpotRequired
+    masked: HubSpotMaskedAccessToken | HubSpotMaskedOAuthRefreshToken = Field(
+        ..., title='HubSpotMasked'
+    )
+    optional: HubSpotOptional | None = None
+    detectors: list[Detector] | None = Field(
+        None, description='Detectors to run on ingested content'
+    )
+    custom_detectors: list[CustomDetectorSelection] | None = Field(
+        None,
+        description='Reusable custom detector IDs selected from the custom detector catalog.',
+    )
+    sampling: SamplingConfig
+    scan_cache: ScanCacheConfig | None = None
+    resources: ResourceOverrides | None = None
+    cleanup_removed_detector_findings: bool | None = Field(
+        True,
+        description='When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set.',
+    )
+    augmentation: AugmentationConfig | None = None
+
+
+class Dynamics365Input(CoreInput):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['DYNAMICS_365'] = Field(
+        ..., description='Type of the asset or source'
+    )
+    required: Dynamics365Required
+    masked: Dynamics365MaskedAccessToken | Dynamics365MaskedClientCredentials = Field(
+        ..., title='Dynamics365Masked'
+    )
+    optional: Dynamics365Optional | None = None
+    detectors: list[Detector] | None = Field(
+        None, description='Detectors to run on ingested content'
+    )
+    custom_detectors: list[CustomDetectorSelection] | None = Field(
+        None,
+        description='Reusable custom detector IDs selected from the custom detector catalog.',
+    )
+    sampling: SamplingConfig
+    scan_cache: ScanCacheConfig | None = None
+    resources: ResourceOverrides | None = None
+    cleanup_removed_detector_findings: bool | None = Field(
+        True,
+        description='When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set.',
+    )
+    augmentation: AugmentationConfig | None = None
+
+
+class AttioInput(CoreInput):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['ATTIO'] = Field(..., description='Type of the asset or source')
+    required: AttioRequired
+    masked: AttioMasked
+    optional: AttioOptional | None = None
+    detectors: list[Detector] | None = Field(
+        None, description='Detectors to run on ingested content'
+    )
+    custom_detectors: list[CustomDetectorSelection] | None = Field(
+        None,
+        description='Reusable custom detector IDs selected from the custom detector catalog.',
+    )
+    sampling: SamplingConfig
+    scan_cache: ScanCacheConfig | None = None
+    resources: ResourceOverrides | None = None
+    cleanup_removed_detector_findings: bool | None = Field(
+        True,
+        description='When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set.',
+    )
+    augmentation: AugmentationConfig | None = None
+
+
 class YouTubeInput(CoreInput):
     model_config = ConfigDict(
         extra='forbid',
@@ -6926,6 +7455,10 @@ class SourceInput(
         | BigQueryInput
         | RedshiftInput
         | CustomInput
+        | SalesforceInput
+        | HubSpotInput
+        | Dynamics365Input
+        | AttioInput
     ]
 ):
     root: (
@@ -6972,6 +7505,10 @@ class SourceInput(
         | BigQueryInput
         | RedshiftInput
         | CustomInput
+        | SalesforceInput
+        | HubSpotInput
+        | Dynamics365Input
+        | AttioInput
     ) = Field(
         ...,
         description='Merged configuration schema with all source types and common definitions',

@@ -267,6 +267,10 @@ describe('Source (e2e)', () => {
       'MONGODB',
       'POWERBI',
       'TABLEAU',
+      'SALESFORCE',
+      'HUBSPOT',
+      'DYNAMICS_365',
+      'ATTIO',
     ] as const;
 
     for (const sourceType of sourceTypes) {
