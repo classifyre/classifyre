@@ -12,14 +12,28 @@ bindings (`SalesforceConnector`, `HubSpotConnector`, `Dynamics365Connector`,
 
 from __future__ import annotations
 
+import datetime as dt
+import time
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import duckdb
+import pytest
 
 from src.query.bindings import SourceBinding
+from src.query.connectors.arrow import (
+    ConnectorError,
+    ScanRequest,
+    ScanStats,
+    declared_schema,
+    to_batch,
+)
 from src.query.connectors.base import TableLocation
 from src.query.connectors.crm_types import coerce_rows
+from src.query.connectors.dynamics_365 import Dynamics365Connector, build_odata_filter
+from src.query.connectors.hubspot import HubSpotConnector, build_hubspot_filters
+from src.query.connectors.salesforce import SalesforceConnector, build_soql_where
+from src.query.predicate import Predicate
 
 
 def _fake_response(payload: Any, status_code: int = 200) -> MagicMock:
@@ -293,8 +307,9 @@ def test_dynamics365_sql_query_odata_pushdown_and_saved_view() -> None:
 def test_attio_sql_query_join_object_and_list() -> None:
     recipe = {
         "type": "ATTIO",
-        "required": {"workspace": "acme"},
+        "required": {},
         "masked": {"access_token": "tok"},
+        "optional": {"connection": {"workspace": "acme"}},
         "sampling": {"strategy": "AUTOMATIC"},
     }
     binding = SourceBinding("attio", 0, recipe, "attio-1")
@@ -369,3 +384,283 @@ def test_attio_sql_query_join_object_and_list() -> None:
     assert rows == [("Acme Corp", "Won", 120000.0)]
     assert any(b.get("filter") == {"stage": {"$eq": "Won"}} for b in seen_bodies)
     binding.close()
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Code-review regression tests: schema drift, OAuth deadlines, text !=, HTTP 400
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+@pytest.mark.parametrize(
+    ("col_name", "col_type", "bad_value"),
+    [
+        ("count", "BIGINT", True),
+        ("count", "BIGINT", 3.5),
+        ("count", "BIGINT", "not-an-int"),
+        ("amount", "DOUBLE", False),
+        ("amount", "DOUBLE", "not-a-float"),
+        ("active", "BOOLEAN", 1),
+        ("active", "BOOLEAN", "maybe"),
+        ("close_date", "DATE", "2026-99-99"),
+        ("close_date", "DATE", dt.datetime(2026, 1, 1, tzinfo=dt.UTC)),
+        ("updated_at", "TIMESTAMP WITH TIME ZONE", "not-a-ts"),
+        ("updated_at", "TIMESTAMP WITH TIME ZONE", dt.datetime(2026, 1, 1)),  # naive datetime
+        ("tags", "VARCHAR[]", "scalar-instead-of-list"),
+    ],
+)
+def test_crm_schema_drift_raises_connector_error_naming_column(
+    col_name: str,
+    col_type: str,
+    bad_value: Any,
+) -> None:
+    cols = ((col_name, col_type),)
+    coerced = coerce_rows([{col_name: bad_value}], cols)
+    with pytest.raises(ConnectorError) as exc:
+        to_batch(coerced, declared_schema(cols))
+    assert col_name in str(exc.value)
+
+
+def test_crm_text_neq_withheld_from_case_insensitive_apis() -> None:
+    text_neq = Predicate("StageName", "!=", "closed won")
+    num_neq = Predicate("Amount", "!=", 100)
+    types = {"StageName": "VARCHAR", "Amount": "BIGINT"}
+
+    soql_where, soql_sent = build_soql_where((text_neq, num_neq), types)
+    assert soql_sent == [num_neq]
+    assert soql_where is not None
+    assert "StageName" not in soql_where
+    assert "Amount != 100" in soql_where
+
+    hs_filters, hs_sent = build_hubspot_filters((text_neq, num_neq), types)
+    assert hs_sent == [num_neq]
+    assert len(hs_filters) == 1
+    assert hs_filters[0]["propertyName"] == "Amount"
+
+    odata_filter, odata_sent = build_odata_filter((text_neq, num_neq), types)
+    assert odata_sent == [num_neq]
+    assert odata_filter is not None
+    assert "StageName" not in odata_filter
+    assert "Amount ne 100" in odata_filter
+
+    # End-to-end DuckDB check: differently-cased row is kept by DuckDB SQL!
+    recipe = {
+        "type": "SALESFORCE",
+        "required": {"instance_url": "https://acme.my.salesforce.com"},
+        "masked": {"access_token": "tok"},
+        "sampling": {"strategy": "AUTOMATIC"},
+    }
+    binding = SourceBinding("sf_neq", 0, recipe, "sf-neq")
+    client = binding.instance()
+    seen_soql: list[str] = []
+    session = MagicMock()
+
+    def _get(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+        del url, kwargs
+        seen_soql.append((params or {}).get("q", ""))
+        return _fake_response(
+            {
+                "done": True,
+                "records": [
+                    {"Name": "Row Upper", "StageName": "Closed Won"},
+                    {"Name": "Row Lower", "StageName": "closed won"},
+                ],
+            }
+        )
+
+    session.get.side_effect = _get
+    client._http_session = session
+
+    loc = TableLocation(
+        kind="connector",
+        schema="objects",
+        table="Opportunity",
+        columns=(("Name", "VARCHAR"), ("StageName", "VARCHAR")),
+    )
+    conn = duckdb.connect()
+    rel = binding.relation(conn, loc)
+    rows = conn.execute(f"SELECT Name FROM {rel} WHERE StageName != 'closed won'").fetchall()
+    assert rows == [("Row Upper",)]
+    assert "WHERE" not in seen_soql[0]
+    binding.close()
+
+
+def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
+    # 1) Salesforce: filtered SOQL returns 400 -> retries unfiltered and returns matching rows
+    sf_recipe = {
+        "type": "SALESFORCE",
+        "required": {"instance_url": "https://acme.my.salesforce.com"},
+        "masked": {"access_token": "tok"},
+        "sampling": {"strategy": "AUTOMATIC"},
+    }
+    sf_binding = SourceBinding("sf_400", 0, sf_recipe, "sf-400")
+    sf_client = sf_binding.instance()
+    sf_queries: list[str] = []
+    sf_session = MagicMock()
+
+    def _sf_get(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+        del url, kwargs
+        q = (params or {}).get("q", "")
+        sf_queries.append(q)
+        if "WHERE" in q:
+            return _fake_response({"message": "field cannot be filtered in a query call"}, status_code=400)
+        return _fake_response(
+            {
+                "done": True,
+                "records": [
+                    {"Id": "1", "Description": "match"},
+                    {"Id": "2", "Description": "other"},
+                ],
+            }
+        )
+
+    sf_session.get.side_effect = _sf_get
+    sf_client._http_session = sf_session
+
+    sf_loc = TableLocation(
+        kind="connector",
+        schema="objects",
+        table="Account",
+        columns=(("Id", "VARCHAR"), ("Description", "VARCHAR")),
+    )
+    conn = duckdb.connect()
+    sf_rel = sf_binding.relation(conn, sf_loc)
+    assert conn.execute(f"SELECT Id FROM {sf_rel} WHERE Description = 'match'").fetchall() == [("1",)]
+    assert len(sf_queries) == 2
+    assert "WHERE" in sf_queries[0] and "WHERE" not in sf_queries[1]
+    sf_binding.close()
+
+    # 2) Dynamics 365: filtered OData returns 400 -> retries without $filter
+    d365_recipe = {
+        "type": "DYNAMICS_365",
+        "required": {"environment_url": "https://contoso.crm.dynamics.com"},
+        "masked": {"access_token": "tok"},
+        "sampling": {"strategy": "AUTOMATIC"},
+    }
+    d365_binding = SourceBinding("d365_400", 0, d365_recipe, "d365-400")
+    d365_client = d365_binding.instance()
+    d365_params: list[dict[str, Any]] = []
+    d365_session = MagicMock()
+
+    def _d365_get(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+        del url, kwargs
+        p = dict(params or {})
+        d365_params.append(p)
+        if "$filter" in p:
+            return _fake_response({"error": {"message": "not filterable"}}, status_code=400)
+        return _fake_response(
+            {
+                "value": [
+                    {"accountid": "a1", "description": "match"},
+                    {"accountid": "a2", "description": "other"},
+                ]
+            }
+        )
+
+    d365_session.get.side_effect = _d365_get
+    d365_client._http_session = d365_session
+
+    d365_loc = TableLocation(
+        kind="connector",
+        schema="objects",
+        table="accounts",
+        columns=(("accountid", "VARCHAR"), ("description", "VARCHAR")),
+    )
+    d365_rel = d365_binding.relation(conn, d365_loc)
+    assert conn.execute(f"SELECT accountid FROM {d365_rel} WHERE description = 'match'").fetchall() == [("a1",)]
+    assert len(d365_params) == 2
+    assert "$filter" in d365_params[0] and "$filter" not in d365_params[1]
+    d365_binding.close()
+
+
+@pytest.mark.parametrize(
+    ("connector_cls", "recipe", "loc", "data_payload"),
+    [
+        (
+            SalesforceConnector,
+            {
+                "type": "SALESFORCE",
+                "required": {"instance_url": "https://acme.my.salesforce.com"},
+                "masked": {"client_id": "cid", "client_secret": "csec"},
+                "sampling": {"strategy": "AUTOMATIC"},
+            },
+            TableLocation(kind="connector", schema="objects", table="Account", columns=(("Id", "VARCHAR"),)),
+            {"done": True, "records": [{"Id": "001"}]},
+        ),
+        (
+            HubSpotConnector,
+            {
+                "type": "HUBSPOT",
+                "required": {},
+                "masked": {"client_id": "cid", "client_secret": "csec", "refresh_token": "rtok"},
+                "sampling": {"strategy": "AUTOMATIC"},
+            },
+            TableLocation(kind="connector", schema="objects", table="contacts", columns=(("id", "VARCHAR"),)),
+            {"results": [{"id": "1", "properties": {}}]},
+        ),
+        (
+            Dynamics365Connector,
+            {
+                "type": "DYNAMICS_365",
+                "required": {"environment_url": "https://contoso.crm.dynamics.com"},
+                "masked": {"tenant_id": "tid", "client_id": "cid", "client_secret": "csec"},
+                "sampling": {"strategy": "AUTOMATIC"},
+            },
+            TableLocation(kind="connector", schema="objects", table="accounts", columns=(("accountid", "VARCHAR"),)),
+            {"value": [{"accountid": "a1"}]},
+        ),
+    ],
+)
+def test_crm_oauth_token_exchange_enforces_deadline_and_counts_request(
+    connector_cls: type[Any],
+    recipe: dict[str, Any],
+    loc: TableLocation,
+    data_payload: dict[str, Any],
+) -> None:
+    seen_token_timeouts: list[float] = []
+
+    def _fake_session_post(url: str, *, data: Any = None, timeout: float | None = None, **kwargs: Any) -> MagicMock:
+        del data, kwargs
+        if "token" in url:
+            assert timeout is not None
+            seen_token_timeouts.append(timeout)
+            return _fake_response({"access_token": "live-oauth-tok"})
+        return _fake_response(data_payload)
+
+    fake_session = MagicMock()
+    fake_session.headers = {}
+    fake_session.get.return_value = _fake_response(data_payload)
+    fake_session.post.side_effect = _fake_session_post
+
+    binding = SourceBinding("crm_oauth", 0, recipe, "src-oauth")
+    connector = connector_cls(binding)
+
+    # 1) Tight deadline (2s) caps the OAuth token POST timeout and counts it in stats.requests
+    req = ScanRequest(
+        columns=tuple(name for name, _ in loc.columns),
+        predicates=(),
+        deadline=time.monotonic() + 2.0,
+        stats=ScanStats(),
+    )
+    with patch("requests.Session", return_value=fake_session):
+        batches = list(connector.scan(loc, req))
+    assert len(batches) == 1
+    assert len(seen_token_timeouts) == 1
+    assert 0 < seen_token_timeouts[0] <= 2.0
+    assert req.stats.requests == 2  # 1 OAuth token POST + 1 data GET
+
+    # 2) Expired deadline raises ConnectorError(code="timeout") BEFORE making an OAuth POST
+    binding2 = SourceBinding("crm_oauth_expired", 0, recipe, "src-oauth-expired")
+    connector2 = connector_cls(binding2)
+    expired_req = ScanRequest(
+        columns=tuple(name for name, _ in loc.columns),
+        predicates=(),
+        deadline=time.monotonic() - 1.0,
+        stats=ScanStats(),
+    )
+    failing_session = MagicMock()
+    failing_session.headers = {}
+    failing_session.post.side_effect = AssertionError("must not call token endpoint when expired")
+    with patch("requests.Session", return_value=failing_session):
+        with pytest.raises(ConnectorError) as exc:
+            list(connector2.scan(loc, expired_req))
+    assert exc.value.code == "timeout"

@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import AsyncGenerator, Iterator
+from collections.abc import AsyncGenerator, Callable, Iterator
 from datetime import UTC, datetime
 from typing import Any
 
@@ -43,7 +43,7 @@ from ...models.generated_input import SalesforceInput
 from ...models.generated_single_asset_scan_results import AssetType as OutputAssetType
 from ...models.generated_single_asset_scan_results import SingleAssetScanResults
 from ...utils.urn import Urn
-from ..crm_base import BaseCrmSource, CrmAssetHandle, normalize_host
+from ..crm_base import BaseCrmSource, CrmAssetHandle, normalize_host, select_scoped_items
 
 logger = logging.getLogger(__name__)
 
@@ -149,26 +149,32 @@ class SalesforceSource(BaseCrmSource):
 
     # ── Endpoint & auth helpers ──────────────────────────────────────────
 
-    def _instance_url(self) -> str:
+    def instance_url(self) -> str:
         if self._resolved_instance_url:
             return self._resolved_instance_url.rstrip("/")
         return str(self.config.required.instance_url).rstrip("/")
 
     def _urn_authority(self) -> str:
-        return normalize_host(self._instance_url())
+        return normalize_host(self.instance_url())
 
     def _api_version(self) -> str:
         conn = self._connection_cfg()
         ver = getattr(conn, "api_version", None) if conn else None
-        ver_str = str(ver or "v61.0").strip()
+        ver_str = str(ver or "v66.0").strip()
         if not ver_str.startswith("v"):
             ver_str = f"v{ver_str}"
         return ver_str
 
-    def _api_base(self) -> str:
-        return f"{self._instance_url()}/services/data/{self._api_version()}"
+    def api_base(self) -> str:
+        return f"{self.instance_url()}/services/data/{self._api_version()}"
 
-    def _obtain_access_token(self, session: requests.Session) -> str:
+    def _obtain_access_token(
+        self,
+        session: requests.Session,
+        *,
+        timeout: float,
+        on_request: Callable[[], None] | None = None,
+    ) -> str:
         if self._resolved_token:
             return self._resolved_token
         masked = self.config.masked
@@ -180,7 +186,9 @@ class SalesforceSource(BaseCrmSource):
         client_id = getattr(masked, "client_id", None)
         client_secret = getattr(masked, "client_secret", None)
         refresh_token = getattr(masked, "refresh_token", None)
-        token_url = getattr(masked, "token_url", None) or f"{self._instance_url()}/services/oauth2/token"
+        conn = self._connection_cfg()
+        configured_token_url = getattr(conn, "token_url", None) if conn else None
+        token_url = str(configured_token_url) if configured_token_url else f"{self.instance_url()}/services/oauth2/token"
 
         form: dict[str, str] = {
             "client_id": str(client_id or ""),
@@ -192,7 +200,9 @@ class SalesforceSource(BaseCrmSource):
         else:
             form["grant_type"] = "client_credentials"
 
-        resp = session.post(token_url, data=form, timeout=self._request_timeout())
+        resp = session.post(token_url, data=form, timeout=timeout)
+        if on_request is not None:
+            on_request()
         resp.raise_for_status()
         payload = resp.json()
         token = payload.get("access_token")
@@ -203,8 +213,14 @@ class SalesforceSource(BaseCrmSource):
             self._resolved_instance_url = str(payload["instance_url"]).rstrip("/")
         return self._resolved_token
 
-    def _configure_session(self, session: requests.Session) -> None:
-        token = self._obtain_access_token(session)
+    def _configure_session(
+        self,
+        session: requests.Session,
+        *,
+        timeout: float,
+        on_request: Callable[[], None] | None = None,
+    ) -> None:
+        token = self._obtain_access_token(session, timeout=timeout, on_request=on_request)
         session.headers["Authorization"] = f"Bearer {token}"
         session.headers["Accept"] = "application/json"
 
@@ -220,50 +236,39 @@ class SalesforceSource(BaseCrmSource):
     # ── Discovery ────────────────────────────────────────────────────────
 
     def _list_sobjects(self) -> list[dict[str, Any]]:
-        data = self._request_json("GET", f"{self._api_base()}/sobjects/")
+        data = self._request_json("GET", f"{self.api_base()}/sobjects/")
         raw = data.get("sobjects") if isinstance(data, dict) else []
         if not isinstance(raw, list):
             return []
 
         scope = self._scope_cfg()
-        include_raw = getattr(scope, "include_objects", None) if scope else None
-        include = {s.strip().lower() for s in (include_raw or []) if str(s).strip()}
-        exclude_raw = getattr(scope, "exclude_objects", None) if scope else None
-        exclude = {s.strip().lower() for s in (exclude_raw or []) if str(s).strip()}
-        include_custom = True if scope is None or getattr(scope, "include_custom_objects", None) is None else bool(scope.include_custom_objects)
-        obj_limit = getattr(scope, "object_limit", None) if scope else None
+        include_custom = (
+            True
+            if scope is None or getattr(scope, "include_custom_objects", None) is None
+            else bool(scope.include_custom_objects)
+        )
         default_std = {s.lower() for s in DEFAULT_STANDARD_SOBJECTS}
-
-        selected: list[dict[str, Any]] = []
-        for entry in raw:
-            if not isinstance(entry, dict):
-                continue
-            name = str(entry.get("name") or "").strip()
-            if not name or not entry.get("queryable", True):
-                continue
-            lower = name.lower()
-            if lower in exclude:
-                continue
-            if include:
-                if lower not in include:
-                    continue
-            else:
-                is_custom = bool(entry.get("custom", name.endswith("__c")))
-                if lower not in default_std and not (include_custom and is_custom):
-                    continue
-            selected.append(entry)
-            if obj_limit and len(selected) >= int(obj_limit):
-                break
-        return selected
+        queryable = [e for e in raw if isinstance(e, dict) and e.get("queryable", True)]
+        return select_scoped_items(
+            queryable,
+            name_of=lambda e: str(e.get("name") or ""),
+            include=getattr(scope, "include_objects", None) if scope else None,
+            exclude=getattr(scope, "exclude_objects", None) if scope else None,
+            limit=getattr(scope, "object_limit", None) if scope else None,
+            default_keep=lambda e, low: (
+                low in default_std
+                or (include_custom and bool(e.get("custom", low.endswith("__c"))))
+            ),
+        )
 
     def _describe_sobject(self, api_name: str) -> dict[str, Any]:
-        return self._request_json("GET", f"{self._api_base()}/sobjects/{api_name}/describe")
+        return self._request_json("GET", f"{self.api_base()}/sobjects/{api_name}/describe")
 
     def _estimate_sobject_count(self, api_name: str) -> int | None:
         try:
             data = self._request_json(
                 "GET",
-                f"{self._api_base()}/query",
+                f"{self.api_base()}/query",
                 params={"q": f"SELECT COUNT() FROM {api_name}"},
             )
             total = data.get("totalSize") if isinstance(data, dict) else None
@@ -274,7 +279,7 @@ class SalesforceSource(BaseCrmSource):
 
     def _list_reports(self) -> list[dict[str, Any]]:
         try:
-            data = self._request_json("GET", f"{self._api_base()}/analytics/reports")
+            data = self._request_json("GET", f"{self.api_base()}/analytics/reports")
             if isinstance(data, list):
                 return [r for r in data if isinstance(r, dict)]
             if isinstance(data, dict) and isinstance(data.get("records"), list):
@@ -284,11 +289,11 @@ class SalesforceSource(BaseCrmSource):
         return []
 
     def _describe_report(self, report_id: str) -> dict[str, Any]:
-        return self._request_json("GET", f"{self._api_base()}/analytics/reports/{report_id}/describe")
+        return self._request_json("GET", f"{self.api_base()}/analytics/reports/{report_id}/describe")
 
     def _list_dashboards(self) -> list[dict[str, Any]]:
         try:
-            data = self._request_json("GET", f"{self._api_base()}/analytics/dashboards")
+            data = self._request_json("GET", f"{self.api_base()}/analytics/dashboards")
             if isinstance(data, list):
                 return [d for d in data if isinstance(d, dict)]
             if isinstance(data, dict) and isinstance(data.get("dashboards"), list):
@@ -298,7 +303,7 @@ class SalesforceSource(BaseCrmSource):
         return []
 
     def _describe_dashboard(self, dashboard_id: str) -> dict[str, Any]:
-        return self._request_json("GET", f"{self._api_base()}/analytics/dashboards/{dashboard_id}/describe")
+        return self._request_json("GET", f"{self.api_base()}/analytics/dashboards/{dashboard_id}/describe")
 
     # ── Extraction & Lineage ─────────────────────────────────────────────
 
@@ -357,8 +362,10 @@ class SalesforceSource(BaseCrmSource):
                         )
                     )
 
-        # Second pass: cross-object formula & roll-up summary fields → FLOW lineage
-        flow_by_upstream: dict[str, list[FieldMapping]] = {}
+        # Second pass: roll-up summary fields (SYSTEM_CATALOG) & cross-object formula
+        # regex matches (HEURISTIC) → FLOW lineage, tagged honestly by derivation method.
+        catalog_flow_by_upstream: dict[str, list[FieldMapping]] = {}
+        heuristic_flow_by_upstream: dict[str, list[FieldMapping]] = {}
         for field in fields:
             if not isinstance(field, dict) or not field.get("calculated"):
                 continue
@@ -368,10 +375,10 @@ class SalesforceSource(BaseCrmSource):
             summarized_field = str(field.get("summarizedField") or "").strip()
 
             if summarized_object:
-                # Roll-up summary field aggregating a child Master-Detail SObject
+                # Roll-up summary field declared directly in Salesforce describe metadata
                 up_col = summarized_field or fname
                 op = str(field.get("summaryOperation") or "ROLLUP").upper()
-                flow_by_upstream.setdefault(summarized_object, []).append(
+                catalog_flow_by_upstream.setdefault(summarized_object, []).append(
                     FieldMapping(
                         downstream=fname,
                         upstreams=[up_col],
@@ -393,7 +400,7 @@ class SalesforceSource(BaseCrmSource):
                     for target_obj in targets:
                         if target_obj.lower() == api_name.lower():
                             continue
-                        flow_by_upstream.setdefault(target_obj, []).append(
+                        heuristic_flow_by_upstream.setdefault(target_obj, []).append(
                             FieldMapping(
                                 downstream=fname,
                                 upstreams=[ref_col],
@@ -402,7 +409,7 @@ class SalesforceSource(BaseCrmSource):
                             )
                         )
 
-        for upstream_obj, mappings in flow_by_upstream.items():
+        for upstream_obj, mappings in catalog_flow_by_upstream.items():
             self.add_edge(
                 flow(
                     upstream=self._ref_for_sobject(upstream_obj, scanned_objects),
@@ -410,6 +417,17 @@ class SalesforceSource(BaseCrmSource):
                     type=FlowType.TRANSFORM,
                     fields=mappings,
                     method=Method.SYSTEM_CATALOG,
+                )
+            )
+
+        for upstream_obj, mappings in heuristic_flow_by_upstream.items():
+            self.add_edge(
+                flow(
+                    upstream=self._ref_for_sobject(upstream_obj, scanned_objects),
+                    downstream=Ref.asset(asset_hash),
+                    type=FlowType.TRANSFORM,
+                    fields=mappings,
+                    method=Method.HEURISTIC,
                 )
             )
 
@@ -520,7 +538,7 @@ class SalesforceSource(BaseCrmSource):
                 "primary_key": "Id",
                 "queryable": bool(desc.get("queryable", True)),
                 "api_version": self._api_version(),
-                "instance_url": self._instance_url(),
+                "instance_url": self.instance_url(),
             }
             if row_count is not None:
                 meta["row_count"] = row_count
@@ -546,7 +564,7 @@ class SalesforceSource(BaseCrmSource):
                 checksum=self.calculate_checksum(meta),
                 name=api_name,
                 urn=self._sobject_urn(api_name),
-                external_url=f"{self._instance_url()}/lightning/o/{api_name}/list",
+                external_url=f"{self.instance_url()}/lightning/o/{api_name}/list",
                 links=[],
                 asset_type=OutputAssetType.TABLE,
                 source_id=self.source_id,
@@ -666,7 +684,7 @@ class SalesforceSource(BaseCrmSource):
                             downstream=Ref.asset(report_hash),
                             type=FlowType.VIEW,
                             fields=mappings,
-                            method=Method.SYSTEM_CATALOG,
+                            method=Method.HEURISTIC,
                             evidence={"report_type": rt.get("type"), "report_format": rmeta.get("reportFormat")},
                         )
                     )
@@ -677,7 +695,7 @@ class SalesforceSource(BaseCrmSource):
                         checksum=self.calculate_checksum(meta),
                         name=report_name,
                         urn=self._report_urn(report_id),
-                        external_url=f"{self._instance_url()}/lightning/r/Report/{report_id}/view",
+                        external_url=f"{self.instance_url()}/lightning/r/Report/{report_id}/view",
                         links=[],
                         asset_type=OutputAssetType.TABLE,
                         source_id=self.source_id,
@@ -750,7 +768,7 @@ class SalesforceSource(BaseCrmSource):
                         checksum=self.calculate_checksum(meta),
                         name=dash_name,
                         urn=self._dashboard_urn(dash_id),
-                        external_url=f"{self._instance_url()}/lightning/r/Dashboard/{dash_id}/view",
+                        external_url=f"{self.instance_url()}/lightning/r/Dashboard/{dash_id}/view",
                         links=[],
                         asset_type=OutputAssetType.OTHER,
                         source_id=self.source_id,
@@ -770,7 +788,7 @@ class SalesforceSource(BaseCrmSource):
     # ── Record fetching ──────────────────────────────────────────────────
 
     @staticmethod
-    def _clean_soql_record(rec: dict[str, Any]) -> dict[str, Any]:
+    def clean_record(rec: dict[str, Any]) -> dict[str, Any]:
         return {k: v for k, v in rec.items() if k != "attributes"}
 
     def _build_soql(
@@ -802,7 +820,7 @@ class SalesforceSource(BaseCrmSource):
         if handle.kind == "report":
             run = self._request_json(
                 "GET",
-                f"{self._api_base()}/analytics/reports/{handle.identifier}",
+                f"{self.api_base()}/analytics/reports/{handle.identifier}",
                 params={"includeDetails": "true"},
             )
             _, rows = parse_report_rows(run)
@@ -811,9 +829,9 @@ class SalesforceSource(BaseCrmSource):
         # SOQL OFFSET has a platform cap of 2000; clamp safely for sampling
         effective_offset = min(offset, 2000)
         soql = self._build_soql(handle, limit=limit, offset=effective_offset, order_by=order_by)
-        data = self._request_json("GET", f"{self._api_base()}/query", params={"q": soql})
+        data = self._request_json("GET", f"{self.api_base()}/query", params={"q": soql})
         raw = data.get("records") if isinstance(data, dict) else []
-        return [self._clean_soql_record(r) for r in raw if isinstance(r, dict)]
+        return [self.clean_record(r) for r in raw if isinstance(r, dict)]
 
     def _iter_all_records(
         self,
@@ -824,7 +842,7 @@ class SalesforceSource(BaseCrmSource):
         if handle.kind == "report":
             run = self._request_json(
                 "GET",
-                f"{self._api_base()}/analytics/reports/{handle.identifier}",
+                f"{self.api_base()}/analytics/reports/{handle.identifier}",
                 params={"includeDetails": "true"},
             )
             _, rows = parse_report_rows(run)
@@ -836,19 +854,19 @@ class SalesforceSource(BaseCrmSource):
         headers = {"Sforce-Query-Options": f"batchSize={max(200, min(page_size, 2000))}"}
         data = self._request_json(
             "GET",
-            f"{self._api_base()}/query",
+            f"{self.api_base()}/query",
             params={"q": soql},
             headers=headers,
         )
         while True:
             raw = data.get("records") if isinstance(data, dict) else []
-            cleaned = [self._clean_soql_record(r) for r in raw if isinstance(r, dict)]
+            cleaned = [self.clean_record(r) for r in raw if isinstance(r, dict)]
             for idx in range(0, len(cleaned), page_size):
                 yield cleaned[idx : idx + page_size]
             next_url = data.get("nextRecordsUrl") if isinstance(data, dict) else None
             if not next_url or data.get("done", True):
                 break
-            url = next_url if str(next_url).startswith("http") else f"{self._instance_url()}{next_url}"
+            url = next_url if str(next_url).startswith("http") else f"{self.instance_url()}{next_url}"
             data = self._request_json("GET", url, headers=headers)
 
     # ── Test connection ──────────────────────────────────────────────────
@@ -859,7 +877,7 @@ class SalesforceSource(BaseCrmSource):
             "source_type": self.recipe.get("type"),
         }
         try:
-            data = self._request_json("GET", f"{self._api_base()}/sobjects/")
+            data = self._request_json("GET", f"{self.api_base()}/sobjects/")
             count = len(data.get("sobjects") or []) if isinstance(data, dict) else 0
             result["status"] = "SUCCESS"
             result["message"] = f"Successfully connected to Salesforce ({count} SObjects visible)."

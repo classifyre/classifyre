@@ -1,8 +1,10 @@
 """Microsoft Dynamics 365 / Dataverse tables and saved views, read live via OData v4.
 
 * ``<source>.objects.<entity>``: OData v4 ``GET /api/data/<ver>/<entitySetName>``
-  with ``$select`` column projection, ``$filter`` predicate pushdown, and
-  ``@odata.nextLink`` pagination.
+  with ``$select`` column projection, ``$filter`` predicate pushdown (withholding
+  ``!=`` on text because Dataverse SQL collation is case-insensitive, and
+  falling back to an unfiltered scan on HTTP 400), and ``@odata.nextLink``
+  pagination.
 * ``<source>.views.<view>``: OData v4
   ``GET /api/data/<ver>/<entitySetName>?savedQuery=<savedqueryid>`` so Dataverse
   executes the FetchXML view server-side.
@@ -15,11 +17,10 @@ import re
 from collections.abc import Iterator
 from typing import Any
 
-import requests
-
 from ..predicate import Predicate
-from .arrow import ArrowConnector, ConnectorError, ScanRequest
+from .arrow import ConnectorError, ScanRequest
 from .base import TableLocation
+from .crm_base import HttpCrmConnector
 from .crm_types import coerce_rows
 
 PAGE_SIZE = 500
@@ -50,7 +51,11 @@ def build_odata_filter(
     predicates: tuple[Predicate, ...],
     types: dict[str, str],
 ) -> tuple[str | None, list[Predicate]]:
-    """Build a safe OData v4 ``$filter`` expression from DuckDB-pushed predicates."""
+    """Build a safe OData v4 ``$filter`` expression from DuckDB-pushed predicates.
+
+    ``!=`` on text is withheld: Dataverse compares strings case-insensitively,
+    so ``name ne 'drama'`` would drop ``'Drama'`` rows that SQL keeps.
+    """
     parts: list[str] = []
     sent: list[Predicate] = []
     for pred in predicates:
@@ -66,6 +71,8 @@ def build_odata_filter(
             parts.append(f"({or_expr})")
             sent.append(pred)
             continue
+        if pred.op == "!=" and isinstance(pred.value, str):
+            continue
         odata_op = _ODATA_OPS.get(pred.op)
         if not odata_op:
             continue
@@ -77,32 +84,26 @@ def build_odata_filter(
     return " and ".join(parts) or None, sent
 
 
-class Dynamics365Connector(ArrowConnector):
+class Dynamics365Connector(HttpCrmConnector):
     product = "Microsoft Dynamics 365"
     url_field = "environment_url"
 
     def scan(self, location: TableLocation, request: ScanRequest) -> Iterator[Any]:
         kind, target = self.require(location, "schema", "table")
         client = self.source.instance()
-        try:
-            session = client._get_session()
-        except requests.exceptions.RequestException:
-            raise ConnectorError(f"{self.where()} could not authenticate.") from None
-        except Exception:
-            raise ConnectorError(f"{self.where()} refused the source's credentials.") from None
-
-        timeout = float(client._request_timeout())
+        session, timeout = self.open_session(client, request)
         headers = {"Prefer": f"odata.maxpagesize={PAGE_SIZE}"}
 
+        filter_expr: str | None = None
+        sent: list[Predicate] = []
         if kind == "views":
             entity_set = location.database
             if not entity_set:
                 raise ConnectorError(
                     f"{self.where()} is missing the parent entity set for this saved view: run a scan again."
                 )
-            url: str | None = f"{client._api_base()}/{entity_set}"
+            url: str | None = f"{client.api_base()}/{entity_set}"
             params: dict[str, Any] | None = {"savedQuery": target}
-            sent: list[Predicate] = []
         elif kind == "objects":
             recorded = [name for name, _ in location.columns]
             types = dict(location.columns)
@@ -112,7 +113,7 @@ class Dynamics365Connector(ArrowConnector):
                 else [c for c in recorded if _ODATA_IDENT.match(c)]
             )
             filter_expr, sent = build_odata_filter(request.predicates, types)
-            url = f"{client._api_base()}/{target}"
+            url = f"{client.api_base()}/{target}"
             params = {}
             if cols:
                 params["$select"] = ",".join(cols)
@@ -121,43 +122,27 @@ class Dynamics365Connector(ArrowConnector):
         else:
             raise ConnectorError(f"Dynamics 365 has no {kind} tables.")
 
-        first = True
-        while url:
-            response = self._call(session, url, request, timeout, params=params, headers=headers)
-            params = None
-            if first and response.status_code < 400:
-                request.sent(sent)
-                first = False
-            self._check(response)
+        response = self.http_call(session, "get", url, request, timeout, params=params, headers=headers)
+        if filter_expr and response.status_code == 400 and params is not None:
+            # Non-filterable Dataverse attribute: retry unfiltered so DuckDB filters locally.
+            params.pop("$filter", None)
+            sent = []
+            response = self.http_call(session, "get", url, request, timeout, params=params, headers=headers)
+
+        self.check_response(response)
+        if sent:
+            request.sent(sent)
+
+        while True:
             data = response.json()
             raw = data.get("value") if isinstance(data, dict) else None
             if not isinstance(raw, list):
                 raise ConnectorError(f"{self.where()} sent records in an unknown form.")
-            cleaned = [client._clean_odata_row(r) for r in raw if isinstance(r, dict)]
+            cleaned = [client.clean_record(r) for r in raw if isinstance(r, dict)]
             if cleaned:
                 yield coerce_rows(cleaned, location.columns)
             next_link = data.get("@odata.nextLink") if isinstance(data, dict) else None
-            url = str(next_link) if next_link else None
-
-    def _call(
-        self,
-        session: Any,
-        url: str,
-        request: ScanRequest,
-        timeout: float,
-        **kwargs: Any,
-    ) -> Any:
-        try:
-            response = session.get(url, timeout=request.timeout(timeout), **kwargs)
-        except requests.exceptions.Timeout:
-            raise ConnectorError(f"{self.where()} did not answer in time.", "timeout") from None
-        except requests.exceptions.RequestException:
-            raise ConnectorError(f"{self.where()} is unreachable.") from None
-        request.stats.requests += 1
-        return response
-
-    def _check(self, response: Any) -> None:
-        if response.status_code in (401, 403):
-            raise ConnectorError(f"{self.where()} refused the source's credentials.")
-        if response.status_code >= 400:
-            raise ConnectorError(f"{self.where()} returned HTTP {response.status_code}.")
+            if not next_link:
+                return
+            response = self.http_call(session, "get", str(next_link), request, timeout, headers=headers)
+            self.check_response(response)

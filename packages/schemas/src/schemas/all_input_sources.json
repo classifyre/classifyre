@@ -509,6 +509,33 @@
           "table_type"
         ]
       },
+      "crmColumns": {
+        "type": "object",
+        "description": "Recorded SQL-typed columns on a CRM object, list, saved view, or report",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "description": "Fields or attributes as {name, type} pairs using SQL/DuckDB type names",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Field or attribute API name"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Mapped SQL/DuckDB data type"
+                }
+              },
+              "required": [
+                "name",
+                "type"
+              ]
+            }
+          }
+        }
+      },
       "crmObject": {
         "type": "object",
         "description": "Shared metadata for a CRM object or table (Salesforce SObject, HubSpot object, Dynamics 365 entity, Attio object)",
@@ -528,27 +555,6 @@
           "row_count": {
             "type": "integer",
             "description": "Reported or estimated record count"
-          },
-          "columns": {
-            "type": "array",
-            "description": "Object fields/attributes as {name, type} pairs using SQL/DuckDB type names",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "description": "Field or attribute API name"
-                },
-                "type": {
-                  "type": "string",
-                  "description": "Mapped SQL/DuckDB data type"
-                }
-              },
-              "required": [
-                "name",
-                "type"
-              ]
-            }
           },
           "column_count": {
             "type": "integer",
@@ -4348,7 +4354,8 @@
         "object": {
           "description": "A Salesforce standard or custom SObject",
           "use": [
-            "crmObject"
+            "crmObject",
+            "crmColumns"
           ],
           "properties": {
             "key_prefix": {
@@ -4382,6 +4389,9 @@
         },
         "report": {
           "description": "A Salesforce Analytics report derived from one or more SObjects",
+          "use": [
+            "crmColumns"
+          ],
           "properties": {
             "report_id": {
               "type": "string",
@@ -4410,27 +4420,6 @@
             "row_count": {
               "type": "integer",
               "description": "Number of detail rows returned by the report"
-            },
-            "columns": {
-              "type": "array",
-              "description": "Report detail columns as {name, type} pairs",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "description": "Column API name"
-                  },
-                  "type": {
-                    "type": "string",
-                    "description": "Mapped SQL/DuckDB data type"
-                  }
-                },
-                "required": [
-                  "name",
-                  "type"
-                ]
-              }
             }
           },
           "required": [
@@ -4475,7 +4464,8 @@
         "object": {
           "description": "A HubSpot CRM standard or custom object (contacts, companies, deals, tickets, or custom)",
           "use": [
-            "crmObject"
+            "crmObject",
+            "crmColumns"
           ],
           "properties": {
             "object_type_id": {
@@ -4499,6 +4489,9 @@
         },
         "list": {
           "description": "A HubSpot CRM list (segment) built over a base CRM object",
+          "use": [
+            "crmColumns"
+          ],
           "properties": {
             "list_id": {
               "type": "string",
@@ -4523,27 +4516,6 @@
             "row_count": {
               "type": "integer",
               "description": "Current number of records in the list"
-            },
-            "columns": {
-              "type": "array",
-              "description": "Columns exposed when querying this list as {name, type} pairs",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "description": "Property name"
-                  },
-                  "type": {
-                    "type": "string",
-                    "description": "Mapped SQL/DuckDB data type"
-                  }
-                },
-                "required": [
-                  "name",
-                  "type"
-                ]
-              }
             }
           },
           "required": [
@@ -4557,7 +4529,8 @@
         "object": {
           "description": "A Microsoft Dynamics 365 / Dataverse table (entity)",
           "use": [
-            "crmObject"
+            "crmObject",
+            "crmColumns"
           ],
           "properties": {
             "entity_set_name": {
@@ -4590,6 +4563,9 @@
         },
         "view": {
           "description": "A Dynamics 365 / Dataverse saved view backed by FetchXML",
+          "use": [
+            "crmColumns"
+          ],
           "properties": {
             "view_id": {
               "type": "string",
@@ -4618,27 +4594,6 @@
             "fetchxml": {
               "type": "string",
               "description": "FetchXML query definition backing the saved view"
-            },
-            "columns": {
-              "type": "array",
-              "description": "Columns selected by the saved view as {name, type} pairs",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "description": "Attribute logical name"
-                  },
-                  "type": {
-                    "type": "string",
-                    "description": "Mapped SQL/DuckDB data type"
-                  }
-                },
-                "required": [
-                  "name",
-                  "type"
-                ]
-              }
             }
           },
           "required": [
@@ -4653,7 +4608,8 @@
         "object": {
           "description": "An Attio standard or custom CRM object (companies, people, deals, or custom)",
           "use": [
-            "crmObject"
+            "crmObject",
+            "crmColumns"
           ],
           "properties": {
             "object_id": {
@@ -4677,6 +4633,9 @@
         },
         "list": {
           "description": "An Attio list layering workflow attributes over a parent CRM object",
+          "use": [
+            "crmColumns"
+          ],
           "properties": {
             "list_id": {
               "type": "string",
@@ -4697,27 +4656,6 @@
             "row_count": {
               "type": "integer",
               "description": "Number of entries observed or reported in the list"
-            },
-            "columns": {
-              "type": "array",
-              "description": "List entry attributes as {name, type} pairs",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "description": "Attribute API slug"
-                  },
-                  "type": {
-                    "type": "string",
-                    "description": "Mapped SQL/DuckDB data type"
-                  }
-                },
-                "required": [
-                  "name",
-                  "type"
-                ]
-              }
             }
           },
           "required": [
@@ -15545,6 +15483,7 @@
       "properties": {
         "instance_url": {
           "type": "string",
+          "format": "uri",
           "minLength": 1,
           "description": "Salesforce instance base URL (for example https://acme.my.salesforce.com)"
         }
@@ -15586,10 +15525,6 @@
           "type": "string",
           "minLength": 1,
           "description": "Connected App Consumer Secret (client_secret)"
-        },
-        "token_url": {
-          "type": "string",
-          "description": "Optional OAuth token endpoint override (defaults to <instance_url>/services/oauth2/token)"
         }
       },
       "required": [
@@ -15618,10 +15553,6 @@
           "type": "string",
           "minLength": 1,
           "description": "OAuth 2.0 refresh token with api and refresh_token scopes"
-        },
-        "token_url": {
-          "type": "string",
-          "description": "Optional OAuth token endpoint override (defaults to <instance_url>/services/oauth2/token)"
         }
       },
       "required": [
@@ -15653,8 +15584,13 @@
       "properties": {
         "api_version": {
           "type": "string",
-          "default": "v61.0",
-          "description": "Salesforce REST API version (for example v61.0)"
+          "default": "v66.0",
+          "description": "Salesforce REST API version (for example v66.0)"
+        },
+        "token_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional OAuth 2.0 token endpoint override (defaults to <instance_url>/services/oauth2/token)"
         },
         "verify_ssl": {
           "type": "boolean",
@@ -15792,13 +15728,8 @@
       "title": "HubSpotRequired",
       "label": "HubSpot Account",
       "type": "object",
-      "description": "HubSpot connects via its API using the token in the masked section. Set portal_id if you want to pin the portal identifier upfront; otherwise it is discovered automatically.",
-      "properties": {
-        "portal_id": {
-          "type": "string",
-          "description": "Optional HubSpot portal (hub) ID used for stable URNs and deep links; auto-discovered from the account details endpoint when omitted"
-        }
-      },
+      "description": "HubSpot has no required connection fields; credentials live in the masked section and optional portal_id/base_url overrides live under optional.connection.",
+      "properties": {},
       "additionalProperties": false
     },
     "HubSpotMaskedAccessToken": {
@@ -15866,8 +15797,13 @@
       "properties": {
         "base_url": {
           "type": "string",
+          "format": "uri",
           "default": "https://api.hubapi.com",
           "description": "HubSpot API base URL (override for regional endpoints such as https://api-eu1.hubapi.com or proxies)"
+        },
+        "portal_id": {
+          "type": "string",
+          "description": "Optional HubSpot portal (hub) ID used for stable URNs and deep links; auto-discovered from /account-info/v3/details when omitted"
         },
         "verify_ssl": {
           "type": "boolean",
@@ -16003,6 +15939,7 @@
       "properties": {
         "environment_url": {
           "type": "string",
+          "format": "uri",
           "minLength": 1,
           "description": "Microsoft Dynamics 365 / Dataverse environment URL (for example https://contoso.crm.dynamics.com)"
         }
@@ -16049,10 +15986,6 @@
           "type": "string",
           "minLength": 1,
           "description": "Entra ID application client secret"
-        },
-        "token_url": {
-          "type": "string",
-          "description": "Optional OAuth token endpoint override (defaults to https://login.microsoftonline.com/<tenant_id>/oauth2/v2.0/token)"
         }
       },
       "required": [
@@ -16083,6 +16016,11 @@
           "type": "string",
           "default": "v9.2",
           "description": "Dataverse Web API version (for example v9.2)"
+        },
+        "token_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional OAuth 2.0 token endpoint override (defaults to https://login.microsoftonline.com/<tenant_id>/oauth2/v2.0/token)"
         },
         "verify_ssl": {
           "type": "boolean",
@@ -16215,13 +16153,8 @@
       "title": "AttioRequired",
       "label": "Attio Workspace",
       "type": "object",
-      "description": "Attio authenticates using the access token in the masked section. Set workspace if you want to pin the workspace slug; otherwise it is discovered automatically from /v2/self.",
-      "properties": {
-        "workspace": {
-          "type": "string",
-          "description": "Optional Attio workspace slug used for stable URNs and deep links; auto-discovered from /v2/self when omitted"
-        }
-      },
+      "description": "Attio has no required connection fields; credentials live in the masked section and optional workspace/base_url overrides live under optional.connection.",
+      "properties": {},
       "additionalProperties": false
     },
     "AttioMasked": {
@@ -16248,8 +16181,13 @@
       "properties": {
         "base_url": {
           "type": "string",
+          "format": "uri",
           "default": "https://api.attio.com",
           "description": "Attio API base URL (default https://api.attio.com; override for proxies or testing)"
+        },
+        "workspace": {
+          "type": "string",
+          "description": "Optional Attio workspace slug used for stable URNs and deep links; auto-discovered from /v2/self when omitted"
         },
         "verify_ssl": {
           "type": "boolean",

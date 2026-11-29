@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import logging
 import xml.etree.ElementTree as ET
-from collections.abc import AsyncGenerator, Iterator
+from collections.abc import AsyncGenerator, Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -43,7 +43,7 @@ from ...models.generated_input import Dynamics365Input
 from ...models.generated_single_asset_scan_results import AssetType as OutputAssetType
 from ...models.generated_single_asset_scan_results import SingleAssetScanResults
 from ...utils.urn import Urn
-from ..crm_base import BaseCrmSource, CrmAssetHandle, normalize_host
+from ..crm_base import BaseCrmSource, CrmAssetHandle, normalize_host, select_scoped_items
 
 logger = logging.getLogger(__name__)
 
@@ -134,9 +134,6 @@ def parse_fetchxml(fetchxml: str) -> ParsedFetchXml:
                 continue
             view_col = str(attr.attrib.get("alias") or (f"{alias}.{aname}" if alias else aname))
             entity_columns[ename].append((view_col, aname))
-        for flt in el.findall(".//filter"):
-            # Only collect conditions directly under this entity/link-entity scope
-            pass
         for cond in el.findall("filter/condition") + el.findall("filter/filter/condition"):
             cname = str(cond.attrib.get("attribute") or "").strip()
             if cname:
@@ -185,10 +182,16 @@ class Dynamics365Source(BaseCrmSource):
             ver_str = f"v{ver_str}"
         return ver_str
 
-    def _api_base(self) -> str:
+    def api_base(self) -> str:
         return f"{self._environment_url()}/api/data/{self._api_version()}"
 
-    def _obtain_access_token(self, session: requests.Session) -> str:
+    def _obtain_access_token(
+        self,
+        session: requests.Session,
+        *,
+        timeout: float,
+        on_request: Callable[[], None] | None = None,
+    ) -> str:
         if self._resolved_token:
             return self._resolved_token
         masked = self.config.masked
@@ -200,9 +203,12 @@ class Dynamics365Source(BaseCrmSource):
         tenant_id = str(getattr(masked, "tenant_id", "") or "")
         client_id = str(getattr(masked, "client_id", "") or "")
         client_secret = str(getattr(masked, "client_secret", "") or "")
+        conn = self._connection_cfg()
+        configured_token_url = getattr(conn, "token_url", None) if conn else None
         token_url = (
-            getattr(masked, "token_url", None)
-            or f"https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token"
+            str(configured_token_url)
+            if configured_token_url
+            else f"https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token"
         )
         resp = session.post(
             token_url,
@@ -212,8 +218,10 @@ class Dynamics365Source(BaseCrmSource):
                 "client_secret": client_secret,
                 "scope": f"{self._environment_url()}/.default",
             },
-            timeout=self._request_timeout(),
+            timeout=timeout,
         )
+        if on_request is not None:
+            on_request()
         resp.raise_for_status()
         payload = resp.json()
         access_token = payload.get("access_token")
@@ -222,8 +230,14 @@ class Dynamics365Source(BaseCrmSource):
         self._resolved_token = str(access_token)
         return self._resolved_token
 
-    def _configure_session(self, session: requests.Session) -> None:
-        token = self._obtain_access_token(session)
+    def _configure_session(
+        self,
+        session: requests.Session,
+        *,
+        timeout: float,
+        on_request: Callable[[], None] | None = None,
+    ) -> None:
+        token = self._obtain_access_token(session, timeout=timeout, on_request=on_request)
         session.headers["Authorization"] = f"Bearer {token}"
         session.headers["Accept"] = "application/json"
         session.headers["OData-MaxVersion"] = "4.0"
@@ -246,7 +260,7 @@ class Dynamics365Source(BaseCrmSource):
     def _list_entities(self) -> list[dict[str, Any]]:
         data = self._request_json(
             "GET",
-            f"{self._api_base()}/EntityDefinitions",
+            f"{self.api_base()}/EntityDefinitions",
             params={
                 "$select": "LogicalName,EntitySetName,SchemaName,DisplayName,IsCustomEntity,PrimaryIdAttribute,ObjectTypeCode"
             },
@@ -256,40 +270,32 @@ class Dynamics365Source(BaseCrmSource):
             return []
 
         scope = self._scope_cfg()
-        include_raw = getattr(scope, "include_entities", None) if scope else None
-        include = {s.strip().lower() for s in (include_raw or []) if str(s).strip()}
-        exclude_raw = getattr(scope, "exclude_entities", None) if scope else None
-        exclude = {s.strip().lower() for s in (exclude_raw or []) if str(s).strip()}
-        include_custom = True if scope is None or getattr(scope, "include_custom_entities", None) is None else bool(scope.include_custom_entities)
-        ent_limit = getattr(scope, "entity_limit", None) if scope else None
+        include_custom = (
+            True
+            if scope is None or getattr(scope, "include_custom_entities", None) is None
+            else bool(scope.include_custom_entities)
+        )
         default_std = set(DEFAULT_STANDARD_ENTITIES)
-
-        selected: list[dict[str, Any]] = []
-        for entry in raw:
-            if not isinstance(entry, dict):
-                continue
-            logical = str(entry.get("LogicalName") or "").strip().lower()
-            entity_set = str(entry.get("EntitySetName") or "").strip()
-            if not logical or not entity_set:
-                continue
-            if logical in exclude:
-                continue
-            if include:
-                if logical not in include:
-                    continue
-            else:
-                is_custom = bool(entry.get("IsCustomEntity", False))
-                if logical not in default_std and not (include_custom and is_custom):
-                    continue
-            selected.append(entry)
-            if ent_limit and len(selected) >= int(ent_limit):
-                break
-        return selected
+        valid = [
+            e
+            for e in raw
+            if isinstance(e, dict) and str(e.get("EntitySetName") or "").strip()
+        ]
+        return select_scoped_items(
+            valid,
+            name_of=lambda e: str(e.get("LogicalName") or ""),
+            include=getattr(scope, "include_entities", None) if scope else None,
+            exclude=getattr(scope, "exclude_entities", None) if scope else None,
+            limit=getattr(scope, "entity_limit", None) if scope else None,
+            default_keep=lambda e, low: (
+                low in default_std or (include_custom and bool(e.get("IsCustomEntity", False)))
+            ),
+        )
 
     def _get_attributes(self, logical_name: str) -> list[dict[str, Any]]:
         data = self._request_json(
             "GET",
-            f"{self._api_base()}/EntityDefinitions(LogicalName='{logical_name}')/Attributes",
+            f"{self.api_base()}/EntityDefinitions(LogicalName='{logical_name}')/Attributes",
         )
         raw = data.get("value") if isinstance(data, dict) else []
         return [a for a in (raw or []) if isinstance(a, dict)]
@@ -298,7 +304,7 @@ class Dynamics365Source(BaseCrmSource):
         try:
             data = self._request_json(
                 "GET",
-                f"{self._api_base()}/EntityDefinitions(LogicalName='{logical_name}')/ManyToOneRelationships",
+                f"{self.api_base()}/EntityDefinitions(LogicalName='{logical_name}')/ManyToOneRelationships",
             )
             raw = data.get("value") if isinstance(data, dict) else []
             return [r for r in (raw or []) if isinstance(r, dict)]
@@ -308,7 +314,7 @@ class Dynamics365Source(BaseCrmSource):
 
     def _estimate_entity_count(self, entity_set_name: str) -> int | None:
         try:
-            resp = self._request("GET", f"{self._api_base()}/{entity_set_name}/$count")
+            resp = self._request("GET", f"{self.api_base()}/{entity_set_name}/$count")
             text = resp.text.strip().lstrip("\ufeff")
             return int(text)
         except Exception:
@@ -318,7 +324,7 @@ class Dynamics365Source(BaseCrmSource):
         try:
             data = self._request_json(
                 "GET",
-                f"{self._api_base()}/savedqueries",
+                f"{self.api_base()}/savedqueries",
                 params={
                     "$filter": "querytype eq 0",
                     "$select": "savedqueryid,name,returnedtypecode,fetchxml,isdefault,querytype",
@@ -637,7 +643,7 @@ class Dynamics365Source(BaseCrmSource):
     # ── Record fetching ──────────────────────────────────────────────────
 
     @staticmethod
-    def _clean_odata_row(rec: dict[str, Any]) -> dict[str, Any]:
+    def clean_record(rec: dict[str, Any]) -> dict[str, Any]:
         return {k: v for k, v in rec.items() if not k.startswith("@odata.")}
 
     def _fetch_records_page(
@@ -652,12 +658,12 @@ class Dynamics365Source(BaseCrmSource):
             entity_set = handle.parent_identifier or ""
             data = self._request_json(
                 "GET",
-                f"{self._api_base()}/{entity_set}",
+                f"{self.api_base()}/{entity_set}",
                 params={"savedQuery": handle.identifier},
                 headers={"Prefer": f"odata.maxpagesize={limit}"},
             )
             raw = data.get("value") if isinstance(data, dict) else []
-            rows = [self._clean_odata_row(r) for r in (raw or []) if isinstance(r, dict)]
+            rows = [self.clean_record(r) for r in (raw or []) if isinstance(r, dict)]
             return rows[offset : offset + limit]
 
         params: dict[str, Any] = {"$top": int(limit + offset)}
@@ -667,11 +673,11 @@ class Dynamics365Source(BaseCrmSource):
             params["$orderby"] = f"{order_by} desc"
         data = self._request_json(
             "GET",
-            f"{self._api_base()}/{handle.identifier}",
+            f"{self.api_base()}/{handle.identifier}",
             params=params,
         )
         raw = data.get("value") if isinstance(data, dict) else []
-        rows = [self._clean_odata_row(r) for r in (raw or []) if isinstance(r, dict)]
+        rows = [self.clean_record(r) for r in (raw or []) if isinstance(r, dict)]
         return rows[offset : offset + limit] if offset > 0 else rows[:limit]
 
     def _iter_all_records(
@@ -682,17 +688,17 @@ class Dynamics365Source(BaseCrmSource):
     ) -> Iterator[list[dict[str, Any]]]:
         headers = {"Prefer": f"odata.maxpagesize={page_size}"}
         if handle.kind == "view":
-            url: str | None = f"{self._api_base()}/{handle.parent_identifier}"
+            url: str | None = f"{self.api_base()}/{handle.parent_identifier}"
             params: dict[str, Any] | None = {"savedQuery": handle.identifier}
         else:
-            url = f"{self._api_base()}/{handle.identifier}"
+            url = f"{self.api_base()}/{handle.identifier}"
             params = {"$select": ",".join(handle.columns)} if handle.columns else None
 
         while url:
             data = self._request_json("GET", url, params=params, headers=headers)
             params = None  # @odata.nextLink carries all query parameters
             raw = data.get("value") if isinstance(data, dict) else []
-            rows = [self._clean_odata_row(r) for r in (raw or []) if isinstance(r, dict)]
+            rows = [self.clean_record(r) for r in (raw or []) if isinstance(r, dict)]
             if rows:
                 yield rows
             next_link = data.get("@odata.nextLink") if isinstance(data, dict) else None
@@ -706,7 +712,7 @@ class Dynamics365Source(BaseCrmSource):
             "source_type": self.recipe.get("type"),
         }
         try:
-            who = self._request_json("GET", f"{self._api_base()}/WhoAmI")
+            who = self._request_json("GET", f"{self.api_base()}/WhoAmI")
             org_id = who.get("OrganizationId", "unknown") if isinstance(who, dict) else "unknown"
             result["status"] = "SUCCESS"
             result["message"] = f"Successfully connected to Dynamics 365 / Dataverse (OrganizationId={org_id})."

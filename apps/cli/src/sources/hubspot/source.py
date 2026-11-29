@@ -20,7 +20,7 @@ Uses HubSpot CRM v3/v4 REST APIs via ``requests`` (no extra driver needed):
 from __future__ import annotations
 
 import logging
-from collections.abc import AsyncGenerator, Iterator
+from collections.abc import AsyncGenerator, Callable, Iterator
 from datetime import UTC, datetime
 from typing import Any
 
@@ -40,7 +40,7 @@ from ...models.generated_input import HubSpotInput
 from ...models.generated_single_asset_scan_results import AssetType as OutputAssetType
 from ...models.generated_single_asset_scan_results import SingleAssetScanResults
 from ...utils.urn import Urn
-from ..crm_base import BaseCrmSource, CrmAssetHandle, normalize_host
+from ..crm_base import BaseCrmSource, CrmAssetHandle, normalize_host, select_scoped_items
 
 logger = logging.getLogger(__name__)
 
@@ -130,20 +130,24 @@ class HubSpotSource(BaseCrmSource):
         super().__init__(recipe, source_id, runner_id)
         self.config = HubSpotInput.model_validate(recipe)
         self._resolved_token: str | None = None
-        self._resolved_portal_id: str | None = (
-            str(self.config.required.portal_id).strip()
-            if getattr(self.config.required, "portal_id", None)
-            else None
-        )
+        conn = self._connection_cfg()
+        pinned_portal = getattr(conn, "portal_id", None) if conn else None
+        self._resolved_portal_id: str | None = str(pinned_portal).strip() if pinned_portal else None
 
     # ── Endpoint & auth helpers ──────────────────────────────────────────
 
-    def _base_url(self) -> str:
+    def base_url(self) -> str:
         conn = self._connection_cfg()
         url = getattr(conn, "base_url", None) if conn else None
         return str(url or "https://api.hubapi.com").rstrip("/")
 
-    def _obtain_access_token(self, session: requests.Session) -> str:
+    def _obtain_access_token(
+        self,
+        session: requests.Session,
+        *,
+        timeout: float,
+        on_request: Callable[[], None] | None = None,
+    ) -> str:
         if self._resolved_token:
             return self._resolved_token
         masked = self.config.masked
@@ -153,15 +157,17 @@ class HubSpotSource(BaseCrmSource):
             return self._resolved_token
 
         resp = session.post(
-            f"{self._base_url()}/oauth/v1/token",
+            f"{self.base_url()}/oauth/v1/token",
             data={
                 "grant_type": "refresh_token",
                 "client_id": str(getattr(masked, "client_id", "") or ""),
                 "client_secret": str(getattr(masked, "client_secret", "") or ""),
                 "refresh_token": str(getattr(masked, "refresh_token", "") or ""),
             },
-            timeout=self._request_timeout(),
+            timeout=timeout,
         )
+        if on_request is not None:
+            on_request()
         resp.raise_for_status()
         payload = resp.json()
         access_token = payload.get("access_token")
@@ -170,8 +176,14 @@ class HubSpotSource(BaseCrmSource):
         self._resolved_token = str(access_token)
         return self._resolved_token
 
-    def _configure_session(self, session: requests.Session) -> None:
-        token = self._obtain_access_token(session)
+    def _configure_session(
+        self,
+        session: requests.Session,
+        *,
+        timeout: float,
+        on_request: Callable[[], None] | None = None,
+    ) -> None:
+        token = self._obtain_access_token(session, timeout=timeout, on_request=on_request)
         session.headers["Authorization"] = f"Bearer {token}"
         session.headers["Accept"] = "application/json"
 
@@ -179,14 +191,14 @@ class HubSpotSource(BaseCrmSource):
         if self._resolved_portal_id:
             return self._resolved_portal_id
         try:
-            info = self._request_json("GET", f"{self._base_url()}/account-info/v3/details")
+            info = self._request_json("GET", f"{self.base_url()}/account-info/v3/details")
             pid = info.get("portalId") if isinstance(info, dict) else None
             if pid is not None:
                 self._resolved_portal_id = str(pid)
                 return self._resolved_portal_id
         except Exception as exc:
             logger.debug("Could not fetch HubSpot portalId from /account-info/v3/details: %s", exc)
-        self._resolved_portal_id = normalize_host(self._base_url())
+        self._resolved_portal_id = normalize_host(self.base_url())
         return self._resolved_portal_id
 
     def _object_urn(self, object_name: str) -> str:
@@ -199,12 +211,11 @@ class HubSpotSource(BaseCrmSource):
 
     def _discover_objects(self) -> list[dict[str, Any]]:
         scope = self._scope_cfg()
-        include_raw = getattr(scope, "include_objects", None) if scope else None
-        include = {s.strip().lower() for s in (include_raw or []) if str(s).strip()}
-        exclude_raw = getattr(scope, "exclude_objects", None) if scope else None
-        exclude = {s.strip().lower() for s in (exclude_raw or []) if str(s).strip()}
-        include_custom = True if scope is None or getattr(scope, "include_custom_objects", None) is None else bool(scope.include_custom_objects)
-        obj_limit = getattr(scope, "object_limit", None) if scope else None
+        include_custom = (
+            True
+            if scope is None or getattr(scope, "include_custom_objects", None) is None
+            else bool(scope.include_custom_objects)
+        )
 
         candidates: list[dict[str, Any]] = [
             {
@@ -219,7 +230,7 @@ class HubSpotSource(BaseCrmSource):
 
         if include_custom:
             try:
-                data = self._request_json("GET", f"{self._base_url()}/crm/v3/schemas")
+                data = self._request_json("GET", f"{self.base_url()}/crm/v3/schemas")
                 results = data.get("results") if isinstance(data, dict) else []
                 for schema in results or []:
                     if not isinstance(schema, dict):
@@ -242,20 +253,16 @@ class HubSpotSource(BaseCrmSource):
             except Exception as exc:
                 logger.debug("Could not fetch HubSpot custom schemas: %s", exc)
 
-        selected: list[dict[str, Any]] = []
-        for obj in candidates:
-            lower = obj["name"].lower()
-            if lower in exclude:
-                continue
-            if include and lower not in include:
-                continue
-            selected.append(obj)
-            if obj_limit and len(selected) >= int(obj_limit):
-                break
-        return selected
+        return select_scoped_items(
+            candidates,
+            name_of=lambda obj: str(obj.get("name") or ""),
+            include=getattr(scope, "include_objects", None) if scope else None,
+            exclude=getattr(scope, "exclude_objects", None) if scope else None,
+            limit=getattr(scope, "object_limit", None) if scope else None,
+        )
 
     def _get_properties(self, object_name: str) -> list[dict[str, Any]]:
-        data = self._request_json("GET", f"{self._base_url()}/crm/v3/properties/{object_name}")
+        data = self._request_json("GET", f"{self.base_url()}/crm/v3/properties/{object_name}")
         results = data.get("results") if isinstance(data, dict) else []
         return [p for p in (results or []) if isinstance(p, dict)]
 
@@ -263,7 +270,7 @@ class HubSpotSource(BaseCrmSource):
         try:
             data = self._request_json(
                 "POST",
-                f"{self._base_url()}/crm/v3/objects/{object_name}/search",
+                f"{self.base_url()}/crm/v3/objects/{object_name}/search",
                 json_body={"limit": 1, "properties": []},
             )
             total = data.get("total") if isinstance(data, dict) else None
@@ -275,7 +282,7 @@ class HubSpotSource(BaseCrmSource):
         try:
             data = self._request_json(
                 "POST",
-                f"{self._base_url()}/crm/v3/lists/search",
+                f"{self.base_url()}/crm/v3/lists/search",
                 json_body={"count": 250, "offset": 0},
             )
             lists = data.get("lists") if isinstance(data, dict) else None
@@ -284,7 +291,7 @@ class HubSpotSource(BaseCrmSource):
         except Exception:
             pass
         try:
-            data = self._request_json("GET", f"{self._base_url()}/crm/v3/lists")
+            data = self._request_json("GET", f"{self.base_url()}/crm/v3/lists")
             lists = data.get("lists") if isinstance(data, dict) else None
             if isinstance(lists, list):
                 return [item for item in lists if isinstance(item, dict)]
@@ -481,7 +488,7 @@ class HubSpotSource(BaseCrmSource):
                 try:
                     data = self._request_json(
                         "GET",
-                        f"{self._base_url()}/crm/v4/associations/{src_obj}/{dst_obj}/labels",
+                        f"{self.base_url()}/crm/v4/associations/{src_obj}/{dst_obj}/labels",
                     )
                     labels = data.get("results") if isinstance(data, dict) else []
                     if labels:
@@ -600,7 +607,7 @@ class HubSpotSource(BaseCrmSource):
             return []
         data = self._request_json(
             "POST",
-            f"{self._base_url()}/crm/v3/objects/{object_name}/batch/read",
+            f"{self.base_url()}/crm/v3/objects/{object_name}/batch/read",
             json_body={
                 "properties": properties,
                 "inputs": [{"id": str(i)} for i in ids],
@@ -621,7 +628,7 @@ class HubSpotSource(BaseCrmSource):
             params["after"] = after
         data = self._request_json(
             "GET",
-            f"{self._base_url()}/crm/v3/lists/{handle.identifier}/memberships",
+            f"{self.base_url()}/crm/v3/lists/{handle.identifier}/memberships",
             params=params,
         )
         results = data.get("results") if isinstance(data, dict) else []
@@ -656,7 +663,7 @@ class HubSpotSource(BaseCrmSource):
             try:
                 data = self._request_json(
                     "POST",
-                    f"{self._base_url()}/crm/v3/objects/{handle.identifier}/search",
+                    f"{self.base_url()}/crm/v3/objects/{handle.identifier}/search",
                     json_body={
                         "limit": min(limit, 100),
                         "after": str(offset) if offset > 0 else "0",
@@ -676,7 +683,7 @@ class HubSpotSource(BaseCrmSource):
             params["after"] = str(offset)
         data = self._request_json(
             "GET",
-            f"{self._base_url()}/crm/v3/objects/{handle.identifier}",
+            f"{self.base_url()}/crm/v3/objects/{handle.identifier}",
             params=params,
         )
         results = data.get("results") if isinstance(data, dict) else []
@@ -708,7 +715,7 @@ class HubSpotSource(BaseCrmSource):
                 params["after"] = after
             data = self._request_json(
                 "GET",
-                f"{self._base_url()}/crm/v3/objects/{handle.identifier}",
+                f"{self.base_url()}/crm/v3/objects/{handle.identifier}",
                 params=params,
             )
             results = data.get("results") if isinstance(data, dict) else []
@@ -732,7 +739,7 @@ class HubSpotSource(BaseCrmSource):
             "source_type": self.recipe.get("type"),
         }
         try:
-            info = self._request_json("GET", f"{self._base_url()}/account-info/v3/details")
+            info = self._request_json("GET", f"{self.base_url()}/account-info/v3/details")
             pid = info.get("portalId", "unknown") if isinstance(info, dict) else "unknown"
             result["status"] = "SUCCESS"
             result["message"] = f"Successfully connected to HubSpot (portalId={pid})."

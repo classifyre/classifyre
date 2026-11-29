@@ -285,9 +285,9 @@ export function QueryNote({
       {support === "database" && <p>Every scanned table and view.</p>}
       {support === "connector" && (
         <p>
-          Every scanned object, list, saved view, or report is read live through
-          the source&apos;s API as an Arrow stream with column projection, safe
-          predicate pushdown, and automatic column masking.
+          Every scanned table from this source is read live through its API as
+          an Arrow stream with column projection, safe predicate pushdown, and
+          automatic column masking.
         </p>
       )}
       {support === "catalog" && (

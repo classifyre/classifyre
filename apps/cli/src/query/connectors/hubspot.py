@@ -2,9 +2,10 @@
 
 * ``<source>.objects.<object>``:
   - Uses ``POST /crm/v3/objects/<object>/search`` with projection and filter
-    pushdown when DuckDB pushes filter predicates (automatically falling back
-    to the uncapped list endpoint if Search reports ``total >= 10,000`` so rows
-    are never silently truncated).
+    pushdown when DuckDB pushes filter predicates (withholding ``!=`` on text
+    because HubSpot Search compares text case-insensitively, and falling back
+    to the uncapped list endpoint if Search returns HTTP 400/404 or
+    ``total >= 10,000`` so rows are never silently truncated).
   - Uses ``GET /crm/v3/objects/<object>`` with cursor pagination and column
     projection when scanning unfiltered.
 * ``<source>.lists.<list>``: reads member IDs via
@@ -18,11 +19,10 @@ import datetime as dt
 from collections.abc import Iterator
 from typing import Any
 
-import requests
-
 from ..predicate import Predicate
-from .arrow import ArrowConnector, ConnectorError, ScanRequest
+from .arrow import ConnectorError, ScanRequest
 from .base import TableLocation
+from .crm_base import HttpCrmConnector
 from .crm_types import coerce_rows
 
 PAGE_SIZE = 100
@@ -60,7 +60,11 @@ def build_hubspot_filters(
     predicates: tuple[Predicate, ...],
     types: dict[str, str],
 ) -> tuple[list[dict[str, Any]], list[Predicate]]:
-    """Build HubSpot Search API ``filters`` from DuckDB-pushed predicates."""
+    """Build HubSpot Search API ``filters`` from DuckDB-pushed predicates.
+
+    ``!=`` on text is withheld: HubSpot Search matches strings case-insensitively,
+    so ``NEQ 'drama'`` would drop ``'Drama'`` rows that SQL keeps.
+    """
     filters: list[dict[str, Any]] = []
     sent: list[Predicate] = []
     for pred in predicates:
@@ -80,6 +84,8 @@ def build_hubspot_filters(
             )
             sent.append(pred)
             continue
+        if pred.op == "!=" and isinstance(pred.value, str):
+            continue
         hs_op = _HS_OPS.get(pred.op)
         if not hs_op:
             continue
@@ -91,30 +97,15 @@ def build_hubspot_filters(
     return filters, sent
 
 
-class HubSpotConnector(ArrowConnector):
+class HubSpotConnector(HttpCrmConnector):
     product = "HubSpot"
-
-    def label(self) -> str | None:
-        from urllib.parse import urlsplit
-
-        base = self.source.connection_option("base_url") or "https://api.hubapi.com"
-        parts = urlsplit(str(base))
-        if not parts.hostname:
-            return None
-        port = f":{parts.port}" if parts.port else ""
-        return f"{parts.scheme}://{parts.hostname}{port}/"
+    default_base_url = "https://api.hubapi.com"
 
     def scan(self, location: TableLocation, request: ScanRequest) -> Iterator[Any]:
         kind, target = self.require(location, "schema", "table")
         client = self.source.instance()
-        try:
-            session = client._get_session()
-        except requests.exceptions.RequestException:
-            raise ConnectorError(f"{self.where()} could not authenticate.") from None
-        except Exception:
-            raise ConnectorError(f"{self.where()} refused the source's credentials.") from None
+        session, timeout = self.open_session(client, request)
 
-        timeout = float(client._request_timeout())
         recorded = [name for name, _ in location.columns]
         selected = (
             [c for c in request.columns if c in recorded]
@@ -125,7 +116,16 @@ class HubSpotConnector(ArrowConnector):
 
         if kind == "lists":
             parent_obj = location.database or "contacts"
-            yield from self._scan_list(client, session, target, parent_obj, props, location, request, timeout)
+            yield from self._scan_list(
+                client,
+                session,
+                list_id=target,
+                parent_obj=parent_obj,
+                props=props,
+                location=location,
+                request=request,
+                timeout=timeout,
+            )
             return
         if kind != "objects":
             raise ConnectorError(f"HubSpot has no {kind} tables.")
@@ -135,17 +135,34 @@ class HubSpotConnector(ArrowConnector):
         if filters:
             # Try Search API first; if total >= 10,000, fall back to full List scan so we never drop rows.
             used_search = yield from self._try_search(
-                client, session, target, props, filters, sent, location, request, timeout
+                client,
+                session,
+                object_name=target,
+                props=props,
+                filters=filters,
+                sent=sent,
+                location=location,
+                request=request,
+                timeout=timeout,
             )
             if used_search:
                 return
 
-        yield from self._scan_object_list(client, session, target, props, location, request, timeout)
+        yield from self._scan_object_list(
+            client,
+            session,
+            object_name=target,
+            props=props,
+            location=location,
+            request=request,
+            timeout=timeout,
+        )
 
     def _try_search(
         self,
         client: Any,
         session: Any,
+        *,
         object_name: str,
         props: list[str],
         filters: list[dict[str, Any]],
@@ -154,7 +171,7 @@ class HubSpotConnector(ArrowConnector):
         request: ScanRequest,
         timeout: float,
     ) -> Iterator[Any]:
-        url = f"{client._base_url()}/crm/v3/objects/{object_name}/search"
+        url = f"{client.base_url()}/crm/v3/objects/{object_name}/search"
         after: str | None = None
         first = True
         while True:
@@ -165,10 +182,10 @@ class HubSpotConnector(ArrowConnector):
             }
             if after:
                 body["after"] = after
-            response = self._call(session, "post", url, request, timeout, json=body)
+            response = self.http_call(session, "post", url, request, timeout, json=body)
             if first and response.status_code in (400, 404):
                 return False
-            self._check(response)
+            self.check_response(response)
             data = response.json()
             if first:
                 total = data.get("total") if isinstance(data, dict) else 0
@@ -191,13 +208,14 @@ class HubSpotConnector(ArrowConnector):
         self,
         client: Any,
         session: Any,
+        *,
         object_name: str,
         props: list[str],
         location: TableLocation,
         request: ScanRequest,
         timeout: float,
     ) -> Iterator[Any]:
-        url = f"{client._base_url()}/crm/v3/objects/{object_name}"
+        url = f"{client.base_url()}/crm/v3/objects/{object_name}"
         after: str | None = None
         while True:
             params: dict[str, Any] = {"limit": PAGE_SIZE}
@@ -205,8 +223,8 @@ class HubSpotConnector(ArrowConnector):
                 params["properties"] = ",".join(props)
             if after:
                 params["after"] = after
-            response = self._call(session, "get", url, request, timeout, params=params)
-            self._check(response)
+            response = self.http_call(session, "get", url, request, timeout, params=params)
+            self.check_response(response)
             data = response.json()
             results = data.get("results") if isinstance(data, dict) else None
             if not isinstance(results, list):
@@ -223,6 +241,7 @@ class HubSpotConnector(ArrowConnector):
         self,
         client: Any,
         session: Any,
+        *,
         list_id: str,
         parent_obj: str,
         props: list[str],
@@ -235,15 +254,15 @@ class HubSpotConnector(ArrowConnector):
             params: dict[str, Any] = {"limit": PAGE_SIZE}
             if after:
                 params["after"] = after
-            mem_resp = self._call(
+            mem_resp = self.http_call(
                 session,
                 "get",
-                f"{client._base_url()}/crm/v3/lists/{list_id}/memberships",
+                f"{client.base_url()}/crm/v3/lists/{list_id}/memberships",
                 request,
                 timeout,
                 params=params,
             )
-            self._check(mem_resp)
+            self.check_response(mem_resp)
             mem_data = mem_resp.json()
             raw_ids = mem_data.get("results") if isinstance(mem_data, dict) else []
             ids = [
@@ -252,15 +271,15 @@ class HubSpotConnector(ArrowConnector):
                 if item
             ]
             if ids:
-                batch_resp = self._call(
+                batch_resp = self.http_call(
                     session,
                     "post",
-                    f"{client._base_url()}/crm/v3/objects/{parent_obj}/batch/read",
+                    f"{client.base_url()}/crm/v3/objects/{parent_obj}/batch/read",
                     request,
                     timeout,
                     json={"properties": props, "inputs": [{"id": i} for i in ids]},
                 )
-                self._check(batch_resp)
+                self.check_response(batch_resp)
                 batch_data = batch_resp.json()
                 results = batch_data.get("results") if isinstance(batch_data, dict) else []
                 rows = [self._flatten(r) for r in (results or []) if isinstance(r, dict)]
@@ -276,27 +295,3 @@ class HubSpotConnector(ArrowConnector):
         from ...sources.hubspot.source import flatten_hubspot_record
 
         return flatten_hubspot_record(rec)
-
-    def _call(
-        self,
-        session: Any,
-        method: str,
-        url: str,
-        request: ScanRequest,
-        timeout: float,
-        **kwargs: Any,
-    ) -> Any:
-        try:
-            response = getattr(session, method)(url, timeout=request.timeout(timeout), **kwargs)
-        except requests.exceptions.Timeout:
-            raise ConnectorError(f"{self.where()} did not answer in time.", "timeout") from None
-        except requests.exceptions.RequestException:
-            raise ConnectorError(f"{self.where()} is unreachable.") from None
-        request.stats.requests += 1
-        return response
-
-    def _check(self, response: Any) -> None:
-        if response.status_code in (401, 403):
-            raise ConnectorError(f"{self.where()} refused the source's credentials.")
-        if response.status_code >= 400:
-            raise ConnectorError(f"{self.where()} returned HTTP {response.status_code}.")

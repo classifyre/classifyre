@@ -19,7 +19,7 @@ Uses the Attio v2 REST API via ``requests`` (no extra driver needed):
 from __future__ import annotations
 
 import logging
-from collections.abc import AsyncGenerator, Iterator
+from collections.abc import AsyncGenerator, Callable, Iterator
 from datetime import UTC, datetime
 from typing import Any
 
@@ -39,7 +39,7 @@ from ...models.generated_input import AttioInput
 from ...models.generated_single_asset_scan_results import AssetType as OutputAssetType
 from ...models.generated_single_asset_scan_results import SingleAssetScanResults
 from ...utils.urn import Urn
-from ..crm_base import BaseCrmSource, CrmAssetHandle, normalize_host
+from ..crm_base import BaseCrmSource, CrmAssetHandle, normalize_host, select_scoped_items
 
 logger = logging.getLogger(__name__)
 
@@ -151,21 +151,25 @@ class AttioSource(BaseCrmSource):
     ) -> None:
         super().__init__(recipe, source_id, runner_id)
         self.config = AttioInput.model_validate(recipe)
-        self._resolved_workspace: str | None = (
-            str(self.config.required.workspace).strip()
-            if getattr(self.config.required, "workspace", None)
-            else None
-        )
-        self._multiselect_by_handle: dict[str, set[str]] = {}
+        conn = self._connection_cfg()
+        pinned_ws = getattr(conn, "workspace", None) if conn else None
+        self._resolved_workspace: str | None = str(pinned_ws).strip() if pinned_ws else None
 
     # ── Endpoint & auth helpers ──────────────────────────────────────────
 
-    def _base_url(self) -> str:
+    def base_url(self) -> str:
         conn = self._connection_cfg()
         url = getattr(conn, "base_url", None) if conn else None
         return str(url or "https://api.attio.com").rstrip("/")
 
-    def _configure_session(self, session: requests.Session) -> None:
+    def _configure_session(
+        self,
+        session: requests.Session,
+        *,
+        timeout: float,
+        on_request: Callable[[], None] | None = None,
+    ) -> None:
+        del timeout, on_request
         session.headers["Authorization"] = f"Bearer {self.config.masked.access_token}"
         session.headers["Accept"] = "application/json"
 
@@ -173,14 +177,14 @@ class AttioSource(BaseCrmSource):
         if self._resolved_workspace:
             return self._resolved_workspace
         try:
-            info = self._request_json("GET", f"{self._base_url()}/v2/self")
+            info = self._request_json("GET", f"{self.base_url()}/v2/self")
             slug = info.get("workspace_slug") or info.get("workspace_id") if isinstance(info, dict) else None
             if slug:
                 self._resolved_workspace = str(slug).strip()
                 return self._resolved_workspace
         except Exception as exc:
             logger.debug("Could not fetch Attio workspace from /v2/self: %s", exc)
-        self._resolved_workspace = normalize_host(self._base_url())
+        self._resolved_workspace = normalize_host(self.base_url())
         return self._resolved_workspace
 
     def _object_urn(self, api_slug: str) -> str:
@@ -204,43 +208,29 @@ class AttioSource(BaseCrmSource):
     # ── Discovery ────────────────────────────────────────────────────────
 
     def _list_objects(self) -> list[dict[str, Any]]:
-        data = self._request_json("GET", f"{self._base_url()}/v2/objects")
+        data = self._request_json("GET", f"{self.base_url()}/v2/objects")
         raw = data.get("data") if isinstance(data, dict) else []
         if not isinstance(raw, list):
             return []
 
         scope = self._scope_cfg()
-        include_raw = getattr(scope, "include_objects", None) if scope else None
-        include = {s.strip().lower() for s in (include_raw or []) if str(s).strip()}
-        exclude_raw = getattr(scope, "exclude_objects", None) if scope else None
-        exclude = {s.strip().lower() for s in (exclude_raw or []) if str(s).strip()}
-        obj_limit = getattr(scope, "object_limit", None) if scope else None
-
-        selected: list[dict[str, Any]] = []
-        for obj in raw:
-            if not isinstance(obj, dict):
-                continue
-            slug = str(obj.get("api_slug") or "").strip()
-            if not slug:
-                continue
-            lower = slug.lower()
-            if lower in exclude:
-                continue
-            if include and lower not in include:
-                continue
-            selected.append(obj)
-            if obj_limit and len(selected) >= int(obj_limit):
-                break
-        return selected
+        valid = [o for o in raw if isinstance(o, dict)]
+        return select_scoped_items(
+            valid,
+            name_of=lambda o: str(o.get("api_slug") or ""),
+            include=getattr(scope, "include_objects", None) if scope else None,
+            exclude=getattr(scope, "exclude_objects", None) if scope else None,
+            limit=getattr(scope, "object_limit", None) if scope else None,
+        )
 
     def _get_attributes(self, target: str, identifier: str) -> list[dict[str, Any]]:
-        data = self._request_json("GET", f"{self._base_url()}/v2/{target}/{identifier}/attributes")
+        data = self._request_json("GET", f"{self.base_url()}/v2/{target}/{identifier}/attributes")
         raw = data.get("data") if isinstance(data, dict) else []
         return [a for a in (raw or []) if isinstance(a, dict)]
 
     def _list_lists(self) -> list[dict[str, Any]]:
         try:
-            data = self._request_json("GET", f"{self._base_url()}/v2/lists")
+            data = self._request_json("GET", f"{self.base_url()}/v2/lists")
             raw = data.get("data") if isinstance(data, dict) else []
             return [lst for lst in (raw or []) if isinstance(lst, dict)]
         except Exception as exc:
@@ -339,7 +329,6 @@ class AttioSource(BaseCrmSource):
 
             asset_hash = self.generate_hash_id(f"object:{slug}")
             scanned_objects[slug.lower()] = asset_hash
-            self._multiselect_by_handle[asset_hash] = multiselect
             obj_attrs_cache.append((slug, raw_attrs, asset_hash))
 
             is_standard = slug.lower() in {"companies", "people", "deals", "users", "workspaces"}
@@ -367,6 +356,7 @@ class AttioSource(BaseCrmSource):
                 columns=tuple(c["name"] for c in columns),
                 primary_key="record_id",
                 default_order_column="created_at",
+                multiselect_columns=frozenset(multiselect),
             )
 
             batch.append(
@@ -437,7 +427,6 @@ class AttioSource(BaseCrmSource):
                         multiselect.add(aslug)
 
                 list_hash = self.generate_hash_id(f"list:{api_slug}")
-                self._multiselect_by_handle[list_hash] = multiselect
                 meta = {
                     "list_id": list_id,
                     "list_name": list_name,
@@ -454,6 +443,7 @@ class AttioSource(BaseCrmSource):
                     primary_key="entry_id",
                     parent_identifier=parent_obj,
                     default_order_column="created_at",
+                    multiselect_columns=frozenset(multiselect),
                 )
 
                 self.add_edge(
@@ -500,16 +490,10 @@ class AttioSource(BaseCrmSource):
 
     # ── Record fetching ──────────────────────────────────────────────────
 
-    def _multiselect_for(self, handle: CrmAssetHandle) -> set[str]:
-        for h_hash, h in self._handles.items():
-            if h is handle:
-                return self._multiselect_by_handle.get(h_hash, set())
-        return set()
-
     def _query_url(self, handle: CrmAssetHandle) -> str:
         if handle.kind == "list":
-            return f"{self._base_url()}/v2/lists/{handle.identifier}/entries/query"
-        return f"{self._base_url()}/v2/objects/{handle.identifier}/records/query"
+            return f"{self.base_url()}/v2/lists/{handle.identifier}/entries/query"
+        return f"{self.base_url()}/v2/objects/{handle.identifier}/records/query"
 
     def _fetch_records_page(
         self,
@@ -524,7 +508,7 @@ class AttioSource(BaseCrmSource):
             body["sorts"] = [{"direction": "desc", "attribute": order_by}]
         data = self._request_json("POST", self._query_url(handle), json_body=body)
         raw = data.get("data") if isinstance(data, dict) else []
-        multi = self._multiselect_for(handle)
+        multi = set(handle.multiselect_columns)
         if handle.kind == "list":
             return [flatten_attio_entry(e, multi) for e in (raw or []) if isinstance(e, dict)]
         return [flatten_attio_record(r, multi) for r in (raw or []) if isinstance(r, dict)]
@@ -553,7 +537,7 @@ class AttioSource(BaseCrmSource):
             "source_type": self.recipe.get("type"),
         }
         try:
-            info = self._request_json("GET", f"{self._base_url()}/v2/self")
+            info = self._request_json("GET", f"{self.base_url()}/v2/self")
             ws = (info.get("workspace_slug") or info.get("workspace_name") or "unknown") if isinstance(info, dict) else "unknown"
             result["status"] = "SUCCESS"
             result["message"] = f"Successfully connected to Attio (workspace={ws})."

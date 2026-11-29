@@ -1389,9 +1389,9 @@
         },
         "required": {
           "title": "Required",
-          "summary": "No connection fields are strictly required; portal_id is auto-discovered if omitted.",
+          "summary": "HubSpot has no required connection fields; credentials live in the masked section.",
           "suggestions": [
-            "Leave portal_id blank unless you want to pin it explicitly before the first connection."
+            "Leave required empty ({}); optionally pin optional.connection.portal_id if you want to set it before the first run."
           ]
         },
         "masked": {
@@ -1467,9 +1467,9 @@
         },
         "required": {
           "title": "Required",
-          "summary": "No required fields; workspace slug is auto-discovered from /v2/self if omitted.",
+          "summary": "Attio has no required connection fields; credentials live in the masked section.",
           "suggestions": [
-            "Set workspace only if you want to pin the slug ahead of time."
+            "Leave required empty ({}); optionally set optional.connection.workspace to pin the slug ahead of time."
           ]
         },
         "masked": {

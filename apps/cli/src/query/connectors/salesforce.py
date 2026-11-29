@@ -1,8 +1,10 @@
 """Salesforce SObjects and Analytics Reports, read live via REST/SOQL.
 
 * ``<source>.objects.<sobject>``: live SOQL via ``/services/data/<ver>/query``
-  with column projection pushdown, safe ``WHERE`` predicate pushdown, and
-  ``nextRecordsUrl`` streaming pagination.
+  with column projection pushdown, safe ``WHERE`` predicate pushdown (skipping
+  ``!=`` on text because SOQL string equality is case-insensitive, and falling
+  back to an unfiltered scan if Salesforce returns HTTP 400 on a non-filterable
+  field), and ``nextRecordsUrl`` streaming pagination.
 * ``<source>.reports.<report>``: live Salesforce Analytics Reports API
   (``/analytics/reports/<id>?includeDetails=true``).
 """
@@ -14,11 +16,10 @@ import re
 from collections.abc import Iterator
 from typing import Any
 
-import requests
-
 from ..predicate import Predicate
-from .arrow import ArrowConnector, ConnectorError, ScanRequest
+from .arrow import ConnectorError, ScanRequest
 from .base import TableLocation
+from .crm_base import HttpCrmConnector
 from .crm_types import coerce_rows
 
 _SOQL_IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -49,7 +50,11 @@ def build_soql_where(
     predicates: tuple[Predicate, ...],
     types: dict[str, str],
 ) -> tuple[str | None, list[Predicate]]:
-    """Build a safe SOQL ``WHERE`` clause from DuckDB-pushed predicates."""
+    """Build a safe SOQL ``WHERE`` clause from DuckDB-pushed predicates.
+
+    ``!=`` on text is withheld: SOQL string comparison is case-insensitive, so
+    ``Name != 'drama'`` would drop ``'Drama'`` rows that SQL keeps.
+    """
     parts: list[str] = []
     sent: list[Predicate] = []
     for pred in predicates:
@@ -64,6 +69,8 @@ def build_soql_where(
             parts.append(f"{col} IN ({', '.join(lit for lit in lits if lit is not None)})")
             sent.append(pred)
             continue
+        if pred.op == "!=" and isinstance(pred.value, str):
+            continue
         soql_op = _SOQL_OPS.get(pred.op)
         if not soql_op:
             continue
@@ -75,23 +82,24 @@ def build_soql_where(
     return " AND ".join(parts) or None, sent
 
 
-class SalesforceConnector(ArrowConnector):
+class SalesforceConnector(HttpCrmConnector):
     product = "Salesforce"
     url_field = "instance_url"
 
     def scan(self, location: TableLocation, request: ScanRequest) -> Iterator[Any]:
         kind, target = self.require(location, "schema", "table")
         client = self.source.instance()
-        try:
-            session = client._get_session()
-        except requests.exceptions.RequestException:
-            raise ConnectorError(f"{self.where()} could not authenticate.") from None
-        except Exception:
-            raise ConnectorError(f"{self.where()} refused the source's credentials.") from None
+        session, timeout = self.open_session(client, request)
 
-        timeout = float(client._request_timeout())
         if kind == "reports":
-            yield from self._scan_report(client, session, target, location, request, timeout)
+            yield from self._scan_report(
+                client,
+                session,
+                report_id=target,
+                location=location,
+                request=request,
+                timeout=timeout,
+            )
             return
         if kind != "objects":
             raise ConnectorError(f"Salesforce has no {kind} tables.")
@@ -107,27 +115,30 @@ class SalesforceConnector(ArrowConnector):
             cols = ["Id"]
 
         where_clause, sent = build_soql_where(request.predicates, types)
-        soql = f"SELECT {', '.join(cols)} FROM {target}"
-        if where_clause:
-            soql += f" WHERE {where_clause}"
-
+        base_soql = f"SELECT {', '.join(cols)} FROM {target}"
         headers = {"Sforce-Query-Options": f"batchSize={_SOQL_BATCH_SIZE}"}
-        url: str | None = f"{client._api_base()}/query"
-        params: dict[str, Any] | None = {"q": soql}
-        first = True
+        query_url = f"{client.api_base()}/query"
 
-        while url:
-            response = self._call(session, url, request, timeout, params=params, headers=headers)
-            params = None
-            if first and response.status_code < 400:
-                request.sent(sent)
-                first = False
-            self._check(response)
+        soql = f"{base_soql} WHERE {where_clause}" if where_clause else base_soql
+        response = self.http_call(session, "get", query_url, request, timeout, params={"q": soql}, headers=headers)
+        if where_clause and response.status_code == 400:
+            # Non-filterable Salesforce field (e.g. textarea/long text): fall back to unfiltered scan.
+            where_clause = None
+            sent = []
+            response = self.http_call(
+                session, "get", query_url, request, timeout, params={"q": base_soql}, headers=headers
+            )
+
+        self.check_response(response)
+        if sent:
+            request.sent(sent)
+
+        while True:
             data = response.json()
             raw = data.get("records") if isinstance(data, dict) else None
             if not isinstance(raw, list):
                 raise ConnectorError(f"{self.where()} sent records in an unknown form.")
-            cleaned = [client._clean_soql_record(r) for r in raw if isinstance(r, dict)]
+            cleaned = [client.clean_record(r) for r in raw if isinstance(r, dict)]
             if cleaned:
                 yield coerce_rows(cleaned, location.columns)
             next_url = data.get("nextRecordsUrl") if isinstance(data, dict) else None
@@ -136,13 +147,16 @@ class SalesforceConnector(ArrowConnector):
             url = (
                 str(next_url)
                 if str(next_url).startswith("http")
-                else f"{client._instance_url()}{next_url}"
+                else f"{client.instance_url()}{next_url}"
             )
+            response = self.http_call(session, "get", url, request, timeout, headers=headers)
+            self.check_response(response)
 
     def _scan_report(
         self,
         client: Any,
         session: Any,
+        *,
         report_id: str,
         location: TableLocation,
         request: ScanRequest,
@@ -150,32 +164,9 @@ class SalesforceConnector(ArrowConnector):
     ) -> Iterator[Any]:
         from ...sources.salesforce.source import parse_report_rows
 
-        url = f"{client._api_base()}/analytics/reports/{report_id}"
-        response = self._call(session, url, request, timeout, params={"includeDetails": "true"})
-        self._check(response)
+        url = f"{client.api_base()}/analytics/reports/{report_id}"
+        response = self.http_call(session, "get", url, request, timeout, params={"includeDetails": "true"})
+        self.check_response(response)
         _, rows = parse_report_rows(response.json())
         if rows:
             yield coerce_rows(rows, location.columns)
-
-    def _call(
-        self,
-        session: Any,
-        url: str,
-        request: ScanRequest,
-        timeout: float,
-        **kwargs: Any,
-    ) -> Any:
-        try:
-            response = session.get(url, timeout=request.timeout(timeout), **kwargs)
-        except requests.exceptions.Timeout:
-            raise ConnectorError(f"{self.where()} did not answer in time.", "timeout") from None
-        except requests.exceptions.RequestException:
-            raise ConnectorError(f"{self.where()} is unreachable.") from None
-        request.stats.requests += 1
-        return response
-
-    def _check(self, response: Any) -> None:
-        if response.status_code in (401, 403):
-            raise ConnectorError(f"{self.where()} refused the source's credentials.")
-        if response.status_code >= 400:
-            raise ConnectorError(f"{self.where()} returned HTTP {response.status_code}.")

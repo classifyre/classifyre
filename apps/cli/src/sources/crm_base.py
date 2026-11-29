@@ -15,7 +15,9 @@ are implemented once here:
   so successive runs advance incrementally through each CRM object/list/view.
 * ``RANDOM`` picks a bounded random slice or offset where supported.
 * ``LATEST`` requests records ordered descending by ``sampling.order_by_column``
-  (or the CRM object's default modified/created timestamp field).
+  (or the CRM object's default modified/created timestamp field); when no
+  ordering column can be resolved and ``sampling.fallback_to_random`` is true,
+  it falls back to ``RANDOM``.
 * ``ALL`` streams the full table in ``sampling.rows_per_page`` batches through
   ``fetch_content_pages`` (never loading all rows into memory at once).
 """
@@ -27,7 +29,7 @@ import logging
 import random
 import time
 from abc import abstractmethod
-from collections.abc import AsyncGenerator, Iterator
+from collections.abc import AsyncGenerator, Callable, Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
@@ -58,6 +60,7 @@ class CrmAssetHandle:
     parent_identifier: str | None = None
     default_order_column: str | None = None
     row_count: int | None = None
+    multiselect_columns: frozenset[str] = frozenset()
 
 
 def serialize_crm_cell(value: Any) -> str:
@@ -81,6 +84,39 @@ def normalize_host(url: str) -> str:
         return host
     cleaned = str(url or "").strip().lower().rstrip("/")
     return cleaned.split("/")[0] if cleaned else "unknown"
+
+
+def select_scoped_items[T](
+    items: Iterable[T],
+    *,
+    name_of: Callable[[T], str],
+    include: Iterable[str] | None = None,
+    exclude: Iterable[str] | None = None,
+    limit: int | None = None,
+    default_keep: Callable[[T, str], bool] | None = None,
+) -> list[T]:
+    """Filter discovered CRM items by case-insensitive allow-list, exclude-list, and limit."""
+    inc = {str(s).strip().lower() for s in (include or ()) if str(s).strip()}
+    exc = {str(s).strip().lower() for s in (exclude or ()) if str(s).strip()}
+    cap = int(limit) if limit else None
+
+    selected: list[T] = []
+    for item in items:
+        raw_name = name_of(item).strip()
+        if not raw_name:
+            continue
+        lower = raw_name.lower()
+        if lower in exc:
+            continue
+        if inc:
+            if lower not in inc:
+                continue
+        elif default_keep is not None and not default_keep(item, lower):
+            continue
+        selected.append(item)
+        if cap is not None and len(selected) >= cap:
+            break
+    return selected
 
 
 class BaseCrmSource(BaseSource):
@@ -116,7 +152,8 @@ class BaseCrmSource(BaseSource):
     def _sampling_cfg(self) -> Any:
         return self.config.sampling  # type: ignore[attr-defined]
 
-    def _request_timeout(self) -> float:
+    def request_timeout(self) -> float:
+        """Configured per-request HTTP timeout in seconds."""
         conn = self._connection_cfg()
         val = getattr(conn, "request_timeout_seconds", None) if conn else None
         return float(val) if val else self.DEFAULT_TIMEOUT_SECONDS
@@ -128,6 +165,10 @@ class BaseCrmSource(BaseSource):
 
     def _include_column_names(self) -> bool:
         val = getattr(self._sampling_cfg(), "include_column_names", None)
+        return True if val is None else bool(val)
+
+    def _fallback_to_random(self) -> bool:
+        val = getattr(self._sampling_cfg(), "fallback_to_random", None)
         return True if val is None else bool(val)
 
     def _order_by_column(self, handle: CrmAssetHandle) -> str | None:
@@ -142,16 +183,32 @@ class BaseCrmSource(BaseSource):
 
     # ── HTTP transport with safe retry ───────────────────────────────────
 
-    def _get_session(self) -> requests.Session:
+    def open_session(
+        self,
+        *,
+        timeout: float | None = None,
+        on_request: Callable[[], None] | None = None,
+    ) -> requests.Session:
+        """Return an authenticated ``requests.Session``, honoring ``timeout`` for OAuth token calls."""
         if self._http_session is None:
             session = requests.Session()
             session.verify = self._verify_ssl()
-            self._configure_session(session)
+            self._configure_session(
+                session,
+                timeout=timeout if timeout is not None else self.request_timeout(),
+                on_request=on_request,
+            )
             self._http_session = session
         return self._http_session
 
     @abstractmethod
-    def _configure_session(self, session: requests.Session) -> None:
+    def _configure_session(
+        self,
+        session: requests.Session,
+        *,
+        timeout: float,
+        on_request: Callable[[], None] | None = None,
+    ) -> None:
         """Attach authentication headers / default headers to ``session``."""
 
     def _request(
@@ -166,8 +223,8 @@ class BaseCrmSource(BaseSource):
         timeout: float | None = None,
         session: requests.Session | None = None,
     ) -> requests.Response:
-        sess = session or self._get_session()
-        req_timeout = timeout if timeout is not None else self._request_timeout()
+        req_timeout = timeout if timeout is not None else self.request_timeout()
+        sess = session or self.open_session(timeout=req_timeout)
         last_response: requests.Response | None = None
         for attempt in range(_MAX_RETRIES + 1):
             response = sess.request(
@@ -184,7 +241,11 @@ class BaseCrmSource(BaseSource):
                 response.raise_for_status()
                 return response
             retry_after = response.headers.get("Retry-After")
-            delay = min(float(retry_after), 10.0) if retry_after and retry_after.isdigit() else (0.5 * (2**attempt))
+            delay = (
+                min(float(retry_after), 10.0)
+                if retry_after and retry_after.isdigit()
+                else (0.5 * (2**attempt))
+            )
             time.sleep(delay)
         assert last_response is not None
         last_response.raise_for_status()
@@ -238,6 +299,13 @@ class BaseCrmSource(BaseSource):
 
     # ── Sampling & formatting ────────────────────────────────────────────
 
+    def _random_slice(self, handle: CrmAssetHandle, max_rows: int) -> tuple[list[dict[str, Any]], int]:
+        total = handle.row_count or 0
+        max_offset = max(0, total - max_rows)
+        random_offset = random.randint(0, max_offset) if max_offset > 0 else 0
+        rows = self._fetch_records_page(handle, limit=max_rows, offset=random_offset)
+        return rows, random_offset
+
     def _sample_records(self, handle: CrmAssetHandle, max_rows: int) -> tuple[list[dict[str, Any]], int]:
         """Fetch one sample slice according to ``self.config.sampling.strategy``.
 
@@ -253,14 +321,12 @@ class BaseCrmSource(BaseSource):
             return rows, offset
 
         if strategy == SamplingStrategy.RANDOM:
-            total = handle.row_count or 0
-            max_offset = max(0, total - max_rows)
-            random_offset = random.randint(0, max_offset) if max_offset > 0 else 0
-            rows = self._fetch_records_page(handle, limit=max_rows, offset=random_offset)
-            return rows, random_offset
+            return self._random_slice(handle, max_rows)
 
         if strategy == SamplingStrategy.LATEST:
             order_col = self._order_by_column(handle)
+            if order_col is None and self._fallback_to_random():
+                return self._random_slice(handle, max_rows)
             rows = self._fetch_records_page(handle, limit=max_rows, offset=0, order_by=order_col)
             return rows, 0
 

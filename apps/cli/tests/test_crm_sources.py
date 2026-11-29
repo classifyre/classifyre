@@ -15,8 +15,6 @@ import asyncio
 from typing import Any
 from unittest.mock import MagicMock
 
-import pytest
-
 from src.graph.edges import EdgeClass, FieldTransform, FlowType, Method, ReferenceType
 from src.models.generated_single_asset_scan_results import DetectionResult
 from src.sources.attio.source import AttioSource
@@ -65,7 +63,7 @@ def _salesforce_recipe(strategy: str = "AUTOMATIC", rows_per_page: int = 10, **s
         "required": {"instance_url": "https://acme.my.salesforce.com"},
         "masked": {"access_token": "sf-test-token"},
         "optional": {
-            "connection": {"api_version": "v61.0"},
+            "connection": {"api_version": "v66.0"},
             "scope": {
                 "include_objects": ["Account", "Contact"],
                 "include_reports": True,
@@ -226,21 +224,24 @@ def test_salesforce_discovery_lineage_and_urns() -> None:
     ]
     assert len(opp_rollup) == 1
     assert opp_rollup[0].relation_type == FlowType.TRANSFORM
+    assert opp_rollup[0].method == str(Method.SYSTEM_CATALOG)
     assert opp_rollup[0].field_mappings is not None
     assert opp_rollup[0].field_mappings[0]["downstream"] == "Total_Opp_Amount__c"
     assert opp_rollup[0].field_mappings[0]["type"] == str(FieldTransform.AGGREGATED)
 
-    # 3) Cross-object formula Account.Name -> Contact.Account_Name_Formula__c
+    # 3) Cross-object formula Account.Name -> Contact.Account_Name_Formula__c (regex parse => HEURISTIC)
     formula_edge = [e for e in flow_edges if e.from_hash == account.hash and e.to_hash == contact.hash]
     assert len(formula_edge) == 1
+    assert formula_edge[0].method == str(Method.HEURISTIC)
     assert formula_edge[0].field_mappings is not None
     assert formula_edge[0].field_mappings[0]["downstream"] == "Account_Name_Formula__c"
     assert formula_edge[0].field_mappings[0]["upstreams"] == ["Name"]
 
-    # 4) SObject -> Report (VIEW) with direct + filter indirect column mappings
+    # 4) SObject -> Report (VIEW) with direct + filter indirect column mappings (inferred by name => HEURISTIC)
     acc_to_rep = [e for e in flow_edges if e.from_hash == account.hash and e.to_hash == report.hash]
     assert len(acc_to_rep) == 1
     assert acc_to_rep[0].relation_type == FlowType.VIEW
+    assert acc_to_rep[0].method == str(Method.HEURISTIC)
     assert acc_to_rep[0].field_mappings is not None
     assert any(
         m["downstream"] == "Account.Name" and m["upstreams"] == ["Name"]
@@ -287,7 +288,7 @@ def test_salesforce_fetch_content_pages_batches_for_all_strategy() -> None:
             "queryable": True,
             "fields": [{"name": "Id", "type": "id"}, {"name": "Name", "type": "string"}],
         },
-        "account_records": {"done": False, "nextRecordsUrl": "/services/data/v61.0/query/next", "records": page1},
+        "account_records": {"done": False, "nextRecordsUrl": "/services/data/v66.0/query/next", "records": page1},
         "account_next_records": {"done": True, "records": page2},
         "account_offset_records": {"done": True, "records": []},
         "contact_records": {"done": True, "records": []},
@@ -752,3 +753,224 @@ def test_attio_discovery_lineage_and_pagination() -> None:
     assert len(pages) == 2
     assert "p0@acme.com" in pages[0][1]
     assert "p11@acme.com" in pages[1][1]
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Dedicated ALL-strategy pagination & sampling.fallback_to_random tests
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+def test_hubspot_fetch_content_pages_batches_for_all_strategy() -> None:
+    recipe = {
+        "type": "HUBSPOT",
+        "required": {},
+        "masked": {"access_token": "pat-na1-test"},
+        "optional": {
+            "connection": {"portal_id": "998877"},
+            "scope": {
+                "include_objects": ["contacts"],
+                "include_custom_objects": False,
+                "include_lists": False,
+                "include_associations": False,
+            },
+        },
+        "sampling": {"strategy": "ALL", "rows_per_page": 10},
+    }
+    session = MagicMock()
+    session.headers = {}
+    p1 = [{"id": str(i), "properties": {"email": f"h{i}@acme.com"}} for i in range(10)]
+    p2 = [{"id": str(i), "properties": {"email": f"h{i}@acme.com"}} for i in range(10, 12)]
+    page_calls = 0
+
+    def _request(method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+        nonlocal page_calls
+        del method, kwargs
+        if url.endswith("/crm/v3/properties/contacts"):
+            return _fake_response({"results": [{"name": "email", "type": "string"}]})
+        if url.endswith("/search"):
+            return _fake_response({"total": 12, "results": []})
+        if url.endswith("/crm/v3/objects/contacts"):
+            page_calls += 1
+            if not (params or {}).get("after"):
+                return _fake_response({"results": p1, "paging": {"next": {"after": "10"}}})
+            return _fake_response({"results": p2})
+        raise AssertionError(f"Unexpected HubSpot request: {url}")
+
+    session.request.side_effect = _request
+    src = HubSpotSource(recipe, source_id="hs-all")
+    src._http_session = session
+    assets = _run(_collect_assets(src))
+    pages = _run(_collect_pages(src, assets[0].hash))
+    assert len(pages) == 2
+    assert page_calls == 2
+    assert "h0@acme.com" in pages[0][1]
+    assert "h11@acme.com" in pages[1][1]
+
+
+def test_dynamics_365_fetch_content_pages_batches_for_all_strategy() -> None:
+    recipe = {
+        "type": "DYNAMICS_365",
+        "required": {"environment_url": "https://contoso.crm.dynamics.com"},
+        "masked": {"access_token": "d365-token"},
+        "optional": {
+            "scope": {
+                "include_entities": ["account"],
+                "include_views": False,
+                "include_relationships": False,
+            }
+        },
+        "sampling": {"strategy": "ALL", "rows_per_page": 10},
+    }
+    session = MagicMock()
+    session.headers = {}
+    rows_p1 = [{"accountid": f"a-{i}", "name": f"Acct {i}"} for i in range(10)]
+    rows_p2 = [{"accountid": f"a-{i}", "name": f"Acct {i}"} for i in range(10, 12)]
+    page_calls = 0
+
+    def _request(method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+        nonlocal page_calls
+        del method, params, kwargs
+        if url.endswith("/EntityDefinitions"):
+            return _fake_response(
+                {
+                    "value": [
+                        {
+                            "LogicalName": "account",
+                            "EntitySetName": "accounts",
+                            "SchemaName": "Account",
+                            "PrimaryIdAttribute": "accountid",
+                        }
+                    ]
+                }
+            )
+        if "/Attributes" in url:
+            return _fake_response(
+                {
+                    "value": [
+                        {"LogicalName": "accountid", "AttributeType": "Uniqueidentifier"},
+                        {"LogicalName": "name", "AttributeType": "String"},
+                    ]
+                }
+            )
+        if url.endswith("/accounts/$count"):
+            return _fake_response(None, text="12")
+        if url.endswith("/accounts"):
+            page_calls += 1
+            return _fake_response(
+                {
+                    "value": rows_p1,
+                    "@odata.nextLink": "https://contoso.crm.dynamics.com/api/data/v9.2/accounts?$skiptoken=p2",
+                }
+            )
+        if "$skiptoken=p2" in url:
+            page_calls += 1
+            return _fake_response({"value": rows_p2})
+        raise AssertionError(f"Unexpected Dynamics 365 request: {url}")
+
+    session.request.side_effect = _request
+    src = Dynamics365Source(recipe, source_id="d365-all")
+    src._http_session = session
+    assets = _run(_collect_assets(src))
+    pages = _run(_collect_pages(src, assets[0].hash))
+    assert len(pages) == 2
+    assert page_calls == 2
+    assert "Acct 0" in pages[0][1]
+    assert "Acct 11" in pages[1][1]
+
+
+def test_attio_fetch_content_pages_batches_for_all_strategy() -> None:
+    recipe = {
+        "type": "ATTIO",
+        "required": {},
+        "masked": {"access_token": "attio-test-token"},
+        "optional": {
+            "connection": {"workspace": "acme-hq"},
+            "scope": {
+                "include_objects": ["people"],
+                "include_lists": False,
+                "include_relationships": False,
+            },
+        },
+        "sampling": {"strategy": "ALL", "rows_per_page": 10},
+    }
+    session = MagicMock()
+    session.headers = {}
+    p1 = [{"id": {"record_id": f"r-{i}"}, "values": {"name": [{"full_name": f"N {i}"}]}} for i in range(10)]
+    p2 = [{"id": {"record_id": f"r-{i}"}, "values": {"name": [{"full_name": f"N {i}"}]}} for i in range(10, 12)]
+    page_calls = 0
+
+    def _request(method: str, url: str, json: Any = None, **kwargs: Any) -> MagicMock:
+        nonlocal page_calls
+        del method, kwargs
+        if url.endswith("/v2/objects"):
+            return _fake_response({"data": [{"id": {"object_id": "o1"}, "api_slug": "people", "plural_noun": "People"}]})
+        if url.endswith("/v2/objects/people/attributes"):
+            return _fake_response({"data": [{"api_slug": "name", "type": "personal-name", "is_multiselect": False}]})
+        if url.endswith("/v2/objects/people/records/query"):
+            page_calls += 1
+            return _fake_response({"data": p1 if (json or {}).get("offset", 0) == 0 else p2})
+        raise AssertionError(f"Unexpected Attio request: {url}")
+
+    session.request.side_effect = _request
+    src = AttioSource(recipe, source_id="attio-all")
+    src._http_session = session
+    assets = _run(_collect_assets(src))
+    pages = _run(_collect_pages(src, assets[0].hash))
+    assert len(pages) == 2
+    assert page_calls == 2
+    assert "N 0" in pages[0][1]
+    assert "N 11" in pages[1][1]
+
+
+def test_crm_sampling_latest_respects_fallback_to_random() -> None:
+    def _run_case(fallback_to_random: bool) -> list[str]:
+        seen_soql: list[str] = []
+        session = MagicMock()
+        session.headers = {}
+
+        def _request(method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+            del method, kwargs
+            if url.endswith("/sobjects/"):
+                return _fake_response({"sobjects": [{"name": "Note__c", "label": "Note", "queryable": True}]})
+            if url.endswith("/sobjects/Note__c/describe"):
+                # Deliberately no datetime/ordering column
+                return _fake_response(
+                    {
+                        "name": "Note__c",
+                        "label": "Note",
+                        "queryable": True,
+                        "fields": [{"name": "Id", "type": "id"}, {"name": "Body__c", "type": "string"}],
+                    }
+                )
+            if "/query" in url:
+                q = (params or {}).get("q", "")
+                seen_soql.append(q)
+                if "COUNT()" in q:
+                    return _fake_response({"totalSize": 100, "records": []})
+                return _fake_response({"done": True, "records": [{"Id": "n1", "Body__c": "hi"}]})
+            raise AssertionError(f"Unexpected request: {url}")
+
+        session.request.side_effect = _request
+        recipe = _salesforce_recipe(
+            strategy="LATEST",
+            include_objects=["Note__c"],
+            include_reports=False,
+            include_dashboards=False,
+        )
+        recipe["sampling"] = {
+            "strategy": "LATEST",
+            "rows_per_page": 10,
+            "fallback_to_random": fallback_to_random,
+        }
+        src = SalesforceSource(recipe, source_id="sf-fb")
+        src._http_session = session
+        assets = _run(_collect_assets(src))
+        seen_soql.clear()
+        _run(src.fetch_content(assets[0].hash))
+        return seen_soql
+
+    with_fallback = _run_case(True)
+    without_fallback = _run_case(False)
+    # fallback_to_random=True invokes random sampling (OFFSET queries); False reads first page without OFFSET
+    assert any("OFFSET" in q for q in with_fallback)
+    assert without_fallback and all("OFFSET" not in q for q in without_fallback)

@@ -5641,10 +5641,9 @@ class SalesforceRequired(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    instance_url: str = Field(
+    instance_url: AnyUrl = Field(
         ...,
         description='Salesforce instance base URL (for example https://acme.my.salesforce.com)',
-        min_length=1,
     )
 
 
@@ -5675,10 +5674,6 @@ class SalesforceMaskedOAuthClientCredentials(BaseModel):
     client_secret: str = Field(
         ..., description='Connected App Consumer Secret (client_secret)', min_length=1
     )
-    token_url: str | None = Field(
-        None,
-        description='Optional OAuth token endpoint override (defaults to <instance_url>/services/oauth2/token)',
-    )
 
 
 class SalesforceMaskedOAuthRefreshToken(BaseModel):
@@ -5700,10 +5695,6 @@ class SalesforceMaskedOAuthRefreshToken(BaseModel):
         description='OAuth 2.0 refresh token with api and refresh_token scopes',
         min_length=1,
     )
-    token_url: str | None = Field(
-        None,
-        description='Optional OAuth token endpoint override (defaults to <instance_url>/services/oauth2/token)',
-    )
 
 
 class SalesforceOptionalConnection(BaseModel):
@@ -5711,7 +5702,11 @@ class SalesforceOptionalConnection(BaseModel):
         extra='forbid',
     )
     api_version: str | None = Field(
-        'v61.0', description='Salesforce REST API version (for example v61.0)'
+        'v66.0', description='Salesforce REST API version (for example v66.0)'
+    )
+    token_url: AnyUrl | None = Field(
+        None,
+        description='Optional OAuth 2.0 token endpoint override (defaults to <instance_url>/services/oauth2/token)',
     )
     verify_ssl: bool | None = Field(
         True, description='Verify TLS certificates when connecting to Salesforce'
@@ -5769,15 +5764,11 @@ class SalesforceOptional(BaseModel):
 
 class HubSpotRequired(BaseModel):
     """
-    HubSpot connects via its API using the token in the masked section. Set portal_id if you want to pin the portal identifier upfront; otherwise it is discovered automatically.
+    HubSpot has no required connection fields; credentials live in the masked section and optional portal_id/base_url overrides live under optional.connection.
     """
 
     model_config = ConfigDict(
         extra='forbid',
-    )
-    portal_id: str | None = Field(
-        None,
-        description='Optional HubSpot portal (hub) ID used for stable URNs and deep links; auto-discovered from the account details endpoint when omitted',
     )
 
 
@@ -5817,9 +5808,13 @@ class HubSpotOptionalConnection(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    base_url: str | None = Field(
+    base_url: AnyUrl | None = Field(
         'https://api.hubapi.com',
         description='HubSpot API base URL (override for regional endpoints such as https://api-eu1.hubapi.com or proxies)',
+    )
+    portal_id: str | None = Field(
+        None,
+        description='Optional HubSpot portal (hub) ID used for stable URNs and deep links; auto-discovered from /account-info/v3/details when omitted',
     )
     verify_ssl: bool | None = Field(
         True, description='Verify TLS certificates when connecting to HubSpot'
@@ -5871,10 +5866,9 @@ class Dynamics365Required(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    environment_url: str = Field(
+    environment_url: AnyUrl = Field(
         ...,
         description='Microsoft Dynamics 365 / Dataverse environment URL (for example https://contoso.crm.dynamics.com)',
-        min_length=1,
     )
 
 
@@ -5910,10 +5904,6 @@ class Dynamics365MaskedClientCredentials(BaseModel):
     client_secret: str = Field(
         ..., description='Entra ID application client secret', min_length=1
     )
-    token_url: str | None = Field(
-        None,
-        description='Optional OAuth token endpoint override (defaults to https://login.microsoftonline.com/<tenant_id>/oauth2/v2.0/token)',
-    )
 
 
 class Dynamics365OptionalConnection(BaseModel):
@@ -5922,6 +5912,10 @@ class Dynamics365OptionalConnection(BaseModel):
     )
     api_version: str | None = Field(
         'v9.2', description='Dataverse Web API version (for example v9.2)'
+    )
+    token_url: AnyUrl | None = Field(
+        None,
+        description='Optional OAuth 2.0 token endpoint override (defaults to https://login.microsoftonline.com/<tenant_id>/oauth2/v2.0/token)',
     )
     verify_ssl: bool | None = Field(
         True, description='Verify TLS certificates when connecting to Dynamics 365'
@@ -5975,15 +5969,11 @@ class Dynamics365Optional(BaseModel):
 
 class AttioRequired(BaseModel):
     """
-    Attio authenticates using the access token in the masked section. Set workspace if you want to pin the workspace slug; otherwise it is discovered automatically from /v2/self.
+    Attio has no required connection fields; credentials live in the masked section and optional workspace/base_url overrides live under optional.connection.
     """
 
     model_config = ConfigDict(
         extra='forbid',
-    )
-    workspace: str | None = Field(
-        None,
-        description='Optional Attio workspace slug used for stable URNs and deep links; auto-discovered from /v2/self when omitted',
     )
 
 
@@ -6004,9 +5994,13 @@ class AttioOptionalConnection(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    base_url: str | None = Field(
+    base_url: AnyUrl | None = Field(
         'https://api.attio.com',
         description='Attio API base URL (default https://api.attio.com; override for proxies or testing)',
+    )
+    workspace: str | None = Field(
+        None,
+        description='Optional Attio workspace slug used for stable URNs and deep links; auto-discovered from /v2/self when omitted',
     )
     verify_ssl: bool | None = Field(
         True, description='Verify TLS certificates when connecting to Attio'

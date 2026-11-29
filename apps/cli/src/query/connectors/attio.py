@@ -12,11 +12,10 @@ import datetime as dt
 from collections.abc import Iterator
 from typing import Any
 
-import requests
-
 from ..predicate import Predicate
-from .arrow import ArrowConnector, ConnectorError, ScanRequest
+from .arrow import ConnectorError, ScanRequest
 from .base import TableLocation
+from .crm_base import HttpCrmConnector
 from .crm_types import coerce_rows
 
 PAGE_SIZE = 500
@@ -78,37 +77,22 @@ def build_attio_filter(
     return {"$and": clauses}, sent
 
 
-class AttioConnector(ArrowConnector):
+class AttioConnector(HttpCrmConnector):
     product = "Attio"
-
-    def label(self) -> str | None:
-        from urllib.parse import urlsplit
-
-        base = self.source.connection_option("base_url") or "https://api.attio.com"
-        parts = urlsplit(str(base))
-        if not parts.hostname:
-            return None
-        port = f":{parts.port}" if parts.port else ""
-        return f"{parts.scheme}://{parts.hostname}{port}/"
+    default_base_url = "https://api.attio.com"
 
     def scan(self, location: TableLocation, request: ScanRequest) -> Iterator[Any]:
         kind, target = self.require(location, "schema", "table")
         client = self.source.instance()
-        try:
-            session = client._get_session()
-        except requests.exceptions.RequestException:
-            raise ConnectorError(f"{self.where()} could not authenticate.") from None
-        except Exception:
-            raise ConnectorError(f"{self.where()} refused the source's credentials.") from None
+        session, timeout = self.open_session(client, request)
 
         if kind == "objects":
-            url = f"{client._base_url()}/v2/objects/{target}/records/query"
+            url = f"{client.base_url()}/v2/objects/{target}/records/query"
         elif kind == "lists":
-            url = f"{client._base_url()}/v2/lists/{target}/entries/query"
+            url = f"{client.base_url()}/v2/lists/{target}/entries/query"
         else:
             raise ConnectorError(f"Attio has no {kind} tables.")
 
-        timeout = float(client._request_timeout())
         types = dict(location.columns)
         multiselect = {name for name, sql_type in location.columns if sql_type.strip().upper().endswith("[]")}
         filter_payload, sent = build_attio_filter(request.predicates, types)
@@ -120,7 +104,7 @@ class AttioConnector(ArrowConnector):
             body: dict[str, Any] = {"limit": PAGE_SIZE, "offset": offset}
             if use_filter and filter_payload is not None:
                 body["filter"] = filter_payload
-            response = self._call(session, url, request, timeout, json=body)
+            response = self.http_call(session, "post", url, request, timeout, json=body)
             if first and use_filter and response.status_code == 400:
                 # Filter rejected by Attio (e.g. non-filterable attribute): fall back cleanly
                 use_filter = False
@@ -129,7 +113,7 @@ class AttioConnector(ArrowConnector):
                 if use_filter:
                     request.sent(sent)
                 first = False
-            self._check(response)
+            self.check_response(response)
             data = response.json()
             raw = data.get("data") if isinstance(data, dict) else None
             if not isinstance(raw, list):
@@ -145,26 +129,3 @@ class AttioConnector(ArrowConnector):
             if len(raw) < PAGE_SIZE:
                 return
             offset += len(raw)
-
-    def _call(
-        self,
-        session: Any,
-        url: str,
-        request: ScanRequest,
-        timeout: float,
-        **kwargs: Any,
-    ) -> Any:
-        try:
-            response = session.post(url, timeout=request.timeout(timeout), **kwargs)
-        except requests.exceptions.Timeout:
-            raise ConnectorError(f"{self.where()} did not answer in time.", "timeout") from None
-        except requests.exceptions.RequestException:
-            raise ConnectorError(f"{self.where()} is unreachable.") from None
-        request.stats.requests += 1
-        return response
-
-    def _check(self, response: Any) -> None:
-        if response.status_code in (401, 403):
-            raise ConnectorError(f"{self.where()} refused the source's credentials.")
-        if response.status_code >= 400:
-            raise ConnectorError(f"{self.where()} returned HTTP {response.status_code}.")
