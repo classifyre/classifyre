@@ -590,7 +590,7 @@ class Dynamics365Source(BaseCrmSource):
                 if not upstreams:
                     upstreams = {parent_entity}
                 for up_entity in sorted(upstreams):
-                    mappings: list[FieldMapping] = [
+                    view_mappings: list[FieldMapping] = [
                         FieldMapping(
                             downstream=vcol,
                             upstreams=[scol],
@@ -599,7 +599,7 @@ class Dynamics365Source(BaseCrmSource):
                         for vcol, scol in parsed.entity_columns.get(up_entity, [])
                     ]
                     for cond_col in dict.fromkeys(parsed.filter_columns.get(up_entity, [])):
-                        mappings.append(
+                        view_mappings.append(
                             FieldMapping(
                                 downstream=None,
                                 upstreams=[cond_col],
@@ -611,7 +611,7 @@ class Dynamics365Source(BaseCrmSource):
                             upstream=self._ref_for_entity(up_entity, scanned_entities),
                             downstream=Ref.asset(view_hash),
                             type=FlowType.VIEW,
-                            fields=mappings,
+                            fields=view_mappings,
                             method=Method.SYSTEM_CATALOG,
                             evidence={"savedqueryid": view_id, "fetchxml": fetchxml} if fetchxml else {"savedqueryid": view_id},
                         )

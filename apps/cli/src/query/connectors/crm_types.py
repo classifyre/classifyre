@@ -45,7 +45,9 @@ def parse_timestamp_utc(value: Any) -> Any:
         return value
     if isinstance(value, (int, float)):
         ts = float(value)
-        if abs(ts) > 1e11:  # epoch milliseconds (HubSpot)
+        if abs(ts) < 1e9:
+            return value
+        if abs(ts) >= 1e12:  # epoch milliseconds (HubSpot)
             ts /= 1000.0
         try:
             return dt.datetime.fromtimestamp(ts, tz=dt.UTC)

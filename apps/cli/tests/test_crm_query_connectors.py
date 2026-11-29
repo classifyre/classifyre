@@ -28,6 +28,7 @@ from src.query.connectors.arrow import (
     declared_schema,
     to_batch,
 )
+from src.query.connectors.attio import build_attio_filter
 from src.query.connectors.base import TableLocation
 from src.query.connectors.crm_types import coerce_rows
 from src.query.connectors.dynamics_365 import Dynamics365Connector, build_odata_filter
@@ -404,6 +405,7 @@ def test_attio_sql_query_join_object_and_list() -> None:
         ("close_date", "DATE", "2026-99-99"),
         ("close_date", "DATE", dt.datetime(2026, 1, 1, tzinfo=dt.UTC)),
         ("updated_at", "TIMESTAMP WITH TIME ZONE", "not-a-ts"),
+        ("updated_at", "TIMESTAMP WITH TIME ZONE", 42),  # non-epoch integer magnitude
         ("updated_at", "TIMESTAMP WITH TIME ZONE", dt.datetime(2026, 1, 1)),  # naive datetime
         ("tags", "VARCHAR[]", "scalar-instead-of-list"),
     ],
@@ -420,29 +422,40 @@ def test_crm_schema_drift_raises_connector_error_naming_column(
     assert col_name in str(exc.value)
 
 
-def test_crm_text_neq_withheld_from_case_insensitive_apis() -> None:
-    text_neq = Predicate("StageName", "!=", "closed won")
+def test_crm_text_neq_and_ranges_withheld_from_case_insensitive_apis() -> None:
+    text_preds = (
+        Predicate("StageName", "!=", "closed won"),
+        Predicate("StageName", "<", "a"),
+        Predicate("StageName", "<=", "m"),
+        Predicate("StageName", ">", "Z"),
+        Predicate("StageName", ">=", "A"),
+    )
     num_neq = Predicate("Amount", "!=", 100)
+    num_gt = Predicate("Amount", ">=", 50)
+    all_preds = (*text_preds, num_neq, num_gt)
     types = {"StageName": "VARCHAR", "Amount": "BIGINT"}
 
-    soql_where, soql_sent = build_soql_where((text_neq, num_neq), types)
-    assert soql_sent == [num_neq]
+    soql_where, soql_sent = build_soql_where(all_preds, types)
+    assert soql_sent == [num_neq, num_gt]
     assert soql_where is not None
     assert "StageName" not in soql_where
-    assert "Amount != 100" in soql_where
+    assert "Amount != 100" in soql_where and "Amount >= 50" in soql_where
 
-    hs_filters, hs_sent = build_hubspot_filters((text_neq, num_neq), types)
-    assert hs_sent == [num_neq]
-    assert len(hs_filters) == 1
-    assert hs_filters[0]["propertyName"] == "Amount"
+    hs_filters, hs_sent = build_hubspot_filters(all_preds, types)
+    assert hs_sent == [num_neq, num_gt]
+    assert [f["propertyName"] for f in hs_filters] == ["Amount", "Amount"]
 
-    odata_filter, odata_sent = build_odata_filter((text_neq, num_neq), types)
-    assert odata_sent == [num_neq]
+    odata_filter, odata_sent = build_odata_filter(all_preds, types)
+    assert odata_sent == [num_neq, num_gt]
     assert odata_filter is not None
     assert "StageName" not in odata_filter
-    assert "Amount ne 100" in odata_filter
+    assert "Amount ne 100" in odata_filter and "Amount ge 50" in odata_filter
 
-    # End-to-end DuckDB check: differently-cased row is kept by DuckDB SQL!
+    attio_filter, attio_sent = build_attio_filter(all_preds, types)
+    assert attio_sent == [num_gt]
+    assert attio_filter == {"Amount": {"$gte": 50}}
+
+    # End-to-end DuckDB check: both != and binary-collation range ('Z' < 'a') keep valid rows!
     recipe = {
         "type": "SALESFORCE",
         "required": {"instance_url": "https://acme.my.salesforce.com"},
@@ -461,8 +474,8 @@ def test_crm_text_neq_withheld_from_case_insensitive_apis() -> None:
             {
                 "done": True,
                 "records": [
-                    {"Name": "Row Upper", "StageName": "Closed Won"},
-                    {"Name": "Row Lower", "StageName": "closed won"},
+                    {"Name": "Zebra", "StageName": "Closed Won"},
+                    {"Name": "beta", "StageName": "closed won"},
                 ],
             }
         )
@@ -479,8 +492,10 @@ def test_crm_text_neq_withheld_from_case_insensitive_apis() -> None:
     conn = duckdb.connect()
     rel = binding.relation(conn, loc)
     rows = conn.execute(f"SELECT Name FROM {rel} WHERE StageName != 'closed won'").fetchall()
-    assert rows == [("Row Upper",)]
-    assert "WHERE" not in seen_soql[0]
+    assert rows == [("Zebra",)]
+    range_rows = conn.execute(f"SELECT Name FROM {rel} WHERE Name < 'a'").fetchall()
+    assert range_rows == [("Zebra",)]
+    assert all("WHERE" not in q for q in seen_soql)
     binding.close()
 
 

@@ -53,8 +53,9 @@ def build_odata_filter(
 ) -> tuple[str | None, list[Predicate]]:
     """Build a safe OData v4 ``$filter`` expression from DuckDB-pushed predicates.
 
-    ``!=`` on text is withheld: Dataverse compares strings case-insensitively,
-    so ``name ne 'drama'`` would drop ``'Drama'`` rows that SQL keeps.
+    ``!=`` and ordering comparisons (``<``, ``<=``, ``>``, ``>=``) on text are
+    withheld: Dataverse SQL collation compares and orders strings
+    case-insensitively whereas DuckDB uses binary UTF-8 collation.
     """
     parts: list[str] = []
     sent: list[Predicate] = []
@@ -71,7 +72,7 @@ def build_odata_filter(
             parts.append(f"({or_expr})")
             sent.append(pred)
             continue
-        if pred.op == "!=" and isinstance(pred.value, str):
+        if pred.op in ("!=", "<", "<=", ">", ">=") and isinstance(pred.value, str):
             continue
         odata_op = _ODATA_OPS.get(pred.op)
         if not odata_op:
@@ -102,7 +103,7 @@ class Dynamics365Connector(HttpCrmConnector):
                 raise ConnectorError(
                     f"{self.where()} is missing the parent entity set for this saved view: run a scan again."
                 )
-            url: str | None = f"{client.api_base()}/{entity_set}"
+            url: str = f"{client.api_base()}/{entity_set}"
             params: dict[str, Any] | None = {"savedQuery": target}
         elif kind == "objects":
             recorded = [name for name, _ in location.columns]

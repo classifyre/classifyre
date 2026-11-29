@@ -46,7 +46,11 @@ def build_attio_filter(
     predicates: tuple[Predicate, ...],
     types: dict[str, str],
 ) -> tuple[dict[str, Any] | None, list[Predicate]]:
-    """Build an Attio v2 ``filter`` payload from DuckDB-pushed predicates."""
+    """Build an Attio v2 ``filter`` payload from DuckDB-pushed predicates.
+
+    Ordering comparisons (``<``, ``<=``, ``>``, ``>=``) and ``!=`` on text are
+    withheld so collation differences never drop rows DuckDB SQL keeps.
+    """
     clauses: list[dict[str, Any]] = []
     sent: list[Predicate] = []
     for pred in predicates:
@@ -61,6 +65,8 @@ def build_attio_filter(
                 continue
             clauses.append({"$or": [{col: {"$eq": v}} for v in vals]})
             sent.append(pred)
+            continue
+        if pred.op in ("!=", "<", "<=", ">", ">=") and isinstance(pred.value, str):
             continue
         op = _ATTIO_OPS.get(pred.op)
         if not op:

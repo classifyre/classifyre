@@ -16,7 +16,7 @@
 from __future__ import annotations
 
 import datetime as dt
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from typing import Any
 
 from ..predicate import Predicate
@@ -62,8 +62,9 @@ def build_hubspot_filters(
 ) -> tuple[list[dict[str, Any]], list[Predicate]]:
     """Build HubSpot Search API ``filters`` from DuckDB-pushed predicates.
 
-    ``!=`` on text is withheld: HubSpot Search matches strings case-insensitively,
-    so ``NEQ 'drama'`` would drop ``'Drama'`` rows that SQL keeps.
+    ``!=`` and ordering comparisons (``<``, ``<=``, ``>``, ``>=``) on text are
+    withheld: HubSpot Search compares strings case-insensitively and does not
+    match DuckDB's binary UTF-8 collation.
     """
     filters: list[dict[str, Any]] = []
     sent: list[Predicate] = []
@@ -84,7 +85,7 @@ def build_hubspot_filters(
             )
             sent.append(pred)
             continue
-        if pred.op == "!=" and isinstance(pred.value, str):
+        if pred.op in ("!=", "<", "<=", ">", ">=") and isinstance(pred.value, str):
             continue
         hs_op = _HS_OPS.get(pred.op)
         if not hs_op:
@@ -170,7 +171,7 @@ class HubSpotConnector(HttpCrmConnector):
         location: TableLocation,
         request: ScanRequest,
         timeout: float,
-    ) -> Iterator[Any]:
+    ) -> Generator[Any, None, bool]:
         url = f"{client.base_url()}/crm/v3/objects/{object_name}/search"
         after: str | None = None
         first = True

@@ -52,8 +52,9 @@ def build_soql_where(
 ) -> tuple[str | None, list[Predicate]]:
     """Build a safe SOQL ``WHERE`` clause from DuckDB-pushed predicates.
 
-    ``!=`` on text is withheld: SOQL string comparison is case-insensitive, so
-    ``Name != 'drama'`` would drop ``'Drama'`` rows that SQL keeps.
+    ``!=`` and ordering comparisons (``<``, ``<=``, ``>``, ``>=``) on text are
+    withheld: SOQL compares and orders strings case-insensitively whereas DuckDB
+    uses binary UTF-8 collation, so pushing them would drop rows SQL keeps.
     """
     parts: list[str] = []
     sent: list[Predicate] = []
@@ -69,7 +70,7 @@ def build_soql_where(
             parts.append(f"{col} IN ({', '.join(lit for lit in lits if lit is not None)})")
             sent.append(pred)
             continue
-        if pred.op == "!=" and isinstance(pred.value, str):
+        if pred.op in ("!=", "<", "<=", ">", ">=") and isinstance(pred.value, str):
             continue
         soql_op = _SOQL_OPS.get(pred.op)
         if not soql_op:
