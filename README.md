@@ -105,6 +105,32 @@ docker run -d --name classifyre \
   classifyre/all-in-one:latest
 ```
 
+Then open [http://localhost:3000](http://localhost:3000). The API is on
+<http://localhost:8811>. To open the app from another device on the same wifi,
+run `bun run web:dev:lan` instead. Details:
+[`scripts/dev/README.md`](scripts/dev/README.md).
+
+### Or just run the image
+
+To try Classifyre without a cluster, the all-in-one image carries the whole
+stack — API, web UI, scan workers and PostgreSQL — in one container:
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+To update later, one command keeps your settings and data
+([guide](https://docs.classifyre.com/deployment/docker/#update)):
+
+```bash
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock classifyre/all-in-one:latest upgrade
+```
+
 Then open [http://localhost:3000](http://localhost:3000) and sign in with **`classifyre` / `classifyre`** (temporary password — you will be asked to choose a new one on first sign-in). While the first boot initialises the database and sign-in service, the page shows a setup screen and refreshes automatically when ready.
 
 `-p 5433:5433` publishes SQL connections (Power BI, Excel, DBeaver and `psql`

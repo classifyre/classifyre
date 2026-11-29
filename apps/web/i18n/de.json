@@ -863,7 +863,27 @@
       "updateDesc": "Eine neuere Version von Classifyre ist verfügbar.",
       "latest": "Neueste",
       "viewReleaseNotes": "Release-Hinweise ansehen",
-      "newRelease": "Neues Release"
+      "newRelease": "Neues Release",
+      "update": {
+        "howTo": "So aktualisieren Sie",
+        "title": "Auf {{version}} aktualisieren",
+        "loading": "Es wird ermittelt, wie Classifyre installiert wurde …",
+        "dockerIntro": "Führen Sie dies in einem Terminal auf dem Rechner aus, auf dem Classifyre läuft. Der Befehl ist für jede Installation derselbe.",
+        "dockerKeeps": "Daten und Einstellungen bleiben erhalten: Ports, Volumes, Ordner, -e-Variablen, Neustartregel, Netzwerke und Limits werden aus dem laufenden Container gelesen.",
+        "dockerUndo": "Die Datenbank wird vorher kopiert. Startet die neue Version nicht, macht sich die Aktualisierung selbst rückgängig.",
+        "dockerAway": "Classifyre ist einige Minuten nicht erreichbar, und laufende Scans werden abgebrochen.",
+        "dockerSocket": "Der Befehl nutzt den Docker-Socket und hat damit während der Ausführung die Kontrolle über Docker auf diesem Rechner.",
+        "dockerCompose": "Mit Docker Compose gestartet? Ändern Sie den Image-Tag in der Compose-Datei und führen Sie aus: docker compose pull && docker compose up -d",
+        "helmIntro": "Führen Sie dies dort aus, wo Sie den Cluster verwalten (Helm 3.14 oder neuer).",
+        "helmBackup": "Sichern Sie zuerst die Datenbank: Sie wird nur vorwärts migriert, eine ältere Version läuft danach nicht mehr darauf.",
+        "helmKeeps": "--reset-then-reuse-values behält Ihre eigenen Werte und übernimmt für den Rest die Vorgaben des neuen Charts.",
+        "helmGitops": "Verwaltet durch Argo CD, Flux oder eine andere Pipeline? Ändern Sie dort die Chart-Version.",
+        "otherIntro": "Die Anleitung beschreibt die unterstützten Installationsarten von Classifyre.",
+        "copy": "Befehl kopieren",
+        "copied": "Kopiert",
+        "copyFailed": "Der Browser konnte nicht kopieren. Markieren Sie den Befehl und kopieren Sie ihn selbst.",
+        "guide": "Anleitung zur Aktualisierung"
+      }
     },
     "regionHeading": "Region & Format",
     "regionDesc": "Sprache, Uhrzeit und Zeitzone für die gesamte Instanz.",

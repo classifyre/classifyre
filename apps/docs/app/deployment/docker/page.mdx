@@ -315,26 +315,76 @@ The startup log prints what it chose:
 [classifyre] scans: 1 concurrent, 4 worker(s) each
 ```
 
-## Upgrades
+## Update
+
+One command, on the computer that runs Classifyre. It is the same whatever you
+started the container with, and the same in a terminal on Linux, macOS and
+Windows (PowerShell):
 
 ```bash
-docker pull classifyre/all-in-one:latest
-docker rm -f classifyre
-# …then the same `docker run`, with the same volumes
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock classifyre/all-in-one:latest upgrade
 ```
 
-Data lives in the volumes, so it carries over, and migrations run automatically
-on the first boot of the new version. Pin a version tag to control when that
-happens. Downgrades are not supported — migrations only go forwards. See
-[upgrade & versioning](/deployment/upgrade-and-versioning/).
+The `upgrade` command is part of images from **0.9.10** on, and updates any
+older install to them. Replace `latest` with a version to choose which one you get. When a newer
+release exists, the app shows **Update Available** at the bottom of the
+sidebar; **How to update** there gives you this command with the version
+filled in.
+
+**What it does**
+
+1. Reads from Docker how your container was started: published ports, volumes
+   and mounted folders, every `-e` and `--env-file` variable, restart policy,
+   networks, memory and CPU limits, shared memory.
+2. Stops it and copies the database to
+   `/var/lib/classifyre/backups/` (on your `classifyre-data` volume). The two
+   newest copies are kept.
+3. Starts the new version with the same settings and waits until it is ready.
+   Database migrations run during this start.
+4. If it does not become ready, puts the database copy back and starts your old
+   version again.
+
+Classifyre is unavailable for a few minutes and running scans are interrupted.
+Run the next scan to pick up anything the release notes ask you to re-read.
+
+| You want | Add after `upgrade` |
+| --- | --- |
+| See what would be kept, without changing anything | `--dry-run` |
+| To name the container (needed when you have several) | its name, for example `upgrade classifyre` |
+| Longer than 30 minutes for a very large database to migrate | `--timeout 120` |
+| No database copy (not enough disk, or you have your own backup) | `--no-backup`: a failed update then cannot be undone |
+
+<Callout type="info">
+  The command mounts Docker's socket, which lets that one-off container control
+  Docker on your computer while it runs. It is the same image you are about to
+  run. If you would rather not, [update by hand](#update-by-hand). With
+  rootless Docker, mount your own socket path:
+  `-v $XDG_RUNTIME_DIR/docker.sock:/var/run/docker.sock`.
+</Callout>
+
+It stops and explains instead of guessing when:
+
+- **Docker Compose or Swarm** manages the container: change the image tag there
+  (`docker compose pull && docker compose up -d`).
+- **You use your own PostgreSQL** (`DATABASE_URL`): it cannot copy that
+  database. Back it up, then add `--no-backup`.
+- **The container was started with `--rm`**, or keeps data outside a volume:
+  replacing it would delete data. [Back up](#back-up) first.
+- **The new image is older** than the running one: the database only moves
+  forward.
+
+<Callout type="warning">
+  **Never** run `docker volume rm`, `docker volume prune --all` or `docker rm -v`
+  to update. The volumes are your data; the container is disposable.
+</Callout>
 
 <Callout type="warning">
   **Volumes first created with 0.9.6** hold an `admin` account instead of
   `classifyre`, because that one release had another default. Without these two
   settings the setup screen never finishes: add
   `-e CLASSIFYRE_ADMIN_USER=admin -e CLASSIFYRE_ADMIN_PASSWORD=admin` to
-  `docker run`. If you changed the identity server's own admin password, give
-  that one. Your own sign-in password stays as you set it.
+  `docker run`, then update. If you changed the identity server's own admin
+  password, give that one. Your own sign-in password stays as you set it.
 </Callout>
 
 <Callout type="info">
@@ -346,18 +396,88 @@ happens. Downgrades are not supported — migrations only go forwards. See
   See [Workspaces made without sign-in](/access/operations/#workspaces-made-without-sign-in).
 </Callout>
 
-## Backup
+### Update by hand
+
+**1. Look at which volumes your container uses.**
+
+```bash
+docker inspect classifyre --format '{{range .Mounts}}{{.Type}}  {{if .Name}}{{.Name}}{{else}}{{.Source}}{{end}}  ->  {{.Destination}}{{println}}{{end}}'
+```
+
+You need `/var/lib/postgresql/data` and `/var/lib/classifyre` under names you
+recognise. A long random name means the container was started without `-v`:
+use that exact name in the new command (`-v <random name>:/var/lib/postgresql/data`),
+or the new container starts empty.
+
+**2. [Back up](#back-up).**
+
+**3. Replace the container**, with every `-p`, `-e` and `-v` you used before:
+
+```bash
+docker pull classifyre/all-in-one:latest
+```
+
+```bash
+docker stop -t 120 classifyre
+```
+
+```bash
+docker rm classifyre
+```
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+### Go back to the previous version
+
+A failed update goes back by itself. To go back later, you need the copy made
+before the update, and you **lose everything done since**: an older version
+cannot read a database a newer one has migrated.
+
+```bash
+docker stop -t 120 classifyre
+```
+
+List the copies; the name carries the version it was taken from:
+
+```bash
+docker run --rm --volumes-from classifyre --entrypoint ls classifyre/all-in-one:latest /var/lib/classifyre/backups
+```
+
+Put one back (replace the file name):
+
+```bash
+docker run --rm --volumes-from classifyre --entrypoint sh classifyre/all-in-one:latest -c 'f=/var/lib/classifyre/backups/pgdata-0.9.9-YYYYMMDD-HHMMSS.tar.gz; gzip -t "$f" && find /var/lib/postgresql/data -mindepth 1 -delete && tar -C /var/lib/postgresql/data -xzf "$f"'
+```
+
+Then start the version named in the copy, as in [Update by hand](#update-by-hand)
+(`docker rm classifyre`, then `docker run … classifyre/all-in-one:<that version>`).
+
+## Back up
 
 Three things, and you need all of them:
 
 ```bash
 docker exec classifyre pg_dumpall -U postgres > classifyre.sql
+```
+
+```bash
 docker exec classifyre cat /var/lib/classifyre/masked-config.key
+```
+
+```bash
 docker exec classifyre cat /var/lib/classifyre/iam.secrets
 ```
 
 `pg_dumpall` takes every database: the control database, each tenant's and
-the identity server's.
+the identity server's. The copies an update makes are for undoing that update;
+they sit on the same disk as the data, so they are not a backup.
 
 <Callout type="warning">
   Without the key, a restored dump still holds every stored source credential —

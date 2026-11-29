@@ -70,6 +70,18 @@ helm upgrade --install classifyre oci://registry-1.docker.io/classifyre/classify
   --set postgres.cnpg.appPassword='<app-password>'
 ```
 
+## Upgrading
+
+```bash
+helm upgrade classifyre oci://registry-1.docker.io/classifyre/classifyre-core \
+  --version '<new version>' -n classifyre -f your-values.yaml
+```
+
+Without a values file, replace `-f your-values.yaml` with
+`--reset-then-reuse-values` (Helm 3.14+). Back up the database first
+(migrations only go forwards), and move any image tags your values pin. Full
+steps: <https://docs.classifyre.com/deployment/kubernetes/#upgrading>.
+
 ## Key values
 
 | Value | Default | Purpose |

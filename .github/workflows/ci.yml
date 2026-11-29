@@ -212,6 +212,10 @@ jobs:
         if: success() || failure()
         run: bun run lint
 
+      - name: Updater tests (all-in-one `upgrade`)
+        if: success() || failure()
+        run: python3 -m unittest discover -s docker/tests
+
       - name: Install Playwright browsers
         if: success() || failure()
         run: cd apps/web && bunx playwright install --with-deps chromium
@@ -437,6 +441,12 @@ jobs:
         env:
           IMAGE: ${{ format('{0}/all-in-one:{1}', secrets.DOCKER_USERNAME, needs['all-in-one'].outputs.tag) }}
         run: bash docker/scripts/smoke.sh
+
+      # The last release, updated to this image the way users do it.
+      - name: Update from the latest release
+        env:
+          IMAGE: ${{ format('{0}/all-in-one:{1}', secrets.DOCKER_USERNAME, needs['all-in-one'].outputs.tag) }}
+        run: bash docker/scripts/upgrade-smoke.sh
 
       - name: Upload the smoke report
         if: always()

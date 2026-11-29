@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Sparkles, Tag } from "lucide-react";
+import { ArrowUpRight, Download, Sparkles, Tag } from "lucide-react";
 import {
   Badge,
   Button,
@@ -15,6 +15,7 @@ import {
 } from "@workspace/ui/lib/software-version";
 import { releaseNotesUrl } from "@workspace/ui/lib/site-links";
 import { useTranslation } from "@/hooks/use-translation";
+import { UpdateInstructionsDialog } from "./update-instructions-dialog";
 
 interface GithubRelease {
   tag_name: string;
@@ -63,66 +64,90 @@ export function VersionSidebarNotifier() {
   const { t } = useTranslation();
   const release = useVersionCheck();
   const [open, setOpen] = useState(false);
+  const [updating, setUpdating] = useState(false);
 
   if (!release) return null;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button className="flex w-full items-center gap-2 rounded-[4px] px-2 py-1.5 text-left transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
-          <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent-ink" />
-          <span className="font-mono text-[11px] text-sidebar-foreground">
-            {t("settings.version.updateAvailable")}
-          </span>
-          <Badge className="ml-auto rounded-[3px] border border-border bg-accent px-1.5 py-0.5 text-[10px] font-mono text-accent-foreground">
-            {release.tag_name}
-          </Badge>
-        </button>
-      </PopoverTrigger>
-
-      <PopoverContent
-        side="top"
-        align="start"
-        className="w-72 rounded-[6px] border-2 border-border bg-card p-0"
-      >
-        <div className="border-b-2 border-border bg-foreground px-4 py-3 text-primary-foreground">
-          <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-primary-foreground/70">
-            {t("settings.version.newRelease")}
-          </p>
-          <h3 className="text-sm font-semibold uppercase tracking-[0.08em]">
-            {release.name || release.tag_name}
-          </h3>
-        </div>
-
-        <div className="space-y-3 p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-              {t("settings.version.current")}
+    <>
+      <UpdateInstructionsDialog
+        releaseTag={release.tag_name}
+        open={updating}
+        onOpenChange={setUpdating}
+      />
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button className="flex w-full items-center gap-2 rounded-[4px] px-2 py-1.5 text-left transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent-ink" />
+            <span className="font-mono text-[11px] text-sidebar-foreground">
+              {t("settings.version.updateAvailable")}
             </span>
-            <span className="font-mono text-xs">{softwareVersionLabel}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-              {t("settings.version.latest")}
-            </span>
-            <Badge className="rounded-[3px] border border-border bg-accent px-2 py-0.5 text-[10px] font-mono text-accent-foreground">
+            <Badge className="ml-auto rounded-[3px] border border-border bg-accent px-1.5 py-0.5 text-[10px] font-mono text-accent-foreground">
               {release.tag_name}
             </Badge>
+          </button>
+        </PopoverTrigger>
+
+        <PopoverContent
+          side="top"
+          align="start"
+          className="w-72 rounded-[6px] border-2 border-border bg-card p-0"
+        >
+          <div className="border-b-2 border-border bg-foreground px-4 py-3 text-primary-foreground">
+            <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-primary-foreground/70">
+              {t("settings.version.newRelease")}
+            </p>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.08em]">
+              {release.name || release.tag_name}
+            </h3>
           </div>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="mt-1 w-full border-2 border-border"
-          >
-            <a href={releaseNotesUrl(release.tag_name)} target="_blank" rel="noreferrer">
-              {t("settings.version.viewReleaseNotes")}
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
+
+          <div className="space-y-3 p-4">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                {t("settings.version.current")}
+              </span>
+              <span className="font-mono text-xs">{softwareVersionLabel}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                {t("settings.version.latest")}
+              </span>
+              <Badge className="rounded-[3px] border border-border bg-accent px-2 py-0.5 text-[10px] font-mono text-accent-foreground">
+                {release.tag_name}
+              </Badge>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              className="mt-1 w-full"
+              onClick={() => {
+                setOpen(false);
+                setUpdating(true);
+              }}
+            >
+              <Download className="h-3.5 w-3.5" />
+              {t("settings.version.update.howTo")}
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="w-full border-2 border-border"
+            >
+              <a
+                href={releaseNotesUrl(release.tag_name)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("settings.version.viewReleaseNotes")}
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </Button>
+          </div>
+        </PopoverContent>
+      </Popover>
+    </>
   );
 }
 
@@ -130,6 +155,7 @@ export function VersionSidebarNotifier() {
 export function VersionSettingsSection() {
   const { t } = useTranslation();
   const release = useVersionCheck();
+  const [updating, setUpdating] = useState(false);
 
   return (
     <div className="space-y-4">
@@ -182,12 +208,30 @@ export function VersionSettingsSection() {
                 </Badge>
               </div>
               <Button
+                type="button"
+                size="sm"
+                className="w-full"
+                onClick={() => setUpdating(true)}
+              >
+                <Download className="h-3.5 w-3.5" />
+                {t("settings.version.update.howTo")}
+              </Button>
+              <UpdateInstructionsDialog
+                releaseTag={release.tag_name}
+                open={updating}
+                onOpenChange={setUpdating}
+              />
+              <Button
                 asChild
                 variant="outline"
                 size="sm"
                 className="w-full border-2 border-border"
               >
-                <a href={releaseNotesUrl(release.tag_name)} target="_blank" rel="noreferrer">
+                <a
+                  href={releaseNotesUrl(release.tag_name)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   {t("settings.version.viewReleaseNotes")}
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>

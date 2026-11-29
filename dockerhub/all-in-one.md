@@ -141,17 +141,36 @@ The container sizes itself to the memory/CPU it was given. Override only with re
 | `CLASSIFYRE_MAX_POOL_WORKERS` | Detector worker processes per scan. |
 | `CLASSIFYRE_MIN_MEMORY_MB` | The 4 GB startup floor. Lower at your own risk. |
 
-## Upgrades & backup
+## Update
+
+One command, whatever you started the container with:
 
 ```bash
-docker pull classifyre/all-in-one:latest
-docker rm -f classifyre
-# re-run the same docker run as before, with the same volumes
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock classifyre/all-in-one:latest upgrade
 ```
 
-Data lives in the volumes, so it carries over; migrations run automatically. Pin a version tag to decide when to upgrade. Downgrades are not supported.
+It keeps your ports, volumes, `-e` variables and other settings, copies the
+database first, and goes back by itself if the new version does not start.
+`upgrade --dry-run` shows what it would keep. Docker Compose users: change the
+image tag, then `docker compose pull && docker compose up -d`. Never remove the
+volumes: they are your data. Going back later, updating by hand and rootless
+Docker: <https://docs.classifyre.com/deployment/docker/#update>.
 
-Back up two things: the database (`docker exec classifyre pg_dump -U postgres classifyre > classifyre.sql`) **and** the key (`docker exec classifyre cat /var/lib/classifyre/masked-config.key`).
+## Backup
+
+Three things, and you need all of them: every database, and the two key files.
+
+```bash
+docker exec classifyre pg_dumpall -U postgres > classifyre.sql
+docker exec classifyre cat /var/lib/classifyre/masked-config.key
+docker exec classifyre cat /var/lib/classifyre/iam.secrets
+```
+
+Without the key, a restored dump still has every stored source credential —
+encrypted, and permanently unreadable. Keep it somewhere you would keep a
+password, and restore it with `-e CLASSIFYRE_MASKED_CONFIG_KEY=…`.
+
+---
 
 ## Moving to Kubernetes
 

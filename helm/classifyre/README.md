@@ -57,6 +57,18 @@ See [Quick Start (External Postgres)](#quick-start-external-postgres) and
 database setup, and [Production Guidance](#production-guidance) for the
 checklist to review before going live.
 
+## Upgrading
+
+```bash
+helm upgrade classifyre oci://registry-1.docker.io/classifyre/classifyre-core \
+  --version '<new version>' -n classifyre -f your-values.yaml
+```
+
+Without a values file, replace `-f your-values.yaml` with
+`--reset-then-reuse-values` (Helm 3.14+). Back up the database first
+(migrations only go forwards), and move any image tags your values pin. Full
+steps: <https://docs.classifyre.com/deployment/kubernetes/#upgrading>.
+
 ## Environment Profiles
 
 The chart ships only `values.yaml` (sane defaults) plus

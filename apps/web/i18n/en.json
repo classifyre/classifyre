@@ -863,7 +863,27 @@
       "updateDesc": "A newer version of Classifyre is available.",
       "latest": "Latest",
       "viewReleaseNotes": "View release notes",
-      "newRelease": "New Release"
+      "newRelease": "New Release",
+      "update": {
+        "howTo": "How to update",
+        "title": "Update to {{version}}",
+        "loading": "Looking at how Classifyre was installed…",
+        "dockerIntro": "Run this in a terminal on the computer that runs Classifyre. It is the same command for every installation.",
+        "dockerKeeps": "Your data and your settings stay: ports, volumes, folders, -e variables, restart policy, networks and limits are read from the running container.",
+        "dockerUndo": "The database is copied first. If the new version does not start, the update undoes itself.",
+        "dockerAway": "Classifyre is unavailable for a few minutes, and running scans are interrupted.",
+        "dockerSocket": "The command uses Docker's socket, which gives it control of Docker on that computer while it runs.",
+        "dockerCompose": "Started with Docker Compose? Change the image tag in your compose file and run: docker compose pull && docker compose up -d",
+        "helmIntro": "Run this where you manage the cluster (Helm 3.14 or newer).",
+        "helmBackup": "Back up the database first: it only moves forward, so an older version cannot run on it afterwards.",
+        "helmKeeps": "--reset-then-reuse-values keeps the values you set and takes the new chart's defaults for the rest.",
+        "helmGitops": "Managed by Argo CD, Flux or another pipeline? Change the chart version there instead.",
+        "otherIntro": "The update guide covers the supported ways to install Classifyre.",
+        "copy": "Copy command",
+        "copied": "Copied",
+        "copyFailed": "The browser would not copy it. Select the command and copy it yourself.",
+        "guide": "Update guide"
+      }
     },
     "regionHeading": "Region & Format",
     "regionDesc": "Language, clock, and timezone used across the instance.",

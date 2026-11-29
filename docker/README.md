@@ -299,35 +299,34 @@ internal splits — they are proportional to what it has.
 
 ---
 
-## Upgrades
+## Update
+
+One command, whatever you started the container with:
 
 ```bash
-docker pull classifyre/all-in-one:latest
-docker rm -f classifyre
-# …then the same `docker run` as before, with the same volumes
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock classifyre/all-in-one:latest upgrade
 ```
 
-Your data is in the volumes, so it carries over. Database migrations run
-automatically on the first boot of the new version.
-
-Pin a version (`classifyre/all-in-one:0.4.137`) if you would rather decide when
-to upgrade. Downgrading is not supported — migrations only go forwards.
+It keeps your ports, volumes, `-e` variables and other settings, copies the
+database first, and goes back by itself if the new version does not start.
+`upgrade --dry-run` shows what it would keep. Docker Compose users: change the
+image tag, then `docker compose pull && docker compose up -d`. Never remove the
+volumes: they are your data. Going back later, updating by hand and rootless
+Docker: <https://docs.classifyre.com/deployment/docker/#update>.
 
 ## Backup
 
-Two things matter, and you need both:
+Three things, and you need all of them: every database, and the two key files.
 
 ```bash
-# 1. The database
-docker exec classifyre pg_dump -U postgres classifyre > classifyre.sql
-
-# 2. The credential encryption key
+docker exec classifyre pg_dumpall -U postgres > classifyre.sql
 docker exec classifyre cat /var/lib/classifyre/masked-config.key
+docker exec classifyre cat /var/lib/classifyre/iam.secrets
 ```
 
 Without the key, a restored dump still has every stored source credential —
 encrypted, and permanently unreadable. Keep it somewhere you would keep a
-password. Restore it with `-e CLASSIFYRE_MASKED_CONFIG_KEY=…`.
+password, and restore it with `-e CLASSIFYRE_MASKED_CONFIG_KEY=…`.
 
 ---
 

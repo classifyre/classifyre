@@ -14,6 +14,13 @@
 
 set -euo pipefail
 
+# `docker run … classifyre/all-in-one:<version> upgrade` starts no server: it
+# updates the container already on this machine to this image (upgrade.py).
+if [ "${1:-}" = "upgrade" ]; then
+  shift
+  exec python3 -I /opt/classifyre/upgrade.py "$@"
+fi
+
 log() { printf '[classifyre] %s\n' "$*" >&2; }
 die() { printf '[classifyre] FATAL: %s\n' "$*" >&2; exit 1; }
 

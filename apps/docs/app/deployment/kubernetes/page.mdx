@@ -331,13 +331,10 @@ api:
 
 ## Database migrations
 
-Migrations run automatically as an init container in each API pod on every startup. You never need to run them manually. The init container uses the same image as the API and runs:
+Migrations run automatically as an init container in each API pod on every startup. You never need to run them manually. The init container uses the same image as the API.
 
-```
-npx prisma migrate deploy
-```
-
-This is idempotent, if migrations are already applied, the init container exits immediately and the API starts normally.
+It is idempotent: if migrations are already applied, the init container exits
+immediately and the API starts normally.
 
 ---
 
@@ -464,17 +461,109 @@ without the backup. Patch versions are routine.
 
 ## Upgrading
 
-<Sh>{`# Pull the latest chart information
-helm show chart oci://registry-1.docker.io/classifyre/classifyre-core --version $version
+An upgrade is `helm upgrade` to a newer chart version. Chart, API, web and CLI
+carry the same version, and database migrations run on their own. Read the
+[release notes](https://www.classifyre.com/release-notes/) first.
 
-# Upgrade in place, migrations run automatically
-helm upgrade classifyre \\
+<Steps>
+
+### Find your release and your settings
+
+```bash
+helm list -A
+```
+
+```bash
+helm get values classifyre -n classifyre
+```
+
+The second command shows only what **you** set. Keep it in a file in version
+control if you have not already.
+
+### Back up
+
+Migrations only go forwards, so `helm rollback` cannot undo them: without a
+database backup there is no way back. With an external or CloudNativePG
+database, use its backup. With the embedded database:
+
+```bash
+kubectl -n classifyre exec deploy/classifyre-postgres -- sh -c 'pg_dumpall -U "$POSTGRES_USER"' > classifyre-before-upgrade.sql
+```
+
+(`kubectl -n classifyre get deploy -l app.kubernetes.io/component=postgres`
+shows the deployment's name.) Keep the [encryption key](#encryption-key) with it.
+
+### Upgrade
+
+With your values file (recommended):
+
+<Sh>{`helm upgrade classifyre \\
   oci://registry-1.docker.io/classifyre/classifyre-core \\
   --namespace classifyre \\
   --version $version \\
   -f values-prod.yaml`}</Sh>
 
-The upgrade is rolling, pods are replaced one at a time. The API and web deployments each have a `minAvailable: 1` PodDisruptionBudget so at least one pod stays up during the rollout.
+Without a values file, let Helm carry your settings over (Helm 3.14 or newer):
+
+<Sh>{`helm upgrade classifyre \\
+  oci://registry-1.docker.io/classifyre/classifyre-core \\
+  --namespace classifyre \\
+  --version $version \\
+  --reset-then-reuse-values`}</Sh>
+
+`--reset-then-reuse-values` takes the new chart's defaults and applies what you
+had set on top. Do not use `--reuse-values`: it keeps the *old* chart's
+defaults, so settings that are new in this version stay empty.
+
+**If your values pin image tags** (`api.image.tag`, `frontend.image.tag`,
+`api.cliJobs.image.tag`), change them to the new version too. Otherwise the new
+chart keeps running the old images. The app's **How to update** dialog (bottom
+of the sidebar when a release is out) writes the command for your release,
+including these.
+
+Add `--dry-run=server` first to see what would change.
+
+### Check
+
+```bash
+helm status classifyre -n classifyre
+```
+
+```bash
+kubectl -n classifyre get pods -w
+```
+
+Then sign in, check the version under **Settings**, and run a scan.
+
+</Steps>
+
+The API and web deployments are replaced a pod at a time, and each has a
+`minAvailable: 1` PodDisruptionBudget. A new **minor** version of the identity
+server stops all of its pods while it migrates (see
+[Upgrades and backups](#upgrades-and-backups)).
+
+**What is kept:** your database and volumes, and the secrets the chart
+generated (encryption key, sign-in secrets, internal keys), which `helm upgrade`
+reads back from the cluster. Never `helm uninstall` in order to upgrade.
+
+<Callout type="warning">
+  **GitOps and `helm template`** (Argo CD and others that render without reading
+  the cluster) cannot read those secrets back, and would generate new ones: new
+  keys make stored credentials unreadable and tenant databases unopenable.
+  Before syncing a new version, make sure the tool never overwrites the
+  generated Secrets, or supply your own where the chart allows
+  (`api.maskedConfigEncryption.existingSecret`,
+  `api.internalApiKey.existingSecret`, `queryWorker.token.existingSecret`,
+  `sqlGateway.tls.existingSecret`). The `<release>-iam` Secret has no such
+  setting: exclude its data from syncing.
+</Callout>
+
+**If it fails:** `kubectl -n classifyre logs <api pod> -c prisma-migrate` shows
+a failed migration. To go back, restore the database backup **and** run
+`helm rollback classifyre -n classifyre`.
+
+A release that still sets a removed value (for example `iam.enabled`) fails
+with a message naming it: delete it from your values and run the upgrade again.
 
 ---
 
