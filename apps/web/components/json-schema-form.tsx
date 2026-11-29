@@ -2544,6 +2544,10 @@ export const JsonSchemaForm = React.forwardRef<
     // A notebook decides its own shape; the tabular sampling fields
     // (order_by_column, include_column_names) have nothing to bind to.
     CUSTOM: false,
+    SALESFORCE: true,
+    HUBSPOT: true,
+    DYNAMICS_365: true,
+    ATTIO: true,
   };
   const isTabular =
     assistantSourceType && isIngestionSourceType(assistantSourceType)

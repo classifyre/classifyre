@@ -13,6 +13,7 @@ import {
   siGoogledrive,
   siGooglesheets,
   siGoogleslides,
+  siHubspot,
   siHuggingface,
   siJira,
   siMeilisearch,
@@ -88,6 +89,42 @@ const Microsoft365Icon: IconComponent = ({ className }) => (
     <rect x="12" y="1" width="10" height="10" />
     <rect x="1" y="12" width="10" height="10" />
     <rect x="12" y="12" width="10" height="10" />
+  </svg>
+);
+
+const SalesforceIcon: IconComponent = ({ className }) => (
+  <svg
+    viewBox="0 0 24 24"
+    className={className}
+    fill="currentColor"
+    role="img"
+    aria-label="Salesforce"
+  >
+    <path d="M10.05 5.42a4.6 4.6 0 0 1 3.7-1.85 4.65 4.65 0 0 1 4.44 3.27 3.85 3.85 0 0 1 1.46-.29A3.98 3.98 0 0 1 23.6 10.5c0 2.02-1.5 3.69-3.44 3.94a3.48 3.48 0 0 1-3.22 2.18c-.5 0-.98-.11-1.41-.3a3.76 3.76 0 0 1-3.33 2.02 3.74 3.74 0 0 1-3.03-1.54 3.55 3.55 0 0 1-1.35.27 3.63 3.63 0 0 1-3.48-2.6A3.75 3.75 0 0 1 .4 10.8a3.78 3.78 0 0 1 3.09-3.71 4.1 4.1 0 0 1 4-3.16c1.02 0 1.95.37 2.56 1.49Z" />
+  </svg>
+);
+
+const Dynamics365Icon: IconComponent = ({ className }) => (
+  <svg
+    viewBox="0 0 24 24"
+    className={className}
+    fill="currentColor"
+    role="img"
+    aria-label="Microsoft Dynamics 365"
+  >
+    <path d="M4 2.5 14.2 7.2v4.6L4 7.6V2.5Zm0 7.7 7.4 3.4-7.4 4.1v-7.5Zm11.6-1.8L20 10.6v4.8L8.4 21.5l7.2-7.8V8.4Z" />
+  </svg>
+);
+
+const AttioIcon: IconComponent = ({ className }) => (
+  <svg
+    viewBox="0 0 24 24"
+    className={className}
+    fill="currentColor"
+    role="img"
+    aria-label="Attio"
+  >
+    <path d="M12 2.5 3.2 20.5h4.1l1.8-3.9h5.8l1.8 3.9h4.1L12 2.5Zm0 6.8 1.9 4.2h-3.8L12 9.3Z" />
   </svg>
 );
 
@@ -180,6 +217,10 @@ const SOURCE_SIMPLE_ICON_BY_INGESTION_TYPE: Record<
   [CreateSourceDtoTypeEnum.Git]: siGit,
   // No vendor logo: a custom connector is whatever its author made it.
   [CreateSourceDtoTypeEnum.Custom]: null,
+  [CreateSourceDtoTypeEnum.Salesforce]: null,
+  [CreateSourceDtoTypeEnum.Hubspot]: siHubspot,
+  [CreateSourceDtoTypeEnum.Dynamics365]: null,
+  [CreateSourceDtoTypeEnum.Attio]: null,
 };
 
 const SOURCE_CUSTOM_ICON_BY_INGESTION_TYPE: Partial<
@@ -190,6 +231,9 @@ const SOURCE_CUSTOM_ICON_BY_INGESTION_TYPE: Partial<
   [CreateSourceDtoTypeEnum.Tableau]: TableauIcon,
   [CreateSourceDtoTypeEnum.Dremio]: DremioIcon,
   [CreateSourceDtoTypeEnum.Microsoft365]: Microsoft365Icon,
+  [CreateSourceDtoTypeEnum.Salesforce]: SalesforceIcon,
+  [CreateSourceDtoTypeEnum.Dynamics365]: Dynamics365Icon,
+  [CreateSourceDtoTypeEnum.Attio]: AttioIcon,
 };
 
 export const MISSING_SIMPLE_ICON_SOURCE_TYPES = Object.values(
@@ -248,6 +292,10 @@ const SOURCE_ICON_BY_INGESTION_TYPE: Record<ApiSourceType, IconComponent> = {
     simpleIconComponent(siHuggingface),
   [CreateSourceDtoTypeEnum.Git]: simpleIconComponent(siGit),
   [CreateSourceDtoTypeEnum.Custom]: Code2,
+  [CreateSourceDtoTypeEnum.Salesforce]: SalesforceIcon,
+  [CreateSourceDtoTypeEnum.Hubspot]: simpleIconComponent(siHubspot),
+  [CreateSourceDtoTypeEnum.Dynamics365]: Dynamics365Icon,
+  [CreateSourceDtoTypeEnum.Attio]: AttioIcon,
 };
 
 const SOURCE_ICON_BY_INGESTION_TYPE_LOWERCASE: Record<string, IconComponent> =

@@ -1,0 +1,74 @@
+---
+title: HubSpot
+description: Scan HubSpot CRM objects, custom schemas, and lists — Private App or OAuth auth, segment & rollup lineage, associations, and live SQL queries.
+---
+
+import { SourceFacts, SourceParameters, SourceMetadata } from "@/components/source-reference";
+import { LineageNote, QueryNote, SharedSettingsNote } from "@/components/source-notes";
+
+# HubSpot
+
+<SourceFacts
+  type="HUBSPOT"
+  vendor={{ label: "HubSpot", href: "https://www.hubspot.com/" }}
+  auth={{ label: "HubSpot Private Apps & OAuth", href: "https://developers.hubspot.com/docs/api/private-apps" }}
+/>
+
+HubSpot stores contacts, companies, deals, tickets, custom objects, and marketing/sales lists — rich in personal data that teams frequently need to classify, trace, and query safely.
+
+## What you need to connect
+
+- **Private App Access Token** (`pat-...`) with read-only CRM scopes (`crm.objects.*.read`, `crm.schemas.custom.read`, `crm.lists.read`), or
+- **OAuth 2.0 Refresh Token** (`client_id`, `client_secret`, `refresh_token`).
+
+For EU-hosted portals, set `optional.connection.base_url` to `https://api-eu1.hubapi.com`. The portal ID is discovered automatically unless pinned in `required.portal_id`.
+
+## What Classifyre reads
+
+- **Standard and custom CRM objects** (`object`): Contacts, Companies, Deals, Tickets, Products, Line Items, Quotes, and custom schemas with full property typing and column-level sampling.
+- **CRM lists / segments** (`list`): dynamic, manual, and snapshot lists linked to their base CRM objects.
+
+## Metadata on every asset
+
+<SourceMetadata type="HUBSPOT" />
+
+## Lineage
+
+<LineageNote>
+  <p>
+    HubSpot captures both data-flow lineage and structural associations:
+  </p>
+  <ul>
+    <li>
+      <strong>CRM Object → List</strong> as <code>FLOW</code> (<code>VIEW</code>)
+      edges with column-level identity mappings.
+    </li>
+    <li>
+      <strong>Calculated &amp; roll-up properties</strong> referencing another
+      CRM object as <code>FLOW</code> (<code>TRANSFORM</code>) edges with
+      column-level mappings.
+    </li>
+    <li>
+      <strong>Object associations</strong> (standard v4 labels and custom object
+      schema associations) as <code>REFERENCE</code> (<code>FOREIGN_KEY</code>)
+      edges, preserving out-of-scope objects via <code>hubspot://</code> URNs.
+    </li>
+  </ul>
+</LineageNote>
+
+## Query data & SQL connections
+
+<QueryNote support="connector">
+  <p>
+    CRM objects are queried as <code>&lt;source&gt;.objects.&lt;object&gt;</code>{" "}
+    (pushing filters to HubSpot Search API with automatic fallback to the
+    uncapped list API when needed), and lists are queried as{" "}
+    <code>&lt;source&gt;.lists.&lt;list&gt;</code>.
+  </p>
+</QueryNote>
+
+## Configuration
+
+<SharedSettingsNote />
+
+<SourceParameters type="HUBSPOT" />

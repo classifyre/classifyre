@@ -31,6 +31,16 @@ const LOCATED = {
   index_name: 'orders',
   label: 'Order',
   relationship_type: 'PLACED',
+  // CRM objects, lists, saved views, reports.
+  object_name: 'Account',
+  entity_set_name: 'accounts',
+  parent_object: 'contacts',
+  list_id: '42',
+  list_name: 'Enterprise Leads',
+  view_id: '00000000-0000-0000-0000-000000000001',
+  view_name: 'Active Accounts',
+  report_id: '00O000000000001',
+  report_name: 'Q4 Pipeline',
   // A notebook's table: declared by tables(), read by scan().
   query: 'scan',
 };
@@ -41,11 +51,14 @@ describe('x-query declaration', () => {
   it('declares the ten source types DQ built, the connectors and notebooks', () => {
     expect([...declared.keys()].sort()).toEqual(
       [
+        'ATTIO',
         'AZURE_BLOB_STORAGE',
         'CUSTOM',
         'DATABRICKS',
         'DUCKLAKE',
+        'DYNAMICS_365',
         'GOOGLE_CLOUD_STORAGE',
+        'HUBSPOT',
         'ICEBERG_REST',
         'LOCAL_FOLDER',
         'MEILISEARCH',
@@ -54,6 +67,7 @@ describe('x-query declaration', () => {
         'ODBC',
         'POSTGRESQL',
         'S3_COMPATIBLE_STORAGE',
+        'SALESFORCE',
       ].sort(),
     );
   });
@@ -192,7 +206,119 @@ describe('x-query declaration', () => {
       columns,
     });
     expect(TABLE_SHAPED_ASSET_KINDS).toEqual(
-      expect.arrayContaining(['label', 'relationship', 'index']),
+      expect.arrayContaining(['label', 'relationship', 'index', 'object', 'list', 'view', 'report']),
     );
+  });
+
+  it('names CRM objects, lists, saved views, and reports with their remote API targets', () => {
+    const columns = [
+      { name: 'Id', type: 'VARCHAR' },
+      { name: 'Amount', type: 'DOUBLE' },
+    ];
+    expect(
+      tableAddress('SALESFORCE', 'object', 'Opportunity', {
+        object_name: 'Opportunity',
+        columns,
+      }),
+    ).toEqual({
+      schema: 'objects',
+      table: 'Opportunity',
+      location: {
+        kind: 'connector',
+        schema: 'objects',
+        table: 'Opportunity',
+        columns,
+      },
+    });
+    expect(
+      tableAddress('SALESFORCE', 'report', 'Q4 Pipeline', {
+        report_id: '00O000000000001',
+        report_name: 'Q4 Pipeline',
+        parent_object: 'Opportunity',
+        columns,
+      }),
+    ).toEqual({
+      schema: 'reports',
+      table: 'Q4 Pipeline',
+      location: {
+        kind: 'connector',
+        schema: 'reports',
+        table: '00O000000000001',
+        database: 'Opportunity',
+        columns,
+      },
+    });
+    expect(
+      tableAddress('DYNAMICS_365', 'object', 'account', {
+        object_name: 'account',
+        entity_set_name: 'accounts',
+        columns,
+      }),
+    ).toEqual({
+      schema: 'objects',
+      table: 'account',
+      location: {
+        kind: 'connector',
+        schema: 'objects',
+        table: 'accounts',
+        columns,
+      },
+    });
+    expect(
+      tableAddress('DYNAMICS_365', 'view', 'Active Accounts', {
+        view_id: '11111111-1111-1111-1111-111111111111',
+        view_name: 'Active Accounts',
+        parent_object: 'account',
+        entity_set_name: 'accounts',
+        columns,
+      }),
+    ).toEqual({
+      schema: 'views',
+      table: 'Active Accounts',
+      location: {
+        kind: 'connector',
+        schema: 'views',
+        table: '11111111-1111-1111-1111-111111111111',
+        database: 'accounts',
+        columns,
+      },
+    });
+    expect(
+      tableAddress('HUBSPOT', 'list', 'VIP Contacts', {
+        list_id: '42',
+        list_name: 'VIP Contacts',
+        parent_object: 'contacts',
+        columns,
+      }),
+    ).toEqual({
+      schema: 'lists',
+      table: 'VIP Contacts',
+      location: {
+        kind: 'connector',
+        schema: 'lists',
+        table: '42',
+        database: 'contacts',
+        columns,
+      },
+    });
+    expect(
+      tableAddress('ATTIO', 'list', 'Sales Pipeline', {
+        list_id: 'uuid-1',
+        list_name: 'Sales Pipeline',
+        api_slug: 'sales_pipeline',
+        parent_object: 'companies',
+        columns,
+      }),
+    ).toEqual({
+      schema: 'lists',
+      table: 'sales_pipeline',
+      location: {
+        kind: 'connector',
+        schema: 'lists',
+        table: 'sales_pipeline',
+        database: 'companies',
+        columns,
+      },
+    });
   });
 });

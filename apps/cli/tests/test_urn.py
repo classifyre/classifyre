@@ -53,6 +53,22 @@ class TestAuthorityNormalization:
         assert normalize_urn("s3a://bucket/key.csv") == normalize_urn("s3://bucket/key.csv")
         assert normalize_urn("S3N://bucket/key.csv") == "s3://bucket/key.csv"
         assert normalize_urn("postgresql://db/app/public/t") == "postgres://db/app/public/t"
+        assert normalize_urn("dataverse://Contoso.CRM.Dynamics.com/entity/Account") == (
+            "dynamics365://contoso.crm.dynamics.com/entity/account"
+        )
+        assert normalize_urn("dynamics_365://Contoso.CRM.Dynamics.com/entity/Account") == (
+            "dynamics365://contoso.crm.dynamics.com/entity/account"
+        )
+
+    def test_crm_platforms_fold_identifiers_down(self) -> None:
+        assert str(Urn.salesforce("Acme.My.Salesforce.com", "object", "Account")) == (
+            "salesforce://acme.my.salesforce.com/object/account"
+        )
+        assert str(Urn.hubspot("12345", "object", "Contacts")) == "hubspot://12345/object/contacts"
+        assert str(Urn.dynamics365("Contoso.crm.dynamics.com", "entity", "Contact")) == (
+            "dynamics365://contoso.crm.dynamics.com/entity/contact"
+        )
+        assert str(Urn.attio("Acme", "object", "People")) == "attio://acme/object/people"
 
 
 class TestParsing:

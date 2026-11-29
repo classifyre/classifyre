@@ -1828,6 +1828,10 @@ enum AssetType {
   BIGQUERY
   REDSHIFT
   CUSTOM
+  SALESFORCE
+  HUBSPOT
+  DYNAMICS_365
+  ATTIO
   /// The built-in source of shared datasets (docs/prd/DQ-data-query.md §5.12):
   /// one per workspace, never scanned, never deleted.
   SHARED_DATASET

@@ -138,7 +138,7 @@
     },
     "/sources": {
       "post": {
-        "description": "Register a new data source for metadata ingestion (WordPress, Slack, S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Notion, Email, YouTube).",
+        "description": "Register a new data source for metadata ingestion (WordPress, Slack, S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Notion, Email, YouTube, Salesforce, HubSpot, Microsoft Dynamics 365, Attio).",
         "operationId": "SourcesController_createSource",
         "parameters": [],
         "requestBody": {
@@ -1745,6 +1745,10 @@
                   "BIGQUERY",
                   "REDSHIFT",
                   "CUSTOM",
+                  "SALESFORCE",
+                  "HUBSPOT",
+                  "DYNAMICS_365",
+                  "ATTIO",
                   "SHARED_DATASET"
                 ]
               }
@@ -2131,6 +2135,10 @@
                   "BIGQUERY",
                   "REDSHIFT",
                   "CUSTOM",
+                  "SALESFORCE",
+                  "HUBSPOT",
+                  "DYNAMICS_365",
+                  "ATTIO",
                   "SHARED_DATASET"
                 ]
               }
@@ -20055,7 +20063,7 @@
   },
   "info": {
     "title": "Classifyre API",
-    "description": "Open-source data governance API: scans data sources for personal data and secrets, masks classified columns, and serves governed reads. Supports WordPress, Slack, S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Notion, Email, and YouTube sources. Built-in detectors for secrets, PII, toxic content, image classification, broken links, and security threats.",
+    "description": "Open-source data governance API: scans data sources for personal data and secrets, masks classified columns, and serves governed reads. Supports WordPress, Slack, S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Notion, Email, YouTube, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio sources. Built-in detectors for secrets, PII, toxic content, image classification, broken links, and security threats.",
     "version": "1.0.0",
     "contact": {
       "name": "Classifyre Team",
@@ -20159,6 +20167,10 @@
                 "BIGQUERY",
                 "REDSHIFT",
                 "CUSTOM",
+                "SALESFORCE",
+                "HUBSPOT",
+                "DYNAMICS_365",
+                "ATTIO",
                 "SHARED_DATASET"
               ]
             }
@@ -20416,7 +20428,11 @@
               "DUCKLAKE",
               "ICEBERG_REST",
               "GIT",
-              "CUSTOM"
+              "CUSTOM",
+              "SALESFORCE",
+              "HUBSPOT",
+              "DYNAMICS_365",
+              "ATTIO"
             ],
             "description": "The type of the source",
             "example": "WORDPRESS"
@@ -20666,7 +20682,11 @@
               "DUCKLAKE",
               "ICEBERG_REST",
               "GIT",
-              "CUSTOM"
+              "CUSTOM",
+              "SALESFORCE",
+              "HUBSPOT",
+              "DYNAMICS_365",
+              "ATTIO"
             ],
             "description": "The type of the source",
             "example": "WORDPRESS"
@@ -21210,6 +21230,10 @@
               "BIGQUERY",
               "REDSHIFT",
               "CUSTOM",
+              "SALESFORCE",
+              "HUBSPOT",
+              "DYNAMICS_365",
+              "ATTIO",
               "SHARED_DATASET"
             ]
           },
@@ -21799,6 +21823,10 @@
                 "BIGQUERY",
                 "REDSHIFT",
                 "CUSTOM",
+                "SALESFORCE",
+                "HUBSPOT",
+                "DYNAMICS_365",
+                "ATTIO",
                 "SHARED_DATASET"
               ]
             }
@@ -23040,6 +23068,10 @@
               "BIGQUERY",
               "REDSHIFT",
               "CUSTOM",
+              "SALESFORCE",
+              "HUBSPOT",
+              "DYNAMICS_365",
+              "ATTIO",
               "SHARED_DATASET"
             ]
           }
@@ -34508,6 +34540,10 @@
                 "BIGQUERY",
                 "REDSHIFT",
                 "CUSTOM",
+                "SALESFORCE",
+                "HUBSPOT",
+                "DYNAMICS_365",
+                "ATTIO",
                 "SHARED_DATASET"
               ]
             }

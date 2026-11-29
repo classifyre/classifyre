@@ -58,6 +58,12 @@ const PLATFORMS: Record<string, PlatformRules> = {
   kafka: { authorityCase: 'lower', pathCase: 'preserve' },
   file: { authorityCase: 'lower', pathCase: 'preserve' },
 
+  // CRM platforms: org/workspace authority and object/view/report names fold to lower.
+  salesforce: { authorityCase: 'lower', pathCase: 'lower' },
+  hubspot: { authorityCase: 'lower', pathCase: 'lower' },
+  dynamics365: { authorityCase: 'lower', pathCase: 'lower' },
+  attio: { authorityCase: 'lower', pathCase: 'lower' },
+
   // Glossary terms (contract C8): `term://glossary/<key>`. Keys are lower-case
   // by definition, so both halves fold to lower.
   term: { authorityCase: 'lower', pathCase: 'lower' },
@@ -75,6 +81,8 @@ const ALIASES: Record<string, string> = {
   sqlserver: 'mssql',
   iceberg_rest: 'iceberg',
   athena: 'glue',
+  dynamics_365: 'dynamics365',
+  dataverse: 'dynamics365',
 };
 
 /** Conservative fallback: never merges two objects that are actually distinct. */

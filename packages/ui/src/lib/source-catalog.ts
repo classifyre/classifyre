@@ -11,6 +11,7 @@ export type SourceCatalogCategory =
   | "WEB_AND_UGC"
   | "SOCIAL_MEDIA"
   | "COLLABORATION"
+  | "CRM"
   | "ANALYTICS_BI"
   | "OTHER";
 
@@ -70,6 +71,11 @@ export const SOURCE_CATEGORY_META: Record<
     label: "Collaboration",
     description: "Team communication and workspace activity streams.",
   },
+  CRM: {
+    label: "CRM",
+    description:
+      "Customer relationship platforms with objects, lists, saved views, reports, lineage, and live SQL queries.",
+  },
   ANALYTICS_BI: {
     label: "Analytics & BI",
     description: "Dashboards, reports, and business intelligence assets.",
@@ -90,6 +96,7 @@ export const SOURCE_CATEGORY_ORDER: SourceCatalogCategory[] = [
   "WEB_AND_UGC",
   "SOCIAL_MEDIA",
   "COLLABORATION",
+  "CRM",
   "ANALYTICS_BI",
   "OTHER",
 ];
@@ -457,6 +464,73 @@ export const SOURCE_TYPE_CATALOG_META: Record<string, SourceCatalogMetaBase> = {
       "branch",
       "clone",
       "ssh",
+    ],
+  },
+  SALESFORCE: {
+    description:
+      "Scan Salesforce standard and custom objects, Analytics reports, and dashboards with lineage and live SQL queries.",
+    icon: CreateSourceDtoTypeEnum.Salesforce,
+    category: "CRM",
+    keywords: [
+      "salesforce",
+      "sfdc",
+      "crm",
+      "sobject",
+      "soql",
+      "accounts",
+      "contacts",
+      "leads",
+      "opportunities",
+      "reports",
+    ],
+  },
+  HUBSPOT: {
+    description:
+      "Scan HubSpot CRM objects, custom schemas, and lists with association and segment lineage plus live SQL queries.",
+    icon: CreateSourceDtoTypeEnum.Hubspot,
+    category: "CRM",
+    keywords: [
+      "hubspot",
+      "crm",
+      "contacts",
+      "companies",
+      "deals",
+      "tickets",
+      "lists",
+      "marketing",
+      "sales",
+    ],
+  },
+  DYNAMICS_365: {
+    description:
+      "Scan Microsoft Dynamics 365 / Dataverse tables and saved views with FetchXML column lineage and live SQL queries.",
+    icon: CreateSourceDtoTypeEnum.Dynamics365,
+    category: "CRM",
+    keywords: [
+      "dynamics",
+      "dynamics 365",
+      "dataverse",
+      "microsoft",
+      "crm",
+      "fetchxml",
+      "odata",
+      "accounts",
+      "contacts",
+    ],
+  },
+  ATTIO: {
+    description:
+      "Scan Attio CRM objects and lists with record-reference relationships, list lineage, and live SQL queries.",
+    icon: CreateSourceDtoTypeEnum.Attio,
+    category: "CRM",
+    keywords: [
+      "attio",
+      "crm",
+      "companies",
+      "people",
+      "deals",
+      "lists",
+      "sales",
     ],
   },
 };

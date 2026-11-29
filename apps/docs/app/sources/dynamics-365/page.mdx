@@ -1,0 +1,77 @@
+---
+title: Microsoft Dynamics 365
+description: Scan Microsoft Dynamics 365 / Dataverse tables and saved views — Entra ID auth, FetchXML column lineage, lookup relationships, and live OData SQL queries.
+---
+
+import { SourceFacts, SourceParameters, SourceMetadata } from "@/components/source-reference";
+import { LineageNote, QueryNote, SharedSettingsNote } from "@/components/source-notes";
+
+# Microsoft Dynamics 365
+
+<SourceFacts
+  type="DYNAMICS_365"
+  vendor={{ label: "Microsoft Dynamics 365", href: "https://www.microsoft.com/dynamics-365" }}
+  auth={{ label: "Dataverse Web API OAuth", href: "https://learn.microsoft.com/power-apps/developer/data-platform/authenticate-oauth" }}
+/>
+
+Microsoft Dynamics 365 (backed by Microsoft Dataverse) manages enterprise accounts, contacts, leads, opportunities, cases, custom tables, and FetchXML-backed saved views.
+
+## What you need to connect
+
+Your **Dataverse environment URL** (for example `https://contoso.crm.dynamics.com`), plus:
+
+- **Entra ID Service Principal** (`tenant_id`, `client_id`, `client_secret`) registered as a read-only Dataverse Application User (recommended), or
+- **Access Token** (direct Entra ID Bearer token scoped to the environment).
+
+## What Classifyre reads
+
+- **Dataverse tables / entities** (`object`): standard CRM entities and custom tables with full attribute metadata, OData column naming (including `_<lookup>_value`), row count estimates, and column-level sampling.
+- **Public saved views** (`view`): Dataverse `savedqueries` with FetchXML definitions and live row execution.
+
+## Metadata on every asset
+
+<SourceMetadata type="DYNAMICS_365" />
+
+## Lineage
+
+<LineageNote>
+  <p>
+    Dynamics 365 extracts lineage directly from Dataverse metadata and FetchXML:
+  </p>
+  <ul>
+    <li>
+      <strong>Table (+ linked entities) → Saved View</strong> as{" "}
+      <code>FLOW</code> (<code>VIEW</code>) edges, parsing FetchXML{" "}
+      <code>&lt;attribute&gt;</code> elements into direct column mappings and{" "}
+      <code>&lt;filter&gt;&lt;condition&gt;</code> / join keys into indirect
+      dependencies.
+    </li>
+    <li>
+      <strong>Calculated &amp; rollup attributes</strong> as <code>FLOW</code>{" "}
+      (<code>TRANSFORM</code>) edges with column-level mappings.
+    </li>
+    <li>
+      <strong>Entity lookup relationships</strong> (<code>ManyToOneRelationships</code>)
+      as <code>REFERENCE</code> (<code>FOREIGN_KEY</code>) edges, preserving
+      out-of-scope tables as <code>dynamics365://</code> URNs.
+    </li>
+  </ul>
+</LineageNote>
+
+## Query data & SQL connections
+
+<QueryNote support="connector">
+  <p>
+    Dataverse tables are queried as <code>&lt;source&gt;.objects.&lt;entity&gt;</code>{" "}
+    via live OData v4 with <code>$select</code> projection and{" "}
+    <code>$filter</code> predicate pushdown; saved views are queried as{" "}
+    <code>&lt;source&gt;.views.&lt;view&gt;</code> via{" "}
+    <code>?savedQuery=&lt;id&gt;</code>.
+  </p>
+</QueryNote>
+
+## Configuration
+
+<SharedSettingsNote />
+
+<SourceParameters type="DYNAMICS_365" />

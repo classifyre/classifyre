@@ -1,0 +1,1 @@
+You can now connect Salesforce, HubSpot, Microsoft Dynamics 365, and Attio directly as CRM sources — including automatic PII and secret classification, typed lineage (reports, dashboards, lists, saved views, and cross-object rollups), foreign-key relationship mapping, and live governed SQL querying across CRM tables.

@@ -1336,6 +1336,164 @@
           ]
         }
       }
+    },
+    "SALESFORCE": {
+      "sections": {
+        "name": {
+          "title": "Source name",
+          "summary": "Name the source after the Salesforce org and environment so tables and SQL names stay recognizable.",
+          "suggestions": [
+            "Include org and environment (example: Salesforce Prod CRM or Salesforce Sandbox)."
+          ]
+        },
+        "required": {
+          "title": "Required",
+          "summary": "Provide the Salesforce My Domain instance URL (for example https://acme.my.salesforce.com).",
+          "suggestions": [
+            "Use the instance URL returned by Salesforce My Domain rather than login.salesforce.com."
+          ]
+        },
+        "masked": {
+          "title": "Authentication",
+          "summary": "Authenticate with an OAuth 2.0 Client Credentials Connected App, an OAuth 2.0 Refresh Token, or a direct Bearer access token.",
+          "suggestions": [
+            "Prefer OAuth 2.0 Client Credentials for unattended scheduled scans and live SQL queries.",
+            "Grant a read-only integration user profile with View All Data or object-level Read access."
+          ]
+        },
+        "optional": {
+          "title": "Optional",
+          "summary": "Use optional.scope to filter SObjects and toggle Analytics reports, dashboards, and lookup/formula lineage.",
+          "suggestions": [
+            "Keep include_reports, include_dashboards, and include_relationships enabled for full SObject -> Report -> Dashboard lineage.",
+            "Set include_objects when you only want core CRM tables such as Account, Contact, Lead, and Opportunity."
+          ]
+        },
+        "sampling": {
+          "title": "Sampling",
+          "summary": "Controls how many records per SObject are sampled for classification; live SQL queries always read directly via SOQL.",
+          "suggestions": [
+            "Use AUTOMATIC for incremental coverage across runs, or LATEST with order_by_column=LastModifiedDate."
+          ]
+        }
+      }
+    },
+    "HUBSPOT": {
+      "sections": {
+        "name": {
+          "title": "Source name",
+          "summary": "Name the source after the HubSpot portal or region (example: HubSpot EU CRM).",
+          "suggestions": [
+            "Keep the name short and descriptive because it becomes the SQL source prefix."
+          ]
+        },
+        "required": {
+          "title": "Required",
+          "summary": "No connection fields are strictly required; portal_id is auto-discovered if omitted.",
+          "suggestions": [
+            "Leave portal_id blank unless you want to pin it explicitly before the first connection."
+          ]
+        },
+        "masked": {
+          "title": "Authentication",
+          "summary": "Use a HubSpot Private App access token (pat-...) or an OAuth 2.0 client ID, secret, and refresh token.",
+          "suggestions": [
+            "Grant read-only CRM scopes: crm.objects.contacts.read, crm.objects.companies.read, crm.objects.deals.read, crm.schemas.custom.read, and crm.lists.read."
+          ]
+        },
+        "optional": {
+          "title": "Optional",
+          "summary": "Override base_url for EU data hosting (https://api-eu1.hubapi.com) and control objects, lists, and association lineage.",
+          "suggestions": [
+            "Keep include_lists and include_associations enabled to capture Object -> List lineage and object associations."
+          ]
+        },
+        "sampling": {
+          "title": "Sampling",
+          "summary": "Controls how many records per CRM object are sampled for detection; live SQL queries read records through HubSpot CRM APIs.",
+          "suggestions": [
+            "Use AUTOMATIC for incremental scans, or LATEST with order_by_column=hs_lastmodifieddate."
+          ]
+        }
+      }
+    },
+    "DYNAMICS_365": {
+      "sections": {
+        "name": {
+          "title": "Source name",
+          "summary": "Name the source after the Dynamics 365 / Dataverse environment (example: Dynamics 365 Sales Prod).",
+          "suggestions": [
+            "Include the environment name so SQL queries like dynamics_sales.objects.account are clear."
+          ]
+        },
+        "required": {
+          "title": "Required",
+          "summary": "Provide the Dataverse environment URL (for example https://contoso.crm.dynamics.com).",
+          "suggestions": [
+            "Copy the environment URL from Power Platform Admin Center without a trailing /api/data path."
+          ]
+        },
+        "masked": {
+          "title": "Authentication",
+          "summary": "Authenticate using a Microsoft Entra ID Service Principal (tenant_id, client_id, client_secret) or a direct Bearer access token.",
+          "suggestions": [
+            "Register the Entra app as a Dataverse Application User with a read-only security role."
+          ]
+        },
+        "optional": {
+          "title": "Optional",
+          "summary": "Scope Dataverse entities and toggle saved views (FetchXML lineage) and entity lookup relationships.",
+          "suggestions": [
+            "Keep include_views enabled to capture Dataverse Table -> Saved View column-level lineage parsed from FetchXML."
+          ]
+        },
+        "sampling": {
+          "title": "Sampling",
+          "summary": "Controls how many rows per Dataverse table are sampled for detection; live SQL queries read via OData v4.",
+          "suggestions": [
+            "Use AUTOMATIC for incremental scans, or LATEST with order_by_column=modifiedon."
+          ]
+        }
+      }
+    },
+    "ATTIO": {
+      "sections": {
+        "name": {
+          "title": "Source name",
+          "summary": "Name the source after the Attio workspace (example: Attio CRM).",
+          "suggestions": [
+            "Keep the name concise since it forms the SQL source prefix."
+          ]
+        },
+        "required": {
+          "title": "Required",
+          "summary": "No required fields; workspace slug is auto-discovered from /v2/self if omitted.",
+          "suggestions": [
+            "Set workspace only if you want to pin the slug ahead of time."
+          ]
+        },
+        "masked": {
+          "title": "Authentication",
+          "summary": "Provide an Attio API access token with read scopes on object configuration, records, and lists.",
+          "suggestions": [
+            "Create a read-only Attio access token with object_configuration:read, record_permission:read, list_configuration:read, and list_entry:read."
+          ]
+        },
+        "optional": {
+          "title": "Optional",
+          "summary": "Filter object slugs and toggle Attio lists (Object -> List lineage) and record-reference relationships.",
+          "suggestions": [
+            "Keep include_lists and include_relationships enabled for complete CRM lineage and SQL querying over lists."
+          ]
+        },
+        "sampling": {
+          "title": "Sampling",
+          "summary": "Controls how many records per object are sampled for detection; live SQL queries read via Attio query APIs.",
+          "suggestions": [
+            "Use AUTOMATIC for incremental coverage across runs."
+          ]
+        }
+      }
     }
   },
   "schedule": {

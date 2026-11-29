@@ -263,6 +263,10 @@ it.
 | [Dremio](/sources/dremio/) | Views and what they read from — from Dremio's lineage graph, or the view SQL on Community Edition — and the databases behind Dremio's sources |
 | [Tableau](/sources/tableau/) | Data sources and the warehouse tables behind them; workbooks and projects as containment |
 | [Power BI](/sources/powerbi/) | Reports and dashboards over their datasets, and the databases those datasets pull from |
+| [Salesforce](/sources/salesforce/) | SObjects → Analytics reports → dashboards (with column-level direct and filter mappings), plus cross-object formula and roll-up summary lineage; lookup/master-detail fields as foreign-key references |
+| [HubSpot](/sources/hubspot/) | CRM objects → lists/segments and calculated/roll-up property lineage (column-level); object associations as foreign-key references |
+| [Microsoft Dynamics 365](/sources/dynamics-365/) | Dataverse tables (+ linked entities) → saved views parsed from FetchXML with direct and filter column mappings, plus calculated/rollup fields; entity relationships as foreign-key references |
+| [Attio](/sources/attio/) | Parent objects → lists (with `record_id → parent_record_id` column mapping); record-reference and relationship attributes as foreign-key references |
 | [Custom connectors](/sources/custom-connectors/reference/) | Whatever you declare — every relationship class is available to you |
 | [Augmentation](/sources/augmentation/) on any source | Whatever your `augment()` yields — the same relationship classes, attached to a known source's assets |
 
