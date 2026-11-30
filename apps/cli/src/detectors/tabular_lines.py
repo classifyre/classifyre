@@ -16,6 +16,7 @@ what column classification and masking go by (docs/prd/DQ-data-query.md §5.8).
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from dataclasses import dataclass
 
 _ROW_RE = re.compile(r"^row_(\d+):$")
@@ -63,3 +64,35 @@ def cells_of_lines(lines: list[str]) -> list[LineCell | None]:
         if column is not None:
             out[index] = LineCell(row, column)
     return out
+
+
+class CellIndex:
+    """Which table cell a span of a tabular sample's text is in, by offsets."""
+
+    def __init__(self, text: str) -> None:
+        # Split on newlines only, as the sample is joined: splitlines() would
+        # also split on characters a cell may hold, and shift every offset.
+        lines = text.split("\n")
+        self._cells = cells_of_lines(lines)
+        self._starts: list[int] = []
+        self._value_starts: list[int] = []
+        at = 0
+        for line, cell in zip(lines, self._cells, strict=True):
+            self._starts.append(at)
+            match = _CELL_RE.match(line) if cell is not None else None
+            # Past "  name:", so a match on a column's name is not its value.
+            self._value_starts.append(at + (match.end(1) + 1 if match else 0))
+            at += len(line) + 1
+
+    def cell_at(self, start: int, end: int) -> LineCell | None:
+        """The one cell holding all of ``text[start:end]``, else None."""
+        if start < 0 or end <= start:
+            return None
+        first = bisect_right(self._starts, start) - 1
+        last = bisect_right(self._starts, end - 1) - 1
+        cell = self._cells[first]
+        if cell is None or start < self._value_starts[first]:
+            return None
+        if any(other != cell for other in self._cells[first : last + 1]):
+            return None
+        return cell

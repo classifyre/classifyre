@@ -1965,6 +1965,12 @@
     }
   },
   "detectors": {
+    "columnSensitivity": {
+      "title": "Column sensitivity",
+      "description": "When this detector finds something in a table column, the column gets this level. Personal and sensitive columns are masked, and secret ones hidden, for everyone who does not read the table in clear. A steward's own setting on a column wins. Lowering the level later needs Data reader, unmasked, on the workspace.",
+      "none": "No level (findings only)",
+      "confidentialHint": "Confidential is a label only: it does not mask the column. A steward sets the mask on the column."
+    },
     "title": "Custom Detectors",
     "visual": {
       "badge": "Visual",

@@ -974,3 +974,56 @@ def test_crm_sampling_latest_respects_fallback_to_random() -> None:
     # fallback_to_random=True invokes random sampling (OFFSET queries); False reads first page without OFFSET
     assert any("OFFSET" in q for q in with_fallback)
     assert without_fallback and all("OFFSET" not in q for q in without_fallback)
+
+
+def _salesforce_listing_source(answers: dict[str, Any], calls: list[tuple[str, Any]]) -> Any:
+    source = SalesforceSource(
+        {
+            "type": "SALESFORCE",
+            "required": {"instance_url": "https://acme.my.salesforce.com"},
+            "masked": {"client_id": "cid", "client_secret": "csec"},
+            "sampling": {"strategy": "ALL"},
+        },
+        source_id="s1",
+    )
+
+    def request_json(_method: str, url: str, *, params: Any = None, **_: Any) -> Any:
+        calls.append((url, params))
+        answer = answers["query" if url.endswith("/query") else url.rsplit("/", 1)[-1]]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    source._request_json = request_json  # type: ignore[method-assign]
+    return source
+
+
+def test_salesforce_lists_reports_and_dashboards_the_user_never_opened() -> None:
+    """The Analytics lists hold only what their user opened lately: nothing,
+    for the dedicated integration user the docs recommend."""
+    calls: list[tuple[str, Any]] = []
+    records = [{"attributes": {}, "Id": "00O1", "Name": "Renewals", "FolderName": "Sales"}]
+    source = _salesforce_listing_source(
+        {"query": {"records": records}, "reports": [], "dashboards": {"dashboards": []}}, calls
+    )
+    assert [r["Id"] for r in source._list_reports()] == ["00O1"]
+    assert [d["Id"] for d in source._list_dashboards()] == ["00O1"]
+    assert all(url.endswith("/query") for url, _ in calls)
+    # Bounded as before (each one costs API calls), the ones in use first.
+    for _, params in calls:
+        assert "ORDER BY" in params["q"]
+        assert params["q"].endswith("LIMIT 200")
+
+
+def test_salesforce_report_listing_falls_back_to_the_recent_list() -> None:
+    calls: list[tuple[str, Any]] = []
+    source = _salesforce_listing_source(
+        {
+            "query": RuntimeError("INVALID_TYPE"),
+            "reports": [{"id": "00O9", "name": "Recent"}],
+            "dashboards": {"dashboards": [{"id": "01Z9", "name": "Recent"}]},
+        },
+        calls,
+    )
+    assert [r["id"] for r in source._list_reports()] == ["00O9"]
+    assert [d["id"] for d in source._list_dashboards()] == ["01Z9"]

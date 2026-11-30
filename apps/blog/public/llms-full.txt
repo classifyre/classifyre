@@ -82,7 +82,21 @@ Canonical page: https://www.classifyre.com/unity-catalog-alternative/
 
 ---
 
-## 6. Deployment & Tailored Collaboration
+## 6. Salesforce & CRM Data
+
+Canonical pages: https://www.classifyre.com/salesforce-data-governance/ and https://www.classifyre.com/crm-data-governance/
+
+- **What can be queried**: Salesforce objects and reports (scans also cover dashboards and record lineage), HubSpot objects and lists, Dynamics 365 (Dataverse) tables and public saved views, and Attio objects and lists. Queries read them live and can join them with databases and lakehouse tables, up to eight sources per query.
+- **Login**: Salesforce uses an app (OAuth client credentials) that runs as one user, which should only be able to read. Salesforce applies that user's object, field and usually sharing permissions, so they are the most anyone can read through Classifyre. Do not use an administrator or the Standard User profile.
+- **Access rules**: Each column has one mask for everyone who cannot read it in clear. Row rules can differ for each group and also apply to admins. A Restricted column is shown only to the table's owner and stewards. Owners and stewards see original values in every row.
+- **Company-specific data**: Regex, GLiNER2 and code detectors can be given a column sensitivity. Columns where they find a match are then labelled; personal and sensitive ones are masked and secret ones hidden by default, without a new scan. Confidential is only a label. Lowering the level, or deleting the detector, needs unmasked access to the whole workspace.
+- **Filters**: Sent to the CRM when it is safe, and never on a column that is masked for the person asking.
+- **Audit**: Every table read with SQL is recorded, with who read it and whether through the app, a SQL connection or an AI agent. An agent uses a person's token and gets that person's access.
+- **Limits**: The rules apply to reads through Classifyre and do not change what people see in the CRM. Scans and queries use the CRM's API allowance. Salesforce returns only some rows of a large report. Detection does not find all personal data, and a steward should check the labels. Hashing is pseudonymisation, not anonymisation. Classifyre is not affiliated with or endorsed by any CRM vendor.
+
+---
+
+## 7. Deployment & Tailored Collaboration
 
 - **Self-hosted Docker evaluation**: `classifyre/all-in-one` container with bundled PostgreSQL and workers (https://www.classifyre.com/get/).
 - **Production cluster**: Official OCI Helm chart (`oci://registry-1.docker.io/classifyre/classifyre-core`) for Kubernetes (>= 1.26) and OpenShift 4+, with stateless scan/query Jobs scaling to zero between runs.

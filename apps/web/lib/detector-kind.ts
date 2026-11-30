@@ -46,6 +46,14 @@ export function isTransformerPipelineType(type?: string | null): boolean {
   );
 }
 
+/**
+ * Detectors whose findings name the table column their value is in, so they
+ * can classify it (the API's `COLUMN_DETECTOR_TYPES`).
+ */
+export function findsColumns(kind: DetectorKind): boolean {
+  return kind === "regex" || kind === "gliner2" || kind === "code";
+}
+
 export function resolveDetectorKind(
   pipelineSchema?: Record<string, unknown> | null,
   _method?: string | null,

@@ -567,6 +567,16 @@ export function TopicPage({ locale, id }: { locale: Locale; id: TopicId }) {
                   {paragraph}
                 </p>
               ))}
+              {topic.detail.href ? (
+                <a
+                  href={topic.detail.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-block font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent underline-offset-4 hover:underline"
+                >
+                  {topic.detail.linkLabel} →
+                </a>
+              ) : null}
             </div>
           </div>
         </section>

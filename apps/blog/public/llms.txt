@@ -23,6 +23,8 @@ Organisations run Classifyre themselves, with their own team or integrator. Ques
 
 - [Home](https://www.classifyre.com/): End-to-end sovereign data governance overview
 - [Data Access Governance](https://www.classifyre.com/data-access-governance/): How directory groups, row filters, masking, and audit logs work
+- [Salesforce Data Governance](https://www.classifyre.com/salesforce-data-governance/): Live Salesforce objects in SQL and BI with masked personal data, row rules, company-specific detectors, read-only setup, and limits
+- [CRM Data Governance](https://www.classifyre.com/crm-data-governance/): What Classifyre reads in Salesforce, HubSpot, Dynamics 365, and Attio, and how access rules apply across them
 - [Classifyre vs Immuta](https://www.classifyre.com/immuta-alternative/): Balanced architectural comparison, scorecard, strengths & honest limitations
 - [Classifyre vs Unity Catalog](https://www.classifyre.com/unity-catalog-alternative/): Databricks-native vs. cross-system open-source governance comparison
 - [Supported Sources](https://www.classifyre.com/sources/): Full live catalogue of 40+ built-in connectors and custom plugins
@@ -30,7 +32,7 @@ Organisations run Classifyre themselves, with their own team or integrator. Ques
 - [Support & Tailored Deployments](https://www.classifyre.com/support/): Self-service resources and individually agreed engineering collaboration
 - [About Classifyre](https://www.classifyre.com/made-in-europe/): Built in Austria, European privacy & security standards, global reach
 - [Incident Response](https://www.classifyre.com/use-cases/incident-response/): Data leak tracing, cross-system fingerprints, and cases
-- [German site](https://www.classifyre.com/de/) · [Berechtigungskonzept umsetzen](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/) · [vs. Immuta (DE)](https://www.classifyre.com/de/immuta-alternative/) · [vs. Unity Catalog (DE)](https://www.classifyre.com/de/unity-catalog-alternative/)
+- [German site](https://www.classifyre.com/de/) · [Berechtigungskonzept umsetzen](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/) · [Salesforce-Daten maskieren](https://www.classifyre.com/de/salesforce-daten-maskieren/) · [CRM-Datenzugriff steuern](https://www.classifyre.com/de/crm-datenzugriff-steuern/) · [vs. Immuta (DE)](https://www.classifyre.com/de/immuta-alternative/) · [vs. Unity Catalog (DE)](https://www.classifyre.com/de/unity-catalog-alternative/)
 
 ## Documentation & code
 

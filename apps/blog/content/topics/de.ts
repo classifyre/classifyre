@@ -106,7 +106,11 @@ const accessGovernance: TopicCopy = {
       a: "Nein. Verbinden Sie Entra ID, Active Directory, Okta oder OIDC/SAML, um Gruppen automatisch zu synchronisieren. Änderungen greifen bei der nächsten Anmeldung.",
     },
   ],
-  related: ["immuta-alternative", "unity-catalog-alternative"],
+  related: [
+    "crm-data-governance",
+    "immuta-alternative",
+    "unity-catalog-alternative",
+  ],
 };
 
 const immuta: TopicCopy = {
@@ -645,8 +649,176 @@ const unity: TopicCopy = {
   related: ["data-access-governance", "immuta-alternative"],
 };
 
+const salesforce: TopicCopy = {
+  id: "salesforce-data-governance",
+  name: "Salesforce-Daten maskieren",
+  metaTitle: "Salesforce-Daten in SQL und BI maskiert nutzen",
+  metaDescription:
+    "Salesforce live mit SQL und BI abfragen: personenbezogene Daten maskieren, Zeilen je Team begrenzen, gelesene Tabellen protokollieren. Open Source.",
+  keywords: [
+    "Salesforce Daten maskieren",
+    "Salesforce Datenmaskierung",
+    "Salesforce Data Governance",
+    "Salesforce SQL Abfrage",
+    "Salesforce Power BI Zugriff",
+    "Salesforce personenbezogene Daten",
+  ],
+  h1: "Salesforce-Daten in SQL und BI nutzen, personenbezogene Daten maskiert",
+  lede: "Für viele Auswertungen braucht es Salesforce zusammen mit Produkt- und Rechnungsdaten. Ein Export erzeugt eine weitere Kopie aller Namen, Telefonnummern und Supportfälle, für die die Berechtigungen aus Salesforce nicht mehr gelten. Classifyre liest Salesforce-Objekte live, verknüpft sie mit Ihren Datenbanken und Ihrem Lakehouse und wendet Ihre Masken und Zeilenregeln auf jede Abfrage an, die es ausführt.",
+  demo: "crm",
+  demoCaption:
+    "Zwei Personen führen dasselbe SQL aus. Die Analystin sieht alle Regionen, E-Mail und Telefon sind maskiert. Der Account Executive sieht nur West, dafür im Klartext.",
+  mascot: "looking-at-you",
+  mascotAlt: "Das Classifyre-Maskottchen schaut Sie direkt an",
+  pointsTitle: "Eine geregelte Abfrage statt exportierter Tabellen",
+  points: [
+    {
+      title: "Eine Frage über drei Systeme",
+      body: "Welche Vertragsverlängerungen sind gefährdet? In unserem Demo-Workspace Quillmere Payroll verknüpft eine einzige Abfrage Verkaufschancen und Fälle live aus Salesforce mit Nutzungsdaten aus PostgreSQL und Rechnungen aus Iceberg. Sie findet Verlängerungen, die in den nächsten 90 Tagen anstehen und bei denen die Nutzung gesunken, eine Rechnung überfällig und mindestens drei Fälle offen sind.",
+      href: docs.dataQuery,
+      linkLabel: "So funktionieren Abfragen",
+    },
+    {
+      title: "Schützen, was nur Ihr Unternehmen kennt",
+      body: "Integrierte Detektoren suchen nach gängigen personenbezogenen Daten und Geheimnissen, etwa E-Mail-Adressen oder eingefügten Schlüsseln. Für alles andere ergänzen Sie eigene. Im Demo-Workspace findet ein Muster die Codes, mit denen Kunden das Bankkonto für ihre Lohnzahlungen ändern. Stellen Sie diesen Detektor auf „Sensibel“, werden die Spalten mit solchen Funden ohne neuen Scan maskiert.",
+      href: docs.columnSensitivity,
+      linkLabel: "Sensibilität von Spalten",
+    },
+    {
+      title: "Auch Kopien innerhalb von Salesforce finden",
+      body: "Ein Fall kann auch E-Mail und Telefonnummern des Kontakts enthalten, und in der Beschreibung landet oft alles Mögliche. Classifyre kennzeichnet jede Spalte, in der es sensible Daten findet, und zeigt, wie sie maskiert ist. Ein Steward prüft die Kennzeichnungen, korrigiert Fehler und ergänzt, was die Erkennung übersehen hat.",
+      href: docs.masking,
+      linkLabel: "Maskierte und verborgene Spalten",
+    },
+    {
+      title: "Dieselben Regeln in jedem Werkzeug",
+      body: "Dieselben Zugriffsregeln gelten im SQL-Editor, in Power BI oder Excel über eine persönliche SQL-Verbindung und wenn ein KI-Agent das Token dieser Person nutzt. Jede mit SQL gelesene Tabelle wird protokolliert: wer sie gelesen hat und ob über die App, eine Verbindung oder einen Agenten.",
+      href: docs.sqlConnections,
+      linkLabel: "SQL- und BI-Verbindungen",
+    },
+  ],
+  detail: {
+    title: "Wer sieht was",
+    paragraphs: [
+      "Die Analystin aus Revenue Operations sieht alle Regionen. Namen von Kontakten erscheinen als ****, E-Mail-Adressen als Hash, der sich weiterhin mit den Rechnungsdaten verknüpfen lässt, und von Telefonnummern sind nur die letzten vier Ziffern sichtbar. Falltexte sind geschwärzt. Rabattgrenzen und Codes für Kontoänderungen fehlen ganz.",
+      "Der Account Executive muss seine Kunden anrufen können. Deshalb sieht er Kontakte und Verkaufschancen im Klartext, aber nur für die Region West. Die Codes für Kontoänderungen sind „Eingeschränkt“ und bleiben selbst für Personen verborgen, die die Tabelle im Klartext lesen. Auf Fälle, Rechnungen und Nutzungsdaten hat er keinen Zugriff. Owner und Stewards sehen in allen Zeilen die Originalwerte.",
+      "Jede Spalte hat eine Maske für alle, die sie nicht im Klartext lesen dürfen. Je nach Person unterscheidet sich, welche Tabellen und Zeilen sie erhält und ob sie diese im Klartext liest. Zeilenregeln gelten auch für Admins: Ohne Regel für eine ihrer Gruppen sehen sie keine Zeilen.",
+      "Verbinden Sie Classifyre über einen Salesforce-Benutzer, der nur lesen darf. Salesforce wendet dessen Objekt- und Feldrechte und in der Regel auch die Freigaberegeln an. Mehr als dieser Benutzer kann über Classifyre niemand lesen. Wenn es sicher ist, gibt Classifyre Filter an Salesforce weiter, damit weniger Datensätze zurückkommen. Filter auf Spalten, die für die abfragende Person maskiert sind, werden nie weitergegeben.",
+    ],
+    href: docs.salesforce,
+    linkLabel: "Salesforce-Benutzer nur zum Lesen einrichten",
+  },
+  notDo: {
+    title: "Diese Grenzen sollten Sie einplanen",
+    body: "Die Regeln gelten für Zugriffe über Classifyre. Sie ändern nicht, was Personen in Salesforce sehen. Entziehen Sie deshalb auch nicht mehr benötigte direkte Zugriffe über API, Berichte oder Exporte. Scans und Abfragen verbrauchen das Salesforce-API-Kontingent Ihrer Organisation. Bei großen Berichten liefert Salesforce nur einen Teil der Zeilen. Wenn Sie alle brauchen, fragen Sie die Objekte ab. Die Erkennung findet nicht alles: Im Demo-Workspace musste ein Steward Nachnamen, Kontonummern und Bankleitzahlen selbst kennzeichnen. Die Maske, die Kennungen aus Texten entfernt, kennt Ihre eigenen Codes nicht. Schwärzen oder verbergen Sie in diesem Fall die ganze Spalte. Hashing ist Pseudonymisierung, keine Anonymisierung. Classifyre ist nicht mit Salesforce verbunden und wird nicht von Salesforce empfohlen.",
+  },
+  faq: [
+    {
+      q: "Müssen wir Salesforce-Daten zuerst in ein Warehouse kopieren?",
+      a: "Nein. Abfragen lesen Salesforce-Objekte erst bei der Ausführung. Einige Daten speichert Classifyre aber: Funde aus Scans, die auch die gefundenen Werte enthalten können, und Abfrageergebnisse, die nach 24 Stunden ablaufen. Wer exportieren darf, kann außerdem Kopien speichern. Auch dafür gelten dieselben Masken und Zeilenregeln.",
+    },
+    {
+      q: "Welche Rechte braucht Classifyre in Salesforce?",
+      a: "Classifyre braucht einen Benutzer mit API-Zugriff, der nur die von Ihnen gewählten Objekte und Felder lesen darf. Für Berichte muss er diese auch ausführen dürfen. Verwenden Sie weder einen Administrator noch das Profil „Standard User“, denn beide können Datensätze ändern. Alle nötigen Rechte stehen in der Anleitung.",
+    },
+    {
+      q: "Gelten die Berechtigungen aus Salesforce weiterhin?",
+      a: "Ja, aber nur für den einen Benutzer, mit dem sich Classifyre anmeldet. Salesforce prüft dessen Objekt- und Feldrechte und in der Regel auch die Freigaberegeln. Mit „View All Records“ oder „View All Data“ kann er auch Datensätze außerhalb dieser Freigaberegeln lesen. Da alle Abfragen über diesen Benutzer laufen, entscheiden die Regeln in Classifyre, was jede Person sieht.",
+    },
+    {
+      q: "Können KI-Agenten Salesforce über Classifyre abfragen?",
+      a: "Ja, über MCP mit dem Token einer angemeldeten Person. Der Agent erhält die Tabellen, Zeilen und Masken dieser Person, und seine Lesezugriffe werden protokolliert. Eine eigene Identität hat er nicht. Nutzt er ein externes KI-Modell, können die Ergebnisse an dessen Anbieter gehen.",
+    },
+  ],
+  related: ["crm-data-governance", "data-access-governance"],
+};
+
+const crm: TopicCopy = {
+  id: "crm-data-governance",
+  name: "CRM-Datenzugriff steuern",
+  metaTitle: "CRM-Datenzugriff steuern: CRMs und Datenbanken",
+  metaDescription:
+    "Dieselben Arten von Regeln für Salesforce, HubSpot, Dynamics 365, Attio und Datenbanken: Freigaben, Masken und Zeilenregeln. Open Source, selbst betrieben.",
+  keywords: [
+    "CRM Datenzugriff steuern",
+    "CRM Data Governance",
+    "CRM Datenmaskierung",
+    "mehrere CRM-Systeme abfragen",
+    "HubSpot Data Governance",
+    "Dynamics 365 Data Governance",
+  ],
+  h1: "Einheitliche Zugriffsregeln für Ihre CRMs und Datenbanken",
+  lede: "Nach einer Fusion, einer regionalen Einführung oder einem Systemwechsel kann derselbe Kunde in mehreren CRMs und Datenbanken stehen. Um die Daten zu vergleichen, exportieren Teams jedes System in eine Tabelle. Mit Classifyre fragen Sie sie gemeinsam ab und steuern den Zugriff zentral, mit denselben Arten von Freigaben, Masken und Zeilenregeln.",
+  demo: "query",
+  demoCaption:
+    "Eine Abfrage verknüpft Kunden mit ihren Bestellungen in einem anderen System. Die E-Mail-Adressen bleiben gehasht.",
+  mascot: "looking-around",
+  mascotAlt: "Das Classifyre-Maskottchen schaut sich um",
+  pointsTitle: "Was Classifyre in jedem CRM liest",
+  points: [
+    {
+      title: "Salesforce: Objekte, Berichte und Dashboards",
+      body: "Fragen Sie Standard- und eigene Objekte sowie gespeicherte Berichte live ab. Scans erfassen auch Dashboards und zeigen, welche Objekte in Berichte und welche Berichte in Dashboards einfließen. Classifyre verbindet sich über eine App, die als ein bestimmter Salesforce-Benutzer läuft. Dieser sollte nur lesen dürfen.",
+      href: docs.salesforce,
+      linkLabel: "Salesforce verbinden",
+    },
+    {
+      title: "HubSpot: Objekte und Listen",
+      body: "Fragen Sie Kontakte, Unternehmen, Deals, Tickets, eigene Objekte und daraus erstellte Listen ab. Die Verbindung läuft über ein Token einer privaten App, das nur lesen darf, oder über OAuth. Für in der EU gehostete Konten können Sie die EU-Adresse von HubSpot einstellen.",
+      href: docs.hubspot,
+      linkLabel: "HubSpot verbinden",
+    },
+    {
+      title: "Dynamics 365: Tabellen und gespeicherte Ansichten",
+      body: "Fragen Sie Standard- und eigene Tabellen in Dataverse ab, dazu öffentliche gespeicherte Ansichten mit ihren jeweiligen Filtern. Wir empfehlen, die Verbindung über einen in Entra ID registrierten Anwendungsbenutzer einzurichten, der nur lesen darf.",
+      href: docs.dynamics365,
+      linkLabel: "Dynamics 365 verbinden",
+    },
+    {
+      title: "Attio: Objekte und Workflow-Listen",
+      body: "Fragen Sie Standard- und eigene Objekte sowie die darauf aufbauenden Workflow-Listen ab, auch Felder mit mehreren Werten. Classifyre verbindet sich über ein API-Token, das nur lesen darf.",
+      href: docs.attio,
+      linkLabel: "Attio verbinden",
+    },
+  ],
+  detail: {
+    title: "Verschiedene CRMs, einheitliche Entscheidungen",
+    paragraphs: [
+      "Jedes CRM hat eigene Feldnamen, Berechtigungen und Zugangsdaten. Verwalten Sie alle getrennt, treffen Sie dieselben Entscheidungen in jedem System neu: Ist das eine E-Mail-Adresse, wer braucht sie und für welche Region? In Classifyre halten Sie das überall auf dieselbe Weise fest: Spalte kennzeichnen, Maske wählen und einer Gruppe aus Ihrem Firmenverzeichnis Zugriff geben.",
+      "Maskieren Sie E-Mail-Adressen als Hash, erhält dieselbe Adresse im gesamten Workspace denselben Hash, auch bei anderer Groß- und Kleinschreibung. So lassen sich ein Kontakt aus einem CRM und ein Kunde aus einem anderen abgleichen oder Personen nur einmal zählen, ohne dass jemand eine Adresse sieht. Abgeglichen werden Adressen, nicht Personen: Wer zwei Adressen nutzt, wird doppelt gezählt.",
+      "Die Regeln legen Sie trotzdem für jede Tabelle fest, weil die Feldnamen unterschiedlich sind. Eine Zeilenregel kann in einem CRM die Region und in einem anderen die Marke verwenden. Integrierte Detektoren schlagen Kennzeichnungen vor, und für interne Codes können Sie eigene Detektoren ergänzen. Ein Steward prüft die Kennzeichnungen und ergänzt, was die Detektoren übersehen haben.",
+      "Jedes CRM hat eigene API-Grenzen und unterstützt andere Filter. Wenn es sicher ist, gibt Classifyre einen Filter an das CRM weiter, aber nie für eine Spalte, die für die abfragende Person maskiert ist. Sonst liest es die Datensätze und filtert selbst, muss dafür aber mehr Daten lesen. Eine Abfrage kann bis zu acht Quellen nutzen, also auch eine Datenbank oder ein Lakehouse.",
+    ],
+  },
+  notDo: {
+    title: "Was es nicht ersetzt",
+    body: "Classifyre liest Daten aus Ihren CRMs. Es führt keine Datensätze zusammen, bereinigt oder ändert sie nicht und ersetzt weder Ihr CRM noch eine Migration. Die Regeln gelten für Zugriffe über Classifyre und ändern nicht, was Personen im jeweiligen CRM sehen. Entziehen Sie deshalb auch nicht mehr benötigte direkte Zugänge und Exportrechte. Scans und Abfragen verbrauchen das API-Kontingent des jeweiligen CRM, und für jede Verbindung gelten eigene Grenzen, die in der jeweiligen Anleitung stehen. Die Erkennung findet nicht alles, Owner und Stewards sehen Originalwerte, und Hashing ist Pseudonymisierung, keine Anonymisierung. Classifyre ist mit keinem dieser Anbieter verbunden und wird von keinem empfohlen.",
+  },
+  faq: [
+    {
+      q: "Kann eine Abfrage zwei CRMs verknüpfen?",
+      a: "Ja. Wenn Sie beide Tabellen lesen dürfen, können Sie sie in einer SQL-Abfrage verknüpfen. Auch Datenbanken und Lakehouse-Tabellen lassen sich ergänzen, insgesamt bis zu acht Quellen. Ihre Masken und Zeilenregeln gelten für jede Tabelle schon vor der Verknüpfung.",
+    },
+    {
+      q: "Müssen wir zuerst auf ein einziges CRM umsteigen?",
+      a: "Nein. Sie können Ihre CRMs dort abfragen, wo sie sind, und in Ruhe entscheiden, ob Sie sie zusammenführen. Classifyre kann zeigen, welche Kunden sie gemeinsam haben, überträgt die Daten aber nicht.",
+    },
+    {
+      q: "Können verschiedene Personen unterschiedliche Masken sehen?",
+      a: "Jede Spalte hat eine Maske für alle, die sie nicht im Klartext lesen dürfen. Einzelnen Gruppen können Sie den Klartext erlauben, und Zeilenregeln können je Gruppe unterschiedlich sein. Außerdem können Sie eine Spalte so einschränken, dass nur Owner und Stewards sie sehen.",
+    },
+    {
+      q: "Welche Rechte sollte der Zugang zu jedem CRM haben?",
+      a: "Richten Sie für Classifyre einen eigenen Zugang ein, der nur die gewünschten Daten lesen darf. Mehr als dieser Zugang kann über Classifyre niemand lesen. Was jeweils nötig ist, steht in der Anleitung zum CRM.",
+    },
+  ],
+  related: ["salesforce-data-governance", "data-access-governance"],
+};
+
 export const deTopics: Record<TopicId, TopicCopy> = {
   "data-access-governance": accessGovernance,
   "immuta-alternative": immuta,
   "unity-catalog-alternative": unity,
+  "salesforce-data-governance": salesforce,
+  "crm-data-governance": crm,
 };

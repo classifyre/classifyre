@@ -17,7 +17,7 @@ import pyarrow.ipc
 API = os.environ.get("API_URL", "http://127.0.0.1:8811")
 KC = os.environ.get("KC_URL", "http://localhost:8280/iam")
 WS = os.environ.get("WORKSPACE", "kestrel-finch")
-ORG = "kestrel-finch"
+ORG = os.environ.get("ORG", "kestrel-finch")
 PASSWORD = os.environ.get("KF_PASSWORD", "Kestrel-Demo-2026")
 
 #: username → (display name, group path, what they do)

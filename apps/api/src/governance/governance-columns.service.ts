@@ -19,6 +19,7 @@ import {
   type Classification,
   type ColumnFindingGroup,
 } from './governance-rules';
+import { FINDING_COLUMNS_JOIN } from '../utils/tabular-columns';
 
 export interface ColumnState {
   name: string;
@@ -126,22 +127,26 @@ export class GovernanceColumnsService {
           column: string;
           detector_type: string;
           finding_type: string;
+          detector_level: string | null;
           count: bigint;
           max_rank: number;
         }[]
       >`
-        SELECT metadata->>'tabular_column_name' AS column,
-               detector_type::text AS detector_type,
-               finding_type,
+        SELECT in_column.name AS column,
+               f.detector_type::text AS detector_type,
+               f.finding_type,
+               d.column_classification AS detector_level,
                count(*) AS count,
                max(array_position(
-                 ARRAY['INFO','LOW','MEDIUM','HIGH','CRITICAL'], severity::text
+                 ARRAY['INFO','LOW','MEDIUM','HIGH','CRITICAL'], f.severity::text
                )) AS max_rank
-          FROM findings
-         WHERE asset_id = ${assetId}
-           AND status = 'OPEN'
-           AND metadata ? 'tabular_column_name'
-         GROUP BY 1, 2, 3`,
+          FROM findings f
+          LEFT JOIN custom_detectors d ON d.id = f.custom_detector_id
+          ${FINDING_COLUMNS_JOIN}
+         WHERE f.asset_id = ${assetId}
+           AND f.status = 'OPEN'
+           AND in_column.name IS NOT NULL
+         GROUP BY 1, 2, 3, 4`,
       this.prisma.$queryRaw<{ count: bigint }[]>`
         SELECT count(*) AS count
           FROM findings
@@ -158,6 +163,7 @@ export class GovernanceColumnsService {
         findingType: row.finding_type,
         count: Number(row.count),
         maxSeverity: SEVERITY_RANK[(row.max_rank ?? 1) - 1] ?? 'INFO',
+        detectorLevel: row.detector_level,
       });
       byColumn.set(row.column, list);
     }

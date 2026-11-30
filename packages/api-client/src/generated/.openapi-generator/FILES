@@ -275,6 +275,7 @@ docs/DeliverDataRequestDto.md
 docs/DenyAccessRequestDto.md
 docs/DeprecateGlossaryTermDto.md
 docs/DescribeSharedDatasetDto.md
+docs/DetectorColumnClassification.md
 docs/DiscoveryRecentRunDto.md
 docs/DiscoveryRunSourceDto.md
 docs/DisplaySettingsDto.md
@@ -1058,6 +1059,7 @@ src/models/DeliverDataRequestDto.ts
 src/models/DenyAccessRequestDto.ts
 src/models/DeprecateGlossaryTermDto.ts
 src/models/DescribeSharedDatasetDto.ts
+src/models/DetectorColumnClassification.ts
 src/models/DiscoveryRecentRunDto.ts
 src/models/DiscoveryRunSourceDto.ts
 src/models/DisplaySettingsDto.ts

@@ -185,6 +185,12 @@ def recipe_has_ml_custom_detectors(recipe: dict[str, Any]) -> bool:
     return False
 
 
+#: Memory a pool worker needs when a custom detector loads a model in it. GLiNER2
+#: peaked at 2.0 GB on dense table rows (2026-11-30); the scan's main process
+#: and fork server, about 1.1 GB together, come out of the same limit.
+ML_WORKER_MB = 2560
+
+
 def compute_pool_workers(override: int | None = None, *, per_worker_mb: int = 1024) -> int:
     """Compute optimal pool size from actual resource limits.
 

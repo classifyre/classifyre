@@ -1,3 +1,4 @@
+import type { DetectorColumnClassification } from "./generated/src/models/DetectorColumnClassification";
 import { Configuration } from "./generated/src/runtime";
 import { resilientFetch } from "./http";
 import {
@@ -1295,6 +1296,9 @@ export type CustomDetectorTrainingRunDto = {
   updatedAt: string;
 };
 
+/** What a column holds when a custom detector finds something in it. */
+export { DetectorColumnClassification } from "./generated/src/models/DetectorColumnClassification";
+
 export type CustomDetectorResponseDto = {
   id: string;
   key: string;
@@ -1313,6 +1317,8 @@ export type CustomDetectorResponseDto = {
   sourcesWithFindingsCount: number;
   recentSourceNames: string[];
   sourcesUsing: Array<{ id: string; name: string }>;
+  /** Null classifies nothing. */
+  columnClassification: DetectorColumnClassification | null;
   /** Code (CODE_DETECTOR) and decision (DECISION) detectors: names of the write-only secrets. */
   secretKeys?: string[];
   createdAt: string;
@@ -1326,6 +1332,7 @@ export type CreateCustomDetectorDto = {
   method: CustomDetectorMethod;
   isActive?: boolean;
   config: Record<string, unknown>;
+  columnClassification?: DetectorColumnClassification | null;
 };
 
 export type UpdateCustomDetectorDto = {
@@ -1335,6 +1342,7 @@ export type UpdateCustomDetectorDto = {
   method?: CustomDetectorMethod;
   isActive?: boolean;
   config?: Record<string, unknown>;
+  columnClassification?: DetectorColumnClassification | null;
 };
 
 export type TrainCustomDetectorDto = {

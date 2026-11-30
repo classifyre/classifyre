@@ -522,6 +522,9 @@ class TestJointPass:
         result = _runner(_contract_schema(), model).run(text)
 
         assert [name for name, _ in model.calls] == ["extract_long"]
+        # Memory grows with the chunks read at once: the library's 8 took one
+        # worker to 3.2 GB, and several workers share one scan's limit.
+        assert model.calls[0][1]["batch_size"] == 2
         assert model.calls[0][1]["threshold"] == pytest.approx(0.6)
         assert model.schema.entities_arg == {"party": {"description": "A signatory"}}
         assert model.schema.tasks["clauses"]["multi_label"] is True

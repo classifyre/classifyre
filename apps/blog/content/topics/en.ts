@@ -106,7 +106,11 @@ const accessGovernance: TopicCopy = {
       a: "No. Connect Entra ID, Active Directory, Okta, or any OIDC/SAML directory to sync groups automatically. When a user changes teams or leaves, their data access updates at next sign-in.",
     },
   ],
-  related: ["immuta-alternative", "unity-catalog-alternative"],
+  related: [
+    "crm-data-governance",
+    "immuta-alternative",
+    "unity-catalog-alternative",
+  ],
 };
 
 const immuta: TopicCopy = {
@@ -647,8 +651,176 @@ const unity: TopicCopy = {
   related: ["data-access-governance", "immuta-alternative"],
 };
 
+const salesforce: TopicCopy = {
+  id: "salesforce-data-governance",
+  name: "Salesforce data governance",
+  metaTitle: "Salesforce Data in SQL and BI, with Masking",
+  metaDescription:
+    "Query live Salesforce data with SQL and BI tools. Mask personal data, limit rows by team and record every table read with SQL. Open source, self-hosted.",
+  keywords: [
+    "Salesforce data governance",
+    "Salesforce data masking",
+    "Salesforce SQL query",
+    "Salesforce Power BI access control",
+    "Salesforce PII detection",
+    "join Salesforce with PostgreSQL",
+  ],
+  h1: "Use Salesforce data in SQL and BI, with personal data masked",
+  lede: "Analysts need Salesforce next to product and billing data. Exporting it makes another copy of every name, phone number and support case, outside Salesforce's permissions. Classifyre reads Salesforce objects live, joins them with your databases and lakehouse, and applies your masks and row rules to each query it runs.",
+  demo: "crm",
+  demoCaption:
+    "Two people run the same SQL. The revenue operations analyst gets every region with email and phone masked. The West account executive gets West only, in clear.",
+  mascot: "looking-at-you",
+  mascotAlt: "The Classifyre mascot looks straight at you",
+  pointsTitle: "From an exported spreadsheet to one governed query",
+  points: [
+    {
+      title: "Ask one question across three systems",
+      body: "Which renewals are at risk? In our demo workspace, Quillmere Payroll, one query joins live Salesforce deals and cases with product use in PostgreSQL and invoices in Iceberg. It finds renewals closing within 90 days where use has dropped, an invoice is overdue and at least three cases are open.",
+      href: docs.dataQuery,
+      linkLabel: "How queries work",
+    },
+    {
+      title: "Protect what only your company recognises",
+      body: "Built-in detectors look for common personal data and secrets, such as email addresses and pasted keys. For the rest, add your own. In the demo, a pattern finds the codes customers use to change their payroll bank account. Set that detector to Sensitive, and the columns with those findings are masked without another scan.",
+      href: docs.columnSensitivity,
+      linkLabel: "Column sensitivity",
+    },
+    {
+      title: "Find the copies inside Salesforce",
+      body: "A case can also show its contact's email and phone numbers, and people paste anything into its description. Classifyre labels each column where it finds sensitive data and shows how that column is masked. A steward then checks the labels, corrects mistakes and adds what detection missed.",
+      href: docs.masking,
+      linkLabel: "Masked and hidden columns",
+    },
+    {
+      title: "Keep the same rules in every tool",
+      body: "The same access rules apply in the SQL editor, in Power BI or Excel through a personal SQL connection, and when an AI agent uses that person's token. Every table read with SQL is recorded, with who read it and whether it came from the app, a connection or an agent.",
+      href: docs.sqlConnections,
+      linkLabel: "SQL and BI connections",
+    },
+  ],
+  detail: {
+    title: "Who sees what",
+    paragraphs: [
+      "The revenue operations analyst sees every region. Contact names show as ****, email addresses as a hash that still joins with billing, and phone numbers as their last four digits. Case text is redacted. Discount floors and bank-change codes are left out completely.",
+      "The account executive needs to call customers, so they see contacts and deals in clear, but only for the West. Bank-change codes are Restricted, so they stay hidden even from people who can read the table in clear. The executive has no access to cases, invoices or product use. The data owner and stewards see the original values in every row.",
+      "Each column has one mask for everyone who cannot read it in clear. What changes from person to person is which tables and rows they get, and whether they read them in clear. Admins must follow row rules too: without a rule for one of their groups, they see no rows.",
+      "Connect with a Salesforce user that can only read. Salesforce applies that user's object, field and, in most cases, sharing permissions, so they set the most anyone can read through Classifyre. When it is safe, Classifyre sends filters to Salesforce so it returns fewer records. It never sends a filter on a column that is masked for the person asking.",
+    ],
+    href: docs.salesforce,
+    linkLabel: "Set up a read-only Salesforce user",
+  },
+  notDo: {
+    title: "Limits to plan for",
+    body: "Classifyre's rules cover reads that go through Classifyre. They do not change what people see in Salesforce, so also remove any direct API, report or export access people no longer need. Scans and queries use your org's Salesforce API allowance. Salesforce returns only some of the rows in a large report, so query the objects when you need them all. Detection does not find everything: in the demo, a steward had to label surnames, bank account numbers and routing numbers. The mask that removes identifiers from text does not recognise your own codes, so redact or hide the whole column instead. Hashing is pseudonymisation, not anonymisation. Classifyre is not affiliated with or endorsed by Salesforce.",
+  },
+  faq: [
+    {
+      q: "Do we need to copy Salesforce data into a warehouse first?",
+      a: "No. Queries read Salesforce objects when they run. Classifyre does store some data: scan findings, which can include the values they found, and query results, which expire after 24 hours. People with export rights can also save copies, with the same masks and row rules applied.",
+    },
+    {
+      q: "What access does Classifyre need in Salesforce?",
+      a: "It needs a user with API access that can read only the objects and fields you choose. To include reports, also allow that user to run them. Do not use an administrator or the Standard User profile, because both can change records. The setup guide lists each permission.",
+    },
+    {
+      q: "Do Salesforce permissions still apply?",
+      a: "Yes, but only for the one user Classifyre signs in as. Salesforce checks that user's object and field permissions, and usually its sharing rules. View All Records and View All Data let it read beyond its sharing rules. Because everyone's queries use this one login, Classifyre's rules decide what each person sees.",
+    },
+    {
+      q: "Can AI agents query Salesforce through Classifyre?",
+      a: "Yes, using a signed-in person's token over MCP. The agent gets that person's tables, rows and masks, and its reads are recorded. Agents do not have their own identity. If an agent uses an outside AI model, the results it gets may be sent to that provider.",
+    },
+  ],
+  related: ["crm-data-governance", "data-access-governance"],
+};
+
+const crm: TopicCopy = {
+  id: "crm-data-governance",
+  name: "CRM data governance",
+  metaTitle: "CRM Data Governance Across CRMs and Databases",
+  metaDescription:
+    "Apply the same kinds of access rules to Salesforce, HubSpot, Dynamics 365, Attio and your databases: grants, masks and row rules. Open source, self-hosted.",
+  keywords: [
+    "CRM data governance",
+    "CRM data access control",
+    "CRM data masking",
+    "query multiple CRMs",
+    "HubSpot data governance",
+    "Dynamics 365 data governance",
+  ],
+  h1: "One set of access rules across your CRMs and databases",
+  lede: "After a merger, a regional rollout or a change of tools, the same customer can end up in several CRMs and databases. Teams then export each system to a spreadsheet to compare them. With Classifyre, you can query them together and manage access in one place, with the same kinds of grants, masks and row rules.",
+  demo: "query",
+  demoCaption:
+    "One query joins customers with their orders in another system. Their email addresses stay hashed.",
+  mascot: "looking-around",
+  mascotAlt: "The Classifyre mascot looks around",
+  pointsTitle: "What Classifyre reads in each CRM",
+  points: [
+    {
+      title: "Salesforce: objects, reports and dashboards",
+      body: "Query standard and custom objects live, as well as saved reports. Scans also cover dashboards and show how objects feed into reports, and reports into dashboards. Classifyre connects through an app that runs as one Salesforce user, which should be read-only.",
+      href: docs.salesforce,
+      linkLabel: "Connect Salesforce",
+    },
+    {
+      title: "HubSpot: objects and lists",
+      body: "Query contacts, companies, deals, tickets, custom objects and the lists built from them. Connect with a private app token limited to read access, or with OAuth. For accounts hosted in the EU, you can set HubSpot's EU address.",
+      href: docs.hubspot,
+      linkLabel: "Connect HubSpot",
+    },
+    {
+      title: "Dynamics 365: tables and saved views",
+      body: "Query standard and custom tables in Dataverse, plus its public saved views, which keep the filters they were saved with. We recommend connecting through a read-only application user, registered in Entra ID.",
+      href: docs.dynamics365,
+      linkLabel: "Connect Dynamics 365",
+    },
+    {
+      title: "Attio: objects and workflow lists",
+      body: "Query standard and custom objects, plus the workflow lists built on them, including fields with more than one value. Classifyre connects with an API token limited to read access.",
+      href: docs.attio,
+      linkLabel: "Connect Attio",
+    },
+  ],
+  detail: {
+    title: "Different CRMs, the same way to decide",
+    paragraphs: [
+      "Each CRM has its own field names, permissions and login. If you manage each one separately, you have to make the same decisions again in every system: is this an email address, who needs it, and for which region? Classifyre gives you one way to record the answers: label the column, choose a mask, and give access to a group from your company directory.",
+      "Mask email addresses as hashes, and the same address gets the same hash across the workspace, even if its capitalisation differs. An analyst can match a contact in one CRM with a customer in another, or count people once, without seeing an address. This matches addresses, not people: someone who uses two addresses counts twice.",
+      "You still set the rules for each table, because field names differ. A row rule could use a region in one CRM and a brand in another. Built-in detectors suggest labels, and you can add your own detectors for internal codes. A steward checks the labels and adds anything the detectors missed.",
+      "Every CRM has its own API limits and supports different filters. When it is safe, Classifyre sends a filter to the CRM, but never one on a column that is masked for the person asking. Otherwise, it reads the records and applies the filter itself, which means reading more data. One query can use up to eight sources, so it can also include a database or lakehouse.",
+    ],
+  },
+  notDo: {
+    title: "What it does not replace",
+    body: "Classifyre reads data from your CRMs. It does not merge, clean up or update records, and it does not replace your CRM or a migration. Its rules cover reads that go through Classifyre and do not change what people see in each CRM, so also remove direct logins and exports people no longer need. Scans and queries use each CRM's API allowance, and each connection has its own limits, listed in its guide. Detection does not find everything, owners and stewards see original values, and hashing is pseudonymisation, not anonymisation. Classifyre is not affiliated with or endorsed by any of these vendors.",
+  },
+  faq: [
+    {
+      q: "Can one query join two CRMs?",
+      a: "Yes. If you can read both tables, you can join them in one SQL query. You can add databases and lakehouse tables too, up to eight sources in total. Your masks and row rules apply to each table before the join.",
+    },
+    {
+      q: "Do we need to move to one CRM first?",
+      a: "No. You can query your CRMs where they are while you decide whether to combine them. Classifyre can help you see which customers they share, but it does not move the data.",
+    },
+    {
+      q: "Can different people see different masks?",
+      a: "Each column has one mask for everyone who cannot read it in clear. Some groups can be allowed to read it in clear, and row rules can differ for each group. You can also restrict a column so that only the data owner and stewards see it.",
+    },
+    {
+      q: "Which access should each CRM login have?",
+      a: "Use a separate login for Classifyre, with read access to only the data you want to include. Nobody can read more through Classifyre than that login can. Each CRM's guide lists what it needs.",
+    },
+  ],
+  related: ["salesforce-data-governance", "data-access-governance"],
+};
+
 export const enTopics: Record<TopicId, TopicCopy> = {
   "data-access-governance": accessGovernance,
   "immuta-alternative": immuta,
   "unity-catalog-alternative": unity,
+  "salesforce-data-governance": salesforce,
+  "crm-data-governance": crm,
 };

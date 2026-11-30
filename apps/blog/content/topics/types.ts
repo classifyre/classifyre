@@ -14,7 +14,9 @@ import type { MascotName } from "@/components/mascot";
 export type TopicId =
   | "data-access-governance"
   | "immuta-alternative"
-  | "unity-catalog-alternative";
+  | "unity-catalog-alternative"
+  | "salesforce-data-governance"
+  | "crm-data-governance";
 
 export type { DemoId } from "@/components/demos";
 
@@ -94,7 +96,13 @@ export type TopicCopy = {
   pointsTitle: string;
   points: readonly TopicPoint[];
   /** A longer, plain explanation for the reader who searched the term. */
-  detail: { title: string; paragraphs: readonly string[] };
+  detail: {
+    title: string;
+    paragraphs: readonly string[];
+    /** The guide for what the last paragraph describes. */
+    href?: string;
+    linkLabel?: string;
+  };
   comparison?: TopicComparison;
   notDo: { title: string; body: string };
   faq: readonly { q: string; a: string }[];

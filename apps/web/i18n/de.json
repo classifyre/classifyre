@@ -1965,6 +1965,12 @@
     }
   },
   "detectors": {
+    "columnSensitivity": {
+      "title": "Sensibilität der Spalte",
+      "description": "Findet dieser Detektor etwas in einer Tabellenspalte, erhält die Spalte diese Stufe. Personenbezogene und sensible Spalten werden maskiert, geheime verborgen – für alle, die die Tabelle nicht im Klartext lesen. Die Einstellung eines Stewards an der Spalte hat Vorrang. Um die Stufe später zu senken, brauchen Sie Data reader, unmasked, für den Workspace.",
+      "none": "Keine Stufe (nur Funde)",
+      "confidentialHint": "Vertraulich ist nur eine Kennzeichnung und maskiert die Spalte nicht. Die Maske legt ein Steward an der Spalte fest."
+    },
     "title": "Custom-Detektoren",
     "visual": {
       "badge": "Visuell",

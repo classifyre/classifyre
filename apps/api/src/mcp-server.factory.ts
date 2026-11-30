@@ -30,6 +30,7 @@ import { AssetService } from './asset.service';
 import { renderReasons } from './embedding/reason-labels';
 import { CliRunnerService } from './cli-runner/cli-runner.service';
 import { CustomDetectorsService } from './custom-detectors.service';
+import { DETECTOR_LEVELS } from './governance/governance-rules';
 import { CustomDetectorExtractionsService } from './custom-detector-extractions.service';
 import { FindingsService } from './findings.service';
 import { FindingBulkOperationService } from './findings-bulk/finding-bulk-operation.service';
@@ -2613,6 +2614,13 @@ export class McpServerFactoryService {
           pipeline_schema: jsonObjectSchema.describe(
             'Pipeline schema. GLiNER2 example: { type: "GLINER2", entities: { order_id: { description: "Order ID like ORD-123", required: true } }, classification: { intent: { labels: ["refund", "bug"], multi_label: false } } }. LLM (AI) example: { type: "LLM", system_prompt: "Classify the sentiment of the text.", labels: [{ name: "good" }, { name: "bad" }, { name: "violent" }], severity_map: [{ pattern: "violent", severity: "critical" }], output_fields: [{ name: "language", type: "string" }] }. TAG example: { type: "TAG", label: "Cardholder data", severity: "high" }. DECISION example: { type: "DECISION", model: "typesafe/jev-latest", secrets: { api_key: "<provider key>" }, severity: "medium", questions: [{ name: "refund_request", type: "yes_no", instructions: "Is the customer asking for a refund?" }, { name: "urgency", type: "choice", instructions: "How urgent is this?", options: [{ label: "low", description: "can wait a week", report: false }, { label: "high", description: "needs action today", severity: "high" }] }, { name: "frustration", type: "score", instructions: "How frustrated is the customer?", options: [{ label: "calm", report: false }, { label: "annoyed", severity: "low" }, { label: "angry", severity: "high" }] }] }. CODE_DETECTOR example: { type: "CODE_DETECTOR", notebook: { cells: [{ id: "c1", type: "code", source: "def detect(asset, ctx):\\n    for i, row in enumerate(asset.rows()):\\n        if row[\'total\'] != row[\'a\'] + row[\'b\']:\\n            yield Finding(label=\'total_mismatch\', value=str(row[\'total\']), identity=f\'row-{i}\', location={\'row\': i})\\n" }] }, severity: "high", category: "QUALITY", fields: [{ name: "expected", type: "number" }], variables: {}, secrets: {}, needs_findings: false }',
           ),
+          columnClassification: z
+            .enum(DETECTOR_LEVELS)
+            .nullable()
+            .optional()
+            .describe(
+              'What a table column holds when this detector finds something in it (REGEX, GLINER2 and CODE_DETECTOR only). personal and sensitive mask the column, secret hides it, confidential only labels it. Omit to leave unchanged; null clears it. Lowering or clearing it, or deleting a detector that has one, needs data.unmask on the workspace.',
+            ),
           isActive: z.boolean().optional(),
         },
         annotations: {
@@ -2652,6 +2660,13 @@ export class McpServerFactoryService {
           pipeline_schema: jsonObjectSchema
             .optional()
             .describe('Updated pipeline schema (any supported type).'),
+          columnClassification: z
+            .enum(DETECTOR_LEVELS)
+            .nullable()
+            .optional()
+            .describe(
+              'What a table column holds when this detector finds something in it (REGEX, GLINER2 and CODE_DETECTOR only). personal and sensitive mask the column, secret hides it, confidential only labels it. Omit to leave unchanged; null clears it. Lowering or clearing it, or deleting a detector that has one, needs data.unmask on the workspace.',
+            ),
           isActive: z.boolean().optional(),
         },
         annotations: {

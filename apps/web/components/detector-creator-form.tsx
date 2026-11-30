@@ -4,7 +4,8 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
 import { toast } from "sonner";
-import { api } from "@workspace/api-client";
+import { api, type DetectorColumnClassification } from "@workspace/api-client";
+import { DetectorColumnSensitivityField } from "@/components/detector-column-sensitivity";
 import { PipelineDetectorEditor } from "@/components/pipeline-detector-editor";
 import { RegexDetectorEditor } from "@/components/regex-detector-editor";
 import { LLMDetectorEditor } from "@/components/llm-detector-editor";
@@ -77,6 +78,13 @@ export function DetectorCreatorForm({
     null,
   );
   const [isSaving, setIsSaving] = useState(false);
+  const [columnClassification, setColumnClassification] =
+    useState<DetectorColumnClassification | null>(null);
+  // Only detectors whose findings name a column can classify one.
+  const classifiesColumns =
+    selectedKind === "regex" ||
+    selectedKind === "gliner2" ||
+    (selectedKind === "custom_detector" && examplePhaseComplete);
   const [codeTemplate, setCodeTemplate] = useState<CodeDetectorTemplate | null>(
     null,
   );
@@ -98,6 +106,9 @@ export function DetectorCreatorForm({
         isActive: payload.isActive ?? true,
         aiProviderConfigId: payload.aiProviderConfigId,
         pipelineSchema: payload.pipelineSchema,
+        ...(classifiesColumns && columnClassification
+          ? { columnClassification }
+          : {}),
       } as any);
       // A code template ships with its test scenarios; they arrive with the
       // detector so the first thing the author can do is run them.
@@ -124,6 +135,7 @@ export function DetectorCreatorForm({
     setExamplePhaseComplete(false);
     setChosenExample(null);
     setCodeTemplate(null);
+    setColumnClassification(null);
   };
 
   const handleBack = () => {
@@ -250,6 +262,14 @@ export function DetectorCreatorForm({
               : undefined
           }
           onSubmit={handleCreate}
+        />
+      )}
+
+      {classifiesColumns && (
+        <DetectorColumnSensitivityField
+          value={columnClassification}
+          onChange={setColumnClassification}
+          disabled={isSaving}
         />
       )}
 

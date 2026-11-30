@@ -85,6 +85,7 @@ import {
 import { GraphService } from './graph.service';
 import { tryNormalizeUrn } from './graph/urn';
 import { keepFileColumns } from './assets/keep-file-columns';
+import { tabularColumnsOf, withTabularColumns } from './utils/tabular-columns';
 
 /**
  * Maps a run's per-asset change_type onto the asset-level status enum so a
@@ -3469,7 +3470,15 @@ export class AssetService {
               });
 
               // Deduplicate within same scan
-              if (!incomingDetections.has(identity)) {
+              const earlier = incomingDetections.get(identity);
+              if (earlier) {
+                // The same value in another column: that column is
+                // classified by it too (utils/tabular-columns.ts).
+                earlier.metadata = withTabularColumns(
+                  earlier.metadata,
+                  tabularColumnsOf(finding.metadata),
+                );
+              } else {
                 incomingDetections.set(identity, {
                   detectionIdentity: identity,
                   assetId,
@@ -3617,6 +3626,42 @@ export class AssetService {
             },
           });
           for (const row of rows) existingMap.set(row.detectionIdentity, row);
+        }
+
+        // The columns earlier pages and runs found the same values in, kept
+        // (utils/tabular-columns.ts). Read apart from the rows above and only
+        // as names, so whole metadata documents stay out of memory.
+        const tabularIdentities = incomingIdentities.filter((identity) => {
+          const known = existingMap.get(identity);
+          return known !== undefined && known.status !== FindingStatus.RESOLVED;
+        });
+        for (
+          let offset = 0;
+          offset < tabularIdentities.length;
+          offset += EXISTING_FINDING_LOOKUP_CHUNK
+        ) {
+          const rows = await tx.$queryRaw<
+            { detection_identity: string; tabular: unknown }[]
+          >`
+            SELECT detection_identity,
+                   jsonb_build_object(
+                     'tabular_column_name', metadata->'tabular_column_name',
+                     'tabular_column_names', metadata->'tabular_column_names'
+                   ) AS tabular
+              FROM findings
+             WHERE detection_identity = ANY(${tabularIdentities.slice(
+               offset,
+               offset + EXISTING_FINDING_LOOKUP_CHUNK,
+             )})
+               AND metadata ? 'tabular_column_name'`;
+          for (const row of rows) {
+            const detection = incomingDetections.get(row.detection_identity);
+            if (!detection) continue;
+            detection.metadata = withTabularColumns(
+              detection.metadata,
+              tabularColumnsOf(row.tabular),
+            );
+          }
         }
 
         const toCreate: any[] = [];

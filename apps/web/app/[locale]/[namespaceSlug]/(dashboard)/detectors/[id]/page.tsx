@@ -49,7 +49,12 @@ import { CustomDetectorTrainingHistoryTable } from "@/components/custom-detector
 import { CustomDetectorExtractionCoverage } from "@/components/custom-detector-extraction-coverage";
 import { VisualScanBadge } from "@/components/detector-type-badge";
 import { isVisualDetector } from "@/lib/custom-detector-badge";
-import { isNonTrainableKind, resolveDetectorKind } from "@/lib/detector-kind";
+import {
+  findsColumns,
+  isNonTrainableKind,
+  resolveDetectorKind,
+} from "@/lib/detector-kind";
+import { DetectorColumnSensitivity } from "@/components/detector-column-sensitivity";
 import { formatDate } from "@/lib/date";
 import { useTranslation } from "@/hooks/use-translation";
 import {
@@ -90,6 +95,8 @@ export default function CustomDetectorDetailsPage() {
   );
   const [detector, setDetector] = useState<DetectorWithPipeline | null>(null);
   const [history, setHistory] = useState<CustomDetectorTrainingRunDto[]>([]);
+  // Bumped when a level is saved in place, so who changed it is read again.
+  const [levelChanges, setLevelChanges] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -376,6 +383,7 @@ export default function CustomDetectorDetailsPage() {
                     {detector.key}
                   </CardDescription>
                   <ChangedBy
+                    key={levelChanges}
                     entityType="custom-detectors"
                     entityId={detector.id}
                     createdAt={detector.createdAt}
@@ -433,6 +441,24 @@ export default function CustomDetectorDetailsPage() {
                 )}
             </CardContent>
           </Card>
+
+          {canManageDetector && findsColumns(detectorKind) ? (
+            <Card className="border-2 border-border rounded-[6px]">
+              <CardContent className="pt-6">
+                <DetectorColumnSensitivity
+                  detectorId={detectorId}
+                  value={detector.columnClassification}
+                  // Not a reload: the editor below may hold unsaved changes.
+                  onSaved={(columnClassification) => {
+                    setDetector((current) =>
+                      current ? { ...current, columnClassification } : current,
+                    );
+                    setLevelChanges((count) => count + 1);
+                  }}
+                />
+              </CardContent>
+            </Card>
+          ) : null}
 
           {canManageDetector ? (
             isPipelineDetector ? (
