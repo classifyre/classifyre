@@ -5647,57 +5647,25 @@ class SalesforceRequired(BaseModel):
     )
     instance_url: AnyUrl = Field(
         ...,
-        description='Salesforce instance base URL (for example https://acme.my.salesforce.com)',
+        description='My Domain URL of the org, for example https://acme.my.salesforce.com (not the lightning.force.com or salesforce-setup.com address of the browser)',
     )
 
 
-class SalesforceMaskedAccessToken(BaseModel):
+class SalesforceMasked(BaseModel):
     """
-    Authenticate directly with an existing Salesforce OAuth 2.0 access token or session ID.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    access_token: str = Field(
-        ..., description='Salesforce OAuth 2.0 Bearer access token', min_length=1
-    )
-
-
-class SalesforceMaskedOAuthClientCredentials(BaseModel):
-    """
-    Authenticate via the OAuth 2.0 Client Credentials flow using a Salesforce Connected App / External Client App.
+    OAuth 2.0 Client Credentials of a Salesforce External Client App or Connected App.
     """
 
     model_config = ConfigDict(
         extra='forbid',
     )
     client_id: str = Field(
-        ..., description='Connected App Consumer Key (client_id)', min_length=1
-    )
-    client_secret: str = Field(
-        ..., description='Connected App Consumer Secret (client_secret)', min_length=1
-    )
-
-
-class SalesforceMaskedOAuthRefreshToken(BaseModel):
-    """
-    Authenticate by exchanging a long-lived OAuth 2.0 refresh token for short-lived access tokens.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    client_id: str = Field(
-        ..., description='Connected App Consumer Key (client_id)', min_length=1
-    )
-    client_secret: str = Field(
-        ..., description='Connected App Consumer Secret (client_secret)', min_length=1
-    )
-    refresh_token: str = Field(
         ...,
-        description='OAuth 2.0 refresh token with api and refresh_token scopes',
+        description='Consumer Key of the app (the long value starting with 3MVG, not the app name)',
         min_length=1,
+    )
+    client_secret: str = Field(
+        ..., description='Consumer Secret of the app', min_length=1
     )
 
 
@@ -7203,11 +7171,7 @@ class SalesforceInput(CoreInput):
     )
     type: Literal['SALESFORCE'] = Field(..., description='Type of the asset or source')
     required: SalesforceRequired
-    masked: (
-        SalesforceMaskedAccessToken
-        | SalesforceMaskedOAuthClientCredentials
-        | SalesforceMaskedOAuthRefreshToken
-    ) = Field(..., title='SalesforceMasked')
+    masked: SalesforceMasked
     optional: SalesforceOptional | None = None
     detectors: list[Detector] | None = Field(
         None, description='Detectors to run on ingested content'

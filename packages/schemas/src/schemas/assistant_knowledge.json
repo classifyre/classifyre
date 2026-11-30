@@ -1355,9 +1355,9 @@
         },
         "masked": {
           "title": "Authentication",
-          "summary": "Authenticate with an OAuth 2.0 Client Credentials Connected App, an OAuth 2.0 Refresh Token, or a direct Bearer access token.",
+          "summary": "Authenticate with the Consumer Key and Consumer Secret of an External Client App (OAuth 2.0 Client Credentials flow).",
           "suggestions": [
-            "Prefer OAuth 2.0 Client Credentials for unattended scheduled scans and live SQL queries.",
+            "In the app, enable Client Credentials Flow, set a Run As user and select the api scope.",
             "Grant a read-only integration user profile with View All Data or object-level Read access."
           ]
         },

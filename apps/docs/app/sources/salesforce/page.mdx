@@ -11,20 +11,128 @@ import { LineageNote, QueryNote, SharedSettingsNote } from "@/components/source-
 <SourceFacts
   type="SALESFORCE"
   vendor={{ label: "Salesforce", href: "https://www.salesforce.com/" }}
-  auth={{ label: "Salesforce OAuth 2.0", href: "https://help.salesforce.com/s/articleView?id=sf.remoteaccess_oauth_flows.htm" }}
+  auth={{ label: "OAuth 2.0 Client Credentials", href: "https://help.salesforce.com/s/articleView?id=sf.remoteaccess_oauth_client_credentials_flow.htm" }}
 />
 
 Salesforce holds core customer, contact, lead, opportunity, case, and custom business records — often alongside Analytics reports and executive dashboards derived from them.
 
 ## What you need to connect
 
-Your **Salesforce instance URL** (for example `https://acme.my.salesforce.com`), plus one of:
+Three values:
 
-- **OAuth 2.0 Client Credentials** (`client_id`, `client_secret`) from a Connected App or External Client App (recommended for scheduled scans and live SQL queries)
-- **OAuth 2.0 Refresh Token** (`client_id`, `client_secret`, `refresh_token`)
-- **Access Token** (direct Bearer token)
+| Field | What to enter |
+| --- | --- |
+| **Instance URL** | Your org's My Domain URL, for example `https://acme.my.salesforce.com` |
+| **Client ID** | The **Consumer Key** of an app you create in Salesforce |
+| **Client secret** | The **Consumer Secret** of the same app |
 
-Read-only API permissions on the target SObjects, reports, and dashboards are sufficient.
+Classifyre signs in with the OAuth 2.0 **Client Credentials** flow: no person
+signs in, and every scan and live query runs as one Salesforce user you choose.
+Other sign-in methods (access token, refresh token) are not supported.
+
+### Find the instance URL
+
+The address in your browser is usually not the one to use. In Salesforce, open
+**Setup → My Domain** and take the **Current My Domain URL**.
+
+| Address | Use it? |
+| --- | --- |
+| `https://acme.my.salesforce.com` | Yes |
+| `https://acme--uat.sandbox.my.salesforce.com` | Yes, for a sandbox |
+| `https://acme.lightning.force.com` | No, this is the browser UI |
+| `https://acme.my.salesforce-setup.com` | No, this is the Setup pages |
+| `https://login.salesforce.com`, `https://test.salesforce.com` | No, these are shared login pages |
+
+## Set up the app in Salesforce
+
+You need a Salesforce administrator. The steps use an **External Client App**;
+an existing Connected App with the same settings works too.
+
+### 1. Create the app
+
+Open **Setup → External Client App Manager** and choose **New External Client
+App**. Fill in the name (for example `classifyre`), the API name and a contact
+email.
+
+### 2. Enable OAuth
+
+Under **API (Enable OAuth Settings)**, turn OAuth on and set:
+
+- **Callback URL**: the form requires one, but this flow never calls it.
+  `https://localhost/callback` is enough.
+- **Selected OAuth scopes**: add **Manage user data via APIs (api)**. This is
+  the only scope needed. **Full access (full)** on its own is not accepted.
+
+### 3. Turn on the flow
+
+Under **Flow Enablement**, select **Enable Client Credentials Flow**, then save.
+No other flow is needed. The remaining security options (PKCE, refresh token
+settings) do not affect this flow.
+
+### 4. Choose the user the app runs as
+
+Open the app's **Policies** tab, choose **Edit**, and under **OAuth Policies**:
+
+1. Select **Enable Client Credentials Flow** again.
+2. In **Run As (Username)**, enter the Salesforce **username** (see **Setup →
+   Users**; it can differ from the email address).
+3. Save.
+
+Enabling the flow in step 3 is not enough on its own: without a Run As user,
+Salesforce refuses every login.
+
+Use a dedicated integration user where you can. It needs the **API Enabled**
+permission and read access to whatever you want scanned: Classifyre sees exactly
+what this user sees, so objects, fields, reports and dashboards the user cannot
+open are missing from the results. Reading is enough.
+
+### 5. Copy the Consumer Key and Secret
+
+Open **Settings → OAuth Settings** and choose **Consumer Key and Secret**.
+Salesforce asks you to confirm your identity first. Copy both values with the
+copy buttons.
+
+The Consumer Key is a long value starting with `3MVG`. It is not the app's name.
+
+A new app or a changed setting can take up to 10 minutes to take effect.
+
+### 6. Add the source in Classifyre
+
+Create a Salesforce source, enter the instance URL, client ID and client secret,
+and use **Test connection**. A successful test reports how many SObjects are
+visible.
+
+## Check the login from your own machine
+
+If the test fails, you can ask Salesforce directly. Replace the three values:
+
+```bash
+curl -sS https://acme.my.salesforce.com/services/oauth2/token \
+  -d grant_type=client_credentials \
+  -d client_id='YOUR_CONSUMER_KEY' \
+  -d client_secret='YOUR_CONSUMER_SECRET'
+```
+
+A working setup answers with `access_token` and `instance_url`. Otherwise the
+answer names the problem. The command stays in your shell history, so remove it
+or rotate the secret afterwards.
+
+## When the connection fails
+
+The error message repeats what Salesforce answered and says what to change.
+
+| Salesforce says | What to change |
+| --- | --- |
+| `invalid_client_id: client identifier invalid` | The client ID is not a Consumer Key this org knows. Copy the Consumer Key (not the app name), check you created the app in this org, and wait up to 10 minutes after creating it. If it is still refused, create a new app. |
+| `invalid_client` | The client secret does not belong to that Consumer Key. Copy both again. |
+| `invalid_grant: no client credentials user enabled` | Set **Run As (Username)** on the app's **Policies** tab (step 4). |
+| `invalid_grant: no valid scopes defined` | Add **Manage user data via APIs (api)** to the app's scopes (step 2). |
+| `invalid_grant: request not supported on this domain` | Use the My Domain URL, not `login.salesforce.com` or `test.salesforce.com`. |
+| `unsupported_grant_type` | Enable Client Credentials Flow (steps 3 and 4). |
+| `API_DISABLED_FOR_ORG` | Give the Run As user the **API Enabled** permission. |
+
+A scan that succeeds but finds almost nothing usually means the objects hold no
+records, or the Run As user cannot see them.
 
 ## What Classifyre reads
 

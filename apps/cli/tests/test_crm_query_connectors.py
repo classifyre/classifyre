@@ -93,7 +93,7 @@ def test_salesforce_sql_query_with_soql_pushdown_and_report() -> None:
     recipe = {
         "type": "SALESFORCE",
         "required": {"instance_url": "https://acme.my.salesforce.com"},
-        "masked": {"access_token": "tok"},
+        "masked": {"client_id": "cid", "client_secret": "csec"},
         "sampling": {"strategy": "AUTOMATIC"},
     }
     binding = SourceBinding("sf", 0, recipe, "sf-1")
@@ -459,7 +459,7 @@ def test_crm_text_neq_and_ranges_withheld_from_case_insensitive_apis() -> None:
     recipe = {
         "type": "SALESFORCE",
         "required": {"instance_url": "https://acme.my.salesforce.com"},
-        "masked": {"access_token": "tok"},
+        "masked": {"client_id": "cid", "client_secret": "csec"},
         "sampling": {"strategy": "AUTOMATIC"},
     }
     binding = SourceBinding("sf_neq", 0, recipe, "sf-neq")
@@ -504,7 +504,7 @@ def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
     sf_recipe = {
         "type": "SALESFORCE",
         "required": {"instance_url": "https://acme.my.salesforce.com"},
-        "masked": {"access_token": "tok"},
+        "masked": {"client_id": "cid", "client_secret": "csec"},
         "sampling": {"strategy": "AUTOMATIC"},
     }
     sf_binding = SourceBinding("sf_400", 0, sf_recipe, "sf-400")

@@ -4510,15 +4510,16 @@
       }
     },
     {
-      "name": "Salesforce Core CRM Objects (Access Token)",
-      "description": "Scan Account, Contact, Lead, and Opportunity SObjects with a direct Bearer access token",
+      "name": "Salesforce Core CRM Objects",
+      "description": "Scan Account, Contact, Lead, and Opportunity SObjects with the Consumer Key and Consumer Secret of a sandbox app",
       "config": {
         "type": "SALESFORCE",
         "required": {
           "instance_url": "https://acme--sandbox.sandbox.my.salesforce.com"
         },
         "masked": {
-          "access_token": "00D000000000001!AQEAQ_example_access_token"
+          "client_id": "3MVG9_your_connected_app_consumer_key",
+          "client_secret": "your_connected_app_consumer_secret"
         },
         "optional": {
           "scope": {

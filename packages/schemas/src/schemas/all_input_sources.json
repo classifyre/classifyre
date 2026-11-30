@@ -15489,7 +15489,7 @@
           "type": "string",
           "format": "uri",
           "minLength": 1,
-          "description": "Salesforce instance base URL (for example https://acme.my.salesforce.com)"
+          "description": "My Domain URL of the org, for example https://acme.my.salesforce.com (not the lightning.force.com or salesforce-setup.com address of the browser)"
         }
       },
       "required": [
@@ -15497,38 +15497,21 @@
       ],
       "additionalProperties": false
     },
-    "SalesforceMaskedAccessToken": {
-      "title": "SalesforceMaskedAccessToken",
-      "label": "Access Token",
+    "SalesforceMasked": {
+      "title": "SalesforceMasked",
+      "label": "Salesforce Credentials",
       "type": "object",
-      "description": "Authenticate directly with an existing Salesforce OAuth 2.0 access token or session ID.",
-      "properties": {
-        "access_token": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Salesforce OAuth 2.0 Bearer access token"
-        }
-      },
-      "required": [
-        "access_token"
-      ],
-      "additionalProperties": false
-    },
-    "SalesforceMaskedOAuthClientCredentials": {
-      "title": "SalesforceMaskedOAuthClientCredentials",
-      "label": "OAuth 2.0 Client Credentials",
-      "type": "object",
-      "description": "Authenticate via the OAuth 2.0 Client Credentials flow using a Salesforce Connected App / External Client App.",
+      "description": "OAuth 2.0 Client Credentials of a Salesforce External Client App or Connected App.",
       "properties": {
         "client_id": {
           "type": "string",
           "minLength": 1,
-          "description": "Connected App Consumer Key (client_id)"
+          "description": "Consumer Key of the app (the long value starting with 3MVG, not the app name)"
         },
         "client_secret": {
           "type": "string",
           "minLength": 1,
-          "description": "Connected App Consumer Secret (client_secret)"
+          "description": "Consumer Secret of the app"
         }
       },
       "required": [
@@ -15536,50 +15519,6 @@
         "client_secret"
       ],
       "additionalProperties": false
-    },
-    "SalesforceMaskedOAuthRefreshToken": {
-      "title": "SalesforceMaskedOAuthRefreshToken",
-      "label": "OAuth 2.0 Refresh Token",
-      "type": "object",
-      "description": "Authenticate by exchanging a long-lived OAuth 2.0 refresh token for short-lived access tokens.",
-      "properties": {
-        "client_id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Connected App Consumer Key (client_id)"
-        },
-        "client_secret": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Connected App Consumer Secret (client_secret)"
-        },
-        "refresh_token": {
-          "type": "string",
-          "minLength": 1,
-          "description": "OAuth 2.0 refresh token with api and refresh_token scopes"
-        }
-      },
-      "required": [
-        "client_id",
-        "client_secret",
-        "refresh_token"
-      ],
-      "additionalProperties": false
-    },
-    "SalesforceMasked": {
-      "title": "SalesforceMasked",
-      "label": "Salesforce Credentials",
-      "oneOf": [
-        {
-          "$ref": "#/definitions/SalesforceMaskedAccessToken"
-        },
-        {
-          "$ref": "#/definitions/SalesforceMaskedOAuthClientCredentials"
-        },
-        {
-          "$ref": "#/definitions/SalesforceMaskedOAuthRefreshToken"
-        }
-      ]
     },
     "SalesforceOptionalConnection": {
       "title": "SalesforceOptionalConnection",

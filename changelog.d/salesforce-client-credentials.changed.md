@@ -1,0 +1,1 @@
+Salesforce sources now sign in only with a client ID and client secret (OAuth 2.0 Client Credentials); sources set up with an access token or refresh token must be given the app's Consumer Key and Secret.
