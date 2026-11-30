@@ -2,8 +2,8 @@
 
 Uses Salesforce REST APIs via ``requests`` (no extra Python driver required):
 
-* Auth: direct Bearer access token, OAuth 2.0 Client Credentials, or OAuth 2.0
-  Refresh Token.
+* Auth: OAuth 2.0 Client Credentials (Consumer Key and Consumer Secret of an
+  External Client App or Connected App).
 * Assets:
   - Standard and custom SObjects (``asset_kind="object"``, SQL-queryable via SOQL)
   - Analytics Reports (``asset_kind="report"``, SQL-queryable via Analytics API)
@@ -44,6 +44,7 @@ from ...models.generated_single_asset_scan_results import AssetType as OutputAss
 from ...models.generated_single_asset_scan_results import SingleAssetScanResults
 from ...utils.urn import Urn
 from ..crm_base import BaseCrmSource, CrmAssetHandle, normalize_host, select_scoped_items
+from .errors import SalesforceAuthError, describe_error, login_error
 
 logger = logging.getLogger(__name__)
 
@@ -177,37 +178,37 @@ class SalesforceSource(BaseCrmSource):
     ) -> str:
         if self._resolved_token:
             return self._resolved_token
-        masked = self.config.masked
-        access_token = getattr(masked, "access_token", None)
-        if access_token:
-            self._resolved_token = str(access_token)
-            return self._resolved_token
-
-        client_id = getattr(masked, "client_id", None)
-        client_secret = getattr(masked, "client_secret", None)
-        refresh_token = getattr(masked, "refresh_token", None)
+        configured_instance = str(self.config.required.instance_url).rstrip("/")
         conn = self._connection_cfg()
         configured_token_url = getattr(conn, "token_url", None) if conn else None
-        token_url = str(configured_token_url) if configured_token_url else f"{self.instance_url()}/services/oauth2/token"
+        token_url = str(configured_token_url or f"{configured_instance}/services/oauth2/token")
 
-        form: dict[str, str] = {
-            "client_id": str(client_id or ""),
-            "client_secret": str(client_secret or ""),
-        }
-        if refresh_token:
-            form["grant_type"] = "refresh_token"
-            form["refresh_token"] = str(refresh_token)
-        else:
-            form["grant_type"] = "client_credentials"
-
-        resp = session.post(token_url, data=form, timeout=timeout)
+        resp = session.post(
+            token_url,
+            data={
+                "grant_type": "client_credentials",
+                "client_id": self.config.masked.client_id,
+                "client_secret": self.config.masked.client_secret,
+            },
+            timeout=timeout,
+        )
         if on_request is not None:
             on_request()
-        resp.raise_for_status()
-        payload = resp.json()
+        try:
+            resp.raise_for_status()
+            payload = resp.json()
+        except (requests.exceptions.HTTPError, ValueError):
+            raise SalesforceAuthError(
+                login_error(resp, token_url=token_url, instance_url=configured_instance),
+                response=resp,
+            ) from None
         token = payload.get("access_token")
         if not token:
-            raise ValueError("Salesforce OAuth response did not include an access_token")
+            raise SalesforceAuthError(
+                f"{token_url} answered without an access token. Check that the instance URL "
+                "is the org's My Domain URL.",
+                response=resp,
+            )
         self._resolved_token = str(token)
         if payload.get("instance_url"):
             self._resolved_instance_url = str(payload["instance_url"]).rstrip("/")
@@ -877,11 +878,14 @@ class SalesforceSource(BaseCrmSource):
             "source_type": self.recipe.get("type"),
         }
         try:
+            # Sign in first: the token response can move the API to another host.
+            self.open_session()
             data = self._request_json("GET", f"{self.api_base()}/sobjects/")
             count = len(data.get("sobjects") or []) if isinstance(data, dict) else 0
             result["status"] = "SUCCESS"
             result["message"] = f"Successfully connected to Salesforce ({count} SObjects visible)."
         except Exception as exc:
             result["status"] = "FAILURE"
-            result["message"] = f"Failed to connect to Salesforce: {exc}"
+            reason = describe_error(exc, instance_url=self.instance_url())
+            result["message"] = f"Failed to connect to Salesforce. {reason}"
         return result

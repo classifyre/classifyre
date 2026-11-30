@@ -61,7 +61,7 @@ def _salesforce_recipe(strategy: str = "AUTOMATIC", rows_per_page: int = 10, **s
     return {
         "type": "SALESFORCE",
         "required": {"instance_url": "https://acme.my.salesforce.com"},
-        "masked": {"access_token": "sf-test-token"},
+        "masked": {"client_id": "3MVG9-test-key", "client_secret": "sf-test-secret"},
         "optional": {
             "connection": {"api_version": "v66.0"},
             "scope": {
