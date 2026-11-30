@@ -1391,19 +1391,19 @@
           "title": "Required",
           "summary": "HubSpot has no required connection fields; credentials live in the masked section.",
           "suggestions": [
-            "Leave required empty ({}); optionally pin optional.connection.portal_id if you want to set it before the first run."
+            "Leave required empty ({}); the portal ID and data centre are detected from the key."
           ]
         },
         "masked": {
           "title": "Authentication",
-          "summary": "Use a HubSpot Private App access token (pat-...) or an OAuth 2.0 client ID, secret, and refresh token.",
+          "summary": "Use a HubSpot service key (pat-..., recommended) or a personal access key.",
           "suggestions": [
-            "Grant read-only CRM scopes: crm.objects.contacts.read, crm.objects.companies.read, crm.objects.deals.read, crm.schemas.custom.read, and crm.lists.read."
+            "Grant read-only CRM scopes: crm.objects.contacts.read, crm.objects.companies.read, crm.objects.deals.read, crm.schemas.contacts.read, crm.schemas.companies.read, crm.schemas.deals.read, and crm.lists.read, then save the key."
           ]
         },
         "optional": {
           "title": "Optional",
-          "summary": "Override base_url for EU data hosting (https://api-eu1.hubapi.com) and control objects, lists, and association lineage.",
+          "summary": "Control which objects are scanned, lists, and association lineage.",
           "suggestions": [
             "Keep include_lists and include_associations enabled to capture Object -> List lineage and object associations."
           ]

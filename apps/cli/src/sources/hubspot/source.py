@@ -2,10 +2,12 @@
 
 Uses HubSpot CRM v3/v4 REST APIs via ``requests`` (no extra driver needed):
 
-* Auth: Private App Bearer token or OAuth 2.0 Refresh Token.
+* Auth: a service key (Bearer token; older private app tokens work the same)
+  or a personal access key, exchanged for a short-lived token.
 * Assets:
-  - Standard CRM objects (contacts, companies, deals, tickets, products,
-    line_items, quotes) and custom objects (``asset_kind="object"``)
+  - Every built-in CRM object the key can read (see :mod:`.catalog`) and custom
+    objects (``asset_kind="object"``), with all their properties, sensitive
+    ones included where the key allows
   - CRM lists/segments (``asset_kind="list"``)
 * Lineage & Relationships:
   - Object associations (v4 labels / custom object schema associations) →
@@ -41,19 +43,30 @@ from ...models.generated_single_asset_scan_results import AssetType as OutputAss
 from ...models.generated_single_asset_scan_results import SingleAssetScanResults
 from ...utils.urn import Urn
 from ..crm_base import BaseCrmSource, CrmAssetHandle, normalize_host, select_scoped_items
+from .auth import PersonalAccessKeyAuth
+from .catalog import (
+    CUSTOM_OBJECT_SCOPES,
+    LIST_SCOPE,
+    REF_OBJECT_ALIASES,
+    STANDARD_HUBSPOT_OBJECTS,
+)
+from .errors import (
+    HubSpotAuthError,
+    describe_error,
+    is_forbidden,
+    records_refused,
+    service_key_refused,
+)
 
 logger = logging.getLogger(__name__)
 
-# Standard HubSpot CRM object definitions: (api_name, objectTypeId, label)
-STANDARD_HUBSPOT_OBJECTS: tuple[tuple[str, str, str], ...] = (
-    ("contacts", "0-1", "Contacts"),
-    ("companies", "0-2", "Companies"),
-    ("deals", "0-3", "Deals"),
-    ("tickets", "0-5", "Tickets"),
-    ("products", "0-7", "Products"),
-    ("line_items", "0-8", "Line Items"),
-    ("quotes", "0-14", "Quotes"),
-)
+API_BASE_URL = "https://api.hubapi.com"
+DEFAULT_UI_DOMAIN = "app.hubspot.com"
+#: HubSpot answers 414 somewhere past 14,000 characters of address; a longer
+#: property list is sent in the body of a batch read instead.
+MAX_QUERY_PROPERTIES = 8000
+_SENSITIVITY_LEVELS = ("sensitive", "highly_sensitive")
+_SYNTHETIC_COLUMNS = ("id", "createdAt", "updatedAt")
 
 # Common association pairs among standard CRM objects
 _STANDARD_ASSOC_PAIRS: tuple[tuple[str, str], ...] = (
@@ -65,30 +78,6 @@ _STANDARD_ASSOC_PAIRS: tuple[tuple[str, str], ...] = (
     ("line_items", "deals"),
     ("quotes", "deals"),
 )
-
-_REF_OBJECT_ALIASES: dict[str, str] = {
-    "contact": "contacts",
-    "contacts": "contacts",
-    "0-1": "contacts",
-    "company": "companies",
-    "companies": "companies",
-    "0-2": "companies",
-    "deal": "deals",
-    "deals": "deals",
-    "0-3": "deals",
-    "ticket": "tickets",
-    "tickets": "tickets",
-    "0-5": "tickets",
-    "product": "products",
-    "products": "products",
-    "0-7": "products",
-    "line_item": "line_items",
-    "line_items": "line_items",
-    "0-8": "line_items",
-    "quote": "quotes",
-    "quotes": "quotes",
-    "0-14": "quotes",
-}
 
 _HS_TYPE_MAP: dict[str, str] = {
     "number": "DOUBLE",
@@ -129,52 +118,22 @@ class HubSpotSource(BaseCrmSource):
     ) -> None:
         super().__init__(recipe, source_id, runner_id)
         self.config = HubSpotInput.model_validate(recipe)
-        self._resolved_token: str | None = None
-        conn = self._connection_cfg()
-        pinned_portal = getattr(conn, "portal_id", None) if conn else None
-        self._resolved_portal_id: str | None = str(pinned_portal).strip() if pinned_portal else None
+        self._resolved_portal_id: str | None = None
+        self._ui_domain = DEFAULT_UI_DOMAIN
+        self._personal_auth: PersonalAccessKeyAuth | None = None
+        #: What the key was refused, as "<what> (<scope>)" in the order met.
+        self._skipped: dict[str, str] = {}
+        self._sensitive: dict[str, set[str]] = {}
+        self._sensitive_refused: set[str] = set()
 
     # ── Endpoint & auth helpers ──────────────────────────────────────────
 
     def base_url(self) -> str:
-        conn = self._connection_cfg()
-        url = getattr(conn, "base_url", None) if conn else None
-        return str(url or "https://api.hubapi.com").rstrip("/")
+        return API_BASE_URL
 
-    def _obtain_access_token(
-        self,
-        session: requests.Session,
-        *,
-        timeout: float,
-        on_request: Callable[[], None] | None = None,
-    ) -> str:
-        if self._resolved_token:
-            return self._resolved_token
-        masked = self.config.masked
-        token = getattr(masked, "access_token", None)
-        if token:
-            self._resolved_token = str(token)
-            return self._resolved_token
-
-        resp = session.post(
-            f"{self.base_url()}/oauth/v1/token",
-            data={
-                "grant_type": "refresh_token",
-                "client_id": str(getattr(masked, "client_id", "") or ""),
-                "client_secret": str(getattr(masked, "client_secret", "") or ""),
-                "refresh_token": str(getattr(masked, "refresh_token", "") or ""),
-            },
-            timeout=timeout,
-        )
-        if on_request is not None:
-            on_request()
-        resp.raise_for_status()
-        payload = resp.json()
-        access_token = payload.get("access_token")
-        if not access_token:
-            raise ValueError("HubSpot OAuth response did not include an access_token")
-        self._resolved_token = str(access_token)
-        return self._resolved_token
+    def _service_key(self) -> str | None:
+        key = getattr(self.config.masked, "service_key", None)
+        return str(key).strip() if key else None
 
     def _configure_session(
         self,
@@ -183,23 +142,59 @@ class HubSpotSource(BaseCrmSource):
         timeout: float,
         on_request: Callable[[], None] | None = None,
     ) -> None:
-        token = self._obtain_access_token(session, timeout=timeout, on_request=on_request)
-        session.headers["Authorization"] = f"Bearer {token}"
         session.headers["Accept"] = "application/json"
+        key = self._service_key()
+        if key:
+            session.headers["Authorization"] = f"Bearer {key}"
+            return
+        auth = PersonalAccessKeyAuth(
+            session,
+            str(getattr(self.config.masked, "personal_access_key", "")).strip(),
+            base_url=self.base_url(),
+            timeout=self.request_timeout(),
+        )
+        auth.exchange(timeout=timeout)
+        if on_request is not None:
+            on_request()
+        session.auth = auth
+        self._personal_auth = auth
+
+    def _read_account(self) -> None:
+        """Portal ID and the web address of its data centre (e.g. app-eu1)."""
+        info = self._request_json("GET", f"{self.base_url()}/account-info/v3/details")
+        if not isinstance(info, dict):
+            return
+        if info.get("portalId") is not None:
+            self._resolved_portal_id = str(info["portalId"])
+        if info.get("uiDomain"):
+            self._ui_domain = str(info["uiDomain"])
 
     def _discover_portal_id(self) -> str:
         if self._resolved_portal_id:
             return self._resolved_portal_id
         try:
-            info = self._request_json("GET", f"{self.base_url()}/account-info/v3/details")
-            pid = info.get("portalId") if isinstance(info, dict) else None
-            if pid is not None:
-                self._resolved_portal_id = str(pid)
-                return self._resolved_portal_id
+            self._read_account()
         except Exception as exc:
-            logger.debug("Could not fetch HubSpot portalId from /account-info/v3/details: %s", exc)
-        self._resolved_portal_id = normalize_host(self.base_url())
+            logger.debug("Could not fetch HubSpot account details: %s", exc)
+        if not self._resolved_portal_id:
+            self._resolved_portal_id = normalize_host(self.base_url())
         return self._resolved_portal_id
+
+    # ── Access ───────────────────────────────────────────────────────────
+
+    def _skip(self, what: str, scope: str | None) -> None:
+        self._skipped[what] = f"{what} ({scope})" if scope else what
+
+    def _read_failed(self, what: str, exc: Exception) -> None:
+        """A listing that broke says nothing about what is gone."""
+        logger.warning(
+            "Failed to read HubSpot %s: %s", what, describe_error(exc, base_url=self.base_url())
+        )
+        self.note_listing_error()
+        self.declare_partial_coverage(f"HubSpot {what} could not be read")
+
+    def _check_readable(self, object_name: str) -> None:
+        self._request("GET", f"{self.base_url()}/crm/v3/objects/{object_name}", params={"limit": 1})
 
     def _object_urn(self, object_name: str) -> str:
         return str(Urn.hubspot(self._discover_portal_id(), "object", object_name))
@@ -219,13 +214,14 @@ class HubSpotSource(BaseCrmSource):
 
         candidates: list[dict[str, Any]] = [
             {
-                "name": name,
-                "object_type_id": type_id,
-                "label": label,
+                "name": obj.name,
+                "object_type_id": obj.type_id,
+                "label": obj.label,
+                "scope": obj.scope,
                 "is_custom": False,
                 "associations": [],
             }
-            for name, type_id, label in STANDARD_HUBSPOT_OBJECTS
+            for obj in STANDARD_HUBSPOT_OBJECTS
         ]
 
         if include_custom:
@@ -246,12 +242,16 @@ class HubSpotSource(BaseCrmSource):
                             "object_type_id": str(schema.get("objectTypeId") or name),
                             "fully_qualified_name": str(schema.get("fullyQualifiedName") or name),
                             "label": label,
+                            "scope": CUSTOM_OBJECT_SCOPES,
                             "is_custom": True,
                             "associations": schema.get("associations") or [],
                         }
                     )
             except Exception as exc:
-                logger.debug("Could not fetch HubSpot custom schemas: %s", exc)
+                if is_forbidden(exc):
+                    self._skip("custom objects", CUSTOM_OBJECT_SCOPES)
+                else:
+                    self._read_failed("custom object schemas", exc)
 
         return select_scoped_items(
             candidates,
@@ -262,9 +262,28 @@ class HubSpotSource(BaseCrmSource):
         )
 
     def _get_properties(self, object_name: str) -> list[dict[str, Any]]:
-        data = self._request_json("GET", f"{self.base_url()}/crm/v3/properties/{object_name}")
-        results = data.get("results") if isinstance(data, dict) else []
-        return [p for p in (results or []) if isinstance(p, dict)]
+        """Every property of an object. Sensitive ones are listed separately by HubSpot."""
+        url = f"{self.base_url()}/crm/v3/properties/{object_name}"
+        merged: dict[str, dict[str, Any]] = {}
+        for level in (None, *_SENSITIVITY_LEVELS):
+            try:
+                data = self._request_json(
+                    "GET", url, params={"dataSensitivity": level} if level else None
+                )
+            except requests.exceptions.HTTPError as exc:
+                if level is None or exc.response is None or exc.response.status_code not in (400, 403):
+                    raise
+                self._sensitive_refused.add(object_name)
+                continue
+            results = data.get("results") if isinstance(data, dict) else []
+            for prop in results or []:
+                if not isinstance(prop, dict) or not prop.get("name"):
+                    continue
+                name = str(prop["name"])
+                merged.setdefault(name, prop)
+                if str(prop.get("dataSensitivity") or "non_sensitive") != "non_sensitive":
+                    self._sensitive.setdefault(object_name, set()).add(name)
+        return list(merged.values())
 
     def _estimate_object_count(self, object_name: str) -> int | None:
         try:
@@ -279,25 +298,33 @@ class HubSpotSource(BaseCrmSource):
             return None
 
     def _discover_lists(self) -> list[dict[str, Any]]:
+        found: list[dict[str, Any]] = []
+        offset = 0
         try:
-            data = self._request_json(
-                "POST",
-                f"{self.base_url()}/crm/v3/lists/search",
-                json_body={"count": 250, "offset": 0},
-            )
-            lists = data.get("lists") if isinstance(data, dict) else None
-            if isinstance(lists, list):
-                return [item for item in lists if isinstance(item, dict)]
-        except Exception:
-            pass
-        try:
-            data = self._request_json("GET", f"{self.base_url()}/crm/v3/lists")
-            lists = data.get("lists") if isinstance(data, dict) else None
-            if isinstance(lists, list):
-                return [item for item in lists if isinstance(item, dict)]
+            while True:
+                data = self._request_json(
+                    "POST",
+                    f"{self.base_url()}/crm/v3/lists/search",
+                    json_body={
+                        "count": 250,
+                        "offset": offset,
+                        "additionalProperties": ["hs_list_size"],
+                    },
+                )
+                page = data.get("lists") if isinstance(data, dict) else None
+                if not isinstance(page, list):
+                    break
+                found.extend(item for item in page if isinstance(item, dict))
+                next_offset = data.get("offset")
+                if not data.get("hasMore") or not isinstance(next_offset, int) or next_offset <= offset:
+                    break
+                offset = next_offset
         except Exception as exc:
-            logger.debug("Could not list HubSpot lists: %s", exc)
-        return []
+            if is_forbidden(exc):
+                self._skip("lists", LIST_SCOPE)
+            else:
+                self._read_failed("lists", exc)
+        return found
 
     def _ref_for_object(
         self,
@@ -306,7 +333,7 @@ class HubSpotSource(BaseCrmSource):
         type_id_to_name: dict[str, str],
     ) -> Ref:
         key = str(object_name_or_id or "").strip()
-        resolved = type_id_to_name.get(key) or _REF_OBJECT_ALIASES.get(key.lower(), key)
+        resolved = type_id_to_name.get(key) or REF_OBJECT_ALIASES.get(key.lower(), key)
         asset_hash = scanned_objects.get(resolved.lower())
         if asset_hash:
             return Ref.asset(asset_hash)
@@ -326,7 +353,7 @@ class HubSpotSource(BaseCrmSource):
         now = datetime.now(UTC)
         discovered = self._discover_objects()
         scanned_objects: dict[str, str] = {}
-        type_id_to_name: dict[str, str] = {tid: name for name, tid, _ in STANDARD_HUBSPOT_OBJECTS}
+        type_id_to_name: dict[str, str] = {o.type_id: o.name for o in STANDARD_HUBSPOT_OBJECTS}
         object_columns: dict[str, list[dict[str, str]]] = {}
         object_props_cache: list[tuple[dict[str, Any], list[dict[str, Any]], str]] = []
         batch: list[SingleAssetScanResults] = []
@@ -342,9 +369,13 @@ class HubSpotSource(BaseCrmSource):
                 type_id_to_name[obj["fully_qualified_name"]] = obj_name
 
             try:
+                self._check_readable(obj_name)
                 raw_props = self._get_properties(obj_name)
             except Exception as exc:
-                logger.warning("Failed to fetch HubSpot properties for %s: %s", obj_name, exc)
+                if is_forbidden(exc):
+                    self._skip(obj_name, obj.get("scope"))
+                elif getattr(getattr(exc, "response", None), "status_code", None) != 404:
+                    self._read_failed(obj_name, exc)
                 continue
 
             columns: list[dict[str, str]] = [
@@ -408,7 +439,7 @@ class HubSpotSource(BaseCrmSource):
                     checksum=self.calculate_checksum(meta),
                     name=obj_name,
                     urn=self._object_urn(obj_name),
-                    external_url=f"https://app.hubspot.com/contacts/{portal_id}/objects/{type_id}/views/all/list",
+                    external_url=f"https://{self._ui_domain}/contacts/{portal_id}/objects/{type_id}/views/all/list",
                     links=[],
                     asset_type=OutputAssetType.TABLE,
                     source_id=self.source_id,
@@ -456,7 +487,7 @@ class HubSpotSource(BaseCrmSource):
                         continue
                     if not ref_obj_raw:
                         continue
-                    target_name = type_id_to_name.get(ref_obj_raw) or _REF_OBJECT_ALIASES.get(
+                    target_name = type_id_to_name.get(ref_obj_raw) or REF_OBJECT_ALIASES.get(
                         ref_obj_raw.lower(), ref_obj_raw.lower()
                     )
                     if target_name == obj_name.lower():
@@ -519,7 +550,7 @@ class HubSpotSource(BaseCrmSource):
                     continue
                 list_name = str(lst.get("name") or f"list_{list_id}")
                 obj_type_id = str(lst.get("objectTypeId") or "0-1")
-                parent_obj = type_id_to_name.get(obj_type_id) or _REF_OBJECT_ALIASES.get(
+                parent_obj = type_id_to_name.get(obj_type_id) or REF_OBJECT_ALIASES.get(
                     obj_type_id.lower(), "contacts"
                 )
                 base_cols = object_columns.get(parent_obj.lower()) or [
@@ -527,8 +558,8 @@ class HubSpotSource(BaseCrmSource):
                     {"name": "createdAt", "type": "TIMESTAMP WITH TIME ZONE"},
                     {"name": "updatedAt", "type": "TIMESTAMP WITH TIME ZONE"},
                 ]
-                size_raw = lst.get("size")
-                row_count = int(size_raw) if isinstance(size_raw, (int, float)) else None
+                size_raw = (lst.get("additionalProperties") or {}).get("hs_list_size", lst.get("size"))
+                row_count = int(size_raw) if str(size_raw).isdigit() else None
                 list_hash = self.generate_hash_id(f"list:{list_id}")
 
                 meta = {
@@ -580,7 +611,7 @@ class HubSpotSource(BaseCrmSource):
                         checksum=self.calculate_checksum(meta),
                         name=list_name,
                         urn=self._list_urn(list_id),
-                        external_url=f"https://app.hubspot.com/contacts/{portal_id}/objectLists/{list_id}/filters",
+                        external_url=f"https://{self._ui_domain}/contacts/{portal_id}/objectLists/{list_id}/filters",
                         links=[],
                         asset_type=OutputAssetType.TABLE,
                         source_id=self.source_id,
@@ -597,10 +628,81 @@ class HubSpotSource(BaseCrmSource):
         if batch:
             yield batch
 
+        if self._skipped:
+            logger.warning(
+                "The HubSpot key has no access, so these were not scanned: %s",
+                ", ".join(self._skipped.values()),
+            )
+        if self._sensitive_refused:
+            logger.info(
+                "Sensitive properties are not readable for: %s",
+                ", ".join(sorted(self._sensitive_refused)),
+            )
+
     # ── Record fetching ──────────────────────────────────────────────────
 
     def _property_list(self, handle: CrmAssetHandle) -> list[str]:
-        return [c for c in handle.columns if c not in ("id", "createdAt", "updatedAt")]
+        return [c for c in handle.columns if c not in _SYNTHETIC_COLUMNS]
+
+    def _without_refused_sensitive(
+        self,
+        object_name: str,
+        properties: list[str],
+        read: Callable[[list[str]], Any],
+    ) -> Any:
+        """Read all properties; if sensitive values are refused, read the rest."""
+        try:
+            try:
+                return read(properties)
+            except requests.exceptions.HTTPError as exc:
+                sensitive = self._sensitive.get(object_name, set())
+                if not is_forbidden(exc) or not sensitive.intersection(properties):
+                    raise
+            logger.warning(
+                "HubSpot refuses the sensitive values of %s; scanning its other properties. "
+                "Add the object's sensitive read scope to include them.",
+                object_name,
+            )
+            return read([p for p in properties if p not in sensitive])
+        except requests.exceptions.HTTPError as exc:
+            if not is_forbidden(exc):
+                raise
+            # Without this the log shows the whole property list as an address.
+            raise requests.exceptions.HTTPError(
+                records_refused(object_name, exc.response), response=exc.response
+            ) from None
+
+    def _object_page(
+        self,
+        object_name: str,
+        properties: list[str],
+        *,
+        limit: int,
+        after: str | None,
+    ) -> tuple[list[dict[str, Any]], str | None]:
+        def read(props: list[str]) -> tuple[list[dict[str, Any]], str | None]:
+            joined = ",".join(props)
+            too_long = len(joined) > MAX_QUERY_PROPERTIES
+            params: dict[str, Any] = {"limit": min(limit, 100)}
+            if joined and not too_long:
+                params["properties"] = joined
+            if after:
+                params["after"] = after
+            data = self._request_json(
+                "GET", f"{self.base_url()}/crm/v3/objects/{object_name}", params=params
+            )
+            results = [r for r in (data.get("results") or []) if isinstance(r, dict)]
+            next_after = ((data.get("paging") or {}).get("next") or {}).get("after")
+            if too_long and results:
+                rows = self._batch_read_objects(object_name, [str(r["id"]) for r in results], props)
+            else:
+                rows = [flatten_hubspot_record(r) for r in results]
+            return rows, str(next_after) if next_after else None
+
+        page: tuple[list[dict[str, Any]], str | None] = self._without_refused_sensitive(
+            object_name, properties, read
+        )
+        return page
 
     def _batch_read_objects(self, object_name: str, ids: list[str], properties: list[str]) -> list[dict[str, Any]]:
         if not ids:
@@ -643,7 +745,11 @@ class HubSpotSource(BaseCrmSource):
             else None
         )
         parent_obj = handle.parent_identifier or "contacts"
-        rows = self._batch_read_objects(parent_obj, ids, self._property_list(handle))
+        rows = self._without_refused_sensitive(
+            parent_obj,
+            self._property_list(handle),
+            lambda props: self._batch_read_objects(parent_obj, ids, props),
+        )
         return rows, str(next_after) if next_after else None
 
     def _fetch_records_page(
@@ -676,18 +782,10 @@ class HubSpotSource(BaseCrmSource):
             except Exception as exc:
                 logger.debug("HubSpot search sort on %s.%s failed: %s", handle.identifier, order_by, exc)
 
-        params: dict[str, Any] = {"limit": min(limit, 100)}
-        if props:
-            params["properties"] = ",".join(props)
-        if offset > 0:
-            params["after"] = str(offset)
-        data = self._request_json(
-            "GET",
-            f"{self.base_url()}/crm/v3/objects/{handle.identifier}",
-            params=params,
+        rows, _ = self._object_page(
+            handle.identifier, props, limit=limit, after=str(offset) if offset > 0 else None
         )
-        results = data.get("results") if isinstance(data, dict) else []
-        return [flatten_hubspot_record(r) for r in (results or []) if isinstance(r, dict)]
+        return rows
 
     def _iter_all_records(
         self,
@@ -708,30 +806,56 @@ class HubSpotSource(BaseCrmSource):
 
         props = self._property_list(handle)
         while True:
-            params: dict[str, Any] = {"limit": min(page_size, 100)}
-            if props:
-                params["properties"] = ",".join(props)
-            if after:
-                params["after"] = after
-            data = self._request_json(
-                "GET",
-                f"{self.base_url()}/crm/v3/objects/{handle.identifier}",
-                params=params,
-            )
-            results = data.get("results") if isinstance(data, dict) else []
-            rows = [flatten_hubspot_record(r) for r in (results or []) if isinstance(r, dict)]
+            rows, next_after = self._object_page(handle.identifier, props, limit=page_size, after=after)
             if rows:
                 yield rows
-            next_after = (
-                ((data.get("paging") or {}).get("next") or {}).get("after")
-                if isinstance(data, dict)
-                else None
-            )
             if not next_after or not rows:
                 break
-            after = str(next_after)
+            after = next_after
 
     # ── Test connection ──────────────────────────────────────────────────
+
+    def _granted_scopes(self) -> list[str]:
+        if self._personal_auth is not None:
+            return self._personal_auth.scopes
+        try:
+            info = self._request_json(
+                "POST",
+                f"{self.base_url()}/oauth/v2/private-apps/get/access-token-info",
+                json_body={"tokenKey": self._service_key()},
+            )
+        except Exception:
+            return []
+        return sorted(str(scope) for scope in info.get("scopes") or [])
+
+    def _probe_access(self) -> list[str]:
+        """Which objects (and lists) this key can read. Notes what it cannot."""
+        readable: list[str] = []
+        for obj in self._discover_objects():
+            try:
+                self._check_readable(obj["name"])
+            except requests.exceptions.HTTPError as exc:
+                if is_forbidden(exc):
+                    self._skip(obj["name"], obj.get("scope"))
+                    continue
+                if exc.response is not None and exc.response.status_code == 404:
+                    continue
+                raise
+            readable.append(obj["name"])
+        scope = self._scope_cfg()
+        if readable and (scope is None or getattr(scope, "include_lists", None) is not False):
+            try:
+                self._request(
+                    "POST",
+                    f"{self.base_url()}/crm/v3/lists/search",
+                    json_body={"count": 1, "offset": 0},
+                )
+                readable.append("lists")
+            except requests.exceptions.HTTPError as exc:
+                if not is_forbidden(exc):
+                    raise
+                self._skip("lists", LIST_SCOPE)
+        return readable
 
     def test_connection(self) -> dict[str, Any]:
         result: dict[str, Any] = {
@@ -739,11 +863,48 @@ class HubSpotSource(BaseCrmSource):
             "source_type": self.recipe.get("type"),
         }
         try:
-            info = self._request_json("GET", f"{self.base_url()}/account-info/v3/details")
-            pid = info.get("portalId", "unknown") if isinstance(info, dict) else "unknown"
-            result["status"] = "SUCCESS"
-            result["message"] = f"Successfully connected to HubSpot (portalId={pid})."
+            self.open_session()
+            try:
+                self._read_account()
+            except requests.exceptions.HTTPError as exc:
+                key = self._service_key()
+                if key and exc.response is not None and exc.response.status_code == 401:
+                    raise HubSpotAuthError(
+                        service_key_refused(exc.response, key), response=exc.response
+                    ) from None
+                raise
+            portal = self._resolved_portal_id or "unknown"
+            readable = self._probe_access()
         except Exception as exc:
             result["status"] = "FAILURE"
-            result["message"] = f"Failed to connect to HubSpot: {exc}"
+            reason = describe_error(exc, base_url=self.base_url())
+            result["message"] = f"Failed to connect to HubSpot. {reason}"
+            return result
+
+        skipped = ", ".join(self._skipped.values())
+        if not readable:
+            granted = self._granted_scopes()
+            result["status"] = "FAILURE"
+            result["message"] = " ".join(
+                part
+                for part in (
+                    f"Signed in to HubSpot account {portal}, but the key cannot read any CRM data.",
+                    f"Its scopes: {', '.join(granted)}." if granted else "",
+                    "Add read scopes to the key, for example crm.objects.contacts.read, "
+                    "crm.objects.companies.read, crm.objects.deals.read and crm.lists.read, "
+                    "and save the key.",
+                    f"Refused: {skipped}." if skipped else "No object matched include_objects.",
+                )
+                if part
+            )
+            return result
+
+        result["status"] = "SUCCESS"
+        message = (
+            f"Successfully connected to HubSpot (portalId={portal}). "
+            f"Readable: {', '.join(readable)}."
+        )
+        if skipped:
+            message += f" No access, so not scanned: {skipped}."
+        result["message"] = message
         return result

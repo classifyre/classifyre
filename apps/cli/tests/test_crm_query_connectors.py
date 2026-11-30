@@ -171,7 +171,7 @@ def test_hubspot_sql_query_search_pushdown_and_10k_fallback() -> None:
     recipe = {
         "type": "HUBSPOT",
         "required": {},
-        "masked": {"access_token": "pat-test"},
+        "masked": {"service_key": "pat-test"},
         "sampling": {"strategy": "AUTOMATIC"},
     }
     binding = SourceBinding("hs", 0, recipe, "hs-1")
@@ -606,7 +606,7 @@ def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
             {
                 "type": "HUBSPOT",
                 "required": {},
-                "masked": {"client_id": "cid", "client_secret": "csec", "refresh_token": "rtok"},
+                "masked": {"personal_access_key": "pak"},
                 "sampling": {"strategy": "AUTOMATIC"},
             },
             TableLocation(kind="connector", schema="objects", table="contacts", columns=(("id", "VARCHAR"),)),
@@ -635,10 +635,10 @@ def test_crm_oauth_token_exchange_enforces_deadline_and_counts_request(
 
     def _fake_session_post(url: str, *, data: Any = None, timeout: float | None = None, **kwargs: Any) -> MagicMock:
         del data, kwargs
-        if "token" in url:
+        if "token" in url or "/localdevauth/" in url:
             assert timeout is not None
             seen_token_timeouts.append(timeout)
-            return _fake_response({"access_token": "live-oauth-tok"})
+            return _fake_response({"access_token": "live-oauth-tok", "oauthAccessToken": "live-pak-tok"})
         return _fake_response(data_payload)
 
     fake_session = MagicMock()

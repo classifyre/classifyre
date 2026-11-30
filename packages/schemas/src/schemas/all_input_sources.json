@@ -15671,49 +15671,37 @@
       "properties": {},
       "additionalProperties": false
     },
-    "HubSpotMaskedAccessToken": {
-      "title": "HubSpotMaskedAccessToken",
-      "label": "Private App Access Token",
+    "HubSpotMaskedServiceKey": {
+      "title": "HubSpotMaskedServiceKey",
+      "label": "Service Key",
       "type": "object",
-      "description": "Authenticate using a HubSpot Private App access token with read scopes on CRM objects, schemas, and lists.",
+      "description": "Recommended. A service key of the HubSpot account (Development > Keys > Service keys) with read scopes. The token of an older private app works here too.",
       "properties": {
-        "access_token": {
+        "service_key": {
           "type": "string",
           "minLength": 1,
-          "description": "HubSpot Private App Bearer access token (pat-...)"
+          "description": "Service key, starting with pat-"
         }
       },
       "required": [
-        "access_token"
+        "service_key"
       ],
       "additionalProperties": false
     },
-    "HubSpotMaskedOAuthRefreshToken": {
-      "title": "HubSpotMaskedOAuthRefreshToken",
-      "label": "OAuth 2.0 Refresh Token",
+    "HubSpotMaskedPersonalAccessKey": {
+      "title": "HubSpotMaskedPersonalAccessKey",
+      "label": "Personal Access Key",
       "type": "object",
-      "description": "Authenticate using a HubSpot OAuth 2.0 app client ID, client secret, and refresh token.",
+      "description": "A personal access key (Development > Keys > Personal Access Key). It acts as the person who created it and reads only what its scopes allow.",
       "properties": {
-        "client_id": {
+        "personal_access_key": {
           "type": "string",
           "minLength": 1,
-          "description": "HubSpot OAuth app client ID"
-        },
-        "client_secret": {
-          "type": "string",
-          "minLength": 1,
-          "description": "HubSpot OAuth app client secret"
-        },
-        "refresh_token": {
-          "type": "string",
-          "minLength": 1,
-          "description": "HubSpot OAuth 2.0 refresh token"
+          "description": "Personal access key of a HubSpot user"
         }
       },
       "required": [
-        "client_id",
-        "client_secret",
-        "refresh_token"
+        "personal_access_key"
       ],
       "additionalProperties": false
     },
@@ -15722,10 +15710,10 @@
       "label": "HubSpot Credentials",
       "oneOf": [
         {
-          "$ref": "#/definitions/HubSpotMaskedAccessToken"
+          "$ref": "#/definitions/HubSpotMaskedServiceKey"
         },
         {
-          "$ref": "#/definitions/HubSpotMaskedOAuthRefreshToken"
+          "$ref": "#/definitions/HubSpotMaskedPersonalAccessKey"
         }
       ]
     },
@@ -15734,16 +15722,6 @@
       "label": "Connection",
       "type": "object",
       "properties": {
-        "base_url": {
-          "type": "string",
-          "format": "uri",
-          "default": "https://api.hubapi.com",
-          "description": "HubSpot API base URL (override for regional endpoints such as https://api-eu1.hubapi.com or proxies)"
-        },
-        "portal_id": {
-          "type": "string",
-          "description": "Optional HubSpot portal (hub) ID used for stable URNs and deep links; auto-discovered from /account-info/v3/details when omitted"
-        },
         "verify_ssl": {
           "type": "boolean",
           "default": true,
@@ -15769,7 +15747,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Optional allow-list of HubSpot CRM object names to scan (defaults to contacts, companies, deals, tickets, plus custom objects)"
+          "description": "Optional allow-list of HubSpot CRM object names to scan, for example contacts or calls (defaults to every object the key can read, plus custom objects)"
         },
         "exclude_objects": {
           "type": "array",

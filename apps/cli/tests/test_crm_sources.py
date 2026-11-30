@@ -314,7 +314,7 @@ def test_hubspot_discovery_lineage_and_pagination() -> None:
     recipe = {
         "type": "HUBSPOT",
         "required": {},
-        "masked": {"access_token": "pat-na1-test"},
+        "masked": {"service_key": "pat-na1-test"},
         "optional": {
             "scope": {
                 "include_objects": ["contacts", "deals"],
@@ -364,6 +364,8 @@ def test_hubspot_discovery_lineage_and_pagination() -> None:
             )
         if "/crm/v3/objects/" in url and url.endswith("/search"):
             return _fake_response({"total": 12, "results": []})
+        if method == "GET" and (params or {}).get("limit") == 1:
+            return _fake_response({"results": []})  # access probe
         if "/crm/v4/associations/deals/contacts/labels" in url:
             return _fake_response({"results": [{"typeId": 3, "category": "HUBSPOT_DEFINED", "label": "Deal to Contact"}]})
         if "/crm/v4/associations/" in url:
@@ -764,9 +766,8 @@ def test_hubspot_fetch_content_pages_batches_for_all_strategy() -> None:
     recipe = {
         "type": "HUBSPOT",
         "required": {},
-        "masked": {"access_token": "pat-na1-test"},
+        "masked": {"service_key": "pat-na1-test"},
         "optional": {
-            "connection": {"portal_id": "998877"},
             "scope": {
                 "include_objects": ["contacts"],
                 "include_custom_objects": False,
@@ -790,6 +791,8 @@ def test_hubspot_fetch_content_pages_batches_for_all_strategy() -> None:
         if url.endswith("/search"):
             return _fake_response({"total": 12, "results": []})
         if url.endswith("/crm/v3/objects/contacts"):
+            if (params or {}).get("limit") == 1:
+                return _fake_response({"results": []})  # access probe
             page_calls += 1
             if not (params or {}).get("after"):
                 return _fake_response({"results": p1, "paging": {"next": {"after": "10"}}})

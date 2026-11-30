@@ -4512,13 +4512,13 @@
   ],
   "HUBSPOT": [
     {
-      "name": "HubSpot CRM (Private App Token)",
-      "description": "Scan Contacts, Companies, Deals, Tickets, custom objects, and dynamic lists with a Private App token",
+      "name": "HubSpot CRM (Service Key)",
+      "description": "Scan Contacts, Companies, Deals, Tickets, custom objects, and dynamic lists with a service key",
       "config": {
         "type": "HUBSPOT",
         "required": {},
         "masked": {
-          "access_token": "pat-na1-example-private-app-token"
+          "service_key": "pat-na1-example-service-key"
         },
         "optional": {
           "scope": {
@@ -4534,21 +4534,15 @@
       }
     },
     {
-      "name": "HubSpot EU Portal (OAuth Refresh Token)",
-      "description": "Connect to a European HubSpot portal using OAuth 2.0 refresh token credentials",
+      "name": "HubSpot Contacts and Deals (Personal Access Key)",
+      "description": "Scan contacts, companies, deals and lists with a personal access key",
       "config": {
         "type": "HUBSPOT",
         "required": {},
         "masked": {
-          "client_id": "your-hubspot-client-id",
-          "client_secret": "your-hubspot-client-secret",
-          "refresh_token": "eu1-example-refresh-token"
+          "personal_access_key": "your-hubspot-personal-access-key"
         },
         "optional": {
-          "connection": {
-            "base_url": "https://api-eu1.hubapi.com",
-            "portal_id": "14482910"
-          },
           "scope": {
             "include_objects": [
               "contacts",

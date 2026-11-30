@@ -1,6 +1,6 @@
 ---
 title: HubSpot
-description: Scan HubSpot CRM objects, custom schemas, and lists — Private App or OAuth auth, segment & rollup lineage, associations, and live SQL queries.
+description: Scan HubSpot CRM objects, custom objects, and lists with a service key or personal access key — scopes, setup, lineage, and live SQL queries.
 ---
 
 import { SourceFacts, SourceParameters, SourceMetadata } from "@/components/source-reference";
@@ -11,22 +11,131 @@ import { LineageNote, QueryNote, SharedSettingsNote } from "@/components/source-
 <SourceFacts
   type="HUBSPOT"
   vendor={{ label: "HubSpot", href: "https://www.hubspot.com/" }}
-  auth={{ label: "HubSpot Private Apps & OAuth", href: "https://developers.hubspot.com/docs/api/private-apps" }}
+  auth={{ label: "Service key or personal access key", href: "https://developers.hubspot.com/docs/developer-tooling/local-development/hubspot-cli/personal-access-key" }}
 />
 
 HubSpot stores contacts, companies, deals, tickets, custom objects, and marketing/sales lists — rich in personal data that teams frequently need to classify, trace, and query safely.
 
 ## What you need to connect
 
-- **Private App Access Token** (`pat-...`) with read-only CRM scopes (`crm.objects.*.read`, `crm.schemas.custom.read`, `crm.lists.read`), or
-- **OAuth 2.0 Refresh Token** (`client_id`, `client_secret`, `refresh_token`).
+One key. Classifyre only reads.
 
-For EU-hosted portals, set `optional.connection.base_url` to `https://api-eu1.hubapi.com`. The portal ID is discovered automatically unless pinned in `optional.connection.portal_id`.
+| Sign-in | What it is | Use it for |
+| --- | --- | --- |
+| **Service Key** (recommended) | A key of the HubSpot account, starting with `pat-` | Scheduled scans and live queries |
+| **Personal Access Key** | A key of one HubSpot user, made for HubSpot's developer command line | Trying Classifyre out, when you cannot create a service key |
+
+There is no URL or portal ID to enter: both are detected from the key, including
+the European data centre. The token of an older HubSpot private app works as a
+service key.
+
+## Option 1: service key
+
+1. In HubSpot, open **Development → Keys → Service keys** and create a key.
+2. Add the **read** scopes for the data you want scanned ([the table below](#scopes)).
+   Classifyre never writes to HubSpot, so leave every `.write` scope out.
+3. **Save the key**, and check that the saved key lists the scopes you picked.
+4. In Classifyre, choose **Service Key**, paste it, and use **Test connection**.
+   The result names what will be scanned and what the key has no access to.
+
+New scopes can take a few minutes to apply. If a scan right after the change
+reports one refused object, run it again.
+
+## Option 2: personal access key
+
+1. In HubSpot, open **Development → Keys → Personal Access Key** and generate one.
+2. Select the CRM read scopes.
+3. In Classifyre, choose **Personal Access Key**, paste it, and use **Test
+   connection**.
+
+Classifyre exchanges the key for an access token that lasts about 30 minutes and
+renews it during long scans. This is the same exchange HubSpot's command line
+uses, which HubSpot does not publish as a supported API for other tools.
+
+Before choosing it, know that:
+
+- It acts as the person who created it and cannot read more than that person.
+  If they leave or the key is deactivated, scans stop.
+- It offers fewer scopes than a service key. In our test it could read contacts,
+  companies, deals and activities, but not lists.
+- It may carry developer **write** permissions (source code, secrets).
+  Classifyre does not use them, but anyone holding the key can. Select only what
+  is needed.
+
+## Scopes
+
+Add the scopes for what you want scanned. Anything the key cannot read is
+skipped, and the connection test names it with the scope it needs.
+
+| Data | Scopes | Note |
+| --- | --- | --- |
+| Contacts | `crm.objects.contacts.read`, `crm.schemas.contacts.read` | |
+| Companies | `crm.objects.companies.read`, `crm.schemas.companies.read` | |
+| Deals | `crm.objects.deals.read`, `crm.schemas.deals.read` | |
+| Calls, meetings, notes, tasks, communications, postal mail | `crm.objects.contacts.read` | In our test these came with contact access, for both key types |
+| Emails | `sales-email-read` | |
+| Lists and segments | `crm.lists.read` | |
+| Tickets | `crm.objects.tickets.read`, `crm.schemas.tickets.read` | |
+| Products | `crm.objects.products.read` | |
+| Line items | `crm.objects.line_items.read`, `crm.schemas.line_items.read` | |
+| Quotes | `crm.objects.quotes.read`, `crm.schemas.quotes.read` | |
+| Leads, orders, carts, invoices, subscriptions, services, projects, users, … | `crm.objects.<object>.read` | The object must be available in your account |
+| Custom objects | `crm.schemas.custom.read`, `crm.objects.custom.read` | Enterprise |
+| Sensitive properties | `crm.objects.<object>.sensitive.read.v2`, `crm.objects.<object>.highly_sensitive.read.v2` | Enterprise. One pair per object: contacts, companies, deals, custom objects |
+
+For a first scan, these seven are enough:
+
+```text
+crm.objects.contacts.read
+crm.schemas.contacts.read
+crm.objects.companies.read
+crm.schemas.companies.read
+crm.objects.deals.read
+crm.schemas.deals.read
+crm.lists.read
+```
+
+HubSpot shows only the scopes your subscription includes.
 
 ## What Classifyre reads
 
-- **Standard and custom CRM objects** (`object`): Contacts, Companies, Deals, Tickets, Products, Line Items, Quotes, and custom schemas with full property typing and column-level sampling.
-- **CRM lists / segments** (`list`): dynamic, manual, and snapshot lists linked to their base CRM objects.
+- **Every built-in CRM object the key can read** (`object`): contacts,
+  companies, deals, tickets, leads, products, line items, quotes, orders,
+  invoices, activities (calls, emails, meetings, notes, tasks) and the rest.
+- **Custom objects** (`object`).
+- **Every property of each object**, standard and custom, as a column. Sensitive
+  and highly sensitive properties are included when the key has their scopes; if
+  HubSpot refuses their values, the other properties are still scanned.
+- **Lists and segments** (`list`), linked to the object they contain.
+
+Records are sampled according to the source's sampling settings. Use the `ALL`
+strategy to read every record. To scan only some objects, list them in
+`optional.scope.include_objects`.
+
+## When the connection fails
+
+| Message | What to do |
+| --- | --- |
+| *does not accept this service key* | Copy the key again. A rotated or deleted key stops working. If the value does not start with `pat-`, it is probably a personal access key: choose that option. |
+| *does not accept this personal access key* | Copy it again from **Development → Keys → Personal Access Key**. If it starts with `pat-`, it is a service key. |
+| *the key cannot read any CRM data* | The key signs in but has no CRM read scopes. The message lists the scopes the key has now. Add scopes and **save** the key. |
+| *No access, so not scanned: …* | The connection works. Add the scope shown in brackets if you want that object. |
+| *refused to read the records of …* | Check the object's read scope. Right after adding scopes, wait a few minutes and run the scan again. |
+| *rate limit was reached* | Try again shortly. |
+
+If you added scopes and the message still lists the old ones, you edited a
+different key, or the change was not saved. You can ask HubSpot what a service
+key holds:
+
+```bash
+curl -sS https://api.hubapi.com/oauth/v2/private-apps/get/access-token-info \
+  -H 'Authorization: Bearer YOUR_SERVICE_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{"tokenKey": "YOUR_SERVICE_KEY"}'
+```
+
+The command stays in your shell history, so remove it or rotate the key
+afterwards.
 
 ## Metadata on every asset
 

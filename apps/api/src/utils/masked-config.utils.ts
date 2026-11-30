@@ -131,6 +131,41 @@ export function mergeMaskedConfig(
 }
 
 /**
+ * Source types whose `masked` section is one of several alternatives, each
+ * named by its own keys. Without this, "absence keeps" would leave the old
+ * alternative beside the new one and the recipe would match neither.
+ */
+const ALTERNATIVE_CREDENTIAL_KEYS: Record<
+  string,
+  readonly (readonly string[])[]
+> = {
+  HUBSPOT: [['service_key'], ['personal_access_key']],
+};
+
+/** Drop the other alternatives once a fresh value arrives for one of them. */
+function dropReplacedCredentials(
+  type: unknown,
+  merged: Record<string, unknown>,
+  incoming: unknown,
+): Record<string, unknown> {
+  const alternatives =
+    typeof type === 'string' ? ALTERNATIVE_CREDENTIAL_KEYS[type] : undefined;
+  if (!alternatives || !isPlainObject(incoming)) return merged;
+
+  const chosen = alternatives.find((keys) =>
+    keys.some((key) => typeof incoming[key] === 'string' && incoming[key]),
+  );
+  if (!chosen) return merged;
+
+  const result = { ...merged };
+  for (const keys of alternatives) {
+    if (keys === chosen) continue;
+    for (const key of keys) delete result[key];
+  }
+  return result;
+}
+
+/**
  * Merge an incoming full source config onto the stored one, leaf by leaf,
  * for every encrypted path.
  *
@@ -156,10 +191,13 @@ export function mergeEncryptedConfigs(
     }
     // `masked` keeps its historical always-present shape (merged even when
     // both sides lack it); other paths stay absent when both sides lack them.
+    const mergedValue = mergeMaskedConfig(existingValue, incomingValue);
     merged = setAtPath(
       merged,
       path,
-      mergeMaskedConfig(existingValue, incomingValue),
+      path === 'masked'
+        ? dropReplacedCredentials(incoming.type, mergedValue, incomingValue)
+        : mergedValue,
     );
   }
   return merged;

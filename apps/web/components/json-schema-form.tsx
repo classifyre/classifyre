@@ -660,13 +660,32 @@ function mergeDefaults(
   return merged;
 }
 
+/**
+ * A required block with nothing to fill in (NOTION, HUBSPOT and ATTIO's
+ * `required`) renders no field, so nothing would ever create its value and
+ * validation would refuse the form over something the user cannot see.
+ */
+export function withEmptyRequiredBlocks(
+  schema: JSONSchema7,
+  values: Record<string, unknown>,
+): Record<string, unknown> {
+  const filled = { ...values };
+  for (const key of schema.required || []) {
+    const block = schema.properties?.[key] as JSONSchema7 | undefined;
+    if (!block || block.oneOf || !isStructuredObjectSchema(block)) continue;
+    if (!block.properties || block.required?.length) continue;
+    filled[key] ??= {};
+  }
+  return filled;
+}
+
 export function buildFormDefaults(
   schema: JSONSchema7,
   overrides: Record<string, unknown> | undefined,
 ): Record<string, unknown> {
   const schemaDefaults = collectDefaults(schema);
   const base = isPlainObject(schemaDefaults) ? schemaDefaults : {};
-  return mergeDefaults(base, overrides || {});
+  return withEmptyRequiredBlocks(schema, mergeDefaults(base, overrides || {}));
 }
 
 function getInitialValue(schema: JSONSchema7): unknown {
@@ -2370,7 +2389,7 @@ export const JsonSchemaForm = React.forwardRef<
 
   const mergedDefaults = React.useMemo(() => {
     if (!includeSchemaDefaults) {
-      return { ...(defaultValues || {}) };
+      return withEmptyRequiredBlocks(schema, defaultValues || {});
     }
 
     return buildFormDefaults(schema, defaultValues);

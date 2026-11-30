@@ -216,12 +216,16 @@ class HubSpotConnector(HttpCrmConnector):
         request: ScanRequest,
         timeout: float,
     ) -> Iterator[Any]:
+        from ...sources.hubspot.source import MAX_QUERY_PROPERTIES
+
         url = f"{client.base_url()}/crm/v3/objects/{object_name}"
+        joined = ",".join(props)
+        too_long = len(joined) > MAX_QUERY_PROPERTIES
         after: str | None = None
         while True:
             params: dict[str, Any] = {"limit": PAGE_SIZE}
-            if props:
-                params["properties"] = ",".join(props)
+            if joined and not too_long:
+                params["properties"] = joined
             if after:
                 params["after"] = after
             response = self.http_call(session, "get", url, request, timeout, params=params)
@@ -230,6 +234,18 @@ class HubSpotConnector(HttpCrmConnector):
             results = data.get("results") if isinstance(data, dict) else None
             if not isinstance(results, list):
                 raise ConnectorError(f"{self.where()} sent records in an unknown form.")
+            if too_long and results:
+                batch = self.http_call(
+                    session,
+                    "post",
+                    f"{url}/batch/read",
+                    request,
+                    timeout,
+                    json={"properties": props, "inputs": [{"id": str(r["id"])} for r in results]},
+                )
+                self.check_response(batch)
+                results = batch.json().get("results") or []
+                # batch/read answers carry no paging: keep the listing's.
             rows = [self._flatten(r) for r in results if isinstance(r, dict)]
             if rows:
                 yield coerce_rows(rows, location.columns)

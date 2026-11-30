@@ -5740,49 +5740,35 @@ class HubSpotRequired(BaseModel):
     )
 
 
-class HubSpotMaskedAccessToken(BaseModel):
+class HubSpotMaskedServiceKey(BaseModel):
     """
-    Authenticate using a HubSpot Private App access token with read scopes on CRM objects, schemas, and lists.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    access_token: str = Field(
-        ...,
-        description='HubSpot Private App Bearer access token (pat-...)',
-        min_length=1,
-    )
-
-
-class HubSpotMaskedOAuthRefreshToken(BaseModel):
-    """
-    Authenticate using a HubSpot OAuth 2.0 app client ID, client secret, and refresh token.
+    Recommended. A service key of the HubSpot account (Development > Keys > Service keys) with read scopes. The token of an older private app works here too.
     """
 
     model_config = ConfigDict(
         extra='forbid',
     )
-    client_id: str = Field(..., description='HubSpot OAuth app client ID', min_length=1)
-    client_secret: str = Field(
-        ..., description='HubSpot OAuth app client secret', min_length=1
+    service_key: str = Field(
+        ..., description='Service key, starting with pat-', min_length=1
     )
-    refresh_token: str = Field(
-        ..., description='HubSpot OAuth 2.0 refresh token', min_length=1
+
+
+class HubSpotMaskedPersonalAccessKey(BaseModel):
+    """
+    A personal access key (Development > Keys > Personal Access Key). It acts as the person who created it and reads only what its scopes allow.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    personal_access_key: str = Field(
+        ..., description='Personal access key of a HubSpot user', min_length=1
     )
 
 
 class HubSpotOptionalConnection(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
-    )
-    base_url: AnyUrl | None = Field(
-        'https://api.hubapi.com',
-        description='HubSpot API base URL (override for regional endpoints such as https://api-eu1.hubapi.com or proxies)',
-    )
-    portal_id: str | None = Field(
-        None,
-        description='Optional HubSpot portal (hub) ID used for stable URNs and deep links; auto-discovered from /account-info/v3/details when omitted',
     )
     verify_ssl: bool | None = Field(
         True, description='Verify TLS certificates when connecting to HubSpot'
@@ -5798,7 +5784,7 @@ class HubSpotOptionalScope(BaseModel):
     )
     include_objects: list[str] | None = Field(
         None,
-        description='Optional allow-list of HubSpot CRM object names to scan (defaults to contacts, companies, deals, tickets, plus custom objects)',
+        description='Optional allow-list of HubSpot CRM object names to scan, for example contacts or calls (defaults to every object the key can read, plus custom objects)',
     )
     exclude_objects: list[str] | None = Field(
         None, description='HubSpot CRM object names to exclude from scanning'
@@ -7192,7 +7178,7 @@ class HubSpotInput(CoreInput):
     )
     type: Literal['HUBSPOT'] = Field(..., description='Type of the asset or source')
     required: HubSpotRequired
-    masked: HubSpotMaskedAccessToken | HubSpotMaskedOAuthRefreshToken = Field(
+    masked: HubSpotMaskedServiceKey | HubSpotMaskedPersonalAccessKey = Field(
         ..., title='HubSpotMasked'
     )
     optional: HubSpotOptional | None = None

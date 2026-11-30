@@ -299,3 +299,33 @@ test("sandbox still reports empty sections through the handle", async ({
     optional: {},
   });
 });
+
+for (const [sourceType, credential, field] of [
+  ["ATTIO", "access_token", "input-masked-access-token"],
+  ["HUBSPOT", "service_key", "input-masked-service-key"],
+] as const) {
+  // Their `required` block has no fields, so nothing on screen creates it.
+  test(`${sourceType} source can be created with only a key`, async ({
+    mount,
+  }) => {
+    let submitted: Record<string, unknown> | null = null;
+    const component = await mount(
+      <SourceForm
+        sourceType={sourceType}
+        mode="create"
+        defaultValues={{ name: "crm", sampling: { strategy: "AUTOMATIC" } }}
+        onSubmit={(data) => {
+          submitted = data;
+        }}
+        showCancel={false}
+      />,
+    );
+
+    await component.getByTestId(field).fill("key-value");
+    await component.getByRole("button", { name: /create source/i }).click();
+
+    await expect.poll(() => submitted).not.toBeNull();
+    expect(submitted!["required"]).toEqual({});
+    expect(submitted!["masked"]).toEqual({ [credential]: "key-value" });
+  });
+}

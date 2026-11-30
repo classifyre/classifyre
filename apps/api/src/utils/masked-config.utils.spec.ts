@@ -177,6 +177,39 @@ describe('masked-config.utils', () => {
     });
   });
 
+  describe('mergeEncryptedConfigs with alternative credentials', () => {
+    const stored = { type: 'HUBSPOT', masked: { service_key: 'enc-old' } };
+
+    it('replaces a service key with a personal access key', () => {
+      const merged = mergeEncryptedConfigs(stored, {
+        type: 'HUBSPOT',
+        masked: { personal_access_key: 'new' },
+      });
+
+      expect(merged.masked).toEqual({ personal_access_key: 'new' });
+    });
+
+    it('keeps the stored key when nothing fresh is supplied', () => {
+      for (const masked of [{}, { personal_access_key: '' }]) {
+        const merged = mergeEncryptedConfigs(stored, {
+          type: 'HUBSPOT',
+          masked,
+        });
+
+        expect(merged.masked).toEqual({ service_key: 'enc-old' });
+      }
+    });
+
+    it('leaves other source types as they were', () => {
+      const merged = mergeEncryptedConfigs(
+        { type: 'POSTGRESQL', masked: { username: 'u' } },
+        { type: 'POSTGRESQL', masked: { password: 'p' } },
+      );
+
+      expect(merged.masked).toEqual({ username: 'u', password: 'p' });
+    });
+  });
+
   describe('stableStringify', () => {
     it('produces order-independent object serialization', () => {
       const left = {
