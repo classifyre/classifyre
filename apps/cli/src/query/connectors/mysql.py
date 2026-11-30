@@ -8,25 +8,8 @@ from pathlib import Path
 from typing import Any
 
 from ...utils.duckdb_engine import quote_identifier, sql_literal
+from ...utils.tls import system_ca_bundle
 from .base import BindingError, QueryBinding, SourceContext, TableLocation, endpoint_label
-
-
-def system_ca_bundle() -> str | None:
-    """The system's trusted roots as one PEM file, as the scan's TLS uses them."""
-    try:
-        import certifi
-
-        return str(certifi.where())
-    except ImportError:  # pragma: no cover - certifi ships with requests
-        pass
-    for path in (
-        "/etc/ssl/certs/ca-certificates.crt",
-        "/etc/pki/tls/certs/ca-bundle.crt",
-        "/etc/ssl/cert.pem",
-    ):
-        if Path(path).exists():
-            return path
-    return None
 
 
 class MySQLBinding(QueryBinding):

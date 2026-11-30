@@ -9,6 +9,7 @@ from ...models.generated_input import (
     PostgreSQLOptionalScope,
     SamplingConfig,
 )
+from ...utils.postgres_tls import PostgresTls
 from ..dependencies import require_module
 from ..tabular_base import BaseTabularSource
 from ..tabular_utils import ForeignKeyDetail, TableRef, ViewLineage
@@ -53,6 +54,10 @@ class PostgreSQLSource(BaseTabularSource):
             uv_groups=["postgresql"],
             detail="The PostgreSQL connector is optional.",
         )
+        self._tls = PostgresTls(
+            self._connection_options().ssl_mode,
+            self.config.masked.ssl_ca,
+        )
 
     # ── Identity ─────────────────────────────────────────────────────────
 
@@ -88,11 +93,15 @@ class PostgreSQLSource(BaseTabularSource):
             "password": self.config.masked.password,
             "dbname": database or "postgres",
             "connect_timeout": int(connection_options.connect_timeout_seconds or 30),
-            "sslmode": str(connection_options.ssl_mode or "prefer"),
+            **self._tls.params(),
         }
         connection = self._psycopg2.connect(**connect_kwargs)
         connection.autocommit = True
         return connection
+
+    def cleanup(self) -> None:
+        super().cleanup()
+        self._tls.close()
 
     def _is_connection_alive(self, conn: Any) -> bool:
         try:

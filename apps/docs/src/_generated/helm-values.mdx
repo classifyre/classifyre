@@ -273,6 +273,7 @@
 | iam.database.name | string | `"iam"` | Database name (shared mode). |
 | iam.database.poolMaxSize | int | `20` | Most connections the identity server opens (KC_DB_POOL_MAX_SIZE). Counts against PostgreSQL's `max_connections` next to the API's pools. |
 | iam.database.username | string | `"iam"` | Database role (shared mode). |
+| iam.directorySignInMaxAgeHours | int | `720` | How long, in hours (1 to 2160), someone from a company directory keeps access after they last signed in through it: SQL connections, MCP tokens and the app all stop then, until they sign in through it again. The directory says nothing about people who left, so this is how long access can outlast a removal there. It cannot be turned off. Accounts of the identity server itself have no such limit. |
 | iam.dynamicHostname | bool | `false` | Development only: derive the identity server's public host from each request instead of `appUrl`, so the app can be opened by LAN IP. Tokens then carry whatever host the browser used; never enable in production. |
 | iam.exposeAdminConsole | bool | `false` | Expose the identity server's own admin console and master realm: the web proxy forwards only the `classifyre` realm and static files unless this is on, which also forwards `/iam/admin` and `/iam/realms/master`. |
 | iam.extraEnv | list | `[]` | Extra environment variables for the identity server (`KC_*` options). |

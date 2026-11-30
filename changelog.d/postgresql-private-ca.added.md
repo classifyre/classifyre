@@ -1,0 +1,1 @@
+PostgreSQL sources can now store a CA certificate, so scans and SQL queries can verify servers with `verify-ca` or `verify-full` when a private certificate authority signed their certificate, as CloudNativePG does by default. Without one, `verify-full` trusts public certificate authorities, and `verify-ca` says what is missing instead of naming a file.

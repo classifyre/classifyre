@@ -10,7 +10,8 @@ from __future__ import annotations
 from typing import Any
 
 from ...utils.duckdb_engine import quote_identifier, sql_literal
-from .base import QueryBinding, SourceContext, TableLocation, endpoint_label
+from ...utils.postgres_tls import PostgresTls, PostgresTlsError
+from .base import BindingError, QueryBinding, SourceContext, TableLocation, endpoint_label
 
 
 def conninfo(values: dict[str, Any]) -> str:
@@ -44,6 +45,10 @@ class PostgresBinding(QueryBinding):
     def __init__(self, source: SourceContext) -> None:
         super().__init__(source)
         self._attached: dict[str, str] = {}
+        # The same check the scan makes, from the same fields.
+        self._tls = PostgresTls(
+            source.connection_option("ssl_mode"), source.section("masked").get("ssl_ca")
+        )
 
     def label(self) -> str | None:
         return endpoint_label(self.source, "postgresql")
@@ -54,6 +59,10 @@ class PostgresBinding(QueryBinding):
         if alias is None:
             self.load(conn, "postgres")
             required, masked = self.source.section("required"), self.source.section("masked")
+            try:
+                tls = self._tls.params()
+            except PostgresTlsError as exc:
+                raise BindingError(str(exc)) from None
             dsn = conninfo(
                 {
                     "host": required.get("host"),
@@ -61,14 +70,25 @@ class PostgresBinding(QueryBinding):
                     "dbname": database,
                     "user": masked.get("username"),
                     "password": masked.get("password"),
-                    "sslmode": self.source.connection_option("ssl_mode") or "prefer",
+                    **tls,
                     "connect_timeout": 10,
                     "application_name": "classifyre-query",
                 }
             )
             alias = f"{self.source.hidden}_{len(self._attached)}"
-            conn.execute(
-                f"ATTACH {sql_literal(dsn)} AS {quote_identifier(alias)} (TYPE postgres, READ_ONLY)"
-            )
+            try:
+                conn.execute(
+                    f"ATTACH {sql_literal(dsn)} AS {quote_identifier(alias)} "
+                    "(TYPE postgres, READ_ONLY)"
+                )
+            except Exception as exc:
+                # DuckDB puts the whole connection string before libpq's reason.
+                _, found, reason = str(exc).partition(f'"{dsn}": ')
+                if not found or not reason.strip():
+                    raise
+                raise BindingError(reason.strip().splitlines()[0]) from None
             self._attached[database] = alias
         return ".".join(quote_identifier(part) for part in (alias, schema, table))
+
+    def close(self) -> None:
+        self._tls.close()
