@@ -873,10 +873,7 @@ export class SqlGatewayService implements OnModuleInit, OnApplicationShutdown {
       id: row.id,
     });
     if (!principal) {
-      throw new Refusal(
-        '28000',
-        'The person this SQL connection belongs to no longer has access to this workspace.',
-      );
+      throw new Refusal('28000', await this.whyNoAccess(sub, ns.namespaceId));
     }
     if (
       !(await this.inWorkspace(ns, () => this.connections.stillAllowed(row)))
@@ -1111,16 +1108,24 @@ export class SqlGatewayService implements OnModuleInit, OnApplicationShutdown {
       kind: 'sql',
       id: entry.connectionId,
     });
-    if (!next)
+    if (!next) {
       throw new DataError(
         '28000',
-        'The person this SQL connection belongs to no longer has access.',
+        await this.whyNoAccess(sub, entry.ns.namespaceId),
       );
+    }
     entry.principal = {
       value: next.principal,
       capabilities: next.capabilities,
       at: Date.now(),
     };
+  }
+
+  /** Told only after the right password, so it reveals nothing to others. */
+  private async whyNoAccess(sub: string, namespaceId: string): Promise<string> {
+    return (await this.identity.needsDirectorySignIn(sub, namespaceId))
+      ? 'The person this SQL connection belongs to must sign in to Classifyre through their company directory again. The connection then works as before.'
+      : 'The person this SQL connection belongs to no longer has access to this workspace.';
   }
 
   /** GOV's descriptions, shown by BI tools as comments. */

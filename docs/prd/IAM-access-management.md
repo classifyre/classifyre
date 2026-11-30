@@ -315,7 +315,7 @@ sequenceDiagram
 ```
 
 - `McpAccessToken` gains `owner_sub`. With IAM on, a token without an owner is refused (`MCP_TOKEN_WITHOUT_OWNER`).
-- Effective rights are computed on **every call** from the owner's current grants. They are never copied into the token. So a viewer's agent is read-only, a mover's agent follows the move, a leaver's agent stops.
+- Effective rights are computed on **every call** from the owner's current grants. They are never copied into the token. So a viewer's agent is read-only, a mover's agent follows the move, a leaver's agent stops (someone who left only in a company directory: §9.4).
 - `tools/list` hides tools the owner cannot use, so agents do not plan with tools they will be refused.
 - Attribution reads "Anna Berg via _claude-desktop_" (actor reference `user:<sub>@mcp:<tokenId>`).
 - Later (step 9): MCP clients can sign in with OAuth against the `iam` realm instead of pasting a token.
@@ -386,6 +386,25 @@ No new Dependabot entry is needed. The existing `helm` entry for `/helm/classify
 
 Majors (27.x) are ignored in `dependabot.yml` and upgraded on purpose, like Node and Python today. Step 4 adds that `ignore` rule for `quay.io/keycloak/keycloak`.
 
+### 9.4 Leaving the company directory (2026-11-30)
+
+**Problem.** Keycloak only hears from a directory when the person signs in through it. A leaver does not, so their account and groups stay, and SQL connections and MCP tokens, which need no sign-in, went on until they expired. The membership cache's minute is about Keycloak, not about the directory behind it.
+
+**Rule** (`identity/directory-sign-in.ts`), checked for the app, operators, MCP tokens, SQL connections (at sign-in and before each data statement) and open sockets (each minute): someone from a directory needs a sign-in through it within `iam.directorySignInMaxAgeHours` (720, 30 days, by default; 1 to 2160; never off). `public.iam_directory_sign_ins` keeps the last one per person and provider. The upgrade writes a one-time baseline from `iam_principals.last_seen_at` (provider `*`).
+
+Measured on Keycloak 26.8.1 with a brokered realm, and why the rule is what it is:
+
+| Measured | So |
+| --- | --- |
+| `prompt=login` with a **local password** in a brokered session moves `auth_time` and keeps the session's `identity_provider` note | `auth_time` proves nothing: a leaver could renew themselves. The **session's start** (`GET /users/{id}/sessions`) did not move, so that is what is recorded. Signing in again therefore needs a new session, and the page's main button signs out |
+| The note reaches the token only through a mapper | The realm setup adds `classifyre-identity-provider` to the `classifyre` scope |
+| A person with a local password can **unlink** their provider (account API: 204), although it is linked to the organization | A recorded sign-in counts as much as a link, for as long as the provider exists. Only operators can delete one |
+| The service account could not list an organization's providers (403) | It gets `view-identity-providers`, read only, to see which organizations each provider belongs to: `organizationLinks[].organizationId` in 26.8.1, a list, not the single `organizationId`. A wrong field name fails silently (every provider then belongs to none), so after changing the Keycloak version run the live check, which signs in through a provider that is not the tenant's. The tenant's own providers decide, so another company's directory cannot vouch. Until the setup has run (403), any of the person's providers counts, still within the limit |
+
+**Tests.** `directory-sign-in.spec.ts` runs the real services against an identity server that behaves as measured. `development/directory-smoke` checks it live on the dev stack: group removed, account disabled, account deleted.
+
+**Not covered.** LDAP (user federation) is not a provider, so it has no limit. SCIM would shorten the gap without another sign-in, on top of this limit.
+
 ## 10. Backend work
 
 All in `apps/api/src/identity/` unless noted.
@@ -393,7 +412,7 @@ All in `apps/api/src/identity/` unless noted.
 1. **Actor context and access seam (S1 R1–R8).** `ActorContextService`, `ACCESS_POLICY` with `LocalAccessPolicy`, `@Requires()` on every route, a capability on every MCP tool, completeness specs. The 11 `@ActorName()` call sites move to `@CurrentActor()` and the decorator is deleted (no adapter kept).
 2. **Mode switch.** `IAM_ENABLED` selects `LocalAccessPolicy` or `IamAccessPolicy` at boot. Boot fails on `ENVIRONMENT=docker` with IAM on, and fails when IAM is on but the issuer is unreachable at startup after retries.
 3. **Credential verification.** JWT checked with Node's `crypto` (no extra dependency; RS/PS/ES algorithms, the key's published `alg` must match) against the realm's JWKS (`IAM_INTERNAL_URL`), `iss` = `IAM_ISSUER_URL`, `aud` = `classifyre-api`. Accepted from `Authorization: Bearer` (scripts) or the `cf_session` cookie (browser, §12.1). Cookie-authenticated unsafe methods require a matching `Origin`, checked in the namespace hook for workspace routes and in `AccessGuard` for every other route.
-4. **Membership lookup.** `MembershipService` asks Keycloak (service account `classifyre-api`, realm-management roles `view-users` and `view-organizations` only) for the user's enabled state (`GET /users/{id}`), their organizations (`GET /organizations/members/{id}/organizations`) and their groups in the active one (`GET /organizations/{org}/members/{id}/groups`). That last call returns direct memberships only, each with its `parentId`, so ancestors come from the organization's group tree (`GET /organizations/{org}/groups`, cached per organization). Results are cached 60 seconds per principal. Tokens carry identity and tenant only, so they stay small and group renames do not matter.
+4. **Membership lookup.** `MembershipService` asks Keycloak (service account `classifyre-api`, realm-management roles `view-users`, `view-organizations` and, for §9.4, `view-identity-providers` only) for the user's enabled state (`GET /users/{id}`), their organizations (`GET /organizations/members/{id}/organizations`) and their groups in the active one (`GET /organizations/{org}/members/{id}/groups`). That last call returns direct memberships only, each with its `parentId`, so ancestors come from the organization's group tree (`GET /organizations/{org}/groups`, cached per organization). Results are cached 60 seconds per principal. Tokens carry identity and tenant only, so they stay small and group renames do not matter.
 5. **Tenant model.** `public.iam_tenants`, `iam_grants`, `iam_principals`; `tenant_id` and `owner_group_id` on `public.namespaces`; `tenant_id` on categories. The `local` tenant row exists in both modes, so code never branches on "is there a tenant".
 6. **Namespace hook.** Resolves principal, checks tenant (404), computes capabilities, requires `workspace.view` (404). `NamespacePausedGuard` and `DemoModeGuard` stay separate and unchanged.
 7. **Registry routes** (`/namespaces`, outside any workspace): list only visible workspaces of the active tenant; create enforces §8.2; update/delete need the workspace's own capabilities; thumbnails and categories are tenant-scoped.

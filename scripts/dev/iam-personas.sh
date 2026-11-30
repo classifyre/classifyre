@@ -209,7 +209,7 @@ KC
 }
 check U17 "people are not changed through Classifyre" 404 "$(status admin POST /tenant/people '{"email":"x@example.test"}')"
 check U17 "nor groups" 404 "$(status admin POST /tenant/groups '{"name":"x"}')"
-check U17 "the API's account in the identity server only reads" "view-organizations,view-users" "$(kc '$K get-roles -r classifyre --uusername service-account-classifyre-api --cclientid realm-management --effective --fields name --format csv --noquotes' | grep -E '^(view|manage)-(users|organizations)$' | sort | paste -sd, -)"
+check U17 "the API's account in the identity server only reads" "view-identity-providers,view-organizations,view-users" "$(kc '$K get-roles -r classifyre --uusername service-account-classifyre-api --cclientid realm-management --effective --fields name --format csv --noquotes' | grep -E '^(view|manage)-(users|organizations|identity-providers)$' | sort | paste -sd, -)"
 # A group made and then removed in the identity server, with a grant on it.
 EAST=$(kc "\$K create organizations/$ACME/groups/$SALES/children -r classifyre -s name=east -i")
 grant group "$EAST" viewer tenant "$TENANT" >/dev/null

@@ -11,6 +11,15 @@ export interface VerifiedClaims {
   name?: string;
   preferred_username?: string;
   email?: string;
+  /** The session the token belongs to. */
+  sid?: string;
+  /**
+   * The identity provider (company directory) the session was signed in
+   * through. It stays when the person signs in again in the same session
+   * with a local password, and `auth_time` then moves: see
+   * `IdentityService.rememberDirectorySignIn`.
+   */
+  identity_provider?: string;
   [claim: string]: unknown;
 }
 

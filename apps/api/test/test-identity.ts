@@ -43,6 +43,7 @@ const config: IamConfig = {
   apiClientSecret: 'e2e',
   bootstrapTenantAlias: TEST_TENANT_ALIAS,
   appOrigin: null,
+  directorySignInMaxAgeMs: 30 * 24 * 3_600_000,
 };
 
 const allowAll: AccessPolicy = {

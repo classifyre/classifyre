@@ -349,11 +349,16 @@ async function bootstrap() {
         { kind: 'mcp', id: authorizedToken.id },
       );
       if (!owner) {
+        const signIn = await identity.needsDirectorySignIn(
+          authorizedToken.ownerSub,
+          ns.namespaceId,
+        );
         reply.code(401).send({
           error: 'Unauthorized',
-          code: 'MCP_OWNER_NO_ACCESS',
-          message:
-            'The person this token belongs to no longer has access to this workspace.',
+          code: signIn ? 'DIRECTORY_SIGN_IN_REQUIRED' : 'MCP_OWNER_NO_ACCESS',
+          message: signIn
+            ? 'The person this token belongs to must sign in to Classifyre through their company directory again.'
+            : 'The person this token belongs to no longer has access to this workspace.',
         });
         return;
       }

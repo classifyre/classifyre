@@ -1396,6 +1396,8 @@ iam:
   controlDatabase: classifyre_control
   # -- Access token lifetime in seconds. Short, because group changes take effect when tokens renew.
   accessTokenLifespanSeconds: 300
+  # -- How long, in hours (1 to 2160), someone from a company directory keeps access after they last signed in through it: SQL connections, MCP tokens and the app all stop then, until they sign in through it again. The directory says nothing about people who left, so this is how long access can outlast a removal there. It cannot be turned off. Accounts of the identity server itself have no such limit.
+  directorySignInMaxAgeHours: 720
   database:
     # -- `shared`: an `iam` database and role on the chart's PostgreSQL (embedded or cnpg). `external`: your own database, below.
     mode: shared

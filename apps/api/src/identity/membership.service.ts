@@ -31,6 +31,8 @@ export interface Membership {
   displayName: string | null;
   email: string | null;
   organizations: Organization[];
+  /** Aliases of the identity providers (company directories) they are linked to now. */
+  linkedProviders: string[];
 }
 
 const TTL_MS = 60_000;
@@ -40,6 +42,15 @@ const MAX_ENTRIES = 5_000;
 /** A hanging identity server must fail fast, so the stale answer can serve. */
 const LOOKUP_TIMEOUT_MS = 3_000;
 
+class LookupError extends Error {
+  constructor(
+    path: string,
+    readonly status: number,
+  ) {
+    super(`Identity server lookup ${path} failed (${status})`);
+  }
+}
+
 interface Cached<T> {
   value: T;
   expiresAt: number;
@@ -47,8 +58,8 @@ interface Cached<T> {
 
 /**
  * Who belongs where, read from the identity server with the API's own
- * service account (realm-management `view-users` + `view-organizations`, so
- * it can read and never change). Tokens carry identity and tenant only; the
+ * service account (realm-management `view-users`, `view-organizations` and
+ * `view-identity-providers`, so it can read and never change). Tokens carry identity and tenant only; the
  * groups come from here, cached for a minute, so a person moved between
  * groups gets their new access within a minute and group renames never
  * matter (grants hold group ids).
@@ -61,6 +72,10 @@ export class MembershipService {
   private readonly memberGroups = new Map<string, Cached<string[]>>();
   private readonly orgGroups = new Map<string, Cached<Map<string, OrgGroup>>>();
   private readonly roles = new Map<string, Cached<string[]>>();
+  private readonly realmProviders = new Map<
+    string,
+    Cached<Map<string, ReadonlySet<string>> | null>
+  >();
 
   constructor(
     private readonly config: IamConfig,
@@ -83,11 +98,17 @@ export class MembershipService {
           displayName: null,
           email: null,
           organizations: [],
+          linkedProviders: [],
         };
       }
       const organizations =
         (await this.get<Organization[]>(
           `/organizations/members/${encodeURIComponent(sub)}/organizations`,
+        )) ?? [];
+      const links =
+        (await this.get<{ identityProvider: string }[]>(
+          `/users/${encodeURIComponent(sub)}/federated-identity`,
+          true,
         )) ?? [];
       const fullName = [user.firstName, user.lastName]
         .filter(Boolean)
@@ -101,8 +122,47 @@ export class MembershipService {
           alias,
           name,
         })),
+        linkedProviders: links.map((link) => link.identityProvider),
       };
     });
+  }
+
+  /**
+   * Every identity provider of the realm, with the organizations it belongs
+   * to (one can be linked to several). Null when the service account may not list them: the realm setup
+   * that gives it the right has not run since the upgrade.
+   */
+  async identityProviders(): Promise<Map<string, ReadonlySet<string>> | null> {
+    return this.cached(this.realmProviders, 'all', async () => {
+      try {
+        const found =
+          (await this.get<ProviderRepresentation[]>(
+            '/identity-provider/instances?first=0&max=10000',
+          )) ?? [];
+        return new Map(
+          found.map((provider) => [provider.alias, organizationsOf(provider)]),
+        );
+      } catch (error) {
+        if (!(error instanceof LookupError) || error.status !== 403) {
+          throw error;
+        }
+        this.logger.warn(
+          'The API may not list identity providers, so it cannot tell which one belongs to a tenant: a sign-in through any of a person’s directories counts. Run the realm setup again (a Helm upgrade, or a restart of the all-in-one image).',
+        );
+        return null;
+      }
+    });
+  }
+
+  /** When one of the person's sessions began, uncached; null once it ended. */
+  async sessionStart(sub: string, sid: string): Promise<Date | null> {
+    const sessions =
+      (await this.get<{ id: string; start: number }[]>(
+        `/users/${encodeURIComponent(sub)}/sessions`,
+        true,
+      )) ?? [];
+    const session = sessions.find(({ id }) => id === sid);
+    return session ? new Date(session.start) : null;
   }
 
   /** Group ids the person is in within one organization, with every ancestor. */
@@ -288,7 +348,9 @@ export class MembershipService {
         ? 'groups'
         : map === this.roles
           ? 'roles'
-          : 'tree';
+          : map === this.realmProviders
+            ? 'providers'
+            : 'tree';
   }
 
   /** Drops entries past their grace period, so the caches cannot grow without bound. */
@@ -306,9 +368,7 @@ export class MembershipService {
     });
     if (allowMissing && response.status === 404) return null;
     if (!response.ok) {
-      throw new Error(
-        `Identity server lookup ${path} failed (${response.status})`,
-      );
+      throw new LookupError(path, response.status);
     }
     return (await response.json()) as T;
   }
@@ -345,6 +405,22 @@ export class MembershipService {
     };
     return body.access_token;
   }
+}
+
+interface ProviderRepresentation {
+  alias: string;
+  /** As Keycloak 26.8.1 answers: a provider can be linked to several. */
+  organizationLinks?: { organizationId: string }[];
+  /** For versions that answer with a single organization instead. */
+  organizationId?: string;
+}
+
+function organizationsOf(provider: ProviderRepresentation): Set<string> {
+  const ids = (provider.organizationLinks ?? []).map(
+    (link) => link.organizationId,
+  );
+  if (provider.organizationId) ids.push(provider.organizationId);
+  return new Set(ids);
 }
 
 interface MemberRepresentation {

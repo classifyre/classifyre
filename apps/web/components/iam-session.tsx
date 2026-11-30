@@ -85,7 +85,8 @@ export function IamProvider({
   React.useEffect(() => {
     setUnavailableHandler(() => redirectIfStarting());
     setUnauthorizedHandler(async ({ code }) => {
-      // Signed in, but in no tenant, in several or in a suspended one: a new
+      // Signed in, but in no tenant, in several or in a suspended one, or too
+      // long after the last sign-in through the company directory: a renewed
       // session would be refused the same way, so say so instead of retrying.
       // An operator in no tenant has the Platform page instead.
       if (
@@ -93,7 +94,8 @@ export function IamProvider({
         code === "CHOOSE_TENANT" ||
         code === "TENANT_SUSPENDED" ||
         code === "TENANT_DELETED" ||
-        code === "TENANT_REPLACED"
+        code === "TENANT_REPLACED" ||
+        code === "DIRECTORY_SIGN_IN_REQUIRED"
       ) {
         if (code === "NO_TENANT" && (await isOperator())) {
           if (!window.location.pathname.startsWith("/platform")) {

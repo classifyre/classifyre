@@ -26,6 +26,32 @@ export interface IamConfig {
   bootstrapTenantAlias: string;
   /** Origin of the Classifyre app; cookie-signed writes must come from it. */
   appOrigin: string | null;
+  /**
+   * How long someone from a company directory keeps access after they last
+   * signed in through it (see directory-sign-in.ts).
+   */
+  directorySignInMaxAgeMs: number;
+}
+
+const HOUR_MS = 3_600_000;
+const DEFAULT_DIRECTORY_SIGN_IN_HOURS = 30 * 24;
+const MAX_DIRECTORY_SIGN_IN_HOURS = 90 * 24;
+
+/** Never off: without a limit, someone who left keeps their SQL access. */
+function directorySignInMaxAge(value: string | undefined): number {
+  const text = value?.trim();
+  if (!text) return DEFAULT_DIRECTORY_SIGN_IN_HOURS * HOUR_MS;
+  const hours = Number(text);
+  if (
+    !Number.isInteger(hours) ||
+    hours < 1 ||
+    hours > MAX_DIRECTORY_SIGN_IN_HOURS
+  ) {
+    throw new Error(
+      `IAM_DIRECTORY_SIGN_IN_MAX_AGE_HOURS must be a whole number of hours from 1 to ${MAX_DIRECTORY_SIGN_IN_HOURS}.`,
+    );
+  }
+  return hours * HOUR_MS;
 }
 
 /**
@@ -81,6 +107,9 @@ export function readIamConfig(env: NodeJS.ProcessEnv = process.env): IamConfig {
     // Development only (`iam.dynamicHostname`): the app is opened by several
     // addresses, so any origin counts as the app's own (see ANY_APP_ORIGIN).
     appOrigin: anyIssuerHost ? ANY_APP_ORIGIN : originOf(env.IAM_APP_URL),
+    directorySignInMaxAgeMs: directorySignInMaxAge(
+      env.IAM_DIRECTORY_SIGN_IN_MAX_AGE_HOURS,
+    ),
   };
 }
 

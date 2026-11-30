@@ -120,6 +120,25 @@ CREATE TABLE IF NOT EXISTS public.iam_principals (
   last_seen_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- When each person last signed in through each company directory
+-- (directory-sign-in.ts). Provider '*' is when they were last seen before
+-- this was recorded: written once, when the table is made, so an upgrade
+-- gives everyone the whole limit from then, and leavers no more than that.
+DO $$
+BEGIN
+  IF to_regclass('public.iam_directory_sign_ins') IS NULL THEN
+    CREATE TABLE public.iam_directory_sign_ins (
+      sub          text NOT NULL,
+      provider     text NOT NULL,
+      signed_in_at timestamptz NOT NULL,
+      PRIMARY KEY (sub, provider)
+    );
+    INSERT INTO public.iam_directory_sign_ins (sub, provider, signed_in_at)
+    SELECT sub, '*', last_seen_at FROM public.iam_principals;
+  END IF;
+END
+$$;
+
 -- Tenant-level audit trail: changes outside any workspace (grants, workspaces
 -- created or deleted). Workspace changes are in each workspace's audit_events.
 CREATE TABLE IF NOT EXISTS public.iam_audit_events (

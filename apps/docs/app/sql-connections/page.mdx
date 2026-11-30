@@ -16,8 +16,13 @@ The [Query data](/data-query) page and the Data tabs run queries in the app. A *
 - **Masks apply.** Columns governance masks or hides for its person are masked or missing here too, and a masked column's description says so (see [Masked and hidden columns](/data-query#masked-and-hidden-columns)).
 - **Row filters apply.** A table that shows its readers only some rows shows the connection's person only theirs (see [Filtered rows](/data-query#filtered-rows)).
 - **Everything is recorded.** Every table read through a connection is in the table's **Activity** and **Usage**, with the person and the connection's name.
+- **It pauses when its person stops signing in.** If they come from a company directory, they must sign in to Classifyre through it at least every 30 days (your administrator can change this).
 - **It can be taken back.** Its person or an admin can revoke it; a table's owner can close their table to one connection; it expires.
 - **No password is stored.** Only a SCRAM-SHA-256 verifier is kept. The password is shown once, to its person only, and never crosses the network.
+
+<Callout type="warning">
+  **Removing someone in your company directory does not stop their SQL connections at once.** Classifyre hears about it when they next sign in. If they never do, their connections stop no later than 30 days after their last sign-in through the directory. To stop them within a minute, [disable the account in the identity server](/access/operations/#off-boarding-someone-urgently). See [When someone leaves the directory](/access/operations/#when-someone-leaves-the-directory).
+</Callout>
 
 ## Make a connection
 
@@ -373,6 +378,7 @@ Then reload the app: the warning is gone and **Connect a tool** shows the host a
 - **The warning stays**: `publicHost` is empty. Check the API pod: `kubectl exec deploy/classifyre-api -- printenv SQL_GATEWAY_PUBLIC_HOST`.
 - **Connection refused or a timeout**: the port is not exposed. Check the Service type, the node's or cloud firewall and `allowedCidrs`.
 - **A certificate error with `verify-full`**: the name you connect to is not the one on the certificate. After changing `publicHost`, delete the kept certificate so the chart makes it again (`kubectl -n <namespace> delete secret <release>-sql-tls`, then `helm upgrade`; the gateway restarts) and download the new CA.
+- **"must sign in to Classifyre through their company directory again"**: the connection's person last signed in through it longer ago than the limit. They sign out of Classifyre, then sign in through the directory; the connection then works as before.
 - **Sessions refused as busy**: the gateway pod is out of memory for another session; see `maxSessions` and the pod's memory limit below.
 
 ### Turning it off, and what it costs

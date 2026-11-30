@@ -465,6 +465,7 @@ describe('IdentityService', () => {
           enabled: member.enabled,
           displayName: 'Ada Kowalczyk',
           email: null,
+          linkedProviders: [],
           organizations: member.orgs.map((alias) => ({
             id: `org-${alias}`,
             alias,
@@ -494,6 +495,7 @@ describe('IdentityService', () => {
       },
       rememberPrincipal: () => Promise.resolve(),
       grantsFor: () => Promise.resolve(grants),
+      directorySignIns: () => Promise.resolve(new Map()),
       tenantByAlias: (alias: string) =>
         Promise.resolve(
           alias === 'acme'

@@ -131,6 +131,20 @@ if [ -z "$(find_id "client-scopes/$SCOPE_ID/protocol-mappers/models" name classi
     -s 'config."access.token.claim"=true' \
     -s 'config."id.token.claim"=false'
 fi
+# Which company directory a session was signed in through. The API counts
+# from that sign-in how long the person keeps access
+# (iam.directorySignInMaxAgeHours); without this claim, people from a
+# directory would be refused once that time is over.
+if [ -z "$(find_id "client-scopes/$SCOPE_ID/protocol-mappers/models" name classifyre-identity-provider)" ]; then
+  "$KC" create "client-scopes/$SCOPE_ID/protocol-mappers/models" -r "$R" \
+    -s name=classifyre-identity-provider -s protocol=openid-connect \
+    -s protocolMapper=oidc-usersessionmodel-note-mapper \
+    -s 'config."user.session.note"=identity_provider' \
+    -s 'config."claim.name"=identity_provider' \
+    -s 'config."jsonType.label"=String' \
+    -s 'config."access.token.claim"=true' \
+    -s 'config."id.token.claim"=false'
+fi
 ORG_SCOPE_ID=$(find_id client-scopes name organization)
 
 echo "client classifyre-api"
@@ -147,11 +161,12 @@ fi
   -s implicitFlowEnabled=false \
   -s directAccessGrantsEnabled=false \
   -s fullScopeAllowed=false
-# Read only: users, organizations and their groups, and people's realm
-# roles (operators). Tenants, people and groups are managed in the identity
-# server itself; the API never changes them. Write rights an older release
-# gave are taken away again.
-GIVE="view-users view-organizations"
+# Read only: users, organizations and their groups, people's realm roles
+# (operators), and which identity provider belongs to which organization
+# (their secrets are never shown). Tenants, people and groups are managed in
+# the identity server itself; the API never changes them. Write rights an
+# older release gave are taken away again.
+GIVE="view-users view-organizations view-identity-providers"
 TAKE="manage-users manage-organizations"
 # role_list <names...>: the roles as the JSON array the API takes.
 role_list() {

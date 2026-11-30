@@ -1,9 +1,18 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Socket } from 'socket.io';
 import type { Capability } from './capabilities';
 import type { ClsPerson } from './iam-access-policy';
 import type { IdentityService, Principal } from './identity.service';
 import { IDENTITY } from './identity.tokens';
+
+const RECHECK_MS = 60_000;
+
+/** What an open socket was let in with, checked again every minute. */
+interface Watched {
+  principal: Principal;
+  /** `<namespace id>` → the capabilities it joined with. */
+  joined: Map<string, Set<Capability>>;
+}
 
 /**
  * Sign-in for WebSocket connections (docs/prd §10 item 8): the same session
@@ -13,6 +22,9 @@ import { IDENTITY } from './identity.tokens';
  */
 @Injectable()
 export class SocketAccessService {
+  private readonly logger = new Logger(SocketAccessService.name);
+  private readonly watched = new WeakMap<Socket, Watched>();
+
   constructor(@Inject(IDENTITY) private readonly identity: IdentityService) {}
 
   async canJoin(
@@ -39,12 +51,82 @@ export class SocketAccessService {
         principal,
         namespaceId,
       );
-      return Boolean(
+      const allowed = Boolean(
         capabilities?.has('workspace.view') && capabilities.has(capability),
       );
+      if (allowed && !principal.visitor) {
+        this.watch(client, principal, namespaceId, capability);
+      }
+      return allowed;
     } catch {
       return false;
     }
+  }
+
+  /**
+   * A page can stay open for days after its person left or changed groups,
+   * and nothing about the socket is checked again once it has joined.
+   */
+  private watch(
+    client: Socket,
+    principal: Principal,
+    namespaceId: string,
+    capability: Capability,
+  ): void {
+    let entry = this.watched.get(client);
+    if (!entry) {
+      const started: Watched = { principal, joined: new Map() };
+      entry = started;
+      this.watched.set(client, started);
+      const timer = setInterval(
+        () => void this.recheck(client, started),
+        RECHECK_MS,
+      );
+      timer.unref?.();
+      client.once('disconnect', () => clearInterval(timer));
+    }
+    const capabilities = entry.joined.get(namespaceId) ?? new Set();
+    entry.joined.set(namespaceId, capabilities.add(capability));
+  }
+
+  /**
+   * Closes the connection when the person's access is no longer what they
+   * joined with. The client connects again by itself and is checked from the
+   * start: someone who changed groups goes on with their new access, someone
+   * who left is refused.
+   */
+  private async recheck(client: Socket, entry: Watched): Promise<void> {
+    try {
+      for (const [namespaceId, joined] of entry.joined) {
+        if (!(await this.unchanged(entry.principal, namespaceId, joined))) {
+          client.conn.close();
+          return;
+        }
+      }
+    } catch (error) {
+      // It cannot be checked right now (the identity server is away past the
+      // membership cache's grace period): the next minute tries again.
+      this.logger.warn(`Live updates could not be checked: ${String(error)}`);
+    }
+  }
+
+  private async unchanged(
+    before: Principal,
+    namespaceId: string,
+    joined: ReadonlySet<Capability>,
+  ): Promise<boolean> {
+    // Nothing is done in this principal's name, so the id is only a label.
+    const now = await this.identity.principalFor(before.sub, namespaceId, {
+      kind: 'sql',
+      id: 'socket-check',
+    });
+    if (!now) return false;
+    const groups = now.principal.groupIds;
+    return (
+      [...joined].every((capability) => now.capabilities.has(capability)) &&
+      groups.size === before.groupIds.size &&
+      [...groups].every((id) => before.groupIds.has(id))
+    );
   }
 
   /**
