@@ -1,1 +1,0 @@
-Dynamics 365 scans no longer fail on columns that cannot be queried, include multi-select choices, activities and notes, keep working past an hour, and the connection test names a missing application user or security role.

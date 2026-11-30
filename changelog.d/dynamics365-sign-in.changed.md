@@ -1,1 +1,0 @@
-Dynamics 365 sources now sign in only with an Entra ID app registration (tenant ID, client ID, client secret); the access token option and the token URL, API version, TLS and timeout settings were removed.
