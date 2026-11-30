@@ -1,1 +1,0 @@
-Updating the Docker install is now one command, the same for everyone: `docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock classifyre/all-in-one:latest upgrade`. It keeps your ports, volumes, `-e` settings and other options, copies the database first, and goes back by itself if the new version does not start.

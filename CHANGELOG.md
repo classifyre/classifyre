@@ -5,6 +5,14 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.10] - 2026-11-30
+
+### Added
+
+- You can now connect Salesforce, HubSpot, Microsoft Dynamics 365, and Attio directly as CRM sources — including automatic PII and secret classification, typed lineage (reports, dashboards, lists, saved views, and cross-object rollups), foreign-key relationship mapping, and live governed SQL querying across CRM tables.
+- When a new release is out, **How to update** in the app shows the command for your installation (Docker or Helm), and the documentation now has step-by-step upgrade guides for both.
+- Updating the Docker install is now one command, the same for everyone: `docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock classifyre/all-in-one:latest upgrade`. It keeps your ports, volumes, `-e` settings and other options, copies the database first, and goes back by itself if the new version does not start.
+
 ## [0.9.9] - 2026-11-28
 
 ### Fixed
