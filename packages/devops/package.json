@@ -1,6 +1,6 @@
 {
   "name": "@workspace/devops",
-  "version": "0.9.10",
+  "version": "0.9.11-SNAPSHOT",
   "private": true,
   "scripts": {
     "build": "bun run helm:test",
