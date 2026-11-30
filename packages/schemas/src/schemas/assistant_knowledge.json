@@ -1430,14 +1430,14 @@
           "title": "Required",
           "summary": "Provide the Dataverse environment URL (for example https://contoso.crm.dynamics.com).",
           "suggestions": [
-            "Copy the environment URL from Power Platform Admin Center without a trailing /api/data path."
+            "Copy it from Power Apps > Settings > Developer resources."
           ]
         },
         "masked": {
           "title": "Authentication",
-          "summary": "Authenticate using a Microsoft Entra ID Service Principal (tenant_id, client_id, client_secret) or a direct Bearer access token.",
+          "summary": "A Microsoft Entra ID app registration: tenant ID, client ID and the client secret Value.",
           "suggestions": [
-            "Register the Entra app as a Dataverse Application User with a read-only security role."
+            "Add the app as an application user of the environment and give it a security role with Read access; signing in alone does not allow reading."
           ]
         },
         "optional": {
@@ -1469,19 +1469,19 @@
           "title": "Required",
           "summary": "Attio has no required connection fields; credentials live in the masked section.",
           "suggestions": [
-            "Leave required empty ({}); optionally set optional.connection.workspace to pin the slug ahead of time."
+            "Leave required empty ({}); the workspace is detected from the access token."
           ]
         },
         "masked": {
           "title": "Authentication",
           "summary": "Provide an Attio API access token with read scopes on object configuration, records, and lists.",
           "suggestions": [
-            "Create a read-only Attio access token with object_configuration:read, record_permission:read, list_configuration:read, and list_entry:read."
+            "Create a read-only Attio access token with object_configuration:read, record_permission:read, list_configuration:read, list_entry:read, and note:read."
           ]
         },
         "optional": {
           "title": "Optional",
-          "summary": "Filter object slugs and toggle Attio lists (Object -> List lineage) and record-reference relationships.",
+          "summary": "Filter object slugs and toggle Attio lists (Object -> List lineage), notes, and record-reference relationships.",
           "suggestions": [
             "Keep include_lists and include_relationships enabled for complete CRM lineage and SQL querying over lists."
           ]

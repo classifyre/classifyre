@@ -38,7 +38,7 @@ SQL runs on DuckDB. A source is queryable when DuckDB has a built-in way to reac
 | Salesforce | Every scanned SObject, as `<source>.objects.<sobject>`, and every Analytics report, as `<source>.reports.<report>` — read live |
 | HubSpot | Every scanned CRM object, as `<source>.objects.<object>`, and every list, as `<source>.lists.<list>` — read live |
 | Microsoft Dynamics 365 | Every scanned Dataverse table, as `<source>.objects.<entity>`, and every saved view, as `<source>.views.<view>` — read live |
-| Attio | Every scanned object, as `<source>.objects.<slug>`, and every list, as `<source>.lists.<slug>` — read live |
+| Attio | Every scanned object, as `<source>.objects.<slug>`, every list, as `<source>.lists.<slug>`, and the notes, as `<source>.notes.notes` — read live |
 | Custom (notebook) | The tables its notebook declares in `tables()`, as `<source>.main.<table>` — read live by its `scan()`, see [Custom sources](#custom-sources) |
 
 ### Files in a bucket or folder

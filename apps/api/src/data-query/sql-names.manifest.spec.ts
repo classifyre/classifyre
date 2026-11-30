@@ -206,7 +206,15 @@ describe('x-query declaration', () => {
       columns,
     });
     expect(TABLE_SHAPED_ASSET_KINDS).toEqual(
-      expect.arrayContaining(['label', 'relationship', 'index', 'object', 'list', 'view', 'report']),
+      expect.arrayContaining([
+        'label',
+        'relationship',
+        'index',
+        'object',
+        'list',
+        'view',
+        'report',
+      ]),
     );
   });
 
@@ -298,6 +306,16 @@ describe('x-query declaration', () => {
         schema: 'lists',
         table: '42',
         database: 'contacts',
+        columns,
+      },
+    });
+    expect(tableAddress('ATTIO', 'note', 'notes', { columns })).toEqual({
+      schema: 'notes',
+      table: 'notes',
+      location: {
+        kind: 'connector',
+        schema: 'notes',
+        table: 'notes',
         columns,
       },
     });

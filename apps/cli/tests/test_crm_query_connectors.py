@@ -28,7 +28,7 @@ from src.query.connectors.arrow import (
     declared_schema,
     to_batch,
 )
-from src.query.connectors.attio import build_attio_filter
+from src.query.connectors.attio import AttioConnector, build_attio_filter
 from src.query.connectors.base import TableLocation
 from src.query.connectors.crm_types import coerce_rows
 from src.query.connectors.dynamics_365 import Dynamics365Connector, build_odata_filter
@@ -240,7 +240,7 @@ def test_dynamics365_sql_query_odata_pushdown_and_saved_view() -> None:
     recipe = {
         "type": "DYNAMICS_365",
         "required": {"environment_url": "https://contoso.crm.dynamics.com"},
-        "masked": {"access_token": "tok"},
+        "masked": {"tenant_id": "tid", "client_id": "cid", "client_secret": "csec"},
         "sampling": {"strategy": "AUTOMATIC"},
     }
     binding = SourceBinding("d365", 0, recipe, "d365-1")
@@ -302,6 +302,48 @@ def test_dynamics365_sql_query_odata_pushdown_and_saved_view() -> None:
     vrows = conn.execute(f"SELECT name FROM {view_rel}").fetchall()
     assert vrows == [("Contoso",)]
     assert seen_params[1]["savedQuery"] == "view-guid-1"
+    binding.close()
+
+
+def test_attio_sql_query_reads_every_note() -> None:
+    recipe = {
+        "type": "ATTIO",
+        "required": {},
+        "masked": {"access_token": "tok"},
+        "sampling": {"strategy": "AUTOMATIC"},
+    }
+    binding = SourceBinding("attio", 0, recipe, "attio-notes")
+    client = binding.instance()
+    notes = [
+        {"id": {"note_id": f"n-{i}"}, "title": f"t{i}", "content_plaintext": f"c{i}"}
+        for i in range(60)
+    ]
+    offsets: list[int] = []
+
+    def _get(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+        del kwargs
+        assert url.endswith("/v2/notes")
+        assert params is not None and params["limit"] == 50
+        offsets.append(params["offset"])
+        return _fake_response({"data": notes[params["offset"] : params["offset"] + 50]})
+
+    session = MagicMock()
+    session.get.side_effect = _get
+    client._http_session = session
+    location = TableLocation(
+        kind="connector",
+        schema="notes",
+        table="notes",
+        columns=(("note_id", "VARCHAR"), ("title", "VARCHAR"), ("content", "VARCHAR")),
+    )
+    request = ScanRequest(
+        columns=None, predicates=(), deadline=time.monotonic() + 30, stats=ScanStats()
+    )
+
+    batches = list(AttioConnector(binding).scan(location, request))
+
+    assert sum(len(batch) for batch in batches) == 60
+    assert offsets == [0, 50]
     binding.close()
 
 
@@ -548,7 +590,7 @@ def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
     d365_recipe = {
         "type": "DYNAMICS_365",
         "required": {"environment_url": "https://contoso.crm.dynamics.com"},
-        "masked": {"access_token": "tok"},
+        "masked": {"tenant_id": "tid", "client_id": "cid", "client_secret": "csec"},
         "sampling": {"strategy": "AUTOMATIC"},
     }
     d365_binding = SourceBinding("d365_400", 0, d365_recipe, "d365-400")

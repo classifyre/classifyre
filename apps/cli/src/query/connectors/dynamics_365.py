@@ -94,6 +94,7 @@ class Dynamics365Connector(HttpCrmConnector):
         client = self.source.instance()
         session, timeout = self.open_session(client, request)
         headers = {"Prefer": f"odata.maxpagesize={PAGE_SIZE}"}
+        from ...sources.dynamics_365.source import MAX_SELECT_LENGTH
 
         filter_expr: str | None = None
         sent: list[Predicate] = []
@@ -116,8 +117,9 @@ class Dynamics365Connector(HttpCrmConnector):
             filter_expr, sent = build_odata_filter(request.predicates, types)
             url = f"{client.api_base()}/{target}"
             params = {}
-            if cols:
-                params["$select"] = ",".join(cols)
+            select = ",".join(cols)
+            if select and len(select) <= MAX_SELECT_LENGTH:
+                params["$select"] = select
             if filter_expr:
                 params["$filter"] = filter_expr
         else:

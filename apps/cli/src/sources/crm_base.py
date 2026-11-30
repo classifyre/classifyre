@@ -122,8 +122,10 @@ def select_scoped_items[T](
 class BaseCrmSource(BaseSource):
     """Shared HTTP, sampling, tabular formatting, and finding-location base for CRMs."""
 
-    DEFAULT_TIMEOUT_SECONDS = 30.0
+    DEFAULT_TIMEOUT_SECONDS = 120.0
     DEFAULT_PAGE_SIZE = 100
+    #: Longest a ``Retry-After`` answer is waited for before trying again.
+    MAX_RETRY_AFTER_SECONDS = 10.0
 
     def __init__(
         self,
@@ -242,7 +244,7 @@ class BaseCrmSource(BaseSource):
                 return response
             retry_after = response.headers.get("Retry-After")
             delay = (
-                min(float(retry_after), 10.0)
+                min(float(retry_after), self.MAX_RETRY_AFTER_SECONDS)
                 if retry_after and retry_after.isdigit()
                 else (0.5 * (2**attempt))
             )

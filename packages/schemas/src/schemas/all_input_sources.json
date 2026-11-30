@@ -319,7 +319,8 @@
         "tier": "connector",
         "assetKinds": [
           "object",
-          "list"
+          "list",
+          "note"
         ],
         "address": "crm",
         "extensions": []
@@ -4627,6 +4628,27 @@
             "workspace_slug": {
               "type": "string",
               "description": "Attio workspace slug"
+            }
+          },
+          "required": []
+        },
+        "note": {
+          "description": "The notes written on Attio records, one row per note",
+          "use": [
+            "crmColumns"
+          ],
+          "properties": {
+            "column_count": {
+              "type": "integer",
+              "description": "Number of note fields"
+            },
+            "primary_key": {
+              "type": "string",
+              "description": "Identifier field of a note"
+            },
+            "queryable": {
+              "type": "boolean",
+              "description": "Whether notes can be queried through the Attio API"
             }
           },
           "required": []
@@ -15540,7 +15562,7 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 300,
-          "default": 30,
+          "default": 120,
           "description": "HTTP timeout per Salesforce API request in seconds"
         }
       },
@@ -15731,7 +15753,7 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 300,
-          "default": 30,
+          "default": 120,
           "description": "HTTP timeout per HubSpot API request in seconds"
         }
       },
@@ -15858,7 +15880,7 @@
           "type": "string",
           "format": "uri",
           "minLength": 1,
-          "description": "Microsoft Dynamics 365 / Dataverse environment URL (for example https://contoso.crm.dynamics.com)"
+          "description": "Environment URL, for example https://contoso.crm.dynamics.com (Power Apps > Settings > Developer resources)"
         }
       },
       "required": [
@@ -15866,43 +15888,26 @@
       ],
       "additionalProperties": false
     },
-    "Dynamics365MaskedAccessToken": {
-      "title": "Dynamics365MaskedAccessToken",
-      "label": "Access Token",
+    "Dynamics365Masked": {
+      "title": "Dynamics365Masked",
+      "label": "Dynamics 365 Credentials",
       "type": "object",
-      "description": "Authenticate directly with an Entra ID OAuth 2.0 Bearer access token scoped to the Dataverse environment.",
-      "properties": {
-        "access_token": {
-          "type": "string",
-          "minLength": 1,
-          "description": "OAuth 2.0 Bearer access token for the Dataverse Web API"
-        }
-      },
-      "required": [
-        "access_token"
-      ],
-      "additionalProperties": false
-    },
-    "Dynamics365MaskedClientCredentials": {
-      "title": "Dynamics365MaskedClientCredentials",
-      "label": "Entra ID Service Principal",
-      "type": "object",
-      "description": "Authenticate with a Microsoft Entra ID application (client credentials grant) registered as a Dataverse application user.",
+      "description": "A Microsoft Entra ID app registration, added to the environment as an application user with a security role.",
       "properties": {
         "tenant_id": {
           "type": "string",
           "minLength": 1,
-          "description": "Microsoft Entra ID tenant (directory) ID"
+          "description": "Directory (tenant) ID of the app registration"
         },
         "client_id": {
           "type": "string",
           "minLength": 1,
-          "description": "Entra ID application (client) ID"
+          "description": "Application (client) ID of the app registration"
         },
         "client_secret": {
           "type": "string",
           "minLength": 1,
-          "description": "Entra ID application client secret"
+          "description": "Client secret: its Value, not its Secret ID"
         }
       },
       "required": [
@@ -15910,48 +15915,6 @@
         "client_id",
         "client_secret"
       ],
-      "additionalProperties": false
-    },
-    "Dynamics365Masked": {
-      "title": "Dynamics365Masked",
-      "label": "Dynamics 365 Credentials",
-      "oneOf": [
-        {
-          "$ref": "#/definitions/Dynamics365MaskedAccessToken"
-        },
-        {
-          "$ref": "#/definitions/Dynamics365MaskedClientCredentials"
-        }
-      ]
-    },
-    "Dynamics365OptionalConnection": {
-      "title": "Dynamics365OptionalConnection",
-      "label": "Connection",
-      "type": "object",
-      "properties": {
-        "api_version": {
-          "type": "string",
-          "default": "v9.2",
-          "description": "Dataverse Web API version (for example v9.2)"
-        },
-        "token_url": {
-          "type": "string",
-          "format": "uri",
-          "description": "Optional OAuth 2.0 token endpoint override (defaults to https://login.microsoftonline.com/<tenant_id>/oauth2/v2.0/token)"
-        },
-        "verify_ssl": {
-          "type": "boolean",
-          "default": true,
-          "description": "Verify TLS certificates when connecting to Dynamics 365"
-        },
-        "request_timeout_seconds": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 300,
-          "default": 30,
-          "description": "HTTP timeout per Dataverse Web API request in seconds"
-        }
-      },
       "additionalProperties": false
     },
     "Dynamics365OptionalScope": {
@@ -15964,7 +15927,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Optional allow-list of Dataverse entity logical names (defaults to standard CRM entities such as account, contact, lead, opportunity, incident, plus custom entities)"
+          "description": "Optional allow-list of Dataverse table logical names (defaults to standard CRM tables such as account, contact, lead, opportunity, incident, activities and notes, plus custom tables)"
         },
         "exclude_entities": {
           "type": "array",
@@ -16002,9 +15965,6 @@
       "label": "Dynamics 365 Options",
       "type": "object",
       "properties": {
-        "connection": {
-          "$ref": "#/definitions/Dynamics365OptionalConnection"
-        },
         "scope": {
           "$ref": "#/definitions/Dynamics365OptionalScope"
         }
@@ -16070,7 +16030,7 @@
       "title": "AttioRequired",
       "label": "Attio Workspace",
       "type": "object",
-      "description": "Attio has no required connection fields; credentials live in the masked section and optional workspace/base_url overrides live under optional.connection.",
+      "description": "Attio has no required connection fields; the access token lives in the masked section and the workspace is detected from it.",
       "properties": {},
       "additionalProperties": false
     },
@@ -16078,7 +16038,7 @@
       "title": "AttioMasked",
       "label": "Attio Credentials",
       "type": "object",
-      "description": "Authenticate with an Attio API access token or OAuth 2.0 Bearer token with object_configuration:read, record_permission:read, and list_configuration:read / list_entry:read scopes.",
+      "description": "An Attio access token (Workspace settings > Developers) with the read scopes object_configuration, record_permission, list_configuration, list_entry and note.",
       "properties": {
         "access_token": {
           "type": "string",
@@ -16096,27 +16056,9 @@
       "label": "Connection",
       "type": "object",
       "properties": {
-        "base_url": {
-          "type": "string",
-          "format": "uri",
-          "default": "https://api.attio.com",
-          "description": "Attio API base URL (default https://api.attio.com; override for proxies or testing)"
-        },
         "workspace": {
           "type": "string",
-          "description": "Optional Attio workspace slug used for stable URNs and deep links; auto-discovered from /v2/self when omitted"
-        },
-        "verify_ssl": {
-          "type": "boolean",
-          "default": true,
-          "description": "Verify TLS certificates when connecting to Attio"
-        },
-        "request_timeout_seconds": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 300,
-          "default": 30,
-          "description": "HTTP timeout per Attio API request in seconds"
+          "description": "Optional Attio workspace slug used for stable URNs and deep links; detected from the token when left empty"
         }
       },
       "additionalProperties": false
@@ -16144,6 +16086,11 @@
           "type": "boolean",
           "default": true,
           "description": "Discover Attio lists and emit Parent Object-to-List lineage"
+        },
+        "include_notes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scan the notes written on records as one table (needs the note:read scope)"
         },
         "include_relationships": {
           "type": "boolean",

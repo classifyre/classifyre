@@ -408,16 +408,23 @@ export function tableAddress(
     return connectorAddress('nodes', label, metadata, database);
   }
   if (address === 'crm') {
+    if (assetType === 'note') {
+      // Every note of the workspace is one table (Attio).
+      return connectorAddress('notes', 'notes', metadata);
+    }
     if (assetType === 'list') {
-      const sqlTable = text(metadata.api_slug) ?? text(metadata.list_name) ?? name;
-      const remote = text(metadata.api_slug) ?? text(metadata.list_id) ?? sqlTable;
+      const sqlTable =
+        text(metadata.api_slug) ?? text(metadata.list_name) ?? name;
+      const remote =
+        text(metadata.api_slug) ?? text(metadata.list_id) ?? sqlTable;
       const parent = text(metadata.parent_object);
       return connectorAddress('lists', sqlTable, metadata, parent, remote);
     }
     if (assetType === 'view') {
       const sqlTable = text(metadata.view_name) ?? name;
       const remote = text(metadata.view_id) ?? sqlTable;
-      const entitySet = text(metadata.entity_set_name) ?? text(metadata.parent_object);
+      const entitySet =
+        text(metadata.entity_set_name) ?? text(metadata.parent_object);
       return connectorAddress('views', sqlTable, metadata, entitySet, remote);
     }
     if (assetType === 'report') {

@@ -2,8 +2,8 @@
 
 Uses the Dataverse OData v4 Web API via ``requests`` (no extra Python driver):
 
-* Auth: direct Entra ID Bearer token or Entra ID Service Principal
-  (OAuth 2.0 Client Credentials grant scoped to ``<environment_url>/.default``).
+* Auth: Entra ID app registration (client credentials scoped to
+  ``<environment_url>/.default``), added as an application user.
 * Assets:
   - Standard and custom Dataverse entities/tables (``asset_kind="object"``)
   - Public Saved Views (``asset_kind="view"``, SQL-queryable via ``?savedQuery=<id>``)
@@ -26,6 +26,7 @@ from collections.abc import AsyncGenerator, Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
 
@@ -44,6 +45,8 @@ from ...models.generated_single_asset_scan_results import AssetType as OutputAss
 from ...models.generated_single_asset_scan_results import SingleAssetScanResults
 from ...utils.urn import Urn
 from ..crm_base import BaseCrmSource, CrmAssetHandle, normalize_host, select_scoped_items
+from .auth import ClientCredentialsAuth
+from .errors import ROLE_HINT, describe_error, is_forbidden, said
 
 logger = logging.getLogger(__name__)
 
@@ -59,8 +62,22 @@ DEFAULT_STANDARD_ENTITIES: tuple[str, ...] = (
     "invoice",
     "product",
     "systemuser",
+    # Activities and notes: free text about people.
     "task",
+    "email",
+    "phonecall",
+    "appointment",
+    "annotation",
 )
+
+API_VERSION = "v9.2"
+#: The most rows Dataverse returns in one page; it supports no ``$skip``.
+MAX_PAGE_SIZE = 5000
+#: Request addresses are limited to 32 KB. A longer column list is left out,
+#: which makes Dataverse answer with every column.
+MAX_SELECT_LENGTH = 24000
+#: How many tables the connection test tries before it answers.
+_PROBED_TABLES = 25
 
 _DATAVERSE_TYPE_MAP: dict[str, str] = {
     "integer": "BIGINT",
@@ -76,11 +93,49 @@ _DATAVERSE_TYPE_MAP: dict[str, str] = {
 }
 
 _LOOKUP_ATTRIBUTE_TYPES = frozenset({"lookup", "customer", "owner"})
-_SKIP_ATTRIBUTE_TYPES = frozenset({"virtual", "entityname", "managedproperty"})
+# Not properties a query can select: party lists are read by expanding the
+# activity parties, calendar rules are a relationship.
+_SKIP_ATTRIBUTE_TYPES = frozenset(
+    {"virtual", "entityname", "managedproperty", "partylist", "calendarrules"}
+)
+#: Base64 file contents of a note's attachment.
+_SKIP_COLUMNS = frozenset({"documentbody"})
 
 
 def dataverse_attr_to_sql_type(attr_type: str | None) -> str:
     return _DATAVERSE_TYPE_MAP.get(str(attr_type or "").lower(), "VARCHAR")
+
+
+def is_selectable(attr: dict[str, Any]) -> bool:
+    """Whether the attribute is a property ``$select`` accepts.
+
+    One that is not fails the whole query, so the table would not be read.
+    """
+    if attr.get("IsValidForRead") is False or attr.get("IsValidODataAttribute") is False:
+        return False
+    # Derived from another attribute, such as the display name of a lookup.
+    if attr.get("AttributeOf"):
+        return False
+    if str(attr.get("LogicalName") or "").lower() in _SKIP_COLUMNS:
+        return False
+    type_name = attr.get("AttributeTypeName")
+    if isinstance(type_name, dict) and type_name.get("Value") == "MultiSelectPicklistType":
+        # Reported as "Virtual", but selectable: answers like "2,3,8".
+        return True
+    return str(attr.get("AttributeType") or "").lower() not in _SKIP_ATTRIBUTE_TYPES
+
+
+def environment_origin(url: str) -> str:
+    """``https://<host>`` of whatever was pasted from the browser or Power Apps.
+
+    The app's pages (``/main.aspx?...``) and the Web API endpoint
+    (``https://org.api.crm.dynamics.com/api/data/v9.2/``) name the same
+    environment.
+    """
+    parts = urlsplit(url.strip())
+    host = (parts.hostname or "").lower().replace(".api.crm", ".crm")
+    port = f":{parts.port}" if parts.port and parts.port != 443 else ""
+    return f"{parts.scheme}://{host}{port}" if host else url.rstrip("/")
 
 
 def odata_column_name(attr: dict[str, Any]) -> str:
@@ -155,6 +210,8 @@ def parse_fetchxml(fetchxml: str) -> ParsedFetchXml:
 
 class Dynamics365Source(BaseCrmSource):
     source_type = "dynamics_365"
+    # Dataverse's service protection limits name waits of this order.
+    MAX_RETRY_AFTER_SECONDS = 120.0
 
     def __init__(
         self,
@@ -164,71 +221,19 @@ class Dynamics365Source(BaseCrmSource):
     ) -> None:
         super().__init__(recipe, source_id, runner_id)
         self.config = Dynamics365Input.model_validate(recipe)
-        self._resolved_token: str | None = None
+        #: Tables the application user may not read.
+        self._refused: list[str] = []
 
     # ── Endpoint & auth helpers ──────────────────────────────────────────
 
     def _environment_url(self) -> str:
-        return str(self.config.required.environment_url).rstrip("/")
+        return environment_origin(str(self.config.required.environment_url))
 
     def _urn_authority(self) -> str:
         return normalize_host(self._environment_url())
 
-    def _api_version(self) -> str:
-        conn = self._connection_cfg()
-        ver = getattr(conn, "api_version", None) if conn else None
-        ver_str = str(ver or "v9.2").strip()
-        if not ver_str.startswith("v"):
-            ver_str = f"v{ver_str}"
-        return ver_str
-
     def api_base(self) -> str:
-        return f"{self._environment_url()}/api/data/{self._api_version()}"
-
-    def _obtain_access_token(
-        self,
-        session: requests.Session,
-        *,
-        timeout: float,
-        on_request: Callable[[], None] | None = None,
-    ) -> str:
-        if self._resolved_token:
-            return self._resolved_token
-        masked = self.config.masked
-        token = getattr(masked, "access_token", None)
-        if token:
-            self._resolved_token = str(token)
-            return self._resolved_token
-
-        tenant_id = str(getattr(masked, "tenant_id", "") or "")
-        client_id = str(getattr(masked, "client_id", "") or "")
-        client_secret = str(getattr(masked, "client_secret", "") or "")
-        conn = self._connection_cfg()
-        configured_token_url = getattr(conn, "token_url", None) if conn else None
-        token_url = (
-            str(configured_token_url)
-            if configured_token_url
-            else f"https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token"
-        )
-        resp = session.post(
-            token_url,
-            data={
-                "grant_type": "client_credentials",
-                "client_id": client_id,
-                "client_secret": client_secret,
-                "scope": f"{self._environment_url()}/.default",
-            },
-            timeout=timeout,
-        )
-        if on_request is not None:
-            on_request()
-        resp.raise_for_status()
-        payload = resp.json()
-        access_token = payload.get("access_token")
-        if not access_token:
-            raise ValueError("Entra ID OAuth response did not include an access_token")
-        self._resolved_token = str(access_token)
-        return self._resolved_token
+        return f"{self._environment_url()}/api/data/{API_VERSION}"
 
     def _configure_session(
         self,
@@ -237,8 +242,19 @@ class Dynamics365Source(BaseCrmSource):
         timeout: float,
         on_request: Callable[[], None] | None = None,
     ) -> None:
-        token = self._obtain_access_token(session, timeout=timeout, on_request=on_request)
-        session.headers["Authorization"] = f"Bearer {token}"
+        masked = self.config.masked
+        auth = ClientCredentialsAuth(
+            session,
+            environment_url=self._environment_url(),
+            tenant_id=masked.tenant_id.strip(),
+            client_id=masked.client_id.strip(),
+            client_secret=masked.client_secret.strip(),
+            timeout=self.request_timeout(),
+        )
+        auth.fetch_token(timeout=timeout)
+        if on_request is not None:
+            on_request()
+        session.auth = auth
         session.headers["Accept"] = "application/json"
         session.headers["OData-MaxVersion"] = "4.0"
         session.headers["OData-Version"] = "4.0"
@@ -312,6 +328,25 @@ class Dynamics365Source(BaseCrmSource):
             logger.debug("Could not fetch ManyToOneRelationships for %s: %s", logical_name, exc)
             return []
 
+    def _read_failed(self, what: str, exc: Exception) -> None:
+        """Say why; a listing that broke says nothing about what is gone."""
+        logger.warning(
+            "Failed to read Dataverse %s: %s",
+            what,
+            describe_error(exc, environment_url=self._environment_url()),
+        )
+        if not is_forbidden(exc):
+            self.note_listing_error()
+            self.declare_partial_coverage(f"Dataverse {what} could not be read")
+
+    def _check_readable(self, entity_set_name: str, primary_key: str) -> None:
+        self._request(
+            "GET",
+            f"{self.api_base()}/{entity_set_name}",
+            params={"$select": primary_key},
+            headers={"Prefer": "odata.maxpagesize=1"},
+        )
+
     def _estimate_entity_count(self, entity_set_name: str) -> int | None:
         try:
             resp = self._request("GET", f"{self.api_base()}/{entity_set_name}/$count")
@@ -321,20 +356,20 @@ class Dynamics365Source(BaseCrmSource):
             return None
 
     def _list_saved_views(self) -> list[dict[str, Any]]:
+        views: list[dict[str, Any]] = []
         try:
-            data = self._request_json(
-                "GET",
+            for page in self._pages(
                 f"{self.api_base()}/savedqueries",
-                params={
+                {
                     "$filter": "querytype eq 0",
                     "$select": "savedqueryid,name,returnedtypecode,fetchxml,isdefault,querytype",
                 },
-            )
-            raw = data.get("value") if isinstance(data, dict) else []
-            return [v for v in (raw or []) if isinstance(v, dict)]
+                MAX_PAGE_SIZE,
+            ):
+                views.extend(page)
         except Exception as exc:
-            logger.debug("Could not fetch Dataverse savedqueries: %s", exc)
-            return []
+            self._read_failed("saved views", exc)
+        return views
 
     @staticmethod
     def _display_label(entry: dict[str, Any], fallback: str) -> str:
@@ -374,9 +409,13 @@ class Dynamics365Source(BaseCrmSource):
             pk = str(entry.get("PrimaryIdAttribute") or f"{logical}id")
 
             try:
+                self._check_readable(entity_set, pk)
                 raw_attrs = self._get_attributes(logical)
             except Exception as exc:
-                logger.warning("Failed to fetch Dataverse attributes for %s: %s", logical, exc)
+                if is_forbidden(exc):
+                    self._refused.append(logical)
+                else:
+                    self._read_failed(f"table {logical}", exc)
                 continue
 
             columns: list[dict[str, str]] = []
@@ -387,9 +426,7 @@ class Dynamics365Source(BaseCrmSource):
 
             for attr in raw_attrs:
                 attr_type = str(attr.get("AttributeType") or "").lower()
-                if attr_type in _SKIP_ATTRIBUTE_TYPES:
-                    continue
-                if attr.get("IsValidForRead") is False:
+                if not is_selectable(attr):
                     continue
                 col_name = odata_column_name(attr)
                 if not col_name or col_name in seen:
@@ -428,7 +465,8 @@ class Dynamics365Source(BaseCrmSource):
                 meta["schema_name"] = str(entry["SchemaName"])
             if entry.get("ObjectTypeCode") is not None:
                 meta["object_type_code"] = int(entry["ObjectTypeCode"])
-            if row_count is not None:
+            # Dataverse counts no further than 5,000 for a request like this.
+            if row_count is not None and row_count < MAX_PAGE_SIZE:
                 meta["row_count"] = row_count
             if lookup_fields:
                 meta["lookup_fields"] = lookup_fields
@@ -640,11 +678,65 @@ class Dynamics365Source(BaseCrmSource):
         if batch:
             yield batch
 
+        if self._refused:
+            logger.warning(
+                "The application user may not read these tables, so they were not scanned: %s. %s",
+                ", ".join(self._refused),
+                ROLE_HINT,
+            )
+
     # ── Record fetching ──────────────────────────────────────────────────
 
     @staticmethod
     def clean_record(rec: dict[str, Any]) -> dict[str, Any]:
-        return {k: v for k, v in rec.items() if not k.startswith("@odata.")}
+        return {
+            # "." in a linked table's column of a saved view may arrive encoded.
+            key.replace("_x002e_", ".").replace("_x002E_", "."): value
+            for key, value in rec.items()
+            if "@" not in key
+        }
+
+    def _pages(
+        self,
+        url: str,
+        params: dict[str, Any] | None,
+        page_size: int,
+    ) -> Iterator[list[dict[str, Any]]]:
+        """Rows of a query, page by page through ``@odata.nextLink``."""
+        headers = {"Prefer": f"odata.maxpagesize={min(max(page_size, 1), MAX_PAGE_SIZE)}"}
+        next_url: str | None = url
+        while next_url:
+            try:
+                data = self._request_json("GET", next_url, params=params, headers=headers)
+            except requests.exceptions.HTTPError as exc:
+                if exc.response is None:
+                    raise
+                # Without this the log shows the whole column list as an address.
+                raise requests.exceptions.HTTPError(
+                    f"Dataverse refused to read {url.rsplit('/', 1)[-1]} ({said(exc.response)}).",
+                    response=exc.response,
+                ) from None
+            params = None  # @odata.nextLink carries all query parameters
+            raw = data.get("value") if isinstance(data, dict) else []
+            yield [self.clean_record(r) for r in (raw or []) if isinstance(r, dict)]
+            next_link = data.get("@odata.nextLink") if isinstance(data, dict) else None
+            next_url = str(next_link) if next_link else None
+
+    def _query(
+        self, handle: CrmAssetHandle, order_by: str | None = None
+    ) -> tuple[str, dict[str, Any]]:
+        if handle.kind == "view":
+            return (
+                f"{self.api_base()}/{handle.parent_identifier}",
+                {"savedQuery": handle.identifier},
+            )
+        params: dict[str, Any] = {}
+        select = ",".join(handle.columns)
+        if select and len(select) <= MAX_SELECT_LENGTH:
+            params["$select"] = select
+        if order_by and order_by in handle.columns:
+            params["$orderby"] = f"{order_by} desc"
+        return f"{self.api_base()}/{handle.identifier}", params
 
     def _fetch_records_page(
         self,
@@ -654,31 +746,17 @@ class Dynamics365Source(BaseCrmSource):
         offset: int = 0,
         order_by: str | None = None,
     ) -> list[dict[str, Any]]:
-        if handle.kind == "view":
-            entity_set = handle.parent_identifier or ""
-            data = self._request_json(
-                "GET",
-                f"{self.api_base()}/{entity_set}",
-                params={"savedQuery": handle.identifier},
-                headers={"Prefer": f"odata.maxpagesize={limit}"},
-            )
-            raw = data.get("value") if isinstance(data, dict) else []
-            rows = [self.clean_record(r) for r in (raw or []) if isinstance(r, dict)]
-            return rows[offset : offset + limit]
-
-        params: dict[str, Any] = {"$top": int(limit + offset)}
-        if handle.columns:
-            params["$select"] = ",".join(handle.columns)
-        if order_by and order_by in handle.columns:
-            params["$orderby"] = f"{order_by} desc"
-        data = self._request_json(
-            "GET",
-            f"{self.api_base()}/{handle.identifier}",
-            params=params,
-        )
-        raw = data.get("value") if isinstance(data, dict) else []
-        rows = [self.clean_record(r) for r in (raw or []) if isinstance(r, dict)]
-        return rows[offset : offset + limit] if offset > 0 else rows[:limit]
+        url, params = self._query(handle, order_by)
+        wanted = offset + limit
+        rows: list[dict[str, Any]] = []
+        seen = 0
+        # No $skip: read past the rows before ``offset`` page by page.
+        for page in self._pages(url, params, wanted):
+            rows.extend(page[max(offset - seen, 0) : max(wanted - seen, 0)])
+            seen += len(page)
+            if seen >= wanted:
+                break
+        return rows
 
     def _iter_all_records(
         self,
@@ -686,25 +764,32 @@ class Dynamics365Source(BaseCrmSource):
         *,
         page_size: int,
     ) -> Iterator[list[dict[str, Any]]]:
-        headers = {"Prefer": f"odata.maxpagesize={page_size}"}
-        if handle.kind == "view":
-            url: str | None = f"{self.api_base()}/{handle.parent_identifier}"
-            params: dict[str, Any] | None = {"savedQuery": handle.identifier}
-        else:
-            url = f"{self.api_base()}/{handle.identifier}"
-            params = {"$select": ",".join(handle.columns)} if handle.columns else None
-
-        while url:
-            data = self._request_json("GET", url, params=params, headers=headers)
-            params = None  # @odata.nextLink carries all query parameters
-            raw = data.get("value") if isinstance(data, dict) else []
-            rows = [self.clean_record(r) for r in (raw or []) if isinstance(r, dict)]
+        url, params = self._query(handle)
+        for rows in self._pages(url, params, page_size):
             if rows:
                 yield rows
-            next_link = data.get("@odata.nextLink") if isinstance(data, dict) else None
-            url = str(next_link) if next_link else None
 
     # ── Test connection ──────────────────────────────────────────────────
+
+    def _probe_access(self) -> tuple[list[str], list[str], int]:
+        """Tables the application user can and cannot read, and how many were not tried."""
+        entities = self._list_entities()
+        standard = {name: i for i, name in enumerate(DEFAULT_STANDARD_ENTITIES)}
+        entities.sort(key=lambda e: standard.get(str(e.get("LogicalName")), len(standard)))
+        readable: list[str] = []
+        refused: list[str] = []
+        for entry in entities[:_PROBED_TABLES]:
+            logical = str(entry.get("LogicalName") or "")
+            primary_key = str(entry.get("PrimaryIdAttribute") or f"{logical}id")
+            try:
+                self._check_readable(str(entry.get("EntitySetName") or ""), primary_key)
+            except requests.exceptions.HTTPError as exc:
+                if not is_forbidden(exc):
+                    raise
+                refused.append(logical)
+                continue
+            readable.append(logical)
+        return readable, refused, max(len(entities) - _PROBED_TABLES, 0)
 
     def test_connection(self) -> dict[str, Any]:
         result: dict[str, Any] = {
@@ -714,9 +799,35 @@ class Dynamics365Source(BaseCrmSource):
         try:
             who = self._request_json("GET", f"{self.api_base()}/WhoAmI")
             org_id = who.get("OrganizationId", "unknown") if isinstance(who, dict) else "unknown"
-            result["status"] = "SUCCESS"
-            result["message"] = f"Successfully connected to Dynamics 365 / Dataverse (OrganizationId={org_id})."
+            # Signing in needs no security role; reading rows does.
+            readable, refused, untried = self._probe_access()
         except Exception as exc:
             result["status"] = "FAILURE"
-            result["message"] = f"Failed to connect to Dynamics 365: {exc}"
+            reason = describe_error(exc, environment_url=self._environment_url())
+            result["message"] = f"Failed to connect to Dynamics 365. {reason}"
+            return result
+
+        if not readable:
+            result["status"] = "FAILURE"
+            result["message"] = " ".join(
+                (
+                    f"Signed in to Dataverse (OrganizationId={org_id}), but no table can be "
+                    "read.",
+                    f"Refused: {', '.join(refused)}. {ROLE_HINT}"
+                    if refused
+                    else "No table matched include_entities.",
+                )
+            )
+            return result
+
+        message = (
+            f"Successfully connected to Dynamics 365 / Dataverse (OrganizationId={org_id}). "
+            f"Readable: {', '.join(readable)}."
+        )
+        if untried:
+            message += f" {untried} more tables are checked during the scan."
+        if refused:
+            message += f" No access, so not scanned: {', '.join(refused)}."
+        result["status"] = "SUCCESS"
+        result["message"] = message
         return result

@@ -4,6 +4,8 @@
   ``limit`` / ``offset`` pagination and JSON filter pushdown.
 * ``<source>.lists.<slug>``: ``POST /v2/lists/<slug>/entries/query`` with
   ``limit`` / ``offset`` pagination and JSON filter pushdown.
+* ``<source>.notes.notes``: ``GET /v2/notes``, 50 at a time; Attio filters
+  notes by parent only, so no condition is pushed down.
 """
 
 from __future__ import annotations
@@ -92,6 +94,9 @@ class AttioConnector(HttpCrmConnector):
         client = self.source.instance()
         session, timeout = self.open_session(client, request)
 
+        if kind == "notes":
+            yield from self._scan_notes(client, session, location, request, timeout)
+            return
         if kind == "objects":
             url = f"{client.base_url()}/v2/objects/{target}/records/query"
         elif kind == "lists":
@@ -133,5 +138,37 @@ class AttioConnector(HttpCrmConnector):
             if rows:
                 yield coerce_rows(rows, location.columns)
             if len(raw) < PAGE_SIZE:
+                return
+            offset += len(raw)
+
+    def _scan_notes(
+        self,
+        client: Any,
+        session: Any,
+        location: TableLocation,
+        request: ScanRequest,
+        timeout: float,
+    ) -> Iterator[Any]:
+        from ...sources.attio.source import NOTES_PAGE_SIZE, flatten_attio_note
+
+        offset = 0
+        while True:
+            response = self.http_call(
+                session,
+                "get",
+                f"{client.base_url()}/v2/notes",
+                request,
+                timeout,
+                params={"limit": NOTES_PAGE_SIZE, "offset": offset},
+            )
+            self.check_response(response)
+            data = response.json()
+            raw = data.get("data") if isinstance(data, dict) else None
+            if not isinstance(raw, list):
+                raise ConnectorError(f"{self.where()} sent records in an unknown form.")
+            rows = [flatten_attio_note(n) for n in raw if isinstance(n, dict)]
+            if rows:
+                yield coerce_rows(rows, location.columns)
+            if len(raw) < NOTES_PAGE_SIZE:
                 return
             offset += len(raw)

@@ -5680,7 +5680,7 @@ class SalesforceOptionalConnection(BaseModel):
         True, description='Verify TLS certificates when connecting to Salesforce'
     )
     request_timeout_seconds: int | None = Field(
-        30,
+        120,
         description='HTTP timeout per Salesforce API request in seconds',
         ge=1,
         le=300,
@@ -5774,7 +5774,7 @@ class HubSpotOptionalConnection(BaseModel):
         True, description='Verify TLS certificates when connecting to HubSpot'
     )
     request_timeout_seconds: int | None = Field(
-        30, description='HTTP timeout per HubSpot API request in seconds', ge=1, le=300
+        120, description='HTTP timeout per HubSpot API request in seconds', ge=1, le=300
     )
 
 
@@ -5822,63 +5822,26 @@ class Dynamics365Required(BaseModel):
     )
     environment_url: AnyUrl = Field(
         ...,
-        description='Microsoft Dynamics 365 / Dataverse environment URL (for example https://contoso.crm.dynamics.com)',
+        description='Environment URL, for example https://contoso.crm.dynamics.com (Power Apps > Settings > Developer resources)',
     )
 
 
-class Dynamics365MaskedAccessToken(BaseModel):
+class Dynamics365Masked(BaseModel):
     """
-    Authenticate directly with an Entra ID OAuth 2.0 Bearer access token scoped to the Dataverse environment.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    access_token: str = Field(
-        ...,
-        description='OAuth 2.0 Bearer access token for the Dataverse Web API',
-        min_length=1,
-    )
-
-
-class Dynamics365MaskedClientCredentials(BaseModel):
-    """
-    Authenticate with a Microsoft Entra ID application (client credentials grant) registered as a Dataverse application user.
+    A Microsoft Entra ID app registration, added to the environment as an application user with a security role.
     """
 
     model_config = ConfigDict(
         extra='forbid',
     )
     tenant_id: str = Field(
-        ..., description='Microsoft Entra ID tenant (directory) ID', min_length=1
+        ..., description='Directory (tenant) ID of the app registration', min_length=1
     )
     client_id: str = Field(
-        ..., description='Entra ID application (client) ID', min_length=1
+        ..., description='Application (client) ID of the app registration', min_length=1
     )
     client_secret: str = Field(
-        ..., description='Entra ID application client secret', min_length=1
-    )
-
-
-class Dynamics365OptionalConnection(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    api_version: str | None = Field(
-        'v9.2', description='Dataverse Web API version (for example v9.2)'
-    )
-    token_url: AnyUrl | None = Field(
-        None,
-        description='Optional OAuth 2.0 token endpoint override (defaults to https://login.microsoftonline.com/<tenant_id>/oauth2/v2.0/token)',
-    )
-    verify_ssl: bool | None = Field(
-        True, description='Verify TLS certificates when connecting to Dynamics 365'
-    )
-    request_timeout_seconds: int | None = Field(
-        30,
-        description='HTTP timeout per Dataverse Web API request in seconds',
-        ge=1,
-        le=300,
+        ..., description='Client secret: its Value, not its Secret ID', min_length=1
     )
 
 
@@ -5888,7 +5851,7 @@ class Dynamics365OptionalScope(BaseModel):
     )
     include_entities: list[str] | None = Field(
         None,
-        description='Optional allow-list of Dataverse entity logical names (defaults to standard CRM entities such as account, contact, lead, opportunity, incident, plus custom entities)',
+        description='Optional allow-list of Dataverse table logical names (defaults to standard CRM tables such as account, contact, lead, opportunity, incident, activities and notes, plus custom tables)',
     )
     exclude_entities: list[str] | None = Field(
         None, description='Dataverse entity logical names to exclude from scanning'
@@ -5917,13 +5880,12 @@ class Dynamics365Optional(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    connection: Dynamics365OptionalConnection | None = None
     scope: Dynamics365OptionalScope | None = None
 
 
 class AttioRequired(BaseModel):
     """
-    Attio has no required connection fields; credentials live in the masked section and optional workspace/base_url overrides live under optional.connection.
+    Attio has no required connection fields; the access token lives in the masked section and the workspace is detected from it.
     """
 
     model_config = ConfigDict(
@@ -5933,7 +5895,7 @@ class AttioRequired(BaseModel):
 
 class AttioMasked(BaseModel):
     """
-    Authenticate with an Attio API access token or OAuth 2.0 Bearer token with object_configuration:read, record_permission:read, and list_configuration:read / list_entry:read scopes.
+    An Attio access token (Workspace settings > Developers) with the read scopes object_configuration, record_permission, list_configuration, list_entry and note.
     """
 
     model_config = ConfigDict(
@@ -5948,19 +5910,9 @@ class AttioOptionalConnection(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    base_url: AnyUrl | None = Field(
-        'https://api.attio.com',
-        description='Attio API base URL (default https://api.attio.com; override for proxies or testing)',
-    )
     workspace: str | None = Field(
         None,
-        description='Optional Attio workspace slug used for stable URNs and deep links; auto-discovered from /v2/self when omitted',
-    )
-    verify_ssl: bool | None = Field(
-        True, description='Verify TLS certificates when connecting to Attio'
-    )
-    request_timeout_seconds: int | None = Field(
-        30, description='HTTP timeout per Attio API request in seconds', ge=1, le=300
+        description='Optional Attio workspace slug used for stable URNs and deep links; detected from the token when left empty',
     )
 
 
@@ -5977,6 +5929,10 @@ class AttioOptionalScope(BaseModel):
     )
     include_lists: bool | None = Field(
         True, description='Discover Attio lists and emit Parent Object-to-List lineage'
+    )
+    include_notes: bool | None = Field(
+        True,
+        description='Scan the notes written on records as one table (needs the note:read scope)',
     )
     include_relationships: bool | None = Field(
         True,
@@ -7207,9 +7163,7 @@ class Dynamics365Input(CoreInput):
         ..., description='Type of the asset or source'
     )
     required: Dynamics365Required
-    masked: Dynamics365MaskedAccessToken | Dynamics365MaskedClientCredentials = Field(
-        ..., title='Dynamics365Masked'
-    )
+    masked: Dynamics365Masked
     optional: Dynamics365Optional | None = None
     detectors: list[Detector] | None = Field(
         None, description='Detectors to run on ingested content'

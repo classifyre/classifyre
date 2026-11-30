@@ -11,19 +11,60 @@ import { LineageNote, QueryNote, SharedSettingsNote } from "@/components/source-
 <SourceFacts
   type="ATTIO"
   vendor={{ label: "Attio", href: "https://attio.com/" }}
-  auth={{ label: "Attio API Authentication", href: "https://docs.attio.com/docs/getting-started" }}
+  auth={{ label: "Attio access token", href: "https://attio.com/help/reference/apps/generating-an-api-key" }}
 />
 
 Attio models modern CRM data as flexible objects (Companies, People, Deals, and custom objects) paired with workflow lists layered on top of a parent object.
 
 ## What you need to connect
 
-An **Attio API access token** with read scopes (`object_configuration:read`, `record_permission:read`, `list_configuration:read`, `list_entry:read`). Your workspace slug is auto-discovered from `/v2/self` unless pinned in `optional.connection.workspace`.
+One **Attio access token**. There is no address, workspace or timeout to enter:
+the workspace is detected from the token. Classifyre only reads.
+
+## Create the access token
+
+You need to be an Attio workspace admin.
+
+1. In Attio, open **Workspace settings → Developers** and create a new
+   integration (or access token).
+2. Give it **read** access for the scopes below, then save.
+3. Copy the access token.
+4. In Classifyre, create an Attio source, paste the token and use **Test
+   connection**. The result names what will be scanned.
+
+| Scope | Needed for |
+| --- | --- |
+| `object_configuration:read` | Finding your objects and their attributes |
+| `record_permission:read` | Reading records |
+| `list_configuration:read` | Finding lists |
+| `list_entry:read` | Reading list entries |
+| `note:read` | Reading notes |
+
+Attio gives a new token no scopes, so set them before testing.
 
 ## What Classifyre reads
 
-- **Objects** (`object`): standard and custom Attio objects with typed attributes (including multiselect arrays) and column-level record sampling.
-- **Lists** (`list`): workflow lists built over a parent object, with their entry attributes and parent record references.
+- **Objects** (`object`): companies, people, deals, users, workspaces and custom
+  objects, with every attribute as a column. Addresses are read whole.
+- **Lists** (`list`): lists built over an object, with their entry attributes
+  and the parent record they point to.
+- **Notes** (`note`): every note of the workspace as one table, with its title,
+  full text, the record it is written on and who created it. Turn this off with
+  `optional.scope.include_notes`.
+
+Records are sampled according to the source's sampling settings. Use the `ALL`
+strategy to read every record.
+
+**Not scanned yet:** tasks, meetings, call recordings, comments and files.
+
+## When the connection fails
+
+| Message | What to do |
+| --- | --- |
+| *does not recognise this access token* | Copy the token again. A deleted or revoked token stops working. |
+| *the token cannot read any records* | The token is valid but is missing scopes. The message lists the scopes it has now. Add the two object and record scopes and save. |
+| *No access, so not scanned: …* | The connection works. Add the scope shown in brackets if you want that data. |
+| *rate limit was reached* | Try again shortly. |
 
 ## Metadata on every asset
 
@@ -45,6 +86,10 @@ An **Attio API access token** with read scopes (`object_configuration:read`, `re
       <code>REFERENCE</code> (<code>FOREIGN_KEY</code>) edges, preserving
       out-of-scope targets as <code>attio://</code> URNs.
     </li>
+    <li>
+      <strong>Notes → the objects they are written on</strong> as{" "}
+      <code>REFERENCE</code> edges, from the newest notes.
+    </li>
   </ul>
 </LineageNote>
 
@@ -55,7 +100,9 @@ An **Attio API access token** with read scopes (`object_configuration:read`, `re
     Attio objects are queried as <code>&lt;source&gt;.objects.&lt;slug&gt;</code>{" "}
     and lists as <code>&lt;source&gt;.lists.&lt;slug&gt;</code> via live Attio v2
     query endpoints with filter pushdown and automatic flattening of typed
-    attribute values.
+    attribute values. Notes are queried as{" "}
+    <code>&lt;source&gt;.notes.notes</code>; filters on notes are applied after
+    reading them.
   </p>
 </QueryNote>
 

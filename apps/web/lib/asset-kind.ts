@@ -22,6 +22,7 @@ import {
   Share2,
   Table,
   Video,
+  StickyNote,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
@@ -58,6 +59,7 @@ const assetKindIconMap: Record<string, LucideIcon> = {
   drive: HardDrive,
   object: Table,
   list: List,
+  note: StickyNote,
   view: Eye,
   report: FileSpreadsheet,
   dashboard: LayoutDashboard,

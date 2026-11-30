@@ -470,7 +470,7 @@ def test_dynamics365_fetchxml_parser_and_discovery() -> None:
     recipe = {
         "type": "DYNAMICS_365",
         "required": {"environment_url": "https://contoso.crm.dynamics.com"},
-        "masked": {"access_token": "d365-token"},
+        "masked": {"tenant_id": "tid", "client_id": "cid", "client_secret": "csec"},
         "optional": {
             "scope": {
                 "include_entities": ["account"],
@@ -656,7 +656,7 @@ def test_attio_discovery_lineage_and_pagination() -> None:
     def _request(method: str, url: str, json: Any = None, **kwargs: Any) -> MagicMock:
         del kwargs
         if url.endswith("/v2/self"):
-            return _fake_response({"workspace_slug": "acme-hq"})
+            return _fake_response({"active": True, "workspace_slug": "acme-hq"})
         if url.endswith("/v2/objects"):
             return _fake_response(
                 {
@@ -712,9 +712,13 @@ def test_attio_discovery_lineage_and_pagination() -> None:
                     ]
                 }
             )
+        if url.endswith("/v2/objects/companies/records/query"):
+            return _fake_response({"data": []})
         if url.endswith("/v2/objects/people/records/query") and method == "POST":
             offset = (json or {}).get("offset", 0)
             return _fake_response({"data": people_p1 if offset == 0 else people_p2})
+        if url.endswith("/v2/notes"):
+            return _fake_response({"data": []})
         raise AssertionError(f"Unexpected Attio request: {method} {url} json={json}")
 
     session.request.side_effect = _request
@@ -814,7 +818,7 @@ def test_dynamics_365_fetch_content_pages_batches_for_all_strategy() -> None:
     recipe = {
         "type": "DYNAMICS_365",
         "required": {"environment_url": "https://contoso.crm.dynamics.com"},
-        "masked": {"access_token": "d365-token"},
+        "masked": {"tenant_id": "tid", "client_id": "cid", "client_secret": "csec"},
         "optional": {
             "scope": {
                 "include_entities": ["account"],
@@ -832,7 +836,9 @@ def test_dynamics_365_fetch_content_pages_batches_for_all_strategy() -> None:
 
     def _request(method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
         nonlocal page_calls
-        del method, params, kwargs
+        del method, params
+        if (kwargs.get("headers") or {}).get("Prefer") == "odata.maxpagesize=1":
+            return _fake_response({"value": []})  # access probe
         if url.endswith("/EntityDefinitions"):
             return _fake_response(
                 {
@@ -891,6 +897,7 @@ def test_attio_fetch_content_pages_batches_for_all_strategy() -> None:
             "scope": {
                 "include_objects": ["people"],
                 "include_lists": False,
+                "include_notes": False,
                 "include_relationships": False,
             },
         },

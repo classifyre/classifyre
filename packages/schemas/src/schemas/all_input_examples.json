@@ -4575,9 +4575,6 @@
           "client_secret": "your-entra-client-secret"
         },
         "optional": {
-          "connection": {
-            "api_version": "v9.2"
-          },
           "scope": {
             "include_custom_entities": true,
             "include_views": true,
@@ -4591,15 +4588,17 @@
       }
     },
     {
-      "name": "Dynamics 365 Core Entities (Access Token)",
-      "description": "Scan Account, Contact, and Opportunity tables with a pre-issued Dataverse Bearer token",
+      "name": "Dynamics 365 Core Tables",
+      "description": "Scan Account, Contact, and Opportunity tables in a sandbox environment",
       "config": {
         "type": "DYNAMICS_365",
         "required": {
           "environment_url": "https://contoso-sandbox.crm.dynamics.com"
         },
         "masked": {
-          "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.example"
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "client_id": "00000000-0000-0000-0000-000000000002",
+          "client_secret": "your-entra-client-secret"
         },
         "optional": {
           "scope": {

@@ -1,6 +1,6 @@
 ---
 title: Microsoft Dynamics 365
-description: Scan Microsoft Dynamics 365 / Dataverse tables and saved views — Entra ID auth, FetchXML column lineage, lookup relationships, and live OData SQL queries.
+description: Scan Microsoft Dynamics 365 / Dataverse tables and saved views with an Entra ID app — setup, permissions, lineage, and live SQL queries.
 ---
 
 import { SourceFacts, SourceParameters, SourceMetadata } from "@/components/source-reference";
@@ -11,22 +11,89 @@ import { LineageNote, QueryNote, SharedSettingsNote } from "@/components/source-
 <SourceFacts
   type="DYNAMICS_365"
   vendor={{ label: "Microsoft Dynamics 365", href: "https://www.microsoft.com/dynamics-365" }}
-  auth={{ label: "Dataverse Web API OAuth", href: "https://learn.microsoft.com/power-apps/developer/data-platform/authenticate-oauth" }}
+  auth={{ label: "Entra ID application user", href: "https://learn.microsoft.com/power-apps/developer/data-platform/use-single-tenant-server-server-authentication" }}
 />
 
 Microsoft Dynamics 365 (backed by Microsoft Dataverse) manages enterprise accounts, contacts, leads, opportunities, cases, custom tables, and FetchXML-backed saved views.
 
 ## What you need to connect
 
-Your **Dataverse environment URL** (for example `https://contoso.crm.dynamics.com`), plus:
+| Field | What to enter |
+| --- | --- |
+| **Environment URL** | For example `https://contoso.crm4.dynamics.com` |
+| **Tenant ID** | Directory (tenant) ID of an Entra ID app registration |
+| **Client ID** | Application (client) ID of the same registration |
+| **Client secret** | The secret's **Value**, not its Secret ID |
 
-- **Entra ID Service Principal** (`tenant_id`, `client_id`, `client_secret`) registered as a read-only Dataverse Application User (recommended), or
-- **Access Token** (direct Entra ID Bearer token scoped to the environment).
+Classifyre signs in as the app itself (OAuth 2.0 client credentials) and only
+reads. Signing in with an access token is not supported: such a token expires
+after about an hour.
+
+To find the environment URL, open [Power Apps](https://make.powerapps.com),
+choose the environment, then **Settings → Developer resources**. The Web API
+endpoint shown there works too. National clouds (US government, China) are
+recognised from the URL.
+
+## Set up access
+
+You need to be able to register apps in Entra ID and to administer the
+environment.
+
+### 1. Register the app
+
+1. In the Entra admin center, open **App registrations → New registration**.
+   Choose accounts in this organization only. No redirect URI is needed.
+2. Under **Certificates & secrets**, create a client secret and copy its
+   **Value** now: it cannot be shown again. Note when it expires.
+3. Copy the **Application (client) ID** and **Directory (tenant) ID**.
+
+No Dynamics API permission is needed for this kind of access.
+
+### 2. Add the app to the environment
+
+Registering the app does not give it access to any data.
+
+1. In the Power Platform admin center, open **Manage → Environments**, choose
+   the environment, then **Settings → Users + permissions → Application users**.
+2. Choose **New app user → Add an app** and pick your registration.
+3. Choose a business unit, add a **security role** with **Read** access to the
+   tables you want scanned, and create the user.
+
+A custom role with organization-level Read on just those tables is the safest
+choice. Rows the role cannot see are not scanned.
+
+### 3. Add the source in Classifyre
+
+Enter the four values and use **Test connection**. The result names the tables
+it can read and the ones the role does not allow.
 
 ## What Classifyre reads
 
-- **Dataverse tables / entities** (`object`): standard CRM entities and custom tables with full attribute metadata, OData column naming (including `_<lookup>_value`), row count estimates, and column-level sampling.
-- **Public saved views** (`view`): Dataverse `savedqueries` with FetchXML definitions and live row execution.
+- **Tables** (`object`): accounts, contacts, leads, opportunities, cases,
+  campaigns, quotes, orders, invoices, products, users, activities (tasks,
+  emails, phone calls, appointments), notes, and custom tables. Use
+  `optional.scope.include_entities` to name other tables or to narrow the list.
+- **Columns:** every column the Web API can return, including multi-select
+  choices. Lookups are read as `_<name>_value`, the ID of the related record.
+- **Public saved views** (`view`): their definitions and rows.
+
+**Not read:** the recipients of emails and appointments, files and images, and
+the attachments of notes.
+
+Dataverse counts at most 5,000 rows, so larger tables show no row count.
+
+## When the connection fails
+
+| Message | What to do |
+| --- | --- |
+| `AADSTS7000215` | Wrong client secret. Enter the secret's **Value**, not its Secret ID. |
+| `AADSTS7000222` | The secret has expired. Create a new one. |
+| `AADSTS700016` | No app with this client ID in that tenant. Check both IDs. |
+| `AADSTS90002`, `AADSTS900023` | Wrong tenant ID. |
+| `AADSTS500011` | Check the environment URL, and that the registration is in the same tenant. |
+| *not a member of the organization* | Add the app as an application user of this environment (step 2). |
+| *no table can be read* | Give the application user a security role with Read access. |
+| *is not an environment URL* | Enter the environment URL, not the address of an admin or sign-in page. |
 
 ## Metadata on every asset
 
