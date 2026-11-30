@@ -9,11 +9,9 @@ from __future__ import annotations
 
 import os
 import ssl
-import tempfile
-import threading
 from pathlib import Path
 
-from .tls import system_ca_bundle
+from .tls import CaFile, system_ca_bundle
 
 #: Modes in which libpq checks the certificate when it has a root. The weaker
 #: ones never get one: with a root, ``prefer`` and ``allow`` answer a bad
@@ -25,19 +23,15 @@ class PostgresTlsError(ValueError):
     """The TLS settings of a PostgreSQL source cannot work as they are."""
 
 
-def _normalised_pem(pem: str | None) -> str | None:
-    """A pasted PEM with real newlines, checked to hold certificates."""
-    text = (pem or "").replace("\\n", "\n").replace("\r\n", "\n").strip()
-    if not text:
-        return None
+def _check_pem(pem: str) -> None:
+    """Refuses what libpq could not read, without naming its file."""
     try:
-        ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).load_verify_locations(cadata=text)
+        ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).load_verify_locations(cadata=pem)
     except (ssl.SSLError, ValueError):
         raise PostgresTlsError(
             "The CA certificate of this PostgreSQL source is not a valid PEM certificate. "
             "Paste the whole block, with its BEGIN CERTIFICATE and END CERTIFICATE lines."
         ) from None
-    return text + "\n"
 
 
 def _operator_root_exists() -> bool:
@@ -48,24 +42,20 @@ def _operator_root_exists() -> bool:
 
 
 class PostgresTls:
-    """``sslmode`` and ``sslrootcert`` of one source.
-
-    The CA file is private to this process's user and kept until
-    :meth:`close`, since parallel readers reconnect.
-    """
+    """``sslmode`` and ``sslrootcert`` of one source, until :meth:`close`."""
 
     def __init__(self, ssl_mode: str | None, ca_pem: str | None) -> None:
         self._mode = str(ssl_mode or "prefer")
-        self._ca_pem = ca_pem
-        self._ca_path: str | None = None
-        self._lock = threading.Lock()
+        self._ca = CaFile("postgres", ca_pem)
 
     def params(self) -> dict[str, str]:
         """The libpq parameters; raises :class:`PostgresTlsError`."""
         params = {"sslmode": self._mode}
         if self._mode not in _CHECKING_MODES:
             return params
-        root = self._ca_file()
+        if self._ca.pem:
+            _check_pem(self._ca.pem)
+        root = self._ca.path()
         if root is None and self._mode != "require" and not _operator_root_exists():
             if self._mode == "verify-ca":
                 # Public roots without a host name check would accept any
@@ -85,20 +75,5 @@ class PostgresTls:
             params["sslrootcert"] = root
         return params
 
-    def _ca_file(self) -> str | None:
-        with self._lock:
-            if self._ca_path is None:
-                text = _normalised_pem(self._ca_pem)
-                if text is None:
-                    return None
-                fd, path = tempfile.mkstemp(prefix="classifyre-postgres-ca-", suffix=".pem")
-                with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                    handle.write(text)
-                self._ca_path = path
-            return self._ca_path
-
     def close(self) -> None:
-        with self._lock:
-            if self._ca_path is not None:
-                Path(self._ca_path).unlink(missing_ok=True)
-                self._ca_path = None
+        self._ca.close()

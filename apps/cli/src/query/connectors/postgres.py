@@ -86,7 +86,9 @@ class PostgresBinding(QueryBinding):
                 _, found, reason = str(exc).partition(f'"{dsn}": ')
                 if not found or not reason.strip():
                     raise
-                raise BindingError(reason.strip().splitlines()[0]) from None
+                # One line for each address of the host that was tried.
+                lines = [line.strip() for line in reason.splitlines() if line.strip()]
+                raise BindingError("; ".join(lines)) from None
             self._attached[database] = alias
         return ".".join(quote_identifier(part) for part in (alias, schema, table))
 

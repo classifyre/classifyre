@@ -605,6 +605,37 @@
       }
     },
     {
+      "name": "Verified connection to CloudNativePG",
+      "description": "Check the server's certificate and host name against a private certificate authority, such as the one CloudNativePG creates for each cluster",
+      "schedule": {
+        "enabled": true,
+        "preset": "nightly",
+        "cron": "21 2 * * *",
+        "timezone": "UTC"
+      },
+      "config": {
+        "type": "POSTGRESQL",
+        "required": {
+          "host": "research-data-rw.your-namespace.svc",
+          "port": 5432
+        },
+        "masked": {
+          "username": "your-username",
+          "password": "your-password",
+          "ssl_ca": "-----BEGIN CERTIFICATE-----\nyour-ca-certificate\n-----END CERTIFICATE-----"
+        },
+        "optional": {
+          "connection": {
+            "ssl_mode": "verify-full"
+          }
+        },
+        "sampling": {
+          "strategy": "AUTOMATIC",
+          "rows_per_page": 50
+        }
+      }
+    },
+    {
       "name": "Enrich with augmentation",
       "description": "Attach an augmentation notebook to a PostgreSQL source: a join key, a tag, and a lineage edge per asset, without touching the connector.",
       "config": {

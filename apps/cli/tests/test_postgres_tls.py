@@ -203,11 +203,18 @@ def test_the_default_mode_is_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
 class _RefusingConn:
     """Fails as DuckDB does: the whole connection string, then libpq's reason."""
 
-    reason = 'server certificate for "db" does not match host name "pg.example.test"'
+    # A host with several addresses: one reason each, and any may be the one
+    # that matters.
+    reasons = (
+        'connection to server at "pg.example.test" (::1) failed: Connection refused',
+        'server certificate for "db" does not match host name "pg.example.test"',
+    )
 
     def execute(self, sql: str) -> None:
         dsn = sql.removeprefix("ATTACH '").rsplit("' AS ", 1)[0].replace("''", "'")
-        raise RuntimeError(f'IO Error: Unable to connect to Postgres at "{dsn}": {self.reason}')
+        raise RuntimeError(
+            f'IO Error: Unable to connect to Postgres at "{dsn}": {chr(10).join(self.reasons)}'
+        )
 
 
 def test_a_refused_connection_says_why_without_the_connection_string(
@@ -221,7 +228,7 @@ def test_a_refused_connection_says_why_without_the_connection_string(
     location = TableLocation(kind="catalog", database="shop", schema="public", table="orders")
     with pytest.raises(BindingError) as error:
         binding.relation(_RefusingConn(), location)
-    assert str(error.value) == _RefusingConn.reason
+    assert str(error.value) == "; ".join(_RefusingConn.reasons)
     binding.close()
 
 
