@@ -13,6 +13,7 @@ import underPressure from '@fastify/under-pressure';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { McpServerFactoryService } from './mcp-server.factory';
 import { McpTokenService } from './mcp-token.service';
+import { mcpOwnerRefusal } from './mcp-owner-refusal';
 import { assertIamAllowed } from './identity/iam-config';
 import type { IdentityService } from './identity/identity.service';
 import { IDENTITY } from './identity/identity.tokens';
@@ -348,18 +349,8 @@ async function bootstrap() {
         ns.namespaceId,
         { kind: 'mcp', id: authorizedToken.id },
       );
-      if (!owner) {
-        const signIn = await identity.needsDirectorySignIn(
-          authorizedToken.ownerSub,
-          ns.namespaceId,
-        );
-        reply.code(401).send({
-          error: 'Unauthorized',
-          code: signIn ? 'DIRECTORY_SIGN_IN_REQUIRED' : 'MCP_OWNER_NO_ACCESS',
-          message: signIn
-            ? 'The person this token belongs to must sign in to Classifyre through their company directory again.'
-            : 'The person this token belongs to no longer has access to this workspace.',
-        });
+      if ('refused' in owner) {
+        reply.code(401).send(mcpOwnerRefusal(owner.refused));
         return;
       }
       const capabilities = owner.capabilities;

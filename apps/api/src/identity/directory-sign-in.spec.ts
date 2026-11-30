@@ -37,12 +37,28 @@ describe('access after someone leaves the company directory', () => {
     providers: Record<string, string[]> | null;
     down: boolean;
   };
+  /** The company directory. Nothing here reaches `iam` without a sign-in. */
+  let directory: { account: { enabled: boolean; groups: string[] } | null };
   let identity: IdentityService;
 
   const request = () => ({ headers: { authorization: 'Bearer a.b.c' } });
   const app = () => identity.authenticate(request());
-  const delegated = (kind: 'sql' | 'mcp') =>
-    identity.principalFor('u1', 'ws', { kind, id: 'x' });
+  /** What a SQL connection or MCP token gets now: "works", or why not. */
+  const delegated = async (kind: 'sql' | 'mcp') => {
+    const found = await identity.principalFor('u1', 'ws', { kind, id: 'x' });
+    if ('refused' in found) return found.refused;
+    expect(found.capabilities.has('workspace.view')).toBe(true);
+    return 'works';
+  };
+
+  /** Signs in through the directory, which Force sync copies groups from. */
+  function signInThroughDirectory(sid: string) {
+    if (!directory.account?.enabled) {
+      throw new Error('The directory refused the sign-in');
+    }
+    iam.groups = [...directory.account.groups];
+    signIn(sid, 'entra');
+  }
 
   /** A sign-in as the identity server reports it: a session and its token. */
   function signIn(sid: string, provider?: string) {
@@ -71,8 +87,7 @@ describe('access after someone leaves the company directory', () => {
       });
     }
     for (const kind of ['sql', 'mcp'] as const) {
-      const found = await delegated(kind);
-      expect(found?.capabilities.has('workspace.view') ?? false).toBe(open);
+      expect(await delegated(kind)).toBe(open ? 'works' : 'directory-sign-in');
     }
   }
 
@@ -92,6 +107,15 @@ describe('access after someone leaves the company directory', () => {
       const answer = (body: unknown) => Promise.resolve(Response.json(body));
       const missing = () => Promise.resolve(new Response('', { status: 404 }));
       switch (path) {
+        case '/users':
+          // Everyone linked to one provider, a page at a time.
+          return answer(
+            iam.user &&
+              url.searchParams.get('first') === '0' &&
+              iam.links.includes(url.searchParams.get('idpAlias') ?? '')
+              ? [{ id: 'u1' }]
+              : [],
+          );
         case '/users/u1':
           return iam.user ? answer(iam.user) : missing();
         case '/users/u1/federated-identity':
@@ -171,6 +195,12 @@ describe('access after someone leaves the company directory', () => {
             : [],
         ),
       directorySignIns: () => Promise.resolve(new Map(tenancyRows)),
+      rememberDirectoryLinks: (provider: string, subs: string[]) => {
+        if (subs.includes('u1') && !tenancyRows.has(provider)) {
+          tenancyRows.set(provider, new Date(0));
+        }
+        return Promise.resolve();
+      },
       rememberDirectorySignIn: (_sub: string, provider: string, at: Date) => {
         const known = tenancyRows.get(provider);
         if (!known || known < at) tenancyRows.set(provider, at);
@@ -197,40 +227,60 @@ describe('access after someone leaves the company directory', () => {
       providers: { entra: ['org-acme'] },
       down: false,
     };
+    directory = { account: { enabled: true, groups: ['analysts'] } };
     identity = build();
-    signIn('s1', 'entra');
+    signInThroughDirectory('s1');
   });
   afterEach(() => jest.restoreAllMocks());
 
-  // In the directory these differ; here they look the same: nothing changes
-  // in the identity server, because the person does not sign in again.
-  it.each(['removed from a group', 'disabled', 'deleted'])(
-    'ends SQL, MCP and the app within the limit, without another sign-in: %s in the directory',
-    async () => {
+  it.each([
+    {
+      what: 'removed from a group',
+      change: () => (directory.account!.groups = []),
+      // They may still sign in, and get what the directory sends now.
+      signInAgain: 'no-access',
+    },
+    {
+      what: 'disabled',
+      change: () => (directory.account!.enabled = false),
+      signInAgain: null,
+    },
+    {
+      what: 'deleted',
+      change: () => (directory.account = null),
+      signInAgain: null,
+    },
+  ])(
+    'ends SQL, MCP and the app within the limit, without another sign-in: $what in the directory',
+    async ({ change, signInAgain }) => {
       await expectAccess(true);
+      const before = structuredClone(iam);
+      change();
       now += 7 * DAY - MINUTE;
+      expect(iam).toEqual(before); // nothing tells the identity server
       await expectAccess(true);
       now += 2 * MINUTE;
+      expect(iam).toEqual(before);
       await expectAccess(false);
-      expect(await identity.needsDirectorySignIn('u1', 'ws')).toBe(true);
+
+      if (signInAgain === null) {
+        expect(() => signInThroughDirectory('s2')).toThrow('refused');
+        await expectAccess(false);
+        return;
+      }
+      signInThroughDirectory('s2');
+      await app();
+      expect(await delegated('sql')).toBe(signInAgain);
+      expect(await delegated('mcp')).toBe(signInAgain);
     },
   );
 
-  it('opens again at once when they sign in through the directory, with the groups it sends', async () => {
+  it('opens again at once when they sign in through the directory', async () => {
     await app();
     now += 8 * DAY;
     await expectAccess(false);
-    signIn('s2', 'entra');
+    signInThroughDirectory('s2');
     await expectAccess(true);
-
-    now += 8 * DAY;
-    signIn('s3', 'entra');
-    iam.groups = []; // Force sync took the mapped group away
-    await app();
-    expect(await delegated('sql')).toBeNull();
-    expect(await delegated('mcp')).toBeNull();
-    // Their groups end their access now, so signing in would not help.
-    expect(await identity.needsDirectorySignIn('u1', 'ws')).toBe(false);
   });
 
   it.each([
@@ -243,9 +293,9 @@ describe('access after someone leaves the company directory', () => {
       await expectAccess(true);
       change();
       now += MINUTE + 1;
-      expect(await delegated('sql')).toBeNull();
-      expect(await delegated('mcp')).toBeNull();
-      expect(await identity.needsDirectorySignIn('u1', 'ws')).toBe(false);
+      // Signing in again would not help, so nobody is told to.
+      expect(await delegated('sql')).toBe('no-access');
+      expect(await delegated('mcp')).toBe('no-access');
     },
   );
 
@@ -335,13 +385,52 @@ describe('access after someone leaves the company directory', () => {
 
   it('counts from when people were last seen before this was recorded', async () => {
     tenancyRows.set('*', new Date(now - 6 * DAY));
-    expect(await delegated('sql')).not.toBeNull();
+    expect(await delegated('sql')).toBe('works');
     now += 2 * DAY;
-    expect(await delegated('sql')).toBeNull();
+    expect(await delegated('sql')).toBe('directory-sign-in');
   });
 
   it('refuses someone from a directory nobody has ever seen sign in', async () => {
-    expect(await delegated('sql')).toBeNull();
+    expect(await delegated('sql')).toBe('directory-sign-in');
+  });
+
+  describe('for someone only known from before the upgrade, who unlinks the directory', () => {
+    beforeEach(() => {
+      tenancyRows.set('*', new Date(now));
+      signIn('s-local'); // a local password: no directory in the token
+    });
+
+    it('keeps the limit when the link was seen first', async () => {
+      await expectAccess(true);
+      iam.links = [];
+      now += 8 * DAY;
+      await expectAccess(false);
+    });
+
+    it('keeps the limit when the link was recorded at startup', async () => {
+      await identity.recordDirectoryLinks();
+      iam.links = []; // before any request, SQL query or agent saw it
+      await expectAccess(true);
+      now += 8 * DAY;
+      await expectAccess(false);
+    });
+
+    it('tries again later when the providers cannot be listed yet', async () => {
+      iam.providers = null;
+      await expect(identity.recordDirectoryLinks()).rejects.toThrow(
+        /identity providers/,
+      );
+    });
+  });
+
+  it('never takes a recorded link for a sign-in', async () => {
+    await app();
+    const signedIn = tenancyRows.get('entra');
+    await identity.recordDirectoryLinks();
+    expect(tenancyRows.get('entra')).toEqual(signedIn);
+    tenancyRows.clear();
+    await identity.recordDirectoryLinks();
+    expect(await delegated('sql')).toBe('directory-sign-in');
   });
 
   it('records the sign-in on a later request when the session cannot be read now', async () => {
@@ -355,6 +444,36 @@ describe('access after someone leaves the company directory', () => {
     iam.down = false;
     now += 2 * DAY; // too long after the first sign-in, not after the second
     await expect(app()).resolves.toMatchObject({ sub: 'u1' });
+  });
+
+  it('needs every directory when none is known to be the tenant’s', async () => {
+    iam.links = ['entra', 'social'];
+    iam.providers = { entra: [], social: ['org-globex'] };
+    signIn('s-social', 'social');
+    await app().catch(() => undefined);
+    signIn('s-entra', 'entra');
+    await expectAccess(true);
+    now += 8 * DAY;
+    signIn('s-social-2', 'social');
+    await expectAccess(false); // the company has not let them in for 8 days
+    signIn('s-entra-2', 'entra');
+    await expectAccess(true);
+  });
+
+  it('needs every directory of an operator, who is in no tenant', async () => {
+    iam.links = ['entra', 'social'];
+    iam.providers = { entra: ['org-acme'], social: [] };
+    const operator = () => identity.authenticateOperator(request());
+    await operator().catch(() => undefined);
+    signIn('s-social', 'social');
+    await expect(operator()).resolves.toMatchObject({ sub: 'u1' });
+    now += 400 * DAY;
+    signIn('s-social-2', 'social');
+    await expect(operator()).rejects.toMatchObject({
+      code: 'DIRECTORY_SIGN_IN_REQUIRED',
+    });
+    signIn('s-entra', 'entra');
+    await expect(operator()).resolves.toMatchObject({ sub: 'u1' });
   });
 
   it('holds operators to it too', async () => {
@@ -424,6 +543,30 @@ describe('access after someone leaves the company directory', () => {
       iam.groups = ['analysts'];
       await jest.advanceTimersByTimeAsync(2 * MINUTE);
       expect(disconnected).toBe(true);
+    });
+
+    it('end when the identity server stays away past its grace period', async () => {
+      const sockets = new SocketAccessService(identity);
+      await sockets.canJoin(socket(), 'ws', 'workspace.view');
+      await jest.advanceTimersByTimeAsync(MINUTE);
+      iam.down = true;
+      iam.user = { enabled: false }; // nobody can find out
+      await jest.advanceTimersByTimeAsync(14 * MINUTE);
+      expect(disconnected).toBe(false); // the last answers still count
+      await jest.advanceTimersByTimeAsync(5 * MINUTE);
+      expect(disconnected).toBe(true);
+      expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it('go on through one failed check', async () => {
+      const sockets = new SocketAccessService(identity);
+      await sockets.canJoin(socket(), 'ws', 'workspace.view');
+      const check = jest
+        .spyOn(identity, 'accessOf')
+        .mockRejectedValueOnce(new Error('connection reset'));
+      await jest.advanceTimersByTimeAsync(5 * MINUTE);
+      expect(check).toHaveBeenCalledTimes(5);
+      expect(disconnected).toBe(false);
     });
 
     it('end when the directory sign-in is too old', async () => {

@@ -201,15 +201,22 @@ yourself.
 **With the API**, the mapper needs `groupType` and `orgId` next to the group's
 path. Without them the mapper is accepted and people can sign in, but **they
 get no groups**. This is the whole setup, with the identity server's own tool.
-Open a shell in its pod:
+Open a shell where it runs. On Kubernetes:
 
 ```bash
 kubectl -n classifyre exec -it deploy/classifyre-iam -c iam -- bash
 ```
 
-Sign in there as `admin` (it asks for
-[the password](#the-identity-servers-own-console)) and find the tenant's
-organization id:
+In the all-in-one image (a container named `classifyre`):
+
+```bash
+docker exec -it classifyre bash
+```
+
+Sign in there and find the tenant's organization id. It asks for
+[the password](#the-identity-servers-own-console) of `admin`. In the all-in-one
+image, use `http://127.0.0.1:8180/iam` as the server and `CLASSIFYRE_ADMIN_USER`
+(`classifyre` by default) as the user:
 
 ```bash
 export HOME=/tmp
@@ -292,7 +299,10 @@ If they signed in but are not listed:
   for the group in the wrong place:
 
   ```bash
+  # Kubernetes
   kubectl -n classifyre logs deploy/classifyre-iam | grep 'Unable to find group by path'
+  # all-in-one image
+  docker logs classifyre 2>&1 | grep 'Unable to find group by path'
   ```
 
   Some Keycloak versions log the same line for a correct mapper
@@ -314,9 +324,15 @@ their last sign-in through it: **30 days** by default.
 | **In the directory**                      | Stop **no later than 30 days** after the person's last sign-in through it, without another sign-in. If they do sign in again after losing a group, they lose that group's access within a minute. |
 | **In the identity server**                | Stop within a minute (for a removed group, the access it gave). Use this when it is urgent: see [Off-boarding](#off-boarding-someone-urgently).                                                |
 
-Live updates on a page that is still open end within two minutes after that.
+**Pages and SQL connections that are already open** close within two minutes
+after that. Until then, an open page can still get live updates, and an open
+SQL connection can still list its tables and read rows a cursor has already
+loaded, but not run new queries. Open SQL connections also close when their
+person loses a group, and tools connect again with the access that is left.
+
 If the identity server cannot be reached, its last answers count for up to 15
-minutes (see [Backups and upgrades](#backups-and-upgrades)).
+minutes (see [Backups and upgrades](#backups-and-upgrades)). Open pages and SQL
+connections then close within two minutes too.
 
 After the limit, SQL clients and MCP agents are told that the person must sign
 in again, and the app shows **Sign in through your company again**. Once they
@@ -335,12 +351,19 @@ people less often. It cannot be turned off.
   a session and signing in with a local password do not. Neither does signing
   in again without signing out first.
 - **The tenant's own directory decides.** If someone uses several, only those
-  linked to the tenant's organization count, so one company's directory cannot
-  keep someone in another company's tenant. If none of theirs is linked to it,
-  any of theirs counts: another reason to link yours.
-- **Unlinking does not end the limit.** Once Classifyre has recorded someone's
-  sign-in through a directory, they stay under the limit even if they remove
-  the link on their account page.
+  linked to the tenant's organization count, and one recent sign-in through any
+  of them is enough. One company's directory cannot keep someone in another
+  company's tenant.
+- **If none of theirs is linked to the tenant, they need all of them.**
+  Classifyre then cannot tell which one speaks for your company, so someone who
+  uses two must sign in through each within the limit. Link your directory to
+  the tenant to avoid this.
+- **Operators need all of theirs too** for the Platform page, which belongs to
+  no tenant. Keep at least one operator account that uses no directory, in case
+  a directory stops working, and protect it well.
+- **Unlinking does not end the limit.** Classifyre records everyone's directory
+  links when it starts, and again whenever it sees a new one. From then on they
+  stay under the limit, even if they remove the link on their account page.
 - **Disable a provider, do not delete it,** while its people should stay under
   the limit. Deleting it makes them ordinary accounts of the identity server,
   with no limit.
@@ -350,7 +373,9 @@ people less often. It cannot be turned off.
 
 **When you upgrade** to the first version with this limit, it starts for each
 person from when Classifyre last saw them. Someone not seen for longer than the
-limit is asked to sign in again straight away.
+limit is asked to sign in again straight away. A link someone removed before
+the upgrade cannot be seen: check **Users** for accounts that should come from
+the directory but have no identity provider link.
 
 ---
 
@@ -523,8 +548,8 @@ directory. Removing them only in the directory can take
    Enabled off) and use **Sign out** on its sessions.
 2. Within a minute Classifyre stops accepting their requests, their SQL
    connections and every MCP token they created, even though tokens already
-   issued would otherwise be valid for up to five minutes. Pages they still
-   have open stop getting live updates within two minutes.
+   issued would otherwise be valid for up to five minutes. Pages and
+   SQL connections they still have open close within two minutes after that.
 3. Disable or remove them in the directory too.
 
 Removing someone from a group works the same way, for that group's access

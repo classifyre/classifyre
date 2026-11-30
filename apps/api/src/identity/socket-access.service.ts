@@ -6,12 +6,16 @@ import type { IdentityService, Principal } from './identity.service';
 import { IDENTITY } from './identity.tokens';
 
 const RECHECK_MS = 60_000;
+/** Longest a socket stays open without a check that worked. */
+const UNCHECKED_MS = 2 * RECHECK_MS;
 
 /** What an open socket was let in with, checked again every minute. */
 interface Watched {
   principal: Principal;
   /** `<namespace id>` → the capabilities it joined with. */
   joined: Map<string, Set<Capability>>;
+  /** When its access was last known to be right. */
+  checkedAt: number;
 }
 
 /**
@@ -75,7 +79,11 @@ export class SocketAccessService {
   ): void {
     let entry = this.watched.get(client);
     if (!entry) {
-      const started: Watched = { principal, joined: new Map() };
+      const started: Watched = {
+        principal,
+        joined: new Map(),
+        checkedAt: Date.now(),
+      };
       entry = started;
       this.watched.set(client, started);
       const timer = setInterval(
@@ -93,7 +101,10 @@ export class SocketAccessService {
    * Closes the connection when the person's access is no longer what they
    * joined with. The client connects again by itself and is checked from the
    * start: someone who changed groups goes on with their new access, someone
-   * who left is refused.
+   * who left is refused. It also closes when nothing could be checked for two
+   * minutes: the identity server's last answers already count for 15 minutes
+   * (MembershipService), and live updates must not outlast them. One failed
+   * check does not close it.
    */
   private async recheck(client: Socket, entry: Watched): Promise<void> {
     try {
@@ -103,10 +114,10 @@ export class SocketAccessService {
           return;
         }
       }
+      entry.checkedAt = Date.now();
     } catch (error) {
-      // It cannot be checked right now (the identity server is away past the
-      // membership cache's grace period): the next minute tries again.
       this.logger.warn(`Live updates could not be checked: ${String(error)}`);
+      if (Date.now() - entry.checkedAt >= UNCHECKED_MS) client.conn.close();
     }
   }
 
@@ -115,13 +126,9 @@ export class SocketAccessService {
     namespaceId: string,
     joined: ReadonlySet<Capability>,
   ): Promise<boolean> {
-    // Nothing is done in this principal's name, so the id is only a label.
-    const now = await this.identity.principalFor(before.sub, namespaceId, {
-      kind: 'sql',
-      id: 'socket-check',
-    });
-    if (!now) return false;
-    const groups = now.principal.groupIds;
+    const now = await this.identity.accessOf(before.sub, namespaceId);
+    if ('refused' in now) return false;
+    const groups = now.groupIds;
     return (
       [...joined].every((capability) => now.capabilities.has(capability)) &&
       groups.size === before.groupIds.size &&

@@ -13,7 +13,8 @@ const MAX_ATTEMPTS = 120;
 
 /**
  * Runs the first-tenant setup ({@link IdentityService.bootstrap}) once the
- * identity server answers. In the background: the API must not wait for the
+ * identity server answers, and records directory links
+ * ({@link IdentityService.recordDirectoryLinks}) once it lists them. In the background: the API must not wait for the
  * identity server to boot, which on a first install takes a minute or two.
  */
 @Injectable()
@@ -21,7 +22,7 @@ export class IamBootstrapService
   implements OnApplicationBootstrap, OnApplicationShutdown
 {
   private readonly logger = new Logger(IamBootstrapService.name);
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private readonly timers = new Set<ReturnType<typeof setTimeout>>();
   private ready = false;
 
   constructor(@Inject(IDENTITY) private readonly identity: IdentityService) {}
@@ -32,29 +33,33 @@ export class IamBootstrapService
   }
 
   onApplicationBootstrap(): void {
-    this.attempt(1);
+    this.attempt('Sign-in tenant setup', async () => {
+      await this.identity.bootstrap();
+      this.ready = true;
+      this.logger.log('Sign-in tenants are set up');
+    });
+    // On its own: it waits for the realm setup, and nothing waits for it.
+    this.attempt('Recording directory links', () =>
+      this.identity.recordDirectoryLinks(),
+    );
   }
 
   onApplicationShutdown(): void {
-    if (this.timer) clearTimeout(this.timer);
+    this.timers.forEach((timer) => clearTimeout(timer));
   }
 
-  private attempt(n: number): void {
-    void this.identity
-      .bootstrap()
-      .then(() => {
-        this.ready = true;
-        this.logger.log('Sign-in tenants are set up');
-      })
-      .catch((error: unknown) => {
-        if (n >= MAX_ATTEMPTS) {
-          this.logger.error(`Sign-in tenant setup gave up: ${String(error)}`);
-          return;
-        }
-        this.logger.warn(
-          `Sign-in tenant setup not done yet (attempt ${n}): ${String(error)}`,
-        );
-        this.timer = setTimeout(() => this.attempt(n + 1), RETRY_MS);
-      });
+  private attempt(what: string, task: () => Promise<void>, n = 1): void {
+    void task().catch((error: unknown) => {
+      if (n >= MAX_ATTEMPTS) {
+        this.logger.error(`${what} gave up: ${String(error)}`);
+        return;
+      }
+      this.logger.warn(`${what} not done yet (attempt ${n}): ${String(error)}`);
+      const timer = setTimeout(() => {
+        this.timers.delete(timer);
+        this.attempt(what, task, n + 1);
+      }, RETRY_MS);
+      this.timers.add(timer);
+    });
   }
 }

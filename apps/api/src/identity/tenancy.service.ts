@@ -310,6 +310,24 @@ export class TenancyService implements OnModuleDestroy {
     );
   }
 
+  /**
+   * Records that people are linked to a directory, so unlinking it does not
+   * end their limit. Not a sign-in: the date is long past, and a recorded
+   * sign-in stays. Only for people who have used Classifyre.
+   */
+  async rememberDirectoryLinks(
+    provider: string,
+    subs: readonly string[],
+  ): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO iam_directory_sign_ins (sub, provider, signed_in_at)
+       SELECT sub, $1, to_timestamp(0) FROM iam_principals
+        WHERE sub = ANY($2::text[])
+       ON CONFLICT (sub, provider) DO NOTHING`,
+      [provider, [...subs]],
+    );
+  }
+
   /** Every live grant in a tenant to one of these groups. */
   async grantsFor(
     tenantId: string,

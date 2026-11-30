@@ -17,47 +17,45 @@
 export const BEFORE_RECORDING = '*';
 
 /**
- * The directories that may vouch for the person in a tenant; none for an
+ * Whether the person must sign in through their directory again. Never for an
  * account of the identity server itself, which is changed there directly.
  *
- * Recorded sign-ins count next to current links: people can unlink a
- * directory themselves, and must not get out of the limit that way. Only an
- * operator can delete a provider, which ends it for good.
- *
- * The tenant's own directories come first: one company's directory, or a
- * social sign-in, must not keep someone in another company's tenant.
+ * - **Which directories.** Recorded ones count next to current links (a link
+ *   is recorded when it is first seen): people can unlink a directory
+ *   themselves, and must not get out of the limit that way. Only an operator
+ *   can delete a provider, which ends it for good.
+ * - **Which of them decide.** The tenant's own, when the person uses one: one
+ *   recent sign-in through any of those is enough. When none is known to be
+ *   the tenant's, nothing says which one speaks for the company, so *every*
+ *   one must have let them in recently. Otherwise another company's
+ *   directory, or a social sign-in, could keep in someone who has left.
  */
-export function vouchingDirectories(input: {
+export function directorySignInDue(input: {
   linked: Iterable<string>;
-  recorded: Iterable<string>;
+  /** Last sign-in by alias; a link that was only seen has a date long past. */
+  signIns: ReadonlyMap<string, Date>;
   /** Alias → the organizations it belongs to; null when they cannot be read. */
   providers: ReadonlyMap<string, ReadonlySet<string>> | null;
   /** Null outside any tenant (the Platform page). */
   orgId: string | null;
-}): string[] {
-  const { providers, orgId } = input;
-  const known = new Set([...input.linked, ...input.recorded]);
+  maxAgeMs: number;
+}): boolean {
+  const { signIns, providers, orgId } = input;
+  const known = new Set([...input.linked, ...signIns.keys()]);
   known.delete(BEFORE_RECORDING);
-  if (!providers) return [...known];
-  const existing = [...known].filter((alias) => providers.has(alias));
-  const ofTenant = orgId
-    ? existing.filter((alias) => providers.get(alias)?.has(orgId))
-    : [];
-  return ofTenant.length ? ofTenant : existing;
-}
-
-/** Whether none of the directories has let the person in recently enough. */
-export function directorySignInDue(
-  directories: readonly string[],
-  signIns: ReadonlyMap<string, Date>,
-  maxAgeMs: number,
-): boolean {
+  const directories = providers
+    ? [...known].filter((alias) => providers.has(alias))
+    : [...known];
   if (!directories.length) return false;
-  const latest = Math.max(
-    0,
-    ...[...directories, BEFORE_RECORDING].map(
-      (alias) => signIns.get(alias)?.getTime() ?? 0,
-    ),
+
+  const own = directories.filter(
+    (alias) => orgId !== null && providers?.get(alias)?.has(orgId),
   );
-  return Date.now() - latest > maxAgeMs;
+  const baseline = signIns.get(BEFORE_RECORDING)?.getTime() ?? 0;
+  const lastSignIn = (alias: string) =>
+    Math.max(baseline, signIns.get(alias)?.getTime() ?? 0);
+  const vouchedAt = own.length
+    ? Math.max(...own.map(lastSignIn))
+    : Math.min(...directories.map(lastSignIn));
+  return Date.now() - vouchedAt > input.maxAgeMs;
 }

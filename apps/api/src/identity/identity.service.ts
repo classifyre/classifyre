@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { DelegationKind } from './actor-ref';
 import type { Actor } from './actor';
 import type { Capability } from './capabilities';
-import { directorySignInDue, vouchingDirectories } from './directory-sign-in';
+import { directorySignInDue } from './directory-sign-in';
 import {
   canCreateWorkspaceFor,
   capabilitiesInWorkspace,
@@ -44,6 +44,18 @@ export interface Principal {
    * they read the public workspaces of the first tenant, nothing else.
    */
   visitor?: true;
+}
+
+/** Why someone has no access to a workspace now; callers word it. */
+export type AccessRefusal = 'no-access' | 'directory-sign-in';
+
+/** A person's access to one workspace as it is now, whoever asks. */
+export interface PersonAccess extends Pick<
+  Principal,
+  'sub' | 'tenant' | 'orgId' | 'groupIds' | 'grants'
+> {
+  displayName: string | null;
+  capabilities: Set<Capability>;
 }
 
 /**
@@ -397,18 +409,39 @@ export class IdentityService {
     orgId: string | null,
   ): Promise<boolean> {
     const signIns = await this.tenancy.directorySignIns(sub);
-    if (!member.linkedProviders.length && !signIns.size) return false;
-    const directories = vouchingDirectories({
-      linked: member.linkedProviders,
-      recorded: signIns.keys(),
+    const linked = member.linkedProviders;
+    if (!linked.length && !signIns.size) return false;
+    // Before they can unlink it themselves.
+    for (const provider of linked) {
+      if (!signIns.has(provider)) {
+        await this.tenancy.rememberDirectoryLinks(provider, [sub]);
+      }
+    }
+    return directorySignInDue({
+      linked,
+      signIns,
       providers: await this.membership.identityProviders(),
       orgId,
+      maxAgeMs: this.config.directorySignInMaxAgeMs,
     });
-    return directorySignInDue(
-      directories,
-      signIns,
-      this.config.directorySignInMaxAgeMs,
-    );
+  }
+
+  /**
+   * Records every directory link there is now, at startup: after the upgrade
+   * that brought the limit, someone could otherwise unlink their directory
+   * before anything of theirs was used. Throws while the providers cannot be
+   * listed (the realm setup has not run yet); the caller tries again.
+   */
+  async recordDirectoryLinks(): Promise<void> {
+    const providers = await this.membership.identityProviders();
+    if (!providers) {
+      throw new Error('The API may not list identity providers yet');
+    }
+    for (const provider of providers.keys()) {
+      for await (const subs of this.membership.linkedTo(provider)) {
+        await this.tenancy.rememberDirectoryLinks(provider, subs);
+      }
+    }
   }
 
   private async requireDirectorySignIn(
@@ -499,71 +532,79 @@ export class IdentityService {
    * (docs/prd §8.3) — an MCP token (`via: mcp`) or a SQL connection (`via:
    * sql`, docs/prd/DQ-data-query.md §5.7). Rebuilt on every use, so a
    * viewer's agent stays read-only, a mover's agent follows the move and a
-   * leaver's tools stop. Null when the person can no longer see the
-   * workspace, or their directory has not let them in recently
-   * ({@link needsDirectorySignIn} tells the two apart).
+   * leaver's tools stop.
    */
   async principalFor(
     sub: string,
     namespaceId: string,
     via: { kind: DelegationKind; id: string },
-  ): Promise<{ principal: Principal; capabilities: Set<Capability> } | null> {
-    const found = await this.memberOfWorkspace(sub, namespaceId);
-    if (!found) return null;
-    const { tenant, orgId, member } = found;
-    if (await this.directoryDue(sub, member, orgId)) return null;
-    const groupIds = await this.membership.groupIds(sub, orgId);
-    const principal: Principal = {
-      sub,
-      actor: {
-        id: `user:${sub}`,
-        displayName: member.displayName,
-        kind: 'person',
-        via: via.kind === 'mcp' ? 'mcp-token' : 'sql-connection',
-        ref: `user:${sub}@${via.kind}:${via.id}`,
+  ): Promise<
+    | { refused: AccessRefusal }
+    | { principal: Principal; capabilities: Set<Capability> }
+  > {
+    const access = await this.accessOf(sub, namespaceId);
+    if ('refused' in access) return access;
+    const { displayName, capabilities, ...person } = access;
+    return {
+      principal: {
+        ...person,
+        actor: {
+          id: `user:${sub}`,
+          displayName,
+          kind: 'person',
+          via: via.kind === 'mcp' ? 'mcp-token' : 'sql-connection',
+          ref: `user:${sub}@${via.kind}:${via.id}`,
+        },
+        via: 'bearer',
       },
-      tenant,
-      orgId,
-      groupIds,
-      grants: await this.tenancy.grantsFor(tenant.id, groupIds),
-      via: 'bearer',
+      capabilities,
     };
-    const capabilities = await this.capabilitiesIn(principal, namespaceId);
-    if (!capabilities?.has('workspace.view')) return null;
-    return { principal, capabilities };
   }
 
   /**
-   * Why {@link principalFor} refused: the person only has to sign in through
-   * their directory again. Only for saying so; it opens nothing.
+   * What someone may do in a workspace now, without acting for them: for
+   * checking again whether what they opened earlier may stay open. Refused
+   * when they can no longer see the workspace, or must first sign in through
+   * their directory again.
    */
-  async needsDirectorySignIn(
+  async accessOf(
     sub: string,
     namespaceId: string,
-  ): Promise<boolean> {
-    const found = await this.memberOfWorkspace(sub, namespaceId);
-    return found ? this.directoryDue(sub, found.member, found.orgId) : false;
-  }
-
-  /** The person as a member of the workspace's tenant, or null. */
-  private async memberOfWorkspace(
-    sub: string,
-    namespaceId: string,
-  ): Promise<{ tenant: Tenant; orgId: string; member: Membership } | null> {
+  ): Promise<{ refused: AccessRefusal } | PersonAccess> {
     const tenancy = await this.tenancy.workspaceTenancy(namespaceId);
     const tenant = tenancy
       ? await this.tenancy.tenantById(tenancy.tenantId)
       : null;
-    if (!tenant?.orgId || tenant.status !== 'active') return null;
+    if (!tenant?.orgId || tenant.status !== 'active') {
+      return { refused: 'no-access' };
+    }
     const { orgId } = tenant;
     const member = await this.membership.membership(sub);
     if (
       !member.enabled ||
       !member.organizations.some((org) => org.id === orgId)
     ) {
-      return null;
+      return { refused: 'no-access' };
     }
-    return { tenant, orgId, member };
+    if (await this.directoryDue(sub, member, orgId)) {
+      return { refused: 'directory-sign-in' };
+    }
+    const groupIds = await this.membership.groupIds(sub, orgId);
+    const grants = await this.tenancy.grantsFor(tenant.id, groupIds);
+    const capabilities = await this.capabilitiesIn(
+      { tenant, orgId, grants },
+      namespaceId,
+    );
+    if (!capabilities?.has('workspace.view')) return { refused: 'no-access' };
+    return {
+      sub,
+      tenant,
+      orgId,
+      groupIds,
+      grants,
+      displayName: member.displayName,
+      capabilities,
+    };
   }
 
   /**
@@ -661,7 +702,7 @@ export class IdentityService {
    * A public workspace adds read-only access for everyone of its tenant.
    */
   async capabilitiesIn(
-    principal: Principal,
+    principal: Pick<Principal, 'tenant' | 'orgId' | 'grants'>,
     namespaceId: string,
   ): Promise<Set<Capability> | null> {
     const tenancy = await this.tenancy.workspaceTenancy(namespaceId);
@@ -679,7 +720,7 @@ export class IdentityService {
    * not asked: anonymous reads never reach it.
    */
   private async lineageFor(
-    principal: Principal,
+    principal: Pick<Principal, 'orgId' | 'grants'>,
     ownerGroupId: string | null,
   ): Promise<string[]> {
     if (!ownerGroupId || principal.grants.length === 0) return [];
@@ -691,7 +732,9 @@ export class IdentityService {
    * to a group reaches (members of its subgroups included). Empty for
    * visitors, who are in no group.
    */
-  async groupLineage(principal: Principal): Promise<string[]> {
+  async groupLineage(
+    principal: Pick<Principal, 'orgId' | 'groupIds' | 'visitor'>,
+  ): Promise<string[]> {
     if (principal.visitor) return [];
     const lineage = new Set<string>();
     for (const groupId of principal.groupIds) {

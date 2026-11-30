@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import de from "@/i18n/de.json";
 import en from "@/i18n/en.json";
 import { escapeHtml } from "@/lib/iam/html";
+import { isRefusedReason, type RefusedReason } from "@/lib/iam/refused-reasons";
 import { ID_COOKIE } from "@/lib/iam/session";
 
 /**
@@ -24,15 +25,14 @@ const REASONS = {
   TENANT_REPLACED: ["replacedTitle", "replaced", "replacedFix"],
   DIRECTORY_SIGN_IN_REQUIRED: ["directoryTitle", "directory", "directoryFix"],
   NO_TENANT: ["title", "noTenant", "noTenantFix"],
-} as const satisfies Record<string, readonly (keyof typeof en.noTenantPage)[]>;
+} as const satisfies Record<RefusedReason, readonly (keyof typeof en.noTenantPage)[]>;
 
 export function GET(request: NextRequest) {
   const t = request.headers.get("accept-language")?.toLowerCase().startsWith("de")
     ? TEXT.de
     : TEXT.en;
   const reason = request.nextUrl.searchParams.get("reason");
-  const keys =
-    reason && reason in REASONS ? REASONS[reason as keyof typeof REASONS] : REASONS.NO_TENANT;
+  const keys = isRefusedReason(reason) ? REASONS[reason] : REASONS.NO_TENANT;
   const [title = "", text = "", fix = ""] = keys.map((key) => t[key]);
   // Only a new session counts as a new sign-in, and "try again" would go on
   // with the old one.

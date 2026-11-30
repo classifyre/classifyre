@@ -72,6 +72,7 @@ export function signedInAsTester(
     tenantCapabilities: () => everything,
     capabilitiesIn: () => Promise.resolve(everything),
     bootstrap: () => Promise.resolve(),
+    recordDirectoryLinks: () => Promise.resolve(),
   };
   return builder
     .overrideProvider(IAM_CONFIG)

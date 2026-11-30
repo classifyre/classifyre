@@ -346,10 +346,25 @@ class Person:
             "app": "works" if app.status_code == 200 else app.json().get("code", app.text),
         }
 
+    def open_cursor(self, sql_name: str) -> psycopg.Connection[Any]:
+        """A session whose cursor has its rows: FETCH runs no new query."""
+        name, _, short = sql_name.rpartition(".")
+        conn = psycopg.connect(**self.dsn)
+        conn.execute(f'DECLARE c CURSOR FOR SELECT id FROM "{name}".{short}')  # type: ignore
+        conn.execute("FETCH 1 FROM c").fetchone()
+        return conn
+
     def days_later(self, days: int = 31) -> None:
         control(
             "UPDATE iam_directory_sign_ins "
             f"SET signed_in_at = now() - interval '{days} days' WHERE sub = '{self.sub}';"
+        )
+
+    def days_later_baseline(self) -> None:
+        """Only the upgrade's baseline: a recorded link keeps its own date."""
+        control(
+            "UPDATE iam_directory_sign_ins SET signed_in_at = now() - interval '31 days' "
+            f"WHERE sub = '{self.sub}' AND provider = '*';"
         )
 
 
@@ -389,8 +404,15 @@ def leaver_checks(ca_file: Path) -> None:
         used = people[name].use(sql_name)
         check(f"{name}: nothing tells Classifyre before the limit", used["sql"] == "works", used)
 
+    open_session = people["leaver.disabled"].open_cursor(sql_name)
     for person in people.values():
         person.days_later()
+    time.sleep(40)  # the gateway checks open sessions every 30 s
+    try:
+        row = open_session.execute("FETCH 1 FROM c").fetchone()
+        check("leaver.disabled: an open SQL session closes, cursor and all", False, row)
+    except psycopg.Error as error:
+        check("leaver.disabled: an open SQL session closes, cursor and all", True, error)
     for person in people.values():
         used = person.use(sql_name)
         ended = (
@@ -420,6 +442,21 @@ def leaver_checks(ca_file: Path) -> None:
     stays.sign_in()
     used = stays.use(sql_name)
     check("stays.here: signing in through the directory does, at once", used == works, used)
+
+    # As right after the upgrade: nothing recorded but when they were last seen.
+    control(
+        f"DELETE FROM iam_directory_sign_ins WHERE sub = '{stays.sub}';"
+        "INSERT INTO iam_directory_sign_ins (sub, provider, signed_in_at) "
+        f"VALUES ('{stays.sub}', '*', now() - interval '2 days');"
+    )
+    stays.use(sql_name)  # their link is seen now
+    for alias in (NAME, OTHER):
+        iam.call("DELETE", f"/users/{stays.sub}/federated-identity/{alias}", ok=(404,))
+    time.sleep(65)
+    stays.days_later_baseline()
+    used = stays.use(sql_name)
+    check("stays.here: unlinking after the upgrade does not end the limit",
+          "works" not in used.values(), used)
 
     for name in ("leaver.disabled", "leaver.deleted"):
         people[name].browser = Browser(name)

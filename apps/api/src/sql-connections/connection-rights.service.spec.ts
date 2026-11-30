@@ -25,14 +25,14 @@ function rights(options: {
       Promise.resolve({ allow: (options.caps ?? []).includes(cap) }),
   };
   const identity = {
-    principalFor: () =>
+    accessOf: () =>
       Promise.resolve(
         options.recipient
           ? {
-              principal: { groupIds: new Set(options.recipient.groups) },
+              groupIds: new Set(options.recipient.groups),
               capabilities: new Set(options.recipient.capabilities),
             }
-          : null,
+          : { refused: 'no-access' },
       ),
     groupLineage: () => Promise.resolve(options.recipient?.groups ?? []),
   };

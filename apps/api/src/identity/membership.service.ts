@@ -140,18 +140,34 @@ export class MembershipService {
             '/identity-provider/instances?first=0&max=10000',
           )) ?? [];
         return new Map(
-          found.map((provider) => [provider.alias, organizationsOf(provider)]),
+          found.map(({ alias, organizationLinks = [] }) => [
+            alias,
+            new Set(organizationLinks.map((link) => link.organizationId)),
+          ]),
         );
       } catch (error) {
         if (!(error instanceof LookupError) || error.status !== 403) {
           throw error;
         }
         this.logger.warn(
-          'The API may not list identity providers, so it cannot tell which one belongs to a tenant: a sign-in through any of a person’s directories counts. Run the realm setup again (a Helm upgrade, or a restart of the all-in-one image).',
+          'The API may not list identity providers, so it cannot tell which one belongs to a tenant: a person who uses several must sign in through each. Run the realm setup again (a Helm upgrade, or a restart of the all-in-one image).',
         );
         return null;
       }
     });
+  }
+
+  /** Everyone linked to an identity provider, uncached, a page at a time. */
+  async *linkedTo(provider: string): AsyncGenerator<string[]> {
+    const page = 500;
+    for (let first = 0; ; first += page) {
+      const found =
+        (await this.get<{ id: string }[]>(
+          `/users?idpAlias=${encodeURIComponent(provider)}&briefRepresentation=true&first=${first}&max=${page}`,
+        )) ?? [];
+      if (found.length) yield found.map((user) => user.id);
+      if (found.length < page) return;
+    }
   }
 
   /** When one of the person's sessions began, uncached; null once it ended. */
@@ -409,18 +425,8 @@ export class MembershipService {
 
 interface ProviderRepresentation {
   alias: string;
-  /** As Keycloak 26.8.1 answers: a provider can be linked to several. */
+  /** A provider can be linked to several organizations; none: left out. */
   organizationLinks?: { organizationId: string }[];
-  /** For versions that answer with a single organization instead. */
-  organizationId?: string;
-}
-
-function organizationsOf(provider: ProviderRepresentation): Set<string> {
-  const ids = (provider.organizationLinks ?? []).map(
-    (link) => link.organizationId,
-  );
-  if (provider.organizationId) ids.push(provider.organizationId);
-  return new Set(ids);
 }
 
 interface MemberRepresentation {

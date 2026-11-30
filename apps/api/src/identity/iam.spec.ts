@@ -729,7 +729,7 @@ describe('IdentityService', () => {
           id: 'tok',
         },
       ),
-    ).toBeNull();
+    ).toEqual({ refused: 'no-access' });
   });
 
   it('lets an operator in without a tenant, and nobody else (TEN §4.7)', async () => {

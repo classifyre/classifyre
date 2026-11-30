@@ -53,9 +53,7 @@
 {{- if and (not .Values.iam.appUrl) (empty .Values.ingress.host) -}}
 {{- fail "Set ingress.host (or iam.appUrl) to the URL people open Classifyre at: sign-in is always on and the identity server lives under it at <appUrl>/iam" -}}
 {{- end -}}
-{{- if not (regexMatch "^[1-9][0-9]*$" (toString .Values.iam.directorySignInMaxAgeHours)) -}}
-{{- fail "iam.directorySignInMaxAgeHours must be a whole number of hours from 1 to 2160" -}}
-{{- else if gt (int .Values.iam.directorySignInMaxAgeHours) 2160 -}}
+{{- if or (not (regexMatch "^[1-9][0-9]*$" (toString .Values.iam.directorySignInMaxAgeHours))) (gt (int .Values.iam.directorySignInMaxAgeHours) 2160) -}}
 {{- fail "iam.directorySignInMaxAgeHours must be a whole number of hours from 1 to 2160" -}}
 {{- end -}}
 {{- $validIamDbModes := list "shared" "external" -}}
