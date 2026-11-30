@@ -92,14 +92,11 @@ export class ConnectionRightsService {
     const parsed = parseActorRef(personRef);
     const workspaceId = this.actors.workspaceId();
     if (parsed.kind !== 'user' || !workspaceId) return false;
-    const found = await this.identity.principalFor(parsed.id, workspaceId, {
-      kind: 'sql',
-      id: 'rights-check',
-    });
-    if (!found) return false;
+    const found = await this.identity.accessOf(parsed.id, workspaceId);
+    if ('refused' in found) return false;
     if (found.capabilities.has('data.connection.manage')) return true;
     // Their groups and the groups above them, as for the signed-in person.
-    const groups = await this.identity.groupLineage(found.principal);
+    const groups = await this.identity.groupLineage(found);
     return this.holdsRole(`user:${parsed.id}`, groups);
   }
 

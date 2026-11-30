@@ -1,0 +1,232 @@
+---
+title: "Was steht in Ihren Salesforce-Fällen? Vier Prüfungen"
+description: "Angreifer durchsuchten gestohlene Salesforce-Daten nach AWS-Schlüsseln und Passwörtern. Vier Prüfungen für Ihr CRM, getestet in einer echten Salesforce-Organisation, mit einer Suche nach Schlüsseln in Falltexten."
+date: 2026-11-30T00:00:00.000Z
+tags:
+  - salesforce
+  - crm
+  - dynamic-masking
+  - secrets
+  - sql
+categories:
+  - Guides
+author: Classifyre Team
+image: /blog/assets/images/what-is-in-your-salesforce-cases.jpg
+keywords:
+  - Salesforce-Daten maskieren
+  - CRM-Datenzugriff steuern
+  - Geheimnisse in Support-Fällen
+  - Salesforce-Benutzer nur mit Lesezugriff
+  - SOSL-Suche nach AWS-Schlüsseln
+  - Datenmaskierung
+  - Classifyre
+alternates:
+  canonical: /de/blog/articles/what-is-in-your-salesforce-cases
+  languages:
+    en: /blog/articles/what-is-in-your-salesforce-cases/
+    de: /de/blog/articles/what-is-in-your-salesforce-cases/
+    x-default: /blog/articles/what-is-in-your-salesforce-cases/
+openGraph:
+  type: article
+  title: "Was steht in Ihren Salesforce-Fällen? Vier Prüfungen"
+  description: "Angreifer durchsuchten gestohlene Salesforce-Daten nach AWS-Schlüsseln und Passwörtern. Vier Prüfungen für Ihr CRM, getestet in einer echten Salesforce-Organisation, mit einer Suche nach Schlüsseln in Falltexten."
+  url: /de/blog/articles/what-is-in-your-salesforce-cases
+  siteName: Classifyre
+  publishedTime: 2026-11-30T00:00:00.000Z
+  modifiedTime: 2026-11-30T00:00:00.000Z
+  authors:
+    - Classifyre Team
+  section: Guides
+  images:
+    - /blog/assets/images/what-is-in-your-salesforce-cases.jpg
+twitter:
+  card: summary_large_image
+  title: "Was steht in Ihren Salesforce-Fällen? Vier Prüfungen"
+  description: "Angreifer durchsuchten gestohlene Salesforce-Daten nach AWS-Schlüsseln und Passwörtern. Vier Prüfungen für Ihr CRM, getestet in einer echten Salesforce-Organisation, mit einer Suche nach Schlüsseln in Falltexten."
+  images:
+    - /blog/assets/images/what-is-in-your-salesforce-cases.jpg
+---
+
+<ArticleHero
+  image="/blog/assets/images/what-is-in-your-salesforce-cases.jpg"
+  eyebrow="Anleitung"
+  title="Was steht in Ihren Salesforce-Fällen? Vier Prüfungen"
+  description="2025 durchsuchten Angreifer gestohlene Salesforce-Daten nach Schlüsseln und Passwörtern. Hier sind vier Prüfungen für Ihr CRM – und so nutzen Sie die Daten trotzdem weiter."
+/>
+
+<ArticleJsonLd
+  headline="Was steht in Ihren Salesforce-Fällen? Vier Prüfungen"
+  description="Angreifer durchsuchten gestohlene Salesforce-Daten nach AWS-Schlüsseln und Passwörtern. Vier Prüfungen für Ihr CRM, getestet in einer echten Salesforce-Organisation, mit einer Suche nach Schlüsseln in Falltexten."
+  path="/de/blog/articles/what-is-in-your-salesforce-cases"
+  datePublished="2026-11-30T00:00:00.000Z"
+  dateModified="2026-11-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  about={["Salesforce-Daten maskieren", "CRM-Datenzugriff steuern", "Geheimnisse in Support-Fällen", "Salesforce-Benutzer nur mit Lesezugriff"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Was steht in Ihren Salesforce-Fällen? Vier Prüfungen"
+  path="/de/blog/articles/what-is-in-your-salesforce-cases/"
+  tags={["salesforce", "crm", "dynamic-masking", "secrets", "sql"]}
+  backHref="/de/blog/articles"
+  backLabel="Alle Artikel"
+  locale="de"
+/>
+
+Im August 2025 kopierten Angreifer mit gestohlenen Zugriffstokens einer verbundenen
+App Daten aus den Salesforce-Organisationen vieler Unternehmen. Laut [Google Threat Intelligence](https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift) durchsuchten
+sie die Daten danach nach AWS-Schlüsseln, Passwörtern und Snowflake-Tokens. Die Ursache
+war demnach **keine** Schwachstelle der Salesforce-Kernplattform.
+
+[Cloudflare](https://blog.cloudflare.com/response-to-salesloft-drift-incident/), eines der betroffenen Unternehmen, durchsuchte die gestohlenen Daten und fand
+**104 eigene API-Tokens**. Es ersetzte alle und stellte damit keine verdächtigen
+Aktivitäten fest. Cloudflare weist auch darauf hin, dass Kunden Schlüssel und Protokolle
+in Support-Fälle kopieren können.
+
+Hier sind vier Prüfungen für Ihre eigene Organisation. Wir haben sie in einer echten
+Salesforce-Organisation ausgeführt, mit Demo-Daten unseres Demo-Unternehmens
+**Quillmere Payroll**.
+
+## 1. In Falltexten nach Schlüsseln suchen
+
+Naheliegend wäre, nach der Beschreibung des Falls zu filtern. Das lehnt Salesforce ab:
+
+```sql
+SELECT COUNT() FROM Case WHERE Description LIKE '%AKIA%'
+-- field 'Description' can not be filtered in a query
+```
+
+Mit der Salesforce-Suchsprache **SOSL** lässt sich dieses Feld durchsuchen. Viele
+AWS-Zugriffsschlüssel beginnen mit `AKIA`:
+
+```sql
+FIND {AKIA*} IN ALL FIELDS RETURNING Case(Id, CaseNumber, Subject)
+```
+
+In unserer Organisation fand diese Suche beide Fälle mit einem Schlüssel. Sie zeigt nur,
+was Ihr Benutzer sehen darf, begrenzt die Zahl der Treffer und findet nur diese Art von
+Schlüssel. **Ein leeres Ergebnis heißt nicht, dass keine Schlüssel vorhanden sind.**
+Suchen Sie auch nach anderen Arten. Wenn Sie einen echten Schlüssel finden, **ersetzen Sie ihn**.
+Den Text zu löschen reicht nicht, denn jemand könnte den Schlüssel schon kopiert haben.
+
+Classifyre durchsucht ganze Objekte nach vielen Arten personenbezogener Daten und
+Geheimnisse. In unseren 218 Fällen fand es beide AWS-Schlüssel und einige
+US-Sozialversicherungsnummern. Eine Analystin sieht, was gefunden wurde, aber nicht die
+Werte:
+
+![Kritische Funde in Salesforce-Fällen, darunter AWS-Schlüssel, US-Sozialversicherungsnummern und Codes für Bankwechsel; für die Analystin ist jeder Wert verborgen](/blog/assets/images/salesforce-cases-findings-values-hidden.webp)
+
+## 2. Den Zugang jeder App prüfen
+
+Bei dieser Art der Anmeldung erreicht eine App alles, was ihr Salesforce-Benutzer
+erreicht. **Das gilt auch für unsere.** Bei unserer eigenen Einrichtung ging das zweimal
+schief:
+
+| Testbenutzer | Einrichtung | Ergebnis |
+| --- | --- | --- |
+| 1 | Profil System Administrator | Konnte Datensätze ändern |
+| 2 | Profil Standard User und ein Berechtigungssatz nur zum Lesen | **Konnte trotzdem Datensätze ändern** |
+| 3 | Profil Minimum Access und Lesezugriff auf fünf Objekte | Nur Lesezugriff |
+
+Berechtigungssätze **fügen Rechte nur hinzu**. Rechte aus dem Profil können sie nicht
+entziehen. So prüfen Sie einen Zugang: Melden Sie sich als App an und rufen Sie
+`/services/data/<version>/sobjects/Case/describe` auf. Bei einem Benutzer, der nur lesen
+darf, sollten `createable`, `updateable` und `deletable` jeweils `false` sein. Prüfen Sie
+jedes Objekt, das die App nutzt. Die einzelnen Schritte stehen in der
+[Salesforce-Anleitung (auf Englisch)](https://docs.classifyre.com/sources/salesforce/).
+
+## 3. Detektoren für eigene Codes anlegen
+
+Kunden von Quillmere nutzen **Codes für Bankwechsel**, zum Beispiel `BCA-7XNE-UNMD`. Wer
+den Code eines Kunden hat, kann beantragen, dessen Gehaltszahlungen auf ein anderes
+Bankkonto umzustellen. Eingebaute Detektoren kennen diese Codes nicht, deshalb hat
+Quillmere ein eigenes Muster angelegt.
+
+**Einen Code zu finden, schützt ihn noch nicht.** Ohne Sensibilitätsstufe am Detektor
+konnte die Analystin alle 60 Codes lesen. Nachdem der Data Owner die Stufe auf
+*Sensibel* gesetzt hatte, waren alle 60 maskiert, **ohne neuen Scan**:
+
+![Dieselbe Abfrage derselben Analystin: lesbare Codes für Bankwechsel vor der Einstufung des Detektors als Sensibel, danach in jeder Zeile vier Sternchen](/blog/assets/images/salesforce-codes-before-and-after.webp)
+
+Der Data Owner kann diese Stufe erhöhen. Um sie zu senken, braucht man jedoch
+unmaskierten Zugriff auf den gesamten Workspace. Danach hat die Data Stewardin den
+Zugriff auf die Spalte **beschränkt**. Jetzt sehen nur noch Owner und Data Stewards die
+Codes, nicht einmal der Mandanten-Admin. Das ist wichtig: Werden die Funde eines
+Detektors als erledigt markiert, kann die davon abgeleitete Stufe wegfallen. Die
+Einstellung eines Data Stewards bleibt bestehen. Wie die Stufen funktionieren, erklärt
+die [Anleitung für eigene Detektoren (auf
+Englisch)](https://docs.classifyre.com/detectors/custom-detectors/).
+
+## 4. Auch die Kopien schützen
+
+Ein Salesforce-Fall kann auch E-Mail-Adresse und Telefonnummern des Kontakts anzeigen,
+in `ContactEmail`, `ContactPhone` und `ContactMobile`. **Wer nur Kontakte schützt,
+übersieht diese Kopien.**
+
+Auch die Erkennung muss ein Mensch prüfen. Unsere hat Nachnamen übersehen und einige
+Bankleitzahlen aus den USA für australische Steuernummern gehalten. Deshalb hat die Data
+Stewardin Bankdaten und Nachnamen selbst eingestuft.
+
+## Die Daten bleiben nutzbar
+
+Quillmere muss trotzdem wissen, **welche Verlängerungen gefährdet sind**. Eine einzige
+Abfrage verknüpft aktuelle Verkaufschancen und Fälle aus Salesforce mit Nutzungsdaten in
+PostgreSQL und Rechnungen in Iceberg. Sie findet 12 Verlängerungen im Wert von 659.000.
+Die Analystin kann die Fälle zählen, aber den Text darin nicht lesen:
+
+![Zwölf gefährdete Verlängerungen mit offenen Fällen, überfälligen Rechnungen und dem Rückgang der Nutzung](/blog/assets/images/salesforce-renewals-at-risk-results.webp)
+
+Führen zwei Personen **dasselbe SQL** aus, können sie unterschiedliche Ergebnisse
+erhalten. Die Analystin sieht alle Regionen mit maskierten Daten. Der Vertriebler für die
+Region West sieht nur Kontakte aus dieser Region, aber mit ihren echten Daten:
+
+![Dieselbe Abfrage von zwei Personen: zehn maskierte Kontakte aus vier Regionen, darunter vier Kontakte aus der Region West im Klartext](/blog/assets/images/salesforce-same-query-masked-and-clear.webp)
+
+Sucht die Analystin nach einer E-Mail-Adresse, die sie schon kennt, findet sie nichts.
+Der Filter sieht nur maskierte Werte und wird nie an Salesforce gesendet. Ein Hash
+verbirgt die Adresse, Tabellen lassen sich damit aber weiterhin verknüpfen. Das ist
+Pseudonymisierung, **keine Anonymisierung**.
+
+Dieselben Regeln gelten für die SQL-Verbindung, die BI-Tools nutzen, und für einen
+KI-Agenten mit dem Zugriff dieser Person. **Jeder Lesezugriff auf eine Tabelle per SQL
+wird protokolliert**, auch wer sie wie gelesen hat:
+
+![Aktivität einer Tabelle: Dieselbe Analystin liest sie über einen KI-Agenten, eine SQL-Verbindung und die Web-App](/blog/assets/images/salesforce-read-record-three-ways.webp)
+
+## Was das nicht abdeckt
+
+Die Regeln von Classifyre gelten für Daten, die **über Classifyre** gelesen werden. Sie
+ändern nicht, was Personen in Salesforce sehen. Sie können auch keine App stoppen, die
+direkt auf Salesforce zugreift. **Den Datendiebstahl von 2025 hätten sie deshalb nicht
+verhindert.** Vergeben Sie in Salesforce nur die nötigen Rechte, ersetzen Sie gefundene
+Schlüssel und entfernen Sie direkte Zugriffe, die niemand mehr braucht. Live-Abfragen
+verbrauchen API-Aufrufe aus dem Kontingent Ihrer Salesforce-Organisation.
+
+Classifyre lässt sich auch mit HubSpot, Dynamics 365 und Attio verbinden. Es ist Open
+Source, und Sie betreiben es selbst. Mehr dazu: [Salesforce-Daten
+maskieren](/de/salesforce-daten-maskieren/) und [CRM-Datenzugriff
+steuern](/de/crm-datenzugriff-steuern/).
+
+<Button asChild size="lg">
+  <a href="/de/get">Classifyre holen</a>
+</Button>
+
+*Geprüft am 30. November 2026. Die Screenshots zeigen die laufende App. Einige sind
+zugeschnitten oder zusammengesetzt. Salesforce, HubSpot, Dynamics 365 und Attio sind
+Marken ihrer jeweiligen Inhaber, die nicht mit Classifyre verbunden sind.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/de/blog/articles/what-is-in-your-salesforce-cases"
+  heading="Mehr aus dem Blog"
+  locale="de"
+/>

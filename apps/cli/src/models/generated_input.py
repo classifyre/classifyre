@@ -1309,7 +1309,7 @@ class GoogleCloudStorageOptional(BaseModel):
 
 class PostgreSQLSSLMode(StrEnum):
     """
-    SSL mode for PostgreSQL connection
+    How the connection is encrypted and the server checked. require only encrypts, unless a CA certificate is set (then it checks like verify-ca). verify-ca checks that the CA certificate signed the server's certificate. verify-full also checks the host name, and is the mode that protects against someone posing as the database.
     """
 
     disable = 'disable'
@@ -1334,6 +1334,10 @@ class PostgreSQLMasked(BaseModel):
     )
     username: str = Field(..., description='Database username')
     password: str = Field(..., description='Database password')
+    ssl_ca: str | None = Field(
+        None,
+        description="CA certificate (PEM) that signed the server's certificate, for a private certificate authority such as the one CloudNativePG creates. Paste the whole block (-----BEGIN CERTIFICATE----- ... -----END CERTIFICATE-----). Used when ssl_mode is require, verify-ca or verify-full; the other modes do not check the server. verify-ca needs it. Without it, verify-full trusts public certificate authorities.",
+    )
 
 
 class PostgreSQLOptionalConnection(BaseModel):

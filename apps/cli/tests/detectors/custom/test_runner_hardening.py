@@ -72,6 +72,7 @@ def test_gliner2_long_text_uses_chunked_extract() -> None:
     runner.run("x" * (_LONG_TEXT_CHAR_THRESHOLD + 1))
 
     mock_model.extract_entities_long.assert_called_once()
+    assert mock_model.extract_entities_long.call_args.kwargs["batch_size"] == 2
     mock_model.extract_entities.assert_not_called()
 
 

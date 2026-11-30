@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { DetectorColumnClassification } from './DetectorColumnClassification';
+import {
+    DetectorColumnClassificationFromJSON,
+    DetectorColumnClassificationFromJSONTyped,
+    DetectorColumnClassificationToJSON,
+    DetectorColumnClassificationToJSONTyped,
+} from './DetectorColumnClassification';
+
 /**
  * 
  * @export
@@ -50,12 +58,20 @@ export interface CreateCustomDetectorDto {
      */
     aiProviderConfigId?: string;
     /**
+     * What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. Only REGEX, GLINER2 and CODE_DETECTOR. Lowering or clearing it needs data.unmask on the workspace.
+     * @type {DetectorColumnClassification}
+     * @memberof CreateCustomDetectorDto
+     */
+    columnClassification?: DetectorColumnClassification | null;
+    /**
      * Pipeline schema defining the detector behaviour (type: GLINER2 | REGEX | LLM | DECISION | TEXT_CLASSIFICATION | IMAGE_CLASSIFICATION | OBJECT_DETECTION | TAG | CODE_DETECTOR). DECISION asks a decision model (Decisions API / System One, reached through LiteLLM) typed questions and carries its own write-only secrets.api_key. TAG is a placeholder that runs nothing: it exists so a CUSTOM connector notebook can assert a fact it already knows with Asset(tags={"<key>": "<value>"}), and it is not selectable on a source.
      * @type {object}
      * @memberof CreateCustomDetectorDto
      */
     pipelineSchema: object;
 }
+
+
 
 /**
  * Check if a given object implements the CreateCustomDetectorDto interface.
@@ -81,6 +97,7 @@ export function CreateCustomDetectorDtoFromJSONTyped(json: any, ignoreDiscrimina
         'description': json['description'] == null ? undefined : json['description'],
         'isActive': json['isActive'] == null ? undefined : json['isActive'],
         'aiProviderConfigId': json['aiProviderConfigId'] == null ? undefined : json['aiProviderConfigId'],
+        'columnClassification': json['columnClassification'] == null ? undefined : DetectorColumnClassificationFromJSON(json['columnClassification']),
         'pipelineSchema': json['pipelineSchema'],
     };
 }
@@ -101,6 +118,7 @@ export function CreateCustomDetectorDtoToJSONTyped(value?: CreateCustomDetectorD
         'description': value['description'],
         'isActive': value['isActive'],
         'aiProviderConfigId': value['aiProviderConfigId'],
+        'columnClassification': DetectorColumnClassificationToJSON(value['columnClassification']),
         'pipelineSchema': value['pipelineSchema'],
     };
 }

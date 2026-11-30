@@ -2,12 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import de from "@/i18n/de.json";
 import en from "@/i18n/en.json";
 import { escapeHtml } from "@/lib/iam/html";
+import { isRefusedReason, type RefusedReason } from "@/lib/iam/refused-reasons";
 import { ID_COOKIE } from "@/lib/iam/session";
 
 /**
  * Shown to someone who signed in but belongs to no tenant (API code
  * NO_TENANT), to several (CHOOSE_TENANT), or to one that is suspended,
- * deleted or whose organization was replaced (TENANT_*). Texts in i18n
+ * deleted or whose organization was replaced (TENANT_*), or who last signed
+ * in through their company directory too long ago
+ * (DIRECTORY_SIGN_IN_REQUIRED). Texts in i18n
  * (`noTenantPage`). Renewing their session changes
  * nothing, so instead of an error the page says what is wrong and who can fix
  * it. A plain page outside the app: the app itself would only meet the same
@@ -20,17 +23,20 @@ const REASONS = {
   TENANT_SUSPENDED: ["suspendedTitle", "suspended", "suspendedFix"],
   TENANT_DELETED: ["deletedTitle", "deleted", "deletedFix"],
   TENANT_REPLACED: ["replacedTitle", "replaced", "replacedFix"],
+  DIRECTORY_SIGN_IN_REQUIRED: ["directoryTitle", "directory", "directoryFix"],
   NO_TENANT: ["title", "noTenant", "noTenantFix"],
-} as const satisfies Record<string, readonly (keyof typeof en.noTenantPage)[]>;
+} as const satisfies Record<RefusedReason, readonly (keyof typeof en.noTenantPage)[]>;
 
 export function GET(request: NextRequest) {
   const t = request.headers.get("accept-language")?.toLowerCase().startsWith("de")
     ? TEXT.de
     : TEXT.en;
   const reason = request.nextUrl.searchParams.get("reason");
-  const keys =
-    reason && reason in REASONS ? REASONS[reason as keyof typeof REASONS] : REASONS.NO_TENANT;
+  const keys = isRefusedReason(reason) ? REASONS[reason] : REASONS.NO_TENANT;
   const [title = "", text = "", fix = ""] = keys.map((key) => t[key]);
+  // Only a new session counts as a new sign-in, and "try again" would go on
+  // with the old one.
+  const newSession = reason === "DIRECTORY_SIGN_IN_REQUIRED";
   const who = signedInName(request.cookies.get(ID_COOKIE)?.value);
 
   const html = `<!doctype html>
@@ -50,7 +56,7 @@ export function GET(request: NextRequest) {
   .actions { display: flex; gap: .75rem; margin-top: 1.5rem; flex-wrap: wrap; }
   a, button { padding: .5rem 1rem; border: 2px solid var(--button); border-radius: 4px; color: var(--fg); background: none; font: inherit; text-decoration: none; cursor: pointer; }
   form { margin: 0; }
-  a.primary { background: var(--button); color: var(--button-fg); }
+  .primary { background: var(--button); color: var(--button-fg); }
 </style>
 </head>
 <body>
@@ -60,8 +66,8 @@ export function GET(request: NextRequest) {
   <p>${escapeHtml(fix)}</p>
   ${who ? `<p class="muted">${escapeHtml(t.signedInAs)} ${escapeHtml(who)}</p>` : ""}
   <div class="actions">
-    <a class="primary" href="/auth/login/?returnTo=%2F">${escapeHtml(t.retry)}</a>
-    <form method="post" action="/auth/logout/"><button type="submit">${escapeHtml(t.signOut)}</button></form>
+    ${newSession ? "" : `<a class="primary" href="/auth/login/?returnTo=%2F">${escapeHtml(t.retry)}</a>`}
+    <form method="post" action="/auth/logout/"><button type="submit"${newSession ? ' class="primary"' : ""}>${escapeHtml(t.signOut)}</button></form>
   </div>
 </main>
 </body>

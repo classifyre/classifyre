@@ -72,6 +72,7 @@ import { readProxyHeader } from './proxy-protocol';
 import {
   SignInLockout,
   type SignInCandidate,
+  accessRefusalMessage,
   challengeVerifier,
   decoyVerifier,
   refusalMessage,
@@ -90,6 +91,8 @@ const STARTUP_SETTINGS = new Set([
 ]);
 
 const SWEEP_MS = 30_000;
+/** Longest a session stays open without a check of its person that worked. */
+const UNCHECKED_MS = 2 * 60_000;
 const SIGN_IN_MS = 20_000;
 /** How long a sign-in waits for sessions still starting (within SIGN_IN_MS). */
 const SESSION_START_WAIT_MS = 10_000;
@@ -138,6 +141,9 @@ interface Live {
   ns: NamespaceContext;
   socket: Socket;
   session: PgSession;
+  /** The person's groups at sign-in: its catalog and cursors come from them. */
+  groupIds: ReadonlySet<string>;
+  /** `at`: when the person's access was last checked. */
   principal: { value: Principal; capabilities: Set<Capability>; at: number };
 }
 
@@ -872,11 +878,8 @@ export class SqlGatewayService implements OnModuleInit, OnApplicationShutdown {
       kind: 'sql',
       id: row.id,
     });
-    if (!principal) {
-      throw new Refusal(
-        '28000',
-        'The person this SQL connection belongs to no longer has access to this workspace.',
-      );
+    if ('refused' in principal) {
+      throw new Refusal('28000', accessRefusalMessage(principal.refused));
     }
     if (
       !(await this.inWorkspace(ns, () => this.connections.stillAllowed(row)))
@@ -948,6 +951,7 @@ export class SqlGatewayService implements OnModuleInit, OnApplicationShutdown {
       ns,
       socket,
       session,
+      groupIds: principal.principal.groupIds,
       principal: principalState,
     } satisfies Live);
     pg.onDisconnect(() => {
@@ -1111,11 +1115,9 @@ export class SqlGatewayService implements OnModuleInit, OnApplicationShutdown {
       kind: 'sql',
       id: entry.connectionId,
     });
-    if (!next)
-      throw new DataError(
-        '28000',
-        'The person this SQL connection belongs to no longer has access.',
-      );
+    if ('refused' in next) {
+      throw new DataError('28000', accessRefusalMessage(next.refused));
+    }
     entry.principal = {
       value: next.principal,
       capabilities: next.capabilities,
@@ -1215,19 +1217,56 @@ export class SqlGatewayService implements OnModuleInit, OnApplicationShutdown {
     if (matches) entry!.session.cancel();
   }
 
-  /** Every 30 s: sessions of revoked or expired connections end. */
+  /**
+   * Every 30 s: sessions end whose connection was revoked or has expired, or
+   * whose person has no access or fewer groups than at sign-in. New queries
+   * are refused anyway, but an open session could still list the tables and
+   * FETCH rows its cursors loaded earlier.
+   */
   private async sweep(): Promise<void> {
-    for (const entry of [...this.live.values()]) {
-      const row = await this.inWorkspace(entry.ns, () =>
-        this.connections.current(entry.connectionId),
-      ).catch(() => undefined);
-      if (row === null) {
-        await this.end(
-          entry,
-          '57P01',
-          'This SQL connection was revoked or has expired.',
-        );
+    await Promise.all(
+      [...this.live.values()].map((entry) => this.recheck(entry)),
+    );
+  }
+
+  private async recheck(entry: Live): Promise<void> {
+    const row = await this.inWorkspace(entry.ns, () =>
+      this.connections.current(entry.connectionId),
+    ).catch(() => undefined);
+    if (row === null) {
+      await this.end(
+        entry,
+        '57P01',
+        'This SQL connection was revoked or has expired.',
+      );
+      return;
+    }
+    const ended = await this.accessEnded(entry);
+    if (ended) await this.end(entry, '57P01', ended);
+  }
+
+  /** Why the session must end, or null while its person's access holds. */
+  private async accessEnded(entry: Live): Promise<string | null> {
+    try {
+      const now = await this.identity.accessOf(
+        entry.principal.value.sub,
+        entry.ns.namespaceId,
+      );
+      if ('refused' in now) return accessRefusalMessage(now.refused);
+      if ([...entry.groupIds].some((id) => !now.groupIds.has(id))) {
+        return 'The groups of the person this SQL connection belongs to changed. Connect again.';
       }
+      entry.principal.at = Date.now();
+      return null;
+    } catch (error) {
+      this.logger.warn(
+        `sql ${entry.pid}: access could not be checked: ${String(error)}`,
+      );
+      // The identity server's last answers already count for 15 minutes
+      // (MembershipService); a session must not outlast them for long.
+      return Date.now() - entry.principal.at >= UNCHECKED_MS
+        ? 'Access to this SQL connection cannot be checked right now. Connect again later.'
+        : null;
     }
   }
 

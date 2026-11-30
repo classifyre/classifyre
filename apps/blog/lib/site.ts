@@ -53,6 +53,12 @@ export const docs = {
   cases: "https://docs.classifyre.com/investigations/cases/",
   inquiry: "https://docs.classifyre.com/investigations/inquiry/",
   detectors: "https://docs.classifyre.com/detectors/",
+  columnSensitivity:
+    "https://docs.classifyre.com/detectors/custom-detectors/#column-sensitivity",
+  salesforce: "https://docs.classifyre.com/sources/salesforce/",
+  hubspot: "https://docs.classifyre.com/sources/hubspot/",
+  dynamics365: "https://docs.classifyre.com/sources/dynamics-365/",
+  attio: "https://docs.classifyre.com/sources/attio/",
   customDetectors: "https://docs.classifyre.com/detectors/custom-detectors/",
   preBuiltDetectors: "https://docs.classifyre.com/detectors/pre-built/",
   sources: "https://docs.classifyre.com/sources/",

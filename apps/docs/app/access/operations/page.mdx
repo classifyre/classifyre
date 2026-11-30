@@ -95,8 +95,9 @@ whose members are tenant admins.
 **Tenants, their people and groups are managed in the identity server**: by
 an operator in its console, or by the company directory connected to it (see
 [below](#connecting-a-company-directory)). Classifyre only reads them: its
-service account in the `classifyre` realm has `view-users` and
-`view-organizations`, nothing that changes anything. In Classifyre, tenant
+service account in the `classifyre` realm has `view-users`,
+`view-organizations` and `view-identity-providers` (which provider belongs to
+which tenant; secrets stay hidden), nothing that changes anything. In Classifyre, tenant
 admins decide what groups may do (grants, on the Tenant access page), and
 operators see tenants on the **Platform** page (`/platform`, see
 [below](#the-platform-page)). A tenant admin of one tenant never sees another
@@ -129,7 +130,9 @@ are not in the identity server at all. They live in Classifyre.
 Classifyre has no callbacks from the identity server. It reads it, keeps
 answers for a minute, and checks every signed-in request against them. So
 every change below counts **within a minute**, and nothing in Classifyre
-needs to be told.
+needs to be told. That is for changes **in the identity server**. Changes in a
+company directory connected to it can take longer: see
+[When someone leaves the directory](#when-someone-leaves-the-directory).
 
 | In the identity server                     | In Classifyre                                                                                                                                       |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -137,7 +140,7 @@ needs to be told.
 | A group is **moved** under another parent  | Its people, and the workspaces it owns, now count as under the new parent and no longer under the old one: they gain and lose those grants. |
 | A group is **deleted**                     | Its grants show as **Removed group** and give nobody anything until a tenant admin removes them. Workspaces it owned stay, but grants on its parents' workspaces no longer reach them; tenant-wide grants and grants on the workspace itself still do. |
 | A person is **removed from a group**       | They lose that group's access, and so do their MCP agents.                                                                                          |
-| A person is **disabled** or **deleted**    | They and every MCP token they made are refused. See [Off-boarding](#off-boarding-someone-urgently).                                                 |
+| A person is **disabled** or **deleted**    | They, their SQL connections and every MCP token they made are refused. See [Off-boarding](#off-boarding-someone-urgently).                                                 |
 | A person is in **no organization**         | They see _Not in a tenant yet_ after signing in.                                                                                                    |
 | A person is in **several organizations**   | They choose one at sign-in and switch under **Switch tenant**; they work in one at a time.                                                         |
 | An organization's `admins` group is missing or renamed | The tenant shows a warning on the Platform page. Existing grants keep working; a new `admins` group gets Tenant admin only if the tenant never had it. |
@@ -161,22 +164,218 @@ Instead of managing accounts by hand, connect the identity server to your
 company's directory (Entra ID, Okta, any OIDC or SAML provider; LDAP is set up
 under **User federation** by the identity server's own administrator):
 
-- Add it under **Identity providers** in the `classifyre` realm and link it to
-  the tenant's organization, so people of that company land in the right
-  tenant.
-- Map the directory's groups to **organization groups** with group mappers,
-  and set their **sync mode to Force**. With the default, someone removed from
-  a group in the directory keeps the matching group in the identity server for
-  as long as the account exists.
-- Turn on **Trust email** and automatic account linking only for your own
-  company's directory, never for one you do not control: a forged email address
-  would otherwise take over an account.
-- Entra ID sends group ids, not names, and leaves groups out of the token when a
-  person is in more than about 200. Send only the groups assigned to the
-  application, or use app roles, and keep a list of which id is which group.
+1. **Add it** under **Identity providers** in the `classifyre` realm.
+2. **Link it to the tenant**: **Organizations → the tenant → Identity
+   providers → Link identity provider**, so people of that company land in the
+   right tenant. Do this before mapping groups: the mapper only offers groups
+   of organizations the provider is linked to.
+3. **Make the groups** in the tenant: **Organizations → the tenant → Groups**.
+4. **Map each directory group** to one of them, as below.
 
-Changes in the directory reach Classifyre when the person signs in next, and
-group changes within a minute after that.
+Turn on **Trust email** and automatic account linking only for your own
+company's directory, never for one you do not control: a forged email address
+would otherwise take over an account.
+
+### Example: map OpenID Connect groups
+
+This example maps the directory group `/finance` to the tenant's group
+`/finance`. The directory must send the person's groups in a claim, here
+`groups`. Look at the exact value it sends. Entra ID sends group ids, not
+names, and leaves groups out of the token when a person is in more than about
+200. Send only the groups assigned to the application, or use app roles, and
+keep a list of which id is which group.
+
+**In the console**, open the provider's **Mappers → Add mapper**:
+
+| Field                  | Value                                                                                                                                                                       |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sync mode override** | **Force**. With the default, someone removed from the group in the directory keeps it here for as long as the account exists.                                               |
+| **Mapper type**        | **Advanced Claim to Group**                                                                                                                                                 |
+| **Claims**             | Key `groups`, value `/finance`                                                                                                                                              |
+| **Group**              | **Select Organization Group**, then the tenant, then the group. Not **Select group**: that picks one of the realm's own groups, which belong to no tenant and are ignored. |
+
+The **Group** field must show the tenant's name in front: `default: /finance`.
+The console then stores the two settings that the API needs you to set
+yourself.
+
+**With the API**, the mapper needs `groupType` and `orgId` next to the group's
+path. Without them the mapper is accepted and people can sign in, but **they
+get no groups**. This is the whole setup, with the identity server's own tool.
+Open a shell where it runs. On Kubernetes:
+
+```bash
+kubectl -n classifyre exec -it deploy/classifyre-iam -c iam -- bash
+```
+
+In the all-in-one image (a container named `classifyre`):
+
+```bash
+docker exec -it classifyre bash
+```
+
+Sign in there and find the tenant's organization id. It asks for
+[the password](#the-identity-servers-own-console) of `admin`. In the all-in-one
+image, use `http://127.0.0.1:8180/iam` as the server and `CLASSIFYRE_ADMIN_USER`
+(`classifyre` by default) as the user:
+
+```bash
+export HOME=/tmp
+kc=/opt/keycloak/bin/kcadm.sh
+$kc config credentials --server http://localhost:8080/iam --realm master --user admin
+$kc get organizations -r classifyre --fields id,alias --format csv
+```
+
+Then put in your values and create the provider, its link to the tenant, the
+group and its mapper. The directory must allow
+`<appUrl>/iam/realms/classifyre/broker/company/endpoint` as a redirect URI.
+
+```bash
+ORG='<organization id from above>'
+ISSUER='https://login.example.com/realms/company'
+CLIENT_ID='classifyre'
+read -rsp 'Client secret: ' CLIENT_SECRET; echo
+
+$kc create identity-provider/instances -r classifyre -f - <<EOF
+{
+  "alias": "company",
+  "displayName": "Company sign-in",
+  "providerId": "oidc",
+  "enabled": true,
+  "trustEmail": true,
+  "config": {
+    "issuer": "$ISSUER",
+    "authorizationUrl": "$ISSUER/protocol/openid-connect/auth",
+    "tokenUrl": "$ISSUER/protocol/openid-connect/token",
+    "userInfoUrl": "$ISSUER/protocol/openid-connect/userinfo",
+    "jwksUrl": "$ISSUER/protocol/openid-connect/certs",
+    "useJwksUrl": "true",
+    "validateSignature": "true",
+    "clientId": "$CLIENT_ID",
+    "clientSecret": "$CLIENT_SECRET",
+    "clientAuthMethod": "client_secret_post",
+    "defaultScope": "openid profile email",
+    "syncMode": "FORCE"
+  }
+}
+EOF
+$kc create "organizations/$ORG/identity-providers" -r classifyre -b '"company"'
+$kc create "organizations/$ORG/groups" -r classifyre -s name=finance
+
+$kc create identity-provider/instances/company/mappers -r classifyre -f - <<EOF
+{
+  "name": "finance",
+  "identityProviderAlias": "company",
+  "identityProviderMapper": "oidc-advanced-group-idp-mapper",
+  "config": {
+    "syncMode": "FORCE",
+    "claims": "[{\"key\":\"groups\",\"value\":\"/finance\"}]",
+    "are.claim.values.regex": "false",
+    "group": "/finance",
+    "groupType": "ORGANIZATION",
+    "orgId": "$ORG"
+  }
+}
+EOF
+```
+
+The addresses are those of a Keycloak directory; others list theirs at
+`<issuer>/.well-known/openid-configuration`. If the group exists already, leave
+out the line that creates it. For a group inside another, `group` is its whole
+path, such as `/finance/accounts-payable`.
+
+### Check the result
+
+1. Have someone in the directory group sign in to Classifyre through the
+   directory.
+2. Open **Organizations → the tenant → Groups → the group → Members**. The
+   person must be listed. Their access follows within a minute, once the group
+   has a [grant](/access/organizing/).
+
+If they signed in but are not listed:
+
+- Check the mapper: **Group** must show the tenant in front (API: `groupType`
+  is `ORGANIZATION` and `orgId` is this tenant's id).
+- Look for this line in the identity server's log. It means the mapper looked
+  for the group in the wrong place:
+
+  ```bash
+  # Kubernetes
+  kubectl -n classifyre logs deploy/classifyre-iam | grep 'Unable to find group by path'
+  # all-in-one image
+  docker logs classifyre 2>&1 | grep 'Unable to find group by path'
+  ```
+
+  Some Keycloak versions log the same line for a correct mapper
+  ([issue 52193](https://github.com/keycloak/keycloak/issues/52193)), so keep
+  it up to date. The example above was tested with the chart's 26.8.1.
+
+- No such line: the claim did not match. Compare its name and value with what
+  the directory sends, the leading `/` included.
+
+### When someone leaves the directory
+
+A directory does not tell the identity server about changes. They arrive **when
+the person signs in through it next**, and someone who has left has no reason
+to. So Classifyre limits how long people from a directory keep access after
+their last sign-in through it: **30 days** by default.
+
+| Removed from a group, disabled or deleted | SQL connections, MCP tokens and the app                                                                                                                                                        |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **In the directory**                      | Stop **no later than 30 days** after the person's last sign-in through it, without another sign-in. If they do sign in again after losing a group, they lose that group's access within a minute. |
+| **In the identity server**                | Stop within a minute (for a removed group, the access it gave). Use this when it is urgent: see [Off-boarding](#off-boarding-someone-urgently).                                                |
+
+**Pages and SQL connections that are already open** close within two minutes
+after that. Until then, an open page can still get live updates, and an open
+SQL connection can still list its tables and read rows a cursor has already
+loaded, but not run new queries. Open SQL connections also close when their
+person loses a group, and tools connect again with the access that is left.
+
+If the identity server cannot be reached, its last answers count for up to 15
+minutes (see [Backups and upgrades](#backups-and-upgrades)). Open pages and SQL
+connections then close within two minutes too.
+
+After the limit, SQL clients and MCP agents are told that the person must sign
+in again, and the app shows **Sign in through your company again**. Once they
+sign out and sign in through the directory, the same connections and tokens
+work again, with the groups the directory sends now.
+
+**Set the limit** with `iam.directorySignInMaxAgeHours` (Helm) or
+`IAM_DIRECTORY_SIGN_IN_MAX_AGE_HOURS` (the all-in-one image): whole hours, from
+1 to 2160 (90 days). A shorter one closes the gap sooner; a longer one asks
+people less often. It cannot be turned off.
+
+- **Dashboards need their owner to sign in.** A SQL connection or MCP token of
+  someone from the directory pauses when they have not signed in through it for
+  the whole limit, holidays included.
+- **Only a new sign-in through the directory counts.** Using the app, renewing
+  a session and signing in with a local password do not. Neither does signing
+  in again without signing out first.
+- **The tenant's own directory decides.** If someone uses several, only those
+  linked to the tenant's organization count, and one recent sign-in through any
+  of them is enough. One company's directory cannot keep someone in another
+  company's tenant.
+- **If none of theirs is linked to the tenant, they need all of them.**
+  Classifyre then cannot tell which one speaks for your company, so someone who
+  uses two must sign in through each within the limit. Link your directory to
+  the tenant to avoid this.
+- **Operators need all of theirs too** for the Platform page, which belongs to
+  no tenant. Keep at least one operator account that uses no directory, in case
+  a directory stops working, and protect it well.
+- **Unlinking does not end the limit.** Classifyre records everyone's directory
+  links when it starts, and again whenever it sees a new one. From then on they
+  stay under the limit, even if they remove the link on their account page.
+- **Disable a provider, do not delete it,** while its people should stay under
+  the limit. Deleting it makes them ordinary accounts of the identity server,
+  with no limit.
+- **Accounts made in the identity server have no limit**, and neither do people
+  from **LDAP** (**User federation**), which is not an identity provider.
+  Disable them in the identity server when they leave.
+
+**When you upgrade** to the first version with this limit, it starts for each
+person from when Classifyre last saw them. Someone not seen for longer than the
+limit is asked to sign in again straight away. A link someone removed before
+the upgrade cannot be seen: check **Users** for accounts that should come from
+the directory but have no identity provider link.
 
 ---
 
@@ -341,14 +540,21 @@ kubectl -n classifyre exec deploy/classifyre-api -- \
 
 ## Off-boarding someone urgently
 
+Do this in the **identity server**, also when the person comes from a company
+directory. Removing them only in the directory can take
+[up to 30 days](#when-someone-leaves-the-directory) to count.
+
 1. In the identity server, **disable** the account (Users → the person →
    Enabled off) and use **Sign out** on its sessions.
-2. Within a minute Classifyre stops accepting their requests and every MCP
-   token they created, even though tokens already issued would otherwise be
-   valid for up to five minutes.
+2. Within a minute Classifyre stops accepting their requests, their SQL
+   connections and every MCP token they created, even though tokens already
+   issued would otherwise be valid for up to five minutes. Pages and
+   SQL connections they still have open close within two minutes after that.
+3. Disable or remove them in the directory too.
 
 Removing someone from a group works the same way, for that group's access
-only.
+only. If the directory gives them that group, remove them there **first**:
+their next sign-in would give it back.
 
 ---
 

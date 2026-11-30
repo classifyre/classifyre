@@ -336,6 +336,36 @@ describe('column classification (GOV R6)', () => {
     );
   });
 
+  it("uses a custom detector's level, the strictest winning", () => {
+    const custom = (detectorLevel: string | null) => ({
+      ...group('CUSTOM', 'regex:bank_change_code'),
+      detectorLevel,
+    });
+    expect(deriveClassification([custom(null)])).toBeNull();
+    expect(deriveClassification([custom('confidential')])).toBe('confidential');
+    expect(deriveClassification([custom('secret')])).toBe('secret');
+    expect(
+      deriveClassification([
+        custom('sensitive'),
+        group('PII', 'EMAIL_ADDRESS'),
+      ]),
+    ).toBe('sensitive');
+    expect(
+      deriveClassification([
+        custom('confidential'),
+        group('PII', 'EMAIL_ADDRESS'),
+      ]),
+    ).toBe('personal');
+    // Not a level a detector can have: ignored, never trusted.
+    expect(deriveClassification([custom('public')])).toBeNull();
+    // A level is only ever a custom detector's.
+    expect(
+      deriveClassification([
+        { ...group('PII', 'EMAIL_ADDRESS'), detectorLevel: 'secret' },
+      ]),
+    ).toBe('personal');
+  });
+
   it('classifies European national ids as sensitive, like US ones (GOV §5)', () => {
     for (const type of [
       'AT_SVNR',

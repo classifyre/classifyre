@@ -11,6 +11,7 @@ Name | Type
 `description` | string
 `isActive` | boolean
 `aiProviderConfigId` | string
+`columnClassification` | [DetectorColumnClassification](DetectorColumnClassification.md)
 `pipelineSchema` | object
 
 ## Example
@@ -25,6 +26,7 @@ const example = {
   "description": Extracts order IDs, amounts, and intent from support tickets,
   "isActive": null,
   "aiProviderConfigId": 3f1c2b6e-1d4a-4c7e-9c2a-7b6d5e4f3a21,
+  "columnClassification": null,
   "pipelineSchema": null,
 } satisfies CreateCustomDetectorDto
 

@@ -47,6 +47,10 @@ Content-Type: application/json
 
 If MCP is disabled, `POST /<workspace>/mcp` returns `503`.
 
+<Callout type="warning">
+  A token acts as the person who made it. If they come from a company directory, it pauses once they have not signed in through it for 30 days (your administrator can change this), and works again after they do. If they never sign in again, removing them in the directory does not stop it sooner: see [When someone leaves the directory](/access/operations/#when-someone-leaves-the-directory).
+</Callout>
+
 ## How Tokens Are Created
 
 Classifyre exposes MCP token lifecycle endpoints under `<workspace>/instance-settings/mcp/tokens`.

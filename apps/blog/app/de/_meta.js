@@ -19,6 +19,14 @@ export default {
         title: "Berechtigungskonzept umsetzen",
         href: "/de/berechtigungskonzept-umsetzen",
       },
+      crm: {
+        title: "CRM-Datenzugriff steuern",
+        href: "/de/crm-datenzugriff-steuern",
+      },
+      salesforce: {
+        title: "Salesforce-Daten maskieren",
+        href: "/de/salesforce-daten-maskieren",
+      },
       sources: {
         title: "Unterstützte Quellen",
         href: "/de/sources",
@@ -103,6 +111,16 @@ export default {
   "berechtigungskonzept-umsetzen": {
     type: "page",
     title: "Berechtigungskonzept umsetzen",
+    display: "hidden",
+  },
+  "crm-datenzugriff-steuern": {
+    type: "page",
+    title: "CRM-Datenzugriff steuern",
+    display: "hidden",
+  },
+  "salesforce-daten-maskieren": {
+    type: "page",
+    title: "Salesforce-Daten maskieren",
     display: "hidden",
   },
   "use-cases": {

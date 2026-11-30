@@ -18,6 +18,14 @@ export default {
         title: "Data Access Governance",
         href: "/data-access-governance",
       },
+      crm: {
+        title: "CRM Data Governance",
+        href: "/crm-data-governance",
+      },
+      salesforce: {
+        title: "Salesforce Data Governance",
+        href: "/salesforce-data-governance",
+      },
       sources: {
         title: "Supported Sources",
         href: "/sources",
@@ -102,6 +110,16 @@ export default {
   "data-access-governance": {
     type: "page",
     title: "Data Access Governance",
+    display: "hidden",
+  },
+  "crm-data-governance": {
+    type: "page",
+    title: "CRM Data Governance",
+    display: "hidden",
+  },
+  "salesforce-data-governance": {
+    type: "page",
+    title: "Salesforce Data Governance",
     display: "hidden",
   },
   "use-cases": {

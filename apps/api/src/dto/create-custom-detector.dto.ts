@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
+  IsIn,
   IsObject,
   IsOptional,
   IsString,
@@ -8,6 +9,10 @@ import {
   Matches,
   MinLength,
 } from 'class-validator';
+import {
+  DETECTOR_LEVELS,
+  type DetectorLevel,
+} from '../governance/governance-rules';
 
 export class CreateCustomDetectorDto {
   @ApiProperty({
@@ -54,6 +59,17 @@ export class CreateCustomDetectorDto {
   @IsOptional()
   @IsUUID()
   aiProviderConfigId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. Only REGEX, GLINER2 and CODE_DETECTOR. Lowering or clearing it needs data.unmask on the workspace.',
+    enum: DETECTOR_LEVELS,
+    enumName: 'DetectorColumnClassification',
+    nullable: true,
+  })
+  @IsOptional()
+  @IsIn(DETECTOR_LEVELS)
+  columnClassification?: DetectorLevel | null;
 
   @ApiProperty({
     description:

@@ -1,0 +1,1 @@
+You can now give regex, GLiNER2 and code detectors a column sensitivity, so columns holding your company's own sensitive values are labelled, masked or hidden like personal data. It is off by default, and lowering it needs Data reader, unmasked, on the workspace.

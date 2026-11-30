@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -23,6 +25,12 @@ import { KEYLESS_API_KEY } from './ai/types';
 // Value import: injected with @Optional(), and a type-only import would
 // silently resolve to undefined (see nest-type-import-breaks-optional-di).
 import { MaskedConfigCryptoService } from './masked-config-crypto.service';
+import { ActorContextService } from './identity/actor-context.service';
+import { ACCESS_POLICY, type AccessPolicy } from './identity/access-policy';
+import {
+  DETECTOR_LEVELS,
+  isDetectorLevel,
+} from './governance/governance-rules';
 import {
   CODE_DETECTOR_PIPELINE_TYPE,
   isCodeDetectorSchema,
@@ -62,6 +70,14 @@ import {
 } from './dto/training-example.dto';
 
 type JsonRecord = Record<string, unknown>;
+
+/** Detectors whose findings name the table column their value is in. */
+const COLUMN_DETECTOR_TYPES: ReadonlySet<string> = new Set([
+  'REGEX',
+  'GLINER2',
+  CODE_DETECTOR_PIPELINE_TYPE,
+]);
+
 type DetectorUsageStats = {
   sourcesUsingCount: number;
   sourcesWithFindingsCount: number;
@@ -200,7 +216,61 @@ export class CustomDetectorsService {
     private readonly prisma: PrismaService,
     private readonly aiProviderConfigService: AiProviderConfigService,
     @Optional() private readonly maskedCrypto?: MaskedConfigCryptoService,
+    @Optional()
+    @Inject(ACCESS_POLICY)
+    private readonly policy?: AccessPolicy,
+    @Optional() private readonly actors?: ActorContextService,
   ) {}
+
+  /**
+   * A column level is refused on a detector that never says which column it
+   * found something in: it would look like protection and mask nothing.
+   */
+  private assertLevelFits(
+    level: string | null,
+    pipelineSchema: Record<string, unknown>,
+  ): void {
+    if (level === null) return;
+    if (!isDetectorLevel(level)) {
+      throw new BadRequestException(
+        `columnClassification is one of ${DETECTOR_LEVELS.join(', ')}, or null.`,
+      );
+    }
+    const type = pipelineSchema.type;
+    if (typeof type !== 'string' || !COLUMN_DETECTOR_TYPES.has(type)) {
+      throw new BadRequestException(
+        'Only regex, GLiNER and code detectors find values in single columns, so only they can have a column classification. Clear it first.',
+      );
+    }
+  }
+
+  /**
+   * Lowering or clearing a detector's column level, or deleting the detector,
+   * shows the columns it masks (DQ §5.8). As everywhere, nobody shows more
+   * than they may read: it takes `data.unmask` on the whole workspace, since
+   * the detector may run on any source. Unknown callers are refused.
+   */
+  private async assertMayLoosen(
+    from: string | null,
+    to: string | null,
+  ): Promise<void> {
+    const rank = (level: string | null) =>
+      (DETECTOR_LEVELS as readonly string[]).indexOf(level ?? '');
+    if (rank(to) >= rank(from)) return;
+    const held =
+      this.policy && this.actors
+        ? await this.policy.capabilities(this.actors.current())
+        : null;
+    if (held?.has('data.unmask')) return;
+    throw new ForbiddenException({
+      statusCode: 403,
+      error: 'Forbidden',
+      code: 'UNMASK_REQUIRED',
+      capability: 'data.unmask',
+      message:
+        'This detector masks the columns it finds something in. Lowering or clearing its column classification, or deleting it, needs Data reader, unmasked, on the workspace.',
+    });
+  }
 
   private get crypto(): MaskedConfigCryptoService {
     // Stateless (it only holds the application key), so a spec that builds
@@ -1154,6 +1224,9 @@ export class CustomDetectorsService {
       answerDimension: answerDimensionFor(detectorType),
       ...(carriesSecrets(pipelineSchema) ? { secretKeys } : {}),
       aiProviderConfigId: (detector as any).aiProviderConfigId ?? null,
+      columnClassification: isDetectorLevel(detector.columnClassification)
+        ? detector.columnClassification
+        : null,
       isActive: detector.isActive,
       version: detector.version,
       lastTrainedAt: detector.lastTrainedAt,
@@ -1318,6 +1391,8 @@ export class CustomDetectorsService {
     this.validateDetectorName(dto.name);
     const key = this.normalizeKey(dto.key ?? `cust_${dto.name}`);
     this.validatePipelineSchema(dto.pipelineSchema);
+    const columnClassification = dto.columnClassification ?? null;
+    this.assertLevelFits(columnClassification, dto.pipelineSchema);
     const aiProviderConfigId = await this.resolveAiProviderConfigId(
       dto.pipelineSchema,
       dto.aiProviderConfigId,
@@ -1336,6 +1411,7 @@ export class CustomDetectorsService {
           description: dto.description,
           pipelineSchema: pipelineSchema as Prisma.InputJsonValue,
           aiProviderConfigId,
+          columnClassification,
           isActive: dto.isActive ?? true,
         } as any,
         include: {
@@ -1384,6 +1460,16 @@ export class CustomDetectorsService {
           )
         : (existingSchema as Record<string, unknown>);
 
+    const nextLevel =
+      dto.columnClassification !== undefined
+        ? dto.columnClassification
+        : (existing.columnClassification ?? null);
+    this.assertLevelFits(nextLevel, nextPipelineSchema);
+    await this.assertMayLoosen(
+      existing.columnClassification ?? null,
+      nextLevel,
+    );
+
     const requestedProviderId =
       dto.aiProviderConfigId !== undefined
         ? dto.aiProviderConfigId
@@ -1412,6 +1498,7 @@ export class CustomDetectorsService {
           isActive: dto.isActive ?? existing.isActive,
           pipelineSchema: nextPipelineSchema as Prisma.InputJsonValue,
           aiProviderConfigId,
+          columnClassification: nextLevel,
           version: nextVersion,
         } as any,
         include: {
@@ -1441,11 +1528,12 @@ export class CustomDetectorsService {
   async delete(id: string): Promise<{ deleted: true }> {
     const existing = await this.prisma.customDetector.findUnique({
       where: { id },
-      select: { id: true, key: true },
+      select: { id: true, key: true, columnClassification: true },
     });
     if (!existing) {
       throw new NotFoundException(`Custom detector with ID ${id} not found`);
     }
+    await this.assertMayLoosen(existing.columnClassification ?? null, null);
 
     // Remove this detector from every source that references it, in both
     // shapes a source can hold it (ID array and detectors[] key), so a deleted

@@ -261,6 +261,7 @@ export * from './DeliverDataRequestDto';
 export * from './DenyAccessRequestDto';
 export * from './DeprecateGlossaryTermDto';
 export * from './DescribeSharedDatasetDto';
+export * from './DetectorColumnClassification';
 export * from './DiscoveryRecentRunDto';
 export * from './DiscoveryRunSourceDto';
 export * from './DisplaySettingsDto';

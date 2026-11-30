@@ -30,6 +30,39 @@ Managed PostgreSQL (Amazon RDS and Aurora, Azure Database for PostgreSQL, Google
 Cloud SQL, Supabase, Neon) connects like any other host. Set the SSL mode your
 provider requires — most managed services expect `require` or stricter.
 
+### Check the server's identity
+
+On its own, `require` encrypts the connection but does not check who is at the
+other end. Use **`verify-full`** to protect against someone posing as the
+database:
+
+| SSL mode                               | Without a CA certificate                                    | With a CA certificate                     |
+| -------------------------------------- | ----------------------------------------------------------- | ----------------------------------------- |
+| `verify-full`                          | Trusts public certificate authorities, checks the host name | Trusts only your CA, checks the host name |
+| `verify-ca`                            | Refused, with a message saying what is missing              | Trusts only your CA, for any host name    |
+| `require`                              | Encrypts only                                               | Same as `verify-ca`                       |
+| `prefer` (default), `allow`, `disable` | No check, and possibly no encryption                        | No difference: the CA is not used         |
+
+If a **private certificate authority** signed the server's certificate, paste
+its CA certificate (PEM) into the source. Scans and SQL queries both use it,
+and it is stored encrypted, like the password. Connect with a host name that is
+on the server's certificate.
+
+[CloudNativePG](https://cloudnative-pg.io/) creates a private CA for each
+cluster by default. For a cluster named `research-data`, get it with:
+
+```bash
+kubectl -n <namespace> get secret research-data-ca -o jsonpath='{.data.ca\.crt}' | base64 -d
+```
+
+Connect to its service, for example `research-data-rw.<namespace>.svc`. When
+the CA is replaced, paste the new one. When you update a source through the API, leaving
+out `ssl_ca` keeps the stored certificate; send `"ssl_ca": ""` to remove it.
+
+If you mounted a certificate where scans and queries run (`PGSSLROOTCERT` or
+`~/.postgresql/root.crt`), sources without a CA certificate of their own still
+use it.
+
 ## What Classifyre reads
 
 Tables **and views**, across one database or every database the user can see.

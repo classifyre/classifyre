@@ -13,5 +13,15 @@
     "id": "unity-catalog-alternative",
     "en": "unity-catalog-alternative",
     "de": "unity-catalog-alternative"
+  },
+  {
+    "id": "salesforce-data-governance",
+    "en": "salesforce-data-governance",
+    "de": "salesforce-daten-maskieren"
+  },
+  {
+    "id": "crm-data-governance",
+    "en": "crm-data-governance",
+    "de": "crm-datenzugriff-steuern"
   }
 ]

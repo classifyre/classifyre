@@ -162,8 +162,8 @@ Constraints:
 
 **Derived column classification:**
 
-- Built from open findings on the asset, grouped by `metadata.tabular_column_name`.
-- The detector and finding type give the label: PII types → `personal`, special categories → `sensitive`, SECRETS → `secret`.
+- Built from open findings on the asset, grouped by each column they name: `metadata.tabular_column_name`, and `tabular_column_names` when the value is in several. A finding is one per value whatever its column (its identity leaves the column out, so reviews outlive renames), so ingest adds up the columns across pages and runs until the finding is resolved (`utils/tabular-columns.ts`, 2026-11-30). Before, only the last column seen counted, and the others stayed in clear.
+- The detector and finding type give the label: PII types → `personal`, special categories → `sensitive`, SECRETS → `secret`; a custom detector gives its `column_classification` (`confidential`, `personal`, `sensitive`, `secret`; null, the default, gives none). The strictest wins. Only REGEX, GLINER2 and CODE_DETECTOR can have one: they name columns.
 - It is computed on read, with one grouped query per asset.
 
 **Principals** (`apps/api/src/identity/actor-ref.ts`):

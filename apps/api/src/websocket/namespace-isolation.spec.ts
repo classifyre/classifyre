@@ -44,6 +44,7 @@ describe('WebSocket namespace isolation', () => {
       data: {},
       handshake: { auth: { namespaceSlug: 'acme' } },
       join: jest.fn(),
+      once: jest.fn(),
     };
 
     await expect(
@@ -65,6 +66,7 @@ describe('WebSocket namespace isolation', () => {
       data: {},
       handshake: { auth: { namespaceSlug: 'acme' } },
       join: jest.fn(),
+      once: jest.fn(),
     };
 
     await gateway.handleSubscribeRunners(client as any);
@@ -85,6 +87,7 @@ describe('WebSocket namespace isolation', () => {
       data: {},
       handshake: { auth: { namespaceSlug: 'unknown' } },
       join: jest.fn(),
+      once: jest.fn(),
     };
 
     await expect(
@@ -120,6 +123,7 @@ describe('WebSocket namespace isolation', () => {
       data: {},
       handshake: { auth: { namespaceSlug: slug } },
       join: jest.fn(),
+      once: jest.fn(),
       leave: jest.fn(),
     });
 

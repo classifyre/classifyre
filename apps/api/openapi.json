@@ -23688,6 +23688,16 @@
           "pipelineSchema"
         ]
       },
+      "DetectorColumnClassification": {
+        "type": "string",
+        "enum": [
+          "confidential",
+          "personal",
+          "sensitive",
+          "secret"
+        ],
+        "description": "What a column holds when this detector finds something in it; null classifies nothing."
+      },
       "CustomDetectorTrainingRunDto": {
         "type": "object",
         "properties": {
@@ -23809,6 +23819,15 @@
             "description": "AI provider credential ID backing this detector (LLM detectors only).",
             "nullable": true
           },
+          "columnClassification": {
+            "description": "What a column holds when this detector finds something in it; null classifies nothing.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DetectorColumnClassification"
+              }
+            ]
+          },
           "isActive": {
             "type": "boolean"
           },
@@ -23876,6 +23895,7 @@
           "detectorType",
           "severity",
           "answerDimension",
+          "columnClassification",
           "isActive",
           "version",
           "findingsCount",
@@ -23914,6 +23934,15 @@
             "type": "string",
             "description": "AI provider credential ID. Required for LLM (AI) detectors; the API resolves and injects the decrypted provider config at scan time.",
             "example": "3f1c2b6e-1d4a-4c7e-9c2a-7b6d5e4f3a21"
+          },
+          "columnClassification": {
+            "description": "What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. Only REGEX, GLINER2 and CODE_DETECTOR. Lowering or clearing it needs data.unmask on the workspace.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DetectorColumnClassification"
+              }
+            ]
           },
           "pipelineSchema": {
             "type": "object",
@@ -24063,6 +24092,15 @@
             "type": "string",
             "description": "AI provider credential ID. Required for LLM (AI) detectors; the API resolves and injects the decrypted provider config at scan time.",
             "example": "3f1c2b6e-1d4a-4c7e-9c2a-7b6d5e4f3a21"
+          },
+          "columnClassification": {
+            "description": "What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. Only REGEX, GLINER2 and CODE_DETECTOR. Lowering or clearing it needs data.unmask on the workspace.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DetectorColumnClassification"
+              }
+            ]
           },
           "pipelineSchema": {
             "type": "object",

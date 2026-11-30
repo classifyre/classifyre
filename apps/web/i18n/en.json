@@ -1965,6 +1965,12 @@
     }
   },
   "detectors": {
+    "columnSensitivity": {
+      "title": "Column sensitivity",
+      "description": "When this detector finds something in a table column, the column gets this level. Personal and sensitive columns are masked, and secret ones hidden, for everyone who does not read the table in clear. A steward's own setting on a column wins. Lowering the level later needs Data reader, unmasked, on the workspace.",
+      "none": "No level (findings only)",
+      "confidentialHint": "Confidential is a label only: it does not mask the column. A steward sets the mask on the column."
+    },
     "title": "Custom Detectors",
     "visual": {
       "badge": "Visual",
@@ -7506,6 +7512,9 @@
     "replacedTitle": "Tenant closed",
     "replaced": "The organization behind your tenant was deleted in the identity server and made again, so the tenant's workspaces stay closed: nobody inherits them by accident.",
     "replacedFix": "Ask whoever runs this installation (an operator). The old organization can only come back from a backup of the identity server.",
+    "directoryTitle": "Sign in through your company again",
+    "directory": "It has been too long since you last signed in through your company directory. Until you do so again, Classifyre, your SQL connections and your MCP tokens are paused.",
+    "directoryFix": "Sign out, then sign in through your company directory, not with a password of this installation. Everything then works as before. If that does not work, ask your IT team whether your company account is still active.",
     "signedInAs": "Signed in as",
     "retry": "Try again",
     "signOut": "Sign out"

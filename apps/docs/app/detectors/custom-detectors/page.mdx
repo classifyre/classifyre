@@ -74,6 +74,40 @@ Each custom detector runs one of seven detection engines, or your own Python as 
 Classifyre creates semantic embeddings automatically during ingestion; they are
 infrastructure rather than detector findings.
 
+## Column sensitivity
+
+When a **regex**, **GLiNER2** or **code** detector finds something in a table, the
+finding names the column. Give the detector a **column sensitivity** and that
+column gets it too, so values only your company knows about can be protected like
+personal data:
+
+| Level | What it does to the column by default |
+| --- | --- |
+| **No level** (the default) | Nothing: the detector only reports findings |
+| **Confidential** | Labels it. It is **not** masked; a steward sets the mask |
+| **Personal data**, **Sensitive** | Masks it (`****`) |
+| **Secret** | Hides it |
+
+This affects people who do not read the table in clear: see
+[Masked and hidden columns](/data-query/#masked-and-hidden-columns). When several
+detectors find something in one column, the strictest level wins, and a steward's
+own setting on the column wins over all of them. A change applies within about half
+a minute, to the findings there already are: no new scan is needed, except for
+findings from before this setting existed, which name no column.
+
+- Anyone who can change detectors may set or raise the level. **Lowering or
+  clearing it, or deleting the detector,** shows what it masks, so that needs
+  *Data reader, unmasked* on the whole workspace.
+- Pausing a detector keeps its findings, and so the level. Removing it from a
+  source, or changing it so that it no longer matches, resolves its findings at
+  the next full scan. The column then loses the level. For a column that must stay
+  masked whatever is found, have a steward set its access.
+- A code detector must give `location={"column_name": ...}` for its finding to
+  name a column. Answers about a whole text (classifications, AI and decision
+  detectors) and **Tag** name no column, so they have no such setting.
+
+<Separator className="my-8" />
+
 ## Where a detector runs: scope
 
 A custom detector is attached to a source, so by default it runs on everything the

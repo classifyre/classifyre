@@ -36,6 +36,7 @@ import {
   type DatasetColumn,
   type FloorInputs,
 } from './dataset-floor';
+import { FINDING_COLUMNS_JOIN } from '../utils/tabular-columns';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { PrismaService } from '../prisma.service';
@@ -494,7 +495,8 @@ export class QueryCatalogService {
   }
 
   /**
-   * What open PII and secret findings classify, per table column (GOV §5.1),
+   * What open findings classify, per table column (GOV §5.1): personal data,
+   * secrets, and what custom detectors with a column level found;
    * and what a notebook declares its SQL tables' columns hold (QC §5.8).
    */
   private async derivedClassifications(): Promise<
@@ -509,17 +511,22 @@ export class QueryCatalogService {
         column: string;
         detector_type: string;
         finding_type: string;
+        detector_level: string | null;
       }[]
     >`
-      SELECT asset_id,
-             metadata->>'tabular_column_name' AS column,
-             detector_type::text AS detector_type,
-             finding_type
-        FROM findings
-       WHERE status = 'OPEN'
-         AND detector_type::text IN ('PII', 'SECRETS')
-         AND metadata ? 'tabular_column_name'
-       GROUP BY 1, 2, 3, 4`;
+      SELECT f.asset_id,
+             in_column.name AS column,
+             f.detector_type::text AS detector_type,
+             f.finding_type,
+             d.column_classification AS detector_level
+        FROM findings f
+        LEFT JOIN custom_detectors d ON d.id = f.custom_detector_id
+        ${FINDING_COLUMNS_JOIN}
+       WHERE f.status = 'OPEN'
+         AND (f.detector_type::text IN ('PII', 'SECRETS')
+              OR d.column_classification IS NOT NULL)
+         AND in_column.name IS NOT NULL
+       GROUP BY 1, 2, 3, 4, 5`;
     const groups = new Map<string, Map<string, ColumnFindingGroup[]>>();
     for (const row of rows) {
       if (!row.column) continue;
@@ -530,6 +537,7 @@ export class QueryCatalogService {
         findingType: row.finding_type,
         count: 1,
         maxSeverity: 'INFO',
+        detectorLevel: row.detector_level,
       });
       columns.set(row.column, list);
       groups.set(row.asset_id, columns);
@@ -579,7 +587,8 @@ export class QueryCatalogService {
   }
 
   /**
-   * File tables holding personal data or secrets no column can be named for:
+   * File tables holding personal data, secrets, or what a custom detector
+   * calls personal, sensitive or secret, that no column can be named for:
    * a finding without a column, or naming one the table does not have (a
    * title line read as the header). No mask can cover it, so only someone who
    * reads the table in clear may query it. A database's columns are its own,
@@ -604,11 +613,14 @@ export class QueryCatalogService {
       const rows = await this.prisma.$queryRaw<
         { asset_id: string; column: string | null }[]
       >`
-        SELECT asset_id, metadata->>'tabular_column_name' AS column
-          FROM findings
-         WHERE status = 'OPEN'
-           AND detector_type::text IN ('PII', 'SECRETS')
-           AND asset_id = ANY(${[...columnsOfFile.keys()]})
+        SELECT f.asset_id, in_column.name AS column
+          FROM findings f
+          LEFT JOIN custom_detectors d ON d.id = f.custom_detector_id
+          ${FINDING_COLUMNS_JOIN}
+         WHERE f.status = 'OPEN'
+           AND (f.detector_type::text IN ('PII', 'SECRETS')
+                OR d.column_classification IN ('personal', 'sensitive', 'secret'))
+           AND f.asset_id = ANY(${[...columnsOfFile.keys()]})
          GROUP BY 1, 2`;
       for (const row of rows) {
         const columns = columnsOfFile.get(row.asset_id);

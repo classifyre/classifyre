@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/locale";
 import { AccessDemo } from "@/components/demos/access-demo";
+import { CrmDemo } from "@/components/demos/crm-demo";
 import { BiDemo } from "@/components/demos/bi-demo";
 import { DiscoverDemo } from "@/components/demos/discover-demo";
 import { GovernDemo } from "@/components/demos/govern-demo";
@@ -8,7 +9,7 @@ import { ShareDemo } from "@/components/demos/share-demo";
 import { RedactionSheet } from "@/components/landing/redaction-sheet";
 
 /** The self-running product demos, by name. */
-export type DemoId = "discover" | "access" | "query" | "govern" | "bi" | "share" | "mask";
+export type DemoId = "discover" | "access" | "query" | "govern" | "bi" | "share" | "mask" | "crm";
 
 export function Demo({
   id,
@@ -32,6 +33,8 @@ export function Demo({
       return <BiDemo locale={locale} caption={caption} />;
     case "share":
       return <ShareDemo locale={locale} caption={caption} />;
+    case "crm":
+      return <CrmDemo locale={locale} caption={caption} />;
     case "mask":
       return <RedactionSheet locale={locale} badge={false} />;
   }

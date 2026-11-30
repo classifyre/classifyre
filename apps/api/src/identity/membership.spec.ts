@@ -20,6 +20,9 @@ describe('MembershipService cache', () => {
       );
     }
     if (down) return Promise.resolve(new Response('', { status: 503 }));
+    if (url.endsWith('/federated-identity')) {
+      return Promise.resolve(Response.json([{ identityProvider: 'entra' }]));
+    }
     if (url.includes('/users/')) {
       userLookups += 1;
       return Promise.resolve(

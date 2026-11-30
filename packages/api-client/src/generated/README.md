@@ -848,6 +848,7 @@ All URIs are relative to *http://localhost*
 - [DenyAccessRequestDto](docs/DenyAccessRequestDto.md)
 - [DeprecateGlossaryTermDto](docs/DeprecateGlossaryTermDto.md)
 - [DescribeSharedDatasetDto](docs/DescribeSharedDatasetDto.md)
+- [DetectorColumnClassification](docs/DetectorColumnClassification.md)
 - [DiscoveryRecentRunDto](docs/DiscoveryRecentRunDto.md)
 - [DiscoveryRunSourceDto](docs/DiscoveryRunSourceDto.md)
 - [DisplaySettingsDto](docs/DisplaySettingsDto.md)

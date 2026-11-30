@@ -16,6 +16,7 @@ Name | Type
 `answerDimension` | string
 `secretKeys` | Array&lt;string&gt;
 `aiProviderConfigId` | string
+`columnClassification` | [DetectorColumnClassification](DetectorColumnClassification.md)
 `isActive` | boolean
 `version` | number
 `lastTrainedAt` | Date
@@ -46,6 +47,7 @@ const example = {
   "answerDimension": null,
   "secretKeys": null,
   "aiProviderConfigId": null,
+  "columnClassification": null,
   "isActive": null,
   "version": null,
   "lastTrainedAt": null,

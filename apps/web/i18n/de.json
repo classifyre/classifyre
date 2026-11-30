@@ -1965,6 +1965,12 @@
     }
   },
   "detectors": {
+    "columnSensitivity": {
+      "title": "Sensibilität der Spalte",
+      "description": "Findet dieser Detektor etwas in einer Tabellenspalte, erhält die Spalte diese Stufe. Personenbezogene und sensible Spalten werden maskiert, geheime verborgen – für alle, die die Tabelle nicht im Klartext lesen. Die Einstellung eines Stewards an der Spalte hat Vorrang. Um die Stufe später zu senken, brauchen Sie Data reader, unmasked, für den Workspace.",
+      "none": "Keine Stufe (nur Funde)",
+      "confidentialHint": "Vertraulich ist nur eine Kennzeichnung und maskiert die Spalte nicht. Die Maske legt ein Steward an der Spalte fest."
+    },
     "title": "Custom-Detektoren",
     "visual": {
       "badge": "Visuell",
@@ -7506,6 +7512,9 @@
     "replacedTitle": "Mandant geschlossen",
     "replaced": "Die Organisation hinter Ihrem Mandanten wurde im Identitätsserver gelöscht und neu angelegt, daher bleiben seine Arbeitsbereiche geschlossen: Niemand erbt sie versehentlich.",
     "replacedFix": "Fragen Sie, wer diese Installation betreibt (einen Betreiber). Die alte Organisation lässt sich nur aus einer Sicherung des Identitätsservers zurückholen.",
+    "directoryTitle": "Erneut über Ihr Unternehmen anmelden",
+    "directory": "Ihre letzte Anmeldung über Ihr Firmenverzeichnis liegt zu lange zurück. Bis Sie sich erneut darüber anmelden, sind Classifyre, Ihre SQL-Verbindungen und Ihre MCP-Token pausiert.",
+    "directoryFix": "Melden Sie sich ab und dann über Ihr Firmenverzeichnis wieder an, nicht mit einem Passwort dieser Installation. Danach funktioniert alles wie zuvor. Wenn das nicht klappt, fragen Sie Ihre IT, ob Ihr Firmenkonto noch aktiv ist.",
     "signedInAs": "Angemeldet als",
     "retry": "Erneut versuchen",
     "signOut": "Abmelden"

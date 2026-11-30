@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { DelegationKind } from './actor-ref';
 import type { Actor } from './actor';
 import type { Capability } from './capabilities';
+import { directorySignInDue } from './directory-sign-in';
 import {
   canCreateWorkspaceFor,
   capabilitiesInWorkspace,
@@ -13,8 +14,16 @@ import {
   type ResourceGrants,
 } from './access-policy';
 import type { IamConfig } from './iam-config';
-import { InvalidTokenError, JwtVerifier } from './jwt-verifier';
-import { MembershipService, type OrgGroup } from './membership.service';
+import {
+  InvalidTokenError,
+  JwtVerifier,
+  type VerifiedClaims,
+} from './jwt-verifier';
+import {
+  MembershipService,
+  type Membership,
+  type OrgGroup,
+} from './membership.service';
 import { TenancyService, type Grant, type Tenant } from './tenancy.service';
 
 /** The browser's session cookie (set by the web app in step 6). */
@@ -37,6 +46,18 @@ export interface Principal {
   visitor?: true;
 }
 
+/** Why someone has no access to a workspace now; callers word it. */
+export type AccessRefusal = 'no-access' | 'directory-sign-in';
+
+/** A person's access to one workspace as it is now, whoever asks. */
+export interface PersonAccess extends Pick<
+  Principal,
+  'sub' | 'tenant' | 'orgId' | 'groupIds' | 'grants'
+> {
+  displayName: string | null;
+  capabilities: Set<Capability>;
+}
+
 /**
  * Why a request is not signed in, as the API's 401 `code`. All but
  * `SIGN_IN_REQUIRED` are signed-in people whom renewing the session would not
@@ -48,7 +69,8 @@ export type AuthenticationCode =
   | 'CHOOSE_TENANT'
   | 'TENANT_SUSPENDED'
   | 'TENANT_DELETED'
-  | 'TENANT_REPLACED';
+  | 'TENANT_REPLACED'
+  | 'DIRECTORY_SIGN_IN_REQUIRED';
 
 /** The realm role that opens the Platform page (docs/prd/TEN §4.7). */
 export const OPERATOR_ROLE = 'classifyre-operator';
@@ -223,6 +245,8 @@ export class IdentityService {
         'TENANT_REPLACED',
       );
     }
+    await this.rememberDirectorySignIn(claims);
+    await this.requireDirectorySignIn(claims.sub, member, org.id);
     await this.ensureAdmins(tenant, org.id);
     const groupIds = await this.membership.groupIds(claims.sub, org.id);
     const grants = await this.tenancy.grantsFor(tenant.id, groupIds);
@@ -314,20 +338,24 @@ export class IdentityService {
     }
     const { claims, via } = await this.verified(request);
     const member = await this.membership.membership(claims.sub);
-    const operator =
-      member.enabled && (await this.isOperator(claims.sub))
-        ? {
-            sub: claims.sub,
-            actor: {
-              id: `user:${claims.sub}`,
-              displayName: member.displayName,
-              kind: 'person' as const,
-              via: 'oidc' as const,
-              ref: `user:${claims.sub}`,
-            },
-            via,
-          }
-        : null;
+    const isOperator = member.enabled && (await this.isOperator(claims.sub));
+    if (isOperator) {
+      await this.rememberDirectorySignIn(claims);
+      await this.requireDirectorySignIn(claims.sub, member, null);
+    }
+    const operator = isOperator
+      ? {
+          sub: claims.sub,
+          actor: {
+            id: `user:${claims.sub}`,
+            displayName: member.displayName,
+            kind: 'person' as const,
+            via: 'oidc' as const,
+            ref: `user:${claims.sub}`,
+          },
+          via,
+        }
+      : null;
     request.classifyreOperator = operator;
     if (operator) {
       this.rememberName(claims.sub, member.displayName, member.email);
@@ -339,8 +367,98 @@ export class IdentityService {
     return (await this.membership.realmRoles(sub)).includes(OPERATOR_ROLE);
   }
 
+  /**
+   * Sessions whose directory sign-in is recorded (or, until the time given,
+   * could not be found), so each is looked up once.
+   */
+  private readonly sessionsChecked = new Map<string, number>();
+
+  /**
+   * Records a sign-in through a company directory, as of when its session
+   * began. Not `auth_time`: signing in again in the same session with a local
+   * password moves that and keeps the provider, so someone who has left could
+   * renew their own access. The beginning never moves, and the directory can
+   * only have let them in after it.
+   */
+  private async rememberDirectorySignIn(claims: VerifiedClaims): Promise<void> {
+    const { sub, sid, identity_provider: provider } = claims;
+    if (typeof provider !== 'string' || typeof sid !== 'string') return;
+    const key = JSON.stringify([sub, provider, sid]);
+    if ((this.sessionsChecked.get(key) ?? 0) > Date.now()) return;
+    let start: Date | null;
+    try {
+      start = await this.membership.sessionStart(sub, sid);
+    } catch (error) {
+      // What is already recorded decides; the next request tries again.
+      this.logger.warn(
+        `A directory sign-in could not be checked: ${String(error)}`,
+      );
+      return;
+    }
+    if (start) {
+      await this.tenancy.rememberDirectorySignIn(sub, provider, start);
+    }
+    if (this.sessionsChecked.size >= 10_000) this.sessionsChecked.clear();
+    this.sessionsChecked.set(key, start ? Infinity : Date.now() + 60_000);
+  }
+
+  /** Whether the person must sign in through their directory again first. */
+  private async directoryDue(
+    sub: string,
+    member: Membership,
+    orgId: string | null,
+  ): Promise<boolean> {
+    const signIns = await this.tenancy.directorySignIns(sub);
+    const linked = member.linkedProviders;
+    if (!linked.length && !signIns.size) return false;
+    // Before they can unlink it themselves.
+    for (const provider of linked) {
+      if (!signIns.has(provider)) {
+        await this.tenancy.rememberDirectoryLinks(provider, [sub]);
+      }
+    }
+    return directorySignInDue({
+      linked,
+      signIns,
+      providers: await this.membership.identityProviders(),
+      orgId,
+      maxAgeMs: this.config.directorySignInMaxAgeMs,
+    });
+  }
+
+  /**
+   * Records every directory link there is now, at startup: after the upgrade
+   * that brought the limit, someone could otherwise unlink their directory
+   * before anything of theirs was used. Throws while the providers cannot be
+   * listed (the realm setup has not run yet); the caller tries again.
+   */
+  async recordDirectoryLinks(): Promise<void> {
+    const providers = await this.membership.identityProviders();
+    if (!providers) {
+      throw new Error('The API may not list identity providers yet');
+    }
+    for (const provider of providers.keys()) {
+      for await (const subs of this.membership.linkedTo(provider)) {
+        await this.tenancy.rememberDirectoryLinks(provider, subs);
+      }
+    }
+  }
+
+  private async requireDirectorySignIn(
+    sub: string,
+    member: Membership,
+    orgId: string | null,
+  ): Promise<void> {
+    if (await this.directoryDue(sub, member, orgId)) {
+      throw new AuthenticationError(
+        'Your last sign-in through your company directory is too old. Sign out, then sign in through it again.',
+        'DIRECTORY_SIGN_IN_REQUIRED',
+      );
+    }
+  }
+
   private async verified(request: RequestLike): Promise<{
-    claims: Awaited<ReturnType<JwtVerifier['verify']>>;
+    claims: VerifiedClaims;
     via: 'bearer' | 'cookie';
   }> {
     const found = tokenOf(request.headers);
@@ -414,44 +532,79 @@ export class IdentityService {
    * (docs/prd §8.3) — an MCP token (`via: mcp`) or a SQL connection (`via:
    * sql`, docs/prd/DQ-data-query.md §5.7). Rebuilt on every use, so a
    * viewer's agent stays read-only, a mover's agent follows the move and a
-   * leaver's tools stop. Null when the person can no longer see the workspace.
+   * leaver's tools stop.
    */
   async principalFor(
     sub: string,
     namespaceId: string,
     via: { kind: DelegationKind; id: string },
-  ): Promise<{ principal: Principal; capabilities: Set<Capability> } | null> {
+  ): Promise<
+    | { refused: AccessRefusal }
+    | { principal: Principal; capabilities: Set<Capability> }
+  > {
+    const access = await this.accessOf(sub, namespaceId);
+    if ('refused' in access) return access;
+    const { displayName, capabilities, ...person } = access;
+    return {
+      principal: {
+        ...person,
+        actor: {
+          id: `user:${sub}`,
+          displayName,
+          kind: 'person',
+          via: via.kind === 'mcp' ? 'mcp-token' : 'sql-connection',
+          ref: `user:${sub}@${via.kind}:${via.id}`,
+        },
+        via: 'bearer',
+      },
+      capabilities,
+    };
+  }
+
+  /**
+   * What someone may do in a workspace now, without acting for them: for
+   * checking again whether what they opened earlier may stay open. Refused
+   * when they can no longer see the workspace, or must first sign in through
+   * their directory again.
+   */
+  async accessOf(
+    sub: string,
+    namespaceId: string,
+  ): Promise<{ refused: AccessRefusal } | PersonAccess> {
     const tenancy = await this.tenancy.workspaceTenancy(namespaceId);
     const tenant = tenancy
       ? await this.tenancy.tenantById(tenancy.tenantId)
       : null;
-    if (!tenant?.orgId || tenant.status !== 'active') return null;
+    if (!tenant?.orgId || tenant.status !== 'active') {
+      return { refused: 'no-access' };
+    }
+    const { orgId } = tenant;
     const member = await this.membership.membership(sub);
     if (
       !member.enabled ||
-      !member.organizations.some((org) => org.id === tenant.orgId)
+      !member.organizations.some((org) => org.id === orgId)
     ) {
-      return null;
+      return { refused: 'no-access' };
     }
-    const groupIds = await this.membership.groupIds(sub, tenant.orgId);
-    const principal: Principal = {
+    if (await this.directoryDue(sub, member, orgId)) {
+      return { refused: 'directory-sign-in' };
+    }
+    const groupIds = await this.membership.groupIds(sub, orgId);
+    const grants = await this.tenancy.grantsFor(tenant.id, groupIds);
+    const capabilities = await this.capabilitiesIn(
+      { tenant, orgId, grants },
+      namespaceId,
+    );
+    if (!capabilities?.has('workspace.view')) return { refused: 'no-access' };
+    return {
       sub,
-      actor: {
-        id: `user:${sub}`,
-        displayName: member.displayName,
-        kind: 'person',
-        via: via.kind === 'mcp' ? 'mcp-token' : 'sql-connection',
-        ref: `user:${sub}@${via.kind}:${via.id}`,
-      },
       tenant,
-      orgId: tenant.orgId,
+      orgId,
       groupIds,
-      grants: await this.tenancy.grantsFor(tenant.id, groupIds),
-      via: 'bearer',
+      grants,
+      displayName: member.displayName,
+      capabilities,
     };
-    const capabilities = await this.capabilitiesIn(principal, namespaceId);
-    if (!capabilities?.has('workspace.view')) return null;
-    return { principal, capabilities };
   }
 
   /**
@@ -549,7 +702,7 @@ export class IdentityService {
    * A public workspace adds read-only access for everyone of its tenant.
    */
   async capabilitiesIn(
-    principal: Principal,
+    principal: Pick<Principal, 'tenant' | 'orgId' | 'grants'>,
     namespaceId: string,
   ): Promise<Set<Capability> | null> {
     const tenancy = await this.tenancy.workspaceTenancy(namespaceId);
@@ -567,7 +720,7 @@ export class IdentityService {
    * not asked: anonymous reads never reach it.
    */
   private async lineageFor(
-    principal: Principal,
+    principal: Pick<Principal, 'orgId' | 'grants'>,
     ownerGroupId: string | null,
   ): Promise<string[]> {
     if (!ownerGroupId || principal.grants.length === 0) return [];
@@ -579,7 +732,9 @@ export class IdentityService {
    * to a group reaches (members of its subgroups included). Empty for
    * visitors, who are in no group.
    */
-  async groupLineage(principal: Principal): Promise<string[]> {
+  async groupLineage(
+    principal: Pick<Principal, 'orgId' | 'groupIds' | 'visitor'>,
+  ): Promise<string[]> {
     if (principal.visitor) return [];
     const lineage = new Set<string>();
     for (const groupId of principal.groupIds) {

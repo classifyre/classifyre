@@ -20,6 +20,13 @@ import {
     CustomDetectorTrainingRunDtoToJSON,
     CustomDetectorTrainingRunDtoToJSONTyped,
 } from './CustomDetectorTrainingRunDto';
+import type { DetectorColumnClassification } from './DetectorColumnClassification';
+import {
+    DetectorColumnClassificationFromJSON,
+    DetectorColumnClassificationFromJSONTyped,
+    DetectorColumnClassificationToJSON,
+    DetectorColumnClassificationToJSONTyped,
+} from './DetectorColumnClassification';
 import type { CustomDetectorResponseDtoSourcesUsingInner } from './CustomDetectorResponseDtoSourcesUsingInner';
 import {
     CustomDetectorResponseDtoSourcesUsingInnerFromJSON,
@@ -95,6 +102,12 @@ export interface CustomDetectorResponseDto {
      */
     aiProviderConfigId?: string | null;
     /**
+     * What a column holds when this detector finds something in it; null classifies nothing.
+     * @type {DetectorColumnClassification}
+     * @memberof CustomDetectorResponseDto
+     */
+    columnClassification: DetectorColumnClassification | null;
+    /**
      * 
      * @type {boolean}
      * @memberof CustomDetectorResponseDto
@@ -168,6 +181,8 @@ export interface CustomDetectorResponseDto {
     updatedAt: Date;
 }
 
+
+
 /**
  * Check if a given object implements the CustomDetectorResponseDto interface.
  */
@@ -179,6 +194,7 @@ export function instanceOfCustomDetectorResponseDto(value: object): value is Cus
     if (!('detectorType' in value) || value['detectorType'] === undefined) return false;
     if (!('severity' in value) || value['severity'] === undefined) return false;
     if (!('answerDimension' in value) || value['answerDimension'] === undefined) return false;
+    if (!('columnClassification' in value) || value['columnClassification'] === undefined) return false;
     if (!('isActive' in value) || value['isActive'] === undefined) return false;
     if (!('version' in value) || value['version'] === undefined) return false;
     if (!('findingsCount' in value) || value['findingsCount'] === undefined) return false;
@@ -211,6 +227,7 @@ export function CustomDetectorResponseDtoFromJSONTyped(json: any, ignoreDiscrimi
         'answerDimension': json['answerDimension'],
         'secretKeys': json['secretKeys'] == null ? undefined : json['secretKeys'],
         'aiProviderConfigId': json['aiProviderConfigId'] == null ? undefined : json['aiProviderConfigId'],
+        'columnClassification': DetectorColumnClassificationFromJSON(json['columnClassification']),
         'isActive': json['isActive'],
         'version': json['version'],
         'lastTrainedAt': json['lastTrainedAt'] == null ? undefined : (new Date(json['lastTrainedAt'])),
@@ -247,6 +264,7 @@ export function CustomDetectorResponseDtoToJSONTyped(value?: CustomDetectorRespo
         'answerDimension': value['answerDimension'],
         'secretKeys': value['secretKeys'],
         'aiProviderConfigId': value['aiProviderConfigId'],
+        'columnClassification': DetectorColumnClassificationToJSON(value['columnClassification']),
         'isActive': value['isActive'],
         'version': value['version'],
         'lastTrainedAt': value['lastTrainedAt'] == null ? value['lastTrainedAt'] : value['lastTrainedAt'].toISOString(),

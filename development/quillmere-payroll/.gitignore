@@ -1,0 +1,5 @@
+# Salesforce credentials, connection passwords, screenshots and check evidence: local only.
+.env
+.runs/
+__pycache__/
+*.pyc

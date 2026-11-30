@@ -659,6 +659,8 @@ which each deployment sets on its own after including this block.
 {{- include "classifyre.telemetryEnv" . | nindent 0 }}
 {{- include "classifyre.iam.env" . | nindent 0 }}
 {{- include "classifyre.tenantDatabases.env" . | nindent 0 }}
+- name: IAM_DIRECTORY_SIGN_IN_MAX_AGE_HOURS
+  value: {{ .Values.iam.directorySignInMaxAgeHours | int | quote }}
 - name: IAM_API_CLIENT_ID
   value: classifyre-api
 - name: IAM_API_CLIENT_SECRET

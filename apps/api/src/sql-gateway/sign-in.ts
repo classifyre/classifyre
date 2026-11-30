@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import type { AccessRefusal } from '../identity/identity.service';
 import { SCRAM_ITERATIONS, type ScramVerifier } from '../sql-connections/scram';
 
 /**
@@ -65,6 +66,16 @@ export function refusalMessage(
   if (proofOk && status === 'expired')
     return 'This SQL connection has expired.';
   return `password authentication failed for user "${username}"`;
+}
+
+/**
+ * Why a connection's person has no access now. Told only after the right
+ * password, or in a session that had it, so it reveals nothing to others.
+ */
+export function accessRefusalMessage(refused: AccessRefusal): string {
+  return refused === 'directory-sign-in'
+    ? 'The person this SQL connection belongs to must sign in to Classifyre through their company directory again. The connection then works as before.'
+    : 'The person this SQL connection belongs to no longer has access to this workspace.';
 }
 
 /** Why a refused sign-in was refused, for the audit trail (never shown to the client). */

@@ -1,3 +1,7 @@
+import {
+  DETECTOR_LEVELS,
+  type DetectorLevel,
+} from '../governance/governance-rules';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CustomDetectorTrainingRunDto } from './custom-detector-training-run.dto';
 
@@ -64,6 +68,15 @@ export class CustomDetectorResponseDto {
     nullable: true,
   })
   aiProviderConfigId?: string | null;
+
+  @ApiProperty({
+    description:
+      'What a column holds when this detector finds something in it; null classifies nothing.',
+    enum: DETECTOR_LEVELS,
+    enumName: 'DetectorColumnClassification',
+    nullable: true,
+  })
+  columnClassification: DetectorLevel | null;
 
   @ApiProperty()
   isActive: boolean;

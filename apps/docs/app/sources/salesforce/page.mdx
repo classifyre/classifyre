@@ -4,6 +4,7 @@ description: Scan Salesforce SObjects, Analytics reports, and dashboards — OAu
 ---
 
 import { SourceFacts, SourceParameters, SourceMetadata } from "@/components/source-reference";
+import { Callout } from "nextra/components";
 import { LineageNote, QueryNote, SharedSettingsNote } from "@/components/source-notes";
 
 # Salesforce
@@ -81,10 +82,27 @@ Open the app's **Policies** tab, choose **Edit**, and under **OAuth Policies**:
 Enabling the flow in step 3 is not enough on its own: without a Run As user,
 Salesforce refuses every login.
 
-Use a dedicated integration user where you can. It needs the **API Enabled**
-permission and read access to whatever you want scanned: Classifyre sees exactly
-what this user sees, so objects, fields, reports and dashboards the user cannot
-open are missing from the results. Reading is enough.
+Use a dedicated user that can only read. Classifyre sees exactly what this user
+sees, so objects, fields, reports and dashboards the user cannot open are missing
+from the results.
+
+<Callout type="warning">
+Do not use an administrator or the **Standard User** profile: both can also change
+records. A permission set only adds rights, so it cannot make such a user
+read-only.
+</Callout>
+
+1. Create a user with the **Salesforce Integration** license if your org has one,
+   or the **Salesforce** license and the profile **Minimum Access - Salesforce**.
+2. Create a permission set and assign it to that user only. Give it:
+   - **API Enabled**, and **Run Reports** if you want reports.
+   - For each object to scan, **Read** and **View All Records**. Do not give
+     *Create*, *Edit*, *Delete* or *Modify All*, or the system permissions **View
+     All Data** and **Modify All Data**. Without *View All Records* the user's
+     sharing settings decide which records it reads.
+   - **Read** access to each field. Fields, custom ones above all, are not
+     visible until you give it.
+3. Check the user has no other permission set that lets it change records.
 
 ### 5. Copy the Consumer Key and Secret
 
@@ -139,6 +157,22 @@ records, or the Run As user cannot see them.
 - **Standard and custom SObjects** (`object`): schema metadata, field types, row count estimates, and sampled records formatted for column-level PII and secrets classification.
 - **Analytics Reports** (`report`): report metadata, detail columns, filters, and detail rows.
 - **Analytics Dashboards** (`dashboard`): dashboard components and their backing reports.
+
+A scan reads up to 200 reports (the last run first) and up to 200 dashboards (the
+last changed first) that the Run As user can open. Salesforce returns only part of
+a large report's rows, so query the objects when you need all of them.
+
+Every scan and query uses the org's daily Salesforce API allowance: a scan asks for
+each object's fields, row count and records, and a query asks for its records one
+batch at a time.
+
+## Whose rules apply
+
+Salesforce applies the Run As user's object, field and sharing permissions, and
+that user is the same for everyone in Classifyre. So it sets the most anyone can
+read. Classifyre's masks, row filters and grants then decide what each person gets
+of that. They apply to reads through Classifyre and do not change what people see
+in Salesforce.
 
 ## Metadata on every asset
 

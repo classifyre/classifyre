@@ -11,6 +11,7 @@ import {
   ROWS_ALIAS,
 } from './quality-sql';
 import { HistoryEventType } from '../types/finding-history.types';
+import { tabularColumnsOf } from '../utils/tabular-columns';
 import {
   TABLE_RULE_TYPES,
   failureText,
@@ -451,11 +452,7 @@ export class QualityService {
       findingTypes: tally(findings.map((f) => f.findingType)),
       categories: tally(findings.map((f) => f.category)),
       columnsWithFindings: tally(
-        findings.map((f) => {
-          const name = (f.metadata as { tabular_column_name?: unknown } | null)
-            ?.tabular_column_name;
-          return typeof name === 'string' ? name : null;
-        }),
+        findings.flatMap((f) => tabularColumnsOf(f.metadata)),
       ),
     };
   }
@@ -869,10 +866,21 @@ export class QualityService {
           ...(args.category ? { category: args.category } : {}),
           ...(rule.columnName
             ? {
-                metadata: {
-                  path: ['tabular_column_name'],
-                  equals: rule.columnName,
-                },
+                // A value in several columns counts in each of them.
+                OR: [
+                  {
+                    metadata: {
+                      path: ['tabular_column_name'],
+                      equals: rule.columnName,
+                    },
+                  },
+                  {
+                    metadata: {
+                      path: ['tabular_column_names'],
+                      array_contains: [rule.columnName],
+                    },
+                  },
+                ],
               }
             : {}),
         },

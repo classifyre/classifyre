@@ -1,0 +1,1 @@
+When the same personal data or secret appears in several columns of a table, every one of those columns is now classified and masked; before, only one was and the others could be read in clear. Scan your tables again in full to apply this to existing data.

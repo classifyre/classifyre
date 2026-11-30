@@ -86,8 +86,11 @@ This keeps access readable and safe:
   names. **Settings → Access** shows it, and **Why can I…?** names the grant
   behind any right.
 - **Joining and leaving follow the directory.** Someone who changes team, or
-  leaves, changes groups in one place; their access follows within a minute,
-  including the MCP agents they created.
+  leaves, changes groups in one place. A change in the identity server counts
+  within a minute, for SQL connections and MCP agents too. A change in a
+  company directory counts when the person next signs in, and access ends
+  [after 30 days at most](/access/operations/#when-someone-leaves-the-directory)
+  if they never do.
 - **Access only adds up.** There are no rules that take something away: what
   you can do is the sum of your groups' grants.
 

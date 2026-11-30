@@ -78,6 +78,10 @@ _SF_TYPE_MAP: dict[str, str] = {
     "location": "JSON",
 }
 
+# Reports and dashboards read per scan: each costs API calls, and Salesforce
+# runs at most 500 reports an hour per org. The Analytics lists stop here too.
+_MAX_ANALYTICS_ITEMS = 200
+
 # Field types that cannot be selected directly in plain SOQL
 _NON_SOQL_TYPES = frozenset({"base64", "complexvalue", "encryptedstring"})
 
@@ -278,7 +282,36 @@ class SalesforceSource(BaseCrmSource):
             logger.debug("Could not count Salesforce SObject %s: %s", api_name, exc)
             return None
 
+    def _list_readable(self, soql: str, name_field: str) -> list[dict[str, Any]] | None:
+        """Every record of a listing query the user may read; None if refused.
+
+        The Analytics lists hold only what their user opened lately, which is
+        nothing for a dedicated integration user. SOQL lists what it may read.
+        """
+        try:
+            data = self._request_json("GET", f"{self.api_base()}/query", params={"q": soql})
+        except Exception as exc:
+            logger.warning("Could not list with SOQL, using the recently viewed list: %s", exc)
+            return None
+        records = data.get("records") if isinstance(data, dict) else None
+        if not isinstance(records, list):
+            return None
+        rows = [self.clean_record(r) for r in records if isinstance(r, dict)]
+        if len(rows) >= _MAX_ANALYTICS_ITEMS:
+            logger.warning("Only the first %d of these are read: %s", _MAX_ANALYTICS_ITEMS, soql)
+        return [
+            {**row, "name": row.get(name_field), "folderName": row.get("FolderName")}
+            for row in rows
+        ]
+
     def _list_reports(self) -> list[dict[str, Any]]:
+        listed = self._list_readable(
+            "SELECT Id, Name, FolderName FROM Report "
+            f"ORDER BY LastRunDate DESC NULLS LAST LIMIT {_MAX_ANALYTICS_ITEMS}",
+            "Name",
+        )
+        if listed is not None:
+            return listed
         try:
             data = self._request_json("GET", f"{self.api_base()}/analytics/reports")
             if isinstance(data, list):
@@ -293,6 +326,13 @@ class SalesforceSource(BaseCrmSource):
         return self._request_json("GET", f"{self.api_base()}/analytics/reports/{report_id}/describe")
 
     def _list_dashboards(self) -> list[dict[str, Any]]:
+        listed = self._list_readable(
+            "SELECT Id, Title, FolderName FROM Dashboard "
+            f"ORDER BY LastModifiedDate DESC LIMIT {_MAX_ANALYTICS_ITEMS}",
+            "Title",
+        )
+        if listed is not None:
+            return listed
         try:
             data = self._request_json("GET", f"{self.api_base()}/analytics/dashboards")
             if isinstance(data, list):

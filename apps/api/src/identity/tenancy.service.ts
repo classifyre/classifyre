@@ -283,6 +283,51 @@ export class TenancyService implements OnModuleDestroy {
       : null;
   }
 
+  /** When the person last signed in through each directory, by its alias. */
+  async directorySignIns(sub: string): Promise<Map<string, Date>> {
+    const { rows } = await this.pool.query<{
+      provider: string;
+      signed_in_at: Date;
+    }>(
+      `SELECT provider, signed_in_at FROM iam_directory_sign_ins WHERE sub = $1`,
+      [sub],
+    );
+    return new Map(rows.map((row) => [row.provider, row.signed_in_at]));
+  }
+
+  /** Only ever moves forward: an older session seen late changes nothing. */
+  async rememberDirectorySignIn(
+    sub: string,
+    provider: string,
+    at: Date,
+  ): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO iam_directory_sign_ins AS known (sub, provider, signed_in_at)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (sub, provider) DO UPDATE
+         SET signed_in_at = GREATEST(known.signed_in_at, EXCLUDED.signed_in_at)`,
+      [sub, provider, at],
+    );
+  }
+
+  /**
+   * Records that people are linked to a directory, so unlinking it does not
+   * end their limit. Not a sign-in: the date is long past, and a recorded
+   * sign-in stays. Only for people who have used Classifyre.
+   */
+  async rememberDirectoryLinks(
+    provider: string,
+    subs: readonly string[],
+  ): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO iam_directory_sign_ins (sub, provider, signed_in_at)
+       SELECT sub, $1, to_timestamp(0) FROM iam_principals
+        WHERE sub = ANY($2::text[])
+       ON CONFLICT (sub, provider) DO NOTHING`,
+      [provider, [...subs]],
+    );
+  }
+
   /** Every live grant in a tenant to one of these groups. */
   async grantsFor(
     tenantId: string,

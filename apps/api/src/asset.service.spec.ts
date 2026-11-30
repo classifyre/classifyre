@@ -1331,6 +1331,77 @@ describe('AssetService', () => {
         },
       });
 
+      it('keeps every column a value is in, across one payload and earlier pages', async () => {
+        // One identity per value: without this, the second column would never
+        // be classified, so never masked (DQ §5.8).
+        const finding = (column: string) => ({
+          detector_type: DetectorType.PII,
+          finding_type: 'EMAIL_ADDRESS',
+          matched_content: 'ana@example.com',
+          category: 'pii',
+          severity: 'high',
+          confidence: 0.9,
+          detected_at: new Date().toISOString(),
+          metadata: { tabular_column_name: column },
+        });
+        const identity = generateDetectionIdentity({
+          assetId: 'db-asset-1',
+          detectorType: DetectorType.PII,
+          findingType: 'EMAIL_ADDRESS',
+          matchedContent: 'ana@example.com',
+          customDetectorKey: undefined,
+        });
+        const existing = {
+          id: 'f-1',
+          detectionIdentity: identity,
+          status: FindingStatus.OPEN,
+          severity: 'HIGH',
+          confidence: 0.9,
+          matchedContent: 'ana@example.com',
+          resolvedAt: null,
+          resolutionReason: null,
+          history: [],
+        };
+        const payload = [
+          {
+            hash: 'asset-1',
+            checksum: 'c1',
+            name: 'Contact',
+            external_url: 'https://example.com/contact',
+            links: [],
+            asset_type: 'TABLE',
+            findings: [finding('Email'), finding('Billing_Email__c')],
+          },
+        ];
+        const run = async (status: FindingStatus) => {
+          const tx = {
+            ...buildTx(jest.fn().mockResolvedValue([{ ...existing, status }])),
+            $queryRaw: jest.fn().mockResolvedValue([
+              {
+                detection_identity: identity,
+                tabular: { tabular_column_name: 'Other_Email__c' },
+              },
+            ]),
+          };
+          mockPrismaService.asset.findMany.mockResolvedValue([]);
+          mockPrismaService.$transaction.mockImplementation((cb: any) =>
+            cb(tx),
+          );
+          await service.bulkIngest(sourceId, runnerId, payload);
+          return tx.finding.update.mock.calls[0][0].data.metadata;
+        };
+
+        expect((await run(FindingStatus.OPEN)).tabular_column_names).toEqual([
+          'Billing_Email__c',
+          'Email',
+          'Other_Email__c',
+        ]);
+        // A finding that went away starts again from what this scan saw.
+        expect(
+          (await run(FindingStatus.RESOLVED)).tabular_column_names,
+        ).toEqual(['Billing_Email__c', 'Email']);
+      });
+
       const assetWithFindings = (count: number) => [
         {
           hash: 'asset-1',
@@ -2277,6 +2348,7 @@ describe('AssetService', () => {
       ) {
         return (callback: any) => {
           const tx = {
+            $queryRaw: jest.fn().mockResolvedValue([]),
             asset: {
               createMany: jest.fn().mockResolvedValue({}),
               update: jest.fn().mockResolvedValue({}),

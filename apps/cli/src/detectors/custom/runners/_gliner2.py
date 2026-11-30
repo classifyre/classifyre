@@ -35,6 +35,11 @@ _CLS_CHUNK_OVERLAP = 200
 _MAX_CLS_CHUNKS = 50
 # Chunks scored together per forward pass on CPU.
 _CLS_BATCH_SIZE = 8
+# Chunks of one long text read together. Memory grows with them, and dense
+# table rows are the worst case: the library's own 8 took a worker to 3.2 GB
+# (2026-11-30), past the 2 GB that worker sizing allows, so a scan with three
+# workers was killed. Every chunk is still read, only fewer at a time.
+_LONG_BATCH_SIZE = 2
 # A task with read_from "start" judges only this many leading characters: the
 # title, parties and purpose, where a document says what it is.
 _START_CHARS = 2400
@@ -190,7 +195,7 @@ class GLiNER2Runner(BaseRunner):
                 "include_spans": True,
             }
             if extract_long is not None and len(text) > _LONG_TEXT_CHAR_THRESHOLD:
-                raw = extract_long(text, schema, **kwargs)
+                raw = extract_long(text, schema, batch_size=_LONG_BATCH_SIZE, **kwargs)
             else:
                 raw = extract(text, schema, **kwargs)
             if not isinstance(raw, dict):
@@ -287,7 +292,7 @@ class GLiNER2Runner(BaseRunner):
         extract_long = getattr(model, "extract_entities_long", None)
         if extract_long is not None and len(text) > _LONG_TEXT_CHAR_THRESHOLD:
             try:
-                return extract_long(text, entity_schema, **kwargs)
+                return extract_long(text, entity_schema, batch_size=_LONG_BATCH_SIZE, **kwargs)
             except TypeError:
                 logger.debug(
                     "extract_entities_long signature mismatch for detector '%s', "
@@ -647,17 +652,22 @@ def _collapse_repeated_values(
     downstream anyway, but the detector's max_findings cap is applied before
     that, so 500 mentions of one party would crowd every other label (and the
     classification) out of the cap. The kept span records how many mentions it
-    stands for.
+    stands for, and where they are (``positions``), so a value found in two
+    table columns names both.
     """
     collapsed: dict[str, list[dict[str, object]]] = {}
     for label, spans in entities.items():
         by_value: dict[str, dict[str, object]] = {}
         counts: dict[str, int] = {}
+        positions: dict[str, list[tuple[int, int]]] = {}
         for span in spans:
             key = " ".join(str(span.get("value", "")).split()).casefold()
             if not key:
                 continue
             counts[key] = counts.get(key, 0) + 1
+            start, end = span.get("start"), span.get("end")
+            if isinstance(start, int) and isinstance(end, int):
+                positions.setdefault(key, []).append((start, end))
             kept = by_value.get(key)
             if kept is None or float(span.get("confidence", 0.0)) > float(  # type: ignore[arg-type]
                 kept.get("confidence", 0.0)  # type: ignore[arg-type]
@@ -668,6 +678,7 @@ def _collapse_repeated_values(
             for key, span in by_value.items():
                 if counts[key] > 1:
                     span["occurrences"] = counts[key]
+                    span["positions"] = positions.get(key, [])
                 kept_spans.append(span)
             collapsed[label] = sorted(
                 kept_spans,

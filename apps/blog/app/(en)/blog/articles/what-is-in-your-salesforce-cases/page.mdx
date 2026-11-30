@@ -1,0 +1,221 @@
+---
+title: "What Is in Your Salesforce Cases? Four Checks to Run"
+description: "Attackers searched stolen Salesforce data for AWS keys and passwords. Four checks for your own CRM, tested on a real Salesforce org, including a search for keys in case text."
+date: 2026-11-30T00:00:00.000Z
+tags:
+  - salesforce
+  - crm
+  - dynamic-masking
+  - secrets
+  - sql
+categories:
+  - Guides
+author: Classifyre Team
+image: /blog/assets/images/what-is-in-your-salesforce-cases.jpg
+keywords:
+  - Salesforce data governance
+  - Salesforce data masking
+  - secrets in support cases
+  - read-only integration user
+  - SOSL search for AWS keys
+  - CRM data governance
+  - Classifyre
+alternates:
+  canonical: /blog/articles/what-is-in-your-salesforce-cases
+  languages:
+    en: /blog/articles/what-is-in-your-salesforce-cases/
+    de: /de/blog/articles/what-is-in-your-salesforce-cases/
+    x-default: /blog/articles/what-is-in-your-salesforce-cases/
+openGraph:
+  type: article
+  title: "What Is in Your Salesforce Cases? Four Checks to Run"
+  description: "Attackers searched stolen Salesforce data for AWS keys and passwords. Four checks for your own CRM, tested on a real Salesforce org, including a search for keys in case text."
+  url: /blog/articles/what-is-in-your-salesforce-cases
+  siteName: Classifyre
+  publishedTime: 2026-11-30T00:00:00.000Z
+  modifiedTime: 2026-11-30T00:00:00.000Z
+  authors:
+    - Classifyre Team
+  section: Guides
+  images:
+    - /blog/assets/images/what-is-in-your-salesforce-cases.jpg
+twitter:
+  card: summary_large_image
+  title: "What Is in Your Salesforce Cases? Four Checks to Run"
+  description: "Attackers searched stolen Salesforce data for AWS keys and passwords. Four checks for your own CRM, tested on a real Salesforce org, including a search for keys in case text."
+  images:
+    - /blog/assets/images/what-is-in-your-salesforce-cases.jpg
+---
+
+<ArticleHero
+  image="/blog/assets/images/what-is-in-your-salesforce-cases.jpg"
+  eyebrow="Guide"
+  title="What Is in Your Salesforce Cases? Four Checks to Run"
+  description="In 2025, attackers searched stolen Salesforce data for keys and passwords. Here are four checks for your own CRM, and how to keep using the data."
+/>
+
+<ArticleJsonLd
+  headline="What Is in Your Salesforce Cases? Four Checks to Run"
+  description="Attackers searched stolen Salesforce data for AWS keys and passwords. Four checks for your own CRM, tested on a real Salesforce org, including a search for keys in case text."
+  path="/blog/articles/what-is-in-your-salesforce-cases"
+  datePublished="2026-11-30T00:00:00.000Z"
+  dateModified="2026-11-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  about={["Salesforce data governance", "Salesforce data masking", "secrets in support cases", "read-only integration user"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="What Is in Your Salesforce Cases? Four Checks to Run"
+  path="/blog/articles/what-is-in-your-salesforce-cases/"
+  tags={["salesforce", "crm", "dynamic-masking", "secrets", "sql"]}
+  backHref="/blog/articles"
+  backLabel="All articles"
+/>
+
+In August 2025, attackers used stolen access tokens from a connected app to copy
+data from many companies' Salesforce orgs. [Google Threat Intelligence](https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift) says they then searched it for AWS
+keys, passwords and Snowflake tokens. It also says the cause was **not** a flaw in
+the core Salesforce platform.
+
+[Cloudflare](https://blog.cloudflare.com/response-to-salesloft-drift-incident/), one of the companies affected, searched the data taken from it and found **104
+of its own API tokens**. It replaced them all, and saw no suspicious activity with
+them. It also pointed out that customers may paste keys and logs into support cases.
+
+Here are four checks for your own org. We ran them on a real Salesforce org, with
+demo data for **Quillmere Payroll**, our demo company.
+
+## 1. Search case text for keys
+
+Your first idea may be to filter on the case description. Salesforce refuses:
+
+```sql
+SELECT COUNT() FROM Case WHERE Description LIKE '%AKIA%'
+-- field 'Description' can not be filtered in a query
+```
+
+Salesforce's search language, **SOSL**, can look inside that field. Many AWS access
+keys start with `AKIA`:
+
+```sql
+FIND {AKIA*} IN ALL FIELDS RETURNING Case(Id, CaseNumber, Subject)
+```
+
+In our org, this found both cases with a key. It only shows what your user can see,
+limits how many results it returns, and only finds this kind of key. **An empty result
+does not prove there are no keys.** Search for other kinds too. If you find a real key,
+**replace it**. Deleting the text is not enough, because someone may have copied it.
+
+Classifyre scans whole objects for many kinds of personal data and secrets. In our
+218 cases, it found both AWS keys and some Social Security numbers. An analyst can
+see what was found, but not the values:
+
+![Critical findings in Salesforce cases, including AWS keys, Social Security numbers and bank-change codes, with every value hidden from the analyst](/blog/assets/images/salesforce-cases-findings-values-hidden.webp)
+
+## 2. Check each app's login
+
+With this kind of login, an app can reach whatever its Salesforce user can reach.
+**That includes ours.** Our own setup went wrong twice:
+
+| Test user | Set up with | Result |
+| --- | --- | --- |
+| 1 | System Administrator profile | Could change records |
+| 2 | Standard User profile and a read-only permission set | **Could still change records** |
+| 3 | Minimum Access profile and read access to five objects | Read only |
+
+Permission sets only **add** rights. They cannot take away rights that the profile
+gives. To check a login, sign in as the app and request
+`/services/data/<version>/sobjects/Case/describe`. For a read-only user, `createable`,
+`updateable` and `deletable` should all be `false`. Check every object the app uses.
+The [Salesforce setup guide](https://docs.classifyre.com/sources/salesforce/) lists
+the steps.
+
+## 3. Add detectors for your own codes
+
+Quillmere's customers use **bank-change codes** such as `BCA-7XNE-UNMD`. Someone with
+a customer's code can ask to move that customer's payroll to another bank account.
+Built-in detectors do not know these codes, so Quillmere added its own pattern.
+
+**Finding a code does not protect it.** With no sensitivity level on the detector, the
+analyst could read all 60 codes. Once the data owner set the level to *Sensitive*, all
+60 were masked, **with no new scan**:
+
+![The same query by the same analyst: readable bank-change codes before the detector was set to Sensitive, and four stars in every row after](/blog/assets/images/salesforce-codes-before-and-after.webp)
+
+The owner can raise that level, but lowering it needs unmasked access to the whole
+workspace. The data steward then **restricted** the column. Now only the owner and
+stewards can see the codes, and even the tenant admin cannot. This matters because
+resolving a detector's findings can remove the level it set. A steward's setting
+stays. The [custom detector guide](https://docs.classifyre.com/detectors/custom-detectors/)
+explains how levels work.
+
+## 4. Protect the copies
+
+A Salesforce case can also show its contact's email and phone numbers, in
+`ContactEmail`, `ContactPhone` and `ContactMobile`. **If you only protect contacts,
+you miss these copies.**
+
+Detection also needs checking by a person. Ours missed surnames. It took some bank
+routing numbers for Australian tax numbers, so the steward labelled the bank details
+and surnames herself.
+
+## You can still use the data
+
+Quillmere still needs to know **which renewals are at risk**. One query joins live
+Salesforce deals and cases with product use in PostgreSQL and invoices in Iceberg. It
+finds 12 renewals worth 659,000. The analyst can count the cases, but cannot read the
+text inside them:
+
+![Twelve renewals at risk, with open cases, overdue invoices and the fall in product use](/blog/assets/images/salesforce-renewals-at-risk-results.webp)
+
+Two people can run **the same SQL** and get different results. The analyst sees every
+region, with masked details. The West salesperson sees only West contacts, with their
+real details:
+
+![The same query run by two people: ten masked contacts from four regions, then four West contacts in clear](/blog/assets/images/salesforce-same-query-masked-and-clear.webp)
+
+If the analyst searches for an email address she already knows, she finds nothing. The
+filter only sees masked values, and it is never sent to Salesforce. A hash hides the
+address but still lets tables be joined. That is pseudonymisation, **not
+anonymisation**.
+
+The same rules apply over the SQL connection that BI tools use, and to an AI agent
+using that person's access. **Every table read with SQL is recorded**, including who
+read it and how:
+
+![A table's activity, with the same analyst reading it through an AI agent, a SQL connection and the web app](/blog/assets/images/salesforce-read-record-three-ways.webp)
+
+## What this does not cover
+
+Classifyre's rules cover data read **through Classifyre**. They do not change what
+people see in Salesforce. They also cannot stop an app that reads Salesforce directly,
+so **they would not have stopped the 2025 theft**. Keep Salesforce permissions tight,
+replace any keys you find, and remove direct access that people no longer need. Live
+queries use your org's Salesforce API allowance.
+
+Classifyre also connects to HubSpot, Dynamics 365 and Attio. It is open source, and you
+run it yourself. Read more about [Salesforce data
+governance](/salesforce-data-governance/) or [data governance across
+CRMs](/crm-data-governance/).
+
+<Button asChild size="lg">
+  <a href="/get">Get Classifyre</a>
+</Button>
+
+*Checked on 30 November 2026. The screenshots show the running app. Some are cropped or
+combined. Salesforce, HubSpot, Dynamics 365 and Attio are trademarks of their owners,
+which are not affiliated with Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/blog/articles/what-is-in-your-salesforce-cases"
+  heading="More from the blog"
+/>

@@ -190,7 +190,7 @@ export function checklist(input: {
 
 /**
  * What a column holds, from least to most guarded. Stewards pick from all of
- * them; findings derive only the last three. ODCS `classification` is free
+ * them; findings derive only the last four. ODCS `classification` is free
  * text; these are the values Classifyre writes.
  */
 export const CLASSIFICATIONS = [
@@ -241,12 +241,28 @@ export interface ColumnFindingGroup {
   findingType: string;
   count: number;
   maxSeverity: string;
+  /** A custom detector's column level, when it has one. */
+  detectorLevel?: string | null;
+}
+
+/** The levels a custom detector can give the columns it finds something in. */
+export const DETECTOR_LEVELS = [
+  'confidential',
+  'personal',
+  'sensitive',
+  'secret',
+] as const satisfies readonly Classification[];
+export type DetectorLevel = (typeof DETECTOR_LEVELS)[number];
+
+export function isDetectorLevel(value: unknown): value is DetectorLevel {
+  return (DETECTOR_LEVELS as readonly unknown[]).includes(value);
 }
 
 /**
  * The classification open findings give a column: a secret makes it
  * `secret`; a national id, card or account number `sensitive`; any other
- * personal data `personal`; nothing else classifies.
+ * personal data `personal`; a custom detector the level it was given, if
+ * any. Nothing else classifies, and the strictest wins.
  */
 export function deriveClassification(
   groups: readonly ColumnFindingGroup[],
@@ -262,7 +278,10 @@ export function deriveClassification(
           ? SENSITIVE_PII.has(group.findingType.toUpperCase())
             ? 'sensitive'
             : 'personal'
-          : null;
+          : group.detectorType === 'CUSTOM' &&
+              isDetectorLevel(group.detectorLevel)
+            ? group.detectorLevel
+            : null;
     if (rank(label) > rank(best)) best = label;
   }
   return best;

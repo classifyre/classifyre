@@ -7,6 +7,7 @@ import {
   setUnavailableHandler,
 } from "@workspace/api-client";
 import { redirectIfStarting } from "@/lib/iam/client-readiness";
+import { isRefusedReason } from "@/lib/iam/refused-reasons";
 
 const IamConsoleContext = React.createContext(false);
 
@@ -85,16 +86,11 @@ export function IamProvider({
   React.useEffect(() => {
     setUnavailableHandler(() => redirectIfStarting());
     setUnauthorizedHandler(async ({ code }) => {
-      // Signed in, but in no tenant, in several or in a suspended one: a new
+      // Signed in, but in no tenant, in several or in a suspended one, or too
+      // long after the last sign-in through the company directory: a renewed
       // session would be refused the same way, so say so instead of retrying.
       // An operator in no tenant has the Platform page instead.
-      if (
-        code === "NO_TENANT" ||
-        code === "CHOOSE_TENANT" ||
-        code === "TENANT_SUSPENDED" ||
-        code === "TENANT_DELETED" ||
-        code === "TENANT_REPLACED"
-      ) {
+      if (isRefusedReason(code)) {
         if (code === "NO_TENANT" && (await isOperator())) {
           if (!window.location.pathname.startsWith("/platform")) {
             window.location.assign("/platform/");

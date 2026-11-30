@@ -19,6 +19,7 @@ from ....models.generated_single_asset_scan_results import (
     DetectorType,
     Location,
 )
+from ...tabular_lines import CellIndex
 
 _DEFAULT_GLINER2_MODEL = "fastino/gliner2.5-base-v1"
 _DEFAULT_IMAGE_CLASSIFICATION_MODEL = "google/vit-base-patch16-224"
@@ -63,7 +64,37 @@ def _slim_pipeline_result(result: PipelineResult) -> dict[str, Any]:
             if isinstance(spans, list) and len(spans) > _MAX_EMBEDDED_SPANS_PER_LABEL:
                 entities[label] = spans[:_MAX_EMBEDDED_SPANS_PER_LABEL]
                 dump.setdefault("metadata", {})[f"truncated_spans:{label}"] = len(spans)
+            # Only needed to name the columns; a page can hold thousands.
+            for span in entities[label] or []:
+                if isinstance(span, dict):
+                    span.pop("positions", None)
     return dump
+
+
+def _cell_metadata(cells: CellIndex, span: dict[str, Any]) -> dict[str, Any]:
+    """The table cell a span is in, and every column its value is in.
+
+    A runner that merges the mentions of one value lists them all in
+    ``positions``: each column they are in has to be named, or only one of
+    them would be classified (docs/prd/DQ-data-query.md §5.8).
+    """
+    start, end = span.get("start"), span.get("end")
+    if not isinstance(start, int) or not isinstance(end, int):
+        return {}
+    kept = cells.cell_at(start, end)
+    positions = span.get("positions") or []
+    others = [cells.cell_at(first, last) for first, last in positions]
+    found = [cell for cell in [kept, *others] if cell is not None]
+    if not found:
+        return {}
+    metadata: dict[str, Any] = {
+        "tabular_row_index": found[0].row_index,
+        "tabular_column_name": found[0].column_name,
+    }
+    columns = sorted({cell.column_name for cell in found})
+    if len(columns) > 1:
+        metadata["tabular_column_names"] = columns
+    return metadata
 
 
 def _load_input_images(content: bytes, content_type: str, pil: Any) -> list[tuple[int, Any]]:
@@ -164,6 +195,7 @@ class BaseRunner(ABC):
         # into an AttributeError from deep inside finding construction.
         runner_type = (result.metadata or {}).get("runner", "GLINER2")
         pipeline_result_dump = _slim_pipeline_result(result)
+        cells = CellIndex(text)
 
         # Document-level answers go first: max_findings truncates this list, and
         # a long document's entity spans must never crowd out its classification.
@@ -230,6 +262,7 @@ class BaseRunner(ABC):
                     meta["capture_groups"] = span["groups"]
                 if isinstance(span.get("occurrences"), int):
                     meta["occurrences"] = span["occurrences"]
+                meta.update(_cell_metadata(cells, span))
 
                 findings.append(
                     self._make_result(
