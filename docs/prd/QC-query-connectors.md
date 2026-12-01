@@ -713,3 +713,9 @@ Work test-first (the repository's `tdd` skill). Each task is one commit; each ph
 - **Size so far** (amd64, unpacked, dev image): extensions 120 MB, Snowflake 44, BigQuery 22, Redshift 11: 197 MB of 300 MB.
 - **To check on a real cluster:** both kinds of sign-in, Serverless and provisioned, rows per second and the best page size, the cursor limits, external tables, each type, the text conditions, `statement_timeout`, row and column policies, and `stl_query`/`sys_query_history` for masked values.
 
+### QC5, the cloud smoke-test kit, 2026-12-01
+
+- `development/warehouse-smoke/smoke.py` checks one warehouse a person has connected, as two people. It only starts queries in Classifyre, never has the warehouse's credentials, and runs nothing until the cost is accepted (`--yes`). What only a person can check is `MANUAL` and never counts as passed. Its report holds results, not query results or tokens. `seeds/` has the data, the read-only logins and the query-history queries; those scripts were not run on real accounts.
+- **Checked on the lab's SQL Server** (`skaffold.sh --kit`): 21 passed, 0 failed, 1 skipped (no join column given), 6 manual. A blocked write passes only with the SQL gate's own code, so an unreachable warehouse cannot pass for one.
+- **SQL Server on the dev stack again, on an image with all three clients:** 18 of 18 over REST, the SQL gateway and MCP, after both scans in the run before. The worker reports no other threads before it forks.
+

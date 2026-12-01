@@ -318,6 +318,7 @@ def main() -> None:
     check("the catalog offers SQL Server's tables", catalog[c]["canQuery"] and catalog[o]["canQuery"],
           (c, o, t))
     govern(admin, catalog[c], catalog[o])
+    govern(admin, catalog[tables["qc5_orders"]], catalog[o])  # for smoke.py
     for part in (
         lambda: rest(admin, reader, c, o, t),
         lambda: gateway(admin, reader, catalog[c], c),

@@ -58,6 +58,19 @@ def main() -> None:
              CAST('note ' + CAST(NEWID() AS varchar(40)) AS varchar(80)) AS note
            INTO dbo.orders FROM sys.all_columns a CROSS JOIN sys.all_columns b"""
     )
+    # The table smoke.py checks, as in seeds/*.sql.
+    cur.execute("IF OBJECT_ID('dbo.qc5_orders') IS NOT NULL DROP TABLE dbo.qc5_orders")
+    cur.execute(
+        "CREATE TABLE dbo.qc5_orders(id int, region varchar(10), amount decimal(12,2), "
+        "email varchar(100), created_at datetime2(7), note nvarchar(200))"
+    )
+    cur.execute(
+        "INSERT dbo.qc5_orders VALUES "
+        "(1, 'EU', 10.25, 'a@example.com', '2024-01-01', N'plain'), "
+        "(2, 'eu', 20.50, 'b@example.com', '9999-12-31 23:59:59', N'far'), "
+        "(3, 'US', 30.75, 'c@example.com', '0001-01-01', N'early'), "
+        "(4, 'EU', NULL, 'd@example.com', NULL, N'Café O''Brien 日本')"
+    )
     cur.execute("ALTER TABLE dbo.orders ADD CONSTRAINT pk_orders PRIMARY KEY (id)")
     cur.execute("IF USER_ID('lab_reader') IS NULL CREATE USER lab_reader FOR LOGIN lab_reader")
     cur.execute("ALTER ROLE db_datareader ADD MEMBER lab_reader")
