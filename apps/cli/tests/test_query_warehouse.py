@@ -9,6 +9,7 @@ are previews (``x-query``: ``preview``).
 from __future__ import annotations
 
 import datetime as dt
+import threading
 import time
 from decimal import Decimal
 from typing import Any, ClassVar
@@ -445,6 +446,93 @@ def test_a_limit_that_is_not_a_number_stops_queries(monkeypatch: pytest.MonkeyPa
     assert payload["status"] == "error"
     assert LIMIT in payload["error"]["message"]
     assert _selects() == []
+
+
+# ── a client that does not come back ───────────────────────────────────
+#
+# BigQuery's client waits at least 120 s for a page of results, whatever it is
+# told, and no DuckDB interrupt ends a Python call that waits on the network.
+
+
+def test_a_read_that_hangs_ends_at_the_deadline() -> None:
+    from src.query.connectors.warehouse import within
+
+    release, closed = threading.Event(), threading.Event()
+
+    def chunks() -> Any:
+        try:
+            yield 1
+            release.wait(30)
+            yield 2
+        finally:
+            closed.set()
+
+    started = time.monotonic()
+    reading = within(time.monotonic() + 0.5, chunks())
+    assert next(reading) == 1
+    with pytest.raises(ConnectorError) as failed:
+        next(reading)
+    assert failed.value.code == "timeout"
+    assert time.monotonic() - started < 5
+    release.set()  # once it comes back, it still closes what it opened
+    assert closed.wait(5)
+
+
+def test_nothing_is_read_ahead_and_closing_early_closes_the_client() -> None:
+    from src.query.connectors.warehouse import within
+
+    read: list[int] = []
+    closed_on: list[int] = []
+
+    def chunks() -> Any:
+        try:
+            for number in range(5):
+                read.append(number)
+                yield number
+        finally:
+            closed_on.append(threading.get_ident())
+
+    reading = within(time.monotonic() + 30, chunks())
+    assert read == []
+    assert next(reading) == 0
+    time.sleep(0.2)
+    assert read == [0]
+    reading.close()
+    assert read == [0]
+    assert len(closed_on) == 1
+    # Clients are used and closed on the one thread that opened them.
+    assert closed_on[0] != threading.get_ident()
+
+
+def test_everything_is_closed_before_the_end_or_an_error_is_seen() -> None:
+    from src.query.connectors.warehouse import within
+
+    closed: list[str] = []
+
+    def chunks(error: Exception | None) -> Any:
+        try:
+            yield 1
+            if error:
+                raise error
+        finally:
+            closed.append("closed")
+
+    assert list(within(time.monotonic() + 30, chunks(None))) == [1]
+    assert closed == ["closed"]
+    with pytest.raises(LookupError, match="mine"):
+        list(within(time.monotonic() + 30, chunks(LookupError("mine"))))
+    assert closed == ["closed", "closed"]
+
+
+def test_a_describe_that_hangs_ends_at_the_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
+    release = threading.Event()
+    monkeypatch.setattr(Cursor, "describe", lambda *_: release.wait(30))
+    started = time.monotonic()
+    payload, _ = _run('SELECT "ID" FROM snow.public.orders', timeoutSeconds=1)
+    release.set()
+    assert payload["status"] != "success"
+    assert payload["error"]["code"] == "timeout"
+    assert time.monotonic() - started < 8
 
 
 def _connector() -> tuple[SnowflakeConnector, TableLocation]:

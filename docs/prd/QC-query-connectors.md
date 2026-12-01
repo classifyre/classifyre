@@ -93,7 +93,7 @@ The source types come from `packages/schemas/src/schemas/all_input_sources.json`
 | **CUSTOM** | table (what the notebook's `tables()` declares) | **custom** | notebook `scan()` | **built (QC4)** |
 | **MSSQL** | table | **extension** | community `mssql` 0.3.0 in a database of its own (§11, QC5) | **Built (QC5)** |
 | MONGODB | collection | extension → connector | community `mongo`, else `pymongo` with `find(filter, projection)` | Candidate (QC5) |
-| BIGQUERY | table | extension → connector | community `bigquery`, else Storage Read API (Arrow) | Candidate (QC5) |
+| BIGQUERY | table | connector | The scan's client: a query job with `maximum_bytes_billed` (§11, QC5). Not the community extension: it documents no byte limit, and its `ATTACH` does not read views | **Built, preview: off until tested on a real account** |
 | SNOWFLAKE | table | connector | The scan's client, `fetch_arrow_batches()` (§11, QC5). Not the community extension: it needs a separate ADBC driver, and its README lists projection as not implemented | **Built, preview: off until tested on a real account** |
 | ELASTICSEARCH, OPENSEARCH | index | connector | `SearchEngineSourceMixin` client, point-in-time + `search_after`, query DSL pushdown | Later (QC5) |
 | ORACLE | table | connector | the source's `oracledb` client (`fetch_df_all` / Arrow) | Later |
@@ -683,4 +683,21 @@ Work test-first (the repository's `tdd` skill). Each task is one commit; each ph
 - **Tests.** Each of 18 safety rules was broken on purpose, one at a time; a test failed each time (two did not at first: one gap was closed, one check was a duplicate and removed).
 - **Also fixed:** describing a query (the first step of sharing a dataset) had no deadline, so sharing a dataset over SQL Server failed.
 - **To check on a real account:** every sign-in method, the types above, `EXPLAIN` with bound values, the timeouts, role, masking and row access policies, what a query costs, and the account's query history for masked values.
+
+### QC5, BigQuery, hard deadlines and bytes, 2026-12-01
+
+**Not tested on a real project.** Besides the tests, 13 checks ran the production connector on the real client (`google-cloud-bigquery` 3.47.0), with Google's own session type and only the HTTP call replaced.
+
+- **Cost.** Every query has `maximum_bytes_billed`: 10 GiB, the chart's `bigqueryMaxBytesBilled` (the chart refuses less than 1), or less if the source says so. A limit that cannot be read stops queries. The query worker and query Jobs both get it. It is per statement: a query that reads two tables sends two.
+- **Found in the real client:**
+  - It runs a failed job again for up to 40 minutes, and each run can be billed: `job_retry=None` on both calls (checked: one `jobs.insert`).
+  - Over the limit is a plain `InternalServerError`; only its reason, `bytesBilledLimitExceeded`, says so. The message can hold values and is never shown.
+  - A datetime in year 1 is sent as `1-01-01`, so times are sent as text with a cast.
+  - It waits at least 120 s for a page of results, whatever it is told.
+- **A hard deadline for every warehouse** (`within`, `warehouse.py`). The client runs on a thread of its own, and only the wait for it ends at the deadline: nothing else ends a Python call that waits on the network. A stalled second page ended at 4.0 s of a 4 s query. A page is read only when asked for, so a `LIMIT` does not pay for one read ahead. Running out of time while connecting is now reported as a timeout, for every connector.
+- **`TO_JSON_STRING(NULL)` is the text `null`**: lists, records and JSON are read through `IF(x IS NULL, NULL, …)`.
+- **Bytes** read and billed go from the connector to the run (`scans[].bytesProcessed`, `bytesBilled`) and the live tables' tooltip. A total is shown only when every read reported it: unknown is left out, never 0, and never part of the cost.
+- **Tests.** 23 safety rules were broken on purpose, one at a time; two were missed at first, and a test was added for each. 244 tests pass on Linux with both clients installed, the worker's isolation tests among them.
+- **Size so far** (amd64, unpacked): extensions 120 MB, Snowflake 44 MB, BigQuery 22 MB: 186 MB of 300 MB. Measured in the dev image, not the production one.
+- **To check on a real project:** that a condition sent as `CAST(@p AS …)` still skips partitions (it decides the cost), the limit, views, each type, the least rights needed, policies on rows and columns, cancelling, what is billed against what is reported, and the query history for masked values.
 

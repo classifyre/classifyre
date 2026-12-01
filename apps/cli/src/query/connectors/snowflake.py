@@ -18,7 +18,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from typing import Any
 
@@ -92,7 +92,7 @@ class SnowflakeConnector(WarehouseConnector):
 
     def read(
         self, location: TableLocation, sql: str, params: tuple[Any, ...], request: ScanRequest
-    ) -> Iterator[Any]:
+    ) -> Generator[Any]:
         limit = _max_estimated_bytes()
         with self._cursor(location, request.deadline) as cursor:
             if limit is not None:

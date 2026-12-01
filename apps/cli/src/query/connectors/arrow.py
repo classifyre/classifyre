@@ -81,6 +81,22 @@ class ScanStats:
     pushed: list[str] = field(default_factory=list)
     ms: int = 0
     scans: int = 0
+    #: ``(processed, billed)`` of each read, as the source reported them.
+    bytes_read: list[tuple[int | None, int | None]] = field(default_factory=list)
+
+    def add_bytes(self, processed: int | None, billed: int | None) -> None:
+        """What the source says one read cost; None where it does not say."""
+        self.bytes_read.append((processed, billed))
+
+    def total_bytes(self) -> tuple[int | None, int | None]:
+        """Both totals, each None unless every read reported it: part of the
+        cost would look like all of it."""
+        if not self.bytes_read or len(self.bytes_read) < self.scans:
+            return None, None
+        processed, billed = (
+            None if None in column else sum(column) for column in zip(*self.bytes_read, strict=True)
+        )
+        return processed, billed
 
 
 @dataclass(frozen=True)

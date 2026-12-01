@@ -17,18 +17,23 @@ after the source's own settings, so those cannot lift them.
 from __future__ import annotations
 
 import logging
+import queue
+import threading
 import time
 from abc import abstractmethod
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from .arrow import ArrowConnector, ConnectorError, ScanRequest
+from .arrow import MAX_QUERY_SECONDS, ArrowConnector, ConnectorError, ScanRequest
 from .base import BindingError, SourceContext, TableLocation
 from .sql_pushdown import Dialect, build_where
 
 logger = logging.getLogger(__name__)
+
+#: How long an early end waits for the client to close.
+CLOSE_SECONDS = 2.0
 
 
 @dataclass(frozen=True)
@@ -64,7 +69,7 @@ class WarehouseConnector(ArrowConnector):
     @abstractmethod
     def read(
         self, location: TableLocation, sql: str, params: tuple[Any, ...], request: ScanRequest
-    ) -> Iterator[Any]:
+    ) -> Generator[Any]:
         """Run the statement and yield Arrow tables or batches, under the
         warehouse's own limits (``whole_seconds_left``, before anything is
         started); stop it and close everything however it ends."""
@@ -81,8 +86,13 @@ class WarehouseConnector(ArrowConnector):
         """The recorded columns the table still has."""
         key = (location.database or "", location.schema or "", location.table or "")
         if key not in self._described:
-            with self.errors(self.source.deadline):
-                found = self.describe(location, self.source.deadline)
+            deadline = self.source.deadline
+
+            def described() -> Generator[list[WarehouseColumn]]:
+                yield self.describe(location, deadline)
+
+            with self.errors(deadline):
+                (found,) = within(deadline, described())
             self._described[key] = {column.name: column for column in found}
         recorded = {name.lower() for name, _ in location.columns}
         known = {n: c for n, c in self._described[key].items() if n.lower() in recorded}
@@ -127,7 +137,7 @@ class WarehouseConnector(ArrowConnector):
         columns = self.columns(location)
         with self.errors(request.deadline):
             request.stats.requests += 1
-            for chunk in self.read(location, sql, params, request):
+            for chunk in within(request.deadline, self.read(location, sql, params, request)):
                 batches = chunk.to_batches() if isinstance(chunk, pa.Table) else [chunk]
                 for batch in batches:
                     yield _whole_numbers(batch, columns)
@@ -156,6 +166,70 @@ class WarehouseConnector(ArrowConnector):
     def close(self) -> None:
         super().close()
         self._described.clear()
+
+
+@dataclass(frozen=True)
+class _End:
+    error: Exception | None
+
+
+def within(deadline: float, chunks: Generator[Any]) -> Generator[Any]:
+    """``chunks``, with no wait for one past ``deadline``.
+
+    A client's own timeouts are not enough: BigQuery's waits at least 120 s
+    for a page whatever it is told, and interrupting DuckDB does not end a
+    Python call that waits on the network. So the client runs on a thread of
+    its own, which opens, uses and closes it, and only the wait ends here. A
+    call that hangs closes what it opened when it returns; the warehouse stops
+    the statement by its own timeout.
+
+    A chunk is read only when it is asked for: one read ahead would be paid
+    for, and a ``LIMIT`` may never need it.
+    """
+    wanted = threading.Semaphore(0)
+    stopped = threading.Event()
+    ready: queue.SimpleQueue[Any] = queue.SimpleQueue()
+
+    def pull() -> None:
+        error: Exception | None = None
+        try:
+            while True:
+                wanted.acquire()
+                if stopped.is_set():
+                    break
+                ready.put(next(chunks))
+        except StopIteration:
+            pass
+        except Exception as exc:
+            error = exc
+        try:
+            chunks.close()
+        except Exception as exc:
+            error = error or exc
+        ready.put(_End(error))
+
+    thread = threading.Thread(target=pull, name="qc5-warehouse", daemon=True)
+    thread.start()
+    try:
+        while True:
+            wanted.release()
+            left = min(deadline - time.monotonic(), MAX_QUERY_SECONDS)
+            try:
+                item = ready.get(timeout=max(0.0, left))
+            except queue.Empty:
+                raise ConnectorError(
+                    "The query ran out of time reading its source.", "timeout"
+                ) from None
+            if isinstance(item, _End):
+                if item.error is not None:
+                    raise item.error
+                return
+            yield item
+    finally:
+        stopped.set()
+        wanted.release()
+        if time.monotonic() < deadline:
+            thread.join(CLOSE_SECONDS)
 
 
 def _whole_numbers(batch: Any, columns: dict[str, WarehouseColumn]) -> Any:

@@ -55,6 +55,15 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{- /* The query worker runs where query Jobs would: it needs the CLI image. */ -}}
+{{- /* Never empty or 0: the CLI would stop every BigQuery query. */}}
+{{- define "classifyre.bigqueryMaxBytesBilled" -}}
+{{- $bytes := int64 .Values.api.cliJobs.query.bigqueryMaxBytesBilled }}
+{{- if lt $bytes 1 }}
+{{- fail "api.cliJobs.query.bigqueryMaxBytesBilled must be a whole number of bytes, at least 1: BigQuery queries always have a limit." }}
+{{- end }}
+{{- $bytes }}
+{{- end -}}
+
 {{- define "classifyre.queryWorker.enabled" -}}
 {{- if and .Values.queryWorker.enabled .Values.api.cliJobs.enabled -}}true{{- end -}}
 {{- end -}}
@@ -600,6 +609,8 @@ which each deployment sets on its own after including this block.
 - name: K8S_CLI_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES
   value: {{ . | quote }}
 {{- end }}
+- name: K8S_CLI_QUERY_BIGQUERY_MAX_BYTES_BILLED
+  value: {{ include "classifyre.bigqueryMaxBytesBilled" . | quote }}
 {{- if include "classifyre.queryWorker.enabled" . }}
 {{- /* SQL queries go to the warm query worker first (both the API and the SQL
      gateway run them); a Job runs what it cannot take. Without the worker the

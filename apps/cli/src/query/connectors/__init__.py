@@ -45,6 +45,7 @@ _BINDINGS: dict[str, tuple[str, str]] = {
     "CUSTOM": ("custom", "CustomConnector"),
     "MSSQL": ("mssql", "MSSQLConnector"),
     "SNOWFLAKE": ("snowflake", "SnowflakeConnector"),
+    "BIGQUERY": ("bigquery", "BigQueryConnector"),
     "SALESFORCE": ("salesforce", "SalesforceConnector"),
     "HUBSPOT": ("hubspot", "HubSpotConnector"),
     "DYNAMICS_365": ("dynamics_365", "Dynamics365Connector"),
@@ -78,6 +79,7 @@ _SOURCE_GROUPS: dict[str, tuple[str, ...]] = {
     # Read by a pinned extension: the scan's driver (pymssql) is not imported.
     "MSSQL": (),
     "SNOWFLAKE": ("snowflake",),
+    "BIGQUERY": ("bigquery",),
     "SALESFORCE": (),
     "HUBSPOT": (),
     "DYNAMICS_365": (),

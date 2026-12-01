@@ -298,6 +298,15 @@
           "mssql"
         ]
       },
+      "BIGQUERY": {
+        "tier": "connector",
+        "assetKinds": [
+          "table"
+        ],
+        "address": "warehouse",
+        "extensions": [],
+        "preview": true
+      },
       "SNOWFLAKE": {
         "tier": "connector",
         "assetKinds": [

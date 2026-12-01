@@ -113,6 +113,20 @@ A query reads Snowflake with the scan's sign-in, role and warehouse, and works l
 - **Types:** numbers keep every digit, and times have six decimal places. `VARIANT`, `OBJECT`, `ARRAY`, `GEOGRAPHY` and `GEOMETRY` read as text; `TIME` and other types as Snowflake writes them. Conditions on these are applied here.
 - **Sign-in through a browser** does not work for SQL queries: use a key pair, OAuth or a password.
 
+### BigQuery (preview)
+
+<Callout type="warning">
+SQL queries on BigQuery are a **preview, and off by default**. They are tested with Google's client against a stand-in for BigQuery, **not yet on a real Google Cloud project**. Try them with test data first. Scans are not affected.
+</Callout>
+
+An operator turns them on with `api.cliJobs.query.previewSources: [BIGQUERY]`, or `CLASSIFYRE_QUERY_PREVIEW_SOURCES=BIGQUERY` for the API. They work like [SQL Server](#sql-server) above, with the scan's service account; BigQuery's own rights and policies for it apply first. What is different:
+
+- **Every query has a limit on what BigQuery may bill**: 10 GiB, unless an operator sets `api.cliJobs.query.bigqueryMaxBytesBilled`. A source's **maximum bytes billed** can only lower it. BigQuery refuses a query above the limit before it runs. A query that reads several BigQuery tables sends one for each, and each has the limit.
+- **You pay for the columns a query reads, whatever its `LIMIT`.** Choose only the columns you need, and add a condition on the partition. Totals and joins run here, so they read every matching row (at most 1,000,000). After a query, hover over its live tables to see the bytes BigQuery read and billed.
+- **Nothing is run twice.** A failed query is not repeated. One that runs out of time is cancelled, and BigQuery stops it by itself if that does not reach it.
+- **The service account** needs to read the data and to run query jobs in the billing project (BigQuery Data Viewer and BigQuery Job User). Views can be read too.
+- **Types:** `NUMERIC` keeps every digit, and times have six decimal places. `BIGNUMERIC` and `TIME` read as text, `GEOGRAPHY` as WKT, and `JSON`, records and lists as JSON text. Conditions on these are applied here.
+
 ### Live sources
 
 Meilisearch, Neo4j, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio have no files or SQL engine for DuckDB to read, so a query reads them through their own API while it runs, with the source's own credentials, and always sees them as they are now.
@@ -138,7 +152,7 @@ How to write the two functions: [SQL over the source](/sources/custom-connectors
 
 ### Sources that cannot be queried
 
-DuckDB has no built-in connector for BigQuery, Redshift, Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch or Kafka, so their tables are listed with the reason. Oracle and any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
+DuckDB has no built-in connector for Redshift, Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch or Kafka, so their tables are listed with the reason. Oracle and any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
 
 A MySQL source set to verify the server's certificate (**SSL mode** *Verify CA* or *Verify identity*) is queried the same way it is scanned: the query checks the server's certificate against the CA you stored on the source (or the system's trusted roots when there is none), and fails to connect if it does not match.
 

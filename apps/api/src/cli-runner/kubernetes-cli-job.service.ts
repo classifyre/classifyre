@@ -854,15 +854,15 @@ export class KubernetesCliJobService {
       if (spill) {
         this.setEnvValue(envMap, 'CLASSIFYRE_QUERY_MAX_SPILL', spill);
       }
-      // As in the query worker: a busy worker must not lift the limit.
-      const snowflakeBytes =
-        process.env.K8S_CLI_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES;
-      if (snowflakeBytes) {
-        this.setEnvValue(
-          envMap,
-          'CLASSIFYRE_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES',
-          snowflakeBytes,
-        );
+      // As in the query worker: a busy worker must not lift a cost limit.
+      for (const limit of [
+        'SNOWFLAKE_MAX_ESTIMATED_BYTES',
+        'BIGQUERY_MAX_BYTES_BILLED',
+      ]) {
+        const bytes = process.env[`K8S_CLI_QUERY_${limit}`];
+        if (bytes) {
+          this.setEnvValue(envMap, `CLASSIFYRE_QUERY_${limit}`, bytes);
+        }
       }
       container.env = Array.from(envMap.values());
     }

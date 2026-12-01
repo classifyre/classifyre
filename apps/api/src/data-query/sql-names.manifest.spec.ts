@@ -55,6 +55,7 @@ describe('x-query declaration', () => {
       [
         'ATTIO',
         'AZURE_BLOB_STORAGE',
+        'BIGQUERY',
         'CUSTOM',
         'DATABRICKS',
         'DUCKLAKE',

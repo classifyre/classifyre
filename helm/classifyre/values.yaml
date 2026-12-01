@@ -511,7 +511,7 @@ api:
       # -- How much a query may spill to the pod's disk before it is stopped.
       maxSpill: 10GiB
       # -- Source types that SQL queries may read although they have not been
-      # tested on a real account yet (`SNOWFLAKE`). Off by default: a query can
+      # tested on a real account yet (`SNOWFLAKE`, `BIGQUERY`). Off by default: a query can
       # cost money there. Check your own with development/warehouse-smoke
       # first. Exact names; scans do not need this.
       previewSources: []
@@ -520,6 +520,10 @@ api:
       # no check. An estimate, not a cap on the bill: set a resource monitor on
       # the warehouse as well. Applies in the query worker and in query Jobs.
       snowflakeMaxEstimatedBytes: 0
+      # -- The most bytes BigQuery may bill for one SQL query; BigQuery refuses
+      # more before it runs. At least 1: there is no "no limit". A source's own
+      # limit can only lower it. Applies in the query worker and in query Jobs.
+      bigqueryMaxBytesBilled: 10737418240
     # -- Enable Kubernetes-backed CLI jobs.
     enabled: true
     # -- Namespace used for CLI jobs. Empty means release namespace.

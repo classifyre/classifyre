@@ -51,9 +51,11 @@ lineage, parsed from the view SQL. See [Lineage & Relationships](/sources/lineag
 ## Query data & SQL connections
 
 <QueryNote support="none">
-  DuckDB has no built-in connector for BigQuery. BigQuery ships an ODBC driver,
-  so an ODBC source can read — and query — it instead; otherwise land the data
-  in a bucket as Parquet or Delta.
+  SQL queries on BigQuery are a preview: off until an operator turns them on,
+  and not yet tested on a real Google Cloud project. See
+  [BigQuery (preview)](/data-query/#bigquery-preview) for how to turn them on,
+  what they cost and their limits. Without the preview, land the data in a
+  bucket as Parquet or Delta.
 </QueryNote>
 
 ## Worth knowing

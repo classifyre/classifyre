@@ -116,6 +116,8 @@ spec:
             - name: CLASSIFYRE_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES
               value: {{ . | quote }}
             {{- end }}
+            - name: CLASSIFYRE_QUERY_BIGQUERY_MAX_BYTES_BILLED
+              value: {{ include "classifyre.bigqueryMaxBytesBilled" . | quote }}
             {{- with $cli.query.maxSpill }}
             - name: CLASSIFYRE_QUERY_MAX_SPILL
               value: {{ . | quote }}

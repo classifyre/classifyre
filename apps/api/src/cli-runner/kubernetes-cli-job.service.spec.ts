@@ -672,12 +672,14 @@ describe('KubernetesCliJobService', () => {
   });
 
   it.each([
-    ['10737418240', '10737418240'],
-    [undefined, undefined],
+    ['SNOWFLAKE_MAX_ESTIMATED_BYTES', '10737418240'],
+    ['SNOWFLAKE_MAX_ESTIMATED_BYTES', undefined],
+    ['BIGQUERY_MAX_BYTES_BILLED', '5368709120'],
+    ['BIGQUERY_MAX_BYTES_BILLED', undefined],
   ])(
-    'gives a query Job the same Snowflake limit as the worker (%s)',
-    async (configured, expected) => {
-      const name = 'K8S_CLI_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES';
+    'gives a query Job the same %s as the worker (%s)',
+    async (limit, configured) => {
+      const name = `K8S_CLI_QUERY_${limit}`;
       const before = process.env[name];
       if (configured === undefined) delete process.env[name];
       else process.env[name] = configured;
@@ -702,9 +704,9 @@ describe('KubernetesCliJobService', () => {
         expect(
           env.find(
             (item: any) =>
-              item.name === 'CLASSIFYRE_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES',
+              item.name === `CLASSIFYRE_QUERY_${limit}`,
           )?.value,
-        ).toBe(expected);
+        ).toBe(configured);
       } finally {
         if (before === undefined) delete process.env[name];
         else process.env[name] = before;

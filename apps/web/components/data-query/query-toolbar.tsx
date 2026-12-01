@@ -170,6 +170,10 @@ export function QueryToolbar({
                         requests: d.requests,
                         rows: d.rows,
                       })}
+                  {d.processed !== undefined &&
+                    ` · ${t("dataQuery.liveScans.processed", { size: d.processed })}`}
+                  {d.billed !== undefined &&
+                    ` · ${t("dataQuery.liveScans.billed", { size: d.billed })}`}
                 </p>
               ))}
             </TooltipContent>

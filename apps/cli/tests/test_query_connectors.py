@@ -522,6 +522,44 @@ def test_values_that_read_as_their_column_unchanged_are_kept() -> None:
     assert batch.to_pylist() == [{"i": 5, "f": 2.0, "d": datetime.date(2020, 1, 1)}]
 
 
+@pytest.mark.parametrize(
+    ("reported", "expected"),
+    [
+        ([(100, 200), (1, 2)], {"bytesProcessed": 101, "bytesBilled": 202}),
+        ([(100, 200), (1, None)], {"bytesProcessed": 101}),
+        ([(0, 0), (0, 0)], {"bytesProcessed": 0, "bytesBilled": 0}),
+        ([(None, None), (5, 5)], {}),
+        ([(5, 5)], {}),  # the second read said nothing
+        ([], {}),
+    ],
+)
+def test_bytes_are_added_up_only_when_every_read_says_them(
+    folder: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    reported: list[tuple[int | None, int | None]],
+    expected: dict[str, int],
+) -> None:
+    left = list(reported)
+    original = FakeConnector.scan
+
+    def scan(self: Any, location: TableLocation, request: ScanRequest) -> Iterator[Any]:
+        yield from original(self, location, request)
+        if left:
+            request.stats.add_bytes(*left.pop(0))
+
+    monkeypatch.setattr(FakeConnector, "scan", scan)
+    payload, _ = run_query(
+        _request(
+            folder,
+            "SELECT count(*) FROM search.indexes.movies a "
+            "JOIN search.indexes.movies b ON a.id = b.id",
+        )
+    )
+    (read,) = payload["scans"]
+    assert read["scans"] == 2
+    assert {k: v for k, v in read.items() if k.startswith("bytes")} == expected
+
+
 # ── Arrow batches of only the columns a scan asked for (QC5) ───────────
 
 FLAT = [c for c in COLUMNS if c["name"] not in ("studio", "tags")]
