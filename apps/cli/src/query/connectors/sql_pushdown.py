@@ -51,8 +51,10 @@ class Dialect:
 
     quote: Callable[[str], str] = quote_identifier
     #: What stands for the value at this index (from 0): a bound parameter's
-    #: placeholder, or a literal where the reader takes no parameters.
+    #: placeholder, or the value itself as a literal (``binds`` is False).
     placeholder: Callable[[int, Any], str] = _question_mark
+    #: False when ``placeholder`` writes the values: none are left to bind.
+    binds: bool = True
     #: Recorded type names (lower case, no length) that compare as text.
     text_types: frozenset[str] = frozenset()
     #: Which text may be sent. For a source that takes no bound values, whose
@@ -103,7 +105,8 @@ def build_where(
             right = f"({', '.join(marks)})" if operator == "IN" else marks[0]
             parts.append(f"{column} {operator} {right}")
         sent.append(predicate)
-    return Where(" AND ".join(parts) or None, tuple(params), tuple(sent))
+    bound = tuple(params) if dialect.binds else ()
+    return Where(" AND ".join(parts) or None, bound, tuple(sent))
 
 
 #: ``(operator, values)``: a condition on the column; several are ANDed.

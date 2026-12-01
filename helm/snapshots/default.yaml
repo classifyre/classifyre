@@ -1193,6 +1193,8 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
+            - name: CLASSIFYRE_QUERY_BIGQUERY_MAX_BYTES_BILLED
+              value: "10737418240"
             - name: K8S_JOBS_ENABLED
               value: "1"
             - name: K8S_JOBS_NAMESPACE
@@ -1209,8 +1211,6 @@ spec:
               value: "always"
             - name: K8S_CLI_JOB_WORKDIR
               value: "/app/apps/cli"
-            - name: K8S_CLI_QUERY_BIGQUERY_MAX_BYTES_BILLED
-              value: "10737418240"
             - name: QUERY_MAX_ACTIVE_PER_PERSON
               value: "100"
             - name: QUERY_MAX_ACTIVE_PER_WORKSPACE
@@ -1780,6 +1780,8 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
+            - name: CLASSIFYRE_QUERY_BIGQUERY_MAX_BYTES_BILLED
+              value: "10737418240"
             - name: K8S_JOBS_ENABLED
               value: "1"
             - name: K8S_JOBS_NAMESPACE
@@ -1796,8 +1798,6 @@ spec:
               value: "always"
             - name: K8S_CLI_JOB_WORKDIR
               value: "/app/apps/cli"
-            - name: K8S_CLI_QUERY_BIGQUERY_MAX_BYTES_BILLED
-              value: "10737418240"
             - name: QUERY_MAX_ACTIVE_PER_PERSON
               value: "100"
             - name: QUERY_MAX_ACTIVE_PER_WORKSPACE
@@ -2466,6 +2466,8 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
+            - name: CLASSIFYRE_QUERY_BIGQUERY_MAX_BYTES_BILLED
+              value: "10737418240"
             - name: K8S_JOBS_ENABLED
               value: "1"
             - name: K8S_JOBS_NAMESPACE
@@ -2482,8 +2484,6 @@ spec:
               value: "always"
             - name: K8S_CLI_JOB_WORKDIR
               value: "/app/apps/cli"
-            - name: K8S_CLI_QUERY_BIGQUERY_MAX_BYTES_BILLED
-              value: "10737418240"
             - name: QUERY_MAX_ACTIVE_PER_PERSON
               value: "100"
             - name: QUERY_MAX_ACTIVE_PER_WORKSPACE

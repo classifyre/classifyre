@@ -100,11 +100,11 @@ class _BigQueryCursor:
 class _BigQueryConnection:
     def __init__(self, client: Any, bigquery: Any, maximum_bytes_billed: int | None) -> None:
         self.client = client
-        self._bigquery = bigquery
+        self.bigquery = bigquery
         self._maximum_bytes_billed = maximum_bytes_billed
 
     def job_config(self) -> Any:
-        config = self._bigquery.QueryJobConfig()
+        config = self.bigquery.QueryJobConfig()
         if self._maximum_bytes_billed:
             config.maximum_bytes_billed = int(self._maximum_bytes_billed)
         return config

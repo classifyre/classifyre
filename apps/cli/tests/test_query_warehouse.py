@@ -148,7 +148,7 @@ class Connection:
 class Instance:
     """The scan's source: only what the connector uses of it."""
 
-    def _connect(self, database: str | None = None, **options: Any) -> Connection:
+    def open_connection(self, database: str | None = None, **options: Any) -> Connection:
         return Connection(database, options)
 
     def cleanup(self) -> None:
@@ -236,7 +236,9 @@ def test_values_are_bound_and_only_needed_columns_are_read() -> None:
     assert "EMAIL" not in sql
     expected = sum(r["AMOUNT"] for r in ROWS if r["Region"] == "EU" and r["ID"] < 10)
     assert rows == [{"s": expected}]
-    assert payload["scans"][0]["requests"] == 1
+    # Every statement counts (with one more if a second passed meanwhile).
+    conn = Connection.made[-1]
+    assert payload["scans"][0]["requests"] == sum(kind == "execute" for kind, _, _ in conn.log)
 
 
 def test_types_stay_exact_whatever_width_the_client_sends() -> None:
@@ -591,7 +593,7 @@ def test_the_scan_s_own_connect_lets_overrides_win(monkeypatch: pytest.MonkeyPat
             "sampling": {"strategy": "RANDOM"},
         }
     )
-    source._connect(
+    source.open_connection(
         "SALES",
         paramstyle="qmark",
         session_parameters={"STATEMENT_TIMEOUT_IN_SECONDS": 20},
@@ -608,3 +610,83 @@ def test_the_scan_s_own_connect_lets_overrides_win(monkeypatch: pytest.MonkeyPat
     source._connect()
     assert seen["paramstyle"] == "pyformat"
     assert seen["session_parameters"]["STATEMENT_TIMEOUT_IN_SECONDS"] == 0
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        "statement_timeout_in_seconds",
+        "Statement_Timeout_In_Seconds",
+        " STATEMENT_TIMEOUT_IN_SECONDS ",
+    ],
+)
+def test_a_limit_cannot_be_lifted_by_writing_its_name_another_way(
+    monkeypatch: pytest.MonkeyPatch, key: str
+) -> None:
+    # The client (5.2) reads the names without case and sends either one, at
+    # random: in 10 of 16 sign-ins the limit was sent as 0.
+    import types
+
+    from src.sources.snowflake.source import SnowflakeSource
+
+    seen: dict[str, Any] = {}
+    monkeypatch.setattr(
+        "src.sources.snowflake.source.require_module",
+        lambda **_: types.SimpleNamespace(connect=lambda **kwargs: seen.update(kwargs)),
+    )
+    mine = {key: 0, "query_tag": "mine", "lock_timeout": 5}
+    source = SnowflakeSource(
+        {
+            "type": "SNOWFLAKE",
+            "required": {
+                "authentication_type": "DEFAULT_AUTHENTICATOR",
+                "account_id": "acme-dev",
+            },
+            "masked": {"username": "reader", "password": "p"},
+            "optional": {"connection": {"connect_args": {"session_parameters": mine}}},
+            "sampling": {"strategy": "RANDOM"},
+        }
+    )
+    ours = {"STATEMENT_TIMEOUT_IN_SECONDS": 20, "QUERY_TAG": "classifyre-query"}
+    source.open_connection("SALES", session_parameters=ours)
+    assert seen["session_parameters"] == {**ours, "lock_timeout": 5}
+    # The source's own settings are not changed: a scan still has them all.
+    seen.clear()
+    source._connect()
+    assert seen["session_parameters"] == mine
+
+
+def test_the_time_zone_is_set_where_the_client_lets_nothing_win_over_it() -> None:
+    # A top-level ``timezone`` replaces the session parameter in the client.
+    _run('SELECT "ID" FROM snow.public.orders')
+    for conn in Connection.made:
+        assert conn.options["timezone"] == "UTC"
+        assert conn.options["session_parameters"]["TIMEZONE"] == "UTC"
+
+
+def test_the_query_gets_only_the_time_the_estimate_left(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(LIMIT, "1000")
+    original = Cursor.execute
+
+    def execute(self: Any, sql: str, params: Any = None) -> Any:
+        if sql.startswith("EXPLAIN"):
+            time.sleep(1.1)
+        return original(self, sql, params)
+
+    monkeypatch.setattr(Cursor, "execute", execute)
+    payload, _ = _run('SELECT "ID" FROM snow.public.orders', timeoutSeconds=20)
+    assert payload["status"] == "success", payload
+    conn = Connection.made[-1]
+    first = conn.options["session_parameters"]["STATEMENT_TIMEOUT_IN_SECONDS"]
+    explain, alter, select = [sql for _, sql, _ in conn.log]
+    assert explain.startswith("EXPLAIN")
+    assert select.startswith("SELECT")
+    left = int(alter.split("STATEMENT_TIMEOUT_IN_SECONDS = ")[1].split()[0])
+    assert alter == (
+        f"ALTER SESSION SET STATEMENT_TIMEOUT_IN_SECONDS = {left} "
+        f"STATEMENT_QUEUED_TIMEOUT_IN_SECONDS = {left}"
+    )
+    assert 1 <= left < first
+    assert payload["scans"][0]["requests"] == 3

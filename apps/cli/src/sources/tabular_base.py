@@ -140,6 +140,12 @@ class BaseTabularSource(BaseSource):
         self._automatic_lock = threading.Lock()
         self._automatic_advanced: set[str] = set()
 
+    def open_connection(self, database: str | None = None, **overrides: Any) -> Any:
+        """A connection of the caller's own, which it closes: not the one a
+        scan keeps. ``overrides`` (a SQL query's limits) win over the source's
+        settings, for the sources whose ``_connect`` takes them."""
+        return self._connect(database, **overrides)
+
     def _get_cached_connection(self, database: str | None = None) -> Any:
         """Return a cached DBAPI connection, creating one if needed."""
         cache_key = database or "__default__"

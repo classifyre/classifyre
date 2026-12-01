@@ -576,6 +576,20 @@ which each deployment sets on its own after including this block.
   valueFrom:
     fieldRef:
       fieldPath: metadata.namespace
+{{- /* Outside cliJobs.enabled: the API decides what may be queried, and a
+     query it runs itself needs the limits too. It hands them on to query Jobs;
+     the query worker has its own. int64: a large number would render as
+     1e+10, which is no limit the CLI can read. */}}
+{{- with .Values.api.cliJobs.query.previewSources }}
+- name: CLASSIFYRE_QUERY_PREVIEW_SOURCES
+  value: {{ join "," . | quote }}
+{{- end }}
+{{- with int64 (.Values.api.cliJobs.query.snowflakeMaxEstimatedBytes | default 0) }}
+- name: CLASSIFYRE_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES
+  value: {{ . | quote }}
+{{- end }}
+- name: CLASSIFYRE_QUERY_BIGQUERY_MAX_BYTES_BILLED
+  value: {{ include "classifyre.bigqueryMaxBytesBilled" . | quote }}
 {{- if .Values.api.cliJobs.enabled }}
 - name: K8S_JOBS_ENABLED
   value: {{ ternary "1" "0" .Values.api.cliJobs.enabled | quote }}
@@ -598,19 +612,6 @@ which each deployment sets on its own after including this block.
   value: {{ .Values.api.cliJobs.cleanupPolicy | quote }}
 - name: K8S_CLI_JOB_WORKDIR
   value: {{ .Values.api.cliJobs.workDir | quote }}
-{{- /* Not under queryWorker: the API decides this with or without the worker. */}}
-{{- with .Values.api.cliJobs.query.previewSources }}
-- name: CLASSIFYRE_QUERY_PREVIEW_SOURCES
-  value: {{ join "," . | quote }}
-{{- end }}
-{{- /* int64: a large number would render as 1e+10, which is no limit the CLI
-     can read. Query Jobs get it from the API, the worker from its own env. */}}
-{{- with int64 (.Values.api.cliJobs.query.snowflakeMaxEstimatedBytes | default 0) }}
-- name: K8S_CLI_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES
-  value: {{ . | quote }}
-{{- end }}
-- name: K8S_CLI_QUERY_BIGQUERY_MAX_BYTES_BILLED
-  value: {{ include "classifyre.bigqueryMaxBytesBilled" . | quote }}
 {{- if include "classifyre.queryWorker.enabled" . }}
 {{- /* SQL queries go to the warm query worker first (both the API and the SQL
      gateway run them); a Job runs what it cannot take. Without the worker the

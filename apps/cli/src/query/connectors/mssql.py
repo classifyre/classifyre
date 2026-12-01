@@ -44,7 +44,7 @@ class MSSQLConnector(ExtensionConnector):
         "mssql_acquire_timeout",
         "mssql_metadata_timeout",
     )
-    dialect = Dialect(placeholder=duckdb_literal, text_types=_TEXT_TYPES)
+    dialect = Dialect(placeholder=duckdb_literal, binds=False, text_types=_TEXT_TYPES)
 
     def label(self) -> str | None:
         return endpoint_label(self.source, "mssql")

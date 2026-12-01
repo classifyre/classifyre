@@ -30,6 +30,7 @@ from typing import Any
 from ..utils.duckdb_engine import connect, load_extension, quote_identifier, require_duckdb
 from ..utils.local_roots import LocalRootRefusedError, refuse_local_root
 from .bindings import BindingError, ConnectorError, SourceBinding, TableLocation
+from .connectors.arrow import ByteCounts
 from .gate import QueryRefusedError, TableName, validate
 from .masks import ColumnMask, ColumnsHiddenError, masked_projection
 from .rows import RowFilter, row_predicate
@@ -931,7 +932,7 @@ class QuerySession:
         """Per table the person named: what its live reads cost. A shared
         dataset's inputs add up under the dataset, without their filters."""
         out: dict[str, dict[str, Any]] = {}
-        size: dict[str, list[tuple[int | None, int | None]]] = {}
+        size: dict[str, list[ByteCounts]] = {}
         for _, read in sorted(self._relations.items()):
             stats = read.binding.scan_stats(read.relation)
             if stats is None or not stats.scans:
@@ -947,13 +948,8 @@ class QuerySession:
             size.setdefault(read.shown, []).append(stats.total_bytes())
             if not read.private:
                 entry["pushed"] += [p for p in stats.pushed if p not in entry["pushed"]]
-        for shown, totals in size.items():
-            # Left out, not 0, when any read of the table did not say.
-            for name, column in zip(
-                ("bytesProcessed", "bytesBilled"), zip(*totals, strict=True), strict=True
-            ):
-                if None not in column:
-                    out[shown][name] = sum(column)
+        for shown, parts in size.items():
+            out[shown].update(ByteCounts.total(parts).reported())
         return [out[name] for name in sorted(out)]
 
 

@@ -72,31 +72,50 @@ def whole_seconds_left(deadline: float) -> int:
     return max(1, math.ceil(min(left, MAX_QUERY_SECONDS)))
 
 
+@dataclass(frozen=True)
+class ByteCounts:
+    """What a source says a read cost. None: it does not say, which is
+    neither 0 nor part of a total."""
+
+    processed: int | None = None
+    billed: int | None = None
+
+    @classmethod
+    def total(cls, parts: Iterable[ByteCounts]) -> ByteCounts:
+        """Each count is None unless every part has it: part of the cost
+        would look like all of it."""
+        counts = list(parts)
+
+        def add(values: list[int | None]) -> int | None:
+            known = [v for v in values if v is not None]
+            return sum(known) if known and len(known) == len(values) else None
+
+        return cls(add([c.processed for c in counts]), add([c.billed for c in counts]))
+
+    def reported(self) -> dict[str, int]:
+        """The counts that are known, as the job sends them."""
+        named = {"bytesProcessed": self.processed, "bytesBilled": self.billed}
+        return {name: value for name, value in named.items() if value is not None}
+
+
 @dataclass
 class ScanStats:
     """What reading one table cost; sent with the result (``scans``)."""
 
+    #: Every call to the source: each statement, page or HTTP request.
     requests: int = 0
     rows: int = 0
     pushed: list[str] = field(default_factory=list)
     ms: int = 0
     scans: int = 0
-    #: ``(processed, billed)`` of each read, as the source reported them.
-    bytes_read: list[tuple[int | None, int | None]] = field(default_factory=list)
+    #: What the source said each read cost, for the reads where it did.
+    bytes_read: list[ByteCounts] = field(default_factory=list)
 
-    def add_bytes(self, processed: int | None, billed: int | None) -> None:
-        """What the source says one read cost; None where it does not say."""
-        self.bytes_read.append((processed, billed))
-
-    def total_bytes(self) -> tuple[int | None, int | None]:
-        """Both totals, each None unless every read reported it: part of the
-        cost would look like all of it."""
-        if not self.bytes_read or len(self.bytes_read) < self.scans:
-            return None, None
-        processed, billed = (
-            None if None in column else sum(column) for column in zip(*self.bytes_read, strict=True)
-        )
-        return processed, billed
+    def total_bytes(self) -> ByteCounts:
+        """Unknown unless every scan of the table reported its own."""
+        if len(self.bytes_read) < self.scans:
+            return ByteCounts()
+        return ByteCounts.total(self.bytes_read)
 
 
 @dataclass(frozen=True)

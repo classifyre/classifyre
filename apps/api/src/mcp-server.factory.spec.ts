@@ -1,3 +1,4 @@
+import { ClsServiceManager } from 'nestjs-cls';
 import { McpServerFactoryService } from './mcp-server.factory';
 
 type RegisteredTool = {
@@ -110,5 +111,77 @@ describe('McpServerFactoryService semantic tools', () => {
     expect(clusters.structuredContent).toEqual({
       result: [{ groupHash: 'group-1', findingCount: 12 }],
     });
+  });
+});
+
+describe('McpServerFactoryService query_data', () => {
+  const runAndRead = jest.fn();
+
+  async function queryData(run: Record<string, unknown>) {
+    runAndRead.mockResolvedValue({
+      run: {
+        id: 'run-1',
+        status: 'SUCCESS',
+        error: null,
+        rowCount: 0,
+        truncated: false,
+        masks: [],
+        rowFilters: [],
+        scans: [],
+        ...run,
+      },
+      columns: [],
+      rows: [],
+    });
+    jest.spyOn(ClsServiceManager, 'getClsService').mockReturnValue({
+      isActive: () => true,
+      get: () => ({ actorRef: 'user:zephyr' }),
+    } as never);
+    const tools = new Map<string, RegisteredTool['handler']>();
+    const factory = Object.create(
+      McpServerFactoryService.prototype,
+    ) as McpServerFactoryService & Record<string, unknown>;
+    Object.assign(factory, {
+      queryRuns: { runAndRead },
+      queryCatalog: {},
+      dataRequests: {},
+    });
+    (factory as any).registerDataTools({
+      registerTool: (
+        name: string,
+        _config: unknown,
+        handler: RegisteredTool['handler'],
+      ) => tools.set(name, handler),
+    });
+    const result = (await tools.get('query_data')?.({ sql: 'SELECT 1' })) as {
+      structuredContent: Record<string, unknown>;
+      isError?: boolean;
+    };
+    return result;
+  }
+
+  afterEach(() => jest.restoreAllMocks());
+
+  const scans = [
+    {
+      table: 'bq.shop.orders',
+      requests: 3,
+      rows: 12,
+      pushed: ['id = 7'],
+      ms: 41,
+      scans: 1,
+      bytesProcessed: 1234,
+      bytesBilled: 10485760,
+    },
+  ];
+
+  it('says what reading each live table cost (QC §5.9)', async () => {
+    const result = await queryData({ scans });
+    expect(result.structuredContent.scans).toEqual(scans);
+  });
+
+  it('leaves it out when no live table was read', async () => {
+    const result = await queryData({ scans: [] });
+    expect(result.structuredContent).not.toHaveProperty('scans');
   });
 });

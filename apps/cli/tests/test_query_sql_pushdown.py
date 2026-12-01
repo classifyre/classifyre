@@ -146,6 +146,14 @@ def test_times_with_a_zone_are_sent_only_where_the_dialect_says_so() -> None:
     assert where(Predicate("tz", ">", at), dialect=zoned).sql == '"tz" >= ?'
 
 
+def test_a_dialect_that_writes_its_values_leaves_none_to_bind() -> None:
+    written = Dialect(placeholder=lambda index, value: f"<{index}:{value}>", binds=False)
+    built = where(Predicate("n", ">", 5), Predicate("n", "in", (1, 2)), dialect=written)
+    assert built.sql == '"n" > <0:5> AND "n" IN (<1:1>, <2:2>)'
+    assert built.params == ()
+    assert len(built.sent) == 2
+
+
 def test_a_dialect_may_allow_only_some_text() -> None:
     # For a source whose values are part of the statement.
     picky = Dialect(text_types=frozenset({"nvarchar"}), text_allowed=str.isalnum)

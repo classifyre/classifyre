@@ -20,7 +20,8 @@ import os, subprocess, sys
 sys.path.insert(0, "../kestrel-finch/setup")
 from kf import token
 env = {**os.environ, "ADMIN_TOKEN": token("qc5.admin"), "READER_TOKEN": token("qc5.reader")}
-sys.exit(subprocess.call([sys.executable, "smoke.py", "--source", "mssql", "--yes"], env=env))
+sys.exit(subprocess.call([sys.executable, "smoke.py", "--source", "mssql", "--yes",
+                          "--join", "lab_tiers.public.tiers.customer_id"], env=env))
 PY
 fi
 exec uv run -q --no-project --with httpx --with pyarrow --with 'psycopg[binary]' --with pymssql \

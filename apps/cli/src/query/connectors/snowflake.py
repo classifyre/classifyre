@@ -67,17 +67,6 @@ class SnowflakeConnector(WarehouseConnector):
         account = account.removeprefix("https://").partition("/")[0]
         return f"snowflake://{account}/" if account else None
 
-    def table_name(self, location: TableLocation) -> str:
-        parts = self.require(location, "database", "schema", "table")
-        return ".".join(quote_identifier(part) for part in parts)
-
-    def bind(self, value: Any) -> Any:
-        # Times as text, cast by Snowflake: the client's own binding rounds
-        # 9999-12-31 23:59:59.999999 up to the year 10000.
-        if isinstance(value, dt.datetime):
-            return (value if value.tzinfo is None else value.astimezone(dt.UTC)).isoformat()
-        return value
-
     def error_code(self, exc: Exception) -> str | None:
         number, query = getattr(exc, "errno", None), getattr(exc, "sfqid", None)
         parts = [f"error {number}"] if isinstance(number, int) else []
@@ -86,7 +75,7 @@ class SnowflakeConnector(WarehouseConnector):
         return ", ".join(parts) or None
 
     def describe(self, location: TableLocation, deadline: float) -> list[WarehouseColumn]:
-        with self._cursor(location, deadline) as cursor:
+        with self._cursor(location, deadline) as (cursor, _):
             found = cursor.describe(f"SELECT * FROM {self.table_name(location)}")
         return [_column(column) for column in found or ()]
 
@@ -94,15 +83,27 @@ class SnowflakeConnector(WarehouseConnector):
         self, location: TableLocation, sql: str, params: tuple[Any, ...], request: ScanRequest
     ) -> Generator[Any]:
         limit = _max_estimated_bytes()
-        with self._cursor(location, request.deadline) as cursor:
+        with self._cursor(location, request.deadline) as (cursor, seconds):
             if limit is not None:
+                request.stats.requests += 1
                 _check_estimate(cursor, sql, params, limit)
+            # The timeout starts again with each statement, and signing in
+            # took time too.
+            left = whole_seconds_left(request.deadline)
+            if left < seconds:
+                request.stats.requests += 1
+                cursor.execute(
+                    f"ALTER SESSION SET STATEMENT_TIMEOUT_IN_SECONDS = {left} "
+                    f"STATEMENT_QUEUED_TIMEOUT_IN_SECONDS = {left}"
+                )
+            request.stats.requests += 1
             cursor.execute(sql, params)
             yield from cursor.fetch_arrow_batches(force_microsecond_precision=True)
 
     @contextmanager
-    def _cursor(self, location: TableLocation, deadline: float) -> Iterator[Any]:
-        """A connection of its own for each call, closed however it ends."""
+    def _cursor(self, location: TableLocation, deadline: float) -> Iterator[tuple[Any, int]]:
+        """A cursor on a connection of its own for each call, closed however
+        it ends, and the seconds its statements may take."""
         kind = str(self.source.section("required").get("authentication_type") or "")
         if kind == "EXTERNAL_BROWSER_AUTHENTICATOR":
             raise BindingError(
@@ -110,9 +111,12 @@ class SnowflakeConnector(WarehouseConnector):
                 "pair, OAuth or a password for this source."
             )
         seconds = whole_seconds_left(deadline)
-        conn = self.source.instance()._connect(
+        conn = self.source.instance().open_connection(
             location.database,
             paramstyle="qmark",
+            # Both: in the client a source's own ``timezone`` would replace
+            # the session parameter.
+            timezone="UTC",
             session_parameters={
                 "STATEMENT_TIMEOUT_IN_SECONDS": seconds,
                 "STATEMENT_QUEUED_TIMEOUT_IN_SECONDS": seconds,
@@ -125,7 +129,7 @@ class SnowflakeConnector(WarehouseConnector):
             conn.arrow_number_to_decimal = True
             cursor = conn.cursor()
             try:
-                yield cursor
+                yield cursor, seconds
             finally:
                 cursor.close()
         finally:

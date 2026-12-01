@@ -163,9 +163,9 @@ class Client:
 
 
 class Instance:
-    def _connect(self, database: str | None = None) -> Any:
+    def open_connection(self, database: str | None = None) -> Any:
         client = Client()
-        return SimpleNamespace(client=client, _bigquery=BIGQUERY, close=client.close)
+        return SimpleNamespace(client=client, bigquery=BIGQUERY, close=client.close)
 
     def cleanup(self) -> None:
         pass
@@ -418,6 +418,14 @@ def test_what_it_read_and_billed_is_reported() -> None:
     assert (scan["bytesProcessed"], scan["bytesBilled"]) == (1234, 10485760)
     (job,) = [job for client in Client.made for job in client.jobs]
     assert job.pages < 3  # a LIMIT stops reading; the job was billed anyway
+    assert scan["requests"] == 1 + job.pages
+
+
+def test_the_job_and_each_page_count_as_requests() -> None:
+    payload, _ = _run("SELECT count(*) AS n FROM bq.shop.orders")
+    (job,) = [job for client in Client.made for job in client.jobs]
+    assert job.pages == 3
+    assert payload["scans"][0]["requests"] == 4
 
 
 def _google_error(reason: str) -> Exception:

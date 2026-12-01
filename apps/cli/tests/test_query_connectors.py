@@ -33,6 +33,7 @@ pa = pytest.importorskip("pyarrow")
 from src.query import bindings  # noqa: E402
 from src.query.connectors.arrow import (  # noqa: E402
     ArrowConnector,
+    ByteCounts,
     ConnectorError,
     Predicate,
     ScanRequest,
@@ -522,6 +523,17 @@ def test_values_that_read_as_their_column_unchanged_are_kept() -> None:
     assert batch.to_pylist() == [{"i": 5, "f": 2.0, "d": datetime.date(2020, 1, 1)}]
 
 
+def test_byte_counts_add_up_only_when_every_part_is_known() -> None:
+    known, half = ByteCounts(100, 200), ByteCounts(1, None)
+    assert ByteCounts.total([known, ByteCounts(0, 0)]) == known
+    assert ByteCounts.total([known, half]) == ByteCounts(101, None)
+    assert ByteCounts.total([known, ByteCounts()]) == ByteCounts()
+    assert ByteCounts.total([]) == ByteCounts()
+    assert known.reported() == {"bytesProcessed": 100, "bytesBilled": 200}
+    assert ByteCounts(0, None).reported() == {"bytesProcessed": 0}
+    assert ByteCounts().reported() == {}
+
+
 @pytest.mark.parametrize(
     ("reported", "expected"),
     [
@@ -545,7 +557,7 @@ def test_bytes_are_added_up_only_when_every_read_says_them(
     def scan(self: Any, location: TableLocation, request: ScanRequest) -> Iterator[Any]:
         yield from original(self, location, request)
         if left:
-            request.stats.add_bytes(*left.pop(0))
+            request.stats.bytes_read.append(ByteCounts(*left.pop(0)))
 
     monkeypatch.setattr(FakeConnector, "scan", scan)
     payload, _ = run_query(

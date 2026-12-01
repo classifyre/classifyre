@@ -872,6 +872,8 @@ export class McpServerFactoryService {
           ...(run.truncated
             ? { truncated: true, truncatedReason: run.truncatedReason }
             : {}),
+          // What reading each live table cost (QC §5.9); none for others.
+          ...(run.scans.length ? { scans: run.scans } : {}),
           ...(run.masks.length ? { masks: run.masks } : {}),
           ...(run.rowFilters.length
             ? {

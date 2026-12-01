@@ -254,7 +254,7 @@ def checks(report: Report, admin: Client, reader: Client, table: str, join: str 
             ),
         )
     else:
-        report.add("SKIPPED", "joined with PostgreSQL", "pass --join source.schema.table.column")
+        report.add("SKIPPED", "joined with PostgreSQL", "not checked: needed before the preview ends; pass --join source.schema.table.column")
 
     def audited() -> tuple[bool, str]:
         asset = next(

@@ -4,6 +4,7 @@ import {
   isEnvKeyAllowedForNotebooks,
 } from './notebook-env';
 import { parseNotebookResult, NOTEBOOK_RESULT_PREFIX } from './notebook-result';
+import { QUERY_COST_LIMITS } from './query-cost-limits';
 
 describe('notebook execution environment', () => {
   const hostile: NodeJS.ProcessEnv = {
@@ -90,10 +91,17 @@ describe('notebook execution environment', () => {
       PATH: '/usr/bin',
       CLASSIFYRE_QUERY_LOCAL_ROOTS: '/data',
       CLASSIFYRE_QUERY_MEMORY_LIMIT: '1GB',
+      ...Object.fromEntries(QUERY_COST_LIMITS.map((name) => [name, '5000'])),
       CLASSIFYRE_INTERNAL_KEY: 'k',
     });
     expect(env.CLASSIFYRE_QUERY_LOCAL_ROOTS).toBe('/data');
     expect(env.CLASSIFYRE_QUERY_MEMORY_LIMIT).toBe('1GB');
+    // A query the API runs itself must not lose its cost limits.
+    expect(QUERY_COST_LIMITS).toEqual([
+      'CLASSIFYRE_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES',
+      'CLASSIFYRE_QUERY_BIGQUERY_MAX_BYTES_BILLED',
+    ]);
+    for (const name of QUERY_COST_LIMITS) expect(env[name]).toBe('5000');
     expect(env.CLASSIFYRE_INTERNAL_KEY).toBeUndefined();
     // Set but empty is an allowlist too: no folder may be read.
     expect(

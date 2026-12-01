@@ -19,7 +19,7 @@ pytest.importorskip("duckdb")
 pytest.importorskip("sqlglot")
 
 from src.query import bindings  # noqa: E402
-from src.query.connectors.arrow import ScanRequest, ScanStats  # noqa: E402
+from src.query.connectors.arrow import ConnectorError, ScanRequest, ScanStats  # noqa: E402
 from src.query.connectors.base import TableLocation  # noqa: E402
 from src.query.connectors.redshift import FETCH_ROWS, RedshiftConnector  # noqa: E402
 from src.query.predicate import Predicate  # noqa: E402
@@ -112,7 +112,7 @@ class Connection:
 
 
 class Instance:
-    def _connect(self, database: str | None = None, **options: Any) -> Connection:
+    def open_connection(self, database: str | None = None, **options: Any) -> Connection:
         return Connection(database, options)
 
     def cleanup(self) -> None:
@@ -193,14 +193,17 @@ def test_rows_come_page_by_page_from_a_read_only_cursor() -> None:
     assert payload["status"] == "success", payload
     assert rows == [{"n": 2500, "s": sum(r["amount"] for r in ROWS)}]
     conn = Connection.made[-1]
-    sent = [sql for sql, _ in conn.log]
-    assert re.fullmatch(r"SET statement_timeout TO \d+", sent[0])
-    assert sent[1] == "BEGIN READ ONLY"
-    assert sent[2].startswith("DECLARE ")
-    assert 'FROM "dev"."public"."or""ders"' in sent[2]
+    assert re.fullmatch(r"SET statement_timeout TO \d+", conn.log[0][0])
+    # A SET may come between any two, when the seconds left changed.
+    sent = [sql for sql, _ in conn.log if not sql.startswith("SET ")]
+    assert sent[0] == "BEGIN READ ONLY"
+    assert sent[1].startswith("DECLARE ")
+    assert 'FROM "dev"."public"."or""ders"' in sent[1]
+    # Every statement is a call to Redshift, and what the person is told.
+    assert payload["scans"][0]["requests"] == len(conn.log) >= 6
     # A single-node cluster returns at most 1,000 rows for one FETCH.
     assert FETCH_ROWS == 1000
-    assert set(sent[3:]) == {f"FETCH FORWARD 1000 FROM {sent[2].split()[1]}"}
+    assert set(sent[2:]) == {f"FETCH FORWARD 1000 FROM {sent[1].split()[1]}"}
     assert conn.fetches == 3
 
 
@@ -222,6 +225,66 @@ def test_the_server_and_the_socket_both_follow_the_query_s_time() -> None:
         assert 31 <= conn.options["timeout"] <= 45
         milliseconds = int(conn.log[0][0].rpartition(" ")[2])
         assert 31_000 <= milliseconds <= 45_000
+
+
+def _read_with_seconds_left(
+    monkeypatch: pytest.MonkeyPatch, left: list[int | Exception]
+) -> tuple[list[str], list[int], Exception | None]:
+    from src.query.connectors import redshift
+
+    entry = _request("")
+    source = bindings.SourceBinding("rs", 0, entry["sources"][0]["recipe"], "s")
+    source.deadline = time.monotonic() + 30
+    location = TableLocation.from_dict(entry["tables"][0]["location"])
+    connector = RedshiftConnector(source)
+    connector.schema(location)
+    request = ScanRequest(("id",), (), time.monotonic() + 30, ScanStats())
+    sql, params = connector.statement(location, request)
+    Connection.made = []
+
+    def seconds(_deadline: float) -> int:
+        value = left.pop(0)
+        if isinstance(value, Exception):
+            raise value
+        return value
+
+    monkeypatch.setattr(redshift, "whole_seconds_left", seconds)
+    sizes: list[int] = []
+    error: Exception | None = None
+    try:
+        sizes.extend(batch.num_rows for batch in connector.read(location, sql, params, request))
+    except ConnectorError as exc:
+        error = exc
+    (conn,) = Connection.made
+    assert conn.closed
+    return [sql.split(" CURSOR ")[0] for sql, _ in conn.log], sizes, error
+
+
+def test_every_statement_gets_only_the_time_left(monkeypatch: pytest.MonkeyPatch) -> None:
+    # ``statement_timeout`` starts again with each statement: set once, every
+    # FETCH could run for the query's whole time after the query was over.
+    sent, sizes, error = _read_with_seconds_left(monkeypatch, [10, 10, 10, 9, 9, 3])
+    assert error is None
+    assert sizes == [1000, 1000, 500]
+    # Set again only when it changed: each SET is a round trip.
+    assert sent == [
+        "SET statement_timeout TO 10000",
+        "BEGIN READ ONLY",
+        "DECLARE classifyre_query",
+        "SET statement_timeout TO 9000",
+        "FETCH FORWARD 1000 FROM classifyre_query",
+        "FETCH FORWARD 1000 FROM classifyre_query",
+        "SET statement_timeout TO 3000",
+        "FETCH FORWARD 1000 FROM classifyre_query",
+    ]
+
+
+def test_nothing_is_fetched_once_the_time_is_over(monkeypatch: pytest.MonkeyPatch) -> None:
+    over = ConnectorError("The query ran out of time reading its source.", "timeout")
+    sent, sizes, error = _read_with_seconds_left(monkeypatch, [10, 10, 10, 10, over])
+    assert error is over
+    assert sizes == [1000]
+    assert sum(sql.startswith("FETCH") for sql in sent) == 1
 
 
 def test_types_stay_exact() -> None:
@@ -427,7 +490,7 @@ def test_the_scan_s_own_connect_lets_a_query_set_its_timeout(
             "sampling": {"strategy": "RANDOM"},
         }
     )
-    assert source._connect("other", timeout=90).autocommit is True
+    assert source.open_connection("other", timeout=90).autocommit is True
     assert (seen["database"], seen["timeout"], seen["ssl"]) == ("other", 90, True)
     source._connect()
     assert (seen["database"], seen["timeout"]) == ("dev", 30)

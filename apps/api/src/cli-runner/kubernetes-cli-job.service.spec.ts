@@ -679,7 +679,7 @@ describe('KubernetesCliJobService', () => {
   ])(
     'gives a query Job the same %s as the worker (%s)',
     async (limit, configured) => {
-      const name = `K8S_CLI_QUERY_${limit}`;
+      const name = `CLASSIFYRE_QUERY_${limit}`;
       const before = process.env[name];
       if (configured === undefined) delete process.env[name];
       else process.env[name] = configured;
@@ -702,10 +702,8 @@ describe('KubernetesCliJobService', () => {
         );
         const env = job.spec.template.spec.containers[0].env;
         expect(
-          env.find(
-            (item: any) =>
-              item.name === `CLASSIFYRE_QUERY_${limit}`,
-          )?.value,
+          env.find((item: any) => item.name === `CLASSIFYRE_QUERY_${limit}`)
+            ?.value,
         ).toBe(configured);
       } finally {
         if (before === undefined) delete process.env[name];

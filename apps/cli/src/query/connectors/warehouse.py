@@ -16,6 +16,7 @@ after the source's own settings, so those cannot lift them.
 
 from __future__ import annotations
 
+import datetime as dt
 import logging
 import queue
 import threading
@@ -63,16 +64,13 @@ class WarehouseConnector(ArrowConnector):
         """The table's columns, from a call that runs no query."""
 
     @abstractmethod
-    def table_name(self, location: TableLocation) -> str:
-        """The table's full name, quoted."""
-
-    @abstractmethod
     def read(
         self, location: TableLocation, sql: str, params: tuple[Any, ...], request: ScanRequest
     ) -> Generator[Any]:
         """Run the statement and yield Arrow tables or batches, under the
         warehouse's own limits (``whole_seconds_left``, before anything is
-        started); stop it and close everything however it ends."""
+        started); stop it and close everything however it ends. Count each
+        call in ``request.stats.requests``."""
 
     def error_code(self, exc: Exception) -> str | None:
         """What the warehouse calls the error: a number or a name, never its
@@ -108,6 +106,11 @@ class WarehouseConnector(ArrowConnector):
 
         return pa.schema([pa.field(c.name, c.type) for c in self.columns(location).values()])
 
+    def table_name(self, location: TableLocation) -> str:
+        """The table's full name, quoted."""
+        parts = self.require(location, "database", "schema", "table")
+        return ".".join(self.dialect.quote(part) for part in parts)
+
     def statement(
         self, location: TableLocation, request: ScanRequest
     ) -> tuple[str, tuple[Any, ...]]:
@@ -127,7 +130,12 @@ class WarehouseConnector(ArrowConnector):
         return sql, tuple(self.bind(value) for value in where.params)
 
     def bind(self, value: Any) -> Any:
-        """A value as the client takes it."""
+        """A value as the client takes it: times as ISO text, which the
+        statement casts. Bound as a datetime, Snowflake's client (5.2) rounds
+        9999-12-31 23:59:59.999999 up to the year 10000, and BigQuery's (3.47)
+        writes year 1 as ``1``."""
+        if isinstance(value, dt.datetime):
+            return (value if value.tzinfo is None else value.astimezone(dt.UTC)).isoformat()
         return value
 
     def scan(self, location: TableLocation, request: ScanRequest) -> Iterator[Any]:
@@ -136,7 +144,6 @@ class WarehouseConnector(ArrowConnector):
         sql, params = self.statement(location, request)
         columns = self.columns(location)
         with self.errors(request.deadline):
-            request.stats.requests += 1
             for chunk in within(request.deadline, self.read(location, sql, params, request)):
                 batches = chunk.to_batches() if isinstance(chunk, pa.Table) else [chunk]
                 for batch in batches:

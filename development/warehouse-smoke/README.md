@@ -83,13 +83,15 @@ the warehouse.
    # shows the cost and stops; add --yes to accept it and run
    ```
 
-   To check a join as well, pass a PostgreSQL column that holds 1 to 4 once
-   each: `--join shop.public.ids.id`.
+   Pass a PostgreSQL column that holds 1 to 4 once each as well, to check a
+   join: `--join shop.public.ids.id`. It may be left out of a first try, but
+   joining a warehouse with PostgreSQL has to pass before its preview ends.
 7. **Do the MANUAL checks it lists.** The most important one is the warehouse's
    own query history: the query for it is at the end of `seeds/<warehouse>.sql`.
 
 `PASS` and `FAIL` are what the script checked itself. `MANUAL` means nobody has
-checked it yet, and is never counted as passed. The report in `.reports/` (not
+checked it yet, and `SKIPPED` that it was not run; neither counts as passed.
+The report in `.reports/` (not
 committed) holds results only: no data, no tokens. A warehouse stays a preview
 until every check, the manual ones included, has passed on a real account.
 

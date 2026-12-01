@@ -153,7 +153,13 @@ class SnowflakeSource(BaseTabularSource):
 
     def _connect(self, database: str | None = None, **overrides: Any) -> Any:
         """``overrides`` (a SQL query's limits) win over the source's own
-        ``connect_args``; session parameters are merged one by one."""
+        ``connect_args``; session parameters are merged one by one.
+
+        The client reads their names without case and, of two that differ only
+        in case, sends either one, at random (5.2: in 10 of 16 sign-ins the
+        source's timeout of 0, in either order). So the source's is taken out,
+        however it is written.
+        """
         required = self.config.required
         masked = self.config.masked
         connection_options = self._connection_options()
@@ -195,11 +201,11 @@ class SnowflakeSource(BaseTabularSource):
         if isinstance(connect_args, dict):
             connect_kwargs.update(connect_args)
         if overrides:
-            session = {
-                **(connect_kwargs.get("session_parameters") or {}),
-                **overrides.pop("session_parameters", {}),
-            }
-            connect_kwargs.update(overrides, session_parameters=session)
+            ours = overrides.pop("session_parameters", {})
+            names = {str(name).strip().upper() for name in ours}
+            theirs = connect_kwargs.get("session_parameters") or {}
+            kept = {k: v for k, v in theirs.items() if str(k).strip().upper() not in names}
+            connect_kwargs.update(overrides, session_parameters={**kept, **ours})
 
         return self._snowflake.connect(**connect_kwargs)
 

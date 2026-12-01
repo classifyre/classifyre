@@ -24,7 +24,7 @@ from contextlib import contextmanager
 from decimal import Decimal
 from typing import Any
 
-from .arrow import ConnectorError, ScanRequest, whole_seconds_left
+from .arrow import ByteCounts, ConnectorError, ScanRequest, whole_seconds_left
 from .base import TableLocation
 from .sql_pushdown import Dialect
 from .warehouse import WarehouseColumn, WarehouseConnector
@@ -74,23 +74,14 @@ class BigQueryConnector(WarehouseConnector):
         project = str(self.source.section("required").get("project_id") or "").strip()
         return f"bigquery://{project}/" if project else None
 
-    def table_name(self, location: TableLocation) -> str:
-        return ".".join(_quote(p) for p in self.require(location, "database", "schema", "table"))
-
-    def bind(self, value: Any) -> Any:
-        # Times as text, cast by BigQuery: the client writes year 1 as "1".
-        if isinstance(value, dt.datetime):
-            return (value if value.tzinfo is None else value.astimezone(dt.UTC)).isoformat()
-        return value
-
     def error_code(self, exc: Exception) -> str | None:
         return _reason(exc)
 
     def describe(self, location: TableLocation, deadline: float) -> list[WarehouseColumn]:
         project, dataset, table = self.require(location, "database", "schema", "table")
-        seconds = whole_seconds_left(deadline)
         with self._connection() as conn:
-            bigquery = conn._bigquery
+            seconds = whole_seconds_left(deadline)
+            bigquery = conn.bigquery
             reference = bigquery.TableReference(bigquery.DatasetReference(project, dataset), table)
             found = conn.client.get_table(
                 reference, retry=bigquery.DEFAULT_RETRY.with_timeout(seconds), timeout=seconds
@@ -102,9 +93,9 @@ class BigQueryConnector(WarehouseConnector):
     ) -> Generator[Any]:
         del location
         limit = self._max_bytes_billed()
-        seconds = whole_seconds_left(request.deadline)
         with self._connection() as conn:
-            bigquery = conn._bigquery
+            seconds = whole_seconds_left(request.deadline)
+            bigquery = conn.bigquery
             retry = bigquery.DEFAULT_RETRY.with_timeout(seconds)
             config = bigquery.QueryJobConfig(
                 query_parameters=[
@@ -116,13 +107,18 @@ class BigQueryConnector(WarehouseConnector):
                 labels={"app": "classifyre-query"},
             )
             config.job_timeout_ms = seconds * 1000
+            request.stats.requests += 1
             try:
                 job = conn.client.query(
                     sql, job_config=config, retry=retry, timeout=seconds, job_retry=None
                 )
                 with _cancelled_unless_done(job):
+                    left = whole_seconds_left(request.deadline)
                     rows = job.result(
-                        page_size=PAGE_ROWS, retry=retry, timeout=seconds, job_retry=None
+                        page_size=PAGE_ROWS,
+                        retry=bigquery.DEFAULT_RETRY.with_timeout(left),
+                        timeout=left,
+                        job_retry=None,
                     )
             except Exception as exc:
                 if _reason(exc) == "bytesBilledLimitExceeded":
@@ -133,8 +129,13 @@ class BigQueryConnector(WarehouseConnector):
                         "connector_limit",
                     ) from None
                 raise
-            request.stats.add_bytes(job.total_bytes_processed, job.total_bytes_billed)
-            yield from rows.to_arrow_iterable(bqstorage_client=None)
+            counts = ByteCounts(job.total_bytes_processed, job.total_bytes_billed)
+            request.stats.bytes_read.append(counts)
+            # One batch is one page. The client's own checks on whether the
+            # job is done are not counted: they cost nothing.
+            for page in rows.to_arrow_iterable(bqstorage_client=None):
+                request.stats.requests += 1
+                yield page
 
     def _max_bytes_billed(self) -> int:
         raw = os.environ.get(MAX_BYTES_BILLED_ENV, "").strip()
@@ -157,7 +158,7 @@ class BigQueryConnector(WarehouseConnector):
 
     @contextmanager
     def _connection(self) -> Iterator[Any]:
-        conn = self.source.instance()._connect()
+        conn = self.source.instance().open_connection()
         try:
             yield conn
         finally:

@@ -22,13 +22,13 @@ from __future__ import annotations
 
 import datetime as dt
 import re
-from collections.abc import Generator, Iterator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
 from decimal import Decimal
 from typing import Any
 
 from ...utils.duckdb_engine import quote_identifier
-from .arrow import ScanRequest, to_batch, whole_seconds_left
+from .arrow import ScanRequest, ScanStats, to_batch, whole_seconds_left
 from .base import TableLocation, endpoint_label
 from .sql_pushdown import Dialect
 from .warehouse import WarehouseColumn, WarehouseConnector
@@ -80,6 +80,7 @@ class RedshiftConnector(WarehouseConnector):
     product = "Redshift"
     dialect = Dialect(
         placeholder=_literal,
+        binds=False,
         text_types=frozenset({"text"}),
         text_allowed=_harmless,
         zoned_times=True,
@@ -88,16 +89,6 @@ class RedshiftConnector(WarehouseConnector):
     def label(self) -> str | None:
         return endpoint_label(self.source, "redshift")
 
-    def table_name(self, location: TableLocation) -> str:
-        parts = self.require(location, "database", "schema", "table")
-        return ".".join(quote_identifier(part) for part in parts)
-
-    def statement(
-        self, location: TableLocation, request: ScanRequest
-    ) -> tuple[str, tuple[Any, ...]]:
-        sql, _ = super().statement(location, request)
-        return sql, ()  # the values are in it
-
     def error_code(self, exc: Exception) -> str | None:
         details = exc.args[0] if exc.args else None
         code = details.get("C") if isinstance(details, dict) else None
@@ -105,48 +96,70 @@ class RedshiftConnector(WarehouseConnector):
 
     def describe(self, location: TableLocation, deadline: float) -> list[WarehouseColumn]:
         names = self.require(location, "database", "schema", "table")
-        with self._cursor(location, deadline) as cursor:
+        with self._statements(location, deadline) as run:
             # The view the scan lists tables from: external ones included.
-            cursor.execute(
+            found = run(
                 "SELECT column_name, data_type, numeric_precision, numeric_scale "
                 "FROM svv_all_columns "
                 "WHERE database_name = %s AND schema_name = %s AND table_name = %s "
                 "ORDER BY ordinal_position",
                 tuple(names),
             )
-            return [_column(*row) for row in cursor.fetchall()]
+            return [_column(*row) for row in found.fetchall()]
 
     def read(
         self, location: TableLocation, sql: str, params: tuple[Any, ...], request: ScanRequest
     ) -> Generator[Any]:
         import pyarrow as pa
 
-        del params
+        del params  # none: the values are in the statement
         columns = self.columns(location)
         names = list(columns) if request.columns is None else list(request.columns)
         schema = pa.schema([pa.field(name, columns[name].type) for name in names])
-        with self._cursor(location, request.deadline) as cursor:
-            cursor.execute("BEGIN READ ONLY")
-            cursor.execute(f"DECLARE {CURSOR} CURSOR FOR {sql}")
+        with self._statements(location, request.deadline, request.stats) as run:
+            run("BEGIN READ ONLY")
+            run(f"DECLARE {CURSOR} CURSOR FOR {sql}")
             while True:
-                cursor.execute(f"FETCH FORWARD {FETCH_ROWS} FROM {CURSOR}")
-                rows = cursor.fetchall()
+                rows = run(f"FETCH FORWARD {FETCH_ROWS} FROM {CURSOR}").fetchall()
                 if rows:
                     yield to_batch([dict(zip(names, r, strict=True)) for r in rows], schema)
                 if len(rows) < FETCH_ROWS:
                     return
 
     @contextmanager
-    def _cursor(self, location: TableLocation, deadline: float) -> Iterator[Any]:
-        """A connection of its own for each call. Closing it ends its
-        transaction, and the cursor with it."""
-        seconds = whole_seconds_left(deadline)
-        conn = self.source.instance()._connect(location.database, timeout=seconds)
+    def _statements(
+        self, location: TableLocation, deadline: float, stats: ScanStats | None = None
+    ) -> Iterator[Callable[..., Any]]:
+        """Runs statements on a connection of its own, each with only the
+        time left. Closing it ends its transaction, and the cursor with it.
+
+        ``statement_timeout`` starts again with each statement: set once, a
+        ``FETCH`` could run for the query's whole time after the query was
+        over. It is set again only when the seconds left changed, since each
+        ``SET`` is a round trip and a large read has many pages.
+        """
+        timeout = whole_seconds_left(deadline)
+        conn = self.source.instance().open_connection(location.database, timeout=timeout)
         try:
             cursor = conn.cursor()
+            current: int | None = None
+
+            def execute(sql: str, params: tuple[Any, ...] | None = None) -> None:
+                if stats is not None:
+                    stats.requests += 1
+                cursor.execute(sql, params)
+
+            def run(sql: str, params: tuple[Any, ...] | None = None) -> Any:
+                nonlocal current
+                seconds = whole_seconds_left(deadline)
+                if seconds != current:
+                    execute(f"SET statement_timeout TO {seconds * 1000}")
+                    current = seconds
+                execute(sql, params)
+                return cursor
+
             try:
-                cursor.execute(f"SET statement_timeout TO {seconds * 1000}")
-                yield cursor
+                yield run
             finally:
                 cursor.close()
         finally:

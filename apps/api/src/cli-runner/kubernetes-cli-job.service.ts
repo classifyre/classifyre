@@ -15,6 +15,7 @@ import type {
 import { InstanceSettingsService } from '../instance-settings.service';
 import { InternalApiKeyService } from '../internal-api-key.service';
 import { MAX_ENV_VALUE_BYTES } from './sampling-cursor';
+import { QUERY_COST_LIMITS } from './query-cost-limits';
 
 type KubernetesModule = typeof import('@kubernetes/client-node');
 
@@ -855,14 +856,9 @@ export class KubernetesCliJobService {
         this.setEnvValue(envMap, 'CLASSIFYRE_QUERY_MAX_SPILL', spill);
       }
       // As in the query worker: a busy worker must not lift a cost limit.
-      for (const limit of [
-        'SNOWFLAKE_MAX_ESTIMATED_BYTES',
-        'BIGQUERY_MAX_BYTES_BILLED',
-      ]) {
-        const bytes = process.env[`K8S_CLI_QUERY_${limit}`];
-        if (bytes) {
-          this.setEnvValue(envMap, `CLASSIFYRE_QUERY_${limit}`, bytes);
-        }
+      for (const limit of QUERY_COST_LIMITS) {
+        const bytes = process.env[limit];
+        if (bytes) this.setEnvValue(envMap, limit, bytes);
       }
       container.env = Array.from(envMap.values());
     }
