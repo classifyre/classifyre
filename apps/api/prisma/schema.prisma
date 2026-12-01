@@ -1965,6 +1965,7 @@ enum RunnerAssetStatus {
   PENDING
   PROCESSING
   PROCESSED
+  SKIPPED
   ERROR
 }
 

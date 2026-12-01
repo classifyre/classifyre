@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import random
 import time
 from collections.abc import AsyncGenerator
 from dataclasses import dataclass
@@ -132,6 +131,7 @@ class DriveItemRef:
 
 class Microsoft365Source(BaseSource):
     source_type = "microsoft_365"
+    ASSET_SAMPLING_MODE = "platform"
 
     # Graph's eTag changes on every edit to a drive item and is folded into the
     # checksum, so an unchanged checksum means unchanged bytes without a download.
@@ -157,6 +157,8 @@ class Microsoft365Source(BaseSource):
         self._bytes_cache: dict[str, bytes] = {}
         self._mime_cache: dict[str, str] = {}
         self._hash_to_url: dict[str, str] = {}
+        self._item_ref_by_hash: dict[str, DriveItemRef] = {}
+        self._url_to_hash: dict[str, str] = {}
 
         self._validate_auth_configuration()
 
@@ -661,39 +663,86 @@ class Microsoft365Source(BaseSource):
 
         return True
 
-    # -- Sampling --
+    # -- Sampling hooks (Phase 1.5) --
 
-    def _apply_sampling(
-        self, items: list[DriveItemRef], *, cursor_key: str = "drive_items"
-    ) -> list[DriveItemRef]:
-        strategy = self.config.sampling.strategy
-        limit = int(self.config.sampling.rows_per_page or 100)
+    def asset_is_sampling_exempt(self, asset: SingleAssetScanResults) -> bool:
+        return getattr(asset, "asset_kind", None) in {"site", "drive"}
 
-        if strategy == SamplingStrategy.ALL:
-            return items
+    def asset_sampling_group(self, asset: SingleAssetScanResults) -> str | None:
+        ref = self._item_ref_by_hash.get(str(asset.hash))
+        if ref is not None:
+            return f"drive_items:{ref.drive_id}"
+        return None
 
-        if strategy == SamplingStrategy.AUTOMATIC:
-            # Per drive: recently changed or added items first, then the
-            # backfill. A synced upload keeps its original modification time,
-            # so the later of that and its creation in the drive is used.
-            return self.automatic_window(
-                items,
-                key=cursor_key,
-                order=lambda ref: (
-                    time_rank(max(ref.last_modified, ref.created)),
-                    ref.item_id,
-                ),
+    def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
+        ref = self._item_ref_by_hash.get(str(asset.hash))
+        if ref is None:
+            return super().asset_sampling_rank(asset)
+        if self.config.sampling.strategy == SamplingStrategy.LATEST:
+            return (time_rank(ref.last_modified), ref.item_id)
+        # Per drive: recently changed or added items first, then the
+        # backfill. A synced upload keeps its original modification time,
+        # so the later of that and its creation in the drive is used.
+        return (time_rank(max(ref.last_modified, ref.created)), ref.item_id)
+
+    def finalize_asset_sampling(
+        self,
+        *,
+        selected: list[SingleAssetScanResults],
+        skipped: list[SingleAssetScanResults],
+    ) -> None:
+        _ = (selected, skipped)
+        if not self._aborted:
+            self.declare_listing_complete()
+
+    def _download_drive_item(self, ref: DriveItemRef) -> tuple[bytes | None, str, str | None]:
+        """Download ``ref`` from Graph. Returns ``(bytes, mime_type, parse_error)``."""
+        mime_type = ref.mime_type or "application/octet-stream"
+        try:
+            download_url = (
+                f"https://graph.microsoft.com/v1.0/drives/{ref.drive_id}"
+                f"/items/{ref.item_id}/content"
             )
+            file_bytes = self._graph_download(download_url)
+            mime_type = resolve_mime_type(
+                file_bytes,
+                declared_mime_type=ref.mime_type,
+                file_name=ref.name,
+            )
+            return file_bytes, mime_type, None
+        except Exception as exc:
+            logger.warning("Failed to download %s: %s", ref.path, exc)
+            return None, mime_type, f"Download failed: {exc}"
 
-        if strategy == SamplingStrategy.RANDOM:
-            if limit >= len(items):
-                return items
-            generator = random.Random(0)
-            indexes = sorted(generator.sample(range(len(items)), k=limit))
-            return [items[i] for i in indexes]
+    async def prepare_asset(self, asset: SingleAssetScanResults) -> None:
+        """Lazily fetch permissions and download bytes for selected drive items in Phase 2."""
+        asset_hash = str(asset.hash)
+        ref = self._item_ref_by_hash.get(asset_hash)
+        if ref is None:
+            return
+        metadata = dict(asset.metadata) if isinstance(asset.metadata, dict) else {}
+        if self._extraction().include_permissions and "permissions" not in metadata:
+            permissions = self._fetch_item_permissions(ref.drive_id, ref.item_id)
+            if permissions is not None:
+                metadata["permissions"] = permissions
 
-        items.sort(key=lambda ref: ref.last_modified, reverse=True)
-        return items[:limit]
+        if asset_hash not in self._bytes_cache:
+            file_bytes, mime_type, parse_error = self._download_drive_item(ref)
+            if file_bytes:
+                self._bytes_cache[asset_hash] = file_bytes
+                self._mime_cache[asset_hash] = mime_type
+                if ref.web_url:
+                    self._bytes_cache[ref.web_url] = file_bytes
+                    self._mime_cache[ref.web_url] = mime_type
+                file_meta = extract_file_metadata(file_bytes, mime_type, file_name=ref.name)
+                for key, value in file_meta.items():
+                    if value is not None and key not in metadata:
+                        metadata[key] = value
+            if parse_error:
+                metadata["parse_error"] = parse_error
+
+        if metadata != (asset.metadata if isinstance(asset.metadata, dict) else {}):
+            asset.metadata = metadata
 
     # -- Asset construction --
 
@@ -734,20 +783,7 @@ class Microsoft365Source(BaseSource):
         mime_type = ref.mime_type or "application/octet-stream"
 
         if not self._discovery_only:
-            try:
-                download_url = (
-                    f"https://graph.microsoft.com/v1.0/drives/{ref.drive_id}"
-                    f"/items/{ref.item_id}/content"
-                )
-                file_bytes = self._graph_download(download_url)
-                mime_type = resolve_mime_type(
-                    file_bytes,
-                    declared_mime_type=ref.mime_type,
-                    file_name=ref.name,
-                )
-            except Exception as exc:
-                parse_error = f"Download failed: {exc}"
-                logger.warning("Failed to download %s: %s", ref.path, exc)
+            file_bytes, mime_type, parse_error = self._download_drive_item(ref)
 
         if file_bytes:
             self._bytes_cache[asset_hash] = file_bytes
@@ -778,7 +814,7 @@ class Microsoft365Source(BaseSource):
         if parse_error:
             metadata["parse_error"] = parse_error
 
-        if self._extraction().include_permissions:
+        if not self._discovery_only and self._extraction().include_permissions:
             permissions = self._fetch_item_permissions(ref.drive_id, ref.item_id)
             if permissions is not None:
                 metadata["permissions"] = permissions
@@ -787,8 +823,10 @@ class Microsoft365Source(BaseSource):
             if value is not None and key not in metadata:
                 metadata[key] = value
 
+        self._item_ref_by_hash[asset_hash] = ref
         if ref.web_url:
             self._hash_to_url[asset_hash] = ref.web_url
+            self._url_to_hash[ref.web_url] = asset_hash
 
         checksum_data = {
             "drive_id": ref.drive_id,
@@ -958,17 +996,15 @@ class Microsoft365Source(BaseSource):
                 return
 
             items = self._iter_drive_items(drive_ref, ecosystem)
-            sampled = self._apply_sampling(items, cursor_key=f"drive_items:{drive_ref.drive_id}")
 
             logger.info(
-                "Processing %d/%d items from drive '%s' (%s)",
-                len(sampled),
+                "Discovered %d items from drive '%s' (%s)",
                 len(items),
                 drive_ref.display_name,
                 ecosystem,
             )
 
-            for item_ref in sampled:
+            for item_ref in items:
                 if self._aborted:
                     return
 
@@ -1025,30 +1061,46 @@ class Microsoft365Source(BaseSource):
         self._bytes_cache.pop(asset_hash, None)
         self._mime_cache.pop(asset_hash, None)
         self._content_cache.pop(asset_hash, None)
+        self._item_ref_by_hash.pop(asset_hash, None)
         url = self._hash_to_url.get(asset_hash)
         if url:
             self._bytes_cache.pop(url, None)
+            self._url_to_hash.pop(url, None)
+
+    def _ensure_bytes_cached(self, asset_id: str) -> tuple[bytes, str] | None:
+        file_bytes = self._bytes_cache.get(asset_id)
+        if file_bytes:
+            return file_bytes, self._mime_cache.get(asset_id, "application/octet-stream")
+        asset_hash = self._url_to_hash.get(asset_id, asset_id)
+        ref = self._item_ref_by_hash.get(asset_hash)
+        if ref is None:
+            return None
+        file_bytes, mime_type, _parse_error = self._download_drive_item(ref)
+        if not file_bytes:
+            return None
+        self._bytes_cache[asset_hash] = file_bytes
+        self._mime_cache[asset_hash] = mime_type
+        if ref.web_url:
+            self._bytes_cache[ref.web_url] = file_bytes
+            self._mime_cache[ref.web_url] = mime_type
+        return file_bytes, mime_type
 
     async def fetch_content(self, asset_id: str) -> tuple[str, str] | None:
         if asset_id in self._content_cache:
             return self._content_cache[asset_id]
 
-        file_bytes = self._bytes_cache.get(asset_id)
-        if not file_bytes:
+        cached = self._ensure_bytes_cached(asset_id)
+        if cached is None:
             return None
 
-        mime = self._mime_cache.get(asset_id, "application/octet-stream")
+        file_bytes, mime = cached
         parsed = self.parse_asset_bytes(file_bytes, declared_mime_type=mime)
         result = (parsed.raw_content, parsed.text_content)
         self._content_cache[asset_id] = result
         return result
 
     async def fetch_content_bytes(self, asset_id: str) -> tuple[bytes, str] | None:
-        file_bytes = self._bytes_cache.get(asset_id)
-        if not file_bytes:
-            return None
-        mime = self._mime_cache.get(asset_id, "application/octet-stream")
-        return file_bytes, mime
+        return self._ensure_bytes_cached(asset_id)
 
     # -- Utilities --
 

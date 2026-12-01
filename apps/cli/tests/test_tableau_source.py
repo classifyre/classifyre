@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from src.pipeline.asset_sampler import select_assets_for_processing
 from src.sources.tableau.source import TableauAssetRef, TableauSource
 
 
@@ -198,11 +199,15 @@ def test_tableau_builds_personal_access_token_auth() -> None:
     assert auth.site_id == "classifyre"
 
 
-def test_tableau_sampling_random_returns_all_when_below_limit() -> None:
+@pytest.mark.asyncio
+async def test_tableau_sampling_random_returns_all_when_below_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     source = TableauSource(
         _pat_recipe(
             sampling={
                 "strategy": "RANDOM",
+                "rows_per_page": 10,
             }
         )
     )
@@ -214,23 +219,31 @@ def test_tableau_sampling_random_returns_all_when_below_limit() -> None:
             kind="workbook",
             asset_id=str(index),
             name=f"workbook-{index}",
-            updated_at=f"2026-02-2{index}T10:00:00+00:00",
+            updated_at=f"2026-02-{index + 10:02d}T10:00:00+00:00",
         )
-        for index in range(5)
+        for index in range(15)
     ]
+    monkeypatch.setattr(source, "_discover_assets", lambda: refs)
+    discovered = [asset async for batch in source.extract_raw() for asset in batch]
+    assert len(discovered) == 15
 
-    sampled = source._sample_refs(refs)
+    selection = select_assets_for_processing(source, discovered)
+    assert len(selection.selected) == 10
+    assert len(selection.skipped) == 5
+    expected_names = {f"classifyre / workbook / {ref.name}" for ref in refs}
+    assert {asset.name for asset in selection.selected} <= expected_names
 
-    assert len(sampled) == 5
-    assert all(sample in refs for sample in sampled)
 
-
-def test_tableau_sampling_latest_uses_updated_at() -> None:
+@pytest.mark.asyncio
+async def test_tableau_sampling_latest_uses_updated_at(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     source = TableauSource(
         _pat_recipe(
             sampling={
                 "strategy": "LATEST",
                 "order_by_column": "updated_at",
+                "rows_per_page": 10,
             }
         )
     )
@@ -241,17 +254,28 @@ def test_tableau_sampling_latest_uses_updated_at() -> None:
             kind="workbook",
             asset_id=str(index),
             name=f"workbook-{index}",
-            updated_at=f"2026-02-2{index}T10:00:00+00:00",
+            updated_at=f"2026-02-{index + 10:02d}T10:00:00+00:00",
         )
-        for index in range(3)
+        for index in range(12)
+    ]
+    monkeypatch.setattr(source, "_discover_assets", lambda: refs)
+    discovered = [asset async for batch in source.extract_raw() for asset in batch]
+    assert len(discovered) == 12
+
+    selection = select_assets_for_processing(source, discovered)
+    assert [asset.name for asset in selection.selected] == [
+        f"classifyre / workbook / workbook-{index}" for index in range(11, 1, -1)
+    ]
+    assert [asset.name for asset in selection.skipped] == [
+        "classifyre / workbook / workbook-0",
+        "classifyre / workbook / workbook-1",
     ]
 
-    sampled = source._sample_refs(refs)
 
-    assert [ref.asset_id for ref in sampled] == ["2", "1", "0"]
-
-
-def test_tableau_sampling_all_keeps_everything() -> None:
+@pytest.mark.asyncio
+async def test_tableau_sampling_all_keeps_everything(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     source = TableauSource(
         _pat_recipe(
             sampling={
@@ -270,10 +294,14 @@ def test_tableau_sampling_all_keeps_everything() -> None:
         )
         for index in range(4)
     ]
+    monkeypatch.setattr(source, "_discover_assets", lambda: refs)
+    discovered = [asset async for batch in source.extract_raw() for asset in batch]
 
-    sampled = source._sample_refs(refs)
-
-    assert sampled == refs
+    selection = select_assets_for_processing(source, discovered)
+    assert [asset.name for asset in selection.selected] == [
+        f"classifyre / datasource / {ref.name}" for ref in refs
+    ]
+    assert selection.skipped == []
 
 
 def test_tableau_test_connection_success(monkeypatch: pytest.MonkeyPatch) -> None:

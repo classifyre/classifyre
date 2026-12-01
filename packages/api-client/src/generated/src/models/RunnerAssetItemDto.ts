@@ -115,6 +115,7 @@ export const RunnerAssetItemDtoStatusEnum = {
     Pending: 'PENDING',
     Processing: 'PROCESSING',
     Processed: 'PROCESSED',
+    Skipped: 'SKIPPED',
     Error: 'ERROR'
 } as const;
 export type RunnerAssetItemDtoStatusEnum = typeof RunnerAssetItemDtoStatusEnum[keyof typeof RunnerAssetItemDtoStatusEnum];

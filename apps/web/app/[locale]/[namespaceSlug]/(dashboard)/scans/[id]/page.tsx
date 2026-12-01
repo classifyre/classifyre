@@ -368,15 +368,19 @@ export default function RunnerDetailPage() {
       textCoverage.failed > 0),
   );
   const assetsTotal = assetsCharts.totals.totalAssets;
+  const skippedCount = assetProgress?.skipped ?? 0;
   const progressTotal = assetProgress?.total ?? 0;
+  const plannedTotal = Math.max(0, progressTotal - skippedCount);
   const progressFinished =
     (assetProgress?.processed ?? 0) + (assetProgress?.error ?? 0);
   const progressPercent =
-    progressTotal > 0
-      ? Math.round((progressFinished / progressTotal) * 100)
-      : 0;
+    plannedTotal > 0
+      ? Math.round((progressFinished / plannedTotal) * 100)
+      : skippedCount > 0
+        ? 100
+        : 0;
   const progressSegments =
-    progressTotal > 0
+    plannedTotal > 0
       ? [
           {
             key: "processed",
@@ -733,8 +737,13 @@ export default function RunnerDetailPage() {
                   <span className="text-muted-foreground">
                     {t("scans.runProgress.finishedOf", {
                       finished: progressFinished.toLocaleString(),
-                      total: progressTotal.toLocaleString(),
+                      total: plannedTotal.toLocaleString(),
                     })}
+                    {skippedCount > 0
+                      ? ` · ${t("scans.runProgress.skippedSummary", {
+                          skipped: skippedCount.toLocaleString(),
+                        })}`
+                      : ""}
                   </span>
                   <span className="font-medium">
                     {t("scans.runProgress.complete", {
@@ -744,12 +753,12 @@ export default function RunnerDetailPage() {
                 </div>
                 <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
                   {progressSegments.map((segment) =>
-                    segment.value > 0 ? (
+                    segment.value > 0 && plannedTotal > 0 ? (
                       <div
                         key={segment.key}
                         className={`h-full ${segment.className} transition-all`}
                         style={{
-                          width: `${(segment.value / progressTotal) * 100}%`,
+                          width: `${(segment.value / plannedTotal) * 100}%`,
                         }}
                       />
                     ) : null,
@@ -771,6 +780,13 @@ export default function RunnerDetailPage() {
                     {t("scans.runProgress.pending")}:{" "}
                     {(assetProgress?.pending ?? 0).toLocaleString()}
                   </span>
+                  {skippedCount > 0 && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-muted-foreground/60" />
+                      {t("scans.runProgress.skipped")}:{" "}
+                      {skippedCount.toLocaleString()}
+                    </span>
+                  )}
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-destructive" />
                     {t("scans.runProgress.errored")}:{" "}

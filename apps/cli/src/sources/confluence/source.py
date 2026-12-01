@@ -12,7 +12,6 @@ from ...models.generated_input import (
     ConfluenceOptionalConnection,
     ConfluenceOptionalContent,
     ConfluenceOptionalScope,
-    SamplingStrategy,
 )
 from ...models.generated_single_asset_scan_results import (
     AssetType as OutputAssetType,
@@ -29,7 +28,6 @@ from ...utils.sampling_frontier import iso_time_rank
 from ..atlassian_common import (
     AtlassianCloudClient,
     dedupe_preserve_order,
-    deterministic_sample,
     extract_urls_from_text,
     is_tabular_mime_type,
     looks_like_file_asset,
@@ -87,6 +85,7 @@ FILE_EXTENSION_HINTS: dict[str, OutputAssetType] = {
 
 class ConfluenceSource(BaseSource):
     source_type = "confluence"
+    ASSET_SAMPLING_MODE = "platform"
 
     def __init__(
         self,
@@ -170,22 +169,20 @@ class ConfluenceSource(BaseSource):
         self._reset_runtime_state()
 
         page_refs = self._discover_page_refs()
-        sampled_refs = self._sample_page_refs(page_refs)
 
         pending_batch: list[SingleAssetScanResults] = []
-        for page_ref in sampled_refs:
+        for page_ref in page_refs:
             if self._aborted:
                 break
 
-            assets = self._extract_page_assets(page_ref)
-            for asset in assets:
-                if not self._add_asset_if_new(pending_batch, asset):
-                    continue
-                while len(pending_batch) >= self.BATCH_SIZE:
-                    to_emit = pending_batch[: self.BATCH_SIZE]
-                    pending_batch = pending_batch[self.BATCH_SIZE :]
-                    if to_emit:
-                        yield to_emit
+            asset = self._build_page_stub(page_ref)
+            if not self._add_asset_if_new(pending_batch, asset):
+                continue
+            while len(pending_batch) >= self.BATCH_SIZE:
+                to_emit = pending_batch[: self.BATCH_SIZE]
+                pending_batch = pending_batch[self.BATCH_SIZE :]
+                if to_emit:
+                    yield to_emit
 
         if pending_batch:
             yield pending_batch
@@ -193,6 +190,7 @@ class ConfluenceSource(BaseSource):
     def _reset_runtime_state(self) -> None:
         self._seen_asset_hashes = set()
         self._hash_to_url = {}
+        self._page_ref_by_hash: dict[str, dict[str, Any]] = {}
         self._page_content_cache = {}
         self._asset_content_cache = {}
         self._attachment_download_url_by_hash = {}
@@ -209,7 +207,7 @@ class ConfluenceSource(BaseSource):
                 continue
             page_results = self.client.iter_confluence_results(
                 f"/wiki/api/v2/spaces/{space_id}/pages",
-                params={"limit": 250, "body-format": "storage"},
+                params={"limit": 250},
             )
             for page in page_results:
                 page_id = str(page.get("id") or "")
@@ -220,6 +218,7 @@ class ConfluenceSource(BaseSource):
                         "space_id": space_id,
                         "space": space,
                         "page_id": page_id,
+                        "page": page,
                         "title": page.get("title"),
                         "created_at": page.get("createdAt"),
                         "version_created_at": (
@@ -247,41 +246,100 @@ class ConfluenceSource(BaseSource):
                 params["labels"] = ",".join(str(v) for v in spaces_filter.labels)
         return self.client.iter_confluence_results("/wiki/api/v2/spaces", params=params)
 
-    def _sorted_page_refs(self, refs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        return sorted(
-            refs,
-            key=lambda ref: parse_datetime(
-                str(ref.get("version_created_at") or ref.get("created_at") or "")
-            ),
-            reverse=True,
+    def asset_sampling_cursor_key(self) -> str:
+        return "pages"
+
+    def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
+        ref = self._page_ref_by_hash.get(str(asset.hash))
+        if ref is None:
+            return super().asset_sampling_rank(asset)
+        return (
+            iso_time_rank(ref.get("version_created_at") or ref.get("created_at")),
+            str(ref.get("page_id") or ""),
         )
 
-    def _sample_page_refs(self, refs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        sampling = self.config.sampling
-        if sampling.strategy == SamplingStrategy.ALL:
-            return refs
+    def finalize_asset_sampling(
+        self,
+        *,
+        selected: list[SingleAssetScanResults],
+        skipped: list[SingleAssetScanResults],
+    ) -> None:
+        _ = selected
+        if self._aborted:
+            return
+        has_deferred_children = (
+            self.include_attachments
+            or self.include_comments
+            or self.include_linked_file_assets
+        )
+        if not skipped or not has_deferred_children:
+            self.declare_listing_complete()
 
-        if sampling.strategy == SamplingStrategy.AUTOMATIC:
-            # Recently edited pages first, then the backfill (see automatic_window).
-            return self.automatic_window(
-                refs,
-                key="pages",
-                order=lambda ref: (
-                    iso_time_rank(ref.get("version_created_at") or ref.get("created_at")),
-                    str(ref.get("page_id") or ""),
-                ),
-            )
+    def _build_page_stub(self, ref: dict[str, Any]) -> SingleAssetScanResults:
+        page_id = str(ref["page_id"])
+        page = ref.get("page") if isinstance(ref.get("page"), dict) else {}
+        title = str(ref.get("title") or page.get("title") or f"Confluence Page {page_id}")
+        page_url = self._page_url(page, page_id)
+        page_hash = self.generate_hash_id(page_url)
+        self._page_ref_by_hash[page_hash] = ref
 
-        limit = int(sampling.rows_per_page or 100)
-        if limit >= len(refs):
-            return refs
+        space_id = page.get("spaceId") or ref.get("space_id")
+        page_metadata = {
+            "page_id": page_id,
+            "space_id": space_id,
+            "title": title,
+            "status": page.get("status"),
+            "version_created_at": ref.get("version_created_at"),
+        }
+        asset_metadata: dict[str, Any] = {
+            "page_id": page_id,
+            "title": title,
+            "links_count": 0,
+        }
+        if space_id is not None:
+            asset_metadata["space_key"] = str(space_id)
+        status = page.get("status")
+        if isinstance(status, str) and status:
+            asset_metadata["status"] = status
+        author_id = page.get("authorId")
+        if isinstance(author_id, str) and author_id:
+            asset_metadata["author"] = author_id
 
-        if sampling.strategy == SamplingStrategy.RANDOM:
-            return deterministic_sample(refs, limit)
+        created_raw = str(ref.get("created_at") or page.get("createdAt") or "")
+        updated_raw = str(ref.get("version_created_at") or created_raw or "")
+        return SingleAssetScanResults(
+            hash=page_hash,
+            checksum=self.calculate_checksum(page_metadata),
+            name=title,
+            external_url=page_url,
+            links=[],
+            asset_type=OutputAssetType.URL,
+            source_id=self.source_id,
+            created_at=parse_datetime(created_raw),
+            updated_at=parse_datetime(updated_raw),
+            runner_id=self.runner_id,
+            **self.metadata_fields("page", asset_metadata),
+        )
 
-        return self._sorted_page_refs(refs)[:limit]
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Fetch page storage bodies, attachments, and comments for selected pages only."""
+        children: list[SingleAssetScanResults] = []
+        for page_asset in selected:
+            if self._aborted:
+                break
+            page_hash = str(page_asset.hash)
+            ref = self._page_ref_by_hash.get(page_hash)
+            if ref is None:
+                continue
+            for child in self._expand_page_asset(page_asset, ref):
+                self._add_asset_if_new(children, child)
+        return children
 
-    def _extract_page_assets(self, ref: dict[str, Any]) -> list[SingleAssetScanResults]:
+    def _expand_page_asset(
+        self, page_asset: SingleAssetScanResults, ref: dict[str, Any]
+    ) -> list[SingleAssetScanResults]:
         page_id = str(ref["page_id"])
         page = self.client.get_json(
             f"/wiki/api/v2/pages/{page_id}",
@@ -289,15 +347,18 @@ class ConfluenceSource(BaseSource):
         )
 
         now = datetime.now(UTC)
-        title = str(page.get("title") or f"Confluence Page {page_id}")
         page_url = self._page_url(page, page_id)
-        page_hash = self.generate_hash_id(page_url)
+        title = str(page.get("title") or page_asset.name or f"Confluence Page {page_id}")
+        page_asset.name = title
+        if page_url:
+            page_asset.external_url = page_url
+        page_hash = str(page_asset.hash)
         body_storage = self._extract_storage_html(page.get("body"))
         body_text = html_to_text(body_storage)
         self._page_content_cache[page_hash] = (body_storage, body_text)
 
         related_assets: list[SingleAssetScanResults] = []
-        related_hashes: list[str] = []
+        related_hashes: list[str] = list(page_asset.links or [])
 
         body_links = self._extract_urls_from_html(body_storage)
         body_link_hashes = [self.generate_hash_id(link) for link in body_links]
@@ -324,48 +385,16 @@ class ConfluenceSource(BaseSource):
             related_assets.append(comments_asset)
             related_hashes.extend(comment_hashes)
 
-        page_metadata = {
-            "page_id": page_id,
-            "space_id": page.get("spaceId"),
-            "title": title,
-            "status": page.get("status"),
-            "links_count": len(related_hashes),
-        }
-        asset_metadata: dict[str, Any] = {
-            "page_id": page_id,
-            "title": title,
-            "links_count": len(related_hashes),
-        }
-        space_id = page.get("spaceId")
-        if space_id is not None:
-            asset_metadata["space_key"] = str(space_id)
-        status = page.get("status")
-        if isinstance(status, str) and status:
-            asset_metadata["status"] = status
-        author_id = page.get("authorId")
-        if isinstance(author_id, str) and author_id:
-            asset_metadata["author"] = author_id
-        page_asset = SingleAssetScanResults(
-            hash=page_hash,
-            checksum=self.calculate_checksum(page_metadata),
-            name=title,
-            external_url=page_url,
-            links=dedupe_preserve_order(related_hashes),
-            asset_type=OutputAssetType.URL,
-            source_id=self.source_id,
-            created_at=parse_datetime(str(page.get("createdAt") or "")),
-            updated_at=parse_datetime(
-                str(
-                    page.get("version", {}).get("createdAt")
-                    if isinstance(page.get("version"), dict)
-                    else ""
-                )
-            ),
-            runner_id=self.runner_id,
-            **self.metadata_fields("page", asset_metadata),
-        )
+        deduped_links = dedupe_preserve_order(related_hashes)
+        page_asset.links = deduped_links
+        if isinstance(page_asset.metadata, dict):
+            page_asset.metadata = {
+                **page_asset.metadata,
+                "title": title,
+                "links_count": len(deduped_links),
+            }
 
-        return [page_asset, *related_assets]
+        return related_assets
 
     def _extract_attachment_assets(
         self,

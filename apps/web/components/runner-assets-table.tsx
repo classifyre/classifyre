@@ -95,6 +95,7 @@ const STATUS_TONE_BY_ASSET_STATUS: Record<RunnerAssetStatusValue, StatusTone> = 
   PENDING: "idle",
   PROCESSING: "active",
   PROCESSED: "done",
+  SKIPPED: "idle",
   ERROR: "error",
 };
 
@@ -103,6 +104,7 @@ const STATUS_DOT_COLORS: Record<RunnerAssetStatusValue, string> = {
   PENDING: "var(--muted-foreground)",
   PROCESSING: "var(--accent-ink)",
   PROCESSED: "var(--accent-ink)",
+  SKIPPED: "var(--muted-foreground)",
   ERROR: "var(--destructive)",
 };
 
@@ -118,6 +120,7 @@ const RUNNER_ASSET_STATUS_LABELS: Record<string, TranslationKey> = {
   PENDING: "scans.runnerAssets.status.pending",
   PROCESSING: "scans.runnerAssets.status.processing",
   PROCESSED: "scans.runnerAssets.status.processed",
+  SKIPPED: "scans.runnerAssets.status.skipped",
   ERROR: "scans.runnerAssets.status.error",
 };
 

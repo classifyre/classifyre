@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import logging
-import random
 from collections.abc import AsyncGenerator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -16,7 +15,6 @@ from urllib3 import Retry
 from ...graph.edges import FlowType, Method, Ref, contains, flow
 from ...models.generated_input import (
     SamplingConfig,
-    SamplingStrategy,
     TableauInput,
     TableauMaskedPersonalAccessToken,
     TableauMaskedUsernamePassword,
@@ -62,6 +60,7 @@ class TableauAssetRef:
 
 class TableauSource(BaseSource):
     source_type = "tableau"
+    ASSET_SAMPLING_MODE = "platform"
 
     def __init__(
         self,
@@ -589,51 +588,28 @@ class TableauSource(BaseSource):
                 return parsed
         return None
 
-    def _sample_refs(self, refs: list[TableauAssetRef]) -> list[TableauAssetRef]:
-        sampling = self._sampling()
-        if sampling.strategy == SamplingStrategy.ALL:
-            return refs
+    def asset_sampling_cursor_key(self) -> str:
+        return "refs"
 
-        if sampling.strategy == SamplingStrategy.AUTOMATIC:
-            # Recently changed items first, then the backfill. An item the API
-            # gives no timestamp for has no place on that axis and is paged
-            # round and round instead (see automatic_window).
-            order_field = sampling.order_by_column or "updated_at"
-            return self.automatic_window(
-                refs,
-                key="refs",
-                order=lambda ref: (
-                    time_rank(self._sampling_sort_datetime(ref, order_field)),
-                    ref.raw_id,
-                ),
-            )
+    def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
+        ref = self._asset_lookup.get(str(asset.hash))
+        if ref is None:
+            return super().asset_sampling_rank(asset)
+        order_field = self._sampling().order_by_column or "updated_at"
+        return (time_rank(self._sampling_sort_datetime(ref, order_field)), ref.raw_id)
 
-        if sampling.strategy == SamplingStrategy.RANDOM:
-            limit = int(sampling.rows_per_page or 100)
-            if limit >= len(refs):
-                return refs
-            generator = random.Random(0)
-            sampled_indexes = sorted(generator.sample(range(len(refs)), k=limit))
-            return [refs[index] for index in sampled_indexes]
+    def asset_sampling_fallback_to_random(self) -> bool:
+        return self._sampling().fallback_to_random is not False
 
-        order_field = sampling.order_by_column or "updated_at"
-        values = [self._sampling_sort_datetime(ref, order_field) for ref in refs]
-        has_order_values = any(value is not None for value in values)
-
-        if not has_order_values and sampling.fallback_to_random is not False:
-            generator = random.Random(0)
-            limit = int(sampling.rows_per_page or 100)
-            sampled_indexes = sorted(generator.sample(range(len(refs)), k=limit))
-            return [refs[index] for index in sampled_indexes]
-
-        scored: list[tuple[bool, datetime, TableauAssetRef]] = []
-        for ref, parsed in zip(refs, values, strict=False):
-            effective = parsed or ref.updated_at
-            scored.append((parsed is not None, effective, ref))
-
-        scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
-        limit = int(sampling.rows_per_page or 100)
-        return [item[2] for item in scored[:limit]]
+    def finalize_asset_sampling(
+        self,
+        *,
+        selected: list[SingleAssetScanResults],
+        skipped: list[SingleAssetScanResults],
+    ) -> None:
+        _ = (selected, skipped)
+        if not self._aborted:
+            self.declare_listing_complete()
 
     def _asset_from_ref(
         self,
@@ -850,7 +826,7 @@ class TableauSource(BaseSource):
         if self._aborted:
             return
 
-        refs = self._sample_refs(self._discover_assets())
+        refs = self._discover_assets()
         hash_by_raw = {ref.raw_id: self.generate_hash_id(ref.raw_id) for ref in refs}
         self._emit_relationships(refs, hash_by_raw, self._upstream_tables_by_datasource())
 

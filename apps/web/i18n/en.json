@@ -2713,6 +2713,7 @@
         "pending": "Pending",
         "processing": "Processing",
         "processed": "Processed",
+        "skipped": "Skipped",
         "error": "Error"
       },
       "columns": {
@@ -2770,6 +2771,8 @@
       "processed": "Processed",
       "processing": "Processing",
       "pending": "Pending",
+      "skipped": "Skipped (sampling)",
+      "skippedSummary": "{{skipped}} skipped (sampling)",
       "errored": "Errored",
       "finishedOf": "{{finished}} of {{total}} assets",
       "complete": "{{percent}}% complete"

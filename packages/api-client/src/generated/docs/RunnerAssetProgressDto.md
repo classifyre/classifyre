@@ -9,6 +9,7 @@ Name | Type
 `pending` | number
 `processing` | number
 `processed` | number
+`skipped` | number
 `error` | number
 `total` | number
 
@@ -22,6 +23,7 @@ const example = {
   "pending": null,
   "processing": null,
   "processed": null,
+  "skipped": null,
   "error": null,
   "total": null,
 } satisfies RunnerAssetProgressDto

@@ -35,7 +35,7 @@ def _make_source(path: Path, *, optional: dict | None = None, sampling: dict | N
 
 async def _extract_assets(source: LocalFolderSource) -> list:
     assets = []
-    async for batch in source.extract_raw():
+    async for batch in source.extract():
         assets.extend(batch)
     return assets
 

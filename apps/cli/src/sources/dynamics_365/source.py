@@ -679,6 +679,7 @@ class Dynamics365Source(BaseCrmSource):
 
         if batch:
             yield batch
+        self._declare_listing_if_whole()
 
         if self._refused:
             logger.warning(

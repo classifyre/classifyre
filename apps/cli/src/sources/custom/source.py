@@ -53,6 +53,7 @@ from ...notebook.query import ScanCall
 from ...outputs.rest import internal_key_headers
 from ...utils.hashing import hash_id, unhash_id
 from ...utils.redaction import Redactor, redact_generic
+from ...utils.sampling_frontier import iso_time_rank
 from ...utils.source_files import api_base_url, download_source_files
 from ...utils.urn import normalize_urn_or_none
 from ..base import BaseSource
@@ -105,6 +106,7 @@ class NotebookTimeoutError(CustomSourceError):
 
 class CustomSource(BaseSource):
     source_type = "custom"
+    ASSET_SAMPLING_MODE = "platform"
 
     # A notebook connector re-yields its whole cohort every run, and until this
     # was turned on every re-yielded asset was re-detected from scratch: the
@@ -149,6 +151,11 @@ class CustomSource(BaseSource):
         #: Per-tag severity the notebook asked for, keyed like _tags_by_hash.
         #: Only the keys a Tag(..., severity=) named appear here.
         self._tag_severities_by_hash: dict[str, dict[str, str]] = {}
+        # Explicit timestamps from the notebook (None when omitted, so AssetSampler
+        # does not treat datetime.now(UTC) as newly arrived on every AUTOMATIC run).
+        self._explicit_rank_by_hash: dict[str, int | None] = {}
+        self._table_asset_hashes: set[str] = set()
+        self._self_sampled: bool = False
         # Parsed once: asked per asset in phase 2, and the cells never change mid-run.
         self._defined_functions: frozenset[str] | None = None
         # Assets the notebook recorded with extract=False, until they are processed.
@@ -514,7 +521,8 @@ class CustomSource(BaseSource):
             return {}
 
     async def extract_raw(self) -> AsyncGenerator[list[SingleAssetScanResults], None]:
-        skip, limit, cursor_key, sampling = self._window()
+        legacy_offset, max_assets, cursor_key = self._window()
+        self._self_sampled = False
         self._start()
         # The tables a query can read, first: a run stopped or windowed early
         # still records them (docs/prd/QC-query-connectors.md §5.8).
@@ -524,12 +532,11 @@ class CustomSource(BaseSource):
         self._send(
             {
                 "command": "extract",
-                "skip": skip,
-                # The notebook may take this over by reading ctx.offset, in
-                # which case the child stops skipping and pages at the source.
-                "offset": skip,
-                "limit": limit,
-                "sampling": sampling,
+                "skip": 0,
+                # Handed to legacy self-sampling notebooks that read ctx.offset.
+                "offset": legacy_offset,
+                "limit": max_assets,
+                "sampling": "window",
             }
         )
 
@@ -549,8 +556,8 @@ class CustomSource(BaseSource):
                 }
                 cohort_stats = frame.get("cohortStats")
                 self.cohort_stats = cohort_stats if isinstance(cohort_stats, dict) else {}
-                self._record_cursor(cursor_key, skip, frame)
-                self._warn_if_windowed(cursor_key, skip, limit, produced)
+                self._self_sampled = bool(frame.get("selfSampled"))
+                self._record_cursor(cursor_key, legacy_offset, frame)
                 if frame.get("partialCoverage"):
                     self.declare_partial_coverage(
                         str(frame.get("partialCoverageReason") or "")
@@ -618,7 +625,10 @@ class CustomSource(BaseSource):
             for table in declared
             if isinstance(table, dict)
         ]
-        return [asset for asset in assets if asset is not None]
+        result = [asset for asset in assets if asset is not None]
+        for asset in result:
+            self._table_asset_hashes.add(str(asset.hash))
+        return result
 
     def query_scan(self, call: ScanCall, deadline: float) -> Generator[Any, None, dict[str, Any]]:
         """Run ``scan(table, request)`` for a query; yield its Arrow batches.
@@ -695,93 +705,82 @@ class CustomSource(BaseSource):
             outcome.get("retired") or outcome.get("retireSkippedReason") or "nothing",
         )
 
-    def _warn_if_windowed(
-        self, cursor_key: str | None, skip: int, limit: int | None, produced: int
-    ) -> None:
-        """Say so when AUTOMATIC sampling cut the notebook's stream short.
+    # -- Platform sampling hooks (Phase 1.5) ---------------------------------
 
-        The run still completes, and without this nothing on it shows that most
-        of the notebook's assets were never scanned: under AUTOMATIC they are not
-        retired either, so their findings stay as they were (field report P15).
-        """
-        if cursor_key is None or not limit or produced < limit:
-            return
-        message = (
-            f"AUTOMATIC sampling ingested a window of {produced} asset(s) from offset {skip}; "
-            "the notebook yields more. Assets outside the window were not scanned this run and "
-            "keep their previous findings. A notebook that yields its whole universe each run "
-            "should use sampling ALL."
+    def should_sample_discovered_assets(self) -> bool:
+        """Let AssetSampler sample simple notebooks; never double-sample self-sampling ones."""
+        return not self._self_sampled
+
+    def asset_sampling_cursor_key(self) -> str:
+        return "assets"
+
+    def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
+        asset_hash = str(asset.hash)
+        return (
+            self._explicit_rank_by_hash.get(asset_hash),
+            self._id_by_hash.get(asset_hash, asset_hash),
         )
-        logger.warning(message)
 
-    def _window(self) -> tuple[int, int | None, str | None, str]:
-        """How much of the stream this run reads, and how it is sampled.
+    def asset_is_sampling_exempt(self, asset: SingleAssetScanResults) -> bool:
+        asset_hash = str(asset.hash)
+        if asset_hash in self._table_asset_hashes:
+            return True
+        return isinstance(asset.metadata, dict) and asset.metadata.get("query") == "scan"
 
-        A notebook is the source, so it is the only thing that can sample
-        efficiently at the origin -- it reads ``ctx.strategy`` and ``ctx.limit``
-        and asks its API for the right rows. What is decided here is the
-        fallback for a notebook that just yields everything:
+    def prepare_automatic_sampling(self, assets: list[SingleAssetScanResults]) -> None:
+        _ = assets
+        if self.sampling_reset:
+            # For CUSTOM sources the API preserves the cursor across config edits
+            # so notebooks keep their own state; clear only the platform's own
+            # frontier keys so our sweep restarts cleanly.
+            self._sampling_cursor = {
+                k: v
+                for k, v in self._sampling_cursor.items()
+                if k not in {"assets", "assets:unranked", self.LAPPED_KEY}
+            }
 
-        AUTOMATIC pages across runs, remembering where it stopped, so successive
-        runs cover new ground rather than re-reading the head.
+    def finalize_asset_sampling(
+        self,
+        *,
+        selected: list[SingleAssetScanResults],
+        skipped: list[SingleAssetScanResults],
+    ) -> None:
+        _ = (selected, skipped)
+        if (
+            not self._aborted
+            and not self._self_sampled
+            and not self.partial_coverage
+            and self._max_assets() is None
+        ):
+            self.declare_listing_complete()
 
-        RANDOM draws a uniform sample by reservoir, which means draining the
-        stream. Taking the first N would not be random -- it would return the
-        same head every run, which is the one outcome RANDOM exists to avoid.
+    def _window(self) -> tuple[int, int | None, str | None]:
+        """Compute legacy offset (for notebooks reading ``ctx.offset``) and hard cap.
 
-        LATEST takes the first N **in the order the notebook yields them**. A
-        stream carries no recency of its own, and reordering it would mean
-        draining and sorting; so "latest" means "yield newest first", which the
-        scaffold says and ``ctx.strategy`` lets a notebook honour.
-
-        ALL reads everything, bounded only by an explicit ``max_assets``.
+        Simple notebooks yield every asset in Phase 1 (bounded only by an
+        explicit ``optional.limits.max_assets``), and Phase 1.5 (``AssetSampler``)
+        selects which assets are processed while marking the rest ``SKIPPED``.
         """
         strategy = getattr(self.config.sampling, "strategy", SamplingStrategy.ALL)
         max_assets = self._max_assets()
-        window = self.sampling_window_size()
-        bounded = min(window, max_assets) if max_assets else window
-
         if strategy == SamplingStrategy.AUTOMATIC:
             key = "assets"
-            # This offset is the platform's own position in the notebook's
-            # stream, so it starts over when the source's settings change. The
-            # rest of the cursor is the notebook's and is left to it.
             offset = 0 if self.sampling_reset else self.automatic_offset(key)
-            return offset, window, key, "window"
-
-        if strategy == SamplingStrategy.RANDOM:
-            return 0, bounded, None, "reservoir"
-
-        if strategy == SamplingStrategy.LATEST:
-            return 0, bounded, None, "window"
-
-        return 0, max_assets, None, "window"
+            return offset, max_assets, key
+        return 0, max_assets, None
 
     def _record_cursor(self, key: str | None, offset: int, frame: dict[str, Any]) -> None:
         # A cursor the notebook set itself is explicit intent and is honoured
         # under EVERY sampling strategy.
-        #
-        # This used to sit behind `if key is None: return`, and `key` is only
-        # set for AUTOMATIC sampling — so on a source sampling ALL (the default,
-        # and what every non-paginating connector uses) `ctx.set_cursor()` was
-        # accepted by the SDK, written by the notebook, and then dropped on the
-        # floor without a word. Any connector keeping run-to-run state that way
-        # silently restarted from nothing on every run: a resumable walk never
-        # advanced, and accumulated counts were rebuilt from one run's data and
-        # written back smaller.
         notebook_cursor = frame.get("cursor")
         if isinstance(notebook_cursor, dict) and notebook_cursor:
             self.set_next_sampling_cursor(notebook_cursor)
             return
-        # The positional fallback stays AUTOMATIC-only: it is derived from this
-        # run's offset and page size, which mean nothing under other strategies.
-        if key is None:
+        # Only advance the legacy positional offset here when the notebook
+        # actively self-sampled via ctx.offset; simple notebooks let AssetSampler
+        # manage the AUTOMATIC frontier cursor in Phase 1.5.
+        if key is None or not self._handled_offset(frame):
             return
-        # Keep what the notebook stored in earlier runs. A window can stop the
-        # notebook before it reaches ctx.set_cursor(); writing only the offset
-        # then replaced its whole run-to-run state with {"assets": N} — one such
-        # run erased a catalogue's empty/returned history (GENESIS field report
-        # P15). The offset is merged in, never substituted.
         self.set_next_sampling_cursor({k: v for k, v in self._sampling_cursor.items() if k != key})
         self.record_automatic_offset(
             key, prev_offset=offset, fetched=int(frame.get("produced") or 0), track=False
@@ -870,6 +869,9 @@ class CustomSource(BaseSource):
         self._cache_content(asset_hash, content)
         self._id_by_hash[asset_hash] = asset_id
         self._url_by_hash[asset_hash] = external_url
+        self._explicit_rank_by_hash[asset_hash] = iso_time_rank(
+            data.get("updated_at") or data.get("created_at")
+        )
 
         # Facts the notebook asserted, keyed by Tag detector key. Held here
         # rather than on the result because they are not part of the asset the

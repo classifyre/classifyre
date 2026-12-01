@@ -296,6 +296,7 @@ class SalesforceSource(BaseCrmSource):
             return None
         rows = [self.clean_record(r) for r in records if isinstance(r, dict)]
         if len(rows) >= _MAX_ANALYTICS_ITEMS:
+            self.note_listing_error()
             logger.warning("Only the first %d of these are read: %s", _MAX_ANALYTICS_ITEMS, soql)
         return [
             {**row, "name": row.get(name_field), "folderName": row.get("FolderName")}
@@ -311,6 +312,7 @@ class SalesforceSource(BaseCrmSource):
         if listed is not None:
             return listed
         try:
+            self.note_listing_error()
             data = self._request_json("GET", f"{self.api_base()}/analytics/reports")
             if isinstance(data, list):
                 return [r for r in data if isinstance(r, dict)]
@@ -332,6 +334,7 @@ class SalesforceSource(BaseCrmSource):
         if listed is not None:
             return listed
         try:
+            self.note_listing_error()
             data = self._request_json("GET", f"{self.api_base()}/analytics/dashboards")
             if isinstance(data, list):
                 return [d for d in data if isinstance(d, dict)]
@@ -526,6 +529,7 @@ class SalesforceSource(BaseCrmSource):
             try:
                 desc = self._describe_sobject(api_name)
             except Exception as exc:
+                self.note_listing_error()
                 logger.warning("Failed to describe Salesforce SObject %s: %s", api_name, exc)
                 continue
 
@@ -816,6 +820,7 @@ class SalesforceSource(BaseCrmSource):
 
         if batch:
             yield batch
+        self._declare_listing_if_whole()
 
     # ── Record fetching ──────────────────────────────────────────────────
 

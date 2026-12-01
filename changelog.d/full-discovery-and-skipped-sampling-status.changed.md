@@ -1,0 +1,1 @@
+Scans of enumerable sources (object storage, local folders, BI tools, SaaS workspaces, and custom notebooks) now discover all top-level assets up front so every table and file is immediately available for Data Query and search, while configured sampling strategies control which assets are processed and mark unsampled assets as `Skipped` on the run.

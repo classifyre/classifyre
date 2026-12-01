@@ -7,6 +7,7 @@ import { MAX_ENV_VALUE_BYTES, encodeSamplingCursor } from './sampling-cursor';
 import {
   AssetType,
   Prisma,
+  RunnerAssetStatus,
   RunnerExecutionMode,
   RunnerStatus,
 } from '@prisma/client';
@@ -2858,6 +2859,64 @@ describe('CliRunnerService', () => {
 
       expect(row('lost').status).toBe(RunnerStatus.ERROR);
       expect(row('queued').status).toBe(RunnerStatus.PENDING);
+    });
+  });
+
+  describe('SKIPPED runner asset status', () => {
+    it('bulk-updates plain SKIPPED statuses via updateMany instead of per-row updates', async () => {
+      const updateMany = jest.fn().mockResolvedValue({ count: 2 });
+      const update = jest.fn().mockResolvedValue({});
+      const prismaMock: any = {
+        runner: { findUnique: jest.fn().mockResolvedValue({ id: 'run-1' }) },
+        runnerAsset: { updateMany, update },
+        $transaction: jest.fn((ops: unknown[]) => Promise.all(ops)),
+      };
+      const service = new (CliRunnerService as any)(prismaMock);
+
+      await service.updateRunnerAssetStatuses('run-1', [
+        { assetHash: 'h-1', status: 'SKIPPED' },
+        { assetHash: 'h-2', status: 'SKIPPED' },
+        { assetHash: 'h-3', status: 'PROCESSED', findingsTotal: 1 },
+      ]);
+
+      expect(updateMany).toHaveBeenCalledTimes(1);
+      expect(updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { runnerId: 'run-1', assetHash: { in: ['h-1', 'h-2'] } },
+          data: expect.objectContaining({ status: RunnerAssetStatus.SKIPPED }),
+        }),
+      );
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { runnerId_assetHash: { runnerId: 'run-1', assetHash: 'h-3' } },
+          data: expect.objectContaining({ status: RunnerAssetStatus.PROCESSED }),
+        }),
+      );
+    });
+
+    it('reports skipped count alongside other statuses in getRunnerAssetProgress', async () => {
+      const prismaMock: any = {
+        runner: { findUnique: jest.fn().mockResolvedValue({ id: 'run-1' }) },
+        runnerAsset: {
+          groupBy: jest.fn().mockResolvedValue([
+            { status: RunnerAssetStatus.PROCESSED, _count: 2 },
+            { status: RunnerAssetStatus.SKIPPED, _count: 8 },
+          ]),
+        },
+      };
+      const service = new (CliRunnerService as any)(prismaMock);
+
+      const progress = await service.getRunnerAssetProgress('run-1');
+
+      expect(progress).toEqual({
+        pending: 0,
+        processing: 0,
+        processed: 2,
+        skipped: 8,
+        error: 0,
+        total: 10,
+      });
     });
   });
 });

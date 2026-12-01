@@ -371,7 +371,7 @@ def test_embedded_extraction_over_a_stream_honours_the_row_window() -> None:
 async def test_a_stream_backed_container_costs_no_memory_while_it_waits(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Queued containers are capped by resident bytes; a handle holds none."""
+    """Discovery holds no container bytes; expand_selected_assets opens a range reader on demand."""
     session = _RangeSession(IMAGE_PAYLOAD)
     source, ref, _url = _hf_source(
         session, size=len(IMAGE_PAYLOAD), max_object_bytes=1024 * 1024, rows_per_page=10
@@ -383,8 +383,13 @@ async def test_a_stream_backed_container_costs_no_memory_while_it_waits(
         lambda _ref: (_ for _ in ()).throw(AssertionError("must not download")),
     )
 
-    source._to_asset(ref)
+    source.set_discovery_only(True)
+    asset = source._to_asset(ref)
+    source.set_discovery_only(False)
+    assert session.bytes_served == 0
+    assert asset.hash not in source._bytes_cache
 
-    assert len(source._pending_containers) == 1
-    assert source._pending_containers[0].file_bytes is None
-    assert source._pending_container_bytes() == 0
+    children = await source.expand_selected_assets([asset])
+    assert len(children) > 0
+    assert asset.hash not in source._bytes_cache
+    source.cleanup()

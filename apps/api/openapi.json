@@ -10419,6 +10419,7 @@
                   "PENDING",
                   "PROCESSING",
                   "PROCESSED",
+                  "SKIPPED",
                   "ERROR"
                 ]
               }
@@ -34998,6 +34999,7 @@
             "enum": [
               "PROCESSING",
               "PROCESSED",
+              "SKIPPED",
               "ERROR"
             ]
           },
@@ -35683,6 +35685,9 @@
           "processed": {
             "type": "number"
           },
+          "skipped": {
+            "type": "number"
+          },
           "error": {
             "type": "number"
           },
@@ -35694,6 +35699,7 @@
           "pending",
           "processing",
           "processed",
+          "skipped",
           "error",
           "total"
         ]
@@ -36362,6 +36368,7 @@
                 "PENDING",
                 "PROCESSING",
                 "PROCESSED",
+                "SKIPPED",
                 "ERROR"
               ]
             }
@@ -36427,6 +36434,7 @@
               "PENDING",
               "PROCESSING",
               "PROCESSED",
+              "SKIPPED",
               "ERROR"
             ]
           },

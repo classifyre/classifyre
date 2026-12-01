@@ -455,35 +455,53 @@ def test_hugging_face_unresolvable_revision_falls_back_to_the_configured_ref(mon
 # ── sampling ─────────────────────────────────────────────────────────────
 
 
-def test_hugging_face_sampling_all_returns_every_file():
+async def _sample_hf(source: HuggingFaceSource, refs: list[HuggingFaceObjectRef], monkeypatch):
+    from src.pipeline.asset_sampler import select_assets_for_processing
+
+    monkeypatch.setattr(source, "_list_objects", lambda: iter(refs))
+    source.set_discovery_only(True)
+    discovered = [a async for batch in source.extract_raw() for a in batch]
+    source.set_discovery_only(False)
+    return discovered, select_assets_for_processing(source, discovered)
+
+
+@pytest.mark.asyncio
+async def test_hugging_face_sampling_all_returns_every_file(monkeypatch):
     source = _source(strategy="ALL", rows_per_page=10)
     refs = [_ref(f"data/f{index:02d}.parquet", days_ago=index) for index in range(25)]
 
-    assert len(source._apply_sampling(iter(refs))) == 25
+    discovered, selection = await _sample_hf(source, refs, monkeypatch)
+    assert len(discovered) == 25
+    assert len(selection.selected) == 25
 
 
-def test_hugging_face_sampling_latest_prefers_newest():
+@pytest.mark.asyncio
+async def test_hugging_face_sampling_latest_prefers_newest(monkeypatch):
     source = _source(strategy="LATEST", rows_per_page=10)
     refs = [_ref(f"data/f{index:02d}.parquet", days_ago=index) for index in range(25)]
 
-    sampled = source._apply_sampling(iter(refs))
+    discovered, selection = await _sample_hf(source, refs, monkeypatch)
 
-    assert [item.key for item in sampled] == [f"data/f{index:02d}.parquet" for index in range(10)]
+    assert len(discovered) == 25
+    assert [item.metadata["object_key"] for item in selection.selected] == [
+        f"data/f{index:02d}.parquet" for index in range(10)
+    ]
 
 
-def test_hugging_face_sampling_random_is_deterministic():
+@pytest.mark.asyncio
+async def test_hugging_face_sampling_random_respects_limit(monkeypatch):
     source = _source(strategy="RANDOM", rows_per_page=10)
     refs = [_ref(f"data/f{index:02d}.parquet", days_ago=index) for index in range(25)]
 
-    first = source._apply_sampling(iter(refs))
-    second = source._apply_sampling(iter(refs))
+    discovered, selection = await _sample_hf(source, refs, monkeypatch)
 
-    assert [item.key for item in first] == [item.key for item in second]
-    assert len(first) == 10
+    assert len(discovered) == 25
+    assert len(selection.selected) == 10
+    assert len(selection.skipped) == 15
 
 
-def test_hugging_face_sampling_automatic_backfills_then_stops(monkeypatch):
-
+@pytest.mark.asyncio
+async def test_hugging_face_sampling_automatic_backfills_then_stops(monkeypatch):
     refs = [_ref(f"data/f{index:02d}.parquet", days_ago=index) for index in range(25)]
 
     cursor = None
@@ -495,7 +513,8 @@ def test_hugging_face_sampling_automatic_backfills_then_stops(monkeypatch):
                 encode_sampling_cursor(cursor),
             )
         source = _source(strategy="AUTOMATIC", rows_per_page=10)
-        windows.append([item.key for item in source._apply_sampling(iter(refs))])
+        _disc, sel = await _sample_hf(source, refs, monkeypatch)
+        windows.append([item.metadata["object_key"] for item in sel.selected])
         cursor = source.current_sampling_cursor() or cursor
 
     assert windows[0] == [f"data/f{index:02d}.parquet" for index in range(10)]

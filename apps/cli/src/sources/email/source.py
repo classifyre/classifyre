@@ -56,6 +56,7 @@ _TEXT_MIME_TYPES = {
 
 class EmailSource(BaseSource):
     source_type = "email"
+    ASSET_SAMPLING_MODE = "source"
 
     # A delivered message is immutable: its Message-ID and body never change
     # under the same identity, and attachments carry a SHA-256 of their payload.

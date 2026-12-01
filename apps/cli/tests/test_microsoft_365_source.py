@@ -7,6 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from src.pipeline.asset_sampler import select_assets_for_processing
 from src.sources.microsoft_365.source import (
     DriveItemRef,
     Microsoft365Source,
@@ -102,35 +103,62 @@ class TestSampling:
             for i in range(count)
         ]
 
+    @staticmethod
+    def _build_assets(
+        source: Microsoft365Source,
+        items: list[DriveItemRef],
+        *,
+        drive_id: str | None = None,
+    ) -> list[Any]:
+        source.set_discovery_only(True)
+        assets = []
+        for item in items:
+            effective = (
+                DriveItemRef(**{**item.__dict__, "drive_id": drive_id})
+                if drive_id is not None
+                else item
+            )
+            assets.append(
+                source._drive_item_to_asset(effective, f"drive-hash-{effective.drive_id}")
+            )
+        return assets
+
     def test_latest_returns_most_recent(self) -> None:
         recipe = _base_recipe(sampling={"strategy": "LATEST", "rows_per_page": 10})
         source = Microsoft365Source(recipe)
         items = self._make_items(20)
-        sampled = source._apply_sampling(items)
-        assert len(sampled) == 10
-        assert sampled[0].item_id == "item-19"
+        selection = select_assets_for_processing(source, self._build_assets(source, items))
+        assert len(selection.selected) == 10
+        assert len(selection.skipped) == 10
+        assert source._item_ref_by_hash[str(selection.selected[0].hash)].item_id == "item-19"
 
     def test_random_returns_limited(self) -> None:
         recipe = _base_recipe(sampling={"strategy": "RANDOM", "rows_per_page": 10})
         source = Microsoft365Source(recipe)
         items = self._make_items(20)
-        sampled = source._apply_sampling(items)
-        assert len(sampled) == 10
+        selection = select_assets_for_processing(source, self._build_assets(source, items))
+        assert len(selection.selected) == 10
+        assert len(selection.skipped) == 10
 
-    def test_random_is_deterministic(self) -> None:
+    def test_random_is_fresh_per_run(self) -> None:
         recipe = _base_recipe(sampling={"strategy": "RANDOM", "rows_per_page": 10})
-        source = Microsoft365Source(recipe)
-        items = self._make_items(20)
-        sampled1 = source._apply_sampling(items)
-        sampled2 = source._apply_sampling(items)
-        assert [s.item_id for s in sampled1] == [s.item_id for s in sampled2]
+        items = self._make_items(50)
+        draws = []
+        for _ in range(5):
+            source = Microsoft365Source(recipe)
+            selection = select_assets_for_processing(source, self._build_assets(source, items))
+            draws.append(
+                tuple(source._item_ref_by_hash[str(a.hash)].item_id for a in selection.selected)
+            )
+        assert len(set(draws)) > 1
 
     def test_all_returns_everything(self) -> None:
         recipe = _base_recipe(sampling={"strategy": "ALL"})
         source = Microsoft365Source(recipe)
         items = self._make_items(10)
-        sampled = source._apply_sampling(items)
-        assert len(sampled) == 10
+        selection = select_assets_for_processing(source, self._build_assets(source, items))
+        assert len(selection.selected) == 10
+        assert selection.skipped == []
 
     def test_automatic_reads_newest_first_then_backfills_and_stops(self) -> None:
         recipe = _base_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10})
@@ -142,7 +170,10 @@ class TestSampling:
         for _ in range(3):
             source = Microsoft365Source(recipe)
             source._sampling_cursor = cursor
-            seen += [s.item_id for s in source._apply_sampling(list(items), cursor_key=key)]
+            selection = select_assets_for_processing(
+                source, self._build_assets(source, list(items))
+            )
+            seen += [source._item_ref_by_hash[str(a.hash)].item_id for a in selection.selected]
             cursor = source.current_sampling_cursor()
         assert seen == [f"item-{i}" for i in range(24, -1, -1)]
         assert cursor[key]["done"] is True
@@ -150,18 +181,21 @@ class TestSampling:
         # Covered: the sweep does not start over.
         source = Microsoft365Source(recipe)
         source._sampling_cursor = cursor
-        assert source._apply_sampling(list(items), cursor_key=key) == []
+        selection = select_assets_for_processing(source, self._build_assets(source, list(items)))
+        assert selection.selected == []
+        assert len(selection.skipped) == 25
 
     def test_automatic_reads_items_added_since_the_last_run_first(self) -> None:
         recipe = _base_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10})
-        key = "drive_items:drive-1"
         source = Microsoft365Source(recipe)
-        source._apply_sampling(self._make_items(25), cursor_key=key)
+        select_assets_for_processing(source, self._build_assets(source, self._make_items(25)))
 
         source2 = Microsoft365Source(recipe)
         source2._sampling_cursor = source.current_sampling_cursor()
-        second = source2._apply_sampling(self._make_items(27), cursor_key=key)
-        assert [s.item_id for s in second] == [
+        selection = select_assets_for_processing(
+            source2, self._build_assets(source2, self._make_items(27))
+        )
+        assert [source2._item_ref_by_hash[str(a.hash)].item_id for a in selection.selected] == [
             "item-26",
             "item-25",
             *[f"item-{i}" for i in range(14, 6, -1)],
@@ -171,8 +205,10 @@ class TestSampling:
         recipe = _base_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10})
         source = Microsoft365Source(recipe)
         items = self._make_items(25)
-        source._apply_sampling(list(items), cursor_key="drive_items:drive-1")
-        source._apply_sampling(list(items), cursor_key="drive_items:drive-2")
+        assets = self._build_assets(source, list(items), drive_id="drive-1") + self._build_assets(
+            source, list(items), drive_id="drive-2"
+        )
+        select_assets_for_processing(source, assets)
         cursor = source.current_sampling_cursor()
         assert cursor["drive_items:drive-1"]["head"]["id"] == "item-24"
         assert cursor["drive_items:drive-2"]["head"]["id"] == "item-24"

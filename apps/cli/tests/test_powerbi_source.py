@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 
+from src.pipeline.asset_sampler import select_assets_for_processing
 from src.sources.powerbi.source import PowerBIAssetRef, PowerBISource
 
 
@@ -180,11 +181,15 @@ def test_powerbi_access_token_mode_uses_masked_access_token_without_token_exchan
     assert fake_session.request_calls[0]["headers"]["Authorization"].startswith("Bearer ")
 
 
-def test_powerbi_sampling_random_returns_all_when_below_limit() -> None:
+@pytest.mark.asyncio
+async def test_powerbi_sampling_random_returns_all_when_below_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     source = PowerBISource(
         _service_principal_recipe(
             sampling={
                 "strategy": "RANDOM",
+                "rows_per_page": 10,
             }
         )
     )
@@ -199,21 +204,29 @@ def test_powerbi_sampling_random_returns_all_when_below_limit() -> None:
             asset_id=str(index),
             name=f"dataset-{index}",
         )
-        for index in range(5)
+        for index in range(15)
     ]
+    monkeypatch.setattr(source, "_discover_assets", lambda: refs)
+    discovered = [asset async for batch in source.extract_raw() for asset in batch]
+    assert len(discovered) == 15
 
-    sampled = source._sample_refs(refs)
+    selection = select_assets_for_processing(source, discovered)
+    assert len(selection.selected) == 10
+    assert len(selection.skipped) == 5
+    expected_names = {f"Finance / dataset / {ref.name}" for ref in refs}
+    assert {asset.name for asset in selection.selected} <= expected_names
 
-    assert len(sampled) == 5
-    assert all(sample in refs for sample in sampled)
 
-
-def test_powerbi_sampling_latest_uses_order_by_column() -> None:
+@pytest.mark.asyncio
+async def test_powerbi_sampling_latest_uses_order_by_column(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     source = PowerBISource(
         _service_principal_recipe(
             sampling={
                 "strategy": "LATEST",
                 "order_by_column": "modifiedDateTime",
+                "rows_per_page": 10,
             }
         )
     )
@@ -229,19 +242,30 @@ def test_powerbi_sampling_latest_uses_order_by_column() -> None:
             name=f"report-{index}",
             metadata={
                 "report": {
-                    "modifiedDateTime": f"2026-02-2{index}T10:00:00Z",
+                    "modifiedDateTime": f"2026-02-{index + 10:02d}T10:00:00Z",
                 }
             },
         )
-        for index in range(3)
+        for index in range(12)
+    ]
+    monkeypatch.setattr(source, "_discover_assets", lambda: refs)
+    discovered = [asset async for batch in source.extract_raw() for asset in batch]
+    assert len(discovered) == 12
+
+    selection = select_assets_for_processing(source, discovered)
+    assert [asset.name for asset in selection.selected] == [
+        f"Finance / report / report-{index}" for index in range(11, 1, -1)
+    ]
+    assert [asset.name for asset in selection.skipped] == [
+        "Finance / report / report-0",
+        "Finance / report / report-1",
     ]
 
-    sampled = source._sample_refs(refs)
 
-    assert [ref.asset_id for ref in sampled] == ["2", "1", "0"]
-
-
-def test_powerbi_sampling_all_keeps_everything() -> None:
+@pytest.mark.asyncio
+async def test_powerbi_sampling_all_keeps_everything(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     source = PowerBISource(
         _service_principal_recipe(
             sampling={
@@ -262,10 +286,14 @@ def test_powerbi_sampling_all_keeps_everything() -> None:
         )
         for index in range(4)
     ]
+    monkeypatch.setattr(source, "_discover_assets", lambda: refs)
+    discovered = [asset async for batch in source.extract_raw() for asset in batch]
 
-    sampled = source._sample_refs(refs)
-
-    assert sampled == refs
+    selection = select_assets_for_processing(source, discovered)
+    assert [asset.name for asset in selection.selected] == [
+        f"Finance / dashboard / {ref.name}" for ref in refs
+    ]
+    assert selection.skipped == []
 
 
 @pytest.mark.asyncio

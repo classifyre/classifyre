@@ -4547,7 +4547,7 @@ export class CliRunnerService {
     runnerId: string,
     updates: Array<{
       assetHash: string;
-      status: 'PROCESSING' | 'PROCESSED' | 'ERROR';
+      status: 'PROCESSING' | 'PROCESSED' | 'SKIPPED' | 'ERROR';
       errorMessage?: string;
       findingsTotal?: number;
       findingsBySeverity?: object;
@@ -4566,17 +4566,57 @@ export class CliRunnerService {
     }
 
     const now = new Date();
-    await this.prisma.$transaction(
-      updates.map((update) => {
-        const isProcessing = update.status === 'PROCESSING';
-        const isProcessed = update.status === 'PROCESSED';
-        const status = isProcessing
-          ? RunnerAssetStatus.PROCESSING
-          : isProcessed
-            ? RunnerAssetStatus.PROCESSED
-            : RunnerAssetStatus.ERROR;
+    const bulkSkippedHashes: string[] = [];
+    const individualUpdates: typeof updates = [];
+    for (const update of updates) {
+      const isPlainSkipped =
+        update.status === 'SKIPPED' &&
+        update.errorMessage === undefined &&
+        update.findingsTotal === undefined &&
+        update.findingsBySeverity === undefined &&
+        update.findingsByDetector === undefined &&
+        update.cacheHit !== true;
+      if (isPlainSkipped) {
+        bulkSkippedHashes.push(update.assetHash);
+      } else {
+        individualUpdates.push(update);
+      }
+    }
 
-        return this.prisma.runnerAsset.update({
+    const operations: Prisma.PrismaPromise<unknown>[] = [];
+    const BULK_CHUNK_SIZE = 1000;
+    for (let i = 0; i < bulkSkippedHashes.length; i += BULK_CHUNK_SIZE) {
+      const chunk = bulkSkippedHashes.slice(i, i + BULK_CHUNK_SIZE);
+      operations.push(
+        this.prisma.runnerAsset.updateMany({
+          where: {
+            runnerId,
+            assetHash: { in: chunk },
+          },
+          data: {
+            status: RunnerAssetStatus.SKIPPED,
+            completedAt: now,
+          },
+        }),
+      );
+    }
+
+    const statusByWire: Record<
+      'PROCESSING' | 'PROCESSED' | 'SKIPPED' | 'ERROR',
+      RunnerAssetStatus
+    > = {
+      PROCESSING: RunnerAssetStatus.PROCESSING,
+      PROCESSED: RunnerAssetStatus.PROCESSED,
+      SKIPPED: RunnerAssetStatus.SKIPPED,
+      ERROR: RunnerAssetStatus.ERROR,
+    };
+
+    for (const update of individualUpdates) {
+      const isProcessing = update.status === 'PROCESSING';
+      const status = statusByWire[update.status] ?? RunnerAssetStatus.ERROR;
+
+      operations.push(
+        this.prisma.runnerAsset.update({
           where: {
             runnerId_assetHash: { runnerId, assetHash: update.assetHash },
           },
@@ -4603,9 +4643,11 @@ export class CliRunnerService {
             // PROCESSING then PROCESSED cannot clear its own flag mid-run.
             ...(update.cacheHit === true && { cacheHit: true }),
           },
-        });
-      }),
-    );
+        }),
+      );
+    }
+
+    await this.prisma.$transaction(operations);
   }
 
   async markRunnerAssetProcessing(
@@ -4627,6 +4669,7 @@ export class CliRunnerService {
     pending: number;
     processing: number;
     processed: number;
+    skipped: number;
     error: number;
     total: number;
   }> {
@@ -4648,6 +4691,7 @@ export class CliRunnerService {
       pending: 0,
       processing: 0,
       processed: 0,
+      skipped: 0,
       error: 0,
       total: 0,
     };
@@ -4662,6 +4706,9 @@ export class CliRunnerService {
           break;
         case RunnerAssetStatus.PROCESSED:
           result.processed = count;
+          break;
+        case RunnerAssetStatus.SKIPPED:
+          result.skipped = count;
           break;
         case RunnerAssetStatus.ERROR:
           result.error = count;
@@ -6132,7 +6179,8 @@ export class CliRunnerService {
         WHEN 'ERROR' THEN 2
         WHEN 'PENDING' THEN 3
         WHEN 'PROCESSED' THEN 4
-        ELSE 5
+        WHEN 'SKIPPED' THEN 5
+        ELSE 6
       END`;
       const secondaryDir =
         sortOrder === SearchRunnersAssetsSortOrder.DESC ? 'DESC' : 'ASC';

@@ -30,7 +30,6 @@ from ...utils.hashing import hash_url, normalize_http_url
 from ...utils.sampling_frontier import iso_time_rank
 from ..atlassian_common import (
     dedupe_preserve_order,
-    deterministic_sample,
     is_tabular_mime_type,
     parse_datetime,
 )
@@ -200,6 +199,7 @@ def _file_url_and_external(file_obj: Any) -> tuple[str | None, bool]:
 
 class NotionSource(BaseSource):
     source_type = "notion"
+    ASSET_SAMPLING_MODE = "platform"
 
     def __init__(
         self,
@@ -275,7 +275,7 @@ class NotionSource(BaseSource):
 
         self._reset_runtime_state()
 
-        refs = self._sample_refs(self._discover_refs())
+        refs = self._discover_refs()
 
         pending_batch: list[SingleAssetScanResults] = []
         for ref in refs:
@@ -283,18 +283,17 @@ class NotionSource(BaseSource):
                 break
 
             if ref["kind"] == "data_source":
-                assets = self._extract_data_source_assets(ref["obj"])
+                asset = self._build_data_source_stub(ref)
             else:
-                assets = self._extract_page_assets(ref["obj"])
+                asset = self._build_page_stub(ref)
 
-            for asset in assets:
-                if not self._add_asset_if_new(pending_batch, asset):
-                    continue
-                while len(pending_batch) >= self.BATCH_SIZE:
-                    to_emit = pending_batch[: self.BATCH_SIZE]
-                    pending_batch = pending_batch[self.BATCH_SIZE :]
-                    if to_emit:
-                        yield to_emit
+            if asset is None or not self._add_asset_if_new(pending_batch, asset):
+                continue
+            while len(pending_batch) >= self.BATCH_SIZE:
+                to_emit = pending_batch[: self.BATCH_SIZE]
+                pending_batch = pending_batch[self.BATCH_SIZE :]
+                if to_emit:
+                    yield to_emit
 
         if pending_batch:
             yield pending_batch
@@ -302,6 +301,7 @@ class NotionSource(BaseSource):
     def _reset_runtime_state(self) -> None:
         self._seen_asset_hashes = set()
         self._hash_to_url = {}
+        self._ref_by_hash: dict[str, dict[str, Any]] = {}
         self._page_content_cache = {}
         self._asset_content_cache = {}
         self._external_file_url_by_hash = {}
@@ -350,37 +350,151 @@ class NotionSource(BaseSource):
             "edited": obj.get("last_edited_time") or obj.get("created_time") or "",
         }
 
-    def _sorted_refs(self, refs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        return sorted(
-            refs,
-            key=lambda ref: parse_datetime(str(ref.get("edited") or "")),
-            reverse=True,
+    def asset_sampling_cursor_key(self) -> str:
+        return "refs"
+
+    def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
+        ref = self._ref_by_hash.get(str(asset.hash))
+        if ref is None:
+            return super().asset_sampling_rank(asset)
+        return (
+            iso_time_rank(ref.get("edited")),
+            f"{ref.get('kind')}:{(ref.get('obj') or {}).get('id') or ''}",
         )
 
-    def _sample_refs(self, refs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        sampling = self.config.sampling
-        if sampling.strategy == SamplingStrategy.ALL:
-            return refs
+    def finalize_asset_sampling(
+        self,
+        *,
+        selected: list[SingleAssetScanResults],
+        skipped: list[SingleAssetScanResults],
+    ) -> None:
+        _ = selected
+        if not self._aborted and not skipped:
+            self.declare_listing_complete()
 
-        if sampling.strategy == SamplingStrategy.AUTOMATIC:
-            # Recently edited pages first, then the backfill (see automatic_window).
-            return self.automatic_window(
-                refs,
-                key="refs",
-                order=lambda ref: (
-                    iso_time_rank(ref.get("edited")),
-                    f"{ref.get('kind')}:{(ref.get('obj') or {}).get('id') or ''}",
-                ),
-            )
+    def _build_page_stub(self, ref: dict[str, Any]) -> SingleAssetScanResults | None:
+        page = ref.get("obj") if isinstance(ref.get("obj"), dict) else {}
+        page_id = str(page.get("id") or "")
+        if not page_id:
+            return None
 
-        limit = int(sampling.rows_per_page or 100)
-        if limit >= len(refs):
-            return refs
+        canonical_url = self._canonical_url(page_id)
+        page_hash = self.generate_hash_id(canonical_url)
+        external_url = self._object_url(page, page_id)
+        title = self._page_title(page)
+        self._ref_by_hash[page_hash] = ref
 
-        if sampling.strategy == SamplingStrategy.RANDOM:
-            return deterministic_sample(refs, limit)
+        metadata = {
+            "page_id": page_id,
+            "title": title,
+            "parent": page.get("parent"),
+            "last_edited_time": page.get("last_edited_time"),
+        }
+        asset_metadata: dict[str, Any] = {
+            "page_id": page_id,
+            "title": title,
+            "links_count": 0,
+        }
+        asset_metadata.update(_parent_signals(page.get("parent")))
+        asset_metadata.update(_property_signals(page.get("properties")))
+        created_raw = str(page.get("created_time") or "")
+        updated_raw = str(page.get("last_edited_time") or created_raw or "")
+        return SingleAssetScanResults(
+            hash=page_hash,
+            checksum=self.calculate_checksum(metadata),
+            name=title,
+            external_url=external_url,
+            links=[],
+            asset_type=OutputAssetType.URL,
+            source_id=self.source_id,
+            created_at=parse_datetime(created_raw),
+            updated_at=parse_datetime(updated_raw),
+            runner_id=self.runner_id,
+            **self.metadata_fields("page", asset_metadata),
+        )
 
-        return self._sorted_refs(refs)[:limit]
+    def _build_data_source_stub(self, ref: dict[str, Any]) -> SingleAssetScanResults | None:
+        data_source = ref.get("obj") if isinstance(ref.get("obj"), dict) else {}
+        ds_id = str(data_source.get("id") or "")
+        if not ds_id:
+            return None
+
+        canonical_url = self._canonical_url(ds_id)
+        ds_hash = self.generate_hash_id(canonical_url)
+        external_url = self._object_url(data_source, ds_id)
+        name = self._object_title(data_source) or f"Notion data source {ds_id}"
+        self._ref_by_hash[ds_hash] = ref
+
+        properties = data_source.get("properties")
+        schema = (
+            {
+                key: value.get("type")
+                for key, value in properties.items()
+                if isinstance(value, dict)
+            }
+            if isinstance(properties, dict)
+            else {}
+        )
+        metadata = {
+            "data_source_id": ds_id,
+            "name": name,
+            "parent": data_source.get("parent"),
+            "schema": schema,
+            "last_edited_time": data_source.get("last_edited_time"),
+        }
+        asset_metadata: dict[str, Any] = {
+            "data_source_id": ds_id,
+            "name": name,
+            "row_count": 0,
+        }
+        columns = [
+            {"name": key, "type": str(value) if isinstance(value, str) else ""}
+            for key, value in schema.items()
+        ]
+        if columns:
+            asset_metadata["columns"] = columns
+        asset_metadata.update(_parent_signals(data_source.get("parent")))
+        created_raw = str(data_source.get("created_time") or "")
+        updated_raw = str(data_source.get("last_edited_time") or created_raw or "")
+        return SingleAssetScanResults(
+            hash=ds_hash,
+            checksum=self.calculate_checksum(metadata),
+            name=name,
+            external_url=external_url,
+            links=[],
+            asset_type=OutputAssetType.URL,
+            source_id=self.source_id,
+            created_at=parse_datetime(created_raw),
+            updated_at=parse_datetime(updated_raw),
+            runner_id=self.runner_id,
+            **self.metadata_fields("data_source", asset_metadata),
+        )
+
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Walk block trees, comments, files, and data source rows for selected refs only."""
+        children: list[SingleAssetScanResults] = []
+        for parent in selected:
+            if self._aborted:
+                break
+            parent_hash = str(parent.hash)
+            ref = self._ref_by_hash.get(parent_hash)
+            if ref is None:
+                continue
+            if ref["kind"] == "data_source":
+                extracted = self._extract_data_source_assets(ref["obj"])
+            else:
+                extracted = self._extract_page_assets(ref["obj"])
+            if not extracted:
+                continue
+            enriched_parent, *child_assets = extracted
+            parent.links = list(enriched_parent.links or [])
+            if isinstance(enriched_parent.metadata, dict):
+                parent.metadata = dict(enriched_parent.metadata)
+            for child in child_assets:
+                self._add_asset_if_new(children, child)
+        return children
 
     # ------------------------------------------------------------------- pages
     def _extract_page_assets(self, page: dict[str, Any]) -> list[SingleAssetScanResults]:

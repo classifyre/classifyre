@@ -994,12 +994,14 @@ export type RunnerAssetStatus =
   | "PENDING"
   | "PROCESSING"
   | "PROCESSED"
+  | "SKIPPED"
   | "ERROR";
 
 export const RunnerAssetStatusEnum = {
   Pending: "PENDING",
   Processing: "PROCESSING",
   Processed: "PROCESSED",
+  Skipped: "SKIPPED",
   Error: "ERROR",
 } as const;
 

@@ -599,6 +599,23 @@ class RestOutputSink:
             {"assets": [item]},
         )
 
+    async def update_asset_statuses_bulk(
+        self,
+        asset_hashes: list[str],
+        status: str,
+    ) -> None:
+        """Batch-update many runner assets to the same status (e.g. ``SKIPPED``)."""
+        if not asset_hashes:
+            return
+        runner_id = self._require_runner_id()
+        for i in range(0, len(asset_hashes), 500):
+            chunk = asset_hashes[i : i + 500]
+            self._request_json(
+                "PATCH",
+                f"/runners/{runner_id}/assets/status",
+                {"assets": [{"assetHash": asset_hash, "status": status} for asset_hash in chunk]},
+            )
+
     def _require_source_id(self) -> str:
         source_id = self.context.source_id
         if not source_id:

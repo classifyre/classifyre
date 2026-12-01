@@ -65,6 +65,7 @@ class YouTubeSource(BaseSource):
     """Extract YouTube videos (one ``video`` asset per video) with transcripts."""
 
     source_type = "youtube"
+    ASSET_SAMPLING_MODE = "source"
 
     def __init__(
         self,

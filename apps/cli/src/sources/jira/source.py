@@ -24,7 +24,6 @@ from ...utils.sampling_frontier import iso_time_rank
 from ..atlassian_common import (
     AtlassianCloudClient,
     dedupe_preserve_order,
-    deterministic_sample,
     extract_urls_from_text,
     is_tabular_filename,
     is_tabular_mime_type,
@@ -40,6 +39,7 @@ logger = logging.getLogger(__name__)
 
 class JiraSource(BaseSource):
     source_type = "jira"
+    ASSET_SAMPLING_MODE = "platform"
 
     def __init__(
         self,
@@ -128,21 +128,19 @@ class JiraSource(BaseSource):
             fields=fields,
             max_results=100,
         )
-        sampled_issues = self._sample_issues(issues)
 
         pending_batch: list[SingleAssetScanResults] = []
-        for issue in sampled_issues:
+        for issue in issues:
             if self._aborted:
                 break
-            assets = self._extract_issue_assets(issue)
-            for asset in assets:
-                if not self._add_asset_if_new(pending_batch, asset):
-                    continue
-                while len(pending_batch) >= self.BATCH_SIZE:
-                    to_emit = pending_batch[: self.BATCH_SIZE]
-                    pending_batch = pending_batch[self.BATCH_SIZE :]
-                    if to_emit:
-                        yield to_emit
+            asset = self._build_issue_stub(issue)
+            if asset is None or not self._add_asset_if_new(pending_batch, asset):
+                continue
+            while len(pending_batch) >= self.BATCH_SIZE:
+                to_emit = pending_batch[: self.BATCH_SIZE]
+                pending_batch = pending_batch[self.BATCH_SIZE :]
+                if to_emit:
+                    yield to_emit
 
         if pending_batch:
             yield pending_batch
@@ -150,6 +148,7 @@ class JiraSource(BaseSource):
     def _reset_runtime_state(self) -> None:
         self._seen_asset_hashes = set()
         self._hash_to_url = {}
+        self._issue_by_hash: dict[str, dict[str, Any]] = {}
         self._asset_content_cache = {}
         self._attachment_url_by_hash = {}
         self._attachment_name_by_hash = {}
@@ -194,76 +193,55 @@ class JiraSource(BaseSource):
             return f"{query} ORDER BY updated DESC"
         return query
 
-    def _sorted_issues(self, issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        return sorted(
-            issues,
-            key=lambda issue: parse_datetime(
-                str(
-                    issue.get("fields", {}).get("updated")
-                    if isinstance(issue.get("fields"), dict)
-                    else ""
-                )
-            ),
-            reverse=True,
-        )
+    def asset_sampling_cursor_key(self) -> str:
+        return "issues"
 
-    @staticmethod
-    def _issue_order(issue: dict[str, Any]) -> tuple[int | None, str]:
+    def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
+        issue = self._issue_by_hash.get(str(asset.hash))
+        if issue is None:
+            return super().asset_sampling_rank(asset)
         fields = issue.get("fields")
         updated = fields.get("updated") if isinstance(fields, dict) else None
         return iso_time_rank(updated), str(issue.get("id") or issue.get("key") or "")
 
-    def _sample_issues(self, issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        sampling = self.config.sampling
-        if sampling.strategy == SamplingStrategy.ALL:
-            return issues
+    def finalize_asset_sampling(
+        self,
+        *,
+        selected: list[SingleAssetScanResults],
+        skipped: list[SingleAssetScanResults],
+    ) -> None:
+        _ = selected
+        if self._aborted:
+            return
+        if not skipped or (not self.include_comments and not self.include_attachments):
+            self.declare_listing_complete()
 
-        if sampling.strategy == SamplingStrategy.AUTOMATIC:
-            # Recently updated issues first, then the backfill (see automatic_window).
-            return self.automatic_window(issues, key="issues", order=self._issue_order)
-
-        limit = int(sampling.rows_per_page or 100)
-        if limit >= len(issues):
-            return issues
-
-        if sampling.strategy == SamplingStrategy.RANDOM:
-            return deterministic_sample(issues, limit)
-
-        return self._sorted_issues(issues)[:limit]
-
-    def _extract_issue_assets(self, issue: dict[str, Any]) -> list[SingleAssetScanResults]:
+    def _build_issue_stub(self, issue: dict[str, Any]) -> SingleAssetScanResults | None:
         fields = issue.get("fields", {})
         if not isinstance(fields, dict):
             fields = {}
 
-        now = datetime.now(UTC)
         issue_key = str(issue.get("key") or issue.get("id") or "")
         if not issue_key:
-            return []
+            return None
 
         issue_url = f"{self.base_url}/browse/{issue_key}"
         issue_hash = self.generate_hash_id(issue_url)
         summary = str(fields.get("summary") or issue_key)
+        self._issue_by_hash[issue_hash] = issue
 
         description_text, description_urls = self._text_and_urls_from_adf(fields.get("description"))
-        comment_asset, comment_hashes, comment_urls = self._comments_asset(
-            issue_key, issue_url, now
-        )
-        attachment_assets, attachment_hashes = self._attachment_assets(issue, issue_hash, now)
         linked_issue_hashes = self._linked_issue_hashes(fields.get("issuelinks"))
-
-        all_url_hashes = [
+        desc_url_hashes = [
             self.generate_hash_id(url)
             for url in (
-                normalize_http_url(value, base_url=self.base_url)
-                for value in [*description_urls, *comment_urls]
+                normalize_http_url(value, base_url=self.base_url) for value in description_urls
             )
             if url
         ]
-
-        issue_links = dedupe_preserve_order(
-            [*linked_issue_hashes, *attachment_hashes, *comment_hashes, *all_url_hashes]
-        )
+        issue_links = dedupe_preserve_order([*linked_issue_hashes, *desc_url_hashes])
+        attachments_raw = fields.get("attachment")
+        attachments_count = len(attachments_raw) if isinstance(attachments_raw, list) else 0
 
         issue_metadata = {
             "issue_key": issue_key,
@@ -272,7 +250,7 @@ class JiraSource(BaseSource):
             "priority": fields.get("priority"),
             "project": fields.get("project"),
             "updated": fields.get("updated"),
-            "attachments_count": len(attachment_hashes),
+            "attachments_count": attachments_count,
             "links_count": len(issue_links),
         }
 
@@ -288,7 +266,7 @@ class JiraSource(BaseSource):
         issue_text = "\n".join(line for line in issue_text_lines if line).strip()
         self._asset_content_cache[issue_hash] = (json_dumps(issue_metadata), issue_text)
 
-        issue_asset = SingleAssetScanResults(
+        return SingleAssetScanResults(
             hash=issue_hash,
             checksum=self.calculate_checksum(issue_metadata),
             name=f"{issue_key}: {summary}",
@@ -305,11 +283,49 @@ class JiraSource(BaseSource):
             ),
         )
 
-        assets: list[SingleAssetScanResults] = [issue_asset]
-        if comment_asset:
-            assets.append(comment_asset)
-        assets.extend(attachment_assets)
-        return assets
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Fetch comments and emit attachment child assets for selected issues only."""
+        now = datetime.now(UTC)
+        children: list[SingleAssetScanResults] = []
+        for issue_asset in selected:
+            if self._aborted:
+                break
+            issue_hash = str(issue_asset.hash)
+            issue = self._issue_by_hash.get(issue_hash)
+            if issue is None:
+                continue
+            issue_key = str(issue.get("key") or issue.get("id") or "")
+            if not issue_key:
+                continue
+            comment_asset, comment_hashes, comment_urls = self._comments_asset(
+                issue_key, issue_asset.external_url, now
+            )
+            attachment_assets, attachment_hashes = self._attachment_assets(issue, issue_hash, now)
+            comment_url_hashes = [
+                self.generate_hash_id(url)
+                for url in (
+                    normalize_http_url(value, base_url=self.base_url) for value in comment_urls
+                )
+                if url
+            ]
+            new_links = dedupe_preserve_order(
+                [
+                    *(issue_asset.links or []),
+                    *attachment_hashes,
+                    *comment_hashes,
+                    *comment_url_hashes,
+                ]
+            )
+            issue_asset.links = new_links
+            if isinstance(issue_asset.metadata, dict):
+                issue_asset.metadata = {**issue_asset.metadata, "links_count": len(new_links)}
+            if comment_asset is not None:
+                self._add_asset_if_new(children, comment_asset)
+            for attachment in attachment_assets:
+                self._add_asset_if_new(children, attachment)
+        return children
 
     def _comments_asset(
         self,

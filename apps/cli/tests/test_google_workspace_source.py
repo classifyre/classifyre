@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from src.pipeline.asset_sampler import select_assets_for_processing
 from src.sources.google_workspace.source import (
     _EXPORT_MIME_MAP,
     _NON_DOWNLOADABLE_GOOGLE_TYPES,
@@ -100,35 +101,47 @@ class TestAuthValidation:
 
 
 class TestSampling:
+    @staticmethod
+    def _build_assets(source: GoogleWorkspaceSource, items: list[FileRef]) -> list[Any]:
+        source.set_discovery_only(True)
+        return [source._file_to_asset(fref, "drive-hash") for fref in items]
+
     def test_all_returns_everything(self) -> None:
         recipe = _base_recipe(sampling={"strategy": "ALL"})
         source = GoogleWorkspaceSource(recipe)
         items = _make_files(10)
-        sampled = source._apply_sampling(items, "drive-1")
-        assert len(sampled) == 10
+        selection = select_assets_for_processing(source, self._build_assets(source, items))
+        assert len(selection.selected) == 10
+        assert selection.skipped == []
 
     def test_random_returns_limited(self) -> None:
         recipe = _base_recipe(sampling={"strategy": "RANDOM", "rows_per_page": 10})
         source = GoogleWorkspaceSource(recipe)
         items = _make_files(20)
-        sampled = source._apply_sampling(items, "drive-1")
-        assert len(sampled) == 10
+        selection = select_assets_for_processing(source, self._build_assets(source, items))
+        assert len(selection.selected) == 10
+        assert len(selection.skipped) == 10
 
-    def test_random_is_deterministic(self) -> None:
+    def test_random_is_fresh_per_run(self) -> None:
         recipe = _base_recipe(sampling={"strategy": "RANDOM", "rows_per_page": 10})
-        source = GoogleWorkspaceSource(recipe)
-        items = _make_files(20)
-        sampled1 = source._apply_sampling(items, "drive-1")
-        sampled2 = source._apply_sampling(items, "drive-1")
-        assert [s.file_id for s in sampled1] == [s.file_id for s in sampled2]
+        items = _make_files(50)
+        draws = []
+        for _ in range(5):
+            source = GoogleWorkspaceSource(recipe)
+            selection = select_assets_for_processing(source, self._build_assets(source, items))
+            draws.append(
+                tuple(source._file_ref_by_hash[str(a.hash)].file_id for a in selection.selected)
+            )
+        assert len(set(draws)) > 1
 
     def test_latest_returns_most_recent(self) -> None:
         recipe = _base_recipe(sampling={"strategy": "LATEST", "rows_per_page": 10})
         source = GoogleWorkspaceSource(recipe)
         items = _make_files(20)
-        sampled = source._apply_sampling(items, "drive-1")
-        assert len(sampled) == 10
-        assert sampled[0].file_id == "file-19"
+        selection = select_assets_for_processing(source, self._build_assets(source, items))
+        assert len(selection.selected) == 10
+        assert len(selection.skipped) == 10
+        assert source._file_ref_by_hash[str(selection.selected[0].hash)].file_id == "file-19"
 
     def _automatic_run(
         self, items: list[Any], cursor: dict[str, Any] | None
@@ -141,12 +154,15 @@ class TestSampling:
             os.environ["CLASSIFYRE_SAMPLING_CURSOR"] = encode_sampling_cursor(cursor)
         try:
             source = GoogleWorkspaceSource(recipe)
-            window = source._apply_sampling(items, "drive-1")
+            assets = self._build_assets(source, items)
+            selection = select_assets_for_processing(source, assets)
         finally:
             os.environ.pop("CLASSIFYRE_SAMPLING_CURSOR", None)
         next_cursor = source.current_sampling_cursor()
         assert next_cursor is not None
-        return [f.file_id for f in window], next_cursor
+        return [
+            source._file_ref_by_hash[str(a.hash)].file_id for a in selection.selected
+        ], next_cursor
 
     def test_automatic_reads_newest_first_then_backfills_and_stops(self) -> None:
         items = _make_files(24)

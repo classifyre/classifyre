@@ -4,7 +4,6 @@ from datetime import UTC, datetime
 from typing import Any
 
 from ...models.generated_input import (
-    SamplingStrategy,
     ServiceDeskInput,
     ServiceDeskOptional,
     ServiceDeskOptionalConnection,
@@ -24,7 +23,6 @@ from ...utils.sampling_frontier import iso_time_rank
 from ..atlassian_common import (
     AtlassianCloudClient,
     dedupe_preserve_order,
-    deterministic_sample,
     extract_urls_from_text,
     is_tabular_filename,
     is_tabular_mime_type,
@@ -40,6 +38,7 @@ logger = logging.getLogger(__name__)
 
 class ServiceDeskSource(BaseSource):
     source_type = "servicedesk"
+    ASSET_SAMPLING_MODE = "platform"
 
     def __init__(
         self,
@@ -111,21 +110,19 @@ class ServiceDeskSource(BaseSource):
         self._reset_runtime_state()
 
         requests = self._fetch_requests()
-        sampled_requests = self._sample_requests(requests)
 
         pending_batch: list[SingleAssetScanResults] = []
-        for request in sampled_requests:
+        for request in requests:
             if self._aborted:
                 break
-            assets = self._extract_request_assets(request)
-            for asset in assets:
-                if not self._add_asset_if_new(pending_batch, asset):
-                    continue
-                while len(pending_batch) >= self.BATCH_SIZE:
-                    to_emit = pending_batch[: self.BATCH_SIZE]
-                    pending_batch = pending_batch[self.BATCH_SIZE :]
-                    if to_emit:
-                        yield to_emit
+            asset = self._build_request_stub(request)
+            if asset is None or not self._add_asset_if_new(pending_batch, asset):
+                continue
+            while len(pending_batch) >= self.BATCH_SIZE:
+                to_emit = pending_batch[: self.BATCH_SIZE]
+                pending_batch = pending_batch[self.BATCH_SIZE :]
+                if to_emit:
+                    yield to_emit
 
         if pending_batch:
             yield pending_batch
@@ -133,6 +130,7 @@ class ServiceDeskSource(BaseSource):
     def _reset_runtime_state(self) -> None:
         self._seen_asset_hashes = set()
         self._hash_to_url = {}
+        self._request_by_hash: dict[str, dict[str, Any]] = {}
         self._asset_content_cache = {}
         self._attachment_url_by_hash = {}
         self._attachment_name_by_hash = {}
@@ -200,31 +198,29 @@ class ServiceDeskSource(BaseSource):
             combinations.append(dict(base_filters))
         return combinations
 
-    def _sample_requests(self, requests: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        sampling = self.config.sampling
-        if sampling.strategy == SamplingStrategy.ALL:
-            return requests
+    def asset_sampling_cursor_key(self) -> str:
+        return "requests"
 
-        if sampling.strategy == SamplingStrategy.AUTOMATIC:
-            # Recently changed requests first, then the backfill (see automatic_window).
-            return self.automatic_window(requests, key="requests", order=self._request_order)
+    def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
+        request = self._request_by_hash.get(str(asset.hash))
+        if request is None:
+            return super().asset_sampling_rank(asset)
+        return self._request_order(request)
 
-        limit = int(sampling.rows_per_page or 100)
-        if limit >= len(requests):
-            return requests
-
-        if sampling.strategy == SamplingStrategy.RANDOM:
-            return deterministic_sample(requests, limit)
-
-        sorted_requests = sorted(
-            requests,
-            key=self._request_sort_timestamp,
-            reverse=True,
-        )
-        return sorted_requests[:limit]
+    def finalize_asset_sampling(
+        self,
+        *,
+        selected: list[SingleAssetScanResults],
+        skipped: list[SingleAssetScanResults],
+    ) -> None:
+        _ = selected
+        if self._aborted:
+            return
+        if not skipped or (not self.include_comments and not self.include_attachments):
+            self.declare_listing_complete()
 
     def _request_order(self, request: dict[str, Any]) -> tuple[int | None, str]:
-        """Order for AUTOMATIC: last status change, else creation. Never "now"."""
+        """Order for AUTOMATIC/LATEST: last status change, else creation. Never "now"."""
         current_status = request.get("currentStatus")
         status_date = current_status.get("statusDate") if isinstance(current_status, dict) else None
         rank = self._date_dto_rank(status_date)
@@ -251,34 +247,24 @@ class ServiceDeskSource(BaseSource):
                 return parsed
         return self._parse_date_dto(request.get("createdDate")) or datetime.now(UTC)
 
-    def _extract_request_assets(self, request: dict[str, Any]) -> list[SingleAssetScanResults]:
+    def _build_request_stub(self, request: dict[str, Any]) -> SingleAssetScanResults | None:
         now = datetime.now(UTC)
         issue_key = str(request.get("issueKey") or request.get("issueId") or "")
         if not issue_key:
-            return []
+            return None
 
         request_url = self._request_external_url(request, issue_key)
         request_hash = self.generate_hash_id(request_url)
         summary = str(request.get("summary") or issue_key)
+        self._request_by_hash[request_hash] = request
 
         body_text, body_urls = self._request_body_text_and_urls(request)
-        comment_asset, comment_hashes, comment_urls = self._comments_asset(
-            issue_key, request_url, now
-        )
-        attachment_assets, attachment_hashes = self._attachment_assets(issue_key, request_hash, now)
-
-        all_url_hashes = [
+        body_url_hashes = [
             self.generate_hash_id(url)
-            for url in (
-                normalize_http_url(value, base_url=self.base_url)
-                for value in [*body_urls, *comment_urls]
-            )
+            for url in (normalize_http_url(value, base_url=self.base_url) for value in body_urls)
             if url
         ]
-
-        request_links = dedupe_preserve_order(
-            [*comment_hashes, *attachment_hashes, *all_url_hashes]
-        )
+        request_links = dedupe_preserve_order(body_url_hashes)
 
         request_metadata = {
             "issue_key": issue_key,
@@ -286,7 +272,6 @@ class ServiceDeskSource(BaseSource):
             "current_status": self._status_name(request),
             "request_type": self._name_from_obj(request.get("requestType")),
             "service_desk": self._name_from_obj(request.get("serviceDesk")),
-            "attachments_count": len(attachment_hashes),
             "links_count": len(request_links),
         }
 
@@ -316,7 +301,7 @@ class ServiceDeskSource(BaseSource):
         if service_desk:
             asset_metadata["service_desk_name"] = service_desk
 
-        request_asset = SingleAssetScanResults(
+        return SingleAssetScanResults(
             hash=request_hash,
             checksum=self.calculate_checksum(request_metadata),
             name=f"{issue_key}: {summary}",
@@ -330,11 +315,51 @@ class ServiceDeskSource(BaseSource):
             **self.metadata_fields("issue", asset_metadata),
         )
 
-        assets: list[SingleAssetScanResults] = [request_asset]
-        if comment_asset:
-            assets.append(comment_asset)
-        assets.extend(attachment_assets)
-        return assets
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Fetch comments and attachments for selected service desk requests only."""
+        now = datetime.now(UTC)
+        children: list[SingleAssetScanResults] = []
+        for request_asset in selected:
+            if self._aborted:
+                break
+            request_hash = str(request_asset.hash)
+            request = self._request_by_hash.get(request_hash)
+            if request is None:
+                continue
+            issue_key = str(request.get("issueKey") or request.get("issueId") or "")
+            if not issue_key:
+                continue
+            comment_asset, comment_hashes, comment_urls = self._comments_asset(
+                issue_key, request_asset.external_url, now
+            )
+            attachment_assets, attachment_hashes = self._attachment_assets(
+                issue_key, request_hash, now
+            )
+            comment_url_hashes = [
+                self.generate_hash_id(url)
+                for url in (
+                    normalize_http_url(value, base_url=self.base_url) for value in comment_urls
+                )
+                if url
+            ]
+            new_links = dedupe_preserve_order(
+                [
+                    *(request_asset.links or []),
+                    *comment_hashes,
+                    *attachment_hashes,
+                    *comment_url_hashes,
+                ]
+            )
+            request_asset.links = new_links
+            if isinstance(request_asset.metadata, dict):
+                request_asset.metadata = {**request_asset.metadata, "links_count": len(new_links)}
+            if comment_asset is not None:
+                self._add_asset_if_new(children, comment_asset)
+            for attachment in attachment_assets:
+                self._add_asset_if_new(children, attachment)
+        return children
 
     def _request_external_url(self, request: dict[str, Any], issue_key: str) -> str:
         links = request.get("_links")

@@ -3,7 +3,7 @@ import os
 import threading
 from abc import ABC, abstractmethod
 from collections.abc import AsyncGenerator, Callable, Generator, Iterable, Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, Literal, TypeVar
 
 from ..models.generated_single_asset_scan_results import DetectionResult, SingleAssetScanResults
 from ..outputs.rest import IngestEdge
@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from ..utils.file_parser import ParsedBytes
 from ..utils.hashing import calculate_checksum, normalize_http_url
 from ..utils.sampling_cursor import decode_sampling_cursor
-from ..utils.sampling_frontier import ListFrontier, OrderedFrontier, RangeFrontier
+from ..utils.sampling_frontier import ListFrontier, OrderedFrontier, RangeFrontier, time_rank
 from ..utils.validation import validate_output
 from .recipe_normalizer import normalize_source_recipe
 
@@ -67,6 +67,21 @@ class BaseSource(ABC):
     #                detection are still skipped, which is where the cost is.
     SUPPORTS_SCAN_CACHE: bool = False
     SCAN_CACHE_VERIFY: str = "content"
+
+    # ── Asset-level sampling mode ────────────────────────────────────────
+    #
+    # - "content":  Phase 1 discovers all assets; sampling bounds content inside
+    #               each asset (SQL/lakehouse, search engines, CRMs, MongoDB,
+    #               Neo4j, Kafka).
+    # - "platform": Phase 1 discovers all top-level assets (metadata-only);
+    #               Phase 1.5 (``pipeline.asset_sampler``) selects which assets
+    #               run Phase 2 and marks the rest ``SKIPPED``; Phase 1.6
+    #               (``expand_selected_assets``) expands children only for
+    #               selected parents.
+    # - "source":   Source handles discovery windowing itself (streaming or
+    #               strictly rate-limited APIs: Slack, Email, WordPress, Reddit,
+    #               YouTube, or self-sampling Custom notebooks).
+    ASSET_SAMPLING_MODE: Literal["content", "platform", "source"] = "content"
 
     def __init__(
         self,
@@ -304,6 +319,10 @@ class BaseSource(ABC):
         config = getattr(self, "config", None)
         sampling = getattr(config, "sampling", None) if config is not None else None
         size = getattr(sampling, "rows_per_page", None)
+        if size is None and isinstance(getattr(self, "recipe", None), dict):
+            raw_sampling = self.recipe.get("sampling")
+            if isinstance(raw_sampling, dict):
+                size = raw_sampling.get("rows_per_page")
         try:
             return int(size) if size else default
         except (TypeError, ValueError):
@@ -528,6 +547,57 @@ class BaseSource(ABC):
         """Return the safe default verification mode for this source instance."""
         return self.SCAN_CACHE_VERIFY
 
+    def should_sample_discovered_assets(self) -> bool:
+        """Whether Phase 1.5 (``AssetSampler``) should sample discovered assets."""
+        return self.ASSET_SAMPLING_MODE == "platform"
+
+    def asset_sampling_cursor_key(self) -> str:
+        """Default AUTOMATIC frontier cursor key when ``ASSET_SAMPLING_MODE == 'platform'``."""
+        return "assets"
+
+    def asset_sampling_group(self, asset: SingleAssetScanResults) -> str | None:
+        """Optional cursor-group key (e.g. per drive). None uses ``asset_sampling_cursor_key()``."""
+        return None
+
+    def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
+        """Return ``(rank, stable_id)`` for AUTOMATIC/LATEST ordering.
+
+        ``rank=None`` means the asset has no timestamp/order value and participates
+        in the unranked wrapping bucket under AUTOMATIC.
+        """
+        return (time_rank(asset.updated_at or asset.created_at), str(asset.hash))
+
+    def asset_sampling_fallback_to_random(self) -> bool:
+        """Under LATEST with no ranked items, fall back to random sampling instead of head."""
+        return False
+
+    def asset_is_sampling_exempt(self, asset: SingleAssetScanResults) -> bool:
+        """Return True for structural/table assets that must never be skipped by sampling."""
+        return False
+
+    def is_sweeping_asset(self, asset: SingleAssetScanResults) -> bool:
+        """Return True if this asset is still sweeping tabular rows across runs."""
+        return False
+
+    def prepare_automatic_sampling(self, assets: list[SingleAssetScanResults]) -> None:
+        """Optional hook called right before AUTOMATIC frontier windowing."""
+        return None
+
+    def finalize_asset_sampling(
+        self,
+        *,
+        selected: list[SingleAssetScanResults],
+        skipped: list[SingleAssetScanResults],
+    ) -> None:
+        """Called once Phase 1.5 completes so a source can declare listing completeness safely."""
+        return None
+
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Phase 1.6 hook: expand child/container assets for selected parents only."""
+        return []
+
     async def prepare_asset(self, asset: Any) -> None:
         """Called once per asset before its content is read for detection.
 
@@ -553,11 +623,40 @@ class BaseSource(ABC):
     async def extract(self) -> AsyncGenerator[list[SingleAssetScanResults], None]:
         """
         Orchestrates extraction + detection.  Calls ``extract_raw()`` for batches,
+        applies platform asset sampling & selected child expansion when enabled,
         then runs the detector pipeline (if configured) before yielding results.
 
         Sources should override ``extract_raw()`` instead of this method.
         """
         pipeline = self._build_pipeline()
+        if self.ASSET_SAMPLING_MODE == "platform":
+            from ..pipeline.asset_sampler import select_assets_for_processing
+
+            all_assets: list[SingleAssetScanResults] = []
+            async for batch in self.extract_raw():
+                if batch:
+                    all_assets.extend(batch)
+            selection = select_assets_for_processing(
+                self, all_assets, getattr(self, "_payload_windows", None)
+            )
+            for skipped in selection.skipped:
+                self.evict_asset_cache(str(skipped.hash))
+            selected = list(selection.selected)
+            children = await self.expand_selected_assets(selected)
+            if children:
+                selected.extend(children)
+            for i in range(0, len(selected), self.BATCH_SIZE):
+                chunk = selected[i : i + self.BATCH_SIZE]
+                if pipeline:
+                    if self.STREAM_DETECTIONS:
+                        async for processed in pipeline.process_stream(chunk):
+                            yield [processed]
+                        continue
+                    chunk = await pipeline.process(chunk)
+                if chunk:
+                    yield chunk
+            return
+
         async for batch in self.extract_raw():
             if pipeline:
                 if self.STREAM_DETECTIONS:

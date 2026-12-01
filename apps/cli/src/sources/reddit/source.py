@@ -118,6 +118,7 @@ class RedditSource(BaseSource):
     """Extract Reddit submissions, their comment threads and their media."""
 
     source_type = "reddit"
+    ASSET_SAMPLING_MODE = "source"
 
     def __init__(
         self,

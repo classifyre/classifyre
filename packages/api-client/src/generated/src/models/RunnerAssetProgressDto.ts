@@ -42,6 +42,12 @@ export interface RunnerAssetProgressDto {
      * @type {number}
      * @memberof RunnerAssetProgressDto
      */
+    skipped: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof RunnerAssetProgressDto
+     */
     error: number;
     /**
      * 
@@ -58,6 +64,7 @@ export function instanceOfRunnerAssetProgressDto(value: object): value is Runner
     if (!('pending' in value) || value['pending'] === undefined) return false;
     if (!('processing' in value) || value['processing'] === undefined) return false;
     if (!('processed' in value) || value['processed'] === undefined) return false;
+    if (!('skipped' in value) || value['skipped'] === undefined) return false;
     if (!('error' in value) || value['error'] === undefined) return false;
     if (!('total' in value) || value['total'] === undefined) return false;
     return true;
@@ -76,6 +83,7 @@ export function RunnerAssetProgressDtoFromJSONTyped(json: any, ignoreDiscriminat
         'pending': json['pending'],
         'processing': json['processing'],
         'processed': json['processed'],
+        'skipped': json['skipped'],
         'error': json['error'],
         'total': json['total'],
     };
@@ -95,6 +103,7 @@ export function RunnerAssetProgressDtoToJSONTyped(value?: RunnerAssetProgressDto
         'pending': value['pending'],
         'processing': value['processing'],
         'processed': value['processed'],
+        'skipped': value['skipped'],
         'error': value['error'],
         'total': value['total'],
     };

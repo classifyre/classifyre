@@ -637,8 +637,84 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                     source.set_discovery_only(False)
                     logger.info("Phase 1 complete: %d assets discovered", total_assets)
 
+                    # --- Phase 1.5: Centralized Asset Sampling ---
+                    from .pipeline.asset_sampler import select_assets_for_processing
+
+                    selection = select_assets_for_processing(source, all_stubs, payload_windows)
+                    selected_assets = list(selection.selected)
+                    skipped_by_sampling = selection.skipped
+                    if skipped_by_sampling:
+                        logger.info(
+                            "Sampling (%s): %d asset(s) selected for processing, %d skipped",
+                            payload_windows.strategy,
+                            len(selected_assets),
+                            len(skipped_by_sampling),
+                        )
+                        skipped_hashes = [
+                            str(a.hash) for a in skipped_by_sampling if getattr(a, "hash", None)
+                        ]
+                        if hasattr(sink, "update_asset_statuses_bulk") and skipped_hashes:
+                            await sink.update_asset_statuses_bulk(skipped_hashes, "SKIPPED")
+                        elif hasattr(sink, "update_asset_status"):
+                            for skipped_hash in skipped_hashes:
+                                await sink.update_asset_status(skipped_hash, "SKIPPED")
+                        for skipped_hash in skipped_hashes:
+                            source.evict_asset_cache(skipped_hash)
+
+                    # --- Phase 1.6: Selected Asset Child / Container Expansion ---
+                    if selected_assets:
+                        parent_link_counts = {
+                            str(a.hash): len(getattr(a, "links", None) or [])
+                            for a in selected_assets
+                        }
+                        expanded_children = await source.expand_selected_assets(selected_assets)
+                        if expanded_children:
+                            logger.info(
+                                "Phase 1.6 expanded %d child asset(s) from %d selected parent(s)",
+                                len(expanded_children),
+                                len(selected_assets),
+                            )
+                            # Re-emit stubs for parents that gained child links so
+                            # links persist even if the parent hits the scan cache.
+                            updated_parents = [
+                                _asset_to_payload(a)
+                                for a in selected_assets
+                                if len(getattr(a, "links", None) or [])
+                                != parent_link_counts.get(str(a.hash), 0)
+                            ]
+                            for parent_stub in updated_parents:
+                                parent_stub["findings"] = []
+                            if updated_parents:
+                                await sink.emit_batch(updated_parents, skip_findings=True)
+                                output_batch_count += 1
+
+                            child_batch_size = max(1, int(getattr(source, "BATCH_SIZE", 50) or 50))
+                            for i in range(0, len(expanded_children), child_batch_size):
+                                child_batch = expanded_children[i : i + child_batch_size]
+                                total_assets += len(child_batch)
+                                child_stubs = [_asset_to_payload(c) for c in child_batch]
+                                for stub in child_stubs:
+                                    stub["findings"] = []
+                                for child in child_batch:
+                                    payload_windows.bind(child)
+                                child_hashes = [s["hash"] for s in child_stubs if s.get("hash")]
+                                if hasattr(sink, "register_discovered_assets") and child_hashes:
+                                    want_cursors = payload_windows.persists_cursor
+                                    prior = await sink.register_discovered_assets(
+                                        child_hashes,
+                                        include_scan_cache=scan_cache.enabled,
+                                        include_payload_cursor=want_cursors,
+                                    )
+                                    if want_cursors and isinstance(prior, tuple):
+                                        prior, payload_cursors = prior
+                                        payload_windows.record_prior(payload_cursors)
+                                    scan_cache.record_prior(prior)
+                                await sink.emit_batch(child_stubs, skip_findings=True)
+                                output_batch_count += 1
+                            selected_assets.extend(expanded_children)
+
                     # --- Phase 2: Processing ---
-                    if all_stubs:
+                    if selected_assets:
                         processed_count = 0
                         _pw = worker_pool.max_workers if worker_pool else 4
                         max_concurrent = args.max_concurrent_assets or (_pw * 2)
@@ -646,7 +722,7 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                         _asset_semaphore = asyncio.Semaphore(max_concurrent)
                         logger.info(
                             "Phase 2 starting: %d assets, pool_workers=%s, max_concurrent_assets=%d",
-                            len(all_stubs),
+                            len(selected_assets),
                             worker_pool.max_workers if worker_pool else "none",
                             max_concurrent,
                         )
@@ -861,7 +937,7 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                                     except Exception:
                                         pass
 
-                        tasks = [asyncio.create_task(_process_one(a)) for a in all_stubs]
+                        tasks = [asyncio.create_task(_process_one(a)) for a in selected_assets]
                         await asyncio.gather(*tasks, return_exceptions=True)
                         logger.info(
                             "Phase 2 complete: %d processed (%d cached), %d errors,"

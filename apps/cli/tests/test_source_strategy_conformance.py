@@ -183,39 +183,42 @@ def test_registry_discovers_sources() -> None:
     )
 
 
+@pytest.mark.parametrize("entry", _params({}))
+def test_source_declares_valid_asset_sampling_mode(entry: _SourceEntry) -> None:
+    """Every registered source must declare a recognised ASSET_SAMPLING_MODE."""
+    mode = getattr(entry.source_class, "ASSET_SAMPLING_MODE", None)
+    assert mode in {"content", "platform", "source"}, (
+        f"Source '{entry.source_type}' ({entry.source_class.__qualname__}) has "
+        f"ASSET_SAMPLING_MODE={mode!r}; expected 'content', 'platform', or 'source'."
+    )
+
+
 @pytest.mark.parametrize("entry", _params(KNOWN_STRATEGY_BRANCHING_GAPS))
 def test_source_implements_strategy_branching(entry: _SourceEntry) -> None:
-    """Every concrete source must branch on sampling strategy (itself or via a base).
-
-    Fails when a source (and every non-BaseSource ancestor) never references
-    ``SamplingStrategy.ALL`` together with ``RANDOM``/``LATEST``, and never
-    calls a shared strategy entry point (``_build_sampling_query``,
-    ``_automatic_fetch``, ``automatic_window``). Implement the branching
-    directly, or inherit a base class that already does.
+    """Every concrete source must branch on sampling strategy (itself, via a base,
+    or via centralized Phase 1.5 ``ASSET_SAMPLING_MODE = 'platform'``).
     """
+    if getattr(entry.source_class, "ASSET_SAMPLING_MODE", None) == "platform":
+        return
     text = _combined_source_text(entry.source_class)
     assert _has_strategy_branching(text), (
         f"Source '{entry.source_type}' ({entry.source_class.__qualname__}) does not appear "
         "to branch on sampling strategy (no SamplingStrategy.ALL + RANDOM/LATEST reference, "
         "no shared strategy entry-point call) in itself or its ancestors: "
         f"{[str(p) for p in _ancestor_source_files(entry.source_class)]}. "
-        "Implement strategy branching for AUTOMATIC/RANDOM/LATEST/ALL, or inherit a base "
-        "(BaseTabularSource, BaseSearchEngineSource, object_storage.base, ...) that does."
+        "Implement strategy branching for AUTOMATIC/RANDOM/LATEST/ALL, set "
+        "ASSET_SAMPLING_MODE = 'platform' to use centralized Phase 1.5 sampling, "
+        "or inherit a base (BaseTabularSource, BaseSearchEngineSource, object_storage.base, ...) that does."
     )
 
 
 @pytest.mark.parametrize("entry", _params(KNOWN_AUTOMATIC_CURSOR_GAPS))
 def test_source_implements_automatic_cursor(entry: _SourceEntry) -> None:
-    """Every concrete source must participate in the AUTOMATIC cursor protocol.
-
-    Fails when a source (and every non-BaseSource ancestor) never calls one of
-    the ``BaseSource`` cursor primitives (``automatic_window``,
-    ``automatic_offset``, ``record_automatic_offset``, ``_record_cursor_key``,
-    ``set_next_sampling_cursor``, ``_automatic_fetch``) and never reads
-    ``self._sampling_cursor``. Without this, AUTOMATIC sampling cannot be
-    incremental: each run would re-scan (or silently ignore) the same slice
-    of data forever.
+    """Every concrete source must participate in the AUTOMATIC cursor protocol
+    (itself, via a base, or via centralized Phase 1.5 ``ASSET_SAMPLING_MODE = 'platform'``).
     """
+    if getattr(entry.source_class, "ASSET_SAMPLING_MODE", None) == "platform":
+        return
     text = _combined_source_text(entry.source_class)
     assert _has_automatic_cursor(text), (
         f"Source '{entry.source_type}' ({entry.source_class.__qualname__}) does not appear to "

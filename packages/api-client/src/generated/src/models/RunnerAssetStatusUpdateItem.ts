@@ -78,6 +78,7 @@ export interface RunnerAssetStatusUpdateItem {
 export const RunnerAssetStatusUpdateItemStatusEnum = {
     Processing: 'PROCESSING',
     Processed: 'PROCESSED',
+    Skipped: 'SKIPPED',
     Error: 'ERROR'
 } as const;
 export type RunnerAssetStatusUpdateItemStatusEnum = typeof RunnerAssetStatusUpdateItemStatusEnum[keyof typeof RunnerAssetStatusUpdateItemStatusEnum];

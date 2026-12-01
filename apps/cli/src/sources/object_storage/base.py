@@ -5,10 +5,9 @@ import hashlib
 import io
 import itertools
 import logging
-import random
 import tempfile
 from abc import ABC, abstractmethod
-from collections.abc import AsyncGenerator, Callable, Iterator
+from collections.abc import AsyncGenerator, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -154,12 +153,6 @@ class ContentSnapshot:
     raw_bytes: bytes | None = None
 
 
-# A container's bytes are held from the moment it is discovered until the batch
-# boundary that expands it, because expansion needs the payload cursor that only
-# arrives once its parent has been registered. This caps what that costs: reaching
-# it closes the batch early, which expands the queue and frees it.
-_MAX_PENDING_CONTAINER_BYTES = 256 * 1024 * 1024
-
 # Formats a seekable handle buys anything for: the reader can seek to an index
 # and pull only the parts it needs. Everything else is extracted whole, so a
 # handle would just be a slower way to download the object. The Arrow *streaming*
@@ -170,37 +163,13 @@ _RANGE_READABLE_MIME_TYPES = frozenset(
 )
 
 
-@dataclass
-class _PendingContainer:
-    """An object whose embedded files still have to become child assets.
-
-    Expansion is deferred to a batch boundary in ``extract_raw`` rather than done
-    inside ``_to_asset``: the row window a parquet's children come from is only
-    knowable once the API has handed back that asset's payload cursor, which
-    happens after the batch carrying the parent has been registered.
-
-    A container is held either as bytes or as ``open_stream`` — a factory for a
-    seekable handle, used for an object too large to download. The stream form
-    holds no memory while it waits and is opened, read and closed inside the one
-    expansion, so a repository of half-gigabyte shards queues as cheaply as a
-    directory of spreadsheets.
-    """
-
-    parent: SingleAssetScanResults
-    ref: ObjectRef
-    file_bytes: bytes | None
-    mime_type: str
-    open_stream: Callable[[], Any] | None = None
-
-    @property
-    def resident_bytes(self) -> int:
-        """What holding this container costs until it is expanded."""
-        return len(self.file_bytes) if self.file_bytes is not None else 0
-
-
 class ObjectStorageSourceBase(BaseSource, ABC):
     provider_label = "OBJECT_STORAGE"
     input_model: Any = None
+
+    # Phase 1 discovers ALL objects metadata-only; AssetSampler selects which
+    # objects run Phase 2 and marks the rest SKIPPED.
+    ASSET_SAMPLING_MODE = "platform"
 
     # An object's identity is its bytes, and every backing provider here reports
     # a digest of them as the ETag, which is folded into the checksum. An
@@ -251,10 +220,6 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         # ParsedContentProvider to skip its fallback iter_asset_pages path,
         # which would otherwise re-run an expensive transcription a second time.
         self._content_pages_processed: set[str] = set()
-        # Child assets queued while transforming the current object (archive members).
-        self._pending_child_assets: list[SingleAssetScanResults] = []
-        # Containers awaiting embedded-file expansion at the next batch boundary.
-        self._pending_containers: list[_PendingContainer] = []
 
     def _asset_type_value(self) -> str:
         type_value = self.config.type
@@ -404,28 +369,6 @@ class ObjectStorageSourceBase(BaseSource, ABC):
                 pass
 
         return datetime.now(UTC)
-
-    def _apply_sampling(self, refs: Iterator[ObjectRef]) -> list[ObjectRef]:
-        strategy = self.config.sampling.strategy
-        limit = int(self.config.sampling.rows_per_page or 100)
-
-        if strategy == SamplingStrategy.ALL:
-            return list(refs)
-
-        materialized = list(refs)
-
-        if strategy == SamplingStrategy.AUTOMATIC:
-            return self._automatic_refs(materialized)
-
-        if strategy == SamplingStrategy.RANDOM:
-            if limit >= len(materialized):
-                return materialized
-            generator = random.Random(0)
-            indexes = sorted(generator.sample(range(len(materialized)), k=limit))
-            return [materialized[index] for index in indexes]
-
-        materialized.sort(key=lambda ref: ref.last_modified, reverse=True)
-        return materialized[:limit]
 
     def _split_table_files(self, refs: list[ObjectRef]) -> list[ObjectRef]:
         """Replace every lakehouse table's files with one ref for the table.
@@ -604,25 +547,38 @@ class ObjectStorageSourceBase(BaseSource, ABC):
     #: file an earlier run read one window of, with rows left beyond it.
     SWEEPING_CURSOR_KEY = "objects:sweeping"
 
-    def _automatic_refs(self, refs: list[ObjectRef]) -> list[ObjectRef]:
-        """This run's AUTOMATIC slice: new objects first, then the backfill.
+    def asset_sampling_cursor_key(self) -> str:
+        return self.AUTOMATIC_CURSOR_KEY
 
-        Plus every object still part-way through its rows. The object window
-        hands each object out once and then moves on, but a table file larger
-        than ``rows_per_page`` needs several runs: dropped from the window after
-        its first, its row cursor would never be read again and its remaining
-        rows never scanned.
-        """
-        window = self.automatic_window(
-            refs,
-            key=self.AUTOMATIC_CURSOR_KEY,
-            order=lambda ref: (self._automatic_rank(ref), ref.key),
+    def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
+        ref = self._object_ref_by_hash.get(str(asset.hash))
+        if ref is not None:
+            return (self._automatic_rank(ref), ref.key)
+        return super().asset_sampling_rank(asset)
+
+    def is_sweeping_asset(self, asset: SingleAssetScanResults) -> bool:
+        key = self._object_key_by_hash.get(str(asset.hash))
+        return bool(key and key in self._sweeping_object_keys())
+
+    def finalize_asset_sampling(
+        self,
+        *,
+        selected: list[SingleAssetScanResults],
+        skipped: list[SingleAssetScanResults],
+    ) -> None:
+        if self._aborted:
+            return
+        # Retiring absent assets is safe unless a skipped parent is a container
+        # whose child assets (archive members / embedded files) were intentionally
+        # not expanded on this run.
+        skipped_has_container = any(
+            (ref := self._object_ref_by_hash.get(str(asset.hash))) is not None
+            and ref.table is None
+            and self._is_container_object(ref)
+            for asset in skipped
         )
-        sweeping = self._sweeping_object_keys()
-        if sweeping:
-            chosen = {ref.key for ref in window}
-            window.extend(ref for ref in refs if ref.key in sweeping and ref.key not in chosen)
-        return window
+        if not skipped_has_container:
+            self.declare_listing_complete()
 
     def _sweeping_object_keys(self) -> set[str]:
         raw = self._sampling_cursor.get(self.SWEEPING_CURSOR_KEY)
@@ -777,18 +733,12 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         return True
 
     def _build_snapshot(self, ref: ObjectRef) -> ContentSnapshot:
-        # Containers are the one exception to the metadata-only discovery pass.
-        # Their children cannot be enumerated without reading them, and discovery
-        # is the only phase where new assets may appear (main.py's B-4 note), so a
-        # container that is not read during discovery never yields child assets at
-        # all. Only containers are fetched: a bucket of ordinary documents still
-        # downloads nothing here, which is the invariant that rule protects.
-        metadata_only = self._discovery_only or not self._include_content_preview()
+        # Phase 1 discovery is strictly metadata-only: zero downloads, even for
+        # containers. Containers are expanded in Phase 1.6 (expand_selected_assets)
+        # only for the parents selected by AssetSampler.
+        skip_download = self._discovery_only or not self._include_content_preview()
         range_mime = self._range_read_mime(ref)
-        if range_mime is not None or (metadata_only and not self._is_container_object(ref)):
-            # A range-readable object is never downloaded here — not even as a
-            # container. Its children come from a handle opened at expansion time,
-            # and its rows from one opened in phase 2.
+        if range_mime is not None or skip_download:
             mime = range_mime or normalize_mime_type(ref.content_type_hint)
             if not mime:
                 mime = infer_mime_type_from_file_name(self._object_file_name(ref))
@@ -938,14 +888,6 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         if snapshot.raw_bytes is not None:
             self._mime_cache[asset_hash] = snapshot.mime_type
             self._mime_cache[external_url] = snapshot.mime_type
-            # Store under both keys (asset_hash and external_url) so fetch_content_pages()
-            # resolves with O(1) regardless of which candidate_id the pipeline supplies.
-            #
-            # Not during discovery: the only bytes that reach here then are a
-            # container's, read solely to enumerate its children. Caching them would
-            # pin every container in the source until phase 2 evicted it, one object
-            # at a time — so they are released once expansion is done and phase 2
-            # re-reads the container it actually processes.
             if not self._discovery_only:
                 self._bytes_cache[asset_hash] = snapshot.raw_bytes
                 self._bytes_cache[external_url] = snapshot.raw_bytes
@@ -1006,105 +948,118 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         self._hash_to_uri[asset_hash] = external_url
         self._object_ref_by_hash[asset_hash] = ref
         self._object_key_by_hash[asset_hash] = ref.key
-
-        # Files that embed whole other files (parquet image/audio/document columns,
-        # office media) yield one child asset per embedded file, so each is parsed
-        # by utils.file_parser and scanned like any standalone file. The parent
-        # simply references each child via its links array (no separate parent/child
-        # machinery). Expansion itself is deferred — see _PendingContainer.
-        if snapshot.raw_bytes is not None and has_embedded_files(snapshot.mime_type):
-            self._pending_containers.append(
-                _PendingContainer(
-                    parent=asset,
-                    ref=ref,
-                    file_bytes=snapshot.raw_bytes,
-                    mime_type=snapshot.mime_type,
-                )
-            )
-        elif self._range_read_mime(ref) is not None and has_embedded_files(snapshot.mime_type):
-            # Too large to download, but its footer is a range request away. The
-            # handle is opened at expansion time so nothing is held meanwhile.
-            self._pending_containers.append(
-                _PendingContainer(
-                    parent=asset,
-                    ref=ref,
-                    file_bytes=None,
-                    mime_type=snapshot.mime_type,
-                    open_stream=lambda captured=ref: self._open_object_range_reader(captured),
-                )
-            )
-
-        # Archive containers (zip/tar/gz/7z/rar) expand into one child asset per
-        # member file so each member gets its own MIME resolution, text
-        # extraction, and detector pass. Nested archives are kept as opaque
-        # child assets (single-level expansion) to bound memory and fan-out.
-        if snapshot.raw_bytes is not None and is_archive_mime(snapshot.mime_type):
-            self._queue_child_archive_assets(
-                parent=asset,
-                file_bytes=snapshot.raw_bytes,
-                mime_type=snapshot.mime_type,
-                ref=ref,
-            )
-
         return asset
 
-    def _pending_container_bytes(self) -> int:
-        """Bytes held by containers still waiting to be expanded."""
-        return sum(container.resident_bytes for container in self._pending_containers)
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Expand containers (archives & files with embedded media) for selected parents only.
 
-    def _expand_pending_containers(self) -> list[SingleAssetScanResults]:
-        """Turn every queued container's embedded files into child assets.
-
-        Called at batch boundaries in ``extract_raw`` — after the consumer has
-        registered those parents and recorded their payload cursors, which is what
-        lets a parquet's children come from the row window this run actually scans
-        instead of the first N rows of the file on every run.
+        Runs in Phase 1.6 — after Phase 1 registered all parents and loaded their
+        ``PayloadWindowStore`` cursors, and after Phase 1.5 skipped unsampled
+        objects. A range-readable Parquet container opens a seekable handle and
+        reads only its current row window; archive/office containers download
+        once, spool member bytes to disk, and release parent bytes immediately so
+        resident memory stays bounded.
         """
-        pending, self._pending_containers = self._pending_containers, []
+        if self._aborted or not self._include_content_preview():
+            return []
+
         children: list[SingleAssetScanResults] = []
-        for container in pending:
-            handle: Any = None
-            try:
-                if container.file_bytes is not None:
-                    payload: Any = container.file_bytes
-                else:
-                    handle = container.open_stream() if container.open_stream else None
+
+        def _admit_child(candidate: SingleAssetScanResults) -> None:
+            if candidate.hash in self._seen_hashes:
+                return
+            self._seen_hashes.add(candidate.hash)
+            children.append(candidate)
+
+        for parent in selected:
+            if self._aborted:
+                break
+            ref = self._object_ref_by_hash.get(str(parent.hash))
+            if ref is None or ref.table is not None or not self._is_container_object(ref):
+                continue
+
+            range_mime = self._range_read_mime(ref)
+            if range_mime is not None and has_embedded_files(range_mime):
+                handle: Any = None
+                try:
+                    handle = self._open_object_range_reader(ref)
                     if handle is None:
                         continue
-                    payload = handle
-
-                start_row, max_rows = self._embedded_row_bounds(container, payload)
-                for embedded in iter_embedded_files(
-                    payload,
-                    container.mime_type,
-                    start_row=start_row,
-                    max_rows=max_rows,
-                    max_files=self._max_embedded_files(),
-                ):
-                    child = self._build_child_embedded_asset(
-                        container.parent, embedded, container.ref
+                    start_row, max_rows = self._embedded_row_bounds_for(parent, range_mime, handle)
+                    for embedded in iter_embedded_files(
+                        handle,
+                        range_mime,
+                        start_row=start_row,
+                        max_rows=max_rows,
+                        max_files=self._max_embedded_files(),
+                    ):
+                        child = self._build_child_embedded_asset(parent, embedded, ref)
+                        if child.hash not in parent.links:
+                            parent.links.append(child.hash)
+                        _admit_child(child)
+                except Exception as exc:
+                    logger.warning(
+                        "Failed to extract embedded files from %s: %s",
+                        parent.external_url,
+                        exc,
                     )
-                    # Appended, never replacing: archive members may already be here.
-                    if child.hash not in container.parent.links:
-                        container.parent.links.append(child.hash)
-                    children.append(child)
-            except Exception as exc:
-                logger.warning(
-                    "Failed to extract embedded files from %s: %s",
-                    container.parent.external_url,
-                    exc,
-                )
+                finally:
+                    if handle is not None:
+                        try:
+                            handle.close()
+                        except Exception:  # pragma: no cover - close is best effort
+                            pass
+                continue
+
+            prev_discovery_only = self._discovery_only
+            self._discovery_only = False
+            try:
+                snapshot = self._build_snapshot(ref)
             finally:
-                if handle is not None:
-                    try:
-                        handle.close()
-                    except Exception:  # pragma: no cover - close is best effort
-                        pass
+                self._discovery_only = prev_discovery_only
+            if snapshot.raw_bytes is None:
+                continue
+
+            if has_embedded_files(snapshot.mime_type):
+                try:
+                    start_row, max_rows = self._embedded_row_bounds_for(
+                        parent, snapshot.mime_type, snapshot.raw_bytes
+                    )
+                    for embedded in iter_embedded_files(
+                        snapshot.raw_bytes,
+                        snapshot.mime_type,
+                        start_row=start_row,
+                        max_rows=max_rows,
+                        max_files=self._max_embedded_files(),
+                    ):
+                        child = self._build_child_embedded_asset(parent, embedded, ref)
+                        if child.hash not in parent.links:
+                            parent.links.append(child.hash)
+                        _admit_child(child)
+                except Exception as exc:
+                    logger.warning(
+                        "Failed to extract embedded files from %s: %s",
+                        parent.external_url,
+                        exc,
+                    )
+
+            if is_archive_mime(snapshot.mime_type):
+                for child in self._expand_child_archive_assets(
+                    parent=parent,
+                    file_bytes=snapshot.raw_bytes,
+                    mime_type=snapshot.mime_type,
+                    ref=ref,
+                ):
+                    _admit_child(child)
+
         return children
 
-    def _embedded_row_bounds(
+    def _embedded_row_bounds_for(
         self,
-        container: _PendingContainer,
+        parent: SingleAssetScanResults,
+        mime_type: str,
         payload: bytes | Any,
     ) -> tuple[int, int | None]:
         """The row slice of a container this run expands, taken from its payload window.
@@ -1115,10 +1070,10 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         store = getattr(self, "_payload_windows", None)
         if store is None:
             return 0, None
-        window = store.window_for(container.parent.hash, container.mime_type)
+        window = store.window_for(parent.hash, mime_type)
         if window is None:
             return 0, None
-        return window.row_bounds(row_count=count_tabular_rows(payload, container.mime_type))
+        return window.row_bounds(row_count=count_tabular_rows(payload, mime_type))
 
     def _build_child_embedded_asset(
         self,
@@ -1192,16 +1147,17 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         self._mime_cache[child_url] = mime_type
         self._hash_to_uri[child_hash] = child_url
 
-    def _queue_child_archive_assets(
+    def _expand_child_archive_assets(
         self,
         *,
         parent: SingleAssetScanResults,
         file_bytes: bytes,
         mime_type: str,
         ref: ObjectRef,
-    ) -> None:
+    ) -> list[SingleAssetScanResults]:
         """Expand archive members into child assets linked from the parent
         (appended to ``parent.links``, never removing existing links)."""
+        members: list[SingleAssetScanResults] = []
         try:
             for member in iter_archive_members(
                 file_bytes,
@@ -1216,11 +1172,12 @@ class ObjectStorageSourceBase(BaseSource, ABC):
                 ),
             ):
                 child = self._build_child_archive_member_asset(parent, member, ref)
-                self._pending_child_assets.append(child)
+                members.append(child)
                 if child.hash not in parent.links:
                     parent.links.append(child.hash)
         except Exception as exc:
             logger.warning("Failed to expand archive members from %s: %s", parent.external_url, exc)
+        return members
 
     def _build_child_archive_member_asset(
         self,
@@ -1295,58 +1252,33 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         self._reset_member_cache()
         self._mime_cache = {}
         self._content_pages_processed = set()
-        self._pending_child_assets = []
-        self._pending_containers = []
 
         refs = self._split_table_files(list(self._list_objects()))
-        sampled_refs = self._apply_sampling(iter(refs))
-
-        def _admit(candidates: list[SingleAssetScanResults]) -> list[SingleAssetScanResults]:
-            admitted = []
-            for candidate in candidates:
-                if candidate.hash in self._seen_hashes:
-                    continue
-                self._seen_hashes.add(candidate.hash)
-                admitted.append(candidate)
-            return admitted
 
         batch: list[SingleAssetScanResults] = []
-        for ref in sampled_refs:
+        for ref in refs:
             if self._aborted:
                 break
 
-            self._pending_child_assets = []
             try:
                 asset = self._to_asset(ref)
             except Exception as exc:
-                logger.warning("Skipping object %s due to transformation error: %s", ref.key, exc)
+                logger.warning(
+                    "Skipping object %s due to transformation error: %s", ref.key, exc
+                )
                 continue
 
-            # Parent first, then any child assets queued during _to_asset, so the
-            # parent always exists before its children when ingested.
-            batch.extend(_admit([asset, *self._pending_child_assets]))
+            if asset.hash in self._seen_hashes:
+                continue
+            self._seen_hashes.add(asset.hash)
+            batch.append(asset)
 
-            # Containers awaiting expansion hold their bytes, so the batch closes on
-            # whichever limit is reached first: a full batch, or enough container
-            # content pending that holding more would be the scan's memory ceiling.
-            if len(batch) >= self.BATCH_SIZE or self._pending_container_bytes() >= (
-                _MAX_PENDING_CONTAINER_BYTES
-            ):
+            if len(batch) >= self.BATCH_SIZE:
                 yield batch
                 batch = []
-                # Control returns here only after the consumer has registered the
-                # batch just yielded, so the payload cursors of those parents are
-                # now known and their embedded files can be windowed against them.
-                children = _admit(self._expand_pending_containers())
-                if children:
-                    yield children
 
         if batch:
             yield batch
-
-        children = _admit(self._expand_pending_containers())
-        if children:
-            yield children
 
     def _object_identity(self, asset_id: str) -> tuple[str, str]:
         """The (asset hash, external URL) pair an asset id stands for.

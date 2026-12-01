@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import logging
-import random
 from collections import defaultdict
 from collections.abc import AsyncGenerator
 from dataclasses import dataclass
@@ -156,6 +155,7 @@ class FileRef:
 
 class GoogleWorkspaceSource(BaseSource):
     source_type = "google_workspace"
+    ASSET_SAMPLING_MODE = "platform"
 
     # Drive reports md5Checksum for uploaded files and a server-authoritative
     # modifiedTime for native docs, both folded into the checksum. Neither can be
@@ -182,6 +182,8 @@ class GoogleWorkspaceSource(BaseSource):
         self._bytes_cache: dict[str, bytes] = {}
         self._mime_cache: dict[str, str] = {}
         self._hash_to_url: dict[str, str] = {}
+        self._file_ref_by_hash: dict[str, FileRef] = {}
+        self._url_to_hash: dict[str, str] = {}
 
         self._validate_auth_configuration()
 
@@ -559,37 +561,106 @@ class GoogleWorkspaceSource(BaseSource):
 
         return True
 
-    # -- Sampling --
+    # -- Sampling hooks (Phase 1.5) --
 
-    def _apply_sampling(self, items: list[FileRef], drive_id: str) -> list[FileRef]:
-        strategy = self.config.sampling.strategy
-        limit = int(self.config.sampling.rows_per_page or 100)
+    def asset_is_sampling_exempt(self, asset: SingleAssetScanResults) -> bool:
+        return getattr(asset, "asset_kind", None) == "drive"
 
-        if strategy == SamplingStrategy.ALL:
-            return items
+    def asset_sampling_group(self, asset: SingleAssetScanResults) -> str | None:
+        ref = self._file_ref_by_hash.get(str(asset.hash))
+        if ref is not None:
+            return f"drive_items:{ref.drive_id}"
+        return None
 
-        if strategy == SamplingStrategy.AUTOMATIC:
-            # Drive keeps a file's own modification time when it is uploaded,
-            # so a file added today can carry last year's date. Its creation
-            # time in Drive is when it arrived; order by the later of the two.
-            return self.automatic_window(
-                items,
-                key=f"drive_items:{drive_id}",
-                order=lambda ref: (
-                    time_rank(max(ref.modified_time, ref.created_time)),
-                    ref.file_id,
-                ),
-            )
+    def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
+        ref = self._file_ref_by_hash.get(str(asset.hash))
+        if ref is None:
+            return super().asset_sampling_rank(asset)
+        if self.config.sampling.strategy == SamplingStrategy.LATEST:
+            return (time_rank(ref.modified_time), ref.file_id)
+        # Drive keeps a file's own modification time when it is uploaded,
+        # so a file added today can carry last year's date. Its creation
+        # time in Drive is when it arrived; order by the later of the two.
+        return (time_rank(max(ref.modified_time, ref.created_time)), ref.file_id)
 
-        if strategy == SamplingStrategy.RANDOM:
-            if limit >= len(items):
-                return items
-            generator = random.Random(0)
-            indexes = sorted(generator.sample(range(len(items)), k=limit))
-            return [items[i] for i in indexes]
+    def finalize_asset_sampling(
+        self,
+        *,
+        selected: list[SingleAssetScanResults],
+        skipped: list[SingleAssetScanResults],
+    ) -> None:
+        _ = (selected, skipped)
+        if not self._aborted:
+            self.declare_listing_complete()
 
-        ordered = sorted(items, key=lambda ref: ref.modified_time, reverse=True)
-        return ordered[:limit]
+    def _download_file_ref(self, ref: FileRef) -> tuple[bytes | None, str, str | None, str | None]:
+        """Download or export ``ref``. Returns ``(bytes, mime_type, exported_as, parse_error)``."""
+        mime_type = ref.mime_type or "application/octet-stream"
+        exported_as: str | None = None
+        parse_error: str | None = None
+        file_bytes: bytes | None = None
+        try:
+            if ref.mime_type in _NON_DOWNLOADABLE_GOOGLE_TYPES:
+                parse_error = f"Not downloadable: {ref.mime_type}"
+            elif _is_google_native(ref.mime_type):
+                export = _EXPORT_MIME_MAP.get(ref.mime_type)
+                if not export or not self._export_google_formats():
+                    parse_error = "Google-native export skipped"
+                else:
+                    export_mime, _ext = export
+                    service = self._get_service()
+                    request = service.files().export_media(
+                        fileId=ref.file_id, mimeType=export_mime
+                    )
+                    file_bytes = self._download_media(request)
+                    mime_type = export_mime
+                    exported_as = export_mime
+            elif ref.size and ref.size > self._max_object_bytes():
+                parse_error = f"File size {ref.size} exceeds limit {self._max_object_bytes()}"
+            else:
+                service = self._get_service()
+                request = service.files().get_media(fileId=ref.file_id)
+                file_bytes = self._download_media(request)
+                mime_type = resolve_mime_type(
+                    file_bytes,
+                    declared_mime_type=ref.mime_type,
+                    file_name=ref.name,
+                )
+        except Exception as exc:
+            parse_error = f"Download failed: {exc}"
+            logger.warning("Failed to download %s: %s", ref.path, exc)
+        return file_bytes, mime_type, exported_as, parse_error
+
+    async def prepare_asset(self, asset: SingleAssetScanResults) -> None:
+        """Lazily fetch permissions and download bytes for selected files in Phase 2."""
+        asset_hash = str(asset.hash)
+        ref = self._file_ref_by_hash.get(asset_hash)
+        if ref is None:
+            return
+        metadata = dict(asset.metadata) if isinstance(asset.metadata, dict) else {}
+        if self._include_permissions() and "permissions" not in metadata:
+            permissions = self._fetch_permissions(ref)
+            if permissions:
+                metadata["permissions"] = permissions
+
+        if asset_hash not in self._bytes_cache:
+            file_bytes, mime_type, exported_as, parse_error = self._download_file_ref(ref)
+            if file_bytes:
+                self._bytes_cache[asset_hash] = file_bytes
+                self._mime_cache[asset_hash] = mime_type
+                if ref.web_url:
+                    self._bytes_cache[ref.web_url] = file_bytes
+                file_meta = extract_file_metadata(file_bytes, mime_type, file_name=ref.name)
+                for key, value in file_meta.items():
+                    if value is not None and key not in metadata:
+                        metadata[key] = value
+            if exported_as:
+                metadata["exported_as"] = exported_as
+            if parse_error:
+                metadata["parse_error"] = parse_error
+
+        if metadata != (asset.metadata if isinstance(asset.metadata, dict) else {}):
+            asset.metadata = metadata
 
     # -- Asset construction --
 
@@ -658,36 +729,7 @@ class GoogleWorkspaceSource(BaseSource):
             google_mime_type = ref.mime_type
 
         if not self._discovery_only:
-            try:
-                if ref.mime_type in _NON_DOWNLOADABLE_GOOGLE_TYPES:
-                    parse_error = f"Not downloadable: {ref.mime_type}"
-                elif _is_google_native(ref.mime_type):
-                    export = _EXPORT_MIME_MAP.get(ref.mime_type)
-                    if not export or not self._export_google_formats():
-                        parse_error = "Google-native export skipped"
-                    else:
-                        export_mime, _ext = export
-                        service = self._get_service()
-                        request = service.files().export_media(
-                            fileId=ref.file_id, mimeType=export_mime
-                        )
-                        file_bytes = self._download_media(request)
-                        mime_type = export_mime
-                        exported_as = export_mime
-                elif ref.size and ref.size > self._max_object_bytes():
-                    parse_error = f"File size {ref.size} exceeds limit {self._max_object_bytes()}"
-                else:
-                    service = self._get_service()
-                    request = service.files().get_media(fileId=ref.file_id)
-                    file_bytes = self._download_media(request)
-                    mime_type = resolve_mime_type(
-                        file_bytes,
-                        declared_mime_type=ref.mime_type,
-                        file_name=ref.name,
-                    )
-            except Exception as exc:
-                parse_error = f"Download failed: {exc}"
-                logger.warning("Failed to download %s: %s", ref.path, exc)
+            file_bytes, mime_type, exported_as, parse_error = self._download_file_ref(ref)
 
         if file_bytes:
             self._bytes_cache[asset_hash] = file_bytes
@@ -715,7 +757,7 @@ class GoogleWorkspaceSource(BaseSource):
         if parse_error:
             metadata["parse_error"] = parse_error
 
-        if self._include_permissions():
+        if not self._discovery_only and self._include_permissions():
             permissions = self._fetch_permissions(ref)
             if permissions:
                 metadata["permissions"] = permissions
@@ -724,8 +766,10 @@ class GoogleWorkspaceSource(BaseSource):
             if value is not None and key not in metadata:
                 metadata[key] = value
 
+        self._file_ref_by_hash[asset_hash] = ref
         if ref.web_url:
             self._hash_to_url[asset_hash] = ref.web_url
+            self._url_to_hash[ref.web_url] = asset_hash
 
         checksum_data = {
             "file_id": ref.file_id,
@@ -860,17 +904,15 @@ class GoogleWorkspaceSource(BaseSource):
             if self._aborted:
                 return
 
-            sampled = self._apply_sampling(files, drive_id)
             drive_hash = drive_hash_by_id.get(drive_id, "")
 
             logger.info(
-                "Processing %d/%d items from drive '%s'",
-                len(sampled),
+                "Discovered %d items from drive '%s'",
                 len(files),
                 drive_id,
             )
 
-            for file_ref in sampled:
+            for file_ref in files:
                 if self._aborted:
                     return
 
@@ -940,30 +982,46 @@ class GoogleWorkspaceSource(BaseSource):
         self._bytes_cache.pop(asset_hash, None)
         self._mime_cache.pop(asset_hash, None)
         self._content_cache.pop(asset_hash, None)
+        self._file_ref_by_hash.pop(asset_hash, None)
         url = self._hash_to_url.get(asset_hash)
         if url:
             self._bytes_cache.pop(url, None)
+            self._url_to_hash.pop(url, None)
+
+    def _ensure_bytes_cached(self, asset_id: str) -> tuple[bytes, str] | None:
+        file_bytes = self._bytes_cache.get(asset_id)
+        if file_bytes:
+            return file_bytes, self._mime_cache.get(asset_id, "application/octet-stream")
+        asset_hash = self._url_to_hash.get(asset_id, asset_id)
+        ref = self._file_ref_by_hash.get(asset_hash)
+        if ref is None:
+            return None
+        file_bytes, mime_type, _exported_as, _parse_error = self._download_file_ref(ref)
+        if not file_bytes:
+            return None
+        self._bytes_cache[asset_hash] = file_bytes
+        self._mime_cache[asset_hash] = mime_type
+        if ref.web_url:
+            self._bytes_cache[ref.web_url] = file_bytes
+            self._mime_cache[ref.web_url] = mime_type
+        return file_bytes, mime_type
 
     async def fetch_content(self, asset_id: str) -> tuple[str, str] | None:
         if asset_id in self._content_cache:
             return self._content_cache[asset_id]
 
-        file_bytes = self._bytes_cache.get(asset_id)
-        if not file_bytes:
+        cached = self._ensure_bytes_cached(asset_id)
+        if cached is None:
             return None
 
-        mime = self._mime_cache.get(asset_id, "application/octet-stream")
+        file_bytes, mime = cached
         parsed = self.parse_asset_bytes(file_bytes, declared_mime_type=mime)
         result = (parsed.raw_content, parsed.text_content)
         self._content_cache[asset_id] = result
         return result
 
     async def fetch_content_bytes(self, asset_id: str) -> tuple[bytes, str] | None:
-        file_bytes = self._bytes_cache.get(asset_id)
-        if not file_bytes:
-            return None
-        mime = self._mime_cache.get(asset_id, "application/octet-stream")
-        return file_bytes, mime
+        return self._ensure_bytes_cached(asset_id)
 
     # -- Utilities --
 

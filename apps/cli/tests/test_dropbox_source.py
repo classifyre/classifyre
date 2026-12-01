@@ -110,41 +110,68 @@ def test_dropbox_external_url_falls_back_to_path_without_known_id():
 # ── sampling ─────────────────────────────────────────────────────────────
 
 
-def test_dropbox_sampling_random_is_deterministic():
+async def _sample_dropbox(source: DropboxSource, refs: list[DropboxObjectRef], monkeypatch):
+    from src.pipeline.asset_sampler import select_assets_for_processing
+
+    def _list_objects():
+        _register(source, *refs)
+        return iter(refs)
+
+    monkeypatch.setattr(source, "_list_objects", _list_objects)
+    source.set_discovery_only(True)
+    discovered = [a async for batch in source.extract_raw() for a in batch]
+    source.set_discovery_only(False)
+    return discovered, select_assets_for_processing(source, discovered)
+
+
+@pytest.mark.asyncio
+async def test_dropbox_sampling_random_respects_limit(monkeypatch):
     source = DropboxSource(_recipe(strategy="RANDOM", rows_per_page=10))
     refs = [_ref(f"/f{index:02d}.txt", days_ago=index) for index in range(25)]
 
-    first = source._apply_sampling(refs)
-    second = source._apply_sampling(refs)
+    discovered, selection = await _sample_dropbox(source, refs, monkeypatch)
 
-    assert [item.key for item in first] == [item.key for item in second]
-    assert len(first) == 10
+    assert len(discovered) == 25
+    assert len(selection.selected) == 10
+    assert len(selection.skipped) == 15
 
 
-def test_dropbox_sampling_latest_prefers_newest():
+@pytest.mark.asyncio
+async def test_dropbox_sampling_latest_prefers_newest(monkeypatch):
     source = DropboxSource(_recipe(strategy="LATEST", rows_per_page=10))
     refs = [_ref(f"/f{index:02d}.txt", days_ago=index) for index in range(25)]
 
-    sampled = source._apply_sampling(refs)
+    discovered, selection = await _sample_dropbox(source, refs, monkeypatch)
 
-    assert [item.key for item in sampled] == [f"/f{index:02d}.txt" for index in range(10)]
+    assert len(discovered) == 25
+    assert [item.metadata["object_key"] for item in selection.selected] == [
+        f"/f{index:02d}.txt" for index in range(10)
+    ]
 
 
-def test_dropbox_sampling_all_returns_everything():
+@pytest.mark.asyncio
+async def test_dropbox_sampling_all_returns_everything(monkeypatch):
     source = DropboxSource(_recipe(strategy="ALL", rows_per_page=10))
     refs = [_ref(f"/f{index:02d}.txt", days_ago=index) for index in range(25)]
 
-    assert len(source._apply_sampling(refs)) == 25
+    discovered, selection = await _sample_dropbox(source, refs, monkeypatch)
+
+    assert len(discovered) == 25
+    assert len(selection.selected) == 25
+    assert selection.skipped == []
 
 
-def test_dropbox_sampling_automatic_reads_new_files_first(monkeypatch):
+@pytest.mark.asyncio
+async def test_dropbox_sampling_automatic_reads_new_files_first(monkeypatch):
     refs = [_ref(f"/f{index:02d}.txt", days_ago=index + 1) for index in range(25)]
 
     source = DropboxSource(_recipe(strategy="AUTOMATIC", rows_per_page=10))
-    first = source._apply_sampling(refs)
+    _disc1, sel1 = await _sample_dropbox(source, refs, monkeypatch)
     cursor = source.current_sampling_cursor()
 
-    assert [item.key for item in first] == [f"/f{index:02d}.txt" for index in range(10)]
+    assert [item.metadata["object_key"] for item in sel1.selected] == [
+        f"/f{index:02d}.txt" for index in range(10)
+    ]
     assert cursor["objects"]["done"] is False
 
     # Two files land between runs. They are read first, and the backfill then
@@ -155,10 +182,11 @@ def test_dropbox_sampling_automatic_reads_new_files_first(monkeypatch):
         encode_sampling_cursor(cursor),
     )
     resumed = DropboxSource(_recipe(strategy="AUTOMATIC", rows_per_page=10))
-    second = resumed._apply_sampling([*refs, *added])
+    _disc2, sel2 = await _sample_dropbox(resumed, [*refs, *added], monkeypatch)
 
-    assert sorted(item.key for item in second[:2]) == ["/new-a.txt", "/new-b.txt"]
-    assert [item.key for item in second[2:]] == [f"/f{index:02d}.txt" for index in range(10, 18)]
+    keys = [item.metadata["object_key"] for item in sel2.selected]
+    assert sorted(keys[:2]) == ["/new-a.txt", "/new-b.txt"]
+    assert keys[2:] == [f"/f{index:02d}.txt" for index in range(10, 18)]
 
 
 # ── extraction ───────────────────────────────────────────────────────────

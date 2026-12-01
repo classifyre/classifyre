@@ -624,6 +624,7 @@ class Context:
         self._cursor = dict(cursor or {})
         self._offset = int(offset or 0)
         self._offset_consumed = False
+        self._limit_consumed = False
         self._next_cursor: dict[str, Any] | None = None
         self._partial_coverage: bool = False
         self._partial_coverage_reason: str = ""
@@ -764,7 +765,26 @@ class Context:
         `LIMIT` clause, a `per_page`, a date filter -- samples at the source
         instead of yielding a million records for the runtime to throw away.
         """
+        self._limit_consumed = True
         return None if self.strategy == "ALL" else self.page_size
+
+    @property
+    def self_sampled(self) -> bool:
+        """Whether this notebook actively bounded or cursored its own extract() stream.
+
+        When False, Phase 1 ingests every asset the notebook yields and Phase 1.5
+        (AssetSampler) applies the configured sampling strategy without requiring
+        any sampling code inside the notebook. When True, the notebook chose its
+        own cohort/window and Phase 1.5 leaves its yielded assets untouched.
+        """
+        return bool(
+            self._offset_consumed
+            or self._limit_consumed
+            or self._partial_coverage
+            or self._cohort_state
+            or self._frontier_state
+            or self._next_cursor is not None
+        )
 
     @property
     def offset(self) -> int:
@@ -797,6 +817,7 @@ class Context:
         """Set the run's skip position. Called by the runtime, not by a notebook."""
         self._offset = int(offset or 0)
         self._offset_consumed = False
+        self._limit_consumed = False
 
     @property
     def cursor(self) -> dict[str, Any]:

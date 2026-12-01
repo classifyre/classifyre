@@ -78,6 +78,7 @@ _ASSET_TYPE_BY_EXTENSION: dict[str, OutputAssetType] = {
 
 class SlackSource(BaseSource):
     source_type = "slack"
+    ASSET_SAMPLING_MODE = "source"
 
     def __init__(
         self,

@@ -182,10 +182,15 @@ class LocalFolderSource(ObjectStorageSourceBase):
                 return changed // 1000
         return super()._automatic_rank(ref)
 
-    def _automatic_refs(self, refs: list[ObjectRef]) -> list[ObjectRef]:
+    def prepare_automatic_sampling(self, assets: list[Any]) -> None:
         if self._orders_by_modified():
-            return super()._automatic_refs(refs)
+            return
 
+        refs = [
+            ref
+            for asset in assets
+            if (ref := self._object_ref_by_hash.get(str(asset.hash))) is not None
+        ]
         head_rank = self.automatic_frontier(self.AUTOMATIC_CURSOR_KEY).head_rank
         everything_new = (
             bool(refs)
@@ -210,14 +215,12 @@ class LocalFolderSource(ObjectStorageSourceBase):
                 if key not in {self.AUTOMATIC_CURSOR_KEY, self.ORDER_CHURN_KEY}
             }
             self._sampling_cursor[self.ORDER_MODE_KEY] = self.ORDER_BY_MODIFIED
-            window = super()._automatic_refs(refs)
+            self._next_sampling_cursor = None
             self._record_cursor_key(self.ORDER_MODE_KEY, self.ORDER_BY_MODIFIED)
-            return window
+            return
 
-        window = super()._automatic_refs(refs)
         if churn or previous_churn:
             self._record_cursor_key(self.ORDER_CHURN_KEY, churn)
-        return window
 
     def _lakehouse_storage(self) -> TableStorage | None:
         return local_table_storage(self._root())

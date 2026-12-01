@@ -43,21 +43,21 @@ def _ref(key: str, *, days_ago: int, size: int = 1108) -> ObjectRef:
     )
 
 
-def test_s3_storage_sampling_random_is_deterministic():
+@pytest.mark.asyncio
+async def test_s3_storage_sampling_random_respects_limit(monkeypatch):
+    from src.pipeline.asset_sampler import select_assets_for_processing
+
     source = S3CompatibleStorageSource(_recipe(strategy="RANDOM", rows_per_page=10))
-    refs = [
-        _ref("exports/a.txt", days_ago=4),
-        _ref("exports/b.txt", days_ago=3),
-        _ref("exports/c.txt", days_ago=10),
-        _ref("exports/d.txt", days_ago=1),
-        _ref("exports/e.txt", days_ago=0),
-    ]
+    refs = [_ref(f"exports/f{i:02d}.txt", days_ago=i) for i in range(15)]
+    monkeypatch.setattr(source, "_list_objects", lambda: iter(refs))
+    source.set_discovery_only(True)
+    discovered = [a async for batch in source.extract_raw() for a in batch]
+    source.set_discovery_only(False)
 
-    sampled_once = source._apply_sampling(refs)
-    sampled_twice = source._apply_sampling(refs)
-
-    assert [item.key for item in sampled_once] == [item.key for item in sampled_twice]
-    assert len(sampled_once) == 5
+    assert len(discovered) == 15
+    selection = select_assets_for_processing(source, discovered)
+    assert len(selection.selected) == 10
+    assert len(selection.skipped) == 5
 
 
 def test_s3_scan_cache_hashes_content_when_provider_digest_is_excluded():
@@ -433,7 +433,8 @@ async def test_s3_storage_spools_archive_members_until_processing(monkeypatch):
     source.cleanup()
 
 
-def test_s3_archive_child_checksum_changes_with_parent_revision(monkeypatch):
+@pytest.mark.asyncio
+async def test_s3_archive_child_checksum_changes_with_parent_revision(monkeypatch):
     source = S3CompatibleStorageSource(_recipe(strategy="ALL"))
     archive_buffer = io.BytesIO()
     with zipfile.ZipFile(archive_buffer, "w") as archive:
@@ -465,12 +466,13 @@ def test_s3_archive_child_checksum_changes_with_parent_revision(monkeypatch):
         etag="etag-second",
     )
 
-    source._pending_child_assets = []
-    source._to_asset(first_ref)
-    first_child = source._pending_child_assets[0]
-    source._pending_child_assets = []
-    source._to_asset(second_ref)
-    second_child = source._pending_child_assets[0]
+    first_parent = source._to_asset(first_ref)
+    source._seen_hashes = {first_parent.hash}
+    first_child = (await source.expand_selected_assets([first_parent]))[0]
+
+    second_parent = source._to_asset(second_ref)
+    source._seen_hashes = {second_parent.hash}
+    second_child = (await source.expand_selected_assets([second_parent]))[0]
 
     assert first_child.hash == second_child.hash
     assert first_child.checksum != second_child.checksum

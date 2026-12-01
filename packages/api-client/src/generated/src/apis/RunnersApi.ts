@@ -1475,6 +1475,7 @@ export const SearchRunnersControllerExportRunnerAssetsStatusEnum = {
     Pending: 'PENDING',
     Processing: 'PROCESSING',
     Processed: 'PROCESSED',
+    Skipped: 'SKIPPED',
     Error: 'ERROR'
 } as const;
 export type SearchRunnersControllerExportRunnerAssetsStatusEnum = typeof SearchRunnersControllerExportRunnerAssetsStatusEnum[keyof typeof SearchRunnersControllerExportRunnerAssetsStatusEnum];

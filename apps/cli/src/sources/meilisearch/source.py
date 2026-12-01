@@ -234,6 +234,9 @@ class MeilisearchSource(BaseSource):
                 batch = []
         if batch:
             yield batch
+        scope = getattr(getattr(self.config, "optional", None), "scope", None)
+        if not self._aborted and not getattr(scope, "index_limit", None):
+            self.declare_listing_complete()
 
     # ── Document sampling ────────────────────────────────────────────────
 

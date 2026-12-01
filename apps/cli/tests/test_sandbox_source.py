@@ -44,45 +44,63 @@ def test_sandbox_source_is_registered_and_requires_source_id() -> None:
         SandboxSource(_recipe())
 
 
-def test_sandbox_sampling_all_latest_and_random_are_stable() -> None:
+async def _sample_sandbox(source: SandboxSource, refs: list[ObjectRef], monkeypatch):
+    from src.pipeline.asset_sampler import select_assets_for_processing
+
+    monkeypatch.setattr(source, "_list_objects", lambda: iter(refs))
+    source.set_discovery_only(True)
+    discovered = [a async for batch in source.extract_raw() for a in batch]
+    source.set_discovery_only(False)
+    return discovered, select_assets_for_processing(source, discovered)
+
+
+@pytest.mark.asyncio
+async def test_sandbox_sampling_all_latest_and_random(monkeypatch) -> None:
     refs = _refs()
     all_source = SandboxSource(_recipe("ALL"), source_id="source-1")
     latest_source = SandboxSource(_recipe("LATEST"), source_id="source-1")
     random_source = SandboxSource(_recipe("RANDOM"), source_id="source-1")
     try:
-        assert all_source._apply_sampling(iter(refs)) == refs
-        assert [ref.key for ref in latest_source._apply_sampling(iter(reversed(refs)))] == [
+        _, sel_all = await _sample_sandbox(all_source, refs, monkeypatch)
+        assert [a.metadata["object_key"] for a in sel_all.selected] == [ref.key for ref in refs]
+
+        _, sel_latest = await _sample_sandbox(latest_source, list(reversed(refs)), monkeypatch)
+        assert [a.metadata["object_key"] for a in sel_latest.selected] == [
             ref.key for ref in refs[:10]
         ]
-        first = [ref.key for ref in random_source._apply_sampling(iter(refs))]
-        second = [ref.key for ref in random_source._apply_sampling(iter(refs))]
-        assert first == second
-        assert len(first) == 10
+
+        disc_rand, sel_rand = await _sample_sandbox(random_source, refs, monkeypatch)
+        assert len(disc_rand) == len(refs)
+        assert len(sel_rand.selected) == 10
+        assert len(sel_rand.skipped) == len(refs) - 10
     finally:
         all_source.cleanup()
         latest_source.cleanup()
         random_source.cleanup()
 
 
-def test_sandbox_automatic_sampling_reads_new_uploads_first_and_does_not_start_over(
+@pytest.mark.asyncio
+async def test_sandbox_automatic_sampling_reads_new_uploads_first_and_does_not_start_over(
     monkeypatch,
 ) -> None:
     refs = _refs()
 
-    def run(listing: list[ObjectRef], cursor: dict | None) -> tuple[list[str], dict | None]:
+    async def run(listing: list[ObjectRef], cursor: dict | None) -> tuple[list[str], dict | None]:
         if cursor is None:
             monkeypatch.delenv("CLASSIFYRE_SAMPLING_CURSOR", raising=False)
         else:
             monkeypatch.setenv("CLASSIFYRE_SAMPLING_CURSOR", encode_sampling_cursor(cursor))
         source = SandboxSource(_recipe("AUTOMATIC"), source_id="source-1")
         try:
-            window = source._apply_sampling(iter(listing))
+            _disc, sel = await _sample_sandbox(source, listing, monkeypatch)
             next_cursor = source.current_sampling_cursor()
         finally:
             source.cleanup()
-        return [ref.key for ref in window], next_cursor if next_cursor is not None else cursor
+        return [a.metadata["object_key"] for a in sel.selected], (
+            next_cursor if next_cursor is not None else cursor
+        )
 
-    first, cursor = run(refs, None)
+    first, cursor = await run(refs, None)
     assert first == [ref.key for ref in refs[:10]]
 
     # A file uploaded between runs is read before the backfill carries on.
@@ -93,12 +111,12 @@ def test_sandbox_automatic_sampling_reads_new_uploads_first_and_does_not_start_o
         etag="hash-new",
         content_type_hint="text/plain",
     )
-    second, cursor = run([*refs, uploaded], cursor)
+    second, cursor = await run([*refs, uploaded], cursor)
     assert second == ["file-new", *[ref.key for ref in refs[10:]]]
     assert cursor is not None and cursor["objects"]["done"] is True
 
     # Everything has been read: the sweep does not wrap around and start over.
-    third, settled = run([*refs, uploaded], cursor)
+    third, settled = await run([*refs, uploaded], cursor)
     assert third == []
     assert settled == cursor
 

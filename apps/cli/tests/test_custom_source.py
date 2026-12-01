@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 
 from src.notebook.contract import NotebookContractError
+from src.pipeline.asset_sampler import SamplingSelection, select_assets_for_processing
 from src.sources import get_source
 from src.sources.asset_metadata import is_open_kind, validate_metadata
 from src.sources.custom.env import ALLOWED_ENV_KEYS, scrubbed_environment
@@ -82,6 +83,11 @@ def collect(instance: CustomSource) -> list[Any]:
         return gathered
 
     return asyncio.run(run())
+
+
+def collect_sampled(instance: CustomSource) -> SamplingSelection:
+    discovered = collect(instance)
+    return select_assets_for_processing(instance, discovered)
 
 
 # -- registration ------------------------------------------------------------
@@ -274,7 +280,9 @@ def test_all_strategy_reads_every_asset(source) -> None:
 def test_latest_strategy_is_bounded_by_the_page_size(source) -> None:
     recipe = build_recipe(counting_notebook(25))
     recipe["sampling"] = {"strategy": "LATEST", "rows_per_page": 10}
-    assert len(collect(source(recipe))) == 10
+    selection = collect_sampled(source(recipe))
+    assert len(selection.selected) == 10
+    assert len(selection.skipped) == 15
 
 
 PARTIAL_COVERAGE_NOTEBOOK = """from classifyre import Asset, ctx
@@ -361,13 +369,15 @@ def test_automatic_strategy_pages_across_runs(monkeypatch: pytest.MonkeyPatch) -
 
     first = get_source(dict(recipe), source_id="s", runner_id="r")
     try:
-        names = [asset.name for asset in collect(first)]
-        assert names[0] == "Record 1"
-        assert len(names) == 10
+        sel1 = collect_sampled(first)
+        names1 = [asset.name for asset in sel1.selected]
+        assert len(names1) == 10
+        assert len(sel1.skipped) == 15
         cursor = first.current_sampling_cursor()
     finally:
         first.cleanup()
-    assert cursor == {"assets": 10}
+    assert cursor is not None
+    assert cursor["assets:unranked"] == 10
 
     # The API carries the cursor to the next run through the environment,
     # because the recipe itself forbids extra keys.
@@ -378,9 +388,11 @@ def test_automatic_strategy_pages_across_runs(monkeypatch: pytest.MonkeyPatch) -
     )
     second = get_source(dict(recipe), source_id="s", runner_id="r")
     try:
-        names = [asset.name for asset in collect(second)]
-        assert names[0] == "Record 11"
-        assert len(names) == 10
+        sel2 = collect_sampled(second)
+        names2 = [asset.name for asset in sel2.selected]
+        assert len(names2) == 10
+        assert len(sel2.skipped) == 15
+        assert set(names1).isdisjoint(names2)
     finally:
         second.cleanup()
 
@@ -390,19 +402,23 @@ def test_automatic_cursor_wraps_when_the_source_is_exhausted() -> None:
     recipe["sampling"] = {"strategy": "AUTOMATIC", "rows_per_page": 10}
     instance = get_source(dict(recipe), source_id="s", runner_id="r")
     try:
-        collect(instance)
+        selection = collect_sampled(instance)
+        assert len(selection.selected) == 5
+        assert selection.skipped == []
         # Fewer assets than the window means the end was reached: the next run
         # should start over rather than stall on a cursor past the end.
-        assert instance.current_sampling_cursor() == {"assets": 0}
+        cursor = instance.current_sampling_cursor()
+        assert cursor is not None
+        assert cursor["assets:unranked"] == 0
     finally:
         instance.cleanup()
 
 
 def test_an_automatic_window_keeps_the_notebooks_stored_cursor(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # GENESIS field report P15: a window stopped the notebook before it reached
-    # ctx.set_cursor(), and the positional offset replaced its whole state.
+    # GENESIS field report P15: advancing the platform cursor must preserve
+    # keys stored by the notebook itself.
 
     stored = {"no_data": {"51000-0013": "2026-09-13"}, "seed_applied": True}
     monkeypatch.setenv(
@@ -413,13 +429,16 @@ def test_an_automatic_window_keeps_the_notebooks_stored_cursor(
     recipe["sampling"] = {"strategy": "AUTOMATIC", "rows_per_page": 10}
     instance = get_source(dict(recipe), source_id="s", runner_id="r")
     try:
-        with caplog.at_level("WARNING"):
-            assert len(collect(instance)) == 10
+        selection = collect_sampled(instance)
+        assert len(selection.selected) == 10
+        assert len(selection.skipped) == 15
         cursor = instance.current_sampling_cursor()
     finally:
         instance.cleanup()
-    assert cursor == {**stored, "assets": 10}
-    assert any("window of 10 asset(s)" in r.getMessage() for r in caplog.records)
+    assert cursor is not None
+    assert cursor["no_data"] == stored["no_data"]
+    assert cursor["seed_applied"] is True
+    assert cursor["assets:unranked"] == 10
 
 
 def test_no_window_warning_when_the_notebook_fits() -> None:
@@ -427,10 +446,14 @@ def test_no_window_warning_when_the_notebook_fits() -> None:
     recipe["sampling"] = {"strategy": "AUTOMATIC", "rows_per_page": 10}
     instance = get_source(dict(recipe), source_id="s", runner_id="r")
     try:
-        collect(instance)
+        selection = collect_sampled(instance)
+        assert len(selection.selected) == 5
+        assert selection.skipped == []
     finally:
         instance.cleanup()
-    assert instance.current_sampling_cursor() == {"assets": 0}
+    cursor = instance.current_sampling_cursor()
+    assert cursor is not None
+    assert cursor["assets:unranked"] == 0
 
 
 def test_a_notebook_asserts_the_complete_tag_set_of_what_it_yielded(source) -> None:
@@ -547,7 +570,9 @@ def test_random_strategy_samples_the_whole_stream_not_its_head(source) -> None:
     recipe = build_recipe(counting_notebook(200))
     recipe["sampling"] = {"strategy": "RANDOM", "rows_per_page": 10}
 
-    names = {tuple(asset.name for asset in collect(source(recipe))) for _ in range(3)}
+    names = {
+        tuple(asset.name for asset in collect_sampled(source(recipe)).selected) for _ in range(3)
+    }
     assert all(len(sample) == 10 for sample in names)
 
     drawn = {name for sample in names for name in sample}
@@ -562,10 +587,12 @@ def test_random_strategy_reads_beyond_the_window(source) -> None:
             "sampling": {"strategy": "RANDOM", "rows_per_page": 10},
         }
     )
-    collect(instance)
-    # `seen` proves the stream was drained, which is what makes the draw fair.
+    selection = collect_sampled(instance)
+    # Phase 1 discovers all 50; Phase 1.5 selects 10 and marks 40 SKIPPED.
     assert instance.get_stats()["seen"] == 50
-    assert instance.get_stats()["produced"] == 10
+    assert instance.get_stats()["produced"] == 50
+    assert len(selection.selected) == 10
+    assert len(selection.skipped) == 40
 
 
 def test_latest_strategy_preserves_the_notebook_order(source) -> None:
@@ -573,8 +600,10 @@ def test_latest_strategy_preserves_the_notebook_order(source) -> None:
     # notebook yields first -- documented in the scaffold, asserted here.
     recipe = build_recipe(counting_notebook(25))
     recipe["sampling"] = {"strategy": "LATEST", "rows_per_page": 10}
-    names = [asset.name for asset in collect(source(recipe))]
+    selection = collect_sampled(source(recipe))
+    names = [asset.name for asset in selection.selected]
     assert names == [f"Record {index}" for index in range(1, 11)]
+    assert len(selection.skipped) == 15
 
 
 def test_notebook_can_read_the_run_strategy_and_limit(source) -> None:
@@ -1105,35 +1134,38 @@ def _sampled(source, strategy: str, page: int = 10):
     recipe = build_recipe(IGNORES_CTX)
     recipe["sampling"] = {"strategy": strategy, "rows_per_page": page}
     instance = source(recipe)
-    return [asset.name for asset in collect(instance)], instance
+    selection = collect_sampled(instance)
+    return [asset.name for asset in selection.selected], selection, instance
 
 
 def test_all_ingests_everything_without_cooperation(source) -> None:
-    names, _ = _sampled(source, "ALL")
+    names, selection, _ = _sampled(source, "ALL")
     assert len(names) == 50
+    assert selection.skipped == []
 
 
 def test_latest_is_bounded_without_cooperation(source) -> None:
-    names, instance = _sampled(source, "LATEST")
+    names, selection, instance = _sampled(source, "LATEST")
     assert len(names) == 10
-    # And the notebook is stopped early rather than drained.
-    assert instance.get_stats()["seen"] == 10
+    assert len(selection.skipped) == 40
+    # Phase 1 discovers all 50 so every asset is catalogued immediately.
+    assert instance.get_stats()["seen"] == 50
 
 
 def test_random_is_bounded_and_actually_random_without_cooperation(source) -> None:
-    names, instance = _sampled(source, "RANDOM")
+    names, selection, instance = _sampled(source, "RANDOM")
     assert len(names) == 10
-    # Drained, which is what makes the draw uniform.
+    assert len(selection.skipped) == 40
+    # Drained, which is what makes the draw uniform and catalog complete.
     assert instance.get_stats()["seen"] == 50
 
 
 def test_automatic_pages_without_cooperation(monkeypatch) -> None:
-
     recipe = build_recipe(IGNORES_CTX)
     recipe["sampling"] = {"strategy": "AUTOMATIC", "rows_per_page": 10}
 
     cursor: dict | None = None
-    seen_first: list[str] = []
+    covered: list[set[str]] = []
     for _ in range(3):
         if cursor is not None:
             monkeypatch.setenv(
@@ -1142,14 +1174,17 @@ def test_automatic_pages_without_cooperation(monkeypatch) -> None:
             )
         instance = get_source(dict(recipe), source_id="s", runner_id="r")
         try:
-            names = [asset.name for asset in collect(instance)]
+            selection = collect_sampled(instance)
+            names = {asset.name for asset in selection.selected}
+            assert len(names) == 10
+            assert len(selection.skipped) == 40
             cursor = instance.current_sampling_cursor()
         finally:
             instance.cleanup()
-        seen_first.append(names[0])
+        covered.append(names)
 
     # Each run covers new ground, with no help from the notebook.
-    assert seen_first == ["Record 1", "Record 11", "Record 21"]
+    assert len(set().union(*covered)) == 30
 
 
 def test_a_notebook_can_take_over_paging_from_the_runtime(monkeypatch) -> None:
@@ -1178,13 +1213,15 @@ def extract():
     )
     instance = get_source(dict(recipe), source_id="s", runner_id="r")
     try:
-        names = [asset.name for asset in collect(instance)]
+        selection = collect_sampled(instance)
+        names = [asset.name for asset in selection.selected]
         stats = instance.get_stats()
     finally:
         instance.cleanup()
 
     assert names[0] == "Record 21"
     assert len(names) == 10
+    assert selection.skipped == []
     # The notebook produced exactly what was wanted: nothing was generated and
     # thrown away, and the runtime did not skip on top of it.
     assert stats["seen"] == 10

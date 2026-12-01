@@ -16,7 +16,6 @@ from __future__ import annotations
 import base64
 import itertools
 import json
-import random
 import re
 import signal
 import sys
@@ -256,18 +255,21 @@ class NotebookRuntime:
     def extract(
         self,
         *,
-        skip: int,
-        limit: int | None,
+        skip: int = 0,
+        limit: int | None = None,
         sampling: str = "window",
         offset: int = 0,
     ) -> dict[str, Any]:
-        """Stream assets, honouring the run's sampling window.
+        """Stream assets from the notebook's ``extract()`` generator.
 
-        Applied here rather than in the parent so a bounded run stops pulling
-        from the source instead of fetching everything and discarding most of it.
+        Phase 1 discovery now ingests all assets a simple notebook yields, and
+        Phase 1.5 (``AssetSampler``) applies the configured sampling strategy
+        centrally — marking unsampled assets ``SKIPPED``. Notebooks that read
+        ``ctx.offset``, ``ctx.limit``, ``ctx.cohort()``, ``ctx.newest_first()``,
+        ``ctx.set_cursor()`` or ``ctx.set_partial_coverage()`` are flagged
+        ``selfSampled=True`` so Phase 1.5 never double-samples them.
         """
-        # The window belongs to this run, not to the process, so it is set here
-        # rather than at construction.
+        _ = sampling
         self.context.set_offset(offset)
         if not callable(self.globals.get("extract")):
             # An augmentation-only notebook: it owns no assets.
@@ -276,12 +278,12 @@ class NotebookRuntime:
                 "seen": 0,
                 "aborted": False,
                 "cursor": self.context.next_cursor,
+                "offsetHandledByNotebook": False,
+                "selfSampled": False,
                 "partialCoverage": False,
                 "partialCoverageReason": "",
                 "cohortStats": self.context.cohort_stats,
             }
-        if sampling == "reservoir" and limit:
-            return self._extract_reservoir(limit)
         return self._extract_window(skip=skip, limit=limit)
 
     def _extract_window(self, *, skip: int, limit: int | None) -> dict[str, Any]:
@@ -291,9 +293,6 @@ class NotebookRuntime:
             if _aborted():
                 break
             seen += 1
-            # Checked per item rather than once up front: `extract()` is a
-            # generator, so ctx.offset is not read until its body starts
-            # running -- which happens on the way to the first yield.
             if self.context.offset_consumed:
                 skip = 0
             if seen <= skip:
@@ -309,46 +308,7 @@ class NotebookRuntime:
             "aborted": _aborted(),
             "cursor": self.context.next_cursor,
             "offsetHandledByNotebook": self.context.offset_consumed,
-            "partialCoverage": self.context.partial_coverage,
-            "partialCoverageReason": self.context.partial_coverage_reason,
-            "cohortStats": self.context.cohort_stats,
-        }
-
-    def _extract_reservoir(self, size: int) -> dict[str, Any]:
-        """A uniform random sample of the stream, in one pass.
-
-        Taking the first N and calling it random would sample whatever the
-        notebook happens to yield first, which is the opposite of what RANDOM
-        asks for -- and would silently keep re-scanning the same head of the
-        source every run.
-
-        The cost is that the notebook is drained: to sample uniformly you have
-        to see everything. A notebook that can sample at the source should read
-        ``ctx.strategy`` and do it there, and yield only what it means to.
-        """
-        reservoir: list[dict[str, Any]] = []
-        seen = 0
-        for asset in iter_assets(self._require("extract")()):
-            if _aborted():
-                break
-            seen += 1
-            payload = _asset_to_dict(asset)
-            if len(reservoir) < size:
-                reservoir.append(payload)
-                continue
-            # Each item seen so far has an equal chance of being in the sample.
-            index = random.randrange(seen)
-            if index < size:
-                reservoir[index] = payload
-
-        for payload in reservoir:
-            _emit({"type": ITEM, "data": payload})
-
-        return {
-            "produced": len(reservoir),
-            "seen": seen,
-            "aborted": _aborted(),
-            "cursor": self.context.next_cursor,
+            "selfSampled": self.context.self_sampled,
             "partialCoverage": self.context.partial_coverage,
             "partialCoverageReason": self.context.partial_coverage_reason,
             "cohortStats": self.context.cohort_stats,

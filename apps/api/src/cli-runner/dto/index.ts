@@ -573,9 +573,9 @@ export class RunnerAssetStatusUpdateItem {
   @IsString()
   assetHash: string;
 
-  @ApiProperty({ enum: ['PROCESSING', 'PROCESSED', 'ERROR'] })
+  @ApiProperty({ enum: ['PROCESSING', 'PROCESSED', 'SKIPPED', 'ERROR'] })
   @IsEnum(RunnerAssetStatus)
-  status: 'PROCESSING' | 'PROCESSED' | 'ERROR';
+  status: 'PROCESSING' | 'PROCESSED' | 'SKIPPED' | 'ERROR';
 
   @ApiProperty({ required: false })
   @IsOptional()
@@ -664,6 +664,9 @@ export class RunnerAssetProgressDto {
 
   @ApiProperty()
   processed: number;
+
+  @ApiProperty()
+  skipped: number;
 
   @ApiProperty()
   error: number;

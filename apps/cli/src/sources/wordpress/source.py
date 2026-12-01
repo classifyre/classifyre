@@ -27,6 +27,7 @@ HTML_TAG_RE = re.compile("<.*?>")
 
 class WordPressSource(BaseSource):
     source_type = "wordpress"
+    ASSET_SAMPLING_MODE = "source"
 
     def __init__(
         self,

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import logging
-import random
 from collections.abc import AsyncGenerator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -21,7 +20,6 @@ from ...models.generated_input import (
     PowerBIRequiredAccessToken,
     PowerBIRequiredServicePrincipal,
     SamplingConfig,
-    SamplingStrategy,
 )
 from ...models.generated_single_asset_scan_results import (
     AssetType as OutputAssetType,
@@ -56,6 +54,7 @@ class PowerBIAssetRef:
 
 class PowerBISource(BaseSource):
     source_type = "powerbi"
+    ASSET_SAMPLING_MODE = "platform"
 
     API_SCOPE = "https://analysis.windows.net/powerbi/api/.default"
     DEFAULT_AUTHORITY_URL = "https://login.microsoftonline.com"
@@ -375,10 +374,17 @@ class PowerBISource(BaseSource):
         metadata: dict[str, Any],
         linked_raw_ids: list[str] | None = None,
     ) -> PowerBIAssetRef:
-        created_at = self._parse_datetime(metadata.get("createdDateTime")) or datetime.now(UTC)
+        nested = metadata.get(kind) if isinstance(metadata.get(kind), dict) else {}
+        created_at = (
+            self._parse_datetime(metadata.get("createdDateTime"))
+            or self._parse_datetime(nested.get("createdDateTime"))
+            or datetime.now(UTC)
+        )
         updated_at = (
             self._parse_datetime(metadata.get("modifiedDateTime"))
+            or self._parse_datetime(nested.get("modifiedDateTime"))
             or self._parse_datetime(metadata.get("lastUpdate"))
+            or self._parse_datetime(nested.get("lastUpdate"))
             or created_at
         )
 
@@ -572,51 +578,50 @@ class PowerBISource(BaseSource):
                 return parsed
         return None
 
-    def _sample_refs(self, refs: list[PowerBIAssetRef]) -> list[PowerBIAssetRef]:
-        sampling = self._sampling()
-        if sampling.strategy == SamplingStrategy.ALL:
-            return refs
+    def asset_sampling_cursor_key(self) -> str:
+        return "refs"
 
-        if sampling.strategy == SamplingStrategy.AUTOMATIC:
-            # Recently changed items first, then the backfill. An item the API
-            # gives no timestamp for has no place on that axis and is paged
-            # round and round instead (see automatic_window).
-            order_field = sampling.order_by_column or "modifiedDateTime"
-            return self.automatic_window(
-                refs,
-                key="refs",
-                order=lambda ref: (
-                    time_rank(self._sampling_sort_datetime(ref, order_field)),
-                    ref.raw_id,
-                ),
-            )
+    def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
+        ref = self._asset_lookup.get(str(asset.hash))
+        if ref is None:
+            return super().asset_sampling_rank(asset)
+        order_field = self._sampling().order_by_column or "modifiedDateTime"
+        return (time_rank(self._sampling_sort_datetime(ref, order_field)), ref.raw_id)
 
-        if sampling.strategy == SamplingStrategy.RANDOM:
-            limit = int(sampling.rows_per_page or 100)
-            if limit >= len(refs):
-                return refs
-            generator = random.Random(0)
-            sampled_indexes = sorted(generator.sample(range(len(refs)), k=limit))
-            return [refs[index] for index in sampled_indexes]
+    def asset_sampling_fallback_to_random(self) -> bool:
+        return self._sampling().fallback_to_random is not False
 
-        order_field = sampling.order_by_column or "modifiedDateTime"
-        values = [self._sampling_sort_datetime(ref, order_field) for ref in refs]
-        has_order_values = any(value is not None for value in values)
+    def finalize_asset_sampling(
+        self,
+        *,
+        selected: list[SingleAssetScanResults],
+        skipped: list[SingleAssetScanResults],
+    ) -> None:
+        _ = (selected, skipped)
+        if not self._aborted:
+            self.declare_listing_complete()
 
-        if not has_order_values and sampling.fallback_to_random is not False:
-            generator = random.Random(0)
-            limit = int(sampling.rows_per_page or 100)
-            sampled_indexes = sorted(generator.sample(range(len(refs)), k=limit))
-            return [refs[index] for index in sampled_indexes]
-
-        scored: list[tuple[bool, datetime, PowerBIAssetRef]] = []
-        for ref, parsed in zip(refs, values, strict=False):
-            effective = parsed or ref.updated_at
-            scored.append((parsed is not None, effective, ref))
-
-        scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
-        limit = int(sampling.rows_per_page or 100)
-        return [item[2] for item in scored[:limit]]
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Resolve upstream datasource URNs only for selected datasets."""
+        for asset in selected:
+            if self._aborted:
+                break
+            asset_hash = str(asset.hash)
+            ref = self._asset_lookup.get(asset_hash)
+            if ref is None or ref.kind != "dataset":
+                continue
+            for urn in self._dataset_upstream_urns(ref.workspace_id, ref.asset_id):
+                self.add_edge(
+                    flow(
+                        upstream=Ref.urn(urn),
+                        downstream=Ref.asset(asset_hash),
+                        type=FlowType.VIEW,
+                        method=Method.SYSTEM_CATALOG,
+                    )
+                )
+        return []
 
     def _asset_from_ref(
         self,
@@ -767,23 +772,11 @@ class PowerBISource(BaseSource):
                         )
                     )
 
-            if ref.kind != "dataset":
-                continue
-            for urn in self._dataset_upstream_urns(ref.workspace_id, ref.asset_id):
-                self.add_edge(
-                    flow(
-                        upstream=Ref.urn(urn),
-                        downstream=Ref.asset(child_hash),
-                        type=FlowType.VIEW,
-                        method=Method.SYSTEM_CATALOG,
-                    )
-                )
-
     async def extract_raw(self) -> AsyncGenerator[list[SingleAssetScanResults], None]:
         if self._aborted:
             return
 
-        refs = self._sample_refs(self._discover_assets())
+        refs = self._discover_assets()
         hash_by_raw = {ref.raw_id: self.generate_hash_id(ref.raw_id) for ref in refs}
         self._emit_relationships(refs, hash_by_raw)
 

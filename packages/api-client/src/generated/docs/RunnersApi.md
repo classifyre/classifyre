@@ -1636,7 +1636,7 @@ async function example() {
     runnerId: runnerId_example,
     // string (optional)
     search: search_example,
-    // Array<'PENDING' | 'PROCESSING' | 'PROCESSED' | 'ERROR'> (optional)
+    // Array<'PENDING' | 'PROCESSING' | 'PROCESSED' | 'SKIPPED' | 'ERROR'> (optional)
     status: ...,
   } satisfies SearchRunnersControllerExportRunnerAssetsRequest;
 
@@ -1659,7 +1659,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **runnerId** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **search** | `string` |  | [Optional] [Defaults to `undefined`] |
-| **status** | `PENDING`, `PROCESSING`, `PROCESSED`, `ERROR` |  | [Optional] [Enum: PENDING, PROCESSING, PROCESSED, ERROR] |
+| **status** | `PENDING`, `PROCESSING`, `PROCESSED`, `SKIPPED`, `ERROR` |  | [Optional] [Enum: PENDING, PROCESSING, PROCESSED, SKIPPED, ERROR] |
 
 ### Return type
 

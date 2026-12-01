@@ -227,13 +227,13 @@ async def test_discovery_phase_downloads_nothing(source_name, monkeypatch):
 
 @pytest.mark.parametrize("source_name", sorted(SOURCE_FACTORIES))
 @pytest.mark.asyncio
-async def test_discovery_reads_containers_but_not_ordinary_objects(source_name, monkeypatch):
-    """Containers are the sole exception to the metadata-only discovery pass.
+async def test_discovery_downloads_nothing_and_expand_selected_reads_containers(
+    source_name, monkeypatch
+):
+    """Phase 1 discovery downloads nothing — not even containers.
 
-    A container's child assets can only be enumerated by reading it, and discovery
-    is the only phase where new assets may appear — so skipping it there means the
-    embedded files and archive members never become assets at all. Everything else
-    must still cost nothing.
+    Container expansion runs in Phase 1.6 (``expand_selected_assets``) only for
+    selected parents, and container bytes are still never pinned in ``_bytes_cache``.
     """
     source, refs = SOURCE_FACTORIES[source_name](3)
     archive_ref = _archive_ref(source, refs[0])
@@ -247,9 +247,11 @@ async def test_discovery_reads_containers_but_not_ordinary_objects(source_name, 
     monkeypatch.setattr(source, "_download_object", _download)
 
     stubs = await _discover(source)
+    assert downloads == []
 
+    children = await source.expand_selected_assets(stubs)
     assert downloads == [archive_ref.key]
-    assert any(stub.name.endswith("#inside/member.txt") for stub in stubs)
+    assert any(child.name.endswith("#inside/member.txt") for child in children)
     # The container's bytes are not pinned for the rest of the scan.
     parent = next(stub for stub in stubs if stub.name.endswith("bundle.zip"))
     assert parent.hash not in source._bytes_cache

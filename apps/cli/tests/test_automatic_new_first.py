@@ -47,6 +47,10 @@ def _folder_run(
     monkeypatch: pytest.MonkeyPatch, folder: Path, cursor: dict[str, Any] | None
 ) -> tuple[list[str], dict[str, Any] | None]:
     """One AUTOMATIC scan of the folder: the files it picked and the cursor it leaves."""
+    import asyncio
+
+    from src.pipeline.asset_sampler import select_assets_for_processing
+
     _use_cursor(monkeypatch, cursor)
     source = LocalFolderSource(
         {
@@ -59,7 +63,14 @@ def _folder_run(
         source_id="s",
         runner_id="r",
     )
-    window = [ref.key for ref in source._apply_sampling(source._list_objects())]
+    source.set_discovery_only(True)
+
+    async def _discover() -> list[Any]:
+        return [asset async for batch in source.extract_raw() for asset in batch]
+
+    discovered = asyncio.run(_discover())
+    selection = select_assets_for_processing(source, discovered)
+    window = [asset.name for asset in selection.selected]
     next_cursor = source.current_sampling_cursor()
     return window, next_cursor if next_cursor is not None else cursor
 
