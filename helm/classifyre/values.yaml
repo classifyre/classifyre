@@ -511,7 +511,7 @@ api:
       # -- How much a query may spill to the pod's disk before it is stopped.
       maxSpill: 10GiB
       # -- Source types that SQL queries may read although they have not been
-      # tested on a real account yet (`SNOWFLAKE`, `BIGQUERY`). Off by default: a query can
+      # tested on a real account yet (`SNOWFLAKE`, `BIGQUERY`, `REDSHIFT`). Off by default: a query can
       # cost money there. Check your own with development/warehouse-smoke
       # first. Exact names; scans do not need this.
       previewSources: []

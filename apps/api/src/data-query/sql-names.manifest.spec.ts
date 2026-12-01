@@ -70,6 +70,7 @@ describe('x-query declaration', () => {
         'NEO4J',
         'ODBC',
         'POSTGRESQL',
+        'REDSHIFT',
         'S3_COMPATIBLE_STORAGE',
         'SALESFORCE',
         'SNOWFLAKE',

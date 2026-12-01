@@ -146,6 +146,14 @@ def test_times_with_a_zone_are_sent_only_where_the_dialect_says_so() -> None:
     assert where(Predicate("tz", ">", at), dialect=zoned).sql == '"tz" >= ?'
 
 
+def test_a_dialect_may_allow_only_some_text() -> None:
+    # For a source whose values are part of the statement.
+    picky = Dialect(text_types=frozenset({"nvarchar"}), text_allowed=str.isalnum)
+    assert where(Predicate("region", "=", "EU"), dialect=picky).sql == '"region" = ?'
+    assert where(Predicate("region", "=", "E'U"), dialect=picky).sql is None
+    assert where(Predicate("region", "in", ("EU", "E'U")), dialect=picky).sql is None
+
+
 def test_a_long_or_empty_list_stays_local() -> None:
     assert where(Predicate("n", "in", tuple(range(MAX_IN_VALUES)))).sql is not None
     assert where(Predicate("n", "in", tuple(range(MAX_IN_VALUES + 1)))).sql is None

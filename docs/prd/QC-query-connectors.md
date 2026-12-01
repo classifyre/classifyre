@@ -97,7 +97,7 @@ The source types come from `packages/schemas/src/schemas/all_input_sources.json`
 | SNOWFLAKE | table | connector | The scan's client, `fetch_arrow_batches()` (§11, QC5). Not the community extension: it needs a separate ADBC driver, and its README lists projection as not implemented | **Built, preview: off until tested on a real account** |
 | ELASTICSEARCH, OPENSEARCH | index | connector | `SearchEngineSourceMixin` client, point-in-time + `search_after`, query DSL pushdown | Later (QC5) |
 | ORACLE | table | connector | the source's `oracledb` client (`fetch_df_all` / Arrow) | Later |
-| REDSHIFT | table | native? | `postgres` scanner speaks the protocol; try in QC0, else connector | Candidate |
+| REDSHIFT | table | connector | The scan's client and a server-side cursor (§11, QC5) | **Built, preview: off until tested on a real cluster** |
 | TRINO, ATHENA, DREMIO, HIVE | table | connector | Trino/Athena clients; Dremio Arrow Flight (`pyarrow.flight`); Hive tables usually read as bucket files | Later |
 | HUGGING_FACE | table files | native | `httpfs` `hf://` Parquet | Candidate |
 | KAFKA | topic | — | Unbounded streams; a bounded "last N messages" read could be a connector | Out for now |
@@ -700,4 +700,16 @@ Work test-first (the repository's `tdd` skill). Each task is one commit; each ph
 - **Tests.** 23 safety rules were broken on purpose, one at a time; two were missed at first, and a test was added for each. 244 tests pass on Linux with both clients installed, the worker's isolation tests among them.
 - **Size so far** (amd64, unpacked): extensions 120 MB, Snowflake 44 MB, BigQuery 22 MB: 186 MB of 300 MB. Measured in the dev image, not the production one.
 - **To check on a real project:** that a condition sent as `CAST(@p AS …)` still skips partitions (it decides the cost), the limit, views, each type, the least rights needed, policies on rows and columns, cancelling, what is billed against what is reported, and the query history for masked values.
+
+### QC5, Redshift, 2026-12-01
+
+**Not tested on a real cluster.** Besides the tests, 17 checks ran the production connector and the real client (`redshift-connector` 2.2.0, in the dev image) on PostgreSQL 16, through a proxy that only drops the start-up settings PostgreSQL does not know. `svv_all_columns` was a view made for the test. This covers the protocol, the cursor, the timeouts and the SQL we write, **not Redshift's own SQL**: its literals, `svv_all_columns`, `SUPER`, cursor limits and IAM sign-in.
+
+- **A server-side cursor** in `BEGIN READ ONLY`: the client always asks for every row at once, and its `fetchmany` only hands out rows already in memory. A write in that transaction was refused (`25006`).
+- **The scan's connection timeout (30 s) is the client's socket timeout**, so any statement that takes longer to answer fails. A query passes its own time instead (a 4 s statement outlived a 2 s setting). `_connect` takes overrides, as Snowflake's does; scans connect as before.
+- **The client cannot cancel**, so `statement_timeout` does. A read blocked by a lock ended at 3.0 s of 3 s, and no connection was left on the server.
+- **Values are in the statement.** It is not known whether Redshift takes bound values in `DECLARE` (PostgreSQL 16 does), nor whether a backslash escapes in its literals. So nothing is escaped: numbers, dates and times are written from their types, and text is sent only when each character is on a short list, with no quote (or letter that looks like one), backslash, `%`, `$` or `;`. Other text is compared locally. The server's log had 16 of our `DECLARE`s, and none held the attack text or a masked value.
+- **Speed is not known.** 1,000 rows for each `FETCH` is the most a single-node cluster allows, and each needs at least one round trip. Through the proxy, 100,000 rows took 1.6 s or 5.9 s depending only on TCP settings (about 63,000 or 17,000 rows/s); 10,000 rows at a time reached about 88,000. Trying a larger page first is no way out: the error ends the transaction, and the query would run, and could be charged, twice.
+- **Size so far** (amd64, unpacked, dev image): extensions 120 MB, Snowflake 44, BigQuery 22, Redshift 11: 197 MB of 300 MB.
+- **To check on a real cluster:** both kinds of sign-in, Serverless and provisioned, rows per second and the best page size, the cursor limits, external tables, each type, the text conditions, `statement_timeout`, row and column policies, and `stl_query`/`sys_query_history` for masked values.
 

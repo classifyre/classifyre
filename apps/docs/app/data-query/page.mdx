@@ -127,6 +127,20 @@ An operator turns them on with `api.cliJobs.query.previewSources: [BIGQUERY]`, o
 - **The service account** needs to read the data and to run query jobs in the billing project (BigQuery Data Viewer and BigQuery Job User). Views can be read too.
 - **Types:** `NUMERIC` keeps every digit, and times have six decimal places. `BIGNUMERIC` and `TIME` read as text, `GEOGRAPHY` as WKT, and `JSON`, records and lists as JSON text. Conditions on these are applied here.
 
+### Redshift (preview)
+
+<Callout type="warning">
+SQL queries on Redshift are a **preview, and off by default**. They are tested with Amazon's client on a PostgreSQL server, which shares Redshift's protocol but not its SQL, and **not yet on a real Redshift cluster**. Try them with test data first. Scans are not affected.
+</Callout>
+
+An operator turns them on with `api.cliJobs.query.previewSources: [REDSHIFT]`, or `CLASSIFYRE_QUERY_PREVIEW_SOURCES=REDSHIFT` for the API. They work like [SQL Server](#sql-server) above, with the scan's sign-in (a password or IAM), on Serverless workgroups and provisioned clusters. What is different:
+
+- **Use a user that can only read.** Each read runs in a read-only transaction. Redshift's own rights and policies for the user apply first.
+- **There is no limit on bytes per query in Redshift.** Set usage limits (Serverless) or workload management rules. Redshift stops each statement when the query's time is up. A `LIMIT` ends reading early but may not lower the cost, because Redshift may already have worked out the whole result.
+- **Large reads are slow.** Rows come 1,000 at a time, the most a single-node cluster allows, and every 1,000 rows take at least one round trip to Redshift. Totals and joins run here, so they read every matching row (at most 1,000,000). Redshift also limits how large a result can be read this way, depending on the cluster.
+- **Conditions on text are sent only when the text is simple**: letters, digits, spaces and `_ . , : @ + - # & ( )`. Any other text, such as `O'Brien`, is compared here, so that condition does not make the read smaller.
+- **Types:** `NUMERIC` keeps every digit, and times have six decimal places. `SUPER` reads as JSON text, and `TIME` and other types as Redshift writes them. Conditions on these are applied here.
+
 ### Live sources
 
 Meilisearch, Neo4j, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio have no files or SQL engine for DuckDB to read, so a query reads them through their own API while it runs, with the source's own credentials, and always sees them as they are now.
@@ -152,7 +166,7 @@ How to write the two functions: [SQL over the source](/sources/custom-connectors
 
 ### Sources that cannot be queried
 
-DuckDB has no built-in connector for Redshift, Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch or Kafka, so their tables are listed with the reason. Oracle and any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
+DuckDB has no built-in connector for Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch or Kafka, so their tables are listed with the reason. Oracle and any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
 
 A MySQL source set to verify the server's certificate (**SSL mode** *Verify CA* or *Verify identity*) is queried the same way it is scanned: the query checks the server's certificate against the CA you stored on the source (or the system's trusted roots when there is none), and fails to connect if it does not match.
 

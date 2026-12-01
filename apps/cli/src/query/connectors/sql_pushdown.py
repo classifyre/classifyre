@@ -55,6 +55,9 @@ class Dialect:
     placeholder: Callable[[int, Any], str] = _question_mark
     #: Recorded type names (lower case, no length) that compare as text.
     text_types: frozenset[str] = frozenset()
+    #: Which text may be sent. For a source that takes no bound values, whose
+    #: statement holds them: only text that cannot end a literal.
+    text_allowed: Callable[[str], bool] | None = None
     #: Oracle stores ``''`` as NULL: ``= ''`` finds nothing there.
     empty_text_is_null: bool = False
     #: Times with a zone compare as the moment they name.
@@ -164,6 +167,7 @@ def _sendable_text(value: Any, dialect: Dialect) -> bool:
         isinstance(value, str)
         and len(value) <= MAX_TEXT_LENGTH
         and "\x00" not in value
+        and (dialect.text_allowed is None or dialect.text_allowed(value))
         and not (dialect.empty_text_is_null and value == "")
     )
 

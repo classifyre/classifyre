@@ -81,7 +81,8 @@ class RedshiftSource(BaseTabularSource):
 
     # ── Connection ───────────────────────────────────────────────────────
 
-    def _connect(self, database: str | None = None) -> Any:
+    def _connect(self, database: str | None = None, **overrides: Any) -> Any:
+        """``overrides`` (a SQL query's timeout) win over the source's own."""
         connector = require_module(
             module_name="redshift_connector", source_name="Amazon Redshift", uv_groups=["redshift"]
         )
@@ -110,7 +111,7 @@ class RedshiftSource(BaseTabularSource):
                 kwargs["secret_access_key"] = masked.aws_secret_access_key
                 if masked.aws_session_token:
                     kwargs["session_token"] = masked.aws_session_token
-        conn = connector.connect(**kwargs)
+        conn = connector.connect(**{**kwargs, **overrides})
         conn.autocommit = True
         return conn
 
