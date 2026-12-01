@@ -24,6 +24,6 @@ for type in login admin account; do
 done
 
 find "$dst" -type f \( -name '*.css' -o -name 'theme.properties' \) -print0 \
-  | xargs -0 sed -i -E "s/\.(css|svg|png|woff2|ico)([\"')]|[ \t]|$)/.\1?v=${hash}\2/g"
+  | xargs -0 sed -i -E "s/\.(css|js|svg|png|woff2|ico)([\"')]|[ \t]|$)/.\1?v=${hash}\2/g"
 
 echo "theme installed in $dst (version $hash)"
