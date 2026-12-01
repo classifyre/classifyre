@@ -5,6 +5,24 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.13] - 2026-12-01
+
+### Added
+
+- You can now stay signed in for up to 7 weeks (14 days idle) with **Remember me** enabled and pre-checked on sign-in, while access tokens stay 5 minutes and refresh tokens rotate on every use so replayed tokens end the session. Operators can tune these lifetimes via Helm (`iam.session.*`) or manage them directly in the Keycloak admin console (`iam.session.managed: false`).
+- After a SQL query, hovering over its live tables now also shows how many bytes the source read and billed, when the source reports them.
+- AI agents that run SQL over MCP now see what reading each live table cost: requests, rows, the filters sent to the source, and the bytes read and billed when the source reports them.
+- You can now query Microsoft SQL Server sources with SQL, including over SQL connections and through AI agents, with the same masks and row filters as other sources. Queries check the server's certificate, which scans do not: if SQL Server's certificate is not trusted by the query workers, install one that is, or turn on **Trust server certificate** for the source.
+- You can try SQL queries on Snowflake, BigQuery and Redshift as a preview, with the same masks and row filters as other sources. The previews are off by default and have not been tested on real accounts yet: an operator turns each one on with `api.cliJobs.query.previewSources`, and should use test data and set a spending limit in the warehouse first. Each BigQuery query can be billed for at most 10 GiB unless an operator changes `bigqueryMaxBytesBilled`, and `snowflakeMaxEstimatedBytes` can refuse Snowflake reads that Snowflake estimates to be too large.
+
+### Changed
+
+- Scans of enumerable sources (object storage, local folders, BI tools, SaaS workspaces, and custom notebooks) now discover all top-level assets up front so every table and file is immediately available for Data Query and search, while configured sampling strategies control which assets are processed and mark unsampled assets as `Skipped` on the run. Newly discovered `Skipped` files and tables are queryable immediately by `data-reader` users before their first content scan; findings-driven column masks apply once an asset has been scanned (steward and explicit column policies still apply immediately).
+
+### Removed
+
+- The WordPress, Slack, Notion, Email (IMAP), YouTube and Reddit connectors are removed, and the "Web & UGC" and "Social Media" groups in the source catalog go with them. On upgrade, every source of these types is deleted together with its scans, assets and findings, and the matching case evidence. Export anything you need before upgrading.
+
 ## [0.9.12] - 2026-12-01
 
 ### Added

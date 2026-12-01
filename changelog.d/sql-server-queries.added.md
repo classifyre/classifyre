@@ -1,1 +1,0 @@
-You can now query Microsoft SQL Server sources with SQL, including over SQL connections and through AI agents, with the same masks and row filters as other sources. Queries check the server's certificate, which scans do not: if SQL Server's certificate is not trusted by the query workers, install one that is, or turn on **Trust server certificate** for the source.

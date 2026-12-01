@@ -1,1 +1,0 @@
-The WordPress, Slack, Notion, Email (IMAP), YouTube and Reddit connectors are removed, and the "Web & UGC" and "Social Media" groups in the source catalog go with them. On upgrade, every source of these types is deleted together with its scans, assets and findings, and the matching case evidence. Export anything you need before upgrading.
