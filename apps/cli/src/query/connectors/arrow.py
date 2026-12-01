@@ -650,7 +650,8 @@ def _leaf(node: _Node, values: Any, schema: Any) -> Predicate | None:
         if target.kind != "field" or target.name not in schema.names:
             return None
         column = values.column(inner.options)
-        if column.type.field("value_set").type.value_type != schema.field(target.name).type:
+        kind = column.type.field("value_set").type.value_type
+        if kind != schema.field(target.name).type or _is_nanoseconds(kind):
             return None
         items = tuple(column[0].as_py()["value_set"])
         if any(item is None for item in items):
@@ -666,5 +667,17 @@ def _value(name: str, column: Any, schema: Any) -> Any:
     """A literal's value, when it has its column's own type."""
     if name not in schema.names or column.type != schema.field(name).type:
         return _NOT_A_LITERAL
+    if _is_nanoseconds(column.type):
+        # Arrow refuses to lose any (ValueError). Its Python value would depend
+        # on pandas: with it, a datetime that still holds nanoseconds.
+        import pyarrow as pa
+
+        column = column.cast(pa.timestamp("us", tz=column.type.tz), safe=True)
     value = column[0].as_py()
     return _NOT_A_LITERAL if value is None else value
+
+
+def _is_nanoseconds(kind: Any) -> bool:
+    import pyarrow as pa
+
+    return bool(pa.types.is_timestamp(kind) and kind.unit == "ns")

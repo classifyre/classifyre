@@ -669,3 +669,21 @@ def test_a_time_python_cannot_hold_is_left_to_the_local_filter() -> None:
     found, complete = predicates_of((pc.field("ts") > literal) & (pc.field("n") == 1), schema)
     assert found == (Predicate("n", "=", 1),)
     assert complete is False
+
+
+def test_a_nanosecond_time_is_read_the_same_with_or_without_pandas() -> None:
+    # With pandas installed (as in the image) pyarrow hands out its Timestamp,
+    # a datetime that still holds nanoseconds, where it would otherwise fail.
+    import datetime as dt
+
+    import pyarrow.compute as pc
+
+    kind = pa.timestamp("ns")
+    schema = pa.schema([("ts", kind)])
+    found, complete = predicates_of(pc.field("ts") > pa.scalar(1_000_000_000, kind), schema)
+    assert complete is True
+    assert type(found[0].value) is dt.datetime
+    assert found[0].value == dt.datetime(1970, 1, 1, 0, 0, 1)
+    for nanoseconds in (1_000_000_000, 1_000_000_001):
+        listed = pc.field("ts").isin(pa.array([nanoseconds], kind))
+        assert predicates_of(listed, schema) == ((), False)

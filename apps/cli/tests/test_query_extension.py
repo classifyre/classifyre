@@ -28,6 +28,7 @@ from src.query.connectors.extension import (  # noqa: E402
 )
 from src.query.connectors.mssql import MSSQLConnector  # noqa: E402
 from src.query.connectors.sql_pushdown import Dialect  # noqa: E402
+from src.query.predicate import Predicate  # noqa: E402
 from src.query.runner import run_query  # noqa: E402
 from src.utils.duckdb_engine import quote_identifier, sql_literal  # noqa: E402
 
@@ -329,6 +330,87 @@ def test_sql_server_domain_sign_in_is_refused_not_tried_another_way() -> None:
 
 def test_sql_server_names_its_endpoint_never_its_login() -> None:
     assert MSSQLConnector(_Source()).label() == "mssql://sql.example.com:1433/"
+
+
+# ── times an extension reads as nanoseconds ────────────────────────────
+#
+# Nanoseconds end in 1677 and 2262. The mssql extension reads a datetime2(7)
+# outside them as NULL, without an error: 9999-12-31, the end date of every
+# current row of a temporal table, was lost (SQL Server 2022, 2026-12-01).
+
+
+def _with_nanoseconds(side: Any) -> TableLocation:
+    side._schemas[("Sales", "d]bo", "Ord'ers")] = pa.schema(
+        [("id", pa.int32()), ("to", pa.timestamp("ns")), ("na]me", pa.string())]
+    )
+    side._attached["Sales"] = "__side_0"
+    return TableLocation(
+        "connector",
+        database="Sales",
+        schema="d]bo",
+        table="Ord'ers",
+        columns=(("id", "int"), ("to", "datetime2"), ("na]me", "nvarchar")),
+    )
+
+
+def _scan_of(columns: tuple[str, ...] | None, *predicates: Predicate) -> ScanRequest:
+    return ScanRequest(columns, predicates, time.monotonic() + 60, ScanStats())
+
+
+def test_nanosecond_times_are_read_as_microseconds() -> None:
+    connector = MSSQLConnector(_Source())
+    location = _with_nanoseconds(connector)
+    # Also what lets DuckDB push a condition on them: it pushes none on
+    # nanoseconds, so every date filter read the whole table.
+    assert connector.schema(location).field("to").type == pa.timestamp("us")
+
+
+def test_only_a_read_of_such_a_column_leaves_the_read_only_attachment() -> None:
+    connector = MSSQLConnector(_Source())
+    location = _with_nanoseconds(connector)
+    sql = connector.select(location, _scan_of(("id", "na]me"), Predicate("id", "=", 5)))
+    assert sql == ('SELECT "id", "na]me" FROM "__side_0"."d]bo"."Ord\'ers" WHERE "id" = 5')
+
+
+def test_sql_server_converts_such_a_column_itself() -> None:
+    connector = MSSQLConnector(_Source())
+    sql = connector.select(_with_nanoseconds(connector), _scan_of(("id", "to")))
+    assert sql == (
+        "SELECT * FROM mssql_scan('__side_0', "
+        "'SELECT [id], CAST([to] AS datetime2(6)) AS [to] FROM [d]]bo].[Ord''ers]')"
+    )
+
+
+def test_values_are_bound_never_written_into_that_statement() -> None:
+    # mssql_scan runs a second statement, READ_ONLY or not.
+    import datetime as dt
+
+    evil = "x'; UPDATE dbo.t SET a = 1 --"
+    connector = MSSQLConnector(_Source())
+    request = _scan_of(
+        None, Predicate("na]me", "=", evil), Predicate("to", ">=", dt.datetime(9000, 1, 1))
+    )
+    sql = connector.select(_with_nanoseconds(connector), request)
+    statement = (
+        duckdb.connect()
+        .execute("SELECT " + sql.partition("mssql_scan_params('__side_0', ")[2].partition(", {")[0])
+        .fetchone()[0]
+    )
+    assert statement == (
+        "SELECT [id], CAST([to] AS datetime2(6)) AS [to], [na]]me] FROM [d]]bo].[Ord'ers] "
+        "WHERE [na]]me] = @p0 AND [to] >= @p1"
+    )
+    params = duckdb.connect().execute("SELECT {" + sql.rpartition("{")[2].rstrip(")")).fetchone()[0]
+    assert params == {"p0": evil, "p1": dt.datetime(8999, 12, 31, 23, 59, 59)}
+    assert len(request.stats.pushed) == 2
+
+
+def test_a_connector_that_cannot_convert_them_stops_instead_of_showing_null() -> None:
+    connector = FileExtension(_Source())
+    location = _with_nanoseconds(connector)
+    with pytest.raises(ConnectorError, match="to"):
+        connector.select(location, _scan_of(("to",)))
+    assert connector.select(location, _scan_of(("id",))).startswith('SELECT "id"')
 
 
 # ── limits and errors ──────────────────────────────────────────────────

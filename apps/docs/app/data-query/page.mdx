@@ -30,6 +30,7 @@ SQL runs on DuckDB. A source is queryable when DuckDB has a built-in way to reac
 | --- | --- |
 | PostgreSQL, MySQL | Every scanned table and view |
 | Databricks | Every scanned Unity Catalog table stored as Delta (not views) — see [Databricks](#databricks) |
+| Microsoft SQL Server | Every scanned table and view, read live — see [SQL Server](#sql-server) |
 | ODBC | Every scanned table and view of any database that has an ODBC driver — see [ODBC](#odbc) |
 | Iceberg REST catalogs, DuckLake | Every scanned table |
 | S3-compatible storage, Azure Blob, Google Cloud Storage, Local folder | Delta and Iceberg tables, and the [files](#files-in-a-bucket-or-folder) below |
@@ -82,6 +83,20 @@ An [ODBC source](/sources/odbc/) is queried with DuckDB's official `odbc_scanner
 
 An ODBC query is a plain `SELECT * FROM <table>` sent to the database; nothing a query filters, projects or aggregates is sent along. A `LIMIT` ends the read early, anything else reads the table once across the network. Query a large ODBC table with a `LIMIT`, or land it in a bucket first. Each read of a table opens its own connection to the database, and they close when the query ends.
 
+### SQL Server
+
+A [SQL Server source](/sources/mssql/) is read live while the query runs, with the login the scan uses. Only the columns a query needs are read, and conditions SQL Server can apply without losing a row are sent to it. Every row is checked again before you see it.
+
+- **Use a login that can only read** (`db_datareader`). Classifyre sends only `SELECT` statements it writes itself, but the login is what limits them. Your login's own permissions, masks and row rules in SQL Server apply first; Classifyre's masks and row filters apply on top, and never show more.
+- **Text is compared exactly.** Most SQL Server databases ignore case, so `region = 'EU'` finds `eu` there. In Classifyre it does not, in a query or in a row filter. `=` and `IN` on text are sent to SQL Server as a first pass; `<>`, `<`, `>` and `LIKE` on text are applied here.
+- **Conditions that are sent:** comparisons and `IN` lists (up to 500 values) on whole numbers, decimals and dates, and comparisons on times (a second wider on each side). Conditions on floating-point numbers, and `IS NULL`, are applied here. A condition on a masked or hidden column is never sent.
+- **Joins, grouping and totals run here**, so a total over a large table reads every matching row. One query reads at most 1,000,000 rows from a table (operators: `CLASSIFYRE_QUERY_CONNECTOR_MAX_ROWS`); more is refused, never answered on part of it. Add a condition that SQL Server can apply.
+- **Times have six decimal places.** SQL Server rounds the seventh place of a `datetime2(7)`. All its dates work, including `9999-12-31`. A query that reads such a column together with a `sql_variant`, `hierarchyid` or `geography` column fails: leave one of them out.
+- **The server's certificate is checked**, which scans do not do, so a source that scans can still fail here. Use a certificate from an authority the query workers trust (`SSL_CERT_FILE` there sets a private one). **Trust server certificate** on the source accepts any certificate: the connection is still encrypted, but nothing checks which server answers.
+- **Domain sign-in** (authentication mode *LDAP*) does not work for SQL queries. Use a SQL Server login.
+
+Classifyre reads SQL Server with `mssql`, a community extension for DuckDB. It is part of the image, its file is checked against a reviewed hash when the image is built, and it is never downloaded while a query runs. It is loaded into a database of its own, which your SQL cannot reach, but it runs in the query's process: to give these queries a pod of their own, add `MSSQL` to `queryWorker.jobOnlySourceTypes` (each then takes a few seconds longer to start).
+
 ### Live sources
 
 Meilisearch, Neo4j, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio have no files or SQL engine for DuckDB to read, so a query reads them through their own API while it runs, with the source's own credentials, and always sees them as they are now.
@@ -107,7 +122,7 @@ How to write the two functions: [SQL over the source](/sources/custom-connectors
 
 ### Sources that cannot be queried
 
-DuckDB has no built-in connector for Snowflake, BigQuery, Redshift, Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch or Kafka, so their tables are listed with the reason. SQL Server, Oracle and any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
+DuckDB has no built-in connector for Snowflake, BigQuery, Redshift, Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch or Kafka, so their tables are listed with the reason. Oracle and any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
 
 A MySQL source set to verify the server's certificate (**SSL mode** *Verify CA* or *Verify identity*) is queried the same way it is scanned: the query checks the server's certificate against the CA you stored on the source (or the system's trusted roots when there is none), and fails to connect if it does not match.
 

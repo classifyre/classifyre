@@ -91,7 +91,7 @@ The source types come from `packages/schemas/src/schemas/all_input_sources.json`
 | **MEILISEARCH** | index | **connector** | `sources/meilisearch/query.py` (*new*), REST | **v1 (QC2)** |
 | **NEO4J** | label, **relationship** (*new kind*) | **connector** | `sources/neo4j/query.py` (*new*), official `neo4j` driver | **v1 (QC2)** |
 | **CUSTOM** | table (what the notebook's `tables()` declares) | **custom** | notebook `scan()` | **built (QC4)** |
-| MSSQL | table | extension → connector | community `mssql` (native TDS, no driver), else the source's client | Candidate (QC5) |
+| **MSSQL** | table | **extension** | community `mssql` 0.3.0 in a database of its own (§11, QC5) | **Built (QC5)** |
 | MONGODB | collection | extension → connector | community `mongo`, else `pymongo` with `find(filter, projection)` | Candidate (QC5) |
 | BIGQUERY | table | extension → connector | community `bigquery`, else Storage Read API (Arrow) | Candidate (QC5) |
 | SNOWFLAKE | table | connector | Community `snowflake` needs the ADBC Snowflake driver installed separately: heavy. Use the source's connector and `fetch_arrow_batches()` | Later (QC5) |
@@ -648,3 +648,21 @@ Work test-first (the repository's `tdd` skill). Each task is one commit; each ph
 - **Not verified live:** a Data reader *running* a query on a masked custom column (the catalog's masks were checked, and the CLI applies them as for every table, `test_a_condition_on_a_masked_column_never_reaches_the_notebook`); the tables through the SQL gateway and MCP; the all-in-one image (local subprocess, no Job).
 - **Left for later:** a pool of warm notebook processes per source (the Job start dominates); semi-join pushdown would let `fnr IN (SELECT …)` reach `scan()`.
 
+### QC5, shared SQL code and SQL Server, 2026-12-01
+
+**Decided with the owner:** every new SQL source goes through `ArrowConnector`. Where a community extension is the best reader (SQL Server, then Oracle) it runs in a second in-memory DuckDB; Snowflake, BigQuery and Redshift use their scan clients. Remote joins and aggregates are a separate, later decision. The owner tests the cloud warehouses; each stays off until then.
+
+- **Why not a plain `ATTACH`** (checked on SQL Server 2022 and Oracle 23, DuckDB 2.0.1):
+  - On a case-insensitive database the row rule `region = 'EU'` also showed `eu`, and `<> 'eu'` lost `EU`. `remote_pushdown false` does not help: filters on table scans are still sent.
+  - `READ_ONLY` stops `INSERT` and `mssql_exec`, but not `oracle_execute`, nor a second statement in `mssql_scan`: both changed a row.
+- **Code.** `connectors/extension.py` (the side database), `connectors/mssql.py`, `connectors/sql_pushdown.py` (one filter builder: what is sent never drops a row the query keeps), and `arrow.py` (below). API: the `warehouse` address.
+- **Arrow batches stay Arrow.** `to_batch` compared each batch with the whole table, so a projected one was rebuilt row by row. Two columns of 1M rows through the side database: about 150k rows/s before, 2.7–3.1M after, 93–113 % of the extension read directly (all columns: 87–104 %).
+- **`datetime2(7)` is converted by SQL Server.** The extension reads it as nanoseconds, which end in 1677 and 2262, and gives **NULL, without an error**, outside them: `9999-12-31`, the end date of every current row of a temporal table, was lost. DuckDB also pushes no filter on nanoseconds. Such a column is read with `CAST(… AS datetime2(6))` through `mssql_scan`, which can write: so that statement holds only bracketed names, and every value is bound (`mssql_scan_params`). All other reads use the read-only attachment. A connector without a safe conversion refuses the column.
+- **Timeouts.** Interrupting DuckDB does not end the extension's wait on the network: a read blocked by a lock ended after 30.6 s of a 3 s query, at the extension's own default. Each read now sets its timeouts to the time left (3.4–4.0 s). `allowed_configs` keeps every other setting locked.
+- **Memory** for the side database comes out of the query's: 25 % each, at most half in all.
+- **Packaging.** `apps/cli/duckdb-extensions.lock.json` pins a SHA-256 per architecture; `scripts/bake_duckdb_extensions.py` installs, checks and loads them in both images (run on amd64, and on arm64 under emulation). DuckDB 2.0 accepts a community signature only for an extension loaded **by name**, beside the `.info` file its install wrote: `LOAD '<path>'` fails even for a file it installed. The two extensions are 120 MB on disk (amd64). None is preloaded.
+- **When upgrading DuckDB or an extension**, run `tests/test_query_extension.py`, `test_query_sql_pushdown.py` and `development/warehouse-smoke/skaffold.sh`. The smoke test covers the NULL dates, which no error would reveal.
+- **Checked live** with the production code: 26 checks against SQL Server 2022, then on the dev stack (one 268 MB query slot, read-only root, not root) 20 over REST, the SQL gateway and MCP. SQL Server's own log (Extended Events) never held a masked value. The worker still reports no unsafe threads before it forks.
+- **Latency on the dev stack** (REST, 10 runs, including the API and polling every 0.3 s): a lookup in 500,000 rows 1.05 s, their sum 1.06 s (p50).
+- **Known limits:** every row a total needs is read (1M-row cap); conditions on floats and `IS NULL` stay local; `datetime2(7)` is rounded to microseconds; `sql_variant`, `hierarchyid` and `geography` cannot be read together with a `datetime2(7)`; no domain sign-in; no CA per source.
+- **Not checked yet:** the production image and its size; a query as a Job; exports and shared datasets over SQL Server; concurrent clients and worker memory against a like-for-like baseline; comparison with ODBC; Windows or Entra sign-in.

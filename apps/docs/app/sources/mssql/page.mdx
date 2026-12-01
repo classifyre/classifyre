@@ -67,10 +67,11 @@ take table lineage without paying for a query-history sweep. See
 
 ## Query data & SQL connections
 
-<QueryNote support="none">
-  SQL Server has no DuckDB connector. Its ODBC driver is the way in: scan it
-  through an ODBC source instead — the same tables under the same names,
-  queryable.
+<QueryNote support="live-database">
+  Use a login that can only read. Queries check the server's certificate, which
+  scans do not, and need a SQL Server login: domain sign-in (LDAP) works for
+  scans only. See [SQL Server](/data-query/#sql-server) for what is sent to the
+  server, and the limits.
 </QueryNote>
 
 ## Worth knowing

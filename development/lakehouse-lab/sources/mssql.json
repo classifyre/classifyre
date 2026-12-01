@@ -1,0 +1,33 @@
+{
+  "type": "MSSQL",
+  "name": "Lab · SQL Server",
+  "config": {
+    "type": "MSSQL",
+    "required": {
+      "host": "lab-mssql.classifyre-dev.svc",
+      "port": 1433
+    },
+    "masked": {
+      "username": "lab_reader",
+      "password": "Lab-mssql-Reader-1"
+    },
+    "optional": {
+      "connection": {
+        "trust_server_certificate": true
+      },
+      "scope": {
+        "database": "sales"
+      }
+    },
+    "sampling": {
+      "strategy": "RANDOM",
+      "rows_per_page": 50
+    },
+    "detectors": [
+      {
+        "type": "PII",
+        "enabled": true
+      }
+    ]
+  }
+}

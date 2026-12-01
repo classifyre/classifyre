@@ -15,9 +15,24 @@ from __future__ import annotations
 from typing import Any
 
 from ...utils.duckdb_engine import quote_identifier, sql_literal
-from .base import BindingError, endpoint_label
+from .arrow import ScanRequest
+from .base import BindingError, TableLocation, endpoint_label
 from .extension import ExtensionConnector, duckdb_literal
 from .sql_pushdown import Dialect
+
+
+def _bracketed(name: str) -> str:
+    return "[" + name.replace("]", "]]") + "]"
+
+
+#: Not ``text`` and ``ntext``, which SQL Server cannot compare, nor ``xml``.
+_TEXT_TYPES = frozenset({"char", "varchar", "nchar", "nvarchar"})
+#: Conditions in SQL Server's own SQL: every value is a bound parameter.
+_TSQL = Dialect(
+    quote=_bracketed,
+    placeholder=lambda index, _value: f"@p{index}",
+    text_types=_TEXT_TYPES,
+)
 
 
 class MSSQLConnector(ExtensionConnector):
@@ -29,11 +44,7 @@ class MSSQLConnector(ExtensionConnector):
         "mssql_acquire_timeout",
         "mssql_metadata_timeout",
     )
-    # Not ``text`` and ``ntext``, which SQL Server cannot compare, nor ``xml``.
-    dialect = Dialect(
-        placeholder=duckdb_literal,
-        text_types=frozenset({"char", "varchar", "nchar", "nvarchar"}),
-    )
+    dialect = Dialect(placeholder=duckdb_literal, text_types=_TEXT_TYPES)
 
     def label(self) -> str | None:
         return endpoint_label(self.source, "mssql")
@@ -69,3 +80,35 @@ class MSSQLConnector(ExtensionConnector):
             f"ATTACH '' AS {quote_identifier(alias)} (TYPE mssql, SECRET {secret}, "
             "READ_ONLY, remote_pushdown false, order_pushdown false)"
         )
+
+    def select_converted(
+        self,
+        location: TableLocation,
+        request: ScanRequest,
+        columns: tuple[str, ...],
+        converted: tuple[str, ...],
+    ) -> str:
+        """``datetime2(7)`` as ``datetime2(6)``, converted by SQL Server
+        (which rounds the last digit).
+
+        This SQL does not go through the read-only attachment, and the
+        function runs a second statement if given one (checked: an ``UPDATE``
+        after a ``SELECT`` changed a row). So it holds only names, in
+        brackets; every value is bound (``sp_executesql``).
+        """
+        database, schema, table = self.require(location, "database", "schema", "table")
+        names = [
+            f"CAST({_bracketed(c)} AS datetime2(6)) AS {_bracketed(c)}"
+            if c in converted
+            else _bracketed(c)
+            for c in columns
+        ]
+        where = self.where_sent(location, request, _TSQL)
+        statement = f"SELECT {', '.join(names)} FROM {_bracketed(schema)}.{_bracketed(table)}"
+        if where.sql:
+            statement += f" WHERE {where.sql}"
+        call = f"{sql_literal(self._attached[database])}, {sql_literal(statement)}"
+        if not where.params:
+            return f"SELECT * FROM mssql_scan({call})"
+        values = ", ".join(f"'p{i}': {duckdb_literal(i, v)}" for i, v in enumerate(where.params))
+        return f"SELECT * FROM mssql_scan_params({call}, {{{values}}})"

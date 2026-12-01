@@ -41,9 +41,15 @@ from ...utils.duckdb_engine import (
     sql_literal,
 )
 from ..predicate import shown
-from .arrow import ArrowConnector, ConnectorError, ScanRequest, _first_line
+from .arrow import (
+    ArrowConnector,
+    ConnectorError,
+    ScanRequest,
+    _first_line,
+    _is_nanoseconds,
+)
 from .base import SourceContext, TableLocation
-from .sql_pushdown import Dialect, build_where
+from .sql_pushdown import Dialect, Where, build_where
 
 SIDE_THREADS = 2
 BATCH_ROWS = 65_536
@@ -136,7 +142,12 @@ class ExtensionConnector(ArrowConnector):
                 described = cursor.sql(f"SELECT * FROM {relation} LIMIT 0")
                 self._schemas[key] = described.to_arrow_table().schema
         recorded = {name.lower() for name, _ in location.columns}
-        fields = [f for f in self._schemas[key] if f.name.lower() in recorded]
+        # Nanoseconds as microseconds (see ``select``), as PostgreSQL has them.
+        fields = [
+            f.with_type(pa.timestamp("us", tz=f.type.tz)) if _is_nanoseconds(f.type) else f
+            for f in self._schemas[key]
+            if f.name.lower() in recorded
+        ]
         if not fields:
             raise ConnectorError(
                 f"{self.where()} has none of the columns the last scan recorded for "
@@ -151,20 +162,53 @@ class ExtensionConnector(ArrowConnector):
             yield from cursor.sql(sql).to_arrow_reader(BATCH_ROWS)
 
     def select(self, location: TableLocation, request: ScanRequest) -> str:
-        """The only statement the side database runs."""
+        """The only statement the side database runs.
+
+        A column the extension reads as nanoseconds is never read that way:
+        they end in 1677 and 2262, and ``mssql`` reads a time outside them as
+        NULL, without an error (``9999-12-31``, the end date of every current
+        row of a temporal table). The source converts it instead
+        (:meth:`select_converted`).
+        """
         schema = self.schema(location)
-        columns = schema.names if request.columns is None else request.columns
-        recorded = {name.lower(): kind for name, kind in location.columns}
-        where = build_where(
-            request.predicates,
-            schema,
-            {name: recorded.get(name.lower(), "") for name in schema.names},
-            self.dialect,
-        )
-        request.sent(where.sent)
-        sql = f"SELECT {', '.join(quote_identifier(c) for c in columns)}"
-        sql += f" FROM {self._relation(location)}"
+        columns = tuple(schema.names if request.columns is None else request.columns)
+        relation = self._relation(location)
+        key = (location.database or "", location.schema or "", location.table or "")
+        read = self._schemas[key]
+        converted = tuple(c for c in columns if _is_nanoseconds(read.field(c).type))
+        if converted:
+            return self.select_converted(location, request, columns, converted)
+        where = self.where_sent(location, request, self.dialect)
+        sql = f"SELECT {', '.join(quote_identifier(c) for c in columns)} FROM {relation}"
         return f"{sql} WHERE {where.sql}" if where.sql else sql
+
+    def select_converted(
+        self,
+        location: TableLocation,
+        request: ScanRequest,
+        columns: tuple[str, ...],
+        converted: tuple[str, ...],
+    ) -> str:
+        """:meth:`select`, with the source itself turning ``converted`` into
+        microseconds. By default there is no safe way to.
+
+        A function that takes the source's own SQL can write, ``READ_ONLY``
+        or not: values must be bound, never part of the statement.
+        """
+        del location, request, columns
+        raise ConnectorError(
+            f"Column {converted[0]} holds times this source cannot be asked for "
+            "without losing some: leave it out of the query."
+        )
+
+    def where_sent(self, location: TableLocation, request: ScanRequest, dialect: Dialect) -> Where:
+        """The conditions to send, recorded as sent."""
+        schema = self.schema(location)
+        recorded = {name.lower(): kind for name, kind in location.columns}
+        kinds = {name: recorded.get(name.lower(), "") for name in schema.names}
+        where = build_where(request.predicates, schema, kinds, dialect)
+        request.sent(where.sent)
+        return where
 
     def close(self) -> None:
         super().close()
