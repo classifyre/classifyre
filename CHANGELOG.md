@@ -5,6 +5,27 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.12] - 2026-12-01
+
+### Added
+
+- AI, decision, text classification and Tag detectors can now have a column sensitivity too. A finding about a whole table protects all its columns, or only the ones you list. Image detectors have no such setting.
+
+### Changed
+
+- Code detector findings that name no column and GLiNER2 detectors with categories only now protect whole tables according to their column sensitivity, so **if one of these already has a level, it can mask or hide more columns after you upgrade**.
+
+### Fixed
+
+- Visual Schema now joins Salesforce and Dynamics 365 tables on the fields that link them, including when several fields point to the same table, so objects such as Salesforce leads are no longer left unconnected. Scan these sources again to add the links.
+- Data requests now show their priority, where the badge was empty.
+- Messages about live changes to a case or data request now show the person's name instead of an internal ID, and no longer appear for your own changes.
+- In Visual Schema, the button that reopens the table list no longer covers Undo.
+
+### Security
+
+- Visitors of a public workspace, and people without a role in it, no longer get the email addresses of owners and stewards; they still see their names.
+
 ## [0.9.11] - 2026-11-30
 
 ### Added

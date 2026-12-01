@@ -1,1 +1,0 @@
-AI, decision, text classification and Tag detectors can now have a column sensitivity too. A finding about a whole table protects all its columns, or only the ones you list. Image detectors have no such setting.
