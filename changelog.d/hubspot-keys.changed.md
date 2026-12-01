@@ -1,1 +1,0 @@
-HubSpot sources now sign in with a service key or a personal access key; OAuth refresh token sign-in and the API address and portal ID settings were removed, so a source that used a refresh token needs a key.

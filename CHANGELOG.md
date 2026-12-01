@@ -5,6 +5,40 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.11] - 2026-11-30
+
+### Added
+
+- Attio scans now include the notes written on records, which can also be queried with SQL; the token needs the note:read scope.
+- You can now give regex, GLiNER2 and code detectors a column sensitivity, so columns holding your company's own sensitive values are labelled, masked or hidden like personal data. It is off by default, and lowering it needs Data reader, unmasked, on the workspace.
+- HubSpot scans now cover every built-in CRM object the key can read, including activities such as calls, notes and tasks, all their properties with sensitive ones, and all lists.
+- PostgreSQL sources can now store a CA certificate, so scans and SQL queries can verify servers with `verify-ca` or `verify-full` when a private certificate authority signed their certificate, as CloudNativePG does by default. Without one, `verify-full` trusts public certificate authorities, and `verify-ca` says what is missing instead of naming a file.
+
+### Changed
+
+- Attio sources no longer ask for an API address, TLS verification or a timeout, and CRM sources now wait up to 120 seconds for an answer by default.
+- Dynamics 365 sources now sign in only with an Entra ID app registration (tenant ID, client ID, client secret); the access token option and the token URL, API version, TLS and timeout settings were removed.
+- HubSpot sources now sign in with a service key or a personal access key; OAuth refresh token sign-in and the API address and portal ID settings were removed, so a source that used a refresh token needs a key.
+- Salesforce sources now sign in only with a client ID and client secret (OAuth 2.0 Client Credentials); sources set up with an access token or refresh token must be given the app's Consumer Key and Secret.
+
+### Fixed
+
+- An unknown or revoked Attio token now fails the connection test, where it used to report success, and addresses are scanned whole with city, postcode and country.
+- Findings from regex and GLiNER2 detectors in tables now show the row and column they came from.
+- Dynamics 365 scans no longer fail on columns that cannot be queried, include multi-select choices, activities and notes, keep working past an hour, and the connection test names a missing application user or security role.
+- Sources that need no connection settings (HubSpot, Attio, Notion, Sandbox) can be created again, where the form refused them over a field it did not show.
+- Scans with a GLiNER2 detector now need less memory and no longer start more workers than fit their memory limit, which could end a scan of wide tables.
+- A HubSpot key without read access now fails the connection test and names the missing scopes, where it used to report success and scan nothing.
+- When a SQL query cannot connect to a PostgreSQL source, the error now gives only the reason, for every address of the host that was tried, instead of starting with the connection settings.
+- A failed Salesforce connection now shows what Salesforce answered and what to change, including the right address when a browser URL was entered.
+- Salesforce scans now find every report and dashboard the integration user can open, up to 200 of each; before, they found only those that user had opened recently, often none.
+
+### Security
+
+- SQL connections, MCP tokens and the app now stop for people who were removed from your company directory, even if they never sign in again: no later than 30 days after their last sign-in through it. Set the limit with `iam.directorySignInMaxAgeHours` (Helm) or `IAM_DIRECTORY_SIGN_IN_MAX_AGE_HOURS` (the all-in-one image). It also applies to people who are still there: owners of dashboards and agents must sign in through the directory at least that often, and anyone not seen for longer is asked to when you upgrade. Accounts created in the identity server are not affected. To end someone's access within a minute, disable their account in the identity server.
+- Open pages and SQL connections now close within about three minutes when the person's access ends, so they can no longer get live updates, list tables or read rows that were already loaded. They also close when the person loses a group, and open again with the access that is left. Before, they stayed open until they were closed, disconnected or, for SQL connections, idle for too long.
+- When the same personal data or secret appears in several columns of a table, every one of those columns is now classified and masked; before, only one was and the others could be read in clear. Scan your tables again in full to apply this to existing data.
+
 ## [0.9.10] - 2026-11-30
 
 ### Added
