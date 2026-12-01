@@ -493,6 +493,13 @@ class QuerySession:
         conn.execute("SET enable_progress_bar = false")
         conn.execute(f"SET temp_directory = '{spill_path or self._spill_path}'")
         memory = self.request.memory_limit or os.environ.get("CLASSIFYRE_QUERY_MEMORY_LIMIT")
+        sides = [b for b in self._bindings.values() if b.has_side_database()]
+        if sides:
+            from .connectors.extension import side_memory
+
+            memory, each = side_memory(memory, len(sides))
+            for binding in sides:
+                binding.side_memory = each
         if memory:
             conn.execute(f"SET memory_limit = '{memory.replace(chr(39), '')}'")
         threads = self.request.threads or _int_env("CLASSIFYRE_QUERY_THREADS")

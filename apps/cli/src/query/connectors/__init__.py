@@ -43,6 +43,7 @@ _BINDINGS: dict[str, tuple[str, str]] = {
     "MEILISEARCH": ("meilisearch", "MeilisearchConnector"),
     "NEO4J": ("neo4j", "Neo4jConnector"),
     "CUSTOM": ("custom", "CustomConnector"),
+    "MSSQL": ("mssql", "MSSQLConnector"),
     "SALESFORCE": ("salesforce", "SalesforceConnector"),
     "HUBSPOT": ("hubspot", "HubSpotConnector"),
     "DYNAMICS_365": ("dynamics_365", "Dynamics365Connector"),
@@ -73,6 +74,8 @@ _SOURCE_GROUPS: dict[str, tuple[str, ...]] = {
     # (``warm_declared_groups``), in the query Job: CUSTOM never runs in the
     # worker.
     "CUSTOM": (),
+    # Read by a pinned extension: the scan's driver (pymssql) is not imported.
+    "MSSQL": (),
     "SALESFORCE": (),
     "HUBSPOT": (),
     "DYNAMICS_365": (),

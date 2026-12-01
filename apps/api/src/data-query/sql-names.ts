@@ -26,6 +26,8 @@ export type AddressStrategy =
   | 'graph'
   /** CRM objects, lists, saved views and reports read live via REST/SOQL/OData. */
   | 'crm'
+  /** Databases read live with typed columns: `<source>.<schema>.<table>`. */
+  | 'warehouse'
   /** A CUSTOM notebook's `tables()`, read by its `scan()`: `<source>.main.<table>`. */
   | 'notebook';
 
@@ -84,13 +86,16 @@ export const TABLE_SHAPED_ASSET_KINDS: readonly string[] = [
 
 /**
  * Catalog-per-database sources (PostgreSQL's databases, Databricks'
- * catalogs, an ODBC driver's catalogs): with more than one, the database
- * joins the schema name.
+ * catalogs, an ODBC driver's catalogs, a warehouse's databases): with more
+ * than one, the database joins the schema name.
  */
 export function joinsDatabasesInSchema(sourceType: string): boolean {
   const address = declarationOf(sourceType)?.address;
   return (
-    address === 'postgres' || address === 'databricks' || address === 'odbc'
+    address === 'postgres' ||
+    address === 'databricks' ||
+    address === 'odbc' ||
+    address === 'warehouse'
   );
 }
 
@@ -394,6 +399,22 @@ export function tableAddress(
       location: schema ? { kind: 'catalog', schema, table: tableName } : null,
       reason: schema ? undefined : 'Scan the source again to locate it.',
     };
+  }
+  if (address === 'warehouse') {
+    // Read live through the job's own connector: the database is part of
+    // where the table is, not only of its name.
+    if (!database || !schema) {
+      return {
+        schema: schema ?? 'main',
+        table: tableName,
+        location: null,
+        reason: 'Scan the source again to locate it.',
+      };
+    }
+    const address = connectorAddress(schema, tableName, metadata, database);
+    return multiDatabase
+      ? { ...address, schema: `${database}_${schema}` }
+      : address;
   }
   if (address === 'search_index') {
     const index = text(metadata.index_name) ?? name;

@@ -288,6 +288,16 @@
         "address": "notebook",
         "extensions": []
       },
+      "MSSQL": {
+        "tier": "extension",
+        "assetKinds": [
+          "table"
+        ],
+        "address": "warehouse",
+        "extensions": [
+          "mssql"
+        ]
+      },
       "SALESFORCE": {
         "tier": "connector",
         "assetKinds": [
@@ -6793,6 +6803,11 @@
         "is_aws_rds": {
           "type": "boolean",
           "description": "Set true for AWS RDS SQL Server, false for on-prem. If unset, runtime auto-detects using host patterns."
+        },
+        "trust_server_certificate": {
+          "type": "boolean",
+          "default": false,
+          "description": "SQL queries only: accept any server certificate. The connection stays encrypted, but nothing checks that it reaches the right server. Prefer a certificate the query worker trusts."
         },
         "connect_timeout_seconds": {
           "type": "integer",

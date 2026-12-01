@@ -91,6 +91,9 @@ class SourceContext(Protocol):
     source_type: str
     #: ``time.monotonic()`` by which the query must be done.
     deadline: float
+    #: DuckDB's ``memory_limit`` for a database of the binding's own, out of
+    #: the query's memory (``QueryBinding.side_database``); None: its default.
+    side_memory: str | None
 
     @property
     def hidden(self) -> str:
@@ -123,6 +126,9 @@ class QueryBinding(ABC):
     #: on for such a query and locks everything else; it runs only in a Job,
     #: never in the shared query worker (``DEFAULT_JOB_ONLY_SOURCES``).
     needs_external_access: ClassVar[bool] = False
+    #: The binding opens a DuckDB of its own (:mod:`.extension`): the session
+    #: gives it a share of the query's memory.
+    side_database: ClassVar[bool] = False
 
     def __init__(self, source: SourceContext) -> None:
         self.source = source

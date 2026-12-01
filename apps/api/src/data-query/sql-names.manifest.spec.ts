@@ -62,6 +62,7 @@ describe('x-query declaration', () => {
         'ICEBERG_REST',
         'LOCAL_FOLDER',
         'MEILISEARCH',
+        'MSSQL',
         'MYSQL',
         'NEO4J',
         'ODBC',
@@ -104,9 +105,54 @@ describe('x-query declaration', () => {
     expect(joinsDatabasesInSchema('POSTGRESQL')).toBe(true);
     expect(joinsDatabasesInSchema('DATABRICKS')).toBe(true);
     expect(joinsDatabasesInSchema('ODBC')).toBe(true);
+    expect(joinsDatabasesInSchema('MSSQL')).toBe(true);
     expect(joinsDatabasesInSchema('MYSQL')).toBe(false);
     expect(joinsDatabasesInSchema('S3_COMPATIBLE_STORAGE')).toBe(false);
   });
+
+  it('locates a warehouse table by database, schema and table, with its recorded columns', () => {
+    const columns = [{ name: 'Id', type: 'int' }];
+    const metadata = {
+      database: 'Sales',
+      schema: 'dbo',
+      table_name: 'Orders',
+      columns,
+    };
+    expect(tableAddress('MSSQL', 'table', 'x', metadata)).toEqual({
+      schema: 'dbo',
+      table: 'Orders',
+      location: {
+        kind: 'connector',
+        database: 'Sales',
+        schema: 'dbo',
+        table: 'Orders',
+        columns,
+      },
+    });
+    expect(tableAddress('MSSQL', 'table', 'x', metadata, true).schema).toBe(
+      'Sales_dbo',
+    );
+    // The name in SQL may join the database; the location never does.
+    expect(
+      tableAddress('MSSQL', 'table', 'x', metadata, true).location,
+    ).toMatchObject({ database: 'Sales', schema: 'dbo' });
+  });
+
+  it.each(['database', 'schema', 'columns'])(
+    'asks for a new scan when a warehouse table has no recorded %s',
+    (missing) => {
+      const metadata: Record<string, unknown> = {
+        database: 'Sales',
+        schema: 'dbo',
+        table_name: 'Orders',
+        columns: [{ name: 'Id', type: 'int' }],
+      };
+      delete metadata[missing];
+      const address = tableAddress('MSSQL', 'table', 'Orders', metadata);
+      expect(address.location).toBeNull();
+      expect(address.reason).toMatch(/^Scan the source again/);
+    },
+  );
 
   it('names a Meilisearch index <source>.indexes.<uid> and sends its recorded columns', () => {
     const columns = [

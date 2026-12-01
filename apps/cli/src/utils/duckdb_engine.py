@@ -105,6 +105,12 @@ COMMUNITY_EXTENSIONS = frozenset({"paimon", "hudi"})
 COMMUNITY_REPOSITORY_ENV = "CLASSIFYRE_DUCKDB_COMMUNITY_REPOSITORY"
 
 
+#: Community extensions a query loads only from the image, where the build
+#: checked their hash (``duckdb-extensions.lock.json``): never downloaded, and
+#: only into a database of their own (:func:`load_pinned_extension`).
+PINNED_EXTENSIONS = frozenset({"mssql", "oracle_scanner"})
+
+
 #: Extensions DuckDB publishes only from its nightly repository, under the name
 #: INSTALL takes (``odbc``) when LOAD takes another (``odbc_scanner``). The ODBC
 #: scanner's binary is built on the stable C API and runs on any DuckDB >= 1.2.
@@ -157,8 +163,13 @@ def load_extension(conn: Any, name: str) -> None:
     ``CLASSIFYRE_DUCKDB_COMMUNITY_REPOSITORY`` where a mirror stands in for it;
     the nightly ones (``odbc_scanner``) from ``core_nightly`` or
     ``CLASSIFYRE_DUCKDB_NIGHTLY_REPOSITORY``. What an extension needs
-    (:data:`_DEPENDENCIES`) is loaded the same way first.
+    (:data:`_DEPENDENCIES`) is loaded the same way first. Pinned extensions
+    are refused: see :func:`load_pinned_extension`.
     """
+    if name in PINNED_EXTENSIONS:
+        raise DuckDBExtensionUnavailableError(
+            f"DuckDB extension '{name}' unavailable here: it loads only into a database of its own."
+        )
     for dependency in _DEPENDENCIES.get(name, ()):
         load_extension(conn, dependency)
     # The image's copy before `LOAD <name>`: with DuckDB's default
@@ -200,6 +211,35 @@ def load_extension(conn: Any, name: str) -> None:
         f"{EXTENSION_REPOSITORY_ENV} to a reachable extension mirror, or pre-install "
         f"it into {extension_directory() or '~/.duckdb/extensions'}."
     ) from load_error
+
+
+def load_pinned_extension(conn: Any, name: str) -> None:
+    """Load the image's copy of a pinned community extension, or fail.
+
+    ``conn`` must be a database of its own, never the one a person's SQL runs
+    in: this changes its extension settings, and the extension adds functions
+    that run any SQL at the source (``mssql_exec``). Loaded by name, beside the
+    ``.info`` file its install wrote: DuckDB 2.0 refuses a community signature
+    when the file is loaded by path.
+    """
+    if name not in PINNED_EXTENSIONS:
+        raise ValueError(f"{name} is not a pinned extension")
+    path = baked_extension_path(conn, name)
+    if path is None or not Path(f"{path}.info").is_file():
+        raise DuckDBExtensionUnavailableError(
+            f"DuckDB extension '{name}' unavailable: this image does not include it for "
+            "this DuckDB version and platform (scripts/bake_duckdb_extensions.py)."
+        )
+    root = os.environ.get(BAKED_EXTENSION_DIR_ENV, "").strip()
+    conn.execute(f"SET extension_directory = {sql_literal(root)}")
+    conn.execute("SET autoinstall_known_extensions = false")
+    conn.execute("SET autoload_known_extensions = false")
+    try:
+        conn.execute(f"LOAD {name}")
+    except Exception as exc:
+        raise DuckDBExtensionUnavailableError(
+            f"DuckDB extension '{name}' unavailable: the image's copy did not load: {exc}"
+        ) from exc
 
 
 def sql_literal(value: str) -> str:

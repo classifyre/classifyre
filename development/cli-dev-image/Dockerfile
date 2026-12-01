@@ -21,3 +21,12 @@ ARG CLI_BAKED_GROUPS="file-processing lineage odbc postgresql mysql databricks i
 RUN UV_CACHE_DIR=/tmp/uv-build UV_COMPILE_BYTECODE=1 uv sync --frozen --no-dev $(printf -- '--group %s ' ${CLI_BAKED_GROUPS}) \
     && printf '%s\n' ${CLI_BAKED_GROUPS} | .venv/bin/python -c "import json, sys; json.dump(sorted(sys.stdin.read().split()), open('.venv/.classifyre-uv-sync-groups.json', 'w'))" \
     && rm -rf /tmp/uv-build
+# The lock may hold a newer DuckDB than cli:latest was built with, and an
+# extension only loads into the version it was built for: bake them again.
+COPY --from=cli --chown=10001:10001 duckdb-extensions.lock.json /app/apps/cli/
+COPY --from=cli --chown=10001:10001 scripts/bake_duckdb_extensions.py /app/apps/cli/scripts/
+USER root
+RUN rm -rf /opt/duckdb-extensions \
+    && .venv/bin/python scripts/bake_duckdb_extensions.py /opt/duckdb-extensions \
+    && chmod -R a+rX /opt/duckdb-extensions
+USER 10001

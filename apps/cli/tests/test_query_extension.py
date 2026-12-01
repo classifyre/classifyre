@@ -1,0 +1,446 @@
+"""Community extensions in a DuckDB of their own (docs/prd/QC-query-connectors.md, QC5).
+
+The extension and its credentials live in a second database that only runs the
+SQL the connector writes. Here a DuckDB file stands in for the remote database,
+so the real session, views, masks and second database are all exercised.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from pathlib import Path
+from typing import Any, ClassVar
+
+import pytest
+
+duckdb = pytest.importorskip("duckdb")
+pa = pytest.importorskip("pyarrow")
+pytest.importorskip("sqlglot")
+
+from src.query import bindings  # noqa: E402
+from src.query.connectors.arrow import ConnectorError, ScanRequest, ScanStats  # noqa: E402
+from src.query.connectors.base import BindingError, TableLocation  # noqa: E402
+from src.query.connectors.extension import (  # noqa: E402
+    ExtensionConnector,
+    duckdb_literal,
+    side_memory,
+)
+from src.query.connectors.mssql import MSSQLConnector  # noqa: E402
+from src.query.connectors.sql_pushdown import Dialect  # noqa: E402
+from src.query.runner import run_query  # noqa: E402
+from src.utils.duckdb_engine import quote_identifier, sql_literal  # noqa: E402
+
+COLUMNS = [
+    {"name": "id", "type": "int"},
+    {"name": "region", "type": "varchar(10)"},
+    {"name": "amount", "type": "decimal"},
+    {"name": "email", "type": "nvarchar(100)"},
+]
+
+
+class FileExtension(ExtensionConnector):
+    """Attaches a DuckDB file where a real connector attaches a server."""
+
+    product = "Test database"
+    extension = "mssql"
+    dialect = Dialect(placeholder=duckdb_literal, text_types=frozenset({"varchar", "nvarchar"}))
+    sql: ClassVar[list[str]] = []
+    made: ClassVar[list[FileExtension]] = []
+
+    def __init__(self, source: Any) -> None:
+        super().__init__(source)
+        FileExtension.made.append(self)
+
+    def load_extension(self, conn: Any) -> None:
+        """No extension: the file needs none."""
+
+    def attach(self, conn: Any, alias: str, database: str) -> None:
+        path = self.source.section("required")["path"]
+        conn.execute(
+            f"ATTACH {sql_literal(str(Path(path) / database))} AS "
+            f"{quote_identifier(alias)} (READ_ONLY)"
+        )
+
+    def select(self, location: TableLocation, request: ScanRequest) -> str:
+        sql = super().select(location, request)
+        FileExtension.sql.append(sql)
+        return sql
+
+
+@pytest.fixture(autouse=True)
+def extension_source(monkeypatch: pytest.MonkeyPatch) -> None:
+    original = bindings.binding_class
+    monkeypatch.setattr(
+        bindings, "binding_class", lambda t: FileExtension if t == "FAKE_EXT" else original(t)
+    )
+    FileExtension.sql = []
+    FileExtension.made = []
+
+
+@pytest.fixture()
+def folder(tmp_path: Path) -> Path:
+    conn = duckdb.connect(str(tmp_path / "shop.db"))
+    conn.execute(
+        "CREATE TABLE main.orders AS SELECT range::INTEGER AS id, "
+        "['EU', 'eu', 'US'][range % 3 + 1] AS region, "
+        "(range / 4)::DECIMAL(18,4) AS amount, "
+        "'user' || range || '@example.com' AS email, 'x' AS unscanned FROM range(3000)"
+    )
+    conn.close()
+    return tmp_path
+
+
+def _request(folder: Path, sql: str, *, table: dict[str, Any] | None = None, **extra: Any) -> Any:
+    return {
+        "runId": "run-1",
+        "sql": sql,
+        "maxRows": 10_000,
+        "timeoutSeconds": 30,
+        "sources": [
+            {
+                "alias": "shop",
+                "sourceId": "src-1",
+                "recipe": {"type": "FAKE_EXT", "required": {"path": str(folder)}},
+            }
+        ],
+        "tables": [
+            {
+                "source": "shop",
+                "schema": "main",
+                "table": "orders",
+                "location": {
+                    "kind": "connector",
+                    "database": "shop.db",
+                    "schema": "main",
+                    "table": "orders",
+                    "columns": COLUMNS,
+                },
+                **(table or {}),
+            }
+        ],
+        **extra,
+    }
+
+
+def _rows(payload: dict[str, Any], result: Any) -> list[dict[str, Any]]:
+    assert payload["status"] == "success", payload
+    return pa.ipc.open_stream(result.arrow).read_all().to_pylist()
+
+
+def test_decimals_stay_exact_and_only_needed_columns_and_rows_are_read(folder: Path) -> None:
+    payload, result = run_query(
+        _request(folder, "SELECT sum(amount) AS s FROM shop.main.orders WHERE id < 4")
+    )
+    assert [str(r["s"]) for r in _rows(payload, result)] == ["1.5000"]
+    (sql,) = FileExtension.sql
+    assert '"email"' not in sql
+    assert sql.endswith('WHERE "id" < 4')
+    assert payload["scans"][0]["pushed"] == ["id < 4"]
+    assert payload["scans"][0]["rows"] == 4
+    assert payload["scans"][0]["requests"] == 1
+
+
+def test_a_column_the_scan_did_not_record_does_not_exist(folder: Path) -> None:
+    payload, _ = run_query(_request(folder, "SELECT unscanned FROM shop.main.orders"))
+    assert payload["status"] == "error"
+    payload, result = run_query(_request(folder, "SELECT * FROM shop.main.orders LIMIT 1"))
+    assert list(_rows(payload, result)[0]) == ["id", "region", "amount", "email"]
+
+
+def test_a_masked_column_is_never_in_the_condition_sent(folder: Path) -> None:
+    masked = {
+        "columns": [{"column": "EMAIL", "action": "mask", "mask": "redact"}],
+        "knownColumns": [c["name"] for c in COLUMNS],
+        # The row rule is on the masked column too: applied, but not sent.
+        "rows": {"anyOf": [[{"column": "email", "op": "in", "values": ["user7@example.com"]}]]},
+    }
+    for condition in ("email = 'user7@example.com'", "id = 7"):
+        payload, result = run_query(
+            _request(
+                folder,
+                f"SELECT id, email FROM shop.main.orders WHERE {condition}",
+                table=masked,
+            )
+        )
+        expected = [{"id": 7, "email": "****"}] if condition == "id = 7" else []
+        assert _rows(payload, result) == expected
+    assert FileExtension.sql
+    for sql in FileExtension.sql:
+        assert "user7@example.com" not in sql
+        assert '"email"' not in sql.partition(" WHERE ")[2]
+
+
+def test_a_row_rule_is_exact_whatever_the_source_thinks_is_equal(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # SQL Server's default collation: 'EU' = 'eu'.
+    original = FileExtension.select
+
+    def case_insensitive(self: Any, location: Any, request: Any) -> str:
+        return original(self, location, request).replace('"region" =', 'upper("region") =')
+
+    monkeypatch.setattr(FileExtension, "select", case_insensitive)
+    payload, result = run_query(
+        _request(
+            folder,
+            "SELECT DISTINCT region FROM shop.main.orders",
+            table={"rows": {"anyOf": [[{"column": "region", "op": "in", "values": ["EU"]}]]}},
+        )
+    )
+    assert _rows(payload, result) == [{"region": "EU"}]
+    assert payload["scans"][0]["rows"] >= 1000
+
+
+def test_the_query_cannot_reach_the_second_database(folder: Path) -> None:
+    for sql in (
+        "SELECT * FROM __side_0.main.orders",
+        "SELECT * FROM shop.main.orders o, mssql_scan('x', 'SELECT 1')",
+        "SELECT mssql_exec('x', 'DELETE') FROM shop.main.orders",
+    ):
+        payload, _ = run_query(_request(folder, sql))
+        assert payload["status"] == "error", sql
+    assert FileExtension.sql == []
+
+
+def test_a_self_join_reads_twice_and_everything_is_closed(folder: Path) -> None:
+    payload, result = run_query(
+        _request(
+            folder,
+            "SELECT count(*) AS n FROM shop.main.orders a "
+            "JOIN shop.main.orders b USING (id) WHERE a.id < 10",
+        )
+    )
+    assert _rows(payload, result) == [{"n": 10}]
+    assert payload["scans"][0]["scans"] == 2
+    (connector,) = FileExtension.made
+    assert connector._side is None
+    connector.close()  # closing twice is fine
+
+
+def test_count_star_and_limit(folder: Path) -> None:
+    payload, result = run_query(_request(folder, "SELECT count(*) AS n FROM shop.main.orders"))
+    assert _rows(payload, result) == [{"n": 3000}]
+    payload, result = run_query(_request(folder, "SELECT id FROM shop.main.orders LIMIT 3"))
+    assert len(_rows(payload, result)) == 3
+
+
+def test_the_second_database_takes_its_memory_out_of_the_query_s(folder: Path) -> None:
+    seen: dict[str, Any] = {}
+    original = FileExtension.attach
+
+    def attach(self: Any, conn: Any, alias: str, database: str) -> None:
+        seen["side"] = self.source.side_memory
+        seen["threads"] = conn.execute("SELECT current_setting('threads')").fetchone()[0]
+        original(self, conn, alias, database)
+
+    FileExtension.attach = attach  # type: ignore[method-assign]
+    try:
+        payload, _ = run_query(
+            _request(folder, "SELECT count(*) FROM shop.main.orders", memoryLimit="1000MB")
+        )
+    finally:
+        FileExtension.attach = original  # type: ignore[method-assign]
+    assert payload["status"] == "success", payload
+    assert seen == {"side": "250MB", "threads": 2}
+
+
+@pytest.mark.parametrize(
+    ("limit", "count", "expected"),
+    [
+        ("1000MB", 1, ("750MB", "250MB")),
+        ("1000MB", 5, ("500MB", "100MB")),
+        ("4GiB", 1, ("3221MB", "1073MB")),
+        ("1.5GB", 0, ("1.5GB", None)),
+        ("80%", 1, ("80%", "256MB")),
+        (None, 1, (None, "256MB")),
+    ],
+)
+def test_memory_is_split_never_added(limit: str | None, count: int, expected: Any) -> None:
+    assert side_memory(limit, count) == expected
+
+
+# ── SQL Server ─────────────────────────────────────────────────────────
+
+
+class _Source:
+    alias = "erp"
+    index = 0
+    source_id = "s"
+    source_type = "MSSQL"
+    hidden = "__src_0"
+    side_memory = "64MB"
+    deadline = time.monotonic() + 600
+
+    def __init__(self, **connection: Any) -> None:
+        self.recipe = {
+            "type": "MSSQL",
+            "required": {"host": "sql.example.com", "port": 1433},
+            "masked": {"username": "reader", "password": "p';{}\"w"},
+            "optional": {"connection": connection},
+        }
+
+    def label(self) -> str:
+        return "erp"
+
+    def section(self, name: str) -> dict[str, Any]:
+        return self.recipe.get(name) or {}
+
+    def connection_option(self, name: str) -> Any:
+        return self.recipe["optional"]["connection"].get(name)
+
+
+class _Recorder:
+    def __init__(self) -> None:
+        self.sql: list[str] = []
+
+    def execute(self, sql: str) -> _Recorder:
+        self.sql.append(sql)
+        return self
+
+
+def test_sql_server_attaches_read_only_without_remote_statements() -> None:
+    conn = _Recorder()
+    MSSQLConnector(_Source()).attach(conn, "db", "Sales")
+    secret, attach = conn.sql
+    assert "password 'p'';{}\"w'" in secret
+    assert "database 'Sales'" in secret
+    assert "use_encrypt true" in secret
+    assert "trust_server_certificate false" in secret
+    assert attach.startswith("ATTACH '' AS")  # never a connection string
+    for option in ("READ_ONLY", "remote_pushdown false", "order_pushdown false"):
+        assert option in attach
+    assert "p''" not in attach
+
+
+def test_sql_server_trusts_any_certificate_only_when_told_to() -> None:
+    for value, expected in ((True, "true"), (False, "false"), ("true", "false"), (None, "false")):
+        conn = _Recorder()
+        MSSQLConnector(_Source(trust_server_certificate=value)).attach(conn, "db", "Sales")
+        assert f"trust_server_certificate {expected}" in conn.sql[0], value
+
+
+def test_sql_server_domain_sign_in_is_refused_not_tried_another_way() -> None:
+    conn = _Recorder()
+    with pytest.raises(BindingError, match="domain"):
+        MSSQLConnector(_Source(auth_mode="LDAP")).attach(conn, "db", "Sales")
+    assert conn.sql == []
+
+
+def test_sql_server_names_its_endpoint_never_its_login() -> None:
+    assert MSSQLConnector(_Source()).label() == "mssql://sql.example.com:1433/"
+
+
+# ── limits and errors ──────────────────────────────────────────────────
+
+
+def test_a_read_past_the_deadline_is_stopped(folder: Path) -> None:
+    class Source(_Source):
+        def section(self, name: str) -> dict[str, Any]:
+            return {"path": str(folder)} if name == "required" else {}
+
+    class Slow(FileExtension):
+        def select(self, location: TableLocation, request: ScanRequest) -> str:
+            return "SELECT count(*) AS id FROM range(100000000000) WHERE hash(range) % 7 = 3"
+
+    source = Source()
+    connector = Slow(source)
+    location = TableLocation(
+        "connector", database="shop.db", schema="main", table="orders", columns=(("id", "int"),)
+    )
+    connector.schema(location)
+    request = ScanRequest(("id",), (), time.monotonic() + 0.3, ScanStats())
+    started = time.monotonic()
+    with pytest.raises(ConnectorError) as failed:
+        list(connector.scan(location, request))
+    assert failed.value.code == "timeout"
+    assert time.monotonic() - started < 10
+    connector.close()
+    assert not any(t.name.startswith("qc5-deadline") for t in threading.enumerate())
+
+
+def test_each_read_gets_the_time_left_and_every_other_setting_stays_locked(
+    folder: Path,
+) -> None:
+    # Interrupting DuckDB does not end an extension's wait on the network (a
+    # read blocked by a lock on SQL Server): its own timeouts have to.
+    class Source(_Source):
+        def section(self, name: str) -> dict[str, Any]:
+            return {"path": str(folder)} if name == "required" else {}
+
+    class Timed(FileExtension):
+        # Any whole-number setting stands in for the extension's own.
+        timeout_settings = ("max_vacuum_tasks",)
+
+    connector = Timed(Source())
+
+    def timeout(seconds: float) -> int:
+        with connector._cursor(time.monotonic() + seconds) as cursor:
+            read = cursor.execute("SELECT current_setting('max_vacuum_tasks')")
+            return int(read.fetchone()[0])
+
+    assert timeout(90) == 90
+    assert timeout(2.5) == 3  # up, so the query's own deadline comes first
+    assert timeout(0.2) == 1  # never 0, which is no timeout at all
+    for statement in (
+        "SET memory_limit = '9GB'",
+        "SET allowed_configs = ['memory_limit']",
+        "SET lock_configuration = false",
+    ):
+        with (
+            pytest.raises(ConnectorError, match="locked"),
+            connector._cursor(time.monotonic() + 5) as cursor,
+        ):
+            cursor.execute(statement)
+    connector.close()
+
+
+def test_sql_server_s_own_timeouts_follow_the_query() -> None:
+    assert set(MSSQLConnector.timeout_settings) == {
+        "mssql_query_timeout",
+        "mssql_connection_timeout",
+        "mssql_acquire_timeout",
+        "mssql_metadata_timeout",
+    }
+
+
+def test_an_error_never_shows_the_password() -> None:
+    class Failing(FileExtension):
+        def attach(self, conn: Any, alias: str, database: str) -> None:
+            raise RuntimeError("login failed for reader with hunter2-secret\nsecond line")
+
+        def secrets(self) -> tuple[str, ...]:
+            return ("hunter2-secret",)
+
+    connector = Failing(_Source())
+    location = TableLocation(
+        "connector", database="shop.db", schema="main", table="orders", columns=(("id", "int"),)
+    )
+    with pytest.raises(ConnectorError) as failed:
+        connector.schema(location)
+    assert "hunter2-secret" not in str(failed.value)
+    assert "second line" not in str(failed.value)
+    assert failed.value.__cause__ is None
+    connector.close()
+
+
+def test_predicates_are_written_as_literals_duckdb_reads_back_exactly() -> None:
+    import datetime as dt
+    from decimal import Decimal
+
+    values: list[Any] = [
+        5,
+        -5,
+        True,
+        Decimal("-0.0001"),
+        Decimal("1E+2"),
+        "it's; -- \\ 日本",
+        dt.date(2024, 2, 29),
+        dt.datetime(2024, 2, 29, 12, 0, 1, 5),
+    ]
+    conn = duckdb.connect()
+    for value in values:
+        read = conn.execute(f"SELECT {duckdb_literal(0, value)}").fetchone()[0]
+        assert read == value
+        assert not isinstance(read, float)
+        assert isinstance(read, bool) == isinstance(value, bool)
