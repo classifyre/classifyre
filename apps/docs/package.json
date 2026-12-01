@@ -1,6 +1,6 @@
 {
   "name": "@classifyre/docs",
-  "version": "0.9.13",
+  "version": "0.9.14-SNAPSHOT",
   "type": "module",
   "private": true,
   "scripts": {
