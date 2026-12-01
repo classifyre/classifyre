@@ -437,7 +437,6 @@ class PowerBISource(BaseSource):
 
             datasets = self._list_datasets(workspace_id)
             dataset_raw_by_id: dict[str, str] = {}
-            extract_schema = extraction.extract_dataset_schema is not False
 
             for dataset in datasets:
                 dataset_id = str(dataset.get("id") or "").strip()
@@ -457,10 +456,8 @@ class PowerBISource(BaseSource):
                         extraction.extract_datasets_to_containers
                     ),
                 }
-                if extract_schema:
-                    tables = self._list_dataset_tables(workspace_id, dataset_id)
-                    if tables:
-                        metadata["tables"] = tables
+                # Defer per-dataset /tables calls to Phase 1.6 (expand_selected_assets)
+                # so Phase 1 discovery never makes N per-dataset HTTP calls.
 
                 refs.append(
                     self._to_asset_ref(
@@ -591,20 +588,11 @@ class PowerBISource(BaseSource):
     def asset_sampling_fallback_to_random(self) -> bool:
         return self._sampling().fallback_to_random is not False
 
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        _ = (selected, skipped)
-        if not self._aborted:
-            self.declare_listing_complete()
-
     async def expand_selected_assets(
         self, selected: list[SingleAssetScanResults]
     ) -> list[SingleAssetScanResults]:
-        """Resolve upstream datasource URNs only for selected datasets."""
+        """Fetch dataset table schemas and upstream datasource URNs for selected datasets only."""
+        extract_schema = self._extraction_options().extract_dataset_schema is not False
         for asset in selected:
             if self._aborted:
                 break
@@ -612,6 +600,10 @@ class PowerBISource(BaseSource):
             ref = self._asset_lookup.get(asset_hash)
             if ref is None or ref.kind != "dataset":
                 continue
+            if extract_schema and "tables" not in ref.metadata:
+                tables = self._list_dataset_tables(ref.workspace_id, ref.asset_id)
+                if tables:
+                    ref.metadata["tables"] = tables
             for urn in self._dataset_upstream_urns(ref.workspace_id, ref.asset_id):
                 self.add_edge(
                     flow(

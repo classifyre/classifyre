@@ -627,7 +627,6 @@ class HubSpotSource(BaseCrmSource):
 
         if batch:
             yield batch
-        self._declare_listing_if_whole()
 
         if self._skipped:
             logger.warning(

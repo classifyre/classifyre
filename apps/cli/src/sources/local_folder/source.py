@@ -41,7 +41,7 @@ class LocalFolderSource(ObjectStorageSourceBase):
     _resolved_root: Path | None = None
 
     # AUTOMATIC orders files by when they arrived, and the cursor remembers if
-    # this folder turned out not to be able to say (see ``_automatic_refs``).
+    # this folder turned out not to be able to say (see ``prepare_automatic_sampling``).
     ORDER_MODE_KEY = "objects_order"
     ORDER_CHURN_KEY = "objects_churn"
     ORDER_BY_MODIFIED = "modified"
@@ -109,6 +109,7 @@ class LocalFolderSource(ObjectStorageSourceBase):
         try:
             entries = sorted(os.scandir(directory), key=lambda entry: entry.name)
         except OSError as exc:
+            self.note_listing_error()
             logger.warning("Skipping unreadable directory %s: %s", directory, exc)
             return
 
@@ -124,6 +125,7 @@ class LocalFolderSource(ObjectStorageSourceBase):
                     continue
                 stat = entry.stat(follow_symlinks=follow_symlinks)
             except OSError as exc:
+                self.note_listing_error()
                 logger.warning("Skipping unreadable entry %s: %s", entry.path, exc)
                 continue
 

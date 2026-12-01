@@ -255,21 +255,18 @@ class NotebookRuntime:
     def extract(
         self,
         *,
-        skip: int = 0,
         limit: int | None = None,
-        sampling: str = "window",
         offset: int = 0,
     ) -> dict[str, Any]:
         """Stream assets from the notebook's ``extract()`` generator.
 
-        Phase 1 discovery now ingests all assets a simple notebook yields, and
-        Phase 1.5 (``AssetSampler``) applies the configured sampling strategy
-        centrally — marking unsampled assets ``SKIPPED``. Notebooks that read
-        ``ctx.offset``, ``ctx.limit``, ``ctx.cohort()``, ``ctx.newest_first()``,
-        ``ctx.set_cursor()`` or ``ctx.set_partial_coverage()`` are flagged
-        ``selfSampled=True`` so Phase 1.5 never double-samples them.
+        Phase 1 discovery ingests all assets a simple notebook yields (bounded
+        only by ``optional.limits.max_assets``), and Phase 1.5 (``AssetSampler``)
+        applies the configured sampling strategy centrally — marking unsampled
+        assets ``SKIPPED``. Notebooks that explicitly call ``ctx.set_self_sampled(True)``
+        or read sampling/cursor controls are flagged ``selfSampled=True`` so
+        Phase 1.5 never double-samples them.
         """
-        _ = sampling
         self.context.set_offset(offset)
         if not callable(self.globals.get("extract")):
             # An augmentation-only notebook: it owns no assets.
@@ -284,19 +281,15 @@ class NotebookRuntime:
                 "partialCoverageReason": "",
                 "cohortStats": self.context.cohort_stats,
             }
-        return self._extract_window(skip=skip, limit=limit)
+        return self._extract_stream(limit=limit)
 
-    def _extract_window(self, *, skip: int, limit: int | None) -> dict[str, Any]:
+    def _extract_stream(self, *, limit: int | None) -> dict[str, Any]:
         produced = 0
         seen = 0
         for asset in iter_assets(self._require("extract")()):
             if _aborted():
                 break
             seen += 1
-            if self.context.offset_consumed:
-                skip = 0
-            if seen <= skip:
-                continue
             _emit({"type": ITEM, "data": _asset_to_dict(asset)})
             produced += 1
             if limit is not None and produced >= limit:
@@ -474,9 +467,7 @@ def _handle(runtime: NotebookRuntime, request: dict[str, Any]) -> dict[str, Any]
         return {"result": runtime.discover()}
     if command == "extract":
         return runtime.extract(
-            skip=int(request.get("skip") or 0),
             limit=request.get("limit"),
-            sampling=str(request.get("sampling") or "window"),
             offset=int(request.get("offset") or 0),
         )
     if command == "augment":

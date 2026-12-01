@@ -184,16 +184,6 @@ class BaseCrmSource(BaseSource):
         val = getattr(self._sampling_cfg(), "rows_per_page", None)
         return max(1, int(val)) if val else self.DEFAULT_PAGE_SIZE
 
-    def _listing_is_limited(self) -> bool:
-        scope = self._scope_cfg()
-        if scope is None:
-            return False
-        return bool(getattr(scope, "object_limit", None) or getattr(scope, "entity_limit", None))
-
-    def _declare_listing_if_whole(self) -> None:
-        if not self._aborted and not self._listing_is_limited():
-            self.declare_listing_complete()
-
     # ── HTTP transport with safe retry ───────────────────────────────────
 
     def open_session(

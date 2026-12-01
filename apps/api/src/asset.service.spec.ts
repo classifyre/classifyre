@@ -2522,7 +2522,7 @@ describe('AssetService', () => {
       }
 
       it('should resolve stale findings on scanned assets during finalize (isFullScan=true)', async () => {
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           {
             id: 'missing-asset',
             hash: 'missing-hash',
@@ -2568,7 +2568,7 @@ describe('AssetService', () => {
           ],
         };
 
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           {
             id: 'missing-asset',
             hash: 'missing-hash',
@@ -2734,7 +2734,7 @@ describe('AssetService', () => {
       });
 
       it('retains, not retires, assets ingested under a different scope', async () => {
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           {
             id: 'out-of-scope-asset',
             hash: 'narrowed-away-hash',
@@ -2769,7 +2769,7 @@ describe('AssetService', () => {
       });
 
       it('retains assets predating scope fingerprinting (null fingerprint)', async () => {
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           { id: 'legacy-asset', hash: 'legacy-hash', scopeFingerprint: null },
         ]);
 
@@ -2786,7 +2786,7 @@ describe('AssetService', () => {
 
       it('retires a vanished asset on a catalog run without resolving findings for absence', async () => {
         // Sampled catalog (AUTOMATIC): the listing was whole, the rows were not.
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           {
             id: 'dropped-table',
             hash: 'dropped-hash',
@@ -2817,7 +2817,7 @@ describe('AssetService', () => {
       });
 
       it('still retires an asset genuinely gone from an unchanged scope', async () => {
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           {
             id: 'genuinely-deleted',
             hash: 'deleted-hash',
@@ -2863,7 +2863,7 @@ describe('AssetService', () => {
       });
 
       it('retires the findings of a gone asset so they re-open if it returns', async () => {
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           {
             id: 'genuinely-deleted',
             hash: 'deleted-hash',
@@ -2925,7 +2925,7 @@ describe('AssetService', () => {
       // forever — every later run carried the new one, so the two never
       // matched again and it had to be retired by hand.
       it('retires an asset a second scan under the same scope also missed', async () => {
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           {
             id: 'vanished-at-the-variable-change',
             hash: 'stale-hash',
@@ -2954,7 +2954,7 @@ describe('AssetService', () => {
       it('does not retire on the first scan after a scope change', async () => {
         // One pass is not evidence: absence in the run that moved the scope
         // may only mean we stopped looking there. Two are.
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           {
             id: 'vanished-at-the-variable-change',
             hash: 'stale-hash',
@@ -2976,7 +2976,7 @@ describe('AssetService', () => {
 
       it('does not retire on a mark left by a different scope', async () => {
         // The mark is only evidence for the exact scope that made it.
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           {
             id: 'missing-under-a-third-scope',
             hash: 'stale-hash',
@@ -2997,7 +2997,7 @@ describe('AssetService', () => {
       });
 
       it('separates genuine deletions from scope moves in the same run', async () => {
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           {
             id: 'genuinely-deleted',
             hash: 'deleted-hash',
@@ -3041,7 +3041,7 @@ describe('AssetService', () => {
           sourceId,
           scopeFingerprint: snapshottedScope,
         });
-        mockPrismaService.asset.findMany.mockResolvedValue([
+        mockPrismaService.$queryRaw.mockResolvedValue([
           {
             id: 'deleted-from-original-scope',
             hash: 'deleted-hash',
@@ -3061,7 +3061,7 @@ describe('AssetService', () => {
       });
 
       it('records the scope it covered on the runner', async () => {
-        mockPrismaService.asset.findMany.mockResolvedValue([]);
+        mockPrismaService.$queryRaw.mockResolvedValue([]);
 
         await service.finalizeIngestRun(sourceId, runnerId, ['seen'], true);
 
@@ -3100,7 +3100,7 @@ describe('AssetService', () => {
 
       const runFinalize = (staleFindings: Record<string, any>[]) => {
         findingUpdate = jest.fn().mockResolvedValue({});
-        mockPrismaService.asset.findMany.mockResolvedValue([]);
+        mockPrismaService.$queryRaw.mockResolvedValue([]);
         mockPrismaService.$transaction.mockImplementation((callback: any) =>
           callback({
             asset: { updateMany: jest.fn().mockResolvedValue({}) },
@@ -3910,7 +3910,10 @@ describe('AssetService', () => {
       const changeTypeCall = (hash = 'asset-1') =>
         runnerAssetUpdateMany.mock.calls.find(
           ([args]: any) =>
-            args?.where?.assetHash === hash && args?.data?.changeType,
+            (args?.where?.assetHash === hash ||
+              (Array.isArray(args?.where?.assetHash?.in) &&
+                args.where.assetHash.in.includes(hash))) &&
+            args?.data?.changeType,
         )?.[0];
 
       beforeEach(() => arrangeTx());
@@ -4281,6 +4284,203 @@ describe('AssetService', () => {
             expect.not.objectContaining({ payloadCursor: expect.anything() }),
           ],
         });
+      });
+    });
+
+    describe('code review regressions: >32.7k finalize, discovery timestamps, metadata preservation, and bulk writes', () => {
+      it('handles 40,000 seenHashes in finalizeIngestRun via single SQL array param instead of Prisma notIn', async () => {
+        const fortyThousand = Array.from({ length: 40_000 }, (_, i) => `h-${i}`);
+        const currentScope = computeScopeFingerprint(
+          AssetType.WORDPRESS,
+          undefined,
+        );
+        mockPrismaService.source.findUnique.mockResolvedValue({
+          id: sourceId,
+          type: AssetType.WORDPRESS,
+        });
+        mockPrismaService.runner.findUnique.mockResolvedValue({
+          id: runnerId,
+          sourceId,
+          scopeFingerprint: currentScope,
+        });
+        mockPrismaService.runnerAsset.findMany.mockResolvedValue([]);
+        mockPrismaService.asset.findMany.mockClear();
+        mockPrismaService.$queryRaw.mockResolvedValue([]);
+        mockPrismaService.$transaction.mockImplementation((callback: any) =>
+          callback({
+            asset: { updateMany: jest.fn().mockResolvedValue({}) },
+            finding: { findMany: jest.fn().mockResolvedValue([]) },
+            runner: { update: jest.fn().mockResolvedValue({}) },
+            runnerAsset: {
+              createMany: jest.fn().mockResolvedValue({ count: 0 }),
+              updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+            },
+          }),
+        );
+
+        const result = await service.finalizeIngestRun(
+          sourceId,
+          runnerId,
+          fortyThousand,
+          true,
+        );
+
+        expect(result.deleted).toBe(0);
+        // Must NOT call Prisma asset.findMany with notIn (which explodes with P2029 past 32,767 params).
+        expect(mockPrismaService.asset.findMany).not.toHaveBeenCalled();
+        expect(mockPrismaService.$queryRaw).toHaveBeenCalledTimes(1);
+      });
+
+      it('does not set lastScannedAt on discovery stubs, preserves columns/permissions on UPDATED stubs, and skips no-op writes on UNCHANGED stubs', async () => {
+        const priorScanDate = new Date('2026-01-10T00:00:00Z');
+        const assetCreateMany = jest.fn().mockResolvedValue({ count: 1 });
+        const assetUpdate = jest.fn().mockResolvedValue({});
+        const assetUpdateMany = jest.fn().mockResolvedValue({ count: 1 });
+        const runnerAssetUpdateMany = jest.fn().mockResolvedValue({ count: 1 });
+        const runnerAssetCreateMany = jest.fn().mockResolvedValue({ count: 0 });
+
+        mockPrismaService.source.findUnique.mockResolvedValue({
+          id: sourceId,
+          type: AssetType.S3_COMPATIBLE_STORAGE,
+        });
+        mockPrismaService.asset.findMany.mockResolvedValue([
+          {
+            id: 'existing-unchanged',
+            hash: 'h-unchanged',
+            checksum: 'ck-same',
+            links: [],
+            lastScannedAt: priorScanDate,
+            metadata: {
+              object_key: 'a.csv',
+              size_bytes: 10,
+              columns: [{ name: 'email', type: 'VARCHAR' }],
+              permissions: [{ email: 'ops@example.com', role: 'reader' }],
+            },
+          },
+          {
+            id: 'existing-updated',
+            hash: 'h-updated',
+            checksum: 'ck-old',
+            links: [],
+            lastScannedAt: priorScanDate,
+            metadata: {
+              object_key: 'b.csv',
+              size_bytes: 20,
+              columns: [{ name: 'ssn', type: 'VARCHAR' }],
+              permissions: [{ email: 'ops@example.com', role: 'reader' }],
+            },
+          },
+        ]);
+        mockPrismaService.$transaction.mockImplementation((callback: any) =>
+          callback({
+            asset: {
+              createMany: assetCreateMany,
+              update: assetUpdate,
+              updateMany: assetUpdateMany,
+              findMany: jest
+                .fn()
+                .mockResolvedValue([{ id: 'new-1', hash: 'h-new' }]),
+            },
+            finding: {
+              findMany: jest.fn().mockResolvedValue([]),
+              createMany: jest.fn().mockResolvedValue({}),
+              update: jest.fn().mockResolvedValue({}),
+            },
+            runner: { update: jest.fn().mockResolvedValue({}) },
+            runnerAsset: {
+              updateMany: runnerAssetUpdateMany,
+              createMany: runnerAssetCreateMany,
+            },
+          }),
+        );
+
+        await service.bulkIngest(
+          sourceId,
+          runnerId,
+          [
+            {
+              hash: 'h-new',
+              checksum: 'ck-new',
+              name: 'new.csv',
+              external_url: 's3://b/new.csv',
+              links: [],
+              asset_type: 'TABLE',
+              metadata: { object_key: 'new.csv', size_bytes: 5 },
+              findings: [],
+            },
+            {
+              hash: 'h-unchanged',
+              checksum: 'ck-same',
+              name: 'a.csv',
+              external_url: 's3://b/a.csv',
+              links: [],
+              asset_type: 'TABLE',
+              metadata: { object_key: 'a.csv', size_bytes: 10 },
+              findings: [],
+            },
+            {
+              hash: 'h-updated',
+              checksum: 'ck-new-2',
+              name: 'b.csv',
+              external_url: 's3://b/b.csv',
+              links: [],
+              asset_type: 'TABLE',
+              metadata: { object_key: 'b.csv', size_bytes: 25 },
+              findings: [],
+            },
+          ] as any,
+          { skipFindings: true },
+        );
+
+        // 1. NEW discovery stub has lastDiscoveredAt, NO lastScannedAt.
+        expect(assetCreateMany).toHaveBeenCalledWith({
+          data: [
+            expect.objectContaining({
+              hash: 'h-new',
+              lastDiscoveredAt: expect.any(Date),
+            }),
+          ],
+        });
+        expect(assetCreateMany.mock.calls[0][0].data[0]).not.toHaveProperty(
+          'lastScannedAt',
+        );
+
+        // 2. UPDATED discovery stub preserves prior columns and permissions, NO lastScannedAt.
+        expect(assetUpdate).toHaveBeenCalledTimes(1);
+        expect(assetUpdate).toHaveBeenCalledWith({
+          where: { id: 'existing-updated' },
+          data: expect.objectContaining({
+            lastDiscoveredAt: expect.any(Date),
+            metadata: expect.objectContaining({
+              object_key: 'b.csv',
+              size_bytes: 25,
+              columns: [{ name: 'ssn', type: 'VARCHAR' }],
+              permissions: [{ email: 'ops@example.com', role: 'reader' }],
+            }),
+          }),
+        });
+        expect(assetUpdate.mock.calls[0][0].data).not.toHaveProperty(
+          'lastScannedAt',
+        );
+
+        // 3. UNCHANGED discovery stub with identical preserved metadata emits ZERO per-row asset.update!
+        // And bulk updateMany sets lastDiscoveredAt without touching lastScannedAt.
+        expect(assetUpdateMany).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: { id: { in: ['existing-unchanged'] } },
+            data: expect.objectContaining({
+              lastDiscoveredAt: expect.any(Date),
+            }),
+          }),
+        );
+        expect(assetUpdateMany.mock.calls[0][0].data).not.toHaveProperty(
+          'lastScannedAt',
+        );
+
+        // 4. Discovery stubs do NOT copy metadata onto runner_assets rows.
+        for (const [callArgs] of runnerAssetUpdateMany.mock.calls) {
+          expect(callArgs.data).not.toHaveProperty('metadata');
+        }
       });
     });
   });

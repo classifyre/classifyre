@@ -37,18 +37,6 @@ class SamplingSelection:
     skipped: list[SingleAssetScanResults]
 
 
-def _sampling_strategy(source: BaseSource) -> str:
-    recipe_sampling = source.recipe.get("sampling") if isinstance(source.recipe, dict) else None
-    raw = recipe_sampling.get("strategy") if isinstance(recipe_sampling, dict) else None
-    if raw is None:
-        config = getattr(source, "config", None)
-        sampling = getattr(config, "sampling", None) if config is not None else None
-        raw = getattr(sampling, "strategy", None)
-    if hasattr(raw, "value"):
-        raw = raw.value
-    return str(raw or "AUTOMATIC").strip().upper()
-
-
 def _select_latest(
     items: list[SingleAssetScanResults],
     *,
@@ -113,13 +101,11 @@ def select_assets_for_processing(
     """
     if not assets or not source.should_sample_discovered_assets():
         selected = list(assets)
-        source.finalize_asset_sampling(selected=selected, skipped=[])
         return SamplingSelection(selected=selected, skipped=[])
 
-    strategy = _sampling_strategy(source)
+    strategy = source.sampling_strategy()
     if strategy == "ALL":
         selected = list(assets)
-        source.finalize_asset_sampling(selected=selected, skipped=[])
         return SamplingSelection(selected=selected, skipped=[])
 
     limit = max(1, source.sampling_window_size())
@@ -168,8 +154,7 @@ def select_assets_for_processing(
                     chosen.append(asset)
                     chosen_hashes.add(asset_hash)
         else:
-            # Unknown strategy: fail open and process everything.
-            chosen = list(group_items)
+            raise ValueError(f"Unsupported sampling strategy: {strategy!r}")
 
         for asset in chosen:
             asset_hash = str(asset.hash)
@@ -178,5 +163,4 @@ def select_assets_for_processing(
                 selected.append(asset)
 
     skipped = [asset for asset in assets if str(asset.hash) not in selected_hashes]
-    source.finalize_asset_sampling(selected=selected, skipped=skipped)
     return SamplingSelection(selected=selected, skipped=skipped)

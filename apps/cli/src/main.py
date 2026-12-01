@@ -481,7 +481,9 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                     # ML-backed custom detectors load a model copy per worker process.
                     pool_workers = compute_pool_workers(
                         override=args.max_pool_workers,
-                        per_worker_mb=ML_WORKER_MB if recipe_has_ml_custom_detectors(recipe) else 1024,
+                        per_worker_mb=ML_WORKER_MB
+                        if recipe_has_ml_custom_detectors(recipe)
+                        else 1024,
                     )
                     worker_pool: DetectorWorkerPool | None = None
 
@@ -584,33 +586,17 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                     total_assets = 0
                     output_batch_count = 0
 
-                    async for raw_batch in source.extract_raw():
-                        if not raw_batch:
-                            continue
-
-                        batch_size = len(raw_batch)
-                        total_assets += batch_size
-
+                    async def _register_and_emit_stubs(raw_batch: list[Any]) -> None:
+                        nonlocal output_batch_count
                         stub_batch = [_asset_to_payload(asset) for asset in raw_batch]
                         for stub in stub_batch:
                             stub["findings"] = []
-
-                        # Teach the payload windows each asset's ids and checksum
-                        # before any window is built: a stored row offset only
-                        # resumes when it still matches the file it was measured
-                        # against.
                         for asset in raw_batch:
                             payload_windows.bind(asset)
 
-                        # Register BEFORE ingesting: the API stamps per-run
-                        # change_type onto runner_assets rows during ingest, so
-                        # the row must exist or the CREATED stamp is lost and
-                        # first-run counters report every asset as unchanged.
-                        #
-                        # This is also the only point where the stored checksum
-                        # still describes the *previous* scan — the ingest below
-                        # overwrites it — so the scan cache reads prior state here
-                        # or not at all.
+                        # Register BEFORE ingesting so runner_assets exists for
+                        # CREATED change_type stamping and prior scan-cache/cursor
+                        # state is read before ingest overwrites checksums.
                         hashes = [s["hash"] for s in stub_batch if s.get("hash")]
                         if hasattr(sink, "register_discovered_assets") and hashes:
                             want_cursors = payload_windows.persists_cursor
@@ -627,12 +613,44 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                         await sink.emit_batch(stub_batch, skip_findings=True)
                         output_batch_count += 1
 
+                    # Batch discovery stubs up to 250 items and submit with
+                    # bounded concurrency (4 in-flight) so 100k-asset catalogs
+                    # appear rapidly without sequential per-50-asset stalls.
+                    discovery_batch_size = max(250, int(getattr(source, "BATCH_SIZE", 50) or 50))
+                    discovery_sem = asyncio.Semaphore(4)
+                    pending_discovery: list[Any] = []
+                    inflight_discovery: list[asyncio.Task[None]] = []
+
+                    async def _submit_discovery(batch_to_send: list[Any]) -> None:
+                        async with discovery_sem:
+                            await _register_and_emit_stubs(batch_to_send)
+
+                    def _schedule_discovery(batch_to_send: list[Any]) -> None:
+                        task = asyncio.create_task(_submit_discovery(batch_to_send))
+                        inflight_discovery.append(task)
+
+                    async for raw_batch in source.extract_raw():
+                        if not raw_batch:
+                            continue
+                        batch_size = len(raw_batch)
+                        total_assets += batch_size
                         all_stubs.extend(raw_batch)
+                        pending_discovery.extend(raw_batch)
+                        while len(pending_discovery) >= discovery_batch_size:
+                            chunk = pending_discovery[:discovery_batch_size]
+                            pending_discovery = pending_discovery[discovery_batch_size:]
+                            _schedule_discovery(chunk)
                         logger.info(
                             "Discovered %s assets (total: %s)",
                             batch_size,
                             total_assets,
                         )
+
+                    if pending_discovery:
+                        _schedule_discovery(pending_discovery)
+                        pending_discovery = []
+                    if inflight_discovery:
+                        await asyncio.gather(*inflight_discovery)
 
                     source.set_discovery_only(False)
                     logger.info("Phase 1 complete: %d assets discovered", total_assets)
@@ -658,60 +676,90 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                         elif hasattr(sink, "update_asset_status"):
                             for skipped_hash in skipped_hashes:
                                 await sink.update_asset_status(skipped_hash, "SKIPPED")
+                        # Phase 1.5b: bounded schema-only probe for skipped tabular
+                        # files so SQL connections see columns immediately without
+                        # delaying Phase 1 appearance.
+                        updated_skipped = await source.prepare_skipped_asset_schemas(
+                            skipped_by_sampling
+                        )
+                        if updated_skipped:
+                            schema_batch_size = max(1, int(getattr(source, "BATCH_SIZE", 50) or 50))
+                            for i in range(0, len(updated_skipped), schema_batch_size):
+                                schema_stubs = [
+                                    _asset_to_payload(a)
+                                    for a in updated_skipped[i : i + schema_batch_size]
+                                ]
+                                for stub in schema_stubs:
+                                    stub["findings"] = []
+                                await sink.emit_batch(schema_stubs, skip_findings=True)
+                                output_batch_count += 1
                         for skipped_hash in skipped_hashes:
                             source.evict_asset_cache(skipped_hash)
 
-                    # --- Phase 1.6: Selected Asset Child / Container Expansion ---
+                    # --- Phase 1.6: Selected Asset Child / Container Expansion (streaming) ---
                     if selected_assets:
-                        parent_link_counts = {
-                            str(a.hash): len(getattr(a, "links", None) or [])
+                        parent_snapshots = {
+                            str(a.hash): (
+                                len(getattr(a, "links", None) or []),
+                                dict(a.metadata) if isinstance(a.metadata, dict) else None,
+                            )
                             for a in selected_assets
                         }
-                        expanded_children = await source.expand_selected_assets(selected_assets)
-                        if expanded_children:
+                        expanded_children_total: list[Any] = []
+                        emitted_parent_hashes: set[str] = set()
+                        child_batch_size = max(1, int(getattr(source, "BATCH_SIZE", 50) or 50))
+
+                        async for expanded_parent, children in source.iter_expanded_selected_assets(
+                            selected_assets
+                        ):
+                            if expanded_parent is not None:
+                                phash = str(expanded_parent.hash)
+                                prev_links, prev_meta = parent_snapshots.get(phash, (0, None))
+                                cur_links = len(getattr(expanded_parent, "links", None) or [])
+                                cur_meta = (
+                                    expanded_parent.metadata
+                                    if isinstance(expanded_parent.metadata, dict)
+                                    else None
+                                )
+                                if cur_links != prev_links or cur_meta != prev_meta:
+                                    parent_stub = _asset_to_payload(expanded_parent)
+                                    parent_stub["findings"] = []
+                                    await sink.emit_batch([parent_stub], skip_findings=True)
+                                    output_batch_count += 1
+                                    emitted_parent_hashes.add(phash)
+
+                            if children:
+                                for i in range(0, len(children), child_batch_size):
+                                    child_batch = children[i : i + child_batch_size]
+                                    total_assets += len(child_batch)
+                                    await _register_and_emit_stubs(child_batch)
+                                expanded_children_total.extend(children)
+
+                        # Re-emit any selected parent mutated in batch expand_selected_assets()
+                        # that wasn't already streamed individually above.
+                        updated_parents = []
+                        for a in selected_assets:
+                            phash = str(a.hash)
+                            if phash in emitted_parent_hashes:
+                                continue
+                            prev_links, prev_meta = parent_snapshots.get(phash, (0, None))
+                            cur_links = len(getattr(a, "links", None) or [])
+                            cur_meta = a.metadata if isinstance(a.metadata, dict) else None
+                            if cur_links != prev_links or cur_meta != prev_meta:
+                                stub = _asset_to_payload(a)
+                                stub["findings"] = []
+                                updated_parents.append(stub)
+                        if updated_parents:
+                            await sink.emit_batch(updated_parents, skip_findings=True)
+                            output_batch_count += 1
+
+                        if expanded_children_total:
                             logger.info(
                                 "Phase 1.6 expanded %d child asset(s) from %d selected parent(s)",
-                                len(expanded_children),
+                                len(expanded_children_total),
                                 len(selected_assets),
                             )
-                            # Re-emit stubs for parents that gained child links so
-                            # links persist even if the parent hits the scan cache.
-                            updated_parents = [
-                                _asset_to_payload(a)
-                                for a in selected_assets
-                                if len(getattr(a, "links", None) or [])
-                                != parent_link_counts.get(str(a.hash), 0)
-                            ]
-                            for parent_stub in updated_parents:
-                                parent_stub["findings"] = []
-                            if updated_parents:
-                                await sink.emit_batch(updated_parents, skip_findings=True)
-                                output_batch_count += 1
-
-                            child_batch_size = max(1, int(getattr(source, "BATCH_SIZE", 50) or 50))
-                            for i in range(0, len(expanded_children), child_batch_size):
-                                child_batch = expanded_children[i : i + child_batch_size]
-                                total_assets += len(child_batch)
-                                child_stubs = [_asset_to_payload(c) for c in child_batch]
-                                for stub in child_stubs:
-                                    stub["findings"] = []
-                                for child in child_batch:
-                                    payload_windows.bind(child)
-                                child_hashes = [s["hash"] for s in child_stubs if s.get("hash")]
-                                if hasattr(sink, "register_discovered_assets") and child_hashes:
-                                    want_cursors = payload_windows.persists_cursor
-                                    prior = await sink.register_discovered_assets(
-                                        child_hashes,
-                                        include_scan_cache=scan_cache.enabled,
-                                        include_payload_cursor=want_cursors,
-                                    )
-                                    if want_cursors and isinstance(prior, tuple):
-                                        prior, payload_cursors = prior
-                                        payload_windows.record_prior(payload_cursors)
-                                    scan_cache.record_prior(prior)
-                                await sink.emit_batch(child_stubs, skip_findings=True)
-                                output_batch_count += 1
-                            selected_assets.extend(expanded_children)
+                            selected_assets.extend(expanded_children_total)
 
                     # --- Phase 2: Processing ---
                     if selected_assets:

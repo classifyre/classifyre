@@ -314,6 +314,24 @@ class BaseSource(ABC):
     def partial_coverage_reason(self) -> str:
         return str(getattr(self, "_partial_coverage_reason", ""))
 
+    def sampling_strategy(self, default: str = "AUTOMATIC") -> str:
+        """Resolved uppercase sampling strategy from config or recipe."""
+        raw: Any = None
+        config = getattr(self, "config", None)
+        sampling = getattr(config, "sampling", None) if config is not None else None
+        if sampling is not None:
+            raw = getattr(sampling, "strategy", None)
+        if raw is None and isinstance(getattr(self, "recipe", None), dict):
+            raw_sampling = self.recipe.get("sampling")
+            if isinstance(raw_sampling, dict):
+                raw = raw_sampling.get("strategy")
+        if hasattr(raw, "value"):
+            raw = raw.value
+        strategy = str(raw or default).strip().upper()
+        if strategy not in {"ALL", "AUTOMATIC", "LATEST", "RANDOM"}:
+            raise ValueError(f"Unsupported sampling strategy: {strategy!r}")
+        return strategy
+
     def sampling_window_size(self, default: int = 100) -> int:
         """The per-run AUTOMATIC slice size (``rows_per_page``)."""
         config = getattr(self, "config", None)
@@ -583,19 +601,37 @@ class BaseSource(ABC):
         """Optional hook called right before AUTOMATIC frontier windowing."""
         return None
 
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        """Called once Phase 1.5 completes so a source can declare listing completeness safely."""
-        return None
-
     async def expand_selected_assets(
         self, selected: list[SingleAssetScanResults]
     ) -> list[SingleAssetScanResults]:
         """Phase 1.6 hook: expand child/container assets for selected parents only."""
+        return []
+
+    async def iter_expanded_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> AsyncGenerator[tuple[SingleAssetScanResults | None, list[SingleAssetScanResults]], None]:
+        """Streaming Phase 1.6 hook: yield ``(parent, children)`` as each parent expands.
+
+        Defaults to calling :meth:`expand_selected_assets` once for compatibility
+        with connectors/tests that override the batch method.
+        """
+        children = await self.expand_selected_assets(selected)
+        if children:
+            yield (None, children)
+
+    async def prepare_skipped_asset_schemas(
+        self,
+        skipped: list[SingleAssetScanResults],
+        *,
+        max_concurrency: int = 8,
+        max_assets: int = 200,
+    ) -> list[SingleAssetScanResults]:
+        """Phase 1.5b hook: populate lightweight schema metadata (e.g. ``columns``)
+        for skipped tabular files without full downloads or delaying Phase 1.
+
+        Returns the subset of ``skipped`` whose metadata was updated.
+        """
+        _ = (skipped, max_concurrency, max_assets)
         return []
 
     async def prepare_asset(self, asset: Any) -> None:
@@ -642,9 +678,9 @@ class BaseSource(ABC):
             for skipped in selection.skipped:
                 self.evict_asset_cache(str(skipped.hash))
             selected = list(selection.selected)
-            children = await self.expand_selected_assets(selected)
-            if children:
-                selected.extend(children)
+            async for _parent, parent_children in self.iter_expanded_selected_assets(selected):
+                if parent_children:
+                    selected.extend(parent_children)
             for i in range(0, len(selected), self.BATCH_SIZE):
                 chunk = selected[i : i + self.BATCH_SIZE]
                 if pipeline:
@@ -716,6 +752,23 @@ class BaseSource(ABC):
             "asset_kind": asset_kind,
             "metadata": validate_metadata(self.source_type, asset_kind, data),
         }
+
+    def update_asset_metadata(
+        self,
+        asset: SingleAssetScanResults,
+        updates: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Merge ``updates`` into ``asset.metadata`` after validating against ``x-asset-metadata``."""
+        from .asset_metadata import validate_metadata
+
+        existing = dict(asset.metadata) if isinstance(asset.metadata, dict) else {}
+        merged = {**existing, **updates}
+        asset_kind = getattr(asset, "asset_kind", None)
+        validated = (
+            validate_metadata(self.source_type, str(asset_kind), merged) if asset_kind else merged
+        )
+        asset.metadata = validated
+        return validated
 
     @abstractmethod
     def abort(self) -> None:

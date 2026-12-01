@@ -81,6 +81,7 @@ class TableauSource(BaseSource):
         self._asset_lookup: dict[str, TableauAssetRef] = {}
         self._content_cache: dict[str, tuple[str, str]] = {}
         self._owner_cache: dict[str, dict[str, Any]] = {}
+        self._pending_tag_items: dict[str, tuple[str, Any]] = {}
 
         self._validate_auth_configuration()
 
@@ -469,7 +470,6 @@ class TableauSource(BaseSource):
                     if project_id and not project_name:
                         project_name = project_name_by_id.get(project_id)
 
-                    tags = self._extract_tags(server.workbooks, workbook)
                     owner_id = str(getattr(workbook, "owner_id", "") or "").strip() or None
 
                     metadata: dict[str, Any] = {
@@ -479,8 +479,19 @@ class TableauSource(BaseSource):
                         "created_at": getattr(workbook, "created_at", None),
                         "updated_at": getattr(workbook, "updated_at", None),
                     }
+                    # Defer per-item populate_tags calls to Phase 1.6 (expand_selected_assets).
                     if extraction.ingest_tags:
-                        metadata["tags"] = tags
+                        raw_tags = [
+                            str(getattr(tag, "name", "") or "").strip()
+                            for tag in (getattr(workbook, "tags", []) or [])
+                            if str(getattr(tag, "name", "") or "").strip()
+                        ]
+                        if raw_tags:
+                            metadata["tags"] = raw_tags
+                        self._pending_tag_items[self._workbook_raw_id(workbook_id)] = (
+                            "workbook",
+                            workbook,
+                        )
                     if extraction.ingest_owner:
                         metadata["owner"] = self._resolve_owner_metadata(server, owner_id)
                     if extraction.extract_usage_stats:
@@ -532,7 +543,6 @@ class TableauSource(BaseSource):
                     if project_id and not project_name:
                         project_name = project_name_by_id.get(project_id)
 
-                    tags = self._extract_tags(server.datasources, datasource)
                     owner_id = str(getattr(datasource, "owner_id", "") or "").strip() or None
 
                     metadata = {
@@ -542,8 +552,19 @@ class TableauSource(BaseSource):
                         "created_at": getattr(datasource, "created_at", None),
                         "updated_at": getattr(datasource, "updated_at", None),
                     }
+                    # Defer per-item populate_tags calls to Phase 1.6 (expand_selected_assets).
                     if extraction.ingest_tags:
-                        metadata["tags"] = tags
+                        raw_tags = [
+                            str(getattr(tag, "name", "") or "").strip()
+                            for tag in (getattr(datasource, "tags", []) or [])
+                            if str(getattr(tag, "name", "") or "").strip()
+                        ]
+                        if raw_tags:
+                            metadata["tags"] = raw_tags
+                        self._pending_tag_items[self._datasource_raw_id(datasource_id)] = (
+                            "datasource",
+                            datasource,
+                        )
                     if extraction.ingest_owner:
                         metadata["owner"] = self._resolve_owner_metadata(server, owner_id)
                     if extraction.extract_usage_stats:
@@ -601,15 +622,36 @@ class TableauSource(BaseSource):
     def asset_sampling_fallback_to_random(self) -> bool:
         return self._sampling().fallback_to_random is not False
 
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        _ = (selected, skipped)
-        if not self._aborted:
-            self.declare_listing_complete()
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Populate Tableau tags only for selected workbooks/datasources."""
+        if self._aborted or not bool(self._extraction_options().ingest_tags):
+            return []
+        targets: list[tuple[SingleAssetScanResults, TableauAssetRef, str, Any]] = []
+        for asset in selected:
+            ref = self._asset_lookup.get(str(asset.hash))
+            if ref is None:
+                continue
+            pending = self._pending_tag_items.pop(ref.raw_id, None)
+            if pending is None:
+                continue
+            targets.append((asset, ref, pending[0], pending[1]))
+        if not targets:
+            return []
+        try:
+            with self._signed_in_server() as server:
+                for asset, ref, kind, item in targets:
+                    if self._aborted:
+                        break
+                    endpoint = server.workbooks if kind == "workbook" else server.datasources
+                    tags = self._extract_tags(endpoint, item)
+                    if tags:
+                        ref.metadata["tags"] = tags
+                        self.update_asset_metadata(asset, {"tags": tags})
+        except Exception:
+            logger.debug("Unable to populate deferred Tableau tags", exc_info=True)
+        return []
 
     def _asset_from_ref(
         self,

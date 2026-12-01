@@ -33,6 +33,20 @@ graph LR
 If you're unsure, leave it on **Automatic** — it's designed to be the right
 default for almost everything.
 
+### Full discovery and `Skipped` assets
+
+For enumerable sources (object storage, local folders, BI tools, SaaS
+workspaces, and simple custom notebooks), Phase 1 always discovers **every
+top-level asset's metadata up front** so tables and files appear in the catalog
+and Data Query immediately. Your sampling strategy then chooses which assets
+are read and scanned by detectors in Phase 2, marking the rest **`Skipped`** on
+that run.
+
+> Newly discovered `Skipped` files and tables are queryable immediately by
+> `data-reader` users before their first content scan. Findings-driven column
+> masks apply once an asset has been scanned; steward and explicit column
+> policies apply immediately.
+
 ---
 
 ## Automatic — the recommended default

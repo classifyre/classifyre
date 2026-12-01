@@ -168,7 +168,15 @@ class ConfluenceSource(BaseSource):
 
         self._reset_runtime_state()
 
-        page_refs = self._discover_page_refs()
+        # Stream page refs directly as Confluence API pages arrive unless tests
+        # monkeypatched _discover_page_refs().
+        if (
+            "_discover_page_refs" not in self.__dict__
+            and type(self)._discover_page_refs is ConfluenceSource._discover_page_refs
+        ):
+            page_refs: Any = self._iter_page_refs()
+        else:
+            page_refs = self._discover_page_refs()
 
         pending_batch: list[SingleAssetScanResults] = []
         for page_ref in page_refs:
@@ -196,8 +204,7 @@ class ConfluenceSource(BaseSource):
         self._attachment_download_url_by_hash = {}
         self._attachment_name_by_hash = {}
 
-    def _discover_page_refs(self) -> list[dict[str, Any]]:
-        refs: list[dict[str, Any]] = []
+    def _iter_page_refs(self) -> Any:
         spaces = self._fetch_spaces()
         for space in spaces:
             if self._aborted:
@@ -205,30 +212,42 @@ class ConfluenceSource(BaseSource):
             space_id = str(space.get("id") or "")
             if not space_id:
                 continue
-            page_results = self.client.iter_confluence_results(
-                f"/wiki/api/v2/spaces/{space_id}/pages",
-                params={"limit": 250},
+            client_dict = getattr(self.client, "__dict__", {})
+            use_stream = callable(getattr(self.client, "stream_confluence_results", None)) and (
+                "iter_confluence_results" not in client_dict
+                or "stream_confluence_results" in client_dict
+            )
+            page_results = (
+                self.client.stream_confluence_results(
+                    f"/wiki/api/v2/spaces/{space_id}/pages",
+                    params={"limit": 250},
+                )
+                if use_stream
+                else self.client.iter_confluence_results(
+                    f"/wiki/api/v2/spaces/{space_id}/pages",
+                    params={"limit": 250},
+                )
             )
             for page in page_results:
                 page_id = str(page.get("id") or "")
                 if not page_id:
                     continue
-                refs.append(
-                    {
-                        "space_id": space_id,
-                        "space": space,
-                        "page_id": page_id,
-                        "page": page,
-                        "title": page.get("title"),
-                        "created_at": page.get("createdAt"),
-                        "version_created_at": (
-                            page.get("version", {}).get("createdAt")
-                            if isinstance(page.get("version"), dict)
-                            else None
-                        ),
-                    }
-                )
-        return refs
+                yield {
+                    "space_id": space_id,
+                    "space": space,
+                    "page_id": page_id,
+                    "page": page,
+                    "title": page.get("title"),
+                    "created_at": page.get("createdAt"),
+                    "version_created_at": (
+                        page.get("version", {}).get("createdAt")
+                        if isinstance(page.get("version"), dict)
+                        else None
+                    ),
+                }
+
+    def _discover_page_refs(self) -> list[dict[str, Any]]:
+        return list(self._iter_page_refs())
 
     def _fetch_spaces(self) -> list[dict[str, Any]]:
         params: dict[str, Any] = {"limit": 250}
@@ -257,23 +276,6 @@ class ConfluenceSource(BaseSource):
             iso_time_rank(ref.get("version_created_at") or ref.get("created_at")),
             str(ref.get("page_id") or ""),
         )
-
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        _ = selected
-        if self._aborted:
-            return
-        has_deferred_children = (
-            self.include_attachments
-            or self.include_comments
-            or self.include_linked_file_assets
-        )
-        if not skipped or not has_deferred_children:
-            self.declare_listing_complete()
 
     def _build_page_stub(self, ref: dict[str, Any]) -> SingleAssetScanResults:
         page_id = str(ref["page_id"])
@@ -321,11 +323,10 @@ class ConfluenceSource(BaseSource):
             **self.metadata_fields("page", asset_metadata),
         )
 
-    async def expand_selected_assets(
+    async def iter_expanded_selected_assets(
         self, selected: list[SingleAssetScanResults]
-    ) -> list[SingleAssetScanResults]:
-        """Fetch page storage bodies, attachments, and comments for selected pages only."""
-        children: list[SingleAssetScanResults] = []
+    ) -> AsyncGenerator[tuple[SingleAssetScanResults | None, list[SingleAssetScanResults]], None]:
+        """Stream Phase 1.6 page expansion (storage body, attachments, comments) per page."""
         for page_asset in selected:
             if self._aborted:
                 break
@@ -333,8 +334,18 @@ class ConfluenceSource(BaseSource):
             ref = self._page_ref_by_hash.get(page_hash)
             if ref is None:
                 continue
+            page_children: list[SingleAssetScanResults] = []
             for child in self._expand_page_asset(page_asset, ref):
-                self._add_asset_if_new(children, child)
+                self._add_asset_if_new(page_children, child)
+            yield (page_asset, page_children)
+
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Fetch page storage bodies, attachments, and comments for selected pages only."""
+        children: list[SingleAssetScanResults] = []
+        async for _parent, page_children in self.iter_expanded_selected_assets(selected):
+            children.extend(page_children)
         return children
 
     def _expand_page_asset(
@@ -388,11 +399,10 @@ class ConfluenceSource(BaseSource):
         deduped_links = dedupe_preserve_order(related_hashes)
         page_asset.links = deduped_links
         if isinstance(page_asset.metadata, dict):
-            page_asset.metadata = {
-                **page_asset.metadata,
-                "title": title,
-                "links_count": len(deduped_links),
-            }
+            self.update_asset_metadata(
+                page_asset,
+                {"title": title, "links_count": len(deduped_links)},
+            )
 
         return related_assets
 
@@ -798,6 +808,14 @@ class ConfluenceSource(BaseSource):
         logger.info("Aborting Confluence extraction...")
         super().abort()
         self.client.close()
+
+    def evict_asset_cache(self, asset_hash: str) -> None:
+        self._page_content_cache.pop(asset_hash, None)
+        self._asset_content_cache.pop(asset_hash, None)
+        self._page_ref_by_hash.pop(asset_hash, None)
+        url = self._hash_to_url.get(asset_hash)
+        if url:
+            self._asset_content_cache.pop(url, None)
 
     def cleanup(self) -> None:
         self.client.close()

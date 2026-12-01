@@ -2863,12 +2863,18 @@ describe('CliRunnerService', () => {
   });
 
   describe('SKIPPED runner asset status', () => {
-    it('bulk-updates plain SKIPPED statuses via updateMany instead of per-row updates', async () => {
+    it('bulk-updates plain SKIPPED statuses via updateMany and stamps lastScannedAt only for PROCESSED', async () => {
       const updateMany = jest.fn().mockResolvedValue({ count: 2 });
       const update = jest.fn().mockResolvedValue({});
+      const assetUpdateMany = jest.fn().mockResolvedValue({ count: 1 });
       const prismaMock: any = {
-        runner: { findUnique: jest.fn().mockResolvedValue({ id: 'run-1' }) },
+        runner: {
+          findUnique: jest
+            .fn()
+            .mockResolvedValue({ id: 'run-1', sourceId: 'src-1' }),
+        },
         runnerAsset: { updateMany, update },
+        asset: { updateMany: assetUpdateMany },
         $transaction: jest.fn((ops: unknown[]) => Promise.all(ops)),
       };
       const service = new (CliRunnerService as any)(prismaMock);
@@ -2891,6 +2897,14 @@ describe('CliRunnerService', () => {
         expect.objectContaining({
           where: { runnerId_assetHash: { runnerId: 'run-1', assetHash: 'h-3' } },
           data: expect.objectContaining({ status: RunnerAssetStatus.PROCESSED }),
+        }),
+      );
+      // Only PROCESSED asset h-3 gets lastScannedAt stamped; SKIPPED h-1/h-2 never do.
+      expect(assetUpdateMany).toHaveBeenCalledTimes(1);
+      expect(assetUpdateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { sourceId: 'src-1', hash: { in: ['h-3'] } },
+          data: { lastScannedAt: expect.any(Date) },
         }),
       );
     });

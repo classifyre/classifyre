@@ -663,9 +663,18 @@ export class SourceAssetsController {
         );
       }
     }
-    // Persist the AUTOMATIC sampling cursor so the next run resumes where this
-    // one stopped. Sent only by AUTOMATIC runs; left untouched otherwise — and
-    // never on the one clean run that just dropped it above.
+    const finalized = await this.assetService.finalizeIngestRun(
+      sourceId,
+      runnerId,
+      seenHashes,
+      isFullScan,
+      scannedAssetsComplete,
+    );
+
+    // Persist the AUTOMATIC sampling cursor ONLY AFTER finalizeIngestRun succeeds
+    // so a failed finalize never advances the sweep past unscanned assets.
+    // Sent only by AUTOMATIC runs; left untouched otherwise — and never on the
+    // one clean run that just dropped it above.
     if (samplingCursor !== undefined && !dropCursorForRetry) {
       await this.sourceService.updateSamplingCursor(sourceId, samplingCursor);
       // Snapshot it on the run too. The source row holds only the latest value
@@ -697,9 +706,8 @@ export class SourceAssetsController {
       detectorRunsSkipped,
     });
 
-    // Recorded before finalizeIngestRun for the same reason as the cache
-    // savings: that method returns early for every sampling strategy but ALL,
-    // and a run that lost its lineage is degraded however it sampled.
+    // Recorded before quality rules: a run that lost its lineage is degraded
+    // however it sampled.
     await this.assetService.recordRelationshipOutcome(runnerId, {
       relationshipsEmitted,
       relationshipsFailed,
@@ -717,13 +725,6 @@ export class SourceAssetsController {
         .catch(() => undefined);
     }
 
-    const finalized = await this.assetService.finalizeIngestRun(
-      sourceId,
-      runnerId,
-      seenHashes,
-      isFullScan,
-      scannedAssetsComplete,
-    );
     // Quality rules of the assets this run wrote (GOV §5.4): after the
     // findings are reconciled, since detector rules count them. Never fails
     // the run.

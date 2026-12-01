@@ -109,7 +109,13 @@ class ServiceDeskSource(BaseSource):
 
         self._reset_runtime_state()
 
-        requests = self._fetch_requests()
+        if (
+            "_fetch_requests" not in self.__dict__
+            and type(self)._fetch_requests is ServiceDeskSource._fetch_requests
+        ):
+            requests: Any = self._iter_requests()
+        else:
+            requests = self._fetch_requests()
 
         pending_batch: list[SingleAssetScanResults] = []
         for request in requests:
@@ -135,7 +141,7 @@ class ServiceDeskSource(BaseSource):
         self._attachment_url_by_hash = {}
         self._attachment_name_by_hash = {}
 
-    def _fetch_requests(self) -> list[dict[str, Any]]:
+    def _iter_requests(self) -> Any:
         scope = self._optional().scope
         base_filters: dict[str, Any] = {}
         if scope:
@@ -155,21 +161,34 @@ class ServiceDeskSource(BaseSource):
         service_desk_ids = [int(value) for value in (scope.service_desk_ids or [])] if scope else []
         request_type_ids = [int(value) for value in (scope.request_type_ids or [])] if scope else []
 
-        result_by_key: dict[str, dict[str, Any]] = {}
+        seen_keys: set[str] = set()
+        stream_fn = getattr(self.client, "stream_servicedesk_values", None)
+        client_dict = getattr(self.client, "__dict__", {})
+        use_stream = callable(stream_fn) and (
+            "iter_servicedesk_values" not in client_dict
+            or "stream_servicedesk_values" in client_dict
+        )
 
         for filters in self._request_filter_combinations(
             base_filters, service_desk_ids, request_type_ids
         ):
-            for item in self.client.iter_servicedesk_values(
-                "/rest/servicedeskapi/request",
-                params=filters,
-                limit=50,
-            ):
+            items = (
+                stream_fn("/rest/servicedeskapi/request", params=filters, limit=50)
+                if use_stream
+                else self.client.iter_servicedesk_values(
+                    "/rest/servicedeskapi/request",
+                    params=filters,
+                    limit=50,
+                )
+            )
+            for item in items:
                 key = str(item.get("issueKey") or item.get("issueId") or "")
-                if key:
-                    result_by_key[key] = item
+                if key and key not in seen_keys:
+                    seen_keys.add(key)
+                    yield item
 
-        return list(result_by_key.values())
+    def _fetch_requests(self) -> list[dict[str, Any]]:
+        return list(self._iter_requests())
 
     def _request_filter_combinations(
         self,
@@ -206,18 +225,6 @@ class ServiceDeskSource(BaseSource):
         if request is None:
             return super().asset_sampling_rank(asset)
         return self._request_order(request)
-
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        _ = selected
-        if self._aborted:
-            return
-        if not skipped or (not self.include_comments and not self.include_attachments):
-            self.declare_listing_complete()
 
     def _request_order(self, request: dict[str, Any]) -> tuple[int | None, str]:
         """Order for AUTOMATIC/LATEST: last status change, else creation. Never "now"."""
@@ -315,12 +322,11 @@ class ServiceDeskSource(BaseSource):
             **self.metadata_fields("issue", asset_metadata),
         )
 
-    async def expand_selected_assets(
+    async def iter_expanded_selected_assets(
         self, selected: list[SingleAssetScanResults]
-    ) -> list[SingleAssetScanResults]:
-        """Fetch comments and attachments for selected service desk requests only."""
+    ) -> AsyncGenerator[tuple[SingleAssetScanResults | None, list[SingleAssetScanResults]], None]:
+        """Stream Phase 1.6 comments and attachments per selected request."""
         now = datetime.now(UTC)
-        children: list[SingleAssetScanResults] = []
         for request_asset in selected:
             if self._aborted:
                 break
@@ -354,11 +360,21 @@ class ServiceDeskSource(BaseSource):
             )
             request_asset.links = new_links
             if isinstance(request_asset.metadata, dict):
-                request_asset.metadata = {**request_asset.metadata, "links_count": len(new_links)}
+                self.update_asset_metadata(request_asset, {"links_count": len(new_links)})
+            req_children: list[SingleAssetScanResults] = []
             if comment_asset is not None:
-                self._add_asset_if_new(children, comment_asset)
+                self._add_asset_if_new(req_children, comment_asset)
             for attachment in attachment_assets:
-                self._add_asset_if_new(children, attachment)
+                self._add_asset_if_new(req_children, attachment)
+            yield (request_asset, req_children)
+
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Fetch comments and attachments for selected service desk requests only."""
+        children: list[SingleAssetScanResults] = []
+        async for _parent, req_children in self.iter_expanded_selected_assets(selected):
+            children.extend(req_children)
         return children
 
     def _request_external_url(self, request: dict[str, Any], issue_key: str) -> str:
@@ -686,6 +702,13 @@ class ServiceDeskSource(BaseSource):
         logger.info("Aborting Service Desk extraction...")
         super().abort()
         self.client.close()
+
+    def evict_asset_cache(self, asset_hash: str) -> None:
+        self._asset_content_cache.pop(asset_hash, None)
+        self._request_by_hash.pop(asset_hash, None)
+        url = self._hash_to_url.get(asset_hash)
+        if url:
+            self._asset_content_cache.pop(url, None)
 
     def cleanup(self) -> None:
         self.client.close()

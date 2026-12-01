@@ -197,22 +197,21 @@ class AtlassianCloudClient:
         mime = normalize_mime_type(response.headers.get("Content-Type", ""))
         return b"".join(chunks), mime
 
-    def iter_confluence_results(
+    def stream_confluence_results(
         self,
         path: str,
         *,
         params: dict[str, Any] | None = None,
-    ) -> list[dict[str, Any]]:
+    ) -> Any:
         url = path
         next_params = dict(params or {})
-        results: list[dict[str, Any]] = []
         while True:
             payload = self.get_json(url, params=next_params)
             page_items = payload.get("results", [])
             if isinstance(page_items, list):
                 for item in page_items:
                     if isinstance(item, dict):
-                        results.append(item)
+                        yield item
 
             links = payload.get("_links", {})
             next_link = links.get("next") if isinstance(links, dict) else None
@@ -220,16 +219,22 @@ class AtlassianCloudClient:
                 break
             url = urljoin(self.base_url + "/", next_link)
             next_params = None
-        return results
 
-    def iter_jira_search_jql(
+    def iter_confluence_results(
+        self,
+        path: str,
+        *,
+        params: dict[str, Any] | None = None,
+    ) -> list[dict[str, Any]]:
+        return list(self.stream_confluence_results(path, params=params))
+
+    def stream_jira_search_jql(
         self,
         *,
         jql: str,
         fields: list[str],
         max_results: int = 100,
-    ) -> list[dict[str, Any]]:
-        results: list[dict[str, Any]] = []
+    ) -> Any:
         next_page_token: str | None = None
         while True:
             params: dict[str, Any] = {
@@ -244,7 +249,7 @@ class AtlassianCloudClient:
             if isinstance(issues, list):
                 for issue in issues:
                     if isinstance(issue, dict):
-                        results.append(issue)
+                        yield issue
 
             if payload.get("isLast") is True:
                 break
@@ -254,16 +259,23 @@ class AtlassianCloudClient:
             if not token:
                 break
             next_page_token = str(token)
-        return results
 
-    def iter_servicedesk_values(
+    def iter_jira_search_jql(
+        self,
+        *,
+        jql: str,
+        fields: list[str],
+        max_results: int = 100,
+    ) -> list[dict[str, Any]]:
+        return list(self.stream_jira_search_jql(jql=jql, fields=fields, max_results=max_results))
+
+    def stream_servicedesk_values(
         self,
         path: str,
         *,
         params: dict[str, Any] | None = None,
         limit: int = 50,
-    ) -> list[dict[str, Any]]:
-        results: list[dict[str, Any]] = []
+    ) -> Any:
         start = 0
         base_params = dict(params or {})
         page_limit = max(int(limit), 1)
@@ -278,7 +290,7 @@ class AtlassianCloudClient:
             if isinstance(values, list):
                 for item in values:
                     if isinstance(item, dict):
-                        results.append(item)
+                        yield item
 
             is_last = payload.get("isLastPage")
             if is_last is True:
@@ -292,7 +304,15 @@ class AtlassianCloudClient:
             if size_int <= 0:
                 break
             start += size_int
-        return results
+
+    def iter_servicedesk_values(
+        self,
+        path: str,
+        *,
+        params: dict[str, Any] | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        return list(self.stream_servicedesk_values(path, params=params, limit=limit))
 
 
 def parse_atlassian_document(value: Any) -> tuple[str, list[str]]:

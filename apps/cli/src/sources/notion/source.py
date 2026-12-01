@@ -362,16 +362,6 @@ class NotionSource(BaseSource):
             f"{ref.get('kind')}:{(ref.get('obj') or {}).get('id') or ''}",
         )
 
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        _ = selected
-        if not self._aborted and not skipped:
-            self.declare_listing_complete()
-
     def _build_page_stub(self, ref: dict[str, Any]) -> SingleAssetScanResults | None:
         page = ref.get("obj") if isinstance(ref.get("obj"), dict) else {}
         page_id = str(page.get("id") or "")
@@ -427,11 +417,7 @@ class NotionSource(BaseSource):
 
         properties = data_source.get("properties")
         schema = (
-            {
-                key: value.get("type")
-                for key, value in properties.items()
-                if isinstance(value, dict)
-            }
+            {key: value.get("type") for key, value in properties.items() if isinstance(value, dict)}
             if isinstance(properties, dict)
             else {}
         )
@@ -491,7 +477,7 @@ class NotionSource(BaseSource):
             enriched_parent, *child_assets = extracted
             parent.links = list(enriched_parent.links or [])
             if isinstance(enriched_parent.metadata, dict):
-                parent.metadata = dict(enriched_parent.metadata)
+                self.update_asset_metadata(parent, dict(enriched_parent.metadata))
             for child in child_assets:
                 self._add_asset_if_new(children, child)
         return children
@@ -1125,6 +1111,14 @@ class NotionSource(BaseSource):
         logger.info("Aborting Notion extraction...")
         super().abort()
         self.client.close()
+
+    def evict_asset_cache(self, asset_hash: str) -> None:
+        self._page_content_cache.pop(asset_hash, None)
+        self._asset_content_cache.pop(asset_hash, None)
+        self._ref_by_hash.pop(asset_hash, None)
+        url = self._hash_to_url.get(asset_hash)
+        if url:
+            self._asset_content_cache.pop(url, None)
 
     def cleanup(self) -> None:
         self.client.close()

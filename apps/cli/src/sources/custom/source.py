@@ -532,11 +532,9 @@ class CustomSource(BaseSource):
         self._send(
             {
                 "command": "extract",
-                "skip": 0,
                 # Handed to legacy self-sampling notebooks that read ctx.offset.
                 "offset": legacy_offset,
                 "limit": max_assets,
-                "sampling": "window",
             }
         )
 
@@ -738,21 +736,6 @@ class CustomSource(BaseSource):
                 for k, v in self._sampling_cursor.items()
                 if k not in {"assets", "assets:unranked", self.LAPPED_KEY}
             }
-
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        _ = (selected, skipped)
-        if (
-            not self._aborted
-            and not self._self_sampled
-            and not self.partial_coverage
-            and self._max_assets() is None
-        ):
-            self.declare_listing_complete()
 
     def _window(self) -> tuple[int, int | None, str | None]:
         """Compute legacy offset (for notebooks reading ``ctx.offset``) and hard cap.

@@ -4559,7 +4559,7 @@ export class CliRunnerService {
 
     const runner = await this.prisma.runner.findUnique({
       where: { id: runnerId },
-      select: { id: true },
+      select: { id: true, sourceId: true },
     });
     if (!runner) {
       throw new NotFoundException(`Runner ${runnerId} not found`);
@@ -4567,8 +4567,12 @@ export class CliRunnerService {
 
     const now = new Date();
     const bulkSkippedHashes: string[] = [];
+    const processedHashes: string[] = [];
     const individualUpdates: typeof updates = [];
     for (const update of updates) {
+      if (update.status === 'PROCESSED') {
+        processedHashes.push(update.assetHash);
+      }
       const isPlainSkipped =
         update.status === 'SKIPPED' &&
         update.errorMessage === undefined &&
@@ -4645,6 +4649,25 @@ export class CliRunnerService {
           },
         }),
       );
+    }
+
+    // Stamp lastScannedAt only for assets that actually completed Phase 2
+    // (including scan-cache hits), never for SKIPPED assets.
+    if (runner.sourceId && processedHashes.length > 0) {
+      for (let i = 0; i < processedHashes.length; i += BULK_CHUNK_SIZE) {
+        const chunk = processedHashes.slice(i, i + BULK_CHUNK_SIZE);
+        operations.push(
+          this.prisma.asset.updateMany({
+            where: {
+              sourceId: runner.sourceId,
+              hash: { in: chunk },
+            },
+            data: {
+              lastScannedAt: now,
+            },
+          }),
+        );
+      }
     }
 
     await this.prisma.$transaction(operations);

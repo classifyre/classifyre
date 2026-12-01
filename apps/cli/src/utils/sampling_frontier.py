@@ -59,6 +59,7 @@ Position = tuple[Any, str]
 _T = TypeVar("_T")
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+_MICROSECOND = timedelta(microseconds=1)
 
 _NEW = "new"
 _CATCHUP = "catchup"
@@ -80,7 +81,7 @@ def time_rank(value: datetime | None) -> int | None:
         return None
     if value.tzinfo is None:
         value = value.replace(tzinfo=UTC)
-    return (value - _EPOCH) // timedelta(microseconds=1)
+    return (value - _EPOCH) // _MICROSECOND
 
 
 def iso_time_rank(value: Any) -> int | None:

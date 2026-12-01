@@ -249,7 +249,6 @@ class MongoDBSource(BaseSource):
             try:
                 collections.extend(self._list_collections_for_database(database))
             except Exception as exc:
-                self.note_listing_error()
                 logger.warning("Skipping database %s due to listing error: %s", database, exc)
         return collections
 
@@ -354,9 +353,6 @@ class MongoDBSource(BaseSource):
 
         if batch:
             yield batch
-        scope = getattr(getattr(self.config, "optional", None), "scope", None)
-        if not self._aborted and not getattr(scope, "collection_limit", None):
-            self.declare_listing_complete()
 
     def generate_hash_id(self, asset_id: str) -> str:
         return hash_id(self._asset_type_value(), asset_id)

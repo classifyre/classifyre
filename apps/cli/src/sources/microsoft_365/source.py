@@ -502,6 +502,7 @@ class Microsoft365Source(BaseSource):
                     continue
                 drives.append(drive)
             except Exception as exc:
+                self.note_listing_error()
                 logger.debug("Could not access drive for user %s: %s", user.get("id"), exc)
         logger.info("Discovered %d OneDrive drives", len(drives))
         return drives
@@ -539,6 +540,7 @@ class Microsoft365Source(BaseSource):
                     continue
                 drives.append(drive)
             except Exception as exc:
+                self.note_listing_error()
                 logger.debug("Could not access drive for team %s: %s", group.get("id"), exc)
         logger.info("Discovered %d Teams drives", len(drives))
         return drives
@@ -685,16 +687,6 @@ class Microsoft365Source(BaseSource):
         # so the later of that and its creation in the drive is used.
         return (time_rank(max(ref.last_modified, ref.created)), ref.item_id)
 
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        _ = (selected, skipped)
-        if not self._aborted:
-            self.declare_listing_complete()
-
     def _download_drive_item(self, ref: DriveItemRef) -> tuple[bytes | None, str, str | None]:
         """Download ``ref`` from Graph. Returns ``(bytes, mime_type, parse_error)``."""
         mime_type = ref.mime_type or "application/octet-stream"
@@ -742,7 +734,7 @@ class Microsoft365Source(BaseSource):
                 metadata["parse_error"] = parse_error
 
         if metadata != (asset.metadata if isinstance(asset.metadata, dict) else {}):
-            asset.metadata = metadata
+            self.update_asset_metadata(asset, metadata)
 
     # -- Asset construction --
 

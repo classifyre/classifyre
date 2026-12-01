@@ -430,6 +430,7 @@ model Asset {
   updatedAt                 DateTime                   @updatedAt @map("updated_at")
   sourceId                  String                     @map("source_id")
   lastScannedAt             DateTime?                  @map("last_scanned_at")
+  lastDiscoveredAt          DateTime?                  @map("last_discovered_at")
   runnerId                  String?                    @map("runner_id")
   status                    AssetStatus                @default(NEW)
   // Fingerprint of the source scope this asset was last ingested under. An

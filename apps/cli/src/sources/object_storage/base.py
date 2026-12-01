@@ -553,6 +553,11 @@ class ObjectStorageSourceBase(BaseSource, ABC):
     def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
         ref = self._object_ref_by_hash.get(str(asset.hash))
         if ref is not None:
+            # LATEST always orders by the file's own modification time (mtime);
+            # AUTOMATIC delegates to _automatic_rank so LocalFolderSource can
+            # prefer arrival time (ctime) with churn detection.
+            if self.sampling_strategy() == "LATEST":
+                return (time_rank(ref.last_modified), ref.key)
             return (self._automatic_rank(ref), ref.key)
         return super().asset_sampling_rank(asset)
 
@@ -560,29 +565,17 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         key = self._object_key_by_hash.get(str(asset.hash))
         return bool(key and key in self._sweeping_object_keys())
 
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        if self._aborted:
-            return
-        # Retiring absent assets is safe unless a skipped parent is a container
-        # whose child assets (archive members / embedded files) were intentionally
-        # not expanded on this run.
-        skipped_has_container = any(
-            (ref := self._object_ref_by_hash.get(str(asset.hash))) is not None
-            and ref.table is None
-            and self._is_container_object(ref)
-            for asset in skipped
-        )
-        if not skipped_has_container:
-            self.declare_listing_complete()
-
     def _sweeping_object_keys(self) -> set[str]:
         raw = self._sampling_cursor.get(self.SWEEPING_CURSOR_KEY)
-        return {str(key) for key in raw} if isinstance(raw, list) else set()
+        if not isinstance(raw, list):
+            return set()
+        cache_sig = (id(raw), len(raw))
+        cached = getattr(self, "_sweeping_keys_cache", None)
+        if cached is not None and cached[0] == cache_sig:
+            return cached[1]
+        keys = {str(key) for key in raw}
+        self._sweeping_keys_cache = (cache_sig, keys)
+        return keys
 
     def current_sampling_cursor(self) -> dict[str, Any] | None:
         self._record_sweeping_objects()
@@ -825,7 +818,102 @@ class ObjectStorageSourceBase(BaseSource, ABC):
             )
             return
         if columns:
-            asset.metadata = {**metadata, "columns": columns}
+            self.update_asset_metadata(asset, {"columns": columns})
+
+    def _describe_skipped_tabular_file(
+        self,
+        asset: SingleAssetScanResults,
+        ref: ObjectRef,
+        fmt: str,
+    ) -> list[dict[str, Any]] | None:
+        """Read only header/footer bytes of a skipped tabular file to record SQL columns."""
+        handle: Any | None = None
+        try:
+            if self.SUPPORTS_RANGE_READS:
+                try:
+                    handle = self._open_object_range_reader(ref)
+                except Exception:
+                    handle = None
+            if handle is None:
+                # For non-range-readable remote stores, avoid downloading huge files
+                # just for schema inference when they exceed the schema read cap.
+                if (
+                    ref.size
+                    and ref.size > self._max_object_bytes()
+                    and type(self)._open_object is ObjectStorageSourceBase._open_object
+                ):
+                    return None
+                handle, _mime = self._open_object(ref)
+            return self._columns_of(handle, fmt)
+        except Exception as exc:
+            logger.debug("Schema-only read skipped for %s: %s", ref.key, exc)
+            return None
+        finally:
+            if handle is not None:
+                try:
+                    handle.close()
+                except Exception:
+                    pass
+
+    async def prepare_skipped_asset_schemas(
+        self,
+        skipped: list[SingleAssetScanResults],
+        *,
+        max_concurrency: int = 8,
+        max_assets: int = 200,
+    ) -> list[SingleAssetScanResults]:
+        """Populate ``columns`` for newly discovered skipped CSV/JSON/Parquet files
+        so PostgreSQL SQL connections can serve them without waiting for Phase 2."""
+        if self._aborted or not skipped or not self._include_content_preview():
+            return []
+
+        candidates: list[tuple[SingleAssetScanResults, ObjectRef, str]] = []
+        for asset in skipped:
+            if len(candidates) >= max_assets:
+                break
+            asset_hash = str(asset.hash)
+            ref = self._object_ref_by_hash.get(asset_hash)
+            metadata = asset.metadata
+            if ref is None or ref.table is not None or not isinstance(metadata, dict):
+                continue
+            if metadata.get("columns"):
+                continue
+            mime = metadata.get("mime_type")
+            fmt = sql_file_format(mime if isinstance(mime, str) else None, ref.key)
+            if fmt is None:
+                continue
+            candidates.append((asset, ref, fmt))
+
+        if not candidates:
+            return []
+
+        sem = asyncio.Semaphore(max(1, max_concurrency))
+        updated: list[SingleAssetScanResults] = []
+
+        async def _probe(
+            asset: SingleAssetScanResults, ref: ObjectRef, fmt: str
+        ) -> SingleAssetScanResults | None:
+            if self._aborted:
+                return None
+            async with sem:
+                if self._aborted:
+                    return None
+                columns = await asyncio.to_thread(
+                    self._describe_skipped_tabular_file, asset, ref, fmt
+                )
+                if columns:
+                    self.update_asset_metadata(asset, {"columns": columns})
+                    return asset
+                return None
+
+        results = await asyncio.gather(
+            *(_probe(asset, ref, fmt) for asset, ref, fmt in candidates),
+            return_exceptions=False,
+        )
+        for item in results:
+            if item is not None:
+                updated.append(item)
+        return updated
 
     def _columns_of(self, handle: Any, fmt: str) -> list[dict[str, Any]] | None:
         """The columns of an open file; None when it is too large to describe."""
@@ -898,13 +986,27 @@ class ObjectStorageSourceBase(BaseSource, ABC):
             "asset_type": asset_type.value,
         }
         if self._include_object_metadata():
+            # Containers used to be downloaded during Phase 1 (up to max_object_bytes),
+            # contributing downloaded_bytes to the checksum basis. Preserve that value
+            # during metadata-only discovery so existing containers and Parquet sweeps
+            # keep identical checksums without downloading bytes in Phase 1.
+            expected_downloaded_bytes = snapshot.downloaded_bytes
+            if (
+                self._discovery_only
+                and expected_downloaded_bytes == 0
+                and self._include_content_preview()
+                and self._is_container_object(ref)
+                and self._range_read_mime(ref) is None
+                and ref.size > 0
+            ):
+                expected_downloaded_bytes = min(ref.size, self._max_object_bytes())
             metadata.update(
                 {
                     "size_bytes": ref.size,
                     "etag": ref.etag,
                     "last_modified": ref.last_modified.isoformat(),
                     "mime_type": snapshot.mime_type,
-                    "downloaded_bytes": snapshot.downloaded_bytes,
+                    "downloaded_bytes": expected_downloaded_bytes,
                     "parse_error": snapshot.parse_error,
                 }
             )
@@ -950,28 +1052,45 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         self._object_key_by_hash[asset_hash] = ref.key
         return asset
 
-    async def expand_selected_assets(
-        self, selected: list[SingleAssetScanResults]
+    def _extract_embedded_children(
+        self,
+        *,
+        parent: SingleAssetScanResults,
+        payload: bytes | Any,
+        mime_type: str,
+        ref: ObjectRef,
     ) -> list[SingleAssetScanResults]:
-        """Expand containers (archives & files with embedded media) for selected parents only.
+        """Extract embedded files for one parent container, deduplicated by hash."""
+        parent_children: list[SingleAssetScanResults] = []
+        try:
+            start_row, max_rows = self._embedded_row_bounds_for(parent, mime_type, payload)
+            for embedded in iter_embedded_files(
+                payload,
+                mime_type,
+                start_row=start_row,
+                max_rows=max_rows,
+                max_files=self._max_embedded_files(),
+            ):
+                child = self._build_child_embedded_asset(parent, embedded, ref)
+                if child.hash not in parent.links:
+                    parent.links.append(child.hash)
+                if child.hash not in self._seen_hashes:
+                    self._seen_hashes.add(child.hash)
+                    parent_children.append(child)
+        except Exception as exc:
+            logger.warning(
+                "Failed to extract embedded files from %s: %s",
+                parent.external_url,
+                exc,
+            )
+        return parent_children
 
-        Runs in Phase 1.6 — after Phase 1 registered all parents and loaded their
-        ``PayloadWindowStore`` cursors, and after Phase 1.5 skipped unsampled
-        objects. A range-readable Parquet container opens a seekable handle and
-        reads only its current row window; archive/office containers download
-        once, spool member bytes to disk, and release parent bytes immediately so
-        resident memory stays bounded.
-        """
+    async def iter_expanded_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> AsyncGenerator[tuple[SingleAssetScanResults | None, list[SingleAssetScanResults]], None]:
+        """Stream Phase 1.6 container expansion parent by parent."""
         if self._aborted or not self._include_content_preview():
-            return []
-
-        children: list[SingleAssetScanResults] = []
-
-        def _admit_child(candidate: SingleAssetScanResults) -> None:
-            if candidate.hash in self._seen_hashes:
-                return
-            self._seen_hashes.add(candidate.hash)
-            children.append(candidate)
+            return
 
         for parent in selected:
             if self._aborted:
@@ -980,28 +1099,25 @@ class ObjectStorageSourceBase(BaseSource, ABC):
             if ref is None or ref.table is not None or not self._is_container_object(ref):
                 continue
 
+            parent_children: list[SingleAssetScanResults] = []
+
             range_mime = self._range_read_mime(ref)
             if range_mime is not None and has_embedded_files(range_mime):
                 handle: Any = None
                 try:
                     handle = self._open_object_range_reader(ref)
-                    if handle is None:
-                        continue
-                    start_row, max_rows = self._embedded_row_bounds_for(parent, range_mime, handle)
-                    for embedded in iter_embedded_files(
-                        handle,
-                        range_mime,
-                        start_row=start_row,
-                        max_rows=max_rows,
-                        max_files=self._max_embedded_files(),
-                    ):
-                        child = self._build_child_embedded_asset(parent, embedded, ref)
-                        if child.hash not in parent.links:
-                            parent.links.append(child.hash)
-                        _admit_child(child)
+                    if handle is not None:
+                        parent_children.extend(
+                            self._extract_embedded_children(
+                                parent=parent,
+                                payload=handle,
+                                mime_type=range_mime,
+                                ref=ref,
+                            )
+                        )
                 except Exception as exc:
                     logger.warning(
-                        "Failed to extract embedded files from %s: %s",
+                        "Failed to open range reader for %s: %s",
                         parent.external_url,
                         exc,
                     )
@@ -1011,6 +1127,8 @@ class ObjectStorageSourceBase(BaseSource, ABC):
                             handle.close()
                         except Exception:  # pragma: no cover - close is best effort
                             pass
+                if parent_children:
+                    yield (parent, parent_children)
                 continue
 
             prev_discovery_only = self._discovery_only
@@ -1023,27 +1141,14 @@ class ObjectStorageSourceBase(BaseSource, ABC):
                 continue
 
             if has_embedded_files(snapshot.mime_type):
-                try:
-                    start_row, max_rows = self._embedded_row_bounds_for(
-                        parent, snapshot.mime_type, snapshot.raw_bytes
+                parent_children.extend(
+                    self._extract_embedded_children(
+                        parent=parent,
+                        payload=snapshot.raw_bytes,
+                        mime_type=snapshot.mime_type,
+                        ref=ref,
                     )
-                    for embedded in iter_embedded_files(
-                        snapshot.raw_bytes,
-                        snapshot.mime_type,
-                        start_row=start_row,
-                        max_rows=max_rows,
-                        max_files=self._max_embedded_files(),
-                    ):
-                        child = self._build_child_embedded_asset(parent, embedded, ref)
-                        if child.hash not in parent.links:
-                            parent.links.append(child.hash)
-                        _admit_child(child)
-                except Exception as exc:
-                    logger.warning(
-                        "Failed to extract embedded files from %s: %s",
-                        parent.external_url,
-                        exc,
-                    )
+                )
 
             if is_archive_mime(snapshot.mime_type):
                 for child in self._expand_child_archive_assets(
@@ -1052,8 +1157,20 @@ class ObjectStorageSourceBase(BaseSource, ABC):
                     mime_type=snapshot.mime_type,
                     ref=ref,
                 ):
-                    _admit_child(child)
+                    if child.hash not in self._seen_hashes:
+                        self._seen_hashes.add(child.hash)
+                        parent_children.append(child)
 
+            if parent_children:
+                yield (parent, parent_children)
+
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Expand containers (archives & files with embedded media) for selected parents only."""
+        children: list[SingleAssetScanResults] = []
+        async for _parent, parent_children in self.iter_expanded_selected_assets(selected):
+            children.extend(parent_children)
         return children
 
     def _embedded_row_bounds_for(
@@ -1253,7 +1370,12 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         self._mime_cache = {}
         self._content_pages_processed = set()
 
-        refs = self._split_table_files(list(self._list_objects()))
+        # Only materialize the full object listing when lakehouse table layout
+        # detection is active; otherwise stream batches as listing pages arrive.
+        if self._lakehouse_storage() is not None:
+            refs: Any = self._split_table_files(list(self._list_objects()))
+        else:
+            refs = self._list_objects()
 
         batch: list[SingleAssetScanResults] = []
         for ref in refs:
@@ -1263,9 +1385,8 @@ class ObjectStorageSourceBase(BaseSource, ABC):
             try:
                 asset = self._to_asset(ref)
             except Exception as exc:
-                logger.warning(
-                    "Skipping object %s due to transformation error: %s", ref.key, exc
-                )
+                self.note_listing_error()
+                logger.warning("Skipping object %s due to transformation error: %s", ref.key, exc)
                 continue
 
             if asset.hash in self._seen_hashes:

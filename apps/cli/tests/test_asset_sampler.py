@@ -122,7 +122,6 @@ def test_all_strategy_selects_everything() -> None:
 
     assert [a.hash for a in selection.selected] == [a.hash for a in assets]
     assert selection.skipped == []
-    assert source.finalized == ([a.hash for a in assets], [])
 
 
 def test_latest_strategy_selects_newest_and_skips_rest() -> None:

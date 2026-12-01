@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import logging
-from collections import defaultdict
 from collections.abc import AsyncGenerator
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -349,6 +348,7 @@ class GoogleWorkspaceSource(BaseSource):
                         )
                     )
                 except Exception as exc:
+                    self.note_listing_error()
                     logger.warning("Could not access shared drive %s: %s", drive_id, exc)
             return drives
 
@@ -403,6 +403,7 @@ class GoogleWorkspaceSource(BaseSource):
             )
             return result
         except Exception as exc:
+            self.note_listing_error()
             logger.debug("Could not resolve file metadata for %s: %s", file_id, exc)
             return None
 
@@ -583,16 +584,6 @@ class GoogleWorkspaceSource(BaseSource):
         # time in Drive is when it arrived; order by the later of the two.
         return (time_rank(max(ref.modified_time, ref.created_time)), ref.file_id)
 
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        _ = (selected, skipped)
-        if not self._aborted:
-            self.declare_listing_complete()
-
     def _download_file_ref(self, ref: FileRef) -> tuple[bytes | None, str, str | None, str | None]:
         """Download or export ``ref``. Returns ``(bytes, mime_type, exported_as, parse_error)``."""
         mime_type = ref.mime_type or "application/octet-stream"
@@ -609,9 +600,7 @@ class GoogleWorkspaceSource(BaseSource):
                 else:
                     export_mime, _ext = export
                     service = self._get_service()
-                    request = service.files().export_media(
-                        fileId=ref.file_id, mimeType=export_mime
-                    )
+                    request = service.files().export_media(fileId=ref.file_id, mimeType=export_mime)
                     file_bytes = self._download_media(request)
                     mime_type = export_mime
                     exported_as = export_mime
@@ -660,7 +649,7 @@ class GoogleWorkspaceSource(BaseSource):
                 metadata["parse_error"] = parse_error
 
         if metadata != (asset.metadata if isinstance(asset.metadata, dict) else {}):
-            asset.metadata = metadata
+            self.update_asset_metadata(asset, metadata)
 
     # -- Asset construction --
 
@@ -839,8 +828,6 @@ class GoogleWorkspaceSource(BaseSource):
                 )
             return drive_hash_by_id[drive_ref.drive_id]
 
-        all_files: list[FileRef] = []
-
         if scope.folder_ids:
             for folder_id in scope.folder_ids:
                 if self._aborted:
@@ -855,7 +842,7 @@ class GoogleWorkspaceSource(BaseSource):
                     )
                 else:
                     drive_ref = known_drives.get(drive_id) or self._resolve_shared_drive(drive_id)
-                ensure_drive(drive_ref)
+                drive_hash = ensure_drive(drive_ref)
                 if len(batch) >= self.BATCH_SIZE:
                     yield batch
                     batch = []
@@ -868,7 +855,13 @@ class GoogleWorkspaceSource(BaseSource):
                     drive_ref.display_name,
                     drive_ref.drive_type,
                 )
-                all_files.extend(files)
+                for file_ref in files:
+                    if self._aborted:
+                        return
+                    batch.append(self._file_to_asset(file_ref, drive_hash))
+                    if len(batch) >= self.BATCH_SIZE:
+                        yield batch
+                        batch = []
         else:
             drives: list[DriveRef] = []
             if self._include_shared_drives():
@@ -881,47 +874,23 @@ class GoogleWorkspaceSource(BaseSource):
             for drive_ref in drives:
                 if self._aborted:
                     return
-                ensure_drive(drive_ref)
+                drive_hash = ensure_drive(drive_ref)
                 if len(batch) >= self.BATCH_SIZE:
                     yield batch
                     batch = []
-
-            for drive_ref in drives:
-                if self._aborted:
-                    return
                 files = self._iter_drive_root(drive_ref)
-                all_files.extend(files)
-
-        if batch:
-            yield batch
-            batch = []
-
-        by_drive: dict[str, list[FileRef]] = defaultdict(list)
-        for file_ref in all_files:
-            by_drive[file_ref.drive_id].append(file_ref)
-
-        for drive_id, files in by_drive.items():
-            if self._aborted:
-                return
-
-            drive_hash = drive_hash_by_id.get(drive_id, "")
-
-            logger.info(
-                "Discovered %d items from drive '%s'",
-                len(files),
-                drive_id,
-            )
-
-            for file_ref in files:
-                if self._aborted:
-                    return
-
-                asset = self._file_to_asset(file_ref, drive_hash)
-                batch.append(asset)
-
-                if len(batch) >= self.BATCH_SIZE:
-                    yield batch
-                    batch = []
+                logger.info(
+                    "Discovered %d items from drive '%s'",
+                    len(files),
+                    drive_ref.drive_id,
+                )
+                for file_ref in files:
+                    if self._aborted:
+                        return
+                    batch.append(self._file_to_asset(file_ref, drive_hash))
+                    if len(batch) >= self.BATCH_SIZE:
+                        yield batch
+                        batch = []
 
         if batch:
             yield batch

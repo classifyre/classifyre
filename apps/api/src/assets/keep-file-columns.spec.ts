@@ -1,6 +1,10 @@
-import { keepFileColumns } from './keep-file-columns';
+import {
+  keepFileColumns,
+  preserveDiscoveryMetadata,
+  stableMetadataEqual,
+} from './keep-file-columns';
 
-describe('keepFileColumns', () => {
+describe('keepFileColumns / preserveDiscoveryMetadata', () => {
   const columns = [{ name: 'email', type: 'VARCHAR' }];
   const stored = { object_key: 'a/b.csv', size_bytes: 3, columns };
 
@@ -23,5 +27,25 @@ describe('keepFileColumns', () => {
       table,
     );
     expect(keepFileColumns(other, undefined)).toBe(other);
+  });
+
+  it('preserves stored permissions when a discovery stub omits them', () => {
+    const prior = {
+      drive_name: 'Finance',
+      item_path: '/report.pdf',
+      permissions: [{ email: 'alice@example.com', role: 'reader' }],
+    };
+    const stub = { drive_name: 'Finance', item_path: '/report.pdf' };
+    expect(preserveDiscoveryMetadata(stub, prior)).toEqual(prior);
+  });
+
+  it('compares metadata structurally independent of key order', () => {
+    expect(
+      stableMetadataEqual(
+        { b: 2, a: { y: 1, x: [1, 2] } },
+        { a: { x: [1, 2], y: 1 }, b: 2 },
+      ),
+    ).toBe(true);
+    expect(stableMetadataEqual({ a: 1 }, { a: 2 })).toBe(false);
   });
 });

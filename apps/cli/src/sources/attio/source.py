@@ -622,7 +622,6 @@ class AttioSource(BaseCrmSource):
 
         if batch:
             yield batch
-        self._declare_listing_if_whole()
 
     # ── Record fetching ──────────────────────────────────────────────────
 

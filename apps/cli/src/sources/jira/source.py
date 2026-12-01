@@ -123,11 +123,23 @@ class JiraSource(BaseSource):
             "assignee",
         ]
         effective_jql = self._effective_jql()
-        issues = self.client.iter_jira_search_jql(
-            jql=effective_jql,
-            fields=fields,
-            max_results=100,
+        stream_fn = getattr(self.client, "stream_jira_search_jql", None)
+        client_dict = getattr(self.client, "__dict__", {})
+        use_stream = callable(stream_fn) and (
+            "iter_jira_search_jql" not in client_dict or "stream_jira_search_jql" in client_dict
         )
+        if use_stream:
+            issues = stream_fn(
+                jql=effective_jql,
+                fields=fields,
+                max_results=100,
+            )
+        else:
+            issues = self.client.iter_jira_search_jql(
+                jql=effective_jql,
+                fields=fields,
+                max_results=100,
+            )
 
         pending_batch: list[SingleAssetScanResults] = []
         for issue in issues:
@@ -204,18 +216,6 @@ class JiraSource(BaseSource):
         updated = fields.get("updated") if isinstance(fields, dict) else None
         return iso_time_rank(updated), str(issue.get("id") or issue.get("key") or "")
 
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        _ = selected
-        if self._aborted:
-            return
-        if not skipped or (not self.include_comments and not self.include_attachments):
-            self.declare_listing_complete()
-
     def _build_issue_stub(self, issue: dict[str, Any]) -> SingleAssetScanResults | None:
         fields = issue.get("fields", {})
         if not isinstance(fields, dict):
@@ -283,12 +283,11 @@ class JiraSource(BaseSource):
             ),
         )
 
-    async def expand_selected_assets(
+    async def iter_expanded_selected_assets(
         self, selected: list[SingleAssetScanResults]
-    ) -> list[SingleAssetScanResults]:
-        """Fetch comments and emit attachment child assets for selected issues only."""
+    ) -> AsyncGenerator[tuple[SingleAssetScanResults | None, list[SingleAssetScanResults]], None]:
+        """Stream Phase 1.6 comments and attachment children per selected issue."""
         now = datetime.now(UTC)
-        children: list[SingleAssetScanResults] = []
         for issue_asset in selected:
             if self._aborted:
                 break
@@ -320,11 +319,21 @@ class JiraSource(BaseSource):
             )
             issue_asset.links = new_links
             if isinstance(issue_asset.metadata, dict):
-                issue_asset.metadata = {**issue_asset.metadata, "links_count": len(new_links)}
+                self.update_asset_metadata(issue_asset, {"links_count": len(new_links)})
+            issue_children: list[SingleAssetScanResults] = []
             if comment_asset is not None:
-                self._add_asset_if_new(children, comment_asset)
+                self._add_asset_if_new(issue_children, comment_asset)
             for attachment in attachment_assets:
-                self._add_asset_if_new(children, attachment)
+                self._add_asset_if_new(issue_children, attachment)
+            yield (issue_asset, issue_children)
+
+    async def expand_selected_assets(
+        self, selected: list[SingleAssetScanResults]
+    ) -> list[SingleAssetScanResults]:
+        """Fetch comments and emit attachment child assets for selected issues only."""
+        children: list[SingleAssetScanResults] = []
+        async for _parent, issue_children in self.iter_expanded_selected_assets(selected):
+            children.extend(issue_children)
         return children
 
     def _comments_asset(
@@ -687,6 +696,13 @@ class JiraSource(BaseSource):
         logger.info("Aborting Jira extraction...")
         super().abort()
         self.client.close()
+
+    def evict_asset_cache(self, asset_hash: str) -> None:
+        self._asset_content_cache.pop(asset_hash, None)
+        self._issue_by_hash.pop(asset_hash, None)
+        url = self._hash_to_url.get(asset_hash)
+        if url:
+            self._asset_content_cache.pop(url, None)
 
     def cleanup(self) -> None:
         self.client.close()

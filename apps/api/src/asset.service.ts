@@ -84,7 +84,10 @@ import {
 } from './assets/asset-metadata-predicate';
 import { GraphService } from './graph.service';
 import { tryNormalizeUrn } from './graph/urn';
-import { keepFileColumns } from './assets/keep-file-columns';
+import {
+  preserveDiscoveryMetadata,
+  stableMetadataEqual,
+} from './assets/keep-file-columns';
 import { tabularColumnsOf, withTabularColumns } from './utils/tabular-columns';
 
 /**
@@ -2451,16 +2454,35 @@ export class AssetService {
     }
 
     // Full scan (strategy=ALL): every object in the *current* scope was visited,
-    // so an asset absent from seenHashes is either gone from the source or was
-    // ingested under a scope this run no longer covers. Only the first is a
-    // deletion — see the split below.
-    const missingAssets = await this.prisma.asset.findMany({
-      where: {
-        sourceId,
-        status: { not: AssetStatus.DELETED },
-        hash: { notIn: seenHashes },
-      },
-    });
+    // so an asset absent from this run is either gone from the source or was
+    // ingested under a scope this run no longer covers. Compare against this
+    // run's runner_assets rows and seenHashes via a single PostgreSQL text[]
+    // parameter (ANY($::text[])) instead of Prisma `notIn`, which fails with
+    // P2029 past PostgreSQL's 32,767 bind-parameter limit.
+    const missingAssets = await this.prisma.$queryRaw<
+      Array<{
+        id: string;
+        hash: string;
+        scopeFingerprint: string | null;
+        absentUnderScope: string | null;
+      }>
+    >(Prisma.sql`
+      SELECT
+        a.id,
+        a.hash,
+        a.scope_fingerprint AS "scopeFingerprint",
+        a.absent_under_scope AS "absentUnderScope"
+      FROM assets a
+      WHERE a.source_id = ${sourceId}
+        AND a.status <> 'DELETED'::"AssetStatus"
+        AND NOT EXISTS (
+          SELECT 1
+          FROM runner_assets ra
+          WHERE ra.runner_id = ${runnerId}
+            AND ra.asset_hash = a.hash
+        )
+        AND NOT (a.hash = ANY(${seenHashes}::text[]))
+    `);
 
     // An asset is only comparable to this run if it was last ingested under the
     // same scope. When the scope moved, absence proves nothing about the object
@@ -2486,6 +2508,8 @@ export class AssetService {
         a.absentUnderScope !== scopeFingerprint,
     );
 
+    const SQL_IN_CHUNK_SIZE = 5000;
+
     if (outOfScopeAssets.length > 0) {
       console.warn(
         `[finalizeIngestRun] Source ${sourceId}: retaining ${outOfScopeAssets.length} ` +
@@ -2495,10 +2519,13 @@ export class AssetService {
       );
       // Recorded before the deletions below so a run that dies part-way still
       // leaves the "we looked here" evidence behind rather than starting over.
-      await this.prisma.asset.updateMany({
-        where: { id: { in: outOfScopeAssets.map((a) => a.id) } },
-        data: { absentUnderScope: scopeFingerprint },
-      });
+      const outOfScopeIds = outOfScopeAssets.map((a) => a.id);
+      for (let i = 0; i < outOfScopeIds.length; i += SQL_IN_CHUNK_SIZE) {
+        await this.prisma.asset.updateMany({
+          where: { id: { in: outOfScopeIds.slice(i, i + SQL_IN_CHUNK_SIZE) } },
+          data: { absentUnderScope: scopeFingerprint },
+        });
+      }
     }
 
     const missingAssetIds = deletableAssets.map((a) => a.id);
@@ -2511,54 +2538,61 @@ export class AssetService {
         // scan-cache state no longer describes what stands: an asset that comes
         // back unchanged must be detected again, not skipped as already judged.
         if (missingAssetIds.length > 0) {
-          await tx.asset.updateMany({
-            where: { id: { in: missingAssetIds } },
-            data: {
-              status: AssetStatus.DELETED,
-              runnerId,
-              scanCache: Prisma.DbNull,
-            },
-          });
-
-          // A retired asset was, by definition, not discovered by this run, so
-          // it normally has no runner_assets row. Updating alone matched nothing
-          // and every run reported assetsDeleted = 0 (GENESIS field report P16).
-          // Create the row; the update below covers the rare asset that has one.
           const retiredAt = new Date();
-          await tx.runnerAsset.createMany({
-            data: deletableAssets.map((a) => ({
-              runnerId,
-              assetHash: a.hash,
-              status: RunnerAssetStatus.PROCESSED,
-              changeType: RunnerAssetChangeType.DELETED,
-              completedAt: retiredAt,
-            })),
-            skipDuplicates: true,
-          });
+          for (let i = 0; i < missingAssetIds.length; i += SQL_IN_CHUNK_SIZE) {
+            const idChunk = missingAssetIds.slice(i, i + SQL_IN_CHUNK_SIZE);
+            const assetChunk = deletableAssets.slice(i, i + SQL_IN_CHUNK_SIZE);
+            await tx.asset.updateMany({
+              where: { id: { in: idChunk } },
+              data: {
+                status: AssetStatus.DELETED,
+                runnerId,
+                scanCache: Prisma.DbNull,
+              },
+            });
 
-          // Retirement is the strongest thing a run can do to an asset, so it
-          // overwrites any earlier change type unconditionally.
-          await tx.runnerAsset.updateMany({
-            where: {
-              runnerId,
-              assetHash: { in: deletableAssets.map((a) => a.hash) },
-            },
-            data: { changeType: RunnerAssetChangeType.DELETED },
-          });
+            // A retired asset was, by definition, not discovered by this run, so
+            // it normally has no runner_assets row. Updating alone matched nothing
+            // and every run reported assetsDeleted = 0 (GENESIS field report P16).
+            // Create the row; the update below covers the rare asset that has one.
+            await tx.runnerAsset.createMany({
+              data: assetChunk.map((a) => ({
+                runnerId,
+                assetHash: a.hash,
+                status: RunnerAssetStatus.PROCESSED,
+                changeType: RunnerAssetChangeType.DELETED,
+                completedAt: retiredAt,
+              })),
+              skipDuplicates: true,
+            });
+
+            // Retirement is the strongest thing a run can do to an asset, so it
+            // overwrites any earlier change type unconditionally.
+            await tx.runnerAsset.updateMany({
+              where: {
+                runnerId,
+                assetHash: { in: assetChunk.map((a) => a.hash) },
+              },
+              data: { changeType: RunnerAssetChangeType.DELETED },
+            });
+          }
         }
 
         // Resolve open findings on deleted assets. The asset itself is gone, so
         // this needs no detector manifest — nothing can re-detect on it.
-        const openFindings =
-          missingAssetIds.length > 0
-            ? await tx.finding.findMany({
-                where: {
-                  assetId: { in: missingAssetIds },
-                  status: FindingStatus.OPEN,
-                },
-                select: { id: true, history: true },
-              })
-            : [];
+        const openFindings: Array<{ id: string; history: Prisma.JsonValue }> =
+          [];
+        for (let i = 0; i < missingAssetIds.length; i += SQL_IN_CHUNK_SIZE) {
+          const idChunk = missingAssetIds.slice(i, i + SQL_IN_CHUNK_SIZE);
+          const chunkFindings = await tx.finding.findMany({
+            where: {
+              assetId: { in: idChunk },
+              status: FindingStatus.OPEN,
+            },
+            select: { id: true, history: true },
+          });
+          openFindings.push(...chunkFindings);
+        }
 
         const findingsToResolve = openFindings.filter(
           (f) => !this.findingHasManualStatusOverride(f),
@@ -3199,7 +3233,11 @@ export class AssetService {
           // Kept out of `assetData` (which seeds the Asset-typed map) because
           // Prisma's write-time InputJsonValue is not assignable to the model's
           // JsonValue. Added only to the DB create/update payloads below.
-          const metadata = this.normalizeMetadata(asset.metadata);
+          const rawMetadata = this.normalizeMetadata(asset.metadata);
+          const metadata =
+            rawMetadata !== undefined && existingAsset && skipFindings
+              ? preserveDiscoveryMetadata(rawMetadata, existingAsset.metadata)
+              : rawMetadata;
           const metadataPayload = metadata !== undefined ? { metadata } : {};
 
           const scanCache = this.normalizeScanCache(asset, scopeFingerprint);
@@ -3218,6 +3256,9 @@ export class AssetService {
 
           if (urn) ingestedUrns.add(urn);
 
+          // Discovery stubs (skipFindings=true) advance lastDiscoveredAt only;
+          // lastScannedAt is reserved for assets that actually ran Phase 2 so
+          // SKIPPED assets never look freshly scanned to freshness rules.
           const assetData = {
             checksum: String(checksum),
             name: String(name),
@@ -3228,7 +3269,8 @@ export class AssetService {
             sourceType,
             runnerId,
             sourceId,
-            lastScannedAt: scannedAt,
+            lastDiscoveredAt: scannedAt,
+            ...(skipFindings ? {} : { lastScannedAt: scannedAt }),
             // Records the scope this asset was seen under, so a later run can
             // tell "the object is gone" from "we stopped looking there".
             ...(scopeFingerprint ? { scopeFingerprint } : {}),
@@ -3273,11 +3315,19 @@ export class AssetService {
             // Asset is UNCHANGED
             changeTypeByHash.set(assetHash, RunnerAssetChangeType.UNCHANGED);
             assetsUnchanged.push(existingAsset.id);
-            if (metadata !== undefined) {
-              unchangedMetadataUpdates.push({
-                id: existingAsset.id,
-                metadata: keepFileColumns(metadata, existingAsset.metadata),
-              });
+            if (rawMetadata !== undefined) {
+              const mergedMetadata = preserveDiscoveryMetadata(
+                rawMetadata,
+                existingAsset.metadata,
+              );
+              // Skip no-op JSONB updates when metadata is identical so catch-up
+              // runs over 100k unchanged assets don't emit per-row UPDATEs.
+              if (!stableMetadataEqual(mergedMetadata, existingAsset.metadata)) {
+                unchangedMetadataUpdates.push({
+                  id: existingAsset.id,
+                  metadata: mergedMetadata,
+                });
+              }
             }
             if (urn && existingAsset.urn !== urn) {
               unchangedUrnUpdates.push({ id: existingAsset.id, urn });
@@ -3335,14 +3385,15 @@ export class AssetService {
             data: {
               runnerId,
               status: AssetStatus.UNCHANGED,
-              lastScannedAt: scannedAt,
+              lastDiscoveredAt: scannedAt,
+              ...(skipFindings ? {} : { lastScannedAt: scannedAt }),
               ...(scopeFingerprint ? { scopeFingerprint } : {}),
               absentUnderScope: null,
             },
           });
         }
 
-        // Backfill metadata on UNCHANGED assets (per-asset, since values differ).
+        // Backfill metadata on UNCHANGED assets only when it actually changed.
         for (const { id, metadata } of unchangedMetadataUpdates) {
           await tx.asset.update({ where: { id }, data: { metadata } });
         }
@@ -3369,16 +3420,16 @@ export class AssetService {
           await tx.asset.update({ where: { id }, data: { payloadCursor } });
         }
 
-        // Denormalize metadata onto the runner_asset row (keyed by runnerId +
-        // assetHash) for convenient display without an Asset join. updateMany
-        // no-ops when the row was not (yet) registered for this runner.
-        //
-        // The CLI's per-detector outcomes ride along here: finalizeIngestRun
-        // needs them to decide which findings may be resolved for absence, and
-        // it runs as a separate request once every batch has landed.
+        // Denormalize metadata/outcomes onto runner_assets for Phase 2 passes.
+        // Skip copying metadata onto runner_assets during Phase 1 discovery
+        // stubs (skipFindings=true): searchRunnerAssets falls back to
+        // asset.metadata automatically, avoiding redundant JSONB copies across
+        // 100k-asset catch-up runs.
         for (const asset of batch) {
           const assetHash = String(asset.hash);
-          const metadata = this.normalizeMetadata(asset.metadata);
+          const metadata = skipFindings
+            ? undefined
+            : this.normalizeMetadata(asset.metadata);
           const detectorOutcomes = this.normalizeDetectorOutcomes(asset);
           const emptyText = this.normalizeEmptyText(asset);
           const textExtractionStatus =
@@ -3402,35 +3453,42 @@ export class AssetService {
               },
             });
           }
+        }
 
-          // Recorded separately because it must never be downgraded. The CLI
-          // ingests each asset twice — a stub pass that creates it, then a pass
-          // carrying findings that sees the same checksum and calls it
-          // unchanged — so the second pass would otherwise erase the fact that
-          // this run created the asset. That is why a ten-asset first run
-          // reported "assetsCreated: 0, assetsUnchanged: 10".
-          const changeType = changeTypeByHash.get(assetHash);
-          if (changeType !== undefined) {
-            const stamped = await tx.runnerAsset.updateMany({
-              where: {
+        // Bulk-stamp runner_assets.changeType grouped by changeType (at most 3
+        // groups: CREATED, UPDATED, UNCHANGED) instead of 2 queries per asset.
+        // Update existing rows first (fast path for registered runs); only
+        // insert missing rows when fewer rows matched than expected.
+        const hashesByChangeType = new Map<
+          'CREATED' | 'UPDATED' | 'UNCHANGED',
+          string[]
+        >();
+        for (const [assetHash, changeType] of changeTypeByHash.entries()) {
+          const group = hashesByChangeType.get(changeType) ?? [];
+          group.push(assetHash);
+          hashesByChangeType.set(changeType, group);
+        }
+        for (const [changeType, hashes] of hashesByChangeType.entries()) {
+          const stamped = await tx.runnerAsset.updateMany({
+            where: {
+              runnerId,
+              assetHash: { in: hashes },
+              ...this.overwritableChangeType(changeType),
+            },
+            data: { changeType },
+          });
+          if (
+            stamped.count < hashes.length &&
+            typeof tx.runnerAsset.createMany === 'function'
+          ) {
+            await tx.runnerAsset.createMany({
+              data: hashes.map((assetHash) => ({
                 runnerId,
                 assetHash,
-                ...this.overwritableChangeType(changeType),
-              },
-              data: { changeType },
+                changeType,
+              })),
+              skipDuplicates: true,
             });
-            if (stamped.count === 0) {
-              // The CLI may bulk-ingest a discovery batch before registering
-              // it, so the runner_assets row may not exist yet — updateMany
-              // then no-ops and the CREATED stamp is lost for good (first
-              // runs reporting assetsCreated: 0). Create the row pre-stamped;
-              // skipDuplicates keeps this a no-op when the row does exist and
-              // the rank guard above legitimately blocked a downgrade.
-              await tx.runnerAsset.createMany({
-                data: [{ runnerId, assetHash, changeType }],
-                skipDuplicates: true,
-              });
-            }
           }
         }
 

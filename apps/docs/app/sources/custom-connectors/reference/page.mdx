@@ -784,6 +784,7 @@ client = ApiClient(
 | `ctx.sampling` | The whole sampling config. |
 | `ctx.cursor` | What the previous run recorded. Empty on the first run. |
 | `ctx.set_cursor(dict)` | Record where this run got to, for the next one. Kept under every sampling strategy — use it for any run-to-run state, not just pagination. |
+| `ctx.set_self_sampled(enabled=True)` | Explicitly declare whether the notebook samples its own stream (`True` skips Phase 1.5 sampling; `False` lets Phase 1.5 sample yielded assets even if you read `ctx.strategy` / `ctx.limit` for logging). |
 | `ctx.config_changed` | `True` on the first run after the source's settings, or a custom detector it uses, changed, and on a run started as a **Full rescan**. See below. |
 | `ctx.newest_first(items, order=…)` | This run's slice of a listing: what is new first, then older items not read yet. See below. |
 | `ctx.should_abort` | `True` once the run has been asked to stop. |
@@ -791,10 +792,15 @@ client = ApiClient(
 | `ctx.now()` | Current UTC time. |
 
 <Callout type="warning">
-  **`ctx.offset` is a hand-off, not just a number.** Reading it tells Classifyre
-  you have applied it yourself, so it stops skipping on your behalf. Read it
-  *before* you yield anything, and use it in your query. Ignore it entirely and
-  paging still works — just less efficiently.
+  **Simple notebooks need no sampling code.** If your notebook yields every
+  asset without touching sampling or cursor controls (`ctx.offset`, `ctx.limit`,
+  `ctx.page_size`, `ctx.strategy`, `ctx.sampling`, `ctx.cursor`, `ctx.cohort()`,
+  `ctx.newest_first()`), Classifyre catalogs all yielded assets in Phase 1 and
+  applies the configured strategy centrally in Phase 1.5 — marking unsampled
+  assets `Skipped`. If you read those controls to bound your own API calls,
+  Classifyre treats the notebook as self-sampling and will not double-sample it.
+  Call `ctx.set_self_sampled(True)` or `ctx.set_self_sampled(False)` to state
+  your intent explicitly.
 </Callout>
 
 ### Reading other sources
