@@ -123,23 +123,11 @@ class JiraSource(BaseSource):
             "assignee",
         ]
         effective_jql = self._effective_jql()
-        stream_fn = getattr(self.client, "stream_jira_search_jql", None)
-        client_dict = getattr(self.client, "__dict__", {})
-        use_stream = callable(stream_fn) and (
-            "iter_jira_search_jql" not in client_dict or "stream_jira_search_jql" in client_dict
+        issues = self.client.stream_jira_search_jql(
+            jql=effective_jql,
+            fields=fields,
+            max_results=100,
         )
-        if use_stream:
-            issues = stream_fn(
-                jql=effective_jql,
-                fields=fields,
-                max_results=100,
-            )
-        else:
-            issues = self.client.iter_jira_search_jql(
-                jql=effective_jql,
-                fields=fields,
-                max_results=100,
-            )
 
         pending_batch: list[SingleAssetScanResults] = []
         for issue in issues:

@@ -86,6 +86,7 @@ import { GraphService } from './graph.service';
 import { tryNormalizeUrn } from './graph/urn';
 import {
   preserveDiscoveryMetadata,
+  shouldPreserveSourcePermissions,
   stableMetadataEqual,
 } from './assets/keep-file-columns';
 import { tabularColumnsOf, withTabularColumns } from './utils/tabular-columns';
@@ -694,7 +695,10 @@ export class AssetService {
   }): Prisma.AssetOrderByWithRelationInput[] {
     const normalizedSortBy = this.normalizeSortBy(params.sortBy);
     if (!normalizedSortBy) {
-      return [{ lastScannedAt: 'desc' }, { updatedAt: 'desc' }];
+      return [
+        { lastScannedAt: { sort: 'desc', nulls: 'last' } },
+        { updatedAt: 'desc' },
+      ];
     }
 
     const direction = this.normalizeSortOrder(params.sortOrder);
@@ -721,7 +725,7 @@ export class AssetService {
         break;
       case SearchAssetsSortBy.LAST_SCANNED_AT:
       default:
-        primary = { lastScannedAt: direction };
+        primary = { lastScannedAt: { sort: direction, nulls: 'last' } };
         break;
     }
 
@@ -1278,7 +1282,7 @@ export class AssetService {
         // time, and without a total order page N and page N+1 can share a
         // row while another is never returned.
         orderBy: [
-          { lastScannedAt: 'desc' },
+          { lastScannedAt: { sort: 'desc', nulls: 'last' } },
           { updatedAt: 'desc' },
           { id: 'asc' },
         ],
@@ -2279,6 +2283,11 @@ export class AssetService {
     let totalUnchanged = 0;
     let totalFindings = 0;
 
+    const preservePermissions = shouldPreserveSourcePermissions(
+      source.type,
+      source.config,
+    );
+
     // Process each batch in its own transaction
     for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {
       const batch = batches[batchIndex];
@@ -2291,6 +2300,7 @@ export class AssetService {
         existingAssetsMap,
         skipFindings,
         scopeFingerprint,
+        preservePermissions,
       );
 
       totalCreated += result.created;
@@ -3150,6 +3160,7 @@ export class AssetService {
     existingAssetsMap: Map<string, Asset>,
     skipFindings: boolean = false,
     scopeFingerprint?: string,
+    preservePermissions: boolean = true,
   ): Promise<{
     created: number;
     updated: number;
@@ -3236,7 +3247,9 @@ export class AssetService {
           const rawMetadata = this.normalizeMetadata(asset.metadata);
           const metadata =
             rawMetadata !== undefined && existingAsset && skipFindings
-              ? preserveDiscoveryMetadata(rawMetadata, existingAsset.metadata)
+              ? preserveDiscoveryMetadata(rawMetadata, existingAsset.metadata, {
+                  preservePermissions,
+                })
               : rawMetadata;
           const metadataPayload = metadata !== undefined ? { metadata } : {};
 
@@ -3315,17 +3328,15 @@ export class AssetService {
             // Asset is UNCHANGED
             changeTypeByHash.set(assetHash, RunnerAssetChangeType.UNCHANGED);
             assetsUnchanged.push(existingAsset.id);
-            if (rawMetadata !== undefined) {
-              const mergedMetadata = preserveDiscoveryMetadata(
-                rawMetadata,
-                existingAsset.metadata,
-              );
+            if (metadata !== undefined) {
               // Skip no-op JSONB updates when metadata is identical so catch-up
               // runs over 100k unchanged assets don't emit per-row UPDATEs.
-              if (!stableMetadataEqual(mergedMetadata, existingAsset.metadata)) {
+              // Full scans (skipFindings=false) use rawMetadata directly so
+              // removed Phase 2 fields / disabled permissions are cleared.
+              if (!stableMetadataEqual(metadata, existingAsset.metadata)) {
                 unchangedMetadataUpdates.push({
                   id: existingAsset.id,
-                  metadata: mergedMetadata,
+                  metadata,
                 });
               }
             }
@@ -3477,10 +3488,7 @@ export class AssetService {
             },
             data: { changeType },
           });
-          if (
-            stamped.count < hashes.length &&
-            typeof tx.runnerAsset.createMany === 'function'
-          ) {
+          if (stamped.count < hashes.length) {
             await tx.runnerAsset.createMany({
               data: hashes.map((assetHash) => ({
                 runnerId,

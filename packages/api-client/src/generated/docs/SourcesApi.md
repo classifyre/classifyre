@@ -1226,7 +1226,7 @@ async function example() {
     id: a1b2c3d4-e5f6-7890-abcd-ef1234567890,
     // any | Report what matches and delete nothing. (optional)
     dryRun: ...,
-    // any | ISO-8601 timestamp; also matches assets that were never scanned. (optional)
+    // any | ISO-8601 timestamp; matches assets last discovered before it (falling back to lastScannedAt when lastDiscoveredAt is empty). (optional)
     notScannedSince: ...,
     // any (optional)
     urnPrefix: ...,
@@ -1257,7 +1257,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` | Source unique identifier | [Defaults to `undefined`] |
 | **dryRun** | `any` | Report what matches and delete nothing. | [Optional] [Defaults to `undefined`] |
-| **notScannedSince** | `any` | ISO-8601 timestamp; also matches assets that were never scanned. | [Optional] [Defaults to `undefined`] |
+| **notScannedSince** | `any` | ISO-8601 timestamp; matches assets last discovered before it (falling back to lastScannedAt when lastDiscoveredAt is empty). | [Optional] [Defaults to `undefined`] |
 | **urnPrefix** | `any` |  | [Optional] [Defaults to `undefined`] |
 | **namePrefix** | `any` |  | [Optional] [Defaults to `undefined`] |
 | **assetKind** | `any` | Catalog kind: record | document | page | file | table. | [Optional] [Defaults to `undefined`] |

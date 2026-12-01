@@ -269,7 +269,13 @@ class RestOutputSink:
         self._sweep_complete: bool | None = None
         self._detectors_degraded: list[str] = []
         self._cohort_stats: dict[str, Any] | None = None
+        self._known_column_checksums: dict[str, str] = {}
         self.relationship_report = RelationshipReport()
+
+    @property
+    def known_column_checksums(self) -> dict[str, str]:
+        """Map of assetHash -> stored checksum for assets already holding persisted columns."""
+        return self._known_column_checksums
 
     def set_sampling_cursor(self, cursor: dict[str, Any] | None) -> None:
         """Record the AUTOMATIC sampling cursor to persist on finalize."""
@@ -531,6 +537,7 @@ class RestOutputSink:
         *,
         include_scan_cache: bool = False,
         include_payload_cursor: bool = False,
+        include_column_checksums: bool = False,
     ) -> list[dict[str, Any]] | tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         """Register discovered hashes, optionally collecting their prior state.
 
@@ -553,6 +560,8 @@ class RestOutputSink:
                 body["includeScanCache"] = True
             if include_payload_cursor:
                 body["includePayloadCursor"] = True
+            if include_column_checksums:
+                body["includeColumnChecksums"] = True
             response = self._request_json(
                 "POST",
                 f"/runners/{runner_id}/assets/discover",
@@ -568,6 +577,12 @@ class RestOutputSink:
                 entries = response.get("payloadCursors")
                 if isinstance(entries, list):
                     cursors.extend(entry for entry in entries if isinstance(entry, dict))
+            if include_column_checksums:
+                col_map = response.get("columnChecksums")
+                if isinstance(col_map, dict):
+                    for asset_hash, stored_checksum in col_map.items():
+                        if isinstance(asset_hash, str) and isinstance(stored_checksum, str):
+                            self._known_column_checksums[asset_hash] = stored_checksum
         return (cache, cursors) if include_payload_cursor else cache
 
     async def update_asset_status(

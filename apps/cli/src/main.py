@@ -600,10 +600,15 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                         hashes = [s["hash"] for s in stub_batch if s.get("hash")]
                         if hasattr(sink, "register_discovered_assets") and hashes:
                             want_cursors = payload_windows.persists_cursor
+                            register_kwargs: dict[str, Any] = {
+                                "include_scan_cache": scan_cache.enabled,
+                                "include_payload_cursor": want_cursors,
+                            }
+                            if hasattr(sink, "known_column_checksums"):
+                                register_kwargs["include_column_checksums"] = True
                             prior = await sink.register_discovered_assets(
                                 hashes,
-                                include_scan_cache=scan_cache.enabled,
-                                include_payload_cursor=want_cursors,
+                                **register_kwargs,
                             )
                             if want_cursors and isinstance(prior, tuple):
                                 prior, payload_cursors = prior
@@ -613,44 +618,54 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                         await sink.emit_batch(stub_batch, skip_findings=True)
                         output_batch_count += 1
 
-                    # Batch discovery stubs up to 250 items and submit with
-                    # bounded concurrency (4 in-flight) so 100k-asset catalogs
-                    # appear rapidly without sequential per-50-asset stalls.
+                    # Batch discovery stubs up to 250 items and await each upload
+                    # directly so assets reach the API during listing even when
+                    # extract_raw() performs synchronous I/O. Send the first page
+                    # immediately so the UI and Data Query populate right away,
+                    # and flush any buffered stubs if listing fails midway.
                     discovery_batch_size = max(250, int(getattr(source, "BATCH_SIZE", 50) or 50))
-                    discovery_sem = asyncio.Semaphore(4)
                     pending_discovery: list[Any] = []
-                    inflight_discovery: list[asyncio.Task[None]] = []
+                    first_batch_sent = False
 
-                    async def _submit_discovery(batch_to_send: list[Any]) -> None:
-                        async with discovery_sem:
-                            await _register_and_emit_stubs(batch_to_send)
-
-                    def _schedule_discovery(batch_to_send: list[Any]) -> None:
-                        task = asyncio.create_task(_submit_discovery(batch_to_send))
-                        inflight_discovery.append(task)
-
-                    async for raw_batch in source.extract_raw():
-                        if not raw_batch:
-                            continue
-                        batch_size = len(raw_batch)
-                        total_assets += batch_size
-                        all_stubs.extend(raw_batch)
-                        pending_discovery.extend(raw_batch)
-                        while len(pending_discovery) >= discovery_batch_size:
+                    async def _flush_pending_discovery() -> None:
+                        while pending_discovery:
                             chunk = pending_discovery[:discovery_batch_size]
-                            pending_discovery = pending_discovery[discovery_batch_size:]
-                            _schedule_discovery(chunk)
-                        logger.info(
-                            "Discovered %s assets (total: %s)",
-                            batch_size,
-                            total_assets,
-                        )
+                            del pending_discovery[:discovery_batch_size]
+                            await _register_and_emit_stubs(chunk)
 
-                    if pending_discovery:
-                        _schedule_discovery(pending_discovery)
-                        pending_discovery = []
-                    if inflight_discovery:
-                        await asyncio.gather(*inflight_discovery)
+                    try:
+                        async for raw_batch in source.extract_raw():
+                            if not raw_batch:
+                                continue
+                            batch_size = len(raw_batch)
+                            total_assets += batch_size
+                            all_stubs.extend(raw_batch)
+                            if not first_batch_sent:
+                                first_batch_sent = True
+                                await _register_and_emit_stubs(raw_batch)
+                            else:
+                                pending_discovery.extend(raw_batch)
+                                while len(pending_discovery) >= discovery_batch_size:
+                                    chunk = pending_discovery[:discovery_batch_size]
+                                    del pending_discovery[:discovery_batch_size]
+                                    await _register_and_emit_stubs(chunk)
+                            logger.info(
+                                "Discovered %s assets (total: %s)",
+                                batch_size,
+                                total_assets,
+                            )
+                        await _flush_pending_discovery()
+                    except BaseException:
+                        if pending_discovery:
+                            try:
+                                await _flush_pending_discovery()
+                            except Exception:
+                                logger.warning(
+                                    "Failed to flush %d discovered stub(s) after listing error",
+                                    len(pending_discovery),
+                                    exc_info=True,
+                                )
+                        raise
 
                     source.set_discovery_only(False)
                     logger.info("Phase 1 complete: %d assets discovered", total_assets)
@@ -677,10 +692,12 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                             for skipped_hash in skipped_hashes:
                                 await sink.update_asset_status(skipped_hash, "SKIPPED")
                         # Phase 1.5b: bounded schema-only probe for skipped tabular
-                        # files so SQL connections see columns immediately without
-                        # delaying Phase 1 appearance.
+                        # files missing stored columns (or changed since last probe)
+                        # so SQL connections see columns without delaying Phase 1.
+                        known_col_checksums = getattr(sink, "known_column_checksums", None)
                         updated_skipped = await source.prepare_skipped_asset_schemas(
-                            skipped_by_sampling
+                            skipped_by_sampling,
+                            known_column_checksums=known_col_checksums,
                         )
                         if updated_skipped:
                             schema_batch_size = max(1, int(getattr(source, "BATCH_SIZE", 50) or 50))
@@ -696,62 +713,96 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                         for skipped_hash in skipped_hashes:
                             source.evict_asset_cache(skipped_hash)
 
-                    # --- Phase 1.6: Selected Asset Child / Container Expansion (streaming) ---
+                    # --- Phase 1.6: Selected Asset Child / Container Expansion (batched) ---
                     if selected_assets:
                         parent_snapshots = {
                             str(a.hash): (
                                 len(getattr(a, "links", None) or []),
+                                getattr(a, "checksum", None),
                                 dict(a.metadata) if isinstance(a.metadata, dict) else None,
                             )
                             for a in selected_assets
                         }
                         expanded_children_total: list[Any] = []
                         emitted_parent_hashes: set[str] = set()
-                        child_batch_size = max(1, int(getattr(source, "BATCH_SIZE", 50) or 50))
+                        phase16_batch_size = max(250, int(getattr(source, "BATCH_SIZE", 50) or 50))
+                        pending_parents: list[dict[str, Any]] = []
+                        pending_children: list[Any] = []
+
+                        async def _flush_phase16_parents(force: bool = False) -> None:
+                            nonlocal output_batch_count
+                            while len(pending_parents) >= phase16_batch_size or (
+                                force and pending_parents
+                            ):
+                                chunk = pending_parents[:phase16_batch_size]
+                                del pending_parents[:phase16_batch_size]
+                                await sink.emit_batch(chunk, skip_findings=True)
+                                output_batch_count += 1
+
+                        async def _flush_phase16_children(force: bool = False) -> None:
+                            nonlocal total_assets
+                            while len(pending_children) >= phase16_batch_size or (
+                                force and pending_children
+                            ):
+                                chunk = pending_children[:phase16_batch_size]
+                                del pending_children[:phase16_batch_size]
+                                total_assets += len(chunk)
+                                await _register_and_emit_stubs(chunk)
 
                         async for expanded_parent, children in source.iter_expanded_selected_assets(
                             selected_assets
                         ):
                             if expanded_parent is not None:
                                 phash = str(expanded_parent.hash)
-                                prev_links, prev_meta = parent_snapshots.get(phash, (0, None))
+                                prev_links, prev_checksum, prev_meta = parent_snapshots.get(
+                                    phash, (0, None, None)
+                                )
                                 cur_links = len(getattr(expanded_parent, "links", None) or [])
+                                cur_checksum = getattr(expanded_parent, "checksum", None)
                                 cur_meta = (
                                     expanded_parent.metadata
                                     if isinstance(expanded_parent.metadata, dict)
                                     else None
                                 )
-                                if cur_links != prev_links or cur_meta != prev_meta:
+                                if (
+                                    cur_links != prev_links
+                                    or cur_checksum != prev_checksum
+                                    or cur_meta != prev_meta
+                                ):
                                     parent_stub = _asset_to_payload(expanded_parent)
                                     parent_stub["findings"] = []
-                                    await sink.emit_batch([parent_stub], skip_findings=True)
-                                    output_batch_count += 1
+                                    pending_parents.append(parent_stub)
                                     emitted_parent_hashes.add(phash)
+                                    await _flush_phase16_parents()
 
                             if children:
-                                for i in range(0, len(children), child_batch_size):
-                                    child_batch = children[i : i + child_batch_size]
-                                    total_assets += len(child_batch)
-                                    await _register_and_emit_stubs(child_batch)
+                                pending_children.extend(children)
                                 expanded_children_total.extend(children)
+                                await _flush_phase16_children()
 
                         # Re-emit any selected parent mutated in batch expand_selected_assets()
-                        # that wasn't already streamed individually above.
-                        updated_parents = []
+                        # that wasn't already streamed above.
                         for a in selected_assets:
                             phash = str(a.hash)
                             if phash in emitted_parent_hashes:
                                 continue
-                            prev_links, prev_meta = parent_snapshots.get(phash, (0, None))
+                            prev_links, prev_checksum, prev_meta = parent_snapshots.get(
+                                phash, (0, None, None)
+                            )
                             cur_links = len(getattr(a, "links", None) or [])
+                            cur_checksum = getattr(a, "checksum", None)
                             cur_meta = a.metadata if isinstance(a.metadata, dict) else None
-                            if cur_links != prev_links or cur_meta != prev_meta:
+                            if (
+                                cur_links != prev_links
+                                or cur_checksum != prev_checksum
+                                or cur_meta != prev_meta
+                            ):
                                 stub = _asset_to_payload(a)
                                 stub["findings"] = []
-                                updated_parents.append(stub)
-                        if updated_parents:
-                            await sink.emit_batch(updated_parents, skip_findings=True)
-                            output_batch_count += 1
+                                pending_parents.append(stub)
+
+                        await _flush_phase16_parents(force=True)
+                        await _flush_phase16_children(force=True)
 
                         if expanded_children_total:
                             logger.info(

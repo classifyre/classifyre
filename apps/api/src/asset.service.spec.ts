@@ -3901,7 +3901,10 @@ describe('AssetService', () => {
               update: jest.fn().mockResolvedValue({}),
             },
             runner: { update: jest.fn().mockResolvedValue({}) },
-            runnerAsset: { updateMany: runnerAssetUpdateMany },
+            runnerAsset: {
+              updateMany: runnerAssetUpdateMany,
+              createMany: jest.fn().mockResolvedValue({ count: 0 }),
+            },
           }),
         );
       };
@@ -4481,6 +4484,146 @@ describe('AssetService', () => {
         for (const [callArgs] of runnerAssetUpdateMany.mock.calls) {
           expect(callArgs.data).not.toHaveProperty('metadata');
         }
+      });
+
+      it('clears stale permissions when collection is disabled and clears removed Phase 2 fields on full scans', async () => {
+        const assetUpdate = jest.fn().mockResolvedValue({});
+        const assetUpdateMany = jest.fn().mockResolvedValue({ count: 1 });
+        const runnerAssetUpdateMany = jest.fn().mockResolvedValue({ count: 1 });
+        const runnerAssetCreateMany = jest.fn().mockResolvedValue({ count: 0 });
+
+        mockPrismaService.source.findUnique.mockResolvedValue({
+          id: sourceId,
+          type: AssetType.GOOGLE_WORKSPACE,
+          config: { optional: { scope: { include_permissions: false } } },
+        });
+        mockPrismaService.runner.findUnique.mockResolvedValue({
+          id: runnerId,
+          sourceId,
+          scopeFingerprint: null,
+        });
+        mockPrismaService.asset.findMany.mockResolvedValue([
+          {
+            id: 'drive-file-1',
+            hash: 'h-drive-1',
+            checksum: 'ck-1',
+            sourceId,
+            status: AssetStatus.UNCHANGED,
+            links: [],
+            metadata: {
+              item_path: '/q4.pdf',
+              drive_name: 'Finance',
+              page_count: 12,
+              permissions: [{ grantee: 'bob@corp', role: 'reader' }],
+            },
+            lastScannedAt: new Date('2026-01-01T00:00:00Z'),
+          },
+        ]);
+        mockPrismaService.$transaction.mockImplementation((cb: any) =>
+          cb({
+            asset: {
+              createMany: jest.fn().mockResolvedValue({ count: 0 }),
+              update: assetUpdate,
+              updateMany: assetUpdateMany,
+              findMany: jest.fn().mockResolvedValue([]),
+            },
+            finding: {
+              findMany: jest.fn().mockResolvedValue([]),
+              createMany: jest.fn().mockResolvedValue({ count: 0 }),
+              update: jest.fn().mockResolvedValue({}),
+            },
+            runner: { update: jest.fn().mockResolvedValue({}) },
+            runnerAsset: {
+              updateMany: runnerAssetUpdateMany,
+              createMany: runnerAssetCreateMany,
+            },
+          }),
+        );
+
+        // 1. Discovery stub with include_permissions=false keeps page_count but clears stale permissions.
+        await service.bulkIngest(
+          sourceId,
+          runnerId,
+          [
+            {
+              hash: 'h-drive-1',
+              checksum: 'ck-1',
+              name: 'q4.pdf',
+              external_url: 'https://drive.google.com/file/d/1',
+              links: [],
+              asset_type: 'PDF',
+              metadata: { item_path: '/q4.pdf', drive_name: 'Finance' },
+              findings: [],
+            },
+          ],
+          { finalizeRun: false, skipFindings: true },
+        );
+
+        expect(assetUpdate).toHaveBeenCalledWith({
+          where: { id: 'drive-file-1' },
+          data: {
+            metadata: {
+              item_path: '/q4.pdf',
+              drive_name: 'Finance',
+              page_count: 12,
+            },
+          },
+        });
+
+        assetUpdate.mockClear();
+
+        // 2. Full scan (skipFindings=false) with no permissions or page_count overwrites metadata directly.
+        await service.bulkIngest(
+          sourceId,
+          runnerId,
+          [
+            {
+              hash: 'h-drive-1',
+              checksum: 'ck-1',
+              name: 'q4.pdf',
+              external_url: 'https://drive.google.com/file/d/1',
+              links: [],
+              asset_type: 'PDF',
+              metadata: { item_path: '/q4.pdf', drive_name: 'Finance' },
+              findings: [],
+            },
+          ],
+          { finalizeRun: false, skipFindings: false },
+        );
+
+        expect(assetUpdate).toHaveBeenCalledWith({
+          where: { id: 'drive-file-1' },
+          data: {
+            metadata: {
+              item_path: '/q4.pdf',
+              drive_name: 'Finance',
+            },
+          },
+        });
+      });
+
+      it('sorts never-scanned assets last (nulls: last) in default and explicit lastScannedAt orderBy', () => {
+        const defaultOrder = (service as any).buildSearchAssetsOrderBy({});
+        expect(defaultOrder).toEqual([
+          { lastScannedAt: { sort: 'desc', nulls: 'last' } },
+          { updatedAt: 'desc' },
+        ]);
+
+        const explicitDesc = (service as any).buildSearchAssetsOrderBy({
+          sortBy: 'last_scanned_at',
+          sortOrder: 'desc',
+        });
+        expect(explicitDesc[0]).toEqual({
+          lastScannedAt: { sort: 'desc', nulls: 'last' },
+        });
+
+        const explicitAsc = (service as any).buildSearchAssetsOrderBy({
+          sortBy: 'last_scanned_at',
+          sortOrder: 'asc',
+        });
+        expect(explicitAsc[0]).toEqual({
+          lastScannedAt: { sort: 'asc', nulls: 'last' },
+        });
       });
     });
   });

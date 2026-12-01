@@ -625,10 +625,6 @@ class Context:
         self._offset = int(offset or 0)
         self._offset_consumed = False
         self._limit_consumed = False
-        self._page_size_consumed = False
-        self._strategy_consumed = False
-        self._sampling_consumed = False
-        self._cursor_consumed = False
         self._explicit_self_sampled: bool | None = None
         self._next_cursor: dict[str, Any] | None = None
         self._partial_coverage: bool = False
@@ -749,17 +745,14 @@ class Context:
     @property
     def sampling(self) -> dict[str, Any]:
         """The run's sampling settings (strategy, rows_per_page, ...)."""
-        self._sampling_consumed = True
         return dict(self._sampling)
 
     @property
     def strategy(self) -> str:
-        self._strategy_consumed = True
         return str(self._sampling.get("strategy", "ALL")).upper()
 
     @property
     def page_size(self) -> int:
-        self._page_size_consumed = True
         try:
             return int(self._sampling.get("rows_per_page") or 100)
         except (TypeError, ValueError):
@@ -787,8 +780,9 @@ class Context:
 
         Pass ``True`` when the notebook bounds or cursors its own ``extract()``
         output so Phase 1.5 leaves yielded assets untouched. Pass ``False`` if
-        the notebook only reads ``ctx.strategy`` / ``ctx.limit`` for logging
-        and still wants the platform's Phase 1.5 sampler to select assets.
+        the notebook reads ``ctx.limit`` / ``ctx.offset`` only for logging or
+        API paging and still wants the platform's Phase 1.5 sampler to select
+        which discovered assets run detectors.
         """
         self._explicit_self_sampled = bool(enabled)
 
@@ -796,22 +790,20 @@ class Context:
     def self_sampled(self) -> bool:
         """Whether this notebook actively bounded or cursored its own extract() stream.
 
-        Honours an explicit :meth:`set_self_sampled` call first. Otherwise falls
-        back to a safe default for existing notebooks: any notebook that reads
-        sampling/cursor controls (``ctx.offset``, ``ctx.limit``, ``ctx.page_size``,
-        ``ctx.strategy``, ``ctx.sampling``, ``ctx.cursor``) or uses cohort/frontier/
-        cursor/partial-coverage helpers is treated as self-sampling so Phase 1.5
-        never double-samples it.
+        Honours an explicit :meth:`set_self_sampled` call first. Otherwise
+        returns True when the notebook actively took over sampling via
+        ``ctx.offset``, ``ctx.limit``, ``ctx.set_cursor()``,
+        ``ctx.declare_partial_coverage()``, cohorts, or frontiers. Read-only
+        accesses to ``ctx.page_size``, ``ctx.strategy``, ``ctx.sampling``, or
+        ``ctx.cursor`` do *not* disable platform sampling so notebooks that use
+        ``ctx.page_size`` for API pagination or read ``ctx.cursor``/``ctx.strategy``
+        for logging stay bounded by Phase 1.5.
         """
         if self._explicit_self_sampled is not None:
             return self._explicit_self_sampled
         return bool(
             self._offset_consumed
             or self._limit_consumed
-            or self._page_size_consumed
-            or self._strategy_consumed
-            or self._sampling_consumed
-            or self._cursor_consumed
             or self._partial_coverage
             or self._cohort_state
             or self._frontier_state
@@ -853,7 +845,6 @@ class Context:
     @property
     def cursor(self) -> dict[str, Any]:
         """What the previous run recorded. Empty on the first run."""
-        self._cursor_consumed = True
         return dict(self._cursor)
 
     def set_cursor(self, cursor: Mapping[str, Any]) -> None:

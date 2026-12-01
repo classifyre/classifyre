@@ -1,5 +1,5 @@
 import logging
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Iterator
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlsplit
@@ -168,18 +168,8 @@ class ConfluenceSource(BaseSource):
 
         self._reset_runtime_state()
 
-        # Stream page refs directly as Confluence API pages arrive unless tests
-        # monkeypatched _discover_page_refs().
-        if (
-            "_discover_page_refs" not in self.__dict__
-            and type(self)._discover_page_refs is ConfluenceSource._discover_page_refs
-        ):
-            page_refs: Any = self._iter_page_refs()
-        else:
-            page_refs = self._discover_page_refs()
-
         pending_batch: list[SingleAssetScanResults] = []
-        for page_ref in page_refs:
+        for page_ref in self._iter_page_refs():
             if self._aborted:
                 break
 
@@ -204,7 +194,7 @@ class ConfluenceSource(BaseSource):
         self._attachment_download_url_by_hash = {}
         self._attachment_name_by_hash = {}
 
-    def _iter_page_refs(self) -> Any:
+    def _iter_page_refs(self) -> Iterator[dict[str, Any]]:
         spaces = self._fetch_spaces()
         for space in spaces:
             if self._aborted:
@@ -212,21 +202,9 @@ class ConfluenceSource(BaseSource):
             space_id = str(space.get("id") or "")
             if not space_id:
                 continue
-            client_dict = getattr(self.client, "__dict__", {})
-            use_stream = callable(getattr(self.client, "stream_confluence_results", None)) and (
-                "iter_confluence_results" not in client_dict
-                or "stream_confluence_results" in client_dict
-            )
-            page_results = (
-                self.client.stream_confluence_results(
-                    f"/wiki/api/v2/spaces/{space_id}/pages",
-                    params={"limit": 250},
-                )
-                if use_stream
-                else self.client.iter_confluence_results(
-                    f"/wiki/api/v2/spaces/{space_id}/pages",
-                    params={"limit": 250},
-                )
+            page_results = self.client.stream_confluence_results(
+                f"/wiki/api/v2/spaces/{space_id}/pages",
+                params={"limit": 250},
             )
             for page in page_results:
                 page_id = str(page.get("id") or "")

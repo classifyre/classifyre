@@ -118,8 +118,8 @@ async def test_confluence_extract_page_comments_attachments_and_links(
 
     monkeypatch.setattr(
         source,
-        "_discover_page_refs",
-        lambda: [{"page_id": "111", "space_id": "42"}],
+        "_iter_page_refs",
+        lambda: iter([{"page_id": "111", "space_id": "42"}]),
     )
 
     page_calls: list[str] = []

@@ -9,6 +9,7 @@ Name | Type
 `assetHashes` | Array&lt;string&gt;
 `includeScanCache` | boolean
 `includePayloadCursor` | boolean
+`includeColumnChecksums` | boolean
 
 ## Example
 
@@ -20,6 +21,7 @@ const example = {
   "assetHashes": null,
   "includeScanCache": null,
   "includePayloadCursor": null,
+  "includeColumnChecksums": null,
 } satisfies RegisterDiscoveredAssetsDto
 
 console.log(example)

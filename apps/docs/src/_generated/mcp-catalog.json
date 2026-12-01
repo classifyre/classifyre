@@ -1532,7 +1532,7 @@
               "name": "not_scanned_since",
               "type": "string",
               "required": false,
-              "description": "ISO-8601 timestamp; only assets last scanned before it, plus assets never scanned"
+              "description": "ISO-8601 timestamp; matches assets last discovered before it (falling back to lastScannedAt when lastDiscoveredAt is empty), plus legacy assets with neither timestamp"
             },
             {
               "name": "dry_run",

@@ -9,6 +9,7 @@ Name | Type
 `registered` | number
 `cache` | [Array&lt;ScanCacheEntryDto&gt;](ScanCacheEntryDto.md)
 `payloadCursors` | [Array&lt;PayloadCursorEntryDto&gt;](PayloadCursorEntryDto.md)
+`columnChecksums` | { [key: string]: string; }
 
 ## Example
 
@@ -20,6 +21,7 @@ const example = {
   "registered": null,
   "cache": null,
   "payloadCursors": null,
+  "columnChecksums": null,
 } satisfies RegisterDiscoveredAssetsResponseDto
 
 console.log(example)

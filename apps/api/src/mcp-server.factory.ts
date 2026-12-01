@@ -3811,7 +3811,7 @@ export class McpServerFactoryService {
             .string()
             .optional()
             .describe(
-              'ISO-8601 timestamp; only assets last scanned before it, plus assets never scanned',
+              'ISO-8601 timestamp; matches assets last discovered before it (falling back to lastScannedAt when lastDiscoveredAt is empty), plus legacy assets with neither timestamp',
             ),
           dry_run: z
             .boolean()

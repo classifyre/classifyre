@@ -282,9 +282,13 @@ class BaseSource(ABC):
         """Record that part of the catalog could not be listed this run.
 
         A listing that skipped a schema, a folder or a label cannot say that
-        what it did not list is gone, so it forfeits :meth:`declare_listing_complete`.
+        what it did not list is gone, so it forfeits :meth:`declare_listing_complete`
+        and marks partial coverage so absence-based retirement is also blocked
+        under ``strategy=ALL``.
         """
         self._listing_errors = getattr(self, "_listing_errors", 0) + 1
+        self._listing_complete = False
+        self.declare_partial_coverage("partial listing error")
 
     def declare_listing_complete(self) -> None:
         """Say that discovery named every object of the configured scope.
@@ -623,15 +627,18 @@ class BaseSource(ABC):
         self,
         skipped: list[SingleAssetScanResults],
         *,
+        known_column_checksums: Mapping[str, str] | None = None,
         max_concurrency: int = 8,
         max_assets: int = 200,
+        max_total_bytes: int = 16 * 1024 * 1024,
     ) -> list[SingleAssetScanResults]:
         """Phase 1.5b hook: populate lightweight schema metadata (e.g. ``columns``)
-        for skipped tabular files without full downloads or delaying Phase 1.
+        for skipped tabular files that lack up-to-date columns, bounded by both
+        asset count and total read bytes.
 
         Returns the subset of ``skipped`` whose metadata was updated.
         """
-        _ = (skipped, max_concurrency, max_assets)
+        _ = (skipped, known_column_checksums, max_concurrency, max_assets, max_total_bytes)
         return []
 
     async def prepare_asset(self, asset: Any) -> None:

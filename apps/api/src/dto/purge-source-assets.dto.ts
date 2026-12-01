@@ -52,9 +52,9 @@ export class PurgeSourceAssetsQueryDto {
 
   @ApiPropertyOptional({
     description:
-      'ISO-8601 timestamp. Retire assets last scanned before it, and assets ' +
-      'never scanned at all — an asset ingested before scan tracking existed ' +
-      'is exactly the leftover this is for.',
+      'ISO-8601 timestamp. Retire assets last discovered before it (falling ' +
+      'back to lastScannedAt when lastDiscoveredAt is empty), plus legacy ' +
+      'assets with neither timestamp.',
     example: '2026-08-01T00:00:00Z',
   })
   @IsOptional()

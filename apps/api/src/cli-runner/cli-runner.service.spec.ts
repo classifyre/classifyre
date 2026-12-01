@@ -354,6 +354,25 @@ describe('CliRunnerService', () => {
 
       expect(result.payloadCursors).toEqual([{ hash: 'good', cursor }]);
     });
+
+    it('returns stored checksums for assets that already have persisted columns when includeColumnChecksums is true', async () => {
+      const { service, prisma } = withRunner();
+      const queryRaw = jest
+        .fn()
+        .mockResolvedValue([{ hash: 'h-with-cols', checksum: 'ck-1' }]);
+      (prisma as unknown as { $queryRaw: jest.Mock }).$queryRaw = queryRaw;
+
+      const result = await service.registerDiscoveredAssets(
+        runnerId,
+        ['h-with-cols', 'h-missing-cols'],
+        false,
+        false,
+        true,
+      );
+
+      expect(result.columnChecksums).toEqual({ 'h-with-cols': 'ck-1' });
+      expect(queryRaw).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('decrypts masked config before submitting kubernetes test job', async () => {

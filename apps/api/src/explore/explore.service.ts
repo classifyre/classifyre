@@ -343,7 +343,7 @@ export class ExploreService {
     if (scope === 'external') return [];
     const recent = await this.prisma.asset.findMany({
       where: { sourceId, status: { not: 'DELETED' } },
-      orderBy: { lastScannedAt: 'desc' },
+      orderBy: { lastScannedAt: { sort: 'desc', nulls: 'last' } },
       take: EXPLORE_SOURCE_SEEDS,
       select: { id: true },
     });

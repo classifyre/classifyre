@@ -100,13 +100,11 @@ def select_assets_for_processing(
     every asset is selected and none are skipped.
     """
     if not assets or not source.should_sample_discovered_assets():
-        selected = list(assets)
-        return SamplingSelection(selected=selected, skipped=[])
+        return SamplingSelection(selected=list(assets), skipped=[])
 
     strategy = source.sampling_strategy()
     if strategy == "ALL":
-        selected = list(assets)
-        return SamplingSelection(selected=selected, skipped=[])
+        return SamplingSelection(selected=list(assets), skipped=[])
 
     limit = max(1, source.sampling_window_size())
     default_key = source.asset_sampling_cursor_key()

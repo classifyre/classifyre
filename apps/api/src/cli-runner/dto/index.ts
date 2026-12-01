@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   TriggerType,
   RunnerExecutionMode,
@@ -484,6 +484,16 @@ export class RegisterDiscoveredAssetsDto {
   @IsOptional()
   @IsBoolean()
   includePayloadCursor?: boolean;
+
+  @ApiProperty({
+    required: false,
+    default: false,
+    description:
+      'Return a map of assetHash -> stored checksum for registered assets that already have non-empty metadata.columns persisted. The CLI uses this to skip re-probing unchanged files and continue schema discovery across runs.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  includeColumnChecksums?: boolean;
 }
 
 export class PayloadCursorEntryDto {
@@ -653,6 +663,14 @@ export class RegisterDiscoveredAssetsResponseDto {
       'Present only when includePayloadCursor was requested. An asset appears here if it has a stored payload position, whatever its scan-cache state; an absent hash means the sweep of that payload starts at row 0.',
   })
   payloadCursors?: PayloadCursorEntryDto[];
+
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: { type: 'string' },
+    description:
+      'Present only when includeColumnChecksums was requested. Maps assetHash -> stored checksum for assets that already have persisted metadata.columns.',
+  })
+  columnChecksums?: Record<string, string>;
 }
 
 export class RunnerAssetProgressDto {

@@ -703,9 +703,16 @@ export class SourceService {
           `notScannedSince must be an ISO-8601 timestamp, got '${notScannedSinceRaw}'.`,
         );
       }
-      // Never scanned counts as stale: an asset ingested before scan tracking
-      // existed is exactly the kind of leftover this predicate is for.
-      where.OR = [{ lastScannedAt: { lt: cutoff } }, { lastScannedAt: null }];
+      // Use lastDiscoveredAt (when the asset was last seen in the source),
+      // falling back to lastScannedAt only when lastDiscoveredAt is unset
+      // (legacy rows ingested before lastDiscoveredAt existed). This keeps
+      // active SKIPPED assets (discovered today, never content-scanned) and
+      // still-listed assets with an older content scan out of stale purges.
+      where.OR = [
+        { lastDiscoveredAt: { lt: cutoff } },
+        { lastDiscoveredAt: null, lastScannedAt: { lt: cutoff } },
+        { lastDiscoveredAt: null, lastScannedAt: null },
+      ];
       applied.notScannedSince = cutoff.toISOString();
     }
 

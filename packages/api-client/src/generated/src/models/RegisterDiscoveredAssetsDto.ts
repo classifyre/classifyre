@@ -37,6 +37,12 @@ export interface RegisterDiscoveredAssetsDto {
      * @memberof RegisterDiscoveredAssetsDto
      */
     includePayloadCursor?: boolean;
+    /**
+     * Return a map of assetHash -> stored checksum for registered assets that already have non-empty metadata.columns persisted. The CLI uses this to skip re-probing unchanged files and continue schema discovery across runs.
+     * @type {boolean}
+     * @memberof RegisterDiscoveredAssetsDto
+     */
+    includeColumnChecksums?: boolean;
 }
 
 /**
@@ -60,6 +66,7 @@ export function RegisterDiscoveredAssetsDtoFromJSONTyped(json: any, ignoreDiscri
         'assetHashes': json['assetHashes'],
         'includeScanCache': json['includeScanCache'] == null ? undefined : json['includeScanCache'],
         'includePayloadCursor': json['includePayloadCursor'] == null ? undefined : json['includePayloadCursor'],
+        'includeColumnChecksums': json['includeColumnChecksums'] == null ? undefined : json['includeColumnChecksums'],
     };
 }
 
@@ -77,6 +84,7 @@ export function RegisterDiscoveredAssetsDtoToJSONTyped(value?: RegisterDiscovere
         'assetHashes': value['assetHashes'],
         'includeScanCache': value['includeScanCache'],
         'includePayloadCursor': value['includePayloadCursor'],
+        'includeColumnChecksums': value['includeColumnChecksums'],
     };
 }
 

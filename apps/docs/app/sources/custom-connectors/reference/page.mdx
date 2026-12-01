@@ -784,7 +784,7 @@ client = ApiClient(
 | `ctx.sampling` | The whole sampling config. |
 | `ctx.cursor` | What the previous run recorded. Empty on the first run. |
 | `ctx.set_cursor(dict)` | Record where this run got to, for the next one. Kept under every sampling strategy — use it for any run-to-run state, not just pagination. |
-| `ctx.set_self_sampled(enabled=True)` | Explicitly declare whether the notebook samples its own stream (`True` skips Phase 1.5 sampling; `False` lets Phase 1.5 sample yielded assets even if you read `ctx.strategy` / `ctx.limit` for logging). |
+| `ctx.set_self_sampled(enabled=True)` | Explicitly declare whether the notebook samples its own stream (`True` skips Phase 1.5 sampling; `False` lets Phase 1.5 sample yielded assets even if you read `ctx.limit` / `ctx.offset` for paging or logging). |
 | `ctx.config_changed` | `True` on the first run after the source's settings, or a custom detector it uses, changed, and on a run started as a **Full rescan**. See below. |
 | `ctx.newest_first(items, order=…)` | This run's slice of a listing: what is new first, then older items not read yet. See below. |
 | `ctx.should_abort` | `True` once the run has been asked to stop. |
@@ -793,14 +793,15 @@ client = ApiClient(
 
 <Callout type="warning">
   **Simple notebooks need no sampling code.** If your notebook yields every
-  asset without touching sampling or cursor controls (`ctx.offset`, `ctx.limit`,
-  `ctx.page_size`, `ctx.strategy`, `ctx.sampling`, `ctx.cursor`, `ctx.cohort()`,
+  asset without taking over sampling (`ctx.offset`, `ctx.limit`,
+  `ctx.set_cursor()`, `ctx.declare_partial_coverage()`, `ctx.cohort()`,
   `ctx.newest_first()`), Classifyre catalogs all yielded assets in Phase 1 and
   applies the configured strategy centrally in Phase 1.5 — marking unsampled
-  assets `Skipped`. If you read those controls to bound your own API calls,
-  Classifyre treats the notebook as self-sampling and will not double-sample it.
-  Call `ctx.set_self_sampled(True)` or `ctx.set_self_sampled(False)` to state
-  your intent explicitly.
+  assets `Skipped`. Read-only accesses to `ctx.page_size`, `ctx.strategy`,
+  `ctx.sampling`, or `ctx.cursor` do **not** turn off Phase 1.5 sampling. Call
+  `ctx.set_self_sampled(True)` when your notebook bounds its own stream (for
+  example using `ctx.page_size` to cap total items), or
+  `ctx.set_self_sampled(False)` to explicitly opt back into Phase 1.5 sampling.
 </Callout>
 
 ### Reading other sources

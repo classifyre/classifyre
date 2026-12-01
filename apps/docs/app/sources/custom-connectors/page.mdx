@@ -351,14 +351,14 @@ wrote is replaced.
 A Custom source uses the same [sampling strategies](/sources/sampling/) as
 everything else, and **they all work whether or not your code mentions them.**
 
-| Strategy      | What you get for free                                | What your code can improve                                                 |
-| ------------- | ---------------------------------------------------- | -------------------------------------------------------------------------- |
-| **All**       | Everything you yield                                 | —                                                                          |
-| **Automatic** | A fresh slice each run, remembering where it stopped | Read `ctx.offset` to page at the source instead of yielding and discarding |
-| **Latest**    | The first N you yield                                | Yield newest-first — a stream has no order of its own                      |
-| **Random**    | A genuinely uniform sample                           | Nothing; this one reads everything to be fair                              |
+| Strategy      | What you get for free                                            | What your code can improve                                                           |
+| ------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **All**       | Everything you yield is cataloged and scanned                    | —                                                                                    |
+| **Automatic** | All yielded assets are cataloged; a fresh slice is scanned each run, and the rest are marked `Skipped` | Read `ctx.offset` / `ctx.limit` (or call `ctx.set_self_sampled(True)`) to page at the source |
+| **Latest**    | All yielded assets are cataloged; the newest N are scanned and the rest are marked `Skipped` | Set `updated_at` on each `Asset` or yield newest-first and call `ctx.set_self_sampled(True)` |
+| **Random**    | All yielded assets are cataloged; a uniform sample of N is scanned and the rest are marked `Skipped` | Nothing; full discovery guarantees a uniform sample                                  |
 
-The efficient version is to push the run's window into your own query:
+For very large APIs, push the run's window into your own query:
 
 ```python
 def extract():
@@ -368,9 +368,13 @@ def extract():
 ```
 
 <Callout type="info">
-  Reading `ctx.offset` tells Classifyre you've applied it yourself, so it stops
-  skipping on top of you. If you ignore it, paging still works — your
-  `extract()` just produces the earlier items and they're discarded.
+  If your notebook yields everything without touching `ctx.offset`, `ctx.limit`,
+  `ctx.set_cursor()`, `ctx.cohort()`, or `ctx.newest_first()`, Classifyre
+  catalogs every yielded asset in Phase 1 and applies sampling centrally in
+  Phase 1.5 — marking unsampled assets `Skipped` instead of discarding them.
+  Reading `ctx.offset` or `ctx.limit` (or calling `ctx.set_self_sampled(True)`)
+  tells Classifyre you are bounding the stream yourself so Phase 1.5 will not
+  sample on top of you.
 </Callout>
 
 ---

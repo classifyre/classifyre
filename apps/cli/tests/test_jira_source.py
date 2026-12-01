@@ -203,8 +203,8 @@ async def test_jira_extract_issue_comments_attachments_and_links(
 
     monkeypatch.setattr(
         source.client,
-        "iter_jira_search_jql",
-        lambda **_kwargs: [issue],
+        "stream_jira_search_jql",
+        lambda **_kwargs: iter([issue]),
     )
     monkeypatch.setattr(
         source,

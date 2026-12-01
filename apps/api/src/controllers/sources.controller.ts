@@ -1427,7 +1427,7 @@ export class SourcesController {
     name: 'notScannedSince',
     required: false,
     description:
-      'ISO-8601 timestamp; also matches assets that were never scanned.',
+      'ISO-8601 timestamp; matches assets last discovered before it (falling back to lastScannedAt when lastDiscoveredAt is empty).',
   })
   @ApiQuery({
     name: 'dryRun',

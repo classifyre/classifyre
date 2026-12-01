@@ -87,7 +87,9 @@ def test_servicedesk_scope_filters_are_sent(monkeypatch: pytest.MonkeyPatch):
         calls.append((path, dict(params or {})))
         return []
 
-    monkeypatch.setattr(source.client, "iter_servicedesk_values", _iter)
+    monkeypatch.setattr(
+        source.client, "stream_servicedesk_values", lambda path, **kw: iter(_iter(path, **kw))
+    )
 
     requests = source._fetch_requests()
 
@@ -177,7 +179,7 @@ async def test_servicedesk_extract_request_comments_attachments_and_links(
         ],
     }
 
-    monkeypatch.setattr(source, "_fetch_requests", lambda: [request])
+    monkeypatch.setattr(source, "_iter_requests", lambda: iter([request]))
 
     def _iter(path: str, *, params: dict[str, Any] | None = None, limit: int = 50):
         _ = params
@@ -197,7 +199,9 @@ async def test_servicedesk_extract_request_comments_attachments_and_links(
             ]
         raise AssertionError(f"Unexpected path: {path}")
 
-    monkeypatch.setattr(source.client, "iter_servicedesk_values", _iter)
+    monkeypatch.setattr(
+        source.client, "stream_servicedesk_values", lambda path, **kw: iter(_iter(path, **kw))
+    )
 
     assets = await _collect_assets(source)
 

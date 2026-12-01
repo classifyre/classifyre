@@ -604,6 +604,7 @@ class PowerBISource(BaseSource):
                 tables = self._list_dataset_tables(ref.workspace_id, ref.asset_id)
                 if tables:
                     ref.metadata["tables"] = tables
+                    asset.checksum = self._checksum_for_ref(ref)
             for urn in self._dataset_upstream_urns(ref.workspace_id, ref.asset_id):
                 self.add_edge(
                     flow(
@@ -615,13 +616,7 @@ class PowerBISource(BaseSource):
                 )
         return []
 
-    def _asset_from_ref(
-        self,
-        ref: PowerBIAssetRef,
-        *,
-        links: list[str],
-    ) -> SingleAssetScanResults:
-        asset_hash = self.generate_hash_id(ref.raw_id)
+    def _checksum_for_ref(self, ref: PowerBIAssetRef) -> str:
         checksum_payload = {
             "kind": ref.kind,
             "workspace_id": ref.workspace_id,
@@ -630,6 +625,15 @@ class PowerBISource(BaseSource):
             "name": ref.name,
             "metadata": ref.metadata,
         }
+        return self.calculate_checksum(checksum_payload)
+
+    def _asset_from_ref(
+        self,
+        ref: PowerBIAssetRef,
+        *,
+        links: list[str],
+    ) -> SingleAssetScanResults:
+        asset_hash = self.generate_hash_id(ref.raw_id)
 
         asset_metadata: dict[str, Any] = {
             "workspace_id": ref.workspace_id,
@@ -645,7 +649,7 @@ class PowerBISource(BaseSource):
 
         return SingleAssetScanResults(
             hash=asset_hash,
-            checksum=self.calculate_checksum(checksum_payload),
+            checksum=self._checksum_for_ref(ref),
             name=f"{ref.workspace_name} / {ref.kind} / {ref.name}",
             external_url=self.ensure_location(
                 ref.external_url,

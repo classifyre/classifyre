@@ -52,6 +52,12 @@ export interface RegisterDiscoveredAssetsResponseDto {
      * @memberof RegisterDiscoveredAssetsResponseDto
      */
     payloadCursors?: Array<PayloadCursorEntryDto>;
+    /**
+     * Present only when includeColumnChecksums was requested. Maps assetHash -> stored checksum for assets that already have persisted metadata.columns.
+     * @type {{ [key: string]: string; }}
+     * @memberof RegisterDiscoveredAssetsResponseDto
+     */
+    columnChecksums?: { [key: string]: string; };
 }
 
 /**
@@ -75,6 +81,7 @@ export function RegisterDiscoveredAssetsResponseDtoFromJSONTyped(json: any, igno
         'registered': json['registered'],
         'cache': json['cache'] == null ? undefined : ((json['cache'] as Array<any>).map(ScanCacheEntryDtoFromJSON)),
         'payloadCursors': json['payloadCursors'] == null ? undefined : ((json['payloadCursors'] as Array<any>).map(PayloadCursorEntryDtoFromJSON)),
+        'columnChecksums': json['columnChecksums'] == null ? undefined : json['columnChecksums'],
     };
 }
 
@@ -92,6 +99,7 @@ export function RegisterDiscoveredAssetsResponseDtoToJSONTyped(value?: RegisterD
         'registered': value['registered'],
         'cache': value['cache'] == null ? undefined : ((value['cache'] as Array<any>).map(ScanCacheEntryDtoToJSON)),
         'payloadCursors': value['payloadCursors'] == null ? undefined : ((value['payloadCursors'] as Array<any>).map(PayloadCursorEntryDtoToJSON)),
+        'columnChecksums': value['columnChecksums'],
     };
 }
 

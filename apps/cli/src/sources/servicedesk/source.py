@@ -1,5 +1,5 @@
 import logging
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Iterator
 from datetime import UTC, datetime
 from typing import Any
 
@@ -109,16 +109,8 @@ class ServiceDeskSource(BaseSource):
 
         self._reset_runtime_state()
 
-        if (
-            "_fetch_requests" not in self.__dict__
-            and type(self)._fetch_requests is ServiceDeskSource._fetch_requests
-        ):
-            requests: Any = self._iter_requests()
-        else:
-            requests = self._fetch_requests()
-
         pending_batch: list[SingleAssetScanResults] = []
-        for request in requests:
+        for request in self._iter_requests():
             if self._aborted:
                 break
             asset = self._build_request_stub(request)
@@ -141,7 +133,7 @@ class ServiceDeskSource(BaseSource):
         self._attachment_url_by_hash = {}
         self._attachment_name_by_hash = {}
 
-    def _iter_requests(self) -> Any:
+    def _iter_requests(self) -> Iterator[dict[str, Any]]:
         scope = self._optional().scope
         base_filters: dict[str, Any] = {}
         if scope:
@@ -162,24 +154,14 @@ class ServiceDeskSource(BaseSource):
         request_type_ids = [int(value) for value in (scope.request_type_ids or [])] if scope else []
 
         seen_keys: set[str] = set()
-        stream_fn = getattr(self.client, "stream_servicedesk_values", None)
-        client_dict = getattr(self.client, "__dict__", {})
-        use_stream = callable(stream_fn) and (
-            "iter_servicedesk_values" not in client_dict
-            or "stream_servicedesk_values" in client_dict
-        )
 
         for filters in self._request_filter_combinations(
             base_filters, service_desk_ids, request_type_ids
         ):
-            items = (
-                stream_fn("/rest/servicedeskapi/request", params=filters, limit=50)
-                if use_stream
-                else self.client.iter_servicedesk_values(
-                    "/rest/servicedeskapi/request",
-                    params=filters,
-                    limit=50,
-                )
+            items = self.client.stream_servicedesk_values(
+                "/rest/servicedeskapi/request",
+                params=filters,
+                limit=50,
             )
             for item in items:
                 key = str(item.get("issueKey") or item.get("issueId") or "")

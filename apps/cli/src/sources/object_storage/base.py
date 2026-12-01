@@ -7,7 +7,7 @@ import itertools
 import logging
 import tempfile
 from abc import ABC, abstractmethod
-from collections.abc import AsyncGenerator, Iterator
+from collections.abc import AsyncGenerator, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -820,13 +820,42 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         if columns:
             self.update_asset_metadata(asset, {"columns": columns})
 
+    # Bounds for Phase 1.5b skipped-file schema probing so it neither stalls
+    # Phase 1.6 nor downloads gigabytes / loads hundreds of MB of JSON into RAM.
+    SCHEMA_PROBE_MAX_TOTAL_BYTES: int = 16 * 1024 * 1024
+    SCHEMA_PROBE_MAX_JSON_BYTES: int = 2 * 1024 * 1024
+    SCHEMA_PROBE_MAX_NON_RANGE_FILE_BYTES: int = 1 * 1024 * 1024
+
+    def _estimate_schema_probe_bytes(self, ref: ObjectRef, fmt: str) -> int | None:
+        """Estimate bytes required to probe ``ref`` for SQL columns.
+
+        Returns ``None`` when the file exceeds the safe per-file cap for
+        skipped-asset schema probing (e.g., large JSON or oversized file on a
+        non-range-readable store such as Dropbox).
+        """
+        size = int(ref.size or 0)
+        if fmt not in LINE_FORMATS and fmt != "parquet":
+            # Full-file formats (JSON): cap per-file size so 8 concurrent probes
+            # never pull 8 x 64 MB into memory.
+            if size > self.SCHEMA_PROBE_MAX_JSON_BYTES:
+                return None
+            return size if size > 0 else self.SCHEMA_PROBE_MAX_JSON_BYTES
+        if self.SUPPORTS_RANGE_READS:
+            if fmt == "parquet":
+                return min(size, 256 * 1024) if size > 0 else 256 * 1024
+            return min(size, self.SCHEMA_HEAD_BYTES) if size > 0 else self.SCHEMA_HEAD_BYTES
+        # Non-range-readable store (e.g. Dropbox): whole file is downloaded.
+        if size > self.SCHEMA_PROBE_MAX_NON_RANGE_FILE_BYTES:
+            return None
+        return size if size > 0 else self.SCHEMA_PROBE_MAX_NON_RANGE_FILE_BYTES
+
     def _describe_skipped_tabular_file(
         self,
         asset: SingleAssetScanResults,
         ref: ObjectRef,
         fmt: str,
     ) -> list[dict[str, Any]] | None:
-        """Read only header/footer bytes of a skipped tabular file to record SQL columns."""
+        """Read only bounded header/footer bytes of a skipped tabular file to record SQL columns."""
         handle: Any | None = None
         try:
             if self.SUPPORTS_RANGE_READS:
@@ -835,16 +864,14 @@ class ObjectStorageSourceBase(BaseSource, ABC):
                 except Exception:
                     handle = None
             if handle is None:
-                # For non-range-readable remote stores, avoid downloading huge files
-                # just for schema inference when they exceed the schema read cap.
-                if (
-                    ref.size
-                    and ref.size > self._max_object_bytes()
-                    and type(self)._open_object is ObjectStorageSourceBase._open_object
-                ):
+                if ref.size and ref.size > self.SCHEMA_PROBE_MAX_NON_RANGE_FILE_BYTES:
                     return None
                 handle, _mime = self._open_object(ref)
-            return self._columns_of(handle, fmt)
+            return self._columns_of(
+                handle,
+                fmt,
+                max_full_file_bytes=self.SCHEMA_PROBE_MAX_JSON_BYTES,
+            )
         except Exception as exc:
             logger.debug("Schema-only read skipped for %s: %s", ref.key, exc)
             return None
@@ -859,19 +886,38 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         self,
         skipped: list[SingleAssetScanResults],
         *,
+        known_column_checksums: Mapping[str, str] | None = None,
         max_concurrency: int = 8,
         max_assets: int = 200,
+        max_total_bytes: int | None = None,
     ) -> list[SingleAssetScanResults]:
-        """Populate ``columns`` for newly discovered skipped CSV/JSON/Parquet files
-        so PostgreSQL SQL connections can serve them without waiting for Phase 2."""
+        """Populate ``columns`` for skipped CSV/JSON/Parquet files that lack
+        up-to-date stored columns, bounded by both asset count and total bytes.
+
+        Because ``known_column_checksums`` carries the stored checksum for each
+        asset that already has persisted ``columns`` in Postgres, unchanged files
+        probed on an earlier run are skipped automatically and the next run
+        continues probing where the previous run stopped.
+        """
         if self._aborted or not skipped or not self._include_content_preview():
             return []
 
+        byte_budget = (
+            self.SCHEMA_PROBE_MAX_TOTAL_BYTES
+            if max_total_bytes is None
+            else max(0, max_total_bytes)
+        )
+        bytes_planned = 0
         candidates: list[tuple[SingleAssetScanResults, ObjectRef, str]] = []
         for asset in skipped:
             if len(candidates) >= max_assets:
                 break
             asset_hash = str(asset.hash)
+            if (
+                known_column_checksums is not None
+                and known_column_checksums.get(asset_hash) == asset.checksum
+            ):
+                continue
             ref = self._object_ref_by_hash.get(asset_hash)
             metadata = asset.metadata
             if ref is None or ref.table is not None or not isinstance(metadata, dict):
@@ -882,6 +928,12 @@ class ObjectStorageSourceBase(BaseSource, ABC):
             fmt = sql_file_format(mime if isinstance(mime, str) else None, ref.key)
             if fmt is None:
                 continue
+            estimated = self._estimate_schema_probe_bytes(ref, fmt)
+            if estimated is None:
+                continue
+            if bytes_planned + estimated > byte_budget:
+                continue
+            bytes_planned += estimated
             candidates.append((asset, ref, fmt))
 
         if not candidates:
@@ -915,7 +967,13 @@ class ObjectStorageSourceBase(BaseSource, ABC):
                 updated.append(item)
         return updated
 
-    def _columns_of(self, handle: Any, fmt: str) -> list[dict[str, Any]] | None:
+    def _columns_of(
+        self,
+        handle: Any,
+        fmt: str,
+        *,
+        max_full_file_bytes: int | None = None,
+    ) -> list[dict[str, Any]] | None:
         """The columns of an open file; None when it is too large to describe."""
         handle.seek(0)
         if fmt == "parquet":
@@ -926,7 +984,15 @@ class ObjectStorageSourceBase(BaseSource, ABC):
                 list(schema.names), {field.name: str(field.type) for field in schema}
             )
         by_line = fmt in LINE_FORMATS
-        limit = self.SCHEMA_HEAD_BYTES if by_line else self.SCHEMA_MAX_FILE_BYTES
+        limit = (
+            self.SCHEMA_HEAD_BYTES
+            if by_line
+            else (
+                max_full_file_bytes
+                if max_full_file_bytes is not None
+                else self.SCHEMA_MAX_FILE_BYTES
+            )
+        )
         data = handle.read(limit + 1)
         if len(data) > limit:
             if not by_line:

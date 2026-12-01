@@ -4377,10 +4377,12 @@ export class CliRunnerService {
     assetHashes: string[],
     includeScanCache = false,
     includePayloadCursor = false,
+    includeColumnChecksums = false,
   ): Promise<{
     registered: number;
     cache?: ScanCacheEntryDto[];
     payloadCursors?: PayloadCursorEntryDto[];
+    columnChecksums?: Record<string, string>;
   }> {
     if (!assetHashes.length) return { registered: 0 };
 
@@ -4410,6 +4412,10 @@ export class CliRunnerService {
       ? await this.collectPayloadCursors(runner.sourceId, assetHashes)
       : undefined;
 
+    const columnChecksums = includeColumnChecksums
+      ? await this.collectColumnChecksums(runner.sourceId, assetHashes)
+      : undefined;
+
     const result = await this.prisma.runnerAsset.createMany({
       data: assetHashes.map((hash) => ({
         runnerId,
@@ -4423,7 +4429,36 @@ export class CliRunnerService {
       registered: result.count,
       ...(cache ? { cache } : {}),
       ...(payloadCursors ? { payloadCursors } : {}),
+      ...(columnChecksums ? { columnChecksums } : {}),
     };
+  }
+
+  /**
+   * Stored checksums for registered hashes that already have non-empty
+   * `metadata.columns`. Read before discovery overwrites checksums so the CLI
+   * knows which skipped files already have up-to-date SQL columns and can
+   * continue schema probing across runs where the previous run stopped.
+   */
+  private async collectColumnChecksums(
+    sourceId: string,
+    assetHashes: string[],
+  ): Promise<Record<string, string>> {
+    if (!assetHashes.length) return {};
+    const rows = await this.prisma.$queryRaw<
+      Array<{ hash: string; checksum: string }>
+    >`
+      SELECT hash, checksum
+      FROM assets
+      WHERE source_id = ${sourceId}
+        AND hash = ANY(${assetHashes}::text[])
+        AND jsonb_typeof(metadata->'columns') = 'array'
+        AND jsonb_array_length(metadata->'columns') > 0
+    `;
+    const map: Record<string, string> = {};
+    for (const row of rows) {
+      map[row.hash] = row.checksum;
+    }
+    return map;
   }
 
   /**

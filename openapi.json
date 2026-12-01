@@ -1136,7 +1136,7 @@
             "name": "notScannedSince",
             "required": false,
             "in": "query",
-            "description": "ISO-8601 timestamp; also matches assets that were never scanned.",
+            "description": "ISO-8601 timestamp; matches assets last discovered before it (falling back to lastScannedAt when lastDiscoveredAt is empty).",
             "schema": {}
           },
           {
@@ -34852,6 +34852,11 @@
             "type": "boolean",
             "default": false,
             "description": "Return each asset's stored payload cursor — how far a sampling strategy has read into that asset's tabular payload. The CLI resumes an AUTOMATIC sweep from it instead of restarting at row 0. Requested independently of includeScanCache: a position is not proof that a scan completed, and sources that never opted into the scan cache still page their payloads."
+          },
+          "includeColumnChecksums": {
+            "type": "boolean",
+            "default": false,
+            "description": "Return a map of assetHash -> stored checksum for registered assets that already have non-empty metadata.columns persisted. The CLI uses this to skip re-probing unchanged files and continue schema discovery across runs."
           }
         },
         "required": [
@@ -34956,6 +34961,13 @@
             "items": {
               "$ref": "#/components/schemas/PayloadCursorEntryDto"
             }
+          },
+          "columnChecksums": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Present only when includeColumnChecksums was requested. Maps assetHash -> stored checksum for assets that already have persisted metadata.columns."
           }
         },
         "required": [

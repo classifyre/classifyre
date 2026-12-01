@@ -728,7 +728,7 @@ class Microsoft365Source(BaseSource):
                     self._mime_cache[ref.web_url] = mime_type
                 file_meta = extract_file_metadata(file_bytes, mime_type, file_name=ref.name)
                 for key, value in file_meta.items():
-                    if value is not None and key not in metadata:
+                    if value is not None:
                         metadata[key] = value
             if parse_error:
                 metadata["parse_error"] = parse_error
@@ -785,7 +785,11 @@ class Microsoft365Source(BaseSource):
 
         asset_type = self._asset_type_from_mime_or_key(mime_type, ref.name)
 
-        file_meta = extract_file_metadata(file_bytes or b"", mime_type, file_name=ref.name)
+        file_meta = (
+            extract_file_metadata(file_bytes, mime_type, file_name=ref.name)
+            if file_bytes is not None
+            else {}
+        )
         metadata: dict[str, Any] = {
             "drive_name": ref.drive_name,
             "item_path": ref.path,

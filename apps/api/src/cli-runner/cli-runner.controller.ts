@@ -277,6 +277,8 @@ export class CliRunnerController {
         (dto.includeScanCache as unknown) === 'true',
       dto.includePayloadCursor === true ||
         (dto.includePayloadCursor as unknown) === 'true',
+      dto.includeColumnChecksums === true ||
+        (dto.includeColumnChecksums as unknown) === 'true',
     );
   }
 

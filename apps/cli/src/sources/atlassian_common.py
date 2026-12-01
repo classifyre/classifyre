@@ -5,6 +5,7 @@ import logging
 import random
 import re
 import time
+from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -202,7 +203,7 @@ class AtlassianCloudClient:
         path: str,
         *,
         params: dict[str, Any] | None = None,
-    ) -> Any:
+    ) -> Iterator[dict[str, Any]]:
         url = path
         next_params = dict(params or {})
         while True:
@@ -234,7 +235,7 @@ class AtlassianCloudClient:
         jql: str,
         fields: list[str],
         max_results: int = 100,
-    ) -> Any:
+    ) -> Iterator[dict[str, Any]]:
         next_page_token: str | None = None
         while True:
             params: dict[str, Any] = {
@@ -275,7 +276,7 @@ class AtlassianCloudClient:
         *,
         params: dict[str, Any] | None = None,
         limit: int = 50,
-    ) -> Any:
+    ) -> Iterator[dict[str, Any]]:
         start = 0
         base_params = dict(params or {})
         page_limit = max(int(limit), 1)

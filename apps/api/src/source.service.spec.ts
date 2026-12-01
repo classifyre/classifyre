@@ -611,11 +611,16 @@ describe('SourceService', () => {
         assetType: 'record',
         name: { startsWith: 'Jahresabschluss' },
         urn: { startsWith: 'document://at/firmenbuch/' },
-        // Never scanned counts as stale: an asset ingested before scan
-        // tracking existed is exactly this predicate's target.
+        // Uses lastDiscoveredAt first so active SKIPPED assets (discovered
+        // today, lastScannedAt=null) and still-listed older-scanned assets are
+        // kept; falls back to lastScannedAt only when lastDiscoveredAt is null.
         OR: [
-          { lastScannedAt: { lt: new Date('2026-08-01T00:00:00Z') } },
-          { lastScannedAt: null },
+          { lastDiscoveredAt: { lt: new Date('2026-08-01T00:00:00Z') } },
+          {
+            lastDiscoveredAt: null,
+            lastScannedAt: { lt: new Date('2026-08-01T00:00:00Z') },
+          },
+          { lastDiscoveredAt: null, lastScannedAt: null },
         ],
       });
     });
