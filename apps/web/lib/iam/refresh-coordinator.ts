@@ -1,0 +1,145 @@
+/**
+ * Cross-tab and visibility-aware refresh coordinator for browser sessions.
+ *
+ * With Keycloak refresh token rotation (`revokeRefreshToken=true`,
+ * `refreshTokenMaxReuse=0`), two tabs refreshing simultaneously would replay
+ * the same refresh token and revoke the whole SSO session. This coordinator:
+ * - defers refreshes while a tab is hidden so background pollers cannot keep
+ *   an idle session alive indefinitely, then refreshes once on visibilitychange;
+ * - serializes `POST /auth/refresh/` across tabs using the Web Locks API;
+ * - stores only a timestamp (`classifyre:iam:refreshedAt`, never a token) in
+ *   `localStorage` so waiting or slow in-flight tabs reuse the fresh HttpOnly
+ *   cookie written by the winning tab.
+ */
+
+export type RefreshOutcome = "refreshed" | "deferred" | "unavailable" | "expired";
+
+export interface RefreshCoordinatorDeps {
+  isHidden(): boolean;
+  now(): number;
+  requestLock<T>(name: string, fn: () => Promise<T>): Promise<T>;
+  readRefreshedAt(): number | null;
+  writeRefreshedAt(ts: number): void;
+  postRefresh(): Promise<number>;
+}
+
+export interface RefreshCoordinator {
+  refreshOnUnauthorized(): Promise<RefreshOutcome>;
+  onVisibilityChange(): Promise<RefreshOutcome | null>;
+}
+
+const LOCK_NAME = "classifyre-iam-refresh";
+const REFRESHED_AT_KEY = "classifyre:iam:refreshedAt";
+const RECENT_REFRESH_WINDOW_MS = 3_000;
+
+function createFallbackLock() {
+  let tail: Promise<unknown> = Promise.resolve();
+  return <T,>(_name: string, fn: () => Promise<T>): Promise<T> => {
+    const run = tail.then(fn, fn);
+    tail = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  };
+}
+
+function defaultDeps(): RefreshCoordinatorDeps {
+  const fallbackLock = createFallbackLock();
+
+  return {
+    isHidden: () =>
+      typeof document !== "undefined" && document.visibilityState === "hidden",
+    now: () => Date.now(),
+    requestLock: async <T,>(name: string, fn: () => Promise<T>): Promise<T> => {
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.locks &&
+        typeof navigator.locks.request === "function"
+      ) {
+        return navigator.locks.request(name, fn);
+      }
+      return fallbackLock(name, fn);
+    },
+    readRefreshedAt: () => {
+      try {
+        if (typeof window === "undefined") return null;
+        const raw = window.localStorage.getItem(REFRESHED_AT_KEY);
+        if (!raw) return null;
+        const parsed = Number(raw);
+        return Number.isFinite(parsed) ? parsed : null;
+      } catch {
+        return null;
+      }
+    },
+    writeRefreshedAt: (ts: number) => {
+      try {
+        if (typeof window === "undefined") return;
+        window.localStorage.setItem(REFRESHED_AT_KEY, String(ts));
+      } catch {
+        // Ignore storage errors in restricted/private contexts.
+      }
+    },
+    postRefresh: async () => {
+      try {
+        const response = await fetch("/auth/refresh/", {
+          method: "POST",
+          credentials: "same-origin",
+        });
+        return response.status;
+      } catch {
+        return 503;
+      }
+    },
+  };
+}
+
+export function createRefreshCoordinator(
+  overrides?: Partial<RefreshCoordinatorDeps>,
+): RefreshCoordinator {
+  const deps: RefreshCoordinatorDeps = { ...defaultDeps(), ...overrides };
+  let pendingVisibleRefresh = false;
+
+  const runCoordinatedRefresh = (): Promise<RefreshOutcome> => {
+    const startedAt = deps.now();
+    return deps.requestLock(LOCK_NAME, async () => {
+      const lastRefreshedAt = deps.readRefreshedAt();
+      if (
+        lastRefreshedAt !== null &&
+        (lastRefreshedAt >= startedAt ||
+          deps.now() - lastRefreshedAt < RECENT_REFRESH_WINDOW_MS)
+      ) {
+        return "refreshed";
+      }
+
+      const status = await deps.postRefresh();
+      if (status === 204) {
+        deps.writeRefreshedAt(deps.now());
+        return "refreshed";
+      }
+      if (status === 503) {
+        return "unavailable";
+      }
+      return "expired";
+    });
+  };
+
+  return {
+    async refreshOnUnauthorized(): Promise<RefreshOutcome> {
+      if (deps.isHidden()) {
+        pendingVisibleRefresh = true;
+        return "deferred";
+      }
+      pendingVisibleRefresh = false;
+      return runCoordinatedRefresh();
+    },
+
+    async onVisibilityChange(): Promise<RefreshOutcome | null> {
+      if (deps.isHidden() || !pendingVisibleRefresh) {
+        return null;
+      }
+      pendingVisibleRefresh = false;
+      return runCoordinatedRefresh();
+    },
+  };
+}

@@ -7,6 +7,7 @@ import {
   setUnavailableHandler,
 } from "@workspace/api-client";
 import { redirectIfStarting } from "@/lib/iam/client-readiness";
+import { createRefreshCoordinator } from "@/lib/iam/refresh-coordinator";
 import { isRefusedReason } from "@/lib/iam/refused-reasons";
 
 const IamConsoleContext = React.createContext(false);
@@ -84,6 +85,25 @@ export function IamProvider({
   children: React.ReactNode;
 }) {
   React.useEffect(() => {
+    const coordinator = createRefreshCoordinator();
+    const redirectToLogin = () => {
+      const returnTo = `${window.location.pathname}${window.location.search}`;
+      window.location.assign(
+        `/auth/login/?returnTo=${encodeURIComponent(returnTo)}`,
+      );
+    };
+
+    const handleVisibilityChange = () => {
+      void coordinator.onVisibilityChange().then(async (outcome) => {
+        if (outcome === "unavailable") {
+          await redirectIfStarting();
+        } else if (outcome === "expired") {
+          redirectToLogin();
+        }
+      });
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
     setUnavailableHandler(() => redirectIfStarting());
     setUnauthorizedHandler(async ({ code }) => {
       // Signed in, but in no tenant, in several or in a suspended one, or too
@@ -107,25 +127,22 @@ export function IamProvider({
         if (await redirectIfStarting()) return false;
         return false;
       }
-      const response = await fetch("/auth/refresh/", {
-        method: "POST",
-        credentials: "same-origin",
-      });
-      if (response.status === 204) return true;
+
+      const outcome = await coordinator.refreshOnUnauthorized();
+      if (outcome === "refreshed") return true;
+      if (outcome === "deferred") return false;
       // The identity server is away for a moment: if the deployment is still
       // preparing, show the auto-refreshing setup screen; otherwise keep the
       // session and let the next request try again.
-      if (response.status === 503) {
+      if (outcome === "unavailable") {
         await redirectIfStarting();
         return false;
       }
-      const returnTo = `${window.location.pathname}${window.location.search}`;
-      window.location.assign(
-        `/auth/login/?returnTo=${encodeURIComponent(returnTo)}`,
-      );
+      redirectToLogin();
       return false;
     });
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       setUnauthorizedHandler(null);
       setUnavailableHandler(null);
     };
