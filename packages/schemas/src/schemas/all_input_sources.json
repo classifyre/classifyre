@@ -146,7 +146,7 @@
     }
   ],
   "x-query": {
-    "description": "Which source types can be queried with SQL and how (docs/prd/QC-query-connectors.md \u00a75.1). Single source of truth for the API's table names (apps/api/src/data-query/sql-names.ts) and the query job's bindings (apps/cli/src/query/connectors/). tier: native (a DuckDB core extension), extension (a DuckDB community or nightly extension), connector (a Python Arrow connector), custom (a CUSTOM notebook's scan()). assetKinds: the asset kinds that are tables. address: how a table's SQL name and location are made from its asset. extensions: the DuckDB extensions the binding loads.",
+    "description": "Which source types can be queried with SQL and how (docs/prd/QC-query-connectors.md \u00a75.1). Single source of truth for the API's table names (apps/api/src/data-query/sql-names.ts) and the query job's bindings (apps/cli/src/query/connectors/). tier: native (a DuckDB core extension), extension (a DuckDB community or nightly extension), connector (a Python Arrow connector), custom (a CUSTOM notebook's scan()). assetKinds: the asset kinds that are tables. address: how a table's SQL name and location are made from its asset. extensions: the DuckDB extensions the binding loads. preview: not tested on a real account yet, so off until an operator names the type in CLASSIFYRE_QUERY_PREVIEW_SOURCES.",
     "sources": {
       "MEILISEARCH": {
         "tier": "connector",
@@ -287,6 +287,43 @@
         ],
         "address": "notebook",
         "extensions": []
+      },
+      "MSSQL": {
+        "tier": "extension",
+        "assetKinds": [
+          "table"
+        ],
+        "address": "warehouse",
+        "extensions": [
+          "mssql"
+        ]
+      },
+      "REDSHIFT": {
+        "tier": "connector",
+        "assetKinds": [
+          "table"
+        ],
+        "address": "warehouse",
+        "extensions": [],
+        "preview": true
+      },
+      "BIGQUERY": {
+        "tier": "connector",
+        "assetKinds": [
+          "table"
+        ],
+        "address": "warehouse",
+        "extensions": [],
+        "preview": true
+      },
+      "SNOWFLAKE": {
+        "tier": "connector",
+        "assetKinds": [
+          "table"
+        ],
+        "address": "warehouse",
+        "extensions": [],
+        "preview": true
       },
       "SALESFORCE": {
         "tier": "connector",
@@ -6793,6 +6830,11 @@
         "is_aws_rds": {
           "type": "boolean",
           "description": "Set true for AWS RDS SQL Server, false for on-prem. If unset, runtime auto-detects using host patterns."
+        },
+        "trust_server_certificate": {
+          "type": "boolean",
+          "default": false,
+          "description": "SQL queries only: accept any server certificate. The connection stays encrypted, but nothing checks that it reaches the right server. Prefer a certificate the query worker trusts."
         },
         "connect_timeout_seconds": {
           "type": "integer",

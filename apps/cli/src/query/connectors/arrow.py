@@ -26,6 +26,7 @@ query's deadline (:meth:`ScanRequest.timeout`).
 from __future__ import annotations
 
 import json
+import math
 import os
 import time
 from abc import abstractmethod
@@ -58,15 +59,63 @@ class ConnectorError(BindingError):
         self.code = code
 
 
+#: The longest a query may run (the worker's own limit).
+MAX_QUERY_SECONDS = 3600
+
+
+def whole_seconds_left(deadline: float) -> int:
+    """The time left as a source's own timeout takes it: rounded up, so the
+    query's deadline comes first, and never 0, which often means no timeout."""
+    left = deadline - time.monotonic()
+    if left <= 0:
+        raise ConnectorError("The query ran out of time reading its source.", "timeout")
+    return max(1, math.ceil(min(left, MAX_QUERY_SECONDS)))
+
+
+@dataclass(frozen=True)
+class ByteCounts:
+    """What a source says a read cost. None: it does not say, which is
+    neither 0 nor part of a total."""
+
+    processed: int | None = None
+    billed: int | None = None
+
+    @classmethod
+    def total(cls, parts: Iterable[ByteCounts]) -> ByteCounts:
+        """Each count is None unless every part has it: part of the cost
+        would look like all of it."""
+        counts = list(parts)
+
+        def add(values: list[int | None]) -> int | None:
+            known = [v for v in values if v is not None]
+            return sum(known) if known and len(known) == len(values) else None
+
+        return cls(add([c.processed for c in counts]), add([c.billed for c in counts]))
+
+    def reported(self) -> dict[str, int]:
+        """The counts that are known, as the job sends them."""
+        named = {"bytesProcessed": self.processed, "bytesBilled": self.billed}
+        return {name: value for name, value in named.items() if value is not None}
+
+
 @dataclass
 class ScanStats:
     """What reading one table cost; sent with the result (``scans``)."""
 
+    #: Every call to the source: each statement, page or HTTP request.
     requests: int = 0
     rows: int = 0
     pushed: list[str] = field(default_factory=list)
     ms: int = 0
     scans: int = 0
+    #: What the source said each read cost, for the reads where it did.
+    bytes_read: list[ByteCounts] = field(default_factory=list)
+
+    def total_bytes(self) -> ByteCounts:
+        """Unknown unless every scan of the table reported its own."""
+        if len(self.bytes_read) < self.scans:
+            return ByteCounts()
+        return ByteCounts.total(self.bytes_read)
 
 
 @dataclass(frozen=True)
@@ -226,17 +275,21 @@ def _live_class() -> Any:
             schema = self.arrow_schema
             names = tuple(columns) if columns is not None else None
             predicates, complete = predicates_of(filter, schema)
+            withheld = self.location.withheld
             # DuckDB leaves the filter's own columns out of ``columns``: the
             # local filter needs them, so the source is asked for them too
-            # (all columns when the filter was not read whole).
+            # (all columns only when the filter cannot be read at all).
             read: tuple[str, ...] | None = names
             if names is not None and filter is not None:
                 if complete:
-                    extra = [p.column for p in predicates if p.column not in names]
-                    read = names + tuple(dict.fromkeys(extra))
+                    used: tuple[str, ...] | None = tuple(p.column for p in predicates)
                 else:
-                    read = None
-            withheld = self.location.withheld
+                    used = filter_columns(filter, schema)
+                read = None if used is None else tuple(dict.fromkeys(names + used))
+            if read == ():
+                # Without a column a batch has no row count; a masked or
+                # hidden one is not read just to count rows.
+                read = next(((n,) for n in schema.names if n.lower() not in withheld), None)
             predicates = tuple(p for p in predicates if p.column.lower() not in withheld)
             self.stats.scans += 1
             request = ScanRequest(
@@ -253,9 +306,15 @@ def _live_class() -> Any:
             limit = connector_max_rows()
             read = 0  # this scan's rows: the cap is per scan, not per table
             started = time.monotonic()
+            full = self.arrow_schema
+            # An Arrow client sends only the columns it was asked for: compared
+            # with the whole table, every such batch would be rebuilt in Python.
+            asked = full
+            if request.columns is not None:
+                asked = pa.schema([full.field(n) for n in request.columns])
             try:
                 for chunk in self.connector.scan(self.location, request):
-                    batch = to_batch(chunk, self.arrow_schema)
+                    batch = to_batch(chunk, asked if isinstance(chunk, pa.RecordBatch) else full)
                     self.stats.rows += batch.num_rows
                     read += batch.num_rows
                     if read > limit:
@@ -339,24 +398,19 @@ def to_batch(chunk: Any, schema: Any) -> Any:
     """A connector's page as a record batch of ``schema``.
 
     Lists of dicts: keys not in the schema are dropped, missing ones are
-    NULL, objects and lists in a text column become their JSON text. A value
-    of another type than recorded raises :class:`ConnectorError` naming the
-    column, never the value.
+    NULL, objects and lists in a text column become their JSON text. Arrow
+    batches stay Arrow (:func:`_aligned`). A value of another type than
+    recorded raises :class:`ConnectorError` naming the column, never the value.
     """
     import pyarrow as pa
 
     if isinstance(chunk, pa.RecordBatch):
-        if chunk.schema.equals(schema):
-            return chunk
-        chunk = chunk.to_pylist()
+        return chunk if chunk.schema.equals(schema) else _aligned(chunk, schema)
     rows = list(chunk)
     arrays = []
     for f in schema:
         values = [row.get(f.name) if isinstance(row, dict) else None for row in rows]
-        drifted = ConnectorError(
-            f"Column {f.name} holds values of another type than the last scan "
-            "recorded: scan the source again."
-        )
+        drifted = _drifted(f.name)
         if pa.types.is_string(f.type):
             values = [_as_text(v) for v in values]
         elif not all(_fits(v, f.type) for v in values):
@@ -369,6 +423,60 @@ def to_batch(chunk: Any, schema: Any) -> Any:
         except (pa.ArrowInvalid, pa.ArrowTypeError, TypeError, ValueError, OverflowError):
             raise drifted from None
     return pa.RecordBatch.from_arrays(arrays, schema=schema)
+
+
+def _drifted(column: str) -> ConnectorError:
+    return ConnectorError(
+        f"Column {column} holds values of another type than the last scan "
+        "recorded: scan the source again."
+    )
+
+
+def _aligned(batch: Any, schema: Any) -> Any:
+    """An Arrow batch as ``schema``, matched by name, never through Python rows.
+
+    A column is cast only within its own family and only without loss; a
+    missing or doubled one is refused, not read as NULL or guessed.
+    """
+    import pyarrow as pa
+
+    arrays = []
+    for f in schema:
+        found = batch.schema.get_all_field_indices(f.name)
+        if len(found) != 1:
+            raise ConnectorError(
+                f"Column {f.name} is not in what the source sent, or is there "
+                "more than once: scan the source again."
+            )
+        array = batch.column(found[0])
+        if not array.type.equals(f.type):
+            if not _same_family(array.type, f.type):
+                raise _drifted(f.name)
+            try:
+                array = array.cast(f.type, safe=True)
+            except (pa.ArrowInvalid, pa.ArrowNotImplementedError):
+                raise _drifted(f.name) from None
+        arrays.append(array)
+    return pa.RecordBatch.from_arrays(arrays, schema=schema)
+
+
+def _same_family(source: Any, target: Any) -> bool:
+    """Whether a safe cast keeps every value what it is. Arrow's own safe cast
+    is not enough: it turns 5 into '5', true into 1, a timestamp into its date."""
+    import pyarrow as pa
+
+    t = pa.types
+    if t.is_dictionary(source):
+        source = source.value_type
+    if t.is_string(target):
+        return bool(t.is_string(source) or t.is_large_string(source) or t.is_string_view(source))
+    if t.is_timestamp(target):
+        return bool(t.is_timestamp(source) and (source.tz is None) == (target.tz is None))
+    if t.is_floating(target):
+        return bool(t.is_floating(source) and source.bit_width <= target.bit_width)
+    return any(
+        is_kind(source) and is_kind(target) for is_kind in (t.is_integer, t.is_decimal, t.is_date)
+    )
 
 
 def _fits(value: Any, kind: Any) -> bool:
@@ -456,12 +564,36 @@ def predicates_of(expression: Any, schema: Any) -> tuple[tuple[Predicate, ...], 
     out: list[Predicate] = []
     complete = True
     for part in _conjuncts(tree):
-        predicate = _leaf(part, values, schema)
+        try:
+            predicate = _leaf(part, values, schema)
+        except (ValueError, OverflowError):
+            predicate = None  # a value Python cannot hold exactly (nanoseconds)
         if predicate is None:
             complete = False
         else:
             out.append(predicate)
     return tuple(out), complete
+
+
+def filter_columns(expression: Any, schema: Any) -> tuple[str, ...] | None:
+    """Every column a pushed filter reads, predicates or not (``OR``,
+    ``IS NULL``); None when it cannot be read.
+
+    Not rebuilt and compared as predicates are: these names only say what to
+    read. A missed one fails the local filter; it never changes an answer.
+    """
+    try:
+        tree, _ = _read(expression)
+    except Exception:
+        return None
+    names: dict[str, None] = {}
+    pending = [tree]
+    while pending:
+        node = pending.pop()
+        if node.kind == "field":
+            names[node.name] = None
+        pending.extend(node.args)
+    return tuple(names) if set(names) <= set(schema.names) else None
 
 
 def _read(expression: Any) -> tuple[_Node, Any]:
@@ -567,7 +699,8 @@ def _leaf(node: _Node, values: Any, schema: Any) -> Predicate | None:
         if target.kind != "field" or target.name not in schema.names:
             return None
         column = values.column(inner.options)
-        if column.type.field("value_set").type.value_type != schema.field(target.name).type:
+        kind = column.type.field("value_set").type.value_type
+        if kind != schema.field(target.name).type or _is_nanoseconds(kind):
             return None
         items = tuple(column[0].as_py()["value_set"])
         if any(item is None for item in items):
@@ -583,5 +716,17 @@ def _value(name: str, column: Any, schema: Any) -> Any:
     """A literal's value, when it has its column's own type."""
     if name not in schema.names or column.type != schema.field(name).type:
         return _NOT_A_LITERAL
+    if _is_nanoseconds(column.type):
+        # Arrow refuses to lose any (ValueError). Its Python value would depend
+        # on pandas: with it, a datetime that still holds nanoseconds.
+        import pyarrow as pa
+
+        column = column.cast(pa.timestamp("us", tz=column.type.tz), safe=True)
     value = column[0].as_py()
     return _NOT_A_LITERAL if value is None else value
+
+
+def _is_nanoseconds(kind: Any) -> bool:
+    import pyarrow as pa
+
+    return bool(pa.types.is_timestamp(kind) and kind.unit == "ns")

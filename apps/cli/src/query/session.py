@@ -30,6 +30,7 @@ from typing import Any
 from ..utils.duckdb_engine import connect, load_extension, quote_identifier, require_duckdb
 from ..utils.local_roots import LocalRootRefusedError, refuse_local_root
 from .bindings import BindingError, ConnectorError, SourceBinding, TableLocation
+from .connectors.arrow import ByteCounts
 from .gate import QueryRefusedError, TableName, validate
 from .masks import ColumnMask, ColumnsHiddenError, masked_projection
 from .rows import RowFilter, row_predicate
@@ -493,6 +494,13 @@ class QuerySession:
         conn.execute("SET enable_progress_bar = false")
         conn.execute(f"SET temp_directory = '{spill_path or self._spill_path}'")
         memory = self.request.memory_limit or os.environ.get("CLASSIFYRE_QUERY_MEMORY_LIMIT")
+        sides = [b for b in self._bindings.values() if b.has_side_database()]
+        if sides:
+            from .connectors.extension import side_memory
+
+            memory, each = side_memory(memory, len(sides))
+            for binding in sides:
+                binding.side_memory = each
         if memory:
             conn.execute(f"SET memory_limit = '{memory.replace(chr(39), '')}'")
         threads = self.request.threads or _int_env("CLASSIFYRE_QUERY_THREADS")
@@ -603,6 +611,11 @@ class QuerySession:
         )
         try:
             relation = binding.relation(conn, location)
+        except ConnectorError as exc:
+            # Its code stays: running out of time is not "unavailable".
+            raise ConnectorError(
+                f"Failed to connect to {binding.label()}: {exc}", exc.code
+            ) from exc
         except BindingError as exc:
             # Scan wording: "Failed to connect to <label>: <cause>".
             # The binding already names the endpoint in its message, so
@@ -772,6 +785,8 @@ class QuerySession:
         validated = validate(self.request.sql, self._tables.keys())
         conn = self._open()
         self._conn = conn
+        for binding in self._bindings.values():
+            binding.deadline = started + self.request.timeout_seconds
         try:
             with self._deadline(self.request.timeout_seconds) as fired:
                 try:
@@ -789,8 +804,8 @@ class QuerySession:
                             str(row[0])
                             for row in conn.execute(f"DESCRIBE SELECT * FROM {target}").fetchall()
                         ]
-                except Exception:
-                    if fired.is_set():
+                except Exception as exc:
+                    if fired.is_set() or _out_of_time(exc):
                         raise QueryTimeoutError(
                             f"Describing the query took longer than "
                             f"{self.request.timeout_seconds} s and was stopped."
@@ -878,7 +893,7 @@ class QuerySession:
                     table = _fetch_arrow(conn.sql(wrapped))
             except Exception as exc:
                 failed = self._connector_failure()
-                if fired.is_set() or (failed is not None and failed.code == "timeout"):
+                if fired.is_set() or _out_of_time(exc) or _out_of_time(failed):
                     raise QueryTimeoutError(
                         f"The query took longer than {self.request.timeout_seconds} s "
                         "and was stopped."
@@ -917,6 +932,7 @@ class QuerySession:
         """Per table the person named: what its live reads cost. A shared
         dataset's inputs add up under the dataset, without their filters."""
         out: dict[str, dict[str, Any]] = {}
+        size: dict[str, list[ByteCounts]] = {}
         for _, read in sorted(self._relations.items()):
             stats = read.binding.scan_stats(read.relation)
             if stats is None or not stats.scans:
@@ -929,9 +945,17 @@ class QuerySession:
             entry["rows"] += stats.rows
             entry["ms"] += stats.ms
             entry["scans"] += stats.scans
+            size.setdefault(read.shown, []).append(stats.total_bytes())
             if not read.private:
                 entry["pushed"] += [p for p in stats.pushed if p not in entry["pushed"]]
+        for shown, parts in size.items():
+            out[shown].update(ByteCounts.total(parts).reported())
         return [out[name] for name in sorted(out)]
+
+
+def _out_of_time(exc: Exception | None) -> bool:
+    """A connector's own deadline, which may pass just before the session's."""
+    return isinstance(exc, ConnectorError) and exc.code == "timeout"
 
 
 def _export_columns(conn: Any, sql: str, fmt: str) -> str:

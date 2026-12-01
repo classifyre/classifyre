@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { useNamespace } from "@/components/namespace-provider";
+import { attachSocketSessionRefresh } from "@/lib/iam/socket-session";
 import { getWebSocketUrl } from "@/lib/websocket-url";
 
 const WS_URL = getWebSocketUrl();
@@ -37,14 +38,22 @@ export function useNotificationsWebSocket({
     });
 
     socketRef.current = socket;
+    const { handleSubscribeAck, cleanup: cleanupSessionRefresh } =
+      attachSocketSessionRefresh(socket);
 
     const handleChange = () => {
       callbackRef.current?.();
     };
 
+    const subscribe = () => {
+      socket.emit("subscribe:notifications", (ack: unknown) => {
+        void handleSubscribeAck(ack);
+      });
+    };
+
     socket.on("connect", () => {
       setIsConnected(true);
-      socket.emit("subscribe:notifications");
+      subscribe();
     });
 
     socket.on("disconnect", () => {
@@ -57,7 +66,7 @@ export function useNotificationsWebSocket({
 
     socket.on("reconnect", () => {
       setIsConnected(true);
-      socket.emit("subscribe:notifications");
+      subscribe();
     });
 
     socket.on(
@@ -72,6 +81,7 @@ export function useNotificationsWebSocket({
     socket.on("notifications:changed", handleChange);
 
     return () => {
+      cleanupSessionRefresh();
       if (socket.connected) {
         socket.emit("unsubscribe:notifications");
       }

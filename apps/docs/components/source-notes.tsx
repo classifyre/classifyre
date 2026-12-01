@@ -250,8 +250,10 @@ export function SharedSettingsNote() {
  * `"bucket"` (Delta/Iceberg tables and table-shaped files in the four bucket
  * sources and local folders), `"catalog"` (an attached lakehouse catalog),
  * `"odbc"` (any database behind an ODBC driver), `"databricks"` (Unity Catalog
- * tables, with their extra conditions), or `"none"` (not queryable — the
- * children say why, and what to do instead).
+ * tables, with their extra conditions), `"connector"` (read live through the
+ * source's API), `"live-database"` (a SQL database read live, with the
+ * conditions it can apply), or `"none"` (not queryable — the children say
+ * why, and what to do instead).
  *
  * "SQL connections" below means the PostgreSQL-protocol access for BI tools
  * and drivers (Power BI, Excel, Tableau, DBeaver, psql, JDBC/ODBC clients): it
@@ -262,7 +264,15 @@ export function QueryNote({
   support,
   children,
 }: {
-  support: "database" | "bucket" | "catalog" | "odbc" | "databricks" | "connector" | "none";
+  support:
+    | "database"
+    | "bucket"
+    | "catalog"
+    | "odbc"
+    | "databricks"
+    | "connector"
+    | "live-database"
+    | "none";
   children?: React.ReactNode;
 }) {
   if (support === "none") {
@@ -288,6 +298,13 @@ export function QueryNote({
           Every scanned table from this source is read live through its API as
           an Arrow stream with column projection, safe predicate pushdown, and
           automatic column masking.
+        </p>
+      )}
+      {support === "live-database" && (
+        <p>
+          Every scanned table and view, read live with exact column types. Only
+          the columns a query needs are read, and conditions the database can
+          apply without losing a row are sent to it.
         </p>
       )}
       {support === "catalog" && (

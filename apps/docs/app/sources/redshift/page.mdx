@@ -52,9 +52,11 @@ enforces them, so no reference edges are drawn from them. See
 ## Query data & SQL connections
 
 <QueryNote support="none">
-  DuckDB has no built-in connector for Redshift. Redshift ships an ODBC
-  driver, so an ODBC source can read — and query — it instead; otherwise land
-  the data in a bucket as Parquet or Delta.
+  SQL queries on Redshift are a preview: off until an operator turns them on,
+  and not yet tested on a real Redshift cluster. See
+  [Redshift (preview)](/data-query/#redshift-preview) for how to turn them on
+  and their limits. Without the preview, scan Redshift through its ODBC driver
+  with an ODBC source, or land the data in a bucket as Parquet or Delta.
 </QueryNote>
 
 ## Worth knowing

@@ -1538,6 +1538,10 @@ class MSSQLOptionalConnection(BaseModel):
         None,
         description='Set true for AWS RDS SQL Server, false for on-prem. If unset, runtime auto-detects using host patterns.',
     )
+    trust_server_certificate: bool | None = Field(
+        False,
+        description='SQL queries only: accept any server certificate. The connection stays encrypted, but nothing checks that it reaches the right server. Prefer a certificate the query worker trusts.',
+    )
     connect_timeout_seconds: int | None = Field(
         10, description='Connection timeout in seconds', ge=1, le=120
     )

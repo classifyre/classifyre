@@ -7,7 +7,17 @@ import {
   setUnavailableHandler,
 } from "@workspace/api-client";
 import { redirectIfStarting } from "@/lib/iam/client-readiness";
+import {
+  REFRESHED_AT_KEY,
+  createRefreshCoordinator,
+  isDirectoryPath,
+  resolveUnauthorizedAction,
+} from "@/lib/iam/refresh-coordinator";
 import { isRefusedReason } from "@/lib/iam/refused-reasons";
+import {
+  notifySessionRefreshed,
+  setSocketSessionRefresher,
+} from "@/lib/iam/socket-session";
 
 const IamConsoleContext = React.createContext(false);
 
@@ -50,8 +60,10 @@ async function isOperator(): Promise<boolean> {
 const publicSlugs = new Map<string, Promise<boolean>>();
 function readsPublicWorkspace(): Promise<boolean> {
   const slug = namespaceSlugFromPath(window.location.pathname);
-  // Outside a workspace (the directory) the page itself decides.
-  if (!slug) return Promise.resolve(true);
+  // Outside a workspace, only the root workspace directory may show public
+  // workspaces to visitors; authenticated routes (/tenant/, /platform/,
+  // /namespaces/categories) always require sign-in.
+  if (!slug) return Promise.resolve(isDirectoryPath(window.location.pathname));
   let known = publicSlugs.get(slug);
   if (!known) {
     known = (async () => {
@@ -84,6 +96,26 @@ export function IamProvider({
   children: React.ReactNode;
 }) {
   React.useEffect(() => {
+    const coordinator = createRefreshCoordinator();
+    const redirectToLogin = () => {
+      const returnTo = `${window.location.pathname}${window.location.search}`;
+      window.location.assign(
+        `/auth/login/?returnTo=${encodeURIComponent(returnTo)}`,
+      );
+    };
+
+    const handleVisibilityChange = () => {
+      void coordinator.onVisibilityChange();
+    };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === REFRESHED_AT_KEY && event.newValue) {
+        notifySessionRefreshed();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("storage", handleStorage);
+    setSocketSessionRefresher(() => coordinator.refreshOnUnauthorized());
+
     setUnavailableHandler(() => redirectIfStarting());
     setUnauthorizedHandler(async ({ code }) => {
       // Signed in, but in no tenant, in several or in a suspended one, or too
@@ -100,32 +132,33 @@ export function IamProvider({
         window.location.assign(`/auth/no-tenant/?reason=${code}`);
         return false;
       }
-      // Not signed in at all (a visitor): nothing to renew. In a public
-      // workspace the refused request just fails — never an automatic trip
-      // to the sign-in page; **Sign in** is in the header for that.
-      if (code === "SIGN_IN_REQUIRED" && (await readsPublicWorkspace())) {
-        if (await redirectIfStarting()) return false;
-        return false;
-      }
-      const response = await fetch("/auth/refresh/", {
-        method: "POST",
-        credentials: "same-origin",
+
+      const action = await resolveUnauthorizedAction({
+        code,
+        coordinator,
+        isPublicWorkspace: readsPublicWorkspace,
       });
-      if (response.status === 204) return true;
-      // The identity server is away for a moment: if the deployment is still
-      // preparing, show the auto-refreshing setup screen; otherwise keep the
-      // session and let the next request try again.
-      if (response.status === 503) {
+      if (action === "retry") return true;
+      if (action === "deferred") return false;
+      if (action === "ignore") {
         await redirectIfStarting();
         return false;
       }
-      const returnTo = `${window.location.pathname}${window.location.search}`;
-      window.location.assign(
-        `/auth/login/?returnTo=${encodeURIComponent(returnTo)}`,
-      );
+      // The identity server is away for a moment: if the deployment is still
+      // preparing, show the auto-refreshing setup screen; otherwise keep the
+      // session and let the next request try again.
+      if (action === "unavailable") {
+        await redirectIfStarting();
+        return false;
+      }
+      redirectToLogin();
       return false;
     });
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("storage", handleStorage);
+      setSocketSessionRefresher(null);
+      coordinator.dispose();
       setUnauthorizedHandler(null);
       setUnavailableHandler(null);
     };

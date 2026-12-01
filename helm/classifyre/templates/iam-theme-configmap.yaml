@@ -21,7 +21,7 @@ binaryData:
   {{- range $path, $_ := .Files.Glob "files/iam/theme/**" }}
   {{- $content := $.Files.Get $path }}
   {{- if or (hasSuffix ".css" $path) (hasSuffix "theme.properties" $path) }}
-  {{- $content = regexReplaceAll "(?m)\\.(css|svg|png|woff2|ico)([\"')]|[ \\t]|$)" $content (printf ".${1}?v=%s${2}" $version) }}
+  {{- $content = regexReplaceAll "(?m)\\.(css|js|svg|png|woff2|ico)([\"')]|[ \\t]|$)" $content (printf ".${1}?v=%s${2}" $version) }}
   {{- end }}
   {{ include "classifyre.iam.themeKey" $path }}: {{ $content | b64enc }}
   {{- end }}

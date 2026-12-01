@@ -55,6 +55,15 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{- /* The query worker runs where query Jobs would: it needs the CLI image. */ -}}
+{{- /* Never empty or 0: the CLI would stop every BigQuery query. */}}
+{{- define "classifyre.bigqueryMaxBytesBilled" -}}
+{{- $bytes := int64 .Values.api.cliJobs.query.bigqueryMaxBytesBilled }}
+{{- if lt $bytes 1 }}
+{{- fail "api.cliJobs.query.bigqueryMaxBytesBilled must be a whole number of bytes, at least 1: BigQuery queries always have a limit." }}
+{{- end }}
+{{- $bytes }}
+{{- end -}}
+
 {{- define "classifyre.queryWorker.enabled" -}}
 {{- if and .Values.queryWorker.enabled .Values.api.cliJobs.enabled -}}true{{- end -}}
 {{- end -}}
@@ -567,6 +576,20 @@ which each deployment sets on its own after including this block.
   valueFrom:
     fieldRef:
       fieldPath: metadata.namespace
+{{- /* Outside cliJobs.enabled: the API decides what may be queried, and a
+     query it runs itself needs the limits too. It hands them on to query Jobs;
+     the query worker has its own. int64: a large number would render as
+     1e+10, which is no limit the CLI can read. */}}
+{{- with .Values.api.cliJobs.query.previewSources }}
+- name: CLASSIFYRE_QUERY_PREVIEW_SOURCES
+  value: {{ join "," . | quote }}
+{{- end }}
+{{- with int64 (.Values.api.cliJobs.query.snowflakeMaxEstimatedBytes | default 0) }}
+- name: CLASSIFYRE_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES
+  value: {{ . | quote }}
+{{- end }}
+- name: CLASSIFYRE_QUERY_BIGQUERY_MAX_BYTES_BILLED
+  value: {{ include "classifyre.bigqueryMaxBytesBilled" . | quote }}
 {{- if .Values.api.cliJobs.enabled }}
 - name: K8S_JOBS_ENABLED
   value: {{ ternary "1" "0" .Values.api.cliJobs.enabled | quote }}

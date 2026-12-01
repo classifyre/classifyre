@@ -3,6 +3,7 @@
 import * as React from "react";
 import { io, type Socket } from "socket.io-client";
 import { useNamespace } from "@/components/namespace-provider";
+import { attachSocketSessionRefresh } from "@/lib/iam/socket-session";
 import { getWebSocketUrl } from "@/lib/websocket-url";
 import { useTranslation } from "@/hooks/use-translation";
 import { useBoardStore } from "../store/board-context";
@@ -49,7 +50,12 @@ export function useCaseRoomSocket(
       reconnectionDelay: 1000,
       reconnectionAttempts: 20,
     });
-    const subscribe = () => socket.emit("subscribe", { caseId });
+    const { handleSubscribeAck, cleanup: cleanupSessionRefresh } =
+      attachSocketSessionRefresh(socket);
+    const subscribe = () =>
+      socket.emit("subscribe", { caseId }, (ack: unknown) => {
+        void handleSubscribeAck(ack);
+      });
 
     socket.on("connect", subscribe);
     socket.on("changed", (event: CaseRoomChangedEvent) => {
@@ -63,6 +69,7 @@ export function useCaseRoomSocket(
       handlersRef.current.onPresence(others);
     });
     return () => {
+      cleanupSessionRefresh();
       socket.emit("unsubscribe");
       socket.disconnect();
     };

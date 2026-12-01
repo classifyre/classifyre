@@ -261,6 +261,68 @@ assert_not_contains \
   "${rendered_tls_off}"
 
 echo ""
+echo "── IAM session settings (Remember Me & refresh token rotation) ──"
+assert_env_value() {
+  local description="$1"
+  local env_name="$2"
+  local env_val="$3"
+  local rendered="$4"
+  if awk -v n="- name: ${env_name}" -v v="value: \"${env_val}\"" '
+    index($0, n) { want=1; next }
+    want { if (index($0, v)) { found=1; exit } want=0 }
+    END { exit !found }
+  ' <<<"${rendered}"; then
+    echo "  ✓ ${description}"
+    PASS=$((PASS + 1))
+  else
+    echo "  ✗ ${description} — expected ${env_name}=${env_val}"
+    FAIL=$((FAIL + 1))
+  fi
+}
+
+assert_env_value "Default render passes IAM_SESSION_MANAGED=true" IAM_SESSION_MANAGED true "${rendered_tls_on}"
+assert_env_value "Default render passes IAM_REMEMBER_ME=true" IAM_REMEMBER_ME true "${rendered_tls_on}"
+assert_env_value "Default render passes IAM_SSO_SESSION_IDLE=1800" IAM_SSO_SESSION_IDLE 1800 "${rendered_tls_on}"
+assert_env_value "Default render passes IAM_SSO_SESSION_MAX=36000" IAM_SSO_SESSION_MAX 36000 "${rendered_tls_on}"
+assert_env_value "Default render passes IAM_SSO_SESSION_IDLE_REMEMBER_ME=1209600" IAM_SSO_SESSION_IDLE_REMEMBER_ME 1209600 "${rendered_tls_on}"
+assert_env_value "Default render passes IAM_SSO_SESSION_MAX_REMEMBER_ME=4233600" IAM_SSO_SESSION_MAX_REMEMBER_ME 4233600 "${rendered_tls_on}"
+assert_env_value "Default render passes IAM_REVOKE_REFRESH_TOKEN=true" IAM_REVOKE_REFRESH_TOKEN true "${rendered_tls_on}"
+assert_env_value "Default render passes IAM_REFRESH_TOKEN_MAX_REUSE=0" IAM_REFRESH_TOKEN_MAX_REUSE 0 "${rendered_tls_on}"
+
+rendered_session_unmanaged="$(helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" \
+  --set postgres.mode=embedded --set postgres.embedded.password=validate-password \
+  --set iam.session.managed=false)"
+assert_env_value \
+  "Unmanaged session render sets IAM_SESSION_MANAGED=false" \
+  IAM_SESSION_MANAGED \
+  false \
+  "${rendered_session_unmanaged}"
+
+assert_template_fails() {
+  local description="$1"
+  shift
+  if helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" \
+    --set postgres.mode=embedded --set postgres.embedded.password=validate-password \
+    "$@" >/dev/null 2>&1; then
+    echo "  ✗ ${description} — expected helm template to fail"
+    FAIL=$((FAIL + 1))
+  else
+    echo "  ✓ ${description}"
+    PASS=$((PASS + 1))
+  fi
+}
+
+assert_template_fails \
+  "Rejects ssoSessionIdleSeconds > ssoSessionMaxSeconds" \
+  --set iam.session.ssoSessionIdleSeconds=40000
+assert_template_fails \
+  "Rejects ssoSessionIdleRememberMeSeconds > ssoSessionMaxRememberMeSeconds" \
+  --set iam.session.ssoSessionIdleRememberMeSeconds=5000000
+assert_template_fails \
+  "Rejects negative refreshTokenMaxReuse" \
+  --set iam.session.refreshTokenMaxReuse=-1
+
+echo ""
 echo "Results: ${PASS} passed, ${FAIL} failed"
 if [[ "${FAIL}" -gt 0 ]]; then
   exit 1

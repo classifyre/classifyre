@@ -55,6 +55,18 @@ export interface QueryRunScanDto {
      * @memberof QueryRunScanDto
      */
     scans: number;
+    /**
+     * Bytes the source says it read; absent when it does not say (never 0 for unknown).
+     * @type {number}
+     * @memberof QueryRunScanDto
+     */
+    bytesProcessed?: number;
+    /**
+     * Bytes the source says it bills; absent when it does not say (never 0 for unknown).
+     * @type {number}
+     * @memberof QueryRunScanDto
+     */
+    bytesBilled?: number;
 }
 
 /**
@@ -86,6 +98,8 @@ export function QueryRunScanDtoFromJSONTyped(json: any, ignoreDiscriminator: boo
         'pushed': json['pushed'],
         'ms': json['ms'],
         'scans': json['scans'],
+        'bytesProcessed': json['bytesProcessed'] == null ? undefined : json['bytesProcessed'],
+        'bytesBilled': json['bytesBilled'] == null ? undefined : json['bytesBilled'],
     };
 }
 
@@ -106,6 +120,8 @@ export function QueryRunScanDtoToJSONTyped(value?: QueryRunScanDto | null, ignor
         'pushed': value['pushed'],
         'ms': value['ms'],
         'scans': value['scans'],
+        'bytesProcessed': value['bytesProcessed'],
+        'bytesBilled': value['bytesBilled'],
     };
 }
 

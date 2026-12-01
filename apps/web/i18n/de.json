@@ -7554,7 +7554,9 @@
     "liveScans": {
       "summary": "live: Tabellen {{tables}} · Anfragen {{requests}} · Zeilen {{rows}}",
       "table": "{{table}}: Anfragen {{requests}}, gelesene Zeilen {{rows}}; jede Zeile hier geprüft",
-      "tableFiltered": "{{table}}: Anfragen {{requests}}, gelesene Zeilen {{rows}}; an die Quelle gesendete Filter: {{filters}}"
+      "tableFiltered": "{{table}}: Anfragen {{requests}}, gelesene Zeilen {{rows}}; an die Quelle gesendete Filter: {{filters}}",
+      "processed": "an der Quelle gelesen: {{size}}",
+      "billed": "von der Quelle berechnet: {{size}}"
     },
     "timings": "Vorbereitung {{setup}} s · Abfrage {{query}} s",
     "rows": "{{count}} Zeilen",

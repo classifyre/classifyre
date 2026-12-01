@@ -1,0 +1,1 @@
+You can now stay signed in for up to 7 weeks (14 days idle) with **Remember me** enabled and pre-checked on sign-in, while access tokens stay 5 minutes and refresh tokens rotate on every use so replayed tokens end the session. Operators can tune these lifetimes via Helm (`iam.session.*`) or manage them directly in the Keycloak admin console (`iam.session.managed: false`).

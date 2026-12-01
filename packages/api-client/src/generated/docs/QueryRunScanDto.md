@@ -12,6 +12,8 @@ Name | Type
 `pushed` | Array&lt;string&gt;
 `ms` | number
 `scans` | number
+`bytesProcessed` | number
+`bytesBilled` | number
 
 ## Example
 
@@ -26,6 +28,8 @@ const example = {
   "pushed": null,
   "ms": null,
   "scans": null,
+  "bytesProcessed": null,
+  "bytesBilled": null,
 } satisfies QueryRunScanDto
 
 console.log(example)

@@ -1,0 +1,32 @@
+# Lakehouse lab, databases read through DuckDB extensions
+# (docs/prd/QC-query-connectors.md, QC5). Same k3d network as compose.yaml;
+# cluster names in k8s-services.warehouses.yaml.
+#
+#   docker compose -f compose.warehouses.yaml up -d mssql
+#   kubectl --context k3d-classifyre apply -f k8s-services.warehouses.yaml
+#   ../warehouse-smoke/skaffold.sh
+#
+# Each server is capped: start only the one you test. Every credential below
+# is a local test value; every record is invented.
+
+name: lakehouse-lab-warehouses
+
+networks:
+  k3d:
+    name: k3d-classifyre
+    external: true
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+      MSSQL_SA_PASSWORD: Lab-mssql-Admin-1
+    mem_limit: 3g
+    ports: ["127.0.0.1:14333:1433"]
+    networks:
+      k3d:
+        ipv4_address: 172.18.10.60

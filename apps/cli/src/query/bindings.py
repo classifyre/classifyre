@@ -65,6 +65,8 @@ class SourceBinding:
         self._reader: QueryBinding | None = None
         #: Set by the session: when the query must be done.
         self.deadline = math.inf
+        #: Set by the session, for a reader with a database of its own.
+        self.side_memory: str | None = None
 
     @property
     def hidden(self) -> str:
@@ -124,6 +126,13 @@ class SourceBinding:
     def needs_external_access(self) -> bool:
         """The opened reader needs DuckDB's external access left on (ODBC)."""
         return self._reader is not None and self._reader.needs_external_access
+
+    def has_side_database(self) -> bool:
+        """The source's reader opens a DuckDB of its own."""
+        try:
+            return binding_class(self.source_type).side_database
+        except BindingError:
+            return False
 
     def local_paths(self) -> list[str]:
         """Local paths DuckDB reads for this source (none until it is opened)."""

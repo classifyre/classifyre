@@ -91,13 +91,13 @@ The source types come from `packages/schemas/src/schemas/all_input_sources.json`
 | **MEILISEARCH** | index | **connector** | `sources/meilisearch/query.py` (*new*), REST | **v1 (QC2)** |
 | **NEO4J** | label, **relationship** (*new kind*) | **connector** | `sources/neo4j/query.py` (*new*), official `neo4j` driver | **v1 (QC2)** |
 | **CUSTOM** | table (what the notebook's `tables()` declares) | **custom** | notebook `scan()` | **built (QC4)** |
-| MSSQL | table | extension → connector | community `mssql` (native TDS, no driver), else the source's client | Candidate (QC5) |
+| **MSSQL** | table | **extension** | community `mssql` 0.3.0 in a database of its own (§11, QC5) | **Built (QC5)** |
 | MONGODB | collection | extension → connector | community `mongo`, else `pymongo` with `find(filter, projection)` | Candidate (QC5) |
-| BIGQUERY | table | extension → connector | community `bigquery`, else Storage Read API (Arrow) | Candidate (QC5) |
-| SNOWFLAKE | table | connector | Community `snowflake` needs the ADBC Snowflake driver installed separately: heavy. Use the source's connector and `fetch_arrow_batches()` | Later (QC5) |
+| BIGQUERY | table | connector | The scan's client: a query job with `maximum_bytes_billed` (§11, QC5). Not the community extension: it documents no byte limit, and its `ATTACH` does not read views | **Built, preview: off until tested on a real account** |
+| SNOWFLAKE | table | connector | The scan's client, `fetch_arrow_batches()` (§11, QC5). Not the community extension: it needs a separate ADBC driver, and its README lists projection as not implemented | **Built, preview: off until tested on a real account** |
 | ELASTICSEARCH, OPENSEARCH | index | connector | `SearchEngineSourceMixin` client, point-in-time + `search_after`, query DSL pushdown | Later (QC5) |
 | ORACLE | table | connector | the source's `oracledb` client (`fetch_df_all` / Arrow) | Later |
-| REDSHIFT | table | native? | `postgres` scanner speaks the protocol; try in QC0, else connector | Candidate |
+| REDSHIFT | table | connector | The scan's client and a server-side cursor (§11, QC5) | **Built, preview: off until tested on a real cluster** |
 | TRINO, ATHENA, DREMIO, HIVE | table | connector | Trino/Athena clients; Dremio Arrow Flight (`pyarrow.flight`); Hive tables usually read as bucket files | Later |
 | HUGGING_FACE | table files | native | `httpfs` `hf://` Parquet | Candidate |
 | KAFKA | topic | — | Unbounded streams; a bounded "last N messages" read could be a connector | Out for now |
@@ -493,7 +493,7 @@ WHERE o.order_id = 1;
 | QC2 | **Connector runtime + Meilisearch + Neo4j**: `ArrowConnector`, `LiveTable`, `pushdown.py`, stats, `connector_limit`, the Neo4j `relationship` asset kind, recorded columns for both sources, catalog reasons, `scan_stats` migration and web line | Unit tests (§9) green; on the dev stack both sources' tables are queryable from the SQL page, the Data tab, a SQL connection and MCP |
 | QC3 | **Lab joins and performance on skaffold**: `search-graph` profile, seed, sources, Q1–Q5, the benchmark extended | §9 skaffold targets met and written into §11 with the benchmark JSON |
 | QC4 | **Custom sources** (built 2026-11-22, §5.8, §11): `tables()` and `scan()` in the contract, SDK `Table`/`Filter`/`ScanRequest`, runner `tables`/`scan` commands with Arrow over the NDJSON channel, job-only, docs | A CUSTOM source queried live on the dev stack: the Firmenbuch Register notebook (`firmenbuch-test-2`) answers `companies`, `officers` and `changes` from the register's HVD API |
-| QC5 | **More sources by tier**, each its own PR in the order of §4.1: candidates that passed QC0 as `extension`, then Elasticsearch/OpenSearch and Snowflake as connectors | Per source: the binding, `x-query`, recorded columns, a lab service or a recorded fixture, and one join query on the dev stack |
+| QC5 | **More sources by tier**, each its own PR in the order of §4.1: candidates that passed QC0 as `extension`, then Elasticsearch/OpenSearch and Snowflake as connectors | Per source: the binding, `x-query`, recorded columns, a lab service or a recorded fixture, and one join query on the dev stack. Snowflake, BigQuery and Redshift cannot run there: the owner checks them on real accounts, join included (`smoke.py --join`), and each stays an off-by-default preview until then (decided 2026-12-01, §11) |
 
 ## 8. Risks and open questions
 
@@ -647,4 +647,88 @@ Work test-first (the repository's `tdd` skill). Each task is one commit; each ph
   - **Firmenbuch revision 30:** refusals raise `ScanRefusedError` (*"companies is read live from the register, one company at a time: add WHERE fnr = …"*, no exception type), and `officers` classifies `name` and `birth_date` as personal. The catalog then masks both for people who do not read the register in clear; admin, who may unmask, still reads them.
 - **Not verified live:** a Data reader *running* a query on a masked custom column (the catalog's masks were checked, and the CLI applies them as for every table, `test_a_condition_on_a_masked_column_never_reaches_the_notebook`); the tables through the SQL gateway and MCP; the all-in-one image (local subprocess, no Job).
 - **Left for later:** a pool of warm notebook processes per source (the Job start dominates); semi-join pushdown would let `fnr IN (SELECT …)` reach `scan()`.
+
+### QC5, shared SQL code and SQL Server, 2026-12-01
+
+**Decided with the owner:** every new SQL source goes through `ArrowConnector`. Where a community extension is the best reader (SQL Server, then Oracle) it runs in a second in-memory DuckDB; Snowflake, BigQuery and Redshift use their scan clients. Remote joins and aggregates are a separate, later decision. The owner tests the cloud warehouses; each stays off until then.
+
+- **Why not a plain `ATTACH`** (checked on SQL Server 2022 and Oracle 23, DuckDB 2.0.1):
+  - On a case-insensitive database the row rule `region = 'EU'` also showed `eu`, and `<> 'eu'` lost `EU`. `remote_pushdown false` does not help: filters on table scans are still sent.
+  - `READ_ONLY` stops `INSERT` and `mssql_exec`, but not `oracle_execute`, nor a second statement in `mssql_scan`: both changed a row.
+- **Code.** `connectors/extension.py` (the side database), `connectors/mssql.py`, `connectors/sql_pushdown.py` (one filter builder: what is sent never drops a row the query keeps), and `arrow.py` (below). API: the `warehouse` address.
+- **Arrow batches stay Arrow.** `to_batch` compared each batch with the whole table, so a projected one was rebuilt row by row. Two columns of 1M rows through the side database: about 150k rows/s before, 2.7–3.1M after, 93–113 % of the extension read directly (all columns: 87–104 %).
+- **`datetime2(7)` is converted by SQL Server.** The extension reads it as nanoseconds, which end in 1677 and 2262, and gives **NULL, without an error**, outside them: `9999-12-31`, the end date of every current row of a temporal table, was lost. DuckDB also pushes no filter on nanoseconds. Such a column is read with `CAST(… AS datetime2(6))` through `mssql_scan`, which can write: so that statement holds only bracketed names, and every value is bound (`mssql_scan_params`). All other reads use the read-only attachment. A connector without a safe conversion refuses the column.
+- **Timeouts.** Interrupting DuckDB does not end the extension's wait on the network: a read blocked by a lock ended after 30.6 s of a 3 s query, at the extension's own default. Each read now sets its timeouts to the time left (3.4–4.0 s). `allowed_configs` keeps every other setting locked.
+- **Memory** for the side database comes out of the query's: 25 % each, at most half in all.
+- **Packaging.** `apps/cli/duckdb-extensions.lock.json` pins a SHA-256 per architecture; `scripts/bake_duckdb_extensions.py` installs, checks and loads them in both images (run on amd64, and on arm64 under emulation). DuckDB 2.0 accepts a community signature only for an extension loaded **by name**, beside the `.info` file its install wrote: `LOAD '<path>'` fails even for a file it installed. The two extensions are 120 MB on disk (amd64). None is preloaded.
+- **When upgrading DuckDB or an extension**, run `tests/test_query_extension.py`, `test_query_sql_pushdown.py` and `development/warehouse-smoke/skaffold.sh`. The smoke test covers the NULL dates, which no error would reveal.
+- **Checked live** with the production code: 26 checks against SQL Server 2022, then on the dev stack (one 268 MB query slot, read-only root, not root) 20 over REST, the SQL gateway and MCP. SQL Server's own log (Extended Events) never held a masked value. The worker still reports no unsafe threads before it forks.
+- **Latency on the dev stack** (REST, 10 runs, including the API and polling every 0.3 s): a lookup in 500,000 rows 1.05 s, their sum 1.06 s (p50).
+- **Known limits:** every row a total needs is read (1M-row cap); conditions on floats and `IS NULL` stay local; `datetime2(7)` is rounded to microseconds; `sql_variant`, `hierarchyid` and `geography` cannot be read together with a `datetime2(7)`; no domain sign-in; no CA per source.
+- **Not checked yet:** the production image and its size; a query as a Job; exports and shared datasets over SQL Server; concurrent clients and worker memory against a like-for-like baseline; comparison with ODBC; Windows or Entra sign-in.
+
+### QC5, Snowflake and the preview switch, 2026-12-01
+
+**Not tested on a real account.** The tests use a stand-in for the client; the owner tests the real one.
+
+- **The switch.** `x-query` marks a type `preview`. `offeredAddress` (`sql-names.ts`) takes the location away from its tables unless `CLASSIFYRE_QUERY_PREVIEW_SOURCES` names the type exactly. Runs, saved queries, shared datasets, quality checks, SQL connections and MCP all take the location from `QueryCatalogService.tables()`, each time they read, so none goes around it. Why off: the SQL Server extension passed 19 live checks while it lost `9999-12-31`; a query can cost money; and the roadmap asks for a real account first.
+- **Code.** `connectors/warehouse.py` (shared by the three warehouses) and `connectors/snowflake.py`. `SnowflakeSource._connect` takes overrides that win over the source's `connect_args`, so those cannot lift a query's limits; scans connect as before.
+- **Read from the shipped client's code** (`snowflake-connector-python` 5.2.0; version 5 is laid out differently from 4):
+  - Times arrive as nanoseconds by default, which end in 2262, so microseconds are always asked for. Without `arrow_number_to_decimal`, decimals arrive as floats.
+  - Whole numbers may arrive as any integer width or as decimals, so they are converted to the column's type, or refused if a digit would be lost.
+  - `describe()` gives the types without running the query: a scan may have recorded only names.
+  - Times are sent as text with a cast: bound as a datetime, `9999-12-31 23:59:59.999999` becomes `10000-01-01`. Dates are bound as they are (exact, and the same in any time zone).
+- **Cost.** `STATEMENT_TIMEOUT_IN_SECONDS` and `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS` follow the query. `snowflakeMaxEstimatedBytes` checks `EXPLAIN` first, and refuses when there is no estimate or the setting is not a number. The query worker and query Jobs both get it.
+- **Errors** show the class, Snowflake's error number and the query ID, never the message: it may hold a value.
+- **Tests.** Each of 18 safety rules was broken on purpose, one at a time; a test failed each time (two did not at first: one gap was closed, one check was a duplicate and removed).
+- **Also fixed:** describing a query (the first step of sharing a dataset) had no deadline, so sharing a dataset over SQL Server failed.
+- **To check on a real account:** every sign-in method, the types above, `EXPLAIN` with bound values, the timeouts, role, masking and row access policies, what a query costs, and the account's query history for masked values.
+
+### QC5, BigQuery, hard deadlines and bytes, 2026-12-01
+
+**Not tested on a real project.** Besides the tests, 13 checks ran the production connector on the real client (`google-cloud-bigquery` 3.47.0), with Google's own session type and only the HTTP call replaced.
+
+- **Cost.** Every query has `maximum_bytes_billed`: 10 GiB, the chart's `bigqueryMaxBytesBilled` (the chart refuses less than 1), or less if the source says so. A limit that cannot be read stops queries. The query worker and query Jobs both get it. It is per statement: a query that reads two tables sends two.
+- **Found in the real client:**
+  - It runs a failed job again for up to 40 minutes, and each run can be billed: `job_retry=None` on both calls (checked: one `jobs.insert`).
+  - Over the limit is a plain `InternalServerError`; only its reason, `bytesBilledLimitExceeded`, says so. The message can hold values and is never shown.
+  - A datetime in year 1 is sent as `1-01-01`, so times are sent as text with a cast.
+  - It waits at least 120 s for a page of results, whatever it is told.
+- **A hard deadline for every warehouse** (`within`, `warehouse.py`). The client runs on a thread of its own, and only the wait for it ends at the deadline: nothing else ends a Python call that waits on the network. A stalled second page ended at 4.0 s of a 4 s query. A page is read only when asked for, so a `LIMIT` does not pay for one read ahead. Running out of time while connecting is now reported as a timeout, for every connector.
+- **`TO_JSON_STRING(NULL)` is the text `null`**: lists, records and JSON are read through `IF(x IS NULL, NULL, …)`.
+- **Bytes** read and billed go from the connector to the run (`scans[].bytesProcessed`, `bytesBilled`) and the live tables' tooltip. A total is shown only when every read reported it: unknown is left out, never 0, and never part of the cost.
+- **Tests.** 23 safety rules were broken on purpose, one at a time; two were missed at first, and a test was added for each. 244 tests pass on Linux with both clients installed, the worker's isolation tests among them.
+- **Size so far** (amd64, unpacked): extensions 120 MB, Snowflake 44 MB, BigQuery 22 MB: 186 MB of 300 MB. Measured in the dev image, not the production one.
+- **To check on a real project:** that a condition sent as `CAST(@p AS …)` still skips partitions (it decides the cost), the limit, views, each type, the least rights needed, policies on rows and columns, cancelling, what is billed against what is reported, and the query history for masked values.
+
+### QC5, Redshift, 2026-12-01
+
+**Not tested on a real cluster.** Besides the tests, 17 checks ran the production connector and the real client (`redshift-connector` 2.2.0, in the dev image) on PostgreSQL 16, through a proxy that only drops the start-up settings PostgreSQL does not know. `svv_all_columns` was a view made for the test. This covers the protocol, the cursor, the timeouts and the SQL we write, **not Redshift's own SQL**: its literals, `svv_all_columns`, `SUPER`, cursor limits and IAM sign-in.
+
+- **A server-side cursor** in `BEGIN READ ONLY`: the client always asks for every row at once, and its `fetchmany` only hands out rows already in memory. A write in that transaction was refused (`25006`).
+- **The scan's connection timeout (30 s) is the client's socket timeout**, so any statement that takes longer to answer fails. A query passes its own time instead (a 4 s statement outlived a 2 s setting). `_connect` takes overrides, as Snowflake's does; scans connect as before.
+- **The client cannot cancel**, so `statement_timeout` does. A read blocked by a lock ended at 3.0 s of 3 s, and no connection was left on the server.
+- **Values are in the statement.** It is not known whether Redshift takes bound values in `DECLARE` (PostgreSQL 16 does), nor whether a backslash escapes in its literals. So nothing is escaped: numbers, dates and times are written from their types, and text is sent only when each character is on a short list, with no quote (or letter that looks like one), backslash, `%`, `$` or `;`. Other text is compared locally. The server's log had 16 of our `DECLARE`s, and none held the attack text or a masked value.
+- **Speed is not known.** 1,000 rows for each `FETCH` is the most a single-node cluster allows, and each needs at least one round trip. Through the proxy, 100,000 rows took 1.6 s or 5.9 s depending only on TCP settings (about 63,000 or 17,000 rows/s); 10,000 rows at a time reached about 88,000. Trying a larger page first is no way out: the error ends the transaction, and the query would run, and could be charged, twice.
+- **Size so far** (amd64, unpacked, dev image): extensions 120 MB, Snowflake 44, BigQuery 22, Redshift 11: 197 MB of 300 MB.
+- **To check on a real cluster:** both kinds of sign-in, Serverless and provisioned, rows per second and the best page size, the cursor limits, external tables, each type, the text conditions, `statement_timeout`, row and column policies, and `stl_query`/`sys_query_history` for masked values.
+
+### QC5, the cloud smoke-test kit, 2026-12-01
+
+- `development/warehouse-smoke/smoke.py` checks one warehouse a person has connected, as two people. It only starts queries in Classifyre, never has the warehouse's credentials, and runs nothing until the cost is accepted (`--yes`). What only a person can check is `MANUAL` and never counts as passed. Its report holds results, not query results or tokens. `seeds/` has the data, the read-only logins and the query-history queries; those scripts were not run on real accounts.
+- **Checked on the lab's SQL Server** (`skaffold.sh --kit`): 21 passed, 0 failed, 1 skipped (no join column given), 6 manual. A blocked write passes only with the SQL gate's own code, so an unreachable warehouse cannot pass for one.
+- **SQL Server on the dev stack again, on an image with all three clients:** 18 of 18 over REST, the SQL gateway and MCP, after both scans in the run before. The worker reports no other threads before it forks.
+
+### QC5, code review of the warehouse previews, 2026-12-01
+
+Review of `f24e444e...c8d0b15f`. Each finding was checked in the code first, and the two about time limits with the real clients.
+
+- **Snowflake's limits could be lifted.** The client reads session parameters without case and, of two names that differ only in case, sends either one, **at random**: with `statement_timeout_in_seconds: 0` in `connect_args`, 10 of 16 captured sign-ins sent `0`, 5 of 8 in either order. A single check could pass. A query now removes the source's version however it is written. A top-level `timezone` also replaced our UTC (not in the review), so both are set. With every conflict at once, the client sent our 20 s and UTC, and kept `LOCK_TIMEOUT`; scans are unchanged.
+- **A timeout starts again with each statement.** Redshift's was set once, so each `FETCH` had the whole time. It is now set to the time left, but only when the seconds changed, since each `SET` is a round trip. On PostgreSQL with a slow second page, a 5 s query left the server working until 8.5 s before, and 6.5 s now. The same is fixed for Snowflake's query after its `EXPLAIN`, and BigQuery takes its time after connecting.
+- **Cost limits in queries the API runs itself.** The chart set `K8S_CLI_QUERY_*`, and only with Kubernetes Jobs on; a local run inherits only `CLASSIFYRE_QUERY_*`. So without Jobs the preview switch was missing, and a local run lost Snowflake's limit and had BigQuery's default. There is now one name everywhere (`query-cost-limits.ts`), set with or without Jobs. The all-in-one image was not affected where `CLASSIFYRE_QUERY_*` is set directly.
+- **`requests` counts every call**: each statement and, for BigQuery, each page as well as the job. It was 1 for each read. The BigQuery client's own checks on whether a job is done are not counted.
+- **MCP `query_data` returns `scans`** (§5.9), missing since QC2.
+- **Less code:** `table_name` and `bind` are in `WarehouseConnector`; `Dialect.binds` says whether values are bound, so Redshift overrides nothing; `ByteCounts` replaces pairs of numbers; `open_connection` and `.bigquery` replace private access.
+- **Release notes** were missing: an off-by-default preview is still something an operator notices.
+- **Kept, with the reason:** cost limits and bytes are the roadmap's conditions for warehouse queries, and were in the approved plan; the smoke-test kit was agreed with the owner, who runs it; the deadline for describing a query fixes sharing a dataset over SQL Server, which broke on this branch.
 

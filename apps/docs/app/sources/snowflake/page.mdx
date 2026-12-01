@@ -69,9 +69,12 @@ same way, which is what lets a Tableau workbook pointing at
 ## Query data & SQL connections
 
 <QueryNote support="none">
-  DuckDB has no built-in connector for Snowflake. Snowflake ships an ODBC
-  driver, so an ODBC source can read — and query — it instead; otherwise land
-  the data in a bucket as Parquet or Delta.
+  SQL queries on Snowflake are a preview: off until an operator turns them on,
+  and not yet tested on a real Snowflake account. See
+  [Snowflake (preview)](/data-query/#snowflake-preview) for how to turn them
+  on, what they cost and their limits. Without the preview, scan Snowflake
+  through its ODBC driver with an ODBC source, or land the data in a bucket as
+  Parquet or Delta.
 </QueryNote>
 
 ## Worth knowing

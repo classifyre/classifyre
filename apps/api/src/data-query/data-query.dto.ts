@@ -296,6 +296,18 @@ export class QueryRunScanDto {
 
   @ApiProperty({ description: 'How often the query read it.' })
   scans: number;
+
+  @ApiPropertyOptional({
+    description:
+      'Bytes the source says it read; absent when it does not say (never 0 for unknown).',
+  })
+  bytesProcessed?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'Bytes the source says it bills; absent when it does not say (never 0 for unknown).',
+  })
+  bytesBilled?: number;
 }
 
 export class QueryRunErrorDto {

@@ -26,6 +26,8 @@ export type AddressStrategy =
   | 'graph'
   /** CRM objects, lists, saved views and reports read live via REST/SOQL/OData. */
   | 'crm'
+  /** Databases read live with typed columns: `<source>.<schema>.<table>`. */
+  | 'warehouse'
   /** A CUSTOM notebook's `tables()`, read by its `scan()`: `<source>.main.<table>`. */
   | 'notebook';
 
@@ -35,6 +37,11 @@ export interface QueryDeclaration {
   assetKinds: string[];
   address: AddressStrategy;
   extensions: string[];
+  /**
+   * Built, but not tested on a real account yet: off until an operator names
+   * the type in `CLASSIFYRE_QUERY_PREVIEW_SOURCES` (see `queriesEnabled`).
+   */
+  preview?: boolean;
 }
 
 let declarations: Map<string, QueryDeclaration> | undefined;
@@ -74,6 +81,42 @@ export const QUERYABLE_SOURCE_TYPES: ReadonlySet<string> = new Set([
   'SHARED_DATASET',
 ]);
 
+/** Preview types an operator turned on: exact names, no wildcard. */
+const PREVIEW_SOURCES_ENV = 'CLASSIFYRE_QUERY_PREVIEW_SOURCES';
+
+/** Whether SQL may read sources of this type here. */
+export function queriesEnabled(sourceType: string): boolean {
+  const type = sourceType.toUpperCase();
+  if (!QUERYABLE_SOURCE_TYPES.has(type)) return false;
+  if (!declarationOf(type)?.preview) return true;
+  return (process.env[PREVIEW_SOURCES_ENV] ?? '')
+    .split(',')
+    .some((name) => name.trim().toUpperCase() === type);
+}
+
+/**
+ * A table's address as the catalog offers it. A preview type that is off
+ * keeps its names and loses its location. Everything that reads a table (a
+ * run, a saved query, a shared dataset, a quality check, SQL connections and
+ * MCP) takes the location from the catalog each time, so none can go around
+ * the switch.
+ */
+export function offeredAddress(
+  sourceType: string,
+  address: TableAddress,
+): TableAddress {
+  if (!declarationOf(sourceType)?.preview || queriesEnabled(sourceType)) {
+    return address;
+  }
+  return {
+    schema: address.schema,
+    table: address.table,
+    location: null,
+    reason:
+      'SQL queries on this type of source are a preview and not turned on here. An operator can turn them on.',
+  };
+}
+
 /** Asset kinds the catalog lists: `table` for every source, and what types declare. */
 export const TABLE_SHAPED_ASSET_KINDS: readonly string[] = [
   ...new Set([
@@ -84,13 +127,16 @@ export const TABLE_SHAPED_ASSET_KINDS: readonly string[] = [
 
 /**
  * Catalog-per-database sources (PostgreSQL's databases, Databricks'
- * catalogs, an ODBC driver's catalogs): with more than one, the database
- * joins the schema name.
+ * catalogs, an ODBC driver's catalogs, a warehouse's databases): with more
+ * than one, the database joins the schema name.
  */
 export function joinsDatabasesInSchema(sourceType: string): boolean {
   const address = declarationOf(sourceType)?.address;
   return (
-    address === 'postgres' || address === 'databricks' || address === 'odbc'
+    address === 'postgres' ||
+    address === 'databricks' ||
+    address === 'odbc' ||
+    address === 'warehouse'
   );
 }
 
@@ -394,6 +440,22 @@ export function tableAddress(
       location: schema ? { kind: 'catalog', schema, table: tableName } : null,
       reason: schema ? undefined : 'Scan the source again to locate it.',
     };
+  }
+  if (address === 'warehouse') {
+    // Read live through the job's own connector: the database is part of
+    // where the table is, not only of its name.
+    if (!database || !schema) {
+      return {
+        schema: schema ?? 'main',
+        table: tableName,
+        location: null,
+        reason: 'Scan the source again to locate it.',
+      };
+    }
+    const address = connectorAddress(schema, tableName, metadata, database);
+    return multiDatabase
+      ? { ...address, schema: `${database}_${schema}` }
+      : address;
   }
   if (address === 'search_index') {
     const index = text(metadata.index_name) ?? name;

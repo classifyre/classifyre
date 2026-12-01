@@ -27,6 +27,7 @@ import {
   type StartRunnerDto,
   type SearchAssetsChartsResponseDto,
   getNamespacedApiBaseUrl,
+  resilientFetch,
 } from "@workspace/api-client";
 import { Button } from "@workspace/ui/components/button";
 import { Bot } from "lucide-react";
@@ -257,7 +258,7 @@ export default function SourceViewPage() {
     async function loadCustomDetectors() {
       try {
         const base = getApiBase();
-        const response = await fetch(
+        const response = await resilientFetch(
           `${base}/custom-detectors?includeInactive=true`,
         );
         if (!response.ok) {

@@ -30,6 +30,7 @@ SQL runs on DuckDB. A source is queryable when DuckDB has a built-in way to reac
 | --- | --- |
 | PostgreSQL, MySQL | Every scanned table and view |
 | Databricks | Every scanned Unity Catalog table stored as Delta (not views) — see [Databricks](#databricks) |
+| Microsoft SQL Server | Every scanned table and view, read live — see [SQL Server](#sql-server) |
 | ODBC | Every scanned table and view of any database that has an ODBC driver — see [ODBC](#odbc) |
 | Iceberg REST catalogs, DuckLake | Every scanned table |
 | S3-compatible storage, Azure Blob, Google Cloud Storage, Local folder | Delta and Iceberg tables, and the [files](#files-in-a-bucket-or-folder) below |
@@ -82,6 +83,64 @@ An [ODBC source](/sources/odbc/) is queried with DuckDB's official `odbc_scanner
 
 An ODBC query is a plain `SELECT * FROM <table>` sent to the database; nothing a query filters, projects or aggregates is sent along. A `LIMIT` ends the read early, anything else reads the table once across the network. Query a large ODBC table with a `LIMIT`, or land it in a bucket first. Each read of a table opens its own connection to the database, and they close when the query ends.
 
+### SQL Server
+
+A [SQL Server source](/sources/mssql/) is read live while the query runs, with the login the scan uses. Only the columns a query needs are read, and conditions SQL Server can apply without losing a row are sent to it. Every row is checked again before you see it.
+
+- **Use a login that can only read** (`db_datareader`). Classifyre sends only `SELECT` statements it writes itself, but the login is what limits them. Your login's own permissions, masks and row rules in SQL Server apply first; Classifyre's masks and row filters apply on top, and never show more.
+- **Text is compared exactly.** Most SQL Server databases ignore case, so `region = 'EU'` finds `eu` there. In Classifyre it does not, in a query or in a row filter. `=` and `IN` on text are sent to SQL Server as a first pass; `<>`, `<`, `>` and `LIKE` on text are applied here.
+- **Conditions that are sent:** comparisons and `IN` lists (up to 500 values) on whole numbers, decimals and dates, and comparisons on times (a second wider on each side). Conditions on floating-point numbers, and `IS NULL`, are applied here. A condition on a masked or hidden column is never sent.
+- **Joins, grouping and totals run here**, so a total over a large table reads every matching row. One query reads at most 1,000,000 rows from a table (operators: `CLASSIFYRE_QUERY_CONNECTOR_MAX_ROWS`); more is refused, never answered on part of it. Add a condition that SQL Server can apply.
+- **Times have six decimal places.** SQL Server rounds the seventh place of a `datetime2(7)`. All its dates work, including `9999-12-31`. A query that reads such a column together with a `sql_variant`, `hierarchyid` or `geography` column fails: leave one of them out.
+- **The server's certificate is checked**, which scans do not do, so a source that scans can still fail here. Use a certificate from an authority the query workers trust (`SSL_CERT_FILE` there sets a private one). **Trust server certificate** on the source accepts any certificate: the connection is still encrypted, but nothing checks which server answers.
+- **Domain sign-in** (authentication mode *LDAP*) does not work for SQL queries. Use a SQL Server login.
+
+Classifyre reads SQL Server with `mssql`, a community extension for DuckDB. It is part of the image, its file is checked against a reviewed hash when the image is built, and it is never downloaded while a query runs. It is loaded into a database of its own, which your SQL cannot reach, but it runs in the query's process: to give these queries a pod of their own, add `MSSQL` to `queryWorker.jobOnlySourceTypes` (each then takes a few seconds longer to start).
+
+### Snowflake (preview)
+
+<Callout type="warning">
+SQL queries on Snowflake are a **preview, and off by default**. They are tested against a stand-in for Snowflake's client, **not yet on a real Snowflake account**. Try them with test data and a small warehouse first. Scans are not affected.
+</Callout>
+
+An operator turns them on with the Helm value `api.cliJobs.query.previewSources: [SNOWFLAKE]`, or `CLASSIFYRE_QUERY_PREVIEW_SOURCES=SNOWFLAKE` for the API. Until then Snowflake tables are listed with the reason, and nothing can read them with SQL, including saved queries, shared datasets and SQL connections.
+
+A query reads Snowflake with the scan's sign-in, role and warehouse, and works like [SQL Server](#sql-server) above: only the columns it needs, conditions sent only where they cannot lose a row, every row checked again here, and never a condition on a masked column. What is different:
+
+- **Use a role that can only read.** Snowflake's own rights, masking policies and row access policies for that role apply first; Classifyre's masks and row filters apply on top, and never show more.
+- **A query uses warehouse credits.** Totals and joins run here, so they read every matching row (at most 1,000,000). A `LIMIT` ends reading early but may not lower what Snowflake charges. Snowflake stops each statement when the query's time is up. It has no limit on bytes per query: **set a resource monitor on the warehouse.**
+- **An optional check before each read:** `api.cliJobs.query.snowflakeMaxEstimatedBytes` refuses a read that Snowflake estimates to be larger, or cannot estimate. It is an estimate, not a cap on the bill.
+- **Types:** numbers keep every digit, and times have six decimal places. `VARIANT`, `OBJECT`, `ARRAY`, `GEOGRAPHY` and `GEOMETRY` read as text; `TIME` and other types as Snowflake writes them. Conditions on these are applied here.
+- **Sign-in through a browser** does not work for SQL queries: use a key pair, OAuth or a password.
+
+### BigQuery (preview)
+
+<Callout type="warning">
+SQL queries on BigQuery are a **preview, and off by default**. They are tested with Google's client against a stand-in for BigQuery, **not yet on a real Google Cloud project**. Try them with test data first. Scans are not affected.
+</Callout>
+
+An operator turns them on with `api.cliJobs.query.previewSources: [BIGQUERY]`, or `CLASSIFYRE_QUERY_PREVIEW_SOURCES=BIGQUERY` for the API. They work like [SQL Server](#sql-server) above, with the scan's service account; BigQuery's own rights and policies for it apply first. What is different:
+
+- **Every query has a limit on what BigQuery may bill**: 10 GiB, unless an operator sets `api.cliJobs.query.bigqueryMaxBytesBilled`. A source's **maximum bytes billed** can only lower it. BigQuery refuses a query above the limit before it runs. A query that reads several BigQuery tables sends one for each, and each has the limit.
+- **You pay for the columns a query reads, whatever its `LIMIT`.** Choose only the columns you need, and add a condition on the partition. Totals and joins run here, so they read every matching row (at most 1,000,000). After a query, hover over its live tables to see the bytes BigQuery read and billed.
+- **Nothing is run twice.** A failed query is not repeated. One that runs out of time is cancelled, and BigQuery stops it by itself if that does not reach it.
+- **The service account** needs to read the data and to run query jobs in the billing project (BigQuery Data Viewer and BigQuery Job User). Views can be read too.
+- **Types:** `NUMERIC` keeps every digit, and times have six decimal places. `BIGNUMERIC` and `TIME` read as text, `GEOGRAPHY` as WKT, and `JSON`, records and lists as JSON text. Conditions on these are applied here.
+
+### Redshift (preview)
+
+<Callout type="warning">
+SQL queries on Redshift are a **preview, and off by default**. They are tested with Amazon's client on a PostgreSQL server, which shares Redshift's protocol but not its SQL, and **not yet on a real Redshift cluster**. Try them with test data first. Scans are not affected.
+</Callout>
+
+An operator turns them on with `api.cliJobs.query.previewSources: [REDSHIFT]`, or `CLASSIFYRE_QUERY_PREVIEW_SOURCES=REDSHIFT` for the API. They work like [SQL Server](#sql-server) above, with the scan's sign-in (a password or IAM), on Serverless workgroups and provisioned clusters. What is different:
+
+- **Use a user that can only read.** Each read runs in a read-only transaction. Redshift's own rights and policies for the user apply first.
+- **There is no limit on bytes per query in Redshift.** Set usage limits (Serverless) or workload management rules. Redshift stops each statement when the query's time is up. A `LIMIT` ends reading early but may not lower the cost, because Redshift may already have worked out the whole result.
+- **Large reads are slow.** Rows come 1,000 at a time, the most a single-node cluster allows, and every 1,000 rows take at least one round trip to Redshift. Totals and joins run here, so they read every matching row (at most 1,000,000). Redshift also limits how large a result can be read this way, depending on the cluster.
+- **Conditions on text are sent only when the text is simple**: letters, digits, spaces and `_ . , : @ + - # & ( )`. Any other text, such as `O'Brien`, is compared here, so that condition does not make the read smaller.
+- **Types:** `NUMERIC` keeps every digit, and times have six decimal places. `SUPER` reads as JSON text, and `TIME` and other types as Redshift writes them. Conditions on these are applied here.
+
 ### Live sources
 
 Meilisearch, Neo4j, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio have no files or SQL engine for DuckDB to read, so a query reads them through their own API while it runs, with the source's own credentials, and always sees them as they are now.
@@ -90,7 +149,7 @@ Meilisearch, Neo4j, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio have 
 - **Filters go to the source where it can apply them.** Conditions such as `genre = 'Drama'`, `year >= 2015` or `country IN ('AT', 'DE')` are sent to Meilisearch, on its filterable attributes (not `<>` on text: Meilisearch compares text without case). Neo4j gets conditions on number, boolean and date properties and on the ids and labels; a condition on a text property is applied here, because Neo4j would compare a property stored as a number with the text you wrote. CRM connectors push safe predicates to SOQL (`WHERE`), HubSpot Search, Dataverse OData (`$filter`), and Attio query endpoints — withholding `<>` and text range comparisons (`<`, `<=`, `>`, `>=`) on string columns so collation differences never drop rows, and automatically falling back to an unfiltered scan when a field is non-filterable or when a HubSpot Search result exceeds HubSpot's 10,000-row search window. Only the columns the query uses are fetched where the API supports projection; a `LIMIT` stops reading after the first page. Everything is checked again before you see it, so the answer is the same whether or not the source could filter. A condition on a masked column is never sent to the source.
 - **Joins read each side.** A join on a key (`r.source_id = c.id`) is not sent to the source: the live table is read with its own conditions, then joined. Give it a condition of its own on a large table.
 - **One query reads at most 1,000,000 rows from a live table.** More is refused with a message naming the table, never answered on part of it (operators: `CLASSIFYRE_QUERY_CONNECTOR_MAX_ROWS`).
-- **What it cost is shown.** After the query the toolbar says how many live tables, requests and rows it took; hover for each table and the filters sent to it.
+- **What it cost is shown.** After the query the toolbar says how many live tables, requests and rows it took; hover for each table, the filters sent to it, and the bytes the source read and billed when it reports them. An AI agent gets the same from `query_data`. A request is any call to the source: an API call, a statement, or a page of rows.
 
 Measured on the development stack, through the query worker: films from a 20,000-document Meilisearch index joined with 200,000 orders in Parquet and 5,000 PostgreSQL customers in 1.2 s (574 documents read, the rest filtered at the source; 1.7 s when the index cannot filter); a join that reads all 50,000 relationships of a Neo4j type takes about 4.4 s, most of it reading the relationships.
 
@@ -107,7 +166,7 @@ How to write the two functions: [SQL over the source](/sources/custom-connectors
 
 ### Sources that cannot be queried
 
-DuckDB has no built-in connector for Snowflake, BigQuery, Redshift, Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch or Kafka, so their tables are listed with the reason. SQL Server, Oracle and any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
+DuckDB has no built-in connector for Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch or Kafka, so their tables are listed with the reason. Oracle and any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
 
 A MySQL source set to verify the server's certificate (**SSL mode** *Verify CA* or *Verify identity*) is queried the same way it is scanned: the query checks the server's certificate against the CA you stored on the source (or the system's trusted roots when there is none), and fails to connect if it does not match.
 

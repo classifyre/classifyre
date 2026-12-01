@@ -4,6 +4,8 @@ import {
   iamWebConfig,
   needsRenewal,
   newFlow,
+  renew,
+  resetRenewCacheForTests,
   safeReturnTo,
   seal,
   sessionCookies,
@@ -105,6 +107,144 @@ describe("web sign-in session", () => {
       await expect(tokenRequest(config, { grant_type: "refresh_token" })).rejects.toBeInstanceOf(
         IdentityUnavailableError,
       );
+    });
+  });
+
+  describe("Remember Me cookie lifetime and single-flight renew()", () => {
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+      resetRenewCacheForTests();
+    });
+
+    it("honors long Remember Me refresh_expires_in on session cookies", () => {
+      const cookies = sessionCookies(config, {
+        access_token: "a.b.c",
+        refresh_token: "r",
+        id_token: "i.d.t",
+        expires_in: 300,
+        refresh_expires_in: 1209600,
+      });
+      expect(cookies.map((cookie) => cookie.name)).toEqual([
+        "cf_session",
+        "cf_refresh",
+        "cf_id",
+      ]);
+      expect(cookies.every((cookie) => cookie.maxAge === 1209600)).toBe(true);
+    });
+
+    it("forwards the public issuer host and protocol on backchannel token requests", async () => {
+      const lanConfig = iamWebConfig({
+        ...env,
+        IAM_ISSUER_URL: "http://mac.local:3000/iam/realms/classifyre",
+        IAM_INTERNAL_URL: "http://localhost:8280/iam",
+        IAM_APP_URL: "http://mac.local:3000",
+      });
+      const fetchMock = jest.spyOn(global, "fetch").mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            access_token: "a.b.c",
+            expires_in: 300,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+
+      await tokenRequest(lanConfig, {
+        grant_type: "refresh_token",
+        refresh_token: "rt-1",
+      });
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        "http://localhost:8280/iam/realms/classifyre/protocol/openid-connect/token",
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            "X-Forwarded-Host": "mac.local:3000",
+            "X-Forwarded-Proto": "http",
+          }),
+        }),
+      );
+    });
+
+    it("coalesces concurrent renew() calls for the same refresh token into one token request", async () => {
+      let resolveFetch!: (res: Response) => void;
+      const fetchMock = jest.spyOn(global, "fetch").mockImplementation(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveFetch = resolve;
+          }),
+      );
+
+      const sealedA = seal(config, "rt-1");
+      const sealedB = seal(config, "rt-1");
+      const p1 = renew(config, sealedA);
+      const p2 = renew(config, sealedB);
+
+      resolveFetch(
+        new Response(
+          JSON.stringify({
+            access_token: "new-access",
+            refresh_token: "rt-2",
+            expires_in: 300,
+            refresh_expires_in: 1209600,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+
+      const [r1, r2] = await Promise.all([p1, p2]);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(r1).toEqual(r2);
+      expect(r1?.refresh_token).toBe("rt-2");
+    });
+
+    it("reuses a successful renew() result briefly to absorb duplicate rotation requests", async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date("2026-12-01T10:00:00Z"));
+      const fetchMock = jest.spyOn(global, "fetch").mockImplementation(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              access_token: "new-access",
+              refresh_token: "rt-2",
+              expires_in: 300,
+              refresh_expires_in: 1209600,
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          ),
+        ),
+      );
+
+      const sealed = seal(config, "rt-1");
+      await renew(config, sealed);
+      await renew(config, sealed);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      jest.advanceTimersByTime(6_000);
+      await renew(config, sealed);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not cache refused (null) or unavailable (503) renew() outcomes", async () => {
+      const fetchMock = jest
+        .spyOn(global, "fetch")
+        .mockResolvedValueOnce(new Response("{}", { status: 400 }))
+        .mockResolvedValueOnce(new Response("{}", { status: 400 }))
+        .mockResolvedValueOnce(new Response("", { status: 503 }))
+        .mockResolvedValueOnce(new Response("", { status: 503 }));
+
+      const sealedRefused = seal(config, "rt-bad");
+      await expect(renew(config, sealedRefused)).resolves.toBeNull();
+      await expect(renew(config, sealedRefused)).resolves.toBeNull();
+
+      const sealedUnavailable = seal(config, "rt-503");
+      await expect(renew(config, sealedUnavailable)).rejects.toBeInstanceOf(
+        IdentityUnavailableError,
+      );
+      await expect(renew(config, sealedUnavailable)).rejects.toBeInstanceOf(
+        IdentityUnavailableError,
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(4);
     });
   });
 });

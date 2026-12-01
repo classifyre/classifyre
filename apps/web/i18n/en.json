@@ -7554,7 +7554,9 @@
     "liveScans": {
       "summary": "live: tables {{tables}} · requests {{requests}} · rows {{rows}}",
       "table": "{{table}}: requests {{requests}}, rows read {{rows}}; every row checked here",
-      "tableFiltered": "{{table}}: requests {{requests}}, rows read {{rows}}; filters sent to the source: {{filters}}"
+      "tableFiltered": "{{table}}: requests {{requests}}, rows read {{rows}}; filters sent to the source: {{filters}}",
+      "processed": "read at the source: {{size}}",
+      "billed": "billed by the source: {{size}}"
     },
     "timings": "setup {{setup}} s · query {{query}} s",
     "rows": "{{count}} rows",

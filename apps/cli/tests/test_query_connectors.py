@@ -33,6 +33,7 @@ pa = pytest.importorskip("pyarrow")
 from src.query import bindings  # noqa: E402
 from src.query.connectors.arrow import (  # noqa: E402
     ArrowConnector,
+    ByteCounts,
     ConnectorError,
     Predicate,
     ScanRequest,
@@ -520,3 +521,219 @@ def test_values_that_read_as_their_column_unchanged_are_kept() -> None:
     schema = declared_schema((("i", "BIGINT"), ("f", "DOUBLE"), ("d", "DATE")))
     batch = to_batch([{"i": 5.0, "f": 2, "d": datetime.date(2020, 1, 1)}], schema)
     assert batch.to_pylist() == [{"i": 5, "f": 2.0, "d": datetime.date(2020, 1, 1)}]
+
+
+def test_byte_counts_add_up_only_when_every_part_is_known() -> None:
+    known, half = ByteCounts(100, 200), ByteCounts(1, None)
+    assert ByteCounts.total([known, ByteCounts(0, 0)]) == known
+    assert ByteCounts.total([known, half]) == ByteCounts(101, None)
+    assert ByteCounts.total([known, ByteCounts()]) == ByteCounts()
+    assert ByteCounts.total([]) == ByteCounts()
+    assert known.reported() == {"bytesProcessed": 100, "bytesBilled": 200}
+    assert ByteCounts(0, None).reported() == {"bytesProcessed": 0}
+    assert ByteCounts().reported() == {}
+
+
+@pytest.mark.parametrize(
+    ("reported", "expected"),
+    [
+        ([(100, 200), (1, 2)], {"bytesProcessed": 101, "bytesBilled": 202}),
+        ([(100, 200), (1, None)], {"bytesProcessed": 101}),
+        ([(0, 0), (0, 0)], {"bytesProcessed": 0, "bytesBilled": 0}),
+        ([(None, None), (5, 5)], {}),
+        ([(5, 5)], {}),  # the second read said nothing
+        ([], {}),
+    ],
+)
+def test_bytes_are_added_up_only_when_every_read_says_them(
+    folder: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    reported: list[tuple[int | None, int | None]],
+    expected: dict[str, int],
+) -> None:
+    left = list(reported)
+    original = FakeConnector.scan
+
+    def scan(self: Any, location: TableLocation, request: ScanRequest) -> Iterator[Any]:
+        yield from original(self, location, request)
+        if left:
+            request.stats.bytes_read.append(ByteCounts(*left.pop(0)))
+
+    monkeypatch.setattr(FakeConnector, "scan", scan)
+    payload, _ = run_query(
+        _request(
+            folder,
+            "SELECT count(*) FROM search.indexes.movies a "
+            "JOIN search.indexes.movies b ON a.id = b.id",
+        )
+    )
+    (read,) = payload["scans"]
+    assert read["scans"] == 2
+    assert {k: v for k, v in read.items() if k.startswith("bytes")} == expected
+
+
+# ── Arrow batches of only the columns a scan asked for (QC5) ───────────
+
+FLAT = [c for c in COLUMNS if c["name"] not in ("studio", "tags")]
+
+
+class ArrowFake(FakeConnector):
+    """A connector whose client speaks Arrow: it returns exactly the columns
+    it was asked for, as a warehouse's client does."""
+
+    def scan(self, location: TableLocation, request: ScanRequest) -> Iterator[Any]:
+        FakeConnector.requests.append(request)
+        full = self.schema(location)
+        names = full.names if request.columns is None else list(request.columns)
+        schema = pa.schema([full.field(n) for n in names])
+        yield pa.RecordBatch.from_pylist([{n: r[n] for n in names} for r in MOVIES], schema=schema)
+
+
+@pytest.fixture()
+def arrow_fake(monkeypatch: pytest.MonkeyPatch) -> None:
+    original = bindings.binding_class
+    monkeypatch.setattr(
+        bindings, "binding_class", lambda t: ArrowFake if t == "FAKE_SEARCH" else original(t)
+    )
+
+
+def _arrow_request(folder: Path, sql: str, **movies: Any) -> dict[str, Any]:
+    location = {"kind": "connector", "schema": "indexes", "table": "movies", "columns": FLAT}
+    return _request(folder, sql, movies={"location": location, **movies})
+
+
+@pytest.mark.usefixtures("arrow_fake")
+def test_a_projected_arrow_batch_never_becomes_python_rows(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from src.query.connectors import arrow
+
+    def refuse(*_: Any) -> Any:
+        raise AssertionError("an Arrow batch was converted row by row")
+
+    monkeypatch.setattr(arrow, "_fits", refuse)
+    monkeypatch.setattr(arrow, "_as_text", refuse)
+    payload, result = run_query(
+        _arrow_request(
+            folder, "SELECT max(year) AS y FROM search.indexes.movies WHERE genre = 'Drama'"
+        )
+    )
+    expected = max(m["year"] for m in MOVIES if m["genre"] == "Drama")
+    assert _rows(payload, result) == [{"y": expected}]
+    assert set(FakeConnector.requests[0].columns or ()) == {"year", "genre"}
+
+
+@pytest.mark.usefixtures("arrow_fake")
+def test_count_star_over_arrow_batches_counts_every_row(folder: Path) -> None:
+    payload, result = run_query(
+        _arrow_request(folder, "SELECT count(*) AS n FROM search.indexes.movies")
+    )
+    assert _rows(payload, result) == [{"n": 300}]
+    # One column (no batch has a row count without any), never all of them.
+    assert len(FakeConnector.requests[0].columns or FLAT) == 1
+
+
+@pytest.mark.usefixtures("arrow_fake")
+def test_a_filter_that_is_no_predicate_reads_only_its_own_columns(folder: Path) -> None:
+    payload, result = run_query(
+        _arrow_request(
+            folder,
+            "SELECT id FROM search.indexes.movies "
+            "WHERE (year = 2001 OR year IS NULL OR year > 2020) ORDER BY id",
+        )
+    )
+    expected = [m["id"] for m in MOVIES if m["year"] == 2001 or m["year"] > 2020]
+    assert [r["id"] for r in _rows(payload, result)] == expected
+    asked = FakeConnector.requests[0].columns
+    assert asked is not None
+    assert set(asked) == {"id", "year"}
+
+
+def test_an_arrow_batch_is_matched_by_name_and_widened_without_loss() -> None:
+    from decimal import Decimal
+
+    from src.query.connectors.arrow import to_batch
+
+    schema = pa.schema([("n", pa.int64()), ("amount", pa.decimal128(18, 4)), ("t", pa.string())])
+    batch = pa.RecordBatch.from_arrays(
+        [
+            pa.array(["a", None]).dictionary_encode(),
+            pa.array([1, 2], pa.int32()),
+            pa.array([Decimal("1.25"), None], pa.decimal128(10, 2)),
+            pa.array([9, 9]),
+        ],
+        names=["t", "n", "amount", "extra"],
+    )
+    out = to_batch(batch, schema)
+    assert out.schema.equals(schema)
+    assert out.to_pylist() == [
+        {"n": 1, "amount": Decimal("1.2500"), "t": "a"},
+        {"n": 2, "amount": None, "t": None},
+    ]
+
+
+def test_a_matching_arrow_batch_is_passed_on_as_it_is() -> None:
+    from src.query.connectors.arrow import to_batch
+
+    batch = pa.RecordBatch.from_pydict({"n": [1, 2]})
+    assert to_batch(batch, batch.schema) is batch
+
+
+@pytest.mark.parametrize(
+    ("array", "kind"),
+    [
+        (pa.array([1.5]), pa.int64()),
+        (pa.array([1.0]), pa.int64()),
+        (pa.array([True]), pa.int64()),
+        (pa.array([5]), pa.string()),
+        (pa.array(["5"]), pa.int64()),
+        (pa.array([2**40]), pa.int32()),
+        (pa.array([1], pa.timestamp("us")), pa.date32()),
+        (pa.array([1], pa.timestamp("us")), pa.timestamp("us", tz="UTC")),
+        (pa.array([1_000_000_001], pa.timestamp("ns")), pa.timestamp("us")),
+    ],
+)
+def test_an_arrow_column_that_would_change_its_value_is_refused(array: Any, kind: Any) -> None:
+    from src.query.connectors.arrow import to_batch
+
+    batch = pa.RecordBatch.from_arrays([array], names=["x"])
+    with pytest.raises(ConnectorError, match="Column x holds values of another type"):
+        to_batch(batch, pa.schema([("x", kind)]))
+
+
+@pytest.mark.parametrize("names", [["y"], ["x", "x"]])
+def test_an_arrow_batch_without_exactly_one_such_column_is_refused(names: list[str]) -> None:
+    from src.query.connectors.arrow import to_batch
+
+    batch = pa.RecordBatch.from_arrays([pa.array([1])] * len(names), names=names)
+    with pytest.raises(ConnectorError, match="Column x"):
+        to_batch(batch, pa.schema([("x", pa.int64())]))
+
+
+def test_a_time_python_cannot_hold_is_left_to_the_local_filter() -> None:
+    # SQL Server's datetime2 reads as nanoseconds; Python stops at microseconds.
+    import pyarrow.compute as pc
+
+    schema = pa.schema([("ts", pa.timestamp("ns")), ("n", pa.int64())])
+    literal = pa.scalar(1_000_000_001, pa.timestamp("ns"))
+    found, complete = predicates_of((pc.field("ts") > literal) & (pc.field("n") == 1), schema)
+    assert found == (Predicate("n", "=", 1),)
+    assert complete is False
+
+
+def test_a_nanosecond_time_is_read_the_same_with_or_without_pandas() -> None:
+    # With pandas installed (as in the image) pyarrow hands out its Timestamp,
+    # a datetime that still holds nanoseconds, where it would otherwise fail.
+    import datetime as dt
+
+    import pyarrow.compute as pc
+
+    kind = pa.timestamp("ns")
+    schema = pa.schema([("ts", kind)])
+    found, complete = predicates_of(pc.field("ts") > pa.scalar(1_000_000_000, kind), schema)
+    assert complete is True
+    assert type(found[0].value) is dt.datetime
+    assert found[0].value == dt.datetime(1970, 1, 1, 0, 0, 1)
+    for nanoseconds in (1_000_000_000, 1_000_000_001):
+        listed = pc.field("ts").isin(pa.array([nanoseconds], kind))
+        assert predicates_of(listed, schema) == ((), False)

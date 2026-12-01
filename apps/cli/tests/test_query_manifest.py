@@ -39,17 +39,16 @@ def test_the_bindings_read_exactly_the_declared_types() -> None:
 def test_every_declared_extension_is_baked_into_the_image() -> None:
     """``extensions`` says what a type's queries load; a query must not
     install one (the worker's root filesystem is read-only)."""
-    import re
+    import json
     from pathlib import Path
 
-    dockerfile = (Path(__file__).resolve().parents[3] / "Dockerfile").read_text("utf-8")
-    baked = set(re.findall(r"'([a-z_]+)'", " ".join(re.findall(r"INSTALL[^\n]*", dockerfile))))
-    # DuckDB names the nightly ODBC extension odbc_scanner once loaded.
-    if re.search(r"INSTALL odbc FROM core_nightly", dockerfile):
-        baked.add("odbc_scanner")
+    # Both images install what this lists (test_duckdb_pinned_extensions.py).
+    path = Path(__file__).resolve().parents[1] / "duckdb-extensions.lock.json"
+    lock = json.loads(path.read_text("utf-8"))
+    baked = {*lock["core"], *lock["community"]}
     for source_type, declaration in declared_sources().items():
         missing = set(declaration.extensions) - baked
-        assert not missing, f"{source_type}: bake {sorted(missing)} in the Dockerfile"
+        assert not missing, f"{source_type}: add {sorted(missing)} to {path.name}"
 
 
 def test_every_declaration_names_table_shaped_asset_kinds_and_an_address() -> None:
@@ -97,6 +96,11 @@ def test_every_group_a_queryable_source_imports_is_declared() -> None:
 
     for source_type in declared_sources():
         assert source_type in _SOURCE_GROUPS, source_type
+        if binding_class(source_type).side_database:
+            # Its extension reads the recipe itself: the scan's client is
+            # never imported (no ``source.instance()``), so it is not baked.
+            assert _SOURCE_GROUPS[source_type] == (), source_type
+            continue
         assert _required_groups(source_type) <= set(_SOURCE_GROUPS[source_type]), source_type
 
 

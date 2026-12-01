@@ -151,11 +151,19 @@ export async function tokenRequest(
   config: IamWebConfig,
   params: Record<string, string>,
 ): Promise<TokenSet | null> {
+  const issuer = new URL(config.issuerUrl);
   let response: Response;
   try {
     response = await fetch(config.tokenUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        // Keep backchannel token exchanges aligned with the public issuer host
+        // (essential when iam.dynamicHostname is enabled in dev/LAN mode so
+        // refresh_token issuer checks match the frontchannel login issuer).
+        "X-Forwarded-Host": issuer.host,
+        "X-Forwarded-Proto": issuer.protocol.replace(":", ""),
+      },
       body: new URLSearchParams({
         client_id: config.clientId,
         client_secret: config.clientSecret,
@@ -212,17 +220,75 @@ export function cookieOptions(config: IamWebConfig, maxAge: number) {
   };
 }
 
-/** A new token set from the sealed refresh token, or null when sign-in has ended. */
+/** Brief TTL for coalescing duplicate refresh-token exchanges on the same pod. */
+const RECENT_RENEWAL_TTL_MS = 5_000;
+const MAX_RECENT_RENEWALS = 64;
+
+const inFlightRenewals = new Map<string, Promise<TokenSet | null>>();
+const recentRenewals = new Map<string, { tokens: TokenSet; expiresAt: number }>();
+
+function refreshKey(refreshToken: string): string {
+  return createHash("sha256").update(refreshToken).digest("hex");
+}
+
+function pruneRecentRenewals(now: number): void {
+  if (recentRenewals.size <= MAX_RECENT_RENEWALS) return;
+  for (const [key, entry] of recentRenewals) {
+    if (entry.expiresAt <= now) recentRenewals.delete(key);
+  }
+}
+
+/** Clears in-process refresh coalescing caches (tests only). */
+export function resetRenewCacheForTests(): void {
+  inFlightRenewals.clear();
+  recentRenewals.clear();
+}
+
+/**
+ * A new token set from the sealed refresh token, or null when sign-in has ended.
+ * Concurrent calls for the same refresh token coalesce into a single token
+ * exchange (and reuse a successful result briefly) so refresh token rotation
+ * does not revoke a valid session on overlapping requests.
+ */
 export async function renew(
   config: IamWebConfig,
   sealedRefresh: string | undefined,
 ): Promise<TokenSet | null> {
   const refreshToken = sealedRefresh ? unseal(config, sealedRefresh) : null;
   if (!refreshToken) return null;
-  return tokenRequest(config, {
+
+  const cacheKey = refreshKey(refreshToken);
+  const now = Date.now();
+  const cached = recentRenewals.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached.tokens;
+  }
+  if (cached) recentRenewals.delete(cacheKey);
+
+  const existing = inFlightRenewals.get(cacheKey);
+  if (existing) return existing;
+
+  const request = tokenRequest(config, {
     grant_type: "refresh_token",
     refresh_token: refreshToken,
-  });
+  })
+    .then((tokens) => {
+      if (tokens) {
+        const settledAt = Date.now();
+        recentRenewals.set(cacheKey, {
+          tokens,
+          expiresAt: settledAt + RECENT_RENEWAL_TTL_MS,
+        });
+        pruneRecentRenewals(settledAt);
+      }
+      return tokens;
+    })
+    .finally(() => {
+      inFlightRenewals.delete(cacheKey);
+    });
+
+  inFlightRenewals.set(cacheKey, request);
+  return request;
 }
 
 /** Only same-app paths: a sign-in must never bounce to another site. */

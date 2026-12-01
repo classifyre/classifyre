@@ -16,6 +16,10 @@ export interface ScanStat {
   ms: number;
   /** How often the query read the table (a self-join reads it twice). */
   scans: number;
+  /** What the source says it read for this; absent when it does not say. */
+  bytesProcessed?: number;
+  /** What the source says it bills for this; absent when it does not say. */
+  bytesBilled?: number;
 }
 
 const MAX_TABLES = 64;
@@ -25,6 +29,13 @@ function count(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0
     ? Math.floor(value)
     : 0;
+}
+
+/** `{ [key]: n }` for a real count (0 is one), else nothing: never 0 for unknown. */
+function known<K extends string>(key: K, value: unknown) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+    ? ({ [key]: Math.floor(value) } as Record<K, number>)
+    : {};
 }
 
 /** The job's `scans`, kept only in the shape above (it is stored as sent). */
@@ -47,6 +58,8 @@ export function scanStatsOf(value: unknown): ScanStat[] {
         : [],
       ms: count(raw.ms),
       scans: count(raw.scans),
+      ...known('bytesProcessed', raw.bytesProcessed),
+      ...known('bytesBilled', raw.bytesBilled),
     });
   }
   return out;

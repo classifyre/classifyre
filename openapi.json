@@ -38591,6 +38591,14 @@
           "scans": {
             "type": "number",
             "description": "How often the query read it."
+          },
+          "bytesProcessed": {
+            "type": "number",
+            "description": "Bytes the source says it read; absent when it does not say (never 0 for unknown)."
+          },
+          "bytesBilled": {
+            "type": "number",
+            "description": "Bytes the source says it bills; absent when it does not say (never 0 for unknown)."
           }
         },
         "required": [

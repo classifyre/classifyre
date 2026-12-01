@@ -10,7 +10,9 @@ import {
   TABLE_SHAPED_ASSET_KINDS,
   isTableShaped,
   joinsDatabasesInSchema,
+  offeredAddress,
   queryDeclarations,
+  queriesEnabled,
   tableAddress,
 } from './sql-names';
 
@@ -53,6 +55,7 @@ describe('x-query declaration', () => {
       [
         'ATTIO',
         'AZURE_BLOB_STORAGE',
+        'BIGQUERY',
         'CUSTOM',
         'DATABRICKS',
         'DUCKLAKE',
@@ -62,12 +65,15 @@ describe('x-query declaration', () => {
         'ICEBERG_REST',
         'LOCAL_FOLDER',
         'MEILISEARCH',
+        'MSSQL',
         'MYSQL',
         'NEO4J',
         'ODBC',
         'POSTGRESQL',
+        'REDSHIFT',
         'S3_COMPATIBLE_STORAGE',
         'SALESFORCE',
+        'SNOWFLAKE',
       ].sort(),
     );
   });
@@ -104,8 +110,102 @@ describe('x-query declaration', () => {
     expect(joinsDatabasesInSchema('POSTGRESQL')).toBe(true);
     expect(joinsDatabasesInSchema('DATABRICKS')).toBe(true);
     expect(joinsDatabasesInSchema('ODBC')).toBe(true);
+    expect(joinsDatabasesInSchema('MSSQL')).toBe(true);
     expect(joinsDatabasesInSchema('MYSQL')).toBe(false);
     expect(joinsDatabasesInSchema('S3_COMPATIBLE_STORAGE')).toBe(false);
+  });
+
+  it('locates a warehouse table by database, schema and table, with its recorded columns', () => {
+    const columns = [{ name: 'Id', type: 'int' }];
+    const metadata = {
+      database: 'Sales',
+      schema: 'dbo',
+      table_name: 'Orders',
+      columns,
+    };
+    expect(tableAddress('MSSQL', 'table', 'x', metadata)).toEqual({
+      schema: 'dbo',
+      table: 'Orders',
+      location: {
+        kind: 'connector',
+        database: 'Sales',
+        schema: 'dbo',
+        table: 'Orders',
+        columns,
+      },
+    });
+    expect(tableAddress('MSSQL', 'table', 'x', metadata, true).schema).toBe(
+      'Sales_dbo',
+    );
+    // The name in SQL may join the database; the location never does.
+    expect(
+      tableAddress('MSSQL', 'table', 'x', metadata, true).location,
+    ).toMatchObject({ database: 'Sales', schema: 'dbo' });
+  });
+
+  it.each(['database', 'schema', 'columns'])(
+    'asks for a new scan when a warehouse table has no recorded %s',
+    (missing) => {
+      const metadata: Record<string, unknown> = {
+        database: 'Sales',
+        schema: 'dbo',
+        table_name: 'Orders',
+        columns: [{ name: 'Id', type: 'int' }],
+      };
+      delete metadata[missing];
+      const address = tableAddress('MSSQL', 'table', 'Orders', metadata);
+      expect(address.location).toBeNull();
+      expect(address.reason).toMatch(/^Scan the source again/);
+    },
+  );
+
+  describe('preview sources', () => {
+    const ENV = 'CLASSIFYRE_QUERY_PREVIEW_SOURCES';
+    const before = process.env[ENV];
+    afterEach(() => {
+      if (before === undefined) delete process.env[ENV];
+      else process.env[ENV] = before;
+    });
+    const located = () =>
+      tableAddress('SNOWFLAKE', 'table', 'ORDERS', {
+        database: 'SALES',
+        schema: 'PUBLIC',
+        table_name: 'ORDERS',
+        columns: [{ name: 'ID', type: 'NUMBER' }],
+      });
+
+    it.each([undefined, '', ' ', 'BIGQUERY', 'SNOW', 'true', '*'])(
+      'keeps Snowflake off for %p: named, but nowhere to read it',
+      (value) => {
+        if (value === undefined) delete process.env[ENV];
+        else process.env[ENV] = value;
+        expect(queriesEnabled('SNOWFLAKE')).toBe(false);
+        expect(offeredAddress('SNOWFLAKE', located())).toEqual({
+          schema: 'PUBLIC',
+          table: 'ORDERS',
+          location: null,
+          reason: expect.stringContaining('not turned on') as string,
+        });
+      },
+    );
+
+    it.each(['SNOWFLAKE', 'snowflake', ' BIGQUERY , Snowflake '])(
+      'turns on only the types %p names',
+      (value) => {
+        process.env[ENV] = value;
+        expect(queriesEnabled('SNOWFLAKE')).toBe(true);
+        expect(offeredAddress('SNOWFLAKE', located())).toEqual(located());
+      },
+    );
+
+    it('never switches off a type that is not a preview', () => {
+      delete process.env[ENV];
+      for (const [type, declaration] of queryDeclarations()) {
+        expect(queriesEnabled(type)).toBe(!declaration.preview);
+      }
+      expect(queriesEnabled(SHARED_DATASET_SOURCE_TYPE)).toBe(true);
+      expect(queriesEnabled('TRINO')).toBe(false);
+    });
   });
 
   it('names a Meilisearch index <source>.indexes.<uid> and sends its recorded columns', () => {

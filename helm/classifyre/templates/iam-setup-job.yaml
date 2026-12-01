@@ -56,6 +56,22 @@ spec:
             {{- end }}
             - name: IAM_ACCESS_TOKEN_LIFESPAN
               value: {{ .Values.iam.accessTokenLifespanSeconds | quote }}
+            - name: IAM_SESSION_MANAGED
+              value: {{ .Values.iam.session.managed | quote }}
+            - name: IAM_REMEMBER_ME
+              value: {{ .Values.iam.session.rememberMe | quote }}
+            - name: IAM_SSO_SESSION_IDLE
+              value: {{ .Values.iam.session.ssoSessionIdleSeconds | int64 | quote }}
+            - name: IAM_SSO_SESSION_MAX
+              value: {{ .Values.iam.session.ssoSessionMaxSeconds | int64 | quote }}
+            - name: IAM_SSO_SESSION_IDLE_REMEMBER_ME
+              value: {{ .Values.iam.session.ssoSessionIdleRememberMeSeconds | int64 | quote }}
+            - name: IAM_SSO_SESSION_MAX_REMEMBER_ME
+              value: {{ .Values.iam.session.ssoSessionMaxRememberMeSeconds | int64 | quote }}
+            - name: IAM_REVOKE_REFRESH_TOKEN
+              value: {{ .Values.iam.session.revokeRefreshToken | quote }}
+            - name: IAM_REFRESH_TOKEN_MAX_REUSE
+              value: {{ .Values.iam.session.refreshTokenMaxReuse | int64 | quote }}
             - name: IAM_TENANT_ALIAS
               value: {{ .Values.iam.bootstrap.tenant.alias | quote }}
             - name: IAM_TENANT_NAME

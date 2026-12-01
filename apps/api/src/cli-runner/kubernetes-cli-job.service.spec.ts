@@ -671,6 +671,47 @@ describe('KubernetesCliJobService', () => {
     }
   });
 
+  it.each([
+    ['SNOWFLAKE_MAX_ESTIMATED_BYTES', '10737418240'],
+    ['SNOWFLAKE_MAX_ESTIMATED_BYTES', undefined],
+    ['BIGQUERY_MAX_BYTES_BILLED', '5368709120'],
+    ['BIGQUERY_MAX_BYTES_BILLED', undefined],
+  ])(
+    'gives a query Job the same %s as the worker (%s)',
+    async (limit, configured) => {
+      const name = `CLASSIFYRE_QUERY_${limit}`;
+      const before = process.env[name];
+      if (configured === undefined) delete process.env[name];
+      else process.env[name] = configured;
+      try {
+        const service = new KubernetesCliJobService(
+          mockInstanceSettings(),
+          new InternalApiKeyService(),
+        );
+        const job = await (service as any).buildJobFromTemplate(
+          {
+            apiVersion: 'batch/v1',
+            kind: 'Job',
+            spec: {
+              template: {
+                spec: { containers: [{ name: 'cli', image: 'cli:latest' }] },
+              },
+            },
+          },
+          { sourceId: 'query-run', mode: 'query' },
+        );
+        const env = job.spec.template.spec.containers[0].env;
+        expect(
+          env.find((item: any) => item.name === `CLASSIFYRE_QUERY_${limit}`)
+            ?.value,
+        ).toBe(configured);
+      } finally {
+        if (before === undefined) delete process.env[name];
+        else process.env[name] = before;
+      }
+    },
+  );
+
   it('strips server-generated identity fields from a captured-job template', async () => {
     const service = new KubernetesCliJobService(
       mockInstanceSettings(),

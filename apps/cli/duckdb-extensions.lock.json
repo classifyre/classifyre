@@ -1,0 +1,34 @@
+{
+  "duckdb": "2.0.1",
+  "core": [
+    "httpfs",
+    "postgres",
+    "mysql",
+    "sqlite",
+    "delta",
+    "iceberg",
+    "ducklake",
+    "azure",
+    "avro",
+    "excel",
+    "unity_catalog",
+    "spatial",
+    "odbc_scanner"
+  ],
+  "community": {
+    "mssql": {
+      "version": "v0.3.0",
+      "sha256": {
+        "linux_amd64": "c07b3b12782c7302aa0b8ef46c327b7f44ad1aabf6725216e66e26b5ad73b9a1",
+        "linux_arm64": "e51929eee1d2d5001ed2ed651d2ed8dcaa3118a5c2763ca81b4564b20967a604"
+      }
+    },
+    "oracle_scanner": {
+      "version": "0.9.0",
+      "sha256": {
+        "linux_amd64": "6317b0d40718f5789fc470c370ba58aa44201579be55329c4d25eea6d32a8247",
+        "linux_arm64": "56bc07d7015944ee8b6d55c4b893fd17b54c0f63ae8ab06dcf666f44c87f4916"
+      }
+    }
+  }
+}

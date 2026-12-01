@@ -1,0 +1,13 @@
+# Cluster names for compose.warehouses.yaml, as in k8s-services.yaml:
+#   kubectl --context k3d-classifyre apply -f k8s-services.warehouses.yaml
+---
+apiVersion: v1
+kind: Service
+metadata: {name: lab-mssql, namespace: classifyre-dev}
+spec:
+  ports: [{name: tds, port: 1433, targetPort: 1433}]
+---
+apiVersion: v1
+kind: Endpoints
+metadata: {name: lab-mssql, namespace: classifyre-dev}
+subsets: [{addresses: [{ip: 172.18.10.60}], ports: [{name: tds, port: 1433}]}]

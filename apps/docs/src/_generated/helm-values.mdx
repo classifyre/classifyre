@@ -286,6 +286,14 @@
 | iam.realmConsole | bool | `true` | Forward the identity console of the `classifyre` realm through the web app, at `<appUrl>/iam/admin/<realm>/console/`, and give operators (realm role `classifyre-operator`) the rights running tenants takes there: people, organizations and their groups, identity providers. Realm settings, clients, sign-in flows, user federation and impersonation stay with the identity server's own admin. Classifyre links to it from the Platform and Tenant access pages. The master realm stays closed unless `exposeAdminConsole` is on. Off: the console is reached with a port-forward only. |
 | iam.replicas | int | `1` | Replicas. More than one forms a cluster over the headless service; minor upgrades still stop all of them. |
 | iam.resources | object | `{"limits":{"memory":"1536Mi"},"requests":{"cpu":"250m","memory":"768Mi"}}` | Resources of the identity server container. |
+| iam.session.managed | bool | `true` | Apply these session settings to the Keycloak realm on install and upgrade. Set to false to manage Remember Me, session timeouts, and refresh token rotation in the Keycloak Admin UI instead without Helm overwriting them on upgrade. |
+| iam.session.refreshTokenMaxReuse | int | `0` | Maximum times a refresh token may be reused when rotation is enabled (0 for strict single-use rotation). |
+| iam.session.rememberMe | bool | `true` | Enable Keycloak Remember Me on the sign-in screen so personal devices can use longer persistent sessions while untrusted devices stay short-lived. |
+| iam.session.revokeRefreshToken | bool | `true` | Revoke each refresh token once used (refresh token rotation) so a replayed token is detected and ends the session. |
+| iam.session.ssoSessionIdleRememberMeSeconds | int | `1209600` | Remember Me SSO session idle timeout in seconds (14 days). |
+| iam.session.ssoSessionIdleSeconds | int | `1800` | Normal (non-Remember-Me) SSO session idle timeout in seconds (30 minutes). |
+| iam.session.ssoSessionMaxRememberMeSeconds | int | `4233600` | Remember Me SSO session maximum lifespan in seconds (49 days / 7 weeks). |
+| iam.session.ssoSessionMaxSeconds | int | `36000` | Normal (non-Remember-Me) SSO session maximum lifespan in seconds (10 hours). |
 | iam.theme | string | `"classifyre"` | Theme of the sign-in pages, the identity console and the account page. `classifyre` is the chart's own (files/iam/theme), mounted from a ConfigMap into the stock image; empty keeps Keycloak's. |
 | iam.tolerations | list | `[]` | Tolerations. |
 | imagePullSecrets | list | `[]` | Image pull secrets for all workloads. |

@@ -510,6 +510,20 @@ api:
       priorityClassName: interactive
       # -- How much a query may spill to the pod's disk before it is stopped.
       maxSpill: 10GiB
+      # -- Source types that SQL queries may read although they have not been
+      # tested on a real account yet (`SNOWFLAKE`, `BIGQUERY`, `REDSHIFT`). Off by default: a query can
+      # cost money there. Check your own with development/warehouse-smoke
+      # first. Exact names; scans do not need this.
+      previewSources: []
+      # -- Refuse a Snowflake read that Snowflake itself estimates
+      # (`EXPLAIN`) to be larger than this many bytes, or cannot estimate. 0:
+      # no check. An estimate, not a cap on the bill: set a resource monitor on
+      # the warehouse as well. Applies in the query worker and in query Jobs.
+      snowflakeMaxEstimatedBytes: 0
+      # -- The most bytes BigQuery may bill for one SQL query; BigQuery refuses
+      # more before it runs. At least 1: there is no "no limit". A source's own
+      # limit can only lower it. Applies in the query worker and in query Jobs.
+      bigqueryMaxBytesBilled: 10737418240
     # -- Enable Kubernetes-backed CLI jobs.
     enabled: true
     # -- Namespace used for CLI jobs. Empty means release namespace.
@@ -1398,6 +1412,23 @@ iam:
   accessTokenLifespanSeconds: 300
   # -- How long, in hours (1 to 2160), someone from a company directory keeps access after they last signed in through it: SQL connections, MCP tokens and the app all stop then, until they sign in through it again. The directory says nothing about people who left, so this is how long access can outlast a removal there. It cannot be turned off. Accounts of the identity server itself have no such limit.
   directorySignInMaxAgeHours: 720
+  session:
+    # -- Apply these session settings to the Keycloak realm on install and upgrade. Set to false to manage Remember Me, session timeouts, and refresh token rotation in the Keycloak Admin UI instead without Helm overwriting them on upgrade.
+    managed: true
+    # -- Enable Keycloak Remember Me on the sign-in screen so personal devices can use longer persistent sessions while untrusted devices stay short-lived.
+    rememberMe: true
+    # -- Normal (non-Remember-Me) SSO session idle timeout in seconds (30 minutes).
+    ssoSessionIdleSeconds: 1800
+    # -- Normal (non-Remember-Me) SSO session maximum lifespan in seconds (10 hours).
+    ssoSessionMaxSeconds: 36000
+    # -- Remember Me SSO session idle timeout in seconds (14 days).
+    ssoSessionIdleRememberMeSeconds: 1209600
+    # -- Remember Me SSO session maximum lifespan in seconds (49 days / 7 weeks).
+    ssoSessionMaxRememberMeSeconds: 4233600
+    # -- Revoke each refresh token once used (refresh token rotation) so a replayed token is detected and ends the session.
+    revokeRefreshToken: true
+    # -- Maximum times a refresh token may be reused when rotation is enabled (0 for strict single-use rotation).
+    refreshTokenMaxReuse: 0
   database:
     # -- `shared`: an `iam` database and role on the chart's PostgreSQL (embedded or cnpg). `external`: your own database, below.
     mode: shared

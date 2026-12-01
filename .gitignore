@@ -67,3 +67,6 @@ genesis/
 # Mr. Fyre's moves are drawn for the videos that use them (blender/build.py
 # --moves-for); his poses, beside them, are committed.
 blender/renders/mr-fyre/moves/
+
+# Warehouse smoke test reports (development/warehouse-smoke)
+development/warehouse-smoke/.reports/
