@@ -344,6 +344,13 @@
           "insertText": "secret_names"
         },
         {
+          "label": "self_sampled",
+          "kind": "property",
+          "detail": "bool",
+          "documentation": "Whether this notebook actively bounded or cursored its own extract() stream.\n\nHonours an explicit :meth:`set_self_sampled` call first. Otherwise\nreturns True when the notebook actively took over sampling via\n``ctx.offset``, ``ctx.limit``, ``ctx.set_cursor()``,\n``ctx.declare_partial_coverage()``, cohorts, or frontiers. Read-only\naccesses to ``ctx.page_size``, ``ctx.strategy``, ``ctx.sampling``, or\n``ctx.cursor`` do *not* disable platform sampling so notebooks that use\n``ctx.page_size`` for API pagination or read ``ctx.cursor``/``ctx.strategy``\nfor logging stay bounded by Phase 1.5.",
+          "insertText": "self_sampled"
+        },
+        {
           "label": "set_cursor",
           "kind": "method",
           "detail": "(cursor: 'Mapping[str, Any]') -> 'None'",
@@ -363,6 +370,13 @@
           "detail": "(phase: 'str') -> 'None'",
           "documentation": "Runtime-only: which entry point is running (\"extract\" or \"augment\").",
           "insertText": "set_phase(${1:phase})"
+        },
+        {
+          "label": "set_self_sampled",
+          "kind": "method",
+          "detail": "(enabled: 'bool' = True) -> 'None'",
+          "documentation": "Explicitly declare whether this notebook samples its own stream.\n\nPass ``True`` when the notebook bounds or cursors its own ``extract()``\noutput so Phase 1.5 leaves yielded assets untouched. Pass ``False`` if\nthe notebook reads ``ctx.limit`` / ``ctx.offset`` only for logging or\nAPI paging and still wants the platform's Phase 1.5 sampler to select\nwhich discovered assets run detectors.",
+          "insertText": "set_self_sampled()"
         },
         {
           "label": "should_abort",

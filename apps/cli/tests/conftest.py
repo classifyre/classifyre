@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Iterator
 
 import pytest
 
@@ -19,3 +20,18 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(pytest.mark.skip(reason="Integration tests disabled"))
         if "e2e" in item.keywords and not run_e2e:
             item.add_marker(pytest.mark.skip(reason="E2E tests disabled"))
+
+
+@pytest.fixture(autouse=True)
+def _restore_process_environment() -> Iterator[None]:
+    """Undo environment writes a test made outside ``monkeypatch``.
+
+    ``run_command_async`` exports ``SOURCE_ID`` and the REST URL into the process
+    for the sources it starts. A test that runs it leaves them behind, and every
+    later test that resolves output settings then picks the REST sink.
+    """
+    before = dict(os.environ)
+    yield
+    if dict(os.environ) != before:
+        os.environ.clear()
+        os.environ.update(before)

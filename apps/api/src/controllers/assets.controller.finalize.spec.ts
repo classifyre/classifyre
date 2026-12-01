@@ -5,15 +5,16 @@ describe('SourceAssetsController.finalizeIngest cursor persistence order', () =>
   const buildController = (shouldFail: boolean) => {
     const callOrder: string[] = [];
     const assetService: any = {
-      finalizeIngestRun: jest.fn().mockImplementation(async () => {
+      finalizeIngestRun: jest.fn().mockImplementation(() => {
         callOrder.push('finalizeIngestRun');
         if (shouldFail) {
-          throw new Error('DB finalize failed');
+          return Promise.reject(new Error('DB finalize failed'));
         }
-        return { deleted: 0 };
+        return Promise.resolve({ deleted: 0 });
       }),
-      recordRunSamplingCursor: jest.fn().mockImplementation(async () => {
+      recordRunSamplingCursor: jest.fn().mockImplementation(() => {
         callOrder.push('recordRunSamplingCursor');
+        return Promise.resolve();
       }),
       recordScanCacheSavings: jest.fn().mockResolvedValue(undefined),
       recordRelationshipOutcome: jest.fn().mockResolvedValue(undefined),
@@ -25,11 +26,13 @@ describe('SourceAssetsController.finalizeIngest cursor persistence order', () =>
         config: { sampling: { strategy: 'AUTOMATIC', rows_per_page: 100 } },
         degradedDetectors: null,
       }),
-      updateSamplingCursor: jest.fn().mockImplementation(async () => {
+      updateSamplingCursor: jest.fn().mockImplementation(() => {
         callOrder.push('updateSamplingCursor');
+        return Promise.resolve();
       }),
-      acknowledgeSamplingFingerprint: jest.fn().mockImplementation(async () => {
+      acknowledgeSamplingFingerprint: jest.fn().mockImplementation(() => {
         callOrder.push('acknowledgeSamplingFingerprint');
+        return Promise.resolve();
       }),
       updateDegradedDetectors: jest.fn().mockResolvedValue(undefined),
     };
@@ -66,7 +69,7 @@ describe('SourceAssetsController.finalizeIngest cursor persistence order', () =>
       seenHashes: ['h-1'],
       samplingCursor: { objects: { head: { rank: 10, id: 'a' } } },
       samplingFingerprint: 'fp-1',
-    } as any);
+    });
 
     expect(sourceService.updateSamplingCursor).toHaveBeenCalledTimes(1);
     expect(callOrder.indexOf('finalizeIngestRun')).toBe(0);

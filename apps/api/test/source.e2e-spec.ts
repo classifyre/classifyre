@@ -119,7 +119,8 @@ describe('Source (e2e)', () => {
       config: {
         type: 'CONFLUENCE',
         required: {
-          url: 'https://idempotent.example.com',
+          base_url: 'https://idempotent.atlassian.net',
+          account_email: 'admin@example.com',
         },
         masked: {
           api_token: 'test-api-token',
