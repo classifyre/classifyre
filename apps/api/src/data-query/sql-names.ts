@@ -37,6 +37,11 @@ export interface QueryDeclaration {
   assetKinds: string[];
   address: AddressStrategy;
   extensions: string[];
+  /**
+   * Built, but not tested on a real account yet: off until an operator names
+   * the type in `CLASSIFYRE_QUERY_PREVIEW_SOURCES` (see `queriesEnabled`).
+   */
+  preview?: boolean;
 }
 
 let declarations: Map<string, QueryDeclaration> | undefined;
@@ -75,6 +80,42 @@ export const QUERYABLE_SOURCE_TYPES: ReadonlySet<string> = new Set([
   // their inputs by the API and the job.
   'SHARED_DATASET',
 ]);
+
+/** Preview types an operator turned on: exact names, no wildcard. */
+const PREVIEW_SOURCES_ENV = 'CLASSIFYRE_QUERY_PREVIEW_SOURCES';
+
+/** Whether SQL may read sources of this type here. */
+export function queriesEnabled(sourceType: string): boolean {
+  const type = sourceType.toUpperCase();
+  if (!QUERYABLE_SOURCE_TYPES.has(type)) return false;
+  if (!declarationOf(type)?.preview) return true;
+  return (process.env[PREVIEW_SOURCES_ENV] ?? '')
+    .split(',')
+    .some((name) => name.trim().toUpperCase() === type);
+}
+
+/**
+ * A table's address as the catalog offers it. A preview type that is off
+ * keeps its names and loses its location. Everything that reads a table (a
+ * run, a saved query, a shared dataset, a quality check, SQL connections and
+ * MCP) takes the location from the catalog each time, so none can go around
+ * the switch.
+ */
+export function offeredAddress(
+  sourceType: string,
+  address: TableAddress,
+): TableAddress {
+  if (!declarationOf(sourceType)?.preview || queriesEnabled(sourceType)) {
+    return address;
+  }
+  return {
+    schema: address.schema,
+    table: address.table,
+    location: null,
+    reason:
+      'SQL queries on this type of source are a preview and not turned on here. An operator can turn them on.',
+  };
+}
 
 /** Asset kinds the catalog lists: `table` for every source, and what types declare. */
 export const TABLE_SHAPED_ASSET_KINDS: readonly string[] = [

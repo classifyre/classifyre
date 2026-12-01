@@ -97,6 +97,22 @@ A [SQL Server source](/sources/mssql/) is read live while the query runs, with t
 
 Classifyre reads SQL Server with `mssql`, a community extension for DuckDB. It is part of the image, its file is checked against a reviewed hash when the image is built, and it is never downloaded while a query runs. It is loaded into a database of its own, which your SQL cannot reach, but it runs in the query's process: to give these queries a pod of their own, add `MSSQL` to `queryWorker.jobOnlySourceTypes` (each then takes a few seconds longer to start).
 
+### Snowflake (preview)
+
+<Callout type="warning">
+SQL queries on Snowflake are a **preview, and off by default**. They are tested against a stand-in for Snowflake's client, **not yet on a real Snowflake account**. Try them with test data and a small warehouse first. Scans are not affected.
+</Callout>
+
+An operator turns them on with the Helm value `api.cliJobs.query.previewSources: [SNOWFLAKE]`, or `CLASSIFYRE_QUERY_PREVIEW_SOURCES=SNOWFLAKE` for the API. Until then Snowflake tables are listed with the reason, and nothing can read them with SQL, including saved queries, shared datasets and SQL connections.
+
+A query reads Snowflake with the scan's sign-in, role and warehouse, and works like [SQL Server](#sql-server) above: only the columns it needs, conditions sent only where they cannot lose a row, every row checked again here, and never a condition on a masked column. What is different:
+
+- **Use a role that can only read.** Snowflake's own rights, masking policies and row access policies for that role apply first; Classifyre's masks and row filters apply on top, and never show more.
+- **A query uses warehouse credits.** Totals and joins run here, so they read every matching row (at most 1,000,000). A `LIMIT` ends reading early but may not lower what Snowflake charges. Snowflake stops each statement when the query's time is up. It has no limit on bytes per query: **set a resource monitor on the warehouse.**
+- **An optional check before each read:** `api.cliJobs.query.snowflakeMaxEstimatedBytes` refuses a read that Snowflake estimates to be larger, or cannot estimate. It is an estimate, not a cap on the bill.
+- **Types:** numbers keep every digit, and times have six decimal places. `VARIANT`, `OBJECT`, `ARRAY`, `GEOGRAPHY` and `GEOMETRY` read as text; `TIME` and other types as Snowflake writes them. Conditions on these are applied here.
+- **Sign-in through a browser** does not work for SQL queries: use a key pair, OAuth or a password.
+
 ### Live sources
 
 Meilisearch, Neo4j, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio have no files or SQL engine for DuckDB to read, so a query reads them through their own API while it runs, with the source's own credentials, and always sees them as they are now.
@@ -122,7 +138,7 @@ How to write the two functions: [SQL over the source](/sources/custom-connectors
 
 ### Sources that cannot be queried
 
-DuckDB has no built-in connector for Snowflake, BigQuery, Redshift, Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch or Kafka, so their tables are listed with the reason. Oracle and any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
+DuckDB has no built-in connector for BigQuery, Redshift, Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch or Kafka, so their tables are listed with the reason. Oracle and any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
 
 A MySQL source set to verify the server's certificate (**SSL mode** *Verify CA* or *Verify identity*) is queried the same way it is scanned: the query checks the server's certificate against the CA you stored on the source (or the system's trusted roots when there is none), and fails to connect if it does not match.
 

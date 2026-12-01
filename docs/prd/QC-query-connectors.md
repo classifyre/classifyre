@@ -94,7 +94,7 @@ The source types come from `packages/schemas/src/schemas/all_input_sources.json`
 | **MSSQL** | table | **extension** | community `mssql` 0.3.0 in a database of its own (§11, QC5) | **Built (QC5)** |
 | MONGODB | collection | extension → connector | community `mongo`, else `pymongo` with `find(filter, projection)` | Candidate (QC5) |
 | BIGQUERY | table | extension → connector | community `bigquery`, else Storage Read API (Arrow) | Candidate (QC5) |
-| SNOWFLAKE | table | connector | Community `snowflake` needs the ADBC Snowflake driver installed separately: heavy. Use the source's connector and `fetch_arrow_batches()` | Later (QC5) |
+| SNOWFLAKE | table | connector | The scan's client, `fetch_arrow_batches()` (§11, QC5). Not the community extension: it needs a separate ADBC driver, and its README lists projection as not implemented | **Built, preview: off until tested on a real account** |
 | ELASTICSEARCH, OPENSEARCH | index | connector | `SearchEngineSourceMixin` client, point-in-time + `search_after`, query DSL pushdown | Later (QC5) |
 | ORACLE | table | connector | the source's `oracledb` client (`fetch_df_all` / Arrow) | Later |
 | REDSHIFT | table | native? | `postgres` scanner speaks the protocol; try in QC0, else connector | Candidate |
@@ -666,3 +666,21 @@ Work test-first (the repository's `tdd` skill). Each task is one commit; each ph
 - **Latency on the dev stack** (REST, 10 runs, including the API and polling every 0.3 s): a lookup in 500,000 rows 1.05 s, their sum 1.06 s (p50).
 - **Known limits:** every row a total needs is read (1M-row cap); conditions on floats and `IS NULL` stay local; `datetime2(7)` is rounded to microseconds; `sql_variant`, `hierarchyid` and `geography` cannot be read together with a `datetime2(7)`; no domain sign-in; no CA per source.
 - **Not checked yet:** the production image and its size; a query as a Job; exports and shared datasets over SQL Server; concurrent clients and worker memory against a like-for-like baseline; comparison with ODBC; Windows or Entra sign-in.
+
+### QC5, Snowflake and the preview switch, 2026-12-01
+
+**Not tested on a real account.** The tests use a stand-in for the client; the owner tests the real one.
+
+- **The switch.** `x-query` marks a type `preview`. `offeredAddress` (`sql-names.ts`) takes the location away from its tables unless `CLASSIFYRE_QUERY_PREVIEW_SOURCES` names the type exactly. Runs, saved queries, shared datasets, quality checks, SQL connections and MCP all take the location from `QueryCatalogService.tables()`, each time they read, so none goes around it. Why off: the SQL Server extension passed 19 live checks while it lost `9999-12-31`; a query can cost money; and the roadmap asks for a real account first.
+- **Code.** `connectors/warehouse.py` (shared by the three warehouses) and `connectors/snowflake.py`. `SnowflakeSource._connect` takes overrides that win over the source's `connect_args`, so those cannot lift a query's limits; scans connect as before.
+- **Read from the shipped client's code** (`snowflake-connector-python` 5.2.0; version 5 is laid out differently from 4):
+  - Times arrive as nanoseconds by default, which end in 2262, so microseconds are always asked for. Without `arrow_number_to_decimal`, decimals arrive as floats.
+  - Whole numbers may arrive as any integer width or as decimals, so they are converted to the column's type, or refused if a digit would be lost.
+  - `describe()` gives the types without running the query: a scan may have recorded only names.
+  - Times are sent as text with a cast: bound as a datetime, `9999-12-31 23:59:59.999999` becomes `10000-01-01`. Dates are bound as they are (exact, and the same in any time zone).
+- **Cost.** `STATEMENT_TIMEOUT_IN_SECONDS` and `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS` follow the query. `snowflakeMaxEstimatedBytes` checks `EXPLAIN` first, and refuses when there is no estimate or the setting is not a number. The query worker and query Jobs both get it.
+- **Errors** show the class, Snowflake's error number and the query ID, never the message: it may hold a value.
+- **Tests.** Each of 18 safety rules was broken on purpose, one at a time; a test failed each time (two did not at first: one gap was closed, one check was a duplicate and removed).
+- **Also fixed:** describing a query (the first step of sharing a dataset) had no deadline, so sharing a dataset over SQL Server failed.
+- **To check on a real account:** every sign-in method, the types above, `EXPLAIN` with bound values, the timeouts, role, masking and row access policies, what a query costs, and the account's query history for masked values.
+

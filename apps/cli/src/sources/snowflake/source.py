@@ -151,7 +151,9 @@ class SnowflakeSource(BaseTabularSource):
             encryption_algorithm=serialization.NoEncryption(),
         )
 
-    def _connect(self, database: str | None = None) -> Any:
+    def _connect(self, database: str | None = None, **overrides: Any) -> Any:
+        """``overrides`` (a SQL query's limits) win over the source's own
+        ``connect_args``; session parameters are merged one by one."""
         required = self.config.required
         masked = self.config.masked
         connection_options = self._connection_options()
@@ -192,6 +194,12 @@ class SnowflakeSource(BaseTabularSource):
         connect_args = connection_options.connect_args or {}
         if isinstance(connect_args, dict):
             connect_kwargs.update(connect_args)
+        if overrides:
+            session = {
+                **(connect_kwargs.get("session_parameters") or {}),
+                **overrides.pop("session_parameters", {}),
+            }
+            connect_kwargs.update(overrides, session_parameters=session)
 
         return self._snowflake.connect(**connect_kwargs)
 

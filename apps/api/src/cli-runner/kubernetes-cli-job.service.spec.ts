@@ -671,6 +671,47 @@ describe('KubernetesCliJobService', () => {
     }
   });
 
+  it.each([
+    ['10737418240', '10737418240'],
+    [undefined, undefined],
+  ])(
+    'gives a query Job the same Snowflake limit as the worker (%s)',
+    async (configured, expected) => {
+      const name = 'K8S_CLI_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES';
+      const before = process.env[name];
+      if (configured === undefined) delete process.env[name];
+      else process.env[name] = configured;
+      try {
+        const service = new KubernetesCliJobService(
+          mockInstanceSettings(),
+          new InternalApiKeyService(),
+        );
+        const job = await (service as any).buildJobFromTemplate(
+          {
+            apiVersion: 'batch/v1',
+            kind: 'Job',
+            spec: {
+              template: {
+                spec: { containers: [{ name: 'cli', image: 'cli:latest' }] },
+              },
+            },
+          },
+          { sourceId: 'query-run', mode: 'query' },
+        );
+        const env = job.spec.template.spec.containers[0].env;
+        expect(
+          env.find(
+            (item: any) =>
+              item.name === 'CLASSIFYRE_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES',
+          )?.value,
+        ).toBe(expected);
+      } finally {
+        if (before === undefined) delete process.env[name];
+        else process.env[name] = before;
+      }
+    },
+  );
+
   it('strips server-generated identity fields from a captured-job template', async () => {
     const service = new KubernetesCliJobService(
       mockInstanceSettings(),

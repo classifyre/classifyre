@@ -26,6 +26,7 @@ query's deadline (:meth:`ScanRequest.timeout`).
 from __future__ import annotations
 
 import json
+import math
 import os
 import time
 from abc import abstractmethod
@@ -56,6 +57,19 @@ class ConnectorError(BindingError):
     def __init__(self, message: str, code: str = "source_unavailable") -> None:
         super().__init__(message)
         self.code = code
+
+
+#: The longest a query may run (the worker's own limit).
+MAX_QUERY_SECONDS = 3600
+
+
+def whole_seconds_left(deadline: float) -> int:
+    """The time left as a source's own timeout takes it: rounded up, so the
+    query's deadline comes first, and never 0, which often means no timeout."""
+    left = deadline - time.monotonic()
+    if left <= 0:
+        raise ConnectorError("The query ran out of time reading its source.", "timeout")
+    return max(1, math.ceil(min(left, MAX_QUERY_SECONDS)))
 
 
 @dataclass

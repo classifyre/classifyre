@@ -477,6 +477,27 @@ def test_each_read_gets_the_time_left_and_every_other_setting_stays_locked(
     connector.close()
 
 
+def test_describing_a_query_has_a_deadline_too(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # What sharing a dataset does first. Its deadline was left at infinity,
+    # which is no whole number of seconds.
+    seen: list[float] = []
+    original = FileExtension.attach
+
+    def attach(self: Any, conn: Any, alias: str, database: str) -> None:
+        seen.append(self.source.deadline - time.monotonic())
+        original(self, conn, alias, database)
+
+    monkeypatch.setattr(FileExtension, "attach", attach)
+    monkeypatch.setattr(FileExtension, "timeout_settings", ("max_vacuum_tasks",))
+    payload, _ = run_query(
+        _request(folder, "SELECT id, amount FROM shop.main.orders", describe=True)
+    )
+    assert payload["status"] == "success", payload
+    assert 0 < seen[0] <= 30
+
+
 def test_sql_server_s_own_timeouts_follow_the_query() -> None:
     assert set(MSSQLConnector.timeout_settings) == {
         "mssql_query_timeout",

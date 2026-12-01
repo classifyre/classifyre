@@ -23,7 +23,6 @@ pod per query adds the type to ``queryWorker.jobOnlySourceTypes``.
 from __future__ import annotations
 
 import datetime as dt
-import math
 import re
 import threading
 import time
@@ -42,11 +41,13 @@ from ...utils.duckdb_engine import (
 )
 from ..predicate import shown
 from .arrow import (
+    MAX_QUERY_SECONDS,
     ArrowConnector,
     ConnectorError,
     ScanRequest,
     _first_line,
     _is_nanoseconds,
+    whole_seconds_left,
 )
 from .base import SourceContext, TableLocation
 from .sql_pushdown import Dialect, Where, build_where
@@ -258,22 +259,20 @@ class ExtensionConnector(ArrowConnector):
         """A cursor of its own (two scans may run at once), stopped at the
         deadline: interrupting the person's query does not reach this
         database. Closed however the scan ends, so a ``LIMIT`` ends the read."""
-        left = deadline - time.monotonic()
-        if left <= 0:
-            raise ConnectorError("The query ran out of time reading its source.", "timeout")
+        seconds = whole_seconds_left(deadline)
         expired = threading.Event()
         cursor: Any = None
         try:
             cursor = self._open().cursor()
-            # Up, so the query's own deadline comes first; never 0 (no timeout).
             for name in self.timeout_settings:
-                cursor.execute(f"SET {name} = {max(1, math.ceil(left))}")
+                cursor.execute(f"SET {name} = {seconds}")
 
             def stop() -> None:
                 expired.set()
                 cursor.interrupt()
 
-            timer = threading.Timer(min(left, threading.TIMEOUT_MAX), stop)
+            left = max(0.001, min(deadline - time.monotonic(), MAX_QUERY_SECONDS))
+            timer = threading.Timer(left, stop)
             timer.name = "qc5-deadline"
             timer.daemon = True
             timer.start()

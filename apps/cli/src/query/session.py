@@ -779,6 +779,8 @@ class QuerySession:
         validated = validate(self.request.sql, self._tables.keys())
         conn = self._open()
         self._conn = conn
+        for binding in self._bindings.values():
+            binding.deadline = started + self.request.timeout_seconds
         try:
             with self._deadline(self.request.timeout_seconds) as fired:
                 try:

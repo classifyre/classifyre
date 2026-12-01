@@ -149,7 +149,7 @@ ENV UV_LINK_MODE=copy \
 # The baked groups are recorded where src/utils/uv_sync.py keeps the groups it
 # installed: a later on-demand sync passes every recorded group, so it cannot
 # uninstall one of these from under a running job.
-ARG CLI_BAKED_GROUPS="file-processing lineage odbc postgresql mysql databricks iceberg-rest s3-compatible-storage azure-blob-storage google-cloud-storage neo4j"
+ARG CLI_BAKED_GROUPS="file-processing lineage odbc postgresql mysql databricks iceberg-rest s3-compatible-storage azure-blob-storage google-cloud-storage neo4j snowflake"
 RUN uv venv --python /usr/local/bin/python3 .venv \
     && UV_COMPILE_BYTECODE=1 uv sync --locked --no-dev $(printf -- '--group %s ' ${CLI_BAKED_GROUPS}) \
     && printf '%s\n' ${CLI_BAKED_GROUPS} | .venv/bin/python -c "import json, sys; json.dump(sorted(sys.stdin.read().split()), open('.venv/.classifyre-uv-sync-groups.json', 'w'))" \

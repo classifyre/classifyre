@@ -10,7 +10,9 @@ import {
   TABLE_SHAPED_ASSET_KINDS,
   isTableShaped,
   joinsDatabasesInSchema,
+  offeredAddress,
   queryDeclarations,
+  queriesEnabled,
   tableAddress,
 } from './sql-names';
 
@@ -69,6 +71,7 @@ describe('x-query declaration', () => {
         'POSTGRESQL',
         'S3_COMPATIBLE_STORAGE',
         'SALESFORCE',
+        'SNOWFLAKE',
       ].sort(),
     );
   });
@@ -153,6 +156,55 @@ describe('x-query declaration', () => {
       expect(address.reason).toMatch(/^Scan the source again/);
     },
   );
+
+  describe('preview sources', () => {
+    const ENV = 'CLASSIFYRE_QUERY_PREVIEW_SOURCES';
+    const before = process.env[ENV];
+    afterEach(() => {
+      if (before === undefined) delete process.env[ENV];
+      else process.env[ENV] = before;
+    });
+    const located = () =>
+      tableAddress('SNOWFLAKE', 'table', 'ORDERS', {
+        database: 'SALES',
+        schema: 'PUBLIC',
+        table_name: 'ORDERS',
+        columns: [{ name: 'ID', type: 'NUMBER' }],
+      });
+
+    it.each([undefined, '', ' ', 'BIGQUERY', 'SNOW', 'true', '*'])(
+      'keeps Snowflake off for %p: named, but nowhere to read it',
+      (value) => {
+        if (value === undefined) delete process.env[ENV];
+        else process.env[ENV] = value;
+        expect(queriesEnabled('SNOWFLAKE')).toBe(false);
+        expect(offeredAddress('SNOWFLAKE', located())).toEqual({
+          schema: 'PUBLIC',
+          table: 'ORDERS',
+          location: null,
+          reason: expect.stringContaining('not turned on') as string,
+        });
+      },
+    );
+
+    it.each(['SNOWFLAKE', 'snowflake', ' BIGQUERY , Snowflake '])(
+      'turns on only the types %p names',
+      (value) => {
+        process.env[ENV] = value;
+        expect(queriesEnabled('SNOWFLAKE')).toBe(true);
+        expect(offeredAddress('SNOWFLAKE', located())).toEqual(located());
+      },
+    );
+
+    it('never switches off a type that is not a preview', () => {
+      delete process.env[ENV];
+      for (const [type, declaration] of queryDeclarations()) {
+        expect(queriesEnabled(type)).toBe(!declaration.preview);
+      }
+      expect(queriesEnabled(SHARED_DATASET_SOURCE_TYPE)).toBe(true);
+      expect(queriesEnabled('TRINO')).toBe(false);
+    });
+  });
 
   it('names a Meilisearch index <source>.indexes.<uid> and sends its recorded columns', () => {
     const columns = [
