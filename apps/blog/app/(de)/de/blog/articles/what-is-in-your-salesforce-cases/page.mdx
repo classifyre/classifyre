@@ -157,12 +157,26 @@ konnte die Analystin alle 60 Codes lesen. Nachdem der Data Owner die Stufe auf
 
 ![Dieselbe Abfrage derselben Analystin: lesbare Codes für Bankwechsel vor der Einstufung des Detektors als Sensibel, danach in jeder Zeile vier Sternchen](/blog/assets/images/salesforce-codes-before-and-after.webp)
 
+Auch andere Detektoren können eine Stufe erhalten. Was sie schützt, hängt vom Fund ab:
+
+| Detektor | Was seine Stufe schützt |
+| --- | --- |
+| Integriert: personenbezogene Daten und Geheimnisse | Automatisch die Spalte jedes Fundes |
+| Regex, oder GLiNER auf der Suche nach Entitäten | Die Spalte jedes Fundes |
+| Eigener Code | Die Spalte, die er nennt, oder die ganze Tabelle |
+| KI, Entscheidung, Textklassifizierung, oder GLiNER nur mit Kategorien | Die ganze Tabelle |
+| Tag | Die ganze Tabelle, die er kennzeichnet |
+
+Wo *die ganze Tabelle* steht, können Sie stattdessen einzelne Spalten angeben. Eine
+Tabelle ohne diese Spalten bleibt vollständig geschützt. So kann kein Tippfehler und
+keine umbenannte Spalte den Schutz dort aufheben.
+
 Der Data Owner kann diese Stufe erhöhen. Um sie zu senken, braucht man jedoch
 unmaskierten Zugriff auf den gesamten Workspace. Danach hat die Data Stewardin den
 Zugriff auf die Spalte **beschränkt**. Jetzt sehen nur noch Owner und Data Stewards die
 Codes, nicht einmal der Mandanten-Admin. Das ist wichtig: Werden die Funde eines
 Detektors als erledigt markiert, kann die davon abgeleitete Stufe wegfallen. Die
-Einstellung eines Data Stewards bleibt bestehen. Wie die Stufen funktionieren, erklärt
+Einstellung eines Data Stewards bleibt bestehen. Wie Sie Stufen und Spalten festlegen, erklärt
 die [Anleitung für eigene Detektoren (auf
 Englisch)](https://docs.classifyre.com/detectors/custom-detectors/).
 
@@ -175,6 +189,23 @@ in `ContactEmail`, `ContactPhone` und `ContactMobile`. **Wer nur Kontakte schüt
 Auch die Erkennung muss ein Mensch prüfen. Unsere hat Nachnamen übersehen und einige
 Bankleitzahlen aus den USA für australische Steuernummern gehalten. Deshalb hat die Data
 Stewardin Bankdaten und Nachnamen selbst eingestuft.
+
+## Sehen, wie Ihre Salesforce-Objekte zusammenhängen
+
+Bevor Sie Daten verknüpfen, müssen Sie wissen, wie die Objekte zusammenhängen.
+Salesforce speichert das in Nachschlagefeldern. Classifyre liest sie beim Scan, und das
+**Visuelle Schema** zeichnet jede Verknüpfung an dem Feld ein, das sie herstellt.
+Zwischen unseren fünf Objekten gibt es acht Verknüpfungen. Drei davon, zum Beispiel
+`ConvertedAccountId`, verbinden einen konvertierten Lead mit Account, Kontakt und
+Opportunity:
+
+![Die Salesforce-Objekte Lead, Case, Opportunity, Contact und Account, verbunden über Felder wie AccountId und ContactId](/blog/assets/images/salesforce-object-relationships.webp)
+
+Wählen Sie die benötigten Spalten aus, und das passende SQL entsteht automatisch. Ein
+Maskensymbol kennzeichnet maskierte Spalten. Verborgene Spalten werden **gezählt, aber
+nie genannt**. Hinter *+1 hidden by governance* bei Account steckt der Code für
+Bankwechsel. Wie Sie andere Quellen verknüpfen und das Diagramm exportieren, steht in der
+[Anleitung zum Visuellen Schema (auf Englisch)](https://docs.classifyre.com/visual-schema/).
 
 ## Die Daten bleiben nutzbar
 
@@ -195,6 +226,39 @@ Sucht die Analystin nach einer E-Mail-Adresse, die sie schon kennt, findet sie n
 Der Filter sieht nur maskierte Werte und wird nie an Salesforce gesendet. Ein Hash
 verbirgt die Adresse, Tabellen lassen sich damit aber weiterhin verknüpfen. Das ist
 Pseudonymisierung, **keine Anonymisierung**.
+
+### Daten aus einer gesperrten Tabelle anfragen
+
+Der Vertriebler für die Region West hat keinen Zugriff auf Support-Fälle. Vor einem
+Gespräch über eine Verlängerung wüsste er aber gern, welche Kunden dringende Fälle haben.
+Eine Kopie der Falltabelle enthielte auch alles, was jemand in die Fälle hineinkopiert
+hat.
+
+Stattdessen fragt er einen **Datensatz** an. Er sieht, welche Spalten die Falltabelle
+hat, aber keine einzige Zeile. Er wählt vier Spalten aus, verknüpft sie mit seinen
+Accounts in der Region West und schickt die Anfrage an das Team der Analystin:
+
+![Visuelles Schema mit der gesperrten Falltabelle, die über AccountId mit Accounts verknüpft ist, dem erzeugten SQL und einer Schaltfläche zum Anfragen des Datensatzes](/blog/assets/images/salesforce-dataset-request-locked-table.webp)
+
+Eine der vier Spalten ist der Falltext. Darin hatte der Scan AWS-Schlüssel gefunden.
+Classifyre stuft die Spalte deshalb als *Geheim* ein, und **der Datensatz verbirgt
+sie**. Ein Datensatz kann strenger sein als die Tabellen, die er liest, aber nie mehr
+zeigen. Vor der Veröffentlichung sieht die Analystin, welche Stufe jede Spalte übernimmt
+und dass der Owner beider Tabellen informiert wird:
+
+![Veröffentlichung des Datensatzes: Die Spalte Description ist als Secret eingestuft und wird verborgen, und der Owner beider Tabellen wird informiert](/blog/assets/images/salesforce-dataset-hides-secret-column.webp)
+
+Der Vertriebler erhält **51 Fälle aus der Region West** mit Nummer, Status, Priorität,
+Kunde und Region. **Die Falltabelle kann er weiterhin nicht öffnen.** Der Datensatz ist
+eine gespeicherte Abfrage und keine Kopie. Jeder Zugriff liefert daher den aktuellen
+Stand. Gelesen wird mit den Rechten des Teams, das ihn veröffentlicht hat, nicht mit
+denen des Vertrieblers. Wählen Sie dieses Team sorgfältig aus, und prüfen Sie, welche
+Zeilen der Datensatz liefert. Hier beschränkt ein Filter in der Anfrage die Zeilen auf
+die Region West. Alle Schritte
+erklärt die [Anleitung für Datenanfragen (auf
+Englisch)](https://docs.classifyre.com/data-requests/).
+
+### Dieselben Regeln in anderen Tools
 
 Dieselben Regeln gelten für die SQL-Verbindung, die BI-Tools nutzen, und für einen
 KI-Agenten mit dem Zugriff dieser Person. **Jeder Lesezugriff auf eine Tabelle per SQL

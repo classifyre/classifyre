@@ -76,35 +76,129 @@ infrastructure rather than detector findings.
 
 ## Column sensitivity
 
-When a **regex**, **GLiNER2** or **code** detector finds something in a table, the
-finding names the column. Give the detector a **column sensitivity** and that
-column gets it too, so values only your company knows about can be protected like
-personal data:
+A detector can do more than report a finding. Give it a **column sensitivity**,
+and when it finds something in a table, it also protects the table's columns, for
+everyone who does not read the table in clear (see
+[Masked and hidden columns](/data-query/#masked-and-hidden-columns)).
 
-| Level | What it does to the column by default |
+Built-in personal data and secrets detectors do this by themselves. With your own
+detectors you decide, so values and topics only your company knows about are
+protected like personal data.
+
+### Set it up
+
+1. Open the detector under *Detectors*, or create one, and find **Column
+   sensitivity**.
+2. Choose a level. The label next to it says what happens to the columns.
+3. If the detector can judge a whole table, you can name some columns under
+   **Only these columns**. Leave it empty to protect all of them.
+4. Save. This applies within about half a minute, to the findings there already
+   are. A new scan is only needed for findings the detector has not made yet.
+5. Check it on the table's **Governance** tab, under *Columns*: it shows each
+   column's level and what readers get.
+
+### Choose a level
+
+| Level | What it does to a column by default |
 | --- | --- |
 | **No level** (the default) | Nothing: the detector only reports findings |
 | **Confidential** | Labels it. It is **not** masked; a steward sets the mask |
-| **Personal data**, **Sensitive** | Masks it (`****`) |
+| **Personal data**, **Sensitive** | Masks it (`****`; numbers and dates become empty) |
 | **Secret** | Hides it |
 
-This affects people who do not read the table in clear: see
-[Masked and hidden columns](/data-query/#masked-and-hidden-columns). When several
-detectors find something in one column, the strictest level wins, and a steward's
-own setting on the column wins over all of them. A change applies within about half
-a minute, to the findings there already are: no new scan is needed, except for
-findings from before this setting existed, which name no column.
+When several detectors protect one column, the strictest level wins. A steward's
+own setting on a column wins over all of them.
 
-- Anyone who can change detectors may set or raise the level. **Lowering or
-  clearing it, or deleting the detector,** shows what it masks, so that needs
-  *Data reader, unmasked* on the whole workspace.
-- Pausing a detector keeps its findings, and so the level. Removing it from a
-  source, or changing it so that it no longer matches, resolves its findings at
-  the next full scan. The column then loses the level. For a column that must stay
-  masked whatever is found, have a steward set its access.
-- A code detector must give `location={"column_name": ...}` for its finding to
-  name a column. Answers about a whole text (classifications, AI and decision
-  detectors) and **Tag** name no column, so they have no such setting.
+### Which columns it protects
+
+**A finding that names its column protects that column. A finding about the whole
+table protects every column, or only the ones you list.**
+
+| Detector | What it protects |
+| --- | --- |
+| [Regex](/detectors/custom-detectors/regex/) | The column of each match |
+| [GLiNER2](/detectors/custom-detectors/gliner2/) that finds entities | The column of each entity. Its categories protect nothing |
+| GLiNER2 with categories only | The whole table, or the columns you list |
+| [AI](/detectors/custom-detectors/llm/), [Decision](/detectors/custom-detectors/decision/), [Text classification](/detectors/custom-detectors/text-classification/) | The whole table, or the columns you list |
+| [Tag](/detectors/custom-detectors/tag/) | The whole table the notebook tags, or the columns you list |
+| [Code](/detectors/custom-detectors/code/) | The column a finding names in `Location(column_name=...)`. Without one, the whole table, or the columns you list |
+| Built-in personal data and secrets | The column of each finding, at a fixed level. There is nothing to set |
+
+Image classification and object detection look at pictures, which have no columns,
+so they have no such setting. The other built-in detectors (malware, code security
+and broken links) do not say what a column holds.
+
+A regex match or a GLiNER2 entity outside every value, such as one in a column's
+*name*, protects no column in a database table.
+
+### Only some columns
+
+An AI detector that recognises HR records protects the whole table. If only
+`salary` and `notes` need it, put `salary, notes` under **Only these columns**.
+
+- Upper and lower case do not matter, and the same list is used for every table.
+- **A table with none of the listed columns is protected in full**, so a typo or a
+  renamed column cannot quietly turn the protection off. If a table has at least
+  one of them, only the ones it has are protected. Check the list when columns
+  are renamed.
+- The list is only for findings about the whole table. A finding that names its
+  column always protects that one, listed or not. Regex, and GLiNER2 with
+  entities, have no list.
+- If you create a GLiNER2 detector with categories only, add its list on the
+  detector's page afterwards. If its level is already set, that takes *Data
+  reader, unmasked* (below).
+
+Over the API and MCP, the settings are `columnClassification` (`confidential`,
+`personal`, `sensitive`, `secret` or `null`) and `classifiedColumns` (an empty list
+means every column). They are fields of the detector, not of its pipeline schema:
+
+```json
+{
+  "name": "HR records",
+  "aiProviderConfigId": "3f1c2b6e-1d4a-4c7e-9c2a-7b6d5e4f3a21",
+  "pipelineSchema": {
+    "type": "LLM",
+    "system_prompt": "Does this table hold records about employees? If not, return no label.",
+    "labels": [{ "name": "hr_record" }]
+  },
+  "columnClassification": "sensitive",
+  "classifiedColumns": ["salary", "notes"]
+}
+```
+
+### Before you turn it on
+
+- **Any open finding counts, whatever its label or severity.** A classifier that
+  labels everything (*positive* or *negative*) would protect every table it reads.
+  Report only what needs protecting: let an AI detector return no label, set a
+  decision answer to *No finding*, or raise the confidence threshold.
+- **Check its findings first,** and limit it to the right tables with a
+  [`scope`](#where-a-detector-runs-scope). Mark wrong findings as false positives:
+  only open findings protect columns.
+- **On a whole table, *Secret* hides every column** that a steward has not set
+  otherwise. If nothing is left, people who read it masked cannot query the table.
+  *Sensitive* keeps the columns and masks their values.
+- **If a scan recorded no columns for a table,** there is nothing to mask. A
+  *Personal data*, *Sensitive* or *Secret* finding about the whole table then
+  closes it to people who read it masked, and the table list says why.
+
+### Who may change it
+
+Anyone who can change detectors may set or raise a level, choose the columns
+together with the first level, and empty the list. These changes can show data, so
+they need *Data reader, unmasked* on the whole workspace:
+
+- lowering or clearing the level, or deleting the detector;
+- **any other change to the list, once a level is set.** Even adding a column can
+  show others: a table with none of the old names was protected in full;
+- changing a detector that judges whole tables into one that finds its own
+  columns, such as a regex, or adding entities to GLiNER2 with categories only.
+
+Pausing a detector keeps its findings, and so the protection. Removing it from a
+source, or changing it so that it no longer matches, can resolve its findings at a
+later scan. Resolving a finding by hand, or marking it a false positive, does too. The columns
+then lose the level. For a column that must stay masked whatever is found, have a
+steward set its access.
 
 <Separator className="my-8" />
 

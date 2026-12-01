@@ -40,9 +40,20 @@ function service(input: {
   declared?: { id: string; metadata: unknown }[];
   /** The columns a-1's findings name; null: a finding naming none. */
   findingColumns?: (string | null)[];
+  /** What an AI detector with a level says about the whole of a-1. */
+  wholeTable?: { level: string; columns?: string[]; type?: string };
   /** The table, when not the file table. */
   table?: unknown;
 }) {
+  const about = input.wholeTable && {
+    asset_id: 'a-1',
+    column: null,
+    detector_type: 'CUSTOM',
+    finding_type: 'hr_record',
+    detector_level: input.wholeTable.level,
+    detector_columns: input.wholeTable.columns ?? [],
+    detector_schema: { type: input.wholeTable.type ?? 'LLM', entities: null },
+  };
   const derived = [
     {
       asset_id: 'a-1',
@@ -64,7 +75,9 @@ function service(input: {
       Promise.resolve(
         sql.join('?').includes('ANY(') && input.findingColumns
           ? input.findingColumns.map((column) => ({ asset_id: 'a-1', column }))
-          : derived,
+          : sql.join('?').includes('ANY(')
+            ? [about].filter(Boolean)
+            : [...derived, about].filter(Boolean),
       ),
     ),
     assetColumnAnnotation: {
@@ -723,5 +736,121 @@ describe('QueryCatalogService file tables no mask can cover', () => {
       table: { ...TABLE, location: { kind: 'catalog' } },
     });
     expect((await table(svc)).canQuery).toBe(true);
+  });
+});
+
+describe('QueryCatalogService findings about a whole table (GOV §5.1)', () => {
+  const masked = (t: Awaited<ReturnType<typeof table>>) =>
+    (t.masks ?? []).map((m) => `${m.column}:${m.action}`).sort();
+
+  it('protects every column, a stricter level on one still winning', async () => {
+    const { svc } = service({ wholeTable: { level: 'personal' } });
+    const t = await table(svc);
+    expect(masked(t)).toEqual([
+      'api_key:hide',
+      'country:mask',
+      'email:mask',
+      'id:mask',
+    ]);
+    expect(t.canQuery).toBe(true);
+  });
+
+  it('protects only the columns the detector lists', async () => {
+    const { svc } = service({
+      wholeTable: { level: 'sensitive', columns: ['COUNTRY'] },
+    });
+    expect(masked(await table(svc))).toEqual([
+      'api_key:hide',
+      'country:mask',
+      'email:mask',
+    ]);
+  });
+
+  it('protects every column where the table has none of those', async () => {
+    const { svc } = service({
+      wholeTable: { level: 'sensitive', columns: ['salary'] },
+    });
+    expect(masked(await table(svc))).toHaveLength(4);
+  });
+
+  it("leaves a steward's own setting on a column alone", async () => {
+    const { svc } = service({
+      wholeTable: { level: 'sensitive' },
+      notes: [
+        {
+          assetId: 'a-1',
+          columnName: 'id',
+          access: 'clear',
+          maskKind: null,
+          classification: null,
+        },
+      ],
+    });
+    expect(masked(await table(svc))).not.toContain('id:mask');
+  });
+
+  it('only labels with confidential', async () => {
+    const { svc } = service({ wholeTable: { level: 'confidential' } });
+    expect(masked(await table(svc))).toEqual(['api_key:hide', 'email:mask']);
+  });
+
+  it.each(['file', 'catalog'])(
+    'closes a %s table whose columns no scan recorded: no mask can cover it',
+    async (kind) => {
+      const bare = { ...TABLE, columns: [], location: { kind } };
+      const closed = service({
+        wholeTable: { level: 'sensitive' },
+        table: bare,
+      });
+      const t = await table(closed.svc);
+      expect(t.canQuery).toBe(false);
+      expect(t.reason).toContain('cannot be matched to a column');
+      const clear = service({
+        wholeTable: { level: 'sensitive' },
+        table: bare,
+        capabilities: ['data.query', 'data.unmask'],
+      });
+      expect((await table(clear.svc)).canQuery).toBe(true);
+    },
+  );
+
+  it('covers columns a new scan adds as soon as the table list has them', async () => {
+    const { svc } = service({ wholeTable: { level: 'sensitive' } });
+    await table(svc);
+    const before = await svc.tables();
+    jest.spyOn(svc, 'tables').mockResolvedValue({
+      ...before,
+      at: before.at + 1,
+      tables: [
+        {
+          ...TABLE,
+          columns: [...TABLE.columns, { name: 'salary', type: 'INT' }],
+        } as never,
+      ],
+    });
+    expect(masked(await table(svc))).toContain('salary:mask');
+  });
+
+  it('recomputes unmatchedSensitive as soon as the table list refreshes', async () => {
+    const { svc } = service({ wholeTable: { level: 'sensitive' } });
+    // Initially the table has columns, so masks cover it and it is open.
+    expect((await table(svc)).canQuery).toBe(true);
+    const first = await svc.tables();
+    // A refreshed table list with no recorded columns must close it immediately.
+    jest.spyOn(svc, 'tables').mockResolvedValue({
+      ...first,
+      at: first.at + 1,
+      tables: [{ ...TABLE, columns: [] } as never],
+    });
+    expect((await table(svc)).canQuery).toBe(false);
+    // And once a later scan records columns again, it opens with masks.
+    jest.spyOn(svc, 'tables').mockResolvedValue({
+      ...first,
+      at: first.at + 2,
+      tables: [TABLE as never],
+    });
+    const reopened = await table(svc);
+    expect(reopened.canQuery).toBe(true);
+    expect(masked(reopened)).toHaveLength(4);
   });
 });

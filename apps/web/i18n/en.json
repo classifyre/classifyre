@@ -1968,6 +1968,10 @@
     "columnSensitivity": {
       "title": "Column sensitivity",
       "description": "When this detector finds something in a table column, the column gets this level. Personal and sensitive columns are masked, and secret ones hidden, for everyone who does not read the table in clear. A steward's own setting on a column wins. Lowering the level later needs Data reader, unmasked, on the workspace.",
+      "tableDescription": "When this detector reports something about a table, its columns get this level. A finding that names its column gives it to that column only. Personal and sensitive columns are masked, and secret ones hidden, for everyone who does not read the table in clear. A steward's own setting on a column wins. Lowering the level later needs Data reader, unmasked, on the workspace.",
+      "columns": "Only these columns (optional)",
+      "columnsPlaceholder": "All columns",
+      "columnsHint": "For findings about the whole table. Separate names with commas. A table with none of these columns is protected in full. Changing the list later needs Data reader, unmasked; clearing it does not.",
       "none": "No level (findings only)",
       "confidentialHint": "Confidential is a label only: it does not mask the column. A steward sets the mask on the column."
     },
@@ -8692,7 +8696,7 @@
       "noAudienceGroups": "You are not a member of any group in this tenant.",
       "submit": "Create draft",
       "created": "Data request draft created.",
-      "preloadedFromSchema": "{{tables}} tables, {{joins}} joins preloaded from Visual Schema"
+      "preloadedFromSchema": "From Visual Schema: {{tables}} table(s), {{joins}} join(s)"
     },
     "rail": {
       "title": "Catalog",
@@ -8933,7 +8937,7 @@
       "manual": "Manual"
     },
     "toast": {
-      "linksFound": "Added {{count}} links.",
+      "linksFound": "Links added: {{count}}.",
       "noLinksFound": "No new links found for placed tables.",
       "sourceAlreadyPlaced": "All eligible tables from this source are already on the canvas.",
       "maxTablesReached": "Canvas limit of {{max}} tables reached.",

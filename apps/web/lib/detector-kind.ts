@@ -1,8 +1,15 @@
 import {
+  canClassifyColumns,
+  judgesWholeTable,
+  normalizedPipelineType,
+} from "@workspace/schemas/detector-classification";
+import {
   CODE_DETECTOR_PIPELINE_TYPE,
   DECISION_PIPELINE_TYPE,
   TAG_PIPELINE_TYPE,
 } from "./custom-detector-badge";
+
+export { canClassifyColumns, judgesWholeTable };
 
 /**
  * Single source of truth for "which editor / treatment does this detector
@@ -29,15 +36,6 @@ export type DetectorKind =
   | "transformer"
   | "legacy";
 
-type SchemaLike = { type?: unknown } | null | undefined;
-
-function normalizedType(
-  pipelineSchema?: Record<string, unknown> | SchemaLike,
-): string | undefined {
-  const raw = (pipelineSchema as SchemaLike)?.type;
-  return typeof raw === "string" ? raw.toUpperCase() : undefined;
-}
-
 export function isTransformerPipelineType(type?: string | null): boolean {
   const normalized = type?.toUpperCase();
   return (
@@ -46,19 +44,11 @@ export function isTransformerPipelineType(type?: string | null): boolean {
   );
 }
 
-/**
- * Detectors whose findings name the table column their value is in, so they
- * can classify it (the API's `COLUMN_DETECTOR_TYPES`).
- */
-export function findsColumns(kind: DetectorKind): boolean {
-  return kind === "regex" || kind === "gliner2" || kind === "code";
-}
-
 export function resolveDetectorKind(
   pipelineSchema?: Record<string, unknown> | null,
   _method?: string | null,
 ): DetectorKind {
-  const type = normalizedType(pipelineSchema);
+  const type = normalizedPipelineType(pipelineSchema);
   if (!type) {
     // A non-empty schema without a recognised discriminator keeps the
     // historical fallthrough to the GLiNER2 editor; only a missing or empty

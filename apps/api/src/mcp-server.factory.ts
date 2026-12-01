@@ -237,6 +237,12 @@ function capValue(
  * create tool's description so an agent sees it at the moment of choosing an
  * engine, not only when it happens to read a docs resource.
  */
+const COLUMN_CLASSIFICATION_HELP =
+  'What table columns hold when this detector finds something (not IMAGE_CLASSIFICATION or OBJECT_DETECTION). A regex match, GLiNER2 entity or code finding that names its column protects that column; an answer about the whole table (LLM, DECISION, TEXT_CLASSIFICATION, TAG, GLINER2 without entities, a code finding without a column) protects every column, or only classifiedColumns. personal and sensitive mask, secret hides, confidential only labels. Any open finding counts, so report only what needs protecting. Omit to leave unchanged; null clears it. Lowering or clearing it, or deleting a detector that has one, needs data.unmask on the workspace.';
+
+const CLASSIFIED_COLUMNS_HELP =
+  'Columns to protect when a finding is about the whole table. Empty: every column, as in a table with none of these. Not for REGEX, or GLINER2 with entities: they protect the column of each match. Omit to leave unchanged. With a level set, changing it, except to an empty list, needs data.unmask on the workspace.';
+
 const CODE_DETECTOR_GUIDANCE =
   'CODE_DETECTOR is a code detector: a Python notebook defining detect(asset, ctx) that yields Finding(label, value, severity=, location={row, column_name, line, ...}, fields={...}, identity=, normalized_value=). ' +
   "Choose it when the rule is a CHECK no pattern or model expresses: totals that must add up (asset.rows()), a value compared with metadata or a threshold (asset.metadata), list screening against an uploaded file (ctx.file), co-occurrence of other detectors' findings (needs_findings: true, asset.findings), checksummed identifiers, or scoring with your own model. " +
@@ -2618,9 +2624,12 @@ export class McpServerFactoryService {
             .enum(DETECTOR_LEVELS)
             .nullable()
             .optional()
-            .describe(
-              'What a table column holds when this detector finds something in it (REGEX, GLINER2 and CODE_DETECTOR only). personal and sensitive mask the column, secret hides it, confidential only labels it. Omit to leave unchanged; null clears it. Lowering or clearing it, or deleting a detector that has one, needs data.unmask on the workspace.',
-            ),
+            .describe(COLUMN_CLASSIFICATION_HELP),
+          classifiedColumns: z
+            .array(z.string().max(255))
+            .max(200)
+            .optional()
+            .describe(CLASSIFIED_COLUMNS_HELP),
           isActive: z.boolean().optional(),
         },
         annotations: {
@@ -2664,9 +2673,12 @@ export class McpServerFactoryService {
             .enum(DETECTOR_LEVELS)
             .nullable()
             .optional()
-            .describe(
-              'What a table column holds when this detector finds something in it (REGEX, GLINER2 and CODE_DETECTOR only). personal and sensitive mask the column, secret hides it, confidential only labels it. Omit to leave unchanged; null clears it. Lowering or clearing it, or deleting a detector that has one, needs data.unmask on the workspace.',
-            ),
+            .describe(COLUMN_CLASSIFICATION_HELP),
+          classifiedColumns: z
+            .array(z.string().max(255))
+            .max(200)
+            .optional()
+            .describe(CLASSIFIED_COLUMNS_HELP),
           isActive: z.boolean().optional(),
         },
         annotations: {

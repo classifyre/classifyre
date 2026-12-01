@@ -1,4 +1,10 @@
+import {
+  canClassifyColumns,
+  judgesWholeTable,
+} from '@workspace/schemas/detector-classification';
 import { parseActorRef } from '../identity/actor-ref';
+
+export { canClassifyColumns, judgesWholeTable };
 
 /**
  * The rules of governed data assets (docs/prd/GOV-governed-data-assets.md
@@ -285,6 +291,41 @@ export function deriveClassification(
     if (rank(label) > rank(best)) best = label;
   }
   return best;
+}
+
+/** A finding, or a group of them, with the custom detector that made it. */
+export interface DetectedColumn {
+  /** The column it names, if any. */
+  column: string | null;
+  detectorLevel: string | null | undefined;
+  /** The columns the detector lists, for a finding that names none. */
+  detectorColumns: readonly string[] | null | undefined;
+  detectorSchema: { type?: unknown; entities?: unknown } | null | undefined;
+}
+
+/**
+ * The columns of a table a finding classifies: the one it names, else, when
+ * a detector with a level judged the whole table, the columns the detector
+ * lists, or every column. Also every column of a table that has none of the
+ * listed ones, so a renamed column or a typo never shows a table it covered.
+ */
+export function protectedColumns(
+  found: DetectedColumn,
+  tableColumns: readonly string[],
+): string[] {
+  if (found.column) return [found.column];
+  if (
+    !isDetectorLevel(found.detectorLevel) ||
+    !found.detectorSchema ||
+    !judgesWholeTable(found.detectorSchema)
+  ) {
+    return [];
+  }
+  const listed = new Set(
+    (found.detectorColumns ?? []).map((name) => name.toLowerCase()),
+  );
+  const chosen = tableColumns.filter((name) => listed.has(name.toLowerCase()));
+  return chosen.length ? chosen : [...tableColumns];
 }
 
 /**

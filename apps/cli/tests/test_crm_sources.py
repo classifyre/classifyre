@@ -149,6 +149,12 @@ def test_salesforce_discovery_lineage_and_urns() -> None:
                     "relationshipName": "Account",
                 },
                 {
+                    "name": "Billing_Account__c",
+                    "type": "reference",
+                    "referenceTo": ["Account"],
+                    "relationshipName": "Billing_Account__r",
+                },
+                {
                     "name": "Account_Name_Formula__c",
                     "type": "string",
                     "calculated": True,
@@ -212,7 +218,16 @@ def test_salesforce_discovery_lineage_and_urns() -> None:
         for e in edges
         if e.relation_class == EdgeClass.REFERENCE and e.relation_type == ReferenceType.FOREIGN_KEY
     ]
-    assert any(e.from_hash == contact.hash and e.to_hash == account.hash for e in fk_edges)
+    # One edge for the pair of objects, naming every field that links them.
+    contact_to_account = [e for e in fk_edges if e.from_hash == contact.hash and e.to_hash == account.hash]
+    assert [e.evidence for e in contact_to_account] == [
+        {
+            "foreign_keys": [
+                {"fromColumn": "AccountId", "toColumn": "Id"},
+                {"fromColumn": "Billing_Account__c", "toColumn": "Id"},
+            ]
+        }
+    ]
 
     # 2) Roll-up summary Opportunity.Amount -> Account.Total_Opp_Amount__c survives as URN!
     flow_edges = [e for e in edges if e.relation_class == EdgeClass.FLOW]
@@ -527,7 +542,13 @@ def test_dynamics365_fetchxml_parser_and_discovery() -> None:
                             "ReferencingAttribute": "primarycontactid",
                             "ReferencedAttribute": "contactid",
                             "SchemaName": "account_primary_contact",
-                        }
+                        },
+                        {
+                            "ReferencedEntity": "contact",
+                            "ReferencingAttribute": "new_billingcontactid",
+                            "ReferencedAttribute": "contactid",
+                            "SchemaName": "new_account_billing_contact",
+                        },
                     ]
                 }
             )
@@ -575,14 +596,31 @@ def test_dynamics365_fetchxml_parser_and_discovery() -> None:
     assert "_primarycontactid_value" in col_names
 
     edges = src.drain_edges()
-    # Lookup to out-of-scope contact survives as dynamics365:// URN
-    assert any(
-        e.relation_class == EdgeClass.REFERENCE
+    # Lookups to the out-of-scope contact survive as one edge to its dynamics365://
+    # URN, with the column names SQL uses.
+    assert [
+        e.evidence
+        for e in edges
+        if e.relation_class == EdgeClass.REFERENCE
         and e.relation_type == ReferenceType.FOREIGN_KEY
         and e.from_hash == account.hash
         and e.to_urn == "dynamics365://contoso.crm.dynamics.com/entity/contact"
-        for e in edges
-    )
+    ] == [
+        {
+            "foreign_keys": [
+                {
+                    "fromColumn": "_primarycontactid_value",
+                    "toColumn": "contactid",
+                    "constraintName": "account_primary_contact",
+                },
+                {
+                    "fromColumn": "_new_billingcontactid_value",
+                    "toColumn": "contactid",
+                    "constraintName": "new_account_billing_contact",
+                },
+            ]
+        }
+    ]
     # Account -> Active Accounts View (FLOW VIEW with direct + indirect fields)
     acc_to_view = [
         e for e in edges if e.relation_class == EdgeClass.FLOW and e.from_hash == account.hash and e.to_hash == view.hash

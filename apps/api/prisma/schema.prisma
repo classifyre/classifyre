@@ -1219,6 +1219,9 @@ model CustomDetector {
   // What its findings say a column holds (GOV §5.1): confidential, personal,
   // sensitive or secret. Null classifies nothing.
   columnClassification String?         @map("column_classification")
+  // The columns that protects when a finding is about the whole table (an AI
+  // detector's answer, a tag). Empty: every column.
+  classifiedColumns   String[]         @default([]) @map("classified_columns")
   // Per-detector autopilot management mode (overrides the instance detector
   // flag unless INHERIT). OBSERVE_ONLY blocks the detector-authoring agent.
   aiMode              AiManagementMode @default(INHERIT) @map("ai_mode")

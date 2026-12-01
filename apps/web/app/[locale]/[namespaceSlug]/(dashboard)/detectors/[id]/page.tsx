@@ -50,7 +50,8 @@ import { CustomDetectorExtractionCoverage } from "@/components/custom-detector-e
 import { VisualScanBadge } from "@/components/detector-type-badge";
 import { isVisualDetector } from "@/lib/custom-detector-badge";
 import {
-  findsColumns,
+  canClassifyColumns,
+  judgesWholeTable,
   isNonTrainableKind,
   resolveDetectorKind,
 } from "@/lib/detector-kind";
@@ -442,16 +443,26 @@ export default function CustomDetectorDetailsPage() {
             </CardContent>
           </Card>
 
-          {canManageDetector && findsColumns(detectorKind) ? (
+          {canManageDetector && canClassifyColumns(detector.pipelineSchema) ? (
             <Card className="border-2 border-border rounded-[6px]">
               <CardContent className="pt-6">
                 <DetectorColumnSensitivity
                   detectorId={detectorId}
-                  value={detector.columnClassification}
+                  value={{
+                    level: detector.columnClassification,
+                    columns: detector.classifiedColumns,
+                  }}
+                  wholeTable={judgesWholeTable(detector.pipelineSchema)}
                   // Not a reload: the editor below may hold unsaved changes.
-                  onSaved={(columnClassification) => {
+                  onSaved={({ level, columns }) => {
                     setDetector((current) =>
-                      current ? { ...current, columnClassification } : current,
+                      current
+                        ? {
+                            ...current,
+                            columnClassification: level,
+                            classifiedColumns: columns,
+                          }
+                        : current,
                     );
                     setLevelChanges((count) => count + 1);
                   }}

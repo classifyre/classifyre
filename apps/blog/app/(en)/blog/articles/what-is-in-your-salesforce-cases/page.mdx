@@ -18,6 +18,8 @@ keywords:
   - secrets in support cases
   - read-only integration user
   - SOSL search for AWS keys
+  - Salesforce object relationships
+  - Salesforce schema diagram
   - CRM data governance
   - Classifyre
 alternates:
@@ -150,12 +152,26 @@ analyst could read all 60 codes. Once the data owner set the level to *Sensitive
 
 ![The same query by the same analyst: readable bank-change codes before the detector was set to Sensitive, and four stars in every row after](/blog/assets/images/salesforce-codes-before-and-after.webp)
 
+Other detectors can set a level too. What they protect depends on what they find:
+
+| Detector | What its level protects |
+| --- | --- |
+| Built-in personal data and secrets | The column of each finding, automatically |
+| Regex, or GLiNER looking for entities | The column of each finding |
+| Your own code | The column it names, or the whole table |
+| AI, decision, text classification, or GLiNER with categories only | The whole table |
+| Tag | The whole table it is on |
+
+Where it says *the whole table*, you can list the columns to protect instead. A table
+with none of them is still protected in full, so a typo or renamed column cannot
+switch that off.
+
 The owner can raise that level, but lowering it needs unmasked access to the whole
 workspace. The data steward then **restricted** the column. Now only the owner and
 stewards can see the codes, and even the tenant admin cannot. This matters because
 resolving a detector's findings can remove the level it set. A steward's setting
 stays. The [custom detector guide](https://docs.classifyre.com/detectors/custom-detectors/)
-explains how levels work.
+explains how to set a level and choose columns.
 
 ## 4. Protect the copies
 
@@ -166,6 +182,22 @@ you miss these copies.**
 Detection also needs checking by a person. Ours missed surnames. It took some bank
 routing numbers for Australian tax numbers, so the steward labelled the bank details
 and surnames herself.
+
+## See how your Salesforce objects connect
+
+Before you join anything, you need to know how the objects are linked. Salesforce
+stores that in its lookup fields. Classifyre reads them during a scan, and **Visual
+Schema** draws each link on the field that makes it. Our five objects have eight links.
+Three of them, such as `ConvertedAccountId`, tie a converted lead to its account,
+contact and opportunity:
+
+![Salesforce lead, case, opportunity, contact and account objects, with links drawn on fields such as AccountId and ContactId](/blog/assets/images/salesforce-object-relationships.webp)
+
+Choose the columns you need, and it writes the SQL. A mask icon marks masked columns.
+Hidden columns are **counted, but never named**. Here, *+1 hidden by governance* on
+Account is the bank-change code. The [Visual Schema
+guide](https://docs.classifyre.com/visual-schema/) also covers joins with other sources
+and exporting the diagram.
 
 ## You can still use the data
 
@@ -186,6 +218,35 @@ If the analyst searches for an email address she already knows, she finds nothin
 filter only sees masked values, and it is never sent to Salesforce. A hash hides the
 address but still lets tables be joined. That is pseudonymisation, **not
 anonymisation**.
+
+### Request data from a table you cannot open
+
+The West salesperson has no access to support cases. Before a renewal call, it would
+help to know which customers have urgent ones. A copy of the case table would also
+include everything people pasted into it.
+
+Instead, he requests a **dataset**. He can see which columns the case table has, but
+none of its rows. He picks four of them, joins them to his West accounts and sends the
+request to the analyst's team:
+
+![Visual Schema with the locked case table joined to accounts on AccountId, the generated SQL and a button to request it as a dataset](/blog/assets/images/salesforce-dataset-request-locked-table.webp)
+
+One of the four columns is the case text. The scan had found AWS keys there, so
+Classifyre labels that column *Secret*, and **the dataset hides it**. A dataset can
+be stricter than the tables it reads, but it can never show more. Before publishing it,
+the analyst sees what each column inherits, and that the owner of both tables will be
+told:
+
+![Publishing the dataset: the Description column inherits Secret and is hidden from readers, and the owner of both tables will be told](/blog/assets/images/salesforce-dataset-hides-secret-column.webp)
+
+The salesperson gets **51 West cases** with their number, status, priority, customer
+and region. **He still cannot open the case table.** The dataset is a saved query, not
+a copy, so each read gets the current data. It reads the tables with the publishing
+team's access, not the salesperson's. Choose that team carefully, and check which rows
+the dataset returns. Here, a filter in the request keeps only West. The [data request
+guide](https://docs.classifyre.com/data-requests/) explains each step.
+
+### Use the same rules in other tools
 
 The same rules apply over the SQL connection that BI tools use, and to an AI agent
 using that person's access. **Every table read with SQL is recorded**, including who

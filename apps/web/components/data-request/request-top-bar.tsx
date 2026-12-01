@@ -266,7 +266,9 @@ export function RequestTopBar({
               | "medium"
               | "low"
           }
-        />
+        >
+          {t(`cases.severityLabels.${request.priority}`)}
+        </SeverityBadge>
       )}
 
       {/* Route & audience chips */}

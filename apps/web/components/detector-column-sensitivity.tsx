@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { api, DetectorColumnClassification } from "@workspace/api-client";
+import { Button } from "@workspace/ui/components/button";
+import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
 import {
   Select,
@@ -27,44 +29,82 @@ const LEVELS = [
   DetectorColumnClassification.Secret,
 ] as const;
 
+/** What a detector protects, and how. */
+export interface ColumnSensitivity {
+  level: DetectorColumnClassification | null;
+  /** For a finding about a whole table; empty: every column. */
+  columns: string[];
+}
+
+export const NO_SENSITIVITY: ColumnSensitivity = { level: null, columns: [] };
+
+const parseColumns = (text: string) =>
+  text
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+
 /**
- * What a column holds when the detector finds something in it
- * (docs/prd/GOV-governed-data-assets.md §5.1), and what that does to the
- * column for people who do not read it in clear.
+ * What a column holds when the detector finds something
+ * (docs/prd/GOV-governed-data-assets.md §5.1), what that does to the column
+ * for people who do not read it in clear, and, for a detector that can judge
+ * a whole table, which of its columns.
  */
 export function DetectorColumnSensitivityField({
   value,
   onChange,
+  wholeTable,
   disabled,
   floor = null,
 }: {
-  value: DetectorColumnClassification | null;
-  onChange: (value: DetectorColumnClassification | null) => void;
+  value: ColumnSensitivity;
+  onChange: (value: ColumnSensitivity) => void;
+  /** It can report something about a whole table, not one column of it. */
+  wholeTable: boolean;
   disabled?: boolean;
   /** The lowest level the viewer may choose; the API refuses a lower one. */
   floor?: DetectorColumnClassification | null;
 }) {
   const { t } = useTranslation();
   const id = useId();
+  const { level, columns } = value;
+  // As typed, so a comma or a space is not taken away while typing.
+  const [text, setText] = useState(columns.join(", "));
+  const columnsKey = columns.join("\n");
+  useEffect(() => {
+    setText((current) =>
+      parseColumns(current).join("\n") === columnsKey
+        ? current
+        : columns.join(", "),
+    );
+    // Sync when columns change externally (e.g. API normalization or reload).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columnsKey]);
   const access = columnAccessFor({
     access: null,
     maskKind: null,
-    classification: value,
+    classification: level,
   });
   return (
     <div className="space-y-2" data-testid="detector-column-sensitivity">
       <Label htmlFor={id}>{t("detectors.columnSensitivity.title")}</Label>
       <p className="text-sm text-muted-foreground">
-        {t("detectors.columnSensitivity.description")}
+        {t(
+          wholeTable
+            ? "detectors.columnSensitivity.tableDescription"
+            : "detectors.columnSensitivity.description",
+        )}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Select
-          value={value ?? NONE}
+          value={level ?? NONE}
           disabled={disabled}
           onValueChange={(next) =>
-            onChange(
-              next === NONE ? null : (next as DetectorColumnClassification),
-            )
+            onChange({
+              columns,
+              level:
+                next === NONE ? null : (next as DetectorColumnClassification),
+            })
           }
         >
           <SelectTrigger id={id} className="w-56">
@@ -74,51 +114,100 @@ export function DetectorColumnSensitivityField({
             <SelectItem value={NONE} disabled={floor !== null}>
               {t("detectors.columnSensitivity.none")}
             </SelectItem>
-            {LEVELS.map((level, rank) => (
+            {LEVELS.map((option, rank) => (
               <SelectItem
-                key={level}
-                value={level}
+                key={option}
+                value={option}
                 disabled={floor !== null && rank < LEVELS.indexOf(floor)}
               >
-                {t(`governance.classification.${level}` as TranslationKey)}
+                {t(`governance.classification.${option}` as TranslationKey)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        {value ? (
+        {level ? (
           <ColumnAccessChip action={access.action} mask={access.mask} />
         ) : null}
       </div>
-      {value === "confidential" ? (
+      {level === "confidential" ? (
         <p className="text-sm text-muted-foreground">
           {t("detectors.columnSensitivity.confidentialHint")}
         </p>
+      ) : null}
+      {level && wholeTable ? (
+        <div className="space-y-2 pt-2">
+          <Label htmlFor={`${id}-columns`}>
+            {t("detectors.columnSensitivity.columns")}
+          </Label>
+          <Input
+            id={`${id}-columns`}
+            className="max-w-xl"
+            value={text}
+            disabled={disabled}
+            placeholder={t("detectors.columnSensitivity.columnsPlaceholder")}
+            aria-describedby={`${id}-columns-hint`}
+            onChange={(event) => {
+              setText(event.target.value);
+              onChange({ level, columns: parseColumns(event.target.value) });
+            }}
+            onBlur={() => setText(columns.join(", "))}
+          />
+          <p
+            id={`${id}-columns-hint`}
+            className="text-sm text-muted-foreground"
+          >
+            {t("detectors.columnSensitivity.columnsHint")}
+          </p>
+        </div>
       ) : null}
     </div>
   );
 }
 
-/** The same for an existing detector: saved on its own, beside its editor. */
+/**
+ * The same for an existing detector, saved on its own, beside its editor: at
+ * once where the level is all there is. With columns, both are saved
+ * together: a first level alone would protect every column, and choosing
+ * some after that takes data.unmask.
+ */
 export function DetectorColumnSensitivity({
   detectorId,
   value,
+  wholeTable,
   onSaved,
 }: {
   detectorId: string;
-  value: DetectorColumnClassification | null;
-  onSaved: (value: DetectorColumnClassification | null) => void;
+  value: ColumnSensitivity;
+  wholeTable: boolean;
+  onSaved: (value: ColumnSensitivity) => void;
 }) {
   const { t } = useTranslation();
+  const [draft, setDraft] = useState(value);
   const [busy, setBusy] = useState(false);
+  const valueKey = `${value.level ?? ""}\0${value.columns.join("\n")}`;
+  useEffect(() => {
+    setDraft(value);
+    // Sync draft only when the server value itself changes, not on new object wrappers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detectorId, valueKey]);
+  const changed =
+    draft.level !== value.level ||
+    draft.columns.join("\n") !== value.columns.join("\n");
   // Lowering a level shows the columns it masks (docs/prd/DQ §5.8).
   const mayLower = useCan("data.unmask");
-  const save = async (next: DetectorColumnClassification | null) => {
+  const save = async (next: ColumnSensitivity) => {
     setBusy(true);
     try {
       const saved = await api.updateCustomDetector(detectorId, {
-        columnClassification: next,
+        columnClassification: next.level,
+        ...(wholeTable ? { classifiedColumns: next.columns } : {}),
       });
-      onSaved(saved.columnClassification);
+      const stored = {
+        level: saved.columnClassification,
+        columns: saved.classifiedColumns,
+      };
+      setDraft(stored);
+      onSaved(stored);
       toast.success(t("detectors.saved"));
     } catch (error) {
       toast.error(
@@ -129,11 +218,19 @@ export function DetectorColumnSensitivity({
     }
   };
   return (
-    <DetectorColumnSensitivityField
-      value={value}
-      disabled={busy}
-      floor={mayLower ? null : value}
-      onChange={(next) => void save(next)}
-    />
+    <div className="space-y-4">
+      <DetectorColumnSensitivityField
+        value={wholeTable ? draft : value}
+        wholeTable={wholeTable}
+        disabled={busy}
+        floor={mayLower ? null : value.level}
+        onChange={wholeTable ? setDraft : (next) => void save(next)}
+      />
+      {wholeTable && changed ? (
+        <Button size="sm" disabled={busy} onClick={() => void save(draft)}>
+          {t("common.save")}
+        </Button>
+      ) : null}
+    </div>
   );
 }

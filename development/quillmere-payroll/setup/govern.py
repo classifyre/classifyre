@@ -78,6 +78,8 @@ COLUMNS: dict[str, dict[str, dict[str, Any]]] = {
 }
 
 VIEWERS = ("/privacy-office", "/revops", "/sales", "/finance")
+# Answers dataset requests: it reads every row, so a dataset it owns does too.
+PUBLISHERS = ("/revops",)
 
 # (group, role, "asset" | "source", SQL name)
 DATA_GRANTS = [
@@ -149,7 +151,8 @@ def grants() -> None:
              g["scopeId"].rpartition("/")[2] if g["scopeType"] in ("source", "asset") else None)
             for g in admin.call("GET", "access/grants")}
     bodies: list[dict[str, Any]] = [
-        {"subjectType": "group", "subjectId": gid[g], "roleKey": "viewer"} for g in VIEWERS]
+        {"subjectType": "group", "subjectId": gid[g], "roleKey": role}
+        for role, members in (("viewer", VIEWERS), ("dataset-publisher", PUBLISHERS)) for g in members]
     for group, role, scope, name in DATA_GRANTS:
         bodies.append({"subjectType": "group", "subjectId": gid[group], "roleKey": role, "scopeType": scope,
                        "resourceId": tables[name]["assetId"] if scope == "asset" else sources[name]})

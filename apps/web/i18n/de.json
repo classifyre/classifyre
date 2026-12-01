@@ -1968,6 +1968,10 @@
     "columnSensitivity": {
       "title": "Sensibilität der Spalte",
       "description": "Findet dieser Detektor etwas in einer Tabellenspalte, erhält die Spalte diese Stufe. Personenbezogene und sensible Spalten werden maskiert, geheime verborgen – für alle, die die Tabelle nicht im Klartext lesen. Die Einstellung eines Stewards an der Spalte hat Vorrang. Um die Stufe später zu senken, brauchen Sie Data reader, unmasked, für den Workspace.",
+      "tableDescription": "Meldet dieser Detektor etwas zu einer Tabelle, erhalten ihre Spalten diese Stufe. Nennt ein Fund seine Spalte, erhält sie nur diese. Personenbezogene und sensible Spalten werden maskiert, geheime verborgen – für alle, die die Tabelle nicht im Klartext lesen. Die Einstellung eines Stewards an der Spalte hat Vorrang. Um die Stufe später zu senken, brauchen Sie Data reader, unmasked, für den Workspace.",
+      "columns": "Nur diese Spalten (optional)",
+      "columnsPlaceholder": "Alle Spalten",
+      "columnsHint": "Für Funde zur ganzen Tabelle. Trennen Sie Namen mit Kommas. Eine Tabelle ohne diese Spalten wird vollständig geschützt. Um die Liste später zu ändern, brauchen Sie Data reader, unmasked; zum Leeren nicht.",
       "none": "Keine Stufe (nur Funde)",
       "confidentialHint": "Vertraulich ist nur eine Kennzeichnung und maskiert die Spalte nicht. Die Maske legt ein Steward an der Spalte fest."
     },
@@ -8692,7 +8696,7 @@
       "noAudienceGroups": "Sie sind Mitglied keiner Gruppe in diesem Mandanten.",
       "submit": "Entwurf erstellen",
       "created": "Entwurf der Datenanfrage erstellt.",
-      "preloadedFromSchema": "{{tables}} Tabellen, {{joins}} Joins aus dem Visuellen Schema übernommen"
+      "preloadedFromSchema": "Aus dem Visuellen Schema: {{tables}} Tabelle(n), {{joins}} Join(s)"
     },
     "rail": {
       "title": "Katalog",
@@ -8933,7 +8937,7 @@
       "manual": "Manuell"
     },
     "toast": {
-      "linksFound": "{{count}} Verknüpfungen hinzugefügt.",
+      "linksFound": "Hinzugefügte Verknüpfungen: {{count}}.",
       "noLinksFound": "Keine neuen Verknüpfungen für platzierte Tabellen gefunden.",
       "sourceAlreadyPlaced": "Alle zulässigen Tabellen dieser Quelle sind bereits auf dem Canvas.",
       "maxTablesReached": "Canvas-Limit von {{max}} Tabellen erreicht.",

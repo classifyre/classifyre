@@ -8,6 +8,7 @@
     "./source-docs": "./src/source-docs.ts",
     "./source-labels": "./src/source-labels.ts",
     "./detector-docs": "./src/detector-docs.ts",
+    "./detector-classification": "./src/detector-classification.ts",
     "./pipeline-schema-utils": "./src/pipeline-schema-utils.ts",
     "./assistant": "./src/assistant.ts",
     "./case-board": "./src/case-board.ts",

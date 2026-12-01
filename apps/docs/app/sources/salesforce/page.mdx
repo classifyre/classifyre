@@ -198,7 +198,10 @@ in Salesforce.
     </li>
     <li>
       <strong>Lookup and master-detail fields</strong> as{" "}
-      <code>REFERENCE</code> (<code>FOREIGN_KEY</code>) edges. Out-of-scope
+      <code>REFERENCE</code> (<code>FOREIGN_KEY</code>) edges that name every
+      field linking two objects, so{" "}
+      <a href="/visual-schema/">Visual Schema</a> joins them on those fields.
+      Sources scanned before this need a new scan. Out-of-scope
       objects survive as <code>salesforce://</code> URNs.
     </li>
   </ul>

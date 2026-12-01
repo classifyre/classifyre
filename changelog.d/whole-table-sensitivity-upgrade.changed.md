@@ -1,0 +1,1 @@
+Code detector findings that name no column and GLiNER2 detectors with categories only now protect whole tables according to their column sensitivity, so **if one of these already has a level, it can mask or hide more columns after you upgrade**.

@@ -75,6 +75,7 @@ export const docs = {
   aiProviders: "https://docs.classifyre.com/settings/ai-providers/",
   mcpServer: "https://docs.classifyre.com/settings/mcp-server/",
   dataExport: "https://docs.classifyre.com/data-export/",
+  visualSchema: "https://docs.classifyre.com/visual-schema/",
   dataRequests: "https://docs.classifyre.com/data-requests/",
   dataQuery: "https://docs.classifyre.com/data-query/",
   masking: "https://docs.classifyre.com/data-query/#masked-and-hidden-columns",

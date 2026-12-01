@@ -13,6 +13,7 @@ describe('custom detector column classification', () => {
     level: string | null,
     capabilities: string[] = ['detector.manage'],
     wired = true,
+    over: Record<string, unknown> = {},
   ) {
     const row = {
       id: 'd-1',
@@ -21,9 +22,11 @@ describe('custom detector column classification', () => {
       description: null,
       pipelineSchema: regex,
       columnClassification: level,
+      classifiedColumns: [] as string[],
       isActive: true,
       version: 1,
       trainingRuns: [],
+      ...over,
     };
     const prisma = {
       $queryRaw: jest.fn().mockResolvedValue([]),
@@ -65,15 +68,43 @@ describe('custom detector column classification', () => {
     expect(set.columnClassification).toBe('sensitive');
   });
 
-  it('refuses a level on a detector that never names a column', async () => {
+  it.each([
+    ['TAG', { label: 'Hold' }],
+    ['TEXT_CLASSIFICATION', { model: 'acme/classifier' }],
+  ])('%s detectors can have a level and columns too', async (type, schema) => {
+    const { service } = setup(null);
+    const made = await service.create({
+      name: 'Hold',
+      pipelineSchema: { type, ...schema },
+      columnClassification: 'secret',
+      classifiedColumns: [' Notes ', 'notes', 'Salary', ''],
+    });
+    expect(made.columnClassification).toBe('secret');
+    // Trimmed, and once each whatever their case.
+    expect(made.classifiedColumns).toEqual(['Notes', 'Salary']);
+  });
+
+  it('refuses a level on an image detector: pictures have no columns', async () => {
     const { service } = setup(null);
     await expect(
       service.create({
-        name: 'Hold',
-        pipelineSchema: { type: 'TAG', label: 'Hold' },
+        name: 'Passport photos',
+        pipelineSchema: { type: 'IMAGE_CLASSIFICATION' },
         columnClassification: 'secret',
       }),
-    ).rejects.toThrow(/column/i);
+    ).rejects.toThrow(/image/i);
+  });
+
+  it('refuses columns on a detector that finds its own', async () => {
+    const { service } = setup(null);
+    await expect(
+      service.create({
+        name: 'Code',
+        pipelineSchema: regex,
+        columnClassification: 'secret',
+        classifiedColumns: ['notes'],
+      }),
+    ).rejects.toThrow(/regex/i);
   });
 
   it('lets a detector manager raise the level, and edit without touching it', async () => {
@@ -121,5 +152,86 @@ describe('custom detector column classification', () => {
   it('deletes a detector without a level as before', async () => {
     const { service } = setup(null);
     await expect(service.delete('d-1')).resolves.toEqual({ deleted: true });
+  });
+
+  describe('on a detector that judges whole tables', () => {
+    const tag = { type: 'TAG', label: 'Hold' };
+    const on = (
+      classifiedColumns: string[],
+      capabilities = ['detector.manage'],
+      level: string | null = 'sensitive',
+    ) =>
+      setup(level, capabilities, true, {
+        pipelineSchema: tag,
+        classifiedColumns,
+      });
+
+    // Adding a name can show columns too: a table with none of the old
+    // names was protected whole, and with the new one only that column is.
+    it.each([
+      ['narrowing', [], ['notes']],
+      ['removing a column', ['notes', 'salary'], ['notes']],
+      ['adding a column', ['notes'], ['notes', 'salary']],
+    ])('%s needs data.unmask', async (_name, from, to) => {
+      const refused = on(from);
+      await expect(
+        refused.service.update('d-1', { classifiedColumns: to }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(refused.prisma.customDetector.update).not.toHaveBeenCalled();
+      // Nor together with a higher level.
+      await expect(
+        refused.service.update('d-1', {
+          columnClassification: 'secret',
+          classifiedColumns: to,
+        }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+
+      const allowed = on(from, ['detector.manage', 'data.unmask']);
+      const saved = await allowed.service.update('d-1', {
+        classifiedColumns: to,
+      });
+      expect(saved.classifiedColumns).toEqual(to);
+    });
+
+    it('anyone who manages detectors may protect every column again', async () => {
+      const { service } = on(['notes']);
+      const saved = await service.update('d-1', { classifiedColumns: [] });
+      expect(saved.classifiedColumns).toEqual([]);
+    });
+
+    it('anyone may save the same columns, or choose them with a first level', async () => {
+      const same = on(['Notes', 'Salary']);
+      await same.service.update('d-1', {
+        classifiedColumns: ['salary', 'notes'],
+      });
+      const first = on([], ['detector.manage'], null);
+      await first.service.update('d-1', {
+        columnClassification: 'sensitive',
+        classifiedColumns: ['notes'],
+      });
+      expect(first.prisma.customDetector.update).toHaveBeenCalledTimes(1);
+    });
+
+    it('turning it into one that finds its own columns needs data.unmask', async () => {
+      const refused = on([]);
+      await expect(
+        refused.service.update('d-1', { pipelineSchema: regex }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      const gliner = setup('sensitive', ['detector.manage'], true, {
+        pipelineSchema: {
+          type: 'GLINER2',
+          entities: {},
+          classification: { kind: { labels: ['hr', 'other'] } },
+        },
+      });
+      await expect(
+        gliner.service.update('d-1', {
+          pipelineSchema: {
+            type: 'GLINER2',
+            entities: { person: { description: 'A person' } },
+          },
+        }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
   });
 });

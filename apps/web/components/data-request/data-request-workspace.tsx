@@ -18,6 +18,7 @@ import {
   type SharedDatasetDto,
 } from "@/lib/shared-datasets";
 import { useCaseRoomSocket } from "@/components/case-board/hooks/use-board-socket";
+import { useChangedToast } from "@/components/case-board/hooks/use-changed-toast";
 import { CommentComposerPopover } from "@/components/case-board/ui/composer-popover";
 import {
   ShareDatasetSheet,
@@ -128,16 +129,11 @@ function DataRequestWorkspaceLoader({ caseId }: DataRequestWorkspaceProps) {
     void loadAll();
   }, [loadAll]);
 
+  const sayWhoChangedIt = useChangedToast(`dr-changed-${caseId}`);
   useCaseRoomSocket(caseId, store.getState().clientId, {
     onChanged: (event) => {
       void store.getState().reloadFromServer();
-      toast(
-        tRef.current("caseBoard.changedBy", {
-          name: event.actor || tRef.current("caseBoard.someone"),
-          summary: event.summary,
-        }),
-        { id: `dr-changed-${caseId}`, duration: 3000 },
-      );
+      sayWhoChangedIt(event);
     },
     onPresence: (others) => {
       store.getState().setPresence(others);

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { CliRunnerService } from './cli-runner/cli-runner.service';
 import { CustomDetectorsService } from './custom-detectors.service';
+import type { CreateCustomDetectorDto } from './dto/create-custom-detector.dto';
 import { CustomDetectorTestsService } from './custom-detector-tests.service';
 import { SchedulerService } from './scheduler/scheduler.service';
 import { SourceService } from './source.service';
@@ -31,13 +32,7 @@ export type UpdateSourceArgs = {
   scheduleTimezone?: string;
 };
 
-export type CreateCustomDetectorArgs = {
-  key?: string;
-  name: string;
-  description?: string;
-  pipelineSchema: JsonRecord;
-  isActive?: boolean;
-};
+export type CreateCustomDetectorArgs = CreateCustomDetectorDto;
 
 export type TrainCustomDetectorArgs = {
   id: string;

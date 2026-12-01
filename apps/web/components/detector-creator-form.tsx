@@ -4,8 +4,11 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
 import { toast } from "sonner";
-import { api, type DetectorColumnClassification } from "@workspace/api-client";
-import { DetectorColumnSensitivityField } from "@/components/detector-column-sensitivity";
+import { api } from "@workspace/api-client";
+import {
+  DetectorColumnSensitivityField,
+  NO_SENSITIVITY,
+} from "@/components/detector-column-sensitivity";
 import { PipelineDetectorEditor } from "@/components/pipeline-detector-editor";
 import { RegexDetectorEditor } from "@/components/regex-detector-editor";
 import { LLMDetectorEditor } from "@/components/llm-detector-editor";
@@ -21,6 +24,7 @@ import {
   type TransformerPipelineType,
 } from "@/components/transformer-detector-editor";
 import { type DetectorExample } from "@/lib/detector-examples-loader";
+import { canClassifyColumns, judgesWholeTable } from "@/lib/detector-kind";
 import { useTranslation } from "@/hooks/use-translation";
 import {
   DetectorTypeSelector,
@@ -43,15 +47,22 @@ type TransformerDetectorKind =
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
+const CREATOR_KIND_TO_PIPELINE_TYPE: Record<DetectorKind, string> = {
+  gliner2: "GLINER2",
+  regex: "REGEX",
+  llm: "LLM",
+  decision: "DECISION",
+  text_classification: "TEXT_CLASSIFICATION",
+  image_classification: "IMAGE_CLASSIFICATION",
+  object_detection: "OBJECT_DETECTION",
+  tag: "TAG",
+  custom_detector: "CODE_DETECTOR",
+};
+
 function kindToPipelineType(
   kind: TransformerDetectorKind,
 ): TransformerPipelineType {
-  const map: Record<TransformerDetectorKind, TransformerPipelineType> = {
-    text_classification: "TEXT_CLASSIFICATION",
-    image_classification: "IMAGE_CLASSIFICATION",
-    object_detection: "OBJECT_DETECTION",
-  };
-  return map[kind];
+  return CREATOR_KIND_TO_PIPELINE_TYPE[kind] as TransformerPipelineType;
 }
 
 function isTransformerKind(
@@ -78,13 +89,25 @@ export function DetectorCreatorForm({
     null,
   );
   const [isSaving, setIsSaving] = useState(false);
-  const [columnClassification, setColumnClassification] =
-    useState<DetectorColumnClassification | null>(null);
-  // Only detectors whose findings name a column can classify one.
+  const [sensitivity, setSensitivity] = useState(NO_SENSITIVITY);
+  // Shown with the editor, so after the example or template step. Pictures
+  // have no columns to classify.
+  const selectedSchema = selectedKind
+    ? { type: CREATOR_KIND_TO_PIPELINE_TYPE[selectedKind] }
+    : null;
+  const needsExampleStep =
+    selectedKind === "text_classification" ||
+    selectedKind === "custom_detector";
   const classifiesColumns =
-    selectedKind === "regex" ||
-    selectedKind === "gliner2" ||
-    (selectedKind === "custom_detector" && examplePhaseComplete);
+    selectedKind !== null &&
+    canClassifyColumns(selectedSchema) &&
+    (!needsExampleStep || examplePhaseComplete);
+  // A GLiNER detector judges whole tables only when it finds no entities,
+  // which is not known yet: its columns can be chosen once it exists.
+  const wholeTable =
+    selectedKind !== null &&
+    selectedKind !== "gliner2" &&
+    judgesWholeTable(selectedSchema);
   const [codeTemplate, setCodeTemplate] = useState<CodeDetectorTemplate | null>(
     null,
   );
@@ -106,8 +129,11 @@ export function DetectorCreatorForm({
         isActive: payload.isActive ?? true,
         aiProviderConfigId: payload.aiProviderConfigId,
         pipelineSchema: payload.pipelineSchema,
-        ...(classifiesColumns && columnClassification
-          ? { columnClassification }
+        ...(classifiesColumns && sensitivity.level
+          ? {
+              columnClassification: sensitivity.level,
+              classifiedColumns: wholeTable ? sensitivity.columns : [],
+            }
           : {}),
       } as any);
       // A code template ships with its test scenarios; they arrive with the
@@ -135,7 +161,7 @@ export function DetectorCreatorForm({
     setExamplePhaseComplete(false);
     setChosenExample(null);
     setCodeTemplate(null);
-    setColumnClassification(null);
+    setSensitivity(NO_SENSITIVITY);
   };
 
   const handleBack = () => {
@@ -267,8 +293,10 @@ export function DetectorCreatorForm({
 
       {classifiesColumns && (
         <DetectorColumnSensitivityField
-          value={columnClassification}
-          onChange={setColumnClassification}
+          key={selectedKind}
+          value={sensitivity}
+          onChange={setSensitivity}
+          wholeTable={wholeTable}
           disabled={isSaving}
         />
       )}

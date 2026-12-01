@@ -403,7 +403,13 @@
               "name": "columnClassification",
               "type": "unknown",
               "required": false,
-              "description": "What a table column holds when this detector finds something in it (REGEX, GLINER2 and CODE_DETECTOR only). personal and sensitive mask the column, secret hides it, confidential only labels it. Omit to leave unchanged; null clears it. Lowering or clearing it, or deleting a detector that has one, needs data.unmask on the workspace."
+              "description": "What table columns hold when this detector finds something (not IMAGE_CLASSIFICATION or OBJECT_DETECTION). A regex match, GLiNER2 entity or code finding that names its column protects that column; an answer about the whole table (LLM, DECISION, TEXT_CLASSIFICATION, TAG, GLINER2 without entities, a code finding without a column) protects every column, or only classifiedColumns. personal and sensitive mask, secret hides, confidential only labels. Any open finding counts, so report only what needs protecting. Omit to leave unchanged; null clears it. Lowering or clearing it, or deleting a detector that has one, needs data.unmask on the workspace."
+            },
+            {
+              "name": "classifiedColumns",
+              "type": "string[]",
+              "required": false,
+              "description": "Columns to protect when a finding is about the whole table. Empty: every column, as in a table with none of these. Not for REGEX, or GLINER2 with entities: they protect the column of each match. Omit to leave unchanged. With a level set, changing it, except to an empty list, needs data.unmask on the workspace."
             },
             {
               "name": "isActive",
@@ -458,7 +464,13 @@
               "name": "columnClassification",
               "type": "unknown",
               "required": false,
-              "description": "What a table column holds when this detector finds something in it (REGEX, GLINER2 and CODE_DETECTOR only). personal and sensitive mask the column, secret hides it, confidential only labels it. Omit to leave unchanged; null clears it. Lowering or clearing it, or deleting a detector that has one, needs data.unmask on the workspace."
+              "description": "What table columns hold when this detector finds something (not IMAGE_CLASSIFICATION or OBJECT_DETECTION). A regex match, GLiNER2 entity or code finding that names its column protects that column; an answer about the whole table (LLM, DECISION, TEXT_CLASSIFICATION, TAG, GLINER2 without entities, a code finding without a column) protects every column, or only classifiedColumns. personal and sensitive mask, secret hides, confidential only labels. Any open finding counts, so report only what needs protecting. Omit to leave unchanged; null clears it. Lowering or clearing it, or deleting a detector that has one, needs data.unmask on the workspace."
+            },
+            {
+              "name": "classifiedColumns",
+              "type": "string[]",
+              "required": false,
+              "description": "Columns to protect when a finding is about the whole table. Empty: every column, as in a table with none of these. Not for REGEX, or GLINER2 with entities: they protect the column of each match. Omit to leave unchanged. With a level set, changing it, except to an empty list, needs data.unmask on the workspace."
             },
             {
               "name": "isActive",

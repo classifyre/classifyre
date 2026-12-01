@@ -78,6 +78,13 @@ export class CustomDetectorResponseDto {
   })
   columnClassification: DetectorLevel | null;
 
+  @ApiProperty({
+    description:
+      'Which columns that protects when a finding is about the whole table; empty: every column.',
+    type: [String],
+  })
+  classifiedColumns: string[];
+
   @ApiProperty()
   isActive: boolean;
 

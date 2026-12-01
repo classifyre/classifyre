@@ -235,6 +235,9 @@ text, a label and the exact value to find in it.
   `{"metadata": {"object_name": "Opportunity"}}` for one Salesforce object, and add
   a `regex` validation rule for what a value must look like. Check its findings
   before you give it a [column sensitivity](/detectors/custom-detectors/#column-sensitivity).
+  With entities, it protects the columns they are in, and its categories protect
+  nothing. With categories only, it protects the whole table, or the columns you
+  list.
 - **Unchanged content is not read again.** A rescan only runs the model on
   content that changed, or after you changed the detector.
 - **Text only.** PDFs, Word files and other documents are converted to text by

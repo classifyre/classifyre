@@ -246,6 +246,15 @@ including the answers that did not become findings.
 
 <Separator className="my-6" />
 
+## Protect a table's columns
+
+Give the detector a [column sensitivity](/detectors/custom-detectors/#column-sensitivity) to mask or hide the columns of the
+tables it reports. An answer is about the whole table, so it protects every
+column, or only those you name under **Only these columns**. Every answer that
+becomes a finding counts, so set the harmless ones to **No finding**.
+
+<Separator className="my-6" />
+
 ## The API key
 
 - The key is **stored encrypted** and is **never returned**. The form only shows

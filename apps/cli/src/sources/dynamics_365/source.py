@@ -36,9 +36,7 @@ from ...graph.edges import (
     FlowType,
     Method,
     Ref,
-    ReferenceType,
     flow,
-    references,
 )
 from ...models.generated_input import Dynamics365Input
 from ...models.generated_single_asset_scan_results import AssetType as OutputAssetType
@@ -505,24 +503,28 @@ class Dynamics365Source(BaseCrmSource):
         if include_rels:
             for entry, raw_attrs, asset_hash in entity_attrs_cache:
                 logical = str(entry.get("LogicalName") or "").strip().lower()
-                rels = self._get_many_to_one_relationships(logical)
-                for rel in rels:
+                lookups: list[tuple[str, dict[str, str] | None]] = []
+                for rel in self._get_many_to_one_relationships(logical):
                     target = str(rel.get("ReferencedEntity") or "").strip().lower()
-                    if not target or target == logical:
+                    referencing = str(rel.get("ReferencingAttribute") or "").strip()
+                    referenced = str(rel.get("ReferencedAttribute") or "").strip()
+                    if not referencing or not referenced:
+                        lookups.append((target, None))
                         continue
-                    self.add_edge(
-                        references(
-                            Ref.asset(asset_hash),
-                            self._ref_for_entity(target, scanned_entities),
-                            type=ReferenceType.FOREIGN_KEY,
-                            method=Method.SYSTEM_CATALOG,
-                            evidence={
-                                "referencing_attribute": rel.get("ReferencingAttribute"),
-                                "referenced_attribute": rel.get("ReferencedAttribute"),
-                                "schema_name": rel.get("SchemaName"),
-                            },
-                        )
-                    )
+                    item = {
+                        # A relationship's own attribute is always a lookup.
+                        "fromColumn": odata_column_name({"LogicalName": referencing, "AttributeType": "Lookup"}),
+                        "toColumn": referenced,
+                    }
+                    if rel.get("SchemaName"):
+                        item["constraintName"] = str(rel["SchemaName"])
+                    lookups.append((target, item))
+                self._emit_lookup_fk_edges(
+                    source_asset_hash=asset_hash,
+                    source_name=logical,
+                    lookups=lookups,
+                    target_ref=lambda target: self._ref_for_entity(target, scanned_entities),
+                )
 
                 # Calculated (SourceType=1) / Rollup (SourceType=2) attributes
                 flows_by_up: dict[str, list[FieldMapping]] = {}

@@ -1319,6 +1319,8 @@ export type CustomDetectorResponseDto = {
   sourcesUsing: Array<{ id: string; name: string }>;
   /** Null classifies nothing. */
   columnClassification: DetectorColumnClassification | null;
+  /** What it protects for a finding about the whole table; empty: all. */
+  classifiedColumns: string[];
   /** Code (CODE_DETECTOR) and decision (DECISION) detectors: names of the write-only secrets. */
   secretKeys?: string[];
   createdAt: string;
@@ -1333,6 +1335,7 @@ export type CreateCustomDetectorDto = {
   isActive?: boolean;
   config: Record<string, unknown>;
   columnClassification?: DetectorColumnClassification | null;
+  classifiedColumns?: string[];
 };
 
 export type UpdateCustomDetectorDto = {
@@ -1343,6 +1346,7 @@ export type UpdateCustomDetectorDto = {
   isActive?: boolean;
   config?: Record<string, unknown>;
   columnClassification?: DetectorColumnClassification | null;
+  classifiedColumns?: string[];
 };
 
 export type TrainCustomDetectorDto = {

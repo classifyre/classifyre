@@ -108,6 +108,12 @@ export interface CustomDetectorResponseDto {
      */
     columnClassification: DetectorColumnClassification | null;
     /**
+     * Which columns that protects when a finding is about the whole table; empty: every column.
+     * @type {Array<string>}
+     * @memberof CustomDetectorResponseDto
+     */
+    classifiedColumns: Array<string>;
+    /**
      * 
      * @type {boolean}
      * @memberof CustomDetectorResponseDto
@@ -195,6 +201,7 @@ export function instanceOfCustomDetectorResponseDto(value: object): value is Cus
     if (!('severity' in value) || value['severity'] === undefined) return false;
     if (!('answerDimension' in value) || value['answerDimension'] === undefined) return false;
     if (!('columnClassification' in value) || value['columnClassification'] === undefined) return false;
+    if (!('classifiedColumns' in value) || value['classifiedColumns'] === undefined) return false;
     if (!('isActive' in value) || value['isActive'] === undefined) return false;
     if (!('version' in value) || value['version'] === undefined) return false;
     if (!('findingsCount' in value) || value['findingsCount'] === undefined) return false;
@@ -228,6 +235,7 @@ export function CustomDetectorResponseDtoFromJSONTyped(json: any, ignoreDiscrimi
         'secretKeys': json['secretKeys'] == null ? undefined : json['secretKeys'],
         'aiProviderConfigId': json['aiProviderConfigId'] == null ? undefined : json['aiProviderConfigId'],
         'columnClassification': DetectorColumnClassificationFromJSON(json['columnClassification']),
+        'classifiedColumns': json['classifiedColumns'],
         'isActive': json['isActive'],
         'version': json['version'],
         'lastTrainedAt': json['lastTrainedAt'] == null ? undefined : (new Date(json['lastTrainedAt'])),
@@ -265,6 +273,7 @@ export function CustomDetectorResponseDtoToJSONTyped(value?: CustomDetectorRespo
         'secretKeys': value['secretKeys'],
         'aiProviderConfigId': value['aiProviderConfigId'],
         'columnClassification': DetectorColumnClassificationToJSON(value['columnClassification']),
+        'classifiedColumns': value['classifiedColumns'],
         'isActive': value['isActive'],
         'version': value['version'],
         'lastTrainedAt': value['lastTrainedAt'] == null ? value['lastTrainedAt'] : value['lastTrainedAt'].toISOString(),

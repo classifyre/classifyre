@@ -365,7 +365,15 @@ export class GovernanceService {
   ): Promise<Map<string, GovernancePrincipalDto>> {
     const refs = [...new Set(rows.map((row) => row.principalRef))];
     const resolved = await this.directory.resolve(refs);
-    const members: OrgMember[] = await this.tenantMembers().catch(() => []);
+    // Names for everyone; addresses only for people with a role here. Visitors
+    // of a public workspace, and members without a grant on it, hold no
+    // `activity.view` (docs/prd/IAM §13 step 8h).
+    const mayContact = (
+      await this.policy.check(this.actors.current(), 'activity.view')
+    ).allow;
+    const members: OrgMember[] = mayContact
+      ? await this.tenantMembers().catch(() => [])
+      : [];
     const email = new Map<string, string>();
     for (const member of members) {
       if (member.email) email.set(`user:${member.id}`, member.email);

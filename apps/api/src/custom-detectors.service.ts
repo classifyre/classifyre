@@ -29,7 +29,9 @@ import { ActorContextService } from './identity/actor-context.service';
 import { ACCESS_POLICY, type AccessPolicy } from './identity/access-policy';
 import {
   DETECTOR_LEVELS,
+  canClassifyColumns,
   isDetectorLevel,
+  judgesWholeTable,
 } from './governance/governance-rules';
 import {
   CODE_DETECTOR_PIPELINE_TYPE,
@@ -71,12 +73,23 @@ import {
 
 type JsonRecord = Record<string, unknown>;
 
-/** Detectors whose findings name the table column their value is in. */
-const COLUMN_DETECTOR_TYPES: ReadonlySet<string> = new Set([
-  'REGEX',
-  'GLINER2',
-  CODE_DETECTOR_PIPELINE_TYPE,
-]);
+/** Column names trimmed, without blanks, and once each whatever their case. */
+function columnNames(names: readonly string[]): string[] {
+  const byName = new Map<string, string>();
+  for (const name of names) {
+    const trimmed = name.trim();
+    const key = trimmed.toLowerCase();
+    if (trimmed && !byName.has(key)) byName.set(key, trimmed);
+  }
+  return [...byName.values()];
+}
+
+/** What decides which columns a detector protects, and how. */
+interface DetectorProtection {
+  level: string | null;
+  columns: readonly string[];
+  wholeTable: boolean;
+}
 
 type DetectorUsageStats = {
   sourcesUsingCount: number;
@@ -223,40 +236,59 @@ export class CustomDetectorsService {
   ) {}
 
   /**
-   * A column level is refused on a detector that never says which column it
-   * found something in: it would look like protection and mask nothing.
+   * A level, or a list of columns, is refused where it would look like
+   * protection and do nothing: a level on an image detector, a list on one
+   * whose findings name their own columns.
    */
   private assertLevelFits(
     level: string | null,
+    columns: readonly string[],
     pipelineSchema: Record<string, unknown>,
   ): void {
+    if (columns.length && !judgesWholeTable(pipelineSchema)) {
+      throw new BadRequestException(
+        'Regex matches and GLiNER entities are in a column of their own, which is the one protected, so classifiedColumns does nothing here. Send an empty list.',
+      );
+    }
     if (level === null) return;
     if (!isDetectorLevel(level)) {
       throw new BadRequestException(
         `columnClassification is one of ${DETECTOR_LEVELS.join(', ')}, or null.`,
       );
     }
-    const type = pipelineSchema.type;
-    if (typeof type !== 'string' || !COLUMN_DETECTOR_TYPES.has(type)) {
+    if (!canClassifyColumns(pipelineSchema)) {
       throw new BadRequestException(
-        'Only regex, GLiNER and code detectors find values in single columns, so only they can have a column classification. Clear it first.',
+        'Image detectors look at pictures, which have no columns, so they cannot have a column classification. Clear it first.',
       );
     }
   }
 
   /**
    * Lowering or clearing a detector's column level, or deleting the detector,
-   * shows the columns it masks (DQ §5.8). As everywhere, nobody shows more
+   * shows the columns it masks (DQ §5.8). So does changing which columns it
+   * protects when it judges a whole table, unless to every column: even one
+   * more name can, where a table had none of the others and was protected
+   * whole. Or making it a detector that finds its own. As everywhere, nobody shows more
    * than they may read: it takes `data.unmask` on the whole workspace, since
    * the detector may run on any source. Unknown callers are refused.
    */
   private async assertMayLoosen(
-    from: string | null,
-    to: string | null,
+    from: DetectorProtection,
+    to: DetectorProtection,
   ): Promise<void> {
     const rank = (level: string | null) =>
       (DETECTOR_LEVELS as readonly string[]).indexOf(level ?? '');
-    if (rank(to) >= rank(from)) return;
+    const listed = (names: readonly string[]) =>
+      names
+        .map((name) => name.toLowerCase())
+        .sort()
+        .join('\n');
+    const looserTable =
+      from.level !== null &&
+      from.wholeTable &&
+      (!to.wholeTable ||
+        (to.columns.length > 0 && listed(to.columns) !== listed(from.columns)));
+    if (rank(to.level) >= rank(from.level) && !looserTable) return;
     const held =
       this.policy && this.actors
         ? await this.policy.capabilities(this.actors.current())
@@ -268,7 +300,7 @@ export class CustomDetectorsService {
       code: 'UNMASK_REQUIRED',
       capability: 'data.unmask',
       message:
-        'This detector masks the columns it finds something in. Lowering or clearing its column classification, or deleting it, needs Data reader, unmasked, on the workspace.',
+        'This detector protects columns. Lowering or clearing its column classification, choosing other columns, or deleting it, needs Data reader, unmasked, on the workspace.',
     });
   }
 
@@ -1227,6 +1259,7 @@ export class CustomDetectorsService {
       columnClassification: isDetectorLevel(detector.columnClassification)
         ? detector.columnClassification
         : null,
+      classifiedColumns: detector.classifiedColumns ?? [],
       isActive: detector.isActive,
       version: detector.version,
       lastTrainedAt: detector.lastTrainedAt,
@@ -1392,7 +1425,12 @@ export class CustomDetectorsService {
     const key = this.normalizeKey(dto.key ?? `cust_${dto.name}`);
     this.validatePipelineSchema(dto.pipelineSchema);
     const columnClassification = dto.columnClassification ?? null;
-    this.assertLevelFits(columnClassification, dto.pipelineSchema);
+    const classifiedColumns = columnNames(dto.classifiedColumns ?? []);
+    this.assertLevelFits(
+      columnClassification,
+      classifiedColumns,
+      dto.pipelineSchema,
+    );
     const aiProviderConfigId = await this.resolveAiProviderConfigId(
       dto.pipelineSchema,
       dto.aiProviderConfigId,
@@ -1412,6 +1450,7 @@ export class CustomDetectorsService {
           pipelineSchema: pipelineSchema as Prisma.InputJsonValue,
           aiProviderConfigId,
           columnClassification,
+          classifiedColumns,
           isActive: dto.isActive ?? true,
         } as any,
         include: {
@@ -1464,10 +1503,22 @@ export class CustomDetectorsService {
       dto.columnClassification !== undefined
         ? dto.columnClassification
         : (existing.columnClassification ?? null);
-    this.assertLevelFits(nextLevel, nextPipelineSchema);
+    const currentColumns = existing.classifiedColumns ?? [];
+    const nextColumns = dto.classifiedColumns
+      ? columnNames(dto.classifiedColumns)
+      : currentColumns;
+    this.assertLevelFits(nextLevel, nextColumns, nextPipelineSchema);
     await this.assertMayLoosen(
-      existing.columnClassification ?? null,
-      nextLevel,
+      {
+        level: existing.columnClassification ?? null,
+        columns: currentColumns,
+        wholeTable: judgesWholeTable(existingSchema ?? {}),
+      },
+      {
+        level: nextLevel,
+        columns: nextColumns,
+        wholeTable: judgesWholeTable(nextPipelineSchema),
+      },
     );
 
     const requestedProviderId =
@@ -1499,6 +1550,7 @@ export class CustomDetectorsService {
           pipelineSchema: nextPipelineSchema as Prisma.InputJsonValue,
           aiProviderConfigId,
           columnClassification: nextLevel,
+          classifiedColumns: nextColumns,
           version: nextVersion,
         } as any,
         include: {
@@ -1533,7 +1585,12 @@ export class CustomDetectorsService {
     if (!existing) {
       throw new NotFoundException(`Custom detector with ID ${id} not found`);
     }
-    await this.assertMayLoosen(existing.columnClassification ?? null, null);
+    // Without its level, nothing is left to compare the columns of.
+    const gone = { columns: [], wholeTable: false };
+    await this.assertMayLoosen(
+      { ...gone, level: existing.columnClassification ?? null },
+      { ...gone, level: null },
+    );
 
     // Remove this detector from every source that references it, in both
     // shapes a source can hold it (ID array and detectors[] key), so a deleted

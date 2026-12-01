@@ -662,6 +662,8 @@ const salesforce: TopicCopy = {
     "Salesforce SQL Abfrage",
     "Salesforce Power BI Zugriff",
     "Salesforce personenbezogene Daten",
+    "Salesforce Objektbeziehungen",
+    "Salesforce Datenmodell anzeigen",
   ],
   h1: "Salesforce-Daten in SQL und BI nutzen, personenbezogene Daten maskiert",
   lede: "Für viele Auswertungen braucht es Salesforce zusammen mit Produkt- und Rechnungsdaten. Ein Export erzeugt eine weitere Kopie aller Namen, Telefonnummern und Supportfälle, für die die Berechtigungen aus Salesforce nicht mehr gelten. Classifyre liest Salesforce-Objekte live, verknüpft sie mit Ihren Datenbanken und Ihrem Lakehouse und wendet Ihre Masken und Zeilenregeln auf jede Abfrage an, die es ausführt.",
@@ -680,9 +682,21 @@ const salesforce: TopicCopy = {
     },
     {
       title: "Schützen, was nur Ihr Unternehmen kennt",
-      body: "Integrierte Detektoren suchen nach gängigen personenbezogenen Daten und Geheimnissen, etwa E-Mail-Adressen oder eingefügten Schlüsseln. Für alles andere ergänzen Sie eigene. Im Demo-Workspace findet ein Muster die Codes, mit denen Kunden das Bankkonto für ihre Lohnzahlungen ändern. Stellen Sie diesen Detektor auf „Sensibel“, werden die Spalten mit solchen Funden ohne neuen Scan maskiert.",
+      body: "Integrierte Detektoren suchen nach gängigen personenbezogenen Daten und Geheimnissen, etwa E-Mail-Adressen oder eingefügten Schlüsseln. Für alles andere ergänzen Sie eigene. Im Demo-Workspace findet ein Muster die Codes, mit denen Kunden das Bankkonto für ihre Lohnzahlungen ändern. Stellen Sie diesen Detektor auf „Sensibel“, werden die Spalten mit solchen Funden ohne neuen Scan maskiert. Auch KI-Detektoren und Tags können eine Stufe erhalten – für die ganze Tabelle oder nur für die Spalten, die Sie auswählen. Die integrierten Detektoren für personenbezogene Daten und Geheimnisse stufen Spalten automatisch ein.",
       href: docs.columnSensitivity,
       linkLabel: "Sensibilität von Spalten",
+    },
+    {
+      title: "Sehen, wie Ihre Salesforce-Objekte zusammenhängen",
+      body: "Das Visuelle Schema zeigt Ihre Salesforce-Objekte und die Nachschlagefelder, die sie verbinden. Im Demo-Workspace sind es fünf Objekte und acht Verknüpfungen. Drei davon verbinden einen konvertierten Lead mit Account, Kontakt und Opportunity. Wählen Sie Spalten aus, und das passende SQL entsteht automatisch. Maskierte Spalten sind markiert. Verborgene werden gezählt, aber nie genannt.",
+      href: docs.visualSchema,
+      linkLabel: "Visuelles Schema",
+    },
+    {
+      title: "Datensatz aus einer gesperrten Tabelle anfragen",
+      body: "Im Demo-Workspace kann ein Vertriebler der Region West die Supportfälle nicht öffnen, sieht aber, welche Spalten es gibt. Er wählt die benötigten Spalten aus, verknüpft sie mit Accounts und schickt die Anfrage an ein Datenteam. Dieses veröffentlicht einen Datensatz mit 51 Fällen aus der Region West. Angefragt war auch der Falltext. Darin hatte Classifyre aber AWS-Schlüssel gefunden, deshalb verbirgt der Datensatz diese Spalte.",
+      href: docs.dataRequests,
+      linkLabel: "Datenanfragen",
     },
     {
       title: "Auch Kopien innerhalb von Salesforce finden",
@@ -701,7 +715,7 @@ const salesforce: TopicCopy = {
     title: "Wer sieht was",
     paragraphs: [
       "Die Analystin aus Revenue Operations sieht alle Regionen. Namen von Kontakten erscheinen als ****, E-Mail-Adressen als Hash, der sich weiterhin mit den Rechnungsdaten verknüpfen lässt, und von Telefonnummern sind nur die letzten vier Ziffern sichtbar. Falltexte sind geschwärzt. Rabattgrenzen und Codes für Kontoänderungen fehlen ganz.",
-      "Der Account Executive muss seine Kunden anrufen können. Deshalb sieht er Kontakte und Verkaufschancen im Klartext, aber nur für die Region West. Die Codes für Kontoänderungen sind „Eingeschränkt“ und bleiben selbst für Personen verborgen, die die Tabelle im Klartext lesen. Auf Fälle, Rechnungen und Nutzungsdaten hat er keinen Zugriff. Owner und Stewards sehen in allen Zeilen die Originalwerte.",
+      "Der Account Executive muss seine Kunden anrufen können. Deshalb sieht er Kontakte und Verkaufschancen im Klartext, aber nur für die Region West. Die Codes für Kontoänderungen sind „Eingeschränkt“ und bleiben selbst für Personen verborgen, die die Tabelle im Klartext lesen. Auf die Tabellen mit Fällen, Rechnungen und Nutzungsdaten hat er keinen Zugriff. Über einen freigegebenen Datensatz, den er angefragt hat, sieht er Nummer, Status und Priorität der Fälle aus der Region West, aber nicht den Falltext. Owner und Stewards sehen in allen Zeilen die Originalwerte.",
       "Jede Spalte hat eine Maske für alle, die sie nicht im Klartext lesen dürfen. Je nach Person unterscheidet sich, welche Tabellen und Zeilen sie erhält und ob sie diese im Klartext liest. Zeilenregeln gelten auch für Admins: Ohne Regel für eine ihrer Gruppen sehen sie keine Zeilen.",
       "Verbinden Sie Classifyre über einen Salesforce-Benutzer, der nur lesen darf. Salesforce wendet dessen Objekt- und Feldrechte und in der Regel auch die Freigaberegeln an. Mehr als dieser Benutzer kann über Classifyre niemand lesen. Wenn es sicher ist, gibt Classifyre Filter an Salesforce weiter, damit weniger Datensätze zurückkommen. Filter auf Spalten, die für die abfragende Person maskiert sind, werden nie weitergegeben.",
     ],
@@ -724,6 +738,18 @@ const salesforce: TopicCopy = {
     {
       q: "Gelten die Berechtigungen aus Salesforce weiterhin?",
       a: "Ja, aber nur für den einen Benutzer, mit dem sich Classifyre anmeldet. Salesforce prüft dessen Objekt- und Feldrechte und in der Regel auch die Freigaberegeln. Mit „View All Records“ oder „View All Data“ kann er auch Datensätze außerhalb dieser Freigaberegeln lesen. Da alle Abfragen über diesen Benutzer laufen, entscheiden die Regeln in Classifyre, was jede Person sieht.",
+    },
+    {
+      q: "Kann ich sehen, wie Salesforce-Objekte zusammenhängen?",
+      a: "Ja. Das Visuelle Schema zeigt die gescannten Objekte und die Nachschlagefelder, die sie verbinden. Sie können Tabellen aus anderen Quellen daneben platzieren, eigene Verknüpfungen zeichnen und das erzeugte SQL öffnen. Das Diagramm lässt sich auch als Bild, SVG, JSON oder DBML exportieren. Die Verknüpfungen stammen aus dem letzten Scan. Scannen Sie daher erneut, wenn sich Nachschlagefelder geändert haben.",
+    },
+    {
+      q: "Welche Detektoren können eine Spalte als sensibel einstufen?",
+      a: "Die integrierten Detektoren für personenbezogene Daten und Geheimnisse tun das automatisch. Außerdem können Sie für Regex-, GLiNER-, Code-, KI-, Entscheidungs- und Textklassifizierungs-Detektoren sowie für Tags eine Stufe festlegen. Nennt ein Fund seine Spalte, etwa ein Regex-Treffer, gilt die Stufe für diese Spalte. Bezieht er sich auf die ganze Tabelle, etwa eine KI-Antwort oder ein Tag, gilt sie für alle Spalten oder nur für die, die Sie angeben. Die strengste Stufe gilt, die Einstellung eines Stewards hat aber Vorrang.",
+    },
+    {
+      q: "Wie kommt man an Daten aus einer Tabelle, die man nicht öffnen darf?",
+      a: "Man kann Zugriff auf die Tabelle anfragen oder einen freigegebenen Datensatz, der nur die benötigten Spalten enthält. Ein Datenteam prüft die Anfrage und veröffentlicht den Datensatz. Die Owner der gelesenen Tabellen werden darüber informiert. Gelesen wird mit den Rechten dieses Teams, die bei jedem Zugriff neu geprüft werden. Eine Spalte kann strenger geschützt sein als in der ursprünglichen Tabelle, aber nie mehr zeigen. Wer den Datensatz liest, erhält keinen Zugriff auf die Tabellen selbst.",
     },
     {
       q: "Können KI-Agenten Salesforce über Classifyre abfragen?",

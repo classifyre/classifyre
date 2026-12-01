@@ -5,6 +5,8 @@ import {
 import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import {
   deriveClassification,
+  judgesWholeTable,
+  protectedColumns,
   type Classification,
   type ColumnFindingGroup,
 } from '../governance/governance-rules';
@@ -36,7 +38,13 @@ import {
   type DatasetColumn,
   type FloorInputs,
 } from './dataset-floor';
-import { FINDING_COLUMNS_JOIN } from '../utils/tabular-columns';
+import {
+  detectedColumn,
+  FINDING_COLUMNS_JOIN,
+  FINDING_LEVEL_FIELDS,
+  FINDING_LEVEL_GROUP_BY,
+  type FindingLevelFields,
+} from '../utils/tabular-columns';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { PrismaService } from '../prisma.service';
@@ -140,17 +148,21 @@ const CACHE_MS = 30_000;
 
 interface CachedClassifications {
   at: number;
+  /** When the table list it is worked out for was built. */
+  listedAt: number;
   /** asset id → column → what its open findings classify it as. */
   byAsset: Map<string, Map<string, Classification>>;
 }
 
 interface CachedUnmatched {
   at: number;
+  /** When the table list it is worked out for was built. */
+  listedAt: number;
   assetIds: Set<string>;
 }
 
 const UNMASKABLE_REASON =
-  'Personal data or secrets in this file cannot be matched to a column, so they cannot be masked. Scan the source again, or ask to read it in clear.';
+  'Personal data or secrets in this table cannot be matched to a column, so they cannot be masked. Scan the source again, or ask to read it in clear.';
 
 /**
  * What a person can query in the current workspace (docs/prd/DQ-data-query.md §4).
@@ -496,50 +508,65 @@ export class QueryCatalogService {
 
   /**
    * What open findings classify, per table column (GOV §5.1): personal data,
-   * secrets, and what custom detectors with a column level found;
+   * secrets, and what custom detectors with a column level found, in a
+   * column or about the whole table (`protectedColumns`);
    * and what a notebook declares its SQL tables' columns hold (QC §5.8).
    */
   private async derivedClassifications(): Promise<
     Map<string, Map<string, Classification>>
   > {
     const key = this.schema() ?? '';
+    const { at: listedAt, tables } = await this.tables();
     const hit = this.classified.get(key);
-    if (hit && Date.now() - hit.at < CACHE_MS) return hit.byAsset;
+    // Not with a newer table list: a finding about a whole table has to
+    // cover the columns that list adds.
+    if (hit && hit.listedAt === listedAt && Date.now() - hit.at < CACHE_MS) {
+      return hit.byAsset;
+    }
     const rows = await this.prisma.$queryRaw<
-      {
+      (FindingLevelFields & {
         asset_id: string;
-        column: string;
         detector_type: string;
         finding_type: string;
-        detector_level: string | null;
-      }[]
+      })[]
     >`
-      SELECT f.asset_id,
-             in_column.name AS column,
+      SELECT ${FINDING_LEVEL_FIELDS},
+             f.asset_id,
              f.detector_type::text AS detector_type,
-             f.finding_type,
-             d.column_classification AS detector_level
+             f.finding_type
         FROM findings f
         LEFT JOIN custom_detectors d ON d.id = f.custom_detector_id
         ${FINDING_COLUMNS_JOIN}
        WHERE f.status = 'OPEN'
          AND (f.detector_type::text IN ('PII', 'SECRETS')
               OR d.column_classification IS NOT NULL)
-         AND in_column.name IS NOT NULL
-       GROUP BY 1, 2, 3, 4, 5`;
+         AND (in_column.name IS NOT NULL
+              OR d.column_classification IS NOT NULL)
+       GROUP BY ${FINDING_LEVEL_GROUP_BY},
+                f.asset_id,
+                f.detector_type::text,
+                f.finding_type`;
+    const columnsOfTable = new Map(
+      tables.map((t) => [t.assetId, t.columns.map((c) => c.name)]),
+    );
     const groups = new Map<string, Map<string, ColumnFindingGroup[]>>();
     for (const row of rows) {
-      if (!row.column) continue;
-      const columns = groups.get(row.asset_id) ?? new Map();
-      const list = columns.get(row.column) ?? [];
-      list.push({
-        detectorType: row.detector_type,
-        findingType: row.finding_type,
-        count: 1,
-        maxSeverity: 'INFO',
-        detectorLevel: row.detector_level,
-      });
-      columns.set(row.column, list);
+      const columns =
+        groups.get(row.asset_id) ?? new Map<string, ColumnFindingGroup[]>();
+      for (const name of protectedColumns(
+        detectedColumn(row),
+        columnsOfTable.get(row.asset_id) ?? [],
+      )) {
+        const list = columns.get(name) ?? [];
+        list.push({
+          detectorType: row.detector_type,
+          findingType: row.finding_type,
+          count: 1,
+          maxSeverity: 'INFO',
+          detectorLevel: row.detector_level,
+        });
+        columns.set(name, list);
+      }
       groups.set(row.asset_id, columns);
     }
     const byAsset = new Map<string, Map<string, Classification>>();
@@ -582,55 +609,75 @@ export class QueryCatalogService {
         put(asset.id, name, classification);
       }
     }
-    this.classified.set(key, { at: Date.now(), byAsset });
+    this.classified.set(key, { at: Date.now(), listedAt, byAsset });
     return byAsset;
   }
 
   /**
-   * File tables holding personal data, secrets, or what a custom detector
-   * calls personal, sensitive or secret, that no column can be named for:
-   * a finding without a column, or naming one the table does not have (a
-   * title line read as the header). No mask can cover it, so only someone who
-   * reads the table in clear may query it. A database's columns are its own,
-   * so only files, whose header a scan has to work out, are checked.
+   * Tables holding personal data, secrets, or what a custom detector calls
+   * personal, sensitive or secret, that no mask can cover, so only someone
+   * who reads the table in clear may query it:
+   * - a file with a finding without a column, or naming one the table does
+   *   not have (a title line read as the header). A database's columns are
+   *   its own, so only files, whose header a scan has to work out;
+   * - any table judged as a whole (`protectedColumns`) whose columns no scan
+   *   recorded. With columns, all or the listed ones are masked instead.
    */
   private async unmatchedSensitive(
-    tables: CachedTables['tables'],
+    cached: Pick<CachedTables, 'at' | 'tables'>,
   ): Promise<Set<string>> {
     const key = this.schema() ?? '';
     const hit = this.unmatched.get(key);
-    if (hit && Date.now() - hit.at < CACHE_MS) return hit.assetIds;
-    const columnsOfFile = new Map(
-      tables
-        .filter((t) => t.location?.kind === 'file')
+    // Not with a newer table list: a table whose columns were just recorded
+    // (or lost) changes whether masks can cover it.
+    if (hit && hit.listedAt === cached.at && Date.now() - hit.at < CACHE_MS) {
+      return hit.assetIds;
+    }
+    const isFile = (t: CachedTables['tables'][number]) =>
+      t.location?.kind === 'file';
+    const checked = new Map(
+      cached.tables
+        .filter((t) => isFile(t) || !t.columns.length)
         .map((t) => [
           t.assetId,
-          new Set(t.columns.map((c) => c.name.toLowerCase())),
+          {
+            file: isFile(t),
+            names: t.columns.map((c) => c.name),
+            known: new Set(t.columns.map((c) => c.name.toLowerCase())),
+          },
         ]),
     );
     const assetIds = new Set<string>();
-    if (columnsOfFile.size) {
+    if (checked.size) {
       const rows = await this.prisma.$queryRaw<
-        { asset_id: string; column: string | null }[]
+        (FindingLevelFields & { asset_id: string })[]
       >`
-        SELECT f.asset_id, in_column.name AS column
+        SELECT ${FINDING_LEVEL_FIELDS}, f.asset_id
           FROM findings f
           LEFT JOIN custom_detectors d ON d.id = f.custom_detector_id
           ${FINDING_COLUMNS_JOIN}
          WHERE f.status = 'OPEN'
            AND (f.detector_type::text IN ('PII', 'SECRETS')
                 OR d.column_classification IN ('personal', 'sensitive', 'secret'))
-           AND f.asset_id = ANY(${[...columnsOfFile.keys()]})
-         GROUP BY 1, 2`;
+           AND f.asset_id = ANY(${[...checked.keys()]})
+         GROUP BY ${FINDING_LEVEL_GROUP_BY}, f.asset_id`;
       for (const row of rows) {
-        const columns = columnsOfFile.get(row.asset_id);
-        if (!columns) continue;
-        if (!row.column || !columns.has(row.column.toLowerCase())) {
+        const table = checked.get(row.asset_id);
+        if (!table) continue;
+        const found = detectedColumn(row);
+        const covered = row.column
+          ? table.known.has(row.column.toLowerCase())
+          : protectedColumns(found, table.names).length > 0;
+        const aboutTable =
+          !row.column &&
+          found.detectorSchema &&
+          judgesWholeTable(found.detectorSchema);
+        if (!covered && (table.file || aboutTable)) {
           assetIds.add(row.asset_id);
         }
       }
     }
-    this.unmatched.set(key, { at: Date.now(), assetIds });
+    this.unmatched.set(key, { at: Date.now(), listedAt: cached.at, assetIds });
     return assetIds;
   }
 
@@ -652,7 +699,7 @@ export class QueryCatalogService {
         // Owners and stewards also read restricted columns (DQ §5.8).
         governedDataScope(this.prisma, p.person),
       ]);
-    const unmatched = await this.unmatchedSensitive(cached.tables);
+    const unmatched = await this.unmatchedSensitive(cached);
     const governs = (table: { sourceId: string; assetId: string }) =>
       governed.sourceIds.includes(table.sourceId) ||
       governed.assetIds.includes(table.assetId);

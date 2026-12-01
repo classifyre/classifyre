@@ -32,6 +32,17 @@ For long documents, set `chunk_size` to split the text before classification. Ea
 
 <Separator className="my-6" />
 
+## Protect a table's columns
+
+Give the detector a [column sensitivity](/detectors/custom-detectors/#column-sensitivity) to mask or hide the columns of the
+tables it reports. A label is about the whole table, so it protects every column,
+or only those you name under **Only these columns**. Any label above the
+confidence threshold counts, so use a model that only labels what needs
+protecting, or limit the detector with a
+[`scope`](/detectors/custom-detectors/#where-a-detector-runs-scope).
+
+<Separator className="my-6" />
+
 ## Configuration
 
 <PipelineSchemaTable definition="TextClassificationPipelineSchema" />

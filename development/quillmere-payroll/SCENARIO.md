@@ -67,18 +67,22 @@ raise the level, but not lower or clear it, or delete the detector. Mara could l
 
 ## The video
 
-*What's in your support cases?* (4:08) is in
+*What's in your support cases?* (5:11) is in
 `apps/studio/videos/salesforce-support-cases/` (not committed). It opens with the 2025
 theft in which attackers searched stolen Salesforce data for keys and passwords, then
 shows four checks on this workspace. Its scenes, sources and wording rules are in that
 folder's `scenario.md` and `research.md`. The article
 `what-is-in-your-salesforce-cases` tells the same story in English and German.
 
-**To film it again,** run `film/shots/capture.py` and `film/shots/other_tools.py`. Two
+**To film it again,** run `film/shots/capture.py` and `film/shots/other_tools.py`. Some
 steps need care:
 
 - `capture.py level` briefly lifts the code column's restriction and the detector's level,
   then puts both back. **Run `battle.py` afterwards.**
+- `capture.py ask_dataset` and `publish_dataset` run only when you name them. They create
+  Caleb's request and `shared.support.west_cases`. **A shared dataset can be retired but
+  not deleted**, so run them once per workspace. `delivered` and `read_dataset` can be
+  rerun.
 - `capture.py activity` creates a token for Nora's agent and deletes it afterwards.
 
 Nothing is kept if a screen shows a Salesforce credential or a value that step lists as

@@ -78,6 +78,7 @@ Table names: REST `source.schema.table`; over a SQL connection `"source.schema".
 | `apps/api/src/**` | API, worker and gateway restart themselves (bun --watch). In-flight HTTP calls and port-forwards drop: poll with retries. |
 | `apps/cli/src/**`, used by scans and query **Jobs** | next scan/Job (source is mounted) |
 | `apps/cli/src/query/**`, used by the **query worker** | only after `kubectl -n classifyre-dev rollout restart deploy/classifyre-query-worker` — its fork server pre-imports the code |
+| `apps/api/prisma/schema.prisma` | run `bunx prisma generate` in `apps/api` for your checkout; the pods keep their own client, so also `kubectl -n classifyre-dev rollout restart deploy/classifyre-api deploy/classifyre-worker deploy/classifyre-sql-gateway` (they regenerate it on start). Otherwise writes fail with 500 `Unknown argument …`, which can name the wrong field. Wait until the old pods are gone: during the overlap Postgres can run out of connections (`P2037`) |
 | A DTO | `bun run --cwd apps/api openapi:generate`, then `bun run --cwd packages/api-client codegen` |
 | Anything user-facing | a fragment in `changelog.d/` (release-notes skill) |
 

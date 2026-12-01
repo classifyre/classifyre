@@ -103,13 +103,14 @@ function Tabs({
     };
   }, [urlParam]);
 
-  const mounted = React.useRef(false);
+  // Compared, not "skip the first run": Strict Mode runs effects twice on
+  // mount, and the second run would write the default tab over a deep link
+  // whose trigger is not rendered yet.
+  const lastValue = React.useRef(value);
   React.useEffect(() => {
     if (!urlParam || !isControlled || value === undefined) return;
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
+    if (lastValue.current === value) return;
+    lastValue.current = value;
     writeUrl(value);
   }, [isControlled, urlParam, value, writeUrl]);
 

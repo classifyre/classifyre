@@ -16,10 +16,17 @@ import {
 import {
   classificationReviewed,
   deriveClassification,
+  protectedColumns,
   type Classification,
   type ColumnFindingGroup,
 } from './governance-rules';
-import { FINDING_COLUMNS_JOIN } from '../utils/tabular-columns';
+import {
+  detectedColumn,
+  FINDING_COLUMNS_JOIN,
+  FINDING_LEVEL_FIELDS,
+  FINDING_LEVEL_GROUP_BY,
+  type FindingLevelFields,
+} from '../utils/tabular-columns';
 
 export interface ColumnState {
   name: string;
@@ -63,7 +70,10 @@ export interface AssetColumns {
   columns: ColumnState[];
   /** Annotations of columns the last scan no longer has (renamed or dropped). */
   removed: ColumnState[];
-  /** Open findings of the asset that name no column (older scans, free text). */
+  /**
+   * Open findings of the asset about no column: they name none (older scans,
+   * free text) and their detector protects none.
+   */
   findingsWithoutColumn: number;
   /** Undefined without columns; see `classificationReviewed`. */
   classificationReviewed?: boolean;
@@ -123,19 +133,16 @@ export class GovernanceColumnsService {
         },
       }),
       this.prisma.$queryRaw<
-        {
-          column: string;
+        (FindingLevelFields & {
           detector_type: string;
           finding_type: string;
-          detector_level: string | null;
           count: bigint;
           max_rank: number;
-        }[]
+        })[]
       >`
-        SELECT in_column.name AS column,
+        SELECT ${FINDING_LEVEL_FIELDS},
                f.detector_type::text AS detector_type,
                f.finding_type,
-               d.column_classification AS detector_level,
                count(*) AS count,
                max(array_position(
                  ARRAY['INFO','LOW','MEDIUM','HIGH','CRITICAL'], f.severity::text
@@ -145,8 +152,11 @@ export class GovernanceColumnsService {
           ${FINDING_COLUMNS_JOIN}
          WHERE f.asset_id = ${assetId}
            AND f.status = 'OPEN'
-           AND in_column.name IS NOT NULL
-         GROUP BY 1, 2, 3, 4`,
+           AND (in_column.name IS NOT NULL
+                OR d.column_classification IS NOT NULL)
+         GROUP BY ${FINDING_LEVEL_GROUP_BY},
+                  f.detector_type::text,
+                  f.finding_type`,
       this.prisma.$queryRaw<{ count: bigint }[]>`
         SELECT count(*) AS count
           FROM findings
@@ -156,16 +166,22 @@ export class GovernanceColumnsService {
     ]);
 
     const byColumn = new Map<string, ColumnFindingGroup[]>();
+    const tableColumns = scanned.map((column) => column.name);
+    let aboutTable = 0;
     for (const row of groups) {
-      const list = byColumn.get(row.column) ?? [];
-      list.push({
-        detectorType: row.detector_type,
-        findingType: row.finding_type,
-        count: Number(row.count),
-        maxSeverity: SEVERITY_RANK[(row.max_rank ?? 1) - 1] ?? 'INFO',
-        detectorLevel: row.detector_level,
-      });
-      byColumn.set(row.column, list);
+      const names = protectedColumns(detectedColumn(row), tableColumns);
+      if (!row.column && names.length) aboutTable += Number(row.count);
+      for (const name of names) {
+        const list = byColumn.get(name) ?? [];
+        list.push({
+          detectorType: row.detector_type,
+          findingType: row.finding_type,
+          count: Number(row.count),
+          maxSeverity: SEVERITY_RANK[(row.max_rank ?? 1) - 1] ?? 'INFO',
+          detectorLevel: row.detector_level,
+        });
+        byColumn.set(name, list);
+      }
     }
     const noteOf = new Map(annotations.map((row) => [row.columnName, row]));
     const inherited = await this.inheritedFloors(assetId);
@@ -248,7 +264,9 @@ export class GovernanceColumnsService {
     return {
       columns,
       removed,
-      findingsWithoutColumn: scanned.length ? Number(loose[0]?.count ?? 0) : 0,
+      findingsWithoutColumn: scanned.length
+        ? Math.max(0, Number(loose[0]?.count ?? 0) - aboutTable)
+        : 0,
       ...(columns.length
         ? {
             classificationReviewed: classificationReviewed(

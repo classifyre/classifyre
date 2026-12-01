@@ -36,6 +36,7 @@ from urllib.parse import urlsplit
 
 import requests
 
+from ..graph.edges import Method, Ref, ReferenceType, references
 from ..models.generated_input import SamplingStrategy
 from ..models.generated_single_asset_scan_results import DetectionResult, SingleAssetScanResults
 from ..utils.hashing import hash_id
@@ -430,6 +431,41 @@ class BaseCrmSource(BaseSource):
             row_index=metadata.get("tabular_row_index"),
             column_name=metadata.get("tabular_column_name"),
         )
+
+    # ── Lineage helpers ──────────────────────────────────────────────────
+
+    def _emit_lookup_fk_edges(
+        self,
+        *,
+        source_asset_hash: str,
+        source_name: str,
+        lookups: Iterable[tuple[str, dict[str, str] | None]],
+        target_ref: Callable[[str], Ref],
+    ) -> None:
+        """Group lookup relationships by target and emit one FOREIGN_KEY edge per pair.
+
+        Emitting a second edge between the same pair of objects would replace
+        the first (losing fields such as OwnerId / CreatedById -> User).
+        Self-references (case-insensitive match on ``source_name``) are skipped.
+        """
+        grouped: dict[str, list[dict[str, str]]] = {}
+        source_lower = source_name.strip().lower()
+        for target, fk in lookups:
+            if not target or target.strip().lower() == source_lower:
+                continue
+            bucket = grouped.setdefault(target, [])
+            if fk is not None:
+                bucket.append(fk)
+        for target, foreign_keys in grouped.items():
+            self.add_edge(
+                references(
+                    Ref.asset(source_asset_hash),
+                    target_ref(target),
+                    type=ReferenceType.FOREIGN_KEY,
+                    method=Method.SYSTEM_CATALOG,
+                    evidence={"foreign_keys": foreign_keys} if foreign_keys else {},
+                )
+            )
 
     # ── Plumbing ─────────────────────────────────────────────────────────
 

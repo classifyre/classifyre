@@ -170,6 +170,26 @@ detector.
 
 <Separator className="my-6" />
 
+## Protect a table's columns
+
+Give the detector a [column sensitivity](/detectors/custom-detectors/#column-sensitivity) to mask or hide the columns it finds
+something in. Your code decides which:
+
+```python
+# Protects only the "iban" column.
+yield Finding(label="account", value=row["iban"], identity=f"row-{i}",
+              location=Location(row=i, column_name="iban"))
+
+# Names no column: protects the whole table, or the columns you list
+# under "Only these columns".
+yield Finding(label="payroll_export", value=asset.name, identity="table")
+```
+
+A location with only a `row` names no column either. If a finding should protect
+just one column, always give its `column_name`.
+
+<Separator className="my-6" />
+
 ## Files, packages, variables and secrets
 
 - **Files** — upload lists, models and reference tables to the detector; the rule

@@ -664,6 +664,9 @@ const salesforce: TopicCopy = {
     "Salesforce Power BI access control",
     "Salesforce PII detection",
     "join Salesforce with PostgreSQL",
+    "Salesforce object relationships",
+    "Salesforce schema diagram",
+    "Salesforce dataset request",
   ],
   h1: "Use Salesforce data in SQL and BI, with personal data masked",
   lede: "Analysts need Salesforce next to product and billing data. Exporting it makes another copy of every name, phone number and support case, outside Salesforce's permissions. Classifyre reads Salesforce objects live, joins them with your databases and lakehouse, and applies your masks and row rules to each query it runs.",
@@ -682,9 +685,21 @@ const salesforce: TopicCopy = {
     },
     {
       title: "Protect what only your company recognises",
-      body: "Built-in detectors look for common personal data and secrets, such as email addresses and pasted keys. For the rest, add your own. In the demo, a pattern finds the codes customers use to change their payroll bank account. Set that detector to Sensitive, and the columns with those findings are masked without another scan.",
+      body: "Built-in detectors look for common personal data and secrets, such as email addresses and pasted keys. For the rest, add your own. In the demo, a pattern finds the codes customers use to change their payroll bank account. Set that detector to Sensitive, and the columns with those findings are masked without another scan. AI detectors and tags can set a level too, for a whole table or only the columns you choose. Built-in detectors for personal data and secrets label columns automatically.",
       href: docs.columnSensitivity,
       linkLabel: "Column sensitivity",
+    },
+    {
+      title: "See how your Salesforce objects connect",
+      body: "Visual Schema draws your Salesforce objects and the lookup fields that link them. In the demo, it shows five objects and eight links, including the three that tie a converted lead to its account, contact and opportunity. Choose columns and it writes the SQL. Masked columns are marked. Hidden ones are counted, but never named.",
+      href: docs.visualSchema,
+      linkLabel: "Visual Schema",
+    },
+    {
+      title: "Request a dataset from a table you cannot open",
+      body: "In the demo, a West salesperson cannot open the support cases, but can see which columns they have. They pick the ones they need, join them to accounts and send the request to a data team. The team publishes a dataset with 51 West cases. The case text was requested too, but Classifyre had found AWS keys in it, so the dataset hides that column.",
+      href: docs.dataRequests,
+      linkLabel: "Data requests",
     },
     {
       title: "Find the copies inside Salesforce",
@@ -703,7 +718,7 @@ const salesforce: TopicCopy = {
     title: "Who sees what",
     paragraphs: [
       "The revenue operations analyst sees every region. Contact names show as ****, email addresses as a hash that still joins with billing, and phone numbers as their last four digits. Case text is redacted. Discount floors and bank-change codes are left out completely.",
-      "The account executive needs to call customers, so they see contacts and deals in clear, but only for the West. Bank-change codes are Restricted, so they stay hidden even from people who can read the table in clear. The executive has no access to cases, invoices or product use. The data owner and stewards see the original values in every row.",
+      "The account executive needs to call customers, so they see contacts and deals in clear, but only for the West. Bank-change codes are Restricted, so they stay hidden even from people who can read the table in clear. The executive has no access to the case, invoice or product use tables. Through a shared dataset they requested, they can see the number, status and priority of West cases, but not the case text. The data owner and stewards see the original values in every row.",
       "Each column has one mask for everyone who cannot read it in clear. What changes from person to person is which tables and rows they get, and whether they read them in clear. Admins must follow row rules too: without a rule for one of their groups, they see no rows.",
       "Connect with a Salesforce user that can only read. Salesforce applies that user's object, field and, in most cases, sharing permissions, so they set the most anyone can read through Classifyre. When it is safe, Classifyre sends filters to Salesforce so it returns fewer records. It never sends a filter on a column that is masked for the person asking.",
     ],
@@ -726,6 +741,18 @@ const salesforce: TopicCopy = {
     {
       q: "Do Salesforce permissions still apply?",
       a: "Yes, but only for the one user Classifyre signs in as. Salesforce checks that user's object and field permissions, and usually its sharing rules. View All Records and View All Data let it read beyond its sharing rules. Because everyone's queries use this one login, Classifyre's rules decide what each person sees.",
+    },
+    {
+      q: "Can I see how Salesforce objects are related?",
+      a: "Yes. Visual Schema shows the objects Classifyre has scanned and the lookup fields that link them. You can place tables from other sources beside them, draw your own joins and open the generated SQL. You can also export the diagram as an image, SVG, JSON or DBML. The links come from your latest scan, so scan again after changing lookup fields.",
+    },
+    {
+      q: "Which detectors can label a column as sensitive?",
+      a: "Built-in detectors for personal data and secrets do it automatically. You can also set a level on regex, GLiNER, code, AI, decision and text classification detectors, and on tags. A finding that names its column, such as a regex match, labels that column. A finding about a whole table, such as an AI answer or a tag, labels every column or only the ones you list. The strictest level wins, and a steward's own setting overrides it.",
+    },
+    {
+      q: "How do people get data from a table they cannot open?",
+      a: "They can request access to the table, or request a shared dataset with only the columns they need. A data team checks the request and publishes the dataset, and the owners of the tables it reads are told. It uses the publishing team's access to those tables, checked on every read. A column can be stricter than in the table it comes from, but can never show more. The readers get no access to the tables themselves.",
     },
     {
       q: "Can AI agents query Salesforce through Classifyre?",

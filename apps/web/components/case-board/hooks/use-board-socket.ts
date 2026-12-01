@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import { io, type Socket } from "socket.io-client";
-import { toast } from "sonner";
 import { useNamespace } from "@/components/namespace-provider";
 import { getWebSocketUrl } from "@/lib/websocket-url";
 import { useTranslation } from "@/hooks/use-translation";
 import { useBoardStore } from "../store/board-context";
+import { useChangedToast } from "./use-changed-toast";
 
 export interface CaseRoomChangedEvent {
   caseId: string;
@@ -77,24 +77,12 @@ export function useCaseRoomSocket(
  */
 export function useBoardSocket(caseId: string): void {
   const store = useBoardStore();
-  const { t } = useTranslation();
-  const tRef = React.useRef(t);
-  tRef.current = t;
+  const sayWhoChangedIt = useChangedToast(`case-board-changed-${caseId}`);
 
   useCaseRoomSocket(caseId, store.getState().clientId, {
     onChanged: (event) => {
       store.getState().refetch();
-      const who = event.actor || tRef.current("caseBoard.someone");
-      toast(
-        tRef.current("caseBoard.changedBy", {
-          name: who,
-          summary: event.summary,
-        }),
-        {
-          id: `case-board-changed-${caseId}`,
-          duration: 3000,
-        },
-      );
+      sayWhoChangedIt(event);
     },
     onPresence: (others) => {
       store.getState().setPresence(others);

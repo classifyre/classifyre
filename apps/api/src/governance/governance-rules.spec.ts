@@ -9,7 +9,9 @@ import {
   effectiveRoles,
   effectiveStatus,
   holdsRole,
+  judgesWholeTable,
   principalError,
+  protectedColumns,
   type RoleRow,
 } from './governance-rules';
 
@@ -516,5 +518,77 @@ describe('governanceAssetSql (the charts and dashboard twin)', () => {
     await expect(
       governanceAssetSql(db, { ownerRef: 'me' }, null),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});
+
+describe('which columns a finding protects (GOV §5.1)', () => {
+  const table = ['Id', 'Name', 'Notes'];
+  const ai = { type: 'LLM' };
+  const protects = (over: Partial<Parameters<typeof protectedColumns>[0]>) =>
+    protectedColumns(
+      {
+        column: null,
+        detectorLevel: 'sensitive',
+        detectorColumns: [],
+        detectorSchema: ai,
+        ...over,
+      },
+      table,
+    );
+
+  it.each([
+    ['LLM', true],
+    ['DECISION', true],
+    ['TEXT_CLASSIFICATION', true],
+    ['TAG', true],
+    ['CODE_DETECTOR', true],
+    ['REGEX', false],
+    ['regex', false],
+    ['GLINER2', true],
+    ['gliner2', true],
+    [undefined, true],
+  ])('%s without entities judges whole tables: %s', (type, want) => {
+    expect(judgesWholeTable({ type })).toBe(want);
+  });
+
+  it('a GLiNER detector that finds entities does not', () => {
+    const entities = { competitor: { description: 'A rival' } };
+    expect(judgesWholeTable({ type: 'GLINER2', entities })).toBe(false);
+    expect(judgesWholeTable({ entities })).toBe(false);
+    expect(judgesWholeTable({ type: 'GLINER2', entities: {} })).toBe(true);
+    expect(judgesWholeTable({ type: 'GLINER2', entities: null })).toBe(true);
+  });
+
+  it('is the column a finding names, whatever the detector lists', () => {
+    expect(protects({ column: 'Name' })).toEqual(['Name']);
+    expect(protects({ column: 'Name', detectorColumns: ['Notes'] })).toEqual([
+      'Name',
+    ]);
+    // Also a built-in detector's.
+    expect(
+      protects({ column: 'Name', detectorLevel: null, detectorSchema: null }),
+    ).toEqual(['Name']);
+  });
+
+  it('is every column for a finding about the whole table', () => {
+    expect(protects({})).toEqual(table);
+    expect(protects({ detectorColumns: null })).toEqual(table);
+  });
+
+  it('is only the listed columns, whatever their case', () => {
+    expect(protects({ detectorColumns: ['notes', 'salary'] })).toEqual([
+      'Notes',
+    ]);
+  });
+
+  it('is every column where a table has none of the listed ones', () => {
+    expect(protects({ detectorColumns: ['salary'] })).toEqual(table);
+  });
+
+  it('is none without a level, or for a match outside any cell', () => {
+    expect(protects({ detectorLevel: null })).toEqual([]);
+    expect(protects({ detectorLevel: 'public' })).toEqual([]);
+    expect(protects({ detectorSchema: { type: 'REGEX' } })).toEqual([]);
+    expect(protects({ detectorSchema: null })).toEqual([]);
   });
 });

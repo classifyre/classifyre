@@ -59,6 +59,65 @@ name** until the page was reloaded. The audit log was right. The line now update
 each change, checked in the running app. The bug was in this branch's new sensitivity
 control, so it was never released.
 
+### 7. Links between Salesforce objects lost their fields
+Salesforce says which lookup field links two objects. The scan did not store it in the
+form Visual Schema reads, and **kept only one link per pair of objects**. So
+`OwnerId`, `CreatedById` and `LastModifiedById` became one link to User. On the canvas,
+Lead was not joined to anything and no SQL was generated. Dynamics 365 had the same bug.
+Each link now names all its fields. On the demo, Visual Schema went **from 5 links to 8**
+after a new scan. Salesforce was checked live; the Dynamics 365 fix has mock tests only.
+
+### 8. Security: public workspaces showed owners' email addresses
+The Governance tab's data, and the data contract, included the **email address** of an
+owner or steward, even for visitors who had not signed in. One address was readable this way on the
+public showcase. Now only people with a role in the workspace get addresses, while
+everyone else gets names. **The showcase runs 0.9.11, so this needs the next release
+there.**
+
+### 9. Smaller fixes found while trying a data request
+- Messages about live changes showed an internal ID such as `user:ed47e934-…`, and also
+  appeared for your own changes. The case board had the same bug. They now show the name,
+  and only for other people's changes (checked with two people at once).
+- The priority badge on a data request was empty.
+- In Visual Schema, the button that reopens the table list covered Undo.
+- "Added 1 links" and "1 joins" now read correctly.
+- In development only, a link to a source's `?tab=data` opened Overview.
+
+### 10. AI, decision, text classification and tag detectors could not protect columns
+These judge a whole table, so none of their findings name a column. They can now have a
+column sensitivity (added 1 December). **A finding that names its column protects that
+column. A finding about the whole table protects every column, or only the ones listed
+on the detector.** A table with none of the listed columns is protected in full. A
+table without recorded columns is closed to masked readers. No rescan is needed.
+
+- **Same rule everywhere:** the masks, the Columns page and closed tables share one
+  function, `protectedColumns`.
+- **Changing the list can show data**, so once a level is set it needs `data.unmask`,
+  except to protect every column again. This includes *adding* a column.
+- **Upgrade:** it also applies to code findings that name no column and to GLiNER2 with
+  categories only. If one of these already has a level, it can mask more after the
+  upgrade. Regex, and GLiNER2 with entities, work as before.
+- **Checked live on Salesforce**, using the *Data domain* tag's existing findings:
+  17/17. This covered narrowing, filters, an unmatched list, every column, *Secret*, the
+  steward's view, five blocked changes and the Columns page. The tag was put back
+  afterwards, and no scan ran.
+- **Checked in a real scan** of a temporary PostgreSQL source in the same workspace:
+  code, GLiNER2 categories, text classification, AI and decision. For each, the analyst's
+  queries showed one masked column, then all of them, then none. **AI and decision used
+  a stand-in model in the cluster**, so this checks the protection, not model accuracy.
+  All test data was deleted.
+- Image detectors have no such setting, because pictures have no columns.
+- **After a second review of the code** (1 December: rules shared by the app and the API,
+  rewritten SQL grouping, linking code shared by Salesforce and Dynamics 365): 728 API
+  tests, 630 web unit tests, 56 CLI tests and 12 browser tests pass. The 17 live
+  Salesforce checks pass again. A full Salesforce rescan kept all 8 links and 1,156
+  open findings. The five-type scan test ran before this review and was not repeated.
+- `battle.py`: 29/29 (`battle-20261201-100941.json`). Two earlier runs scored 28/29, each
+  with a different failure: a local port-forward to a replaced gateway pod, and one failed
+  Salesforce login that worked when retried (likely a network error; the cause was not logged).
+- **Unit tests only:** closing a table without recorded columns. Its query ran correctly
+  on real findings, but no live table was in that state.
+
 ## Limits to know about
 
 - **Detection misses things.** It missed the *surname* column until a steward labelled
@@ -111,7 +170,7 @@ as "every read". We did not change it.
 
 ## Video and article
 
-The video *What's in your support cases?* (4:08) and the article
+The video *What's in your support cases?* (5:07) and the article
 `/blog/articles/what-is-in-your-salesforce-cases` (English and German) use this workspace.
 **Publish them after the release, the docs and the pages.** They cite Google Threat
 Intelligence and Cloudflare on the August 2025 theft. They say it was not a flaw in the
@@ -120,10 +179,26 @@ would not have stopped it. The article's search was run on the real org with the
 read-only login: SOSL found both planted AWS keys, and SOQL cannot filter case
 descriptions.
 
+Both were later extended with Visual Schema, levels for AI detectors and tags, and a data
+request: Caleb cannot open cases, asks for four of their columns and gets
+`shared.support.west_cases`. It returns 51 West cases. The case text is hidden, because
+the scan found AWS keys in it. RevOps now has the *Dataset publisher* role for this.
+
+## On the showcase
+
+The workspace is at `showcase.classifyre.com/quillmere-renewals`, public and paused. Its
+121 unchanged tables matched the original exactly when copied; the other two were
+cleaned. **Source logins and SQL connection logins were left out on purpose.** Its
+owner and group names come from empty groups and display names only, so nobody can sign
+in as them. The links' fields were updated after fix 7. The request and dataset are only
+on the dev stack.
+
 ## Before release
 
-1. Review and merge this work. The branch also contains PR 15.
-2. Tell users to run a full rescan (fix 1).
+1. Review and merge the new branch, `feat/salesforce-visual-schema`. Fixes 7 to 10 are
+   **not in 0.9.11**.
+2. Tell users to run a full rescan (fix 1), and to scan Salesforce and Dynamics 365
+   again (fix 7).
 3. Replace both Salesforce secrets, then update `.env` and the source.
 
 ## Final run

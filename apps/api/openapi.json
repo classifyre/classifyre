@@ -23828,6 +23828,13 @@
               }
             ]
           },
+          "classifiedColumns": {
+            "description": "Which columns that protects when a finding is about the whole table; empty: every column.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "isActive": {
             "type": "boolean"
           },
@@ -23896,6 +23903,7 @@
           "severity",
           "answerDimension",
           "columnClassification",
+          "classifiedColumns",
           "isActive",
           "version",
           "findingsCount",
@@ -23936,13 +23944,24 @@
             "example": "3f1c2b6e-1d4a-4c7e-9c2a-7b6d5e4f3a21"
           },
           "columnClassification": {
-            "description": "What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. Only REGEX, GLINER2 and CODE_DETECTOR. Lowering or clearing it needs data.unmask on the workspace.",
+            "description": "What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. A regex match, a GLiNER2 entity or a code finding protects the column it is in. An answer about the whole table (LLM, DECISION, TEXT_CLASSIFICATION, TAG, GLINER2 without entities, a code finding that names no column) protects every column, or those in classifiedColumns. Not for IMAGE_CLASSIFICATION and OBJECT_DETECTION. Lowering or clearing it needs data.unmask on the workspace.",
             "nullable": true,
             "allOf": [
               {
                 "$ref": "#/components/schemas/DetectorColumnClassification"
               }
             ]
+          },
+          "classifiedColumns": {
+            "description": "Which columns columnClassification protects when a finding is about the whole table, whatever their case. Empty (the default): every column, as in a table with none of these. A finding that names its column always protects that one, so REGEX, and GLINER2 with entities, cannot have any. With a level set, changing it, except to an empty list, needs data.unmask on the workspace.",
+            "example": [
+              "notes",
+              "salary"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "pipelineSchema": {
             "type": "object",
@@ -24094,13 +24113,24 @@
             "example": "3f1c2b6e-1d4a-4c7e-9c2a-7b6d5e4f3a21"
           },
           "columnClassification": {
-            "description": "What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. Only REGEX, GLINER2 and CODE_DETECTOR. Lowering or clearing it needs data.unmask on the workspace.",
+            "description": "What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. A regex match, a GLiNER2 entity or a code finding protects the column it is in. An answer about the whole table (LLM, DECISION, TEXT_CLASSIFICATION, TAG, GLINER2 without entities, a code finding that names no column) protects every column, or those in classifiedColumns. Not for IMAGE_CLASSIFICATION and OBJECT_DETECTION. Lowering or clearing it needs data.unmask on the workspace.",
             "nullable": true,
             "allOf": [
               {
                 "$ref": "#/components/schemas/DetectorColumnClassification"
               }
             ]
+          },
+          "classifiedColumns": {
+            "description": "Which columns columnClassification protects when a finding is about the whole table, whatever their case. Empty (the default): every column, as in a table with none of these. A finding that names its column always protects that one, so REGEX, and GLINER2 with entities, cannot have any. With a level set, changing it, except to an empty list, needs data.unmask on the workspace.",
+            "example": [
+              "notes",
+              "salary"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "pipelineSchema": {
             "type": "object",

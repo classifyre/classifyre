@@ -119,8 +119,11 @@ Dataverse counts at most 5,000 rows, so larger tables show no row count.
     </li>
     <li>
       <strong>Entity lookup relationships</strong> (<code>ManyToOneRelationships</code>)
-      as <code>REFERENCE</code> (<code>FOREIGN_KEY</code>) edges, preserving
-      out-of-scope tables as <code>dynamics365://</code> URNs.
+      as <code>REFERENCE</code> (<code>FOREIGN_KEY</code>) edges that name every
+      field linking two tables, so{" "}
+      <a href="/visual-schema/">Visual Schema</a> joins them on those fields.
+      Sources scanned before this need a new scan. Out-of-scope
+      tables survive as <code>dynamics365://</code> URNs.
     </li>
   </ul>
 </LineageNote>

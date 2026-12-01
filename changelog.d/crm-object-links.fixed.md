@@ -1,0 +1,1 @@
+Visual Schema now joins Salesforce and Dynamics 365 tables on the fields that link them, including when several fields point to the same table, so objects such as Salesforce leads are no longer left unconnected. Scan these sources again to add the links.

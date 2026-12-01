@@ -35,9 +35,7 @@ from ...graph.edges import (
     FlowType,
     Method,
     Ref,
-    ReferenceType,
     flow,
-    references,
 )
 from ...models.generated_input import SalesforceInput
 from ...models.generated_single_asset_scan_results import AssetType as OutputAssetType
@@ -376,6 +374,7 @@ class SalesforceSource(BaseCrmSource):
                 child_rel_to_object[str(cr["relationshipName"]).lower()] = str(cr["childSObject"])
 
         # First pass: collect lookup/master-detail relationships (FOREIGN_KEY)
+        lookups: list[tuple[str, dict[str, str]]] = []
         for field in fields:
             if not isinstance(field, dict):
                 continue
@@ -387,21 +386,13 @@ class SalesforceSource(BaseCrmSource):
                 rel_name_to_targets[rel_name.lower()] = refs_to
             if ftype == "reference" and refs_to:
                 for target_obj in refs_to:
-                    if target_obj.lower() == api_name.lower():
-                        continue
-                    self.add_edge(
-                        references(
-                            Ref.asset(asset_hash),
-                            self._ref_for_sobject(target_obj, scanned_objects),
-                            type=ReferenceType.FOREIGN_KEY,
-                            method=Method.SYSTEM_CATALOG,
-                            evidence={
-                                "field": fname,
-                                "relationship_name": rel_name or None,
-                                "relationship_order": field.get("relationshipOrder"),
-                            },
-                        )
-                    )
+                    lookups.append((target_obj, {"fromColumn": fname, "toColumn": "Id"}))
+        self._emit_lookup_fk_edges(
+            source_asset_hash=asset_hash,
+            source_name=api_name,
+            lookups=lookups,
+            target_ref=lambda target_obj: self._ref_for_sobject(target_obj, scanned_objects),
+        )
 
         # Second pass: roll-up summary fields (SYSTEM_CATALOG) & cross-object formula
         # regex matches (HEURISTIC) → FLOW lineage, tagged honestly by derivation method.

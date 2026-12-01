@@ -23,7 +23,8 @@ export_one() {
   raw="out/$ID-$name-raw.mp4"
   final="out/$ID-$name.mp4"
 
-  bun run render "$ID" "$raw" --scale="$scale" \
+  # A busy machine can take longer than the usual 30 s to load the film.
+  bun run render "$ID" "$raw" --scale="$scale" --timeout=120000 \
     --codec=h264 --crf=15 --pixel-format=yuv420p --color-space=bt709 \
     --jpeg-quality=96 --audio-codec=aac --audio-bitrate=320k --log=error
 

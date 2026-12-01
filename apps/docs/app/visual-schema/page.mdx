@@ -97,7 +97,7 @@ Edges connect exact column rows (`from.column` → `to.column`) and stay legible
 
 **Find links** checks three tiers in priority order and skips any column pair that is already connected:
 
-1. **Scanned column-level foreign keys** — exact `from_column → to_column` constraints extracted during source scans (PostgreSQL, MySQL, MSSQL, Oracle, ODBC, and Snowflake). Shown as solid `INNER` joins with cardinality markers.
+1. **Scanned column-level foreign keys** — exact `from_column → to_column` constraints extracted during source scans (PostgreSQL, MySQL, MSSQL, Oracle, ODBC, and Snowflake), and lookup fields from Salesforce and Dynamics 365. Shown as solid `INNER` joins with cardinality markers.
 2. **Table-level foreign-key hints** — when a catalog records a table-to-table relationship without column names, Classifyre pairs the child foreign-key column with the parent table's primary key.
 3. **Naming and type heuristic (inferred)** — when no database FK constraint exists (common in Parquet, CSV, Delta, or Iceberg buckets), Classifyre matches `<parent_singular>_id` or `<parent>_id` against the target table's primary key (`id`) when the column types are compatible. Inferred edges render with a dotted stroke so you can review or remove them at a glance.
 

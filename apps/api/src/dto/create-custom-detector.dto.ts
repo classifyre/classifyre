@@ -1,5 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsIn,
   IsObject,
@@ -7,6 +9,7 @@ import {
   IsString,
   IsUUID,
   Matches,
+  MaxLength,
   MinLength,
 } from 'class-validator';
 import {
@@ -62,7 +65,7 @@ export class CreateCustomDetectorDto {
 
   @ApiPropertyOptional({
     description:
-      'What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. Only REGEX, GLINER2 and CODE_DETECTOR. Lowering or clearing it needs data.unmask on the workspace.',
+      'What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. A regex match, a GLiNER2 entity or a code finding protects the column it is in. An answer about the whole table (LLM, DECISION, TEXT_CLASSIFICATION, TAG, GLINER2 without entities, a code finding that names no column) protects every column, or those in classifiedColumns. Not for IMAGE_CLASSIFICATION and OBJECT_DETECTION. Lowering or clearing it needs data.unmask on the workspace.',
     enum: DETECTOR_LEVELS,
     enumName: 'DetectorColumnClassification',
     nullable: true,
@@ -70,6 +73,19 @@ export class CreateCustomDetectorDto {
   @IsOptional()
   @IsIn(DETECTOR_LEVELS)
   columnClassification?: DetectorLevel | null;
+
+  @ApiPropertyOptional({
+    description:
+      'Which columns columnClassification protects when a finding is about the whole table, whatever their case. Empty (the default): every column, as in a table with none of these. A finding that names its column always protects that one, so REGEX, and GLINER2 with entities, cannot have any. With a level set, changing it, except to an empty list, needs data.unmask on the workspace.',
+    type: [String],
+    example: ['notes', 'salary'],
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsString({ each: true })
+  @MaxLength(255, { each: true })
+  classifiedColumns?: string[];
 
   @ApiProperty({
     description:

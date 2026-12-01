@@ -58,11 +58,17 @@ export interface CreateCustomDetectorDto {
      */
     aiProviderConfigId?: string;
     /**
-     * What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. Only REGEX, GLINER2 and CODE_DETECTOR. Lowering or clearing it needs data.unmask on the workspace.
+     * What a column holds when this detector finds something in it. Findings then classify the column: personal and sensitive columns are masked and secret ones hidden by default, confidential is only a label. Null (the default) classifies nothing. A regex match, a GLiNER2 entity or a code finding protects the column it is in. An answer about the whole table (LLM, DECISION, TEXT_CLASSIFICATION, TAG, GLINER2 without entities, a code finding that names no column) protects every column, or those in classifiedColumns. Not for IMAGE_CLASSIFICATION and OBJECT_DETECTION. Lowering or clearing it needs data.unmask on the workspace.
      * @type {DetectorColumnClassification}
      * @memberof CreateCustomDetectorDto
      */
     columnClassification?: DetectorColumnClassification | null;
+    /**
+     * Which columns columnClassification protects when a finding is about the whole table, whatever their case. Empty (the default): every column, as in a table with none of these. A finding that names its column always protects that one, so REGEX, and GLINER2 with entities, cannot have any. With a level set, changing it, except to an empty list, needs data.unmask on the workspace.
+     * @type {Array<string>}
+     * @memberof CreateCustomDetectorDto
+     */
+    classifiedColumns?: Array<string>;
     /**
      * Pipeline schema defining the detector behaviour (type: GLINER2 | REGEX | LLM | DECISION | TEXT_CLASSIFICATION | IMAGE_CLASSIFICATION | OBJECT_DETECTION | TAG | CODE_DETECTOR). DECISION asks a decision model (Decisions API / System One, reached through LiteLLM) typed questions and carries its own write-only secrets.api_key. TAG is a placeholder that runs nothing: it exists so a CUSTOM connector notebook can assert a fact it already knows with Asset(tags={"<key>": "<value>"}), and it is not selectable on a source.
      * @type {object}
@@ -98,6 +104,7 @@ export function CreateCustomDetectorDtoFromJSONTyped(json: any, ignoreDiscrimina
         'isActive': json['isActive'] == null ? undefined : json['isActive'],
         'aiProviderConfigId': json['aiProviderConfigId'] == null ? undefined : json['aiProviderConfigId'],
         'columnClassification': json['columnClassification'] == null ? undefined : DetectorColumnClassificationFromJSON(json['columnClassification']),
+        'classifiedColumns': json['classifiedColumns'] == null ? undefined : json['classifiedColumns'],
         'pipelineSchema': json['pipelineSchema'],
     };
 }
@@ -119,6 +126,7 @@ export function CreateCustomDetectorDtoToJSONTyped(value?: CreateCustomDetectorD
         'isActive': value['isActive'],
         'aiProviderConfigId': value['aiProviderConfigId'],
         'columnClassification': DetectorColumnClassificationToJSON(value['columnClassification']),
+        'classifiedColumns': value['classifiedColumns'],
         'pipelineSchema': value['pipelineSchema'],
     };
 }

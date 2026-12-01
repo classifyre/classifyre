@@ -263,11 +263,12 @@ function VisualSchemaWorkspaceInner({
             className="relative h-full w-full"
             style={{ position: "relative", width: "100%", height: "100%" }}
           >
+            {/* Below the canvas toolbars, which are 58px from the top. */}
             {!railOpen && (
               <button
                 type="button"
                 onClick={() => setRailOpen(true)}
-                className="absolute left-3 top-3 z-10 flex size-8 items-center justify-center rounded-[4px] border-2 border-border bg-card text-foreground hover:bg-muted"
+                className="absolute left-4 top-[4.25rem] z-10 flex size-8 items-center justify-center rounded-[4px] border-2 border-border bg-card text-foreground hover:bg-muted"
                 title={t("visualSchema.rail.expand")}
                 aria-label={t("visualSchema.rail.expand")}
                 data-testid="vs-open-rail"
@@ -279,7 +280,7 @@ function VisualSchemaWorkspaceInner({
               <button
                 type="button"
                 onClick={() => setInspectorOpen(true)}
-                className="absolute right-3 top-14 z-10 flex size-8 items-center justify-center rounded-[4px] border-2 border-border bg-card text-foreground hover:bg-muted"
+                className="absolute right-4 top-[4.25rem] z-10 flex size-8 items-center justify-center rounded-[4px] border-2 border-border bg-card text-foreground hover:bg-muted"
                 title={t("visualSchema.inspector.expand")}
                 aria-label={t("visualSchema.inspector.expand")}
                 data-testid="vs-open-inspector"

@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import type { DetectedColumn } from '../governance/governance-rules';
 
 /**
  * Which columns of a table a finding's value is in.
@@ -55,3 +56,44 @@ export const FINDING_COLUMNS_JOIN = Prisma.sql`
            ELSE '[]'::jsonb END
     )
   ) AS in_column`;
+
+/** What `FINDING_LEVEL_FIELDS` selects, for `protectedColumns`. */
+export interface FindingLevelFields {
+  column: string | null;
+  detector_level: string | null;
+  detector_columns: string[] | null;
+  detector_schema: { type?: unknown; entities?: unknown } | null;
+}
+
+/**
+ * What says which columns a finding protects (GOV §5.1): the column it names
+ * and, from `custom_detectors d`, its detector's level, the columns that
+ * lists and what kind of detector it is. Pair with `FINDING_LEVEL_GROUP_BY`
+ * in grouped queries. Never the whole schema: a code detector's holds its
+ * notebook.
+ */
+export const FINDING_LEVEL_FIELDS = Prisma.sql`
+  in_column.name AS column,
+  d.column_classification AS detector_level,
+  d.classified_columns AS detector_columns,
+  CASE WHEN d.column_classification IS NULL THEN NULL
+       ELSE jsonb_build_object('type', d.pipeline_schema->'type',
+                               'entities', d.pipeline_schema->'entities')
+   END AS detector_schema`;
+
+/** Matching `GROUP BY` terms for `FINDING_LEVEL_FIELDS`, avoiding positional indices. */
+export const FINDING_LEVEL_GROUP_BY = Prisma.sql`
+  in_column.name,
+  d.column_classification,
+  d.classified_columns,
+  detector_schema`;
+
+/** A row of `FINDING_LEVEL_FIELDS`, as `protectedColumns` takes it. */
+export function detectedColumn(row: FindingLevelFields): DetectedColumn {
+  return {
+    column: row.column,
+    detectorLevel: row.detector_level,
+    detectorColumns: row.detector_columns,
+    detectorSchema: row.detector_schema,
+  };
+}
