@@ -84,6 +84,36 @@ A changed theme reaches browsers at once: its files are asked for under the
 theme's hash, while the identity server keeps the old ones cached for 30
 days.
 
+### Sessions and Remember Me
+
+Interactive browser sign-ins keep short-lived access tokens while staying
+signed in across sleep and browser restarts through Keycloak's standard
+**Remember Me** SSO session and single-use **refresh token rotation**:
+
+| Setting | Default | Helm value |
+| --- | --- | --- |
+| Access token lifespan | 5 minutes | `iam.accessTokenLifespanSeconds` |
+| Normal login idle / max | 30 minutes / 10 hours | `iam.session.ssoSessionIdleSeconds`, `iam.session.ssoSessionMaxSeconds` |
+| Remember Me idle / max | 14 days / 49 days (7 weeks) | `iam.session.ssoSessionIdleRememberMeSeconds`, `iam.session.ssoSessionMaxRememberMeSeconds` |
+| Refresh token rotation | On, max reuse `0` | `iam.session.revokeRefreshToken`, `iam.session.refreshTokenMaxReuse` |
+
+The sign-in page pre-checks **Remember me** when enabled (uncheck it on a
+shared computer for the shorter 30-minute idle / 10-hour max session). Hidden
+browser tabs pause token renewal until you return to the tab, so an open
+background tab does not defeat the idle timeout.
+
+You can adjust these settings either through `iam.session.*` in Helm (or the
+matching `IAM_*` variables in Docker) or directly in the identity server's own
+console under **Realm settings → Login / Sessions / Tokens**. Changes made in
+the console take effect immediately — the web app derives cookie lifetimes from
+the identity server's standard token response. To prevent future Helm upgrades
+from overwriting console changes, set `iam.session.managed: false` (or
+`IAM_SESSION_MANAGED=false` in Docker).
+
+People who sign in through an external company directory remain independently
+bounded by `iam.directorySignInMaxAgeHours` (30 days by default), regardless of
+the Remember Me session maximum.
+
 ---
 
 ## Tenants and groups
