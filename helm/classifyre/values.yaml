@@ -1398,6 +1398,23 @@ iam:
   accessTokenLifespanSeconds: 300
   # -- How long, in hours (1 to 2160), someone from a company directory keeps access after they last signed in through it: SQL connections, MCP tokens and the app all stop then, until they sign in through it again. The directory says nothing about people who left, so this is how long access can outlast a removal there. It cannot be turned off. Accounts of the identity server itself have no such limit.
   directorySignInMaxAgeHours: 720
+  session:
+    # -- Apply these session settings to the Keycloak realm on install and upgrade. Set to false to manage Remember Me, session timeouts, and refresh token rotation in the Keycloak Admin UI instead without Helm overwriting them on upgrade.
+    managed: true
+    # -- Enable Keycloak Remember Me on the sign-in screen so personal devices can use longer persistent sessions while untrusted devices stay short-lived.
+    rememberMe: true
+    # -- Normal (non-Remember-Me) SSO session idle timeout in seconds (30 minutes).
+    ssoSessionIdleSeconds: 1800
+    # -- Normal (non-Remember-Me) SSO session maximum lifespan in seconds (10 hours).
+    ssoSessionMaxSeconds: 36000
+    # -- Remember Me SSO session idle timeout in seconds (14 days).
+    ssoSessionIdleRememberMeSeconds: 1209600
+    # -- Remember Me SSO session maximum lifespan in seconds (49 days / 7 weeks).
+    ssoSessionMaxRememberMeSeconds: 4233600
+    # -- Revoke each refresh token once used (refresh token rotation) so a replayed token is detected and ends the session.
+    revokeRefreshToken: true
+    # -- Maximum times a refresh token may be reused when rotation is enabled (0 for strict single-use rotation).
+    refreshTokenMaxReuse: 0
   database:
     # -- `shared`: an `iam` database and role on the chart's PostgreSQL (embedded or cnpg). `external`: your own database, below.
     mode: shared

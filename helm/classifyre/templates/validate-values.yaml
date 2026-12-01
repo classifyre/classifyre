@@ -56,6 +56,36 @@
 {{- if or (not (regexMatch "^[1-9][0-9]*$" (toString .Values.iam.directorySignInMaxAgeHours))) (gt (int .Values.iam.directorySignInMaxAgeHours) 2160) -}}
 {{- fail "iam.directorySignInMaxAgeHours must be a whole number of hours from 1 to 2160" -}}
 {{- end -}}
+{{- if .Values.iam.session.managed -}}
+{{- range $field := list "ssoSessionIdleSeconds" "ssoSessionMaxSeconds" "ssoSessionIdleRememberMeSeconds" "ssoSessionMaxRememberMeSeconds" -}}
+{{- $val := index $.Values.iam.session $field -}}
+{{- $valid := false -}}
+{{- if or (kindIs "int" $val) (kindIs "int64" $val) (kindIs "float64" $val) -}}
+{{- $valid = and (eq (float64 (int64 $val)) (float64 $val)) (gt (int64 $val) 0) -}}
+{{- else if kindIs "string" $val -}}
+{{- $valid = regexMatch "^[1-9][0-9]*$" $val -}}
+{{- end -}}
+{{- if not $valid -}}
+{{- fail (printf "iam.session.%s must be a positive integer" $field) -}}
+{{- end -}}
+{{- end -}}
+{{- if gt (int64 .Values.iam.session.ssoSessionIdleSeconds) (int64 .Values.iam.session.ssoSessionMaxSeconds) -}}
+{{- fail "iam.session.ssoSessionIdleSeconds must not exceed iam.session.ssoSessionMaxSeconds" -}}
+{{- end -}}
+{{- if gt (int64 .Values.iam.session.ssoSessionIdleRememberMeSeconds) (int64 .Values.iam.session.ssoSessionMaxRememberMeSeconds) -}}
+{{- fail "iam.session.ssoSessionIdleRememberMeSeconds must not exceed iam.session.ssoSessionMaxRememberMeSeconds" -}}
+{{- end -}}
+{{- $reuse := .Values.iam.session.refreshTokenMaxReuse -}}
+{{- $reuseValid := false -}}
+{{- if or (kindIs "int" $reuse) (kindIs "int64" $reuse) (kindIs "float64" $reuse) -}}
+{{- $reuseValid = and (eq (float64 (int64 $reuse)) (float64 $reuse)) (ge (int64 $reuse) 0) -}}
+{{- else if kindIs "string" $reuse -}}
+{{- $reuseValid = regexMatch "^(0|[1-9][0-9]*)$" $reuse -}}
+{{- end -}}
+{{- if not $reuseValid -}}
+{{- fail "iam.session.refreshTokenMaxReuse must be a non-negative integer" -}}
+{{- end -}}
+{{- end -}}
 {{- $validIamDbModes := list "shared" "external" -}}
 {{- if not (has .Values.iam.database.mode $validIamDbModes) -}}
 {{- fail (printf "iam.database.mode must be one of: %s" (join ", " $validIamDbModes)) -}}

@@ -67,6 +67,20 @@ fi
 # the sign-in pages follow the browser, or the app's language the web passes
 # (ui_locales), and offer a switch. The person's choice stays on their account.
 
+# Standard Keycloak session timeouts, Remember Me, and refresh token rotation.
+# Operators who manage these in the Keycloak Admin UI set IAM_SESSION_MANAGED=false
+# so upgrades leave their UI settings untouched.
+if [ "${IAM_SESSION_MANAGED:-true}" = "true" ]; then
+  "$KC" update "realms/$R" \
+    -s "rememberMe=${IAM_REMEMBER_ME:-true}" \
+    -s "ssoSessionIdleTimeout=${IAM_SSO_SESSION_IDLE:-1800}" \
+    -s "ssoSessionMaxLifespan=${IAM_SSO_SESSION_MAX:-36000}" \
+    -s "ssoSessionIdleTimeoutRememberMe=${IAM_SSO_SESSION_IDLE_REMEMBER_ME:-1209600}" \
+    -s "ssoSessionMaxLifespanRememberMe=${IAM_SSO_SESSION_MAX_REMEMBER_ME:-4233600}" \
+    -s "revokeRefreshToken=${IAM_REVOKE_REFRESH_TOKEN:-true}" \
+    -s "refreshTokenMaxReuse=${IAM_REFRESH_TOKEN_MAX_REUSE:-0}"
+fi
+
 # Classifyre's theme (iam.theme, mounted from the chart's ConfigMap), or
 # Keycloak's own when it is empty.
 "$KC" update "realms/$R" \
