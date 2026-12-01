@@ -27,7 +27,12 @@ export async function POST(request: NextRequest) {
     return new NextResponse(null, { status: 503, headers: { "Retry-After": "30" } });
   }
   if (!tokens) {
-    const ended = new NextResponse(null, { status: 401 });
+    const hadSession =
+      request.cookies.has(SESSION_COOKIE) || request.cookies.has(REFRESH_COOKIE);
+    const ended = new NextResponse(null, {
+      status: 401,
+      headers: hadSession ? { "X-Classifyre-Session-Cleared": "1" } : undefined,
+    });
     for (const name of [SESSION_COOKIE, REFRESH_COOKIE, ID_COOKIE]) {
       ended.cookies.delete(name);
     }

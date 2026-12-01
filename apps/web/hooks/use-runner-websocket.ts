@@ -5,6 +5,7 @@ import { io, type Socket } from "socket.io-client";
 import type { RunnerDto, RunnerLogEntryDto } from "@workspace/api-client";
 import { parseRunnerSocketPayload } from "@/lib/runner-ws-merge";
 import { useNamespace } from "@/components/namespace-provider";
+import { attachSocketSessionRefresh } from "@/lib/iam/socket-session";
 import { getWebSocketUrl } from "@/lib/websocket-url";
 
 const WS_URL = getWebSocketUrl();
@@ -50,9 +51,13 @@ export function useRunnerWebSocket(options?: UseRunnerWebSocketOptions) {
     });
 
     socketRef.current = socket;
+    const { handleSubscribeAck, cleanup: cleanupSessionRefresh } =
+      attachSocketSessionRefresh(socket);
 
     const subscribe = () => {
-      socket.emit("subscribe:runners");
+      socket.emit("subscribe:runners", (ack: unknown) => {
+        void handleSubscribeAck(ack);
+      });
     };
 
     const handlePayload = (raw: unknown) => {
@@ -134,6 +139,7 @@ export function useRunnerWebSocket(options?: UseRunnerWebSocketOptions) {
     socket.on("runner:log", onLog);
 
     return () => {
+      cleanupSessionRefresh();
       socket.off("runner:update", onUpdate);
       socket.off("runner:created", onCreated);
       socket.off("runner:log", onLog);

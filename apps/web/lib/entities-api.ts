@@ -1,4 +1,4 @@
-import { getNamespacedApiBaseUrl } from "@workspace/api-client";
+import { getNamespacedApiBaseUrl, resilientFetch } from "@workspace/api-client";
 import {
   request,
   type EntityType,
@@ -280,7 +280,7 @@ export async function downloadEntityMentions(
   idOrKey: string,
   format: "csv" | "json",
 ): Promise<void> {
-  const response = await fetch(
+  const response = await resilientFetch(
     `${getNamespacedApiBaseUrl()}/entities/${encodeURIComponent(idOrKey)}/export?format=${format}`,
   );
   if (!response.ok) throw new Error(`Export failed (${response.status})`);

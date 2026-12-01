@@ -1,18 +1,34 @@
+import { notifySessionRefreshed } from "./socket-session";
+
 /**
  * Cross-tab and visibility-aware refresh coordinator for browser sessions.
  *
  * With Keycloak refresh token rotation (`revokeRefreshToken=true`,
  * `refreshTokenMaxReuse=0`), two tabs refreshing simultaneously would replay
  * the same refresh token and revoke the whole SSO session. This coordinator:
- * - defers refreshes while a tab is hidden so background pollers cannot keep
- *   an idle session alive indefinitely, then refreshes once on visibilitychange;
+ * - pauses refreshes while a tab is hidden (zero network calls so background
+ *   pollers cannot defeat idle timeouts) and resumes them when the tab becomes
+ *   visible (so background-opened tabs recover initial loads transparently);
  * - serializes `POST /auth/refresh/` across tabs using the Web Locks API;
  * - stores only a timestamp (`classifyre:iam:refreshedAt`, never a token) in
  *   `localStorage` so waiting or slow in-flight tabs reuse the fresh HttpOnly
- *   cookie written by the winning tab.
+ *   cookie written by the winning tab;
+ * - distinguishes a cleared stale session (`expired`) from an anonymous visitor
+ *   (`unauthenticated`) so public pages retry cleanly once stale cookies are
+ *   removed without looping on protected actions.
  */
 
-export type RefreshOutcome = "refreshed" | "deferred" | "unavailable" | "expired";
+export type RefreshOutcome =
+  | "refreshed"
+  | "deferred"
+  | "unavailable"
+  | "expired"
+  | "unauthenticated";
+
+export interface PostRefreshResult {
+  status: number;
+  clearedSession: boolean;
+}
 
 export interface RefreshCoordinatorDeps {
   isHidden(): boolean;
@@ -20,17 +36,24 @@ export interface RefreshCoordinatorDeps {
   requestLock<T>(name: string, fn: () => Promise<T>): Promise<T>;
   readRefreshedAt(): number | null;
   writeRefreshedAt(ts: number): void;
-  postRefresh(): Promise<number>;
+  postRefresh(): Promise<PostRefreshResult>;
 }
 
 export interface RefreshCoordinator {
   refreshOnUnauthorized(): Promise<RefreshOutcome>;
   onVisibilityChange(): Promise<RefreshOutcome | null>;
+  dispose(): void;
 }
 
+export const REFRESHED_AT_KEY = "classifyre:iam:refreshedAt";
 const LOCK_NAME = "classifyre-iam-refresh";
-const REFRESHED_AT_KEY = "classifyre:iam:refreshedAt";
 const RECENT_REFRESH_WINDOW_MS = 3_000;
+const DIRECTORY_PATH_RE = /^\/(?:(?:en|de)\/?)?$/;
+
+/** True only for the root workspace directory (`/` or `/<locale>/`), never authenticated routes like `/tenant/` or `/platform/`. */
+export function isDirectoryPath(pathname: string): boolean {
+  return DIRECTORY_PATH_RE.test(pathname);
+}
 
 function createFallbackLock() {
   let tail: Promise<unknown> = Promise.resolve();
@@ -86,9 +109,13 @@ function defaultDeps(): RefreshCoordinatorDeps {
           method: "POST",
           credentials: "same-origin",
         });
-        return response.status;
+        return {
+          status: response.status,
+          clearedSession:
+            response.headers.get("X-Classifyre-Session-Cleared") === "1",
+        };
       } catch {
-        return 503;
+        return { status: 503, clearedSession: false };
       }
     },
   };
@@ -98,7 +125,11 @@ export function createRefreshCoordinator(
   overrides?: Partial<RefreshCoordinatorDeps>,
 ): RefreshCoordinator {
   const deps: RefreshCoordinatorDeps = { ...defaultDeps(), ...overrides };
-  let pendingVisibleRefresh = false;
+  let visibilityWait: {
+    promise: Promise<boolean>;
+    resolve: (visible: boolean) => void;
+  } | null = null;
+  let pendingRefreshPromise: Promise<RefreshOutcome> | null = null;
 
   const runCoordinatedRefresh = (): Promise<RefreshOutcome> => {
     const startedAt = deps.now();
@@ -109,37 +140,68 @@ export function createRefreshCoordinator(
         (lastRefreshedAt >= startedAt ||
           deps.now() - lastRefreshedAt < RECENT_REFRESH_WINDOW_MS)
       ) {
+        notifySessionRefreshed();
         return "refreshed";
       }
 
-      const status = await deps.postRefresh();
-      if (status === 204) {
+      const result = await deps.postRefresh();
+      if (result.status === 204) {
         deps.writeRefreshedAt(deps.now());
+        notifySessionRefreshed();
         return "refreshed";
       }
-      if (status === 503) {
+      if (result.status === 503) {
         return "unavailable";
       }
-      return "expired";
+      return result.clearedSession ? "expired" : "unauthenticated";
     });
+  };
+
+  const waitUntilVisible = (): Promise<boolean> => {
+    if (!visibilityWait) {
+      let resolve!: (visible: boolean) => void;
+      const promise = new Promise<boolean>((res) => {
+        resolve = res;
+      });
+      visibilityWait = { promise, resolve };
+    }
+    return visibilityWait.promise;
   };
 
   return {
     async refreshOnUnauthorized(): Promise<RefreshOutcome> {
       if (deps.isHidden()) {
-        pendingVisibleRefresh = true;
-        return "deferred";
+        if (!pendingRefreshPromise) {
+          pendingRefreshPromise = waitUntilVisible()
+            .then((becameVisible) =>
+              becameVisible ? runCoordinatedRefresh() : "deferred",
+            )
+            .finally(() => {
+              pendingRefreshPromise = null;
+            });
+        }
+        return pendingRefreshPromise;
       }
-      pendingVisibleRefresh = false;
       return runCoordinatedRefresh();
     },
 
     async onVisibilityChange(): Promise<RefreshOutcome | null> {
-      if (deps.isHidden() || !pendingVisibleRefresh) {
+      if (deps.isHidden() || !visibilityWait) {
         return null;
       }
-      pendingVisibleRefresh = false;
-      return runCoordinatedRefresh();
+      const waiter = visibilityWait;
+      visibilityWait = null;
+      const active = pendingRefreshPromise;
+      waiter.resolve(true);
+      return active ? await active : null;
+    },
+
+    dispose(): void {
+      if (visibilityWait) {
+        const waiter = visibilityWait;
+        visibilityWait = null;
+        waiter.resolve(false);
+      }
     },
   };
 }
@@ -157,8 +219,12 @@ export type UnauthorizedAction =
  * The API returns `SIGN_IN_REQUIRED` both for anonymous visitors and for
  * signed-in users whose short-lived access token expired. Always try a
  * coordinated refresh first so a signed-in user with a valid `cf_refresh`
- * cookie recovers cleanly on `/` and in public workspaces, and only suppress
- * the login redirect when no valid refresh session exists on a public page.
+ * cookie recovers cleanly on `/` and in public workspaces. When refresh fails:
+ * - if a stale session cookie was just cleared on a public page, retry once so
+ *   the page loads cleanly as a visitor instead of rendering 401 errors;
+ * - if no session existed at all (true visitor) on a public page, ignore
+ *   without redirecting;
+ * - otherwise redirect to sign-in.
  */
 export async function resolveUnauthorizedAction({
   code,
@@ -174,7 +240,7 @@ export async function resolveUnauthorizedAction({
   if (outcome === "deferred") return "deferred";
   if (outcome === "unavailable") return "unavailable";
   if (code === "SIGN_IN_REQUIRED" && (await isPublicWorkspace())) {
-    return "ignore";
+    return outcome === "expired" ? "retry" : "ignore";
   }
   return "login";
 }

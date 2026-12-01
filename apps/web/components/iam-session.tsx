@@ -8,10 +8,16 @@ import {
 } from "@workspace/api-client";
 import { redirectIfStarting } from "@/lib/iam/client-readiness";
 import {
+  REFRESHED_AT_KEY,
   createRefreshCoordinator,
+  isDirectoryPath,
   resolveUnauthorizedAction,
 } from "@/lib/iam/refresh-coordinator";
 import { isRefusedReason } from "@/lib/iam/refused-reasons";
+import {
+  notifySessionRefreshed,
+  setSocketSessionRefresher,
+} from "@/lib/iam/socket-session";
 
 const IamConsoleContext = React.createContext(false);
 
@@ -54,8 +60,10 @@ async function isOperator(): Promise<boolean> {
 const publicSlugs = new Map<string, Promise<boolean>>();
 function readsPublicWorkspace(): Promise<boolean> {
   const slug = namespaceSlugFromPath(window.location.pathname);
-  // Outside a workspace (the directory) the page itself decides.
-  if (!slug) return Promise.resolve(true);
+  // Outside a workspace, only the root workspace directory may show public
+  // workspaces to visitors; authenticated routes (/tenant/, /platform/,
+  // /namespaces/categories) always require sign-in.
+  if (!slug) return Promise.resolve(isDirectoryPath(window.location.pathname));
   let known = publicSlugs.get(slug);
   if (!known) {
     known = (async () => {
@@ -97,15 +105,16 @@ export function IamProvider({
     };
 
     const handleVisibilityChange = () => {
-      void coordinator.onVisibilityChange().then(async (outcome) => {
-        if (outcome === "unavailable") {
-          await redirectIfStarting();
-        } else if (outcome === "expired" && !(await readsPublicWorkspace())) {
-          redirectToLogin();
-        }
-      });
+      void coordinator.onVisibilityChange();
+    };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === REFRESHED_AT_KEY && event.newValue) {
+        notifySessionRefreshed();
+      }
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("storage", handleStorage);
+    setSocketSessionRefresher(() => coordinator.refreshOnUnauthorized());
 
     setUnavailableHandler(() => redirectIfStarting());
     setUnauthorizedHandler(async ({ code }) => {
@@ -147,6 +156,9 @@ export function IamProvider({
     });
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("storage", handleStorage);
+      setSocketSessionRefresher(null);
+      coordinator.dispose();
       setUnauthorizedHandler(null);
       setUnavailableHandler(null);
     };

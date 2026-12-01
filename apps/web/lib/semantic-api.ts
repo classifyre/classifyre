@@ -1,4 +1,4 @@
-import { getNamespacedApiBaseUrl } from "@workspace/api-client";
+import { getNamespacedApiBaseUrl, resilientFetch } from "@workspace/api-client";
 
 /**
  * The glossary's semantic layer (docs/prd/SL1–SL5): terms with kinds, keys and
@@ -45,7 +45,7 @@ export async function request<T>(
 ): Promise<T> {
   const headers: Record<string, string> = {};
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
-  const response = await fetch(
+  const response = await resilientFetch(
     `${getNamespacedApiBaseUrl()}${path}${queryString(options.query)}`,
     {
       method,

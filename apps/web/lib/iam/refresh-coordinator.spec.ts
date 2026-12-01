@@ -1,5 +1,6 @@
 import {
   createRefreshCoordinator,
+  isDirectoryPath,
   resolveUnauthorizedAction,
   type RefreshCoordinatorDeps,
 } from "./refresh-coordinator";
@@ -20,7 +21,9 @@ function makeDeps(overrides: Partial<RefreshCoordinatorDeps> = {}) {
   let hidden = false;
   let nowValue = 10_000;
   let refreshedAt: number | null = null;
-  const postRefresh = jest.fn<Promise<number>, []>().mockResolvedValue(204);
+  const postRefresh = jest
+    .fn<Promise<{ status: number; clearedSession: boolean }>, []>()
+    .mockResolvedValue({ status: 204, clearedSession: false });
   const requestLock = createSharedLock();
 
   const deps: RefreshCoordinatorDeps = {
@@ -53,30 +56,32 @@ describe("refresh coordinator", () => {
     jest.restoreAllMocks();
   });
 
-  it("defers refresh when the tab is hidden so background tabs do not defeat idle timeouts", async () => {
+  it("pauses refresh while hidden (zero network calls) and completes once the tab becomes visible", async () => {
     const harness = makeDeps();
     harness.setHidden(true);
     const coordinator = createRefreshCoordinator(harness.deps);
 
-    await expect(coordinator.refreshOnUnauthorized()).resolves.toBe("deferred");
-    expect(harness.postRefresh).not.toHaveBeenCalled();
-  });
-
-  it("refreshes once when a tab with a deferred 401 becomes visible again", async () => {
-    const harness = makeDeps();
-    harness.setHidden(true);
-    const coordinator = createRefreshCoordinator(harness.deps);
-
-    expect(await coordinator.refreshOnUnauthorized()).toBe("deferred");
+    const pending = coordinator.refreshOnUnauthorized();
+    await Promise.resolve();
     expect(harness.postRefresh).not.toHaveBeenCalled();
 
     harness.setHidden(false);
-    expect(await coordinator.onVisibilityChange()).toBe("refreshed");
-    expect(harness.postRefresh).toHaveBeenCalledTimes(1);
+    coordinator.onVisibilityChange();
 
-    // Subsequent visibility event with no pending 401 is a no-op.
-    expect(await coordinator.onVisibilityChange()).toBeNull();
+    await expect(pending).resolves.toBe("refreshed");
     expect(harness.postRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("resolves pending hidden refresh as deferred when disposed before becoming visible", async () => {
+    const harness = makeDeps();
+    harness.setHidden(true);
+    const coordinator = createRefreshCoordinator(harness.deps);
+
+    const pending = coordinator.refreshOnUnauthorized();
+    coordinator.dispose();
+
+    await expect(pending).resolves.toBe("deferred");
+    expect(harness.postRefresh).not.toHaveBeenCalled();
   });
 
   it("is a no-op on visibilitychange when no 401 happened while hidden", async () => {
@@ -91,13 +96,15 @@ describe("refresh coordinator", () => {
     let nowValue = 10_000;
     let refreshedAt: number | null = null;
     const sharedLock = createSharedLock();
-    let resolvePost!: (status: number) => void;
-    const postRefresh = jest.fn<Promise<number>, []>().mockImplementation(
-      () =>
-        new Promise<number>((resolve) => {
-          resolvePost = resolve;
-        }),
-    );
+    let resolvePost!: (res: { status: number; clearedSession: boolean }) => void;
+    const postRefresh = jest
+      .fn<Promise<{ status: number; clearedSession: boolean }>, []>()
+      .mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            resolvePost = resolve;
+          }),
+      );
 
     const shared: RefreshCoordinatorDeps = {
       isHidden: () => false,
@@ -122,7 +129,7 @@ describe("refresh coordinator", () => {
     await Promise.resolve();
 
     nowValue = 10_080;
-    resolvePost(204);
+    resolvePost({ status: 204, clearedSession: false });
 
     await expect(Promise.all([pA, pB])).resolves.toEqual([
       "refreshed",
@@ -149,17 +156,21 @@ describe("refresh coordinator", () => {
     expect(harness.postRefresh).toHaveBeenCalledTimes(2);
   });
 
-  it("reports unavailable on 503 and expired on 401 without stamping refreshedAt", async () => {
+  it("distinguishes cleared stale session (expired) from anonymous visitor (unauthenticated) on 401", async () => {
     const harness = makeDeps();
     harness.postRefresh
-      .mockResolvedValueOnce(503)
-      .mockResolvedValueOnce(401);
+      .mockResolvedValueOnce({ status: 503, clearedSession: false })
+      .mockResolvedValueOnce({ status: 401, clearedSession: true })
+      .mockResolvedValueOnce({ status: 401, clearedSession: false });
     const coordinator = createRefreshCoordinator(harness.deps);
 
     expect(await coordinator.refreshOnUnauthorized()).toBe("unavailable");
     expect(harness.getRefreshedAt()).toBeNull();
 
     expect(await coordinator.refreshOnUnauthorized()).toBe("expired");
+    expect(harness.getRefreshedAt()).toBeNull();
+
+    expect(await coordinator.refreshOnUnauthorized()).toBe("unauthenticated");
     expect(harness.getRefreshedAt()).toBeNull();
   });
 
@@ -228,6 +239,19 @@ describe("refresh coordinator", () => {
     }
   });
 
+  describe("isDirectoryPath", () => {
+    it("matches only the root or locale directory, never authenticated routes like /tenant or /platform", () => {
+      expect(isDirectoryPath("/")).toBe(true);
+      expect(isDirectoryPath("/en")).toBe(true);
+      expect(isDirectoryPath("/en/")).toBe(true);
+      expect(isDirectoryPath("/de/")).toBe(true);
+      expect(isDirectoryPath("/tenant/")).toBe(false);
+      expect(isDirectoryPath("/en/tenant/")).toBe(false);
+      expect(isDirectoryPath("/platform/")).toBe(false);
+      expect(isDirectoryPath("/namespaces/categories")).toBe(false);
+    });
+  });
+
   describe("resolveUnauthorizedAction (public workspace vs expired session)", () => {
     it("retries when SIGN_IN_REQUIRED on a public workspace or directory refreshes successfully", async () => {
       const harness = makeDeps();
@@ -245,9 +269,23 @@ describe("refresh coordinator", () => {
       expect(isPublic).not.toHaveBeenCalled();
     });
 
-    it("ignores without redirecting when SIGN_IN_REQUIRED on a public workspace has no valid refresh session", async () => {
+    it("retries once as visitor when a stale session is cleared on a public workspace or directory", async () => {
       const harness = makeDeps();
-      harness.postRefresh.mockResolvedValueOnce(401);
+      harness.postRefresh.mockResolvedValueOnce({ status: 401, clearedSession: true });
+      const coordinator = createRefreshCoordinator(harness.deps);
+
+      const action = await resolveUnauthorizedAction({
+        code: "SIGN_IN_REQUIRED",
+        coordinator,
+        isPublicWorkspace: async () => true,
+      });
+
+      expect(action).toBe("retry");
+    });
+
+    it("ignores without redirecting when an anonymous visitor hits SIGN_IN_REQUIRED on a public workspace", async () => {
+      const harness = makeDeps();
+      harness.postRefresh.mockResolvedValueOnce({ status: 401, clearedSession: false });
       const coordinator = createRefreshCoordinator(harness.deps);
 
       const action = await resolveUnauthorizedAction({
@@ -259,9 +297,9 @@ describe("refresh coordinator", () => {
       expect(action).toBe("ignore");
     });
 
-    it("redirects to login when refresh fails on a private workspace", async () => {
+    it("redirects to login when refresh fails on a private workspace or authenticated route", async () => {
       const harness = makeDeps();
-      harness.postRefresh.mockResolvedValueOnce(401);
+      harness.postRefresh.mockResolvedValueOnce({ status: 401, clearedSession: true });
       const coordinator = createRefreshCoordinator(harness.deps);
 
       const action = await resolveUnauthorizedAction({

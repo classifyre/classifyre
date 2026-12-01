@@ -1,5 +1,5 @@
 import type { UploadedFileMetadata } from "@/components/uploaded-files";
-import { getNamespacedApiBaseUrl } from "@workspace/api-client";
+import { getNamespacedApiBaseUrl, resilientFetch } from "@workspace/api-client";
 
 // These raw fetches bypass the generated client (and its namespace middleware),
 // so they resolve the same `<base>/<slug>` prefix themselves.
@@ -15,7 +15,7 @@ export async function listSourceFiles(
   sourceId: string,
 ): Promise<UploadedFileMetadata[]> {
   const response = await requireOk(
-    await fetch(`${apiBase()}/sources/${sourceId}/files`),
+    await resilientFetch(`${apiBase()}/sources/${sourceId}/files`),
   );
   return response.json() as Promise<UploadedFileMetadata[]>;
 }
@@ -27,7 +27,7 @@ export async function uploadSourceFile(
   const form = new FormData();
   form.append("file", file);
   const response = await requireOk(
-    await fetch(`${apiBase()}/sources/${sourceId}/files`, {
+    await resilientFetch(`${apiBase()}/sources/${sourceId}/files`, {
       method: "POST",
       body: form,
     }),
@@ -93,7 +93,7 @@ export async function deleteSourceFile(
   fileId: string,
 ): Promise<void> {
   await requireOk(
-    await fetch(`${apiBase()}/sources/${sourceId}/files/${fileId}`, {
+    await resilientFetch(`${apiBase()}/sources/${sourceId}/files/${fileId}`, {
       method: "DELETE",
     }),
   );
