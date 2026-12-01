@@ -338,117 +338,11 @@ export class SourcesController {
   @ApiOperation({
     summary: 'Create a new data source',
     description:
-      'Register a new data source for metadata ingestion (WordPress, Slack, S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Notion, Email, YouTube, Salesforce, HubSpot, Microsoft Dynamics 365, Attio).',
+      'Register a new data source for metadata ingestion (S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Salesforce, HubSpot, Microsoft Dynamics 365, Attio).',
   })
   @ApiBody({
     type: CreateSourceDto,
     examples: {
-      wordpress: {
-        summary: 'WordPress Source',
-        value: {
-          type: 'WORDPRESS',
-          name: 'Production WordPress',
-          config: {
-            type: 'WORDPRESS',
-            required: {
-              url: 'https://blog.example.com',
-            },
-            masked: {
-              username: 'admin',
-              application_password: 'your-application-password',
-            },
-            optional: {
-              content: {
-                fetch_posts: true,
-                fetch_pages: true,
-              },
-            },
-            sampling: {
-              strategy: 'RANDOM',
-              limit: 25,
-            },
-          },
-        },
-      },
-      slack: {
-        summary: 'Slack Source',
-        value: {
-          type: 'SLACK',
-          name: 'Production Slack',
-          config: {
-            type: 'SLACK',
-            required: {
-              workspace: 'acme',
-            },
-            masked: {
-              bot_token: 'xoxb-your-bot-token',
-            },
-            optional: {
-              channels: {
-                channel_types: ['public_channel'],
-              },
-              ingestion: {
-                limit_total_messages: 5000,
-              },
-            },
-            sampling: {
-              strategy: 'RANDOM',
-              limit: 100,
-            },
-          },
-        },
-      },
-      youtube: {
-        summary: 'YouTube Source',
-        value: {
-          type: 'YOUTUBE',
-          name: 'Brand channels',
-          config: {
-            type: 'YOUTUBE',
-            required: {
-              channels: ['https://www.youtube.com/@OpenAI'],
-            },
-            optional: {
-              transcript: {
-                languages: ['en'],
-              },
-            },
-            sampling: {
-              strategy: 'LATEST',
-              rows_per_page: 25,
-            },
-          },
-        },
-      },
-      reddit: {
-        summary: 'Reddit Source',
-        value: {
-          type: 'REDDIT',
-          name: 'Community subreddits',
-          config: {
-            type: 'REDDIT',
-            required: {
-              auth_mode: 'READ_ONLY',
-              subreddits: ['datasets', 'MachineLearning'],
-              user_agent: 'classifyre:com.example.scanner:v1.0 (by u/example)',
-            },
-            masked: {
-              client_id: 'your-client-id',
-              client_secret: 'your-client-secret',
-            },
-            optional: {
-              scope: {
-                include_comments: true,
-                max_comments_per_post: 200,
-              },
-            },
-            sampling: {
-              strategy: 'AUTOMATIC',
-              rows_per_page: 50,
-            },
-          },
-        },
-      },
       s3CompatibleStorage: {
         summary: 'S3-Compatible Storage Source',
         value: {
@@ -655,31 +549,6 @@ export class SourcesController {
           },
         },
       },
-      notion: {
-        summary: 'Notion Source',
-        value: {
-          type: 'NOTION',
-          name: 'Product Notion',
-          config: {
-            type: 'NOTION',
-            required: {},
-            masked: {
-              notion_token: 'ntn_your-internal-integration-token',
-            },
-            optional: {
-              content: {
-                include_comments: true,
-                include_files: true,
-                include_data_sources: true,
-              },
-            },
-            sampling: {
-              strategy: 'LATEST',
-              rows_per_page: 50,
-            },
-          },
-        },
-      },
       servicedesk: {
         summary: 'Service Desk Source',
         value: {
@@ -828,18 +697,17 @@ export class SourcesController {
         summary: 'Update source configuration',
         value: {
           config: {
-            type: 'WORDPRESS',
+            type: 'CONFLUENCE',
             required: {
-              url: 'https://updated-blog.example.com',
+              base_url: 'https://updated-domain.atlassian.net',
+              account_email: 'bot@your-company.com',
             },
             masked: {
-              username: 'admin',
-              application_password: 'updated-application-password',
+              api_token: 'updated-api-token',
             },
             optional: {
               content: {
-                fetch_posts: true,
-                fetch_pages: false,
+                include_attachments: false,
               },
             },
             sampling: {
@@ -860,13 +728,13 @@ export class SourcesController {
         value: {
           name: 'Updated Source Name',
           config: {
-            type: 'WORDPRESS',
+            type: 'CONFLUENCE',
             required: {
-              url: 'https://updated-blog.example.com',
+              base_url: 'https://updated-domain.atlassian.net',
+              account_email: 'bot@your-company.com',
             },
             masked: {
-              username: 'admin',
-              application_password: 'updated-application-password',
+              api_token: 'updated-api-token',
             },
             sampling: {
               strategy: 'RANDOM',

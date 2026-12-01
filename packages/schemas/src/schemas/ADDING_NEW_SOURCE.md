@@ -1,12 +1,12 @@
 # Adding a New Source
 
-This guide lives under `packages/schemas` because every new source starts with schema design, but it covers the end-to-end checklist across CLI, API, DB, and Web. Use WordPress as a working example for patterns and structure.
+This guide lives under `packages/schemas` because every new source starts with schema design, but it covers the end-to-end checklist across CLI, API, DB, and Web. Use Jira as a working example for patterns and structure.
 
-Reference files for WordPress:
+Reference files for Jira:
 `packages/schemas/src/schemas/all_input_sources.json`
 `packages/schemas/src/schemas/all_input_examples.json`
-`apps/cli/src/sources/wordpress/source.py`
-`apps/cli/tests/integration/test_wordpress_real.py`
+`apps/cli/src/sources/jira/source.py`
+`apps/cli/tests/test_jira_source.py`
 
 **Step 1: Research and Design**
 
@@ -58,7 +58,7 @@ Reference files for WordPress:
 1. Ask the requester whether a test system or credentials are available.
 2. Add unit tests for config parsing, paging, and error handling.
 3. If real credentials or a test instance are available, add an integration test in `apps/cli/tests/integration`.
-4. Use `test_wordpress_real.py` as a model for structure and expectations.
+4. Use `test_jira_source.py` as a model for structure and expectations.
 
 **Step 8: API Updates**
 

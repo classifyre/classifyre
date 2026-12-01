@@ -28,8 +28,7 @@ DETECTOR_TYPE_GROUPS: dict[str, set[str]] = {
 }
 
 # Source type -> primary driver group. Sources whose driver is in the base image
-# (slack, wordpress, confluence, jira, notion, sitemap, servicedesk,
-# powerbi) are omitted. Attachment/file parsing installs on demand.
+# (confluence, jira, servicedesk, powerbi) are omitted. Attachment/file parsing installs on demand.
 SOURCE_TYPE_GROUPS: dict[str, set[str]] = {
     "POSTGRESQL": {"postgresql"},
     "MYSQL": {"mysql"},
@@ -44,9 +43,6 @@ SOURCE_TYPE_GROUPS: dict[str, set[str]] = {
     "S3_COMPATIBLE_STORAGE": {"s3-compatible-storage"},
     "AZURE_BLOB_STORAGE": {"azure-blob-storage"},
     "GOOGLE_CLOUD_STORAGE": {"google-cloud-storage"},
-    "EMAIL": {"email"},
-    "YOUTUBE": {"youtube"},
-    "REDDIT": {"reddit"},
     "KAFKA": {"kafka"},
     "ICEBERG_REST": {"iceberg-rest"},
     "TRINO": {"trino"},
@@ -59,7 +55,6 @@ SOURCE_TYPE_GROUPS: dict[str, set[str]] = {
     "GOOGLE_WORKSPACE": {"google-workspace"},
     "DROPBOX": {"dropbox"},
     "HUGGING_FACE": {"hugging-face"},
-    "SLACK": {"slack"},
     # CUSTOM is deliberately absent: a scan runs the notebook with plain
     # exec and needs nothing extra. The `interactive` group belongs to the
     # notebook-execution path, which warms it itself (src/notebook/cli.py).

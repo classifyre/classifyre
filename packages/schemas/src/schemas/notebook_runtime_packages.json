@@ -172,15 +172,6 @@
       "group": "hugging-face"
     },
     {
-      "name": "imap-tools",
-      "version": "1.16.0",
-      "modules": [
-        "imap_tools"
-      ],
-      "availability": "on-demand",
-      "group": "email"
-    },
-    {
       "name": "jsonschema",
       "version": "4.26.0",
       "modules": [
@@ -267,15 +258,6 @@
       ],
       "availability": "on-demand",
       "group": "file-processing"
-    },
-    {
-      "name": "praw",
-      "version": "8.0.3",
-      "modules": [
-        "praw"
-      ],
-      "availability": "on-demand",
-      "group": "reddit"
     },
     {
       "name": "psycopg2-binary",
@@ -438,15 +420,6 @@
       "availability": "always"
     },
     {
-      "name": "slack-sdk",
-      "version": "3.48.0",
-      "modules": [
-        "slack_sdk"
-      ],
-      "availability": "on-demand",
-      "group": "slack"
-    },
-    {
       "name": "snowflake-connector-python",
       "version": "5.2.0",
       "modules": [
@@ -508,24 +481,6 @@
       ],
       "availability": "on-demand",
       "group": "trino"
-    },
-    {
-      "name": "youtube-transcript-api",
-      "version": "1.2.5",
-      "modules": [
-        "youtube_transcript_api"
-      ],
-      "availability": "on-demand",
-      "group": "youtube"
-    },
-    {
-      "name": "yt-dlp",
-      "version": "2026.11.23",
-      "modules": [
-        "yt_dlp"
-      ],
-      "availability": "on-demand",
-      "group": "youtube"
     }
   ]
 }

@@ -101,7 +101,7 @@ describe('normalizeSourceConfig sampling', () => {
   });
 
   it('removes empty legacy media option containers', () => {
-    const normalized = normalizeSourceConfig('YOUTUBE', {
+    const normalized = normalizeSourceConfig('LOCAL_FOLDER', {
       optional: {
         transcript: { skip_transcript: false },
         sampling: { enable_ocr: false, enable_transcription: false },

@@ -23,8 +23,6 @@ class AssetType(StrEnum):
     Type of the asset or source
     """
 
-    WORDPRESS = 'WORDPRESS'
-    SLACK = 'SLACK'
     S3_COMPATIBLE_STORAGE = 'S3_COMPATIBLE_STORAGE'
     AZURE_BLOB_STORAGE = 'AZURE_BLOB_STORAGE'
     GOOGLE_CLOUD_STORAGE = 'GOOGLE_CLOUD_STORAGE'
@@ -43,10 +41,6 @@ class AssetType(StrEnum):
     CONFLUENCE = 'CONFLUENCE'
     JIRA = 'JIRA'
     SERVICEDESK = 'SERVICEDESK'
-    NOTION = 'NOTION'
-    EMAIL = 'EMAIL'
-    YOUTUBE = 'YOUTUBE'
-    REDDIT = 'REDDIT'
     KAFKA = 'KAFKA'
     ELASTICSEARCH = 'ELASTICSEARCH'
     OPENSEARCH = 'OPENSEARCH'
@@ -83,29 +77,6 @@ class DetectorType(StrEnum):
     BROKEN_LINKS = 'BROKEN_LINKS'
     CODE_SECURITY = 'CODE_SECURITY'
     CUSTOM = 'CUSTOM'
-
-
-class PostStatus(StrEnum):
-    """
-    WordPress post status
-    """
-
-    publish = 'publish'
-    future = 'future'
-    draft = 'draft'
-    pending = 'pending'
-    private = 'private'
-
-
-class SlackChannelType(StrEnum):
-    """
-    Slack conversation types to include. public_channel and private_channel are named channels, mpim is a group direct message, im is a one-to-one direct message.
-    """
-
-    public_channel = 'public_channel'
-    private_channel = 'private_channel'
-    mpim = 'mpim'
-    im = 'im'
 
 
 class SamplingStrategy(StrEnum):
@@ -160,7 +131,7 @@ class Verify(StrEnum):
 
 class ScanCacheConfig(BaseModel):
     """
-    Skips re-processing assets whose content and applicable detector configuration are unchanged since their last fully-successful scan. Supported by file-like sources only (local folders, object storage, cloud drives, email); ignored elsewhere, because a database row can change under the same key with no change signal to compare against. A detector whose configuration changed is always re-run — and only that detector.
+    Skips re-processing assets whose content and applicable detector configuration are unchanged since their last fully-successful scan. Supported by file-like sources only (local folders, object storage, cloud drives); ignored elsewhere, because a database row can change under the same key with no change signal to compare against. A detector whose configuration changed is always re-run — and only that detector.
     """
 
     model_config = ConfigDict(
@@ -235,683 +206,6 @@ class Detector(BaseModel):
 
 class CustomDetectorSelection(RootModel[str]):
     root: str = Field(..., min_length=1)
-
-
-class WordPressRequired(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    url: AnyUrl = Field(
-        ..., description='Base URL of the WordPress site (e.g., https://example.com)'
-    )
-
-
-class WordPressMasked(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    username: str | None = Field(
-        None, description='Username for authentication (optional for public content)'
-    )
-    application_password: str | None = Field(
-        None, description='WordPress application password for authentication (optional)'
-    )
-
-
-class WordPressOptionalContent(BaseModel):
-    """
-    Content scope and filters for WordPress ingestion.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    fetch_posts: bool | None = Field(True, description='Whether to fetch blog posts')
-    fetch_pages: bool | None = Field(True, description='Whether to fetch pages')
-    post_status: list[PostStatus] | None = Field(
-        ['publish'],
-        description='Post status filters (requires authentication for non-public statuses)',
-    )
-
-
-class WordPressOptional(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    content: WordPressOptionalContent | None = None
-
-
-class EmailRequired(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    host: str = Field(
-        ..., description='IMAP server host (e.g. imap.gmail.com, outlook.office365.com)'
-    )
-    port: int | None = Field(
-        993, description='IMAP server port (993 for IMAPS)', ge=1, le=65535
-    )
-
-
-class EmailMasked(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    username: str = Field(
-        ..., description='Mailbox login (usually the full email address)'
-    )
-    password: str = Field(
-        ...,
-        description='Account or app-specific password (use an app password for Gmail/Outlook)',
-    )
-
-
-class EmailOptionalConnection(BaseModel):
-    """
-    Transport-level connection controls.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    use_ssl: bool | None = Field(
-        True,
-        description='Connect over implicit TLS (IMAPS). Disable only for STARTTLS/plain servers.',
-    )
-    timeout_seconds: int | None = Field(
-        30, description='Socket timeout for IMAP operations', ge=1
-    )
-
-
-class EmailOptionalScope(BaseModel):
-    """
-    Which messages and attachments to ingest.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    folders: list[str] | None = Field(['INBOX'], description='Mailbox folders to scan')
-    since_date: str | None = Field(
-        None,
-        description='Only fetch messages on/after this date (ISO 8601 date, e.g. 2026-01-01)',
-    )
-    before_date: str | None = Field(
-        None, description='Only fetch messages before this date (ISO 8601 date)'
-    )
-    unseen_only: bool | None = Field(
-        False, description='Only fetch unread (UNSEEN) messages'
-    )
-    include_attachments: bool | None = Field(
-        True, description='Emit attachments as separate assets linked to the email'
-    )
-    max_attachment_size_bytes: int | None = Field(
-        None,
-        description='Skip downloading attachment bytes above this size (still emits a metadata-only asset). Unset means no limit.',
-        ge=0,
-    )
-
-
-class EmailOptional(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    connection: EmailOptionalConnection | None = None
-    scope: EmailOptionalScope | None = None
-
-
-class Type(StrEnum):
-    """
-    Type of the asset or source
-    """
-
-    WORDPRESS = 'WORDPRESS'
-    SLACK = 'SLACK'
-    S3_COMPATIBLE_STORAGE = 'S3_COMPATIBLE_STORAGE'
-    AZURE_BLOB_STORAGE = 'AZURE_BLOB_STORAGE'
-    GOOGLE_CLOUD_STORAGE = 'GOOGLE_CLOUD_STORAGE'
-    POSTGRESQL = 'POSTGRESQL'
-    MYSQL = 'MYSQL'
-    MSSQL = 'MSSQL'
-    ORACLE = 'ORACLE'
-    HIVE = 'HIVE'
-    DATABRICKS = 'DATABRICKS'
-    SNOWFLAKE = 'SNOWFLAKE'
-    DREMIO = 'DREMIO'
-    MONGODB = 'MONGODB'
-    NEO4J = 'NEO4J'
-    POWERBI = 'POWERBI'
-    TABLEAU = 'TABLEAU'
-    CONFLUENCE = 'CONFLUENCE'
-    JIRA = 'JIRA'
-    SERVICEDESK = 'SERVICEDESK'
-    NOTION = 'NOTION'
-    EMAIL = 'EMAIL'
-    YOUTUBE = 'YOUTUBE'
-    REDDIT = 'REDDIT'
-    KAFKA = 'KAFKA'
-    ELASTICSEARCH = 'ELASTICSEARCH'
-    OPENSEARCH = 'OPENSEARCH'
-    MEILISEARCH = 'MEILISEARCH'
-    LOCAL_FOLDER = 'LOCAL_FOLDER'
-    MICROSOFT_365 = 'MICROSOFT_365'
-    GOOGLE_WORKSPACE = 'GOOGLE_WORKSPACE'
-    DROPBOX = 'DROPBOX'
-    HUGGING_FACE = 'HUGGING_FACE'
-    SANDBOX = 'SANDBOX'
-    REDSHIFT = 'REDSHIFT'
-    BIGQUERY = 'BIGQUERY'
-    ATHENA = 'ATHENA'
-    TRINO = 'TRINO'
-    ODBC = 'ODBC'
-    DUCKLAKE = 'DUCKLAKE'
-    ICEBERG_REST = 'ICEBERG_REST'
-    GIT = 'GIT'
-    CUSTOM = 'CUSTOM'
-    SALESFORCE = 'SALESFORCE'
-    HUBSPOT = 'HUBSPOT'
-    DYNAMICS_365 = 'DYNAMICS_365'
-    ATTIO = 'ATTIO'
-
-
-class YouTubeRequired(BaseModel):
-    """
-    Provide at least one of channels or video_urls (enforced at runtime).
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    channels: list[str] | None = Field(
-        None,
-        description='Channel URLs or handles to list videos from (e.g. https://www.youtube.com/@OpenAI or @OpenAI). At least one of channels/video_urls is required.',
-    )
-    video_urls: list[str] | None = Field(
-        None,
-        description='Explicit video watch URLs to scan (e.g. https://www.youtube.com/watch?v=dQw4w9WgXcQ). At least one of channels/video_urls is required.',
-    )
-
-
-class YouTubeMasked(BaseModel):
-    """
-    Optional credentials. Leave empty for public videos.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    cookies: str | None = Field(
-        None,
-        description='Netscape-format cookie file contents, used by yt-dlp to access age-restricted or members-only videos.',
-    )
-
-
-class YouTubeOptionalTranscript(BaseModel):
-    """
-    Transcript/caption fetching controls.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    languages: list[str] | None = Field(
-        None,
-        description='Preferred caption language codes in priority order (e.g. ["en"]). Empty means accept any available language.',
-    )
-
-
-class YouTubeOptionalConnection(BaseModel):
-    """
-    Network controls for yt-dlp and transcript fetching.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    proxy_url: str | None = Field(
-        None,
-        description='Optional HTTP/HTTPS/SOCKS proxy URL to mitigate rate-limiting when scanning at scale.',
-    )
-    request_timeout_seconds: int | None = Field(
-        30, description='Socket timeout for yt-dlp network operations.', ge=1, le=300
-    )
-    ignore_errors: bool | None = Field(
-        True,
-        description='Continue past individual videos that fail to extract instead of aborting the run.',
-    )
-
-
-class YouTubeOptional(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    transcript: YouTubeOptionalTranscript | None = None
-    connection: YouTubeOptionalConnection | None = None
-
-
-class RedditAuthMode(StrEnum):
-    """
-    PRAW OAuth flow used to obtain credentials. READ_ONLY is application-only (client credentials) and needs no Reddit account. SCRIPT is the password grant for a script app registered by the account itself. REFRESH_TOKEN replays a saved refresh token obtained from the code grant (web and installed apps). Note: whichever flow is configured, Classifyre forces PRAW into read-only mode and does not let you turn it off, so requests are issued with the application's own token — content only a signed-in account can see (private subreddits, for example) is not reachable.
-    """
-
-    READ_ONLY = 'READ_ONLY'
-    SCRIPT = 'SCRIPT'
-    REFRESH_TOKEN = 'REFRESH_TOKEN'
-
-
-class RedditListing(StrEnum):
-    """
-    Subreddit listing that supplies candidate submissions. Leave unset to let the sampling strategy pick: LATEST/AUTOMATIC/ALL use NEW (chronological, so cursors stay meaningful) and RANDOM uses HOT.
-    """
-
-    NEW = 'NEW'
-    HOT = 'HOT'
-    TOP = 'TOP'
-    RISING = 'RISING'
-    CONTROVERSIAL = 'CONTROVERSIAL'
-
-
-class RedditTimeFilter(StrEnum):
-    """
-    Time window applied to the TOP and CONTROVERSIAL listings. Ignored by the other listings.
-    """
-
-    ALL = 'ALL'
-    DAY = 'DAY'
-    HOUR = 'HOUR'
-    MONTH = 'MONTH'
-    WEEK = 'WEEK'
-    YEAR = 'YEAR'
-
-
-class RedditCommentSort(StrEnum):
-    """
-    Order Reddit returns a submission's comment forest in. TOP and BEST surface the most-engaged branches first, which is what a bounded max_comments_per_post should keep.
-    """
-
-    TOP = 'TOP'
-    BEST = 'BEST'
-    NEW = 'NEW'
-    OLD = 'OLD'
-    CONTROVERSIAL = 'CONTROVERSIAL'
-    Q_AND_A = 'Q_AND_A'
-
-
-class RedditKindPrefix(StrEnum):
-    """
-    Reddit fullname type prefix. t1_ comments, t2_ redditors, t3_ submissions, t4_ messages, t5_ subreddits, t6_ trophies.
-    """
-
-    t1_ = 't1_'
-    t2_ = 't2_'
-    t3_ = 't3_'
-    t4_ = 't4_'
-    t5_ = 't5_'
-    t6_ = 't6_'
-
-
-class RedditRequiredReadOnly(BaseModel):
-    """
-    Application-only (client credentials) access. Reads public subreddits without a Reddit account.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    auth_mode: Literal['READ_ONLY']
-    subreddits: list[str] = Field(
-        ...,
-        description='Subreddits to scan, by name (e.g. datasets) or URL (e.g. https://www.reddit.com/r/datasets/).',
-        min_length=1,
-    )
-    user_agent: str = Field(
-        ...,
-        description="Unique application description required by Reddit's API rules. Recommended format: <platform>:<app ID>:<version string> (by u/<reddit username>).",
-        min_length=1,
-    )
-
-
-class RedditRequiredScript(BaseModel):
-    """
-    Password grant for a script app registered by a Reddit account. The account's credentials authenticate the app; the scan itself still runs read-only.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    auth_mode: Literal['SCRIPT']
-    subreddits: list[str] = Field(
-        ...,
-        description='Subreddits to scan, by name (e.g. datasets) or URL (e.g. https://www.reddit.com/r/datasets/).',
-        min_length=1,
-    )
-    user_agent: str = Field(
-        ...,
-        description="Unique application description required by Reddit's API rules. Recommended format: <platform>:<app ID>:<version string> (by u/<reddit username>).",
-        min_length=1,
-    )
-
-
-class RedditRequiredRefreshToken(BaseModel):
-    """
-    Code-grant flow replayed from a saved refresh token. Used by web and installed apps; installed apps leave the client secret empty.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    auth_mode: Literal['REFRESH_TOKEN']
-    subreddits: list[str] = Field(
-        ...,
-        description='Subreddits to scan, by name (e.g. datasets) or URL (e.g. https://www.reddit.com/r/datasets/).',
-        min_length=1,
-    )
-    user_agent: str = Field(
-        ...,
-        description="Unique application description required by Reddit's API rules. Recommended format: <platform>:<app ID>:<version string> (by u/<reddit username>).",
-        min_length=1,
-    )
-
-
-class RedditMaskedReadOnly(BaseModel):
-    """
-    Client credentials from https://www.reddit.com/prefs/apps.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    client_id: str = Field(
-        ...,
-        description='App client id — the ~14-character string shown under the app name.',
-    )
-    client_secret: str = Field(
-        ...,
-        description="App client secret — the ~27-character string shown next to 'secret'.",
-    )
-
-
-class RedditMaskedScript(BaseModel):
-    """
-    Client credentials plus the Reddit account that registered the script app. For 2FA accounts append the current token to the password as password:token.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    client_id: str = Field(
-        ...,
-        description="App client id — the ~14-character string shown under 'personal use script'.",
-    )
-    client_secret: str = Field(
-        ...,
-        description="App client secret — the ~27-character string shown next to 'secret'.",
-    )
-    username: str = Field(
-        ..., description='Reddit account name that registered the script app.'
-    )
-    password: str = Field(
-        ...,
-        description='Password for that Reddit account. With 2FA enabled use password:token.',
-    )
-
-
-class RedditMaskedRefreshToken(BaseModel):
-    """
-    Client id plus a refresh token obtained from a completed code-grant authorization. Installed apps have no client secret — leave it empty.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    client_id: str = Field(
-        ..., description='App client id from https://www.reddit.com/prefs/apps.'
-    )
-    client_secret: str | None = Field(
-        None,
-        description='App client secret. Leave empty for installed apps, which are issued no secret.',
-    )
-    refresh_token: str = Field(
-        ...,
-        description='Long-lived refresh token saved from a previous code-grant authorization.',
-    )
-
-
-class MaxMediaBytes(RootModel[int]):
-    root: int = Field(
-        104857600,
-        description='Skip attachments larger than this many bytes. Null means no limit.',
-        ge=1,
-    )
-
-
-class RedditOptionalScope(BaseModel):
-    """
-    What is pulled out of each subreddit.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    listing: RedditListing | None = None
-    time_filter: RedditTimeFilter | None = 'ALL'
-    include_comments: bool | None = Field(
-        True,
-        description='Emit each comment as its own asset, linked to its parent submission or comment so the thread is navigable.',
-    )
-    comment_sort: RedditCommentSort | None = 'TOP'
-    max_comments_per_post: int | None = Field(
-        200,
-        description="Upper bound on comments materialised per submission. Reddit's comment forest is unbounded and each expansion costs an API call, so this caps both.",
-        ge=0,
-        le=5000,
-    )
-    expand_more_comments: bool | None = Field(
-        False,
-        description="Expand the 'load more comments' placeholders. Off by default: each expansion is an extra API round-trip and a busy thread can need hundreds.",
-    )
-    include_media: bool | None = Field(
-        True,
-        description='Download images, video, audio and documents attached to a submission (including gallery items) and emit each as its own asset, parsed by the standard file pipeline.',
-    )
-    include_external_videos: bool | None = Field(
-        True,
-        description='Analyse YouTube/Vimeo-style videos a submission links to using the same captions, Whisper transcription and frame-OCR pipeline as the YouTube source.',
-    )
-    max_media_bytes: MaxMediaBytes | None = Field(
-        104857600,
-        description='Skip attachments larger than this many bytes. Null means no limit.',
-        validate_default=True,
-    )
-    include_file_extensions: list[str] | None = Field(
-        None,
-        description="Only download attachments with these extensions (e.g. ['.pdf', '.png']). Empty means all extensions.",
-    )
-    exclude_file_extensions: list[str] | None = Field(
-        None, description='Never download attachments with these extensions.'
-    )
-    exclude_nsfw: bool | None = Field(
-        False, description='Skip submissions Reddit flags as over-18.'
-    )
-    exclude_stickied: bool | None = Field(
-        False, description='Skip stickied/announcement submissions.'
-    )
-
-
-class RedditOptionalConnection(BaseModel):
-    """
-    PRAW client behaviour: rate limiting, timeouts and startup checks.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    check_for_updates: bool | None = Field(
-        False,
-        description="PRAW's own update check, which reports newer PRAW releases on standard error (PRAW default: true). Disabled by default here because it contacts PyPI on every run from an ephemeral scan job.",
-    )
-    check_for_async: bool | None = Field(
-        True,
-        description='Warn when PRAW is used from an asynchronous environment, recommending Async PRAW (PRAW default: true).',
-    )
-    ratelimit_seconds: int | None = Field(
-        5,
-        description='Longest Reddit-reported ratelimit PRAW will absorb by sleeping rather than raising. PRAW sleeps for the reported value plus one second. Reddit can report up to 14 minutes, so raising this trades run time for fewer failures.',
-        ge=0,
-        le=900,
-    )
-    timeout: int | None = Field(
-        16,
-        description='Seconds PRAW waits for a single Reddit request before raising (PRAW default: 16).',
-        ge=1,
-        le=300,
-    )
-    window_size: int | None = Field(
-        600,
-        description='Seconds between Reddit rate-limit resets, used by PRAW to pace requests (PRAW default: 600).',
-        ge=1,
-        le=3600,
-    )
-
-
-class RedditOptionalSite(BaseModel):
-    """
-    Endpoints and fullname prefixes of the Reddit instance. Only change these for a self-hosted or third-party Reddit-compatible site.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    reddit_url: AnyUrl | None = Field(
-        'https://www.reddit.com',
-        description='Base URL of the Reddit instance. PRAW assumes the OAuth authorization endpoints live under it.',
-    )
-    oauth_url: AnyUrl | None = Field(
-        'https://oauth.reddit.com', description="URL used to reach the instance's API."
-    )
-    short_url: AnyUrl | None = Field(
-        'https://redd.it',
-        description='URL used to generate short links on the instance.',
-    )
-    comment_kind: RedditKindPrefix | None = Field(
-        't1_', description='Type prefix for comments on the instance (default: t1_).'
-    )
-    redditor_kind: RedditKindPrefix | None = Field(
-        't2_', description='Type prefix for redditors on the instance (default: t2_).'
-    )
-    submission_kind: RedditKindPrefix | None = Field(
-        't3_', description='Type prefix for submissions on the instance (default: t3_).'
-    )
-    message_kind: RedditKindPrefix | None = Field(
-        't4_', description='Type prefix for messages on the instance (default: t4_).'
-    )
-    subreddit_kind: RedditKindPrefix | None = Field(
-        't5_', description='Type prefix for subreddits on the instance (default: t5_).'
-    )
-    trophy_kind: RedditKindPrefix | None = Field(
-        't6_', description='Type prefix for trophies on the instance (default: t6_).'
-    )
-
-
-class RedditOptional(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    scope: RedditOptionalScope | None = None
-    connection: RedditOptionalConnection | None = None
-    site: RedditOptionalSite | None = None
-
-
-class SlackRequired(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    workspace: str | None = Field(
-        None,
-        description='Slack workspace name or domain, used for permalinks and stable asset IDs (example: acme or acme.slack.com)',
-    )
-
-
-class SlackMasked(BaseModel):
-    """
-    Bot-token authentication. Install the app into the workspace and copy its bot token; user tokens are not supported.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    bot_token: str = Field(
-        ...,
-        description='Slack bot token, starts with xoxb-. Needs the scopes channels:read, groups:read, im:read, mpim:read, channels:history, groups:history, im:history, mpim:history, users:read and files:read.',
-    )
-
-
-class SlackOptionalChannels(BaseModel):
-    """
-    Which conversations to discover and scan.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    channel_types: list[SlackChannelType] | None = Field(
-        ['public_channel', 'private_channel', 'mpim', 'im'],
-        description='Conversation types to include when listing channels. The bot only sees private channels and group DMs it has been invited to.',
-    )
-    channel_ids: list[str] | None = Field(
-        None,
-        description='Explicit conversation IDs to scan (example: C0123456789). When set, channel_types is ignored.',
-    )
-    exclude_archived: bool | None = Field(
-        True, description='Skip archived channels when listing'
-    )
-    auto_join_public_channels: bool | None = Field(
-        False,
-        description='Join public channels the bot is not a member of before reading them. conversations.history returns not_in_channel otherwise. Requires the channels:join scope.',
-    )
-
-
-class SlackOptionalTimeRange(BaseModel):
-    """
-    Limit ingestion to messages inside a time window.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    oldest: str | None = Field(
-        None,
-        description='Start of the range, as a Slack timestamp or an ISO 8601 datetime',
-    )
-    latest: str | None = Field(
-        None,
-        description='End of the range, as a Slack timestamp or an ISO 8601 datetime',
-    )
-
-
-class SlackOptionalIngestion(BaseModel):
-    """
-    Throughput and message-content controls.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    batch_size: int | None = Field(
-        200,
-        description='Messages requested per API call (Slack caps this at 200)',
-        ge=1,
-        le=200,
-    )
-    rate_limit_delay_seconds: float | None = Field(
-        1,
-        description="Extra pause between API calls. Slack's 429 responses are retried automatically; this only smooths out sustained traffic.",
-        ge=0.0,
-    )
-    include_thread_replies: bool | None = Field(
-        True,
-        description="Fetch each thread's replies and scan them alongside the parent message. Costs one extra API call per threaded message.",
-    )
 
 
 class ObjectStorageOptionalScope(BaseModel):
@@ -2737,6 +2031,54 @@ class TableauOptional(BaseModel):
     extraction: TableauOptionalExtraction | None = None
 
 
+class Type(StrEnum):
+    """
+    Type of the asset or source
+    """
+
+    S3_COMPATIBLE_STORAGE = 'S3_COMPATIBLE_STORAGE'
+    AZURE_BLOB_STORAGE = 'AZURE_BLOB_STORAGE'
+    GOOGLE_CLOUD_STORAGE = 'GOOGLE_CLOUD_STORAGE'
+    POSTGRESQL = 'POSTGRESQL'
+    MYSQL = 'MYSQL'
+    MSSQL = 'MSSQL'
+    ORACLE = 'ORACLE'
+    HIVE = 'HIVE'
+    DATABRICKS = 'DATABRICKS'
+    SNOWFLAKE = 'SNOWFLAKE'
+    DREMIO = 'DREMIO'
+    MONGODB = 'MONGODB'
+    NEO4J = 'NEO4J'
+    POWERBI = 'POWERBI'
+    TABLEAU = 'TABLEAU'
+    CONFLUENCE = 'CONFLUENCE'
+    JIRA = 'JIRA'
+    SERVICEDESK = 'SERVICEDESK'
+    KAFKA = 'KAFKA'
+    ELASTICSEARCH = 'ELASTICSEARCH'
+    OPENSEARCH = 'OPENSEARCH'
+    MEILISEARCH = 'MEILISEARCH'
+    LOCAL_FOLDER = 'LOCAL_FOLDER'
+    MICROSOFT_365 = 'MICROSOFT_365'
+    GOOGLE_WORKSPACE = 'GOOGLE_WORKSPACE'
+    DROPBOX = 'DROPBOX'
+    HUGGING_FACE = 'HUGGING_FACE'
+    SANDBOX = 'SANDBOX'
+    REDSHIFT = 'REDSHIFT'
+    BIGQUERY = 'BIGQUERY'
+    ATHENA = 'ATHENA'
+    TRINO = 'TRINO'
+    ODBC = 'ODBC'
+    DUCKLAKE = 'DUCKLAKE'
+    ICEBERG_REST = 'ICEBERG_REST'
+    GIT = 'GIT'
+    CUSTOM = 'CUSTOM'
+    SALESFORCE = 'SALESFORCE'
+    HUBSPOT = 'HUBSPOT'
+    DYNAMICS_365 = 'DYNAMICS_365'
+    ATTIO = 'ATTIO'
+
+
 class Neo4jRequired(BaseModel):
     """
     Neo4j connection endpoint. Accepts bolt://, neo4j://, or neo4j+s:// URIs.
@@ -2888,7 +2230,7 @@ class ConfluenceOptionalConnection(BaseModel):
     )
 
 
-class Type22(StrEnum):
+class Type17(StrEnum):
     """
     Filter spaces by space type
     """
@@ -2925,7 +2267,7 @@ class ConfluenceOptionalScopeSpaces(BaseModel):
     keys: list[str] | None = Field(
         None, description='Filter spaces by keys (up to 250)', max_length=250
     )
-    type: Type22 | None = Field(None, description='Filter spaces by space type')
+    type: Type17 | None = Field(None, description='Filter spaces by space type')
     status: Status | None = Field(None, description='Filter spaces by status')
     labels: list[str] | None = Field(
         None,
@@ -3191,13 +2533,11 @@ class ServiceDeskOptional(BaseModel):
     content: ServiceDeskOptionalContent | None = None
 
 
-class Type23(StrEnum):
+class Type18(StrEnum):
     """
     Type of the asset or source
     """
 
-    WORDPRESS = 'WORDPRESS'
-    SLACK = 'SLACK'
     S3_COMPATIBLE_STORAGE = 'S3_COMPATIBLE_STORAGE'
     AZURE_BLOB_STORAGE = 'AZURE_BLOB_STORAGE'
     GOOGLE_CLOUD_STORAGE = 'GOOGLE_CLOUD_STORAGE'
@@ -3216,10 +2556,6 @@ class Type23(StrEnum):
     CONFLUENCE = 'CONFLUENCE'
     JIRA = 'JIRA'
     SERVICEDESK = 'SERVICEDESK'
-    NOTION = 'NOTION'
-    EMAIL = 'EMAIL'
-    YOUTUBE = 'YOUTUBE'
-    REDDIT = 'REDDIT'
     KAFKA = 'KAFKA'
     ELASTICSEARCH = 'ELASTICSEARCH'
     OPENSEARCH = 'OPENSEARCH'
@@ -3243,119 +2579,6 @@ class Type23(StrEnum):
     HUBSPOT = 'HUBSPOT'
     DYNAMICS_365 = 'DYNAMICS_365'
     ATTIO = 'ATTIO'
-
-
-class NotionRequired(BaseModel):
-    """
-    Notion has no required connection fields; the integration token lives in the masked section.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-
-
-class NotionMasked(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    notion_token: str = Field(
-        ...,
-        description='Notion API token used as a Bearer credential. Accepts an internal integration secret (ntn_...) or an OAuth public-integration access token.',
-    )
-
-
-class NotionOptionalConnection(BaseModel):
-    """
-    HTTP, version, and retry settings for Notion API calls.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    notion_version: str | None = Field(
-        '2025-09-03',
-        description='Notion-Version header sent with every request. Defaults to the data-sources API version.',
-    )
-    request_timeout_seconds: float | None = Field(
-        30, description='HTTP request timeout for Notion API calls', ge=1.0
-    )
-    rate_limit_delay_seconds: float | None = Field(
-        0,
-        description='Additional delay between API requests to reduce rate-limit pressure',
-        ge=0.0,
-    )
-    max_retries: int | None = Field(
-        3,
-        description='Maximum retry attempts for transient API failures and rate limits',
-        ge=0,
-        le=10,
-    )
-
-
-class NotionOptionalScope(BaseModel):
-    """
-    Optional Notion scope filters. When omitted, all content shared with the integration is eligible for sampling.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    page_ids: list[str] | None = Field(
-        None,
-        description='Restrict extraction to specific page IDs (up to 250)',
-        max_length=250,
-    )
-    data_source_ids: list[str] | None = Field(
-        None,
-        description='Restrict extraction to specific data source IDs (up to 250)',
-        max_length=250,
-    )
-    search_query: str | None = Field(
-        None,
-        description='Optional full-text query passed to the Notion search endpoint to narrow discovery',
-        min_length=1,
-    )
-
-
-class NotionOptionalContent(BaseModel):
-    """
-    Notion content extraction controls.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    include_comments: bool | None = Field(
-        True,
-        description='Include page and block comments and aggregate them into a per-page comments asset',
-    )
-    include_files: bool | None = Field(
-        True,
-        description='Materialize files from file/image/pdf/video blocks, file properties, and page icon/cover as related assets',
-    )
-    include_linked_pages: bool | None = Field(
-        True,
-        description='Wire parent, relation, and mention references between pages into the asset links graph',
-    )
-    include_data_sources: bool | None = Field(
-        True,
-        description='Emit Notion data sources (databases) as assets with their schema and link their row pages',
-    )
-    file_max_bytes: int | None = Field(
-        5242880,
-        description='Maximum bytes downloaded per file for MIME inference and text extraction',
-        ge=1024,
-    )
-
-
-class NotionOptional(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    connection: NotionOptionalConnection | None = None
-    scope: NotionOptionalScope | None = None
-    content: NotionOptionalContent | None = None
 
 
 class KafkaSecurityProtocol(StrEnum):
@@ -4374,32 +3597,6 @@ class HuggingFaceOptional(BaseModel):
     )
     scope: HuggingFaceOptionalScope | None = None
     connection: HuggingFaceOptionalConnection | None = None
-
-
-class SlackOptionalAttachments(BaseModel):
-    """
-    Files shared in messages. Each file becomes its own asset, and its text is extracted with the same parser used for local files (PDF, Office, images via OCR, audio and video transcription).
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    include_attachments: bool | None = Field(
-        True, description='Emit files shared in messages as scannable assets'
-    )
-    max_attachment_bytes: int | None = Field(
-        26214400,
-        description='Skip files larger than this many bytes (default 25 MB)',
-        ge=1024,
-        le=524288000,
-    )
-    include_file_extensions: list[str] | None = Field(
-        None,
-        description='Only download files with these extensions (example: .pdf, .docx). Empty means all extensions.',
-    )
-    exclude_file_extensions: list[str] | None = Field(
-        None, description='Skip files with these extensions (example: .mp4, .zip)'
-    )
 
 
 class GitAuthMethod(StrEnum):
@@ -5962,68 +5159,8 @@ class AttioOptional(BaseModel):
     scope: AttioOptionalScope | None = None
 
 
-class SlackOptional(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    channels: SlackOptionalChannels | None = None
-    time_range: SlackOptionalTimeRange | None = None
-    ingestion: SlackOptionalIngestion | None = None
-    attachments: SlackOptionalAttachments | None = None
-
-
 class CoreInput(BaseModel):
     type: AssetType
-    detectors: list[Detector] | None = Field(
-        None, description='Detectors to run on ingested content'
-    )
-    custom_detectors: list[CustomDetectorSelection] | None = Field(
-        None,
-        description='Reusable custom detector IDs selected from the custom detector catalog.',
-    )
-    sampling: SamplingConfig
-    scan_cache: ScanCacheConfig | None = None
-    resources: ResourceOverrides | None = None
-    cleanup_removed_detector_findings: bool | None = Field(
-        True,
-        description='When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set.',
-    )
-    augmentation: AugmentationConfig | None = None
-
-
-class SlackInput(CoreInput):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['SLACK'] = Field(..., description='Type of the asset or source')
-    required: SlackRequired
-    masked: SlackMasked
-    optional: SlackOptional | None = None
-    detectors: list[Detector] | None = Field(
-        None, description='Detectors to run on ingested content'
-    )
-    custom_detectors: list[CustomDetectorSelection] | None = Field(
-        None,
-        description='Reusable custom detector IDs selected from the custom detector catalog.',
-    )
-    sampling: SamplingConfig
-    scan_cache: ScanCacheConfig | None = None
-    resources: ResourceOverrides | None = None
-    cleanup_removed_detector_findings: bool | None = Field(
-        True,
-        description='When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set.',
-    )
-    augmentation: AugmentationConfig | None = None
-
-
-class EmailInput(CoreInput):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['EMAIL'] = Field(..., description='Type of the asset or source')
-    required: EmailRequired
-    masked: EmailMasked
-    optional: EmailOptional | None = None
     detectors: list[Detector] | None = Field(
         None, description='Detectors to run on ingested content'
     )
@@ -6157,31 +5294,6 @@ class GoogleCloudStorageInput(CoreInput):
     required: GoogleCloudStorageRequired
     masked: GoogleCloudStorageMasked | None = None
     optional: GoogleCloudStorageOptional | None = None
-    detectors: list[Detector] | None = Field(
-        None, description='Detectors to run on ingested content'
-    )
-    custom_detectors: list[CustomDetectorSelection] | None = Field(
-        None,
-        description='Reusable custom detector IDs selected from the custom detector catalog.',
-    )
-    sampling: SamplingConfig
-    scan_cache: ScanCacheConfig | None = None
-    resources: ResourceOverrides | None = None
-    cleanup_removed_detector_findings: bool | None = Field(
-        True,
-        description='When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set.',
-    )
-    augmentation: AugmentationConfig | None = None
-
-
-class WordPressInput(CoreInput):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['WORDPRESS'] = Field(..., description='Type of the asset or source')
-    required: WordPressRequired
-    masked: WordPressMasked
-    optional: WordPressOptional | None = None
     detectors: list[Detector] | None = Field(
         None, description='Detectors to run on ingested content'
     )
@@ -6587,31 +5699,6 @@ class ServiceDeskInput(CoreInput):
     required: ServiceDeskRequired
     masked: ServiceDeskMasked
     optional: ServiceDeskOptional | None = None
-    detectors: list[Detector] | None = Field(
-        None, description='Detectors to run on ingested content'
-    )
-    custom_detectors: list[CustomDetectorSelection] | None = Field(
-        None,
-        description='Reusable custom detector IDs selected from the custom detector catalog.',
-    )
-    sampling: SamplingConfig
-    scan_cache: ScanCacheConfig | None = None
-    resources: ResourceOverrides | None = None
-    cleanup_removed_detector_findings: bool | None = Field(
-        True,
-        description='When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set.',
-    )
-    augmentation: AugmentationConfig | None = None
-
-
-class NotionInput(CoreInput):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['NOTION'] = Field(..., description='Type of the asset or source')
-    required: NotionRequired
-    masked: NotionMasked
-    optional: NotionOptional | None = None
     detectors: list[Detector] | None = Field(
         None, description='Detectors to run on ingested content'
     )
@@ -7215,60 +6302,6 @@ class AttioInput(CoreInput):
     augmentation: AugmentationConfig | None = None
 
 
-class YouTubeInput(CoreInput):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['YOUTUBE'] = Field(..., description='Type of the asset or source')
-    required: YouTubeRequired
-    masked: YouTubeMasked | None = None
-    optional: YouTubeOptional | None = None
-    detectors: list[Detector] | None = Field(
-        None, description='Detectors to run on ingested content'
-    )
-    custom_detectors: list[CustomDetectorSelection] | None = Field(
-        None,
-        description='Reusable custom detector IDs selected from the custom detector catalog.',
-    )
-    sampling: SamplingConfig
-    scan_cache: ScanCacheConfig | None = None
-    resources: ResourceOverrides | None = None
-    cleanup_removed_detector_findings: bool | None = Field(
-        True,
-        description='When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set.',
-    )
-    augmentation: AugmentationConfig | None = None
-
-
-class RedditInput(CoreInput):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['REDDIT'] = Field(..., description='Type of the asset or source')
-    required: (
-        RedditRequiredReadOnly | RedditRequiredScript | RedditRequiredRefreshToken
-    ) = Field(..., title='RedditRequired')
-    masked: RedditMaskedReadOnly | RedditMaskedScript | RedditMaskedRefreshToken = (
-        Field(..., title='RedditMasked')
-    )
-    optional: RedditOptional | None = None
-    detectors: list[Detector] | None = Field(
-        None, description='Detectors to run on ingested content'
-    )
-    custom_detectors: list[CustomDetectorSelection] | None = Field(
-        None,
-        description='Reusable custom detector IDs selected from the custom detector catalog.',
-    )
-    sampling: SamplingConfig
-    scan_cache: ScanCacheConfig | None = None
-    resources: ResourceOverrides | None = None
-    cleanup_removed_detector_findings: bool | None = Field(
-        True,
-        description='When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set.',
-    )
-    augmentation: AugmentationConfig | None = None
-
-
 class CustomOptional(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -7325,7 +6358,6 @@ class CustomInput(CoreInput):
 class SourceInput(
     RootModel[
         SandboxInput
-        | SlackInput
         | S3CompatibleStorageInput
         | LocalFolderInput
         | AzureBlobStorageInput
@@ -7342,14 +6374,9 @@ class SourceInput(
         | Neo4jInput
         | PowerBIInput
         | TableauInput
-        | WordPressInput
         | ConfluenceInput
         | JiraInput
         | ServiceDeskInput
-        | NotionInput
-        | EmailInput
-        | YouTubeInput
-        | RedditInput
         | KafkaInput
         | ElasticsearchInput
         | OpenSearchInput
@@ -7375,7 +6402,6 @@ class SourceInput(
 ):
     root: (
         SandboxInput
-        | SlackInput
         | S3CompatibleStorageInput
         | LocalFolderInput
         | AzureBlobStorageInput
@@ -7392,14 +6418,9 @@ class SourceInput(
         | Neo4jInput
         | PowerBIInput
         | TableauInput
-        | WordPressInput
         | ConfluenceInput
         | JiraInput
         | ServiceDeskInput
-        | NotionInput
-        | EmailInput
-        | YouTubeInput
-        | RedditInput
         | KafkaInput
         | ElasticsearchInput
         | OpenSearchInput

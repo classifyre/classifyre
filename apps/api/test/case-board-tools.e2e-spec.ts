@@ -55,7 +55,7 @@ describe('Case board tools (e2e)', () => {
         externalUrl: `urn:${assetId}`,
         links: [],
         assetType: 'TXT',
-        sourceType: AssetType.WORDPRESS,
+        sourceType: AssetType.CONFLUENCE,
         sourceId,
         runnerId,
       },
@@ -141,7 +141,7 @@ describe('Case board tools (e2e)', () => {
     const source = await prisma.source.create({
       data: {
         name: 'Tools source',
-        type: AssetType.WORDPRESS,
+        type: AssetType.CONFLUENCE,
         config: { url: 'https://example.com' },
       },
     });

@@ -523,7 +523,7 @@ def test_allowlist_permits_tls_and_proxy_settings() -> None:
 def test_custom_asset_kinds_are_open() -> None:
     # A notebook's metadata keys cannot be known when the schema is written.
     assert is_open_kind("custom", "record")
-    assert not is_open_kind("wordpress", "post")
+    assert not is_open_kind("jira", "issue")
 
 
 def test_open_kind_accepts_undeclared_keys() -> None:
@@ -535,7 +535,7 @@ def test_closed_kind_still_rejects_undeclared_keys() -> None:
     from src.sources.asset_metadata import AssetMetadataContractError
 
     with pytest.raises(AssetMetadataContractError):
-        validate_metadata("wordpress", "post", {"not_a_declared_key": 1})
+        validate_metadata("jira", "issue", {"not_a_declared_key": 1})
 
 
 def test_checksum_covers_content_past_any_truncation_point(source) -> None:

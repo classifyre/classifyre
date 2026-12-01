@@ -44,10 +44,13 @@ describe('MaskedConfigCryptoService', () => {
   it('keeps existing encrypted values unchanged during encrypt pass', () => {
     const service = new MaskedConfigCryptoService();
     const firstEncrypted = service.encryptMaskedConfig({
-      type: 'SLACK',
-      required: { workspace: 'acme' },
+      type: 'JIRA',
+      required: {
+        base_url: 'https://acme.atlassian.net',
+        account_email: 'bot@acme.com',
+      },
       masked: {
-        bot_token: 'xoxb-initial',
+        api_token: 'xoxb-initial',
       },
     });
 
@@ -58,11 +61,13 @@ describe('MaskedConfigCryptoService', () => {
   it('preserves non-encrypted values on decrypt pass', () => {
     const service = new MaskedConfigCryptoService();
     const config = {
-      type: 'WORDPRESS',
-      required: { url: 'https://example.com' },
+      type: 'CONFLUENCE',
+      required: {
+        base_url: 'https://example.atlassian.net',
+        account_email: 'admin@example.com',
+      },
       masked: {
-        username: 'admin',
-        application_password: 'plain-password',
+        api_token: 'plain-password',
       },
     };
 
@@ -86,10 +91,13 @@ describe('MaskedConfigCryptoService', () => {
   it('throws on malformed encrypted value markers', () => {
     const service = new MaskedConfigCryptoService();
     const malformedConfig = {
-      type: 'SLACK',
-      required: { workspace: 'acme' },
+      type: 'JIRA',
+      required: {
+        base_url: 'https://acme.atlassian.net',
+        account_email: 'bot@acme.com',
+      },
       masked: {
-        bot_token: `${MASKED_CONFIG_ENCRYPTED_PREFIX}invalid`,
+        api_token: `${MASKED_CONFIG_ENCRYPTED_PREFIX}invalid`,
       },
     };
 

@@ -9,7 +9,7 @@ import {
 export class FindingLocationDto {
   @ApiProperty({
     description:
-      "Human-readable source reference: 'schema.table, row N' for tabular, URL for web/Slack",
+      "Human-readable source reference: 'schema.table, row N' for tabular, URL for wiki/issue sources",
   })
   path: string;
 

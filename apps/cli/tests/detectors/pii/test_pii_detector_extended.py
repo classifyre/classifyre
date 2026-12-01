@@ -128,8 +128,8 @@ async def test_detector_type_enum_value():
 
 
 @pytest.mark.asyncio
-async def test_no_errors_with_real_wordpress_content():
-    """Test detector works with typical WordPress blog content."""
+async def test_no_errors_with_real_blog_content():
+    """Test detector works with typical blog content."""
     detector = PIIDetector()
 
     # Typical blog content (should have minimal PII)

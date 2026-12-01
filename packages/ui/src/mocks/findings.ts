@@ -110,8 +110,8 @@ export const mockFindings: MockFinding[] = [
     matchedContent: "123-45-6789",
     contextBefore: "Employee ID:",
     contextAfter: "Department: Engineering",
-    sourceType: "wordpress",
-    sourceName: "WordPress: Engineering Docs",
+    sourceType: "confluence",
+    sourceName: "Confluence: Engineering Docs",
     confidence: 0.85,
     detectedAt: new Date(Date.now() - 30 * 60 * 1000), // 30 minutes ago
     metadata: {

@@ -36,9 +36,9 @@ import type { SourceResponseDto } from '@workspace/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "id": a1b2c3d4-e5f6-7890-abcd-ef1234567890,
-  "name": Production WordPress,
-  "description": Primary marketing blog, scanned nightly for leaked secrets,
-  "type": WORDPRESS,
+  "name": Company wiki,
+  "description": Company wiki, scanned nightly for leaked secrets,
+  "type": CONFLUENCE,
   "config": null,
   "currentRunnerId": null,
   "runnerStatus": PENDING,

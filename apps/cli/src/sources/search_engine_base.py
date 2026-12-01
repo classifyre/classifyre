@@ -6,8 +6,8 @@ mixin implements the connector once; ``ElasticsearchSource``/``OpenSearchSource`
 are thin subclasses that only set ``source_type``, ``ENGINE_LABEL``, and which
 generated Input model to validate against. Uses plain ``requests`` (already a
 CLI dependency) rather than the ``elasticsearch-py``/``opensearch-py`` client
-SDKs, matching the pattern used by every other REST-based source (WordPress,
-Tableau, Notion, Kafka).
+SDKs, matching the pattern used by every other REST-based source (Tableau,
+Jira, Kafka).
 """
 
 from __future__ import annotations

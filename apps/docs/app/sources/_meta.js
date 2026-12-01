@@ -1,4 +1,4 @@
-// Concept guides are listed; the 43 per-source reference pages are reachable
+// Concept guides are listed; the 41 per-source reference pages are reachable
 // from the catalog on the overview page and from search. Listing all of them
 // here would bury the concepts under an alphabetical wall of vendor names.
 const sourcePages = [
@@ -14,7 +14,6 @@ const sourcePages = [
   "ducklake",
   "dynamics-365",
   "elasticsearch",
-  "email",
   "git",
   "google-cloud-storage",
   "google-workspace",
@@ -31,24 +30,19 @@ const sourcePages = [
   "mssql",
   "mysql",
   "neo4j",
-  "notion",
   "opensearch",
   "oracle",
   "postgresql",
   "powerbi",
-  "reddit",
   "redshift",
   "s3-compatible-storage",
   "salesforce",
   "sandbox",
   "servicedesk",
-  "slack",
   "snowflake",
   "tableau",
   "trino",
   "odbc",
-  "wordpress",
-  "youtube",
 ];
 
 export default {

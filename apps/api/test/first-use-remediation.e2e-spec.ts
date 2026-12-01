@@ -109,7 +109,7 @@ describe('Post-first-use store remediation (e2e)', () => {
     const source = await prisma.source.create({
       data: {
         name: `First-use fixture ${Date.now()}-${sourceIds.length}`,
-        type: AssetType.WORDPRESS,
+        type: AssetType.CONFLUENCE,
         config: config as Prisma.InputJsonObject,
       },
     });
@@ -128,7 +128,7 @@ describe('Post-first-use store remediation (e2e)', () => {
         triggerType: TriggerType.MANUAL,
         status: RunnerStatus.RUNNING,
         startedAt: new Date(),
-        scopeFingerprint: computeScopeFingerprint(AssetType.WORDPRESS, config),
+        scopeFingerprint: computeScopeFingerprint(AssetType.CONFLUENCE, config),
       },
     });
     if (assetHashes.length) {

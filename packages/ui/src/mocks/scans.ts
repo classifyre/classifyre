@@ -66,10 +66,10 @@ const mockScans: MockScan[] = [
   },
   {
     id: "scan-4",
-    name: "WordPress Pages Scan",
+    name: "Confluence Pages Scan",
     status: "failed",
     sourceId: "source-6",
-    sourceName: "WordPress: Engineering Docs",
+    sourceName: "Confluence: Engineering Docs",
     detectorIds: ["us-ssn", "email-address"],
     detectorNames: ["US Social Security Numbers", "Email Addresses"],
     startedAt: new Date(Date.now() - 3 * 60 * 60 * 1000),

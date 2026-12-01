@@ -13,7 +13,7 @@ For implementation hardening patterns from DataHub connectors (config validators
 - [3) API + DB Layer](#3-api--db-layer)
 - [4) Web + UI Layer](#4-web--ui-layer)
 - [5) Final Verification](#5-final-verification)
-- [WordPress Reference Set](#wordpress-reference-set)
+- [Jira Reference Set](#jira-reference-set)
 
 ## 1) Schema Layer
 
@@ -85,8 +85,8 @@ Asset metadata rule:
 - Keep `tests/test_assets_metadata_catalog.py` green and assert your source's emitted keys conform. See the "Asset metadata contract rule" in `SKILL.md` for the full contract.
 
 Use existing implementations as patterns:
-- `apps/cli/src/sources/wordpress/source.py`
-- `apps/cli/src/sources/slack/source.py`
+- `apps/cli/src/sources/jira/source.py`
+- `apps/cli/src/sources/confluence/source.py`
 
 Discovery note:
 - `apps/cli/src/sources/__init__.py` auto-discovers subclasses, so keep module importable and `source_type` set.
@@ -203,13 +203,10 @@ cd apps/web
 bun run typecheck
 ```
 
-## WordPress Reference Set
+## Jira Reference Set
 
 Use this set when you need a complete working example:
 - `packages/schemas/src/schemas/all_input_sources.json`
 - `packages/schemas/src/schemas/all_input_examples.json`
-- `apps/cli/src/sources/wordpress/source.py`
-- `apps/cli/tests/test_wordpress_source.py`
-- `apps/cli/tests/integration/test_wordpress_real.py`
-- `apps/api/test/helpers/wordpress-test-helper.ts`
-- `apps/api/test/wordpress-runner.e2e-spec.ts`
+- `apps/cli/src/sources/jira/source.py`
+- `apps/cli/tests/test_jira_source.py`

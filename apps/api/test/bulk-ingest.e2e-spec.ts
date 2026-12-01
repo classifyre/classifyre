@@ -29,20 +29,20 @@ describe('Bulk Ingest (e2e)', () => {
     await prisma.asset.deleteMany({});
     await prisma.source.deleteMany({});
 
-    // Create a WordPress source for testing
+    // Create a Confluence source for testing
     const sourceResponse = await request(ctx.httpTarget)
       .post('/sources')
       .send({
-        type: 'WORDPRESS',
-        name: 'Test WordPress Source',
+        type: 'CONFLUENCE',
+        name: 'Test Confluence Source',
         config: {
-          type: 'WORDPRESS',
+          type: 'CONFLUENCE',
           required: {
-            url: 'https://blog.example.com',
+            base_url: 'https://blog.atlassian.net',
+            account_email: 'admin@example.com',
           },
           masked: {
-            username: 'admin',
-            application_password: 'test-application-password',
+            api_token: 'test-api-token',
           },
         },
       });

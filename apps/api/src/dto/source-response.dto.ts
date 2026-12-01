@@ -4,16 +4,16 @@ export class SourceResponseDto {
   @ApiProperty({ example: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' })
   id: string;
 
-  @ApiProperty({ example: 'Production WordPress' })
+  @ApiProperty({ example: 'Company wiki' })
   name: string;
 
   @ApiPropertyOptional({
     nullable: true,
-    example: 'Primary marketing blog, scanned nightly for leaked secrets',
+    example: 'Company wiki, scanned nightly for leaked secrets',
   })
   description?: string | null;
 
-  @ApiProperty({ example: 'WORDPRESS' })
+  @ApiProperty({ example: 'CONFLUENCE' })
   type: string;
 
   @ApiProperty()

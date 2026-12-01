@@ -11,10 +11,13 @@ describe('masked-config.utils', () => {
   describe('transformMaskedConfig', () => {
     it('transforms only masked string leaves', () => {
       const config = {
-        type: 'SLACK',
-        required: { workspace: 'acme' },
+        type: 'JIRA',
+        required: {
+          base_url: 'https://acme.atlassian.net',
+          account_email: 'bot@acme.com',
+        },
         masked: {
-          bot_token: 'xoxb-token',
+          api_token: 'xoxb-token',
           nested: {
             refresh_token: 'refresh-token',
           },
@@ -30,7 +33,7 @@ describe('masked-config.utils', () => {
 
       expect(transformed.required).toEqual(config.required);
       expect(transformed.masked).toEqual({
-        bot_token: 'enc:xoxb-token',
+        api_token: 'enc:xoxb-token',
         nested: {
           refresh_token: 'enc:refresh-token',
         },
@@ -168,8 +171,8 @@ describe('masked-config.utils', () => {
 
     it('adds no augmentation key when neither side has one', () => {
       const merged = mergeEncryptedConfigs(
-        { type: 'SLACK' },
-        { type: 'SLACK', masked: {} },
+        { type: 'JIRA' },
+        { type: 'JIRA', masked: {} },
       );
       expect(merged).not.toHaveProperty('augmentation');
       // `masked` keeps its historical always-present shape.
@@ -213,22 +216,22 @@ describe('masked-config.utils', () => {
   describe('stableStringify', () => {
     it('produces order-independent object serialization', () => {
       const left = {
-        type: 'WORDPRESS',
+        type: 'CONFLUENCE',
         required: {
-          url: 'https://example.com',
+          base_url: 'https://example.atlassian.net',
         },
         masked: {
-          username: 'admin',
+          api_token: 'token',
         },
       };
       const right = {
         masked: {
-          username: 'admin',
+          api_token: 'token',
         },
         required: {
-          url: 'https://example.com',
+          base_url: 'https://example.atlassian.net',
         },
-        type: 'WORDPRESS',
+        type: 'CONFLUENCE',
       };
 
       expect(stableStringify(left)).toBe(stableStringify(right));

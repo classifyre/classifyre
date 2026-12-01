@@ -87,7 +87,7 @@ describe('NotebookService', () => {
       const { service, prisma } = buildService(configWith());
       prisma.source.findUnique.mockResolvedValue({
         id: 'src-1',
-        type: AssetType.WORDPRESS,
+        type: AssetType.CONFLUENCE,
         config: {},
       });
       await expect(service.get('src-1')).rejects.toThrow(BadRequestException);

@@ -35,7 +35,7 @@ describe('SourcesController', () => {
   const mockSource = {
     id: 'test-source-id',
     name: 'Test Source',
-    type: 'WORDPRESS',
+    type: 'CONFLUENCE',
     config: {},
     currentRunnerId: null,
     runnerStatus: RunnerStatus.PENDING,
@@ -173,7 +173,7 @@ describe('SourcesController', () => {
         status: 'SUCCESS',
         message: 'Connected.',
         timestamp: '2026-02-04T14:22:11.123Z',
-        source_type: 'WORDPRESS',
+        source_type: 'CONFLUENCE',
       };
       mockCliRunnerService.testConnection.mockResolvedValue(response);
 
@@ -235,7 +235,7 @@ describe('SourcesController', () => {
 
       await expect(
         controller.createSource({
-          type: 'WORDPRESS',
+          type: 'CONFLUENCE',
           name: 'Test Source',
           config: {},
           scheduleEnabled: true,
@@ -303,8 +303,11 @@ describe('SourcesController', () => {
   describe('bulkUpdateSources', () => {
     it('replaces only the sampling block and preserves the rest of each config', async () => {
       const currentConfig = {
-        type: 'WORDPRESS',
-        required: { url: 'https://example.com' },
+        type: 'CONFLUENCE',
+        required: {
+          base_url: 'https://example.atlassian.net',
+          account_email: 'admin@example.com',
+        },
         masked: { token: 'secret' },
         detectors: ['PII'],
         sampling: { strategy: 'RANDOM', rows_per_page: 25 },
@@ -416,7 +419,7 @@ describe('SourcesController', () => {
       const source = { ...mockSource, config: { encrypted: 'original' } };
       mockSourceService.sources.mockResolvedValue([source]);
       mockSourceService.decryptSourceConfig.mockReturnValue({
-        type: 'WORDPRESS',
+        type: 'CONFLUENCE',
         sampling: { strategy: 'RANDOM' },
       });
       mockValidationService.validate.mockImplementation(

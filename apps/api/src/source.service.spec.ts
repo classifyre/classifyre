@@ -94,19 +94,22 @@ describe('SourceService', () => {
     }));
 
     const created = await service.createFromConfig({
-      type: 'SLACK',
-      name: 'Slack Source',
+      type: 'JIRA',
+      name: 'Jira Source',
       config: {
-        type: 'SLACK',
-        required: { workspace: 'acme' },
-        masked: { bot_token: 'xoxb-plain-token' },
+        type: 'JIRA',
+        required: {
+          base_url: 'https://acme.atlassian.net',
+          account_email: 'bot@acme.com',
+        },
+        masked: { api_token: 'xoxb-plain-token' },
       },
     });
 
     expect(created.id).toBe('source-1');
     expect(prisma.source.create).toHaveBeenCalledTimes(1);
     const savedConfig = prisma.source.create.mock.calls[0][0].data.config;
-    const savedToken = savedConfig.masked.bot_token as string;
+    const savedToken = savedConfig.masked.api_token as string;
     expect(savedToken.startsWith(MASKED_CONFIG_ENCRYPTED_PREFIX)).toBe(true);
     expect(savedToken).not.toBe('xoxb-plain-token');
   });
@@ -151,12 +154,15 @@ describe('SourceService', () => {
   it('preserves encrypted values and encrypts updated plaintext on update', async () => {
     const { service, prisma, maskedConfigCryptoService } = createService();
     const alreadyEncrypted = maskedConfigCryptoService.encryptMaskedConfig({
-      type: 'SLACK',
-      required: { workspace: 'acme' },
-      masked: { bot_token: 'old-token' },
+      type: 'JIRA',
+      required: {
+        base_url: 'https://acme.atlassian.net',
+        account_email: 'bot@acme.com',
+      },
+      masked: { api_token: 'old-token' },
     });
     const encryptedToken = (alreadyEncrypted.masked as Record<string, unknown>)
-      .bot_token as string;
+      .api_token as string;
 
     prisma.source.update.mockImplementation(({ data }: any) => ({
       id: 'source-1',
@@ -165,17 +171,20 @@ describe('SourceService', () => {
 
     await service.updateFromConfig('source-1', {
       config: {
-        type: 'SLACK',
-        required: { workspace: 'acme' },
+        type: 'JIRA',
+        required: {
+          base_url: 'https://acme.atlassian.net',
+          account_email: 'bot@acme.com',
+        },
         masked: {
-          bot_token: encryptedToken,
+          api_token: encryptedToken,
           user_token: 'new-plain-token',
         },
       },
     });
 
     const updatePayload = prisma.source.update.mock.calls[0][0].data.config;
-    expect(updatePayload.masked.bot_token).toBe(encryptedToken);
+    expect(updatePayload.masked.api_token).toBe(encryptedToken);
     expect(
       String(updatePayload.masked.user_token).startsWith(
         MASKED_CONFIG_ENCRYPTED_PREFIX,
@@ -257,7 +266,7 @@ describe('SourceService', () => {
     prisma.source.delete.mockResolvedValue({
       id: 'source-1',
       name: 'Deleted source',
-      type: 'WORDPRESS',
+      type: 'CONFLUENCE',
       config: {},
       currentRunnerId: null,
       runnerStatus: 'PENDING',
@@ -402,7 +411,7 @@ describe('SourceService', () => {
               id: 'src-1',
               name: 'Queued source',
               description: null,
-              type: 'WORDPRESS',
+              type: 'CONFLUENCE',
               runnerStatus: 'RUNNING',
               runners: [runner],
               createdAt: new Date(),

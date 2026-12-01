@@ -144,7 +144,7 @@ describe('FindingsController (e2e)', () => {
         data: {
           id: sourceId,
           name: 'Asset Details Test Source',
-          type: AssetType.WORDPRESS,
+          type: AssetType.CONFLUENCE,
           config: {},
         },
       });
@@ -167,7 +167,7 @@ describe('FindingsController (e2e)', () => {
           externalUrl: `urn:${assetId}`,
           links: ['https://example.test/asset-details'],
           assetType: 'TXT',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: source.id,
           runnerId: runner.id,
         },
@@ -219,7 +219,7 @@ describe('FindingsController (e2e)', () => {
         data: {
           id: sourceId,
           name: 'Findings Patch Test Source',
-          type: AssetType.WORDPRESS,
+          type: AssetType.CONFLUENCE,
           config: {},
         },
       });
@@ -242,7 +242,7 @@ describe('FindingsController (e2e)', () => {
           externalUrl: `urn:${assetId}`,
           links: [],
           assetType: 'TXT',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: source.id,
           runnerId: runner.id,
         },

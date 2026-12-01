@@ -138,7 +138,7 @@
     },
     "/sources": {
       "post": {
-        "description": "Register a new data source for metadata ingestion (WordPress, Slack, S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Notion, Email, YouTube, Salesforce, HubSpot, Microsoft Dynamics 365, Attio).",
+        "description": "Register a new data source for metadata ingestion (S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Salesforce, HubSpot, Microsoft Dynamics 365, Attio).",
         "operationId": "SourcesController_createSource",
         "parameters": [],
         "requestBody": {
@@ -149,121 +149,6 @@
                 "$ref": "#/components/schemas/CreateSourceDto"
               },
               "examples": {
-                "wordpress": {
-                  "summary": "WordPress Source",
-                  "value": {
-                    "type": "WORDPRESS",
-                    "name": "Production WordPress",
-                    "config": {
-                      "type": "WORDPRESS",
-                      "required": {
-                        "url": "https://blog.example.com"
-                      },
-                      "masked": {
-                        "username": "admin",
-                        "application_password": "your-application-password"
-                      },
-                      "optional": {
-                        "content": {
-                          "fetch_posts": true,
-                          "fetch_pages": true
-                        }
-                      },
-                      "sampling": {
-                        "strategy": "RANDOM",
-                        "limit": 25
-                      }
-                    }
-                  }
-                },
-                "slack": {
-                  "summary": "Slack Source",
-                  "value": {
-                    "type": "SLACK",
-                    "name": "Production Slack",
-                    "config": {
-                      "type": "SLACK",
-                      "required": {
-                        "workspace": "acme"
-                      },
-                      "masked": {
-                        "bot_token": "xoxb-your-bot-token"
-                      },
-                      "optional": {
-                        "channels": {
-                          "channel_types": [
-                            "public_channel"
-                          ]
-                        },
-                        "ingestion": {
-                          "limit_total_messages": 5000
-                        }
-                      },
-                      "sampling": {
-                        "strategy": "RANDOM",
-                        "limit": 100
-                      }
-                    }
-                  }
-                },
-                "youtube": {
-                  "summary": "YouTube Source",
-                  "value": {
-                    "type": "YOUTUBE",
-                    "name": "Brand channels",
-                    "config": {
-                      "type": "YOUTUBE",
-                      "required": {
-                        "channels": [
-                          "https://www.youtube.com/@OpenAI"
-                        ]
-                      },
-                      "optional": {
-                        "transcript": {
-                          "languages": [
-                            "en"
-                          ]
-                        }
-                      },
-                      "sampling": {
-                        "strategy": "LATEST",
-                        "rows_per_page": 25
-                      }
-                    }
-                  }
-                },
-                "reddit": {
-                  "summary": "Reddit Source",
-                  "value": {
-                    "type": "REDDIT",
-                    "name": "Community subreddits",
-                    "config": {
-                      "type": "REDDIT",
-                      "required": {
-                        "auth_mode": "READ_ONLY",
-                        "subreddits": [
-                          "datasets",
-                          "MachineLearning"
-                        ],
-                        "user_agent": "classifyre:com.example.scanner:v1.0 (by u/example)"
-                      },
-                      "masked": {
-                        "client_id": "your-client-id",
-                        "client_secret": "your-client-secret"
-                      },
-                      "optional": {
-                        "scope": {
-                          "include_comments": true,
-                          "max_comments_per_post": 200
-                        }
-                      },
-                      "sampling": {
-                        "strategy": "AUTOMATIC",
-                        "rows_per_page": 50
-                      }
-                    }
-                  }
-                },
                 "s3CompatibleStorage": {
                   "summary": "S3-Compatible Storage Source",
                   "value": {
@@ -482,31 +367,6 @@
                     }
                   }
                 },
-                "notion": {
-                  "summary": "Notion Source",
-                  "value": {
-                    "type": "NOTION",
-                    "name": "Product Notion",
-                    "config": {
-                      "type": "NOTION",
-                      "required": {},
-                      "masked": {
-                        "notion_token": "ntn_your-internal-integration-token"
-                      },
-                      "optional": {
-                        "content": {
-                          "include_comments": true,
-                          "include_files": true,
-                          "include_data_sources": true
-                        }
-                      },
-                      "sampling": {
-                        "strategy": "LATEST",
-                        "rows_per_page": 50
-                      }
-                    }
-                  }
-                },
                 "servicedesk": {
                   "summary": "Service Desk Source",
                   "value": {
@@ -662,18 +522,17 @@
                   "summary": "Update source configuration",
                   "value": {
                     "config": {
-                      "type": "WORDPRESS",
+                      "type": "CONFLUENCE",
                       "required": {
-                        "url": "https://updated-blog.example.com"
+                        "base_url": "https://updated-domain.atlassian.net",
+                        "account_email": "bot@your-company.com"
                       },
                       "masked": {
-                        "username": "admin",
-                        "application_password": "updated-application-password"
+                        "api_token": "updated-api-token"
                       },
                       "optional": {
                         "content": {
-                          "fetch_posts": true,
-                          "fetch_pages": false
+                          "include_attachments": false
                         }
                       },
                       "sampling": {
@@ -694,13 +553,13 @@
                   "value": {
                     "name": "Updated Source Name",
                     "config": {
-                      "type": "WORDPRESS",
+                      "type": "CONFLUENCE",
                       "required": {
-                        "url": "https://updated-blog.example.com"
+                        "base_url": "https://updated-domain.atlassian.net",
+                        "account_email": "bot@your-company.com"
                       },
                       "masked": {
-                        "username": "admin",
-                        "application_password": "updated-application-password"
+                        "api_token": "updated-api-token"
                       },
                       "sampling": {
                         "strategy": "RANDOM",
@@ -1705,8 +1564,6 @@
                   "GOOGLE_SHEETS",
                   "GOOGLE_DOCS",
                   "GOOGLE_SLIDES",
-                  "WORDPRESS",
-                  "SLACK",
                   "S3_COMPATIBLE_STORAGE",
                   "AZURE_BLOB_STORAGE",
                   "GOOGLE_CLOUD_STORAGE",
@@ -1720,12 +1577,8 @@
                   "DREMIO",
                   "MONGODB",
                   "NEO4J",
-                  "NOTION",
                   "POWERBI",
                   "TABLEAU",
-                  "EMAIL",
-                  "YOUTUBE",
-                  "REDDIT",
                   "KAFKA",
                   "ELASTICSEARCH",
                   "OPENSEARCH",
@@ -2095,8 +1948,6 @@
                   "GOOGLE_SHEETS",
                   "GOOGLE_DOCS",
                   "GOOGLE_SLIDES",
-                  "WORDPRESS",
-                  "SLACK",
                   "S3_COMPATIBLE_STORAGE",
                   "AZURE_BLOB_STORAGE",
                   "GOOGLE_CLOUD_STORAGE",
@@ -2110,12 +1961,8 @@
                   "DREMIO",
                   "MONGODB",
                   "NEO4J",
-                  "NOTION",
                   "POWERBI",
                   "TABLEAU",
-                  "EMAIL",
-                  "YOUTUBE",
-                  "REDDIT",
                   "KAFKA",
                   "ELASTICSEARCH",
                   "OPENSEARCH",
@@ -2209,48 +2056,30 @@
                 "$ref": "#/components/schemas/BulkIngestAssetsDto"
               },
               "examples": {
-                "wordpressPosts": {
-                  "summary": "WordPress posts bulk ingest",
+                "confluencePages": {
+                  "summary": "Confluence pages bulk ingest",
                   "value": {
                     "runId": "run_2026-01-31T10:00:00.000Z",
                     "assets": [
                       {
-                        "hash": "V09SRFBSRVNTXyNfaHR0cHM6Ly9ibG9nLmV4YW1wbGUuY29tXyNfcG9zdHNfMTIz",
-                        "external_url": "https://blog.example.com/posts/team-onboarding",
+                        "hash": "Q09ORkxVRU5DRV8jX2h0dHBzOi8vYWNtZS5hdGxhc3NpYW4ubmV0XyNfcGFnZXNfMTIz",
+                        "external_url": "https://acme.atlassian.net/wiki/spaces/ENG/pages/123/Team-Onboarding",
                         "name": "Team Onboarding",
-                        "checksum": "617f1f8f8df58d7b34f8de63f6549d0a35f0bcde8ba08ec66db7f1db886f7f00",
+                        "checksum": "a4963c49961afb237b424cf89f69899c335dd77ec4681e9402c0040cd05b17c0",
                         "links": [],
-                        "asset_type": "URL",
+                        "asset_type": "TXT",
                         "created_at": "2026-01-30T15:30:00.000Z",
                         "updated_at": "2026-01-30T15:30:00.000Z"
                       },
                       {
-                        "hash": "V09SRFBSRVNTXyNfaHR0cHM6Ly9ibG9nLmV4YW1wbGUuY29tXyNfcG9zdHNfNDU2",
-                        "external_url": "https://blog.example.com/posts/development-guidelines",
+                        "hash": "Q09ORkxVRU5DRV8jX2h0dHBzOi8vYWNtZS5hdGxhc3NpYW4ubmV0XyNfcGFnZXNfNDU2",
+                        "external_url": "https://acme.atlassian.net/wiki/spaces/ENG/pages/456/Development-Guidelines",
                         "name": "Development Guidelines",
-                        "checksum": "8ad39df6eb7f8bc9f67523455e8fd7f09d841f05d8be376de2600f62fc34265f",
-                        "links": [],
-                        "asset_type": "URL",
-                        "created_at": "2026-01-31T09:15:00.000Z",
-                        "updated_at": "2026-01-31T09:15:00.000Z"
-                      }
-                    ]
-                  }
-                },
-                "slackMessages": {
-                  "summary": "Slack messages bulk ingest",
-                  "value": {
-                    "runId": "run_2026-01-31T10:00:00.000Z",
-                    "assets": [
-                      {
-                        "hash": "U0xBQ0tfI19fYWNtZV8jX0MxMjNfI18xNzAwMDAwMDAwLjAwMDAwMA",
-                        "external_url": "https://acme.slack.com/archives/C123/p1700000000000000",
-                        "name": "Message in #engineering",
-                        "checksum": "298881fa7ff22472cf8dd773f4e3cae6412f8f393f5bcaea00ff2f8439b6f897",
+                        "checksum": "a54bfd9a103907567c51f9e20bc74f69906225aa87914411a9bfe58bff5b69f7",
                         "links": [],
                         "asset_type": "TXT",
-                        "created_at": "2026-01-28T10:00:00.000Z",
-                        "updated_at": "2026-01-31T08:45:00.000Z"
+                        "created_at": "2026-01-31T09:15:00.000Z",
+                        "updated_at": "2026-01-31T09:15:00.000Z"
                       }
                     ]
                   }
@@ -20064,7 +19893,7 @@
   },
   "info": {
     "title": "Classifyre API",
-    "description": "Open-source data governance API: scans data sources for personal data and secrets, masks classified columns, and serves governed reads. Supports WordPress, Slack, S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Notion, Email, YouTube, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio sources. Built-in detectors for secrets, PII, toxic content, image classification, broken links, and security threats.",
+    "description": "Open-source data governance API: scans data sources for personal data and secrets, masks classified columns, and serves governed reads. Supports S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio sources. Built-in detectors for secrets, PII, toxic content, image classification, broken links, and security threats.",
     "version": "1.0.0",
     "contact": {
       "name": "Classifyre Team",
@@ -20128,8 +19957,6 @@
                 "GOOGLE_SHEETS",
                 "GOOGLE_DOCS",
                 "GOOGLE_SLIDES",
-                "WORDPRESS",
-                "SLACK",
                 "S3_COMPATIBLE_STORAGE",
                 "AZURE_BLOB_STORAGE",
                 "GOOGLE_CLOUD_STORAGE",
@@ -20143,12 +19970,8 @@
                 "DREMIO",
                 "MONGODB",
                 "NEO4J",
-                "NOTION",
                 "POWERBI",
                 "TABLEAU",
-                "EMAIL",
-                "YOUTUBE",
-                "REDDIT",
                 "KAFKA",
                 "ELASTICSEARCH",
                 "OPENSEARCH",
@@ -20387,8 +20210,6 @@
           "type": {
             "type": "string",
             "enum": [
-              "WORDPRESS",
-              "SLACK",
               "S3_COMPATIBLE_STORAGE",
               "AZURE_BLOB_STORAGE",
               "GOOGLE_CLOUD_STORAGE",
@@ -20407,10 +20228,6 @@
               "CONFLUENCE",
               "JIRA",
               "SERVICEDESK",
-              "NOTION",
-              "EMAIL",
-              "YOUTUBE",
-              "REDDIT",
               "KAFKA",
               "ELASTICSEARCH",
               "OPENSEARCH",
@@ -20436,34 +20253,33 @@
               "ATTIO"
             ],
             "description": "The type of the source",
-            "example": "WORDPRESS"
+            "example": "CONFLUENCE"
           },
           "name": {
             "type": "string",
             "description": "The name of the source",
-            "example": "Production WordPress"
+            "example": "Company wiki"
           },
           "description": {
             "type": "string",
             "description": "Optional human-readable description of this source",
-            "example": "Primary marketing blog, scanned nightly for leaked secrets"
+            "example": "Company wiki, scanned nightly for leaked secrets"
           },
           "config": {
             "type": "object",
             "description": "Configuration for the source (depends on type)",
             "example": {
-              "type": "WORDPRESS",
+              "type": "CONFLUENCE",
               "required": {
-                "url": "https://blog.example.com"
+                "base_url": "https://your-domain.atlassian.net",
+                "account_email": "bot@your-company.com"
               },
               "masked": {
-                "username": "admin",
-                "application_password": "your-application-password"
+                "api_token": "your-api-token"
               },
               "optional": {
                 "content": {
-                  "fetch_posts": true,
-                  "fetch_pages": true
+                  "include_attachments": true
                 }
               }
             }
@@ -20508,16 +20324,16 @@
           },
           "name": {
             "type": "string",
-            "example": "Production WordPress"
+            "example": "Company wiki"
           },
           "description": {
             "type": "string",
             "nullable": true,
-            "example": "Primary marketing blog, scanned nightly for leaked secrets"
+            "example": "Company wiki, scanned nightly for leaked secrets"
           },
           "type": {
             "type": "string",
-            "example": "WORDPRESS"
+            "example": "CONFLUENCE"
           },
           "config": {
             "type": "object"
@@ -20641,8 +20457,6 @@
           "type": {
             "type": "string",
             "enum": [
-              "WORDPRESS",
-              "SLACK",
               "S3_COMPATIBLE_STORAGE",
               "AZURE_BLOB_STORAGE",
               "GOOGLE_CLOUD_STORAGE",
@@ -20661,10 +20475,6 @@
               "CONFLUENCE",
               "JIRA",
               "SERVICEDESK",
-              "NOTION",
-              "EMAIL",
-              "YOUTUBE",
-              "REDDIT",
               "KAFKA",
               "ELASTICSEARCH",
               "OPENSEARCH",
@@ -20690,34 +20500,33 @@
               "ATTIO"
             ],
             "description": "The type of the source",
-            "example": "WORDPRESS"
+            "example": "CONFLUENCE"
           },
           "name": {
             "type": "string",
             "description": "The name of the source",
-            "example": "Production WordPress"
+            "example": "Company wiki"
           },
           "description": {
             "type": "string",
             "description": "Optional human-readable description of this source",
-            "example": "Primary marketing blog, scanned nightly for leaked secrets"
+            "example": "Company wiki, scanned nightly for leaked secrets"
           },
           "config": {
             "type": "object",
             "description": "Configuration for the source (depends on type)",
             "example": {
-              "type": "WORDPRESS",
+              "type": "CONFLUENCE",
               "required": {
-                "url": "https://blog.example.com"
+                "base_url": "https://your-domain.atlassian.net",
+                "account_email": "bot@your-company.com"
               },
               "masked": {
-                "username": "admin",
-                "application_password": "your-application-password"
+                "api_token": "your-api-token"
               },
               "optional": {
                 "content": {
-                  "fetch_posts": true,
-                  "fetch_pages": true
+                  "include_attachments": true
                 }
               }
             }
@@ -20762,7 +20571,7 @@
           },
           "message": {
             "type": "string",
-            "example": "Successfully connected to Slack workspace acme.",
+            "example": "Successfully connected to Confluence site acme.",
             "description": "Human-friendly message about the test result."
           },
           "timestamp": {
@@ -20772,7 +20581,7 @@
           },
           "source_type": {
             "type": "string",
-            "example": "SLACK",
+            "example": "CONFLUENCE",
             "description": "Source type reported by the CLI test result."
           }
         },
@@ -21191,8 +21000,6 @@
               "GOOGLE_SHEETS",
               "GOOGLE_DOCS",
               "GOOGLE_SLIDES",
-              "WORDPRESS",
-              "SLACK",
               "S3_COMPATIBLE_STORAGE",
               "AZURE_BLOB_STORAGE",
               "GOOGLE_CLOUD_STORAGE",
@@ -21206,12 +21013,8 @@
               "DREMIO",
               "MONGODB",
               "NEO4J",
-              "NOTION",
               "POWERBI",
               "TABLEAU",
-              "EMAIL",
-              "YOUTUBE",
-              "REDDIT",
               "KAFKA",
               "ELASTICSEARCH",
               "OPENSEARCH",
@@ -21784,8 +21587,6 @@
                 "GOOGLE_SHEETS",
                 "GOOGLE_DOCS",
                 "GOOGLE_SLIDES",
-                "WORDPRESS",
-                "SLACK",
                 "S3_COMPATIBLE_STORAGE",
                 "AZURE_BLOB_STORAGE",
                 "GOOGLE_CLOUD_STORAGE",
@@ -21799,12 +21600,8 @@
                 "DREMIO",
                 "MONGODB",
                 "NEO4J",
-                "NOTION",
                 "POWERBI",
                 "TABLEAU",
-                "EMAIL",
-                "YOUTUBE",
-                "REDDIT",
                 "KAFKA",
                 "ELASTICSEARCH",
                 "OPENSEARCH",
@@ -22121,7 +21918,7 @@
         "properties": {
           "path": {
             "type": "string",
-            "description": "Human-readable source reference: 'schema.table, row N' for tabular, URL for web/Slack"
+            "description": "Human-readable source reference: 'schema.table, row N' for tabular, URL for wiki/issue sources"
           },
           "description": {
             "type": "string",
@@ -23029,8 +22826,6 @@
               "GOOGLE_SHEETS",
               "GOOGLE_DOCS",
               "GOOGLE_SLIDES",
-              "WORDPRESS",
-              "SLACK",
               "S3_COMPATIBLE_STORAGE",
               "AZURE_BLOB_STORAGE",
               "GOOGLE_CLOUD_STORAGE",
@@ -23044,12 +22839,8 @@
               "DREMIO",
               "MONGODB",
               "NEO4J",
-              "NOTION",
               "POWERBI",
               "TABLEAU",
-              "EMAIL",
-              "YOUTUBE",
-              "REDDIT",
               "KAFKA",
               "ELASTICSEARCH",
               "OPENSEARCH",
@@ -24458,7 +24249,7 @@
         "properties": {
           "path": {
             "type": "string",
-            "description": "Human-readable source reference: 'schema.table, row N' for tabular, URL for web/Slack"
+            "description": "Human-readable source reference: 'schema.table, row N' for tabular, URL for wiki/issue sources"
           },
           "description": {
             "type": "string",
@@ -34569,8 +34360,6 @@
                 "GOOGLE_SHEETS",
                 "GOOGLE_DOCS",
                 "GOOGLE_SLIDES",
-                "WORDPRESS",
-                "SLACK",
                 "S3_COMPATIBLE_STORAGE",
                 "AZURE_BLOB_STORAGE",
                 "GOOGLE_CLOUD_STORAGE",
@@ -34584,12 +34373,8 @@
                 "DREMIO",
                 "MONGODB",
                 "NEO4J",
-                "NOTION",
                 "POWERBI",
                 "TABLEAU",
-                "EMAIL",
-                "YOUTUBE",
-                "REDDIT",
                 "KAFKA",
                 "ELASTICSEARCH",
                 "OPENSEARCH",

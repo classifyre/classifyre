@@ -274,26 +274,6 @@ hugging-face = [
     # `hf_hub_download`, so nothing is ever written to the HF cache directory.
     "huggingface-hub>=1.25.1,<2.0.0",
 ]
-slack = [
-    "slack-sdk>=3.43.0,<4.0.0",
-]
-email = [
-    "imap-tools>=1.10.0,<2.0.0",
-]
-youtube = [
-    "yt-dlp>=2025.1.0",
-    "youtube-transcript-api>=1.0.0",
-]
-reddit = [
-    # Official Reddit API wrapper. Handles OAuth (all three PRAW flows), token
-    # refresh and Reddit's own ratelimit headers.
-    "praw>=7.8.1,<9.0.0",
-    # Reddit posts routinely embed YouTube/Vimeo links; those are analysed with
-    # the same yt-dlp + captions + Whisper + frame-OCR pipeline the YouTube
-    # source uses (src/utils/external_video.py).
-    "yt-dlp>=2025.1.0",
-    "youtube-transcript-api>=1.0.0",
-]
 odbc = [
     # ODBC driver manager binding. Discovery and the scan's row reads go
     # through ODBC's own catalog calls; the driver itself and unixODBC are

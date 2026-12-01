@@ -60,8 +60,8 @@ describe('Asset Versioning (e2e)', () => {
     // Create a test source
     const source = await prisma.source.create({
       data: {
-        name: 'Test WordPress Source',
-        type: AssetType.WORDPRESS,
+        name: 'Test Confluence Source',
+        type: AssetType.CONFLUENCE,
         config: { url: 'https://example.com' },
       },
     });

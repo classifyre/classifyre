@@ -48,7 +48,7 @@ describe('SourceAssetsController', () => {
   it('passes finalizeRun through to bulk ingest service', async () => {
     sourceService.source.mockResolvedValue({
       id: 'source-1',
-      type: 'WORDPRESS',
+      type: 'CONFLUENCE',
     });
     assetService.bulkIngest.mockResolvedValue({ created: 1, updated: 0 });
 
@@ -58,9 +58,12 @@ describe('SourceAssetsController', () => {
       finalizeRun: false,
     });
 
-    expect(validationService.validateOutput).toHaveBeenCalledWith('WORDPRESS', {
-      hash: 'h1',
-    });
+    expect(validationService.validateOutput).toHaveBeenCalledWith(
+      'CONFLUENCE',
+      {
+        hash: 'h1',
+      },
+    );
     expect(assetService.bulkIngest).toHaveBeenCalledWith(
       'source-1',
       'runner-1',
@@ -72,7 +75,7 @@ describe('SourceAssetsController', () => {
   it('finalizes ingest run via finalize endpoint', async () => {
     sourceService.source.mockResolvedValue({
       id: 'source-1',
-      type: 'WORDPRESS',
+      type: 'CONFLUENCE',
     });
     assetService.finalizeIngestRun.mockResolvedValue({ deleted: 2 });
 

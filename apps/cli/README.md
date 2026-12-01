@@ -112,7 +112,7 @@ Environment fallbacks:
 ### 1) Console output (quick local test)
 
 ```bash
-uv run main.py extract ./wordpress-recipe.json --output-type console --output-batch-size 1
+uv run main.py extract ./jira-recipe.json --output-type console --output-batch-size 1
 ```
 
 You will see NDJSON lines like:
@@ -123,7 +123,7 @@ You will see NDJSON lines like:
 ### 2) File output
 
 ```bash
-uv run main.py extract ./wordpress-recipe.json \
+uv run main.py extract ./jira-recipe.json \
   --output-type file \
   --output-file-path /tmp/classifyre-assets.ndjson \
   --output-batch-size 20
@@ -132,7 +132,7 @@ uv run main.py extract ./wordpress-recipe.json \
 ### 3) REST output (manual CLI to backend)
 
 ```bash
-uv run main.py extract ./wordpress-recipe.json \
+uv run main.py extract ./jira-recipe.json \
   --output-type rest \
   --source-id <source_uuid>
 ```
@@ -146,7 +146,7 @@ Notes:
 ### 4) REST output with explicit runner (managed/orchestrated style)
 
 ```bash
-uv run main.py extract ./wordpress-recipe.json \
+uv run main.py extract ./jira-recipe.json \
   --output-type rest \
   --source-id <source_uuid> \
   --runner-id <runner_uuid> \
@@ -156,7 +156,7 @@ uv run main.py extract ./wordpress-recipe.json \
 ### 5) Full extract command with all output flags
 
 ```bash
-uv run main.py extract ./wordpress-recipe.json \
+uv run main.py extract ./jira-recipe.json \
   --output-type rest \
   --output-batch-size 20 \
   --output-rest-url http://localhost:8000 \

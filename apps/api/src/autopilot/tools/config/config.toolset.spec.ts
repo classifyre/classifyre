@@ -47,7 +47,7 @@ export const EXPLORING_POSTURE: DetectionPostureReport = {
 
 describe('ConfigToolset — config.tune_source', () => {
   const baseConfig = {
-    required: { host: 'h', workspace: 'w' },
+    required: { host: 'h', base_url: 'w' },
     masked: { token: 'secret' },
     detectors: [{ type: 'PII', enabled: true }],
     sampling: { strategy: 'RANDOM' },
@@ -100,7 +100,7 @@ describe('ConfigToolset — config.tune_source', () => {
     jest.clearAllMocks();
     mockPrisma.source.findUnique.mockResolvedValue({
       name: 'Guzman mailbox',
-      type: 'SLACK',
+      type: 'JIRA',
       config: baseConfig,
       updatedAt: UPDATED_AT,
     });
@@ -375,7 +375,7 @@ describe('ConfigToolset — sources.rescan', () => {
     mockMasked.decryptMaskedConfig.mockImplementation((c) => c);
     // A source whose detection config is whatever the test sets.
     mockPrisma.source.findUnique.mockResolvedValue({
-      type: 'SLACK',
+      type: 'JIRA',
       config: { detectors: [{ type: 'PII', enabled: true }] },
     });
     // No prior autopilot re-scan by default — the guards are exercised in
@@ -433,7 +433,7 @@ describe('ConfigToolset — sources.rescan', () => {
   describe('the detection-fingerprint guard', () => {
     /** The fingerprint the toolset computes for the default mock source. */
     const currentFingerprint = () =>
-      computeDetectionFingerprint('SLACK', {
+      computeDetectionFingerprint('JIRA', {
         detectors: [{ type: 'PII', enabled: true }],
       });
 
@@ -456,7 +456,7 @@ describe('ConfigToolset — sources.rescan', () => {
     // new detector and needs its own re-scan to test it.
     it('allows a second re-scan once detection has actually changed', async () => {
       mockPrisma.runner.findFirst.mockResolvedValue({
-        detectionFingerprint: computeDetectionFingerprint('SLACK', {
+        detectionFingerprint: computeDetectionFingerprint('JIRA', {
           detectors: [{ type: 'SECRETS', enabled: true }],
         }),
         triggeredAt: new Date(),

@@ -145,49 +145,6 @@ function normalizeObjectStorageShape(type: string, config: JsonRecord) {
 }
 
 function normalizeLegacyShape(type: string, config: JsonRecord) {
-  if (type === 'WORDPRESS') {
-    if (typeof config.url === 'string') {
-      const required = ensureNestedObject(config, 'required');
-      if (typeof required.url !== 'string') {
-        required.url = config.url;
-      }
-      delete config.url;
-    }
-
-    if (
-      typeof config.username === 'string' ||
-      typeof config.application_password === 'string'
-    ) {
-      const masked = ensureNestedObject(config, 'masked');
-      if (
-        typeof config.username === 'string' &&
-        typeof masked.username !== 'string'
-      ) {
-        masked.username = config.username;
-      }
-      if (
-        typeof config.application_password === 'string' &&
-        typeof masked.application_password !== 'string'
-      ) {
-        masked.application_password = config.application_password;
-      }
-      delete config.username;
-      delete config.application_password;
-    }
-
-    if (!asObject(config.masked)) {
-      config.masked = {};
-    }
-  }
-
-  if (type === 'SLACK' && typeof config.workspace === 'string') {
-    const required = ensureNestedObject(config, 'required');
-    if (typeof required.workspace !== 'string') {
-      required.workspace = config.workspace;
-    }
-    delete config.workspace;
-  }
-
   if (
     type === 'S3_COMPATIBLE_STORAGE' ||
     type === 'AZURE_BLOB_STORAGE' ||

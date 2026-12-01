@@ -44,7 +44,7 @@ describe('SourcesController Delete (e2e)', () => {
         data: {
           id: 'test-source-id',
           name: 'Test Source',
-          type: AssetType.WORDPRESS,
+          type: AssetType.CONFLUENCE,
           config: { url: 'https://blog.example.com' },
           runnerStatus: RunnerStatus.COMPLETED,
         },
@@ -72,7 +72,7 @@ describe('SourcesController Delete (e2e)', () => {
           externalUrl: 'urn:1',
           links: [],
           assetType: 'TXT',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: source.id,
           runnerId: runner.id,
         },
@@ -87,7 +87,7 @@ describe('SourcesController Delete (e2e)', () => {
           externalUrl: 'urn:2',
           links: [],
           assetType: 'TXT',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: source.id,
           runnerId: runner.id,
         },
@@ -216,8 +216,8 @@ describe('SourcesController Delete (e2e)', () => {
         data: {
           id: 'empty-source-id',
           name: 'Empty Source',
-          type: AssetType.SLACK,
-          config: { workspace: 'acme' },
+          type: AssetType.JIRA,
+          config: { type: 'JIRA' },
           runnerStatus: RunnerStatus.PENDING,
         },
       });
@@ -238,7 +238,7 @@ describe('SourcesController Delete (e2e)', () => {
         data: {
           id: 'multi-runner-source',
           name: 'Multi Runner Source',
-          type: AssetType.WORDPRESS,
+          type: AssetType.CONFLUENCE,
           config: {},
           runnerStatus: RunnerStatus.COMPLETED,
         },
@@ -290,7 +290,7 @@ describe('SourcesController Delete (e2e)', () => {
         data: {
           id: 'source-with-findings',
           name: 'Source With Findings',
-          type: AssetType.SLACK,
+          type: AssetType.JIRA,
           config: {},
           runnerStatus: RunnerStatus.COMPLETED,
         },
@@ -316,7 +316,7 @@ describe('SourcesController Delete (e2e)', () => {
           externalUrl: 'urn:findings',
           links: [],
           assetType: 'TXT',
-          sourceType: AssetType.SLACK,
+          sourceType: AssetType.JIRA,
           sourceId: source.id,
           runnerId: runner.id,
         },
@@ -368,7 +368,7 @@ describe('SourcesController Delete (e2e)', () => {
         data: {
           id: 'source-1',
           name: 'Source 1',
-          type: AssetType.WORDPRESS,
+          type: AssetType.CONFLUENCE,
           config: {},
           runnerStatus: RunnerStatus.COMPLETED,
         },
@@ -378,7 +378,7 @@ describe('SourcesController Delete (e2e)', () => {
         data: {
           id: 'source-2',
           name: 'Source 2',
-          type: AssetType.SLACK,
+          type: AssetType.JIRA,
           config: {},
           runnerStatus: RunnerStatus.COMPLETED,
         },
@@ -413,7 +413,7 @@ describe('SourcesController Delete (e2e)', () => {
           externalUrl: 'urn:source1',
           links: [],
           assetType: 'TXT',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: source1.id,
         },
       });
@@ -427,7 +427,7 @@ describe('SourcesController Delete (e2e)', () => {
           externalUrl: 'urn:source2',
           links: [],
           assetType: 'TXT',
-          sourceType: AssetType.SLACK,
+          sourceType: AssetType.JIRA,
           sourceId: source2.id,
         },
       });

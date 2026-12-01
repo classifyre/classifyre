@@ -323,7 +323,7 @@ function hasRequiredFields(schema: JSONSchema7): boolean {
 
 /**
  * Whether a schema block would render at least one control. Sources with no
- * credentials (LOCAL_FOLDER) or no required settings (NOTION, SANDBOX)
+ * credentials (LOCAL_FOLDER) or no required settings (HUBSPOT, SANDBOX)
  * declare an empty `masked` / `required` object; without this check the form
  * shows an "Authentication" or "Required fields" card whose only content is a
  * "nothing to configure" placeholder.
@@ -661,7 +661,7 @@ function mergeDefaults(
 }
 
 /**
- * A required block with nothing to fill in (NOTION, HUBSPOT and ATTIO's
+ * A required block with nothing to fill in (HUBSPOT and ATTIO's
  * `required`) renders no field, so nothing would ever create its value and
  * validation would refuse the form over something the user cannot see.
  */
@@ -2496,7 +2496,7 @@ export const JsonSchemaForm = React.forwardRef<
   // Detect coupled auth: both required and masked are parallel oneOf unions where
   // every required option has a const discriminator (auth_mode, authentication_type, …).
   // When detected, render them as a single card with one dropdown instead of two.
-  // Blocks a source declares but leaves empty (NOTION has no required settings,
+  // Blocks a source declares but leaves empty (HUBSPOT has no required settings,
   // LOCAL_FOLDER has no credentials) are dropped entirely rather
   // than rendered as a card containing only a placeholder line. The block keys
   // stay reserved either way, so an empty block can never fall through to the
@@ -2519,8 +2519,6 @@ export const JsonSchemaForm = React.forwardRef<
 
   const TABULAR_SOURCE_TYPE_MAP: Record<IngestionSourceType, boolean> = {
     SANDBOX: false,
-    WORDPRESS: false,
-    SLACK: false,
     S3_COMPATIBLE_STORAGE: false,
     AZURE_BLOB_STORAGE: false,
     GOOGLE_CLOUD_STORAGE: false,
@@ -2546,10 +2544,6 @@ export const JsonSchemaForm = React.forwardRef<
     ATHENA: true,
     BIGQUERY: true,
     REDSHIFT: true,
-    NOTION: false,
-    EMAIL: false,
-    YOUTUBE: false,
-    REDDIT: false,
     KAFKA: false,
     ELASTICSEARCH: false,
     OPENSEARCH: false,

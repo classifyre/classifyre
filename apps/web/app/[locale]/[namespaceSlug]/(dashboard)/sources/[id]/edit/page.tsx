@@ -182,7 +182,7 @@ function EditSourceForm() {
           id: data.id || sourceId,
           name: data.name || "",
           description: data.description ?? "",
-          type: (data.type as SourceType) || "WORDPRESS",
+          type: (data.type as SourceType) || "CUSTOM",
           config: data.config as Record<string, unknown> | undefined,
         });
         // Both file-capable types, not just SANDBOX. A CUSTOM source's files

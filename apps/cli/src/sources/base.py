@@ -27,7 +27,7 @@ class BaseSource(ABC):
     """
 
     # Stable source identifier, overridden by each concrete source (e.g.
-    # "postgresql", "wordpress"). Uppercased it maps to the AssetType enum and
+    # "postgresql", "jira"). Uppercased it maps to the AssetType enum and
     # the x-asset-metadata catalog key.
     source_type: str = ""
 
@@ -79,8 +79,7 @@ class BaseSource(ABC):
     #               (``expand_selected_assets``) expands children only for
     #               selected parents.
     # - "source":   Source handles discovery windowing itself (streaming or
-    #               strictly rate-limited APIs: Slack, Email, WordPress, Reddit,
-    #               YouTube, or self-sampling Custom notebooks).
+    #               strictly rate-limited APIs, or self-sampling Custom notebooks).
     ASSET_SAMPLING_MODE: Literal["content", "platform", "source"] = "content"
 
     def __init__(
@@ -1057,8 +1056,7 @@ class BaseSource(ABC):
 
         Override per source type:
         - Tabular (PostgreSQL, MySQL): "schema.table, row N"
-        - Web (WordPress): the page URL
-        - Slack: permalink or "channel / message_ts"
+        - Wiki / issue trackers (Confluence, Jira): the page or issue URL
         """
         pass
 
@@ -1082,8 +1080,8 @@ class BaseSource(ABC):
     # end, and a run that dies partway still lands what it found.
     #
     # ``collect_relationships`` is for a connector that can only answer the
-    # question once everything is known — the email source pairs messages with
-    # attachments this way. It stays because it is the right shape for that job.
+    # question once everything is known — a notebook source that pairs records
+    # across the whole run does this. It stays because it is the right shape for that job.
     #
     # Both are typed through ``src.graph.edges``: the builders there are what
     # keep a containment relation from being filed as lineage.

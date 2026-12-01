@@ -543,7 +543,7 @@ describe('AssetService', () => {
           externalUrl: 'https://example.com/1',
           links: ['https://example.com/1/a', 'https://example.com/1/b'],
           assetType: 'URL',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: 'source-1',
           runnerId: 'runner-a',
           status: AssetStatus.UPDATED,
@@ -687,7 +687,7 @@ describe('AssetService', () => {
           externalUrl: 'https://example.com/1',
           links: [],
           assetType: 'URL',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: 'source-1',
           runnerId: 'runner-a',
           status: AssetStatus.UPDATED,
@@ -733,7 +733,7 @@ describe('AssetService', () => {
           externalUrl: 'https://example.com/1',
           links: [],
           assetType: 'URL',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: 'source-1',
           runnerId: 'runner-a',
           status: AssetStatus.UPDATED,
@@ -819,7 +819,7 @@ describe('AssetService', () => {
           externalUrl: 'https://example.com/1',
           links: [],
           assetType: 'URL',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: 'source-1',
           runnerId: 'runner-a',
           status: AssetStatus.UPDATED,
@@ -835,7 +835,7 @@ describe('AssetService', () => {
           externalUrl: 'https://example.com/2',
           links: [],
           assetType: 'URL',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: 'source-1',
           runnerId: 'runner-a',
           status: AssetStatus.NEW,
@@ -912,7 +912,7 @@ describe('AssetService', () => {
           externalUrl: 'https://example.com/new',
           links: [],
           assetType: 'URL',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: 'source-1',
           runnerId: 'runner-a',
           status: AssetStatus.NEW,
@@ -958,7 +958,7 @@ describe('AssetService', () => {
           externalUrl: 'https://example.com/1',
           links: [],
           assetType: 'URL',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: 'source-1',
           runnerId: 'runner-a',
           status: AssetStatus.UPDATED,
@@ -998,7 +998,7 @@ describe('AssetService', () => {
           externalUrl: 'https://example.com/1',
           links: [],
           assetType: 'URL',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           sourceId: 'source-1',
           runnerId: 'runner-a',
           status: AssetStatus.UPDATED,
@@ -1178,7 +1178,7 @@ describe('AssetService', () => {
     const source = {
       id: sourceId,
       name: 'Test Source',
-      type: AssetType.WORDPRESS,
+      type: AssetType.CONFLUENCE,
       config: {},
       currentRunnerId: null,
       runnerStatus: null,
@@ -1655,7 +1655,7 @@ describe('AssetService', () => {
         externalUrl: 'https://example.com/customers',
         links: [],
         assetType: 'TABLE',
-        sourceType: AssetType.WORDPRESS,
+        sourceType: AssetType.CONFLUENCE,
         status: AssetStatus.NEW,
         runnerId: 'old-runner',
         sourceId,
@@ -1716,7 +1716,7 @@ describe('AssetService', () => {
         externalUrl: 'https://example.com/dataset.parquet',
         links: ['child-1'],
         assetType: 'TABLE',
-        sourceType: AssetType.WORDPRESS,
+        sourceType: AssetType.CONFLUENCE,
         status: AssetStatus.NEW,
         runnerId: 'old-runner',
         sourceId,
@@ -1786,7 +1786,7 @@ describe('AssetService', () => {
         externalUrl: 'https://example.com/1',
         links: [],
         assetType: 'TXT',
-        sourceType: AssetType.WORDPRESS,
+        sourceType: AssetType.CONFLUENCE,
         status: AssetStatus.NEW,
         runnerId: 'old-runner',
         sourceId,
@@ -1947,7 +1947,7 @@ describe('AssetService', () => {
         externalUrl: 'https://example.com/override',
         links: [],
         assetType: 'TXT',
-        sourceType: AssetType.WORDPRESS,
+        sourceType: AssetType.CONFLUENCE,
         status: AssetStatus.NEW,
         runnerId: 'old-runner',
         sourceId,
@@ -2041,7 +2041,7 @@ describe('AssetService', () => {
         externalUrl: 'https://example.com/1',
         links: [],
         assetType: 'TXT',
-        sourceType: AssetType.WORDPRESS,
+        sourceType: AssetType.CONFLUENCE,
         status: AssetStatus.NEW,
         runnerId: 'old-runner',
         sourceId,
@@ -2114,7 +2114,7 @@ describe('AssetService', () => {
           externalUrl: 'https://example.com/1',
           links: [],
           assetType: 'TXT',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           status: AssetStatus.NEW,
           runnerId: 'old-runner',
           sourceId,
@@ -2130,7 +2130,7 @@ describe('AssetService', () => {
           externalUrl: 'https://example.com/2',
           links: [],
           assetType: 'TXT',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           status: AssetStatus.NEW,
           runnerId: 'old-runner',
           sourceId,
@@ -2202,7 +2202,7 @@ describe('AssetService', () => {
           externalUrl: 'https://example.com/existing',
           links: [],
           assetType: 'TXT',
-          sourceType: AssetType.WORDPRESS,
+          sourceType: AssetType.CONFLUENCE,
           status: AssetStatus.NEW,
           runnerId: 'old-runner',
           sourceId,
@@ -2295,7 +2295,7 @@ describe('AssetService', () => {
         externalUrl: 'https://example.com/scan',
         links: [],
         assetType: 'TXT',
-        sourceType: AssetType.WORDPRESS,
+        sourceType: AssetType.CONFLUENCE,
         status: AssetStatus.NEW,
         runnerId: 'old-runner',
         sourceId,
@@ -2464,14 +2464,14 @@ describe('AssetService', () => {
       // ingested under the same scope as the run, so its absence is a real
       // deletion rather than the scope having moved.
       const currentScope = computeScopeFingerprint(
-        AssetType.WORDPRESS,
+        AssetType.CONFLUENCE,
         undefined,
       );
 
       beforeEach(() => {
         mockPrismaService.source.findUnique.mockResolvedValue({
           id: sourceId,
-          type: AssetType.WORDPRESS,
+          type: AssetType.CONFLUENCE,
         });
         mockPrismaService.runner.findUnique.mockResolvedValue({
           id: runnerId,
@@ -2673,7 +2673,7 @@ describe('AssetService', () => {
     // away from the object" and with "the scan returned nothing at all".
     describe('finalizeIngestRun scope safety (G-019)', () => {
       const currentScope = computeScopeFingerprint(
-        AssetType.WORDPRESS,
+        AssetType.CONFLUENCE,
         undefined,
       );
 
@@ -2684,7 +2684,7 @@ describe('AssetService', () => {
       beforeEach(() => {
         mockPrismaService.source.findUnique.mockResolvedValue({
           id: sourceId,
-          type: AssetType.WORDPRESS,
+          type: AssetType.CONFLUENCE,
         });
         mockPrismaService.runner.findUnique.mockResolvedValue({
           id: runnerId,
@@ -3077,7 +3077,7 @@ describe('AssetService', () => {
     // finding is gone", auto-resolving live evidence.
     describe('finalizeIngestRun detector-scoped resolution (G-021)', () => {
       const currentScope = computeScopeFingerprint(
-        AssetType.WORDPRESS,
+        AssetType.CONFLUENCE,
         undefined,
       );
 
@@ -3122,7 +3122,7 @@ describe('AssetService', () => {
       beforeEach(() => {
         mockPrismaService.source.findUnique.mockResolvedValue({
           id: sourceId,
-          type: AssetType.WORDPRESS,
+          type: AssetType.CONFLUENCE,
         });
         mockPrismaService.runner.findUnique.mockResolvedValue({
           id: runnerId,
@@ -3391,7 +3391,7 @@ describe('AssetService', () => {
       ) => {
         mockPrismaService.source.findUnique.mockResolvedValue({
           id: sourceId,
-          type: AssetType.WORDPRESS,
+          type: AssetType.CONFLUENCE,
           config,
         });
         mockPrismaService.runner.findUnique.mockResolvedValue({
@@ -3454,7 +3454,7 @@ describe('AssetService', () => {
         mockPrismaService.finding.groupBy.mockResolvedValue([]);
         mockPrismaService.source.findUnique.mockResolvedValue({
           id: sourceId,
-          type: AssetType.WORDPRESS,
+          type: AssetType.CONFLUENCE,
           config: { detectors: [{ type: 'PII', enabled: true }] },
         });
         mockPrismaService.runner.findUnique.mockResolvedValue({
@@ -4061,7 +4061,7 @@ describe('AssetService', () => {
       const persistedCacheState = {
         ...cacheState,
         completed_checksum: 'checksum-1',
-        scope_fingerprint: computeScopeFingerprint(AssetType.WORDPRESS, {}),
+        scope_fingerprint: computeScopeFingerprint(AssetType.CONFLUENCE, {}),
       };
 
       const asset = (over: Record<string, unknown> = {}) => ({
@@ -4292,14 +4292,17 @@ describe('AssetService', () => {
 
     describe('code review regressions: >32.7k finalize, discovery timestamps, metadata preservation, and bulk writes', () => {
       it('handles 40,000 seenHashes in finalizeIngestRun via single SQL array param instead of Prisma notIn', async () => {
-        const fortyThousand = Array.from({ length: 40_000 }, (_, i) => `h-${i}`);
+        const fortyThousand = Array.from(
+          { length: 40_000 },
+          (_, i) => `h-${i}`,
+        );
         const currentScope = computeScopeFingerprint(
-          AssetType.WORDPRESS,
+          AssetType.CONFLUENCE,
           undefined,
         );
         mockPrismaService.source.findUnique.mockResolvedValue({
           id: sourceId,
-          type: AssetType.WORDPRESS,
+          type: AssetType.CONFLUENCE,
         });
         mockPrismaService.runner.findUnique.mockResolvedValue({
           id: runnerId,

@@ -104,11 +104,14 @@ describe('Custom Detectors (e2e)', () => {
     await request(ctx.httpTarget)
       .post('/sources')
       .send({
-        type: 'WORDPRESS',
+        type: 'CONFLUENCE',
         name: `Source with Reused Detector ${suffix}`,
         config: {
-          type: 'WORDPRESS',
-          required: { url: 'https://example.com' },
+          type: 'CONFLUENCE',
+          required: {
+            base_url: 'https://example.atlassian.net',
+            account_email: 'admin@example.com',
+          },
           masked: {},
           sampling: { strategy: 'RANDOM' },
           custom_detectors: [detectorId],
@@ -119,10 +122,10 @@ describe('Custom Detectors (e2e)', () => {
     await request(ctx.httpTarget)
       .post('/sources')
       .send({
-        type: 'WORDPRESS',
+        type: 'CONFLUENCE',
         name: `Source with Unknown Detector ${suffix}`,
         config: {
-          type: 'WORDPRESS',
+          type: 'CONFLUENCE',
           required: { url: 'https://example.org' },
           masked: {},
           sampling: { strategy: 'RANDOM' },

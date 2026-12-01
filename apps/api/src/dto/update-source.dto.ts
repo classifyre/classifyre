@@ -6,7 +6,7 @@ export class UpdateSourceDto {
   @ApiProperty({
     enum: SOURCE_TYPE_ENUM,
     description: 'The type of the source',
-    example: 'WORDPRESS',
+    example: 'CONFLUENCE',
     required: false,
   })
   @IsOptional()
@@ -15,14 +15,14 @@ export class UpdateSourceDto {
 
   @ApiProperty({
     description: 'The name of the source',
-    example: 'Production WordPress',
+    example: 'Company wiki',
     required: false,
   })
   name?: string;
 
   @ApiProperty({
     description: 'Optional human-readable description of this source',
-    example: 'Primary marketing blog, scanned nightly for leaked secrets',
+    example: 'Company wiki, scanned nightly for leaked secrets',
     required: false,
   })
   @IsOptional()
@@ -31,18 +31,17 @@ export class UpdateSourceDto {
   @ApiProperty({
     description: 'Configuration for the source (depends on type)',
     example: {
-      type: 'WORDPRESS',
+      type: 'CONFLUENCE',
       required: {
-        url: 'https://blog.example.com',
+        base_url: 'https://your-domain.atlassian.net',
+        account_email: 'bot@your-company.com',
       },
       masked: {
-        username: 'admin',
-        application_password: 'your-application-password',
+        api_token: 'your-api-token',
       },
       optional: {
         content: {
-          fetch_posts: true,
-          fetch_pages: true,
+          include_attachments: true,
         },
       },
     },

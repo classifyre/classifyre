@@ -59,7 +59,7 @@ def test_every_declaration_names_table_shaped_asset_kinds_and_an_address() -> No
 
 def test_an_undeclared_type_has_no_binding() -> None:
     with pytest.raises(bindings.BindingError, match="cannot be queried yet"):
-        binding_class("SLACK")
+        binding_class("JIRA")
 
 
 def test_today_s_ten_types_stay_queryable() -> None:

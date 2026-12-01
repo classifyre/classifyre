@@ -6,38 +6,37 @@ export class CreateSourceDto {
   @ApiProperty({
     enum: SOURCE_TYPE_ENUM,
     description: 'The type of the source',
-    example: 'WORDPRESS',
+    example: 'CONFLUENCE',
   })
   @IsIn(SOURCE_TYPE_ENUM)
   type: SourceType;
 
   @ApiProperty({
     description: 'The name of the source',
-    example: 'Production WordPress',
+    example: 'Company wiki',
   })
   name: string;
 
   @ApiPropertyOptional({
     description: 'Optional human-readable description of this source',
-    example: 'Primary marketing blog, scanned nightly for leaked secrets',
+    example: 'Company wiki, scanned nightly for leaked secrets',
   })
   description?: string;
 
   @ApiProperty({
     description: 'Configuration for the source (depends on type)',
     example: {
-      type: 'WORDPRESS',
+      type: 'CONFLUENCE',
       required: {
-        url: 'https://blog.example.com',
+        base_url: 'https://your-domain.atlassian.net',
+        account_email: 'bot@your-company.com',
       },
       masked: {
-        username: 'admin',
-        application_password: 'your-application-password',
+        api_token: 'your-api-token',
       },
       optional: {
         content: {
-          fetch_posts: true,
-          fetch_pages: true,
+          include_attachments: true,
         },
       },
     },

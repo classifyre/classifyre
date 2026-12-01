@@ -44,7 +44,7 @@ describe('Case leads (e2e)', () => {
         externalUrl: `urn:${assetId}`,
         links: [],
         assetType: 'TXT',
-        sourceType: AssetType.WORDPRESS,
+        sourceType: AssetType.CONFLUENCE,
         sourceId,
         runnerId,
         ...(opts.status ? { status: opts.status } : {}),
@@ -116,7 +116,7 @@ describe('Case leads (e2e)', () => {
     const source = await prisma.source.create({
       data: {
         name: 'Leads source',
-        type: AssetType.WORDPRESS,
+        type: AssetType.CONFLUENCE,
         config: { url: 'https://example.com' },
       },
     });

@@ -153,9 +153,12 @@ describe('CliRunnerService', () => {
   it('decrypts masked config before writing local CLI recipe', async () => {
     const { maskedConfigCryptoService } = createService();
     const plainConfig = {
-      type: 'SLACK',
-      required: { workspace: 'acme' },
-      masked: { bot_token: 'plain-bot-token' },
+      type: 'JIRA',
+      required: {
+        base_url: 'https://acme.atlassian.net',
+        account_email: 'bot@acme.com',
+      },
+      masked: { api_token: 'plain-bot-token' },
     };
     const encryptedConfig =
       maskedConfigCryptoService.encryptMaskedConfig(plainConfig);
@@ -1328,7 +1331,7 @@ describe('CliRunnerService', () => {
     prisma.source.findUnique.mockResolvedValue({
       id: 'source-1',
       runnerStatus: 'COMPLETED',
-      type: AssetType.WORDPRESS,
+      type: AssetType.CONFLUENCE,
       config: { required: { url: 'https://example.test' } },
     });
     prisma.source.updateMany.mockResolvedValue({ count: 1 });
@@ -1346,7 +1349,7 @@ describe('CliRunnerService', () => {
           sourceId: 'source-1',
           status: 'RUNNING',
           triggeredBy: 'cli-user',
-          scopeFingerprint: computeScopeFingerprint(AssetType.WORDPRESS, {
+          scopeFingerprint: computeScopeFingerprint(AssetType.CONFLUENCE, {
             required: { url: 'https://example.test' },
           }),
         }),
@@ -1526,7 +1529,7 @@ describe('CliRunnerService', () => {
       id: 'runner-1',
       sourceId: 'source-1',
       startedAt: new Date('2026-02-18T10:00:00.000Z'),
-      source: { id: 'source-1', name: 'Source', type: 'WORDPRESS' },
+      source: { id: 'source-1', name: 'Source', type: 'CONFLUENCE' },
     });
     prisma.runnerAsset.count
       .mockResolvedValueOnce(3) // CREATED
@@ -1573,7 +1576,7 @@ describe('CliRunnerService', () => {
         id: 'runner-1',
         sourceId: 'source-1',
         startedAt: new Date('2026-02-18T10:00:00.000Z'),
-        source: { id: 'source-1', name: 'Source', type: 'WORDPRESS' },
+        source: { id: 'source-1', name: 'Source', type: 'CONFLUENCE' },
       });
       prisma.asset.count.mockResolvedValue(0);
       prisma.finding.count.mockResolvedValue(0);
@@ -1734,7 +1737,7 @@ describe('CliRunnerService', () => {
         id: 'runner-1',
         sourceId: 'source-1',
         startedAt: new Date('2026-02-18T10:00:00.000Z'),
-        source: { id: 'source-1', name: 'Source', type: 'WORDPRESS' },
+        source: { id: 'source-1', name: 'Source', type: 'CONFLUENCE' },
         relationshipsEmitted: 0,
         relationshipsFailed: 0,
         relationshipsLost: 0,
@@ -2914,8 +2917,12 @@ describe('CliRunnerService', () => {
       expect(update).toHaveBeenCalledTimes(1);
       expect(update).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { runnerId_assetHash: { runnerId: 'run-1', assetHash: 'h-3' } },
-          data: expect.objectContaining({ status: RunnerAssetStatus.PROCESSED }),
+          where: {
+            runnerId_assetHash: { runnerId: 'run-1', assetHash: 'h-3' },
+          },
+          data: expect.objectContaining({
+            status: RunnerAssetStatus.PROCESSED,
+          }),
         }),
       );
       // Only PROCESSED asset h-3 gets lastScannedAt stamped; SKIPPED h-1/h-2 never do.

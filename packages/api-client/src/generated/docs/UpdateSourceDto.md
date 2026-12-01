@@ -22,10 +22,10 @@ import type { UpdateSourceDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "type": WORDPRESS,
-  "name": Production WordPress,
-  "description": Primary marketing blog, scanned nightly for leaked secrets,
-  "config": {"type":"WORDPRESS","required":{"url":"https://blog.example.com"},"masked":{"username":"admin","application_password":"your-application-password"},"optional":{"content":{"fetch_posts":true,"fetch_pages":true}}},
+  "type": CONFLUENCE,
+  "name": Company wiki,
+  "description": Company wiki, scanned nightly for leaked secrets,
+  "config": {"type":"CONFLUENCE","required":{"base_url":"https://your-domain.atlassian.net","account_email":"bot@your-company.com"},"masked":{"api_token":"your-api-token"},"optional":{"content":{"include_attachments":true}}},
   "scheduleEnabled": true,
   "scheduleCron": 30 1 * * *,
   "scheduleTimezone": UTC,

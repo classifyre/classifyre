@@ -41,7 +41,7 @@ def _discover_sources() -> None:
                     # otherwise we fallback to a cleaned up class name.
                     source_type = getattr(attr, "source_type", None)
                     if not source_type:
-                        # Fallback: WordPressSource -> wordpress
+                        # Fallback: PostgreSQLSource -> postgresql
                         source_type = attr.__name__.replace("Source", "").lower()
 
                     if source_type in _registry:

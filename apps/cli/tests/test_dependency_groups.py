@@ -60,14 +60,14 @@ def test_automatic_media_groups_exist_in_pyproject() -> None:
 
 def test_recipe_groups_source_plus_detectors() -> None:
     recipe = {
-        "type": "EMAIL",
+        "type": "KAFKA",
         "detectors": [
             {"type": "PII", "enabled": True},
             {"type": "SECRETS", "enabled": True},
         ],
         "sampling": {"strategy": "LATEST"},
     }
-    assert recipe_uv_groups(recipe) == {"email", "privacy", "security"}
+    assert recipe_uv_groups(recipe) == {"kafka", "privacy", "security"}
 
 
 def test_recipe_groups_skips_disabled_detectors() -> None:
@@ -83,14 +83,9 @@ def test_recipe_groups_skips_disabled_detectors() -> None:
 
 
 def test_recipe_groups_source_without_driver_is_empty() -> None:
-    """WORDPRESS talks plain HTTP over the default dependencies."""
-    recipe = {"type": "WORDPRESS", "sampling": {"strategy": "LATEST"}}
+    """JIRA talks plain HTTP over the default dependencies."""
+    recipe = {"type": "JIRA", "sampling": {"strategy": "LATEST"}}
     assert recipe_uv_groups(recipe) == set()
-
-
-def test_slack_recipe_requires_the_slack_sdk_group() -> None:
-    recipe = {"type": "SLACK", "sampling": {"strategy": "LATEST"}}
-    assert recipe_uv_groups(recipe) == {"slack"}
 
 
 def test_kafka_rest_recipe_skips_the_librdkafka_group() -> None:

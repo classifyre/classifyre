@@ -86,8 +86,8 @@ Use these files as the source of truth for current behavior:
 - `packages/schemas/src/schemas/all_input_sources.json`
 - `packages/schemas/src/schemas/all_input_examples.json`
 - `packages/schemas/scripts/validate_examples.py`
-- `apps/cli/src/sources/wordpress/source.py`
-- `apps/cli/src/sources/slack/source.py`
+- `apps/cli/src/sources/jira/source.py`
+- `apps/cli/src/sources/confluence/source.py`
 - `apps/cli/src/sources/base.py` (see `metadata_fields` / `source_type`)
 - `apps/cli/src/sources/asset_metadata.py` (catalog loader + `validate_metadata`)
 - `apps/cli/src/utils/file_metadata.py` (`extract_file_metadata` — normalized file keys)

@@ -14,7 +14,7 @@ function buildLargeGraph(): CorrelationGraphResponseDto {
   const nodes: GraphNodeDto[] = [];
   const edges: GraphEdgeDto[] = [];
 
-  const sources = ["confluence", "jira", "sharepoint", "s3", "slack"];
+  const sources = ["confluence", "jira", "sharepoint", "s3", "salesforce"];
   const types = ["document", "page", "attachment", "message", "ticket"];
   const detectors = ["PII", "SECRETS", "TOXICITY", "CREDIT_CARD", "PHONE", "EMAIL", "IP", "URL", "SSN", "CUSTOM"];
   const severities = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"];

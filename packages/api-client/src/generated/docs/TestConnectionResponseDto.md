@@ -19,9 +19,9 @@ import type { TestConnectionResponseDto } from '@workspace/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "status": SUCCESS,
-  "message": Successfully connected to Slack workspace acme.,
+  "message": Successfully connected to Confluence site acme.,
   "timestamp": 2026-02-04T14:22:11.123Z,
-  "sourceType": SLACK,
+  "sourceType": CONFLUENCE,
 } satisfies TestConnectionResponseDto
 
 console.log(example)

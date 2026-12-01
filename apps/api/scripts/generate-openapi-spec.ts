@@ -66,7 +66,7 @@ async function generateSpec() {
     .setTitle('Classifyre API')
     .setDescription(
       'Open-source data governance API: scans data sources for personal data and secrets, masks classified columns, and serves governed reads. ' +
-        'Supports WordPress, Slack, S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Notion, Email, YouTube, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio sources. ' +
+        'Supports S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio sources. ' +
         'Built-in detectors for secrets, PII, toxic content, image classification, broken links, and security threats.',
     )
     .setVersion('1.0.0')

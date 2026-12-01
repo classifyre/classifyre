@@ -9,7 +9,7 @@ export class TestConnectionResponseDto {
   status!: 'SUCCESS' | 'FAILURE';
 
   @ApiPropertyOptional({
-    example: 'Successfully connected to Slack workspace acme.',
+    example: 'Successfully connected to Confluence site acme.',
     description: 'Human-friendly message about the test result.',
   })
   message?: string;
@@ -21,7 +21,7 @@ export class TestConnectionResponseDto {
   timestamp?: string;
 
   @ApiPropertyOptional({
-    example: 'SLACK',
+    example: 'CONFLUENCE',
     description: 'Source type reported by the CLI test result.',
   })
   source_type?: string;

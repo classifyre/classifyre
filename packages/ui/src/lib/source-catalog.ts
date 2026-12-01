@@ -8,8 +8,6 @@ export type SourceCatalogCategory =
   | "WAREHOUSE_LAKEHOUSE"
   | "CODE_REPOSITORIES"
   | "STREAMING"
-  | "WEB_AND_UGC"
-  | "SOCIAL_MEDIA"
   | "COLLABORATION"
   | "CRM"
   | "ANALYTICS_BI"
@@ -58,18 +56,9 @@ export const SOURCE_CATEGORY_META: Record<
     label: "Streaming",
     description: "Event streams and message brokers sampled for content.",
   },
-  WEB_AND_UGC: {
-    label: "Web & UGC",
-    description: "Public-facing websites and user-generated content.",
-  },
-  SOCIAL_MEDIA: {
-    label: "Social Media",
-    description:
-      "Social and video platforms with public posts and transcripts.",
-  },
   COLLABORATION: {
     label: "Collaboration",
-    description: "Team communication and workspace activity streams.",
+    description: "Wikis, issue trackers and workspace suites.",
   },
   CRM: {
     label: "CRM",
@@ -93,8 +82,6 @@ export const SOURCE_CATEGORY_ORDER: SourceCatalogCategory[] = [
   "WAREHOUSE_LAKEHOUSE",
   "CODE_REPOSITORIES",
   "STREAMING",
-  "WEB_AND_UGC",
-  "SOCIAL_MEDIA",
   "COLLABORATION",
   "CRM",
   "ANALYTICS_BI",
@@ -115,18 +102,6 @@ export const SOURCE_TYPE_CATALOG_META: Record<string, SourceCatalogMetaBase> = {
     icon: CreateSourceDtoTypeEnum.Sandbox,
     category: "OTHER",
     keywords: ["upload", "files", "documents", "ad hoc", "sandbox"],
-  },
-  WORDPRESS: {
-    description: "Connect to WordPress to scan posts and pages.",
-    icon: CreateSourceDtoTypeEnum.Wordpress,
-    category: "WEB_AND_UGC",
-    keywords: ["cms", "blog", "ugc", "content"],
-  },
-  SLACK: {
-    description: "Connect to Slack to scan channel messages.",
-    icon: CreateSourceDtoTypeEnum.Slack,
-    category: "COLLABORATION",
-    keywords: ["chat", "messages", "workspace"],
   },
   S3_COMPATIBLE_STORAGE: {
     description:
@@ -242,56 +217,6 @@ export const SOURCE_TYPE_CATALOG_META: Record<string, SourceCatalogMetaBase> = {
     icon: CreateSourceDtoTypeEnum.Servicedesk,
     category: "COLLABORATION",
     keywords: ["support", "requests", "tickets", "queues"],
-  },
-  NOTION: {
-    description:
-      "Scan Notion pages, data sources, comments, and file attachments.",
-    icon: CreateSourceDtoTypeEnum.Notion,
-    category: "COLLABORATION",
-    keywords: ["wiki", "pages", "databases", "blocks", "notes"],
-  },
-  EMAIL: {
-    description:
-      "Scan IMAP mailboxes (Gmail, Outlook/M365, and more) for messages and attachments.",
-    icon: CreateSourceDtoTypeEnum.Email,
-    category: "COLLABORATION",
-    keywords: [
-      "imap",
-      "gmail",
-      "outlook",
-      "mailbox",
-      "messages",
-      "attachments",
-    ],
-  },
-  YOUTUBE: {
-    description:
-      "Scan YouTube channels and videos, fetching metadata and transcripts for detection.",
-    icon: CreateSourceDtoTypeEnum.Youtube,
-    category: "SOCIAL_MEDIA",
-    keywords: [
-      "video",
-      "social media",
-      "ugc",
-      "captions",
-      "transcript",
-      "channel",
-    ],
-  },
-  REDDIT: {
-    description:
-      "Scan subreddits — posts, threaded comments, attached media, and linked video transcripts. Always read-only.",
-    icon: CreateSourceDtoTypeEnum.Reddit,
-    category: "SOCIAL_MEDIA",
-    keywords: [
-      "social media",
-      "ugc",
-      "forum",
-      "subreddit",
-      "posts",
-      "comments",
-      "threads",
-    ],
   },
   ICEBERG_REST: {
     description:

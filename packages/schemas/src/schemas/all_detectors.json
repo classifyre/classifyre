@@ -69,8 +69,6 @@
     "SourceAssetType": {
       "type": "string",
       "enum": [
-        "WORDPRESS",
-        "SLACK",
         "S3_COMPATIBLE_STORAGE",
         "AZURE_BLOB_STORAGE",
         "GOOGLE_CLOUD_STORAGE",
@@ -87,7 +85,6 @@
         "ORACLE",
         "HIVE",
         "POWERBI",
-        "REDDIT",
         "SANDBOX"
       ],
       "description": "Source types where detector execution is supported"

@@ -79,8 +79,8 @@ describe('Asset Streaming Versioning (e2e)', () => {
 
     const source = await prisma.source.create({
       data: {
-        name: 'Streamed WordPress Source',
-        type: AssetType.WORDPRESS,
+        name: 'Streamed Confluence Source',
+        type: AssetType.CONFLUENCE,
         config: { url: 'https://example.com' },
       },
     });

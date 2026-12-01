@@ -427,53 +427,34 @@ export class SourceAssetsController {
   @ApiBody({
     type: BulkIngestAssetsDto,
     examples: {
-      wordpressPosts: {
-        summary: 'WordPress posts bulk ingest',
+      confluencePages: {
+        summary: 'Confluence pages bulk ingest',
         value: {
           runId: 'run_2026-01-31T10:00:00.000Z',
           assets: [
             {
-              hash: 'V09SRFBSRVNTXyNfaHR0cHM6Ly9ibG9nLmV4YW1wbGUuY29tXyNfcG9zdHNfMTIz',
-              external_url: 'https://blog.example.com/posts/team-onboarding',
+              hash: 'Q09ORkxVRU5DRV8jX2h0dHBzOi8vYWNtZS5hdGxhc3NpYW4ubmV0XyNfcGFnZXNfMTIz',
+              external_url:
+                'https://acme.atlassian.net/wiki/spaces/ENG/pages/123/Team-Onboarding',
               name: 'Team Onboarding',
               checksum:
-                '617f1f8f8df58d7b34f8de63f6549d0a35f0bcde8ba08ec66db7f1db886f7f00',
+                'a4963c49961afb237b424cf89f69899c335dd77ec4681e9402c0040cd05b17c0',
               links: [],
-              asset_type: 'URL',
+              asset_type: 'TXT',
               created_at: '2026-01-30T15:30:00.000Z',
               updated_at: '2026-01-30T15:30:00.000Z',
             },
             {
-              hash: 'V09SRFBSRVNTXyNfaHR0cHM6Ly9ibG9nLmV4YW1wbGUuY29tXyNfcG9zdHNfNDU2',
+              hash: 'Q09ORkxVRU5DRV8jX2h0dHBzOi8vYWNtZS5hdGxhc3NpYW4ubmV0XyNfcGFnZXNfNDU2',
               external_url:
-                'https://blog.example.com/posts/development-guidelines',
+                'https://acme.atlassian.net/wiki/spaces/ENG/pages/456/Development-Guidelines',
               name: 'Development Guidelines',
               checksum:
-                '8ad39df6eb7f8bc9f67523455e8fd7f09d841f05d8be376de2600f62fc34265f',
-              links: [],
-              asset_type: 'URL',
-              created_at: '2026-01-31T09:15:00.000Z',
-              updated_at: '2026-01-31T09:15:00.000Z',
-            },
-          ],
-        },
-      },
-      slackMessages: {
-        summary: 'Slack messages bulk ingest',
-        value: {
-          runId: 'run_2026-01-31T10:00:00.000Z',
-          assets: [
-            {
-              hash: 'U0xBQ0tfI19fYWNtZV8jX0MxMjNfI18xNzAwMDAwMDAwLjAwMDAwMA',
-              external_url:
-                'https://acme.slack.com/archives/C123/p1700000000000000',
-              name: 'Message in #engineering',
-              checksum:
-                '298881fa7ff22472cf8dd773f4e3cae6412f8f393f5bcaea00ff2f8439b6f897',
+                'a54bfd9a103907567c51f9e20bc74f69906225aa87914411a9bfe58bff5b69f7',
               links: [],
               asset_type: 'TXT',
-              created_at: '2026-01-28T10:00:00.000Z',
-              updated_at: '2026-01-31T08:45:00.000Z',
+              created_at: '2026-01-31T09:15:00.000Z',
+              updated_at: '2026-01-31T09:15:00.000Z',
             },
           ],
         },

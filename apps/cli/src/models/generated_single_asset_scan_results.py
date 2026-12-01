@@ -73,7 +73,7 @@ class Location(BaseModel):
 
     path: str | None = Field(
         None,
-        description="Human-readable source reference: 'schema.table, row N' for tabular, URL for web/Slack",
+        description="Human-readable source reference: 'schema.table, row N' for tabular, URL for wiki/issue sources",
         title='Path',
     )
     description: str | None = Field(

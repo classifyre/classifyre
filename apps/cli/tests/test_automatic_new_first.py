@@ -18,8 +18,6 @@ import pytest
 from src.notebook.sdk import Context
 from src.sources.local_folder.source import LocalFolderSource
 from src.sources.mongodb.source import CollectionRef, MongoDBSource
-from src.sources.wordpress.source import WordPressSource
-from src.sources.youtube.source import YouTubeSource
 from src.utils.sampling_cursor import encode_sampling_cursor
 
 CURSOR_ENV = "CLASSIFYRE_SAMPLING_CURSOR"
@@ -183,132 +181,6 @@ def test_a_mount_that_rewrites_change_times_falls_back_to_modification_time(
     assert _folder_run(monkeypatch, tmp_path, cursor)[0] == []
 
 
-# ── WordPress ────────────────────────────────────────────────────────────
-
-
-class _FakeSite:
-    """A WordPress posts endpoint: newest-modified first, filtered, paged."""
-
-    def __init__(self, *, knows_modified_filters: bool = True, offset_hours: int = 0) -> None:
-        self.posts: list[dict[str, Any]] = []
-        self.requests: list[dict[str, Any]] = []
-        self._filters = knows_modified_filters
-        self._offset = offset_hours * 3600
-
-    def add(self, post_id: int, modified_gmt_seconds: int) -> None:
-        self.posts = [post for post in self.posts if post["id"] != post_id]
-        self.posts.append(
-            {
-                "id": post_id,
-                "_gmt": modified_gmt_seconds,
-                "modified_gmt": self._iso(modified_gmt_seconds),
-                "modified": self._iso(modified_gmt_seconds + self._offset),
-            }
-        )
-
-    @staticmethod
-    def _iso(seconds: int) -> str:
-        return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(seconds))
-
-    def get(self, _url: str, params: dict[str, Any], timeout: int = 0) -> Any:
-        self.requests.append(dict(params))
-        rows = sorted(self.posts, key=lambda post: (post["_gmt"], post["id"]), reverse=True)
-        if self._filters:
-            # The real filter compares the site-local `modified` column.
-            if "modified_before" in params:
-                rows = [row for row in rows if row["modified"] < params["modified_before"]]
-        per_page, page = int(params["per_page"]), int(params["page"])
-        chunk = rows[(page - 1) * per_page : page * per_page]
-
-        class _Response:
-            status_code = 200
-            headers = {"X-WP-TotalPages": str(max(1, -(-len(rows) // per_page)))}  # noqa: RUF012
-
-            @staticmethod
-            def raise_for_status() -> None:
-                return None
-
-            @staticmethod
-            def json() -> list[dict[str, Any]]:
-                return [{k: v for k, v in row.items() if k != "_gmt"} for row in chunk]
-
-        return _Response()
-
-
-def _wordpress_run(
-    monkeypatch: pytest.MonkeyPatch, site: _FakeSite, cursor: dict[str, Any] | None
-) -> tuple[list[int], dict[str, Any] | None]:
-    _use_cursor(monkeypatch, cursor)
-    source = WordPressSource(
-        {
-            "type": "WORDPRESS",
-            "required": {"url": "https://example.com"},
-            "sampling": {"strategy": "AUTOMATIC", "rows_per_page": 10},
-        }
-    )
-    source.session = site  # type: ignore[assignment]
-    items = source.automatic_ranged_window(
-        key="wp:posts",
-        order=source._modified_order,
-        fetch=lambda lower, upper: source._iter_modified_range(
-            "posts", "https://example.com/wp-json/wp/v2/posts", lower, upper
-        ),
-    )
-    next_cursor = source.current_sampling_cursor()
-    return [item["id"] for item in items], next_cursor if next_cursor is not None else cursor
-
-
-@pytest.mark.parametrize(
-    ("knows_filters", "offset_hours"),
-    [(True, 0), (True, 11), (True, -8), (False, 0)],
-    ids=["utc-site", "site-ahead-of-utc", "site-behind-utc", "site-too-old-to-filter"],
-)
-def test_wordpress_reads_edited_posts_first_and_every_post_once(
-    monkeypatch: pytest.MonkeyPatch, knows_filters: bool, offset_hours: int
-) -> None:
-    site = _FakeSite(knows_modified_filters=knows_filters, offset_hours=offset_hours)
-    base = 1_760_000_000
-    for post_id in range(1, 36):
-        site.add(post_id, base + post_id * 3600)
-
-    first, cursor = _wordpress_run(monkeypatch, site, None)
-    assert first == list(range(35, 25, -1))
-
-    # A new post and an edit to one read long ago: both come first, and the
-    # backfill then carries on from 25 -- a page number would have re-read 26
-    # and 27, which the two changes pushed down the listing.
-    site.add(36, base + 40 * 3600)
-    site.add(30, base + 41 * 3600)
-    second, cursor = _wordpress_run(monkeypatch, site, cursor)
-    assert second[:2] == [30, 36]
-    assert second[2:] == list(range(25, 17, -1))
-
-    read = first + second
-    for _ in range(6):
-        window, cursor = _wordpress_run(monkeypatch, site, cursor)
-        read += window
-    # Post 30 twice (it was edited); every other post exactly once.
-    assert sorted(read) == sorted([*range(1, 37), 30])
-    assert _wordpress_run(monkeypatch, site, cursor)[0] == []
-
-
-def test_wordpress_asks_only_for_the_ranges_it_needs(monkeypatch: pytest.MonkeyPatch) -> None:
-    site = _FakeSite()
-    base = 1_760_000_000
-    for post_id in range(1, 501):
-        site.add(post_id, base + post_id * 3600)
-
-    _, cursor = _wordpress_run(monkeypatch, site, None)
-    site.requests.clear()
-    _wordpress_run(monkeypatch, site, cursor)
-
-    # One request for what is new and one for the next slice: not the 5 pages
-    # the whole site would take.
-    assert len(site.requests) == 2
-    assert "modified_before" not in site.requests[0]
-    assert "modified_before" in site.requests[1]
-
-
 # ── MongoDB ──────────────────────────────────────────────────────────────
 
 
@@ -392,44 +264,6 @@ def test_mongodb_wraps_when_ids_do_not_order_by_age(monkeypatch: pytest.MonkeyPa
     assert cursor == {"collection:app.events": 0, "_lapped": ["collection:app.events"]}
     # Round again: with nothing to tell new from old, this is how new ones are seen.
     assert len(_mongo_run(monkeypatch, collection, cursor)[0]) == 10
-
-
-# ── YouTube ──────────────────────────────────────────────────────────────
-
-
-def _youtube_run(
-    monkeypatch: pytest.MonkeyPatch, uploads: list[str], cursor: dict[str, Any] | None
-) -> tuple[list[str], dict[str, Any] | None]:
-    _use_cursor(monkeypatch, cursor)
-    source = YouTubeSource(
-        {
-            "type": "YOUTUBE",
-            "required": {"channels": ["@channel"]},
-            "sampling": {"strategy": "AUTOMATIC", "rows_per_page": 10},
-        },
-        source_id="src-1",
-        runner_id="run-1",
-    )
-    monkeypatch.setattr(source, "_list_channel_video_ids", lambda _c, _l: list(uploads))
-    ids = source._resolve_target_video_ids()
-    next_cursor = source.current_sampling_cursor()
-    return ids, next_cursor if next_cursor is not None else cursor
-
-
-def test_youtube_reads_new_uploads_first_then_the_back_catalogue(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    uploads = [f"v{n:02d}" for n in range(24, -1, -1)]  # newest first
-    first, cursor = _youtube_run(monkeypatch, uploads, None)
-    assert first == uploads[:10]
-
-    uploads = ["v26", "v25", *uploads]
-    second, cursor = _youtube_run(monkeypatch, uploads, cursor)
-    assert second == ["v26", "v25", *uploads[12:20]]
-
-    third, cursor = _youtube_run(monkeypatch, uploads, cursor)
-    assert third == uploads[20:]
-    assert _youtube_run(monkeypatch, uploads, cursor)[0] == []
 
 
 # ── Notebook SDK ─────────────────────────────────────────────────────────

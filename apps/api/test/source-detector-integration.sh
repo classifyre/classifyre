@@ -74,16 +74,16 @@ log_test "2. Create a new source"
 CREATE_RESPONSE=$(curl -s -X POST "$API_URL/sources" \
     -H "Content-Type: application/json" \
     -d '{
-        "type": "WORDPRESS",
+        "type": "CONFLUENCE",
         "name": "Integration Test Source",
         "config": {
-            "type": "WORDPRESS",
+            "type": "CONFLUENCE",
             "required": {
-                "url": "https://blog.example.com"
+                "base_url": "https://blog.atlassian.net",
+                "account_email": "admin@example.com"
             },
             "masked": {
-                "username": "admin",
-                "application_password": "test-application-password"
+                "api_token": "test-api-token"
             }
         }
     }')

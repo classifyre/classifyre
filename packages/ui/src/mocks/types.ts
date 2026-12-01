@@ -18,8 +18,8 @@ export interface MockFinding {
     | "github"
     | "s3"
     | "database"
-    | "wordpress"
-    | "slack"
+    | "confluence"
+    | "jira"
     | "postgresql"
     | "mysql";
   sourceName: string;
@@ -37,8 +37,8 @@ export interface MockSource {
     | "github"
     | "s3"
     | "database"
-    | "wordpress"
-    | "slack"
+    | "confluence"
+    | "jira"
     | "postgresql"
     | "mysql";
   path: string;

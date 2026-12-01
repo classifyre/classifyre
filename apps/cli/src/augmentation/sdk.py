@@ -21,7 +21,7 @@ parent serves both halves here, which is what makes one API work everywhere:
 - SQL / tabular: ``raw_pages()`` is one JSON record per row.
 - Elasticsearch / OpenSearch / Mongo / Neo4j / Kafka / Meilisearch: one JSON
   document per page.
-- API sources (Jira, Confluence, Slack, Notion, WordPress, ...): the original
+- API sources (Jira, Confluence, ...): the original
   markup per page.
 - CUSTOM: ``content_bytes`` when the notebook set it, else the text.
 

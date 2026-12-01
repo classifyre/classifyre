@@ -1045,9 +1045,9 @@ def _supports_docling_ocr(mime_type: str, file_name: str) -> bool:
 
 
 # Images this small on either axis hold no legible text: tracking pixels, spacer
-# images, favicons, Notion page icons. Handing one to docling loads the ~1 GB OCR
+# images, favicons, page icons. Handing one to docling loads the ~1 GB OCR
 # pipeline and spends seconds to return zero characters, and a source that emits
-# hundreds of them (every Notion page can carry an icon and a cover) drives the
+# hundreds of them (every wiki page can carry an icon and a cover) drives the
 # worker into an OOMKill. Dimensions are read straight from the format header —
 # no decode, no Pillow dependency.
 _MIN_OCR_IMAGE_PIXELS = 32

@@ -50,22 +50,16 @@ describe('Source (e2e)', () => {
 
   it('should create a new source and validate it', async () => {
     const createSourceDto = {
-      type: 'WORDPRESS',
-      name: 'Test WordPress Source',
+      type: 'CONFLUENCE',
+      name: 'Test Confluence Source',
       config: {
-        type: 'WORDPRESS',
+        type: 'CONFLUENCE',
         required: {
-          url: 'https://blog.example.com',
+          base_url: 'https://blog.atlassian.net',
+          account_email: 'admin@example.com',
         },
         masked: {
-          username: 'admin',
-          application_password: 'test-application-password',
-        },
-        optional: {
-          content: {
-            fetch_posts: true,
-            fetch_pages: true,
-          },
+          api_token: 'test-api-token',
         },
         sampling: {
           strategy: 'RANDOM',
@@ -80,29 +74,28 @@ describe('Source (e2e)', () => {
       .expect(201);
 
     expect(response.body).toHaveProperty('id');
-    expect(response.body.type).toBe('WORDPRESS');
-    expect(response.body.name).toBe('Test WordPress Source');
+    expect(response.body.type).toBe('CONFLUENCE');
+    expect(response.body.name).toBe('Test Confluence Source');
 
     // Verify in database
     const source = await prisma.source.findUnique({
       where: { id: response.body.id },
     });
     expect(source).toBeDefined();
-    expect(source?.type).toBe('WORDPRESS');
+    expect(source?.type).toBe('CONFLUENCE');
   });
 
   it('should fail if validation fails', async () => {
     const invalidDto = {
-      type: 'WORDPRESS',
+      type: 'CONFLUENCE',
       name: 'Invalid Source',
       config: {
-        type: 'WORDPRESS',
+        type: 'CONFLUENCE',
         required: {
-          // missing url
+          // missing base_url and account_email
         },
         masked: {
-          username: 'admin',
-          application_password: 'test-application-password',
+          api_token: 'test-api-token',
         },
         sampling: {
           strategy: 'RANDOM',
@@ -121,16 +114,15 @@ describe('Source (e2e)', () => {
 
   it('should create a separate source for each create call, even with the same config', async () => {
     const createSourceDto = {
-      type: 'WORDPRESS',
+      type: 'CONFLUENCE',
       name: 'Idempotent Test Source',
       config: {
-        type: 'WORDPRESS',
+        type: 'CONFLUENCE',
         required: {
           url: 'https://idempotent.example.com',
         },
         masked: {
-          username: 'admin',
-          application_password: 'test-application-password',
+          api_token: 'test-api-token',
         },
         sampling: {
           strategy: 'RANDOM',
@@ -154,22 +146,16 @@ describe('Source (e2e)', () => {
 
   it('should test connection for a source and use the correct id', async () => {
     const createSourceDto = {
-      type: 'WORDPRESS',
+      type: 'CONFLUENCE',
       name: 'Test Connection Source',
       config: {
-        type: 'WORDPRESS',
+        type: 'CONFLUENCE',
         required: {
-          url: 'https://blog.example.com',
+          base_url: 'https://blog.atlassian.net',
+          account_email: 'admin@example.com',
         },
         masked: {
-          username: 'admin',
-          application_password: 'test-application-password',
-        },
-        optional: {
-          content: {
-            fetch_posts: true,
-            fetch_pages: true,
-          },
+          api_token: 'test-api-token',
         },
         sampling: {
           strategy: 'RANDOM',
@@ -188,7 +174,7 @@ describe('Source (e2e)', () => {
       status: 'SUCCESS',
       message: 'Connected.',
       timestamp: '2026-02-04T14:22:11.123Z',
-      source_type: 'WORDPRESS',
+      source_type: 'CONFLUENCE',
     };
 
     mockCliRunnerService.testConnection.mockResolvedValueOnce(testPayload);
@@ -251,8 +237,8 @@ describe('Source (e2e)', () => {
       readFileSync(examplesPath, 'utf8'),
     ) as Record<string, Array<{ config: Record<string, unknown> }>>;
     const sourceTypes = [
-      'WORDPRESS',
-      'SLACK',
+      'CONFLUENCE',
+      'JIRA',
       'S3_COMPATIBLE_STORAGE',
       'AZURE_BLOB_STORAGE',
       'GOOGLE_CLOUD_STORAGE',

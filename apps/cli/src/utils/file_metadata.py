@@ -2,7 +2,7 @@
 
 Produces a dict of normalized metadata keys (``size_bytes``, ``row_count``,
 ``page_count`` ...) that mean the same thing regardless of which source the
-file came from (object storage, Confluence/Jira attachment, Notion file, ...).
+file came from (object storage, Confluence/Jira attachment, ...).
 
 All extraction is best-effort: any failure is captured under ``parse_error``
 and a partial dict is returned. This function never raises.

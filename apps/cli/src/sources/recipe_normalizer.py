@@ -167,19 +167,6 @@ def normalize_source_recipe(
     if optional:
         normalized["optional"] = optional
 
-    if source_type_value == "WORDPRESS":
-        required = _as_dict(normalized.get("required"))
-        if isinstance(normalized.get("url"), str):
-            required.setdefault("url", normalized.pop("url"))
-        normalized["required"] = required
-        normalized.setdefault("masked", _as_dict(normalized.get("masked")))
-
-    if source_type_value == "SLACK":
-        required = _as_dict(normalized.get("required"))
-        if isinstance(normalized.get("workspace"), str):
-            required.setdefault("workspace", normalized.pop("workspace"))
-        normalized["required"] = required
-
     if source_type_value in {
         "S3_COMPATIBLE_STORAGE",
         "AZURE_BLOB_STORAGE",

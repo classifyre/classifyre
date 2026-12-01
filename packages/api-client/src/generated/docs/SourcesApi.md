@@ -191,7 +191,7 @@ async function example() {
     // string | Source unique identifier
     sourceId: a1b2c3d4-e5f6-7890-abcd-ef1234567890,
     // BulkIngestAssetsDto
-    bulkIngestAssetsDto: {"runId":"run_2026-01-31T10:00:00.000Z","assets":[{"hash":"V09SRFBSRVNTXyNfaHR0cHM6Ly9ibG9nLmV4YW1wbGUuY29tXyNfcG9zdHNfMTIz","external_url":"https://blog.example.com/posts/team-onboarding","name":"Team Onboarding","checksum":"617f1f8f8df58d7b34f8de63f6549d0a35f0bcde8ba08ec66db7f1db886f7f00","links":[],"asset_type":"URL","created_at":"2026-01-30T15:30:00.000Z","updated_at":"2026-01-30T15:30:00.000Z"},{"hash":"V09SRFBSRVNTXyNfaHR0cHM6Ly9ibG9nLmV4YW1wbGUuY29tXyNfcG9zdHNfNDU2","external_url":"https://blog.example.com/posts/development-guidelines","name":"Development Guidelines","checksum":"8ad39df6eb7f8bc9f67523455e8fd7f09d841f05d8be376de2600f62fc34265f","links":[],"asset_type":"URL","created_at":"2026-01-31T09:15:00.000Z","updated_at":"2026-01-31T09:15:00.000Z"}]},
+    bulkIngestAssetsDto: {"runId":"run_2026-01-31T10:00:00.000Z","assets":[{"hash":"Q09ORkxVRU5DRV8jX2h0dHBzOi8vYWNtZS5hdGxhc3NpYW4ubmV0XyNfcGFnZXNfMTIz","external_url":"https://acme.atlassian.net/wiki/spaces/ENG/pages/123/Team-Onboarding","name":"Team Onboarding","checksum":"a4963c49961afb237b424cf89f69899c335dd77ec4681e9402c0040cd05b17c0","links":[],"asset_type":"TXT","created_at":"2026-01-30T15:30:00.000Z","updated_at":"2026-01-30T15:30:00.000Z"},{"hash":"Q09ORkxVRU5DRV8jX2h0dHBzOi8vYWNtZS5hdGxhc3NpYW4ubmV0XyNfcGFnZXNfNDU2","external_url":"https://acme.atlassian.net/wiki/spaces/ENG/pages/456/Development-Guidelines","name":"Development Guidelines","checksum":"a54bfd9a103907567c51f9e20bc74f69906225aa87914411a9bfe58bff5b69f7","links":[],"asset_type":"TXT","created_at":"2026-01-31T09:15:00.000Z","updated_at":"2026-01-31T09:15:00.000Z"}]},
   } satisfies SourceAssetsControllerBulkIngestRequest;
 
   try {
@@ -338,7 +338,7 @@ async function example() {
     runnerId: runnerId_example,
     // Array<'NEW' | 'UPDATED' | 'UNCHANGED' | 'DELETED'> | Filter by one or more asset statuses (optional)
     status: ...,
-    // Array<'JIRA' | 'CONFLUENCE' | 'CROWD' | 'BITBUCKET' | 'SERVICEDESK' | 'XRAY' | 'GOOGLE_DRIVE' | 'GOOGLE_SHEETS' | 'GOOGLE_DOCS' | 'GOOGLE_SLIDES' | 'WORDPRESS' | 'SLACK' | 'S3_COMPATIBLE_STORAGE' | 'AZURE_BLOB_STORAGE' | 'GOOGLE_CLOUD_STORAGE' | 'POSTGRESQL' | 'MYSQL' | 'MSSQL' | 'ORACLE' | 'HIVE' | 'DATABRICKS' | 'SNOWFLAKE' | 'DREMIO' | 'MONGODB' | 'NEO4J' | 'NOTION' | 'POWERBI' | 'TABLEAU' | 'EMAIL' | 'YOUTUBE' | 'REDDIT' | 'KAFKA' | 'ELASTICSEARCH' | 'OPENSEARCH' | 'MEILISEARCH' | 'LOCAL_FOLDER' | 'MICROSOFT_365' | 'GOOGLE_WORKSPACE' | 'DROPBOX' | 'HUGGING_FACE' | 'GIT' | 'SANDBOX' | 'ICEBERG_REST' | 'DUCKLAKE' | 'TRINO' | 'ODBC' | 'ATHENA' | 'BIGQUERY' | 'REDSHIFT' | 'CUSTOM' | 'SALESFORCE' | 'HUBSPOT' | 'DYNAMICS_365' | 'ATTIO' | 'SHARED_DATASET'> | Filter by one or more source types (optional)
+    // Array<'JIRA' | 'CONFLUENCE' | 'CROWD' | 'BITBUCKET' | 'SERVICEDESK' | 'XRAY' | 'GOOGLE_DRIVE' | 'GOOGLE_SHEETS' | 'GOOGLE_DOCS' | 'GOOGLE_SLIDES' | 'S3_COMPATIBLE_STORAGE' | 'AZURE_BLOB_STORAGE' | 'GOOGLE_CLOUD_STORAGE' | 'POSTGRESQL' | 'MYSQL' | 'MSSQL' | 'ORACLE' | 'HIVE' | 'DATABRICKS' | 'SNOWFLAKE' | 'DREMIO' | 'MONGODB' | 'NEO4J' | 'POWERBI' | 'TABLEAU' | 'KAFKA' | 'ELASTICSEARCH' | 'OPENSEARCH' | 'MEILISEARCH' | 'LOCAL_FOLDER' | 'MICROSOFT_365' | 'GOOGLE_WORKSPACE' | 'DROPBOX' | 'HUGGING_FACE' | 'GIT' | 'SANDBOX' | 'ICEBERG_REST' | 'DUCKLAKE' | 'TRINO' | 'ODBC' | 'ATHENA' | 'BIGQUERY' | 'REDSHIFT' | 'CUSTOM' | 'SALESFORCE' | 'HUBSPOT' | 'DYNAMICS_365' | 'ATTIO' | 'SHARED_DATASET'> | Filter by one or more source types (optional)
     sourceTypes: ...,
     // number (optional)
     skip: 8.14,
@@ -367,7 +367,7 @@ example().catch(console.error);
 | **search** | `string` | Search by asset name | [Optional] [Defaults to `undefined`] |
 | **runnerId** | `string` | Filter by runner ID | [Optional] [Defaults to `undefined`] |
 | **status** | `NEW`, `UPDATED`, `UNCHANGED`, `DELETED` | Filter by one or more asset statuses | [Optional] [Enum: NEW, UPDATED, UNCHANGED, DELETED] |
-| **sourceTypes** | `JIRA`, `CONFLUENCE`, `CROWD`, `BITBUCKET`, `SERVICEDESK`, `XRAY`, `GOOGLE_DRIVE`, `GOOGLE_SHEETS`, `GOOGLE_DOCS`, `GOOGLE_SLIDES`, `WORDPRESS`, `SLACK`, `S3_COMPATIBLE_STORAGE`, `AZURE_BLOB_STORAGE`, `GOOGLE_CLOUD_STORAGE`, `POSTGRESQL`, `MYSQL`, `MSSQL`, `ORACLE`, `HIVE`, `DATABRICKS`, `SNOWFLAKE`, `DREMIO`, `MONGODB`, `NEO4J`, `NOTION`, `POWERBI`, `TABLEAU`, `EMAIL`, `YOUTUBE`, `REDDIT`, `KAFKA`, `ELASTICSEARCH`, `OPENSEARCH`, `MEILISEARCH`, `LOCAL_FOLDER`, `MICROSOFT_365`, `GOOGLE_WORKSPACE`, `DROPBOX`, `HUGGING_FACE`, `GIT`, `SANDBOX`, `ICEBERG_REST`, `DUCKLAKE`, `TRINO`, `ODBC`, `ATHENA`, `BIGQUERY`, `REDSHIFT`, `CUSTOM`, `SALESFORCE`, `HUBSPOT`, `DYNAMICS_365`, `ATTIO`, `SHARED_DATASET` | Filter by one or more source types | [Optional] [Enum: JIRA, CONFLUENCE, CROWD, BITBUCKET, SERVICEDESK, XRAY, GOOGLE_DRIVE, GOOGLE_SHEETS, GOOGLE_DOCS, GOOGLE_SLIDES, WORDPRESS, SLACK, S3_COMPATIBLE_STORAGE, AZURE_BLOB_STORAGE, GOOGLE_CLOUD_STORAGE, POSTGRESQL, MYSQL, MSSQL, ORACLE, HIVE, DATABRICKS, SNOWFLAKE, DREMIO, MONGODB, NEO4J, NOTION, POWERBI, TABLEAU, EMAIL, YOUTUBE, REDDIT, KAFKA, ELASTICSEARCH, OPENSEARCH, MEILISEARCH, LOCAL_FOLDER, MICROSOFT_365, GOOGLE_WORKSPACE, DROPBOX, HUGGING_FACE, GIT, SANDBOX, ICEBERG_REST, DUCKLAKE, TRINO, ODBC, ATHENA, BIGQUERY, REDSHIFT, CUSTOM, SALESFORCE, HUBSPOT, DYNAMICS_365, ATTIO, SHARED_DATASET] |
+| **sourceTypes** | `JIRA`, `CONFLUENCE`, `CROWD`, `BITBUCKET`, `SERVICEDESK`, `XRAY`, `GOOGLE_DRIVE`, `GOOGLE_SHEETS`, `GOOGLE_DOCS`, `GOOGLE_SLIDES`, `S3_COMPATIBLE_STORAGE`, `AZURE_BLOB_STORAGE`, `GOOGLE_CLOUD_STORAGE`, `POSTGRESQL`, `MYSQL`, `MSSQL`, `ORACLE`, `HIVE`, `DATABRICKS`, `SNOWFLAKE`, `DREMIO`, `MONGODB`, `NEO4J`, `POWERBI`, `TABLEAU`, `KAFKA`, `ELASTICSEARCH`, `OPENSEARCH`, `MEILISEARCH`, `LOCAL_FOLDER`, `MICROSOFT_365`, `GOOGLE_WORKSPACE`, `DROPBOX`, `HUGGING_FACE`, `GIT`, `SANDBOX`, `ICEBERG_REST`, `DUCKLAKE`, `TRINO`, `ODBC`, `ATHENA`, `BIGQUERY`, `REDSHIFT`, `CUSTOM`, `SALESFORCE`, `HUBSPOT`, `DYNAMICS_365`, `ATTIO`, `SHARED_DATASET` | Filter by one or more source types | [Optional] [Enum: JIRA, CONFLUENCE, CROWD, BITBUCKET, SERVICEDESK, XRAY, GOOGLE_DRIVE, GOOGLE_SHEETS, GOOGLE_DOCS, GOOGLE_SLIDES, S3_COMPATIBLE_STORAGE, AZURE_BLOB_STORAGE, GOOGLE_CLOUD_STORAGE, POSTGRESQL, MYSQL, MSSQL, ORACLE, HIVE, DATABRICKS, SNOWFLAKE, DREMIO, MONGODB, NEO4J, POWERBI, TABLEAU, KAFKA, ELASTICSEARCH, OPENSEARCH, MEILISEARCH, LOCAL_FOLDER, MICROSOFT_365, GOOGLE_WORKSPACE, DROPBOX, HUGGING_FACE, GIT, SANDBOX, ICEBERG_REST, DUCKLAKE, TRINO, ODBC, ATHENA, BIGQUERY, REDSHIFT, CUSTOM, SALESFORCE, HUBSPOT, DYNAMICS_365, ATTIO, SHARED_DATASET] |
 | **skip** | `number` |  | [Optional] [Defaults to `0`] |
 | **limit** | `number` |  | [Optional] [Defaults to `50`] |
 
@@ -803,7 +803,7 @@ No authorization required
 
 Create a new data source
 
-Register a new data source for metadata ingestion (WordPress, Slack, S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Notion, Email, YouTube, Salesforce, HubSpot, Microsoft Dynamics 365, Attio).
+Register a new data source for metadata ingestion (S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Salesforce, HubSpot, Microsoft Dynamics 365, Attio).
 
 ### Example
 
@@ -820,7 +820,7 @@ async function example() {
 
   const body = {
     // CreateSourceDto
-    createSourceDto: {"type":"WORDPRESS","name":"Production WordPress","config":{"type":"WORDPRESS","required":{"url":"https://blog.example.com"},"masked":{"username":"admin","application_password":"your-application-password"},"optional":{"content":{"fetch_posts":true,"fetch_pages":true}},"sampling":{"strategy":"RANDOM","limit":25}}},
+    createSourceDto: {"type":"S3_COMPATIBLE_STORAGE","name":"S3-compatible exports","config":{"type":"S3_COMPATIBLE_STORAGE","required":{"bucket":"customer-exports"},"masked":{"aws_access_key_id":"access-key","aws_secret_access_key":"secret-key"},"optional":{"connection":{"endpoint_url":"https://storage.example.internal"},"scope":{"prefix":"daily/","include_extensions":[".csv",".pdf"]}},"sampling":{"strategy":"LATEST","limit":100}}},
   } satisfies SourcesControllerCreateSourceRequest;
 
   try {
@@ -1652,7 +1652,7 @@ async function example() {
     // string | Source unique identifier
     id: a1b2c3d4-e5f6-7890-abcd-ef1234567890,
     // UpdateSourceDto
-    updateSourceDto: {"config":{"type":"WORDPRESS","required":{"url":"https://updated-blog.example.com"},"masked":{"username":"admin","application_password":"updated-application-password"},"optional":{"content":{"fetch_posts":true,"fetch_pages":false}},"sampling":{"strategy":"RANDOM","limit":25}}},
+    updateSourceDto: {"config":{"type":"CONFLUENCE","required":{"base_url":"https://updated-domain.atlassian.net","account_email":"bot@your-company.com"},"masked":{"api_token":"updated-api-token"},"optional":{"content":{"include_attachments":false}},"sampling":{"strategy":"RANDOM","limit":25}}},
   } satisfies SourcesControllerUpdateSourceRequest;
 
   try {

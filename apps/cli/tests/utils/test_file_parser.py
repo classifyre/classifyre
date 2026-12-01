@@ -992,7 +992,7 @@ class TestOcrSizeGuard:
     """Images too small to carry legible text must never reach docling.
 
     Loading the docling pipeline costs roughly a gigabyte of model weights; a
-    source that emits one decorative icon per page (Notion) otherwise pays that
+    source that emits one decorative icon per page otherwise pays that
     cost repeatedly to extract zero characters and gets OOMKilled for it.
     """
 

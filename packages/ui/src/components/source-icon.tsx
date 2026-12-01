@@ -20,13 +20,9 @@ import {
   siMongodb,
   siMysql,
   siNeo4j,
-  siNotion,
   siOpensearch,
   siPostgresql,
-  siReddit,
   siSnowflake,
-  siWordpress,
-  siYoutube,
   type SimpleIcon,
 } from "simple-icons";
 import {
@@ -41,7 +37,6 @@ import {
   Folder,
   FlaskConical,
   Layers,
-  Mail,
   Monitor,
   Settings,
   Share2,
@@ -52,18 +47,6 @@ import { simpleIconComponent } from "./simple-icon";
 type IconComponent = React.ComponentType<{ className?: string }>;
 
 const FALLBACK_SOURCE_ICON: IconComponent = Database;
-
-const SlackIcon: IconComponent = ({ className }) => (
-  <svg
-    viewBox="73 73 124 124"
-    className={className}
-    fill="currentColor"
-    role="img"
-    aria-label="Slack"
-  >
-    <path d="M99.4 151.2a12.9 12.9 0 1 1-25.8 0 12.9 12.9 0 0 1 25.8 0Zm6.5 0a12.9 12.9 0 1 1 25.8 0v32.3a12.9 12.9 0 1 1-25.8 0v-32.3ZM118.8 99.4a12.9 12.9 0 1 1 0-25.8 12.9 12.9 0 0 1 0 25.8Zm0 6.5a12.9 12.9 0 0 1 0 25.8H86.5a12.9 12.9 0 1 1 0-25.8h32.3Zm51.8 12.9a12.9 12.9 0 1 1 25.8 0 12.9 12.9 0 0 1-25.8 0Zm-6.5 0a12.9 12.9 0 1 1-25.8 0V86.5a12.9 12.9 0 1 1 25.8 0v32.3ZM151.2 170.6a12.9 12.9 0 1 1 0 25.8 12.9 12.9 0 0 1 0-25.8Zm0-6.5a12.9 12.9 0 1 1 0-25.8h32.3a12.9 12.9 0 1 1 0 25.8h-32.3Z" />
-  </svg>
-);
 
 const OracleIcon: IconComponent = ({ className }) => (
   <svg
@@ -174,8 +157,6 @@ const SOURCE_SIMPLE_ICON_BY_INGESTION_TYPE: Record<
   SimpleIcon | null
 > = {
   [CreateSourceDtoTypeEnum.Sandbox]: null,
-  [CreateSourceDtoTypeEnum.Wordpress]: siWordpress,
-  [CreateSourceDtoTypeEnum.Slack]: null,
   [CreateSourceDtoTypeEnum.S3CompatibleStorage]: null,
   [CreateSourceDtoTypeEnum.AzureBlobStorage]: null,
   [CreateSourceDtoTypeEnum.GoogleCloudStorage]: null,
@@ -194,10 +175,6 @@ const SOURCE_SIMPLE_ICON_BY_INGESTION_TYPE: Record<
   [CreateSourceDtoTypeEnum.Confluence]: siConfluence,
   [CreateSourceDtoTypeEnum.Jira]: siJira,
   [CreateSourceDtoTypeEnum.Servicedesk]: null,
-  [CreateSourceDtoTypeEnum.Notion]: siNotion,
-  [CreateSourceDtoTypeEnum.Email]: null,
-  [CreateSourceDtoTypeEnum.Youtube]: siYoutube,
-  [CreateSourceDtoTypeEnum.Reddit]: siReddit,
   [CreateSourceDtoTypeEnum.IcebergRest]: null,
   [CreateSourceDtoTypeEnum.Ducklake]: null,
   [CreateSourceDtoTypeEnum.Trino]: null,
@@ -226,7 +203,6 @@ const SOURCE_SIMPLE_ICON_BY_INGESTION_TYPE: Record<
 const SOURCE_CUSTOM_ICON_BY_INGESTION_TYPE: Partial<
   Record<ApiSourceType, IconComponent>
 > = {
-  [CreateSourceDtoTypeEnum.Slack]: SlackIcon,
   [CreateSourceDtoTypeEnum.Oracle]: OracleIcon,
   [CreateSourceDtoTypeEnum.Tableau]: TableauIcon,
   [CreateSourceDtoTypeEnum.Dremio]: DremioIcon,
@@ -246,8 +222,6 @@ export const MISSING_SIMPLE_ICON_SOURCE_TYPES = Object.values(
 
 const SOURCE_ICON_BY_INGESTION_TYPE: Record<ApiSourceType, IconComponent> = {
   [CreateSourceDtoTypeEnum.Sandbox]: FlaskConical,
-  [CreateSourceDtoTypeEnum.Wordpress]: simpleIconComponent(siWordpress),
-  [CreateSourceDtoTypeEnum.Slack]: SlackIcon,
   [CreateSourceDtoTypeEnum.S3CompatibleStorage]: Cloud,
   [CreateSourceDtoTypeEnum.AzureBlobStorage]: Cloud,
   [CreateSourceDtoTypeEnum.GoogleCloudStorage]: Cloud,
@@ -266,10 +240,6 @@ const SOURCE_ICON_BY_INGESTION_TYPE: Record<ApiSourceType, IconComponent> = {
   [CreateSourceDtoTypeEnum.Confluence]: simpleIconComponent(siConfluence),
   [CreateSourceDtoTypeEnum.Jira]: simpleIconComponent(siJira),
   [CreateSourceDtoTypeEnum.Servicedesk]: Monitor,
-  [CreateSourceDtoTypeEnum.Notion]: simpleIconComponent(siNotion),
-  [CreateSourceDtoTypeEnum.Email]: Mail,
-  [CreateSourceDtoTypeEnum.Youtube]: simpleIconComponent(siYoutube),
-  [CreateSourceDtoTypeEnum.Reddit]: simpleIconComponent(siReddit),
   [CreateSourceDtoTypeEnum.IcebergRest]: Layers,
   [CreateSourceDtoTypeEnum.Ducklake]: Layers,
   [CreateSourceDtoTypeEnum.Trino]: Database,

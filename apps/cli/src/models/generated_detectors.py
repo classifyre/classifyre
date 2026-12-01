@@ -57,8 +57,6 @@ class SourceAssetType(StrEnum):
     Source types where detector execution is supported
     """
 
-    WORDPRESS = 'WORDPRESS'
-    SLACK = 'SLACK'
     S3_COMPATIBLE_STORAGE = 'S3_COMPATIBLE_STORAGE'
     AZURE_BLOB_STORAGE = 'AZURE_BLOB_STORAGE'
     GOOGLE_CLOUD_STORAGE = 'GOOGLE_CLOUD_STORAGE'
@@ -75,7 +73,6 @@ class SourceAssetType(StrEnum):
     ORACLE = 'ORACLE'
     HIVE = 'HIVE'
     POWERBI = 'POWERBI'
-    REDDIT = 'REDDIT'
     SANDBOX = 'SANDBOX'
 
 
