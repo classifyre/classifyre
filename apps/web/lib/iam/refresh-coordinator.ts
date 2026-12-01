@@ -143,3 +143,38 @@ export function createRefreshCoordinator(
     },
   };
 }
+
+export type UnauthorizedAction =
+  | "retry"
+  | "ignore"
+  | "deferred"
+  | "unavailable"
+  | "login";
+
+/**
+ * Resolves what the browser should do after an API 401.
+ *
+ * The API returns `SIGN_IN_REQUIRED` both for anonymous visitors and for
+ * signed-in users whose short-lived access token expired. Always try a
+ * coordinated refresh first so a signed-in user with a valid `cf_refresh`
+ * cookie recovers cleanly on `/` and in public workspaces, and only suppress
+ * the login redirect when no valid refresh session exists on a public page.
+ */
+export async function resolveUnauthorizedAction({
+  code,
+  coordinator,
+  isPublicWorkspace,
+}: {
+  code: string | null;
+  coordinator: RefreshCoordinator;
+  isPublicWorkspace: () => Promise<boolean>;
+}): Promise<UnauthorizedAction> {
+  const outcome = await coordinator.refreshOnUnauthorized();
+  if (outcome === "refreshed") return "retry";
+  if (outcome === "deferred") return "deferred";
+  if (outcome === "unavailable") return "unavailable";
+  if (code === "SIGN_IN_REQUIRED" && (await isPublicWorkspace())) {
+    return "ignore";
+  }
+  return "login";
+}

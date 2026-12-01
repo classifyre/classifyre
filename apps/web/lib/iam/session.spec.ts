@@ -133,6 +133,39 @@ describe("web sign-in session", () => {
       expect(cookies.every((cookie) => cookie.maxAge === 1209600)).toBe(true);
     });
 
+    it("forwards the public issuer host and protocol on backchannel token requests", async () => {
+      const lanConfig = iamWebConfig({
+        ...env,
+        IAM_ISSUER_URL: "http://mac.local:3000/iam/realms/classifyre",
+        IAM_INTERNAL_URL: "http://localhost:8280/iam",
+        IAM_APP_URL: "http://mac.local:3000",
+      });
+      const fetchMock = jest.spyOn(global, "fetch").mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            access_token: "a.b.c",
+            expires_in: 300,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+
+      await tokenRequest(lanConfig, {
+        grant_type: "refresh_token",
+        refresh_token: "rt-1",
+      });
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        "http://localhost:8280/iam/realms/classifyre/protocol/openid-connect/token",
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            "X-Forwarded-Host": "mac.local:3000",
+            "X-Forwarded-Proto": "http",
+          }),
+        }),
+      );
+    });
+
     it("coalesces concurrent renew() calls for the same refresh token into one token request", async () => {
       let resolveFetch!: (res: Response) => void;
       const fetchMock = jest.spyOn(global, "fetch").mockImplementation(

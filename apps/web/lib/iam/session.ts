@@ -151,11 +151,19 @@ export async function tokenRequest(
   config: IamWebConfig,
   params: Record<string, string>,
 ): Promise<TokenSet | null> {
+  const issuer = new URL(config.issuerUrl);
   let response: Response;
   try {
     response = await fetch(config.tokenUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        // Keep backchannel token exchanges aligned with the public issuer host
+        // (essential when iam.dynamicHostname is enabled in dev/LAN mode so
+        // refresh_token issuer checks match the frontchannel login issuer).
+        "X-Forwarded-Host": issuer.host,
+        "X-Forwarded-Proto": issuer.protocol.replace(":", ""),
+      },
       body: new URLSearchParams({
         client_id: config.clientId,
         client_secret: config.clientSecret,

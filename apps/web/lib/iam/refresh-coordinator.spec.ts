@@ -1,5 +1,6 @@
 import {
   createRefreshCoordinator,
+  resolveUnauthorizedAction,
   type RefreshCoordinatorDeps,
 } from "./refresh-coordinator";
 
@@ -225,5 +226,51 @@ describe("refresh coordinator", () => {
         Object.defineProperty(globalThis, "navigator", originalNavigator);
       }
     }
+  });
+
+  describe("resolveUnauthorizedAction (public workspace vs expired session)", () => {
+    it("retries when SIGN_IN_REQUIRED on a public workspace or directory refreshes successfully", async () => {
+      const harness = makeDeps();
+      const coordinator = createRefreshCoordinator(harness.deps);
+      const isPublic = jest.fn().mockResolvedValue(true);
+
+      const action = await resolveUnauthorizedAction({
+        code: "SIGN_IN_REQUIRED",
+        coordinator,
+        isPublicWorkspace: isPublic,
+      });
+
+      expect(action).toBe("retry");
+      expect(harness.postRefresh).toHaveBeenCalledTimes(1);
+      expect(isPublic).not.toHaveBeenCalled();
+    });
+
+    it("ignores without redirecting when SIGN_IN_REQUIRED on a public workspace has no valid refresh session", async () => {
+      const harness = makeDeps();
+      harness.postRefresh.mockResolvedValueOnce(401);
+      const coordinator = createRefreshCoordinator(harness.deps);
+
+      const action = await resolveUnauthorizedAction({
+        code: "SIGN_IN_REQUIRED",
+        coordinator,
+        isPublicWorkspace: async () => true,
+      });
+
+      expect(action).toBe("ignore");
+    });
+
+    it("redirects to login when refresh fails on a private workspace", async () => {
+      const harness = makeDeps();
+      harness.postRefresh.mockResolvedValueOnce(401);
+      const coordinator = createRefreshCoordinator(harness.deps);
+
+      const action = await resolveUnauthorizedAction({
+        code: "SIGN_IN_REQUIRED",
+        coordinator,
+        isPublicWorkspace: async () => false,
+      });
+
+      expect(action).toBe("login");
+    });
   });
 });

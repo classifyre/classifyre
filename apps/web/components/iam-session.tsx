@@ -7,7 +7,10 @@ import {
   setUnavailableHandler,
 } from "@workspace/api-client";
 import { redirectIfStarting } from "@/lib/iam/client-readiness";
-import { createRefreshCoordinator } from "@/lib/iam/refresh-coordinator";
+import {
+  createRefreshCoordinator,
+  resolveUnauthorizedAction,
+} from "@/lib/iam/refresh-coordinator";
 import { isRefusedReason } from "@/lib/iam/refused-reasons";
 
 const IamConsoleContext = React.createContext(false);
@@ -97,7 +100,7 @@ export function IamProvider({
       void coordinator.onVisibilityChange().then(async (outcome) => {
         if (outcome === "unavailable") {
           await redirectIfStarting();
-        } else if (outcome === "expired") {
+        } else if (outcome === "expired" && !(await readsPublicWorkspace())) {
           redirectToLogin();
         }
       });
@@ -120,21 +123,22 @@ export function IamProvider({
         window.location.assign(`/auth/no-tenant/?reason=${code}`);
         return false;
       }
-      // Not signed in at all (a visitor): nothing to renew. In a public
-      // workspace the refused request just fails — never an automatic trip
-      // to the sign-in page; **Sign in** is in the header for that.
-      if (code === "SIGN_IN_REQUIRED" && (await readsPublicWorkspace())) {
-        if (await redirectIfStarting()) return false;
+
+      const action = await resolveUnauthorizedAction({
+        code,
+        coordinator,
+        isPublicWorkspace: readsPublicWorkspace,
+      });
+      if (action === "retry") return true;
+      if (action === "deferred") return false;
+      if (action === "ignore") {
+        await redirectIfStarting();
         return false;
       }
-
-      const outcome = await coordinator.refreshOnUnauthorized();
-      if (outcome === "refreshed") return true;
-      if (outcome === "deferred") return false;
       // The identity server is away for a moment: if the deployment is still
       // preparing, show the auto-refreshing setup screen; otherwise keep the
       // session and let the next request try again.
-      if (outcome === "unavailable") {
+      if (action === "unavailable") {
         await redirectIfStarting();
         return false;
       }
