@@ -183,11 +183,18 @@ def test_no_pinned_extension_is_loaded_before_a_query_process_is_forked() -> Non
 
 
 def test_all_in_one_docker_image_ships_baked_extensions_and_odbc() -> None:
+    import ast
+    import re
+
     dockerfile = (ROOT / "docker/Dockerfile").read_text("utf-8")
     assert "COPY --from=cli-image /opt/duckdb-extensions /opt/duckdb-extensions" in dockerfile
     assert "CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR=/opt/duckdb-extensions" in dockerfile
     assert "unixodbc" in dockerfile
-    assert "load_pinned_extension" in dockerfile
+    match = re.search(r'/app/apps/cli/\.venv/bin/python -c "([^"]+)"', dockerfile)
+    assert match, "docker/Dockerfile must verify pinned extensions at build time"
+    snippet = match.group(1).replace("\\\n", "")
+    assert "load_pinned_extension" in snippet
+    ast.parse(snippet)
 
     entrypoint = (ROOT / "docker/entrypoint.sh").read_text("utf-8")
     assert "CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR" in entrypoint

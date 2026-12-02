@@ -266,11 +266,7 @@ RUN set -eux; \
       UV_CACHE_DIR=/tmp/duckdb-check \
       CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR=/opt/duckdb-extensions \
       PYTHONPATH=/app/apps/cli \
-      /app/apps/cli/.venv/bin/python -c "\
-import pyodbc; print(pyodbc.drivers()); \
-from src.utils.duckdb_engine import PINNED_EXTENSIONS, connect, load_pinned_extension; \
-for ext in sorted(PINNED_EXTENSIONS): \
-    c = connect(); load_pinned_extension(c, ext); c.close(); print(ext, 'OK')"; \
+      /app/apps/cli/.venv/bin/python -c "import pyodbc; from src.utils.duckdb_engine import PINNED_EXTENSIONS, connect, load_pinned_extension; print(pyodbc.drivers()); [(load_pinned_extension(c := connect(), ext), c.close(), print(ext, 'OK')) for ext in sorted(PINNED_EXTENSIONS)]"; \
     rm -rf /tmp/duckdb-check
 
 # ── Runtime configuration ─────────────────────────────────────────────────────
