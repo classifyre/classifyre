@@ -32,7 +32,7 @@ export interface FinalizeIngestRunDto {
      */
     seenHashes: Array<string>;
     /**
-     * Opaque, source-defined AUTOMATIC sampling cursor to persist on the source for the next run. Omitted for non-AUTOMATIC strategies so the stored cursor is left unchanged.
+     * Opaque, notebook-defined sampling cursor to persist on a CUSTOM source for the next run (ctx.set_cursor()). Ignored for built-in source types.
      * @type {{ [key: string]: any; }}
      * @memberof FinalizeIngestRunDto
      */

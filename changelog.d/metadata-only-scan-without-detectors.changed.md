@@ -1,0 +1,1 @@
+Scans of a source with no active detectors (and no augmentation) now stop after discovery: assets are listed with their metadata and marked Skipped, without downloading content, expanding attachments or archives, or extracting text, so inventory-only scans finish much faster.

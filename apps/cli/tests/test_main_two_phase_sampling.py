@@ -166,6 +166,8 @@ async def test_main_two_phase_discovers_all_skips_unsampled_and_expands_selected
 
     monkeypatch.setattr("src.main.get_source", lambda *_a, **_kw: source)
     monkeypatch.setattr("src.main.create_output_sink", lambda *_a, **_kw: sink)
+    # No detectors here: without this the run would stop after discovery.
+    monkeypatch.setattr(source, "requires_content_phase", lambda: True)
 
     await run_command_async(_args(), recipe)
 
@@ -188,3 +190,49 @@ async def test_main_two_phase_discovers_all_skips_unsampled_and_expands_selected
     assert processed_hashes == {"h-2", "h-3", "h-3#member"}
     assert "h-0" not in processed_hashes and "h-1" not in processed_hashes
     assert sink.sampling_cursor is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "detectors",
+    [
+        [],
+        [
+            {"type": "SECRETS", "enabled": False},
+            {"type": "PII", "enabled": False},
+        ],
+    ],
+    ids=["none-configured", "all-disabled"],
+)
+async def test_main_without_detectors_stops_after_discovery(
+    monkeypatch, detectors: list[dict[str, Any]]
+) -> None:
+    """No enabled detector or augmentation reads content, so Phases 1.6 and 2 never run."""
+    recipe = {
+        "type": "S3_COMPATIBLE_STORAGE",
+        "required": {"bucket": "bucket"},
+        "sampling": {"strategy": "ALL"},
+        "detectors": detectors,
+    }
+    assets = _sample_assets()
+    source = _FakePlatformSource(recipe, assets)
+    sink = _FakeSink()
+
+    monkeypatch.setattr("src.main.get_source", lambda *_a, **_kw: source)
+    monkeypatch.setattr("src.main.create_output_sink", lambda *_a, **_kw: sink)
+
+    await run_command_async(_args(), recipe)
+
+    assert sink.finished is True
+    # Discovery still records every asset.
+    first_batch, first_skip_findings = sink.emitted_batches[0]
+    assert first_skip_findings is True
+    assert {item["hash"] for item in first_batch} == {"h-0", "h-1", "h-2", "h-3"}
+    # Every asset is SKIPPED (discovered, not content-scanned), in one bulk call.
+    assert sink.bulk_status_updates == [(["h-0", "h-1", "h-2", "h-3"], "SKIPPED")]
+    # Nothing was expanded, fetched or processed.
+    assert source.expanded_parents == []
+    assert source.fetched == []
+    assert not [h for h, status in sink.status_updates if status in {"PROCESSING", "PROCESSED"}]
+    # No emission carried findings: no Phase 2 payloads.
+    assert all(skip for _batch, skip in sink.emitted_batches)

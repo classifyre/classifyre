@@ -1413,7 +1413,7 @@ No authorization required
 
 Stop a running scan or cancel a queued one
 
-A RUNNING scan is torn down and a PENDING (queued) one is cancelled outright. Both end STOPPED with \&quot;Manually stopped\&quot;: the source is released, its last-run bookkeeping records the decision (a queued run never consumed its window, so its last-run clock is left alone), the adaptive scheduler is kicked via pg-boss, and the next queued scan is promoted.
+A RUNNING scan is torn down and a PENDING (queued) one is cancelled outright. Both end STOPPED with \&quot;Manually stopped\&quot;: the source is released, its last-run bookkeeping records the decision (a queued run never consumed its window, so its last-run clock is left alone), and the next queued scan is promoted.
 
 ### Example
 

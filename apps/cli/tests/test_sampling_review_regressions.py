@@ -784,6 +784,8 @@ async def test_r17_phase16_batches_parents_and_children(
         return orig_sdo(value)
 
     src.set_discovery_only = _sdo  # type: ignore[method-assign]
+    # No detectors here: without this the run would stop after discovery.
+    monkeypatch.setattr(src, "requires_content_phase", lambda: True)
     monkeypatch.setattr("src.main.get_source", lambda *_a, **_k: src)
     monkeypatch.setattr("src.main.create_output_sink", lambda *_a, **_k: sink)
 

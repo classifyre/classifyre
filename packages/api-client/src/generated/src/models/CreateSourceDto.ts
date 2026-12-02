@@ -44,13 +44,13 @@ export interface CreateSourceDto {
      */
     config: object;
     /**
-     * Whether to enable a recurring schedule for this source
+     * Whether to enable a recurring schedule for this source. Defaults to true for newly created sources.
      * @type {boolean}
      * @memberof CreateSourceDto
      */
     scheduleEnabled?: boolean;
     /**
-     * 5-field cron expression (required when scheduleEnabled is true)
+     * 5-field cron expression. Defaults to a randomized nightly schedule (00:00–01:59) when scheduling is enabled and no expression is supplied.
      * @type {string}
      * @memberof CreateSourceDto
      */

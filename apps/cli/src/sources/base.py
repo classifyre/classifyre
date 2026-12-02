@@ -279,6 +279,15 @@ class BaseSource(ABC):
         """Return the safe default verification mode for this source instance."""
         return self.SCAN_CACHE_VERIFY
 
+    def requires_content_phase(self) -> bool:
+        """Whether Phases 1.6 and 2 must run even with no detectors or augmentation.
+
+        A scan with nothing to consume content stops after discovery
+        (``pipeline.content_phase``). Override only for a connector whose
+        content phase produces something besides detector input.
+        """
+        return False
+
     def should_sample_discovered_assets(self) -> bool:
         """Whether Phase 1.5 (``AssetSampler``) should sample discovered assets."""
         return self.ASSET_SAMPLING_MODE == "platform"

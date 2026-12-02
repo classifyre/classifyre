@@ -667,17 +667,38 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
 
                     # --- Phase 1.5: Centralized Asset Sampling ---
                     from .pipeline.asset_sampler import select_assets_for_processing
+                    from .pipeline.content_phase import plan_content_phase
 
-                    selection = select_assets_for_processing(source, all_stubs)
-                    selected_assets = list(selection.selected)
-                    skipped_by_sampling = selection.skipped
-                    if skipped_by_sampling:
+                    content_phase = plan_content_phase(
+                        source=source,
+                        detectors=pipeline.detectors,
+                        detector_init_warnings=pipeline.init_warnings,
+                        augmentation=augmentation,
+                    )
+                    if content_phase.run:
+                        selection = select_assets_for_processing(source, all_stubs)
+                        selected_assets = list(selection.selected)
+                        skipped_by_sampling = selection.skipped
+                    else:
+                        # Nothing would read the content, so Phase 1 is the
+                        # whole scan: no child expansion, no Phase 2. Every
+                        # asset takes the SKIPPED path below (discovered, not
+                        # content-scanned), which keeps existing findings.
+                        selected_assets = []
+                        skipped_by_sampling = list(all_stubs)
                         logger.info(
-                            "Sampling (%s): %d asset(s) selected for processing, %d skipped",
-                            payload_windows.strategy,
-                            len(selected_assets),
+                            "Skipping content phases (%s): %d asset(s) recorded from discovery",
+                            content_phase.reason,
                             len(skipped_by_sampling),
                         )
+                    if skipped_by_sampling:
+                        if content_phase.run:
+                            logger.info(
+                                "Sampling (%s): %d asset(s) selected for processing, %d skipped",
+                                payload_windows.strategy,
+                                len(selected_assets),
+                                len(skipped_by_sampling),
+                            )
                         skipped_hashes = [
                             str(a.hash) for a in skipped_by_sampling if getattr(a, "hash", None)
                         ]

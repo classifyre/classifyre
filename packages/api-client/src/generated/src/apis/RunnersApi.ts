@@ -1146,7 +1146,7 @@ export class RunnersApi extends runtime.BaseAPI {
     }
 
     /**
-     * A RUNNING scan is torn down and a PENDING (queued) one is cancelled outright. Both end STOPPED with \"Manually stopped\": the source is released, its last-run bookkeeping records the decision (a queued run never consumed its window, so its last-run clock is left alone), the adaptive scheduler is kicked via pg-boss, and the next queued scan is promoted.
+     * A RUNNING scan is torn down and a PENDING (queued) one is cancelled outright. Both end STOPPED with \"Manually stopped\": the source is released, its last-run bookkeeping records the decision (a queued run never consumed its window, so its last-run clock is left alone), and the next queued scan is promoted.
      * Stop a running scan or cancel a queued one
      */
     async cliRunnerControllerStopRunnerRaw(requestParameters: CliRunnerControllerStopRunnerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StopRunnerResponseDto>> {
@@ -1176,7 +1176,7 @@ export class RunnersApi extends runtime.BaseAPI {
     }
 
     /**
-     * A RUNNING scan is torn down and a PENDING (queued) one is cancelled outright. Both end STOPPED with \"Manually stopped\": the source is released, its last-run bookkeeping records the decision (a queued run never consumed its window, so its last-run clock is left alone), the adaptive scheduler is kicked via pg-boss, and the next queued scan is promoted.
+     * A RUNNING scan is torn down and a PENDING (queued) one is cancelled outright. Both end STOPPED with \"Manually stopped\": the source is released, its last-run bookkeeping records the decision (a queued run never consumed its window, so its last-run clock is left alone), and the next queued scan is promoted.
      * Stop a running scan or cancel a queued one
      */
     async cliRunnerControllerStopRunner(requestParameters: CliRunnerControllerStopRunnerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StopRunnerResponseDto> {
