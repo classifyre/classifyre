@@ -6,7 +6,6 @@ import pytest
 import requests
 
 from src.sources.elasticsearch.source import ElasticsearchSource
-from src.utils.sampling_cursor import encode_sampling_cursor
 
 _INDICES = [
     {
@@ -220,34 +219,6 @@ def test_elasticsearch_latest_strategy_falls_back_to_doc_sort(
     assert body["sort"] == [{"_doc": "desc"}]
 
 
-def test_elasticsearch_automatic_strategy_starts_at_offset_zero(
-    _patch_requests: dict[str, Any],
-) -> None:
-    src = ElasticsearchSource(_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10}))
-    docs = src._sample_documents("orders", 10)
-    body = _patch_requests["search_body"]
-    assert body["from"] == 0
-    assert body["size"] == 10
-    assert len(docs) == 10
-    # A full page was fetched (10 == rows_per_page) → cursor advances, no wrap.
-    assert src.current_sampling_cursor() == {"index:orders": 10}
-
-
-def test_elasticsearch_automatic_strategy_resumes_and_wraps_on_underfill(
-    _patch_requests: dict[str, Any], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    saved_cursor = encode_sampling_cursor({"index:orders": 10})
-    monkeypatch.setenv("CLASSIFYRE_SAMPLING_CURSOR", saved_cursor)
-
-    src = ElasticsearchSource(_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10}))
-    docs = src._sample_documents("orders", 10)
-    body = _patch_requests["search_body"]
-    assert body["from"] == 10
-    # Only 2 of 12 docs remain from offset 10 → underfilled page → wraps to 0.
-    assert len(docs) == 2
-    assert src.current_sampling_cursor() == {"index:orders": 0, "_lapped": ["index:orders"]}
-
-
 async def test_elasticsearch_all_strategy_scrolls_the_whole_index(
     _patch_requests: dict[str, Any],
 ) -> None:
@@ -268,20 +239,6 @@ async def test_elasticsearch_all_strategy_scrolls_the_whole_index(
     assert _patch_requests["scroll_ids"] == ["scroll-1", "scroll-1"]
     # The scroll context is always released.
     assert _patch_requests["scroll_deleted"] == ["scroll-1"]
-
-
-def test_elasticsearch_automatic_strategy_wraps_at_max_result_window(
-    _patch_requests: dict[str, Any], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    saved_cursor = encode_sampling_cursor({"index:orders": 10})
-    monkeypatch.setenv("CLASSIFYRE_SAMPLING_CURSOR", saved_cursor)
-
-    src = ElasticsearchSource(_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10}))
-    # from+size beyond index.max_result_window is rejected outright by the
-    # engine, so the cursor wraps to the start instead of failing every run.
-    src._result_windows["orders"] = 15
-    src._sample_documents("orders", 10)
-    assert _patch_requests["search_body"]["from"] == 0
 
 
 # ── Detection ────────────────────────────────────────────────────────────

@@ -6,7 +6,6 @@ import {
   Shuffle,
   Clock,
   Infinity as InfinityIcon,
-  RefreshCw,
 } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
 import { Input } from "@workspace/ui/components/input";
@@ -21,7 +20,7 @@ import { cn } from "@workspace/ui/lib/utils";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
-export type SamplingStrategy = "AUTOMATIC" | "RANDOM" | "LATEST" | "ALL";
+export type SamplingStrategy = "LATEST" | "RANDOM" | "ALL";
 
 export type SamplingValue = {
   strategy: SamplingStrategy;
@@ -58,12 +57,6 @@ export function SamplingCard({
     hint: string;
     Icon: React.ElementType;
   }[] = [
-    {
-      value: "AUTOMATIC",
-      label: t("sources.sampling.strategyAutomatic"),
-      hint: t("sources.sampling.hintAutomatic"),
-      Icon: RefreshCw,
-    },
     {
       value: "LATEST",
       label: t("sources.sampling.strategyLatest"),
@@ -121,7 +114,7 @@ export function SamplingCard({
           <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
             {t("sources.sampling.strategy")}
           </p>
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
             {STRATEGIES.map(({ value: stratVal, label, hint, Icon }) => {
               const active = value.strategy === stratVal;
               return (
@@ -227,8 +220,6 @@ export function SamplingCard({
 
         {/* ── Strategy hint ──────────────────────────────────────────────────── */}
         <p className="text-[11px] text-muted-foreground font-mono text-center py-1">
-          {value.strategy === "AUTOMATIC" &&
-            t("sources.sampling.hintAutomatic2")}
           {value.strategy === "RANDOM" && t("sources.sampling.hintRandom2")}
           {value.strategy === "LATEST" && t("sources.sampling.hintLatest2")}
           {value.strategy === "ALL" && t("sources.sampling.hintAll2")}
@@ -247,8 +238,14 @@ export function defaultSamplingValue(sampling?: {
   rows_per_page?: number;
   include_column_names?: boolean;
 }): SamplingValue {
+  const strategy: SamplingStrategy =
+    sampling?.strategy === "RANDOM" ||
+    sampling?.strategy === "LATEST" ||
+    sampling?.strategy === "ALL"
+      ? sampling.strategy
+      : "LATEST";
   return {
-    strategy: (sampling?.strategy as SamplingStrategy) ?? "AUTOMATIC",
+    strategy,
     order_by_column: sampling?.order_by_column,
     fallback_to_random: sampling?.fallback_to_random,
     rows_per_page: sampling?.rows_per_page,

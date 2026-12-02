@@ -187,10 +187,6 @@ class DuckDBAttachedSource(BaseTabularSource):
     def _query_primary_key_columns(self, table_ref: TableRef) -> list[str]:
         return []
 
-    def _automatic_supports_keyset(self) -> bool:
-        # Lakehouse tables have no enforced keys; AUTOMATIC pages by OFFSET.
-        return False
-
     # ── Dialect ──────────────────────────────────────────────────────────
 
     def _quote_identifier(self, identifier: str) -> str:

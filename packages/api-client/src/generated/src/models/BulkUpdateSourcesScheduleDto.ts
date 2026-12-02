@@ -20,11 +20,11 @@ import { mapValues } from '../runtime';
  */
 export interface BulkUpdateSourcesScheduleDto {
     /**
-     * 
-     * @type {string}
+     * Whether to enable a fixed cron schedule for selected sources
+     * @type {boolean}
      * @memberof BulkUpdateSourcesScheduleDto
      */
-    mode: BulkUpdateSourcesScheduleDtoModeEnum;
+    enabled: boolean;
     /**
      * 
      * @type {string}
@@ -39,23 +39,11 @@ export interface BulkUpdateSourcesScheduleDto {
     timezone?: string;
 }
 
-
-/**
- * @export
- */
-export const BulkUpdateSourcesScheduleDtoModeEnum = {
-    Off: 'OFF',
-    Cron: 'CRON',
-    Auto: 'AUTO'
-} as const;
-export type BulkUpdateSourcesScheduleDtoModeEnum = typeof BulkUpdateSourcesScheduleDtoModeEnum[keyof typeof BulkUpdateSourcesScheduleDtoModeEnum];
-
-
 /**
  * Check if a given object implements the BulkUpdateSourcesScheduleDto interface.
  */
 export function instanceOfBulkUpdateSourcesScheduleDto(value: object): value is BulkUpdateSourcesScheduleDto {
-    if (!('mode' in value) || value['mode'] === undefined) return false;
+    if (!('enabled' in value) || value['enabled'] === undefined) return false;
     return true;
 }
 
@@ -69,7 +57,7 @@ export function BulkUpdateSourcesScheduleDtoFromJSONTyped(json: any, ignoreDiscr
     }
     return {
         
-        'mode': json['mode'],
+        'enabled': json['enabled'],
         'cron': json['cron'] == null ? undefined : json['cron'],
         'timezone': json['timezone'] == null ? undefined : json['timezone'],
     };
@@ -86,7 +74,7 @@ export function BulkUpdateSourcesScheduleDtoToJSONTyped(value?: BulkUpdateSource
 
     return {
         
-        'mode': value['mode'],
+        'enabled': value['enabled'],
         'cron': value['cron'],
         'timezone': value['timezone'],
     };

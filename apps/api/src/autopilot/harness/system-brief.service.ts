@@ -1,12 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { INVESTIGATIONS } from '../../cases/investigation-filter';
-import {
-  AgentMemoryKind,
-  AutoSchedulePhase,
-  Prisma,
-  RunnerStatus,
-  SourceScheduleMode,
-} from '@prisma/client';
+import { AgentMemoryKind, Prisma, RunnerStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma.service';
 import { AgentMemoryService } from '../memory/agent-memory.service';
 import {
@@ -414,19 +408,15 @@ export class SystemBriefService {
     const scannedIds = new Set(scannedGroups.map((g) => g.sourceId));
 
     // Sources nothing will ever read: never scanned successfully AND either
-    // repeatedly failing, paused by the adaptive scheduler, or not scheduled at
-    // all. `scannedIds` is the guard that keeps a source we HAVE read out of
-    // this set however broken it has become since.
+    // repeatedly failing or not scheduled at all. `scannedIds` is the guard
+    // that keeps a source we HAVE read out of this set however broken it has
+    // become since.
     const unavailableCandidates = await this.prisma.source.findMany({
       where: {
         ...CONNECTED_SOURCES,
         OR: [
           { consecutiveFailures: { gte: COVERAGE_UNAVAILABLE_FAILURE_STREAK } },
-          { scheduleMode: SourceScheduleMode.OFF },
-          {
-            autoPhase: AutoSchedulePhase.PAUSED,
-            scheduleMode: SourceScheduleMode.AUTO,
-          },
+          { scheduleEnabled: false },
         ],
       },
       select: { id: true },

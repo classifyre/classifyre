@@ -292,26 +292,20 @@ def test_changing_a_code_detector_variable_invalidates_the_cache() -> None:
 def test_switching_strategy_invalidates_the_cache() -> None:
     """Results banked over the top 100 rows say nothing about the rest."""
     latest = _fingerprints(_recipe(sampling={"strategy": "LATEST", "rows_per_page": 100}))
-    automatic = _fingerprints(_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 100}))
-    assert latest["PII"] != automatic["PII"]
+    all_rows = _fingerprints(_recipe(sampling={"strategy": "ALL", "rows_per_page": 100}))
+    assert latest["PII"] != all_rows["PII"]
 
 
 # ---------------------------------------------------------------------------
 # Payload windows
-#
-# The cache's case for skipping is "the checksum did not move". For an asset
-# being read a window at a time that is true and irrelevant: the file is
-# unchanged and most of it has still never been scanned.
 # ---------------------------------------------------------------------------
 
 
-def _payload_store(strategy: str, cursor: dict[str, Any] | None = None) -> PayloadWindowStore:
+def _payload_store(strategy: str) -> PayloadWindowStore:
     store = PayloadWindowStore(strategy, 100)
     asset = _FakeAsset("h1", "checksum-1")
     asset.name = "events.parquet"
     store.bind(asset)
-    if cursor is not None:
-        store.record_prior([{"hash": "h1", "cursor": cursor}])
     return store
 
 
@@ -322,54 +316,10 @@ def _tabular_asset() -> _FakeAsset:
 
 
 @pytest.mark.asyncio
-async def test_part_swept_payload_is_never_skipped() -> None:
-    """The regression this guards: 4.9M unread rows reported as "cached"."""
-    recipe = _recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 100})
-    store = _payload_store(
-        "AUTOMATIC", {"v": 1, "offset": 100, "exhausted": False, "checksum": "checksum-1"}
-    )
-    cache = ScanCache(recipe, _FakeSource(), payload_windows=store)
-    cache.record_prior([_entry("h1", _fingerprints(recipe))])
-
-    plan = await cache.plan(_tabular_asset())
-
-    assert plan.mode == "full"
-    assert "payload" in plan.reason
-
-
-@pytest.mark.asyncio
-async def test_fully_swept_payload_is_skipped_again() -> None:
-    """Once a pass covers the file, an unchanged checksum means what it says."""
-    recipe = _recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 100})
-    store = _payload_store(
-        "AUTOMATIC",
-        {"v": 1, "offset": 0, "passes": 1, "exhausted": True, "checksum": "checksum-1"},
-    )
-    cache = ScanCache(recipe, _FakeSource(), payload_windows=store)
-    cache.record_prior([_entry("h1", _fingerprints(recipe))])
-
-    plan = await cache.plan(_tabular_asset())
-
-    assert plan.mode == "skip"
-
-
-@pytest.mark.asyncio
-async def test_first_sighting_of_a_tabular_asset_is_never_skipped() -> None:
-    """No cursor yet means no pass has covered the file."""
-    recipe = _recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 100})
-    cache = ScanCache(recipe, _FakeSource(), payload_windows=_payload_store("AUTOMATIC"))
-    cache.record_prior([_entry("h1", _fingerprints(recipe))])
-
-    assert (await cache.plan(_tabular_asset())).mode == "full"
-
-
-@pytest.mark.asyncio
 async def test_random_sampling_always_rescans_a_tabular_asset() -> None:
     """A fresh sample every run is the point of RANDOM."""
     recipe = _recipe(sampling={"strategy": "RANDOM", "rows_per_page": 100})
-    store = _payload_store(
-        "RANDOM", {"v": 1, "offset": 0, "exhausted": True, "checksum": "checksum-1"}
-    )
+    store = _payload_store("RANDOM")
     cache = ScanCache(recipe, _FakeSource(), payload_windows=store)
     cache.record_prior([_entry("h1", _fingerprints(recipe))])
 
@@ -379,8 +329,8 @@ async def test_random_sampling_always_rescans_a_tabular_asset() -> None:
 @pytest.mark.asyncio
 async def test_payload_window_does_not_disturb_non_tabular_assets() -> None:
     """A PDF has no rows left over; it stays skippable."""
-    recipe = _recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 100})
-    store = PayloadWindowStore("AUTOMATIC", 100)
+    recipe = _recipe(sampling={"strategy": "RANDOM", "rows_per_page": 100})
+    store = PayloadWindowStore("RANDOM", 100)
     pdf = _FakeAsset("h1", "checksum-1")
     pdf.name = "report.pdf"
     store.bind(pdf)
@@ -389,6 +339,16 @@ async def test_payload_window_does_not_disturb_non_tabular_assets() -> None:
     cache.record_prior([_entry("h1", _fingerprints(recipe))])
 
     assert (await cache.plan(pdf)).mode == "skip"
+
+
+@pytest.mark.asyncio
+async def test_latest_strategy_leaves_the_cache_alone() -> None:
+    """LATEST reads the same top rows every run when the file is unchanged."""
+    recipe = _recipe(sampling={"strategy": "LATEST", "rows_per_page": 100})
+    cache = ScanCache(recipe, _FakeSource(), payload_windows=_payload_store("LATEST"))
+    cache.record_prior([_entry("h1", _fingerprints(recipe))])
+
+    assert (await cache.plan(_tabular_asset())).mode == "skip"
 
 
 @pytest.mark.asyncio

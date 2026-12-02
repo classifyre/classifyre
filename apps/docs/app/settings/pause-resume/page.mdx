@@ -22,8 +22,8 @@ the directory and in the banner.
 Only calls that **start something** are rejected with a `409` naming the
 resume path — a manual start fails fast instead of queueing work nobody runs:
 
-- Scan and ingestion runs (single, bulk, external), schedule resumes,
-  connection tests (these can spawn jobs)
+- Scan and ingestion runs (single, bulk, external), connection tests
+  (these can spawn jobs)
 - Notebook executions, detector training
 - Embedding rebuilds, reindexes and recalibrations
 - Finding-statistics rebuilds, correlation recomputes
@@ -37,7 +37,7 @@ cannot sneak around the API:
 | ---------------------------------------------------- | ----------------------------------------------------------------------- |
 | In-flight scans                                      | Stopped: local processes and Kubernetes jobs are terminated             |
 | Per-namespace background workers (pg-boss consumers) | Stopped (visible in Settings → Workers)                                 |
-| Cron and auto schedules                              | Skipped quietly — no new scans are admitted                             |
+| Scheduled scans                                      | Skipped quietly — no new scans are admitted                             |
 | AI harness cycles and dreams                         | Skipped; jobs enqueued before the pause complete without doing anything |
 | Supervisor ticks                                     | Skipped                                                                 |
 | Queued correlation/duplicate jobs                    | Complete without doing anything                                         |

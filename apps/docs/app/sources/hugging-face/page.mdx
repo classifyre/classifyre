@@ -60,9 +60,9 @@ you want.
 
 - **Parquet data files are read as tables**, so a dataset's rows are what
   detectors see — not an opaque binary blob.
-- **Last-commit dates cost extra requests.** They're what `Latest` and
-  `Automatic` sampling order by; leave them off if ordering doesn't matter to
-  you and listing is slow.
+- **Last-commit dates cost extra requests.** They're what `Latest` sampling
+  orders by; leave them off if ordering doesn't matter to you and listing is
+  slow.
 - Very large files are read by **byte range**, so a sampling window reads only
   the part it needs.
 

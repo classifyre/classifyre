@@ -201,7 +201,7 @@ def _content_shape(recipe: dict[str, Any]) -> dict[str, Any]:
 
     ``strategy`` is in here because it selects *which rows* of a payload a
     detector sees.  Results banked under LATEST describe the top of a file and
-    say nothing about the rest, so switching to AUTOMATIC must not reuse them.
+    say nothing about the rest, so switching to ALL must not reuse them.
     """
     sampling = recipe.get("sampling")
     sampling = sampling if isinstance(sampling, dict) else {}

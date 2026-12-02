@@ -46,7 +46,7 @@ import {
   type TestConnectionStatus,
 } from "@/components/test-connection-dialog";
 import {
-  defaultScheduleValue,
+  createDefaultDailySchedule,
   scheduleFieldsFor,
   type ScheduleValue,
 } from "@/components/schedule-card";
@@ -67,13 +67,10 @@ import { deleteSourceFile, uploadSourceFile } from "@/lib/source-files-api";
 import { loadScaffold } from "@/components/notebook/custom-source-config";
 
 /**
- * A brand-new source starts on the adaptive schedule: it is the right choice
- * for almost every source, and it puts the Automatic/Fixed selector — not a
- * bare cron grid — in front of the user from the first render.
+ * Every new source starts with scheduling enabled on a freshly randomized
+ * daily cron expression so scans spread out automatically across the day.
  */
-const newSourceSchedule = (
-  schedule?: Parameters<typeof defaultScheduleValue>[0],
-) => defaultScheduleValue(schedule ?? { mode: "AUTO" });
+const newSourceSchedule = () => createDefaultDailySchedule();
 
 /**
  * A CUSTOM source is created the moment its starting point is chosen, rather
@@ -188,7 +185,7 @@ export default function NewSourcePage() {
               ? { custom_detectors: extras.customDetectorIds }
               : {}),
           },
-          ...scheduleFieldsFor(newSourceSchedule(extras?.schedule)),
+          ...scheduleFieldsFor(newSourceSchedule()),
         } as never,
       });
       if (!created?.id) {
@@ -240,7 +237,7 @@ export default function NewSourcePage() {
     setSelectedCustomDetectorIds(templateCustomDetectorIds);
     setDetectors(templateDetectors);
     setDetectorDefaults(templateDetectors);
-    setSchedule(newSourceSchedule(example.schedule));
+    setSchedule(newSourceSchedule());
     setSourceId(null);
     setUploadedFiles([]);
     setPendingFiles([]);

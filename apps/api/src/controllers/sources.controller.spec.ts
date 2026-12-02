@@ -6,11 +6,10 @@ import { ValidationService } from '../validation.service';
 import { CustomDetectorsService } from '../custom-detectors.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { SchedulerService } from '../scheduler/scheduler.service';
-import { AutoScheduleService } from '../scheduler/auto-schedule.service';
 import { SourceFilesService } from '../source-files.service';
 import { NotificationsService } from '../notifications.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { RunnerStatus, SourceScheduleMode } from '@prisma/client';
+import { RunnerStatus } from '@prisma/client';
 
 jest.mock('@kubernetes/client-node', () => ({
   KubeConfig: class {
@@ -71,12 +70,6 @@ describe('SourcesController', () => {
     getSchedule: jest.fn(),
   };
 
-  const mockAutoScheduleService = {
-    enable: jest.fn(),
-    describe: jest.fn(),
-    resume: jest.fn(),
-  };
-
   const mockCustomDetectorsService = {
     sanitizeSourceConfigDetectors: jest.fn((config: unknown) =>
       Promise.resolve(config),
@@ -108,7 +101,6 @@ describe('SourcesController', () => {
         },
         { provide: CliRunnerService, useValue: mockCliRunnerService },
         { provide: SchedulerService, useValue: mockSchedulerService },
-        { provide: AutoScheduleService, useValue: mockAutoScheduleService },
         { provide: SourceFilesService, useValue: mockSourceFilesService },
         { provide: NotificationsService, useValue: mockNotificationsService },
       ],
@@ -339,8 +331,6 @@ describe('SourcesController', () => {
     });
 
     it('records a sampling change with its before, after and actor', async () => {
-      // GENESIS field report P15: a bulk switch to AUTOMATIC cut every scan
-      // to 100 assets and left no trace of who did it or what it replaced.
       mockSourceService.sources.mockResolvedValue([mockSource]);
       mockSourceService.decryptSourceConfig.mockReturnValue({
         type: 'CUSTOM',
@@ -353,7 +343,7 @@ describe('SourcesController', () => {
 
       await controller.bulkUpdateSources({
         ids: [mockSource.id],
-        sampling: { strategy: 'AUTOMATIC' },
+        sampling: { strategy: 'LATEST' },
         updatedBy: 'ops@example.com',
       });
 
@@ -366,7 +356,7 @@ describe('SourcesController', () => {
               expect.objectContaining({
                 sourceId: mockSource.id,
                 before: 'ALL',
-                after: 'AUTOMATIC',
+                after: 'LATEST',
               }),
             ],
           }),
@@ -399,7 +389,7 @@ describe('SourcesController', () => {
 
       await controller.bulkUpdateSources({
         filters: { search: 'test', status: [RunnerStatus.PENDING] },
-        schedule: { mode: 'OFF' },
+        schedule: { enabled: false },
       });
 
       expect(mockSourceService.sources).toHaveBeenCalledWith({
@@ -411,7 +401,6 @@ describe('SourcesController', () => {
       expect(mockSourceService.updateFromConfig).not.toHaveBeenCalled();
       expect(mockSchedulerService.removeSchedule).toHaveBeenCalledWith(
         mockSource.id,
-        SourceScheduleMode.OFF,
       );
     });
 
@@ -434,7 +423,7 @@ describe('SourcesController', () => {
         controller.bulkUpdateSources({
           ids: [source.id],
           sampling: { strategy: 'LATEST' },
-          schedule: { mode: 'CRON', cron: '0 2 * * *', timezone: 'UTC' },
+          schedule: { enabled: true, cron: '0 2 * * *', timezone: 'UTC' },
         }),
       ).rejects.toThrow('scheduler unavailable');
 
@@ -491,7 +480,7 @@ describe('SourcesController', () => {
         controller.bulkUpdateSources({
           ids: [mockSource.id],
           filters: {},
-          schedule: { mode: 'OFF' },
+          schedule: { enabled: false },
         }),
       ).rejects.toThrow(BadRequestException);
 

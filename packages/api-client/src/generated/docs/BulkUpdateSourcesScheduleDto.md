@@ -6,7 +6,7 @@
 
 Name | Type
 ------------ | -------------
-`mode` | string
+`enabled` | boolean
 `cron` | string
 `timezone` | string
 
@@ -17,7 +17,7 @@ import type { BulkUpdateSourcesScheduleDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "mode": null,
+  "enabled": true,
   "cron": 30 1 * * *,
   "timezone": UTC,
 } satisfies BulkUpdateSourcesScheduleDto

@@ -12,9 +12,7 @@ from src.models.generated_single_asset_scan_results import (
     SingleAssetScanResults,
 )
 from src.pipeline.asset_sampler import select_assets_for_processing
-from src.pipeline.payload_window import PayloadWindowStore
 from src.sources.base import BaseSource
-from src.utils.sampling_cursor import encode_sampling_cursor
 
 
 class _PlatformTestSource(BaseSource):
@@ -25,25 +23,16 @@ class _PlatformTestSource(BaseSource):
         self,
         recipe: dict[str, Any],
         *,
-        cursor_key: str = "assets",
         groups: dict[str, str] | None = None,
         exempt_hashes: set[str] | None = None,
         ranks: dict[str, Any] | None = None,
         fallback_to_random: bool = False,
-        sweeping: set[str] | None = None,
     ) -> None:
         super().__init__(recipe)
-        self._cursor_key = cursor_key
         self._groups = groups or {}
         self._exempt = exempt_hashes or set()
         self._ranks = ranks
         self._fallback_random = fallback_to_random
-        self._sweeping = sweeping or set()
-        self.finalized: tuple[list[str], list[str]] | None = None
-        self.prepared_groups: list[list[str]] = []
-
-    def asset_sampling_cursor_key(self) -> str:
-        return self._cursor_key
 
     def asset_sampling_group(self, asset: SingleAssetScanResults) -> str | None:
         return self._groups.get(str(asset.hash))
@@ -58,20 +47,6 @@ class _PlatformTestSource(BaseSource):
 
     def asset_sampling_fallback_to_random(self) -> bool:
         return self._fallback_random
-
-    def is_sweeping_asset(self, asset: SingleAssetScanResults) -> bool:
-        return str(asset.hash) in self._sweeping
-
-    def prepare_automatic_sampling(self, assets: list[SingleAssetScanResults]) -> None:
-        self.prepared_groups.append([str(a.hash) for a in assets])
-
-    def finalize_asset_sampling(
-        self,
-        *,
-        selected: list[SingleAssetScanResults],
-        skipped: list[SingleAssetScanResults],
-    ) -> None:
-        self.finalized = ([str(a.hash) for a in selected], [str(a.hash) for a in skipped])
 
     def test_connection(self) -> dict[str, Any]:
         return {"status": "SUCCESS"}
@@ -144,81 +119,6 @@ def test_random_strategy_is_unseeded_and_respects_limit() -> None:
     assert len(sel1.selected) == 3
     assert len(sel1.skipped) == 27
     assert {a.hash for a in sel1.selected} != {a.hash for a in sel2.selected}
-
-
-def test_automatic_strategy_sweeps_across_runs_new_first_then_backfill(monkeypatch) -> None:
-    assets = _make_assets(5)
-
-    # Run 1: takes newest 2 (h-04, h-03)
-    src1 = _PlatformTestSource(_recipe("AUTOMATIC", rows_per_page=2), cursor_key="objects")
-    sel1 = select_assets_for_processing(src1, assets)
-    assert {a.hash for a in sel1.selected} == {"h-03", "h-04"}
-    assert {a.hash for a in sel1.skipped} == {"h-00", "h-01", "h-02"}
-    cursor1 = src1.current_sampling_cursor()
-    assert cursor1 is not None
-
-    # Run 2 with saved cursor: backfills next 2 (h-02, h-01)
-    monkeypatch.setenv(BaseSource.SAMPLING_CURSOR_ENV, encode_sampling_cursor(cursor1))
-    src2 = _PlatformTestSource(_recipe("AUTOMATIC", rows_per_page=2), cursor_key="objects")
-    sel2 = select_assets_for_processing(src2, assets)
-    assert {a.hash for a in sel2.selected} == {"h-01", "h-02"}
-    assert {a.hash for a in sel2.skipped} == {"h-00", "h-03", "h-04"}
-    cursor2 = src2.current_sampling_cursor()
-    assert cursor2 is not None
-
-    # Run 3: finishes backfill (h-00)
-    monkeypatch.setenv(BaseSource.SAMPLING_CURSOR_ENV, encode_sampling_cursor(cursor2))
-    src3 = _PlatformTestSource(_recipe("AUTOMATIC", rows_per_page=2), cursor_key="objects")
-    sel3 = select_assets_for_processing(src3, assets)
-    assert {a.hash for a in sel3.selected} == {"h-00"}
-    assert {a.hash for a in sel3.skipped} == {"h-01", "h-02", "h-03", "h-04"}
-    cursor3 = src3.current_sampling_cursor()
-    assert cursor3 is not None
-
-    # Run 4 (sweep done, nothing new): 0 selected, all 5 skipped
-    monkeypatch.setenv(BaseSource.SAMPLING_CURSOR_ENV, encode_sampling_cursor(cursor3))
-    src4 = _PlatformTestSource(_recipe("AUTOMATIC", rows_per_page=2), cursor_key="objects")
-    sel4 = select_assets_for_processing(src4, assets)
-    assert sel4.selected == []
-    assert len(sel4.skipped) == 5
-
-
-def test_automatic_reincludes_unfinished_payload_window_sweeping_asset(monkeypatch) -> None:
-    assets = _make_assets(4)
-    src1 = _PlatformTestSource(_recipe("AUTOMATIC", rows_per_page=2), cursor_key="objects")
-    sel1 = select_assets_for_processing(src1, assets)
-    assert {a.hash for a in sel1.selected} == {"h-02", "h-03"}
-
-    # Simulate h-03 still having an unexhausted payload cursor on Run 2
-    store = PayloadWindowStore(strategy="AUTOMATIC", rows_per_page=100)
-    for asset in assets:
-        store.bind(asset)
-    store.record_prior(
-        [
-            {
-                "hash": "h-03",
-                "cursor": {
-                    "v": 1,
-                    "kind": "rows",
-                    "offset": 100,
-                    "rows_seen": 100,
-                    "passes": 0,
-                    "exhausted": False,
-                    "checksum": "c-03",
-                    "strategy": "AUTOMATIC",
-                },
-            }
-        ]
-    )
-
-    monkeypatch.setenv(
-        BaseSource.SAMPLING_CURSOR_ENV, encode_sampling_cursor(src1.current_sampling_cursor() or {})
-    )
-    src2 = _PlatformTestSource(_recipe("AUTOMATIC", rows_per_page=2), cursor_key="objects")
-    sel2 = select_assets_for_processing(src2, assets, payload_windows=store)
-    # Backfills h-00, h-01 AND keeps sweeping h-03
-    assert {a.hash for a in sel2.selected} == {"h-00", "h-01", "h-03"}
-    assert {a.hash for a in sel2.skipped} == {"h-02"}
 
 
 def test_per_group_and_exempt_assets() -> None:

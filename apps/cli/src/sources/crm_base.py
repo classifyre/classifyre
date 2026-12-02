@@ -8,11 +8,9 @@ recorded SQL-typed ``columns`` metadata, and formats sampled records via
 Secrets detectors attribute findings to individual columns (enabling automatic
 column masking in live SQL queries).
 
-All four sampling strategies (``AUTOMATIC``, ``RANDOM``, ``LATEST``, ``ALL``)
+All three sampling strategies (``RANDOM``, ``LATEST``, ``ALL``)
 are implemented once here:
 
-* ``AUTOMATIC`` uses ``BaseSource.automatic_offset`` / ``record_automatic_offset``
-  so successive runs advance incrementally through each CRM object/list/view.
 * ``RANDOM`` picks a bounded random slice or offset where supported.
 * ``LATEST`` requests records ordered descending by ``sampling.order_by_column``
   (or the CRM object's default modified/created timestamp field); when no
@@ -302,26 +300,23 @@ class BaseCrmSource(BaseSource):
 
     # ── Sampling & formatting ────────────────────────────────────────────
 
-    def _random_slice(self, handle: CrmAssetHandle, max_rows: int) -> tuple[list[dict[str, Any]], int]:
+    def _random_slice(
+        self, handle: CrmAssetHandle, max_rows: int
+    ) -> tuple[list[dict[str, Any]], int]:
         total = handle.row_count or 0
         max_offset = max(0, total - max_rows)
         random_offset = random.randint(0, max_offset) if max_offset > 0 else 0
         rows = self._fetch_records_page(handle, limit=max_rows, offset=random_offset)
         return rows, random_offset
 
-    def _sample_records(self, handle: CrmAssetHandle, max_rows: int) -> tuple[list[dict[str, Any]], int]:
+    def _sample_records(
+        self, handle: CrmAssetHandle, max_rows: int
+    ) -> tuple[list[dict[str, Any]], int]:
         """Fetch one sample slice according to ``self.config.sampling.strategy``.
 
         Returns ``(records, row_offset)``.
         """
         strategy = self._sampling_cfg().strategy
-
-        if strategy == SamplingStrategy.AUTOMATIC:
-            key = f"{handle.kind}:{handle.identifier}"
-            offset = self.automatic_offset(key)
-            rows = self._fetch_records_page(handle, limit=max_rows, offset=offset)
-            self.record_automatic_offset(key, prev_offset=offset, fetched=len(rows))
-            return rows, offset
 
         if strategy == SamplingStrategy.RANDOM:
             return self._random_slice(handle, max_rows)

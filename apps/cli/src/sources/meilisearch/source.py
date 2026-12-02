@@ -7,8 +7,7 @@ Auth is modeled as NONE or API_KEY only: Meilisearch has no native HTTP Basic
 ``Authorization: Bearer <key>``.
 
 Pagination mirrors the sampling-strategy conventions used across sources
-(see ``search_engine_base.py`` / ``mongodb/source.py``): AUTOMATIC pages
-forward via the generic ``BaseSource`` offset cursor; ALL streams the full
+(see ``search_engine_base.py`` / ``mongodb/source.py``): ALL streams the full
 index in ``rows_per_page``-sized batches via ``offset``/``limit``, stopping
 on the first underfilled page; RANDOM has no server-side equivalent in the
 Meilisearch API, so a random offset within the index's document count is
@@ -243,14 +242,6 @@ class MeilisearchSource(BaseSource):
 
     def _sample_documents(self, index_uid: str, max_count: int) -> list[dict[str, Any]]:
         strategy = self.config.sampling.strategy
-
-        if strategy == SamplingStrategy.AUTOMATIC:
-            key = f"index:{index_uid}"
-            offset = self.automatic_offset(key)
-            data = self._post_search(index_uid, {"q": "", "offset": offset, "limit": max_count})
-            hits = data.get("hits") or []
-            self.record_automatic_offset(key, prev_offset=offset, fetched=len(hits))
-            return hits
 
         if strategy == SamplingStrategy.RANDOM:
             total = self._document_count(index_uid) or 0

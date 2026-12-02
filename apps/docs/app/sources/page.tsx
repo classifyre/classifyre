@@ -48,7 +48,7 @@ export default function SourcesPage() {
       href: "/sources/sampling",
       title: "Sampling Strategies",
       description:
-        "Automatic, Latest, Random, and All — how each works, what the controls do, and how to choose.",
+        "Latest, Random, and All — how each works, what the controls do, and how to choose.",
     },
     {
       href: "/sources/content-extraction",

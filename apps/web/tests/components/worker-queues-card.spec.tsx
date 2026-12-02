@@ -38,7 +38,7 @@ const overview = {
   concurrencyLimit: 4,
   slotWaitTimeoutSeconds: 900,
   queues: [
-    queueEntry("auto-schedule.tick", {
+    queueEntry("cron-catchup", {
       queuedCount: 3,
       instances: LONG_IDS.map((instanceId) => ({
         instanceId,
@@ -78,7 +78,7 @@ async function mockQueuesApi(page: CtPage) {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ queue: "auto-schedule.tick", droppedQueued: 3 }),
+      body: JSON.stringify({ queue: "cron-catchup", droppedQueued: 3 }),
     });
   });
   await page.route("**/worker-queues", async (route) => {
@@ -104,7 +104,7 @@ test("workers render truncated with the full list in a tooltip", async ({
 
   const tables = component.getByRole("table");
   await expect(tables).toHaveCount(1);
-  const row = tables.getByRole("row", { name: /auto-schedule\.tick/ });
+  const row = tables.getByRole("row", { name: /cron-catchup/ });
   await expect(row).toBeVisible();
   // Truncated cell shows the joined ids; the tooltip carries each in full.
   await expect(row.getByText(/classifyre-worker-7fb56894ff/)).toBeVisible();
@@ -124,7 +124,7 @@ test("purge is offered on backlogged queues and confirms side effects", async ({
   const component = await mount(<WorkerQueuesCardHarness />);
 
   const tables = component.getByRole("table");
-  const backlogged = tables.getByRole("row", { name: /auto-schedule\.tick/ });
+  const backlogged = tables.getByRole("row", { name: /cron-catchup/ });
   const idle = tables.getByRole("row", { name: /autopilot\.cycle/ });
   await expect(
     backlogged.getByRole("button", { name: "Purge", exact: true }),
@@ -151,7 +151,7 @@ test("purge is offered on backlogged queues and confirms side effects", async ({
     page.getByText("are not re-queued", { exact: false }),
   ).toHaveCount(0);
   expect(purged).toHaveLength(1);
-  expect(purged[0]).toContain("auto-schedule.tick/purge");
+  expect(purged[0]).toContain("cron-catchup/purge");
 });
 
 test("a queue held by a feature switch cannot be resumed here", async ({

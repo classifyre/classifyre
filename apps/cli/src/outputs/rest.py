@@ -183,8 +183,8 @@ class FinalizeIngestRunRequest(BaseModel):
 
     runner_id: str = Field(serialization_alias="runnerId")
     seen_hashes: list[str] = Field(serialization_alias="seenHashes")
-    # AUTOMATIC sampling cursor to persist on the source for the next run.
-    # Omitted (None) for other strategies so the stored cursor is left untouched.
+    # Sampling cursor to persist on the source for the next run (CUSTOM notebooks).
+    # Omitted (None) when unchanged so the stored cursor is left untouched.
     sampling_cursor: dict[str, Any] | None = Field(None, serialization_alias="samplingCursor")
     # The settings fingerprint the run was started with, echoed back so the API
     # can record that those settings have now been scanned under.
@@ -204,9 +204,6 @@ class FinalizeIngestRunRequest(BaseModel):
     # from a cohort run is not evidence that an asset is gone.
     partial_coverage: bool | None = Field(None, serialization_alias="partialCoverage")
     discovery_complete: bool | None = Field(None, serialization_alias="discoveryComplete")
-    # Whether every unit of an AUTOMATIC sweep that wraps has been covered once.
-    # Only sent by a run with a wrapping unit; see BaseSource.sweep_complete.
-    sweep_complete: bool | None = Field(None, serialization_alias="sweepComplete")
     # Per ctx.cohort(): keys each band visited, and the weights it ran with.
     cohort_stats: dict[str, Any] | None = Field(None, serialization_alias="cohortStats")
     # Detectors the circuit breaker disabled mid-run (scan-cache identity
@@ -266,7 +263,6 @@ class RestOutputSink:
         self._partial_coverage: bool = False
         self._partial_coverage_reason: str = ""
         self._listing_complete: bool = False
-        self._sweep_complete: bool | None = None
         self._detectors_degraded: list[str] = []
         self._cohort_stats: dict[str, Any] | None = None
         self._known_column_checksums: dict[str, str] = {}
@@ -278,7 +274,7 @@ class RestOutputSink:
         return self._known_column_checksums
 
     def set_sampling_cursor(self, cursor: dict[str, Any] | None) -> None:
-        """Record the AUTOMATIC sampling cursor to persist on finalize."""
+        """Record the sampling cursor to persist on finalize."""
         self._sampling_cursor = cursor
 
     def set_sampling_fingerprint(self, fingerprint: str | None) -> None:
@@ -294,10 +290,6 @@ class RestOutputSink:
     def set_listing_complete(self) -> None:
         """Mark that discovery named every object of the configured scope."""
         self._listing_complete = True
-
-    def set_sweep_complete(self, complete: bool | None) -> None:
-        """Record whether the wrapping sweep has covered all its ground once."""
-        self._sweep_complete = complete
 
     def set_detectors_degraded(self, keys: list[str]) -> None:
         """Record detectors the breaker disabled mid-run, for the next run's sweep."""
@@ -436,7 +428,6 @@ class RestOutputSink:
             relationship_errors=lineage.errors or None,
             partial_coverage=True if self._partial_coverage else None,
             discovery_complete=True if self._listing_complete else None,
-            sweep_complete=self._sweep_complete,
             cohort_stats=self._cohort_stats,
             detectors_degraded=self._detectors_degraded or None,
         )
@@ -536,30 +527,22 @@ class RestOutputSink:
         hashes: list[str],
         *,
         include_scan_cache: bool = False,
-        include_payload_cursor: bool = False,
         include_column_checksums: bool = False,
-    ) -> list[dict[str, Any]] | tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    ) -> list[dict[str, Any]]:
         """Register discovered hashes, optionally collecting their prior state.
 
         The prior state has to be read here and nowhere later: the Phase 1 stub
         ingest that follows overwrites ``Asset.checksum`` with the incoming value,
         so a comparison made after it would match the new checksum against itself
         and skip every asset.
-
-        Returns the scan-cache entries alone unless payload cursors were also
-        requested, in which case it returns ``(cache, payload_cursors)`` — callers
-        that predate payload windows keep the list they already expect.
         """
         runner_id = self._require_runner_id()
         cache: list[dict[str, Any]] = []
-        cursors: list[dict[str, Any]] = []
         for i in range(0, len(hashes), 500):
             chunk = hashes[i : i + 500]
             body: dict[str, Any] = {"assetHashes": chunk}
             if include_scan_cache:
                 body["includeScanCache"] = True
-            if include_payload_cursor:
-                body["includePayloadCursor"] = True
             if include_column_checksums:
                 body["includeColumnChecksums"] = True
             response = self._request_json(
@@ -573,17 +556,13 @@ class RestOutputSink:
                 entries = response.get("cache")
                 if isinstance(entries, list):
                     cache.extend(entry for entry in entries if isinstance(entry, dict))
-            if include_payload_cursor:
-                entries = response.get("payloadCursors")
-                if isinstance(entries, list):
-                    cursors.extend(entry for entry in entries if isinstance(entry, dict))
             if include_column_checksums:
                 col_map = response.get("columnChecksums")
                 if isinstance(col_map, dict):
                     for asset_hash, stored_checksum in col_map.items():
                         if isinstance(asset_hash, str) and isinstance(stored_checksum, str):
                             self._known_column_checksums[asset_hash] = stored_checksum
-        return (cache, cursors) if include_payload_cursor else cache
+        return cache
 
     async def update_asset_status(
         self,

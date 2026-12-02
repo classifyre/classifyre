@@ -23,11 +23,6 @@ export enum NotificationEvent {
   INQUIRY_NEW_MATCHES = 'inquiry.new_matches',
   // Autopilot triggered a re-scan of a source (e.g. to apply a config change).
   SOURCE_AUTOPILOT_RESCAN = 'source.autopilot_rescan',
-  // The adaptive scheduler stopped running a source after repeated failures.
-  SOURCE_SCHEDULE_PAUSED = 'source.schedule_paused',
-  // The adaptive scheduler's cadence for a source changed materially (e.g. a
-  // sweep finished, or an agent pinned a different interval).
-  SOURCE_SCHEDULE_CHANGED = 'source.schedule_changed',
   // Governance (GOV G-5): to the person or group named, or to an asset's
   // owner and stewards.
   GOVERNANCE_ROLE_ASSIGNED = 'governance.role_assigned',

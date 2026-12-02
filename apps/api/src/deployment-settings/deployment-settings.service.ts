@@ -5,7 +5,6 @@ import { PrismaService } from '../prisma.service';
 export const RUNNER_LIMIT_KEYS = [
   'maxRunnersPerSource',
   'maxConcurrentRunners',
-  'autoScheduleMaxConcurrent',
 ] as const;
 
 export type RunnerLimitKey = (typeof RUNNER_LIMIT_KEYS)[number];
@@ -13,14 +12,12 @@ export type RunnerLimitKey = (typeof RUNNER_LIMIT_KEYS)[number];
 const ENV_NAME: Record<RunnerLimitKey, string> = {
   maxRunnersPerSource: 'MAX_RUNNERS_PER_SOURCE',
   maxConcurrentRunners: 'MAX_CONCURRENT_RUNNERS',
-  autoScheduleMaxConcurrent: 'AUTO_SCHEDULE_MAX_CONCURRENT',
 };
 
 /** What applies when neither the settings nor the environment say anything. */
 const BUILT_IN_DEFAULT: Record<RunnerLimitKey, number> = {
   maxRunnersPerSource: 5,
   maxConcurrentRunners: 2,
-  autoScheduleMaxConcurrent: 2,
 };
 
 export const MAX_RUNNER_LIMIT = 10_000;

@@ -2026,9 +2026,7 @@ def _iter_parquet_pages(
 
     A payload that cannot be read raises ``TextExtractionCoverageError`` rather
     than yielding nothing. Yielding nothing is indistinguishable from an empty
-    file, and the AUTOMATIC sampling cursor would bank that as "this payload has
-    been read end to end" — retiring the asset from every future scan on the
-    strength of a failed download.
+    file and would mask a failed or truncated download.
     """
     # Parquet files begin AND end with the 4-byte magic "PAR1".  If the footer
     # is missing the bytes were truncated mid-download; pyarrow's C++ thread
@@ -2359,12 +2357,11 @@ def _arrow_truncation_error(source: BinarySource) -> TextExtractionCoverageError
     """The error for an Arrow payload whose closing magic is missing, else None.
 
     Same reasoning as the Parquet guard: a payload cut short by an object-size
-    cap has lost the index at its end, and reading it as "no rows" is
-    indistinguishable from an empty file — which the AUTOMATIC cursor banks as a
-    completed sweep, retiring the asset from every future scan. Only checkable on
-    resident bytes; a handle is a range reader that was never truncated. The
-    streaming layout closes with no magic, so a truncated stream is caught later,
-    when a batch fails to decode.
+    cap has lost the index at its end, and reading it as "no rows" would mask a
+    truncated download as an empty file. Only checkable on resident bytes; a
+    handle is a range reader that was never truncated. The streaming layout
+    closes with no magic, so a truncated stream is caught later, when a batch
+    fails to decode.
     """
     if not isinstance(source, bytes | bytearray):
         return None

@@ -16,7 +16,6 @@ import {
 } from '../../../types/notification.types';
 import { DecisionApplierService } from '../../decision-applier.service';
 import { CustomDetectorsService } from '../../../custom-detectors.service';
-import { AutoScheduleService } from '../../../scheduler/auto-schedule.service';
 import { computeDetectionFingerprint } from '../../../utils/scope-fingerprint';
 import { configVersion } from '../../../utils/config-version';
 import {
@@ -64,7 +63,6 @@ export class ConfigToolset {
     private readonly applier: DecisionApplierService,
     private readonly cliRunner: CliRunnerService,
     private readonly notifications: NotificationsService,
-    private readonly autoSchedule: AutoScheduleService,
     private readonly customDetectors: CustomDetectorsService,
     private readonly impact: DetectionImpactService,
     private readonly posture: DetectionPostureService,
@@ -447,14 +445,6 @@ export class ConfigToolset {
             changedKeys,
             impact,
             tc.rationale,
-          );
-          // 8. A detection/sampling change invalidates "there is nothing new to
-          //    read": the existing assets must be looked at again. Restart the
-          //    adaptive sweep so a converged source does not wait out its slow
-          //    interval before the change is tested. No-op for CRON/OFF sources.
-          await this.autoSchedule.resetToCatchUp(
-            sourceId,
-            `Autopilot changed ${changedKeys.join(', ')} — re-sweeping so the change takes effect.`,
           );
           return {
             ok: true,

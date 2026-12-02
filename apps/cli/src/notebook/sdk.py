@@ -812,22 +812,12 @@ class Context:
 
     @property
     def offset(self) -> int:
-        """How many assets this run should skip before the ones it wants.
+        """How many assets this run should skip before the ones it wants (always 0).
 
-        Non-zero only under AUTOMATIC, where successive runs walk further into
-        the source. By default the runtime skips them for you -- which means
-        your ``extract()`` still produces and discards them, and on a large
-        source that is most of the work.
-
-        **Reading this takes over that responsibility.** If you touch
-        ``ctx.offset``, the runtime stops skipping and assumes you applied it
-        yourself, so push it into your own query::
-
-            def extract():
-                for row in api.list(offset=ctx.offset, limit=ctx.limit):
-                    yield Asset(...)
-
-        Read it before you yield anything.
+        Retained for backwards compatibility with notebooks that read
+        ``ctx.offset``. For resumable paging across runs, persist your own
+        position via ``ctx.cursor`` / ``ctx.set_cursor()`` or use
+        ``ctx.newest_first()`` / ``ctx.cohort()``.
         """
         self._offset_consumed = True
         return self._offset
@@ -850,13 +840,7 @@ class Context:
     def set_cursor(self, cursor: Mapping[str, Any]) -> None:
         """Record where this run got to, for the next run to resume from.
 
-        Honoured under every sampling strategy. It used to be kept only under
-        AUTOMATIC, which meant a connector that wanted run-to-run state had to
-        adopt a sampling strategy chosen for something else entirely -- and one
-        that changes deletion semantics, since under AUTOMATIC an absent asset
-        no longer implies a deleted one. Worse, the discard was silent: the call
-        succeeded, the notebook believed it had saved state, and the next run
-        started from nothing.
+        Honoured under every sampling strategy.
 
         Raises ``ValueError`` for a cursor too large to start the next run with
         (128 KiB compressed). Keep a cursor to positions and counters; state

@@ -38,7 +38,6 @@ export function buildStubRegistry(): ToolRegistry {
       {} as never,
       {} as never,
       {} as never,
-      {} as never,
     ),
     new DetectorToolset(
       {} as never,
@@ -69,7 +68,7 @@ export function buildStubRegistry(): ToolRegistry {
       {} as never,
     ),
     new CaseLeadsToolset({} as never, {} as never, {} as never),
-    new ScheduleToolset({} as never, {} as never, {} as never, {} as never),
+    new ScheduleToolset({} as never),
     new HypothesesToolset({} as never, {} as never),
     new SupervisorToolset(
       {} as never,

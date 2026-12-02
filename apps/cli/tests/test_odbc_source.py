@@ -388,25 +388,6 @@ async def test_client_side_window_reads_only_what_it_needs(fake: _FakePyodbc) ->
     assert not any("LIMIT" in q or "FETCH" in q for q in fake.queries)
 
 
-@pytest.mark.asyncio
-@pytest.mark.usefixtures("fake")
-async def test_automatic_walks_a_table_across_runs() -> None:
-    recipe = _recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10})
-    source = OdbcSource(recipe)
-    assets = await _discover(source)
-    first = await _pages(source, assets["default.customers"])
-    assert len(first) == 10
-    cursor = source._next_sampling_cursor
-    assert cursor is not None
-
-    # The next run resumes from the stored cursor and finds the rest.
-    nxt = OdbcSource(_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10}))
-    nxt._sampling_cursor = cursor
-    await _discover(nxt)
-    second = await _pages(nxt, assets["default.customers"])
-    assert 0 < len(second) <= 10
-
-
 def test_window_sql_per_dialect(fake: _FakePyodbc) -> None:
     source = OdbcSource(_recipe())
     assert source._window_sql("SELECT 1", 5, 10).endswith("LIMIT 5 OFFSET 10")

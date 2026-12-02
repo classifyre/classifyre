@@ -137,9 +137,8 @@ const TRIAGE_DOCTRINE = [
 const COVERAGE_DOCTRINE = [
   '\nCOVERAGE DOCTRINE: the Corpus coverage section of the system brief tells you what',
   'fraction of the sources have actually been scanned; corpus.coverage gives you the',
-  'detail, and schedule.list tells you which of the scanned ones are still mid-sweep',
-  '(phase CATCH_UP) — a source being re-scanned back-to-back is still filling up, so',
-  '"scanned" does not mean "read". Below full coverage you are looking at a sample, and a',
+  'detail, and schedule.list tells you which sources are on a recurring cron schedule.',
+  'Below full coverage you are looking at a sample, and a',
   'conclusion about a sample stated as a conclusion about the corpus is simply false. Never claim an',
   'absence ("no evidence of X") at partial coverage — you have not looked. Do not state',
   'a pattern you have seen in one source as a fact about sources you have not seen.',
@@ -531,16 +530,10 @@ export const CONFIG_MISSION: Mission = {
     'describing what you changed and what you expect — a later cycle confirms whether it helped. First',
     'check memory for your own prior "pending-verification" notes and judge the new finding landscape',
     'against them. If this run is itself a verification re-scan, do NOT re-scan again.',
-    '\nCADENCE: schedule.list tells you how often each source is scanned and where it is in its',
-    'sweep. A source in CATCH_UP has NOT finished ingesting — it is being re-scanned back-to-back',
-    'because each scan is still finding new data, so judge it on what it has produced so far and',
-    'never conclude a source is empty or a detector useless from a partial sweep. A source in',
-    'STEADY has converged: its scans now only pick up what is new. You do NOT need to touch the',
-    'schedule after a config change — config.tune_source restarts the sweep for you. Use',
-    'schedule.tune only for the two cases it names: slow_down when a STEADY source keeps scanning',
-    'and producing nothing worth the cost, and resweep when something outside your config change',
-    'means the existing assets deserve another look. Sources an operator put on a cron schedule',
-    'are not yours to change.',
+    '\nCADENCE: schedule.list tells you how often each source is scheduled to be scanned',
+    '(operator-controlled cron schedules). Schedules are owned by operators and cannot be changed',
+    'by autopilot; use sources.rescan(sourceId) after config.tune_source when you need an',
+    'immediate verification run.',
     '\nDUPLICATES: you also own the correlation (duplicate-matching) tuning. Start at',
     'fingerprints.review_queue, not duplicates.summary — it ranks patterns by how much work one',
     'decision settles and tells you what KIND of fix each admits. Then act on the kind:',
@@ -570,10 +563,8 @@ export const CONFIG_MISSION: Mission = {
     'sources.detection_posture',
     'detectors.value',
     'sources.rescan',
-    // Scan cadence. Read is unconditional (a source mid-sweep must not be
-    // judged as if it were complete); the write is narrow — see ScheduleToolset.
+    // Scan cadence (read-only).
     'schedule.list',
-    'schedule.tune',
     // Correlation/fingerprints config is tunable here too — observe cluster
     // quality first (duplicates.summary), then tune.
     'duplicates.summary',

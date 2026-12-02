@@ -13,7 +13,7 @@ const source = {
     type: 'POSTGRESQL',
     required: { host: 'db.example.test', port: 5432 },
     masked: { username: 'reader' },
-    sampling: { strategy: 'AUTOMATIC' },
+    sampling: { strategy: 'LATEST' },
   },
   lastRunAt: new Date('2026-11-11T10:00:00Z'),
 };

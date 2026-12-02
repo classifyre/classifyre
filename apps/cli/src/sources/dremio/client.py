@@ -10,8 +10,8 @@ only cost is that rows arrive as paged JSON rather than Arrow batches.
 SQL is asynchronous here: submitting a statement returns a job id, the job is
 polled until it settles, and its rows are then read 500 at a time.
 :class:`DremioCursor` hides that behind the handful of DB-API methods
-``BaseTabularSource`` calls, which is what lets sampling, AUTOMATIC paging and
-full scans work without a Dremio-specific copy of each.
+``BaseTabularSource`` calls, which is what lets sampling and full scans work
+without a Dremio-specific copy of each.
 """
 
 from __future__ import annotations

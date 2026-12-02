@@ -6,7 +6,6 @@ import asyncio
 import os
 import time
 import zipfile
-from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -15,7 +14,7 @@ import pytest
 
 from src.models.generated_single_asset_scan_results import AssetType, SingleAssetScanResults
 from src.pipeline.asset_sampler import select_assets_for_processing
-from src.pipeline.payload_window import PayloadCursor, PayloadWindowStore
+from src.pipeline.payload_window import PayloadWindowStore
 from src.sources import get_source
 from src.sources.base import BaseSource
 from src.sources.confluence.source import ConfluenceSource
@@ -29,7 +28,7 @@ from src.utils.sampling_cursor import encode_sampling_cursor
 
 def _mk_local(
     path: Path,
-    strategy: str = "AUTOMATIC",
+    strategy: str = "LATEST",
     rows_per_page: int = 100,
     optional: dict[str, Any] | None = None,
 ) -> LocalFolderSource:
@@ -49,7 +48,7 @@ async def _run_phases(src: LocalFolderSource):
     async for batch in src.extract_raw():
         stubs.extend(batch)
     src.set_discovery_only(False)
-    sel = select_assets_for_processing(src, stubs, getattr(src, "_payload_windows", None))
+    sel = select_assets_for_processing(src, stubs)
     kids = await src.expand_selected_assets(list(sel.selected))
     return stubs, sel, kids
 
@@ -89,7 +88,7 @@ async def test_r2_unreadable_local_dir_records_listing_error_and_not_complete(
     (locked / "secret.csv").write_text("a,b\n1,2\n")
     locked.chmod(0)
     try:
-        for strategy in ("AUTOMATIC", "LATEST", "RANDOM"):
+        for strategy in ("LATEST", "RANDOM"):
             src = _mk_local(tmp_path, strategy)
             stubs, _, _ = await _run_phases(src)
             assert [a.name for a in stubs] == ["ok.txt"]
@@ -117,7 +116,7 @@ async def test_r3_local_latest_orders_by_mtime_not_ctime(tmp_path: Path) -> None
 
 
 @pytest.mark.asyncio
-async def test_r4_rotating_parquet_embedded_window_never_declares_listing_complete(
+async def test_r4_windowed_parquet_embedded_expansion_never_declares_listing_complete(
     tmp_path: Path,
 ) -> None:
     pa = pytest.importorskip("pyarrow")
@@ -129,35 +128,18 @@ async def test_r4_rotating_parquet_embedded_window_never_declares_listing_comple
     rows = [{"bytes": png, "path": f"{i}.png"} for i in range(25)]
     pq.write_table(pa.table({"image": rows}), tmp_path / "img.parquet")
 
-    cursor: dict[str, Any] | None = None
-    seen: list[set[str]] = []
-    for _ in range(2):
-        src = _mk_local(tmp_path, "AUTOMATIC", 10)
-        store = PayloadWindowStore.from_recipe(src.recipe)
-        src.attach_payload_windows(store)
-        src.set_discovery_only(True)
-        stubs = [a async for batch in src.extract_raw() for a in batch]
-        for a in stubs:
-            store.bind(a)
-        if cursor:
-            store.record_prior([{"hash": stubs[0].hash, "cursor": cursor}])
-        src.set_discovery_only(False)
-        sel = select_assets_for_processing(src, stubs, store)
-        kids = await src.expand_selected_assets(list(sel.selected))
-        assert src.listing_complete is False
-        seen.append({k.name for k in kids})
-        w = store.window_for(stubs[0].hash, "application/vnd.apache.parquet")
-        assert w is not None
-        start, count = w.row_bounds(row_count=25)
-        cursor = replace(
-            PayloadCursor(),
-            offset=start + (count or 0),
-            strategy="AUTOMATIC",
-            checksum=str(stubs[0].checksum),
-        ).to_payload()
-
-    # Different windows ran across the two scans, and neither could retire Run 1's children.
-    assert len(seen[0] - seen[1]) == len(seen[0])
+    src = _mk_local(tmp_path, "RANDOM", 10)
+    store = PayloadWindowStore.from_recipe(src.recipe)
+    src.attach_payload_windows(store)
+    src.set_discovery_only(True)
+    stubs = [a async for batch in src.extract_raw() for a in batch]
+    for a in stubs:
+        store.bind(a)
+    src.set_discovery_only(False)
+    sel = select_assets_for_processing(src, stubs)
+    kids = await src.expand_selected_assets(list(sel.selected))
+    assert len(kids) == 10
+    assert src.listing_complete is False
 
 
 @pytest.mark.asyncio
@@ -187,28 +169,6 @@ async def test_r5_skipped_csv_and_parquet_get_columns_for_sql_connections(
 
 
 @pytest.mark.asyncio
-async def test_r6_is_sweeping_asset_is_o1_at_100k_scale(tmp_path: Path) -> None:
-    src = _mk_local(tmp_path, "AUTOMATIC", 100)
-    keys = [f"k/{i}.parquet" for i in range(2000)]
-    src._sampling_cursor = {src.SWEEPING_CURSOR_KEY: keys}
-
-    class _Stub:
-        def __init__(self, h: str) -> None:
-            self.hash = h
-
-    n = 100_000
-    src._object_key_by_hash = {str(i): f"z/{i}" for i in range(n)}
-    src._object_key_by_hash["42"] = "k/500.parquet"
-    stubs = [_Stub(str(i)) for i in range(n)]
-
-    t0 = time.perf_counter()
-    hits = sum(1 for stub in stubs if src.is_sweeping_asset(stub))  # type: ignore[arg-type]
-    elapsed = time.perf_counter() - t0
-    assert hits == 1
-    assert elapsed < 1.0, f"is_sweeping_asset over 100k assets took {elapsed:.2f}s (expected <1s)"
-
-
-@pytest.mark.asyncio
 async def test_r7_lakehouse_manifest_error_records_listing_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -222,14 +182,14 @@ async def test_r7_lakehouse_manifest_error_records_listing_error(
         raise OSError("manifest read timed out")
 
     monkeypatch.setattr(osb, "describe_table", boom)
-    src = _mk_local(tmp_path, "AUTOMATIC")
+    src = _mk_local(tmp_path, "LATEST")
     stubs, _, _ = await _run_phases(src)
     assert [a.name for a in stubs] == ["ok.txt"]
     assert src._listing_errors >= 1
     assert src.listing_complete is False
 
 
-def _run_custom(nb: str, strategy: str = "AUTOMATIC"):
+def _run_custom(nb: str, strategy: str = "LATEST"):
     src = get_source(
         {
             "type": "CUSTOM",
@@ -263,7 +223,7 @@ def test_connection() -> dict:
 """
 
 
-@pytest.mark.parametrize("strategy", ["AUTOMATIC", "LATEST", "RANDOM"])
+@pytest.mark.parametrize("strategy", ["LATEST", "RANDOM"])
 def test_r8_custom_page_size_and_strategy_reads_stay_platform_sampled(strategy: str) -> None:
     """Reading ctx.page_size / ctx.strategy / ctx.cursor does NOT disable Phase 1.5 sampling."""
     nb_pager = (
@@ -318,11 +278,11 @@ def extract():
         ctx.set_cursor({"since": latest})
 """
     )
-    _, _, ss1, lc1, cur = _run_custom(nb, "AUTOMATIC")
+    _, _, ss1, lc1, cur = _run_custom(nb, "LATEST")
     assert ss1 is True and lc1 is False and cur == {"since": 3}
 
     monkeypatch.setenv(BaseSource.SAMPLING_CURSOR_ENV, encode_sampling_cursor(cur))
-    found2, sel2, _ss2, lc2, _ = _run_custom(nb, "AUTOMATIC")
+    found2, sel2, _ss2, lc2, _ = _run_custom(nb, "LATEST")
     assert [a.name for a in found2] == ["summary"]
     assert len(sel2.selected) == 1
     assert lc2 is False
@@ -339,7 +299,7 @@ def extract():
         yield Asset(id=f"r{i}", name=f"r{i}", content="x")
 """
     )
-    found, sel, self_sampled, _, _ = _run_custom(nb, "AUTOMATIC")
+    found, sel, self_sampled, _, _ = _run_custom(nb, "LATEST")
     assert len(found) == 15
     assert len(sel.selected) == 15
     assert sel.skipped == []
@@ -608,13 +568,13 @@ def test_r15_100k_asset_sampler_performance_and_unknown_strategy_rejected() -> N
         for i in range(n)
     ]
 
-    src_auto = _MemSource({"sampling": {"strategy": "AUTOMATIC", "rows_per_page": 100}})
+    src_latest = _MemSource({"sampling": {"strategy": "LATEST", "rows_per_page": 100}})
     t0 = time.perf_counter()
-    sel = select_assets_for_processing(src_auto, stubs)
+    sel = select_assets_for_processing(src_latest, stubs)
     dt = time.perf_counter() - t0
     assert len(sel.selected) == 100
     assert len(sel.skipped) == n - 100
-    assert dt < 15.0, f"100k AUTOMATIC sampling took {dt:.2f}s (expected <15s, non-quadratic)"
+    assert dt < 15.0, f"100k LATEST sampling took {dt:.2f}s (expected <15s, non-quadratic)"
 
     # Repeat RANDOM draws are fresh per run
     src_rand = _MemSource({"sampling": {"strategy": "RANDOM", "rows_per_page": 25}})
@@ -625,7 +585,7 @@ def test_r15_100k_asset_sampler_performance_and_unknown_strategy_rejected() -> N
     assert len(draws) > 1
 
     # Unknown strategy raises ValueError instead of silently failing open
-    src_bad = _MemSource({"sampling": {"strategy": "AUTOMATIC", "rows_per_page": 10}})
+    src_bad = _MemSource({"sampling": {"strategy": "LATEST", "rows_per_page": 10}})
     src_bad.recipe["sampling"]["strategy"] = "BOGUS"
     with pytest.raises(ValueError, match="Unsupported sampling strategy"):
         select_assets_for_processing(src_bad, stubs[:20])
@@ -855,7 +815,7 @@ async def test_r18_skipped_schema_probe_advances_across_runs_and_caps_bytes(
         src.set_discovery_only(True)
         stubs = [a async for batch in src.extract_raw() for a in batch]
         src.set_discovery_only(False)
-        sel = select_assets_for_processing(src, stubs, None)
+        sel = select_assets_for_processing(src, stubs)
         assert len(sel.skipped) == 500
         updated = await src.prepare_skipped_asset_schemas(
             sel.skipped,
@@ -877,7 +837,7 @@ async def test_r18_skipped_schema_probe_advances_across_runs_and_caps_bytes(
     src5.set_discovery_only(True)
     stubs5 = [a async for batch in src5.extract_raw() for a in batch]
     src5.set_discovery_only(False)
-    sel5 = select_assets_for_processing(src5, stubs5, None)
+    sel5 = select_assets_for_processing(src5, stubs5)
     updated5 = await src5.prepare_skipped_asset_schemas(
         sel5.skipped,
         known_column_checksums=persisted_col_checksums,

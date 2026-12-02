@@ -148,7 +148,7 @@ export class SetWorkerQueuePausedDto {
 }
 
 export class PurgeQueuedJobsResponseDto {
-  @ApiProperty({ example: 'auto-schedule.tick' })
+  @ApiProperty({ example: 'cron-catchup' })
   queue: string;
 
   @ApiProperty({

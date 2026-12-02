@@ -192,14 +192,12 @@ class SearchEngineSourceMixin:
     # ── Document sampling ────────────────────────────────────────────────
     #
     # Strategy handling mirrors MongoDB's per-collection document sampling
-    # (``mongodb/source.py:_sample_collection_documents``): AUTOMATIC pages
-    # forward through the index each run using the generic offset cursor
-    # helpers on ``BaseSource`` (keyed per index, wraps to 0 once a page
-    # underfills); RANDOM uses a real random query rather than natural order;
-    # LATEST sorts by ``order_by_column`` when given, else falls back to
-    # reverse index order (no generic timestamp field is knowable ahead of
-    # time); ALL is only ever fetched one bounded page at a time here —
-    # ``fetch_content_pages`` does the true unbounded, batched full scan.
+    # (``mongodb/source.py:_sample_collection_documents``): RANDOM uses a real
+    # random query rather than natural order; LATEST sorts by ``order_by_column``
+    # when given, else falls back to reverse index order (no generic timestamp
+    # field is knowable ahead of time); ALL is only ever fetched one bounded
+    # page at a time here — ``fetch_content_pages`` does the true unbounded,
+    # batched full scan.
 
     def _execute_search(self, index_name: str, body: dict[str, Any]) -> list[dict[str, Any]]:
         session = self._session()
@@ -255,20 +253,6 @@ class SearchEngineSourceMixin:
 
     def _sample_documents(self, index_name: str, max_count: int) -> list[dict[str, Any]]:
         strategy = self.config.sampling.strategy
-
-        if strategy == SamplingStrategy.AUTOMATIC:
-            key = f"index:{index_name}"
-            offset = self.automatic_offset(key)
-            # An offset cursor cannot page past index.max_result_window — the
-            # engine rejects the search outright. Wrap to the start instead of
-            # failing every run once the cursor reaches the ceiling.
-            if offset + max_count > self._max_result_window(index_name):
-                offset = 0
-            docs = self._execute_search(
-                index_name, {"size": max_count, "from": offset, "sort": [{"_doc": "asc"}]}
-            )
-            self.record_automatic_offset(key, prev_offset=offset, fetched=len(docs))
-            return docs
 
         if strategy == SamplingStrategy.RANDOM:
             body = {

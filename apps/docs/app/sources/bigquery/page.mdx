@@ -60,7 +60,7 @@ lineage, parsed from the view SQL. See [Lineage & Relationships](/sources/lineag
 
 ## Worth knowing
 
-- **Most reads cost nothing.** ALL and AUTOMATIC page through tables with the
+- **Most reads cost nothing.** ALL pages through tables with the
   table-listing API rather than a query, so no bytes are billed. RANDOM and
   LATEST need an `ORDER BY` and run a query; set a maximum bytes billed to cap
   it.

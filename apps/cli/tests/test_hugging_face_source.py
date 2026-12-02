@@ -11,7 +11,6 @@ from src.models.generated_single_asset_scan_results import AssetType as OutputAs
 from src.sources.asset_metadata import resolve_fields
 from src.sources.hugging_face.source import HuggingFaceObjectRef, HuggingFaceSource
 from src.sources.object_storage.base import ContentSnapshot
-from src.utils.sampling_cursor import encode_sampling_cursor
 
 REPO_SHA = "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c"
 
@@ -498,31 +497,6 @@ async def test_hugging_face_sampling_random_respects_limit(monkeypatch):
     assert len(discovered) == 25
     assert len(selection.selected) == 10
     assert len(selection.skipped) == 15
-
-
-@pytest.mark.asyncio
-async def test_hugging_face_sampling_automatic_backfills_then_stops(monkeypatch):
-    refs = [_ref(f"data/f{index:02d}.parquet", days_ago=index) for index in range(25)]
-
-    cursor = None
-    windows = []
-    for _ in range(4):
-        if cursor is not None:
-            monkeypatch.setenv(
-                HuggingFaceSource.SAMPLING_CURSOR_ENV,
-                encode_sampling_cursor(cursor),
-            )
-        source = _source(strategy="AUTOMATIC", rows_per_page=10)
-        _disc, sel = await _sample_hf(source, refs, monkeypatch)
-        windows.append([item.metadata["object_key"] for item in sel.selected])
-        cursor = source.current_sampling_cursor() or cursor
-
-    assert windows[0] == [f"data/f{index:02d}.parquet" for index in range(10)]
-    assert windows[1] == [f"data/f{index:02d}.parquet" for index in range(10, 20)]
-    assert windows[2] == [f"data/f{index:02d}.parquet" for index in range(20, 25)]
-    # The repository has been read through: nothing is read again.
-    assert windows[3] == []
-    assert cursor["objects"]["done"] is True
 
 
 # ── download ─────────────────────────────────────────────────────────────

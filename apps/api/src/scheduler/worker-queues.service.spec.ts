@@ -41,16 +41,16 @@ describe('WorkerQueuesService.purgeQueued', () => {
   };
 
   it('drops the waiting backlog and reports the sampled depth', async () => {
-    const { service, deleteQueuedJobs } = build(['auto-schedule.tick'], 3);
+    const { service, deleteQueuedJobs } = build(['cron-catchup'], 3);
 
-    const out = await service.purgeQueued('auto-schedule.tick');
+    const out = await service.purgeQueued('cron-catchup');
 
-    expect(out).toEqual({ queue: 'auto-schedule.tick', droppedQueued: 3 });
-    expect(deleteQueuedJobs).toHaveBeenCalledWith('auto-schedule.tick');
+    expect(out).toEqual({ queue: 'cron-catchup', droppedQueued: 3 });
+    expect(deleteQueuedJobs).toHaveBeenCalledWith('cron-catchup');
   });
 
   it('rejects unknown queues with 404', async () => {
-    const { service, deleteQueuedJobs } = build(['auto-schedule.tick'], 0);
+    const { service, deleteQueuedJobs } = build(['cron-catchup'], 0);
 
     await expect(service.purgeQueued('nope')).rejects.toBeInstanceOf(
       NotFoundException,
@@ -68,7 +68,7 @@ describe('WorkerQueuesService.purgeQueued', () => {
   });
 
   it('rejects blank queue names with 400', async () => {
-    const { service, deleteQueuedJobs } = build(['auto-schedule.tick'], 0);
+    const { service, deleteQueuedJobs } = build(['cron-catchup'], 0);
 
     await expect(service.purgeQueued('  ')).rejects.toBeInstanceOf(
       BadRequestException,

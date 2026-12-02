@@ -1,10 +1,10 @@
 """Google BigQuery, including BigLake and BigQuery tables for Apache Iceberg.
 
 Rows are read with ``list_rows`` (the ``tabledata.list`` API), which costs
-nothing, wherever the read is a plain walk of a table — ALL and AUTOMATIC. A SQL
-query, even with ``LIMIT``, bills every byte of the columns it touches, and an
-AUTOMATIC sweep issues one per page. Only RANDOM and LATEST, which need an
-``ORDER BY``, run a query, capped by ``maximum_bytes_billed`` when set.
+nothing, wherever the read is a plain walk of a table — ``ALL``. A SQL
+query, even with ``LIMIT``, bills every byte of the columns it touches. Only
+``RANDOM`` and ``LATEST``, which need an ``ORDER BY``, run a query, capped by
+``maximum_bytes_billed`` when set.
 
 The DB-API surface the tabular base expects is a thin shim over the client
 (``_BigQueryConnection``), the same approach the Dremio source takes over REST.

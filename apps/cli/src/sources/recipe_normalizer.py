@@ -3,7 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
-_VALID_SAMPLING_STRATEGIES = {"AUTOMATIC", "RANDOM", "LATEST", "ALL"}
+_VALID_SAMPLING_STRATEGIES = {"RANDOM", "LATEST", "ALL"}
 _VALID_SCAN_CACHE_VERIFY = {"auto", "metadata", "content"}
 
 
@@ -27,6 +27,8 @@ def _normalize_sampling_strategy(value: Any) -> str | None:
     if not isinstance(value, str):
         return None
     normalized = value.strip().upper()
+    if normalized == "AUTOMATIC":
+        return "LATEST"
     return normalized if normalized in _VALID_SAMPLING_STRATEGIES else None
 
 
@@ -131,7 +133,7 @@ def normalize_source_recipe(
         _normalize_sampling_strategy(sampling.get("strategy")),
         _normalize_sampling_strategy(optional_sampling.get("strategy")),
         _normalize_sampling_strategy(optional_sampling.get("mode")),
-        "AUTOMATIC",
+        "LATEST",
     )
 
     sampling["strategy"] = strategy

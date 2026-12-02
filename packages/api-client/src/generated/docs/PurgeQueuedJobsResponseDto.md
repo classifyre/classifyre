@@ -16,7 +16,7 @@ import type { PurgeQueuedJobsResponseDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "queue": auto-schedule.tick,
+  "queue": cron-catchup,
   "droppedQueued": 3,
 } satisfies PurgeQueuedJobsResponseDto
 

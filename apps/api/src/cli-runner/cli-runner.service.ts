@@ -30,7 +30,6 @@ import {
   scanHandoffJobOptions,
   valuesIndexJobOptions,
 } from '../correlation/correlation.constants';
-import { AUTO_SCHEDULE_QUEUE } from '../scheduler/auto-schedule.constants';
 import { ClsService } from 'nestjs-cls';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
 import { workspaceDatabaseUrl } from '../tenant-databases';
@@ -96,7 +95,7 @@ import {
   SearchRunnersAssetsSortOrder,
 } from '../dto/search-runners-assets-request.dto';
 import { SearchRunnersAssetsResponseDto } from '../dto/search-runners-assets-response.dto';
-import { PayloadCursorEntryDto, ScanCacheEntryDto } from './dto';
+import { ScanCacheEntryDto } from './dto';
 import {
   BoundedOutput,
   type BoundedOutputOptions,
@@ -503,39 +502,6 @@ export class CliRunnerService {
       return row?.enabled ?? true;
     } catch {
       return false;
-    }
-  }
-
-  /**
-   * Tell the adaptive scheduler a run reached a terminal state, so it can decide
-   * when this source should run next.
-   *
-   * Sent for EVERY terminal run regardless of what triggered it — a manual run,
-   * a cron run and an autopilot re-scan all count as "the source was just
-   * scanned", which is what stops the scheduler from queuing a redundant one
-   * behind them. Best-effort by design: the scheduler's own one-minute tick
-   * re-derives the due set from the database, so a dropped message costs
-   * latency, never correctness.
-   */
-  private async enqueueAutoScheduleKick(
-    sourceId: string,
-    runnerId: string,
-  ): Promise<void> {
-    if (!this.pgBossService) return;
-    try {
-      const boss = await this.pgBossService.getBossAsync();
-      await boss.send(
-        AUTO_SCHEDULE_QUEUE,
-        { sourceId, runnerId },
-        {
-          singletonKey: `auto-schedule:${sourceId}`,
-          expireInSeconds: 600,
-        },
-      );
-    } catch (error) {
-      this.logger.warn(
-        `Failed to enqueue auto-schedule kick for source ${sourceId}: ${error instanceof Error ? error.message : String(error)}`,
-      );
     }
   }
 
@@ -2233,6 +2199,13 @@ export class CliRunnerService {
     samplingFingerprint?: string;
     samplingReset: boolean;
   }> {
+    if (source.type !== AssetType.CUSTOM) {
+      return {
+        samplingCursor: null,
+        samplingReset: false,
+      };
+    }
+
     const unchanged = {
       samplingCursor: source.samplingCursor ?? null,
       samplingReset: false,
@@ -2245,17 +2218,7 @@ export class CliRunnerService {
       );
       const stored = source.samplingCursorFingerprint ?? null;
       if (stored === fingerprint) {
-        // A forced full rescan redoes the whole sweep, not just the cache:
-        // disabling the scan cache alone still leaves the AUTOMATIC cursor
-        // where the last run stopped, so a covered source would discover
-        // nothing. Start from scratch instead. A notebook source keeps its
-        // own state in the cursor and decides for itself, so it is told the
-        // way a settings change tells it (ctx.config_changed): its windows
-        // start over, and what else it keeps in the cursor stays.
-        if (
-          options?.restartSweep === true &&
-          source.type === AssetType.CUSTOM
-        ) {
+        if (options?.restartSweep === true) {
           this.logger.log(
             `Source ${source.id}: forced full rescan; the notebook is told to ` +
               'start its sweep over.',
@@ -2266,71 +2229,15 @@ export class CliRunnerService {
             samplingReset: true,
           };
         }
-        if (
-          options?.restartSweep === true &&
-          source.type !== AssetType.CUSTOM &&
-          source.samplingCursor !== null &&
-          source.samplingCursor !== undefined
-        ) {
-          await this.prisma.$transaction([
-            this.prisma.source.update({
-              where: { id: source.id },
-              data: { samplingCursor: Prisma.DbNull },
-            }),
-            this.prisma.asset.updateMany({
-              where: {
-                sourceId: source.id,
-                payloadCursor: { not: Prisma.DbNull },
-              },
-              data: { payloadCursor: Prisma.DbNull },
-            }),
-          ]);
-          this.logger.log(
-            `Source ${source.id}: forced full rescan; the sampling cursor was ` +
-              'dropped and this run starts the sweep from scratch.',
-          );
-          return {
-            samplingCursor: null,
-            samplingFingerprint: fingerprint,
-            samplingReset: false,
-          };
-        }
         return { ...unchanged, samplingFingerprint: fingerprint };
       }
 
-      if (source.type === AssetType.CUSTOM) {
-        // No stored fingerprint means nothing to have changed from: the first
-        // run after this was introduced sets the baseline when it finishes.
-        return {
-          ...unchanged,
-          samplingFingerprint: fingerprint,
-          samplingReset: stored !== null || options?.restartSweep === true,
-        };
-      }
-
-      await this.prisma.$transaction([
-        this.prisma.source.update({
-          where: { id: source.id },
-          data: {
-            samplingCursor: Prisma.DbNull,
-            samplingCursorFingerprint: fingerprint,
-          },
-        }),
-        this.prisma.asset.updateMany({
-          where: { sourceId: source.id, payloadCursor: { not: Prisma.DbNull } },
-          data: { payloadCursor: Prisma.DbNull },
-        }),
-      ]);
-      if (source.samplingCursor) {
-        this.logger.log(
-          `Source ${source.id}: settings or detectors changed since its sampling ` +
-            'cursor was written; the cursor was dropped and this run starts from scratch.',
-        );
-      }
+      // No stored fingerprint means nothing to have changed from: the first
+      // run after this was introduced sets the baseline when it finishes.
       return {
-        samplingCursor: null,
+        ...unchanged,
         samplingFingerprint: fingerprint,
-        samplingReset: false,
+        samplingReset: stored !== null || options?.restartSweep === true,
       };
     } catch (error) {
       this.logger.warn(
@@ -3835,7 +3742,6 @@ export class CliRunnerService {
     // Meaning: relink the assets this run touched and refresh the source's
     // observed vocabulary (SL2 F8, SL3 R2). Never on the scan's critical path.
     await this.enqueueSemanticWork(runner.sourceId, runnerId);
-    await this.enqueueAutoScheduleKick(runner.sourceId, runnerId);
 
     if (runner?.source) {
       const sourceName = runner.source.name;
@@ -4161,11 +4067,6 @@ export class CliRunnerService {
           `Failed to create failure notification for runner ${runnerId}`,
         );
       }
-
-      // Sent after consecutiveFailures has been incremented: the adaptive
-      // scheduler sizes its backoff from that counter, so kicking it earlier
-      // would back off one step short every time.
-      await this.enqueueAutoScheduleKick(runner.sourceId, runnerId);
     }
 
     void this.dequeueNextPendingRunner();
@@ -4376,12 +4277,10 @@ export class CliRunnerService {
     runnerId: string,
     assetHashes: string[],
     includeScanCache = false,
-    includePayloadCursor = false,
     includeColumnChecksums = false,
   ): Promise<{
     registered: number;
     cache?: ScanCacheEntryDto[];
-    payloadCursors?: PayloadCursorEntryDto[];
     columnChecksums?: Record<string, string>;
   }> {
     if (!assetHashes.length) return { registered: 0 };
@@ -4406,12 +4305,6 @@ export class CliRunnerService {
         )
       : undefined;
 
-    // Read alongside the scan cache and for the same reason: this is the last
-    // moment the stored row offset still describes the *previous* run.
-    const payloadCursors = includePayloadCursor
-      ? await this.collectPayloadCursors(runner.sourceId, assetHashes)
-      : undefined;
-
     const columnChecksums = includeColumnChecksums
       ? await this.collectColumnChecksums(runner.sourceId, assetHashes)
       : undefined;
@@ -4428,7 +4321,6 @@ export class CliRunnerService {
     return {
       registered: result.count,
       ...(cache ? { cache } : {}),
-      ...(payloadCursors ? { payloadCursors } : {}),
       ...(columnChecksums ? { columnChecksums } : {}),
     };
   }
@@ -4459,36 +4351,6 @@ export class CliRunnerService {
       map[row.hash] = row.checksum;
     }
     return map;
-  }
-
-  /**
-   * Stored payload positions for the given hashes.
-   *
-   * Unlike scan-cache state this is returned unconditionally: a cursor records
-   * where a sweep stopped, not that anything completed, so withholding it from a
-   * run whose last attempt died would silently restart that asset at row 0 and
-   * re-scan rows already covered. The CLI is the one that decides a cursor no
-   * longer applies — it compares the checksum and strategy stored inside it.
-   */
-  private async collectPayloadCursors(
-    sourceId: string,
-    assetHashes: string[],
-  ): Promise<PayloadCursorEntryDto[]> {
-    const assets = await this.prisma.asset.findMany({
-      where: {
-        sourceId,
-        hash: { in: assetHashes },
-        payloadCursor: { not: Prisma.DbNull },
-      },
-      select: { hash: true, payloadCursor: true },
-    });
-
-    const entries: PayloadCursorEntryDto[] = [];
-    for (const asset of assets) {
-      const cursor = asJsonRecord(asset.payloadCursor);
-      if (cursor) entries.push({ hash: asset.hash, cursor });
-    }
-    return entries;
   }
 
   /**
@@ -4922,12 +4784,6 @@ export class CliRunnerService {
     if (runnerDto && this.runnerEventsGateway) {
       this.runnerEventsGateway.emitRunnerUpdate(runnerDto as any);
     }
-
-    // A stop is a terminal outcome like any other: the adaptive scheduler
-    // folds it in (STOPPED reads as "no progress", never as a failure) and
-    // re-arms the source's cadence via pg-boss, instead of waiting for the
-    // one-minute tick to notice the source went idle.
-    await this.enqueueAutoScheduleKick(runner.sourceId, runnerId);
 
     // Stopping a run frees its concurrency slot, so the queue has to be
     // drained here exactly as `completeRunner` and `failRunner` do it.

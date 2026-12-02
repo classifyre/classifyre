@@ -907,38 +907,6 @@
         ]
       }
     },
-    "/sources/{id}/schedule/resume": {
-      "post": {
-        "description": "Clear the circuit breaker on a source whose automatic schedule was paused after repeated scan failures, and queue it to run immediately.",
-        "operationId": "SourcesController_resumeSchedule",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Source unique identifier",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Automatic scanning resumed"
-          },
-          "400": {
-            "description": "Source is not using automatic scheduling"
-          },
-          "404": {
-            "description": "Source not found"
-          }
-        },
-        "summary": "Resume automatic scanning",
-        "tags": [
-          "Sources"
-        ]
-      }
-    },
     "/sources/{id}/findings": {
       "delete": {
         "description": "Permanently delete every finding of the source (all statuses, including resolved and false-positive). Case evidence snapshots survive; correlation fingerprints are recomputed in the background. Irreversible.",
@@ -2121,7 +2089,7 @@
     },
     "/sources/{sourceId}/assets/finalize": {
       "post": {
-        "description": "Finalizes ingest run. For sources with sampling strategy ALL, or a run that declares discoveryComplete, marks assets absent from seenHashes as DELETED and auto-resolves their open findings. For other RANDOM/LATEST/AUTOMATIC runs this is a no-op since absence does not imply deletion.",
+        "description": "Finalizes ingest run. For sources with sampling strategy ALL, or a run that declares discoveryComplete, marks assets absent from seenHashes as DELETED and auto-resolves their open findings. For other RANDOM/LATEST runs this is a no-op since absence does not imply deletion.",
         "operationId": "SourceAssetsController_finalizeIngest",
         "parameters": [
           {
@@ -20019,13 +19987,10 @@
       "BulkUpdateSourcesScheduleDto": {
         "type": "object",
         "properties": {
-          "mode": {
-            "type": "string",
-            "enum": [
-              "OFF",
-              "CRON",
-              "AUTO"
-            ]
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether to enable a fixed cron schedule for selected sources",
+            "example": true
           },
           "cron": {
             "type": "string",
@@ -20037,7 +20002,7 @@
           }
         },
         "required": [
-          "mode"
+          "enabled"
         ]
       },
       "BulkUpdateSourcesSamplingDto": {
@@ -20046,9 +20011,8 @@
           "strategy": {
             "type": "string",
             "enum": [
-              "AUTOMATIC",
-              "RANDOM",
               "LATEST",
+              "RANDOM",
               "ALL"
             ]
           },
@@ -20298,15 +20262,6 @@
             "type": "string",
             "description": "IANA timezone for the cron schedule",
             "example": "UTC"
-          },
-          "scheduleMode": {
-            "type": "string",
-            "description": "Which scheduler owns this source. OFF = never runs automatically. CRON = the fixed cron schedule in scheduleCron. AUTO = adaptive: run back-to-back while each scan is still ingesting new data, then settle into a slow interval that only picks up what is new. When omitted, the legacy scheduleEnabled/scheduleCron pair is used unchanged.",
-            "enum": [
-              "OFF",
-              "CRON",
-              "AUTO"
-            ]
           }
         },
         "required": [
@@ -20391,44 +20346,6 @@
             "type": "string",
             "nullable": true,
             "example": "UTC"
-          },
-          "scheduleNextAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": null
-          },
-          "scheduleMode": {
-            "type": "string",
-            "enum": [
-              "OFF",
-              "CRON",
-              "AUTO"
-            ],
-            "example": "OFF"
-          },
-          "autoPhase": {
-            "type": "string",
-            "enum": [
-              "CATCH_UP",
-              "STEADY",
-              "BACKOFF",
-              "PAUSED"
-            ],
-            "example": "CATCH_UP",
-            "description": "Adaptive-schedule phase. Meaningful only when scheduleMode is AUTO."
-          },
-          "autoIntervalSeconds": {
-            "type": "number",
-            "nullable": true,
-            "example": 900,
-            "description": "Current steady-state interval in seconds (AUTO mode)."
-          },
-          "autoReason": {
-            "type": "string",
-            "nullable": true,
-            "example": "Sweep complete — checking every 15 minutes for new data.",
-            "description": "Why the scheduler chose the current cadence."
           }
         },
         "required": [
@@ -20443,12 +20360,7 @@
           "updatedAt",
           "scheduleEnabled",
           "scheduleCron",
-          "scheduleTimezone",
-          "scheduleNextAt",
-          "scheduleMode",
-          "autoPhase",
-          "autoIntervalSeconds",
-          "autoReason"
+          "scheduleTimezone"
         ]
       },
       "UpdateSourceDto": {
@@ -20545,15 +20457,6 @@
             "type": "string",
             "description": "IANA timezone for the cron schedule",
             "example": "UTC"
-          },
-          "scheduleMode": {
-            "type": "string",
-            "description": "Which scheduler owns this source. OFF = never runs automatically. CRON = the fixed cron schedule in scheduleCron. AUTO = adaptive: run back-to-back while each scan is still ingesting new data, then settle into a slow interval that only picks up what is new. When omitted, the legacy scheduleEnabled/scheduleCron pair is used unchanged.",
-            "enum": [
-              "OFF",
-              "CRON",
-              "AUTO"
-            ]
           }
         }
       },
@@ -20859,37 +20762,6 @@
             "type": "string",
             "nullable": true,
             "example": "UTC"
-          },
-          "scheduleNextAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": null
-          },
-          "scheduleMode": {
-            "type": "string",
-            "enum": [
-              "OFF",
-              "CRON",
-              "AUTO"
-            ],
-            "example": "OFF"
-          },
-          "autoPhase": {
-            "type": "string",
-            "enum": [
-              "CATCH_UP",
-              "STEADY",
-              "BACKOFF",
-              "PAUSED"
-            ],
-            "example": "CATCH_UP",
-            "description": "Adaptive-schedule phase. Meaningful only when scheduleMode is AUTO."
-          },
-          "autoReason": {
-            "type": "string",
-            "nullable": true,
-            "example": "Sweep complete — checking every 15 minutes for new data."
           }
         },
         "required": [
@@ -23427,10 +23299,6 @@
             "type": "boolean",
             "description": "Discovery named every object of the configured scope, whatever the sampling strategy. A catalog connector (tables, node labels) lists its whole scope on every run and samples only inside each asset, so an asset missing from seenHashes is gone and is retired like under strategy=ALL. Findings are still only resolved for absence when assets are read whole (ALL). Ignored when partialCoverage is set."
           },
-          "sweepComplete": {
-            "type": "boolean",
-            "description": "True when every unit of an AUTOMATIC sweep that wraps (an offset that returns to 0, a table walked again from the top) has been covered at least once. A wrapping cursor never stops moving, so the adaptive scheduler uses this to tell a sweep going round again from one still reaching new ground. Omitted when no unit of the run wraps."
-          },
           "cohortStats": {
             "type": "object",
             "description": "Per ctx.cohort() of the run: keys each band visited and the weights used. The API adds how many of those keys produced a new HIGH/CRITICAL finding."
@@ -25450,11 +25318,6 @@
             "description": "How often the memory-consolidation agent runs, in days.",
             "example": 2
           },
-          "autoScheduleEnabled": {
-            "type": "boolean",
-            "description": "Master switch for adaptive (\"automatic\") source scheduling. When false, no AUTO source is started; each source keeps its phase, so turning this back on resumes exactly where it left off.",
-            "example": true
-          },
           "hfTokenSet": {
             "type": "boolean",
             "description": "Read-only. Whether a user-configured Hugging Face token is stored (encrypted at rest).",
@@ -25501,7 +25364,6 @@
           "harnessMaxGlossaryEntries",
           "harnessMaxRecalledMemories",
           "harnessDreamIntervalDays",
-          "autoScheduleEnabled",
           "hfTokenSet",
           "hfTokenInstanceSet",
           "createdAt",
@@ -25610,11 +25472,6 @@
           "autopilotMcpEnabled": {
             "type": "boolean",
             "description": "When true, the harness may call tools from connected external MCP servers.",
-            "example": true
-          },
-          "autoScheduleEnabled": {
-            "type": "boolean",
-            "description": "Master switch for adaptive (\"automatic\") source scheduling. Setting it false stops AUTO sources from being started without losing their state.",
             "example": true
           },
           "hfToken": {
@@ -33152,7 +33009,7 @@
         "properties": {
           "queue": {
             "type": "string",
-            "example": "auto-schedule.tick"
+            "example": "cron-catchup"
           },
           "droppedQueued": {
             "type": "number",
@@ -34633,11 +34490,6 @@
             "default": false,
             "description": "Return each asset's persisted scan-cache state alongside the registration. The CLI uses it to skip assets whose content and detector configuration are unchanged. It must be read here, before the discovery ingest overwrites the stored checksum with the incoming one."
           },
-          "includePayloadCursor": {
-            "type": "boolean",
-            "default": false,
-            "description": "Return each asset's stored payload cursor — how far a sampling strategy has read into that asset's tabular payload. The CLI resumes an AUTOMATIC sweep from it instead of restarting at row 0. Requested independently of includeScanCache: a position is not proof that a scan completed, and sources that never opted into the scan cache still page their payloads."
-          },
           "includeColumnChecksums": {
             "type": "boolean",
             "default": false,
@@ -34709,24 +34561,6 @@
           "textExtractionStatus"
         ]
       },
-      "PayloadCursorEntryDto": {
-        "type": "object",
-        "properties": {
-          "hash": {
-            "type": "string",
-            "description": "Asset hash the cursor belongs to"
-          },
-          "cursor": {
-            "type": "object",
-            "additionalProperties": true,
-            "description": "Opaque, CLI-defined cursor: `{ v, kind, offset, rows_seen, passes, exhausted, checksum, strategy }`. The API stores and returns it without interpreting it; the CLI discards one whose checksum or strategy no longer matches."
-          }
-        },
-        "required": [
-          "hash",
-          "cursor"
-        ]
-      },
       "RegisterDiscoveredAssetsResponseDto": {
         "type": "object",
         "properties": {
@@ -34738,13 +34572,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ScanCacheEntryDto"
-            }
-          },
-          "payloadCursors": {
-            "description": "Present only when includePayloadCursor was requested. An asset appears here if it has a stored payload position, whatever its scan-cache state; an absent hash means the sweep of that payload starts at row 0.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PayloadCursorEntryDto"
             }
           },
           "columnChecksums": {
@@ -44535,15 +44362,11 @@
           },
           "maxConcurrentRunners": {
             "$ref": "#/components/schemas/RunnerLimitDto"
-          },
-          "autoScheduleMaxConcurrent": {
-            "$ref": "#/components/schemas/RunnerLimitDto"
           }
         },
         "required": [
           "maxRunnersPerSource",
-          "maxConcurrentRunners",
-          "autoScheduleMaxConcurrent"
+          "maxConcurrentRunners"
         ]
       },
       "UpdateRunnerLimitsDto": {
@@ -44555,11 +44378,6 @@
             "minimum": 0
           },
           "maxConcurrentRunners": {
-            "type": "number",
-            "nullable": true,
-            "minimum": 0
-          },
-          "autoScheduleMaxConcurrent": {
             "type": "number",
             "nullable": true,
             "minimum": 0

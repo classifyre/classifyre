@@ -22,11 +22,6 @@ Name | Type
 `scheduleEnabled` | boolean
 `scheduleCron` | string
 `scheduleTimezone` | string
-`scheduleNextAt` | Date
-`scheduleMode` | string
-`autoPhase` | string
-`autoIntervalSeconds` | number
-`autoReason` | string
 
 ## Example
 
@@ -51,11 +46,6 @@ const example = {
   "scheduleEnabled": false,
   "scheduleCron": 30 1 * * *,
   "scheduleTimezone": UTC,
-  "scheduleNextAt": null,
-  "scheduleMode": OFF,
-  "autoPhase": CATCH_UP,
-  "autoIntervalSeconds": 900,
-  "autoReason": Sweep complete — checking every 15 minutes for new data.,
 } satisfies SourceResponseDto
 
 console.log(example)

@@ -39,12 +39,6 @@ export interface RunnerLimitsDto {
      * @memberof RunnerLimitsDto
      */
     maxConcurrentRunners: RunnerLimitDto;
-    /**
-     * 
-     * @type {RunnerLimitDto}
-     * @memberof RunnerLimitsDto
-     */
-    autoScheduleMaxConcurrent: RunnerLimitDto;
 }
 
 /**
@@ -53,7 +47,6 @@ export interface RunnerLimitsDto {
 export function instanceOfRunnerLimitsDto(value: object): value is RunnerLimitsDto {
     if (!('maxRunnersPerSource' in value) || value['maxRunnersPerSource'] === undefined) return false;
     if (!('maxConcurrentRunners' in value) || value['maxConcurrentRunners'] === undefined) return false;
-    if (!('autoScheduleMaxConcurrent' in value) || value['autoScheduleMaxConcurrent'] === undefined) return false;
     return true;
 }
 
@@ -69,7 +62,6 @@ export function RunnerLimitsDtoFromJSONTyped(json: any, ignoreDiscriminator: boo
         
         'maxRunnersPerSource': RunnerLimitDtoFromJSON(json['maxRunnersPerSource']),
         'maxConcurrentRunners': RunnerLimitDtoFromJSON(json['maxConcurrentRunners']),
-        'autoScheduleMaxConcurrent': RunnerLimitDtoFromJSON(json['autoScheduleMaxConcurrent']),
     };
 }
 
@@ -86,7 +78,6 @@ export function RunnerLimitsDtoToJSONTyped(value?: RunnerLimitsDto | null, ignor
         
         'maxRunnersPerSource': RunnerLimitDtoToJSON(value['maxRunnersPerSource']),
         'maxConcurrentRunners': RunnerLimitDtoToJSON(value['maxConcurrentRunners']),
-        'autoScheduleMaxConcurrent': RunnerLimitDtoToJSON(value['autoScheduleMaxConcurrent']),
     };
 }
 

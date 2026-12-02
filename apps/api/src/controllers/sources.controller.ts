@@ -34,15 +34,10 @@ import { CustomDetectorsService } from '../custom-detectors.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { SchedulerService } from '../scheduler/scheduler.service';
 import {
-  AutoScheduleService,
-  type AutoScheduleStatus,
-} from '../scheduler/auto-schedule.service';
-import {
   Source as SourceModel,
   RunnerStatus,
   Prisma,
   Severity,
-  SourceScheduleMode,
 } from '@prisma/client';
 import { CreateSourceDto } from '../dto/create-source.dto';
 import { PurgeSourceAssetsResponseDto } from '../dto/purge-source-assets.dto';
@@ -88,7 +83,6 @@ export class SourcesController {
     private readonly customDetectorsService: CustomDetectorsService,
     private readonly cliRunnerService: CliRunnerService,
     private readonly schedulerService: SchedulerService,
-    private readonly autoScheduleService: AutoScheduleService,
     private readonly sourceFilesService: SourceFilesService,
     private readonly notificationsService: NotificationsService,
   ) {}
@@ -116,10 +110,10 @@ export class SourcesController {
         'Provide a schedule and/or sampling update.',
       );
     }
-    if (dto.schedule?.mode === 'CRON') {
+    if (dto.schedule?.enabled) {
       if (!dto.schedule.cron) {
         throw new BadRequestException(
-          'schedule.cron is required when schedule.mode is CRON.',
+          'schedule.cron is required when schedule.enabled is true.',
         );
       }
       this.assertValidCronExpression(dto.schedule.cron);
@@ -166,10 +160,10 @@ export class SourcesController {
       }
       try {
         if (dto.schedule) {
-          await this.applyScheduleMode(
+          await this.applySchedule(
             source.id,
             {
-              scheduleMode: dto.schedule.mode,
+              scheduleEnabled: dto.schedule.enabled,
               scheduleCron: dto.schedule.cron,
               scheduleTimezone: dto.schedule.timezone,
             },
@@ -613,7 +607,7 @@ export class SourcesController {
       config: normalizedConfigRecord,
     });
 
-    await this.applyScheduleMode(source.id, createSourceDto, 'created');
+    await this.applySchedule(source.id, createSourceDto, 'created');
 
     return source;
   }
@@ -794,20 +788,13 @@ export class SourcesController {
     }
 
     // Validate cron expression up-front before any mutations
-    if (
-      (updateSourceDto.scheduleEnabled === true ||
-        updateSourceDto.scheduleMode === 'CRON') &&
-      updateSourceDto.scheduleCron
-    ) {
+    if (updateSourceDto.scheduleEnabled === true) {
+      if (!updateSourceDto.scheduleCron) {
+        throw new BadRequestException(
+          'scheduleCron is required when scheduleEnabled is true.',
+        );
+      }
       this.assertValidCronExpression(updateSourceDto.scheduleCron);
-    }
-    if (
-      updateSourceDto.scheduleMode === 'CRON' &&
-      !updateSourceDto.scheduleCron
-    ) {
-      throw new BadRequestException(
-        'scheduleCron is required when scheduleMode is CRON.',
-      );
     }
 
     let updated: SourceModel;
@@ -820,7 +807,7 @@ export class SourcesController {
         config: normalizedConfigRecord ?? normalizedConfig,
       });
 
-      scheduleUpdated = await this.applyScheduleMode(
+      scheduleUpdated = await this.applySchedule(
         id,
         updateSourceDto,
         'updated',
@@ -847,54 +834,22 @@ export class SourcesController {
   }
 
   /**
-   * Put a source under exactly one scheduler.
-   *
-   * `scheduleMode` is the modern field; when it is absent the legacy
-   * `scheduleEnabled`/`scheduleCron` pair is honoured unchanged, so existing
-   * API clients and the MCP tools keep working. Returns whether anything about
-   * the schedule changed (the caller re-reads the source when it did).
+   * Apply a fixed cron schedule change (enable or disable). Returns whether
+   * anything about the schedule changed (the caller re-reads the source when it did).
    */
-  private async applyScheduleMode(
+  private async applySchedule(
     sourceId: string,
     dto: {
-      scheduleMode?: 'OFF' | 'CRON' | 'AUTO';
       scheduleEnabled?: boolean;
       scheduleCron?: string;
       scheduleTimezone?: string;
     },
     verb: 'created' | 'updated',
   ): Promise<boolean> {
-    const mode =
-      dto.scheduleMode ??
-      (dto.scheduleEnabled === true && dto.scheduleCron
-        ? 'CRON'
-        : dto.scheduleEnabled === false
-          ? 'OFF'
-          : undefined);
-    if (!mode) return false;
-
-    if (mode === 'AUTO') {
-      // Drop any cron schedule first, handing ownership straight to the
-      // adaptive scheduler so the source is never briefly unowned. A source
-      // being created has none, and calling pg-boss for it would put a
-      // needless failure mode in the create path.
-      if (verb === 'updated') {
-        await this.schedulerService.removeSchedule(
-          sourceId,
-          SourceScheduleMode.AUTO,
-        );
-      }
-      await this.autoScheduleService.enable(
-        sourceId,
-        `Automatic scheduling ${verb} by an operator — starting the initial sweep.`,
-      );
-      return true;
-    }
-
-    if (mode === 'CRON') {
+    if (dto.scheduleEnabled === true) {
       if (!dto.scheduleCron) {
         throw new BadRequestException(
-          'scheduleCron is required when scheduleMode is CRON.',
+          'scheduleCron is required when scheduleEnabled is true.',
         );
       }
       this.assertValidCronExpression(dto.scheduleCron);
@@ -906,14 +861,11 @@ export class SourcesController {
       return true;
     }
 
-    // OFF is the default for a new source — nothing to unschedule.
-    if (verb === 'updated') {
-      await this.schedulerService.removeSchedule(
-        sourceId,
-        SourceScheduleMode.OFF,
-      );
+    if (dto.scheduleEnabled === false && verb === 'updated') {
+      await this.schedulerService.removeSchedule(sourceId);
       return true;
     }
+
     return false;
   }
 
@@ -1147,51 +1099,12 @@ export class SourcesController {
     enabled: boolean;
     cron: string | null;
     timezone: string | null;
-    mode: SourceScheduleMode;
-    auto: AutoScheduleStatus | null;
   }> {
     const source = await this.sourceService.source({ id });
     if (!source) {
       throw new NotFoundException(`Source with ID ${id} not found`);
     }
-    const [schedule, auto] = await Promise.all([
-      this.schedulerService.getSchedule(id),
-      this.autoScheduleService.describe(id),
-    ]);
-    return { ...schedule, auto };
-  }
-
-  @BlockWhenPaused()
-  @Requires('source.run')
-  @Post(':id/schedule/resume')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Resume automatic scanning',
-    description:
-      'Clear the circuit breaker on a source whose automatic schedule was ' +
-      'paused after repeated scan failures, and queue it to run immediately.',
-  })
-  @ApiParam({ name: 'id', description: 'Source unique identifier' })
-  @ApiResponse({ status: 200, description: 'Automatic scanning resumed' })
-  @ApiResponse({ status: 404, description: 'Source not found' })
-  @ApiResponse({
-    status: 400,
-    description: 'Source is not using automatic scheduling',
-  })
-  async resumeSchedule(
-    @Param('id') id: string,
-  ): Promise<AutoScheduleStatus | null> {
-    const status = await this.autoScheduleService.describe(id);
-    if (!status) {
-      throw new NotFoundException(`Source with ID ${id} not found`);
-    }
-    if (status.mode !== SourceScheduleMode.AUTO) {
-      throw new BadRequestException(
-        'This source does not use automatic scheduling.',
-      );
-    }
-    await this.autoScheduleService.resume(id, 'Resumed by an operator.');
-    return this.autoScheduleService.describe(id);
+    return this.schedulerService.getSchedule(id);
   }
 
   @Delete(':id')

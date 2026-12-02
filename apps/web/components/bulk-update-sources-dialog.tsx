@@ -45,11 +45,10 @@ function scheduleSummary(
   source: SearchSourceItemDto,
   t: (key: TranslationKey) => string,
 ) {
-  if (source.scheduleMode === "AUTO") return t("schedule.modeAutomatic");
-  if (source.scheduleMode === "CRON" || source.scheduleEnabled) {
+  if (source.scheduleEnabled) {
     return source.scheduleCron
       ? `${source.scheduleCron} (${source.scheduleTimezone ?? "UTC"})`
-      : t("schedule.modeFixed");
+      : t("sources.detail.scheduleSection");
   }
   return t("sources.detail.manualOnly");
 }
@@ -223,7 +222,7 @@ export function BulkUpdateSourcesDialog({
             : { filters: selection.filters }),
           schedule: applySchedule
             ? {
-                mode: scheduleFields.scheduleMode,
+                enabled: scheduleFields.scheduleEnabled,
                 cron: scheduleFields.scheduleCron,
                 timezone: scheduleFields.scheduleTimezone,
               }

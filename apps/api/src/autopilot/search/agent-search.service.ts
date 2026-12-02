@@ -1,12 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  AssetStatus,
-  AutoSchedulePhase,
-  CaseKind,
-  Prisma,
-  RunnerStatus,
-  SourceScheduleMode,
-} from '@prisma/client';
+import { AssetStatus, CaseKind, Prisma, RunnerStatus } from '@prisma/client';
 import { INVESTIGATIONS } from '../../cases/investigation-filter';
 import { PrismaService } from '../../prisma.service';
 import {
@@ -606,8 +599,7 @@ export class AgentSearchService {
           lastRunStatus: true,
           runnerStatus: true,
           consecutiveFailures: true,
-          scheduleMode: true,
-          autoPhase: true,
+          scheduleEnabled: true,
           runners: {
             where: {
               status: { in: [RunnerStatus.COMPLETED, RunnerStatus.WARNING] },
@@ -644,18 +636,16 @@ export class AgentSearchService {
         runnerStatus: s.runnerStatus ? String(s.runnerStatus) : null,
         consecutiveFailures: s.consecutiveFailures,
         // Nothing will read this source: never scanned successfully AND either
-        // repeatedly failing, paused by the adaptive scheduler, or not
-        // scheduled at all. Reported per row so the config agent can see WHICH
-        // ones, and excluded from the ratio so a handful of dead sources cannot
-        // hold the whole corpus below the threshold forever (see
-        // SystemBriefService.computeCoverage — this must agree with the brief,
-        // or the agent is handed two different coverage numbers).
+        // repeatedly failing or not scheduled at all. Reported per row so the
+        // config agent can see WHICH ones, and excluded from the ratio so a
+        // handful of dead sources cannot hold the whole corpus below the
+        // threshold forever (see SystemBriefService.computeCoverage — this must
+        // agree with the brief, or the agent is handed two different coverage
+        // numbers).
         unavailable:
           last == null &&
           (s.consecutiveFailures >= COVERAGE_UNAVAILABLE_FAILURE_STREAK ||
-            s.scheduleMode === SourceScheduleMode.OFF ||
-            (s.scheduleMode === SourceScheduleMode.AUTO &&
-              s.autoPhase === AutoSchedulePhase.PAUSED)),
+            !s.scheduleEnabled),
         assetsWithoutText: last?.assetsWithoutText ?? null,
         textCoverage: last?.textCoverage ?? null,
       };

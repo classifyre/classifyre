@@ -45,7 +45,7 @@
             "Both accept plain folders and globs, so **/testdata/* works alongside docs.",
             "Use include_extensions/exclude_extensions to limit formats (example: .py, .tf, .env).",
             "Leave optional.connection.clone_strategy on blob_limit unless the repository is very large; blobless then catalogues the tree first and pulls each file only when it is scanned.",
-            "Enable optional.scope.include_last_commit if you want LATEST or AUTOMATIC sampling to order by each file's own last change — it fetches the branch history to do so."
+            "Enable optional.scope.include_last_commit if you want LATEST sampling to order by each file's own last change — it fetches the branch history to do so."
           ]
         },
         "sampling": {
@@ -53,7 +53,7 @@
           "summary": "Controls how many files are read each run.",
           "suggestions": [
             "Use ALL for a complete sweep of a normal-sized repository.",
-            "Use AUTOMATIC on a large repository to cover it in bounded slices across scheduled runs.",
+            "Use LATEST on a large repository to focus on the most recently changed files in bounded slices.",
             "Use LATEST with include_last_commit to prioritise recently changed files."
           ]
         }
@@ -1062,7 +1062,7 @@
           "title": "Sampling",
           "summary": "Controls how many records per SObject are sampled for classification; live SQL queries always read directly via SOQL.",
           "suggestions": [
-            "Use AUTOMATIC for incremental coverage across runs, or LATEST with order_by_column=LastModifiedDate."
+            "Use LATEST with order_by_column=LastModifiedDate to focus on recently updated records."
           ]
         }
       }
@@ -1101,7 +1101,7 @@
           "title": "Sampling",
           "summary": "Controls how many records per CRM object are sampled for detection; live SQL queries read records through HubSpot CRM APIs.",
           "suggestions": [
-            "Use AUTOMATIC for incremental scans, or LATEST with order_by_column=hs_lastmodifieddate."
+            "Use LATEST with order_by_column=hs_lastmodifieddate to focus on recently updated records."
           ]
         }
       }
@@ -1140,7 +1140,7 @@
           "title": "Sampling",
           "summary": "Controls how many rows per Dataverse table are sampled for detection; live SQL queries read via OData v4.",
           "suggestions": [
-            "Use AUTOMATIC for incremental scans, or LATEST with order_by_column=modifiedon."
+            "Use LATEST with order_by_column=modifiedon to focus on recently updated records."
           ]
         }
       }
@@ -1179,7 +1179,7 @@
           "title": "Sampling",
           "summary": "Controls how many records per object are sampled for detection; live SQL queries read via Attio query APIs.",
           "suggestions": [
-            "Use AUTOMATIC for incremental coverage across runs."
+            "Use LATEST to prioritise the most recently updated records, or ALL for complete coverage."
           ]
         }
       }

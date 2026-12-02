@@ -227,25 +227,18 @@ async def test_folder_scan_emits_each_table_as_one_asset(tmp_path: Path) -> None
     assert "ada.ferrow2@example.com" not in "".join(pages)
 
 
-async def test_automatic_window_sweeps_a_table_to_its_end(tmp_path: Path) -> None:
-    """Rows 1-10, then 11-12 and done: the metadata's row count proves it."""
+async def test_latest_window_reads_top_rows_of_table(tmp_path: Path) -> None:
+    """Rows 1-10 under LATEST with rows_per_page=10."""
     folder = _folder(tmp_path)
-    recipe_sampling = {"strategy": "AUTOMATIC", "rows_per_page": 10}
-    seen: list[int] = []
-    prior: dict | None = None
-    for _run in range(2):
-        source = _source(folder, recipe_sampling)
-        store = PayloadWindowStore.from_recipe({"sampling": recipe_sampling})
-        source.attach_payload_windows(store)
-        assets = [a async for batch in source.extract_raw() for a in batch]
-        table = next(a for a in assets if a.name == "iceberg_contacts")
-        if prior is not None:
-            store.record_prior([{"hash": table.hash, "cursor": prior}])
-        pages = [text async for _raw, text in source.fetch_content_pages(table.hash)]
-        seen += [int(page.split(":", 1)[0].removeprefix("row_")) for page in pages]
-        prior = store.cursor_payload_for(table)
-    assert seen == list(range(1, 13))
-    assert prior is not None and prior["exhausted"] is True
+    recipe_sampling = {"strategy": "LATEST", "rows_per_page": 10}
+    source = _source(folder, recipe_sampling)
+    store = PayloadWindowStore.from_recipe({"sampling": recipe_sampling})
+    source.attach_payload_windows(store)
+    assets = [a async for batch in source.extract_raw() for a in batch]
+    table = next(a for a in assets if a.name == "iceberg_contacts")
+    pages = [text async for _raw, text in source.fetch_content_pages(table.hash)]
+    seen = [int(page.split(":", 1)[0].removeprefix("row_")) for page in pages]
+    assert seen == list(range(1, 11))
 
 
 async def test_a_format_the_storage_cannot_read_is_skipped(tmp_path: Path, monkeypatch) -> None:

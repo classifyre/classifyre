@@ -27,11 +27,7 @@ describe('effectiveConcurrentRunners', () => {
 });
 
 describe('DeploymentSettingsService', () => {
-  const KEYS = [
-    'MAX_CONCURRENT_RUNNERS',
-    'AUTO_SCHEDULE_MAX_CONCURRENT',
-    'MAX_RUNNERS_PER_SOURCE',
-  ] as const;
+  const KEYS = ['MAX_CONCURRENT_RUNNERS', 'MAX_RUNNERS_PER_SOURCE'] as const;
   const saved: Record<string, string | undefined> = {};
   let findUnique: jest.Mock;
   let upsert: jest.Mock;
@@ -68,7 +64,6 @@ describe('DeploymentSettingsService', () => {
     process.env.MAX_CONCURRENT_RUNNERS = '2';
     findUnique.mockResolvedValue({
       maxConcurrentRunners: 10,
-      autoScheduleMaxConcurrent: 10,
       maxRunnersPerSource: null,
     });
     const limits = await service.limits();
@@ -77,8 +72,6 @@ describe('DeploymentSettingsService', () => {
       deploymentDefault: 2,
       effective: 2,
     });
-    // The other two replace the chart value outright.
-    expect(limits.autoScheduleMaxConcurrent.effective).toBe(10);
     expect(limits.maxRunnersPerSource.effective).toBe(5);
   });
 
@@ -112,11 +105,11 @@ describe('DeploymentSettingsService', () => {
   it('clamps to the maximum and truncates fractions', async () => {
     await service.update({
       maxConcurrentRunners: MAX_RUNNER_LIMIT + 5,
-      autoScheduleMaxConcurrent: 2.9,
+      maxRunnersPerSource: 2.9,
     });
     expect(upsert.mock.calls[0][0].update).toEqual({
       maxConcurrentRunners: MAX_RUNNER_LIMIT,
-      autoScheduleMaxConcurrent: 2,
+      maxRunnersPerSource: 2,
     });
   });
 

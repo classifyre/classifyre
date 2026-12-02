@@ -178,17 +178,11 @@ spreadsheets, database files, database tables —
 your [sampling strategy](/sources/sampling/) also governs _how much of each file_
 a single run reads:
 
-| Strategy      | What one run reads of a single table               |
-| ------------- | -------------------------------------------------- |
-| **Automatic** | The next slice of rows, resuming where it left off |
-| **Latest**    | The first rows of the file                         |
-| **Random**    | A different sample each run                        |
-| **All**       | Everything                                         |
-
-With **Automatic**, a 40-million-row Parquet file is covered slice by slice
-across scheduled runs instead of blocking one enormous scan, and progress is tied
-to the file's contents — if the file changes, the sweep restarts rather than
-resuming into rows that have moved.
+| Strategy   | What one run reads of a single table |
+| ---------- | ------------------------------------ |
+| **Latest** | The first rows of the file           |
+| **Random** | A different sample each run          |
+| **All**    | Everything                           |
 
 For Parquet and Arrow files held in cloud storage, only the part of the file a
 run actually needs is fetched. A multi-gigabyte dataset shard can be scanned

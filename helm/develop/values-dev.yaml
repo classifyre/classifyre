@@ -87,38 +87,10 @@ api:
     TEMP_DIR: /tmp
     RUNNER_LOG_DIR: /tmp/classifyre/runner-logs
     MAX_RUNNERS_PER_SOURCE: "5"
-    # Two different caps, and only the second one gates adaptive scheduling:
-    #   MAX_CONCURRENT_RUNNERS      - hard instance-wide cap in CliRunnerService;
-    #                                 QUEUES what is over it.
-    #   AUTO_SCHEDULE_MAX_CONCURRENT - what the AUTO scheduler will let be in
-    #                                 flight before it declines to start more.
-    #                                 Defaults to 2, and nothing sets it.
-    # Raising only the first left the scheduler still logging "cap 2" and
-    # holding overdue sources back with slots free, so both move together.
-    #
-    # Back to two from four. Four was chosen when the register sweep looked
-    # ingest-bound on an idle node, but this is a single 16Gi k3d node that
-    # also hosts Postgres, the API and the worker — and each extract pod is
-    # allowed 2 CPU and 8Gi. Four concurrent scans plus the worker's embedding
-    # runtimes is what turns node pressure into OOM kills. Two leaves the node
-    # room to absorb a scan that hits a heavy PDF without taking Postgres's
-    # page cache with it.
-    #
-    # Note this cap is enforced per NAMESPACE, not deployment-wide as
-    # CliRunnerService's comment claims: canStartNewRunner() counts through the
-    # namespace-scoped Prisma client, so the real ceiling is this number times
-    # the number of active workspaces. With four namespaces, "2" is up to 8.
-    # One, because the resource budget below only has room for one extract pod
-    # (7Gi requested against ~15.9Gi allocatable, with postgres/api/worker
-    # reserved). Keeping the application cap and the scheduler's arithmetic in
-    # agreement means the second scan waits in the app queue rather than
-    # creating a Job that sits Pending and holds a uv-cache mount.
-    #
-    # The per-namespace caveat below still applies -- with N workspaces this is
-    # still N -- but it no longer decides whether the node survives: the memory
-    # *request* on the CLI Job does, and the scheduler enforces that one.
+    # Hard per-workspace concurrent scan cap in CliRunnerService; scans over the
+    # cap wait in the application queue rather than creating Pending k8s Jobs on
+    # the single 16Gi k3d node.
     MAX_CONCURRENT_RUNNERS: "1"
-    AUTO_SCHEDULE_MAX_CONCURRENT: "1"
     # Politeness on a shared node, NOT a memory fix. This was halved from 4 as
     # an OOM mitigation on the theory that each namespace forks its own
     # onnxruntime and four of them were stacking up. That theory was wrong on

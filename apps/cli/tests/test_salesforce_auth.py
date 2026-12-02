@@ -21,7 +21,7 @@ def _recipe(instance_url: str = INSTANCE, masked: dict[str, str] | None = None) 
         "type": "SALESFORCE",
         "required": {"instance_url": instance_url},
         "masked": masked or {"client_id": CLIENT_ID, "client_secret": CLIENT_SECRET},
-        "sampling": {"strategy": "AUTOMATIC"},
+        "sampling": {"strategy": "LATEST"},
     }
 
 

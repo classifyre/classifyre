@@ -46,7 +46,6 @@ export class InstanceSettingsService {
       harnessMaxGlossaryEntries: settings.harnessMaxGlossaryEntries,
       harnessMaxRecalledMemories: settings.harnessMaxRecalledMemories,
       harnessDreamIntervalDays: settings.harnessDreamIntervalDays,
-      autoScheduleEnabled: settings.autoScheduleEnabled,
       hfTokenSet: !!settings.hfTokenEnc,
       hfTokenInstanceSet: isInstanceTokenSet,
       createdAt: settings.createdAt,
@@ -213,9 +212,6 @@ export class InstanceSettingsService {
         : {}),
       ...(updateDto.harnessDreamIntervalDays !== undefined
         ? { harnessDreamIntervalDays: updateDto.harnessDreamIntervalDays }
-        : {}),
-      ...(updateDto.autoScheduleEnabled !== undefined
-        ? { autoScheduleEnabled: updateDto.autoScheduleEnabled }
         : {}),
       ...(aiProviderConfigUpdate ?? {}),
       ...(harnessAiProviderConfigUpdate ?? {}),

@@ -595,14 +595,12 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                             payload_windows.bind(asset)
 
                         # Register BEFORE ingesting so runner_assets exists for
-                        # CREATED change_type stamping and prior scan-cache/cursor
+                        # CREATED change_type stamping and prior scan-cache
                         # state is read before ingest overwrites checksums.
                         hashes = [s["hash"] for s in stub_batch if s.get("hash")]
                         if hasattr(sink, "register_discovered_assets") and hashes:
-                            want_cursors = payload_windows.persists_cursor
                             register_kwargs: dict[str, Any] = {
                                 "include_scan_cache": scan_cache.enabled,
-                                "include_payload_cursor": want_cursors,
                             }
                             if hasattr(sink, "known_column_checksums"):
                                 register_kwargs["include_column_checksums"] = True
@@ -610,9 +608,6 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                                 hashes,
                                 **register_kwargs,
                             )
-                            if want_cursors and isinstance(prior, tuple):
-                                prior, payload_cursors = prior
-                                payload_windows.record_prior(payload_cursors)
                             scan_cache.record_prior(prior)
 
                         await sink.emit_batch(stub_batch, skip_findings=True)
@@ -673,7 +668,7 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                     # --- Phase 1.5: Centralized Asset Sampling ---
                     from .pipeline.asset_sampler import select_assets_for_processing
 
-                    selection = select_assets_for_processing(source, all_stubs, payload_windows)
+                    selection = select_assets_for_processing(source, all_stubs)
                     selected_assets = list(selection.selected)
                     skipped_by_sampling = selection.skipped
                     if skipped_by_sampling:
@@ -996,10 +991,6 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                                 if state is not None:
                                     payload["scan_cache"] = state
 
-                                cursor = payload_windows.cursor_payload_for(asset)
-                                if cursor is not None:
-                                    payload["payload_cursor"] = cursor
-
                                 await sink.emit_batch([payload], skip_findings=False)
 
                                 if hasattr(sink, "update_asset_status"):
@@ -1121,8 +1112,8 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                             [degraded["detector"] for degraded in breaker_disabled]
                         )
 
-                    # Persist the advanced AUTOMATIC sampling cursor (no-op for
-                    # other strategies, which return None). Only on the normal
+                    # Persist the sampling cursor (used by CUSTOM notebooks;
+                    # no-op for sources returning None). Only on the normal
                     # completion path — a timed-out run must not advance it.
                     if hasattr(sink, "set_sampling_cursor"):
                         sink.set_sampling_cursor(source.current_sampling_cursor())
@@ -1150,9 +1141,6 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                         sink, "set_listing_complete"
                     ):
                         sink.set_listing_complete()
-
-                    if hasattr(sink, "set_sweep_complete"):
-                        sink.set_sweep_complete(getattr(source, "sweep_complete", None))
 
                     # Relationships go *before* finish(): finish() finalizes the
                     # run and marks it COMPLETED, and edges that land after that

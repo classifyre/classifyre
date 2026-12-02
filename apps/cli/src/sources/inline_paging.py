@@ -59,6 +59,3 @@ class InlinePagingMixin:
     def _inline_window(self, page_size: int, offset: int) -> str:
         """``OFFSET … LIMIT …``; Trino and Athena want OFFSET first."""
         return f"OFFSET {offset} LIMIT {page_size}"
-
-    def _automatic_supports_keyset(self) -> bool:
-        return False

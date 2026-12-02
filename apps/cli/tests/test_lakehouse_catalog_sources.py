@@ -252,14 +252,6 @@ async def test_trino_fetch_content_pages_batches_for_all_strategy(
     assert "\n".join(pages).count("row_") == 12
 
 
-async def test_trino_automatic_pages_with_inline_offset(monkeypatch: pytest.MonkeyPatch) -> None:
-    source, data = _trino(monkeypatch, {"strategy": "AUTOMATIC", "rows_per_page": 10})
-    assets = [a async for batch in source.extract_raw() for a in batch]
-    pages = [text async for _raw, text in source.fetch_content_pages(assets[0].hash)]
-    assert "\n".join(pages).count("row_") == 10
-    assert any("OFFSET 0 LIMIT 10" in q for q in data["__log__"])  # type: ignore[union-attr]
-
-
 # ── Athena, BigQuery, Redshift (format detection, views) ─────────────────
 
 
@@ -333,7 +325,7 @@ def test_bigquery_pages_with_list_rows_not_queries(monkeypatch: pytest.MonkeyPat
             "type": "BIGQUERY",
             "required": {"project_id": "acme"},
             "masked": {},
-            "sampling": {"strategy": "AUTOMATIC"},
+            "sampling": {"strategy": "ALL"},
         }
     )
     monkeypatch.setattr(source, "_client", _Client)

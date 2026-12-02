@@ -15,7 +15,6 @@ from src.sources.google_workspace.source import (
     FileRef,
     GoogleWorkspaceSource,
 )
-from src.utils.sampling_cursor import encode_sampling_cursor
 
 
 def _base_recipe(auth_mode: str = "service_account", **overrides: object) -> dict:
@@ -142,52 +141,6 @@ class TestSampling:
         assert len(selection.selected) == 10
         assert len(selection.skipped) == 10
         assert source._file_ref_by_hash[str(selection.selected[0].hash)].file_id == "file-19"
-
-    def _automatic_run(
-        self, items: list[Any], cursor: dict[str, Any] | None
-    ) -> tuple[list[str], dict[str, Any]]:
-        """One AUTOMATIC run over a drive listing, the way the next process sees it."""
-        import os
-
-        recipe = _base_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10})
-        if cursor is not None:
-            os.environ["CLASSIFYRE_SAMPLING_CURSOR"] = encode_sampling_cursor(cursor)
-        try:
-            source = GoogleWorkspaceSource(recipe)
-            assets = self._build_assets(source, items)
-            selection = select_assets_for_processing(source, assets)
-        finally:
-            os.environ.pop("CLASSIFYRE_SAMPLING_CURSOR", None)
-        next_cursor = source.current_sampling_cursor()
-        assert next_cursor is not None
-        return [
-            source._file_ref_by_hash[str(a.hash)].file_id for a in selection.selected
-        ], next_cursor
-
-    def test_automatic_reads_newest_first_then_backfills_and_stops(self) -> None:
-        items = _make_files(24)
-
-        first, cursor = self._automatic_run(items, None)
-        assert first == [f"file-{i}" for i in range(23, 13, -1)]
-        second, cursor = self._automatic_run(items, cursor)
-        assert second == [f"file-{i}" for i in range(13, 3, -1)]
-        third, cursor = self._automatic_run(items, cursor)
-        assert third == [f"file-{i}" for i in range(3, -1, -1)]
-        assert cursor["drive_items:drive-1"]["done"] is True
-
-        # Covered: the sweep does not start over.
-        again, settled = self._automatic_run(items, cursor)
-        assert again == []
-        assert settled == cursor
-
-    def test_automatic_reads_files_added_since_the_last_run_first(self) -> None:
-        items = _make_files(24)
-        _, cursor = self._automatic_run(items, None)
-
-        grown = _make_files(27)  # three more, newer than anything read
-        second, _ = self._automatic_run(grown, cursor)
-        assert second[:3] == ["file-26", "file-25", "file-24"]
-        assert second[3:] == [f"file-{i}" for i in range(13, 6, -1)]
 
 
 class TestExtensionFiltering:

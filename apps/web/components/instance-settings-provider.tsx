@@ -87,7 +87,6 @@ const DEFAULT_SETTINGS: InstanceSettingsResponse = {
   harnessMaxGlossaryEntries: 20,
   harnessMaxRecalledMemories: 30,
   harnessDreamIntervalDays: 2,
-  autoScheduleEnabled: true,
   hfTokenSet: false,
   hfTokenInstanceSet: false,
   createdAt: new Date(0),

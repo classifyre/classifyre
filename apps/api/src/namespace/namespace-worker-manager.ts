@@ -13,7 +13,6 @@ import { QualityWorker } from '../governance/quality.worker';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
 import { SchedulerService } from '../scheduler/scheduler.service';
 import { RunnerCleanupService } from '../scheduler/runner-cleanup.service';
-import { AutoScheduleService } from '../scheduler/auto-schedule.service';
 import { InquiryMatchingService } from '../matching/inquiry-matching.service';
 import { CorrelationWorker } from '../correlation/correlation.worker';
 import { AutopilotWorker } from '../autopilot/autopilot.worker';
@@ -30,11 +29,7 @@ import { SemanticWorker } from '../semantic/semantic.worker';
 import { CaseLeadsWorker } from '../cases/case-leads.worker';
 import { RunnerEventsGateway } from '../websocket/runner-events.gateway';
 import { NotificationEventsGateway } from '../websocket/notification-events.gateway';
-import {
-  AutoSchedulePhase,
-  RunnerStatus,
-  SourceScheduleMode,
-} from '@prisma/client';
+import { RunnerStatus } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import {
   CLS_DATABASE_LANE,
@@ -98,7 +93,6 @@ export class NamespaceWorkerManager
     private readonly cls: ClsService,
     private readonly scheduler: SchedulerService,
     private readonly cleanup: RunnerCleanupService,
-    private readonly autoSchedule: AutoScheduleService,
     private readonly matching: InquiryMatchingService,
     private readonly correlation: CorrelationWorker,
     private readonly autopilot: AutopilotWorker,
@@ -274,7 +268,6 @@ export class NamespaceWorkerManager
       const ctx = this.store(e);
       await this.runInNamespace(ctx, async () => {
         await this.scheduler.registerForNamespace();
-        await this.autoSchedule.registerForNamespace();
         await this.cleanup.registerForNamespace();
         await this.matching.registerForNamespace();
         await this.correlation.registerForNamespace();
@@ -492,18 +485,10 @@ export class NamespaceWorkerManager
       this.prisma.source.count({
         where: { autopilotDirtyAt: { not: null } },
       }),
-      // A namespace with future work of its own must never sleep: the sleep
-      // would silently cancel the daily STEADY re-checks and cron schedules.
+      // A namespace with scheduled sources must never sleep: sleeping would
+      // silently cancel its cron schedules.
       this.prisma.source.count({
-        where: {
-          OR: [
-            { scheduleEnabled: true },
-            {
-              scheduleMode: SourceScheduleMode.AUTO,
-              autoPhase: { not: AutoSchedulePhase.PAUSED },
-            },
-          ],
-        },
+        where: { scheduleEnabled: true },
       }),
       this.prisma.runner.findFirst({
         orderBy: { triggeredAt: 'desc' },

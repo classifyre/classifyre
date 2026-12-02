@@ -11,7 +11,6 @@ from src.models.generated_single_asset_scan_results import AssetType as OutputAs
 from src.sources.asset_metadata import resolve_fields
 from src.sources.dropbox.source import DropboxObjectRef, DropboxScanTarget, DropboxSource
 from src.sources.object_storage.base import ContentSnapshot
-from src.utils.sampling_cursor import encode_sampling_cursor
 
 
 def _recipe(
@@ -159,34 +158,6 @@ async def test_dropbox_sampling_all_returns_everything(monkeypatch):
     assert len(discovered) == 25
     assert len(selection.selected) == 25
     assert selection.skipped == []
-
-
-@pytest.mark.asyncio
-async def test_dropbox_sampling_automatic_reads_new_files_first(monkeypatch):
-    refs = [_ref(f"/f{index:02d}.txt", days_ago=index + 1) for index in range(25)]
-
-    source = DropboxSource(_recipe(strategy="AUTOMATIC", rows_per_page=10))
-    _disc1, sel1 = await _sample_dropbox(source, refs, monkeypatch)
-    cursor = source.current_sampling_cursor()
-
-    assert [item.metadata["object_key"] for item in sel1.selected] == [
-        f"/f{index:02d}.txt" for index in range(10)
-    ]
-    assert cursor["objects"]["done"] is False
-
-    # Two files land between runs. They are read first, and the backfill then
-    # carries on from where it stopped instead of re-reading what they shifted.
-    added = [_ref("/new-a.txt", days_ago=0), _ref("/new-b.txt", days_ago=0)]
-    monkeypatch.setenv(
-        DropboxSource.SAMPLING_CURSOR_ENV,
-        encode_sampling_cursor(cursor),
-    )
-    resumed = DropboxSource(_recipe(strategy="AUTOMATIC", rows_per_page=10))
-    _disc2, sel2 = await _sample_dropbox(resumed, [*refs, *added], monkeypatch)
-
-    keys = [item.metadata["object_key"] for item in sel2.selected]
-    assert sorted(keys[:2]) == ["/new-a.txt", "/new-b.txt"]
-    assert keys[2:] == [f"/f{index:02d}.txt" for index in range(10, 18)]
 
 
 # ── extraction ───────────────────────────────────────────────────────────

@@ -27,9 +27,6 @@ export class RunnerLimitsDto {
 
   @ApiProperty({ type: RunnerLimitDto })
   maxConcurrentRunners: RunnerLimitDto;
-
-  @ApiProperty({ type: RunnerLimitDto })
-  autoScheduleMaxConcurrent: RunnerLimitDto;
 }
 
 export class UpdateRunnerLimitsDto {
@@ -48,12 +45,4 @@ export class UpdateRunnerLimitsDto {
   @Min(0)
   @Max(MAX_RUNNER_LIMIT)
   maxConcurrentRunners?: number | null;
-
-  @ApiPropertyOptional({ type: Number, nullable: true, minimum: 0 })
-  @IsOptional()
-  @ValidateIf((_, value) => value !== null)
-  @IsInt()
-  @Min(0)
-  @Max(MAX_RUNNER_LIMIT)
-  autoScheduleMaxConcurrent?: number | null;
 }

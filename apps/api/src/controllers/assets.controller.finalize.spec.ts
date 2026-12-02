@@ -22,8 +22,8 @@ describe('SourceAssetsController.finalizeIngest cursor persistence order', () =>
     const sourceService: any = {
       source: jest.fn().mockResolvedValue({
         id: 'src-1',
-        type: AssetType.S3_COMPATIBLE_STORAGE,
-        config: { sampling: { strategy: 'AUTOMATIC', rows_per_page: 100 } },
+        type: AssetType.CUSTOM,
+        config: { sampling: { strategy: 'ALL', rows_per_page: 100 } },
         degradedDetectors: null,
       }),
       updateSamplingCursor: jest.fn().mockImplementation(() => {

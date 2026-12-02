@@ -522,7 +522,7 @@ export class SourceAssetsController {
   @ApiOperation({
     summary: 'Finalize ingest run',
     description:
-      'Finalizes ingest run. For sources with sampling strategy ALL, or a run that declares discoveryComplete, marks assets absent from seenHashes as DELETED and auto-resolves their open findings. For other RANDOM/LATEST/AUTOMATIC runs this is a no-op since absence does not imply deletion.',
+      'Finalizes ingest run. For sources with sampling strategy ALL, or a run that declares discoveryComplete, marks assets absent from seenHashes as DELETED and auto-resolves their open findings. For other RANDOM/LATEST runs this is a no-op since absence does not imply deletion.',
   })
   @ApiParam({
     name: 'sourceId',
@@ -547,7 +547,6 @@ export class SourceAssetsController {
       relationshipErrors,
       partialCoverage,
       discoveryComplete,
-      sweepComplete,
       cohortStats,
       detectorsDegraded,
     } = finalizeDto;
@@ -613,36 +612,20 @@ export class SourceAssetsController {
           (key): key is string => typeof key === 'string' && key.length > 0,
         )
       : [];
-    // The cursor is dropped at most once per degraded episode, on the first
-    // clean run — never on a degraded run, which must keep advancing.
-    let dropCursorForRetry = false;
     if (degraded.length > 0) {
       const next = [...new Set([...previouslyDegraded, ...degraded])];
       await this.sourceService.updateDegradedDetectors(sourceId, next);
       this.logger.warn(
         `Run ${runnerId} ended with ${degraded.length} detector(s) disabled ` +
-          `mid-run (${degraded.join(', ')}); the sweep keeps advancing and ` +
-          `the skipped assets are retried once these detectors work again.`,
+          `mid-run (${degraded.join(', ')}); skipped assets will be retried ` +
+          `once these detectors work again.`,
       );
     } else if (previouslyDegraded.length > 0) {
       await this.sourceService.updateDegradedDetectors(sourceId, null);
-      if (source.type !== AssetType.CUSTOM) {
-        dropCursorForRetry = true;
-        await this.sourceService.updateSamplingCursor(sourceId, undefined);
-        this.logger.warn(
-          `Run ${runnerId} completed with previously degraded detector(s) ` +
-            `healthy (${previouslyDegraded.join(', ')}); the sampling cursor ` +
-            `was dropped and the next run restarts the sweep so the skipped ` +
-            `assets are retried.`,
-        );
-      } else {
-        this.logger.warn(
-          `Run ${runnerId} completed with previously degraded detector(s) ` +
-            `healthy (${previouslyDegraded.join(', ')}); the notebook source ` +
-            `keeps its own cursor, so the skipped assets are retried only if ` +
-            `it re-yields them.`,
-        );
-      }
+      this.logger.warn(
+        `Run ${runnerId} completed with previously degraded detector(s) ` +
+          `healthy (${previouslyDegraded.join(', ')}).`,
+      );
     }
     const finalized = await this.assetService.finalizeIngestRun(
       sourceId,
@@ -652,28 +635,18 @@ export class SourceAssetsController {
       scannedAssetsComplete,
     );
 
-    // Persist the AUTOMATIC sampling cursor ONLY AFTER finalizeIngestRun succeeds
-    // so a failed finalize never advances the sweep past unscanned assets.
-    // Sent only by AUTOMATIC runs; left untouched otherwise — and never on the
-    // one clean run that just dropped it above.
-    if (samplingCursor !== undefined && !dropCursorForRetry) {
+    // Persist the CUSTOM notebook cursor ONLY AFTER finalizeIngestRun succeeds
+    // so a failed finalize never advances notebook state past unscanned assets.
+    if (source.type === AssetType.CUSTOM && samplingCursor !== undefined) {
       await this.sourceService.updateSamplingCursor(sourceId, samplingCursor);
-      // Snapshot it on the run too. The source row holds only the latest value
-      // and is overwritten in place, so without a per-run copy there is no way
-      // to tell whether a sweep advanced — which is what the adaptive
-      // scheduler needs to distinguish "covered new ground" from "went over
-      // ground it had already covered". Best-effort: a run must never fail
-      // because a scheduling hint could not be recorded.
-      await this.assetService
-        .recordRunSamplingCursor(runnerId, samplingCursor, sweepComplete)
-        .catch(() => undefined);
     }
 
-    // The run finished under these settings, so they are what the cursor now
-    // stands for. A built-in source had this stored when the run started; a
-    // notebook source only gets it here, so a run that died before finishing
-    // leaves "the settings changed" still to be told.
-    if (typeof samplingFingerprint === 'string' && samplingFingerprint) {
+    // Record the settings fingerprint for CUSTOM notebook `ctx.config_changed`.
+    if (
+      source.type === AssetType.CUSTOM &&
+      typeof samplingFingerprint === 'string' &&
+      samplingFingerprint
+    ) {
       await this.sourceService
         .acknowledgeSamplingFingerprint(sourceId, samplingFingerprint)
         .catch(() => undefined);

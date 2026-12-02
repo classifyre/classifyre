@@ -6,7 +6,6 @@ import { gunzipSync } from 'zlib';
 import { MAX_ENV_VALUE_BYTES, encodeSamplingCursor } from './sampling-cursor';
 import {
   AssetType,
-  Prisma,
   RunnerAssetStatus,
   RunnerExecutionMode,
   RunnerStatus,
@@ -271,17 +270,9 @@ describe('CliRunnerService', () => {
     });
   });
 
-  describe('registerDiscoveredAssets payload cursors', () => {
+  describe('registerDiscoveredAssets column checksums', () => {
     const runnerId = 'runner-cursor';
     const sourceId = 'source-cursor';
-    const cursor = {
-      v: 1,
-      kind: 'rows',
-      offset: 400,
-      exhausted: false,
-      checksum: 'checksum-1',
-      strategy: 'AUTOMATIC',
-    };
 
     const withRunner = () => {
       const created = createService();
@@ -293,71 +284,6 @@ describe('CliRunnerService', () => {
       return created;
     };
 
-    it('is absent unless asked for, so older CLIs see the shape they expect', async () => {
-      const { service, prisma } = withRunner();
-      prisma.asset.findMany.mockResolvedValue([]);
-
-      const result = await service.registerDiscoveredAssets(runnerId, ['a']);
-
-      expect(result.payloadCursors).toBeUndefined();
-      expect(prisma.asset.findMany).not.toHaveBeenCalled();
-    });
-
-    it('returns stored positions verbatim', async () => {
-      const { service, prisma } = withRunner();
-      prisma.asset.findMany.mockResolvedValue([
-        { hash: 'asset-1', payloadCursor: cursor },
-      ]);
-
-      const result = await service.registerDiscoveredAssets(
-        runnerId,
-        ['asset-1'],
-        false,
-        true,
-      );
-
-      expect(result.payloadCursors).toEqual([{ hash: 'asset-1', cursor }]);
-      // Only the CLI can decide a cursor no longer applies — it compares the
-      // checksum and strategy stored inside it — so the API does not filter.
-      expect(result.cache).toBeUndefined();
-    });
-
-    it('returns a position even when no scan-cache state exists', async () => {
-      // A cursor records where a sweep stopped, not that anything completed.
-      // Withholding it from a run whose last attempt died would restart that
-      // asset at row 0 and re-scan rows already covered.
-      const { service, prisma } = withRunner();
-      prisma.asset.findMany.mockResolvedValue([
-        { hash: 'asset-1', payloadCursor: cursor, scanCache: null },
-      ]);
-
-      const result = await service.registerDiscoveredAssets(
-        runnerId,
-        ['asset-1'],
-        false,
-        true,
-      );
-
-      expect(result.payloadCursors).toEqual([{ hash: 'asset-1', cursor }]);
-    });
-
-    it('skips assets whose stored cursor is not an object', async () => {
-      const { service, prisma } = withRunner();
-      prisma.asset.findMany.mockResolvedValue([
-        { hash: 'bad', payloadCursor: 'not-a-cursor' },
-        { hash: 'good', payloadCursor: cursor },
-      ]);
-
-      const result = await service.registerDiscoveredAssets(
-        runnerId,
-        ['bad', 'good'],
-        false,
-        true,
-      );
-
-      expect(result.payloadCursors).toEqual([{ hash: 'good', cursor }]);
-    });
-
     it('returns stored checksums for assets that already have persisted columns when includeColumnChecksums is true', async () => {
       const { service, prisma } = withRunner();
       const queryRaw = jest
@@ -368,7 +294,6 @@ describe('CliRunnerService', () => {
       const result = await service.registerDiscoveredAssets(
         runnerId,
         ['h-with-cols', 'h-missing-cols'],
-        false,
         false,
         true,
       );
@@ -488,9 +413,9 @@ describe('CliRunnerService', () => {
 
   describe('the sampling cursor against the source settings', () => {
     const config = {
-      type: 'LOCAL_FOLDER',
-      required: { path: '/data' },
-      sampling: { strategy: 'AUTOMATIC' },
+      type: 'CUSTOM',
+      required: { notebook: { cells: [] } },
+      sampling: { strategy: 'ALL' },
       detectors: [
         { type: 'CUSTOM', enabled: true, custom_detector_key: 'contracts' },
       ],
@@ -506,21 +431,38 @@ describe('CliRunnerService', () => {
     const resolve = (service: unknown, source: Record<string, unknown>) =>
       (service as any).resolveSamplingState(source);
 
-    it('keeps the cursor while nothing about the source has changed', async () => {
+    it('returns no sampling cursor state for built-in sources', async () => {
+      const { service, prisma } = createService();
+      const state = await resolve(service, {
+        id: 'source-1',
+        type: 'LOCAL_FOLDER',
+        config: {
+          type: 'LOCAL_FOLDER',
+          required: { path: '/data' },
+          sampling: { strategy: 'LATEST' },
+        },
+        samplingCursor: cursor,
+        samplingCursorFingerprint: 'anything',
+      });
+
+      expect(state).toEqual({ samplingCursor: null, samplingReset: false });
+      expect(prisma.source.update).not.toHaveBeenCalled();
+    });
+
+    it('keeps a notebook cursor without reset while nothing has changed', async () => {
       const { service, prisma } = createService();
       prisma.customDetector.findMany.mockResolvedValue([detectorRow({ a: 1 })]);
       const first = await resolve(service, {
         id: 'source-1',
-        type: 'LOCAL_FOLDER',
+        type: 'CUSTOM',
         config,
         samplingCursor: null,
         samplingCursorFingerprint: null,
       });
-      prisma.source.update.mockClear();
 
       const second = await resolve(service, {
         id: 'source-1',
-        type: 'LOCAL_FOLDER',
+        type: 'CUSTOM',
         config,
         samplingCursor: cursor,
         samplingCursorFingerprint: first.samplingFingerprint,
@@ -532,42 +474,13 @@ describe('CliRunnerService', () => {
         samplingReset: false,
       });
       expect(prisma.source.update).not.toHaveBeenCalled();
-      expect(prisma.asset.updateMany).toHaveBeenCalledTimes(1);
     });
 
-    it('drops the cursor and the row positions when a setting changes', async () => {
-      const { service, prisma } = createService();
-      const state = await resolve(service, {
-        id: 'source-1',
-        type: 'LOCAL_FOLDER',
-        config: {
-          ...config,
-          sampling: { strategy: 'AUTOMATIC', rows_per_page: 5 },
-        },
-        samplingCursor: cursor,
-        samplingCursorFingerprint: 'fingerprint-of-the-old-settings',
-      });
-
-      expect(state.samplingCursor).toBeNull();
-      expect(state.samplingReset).toBe(false);
-      expect(prisma.source.update).toHaveBeenCalledWith({
-        where: { id: 'source-1' },
-        data: {
-          samplingCursor: Prisma.DbNull,
-          samplingCursorFingerprint: state.samplingFingerprint,
-        },
-      });
-      expect(prisma.asset.updateMany).toHaveBeenCalledWith({
-        where: { sourceId: 'source-1', payloadCursor: { not: Prisma.DbNull } },
-        data: { payloadCursor: Prisma.DbNull },
-      });
-    });
-
-    it('drops the cursor when a custom detector the source uses is edited', async () => {
+    it('signals reset when a custom detector the notebook uses is edited', async () => {
       const { service, prisma } = createService();
       const source = {
         id: 'source-1',
-        type: 'LOCAL_FOLDER',
+        type: 'CUSTOM',
         config,
         samplingCursor: cursor,
       };
@@ -589,7 +502,8 @@ describe('CliRunnerService', () => {
         }),
       );
       expect(after.samplingFingerprint).not.toBe(before.samplingFingerprint);
-      expect(after.samplingCursor).toBeNull();
+      expect(after.samplingCursor).toEqual(cursor);
+      expect(after.samplingReset).toBe(true);
     });
 
     it('tells a notebook source instead of taking its cursor', async () => {
@@ -632,52 +546,13 @@ describe('CliRunnerService', () => {
 
       const state = await resolve(service, {
         id: 'source-1',
-        type: 'LOCAL_FOLDER',
+        type: 'CUSTOM',
         config,
         samplingCursor: cursor,
         samplingCursorFingerprint: 'anything',
       });
 
       expect(state).toEqual({ samplingCursor: cursor, samplingReset: false });
-    });
-
-    it('restarts the sweep on a forced full rescan', async () => {
-      // Disabling the scan cache alone still leaves the AUTOMATIC cursor
-      // where the last run stopped, so a covered source would discover
-      // nothing. The sweep starts over instead.
-      const { service, prisma } = createService();
-      prisma.customDetector.findMany.mockResolvedValue([detectorRow({ a: 1 })]);
-      const first = await resolve(service, {
-        id: 'source-1',
-        type: 'LOCAL_FOLDER',
-        config,
-        samplingCursor: null,
-        samplingCursorFingerprint: null,
-      });
-      prisma.source.update.mockClear();
-      prisma.asset.updateMany.mockClear();
-
-      const state = await (service as any).resolveSamplingState(
-        {
-          id: 'source-1',
-          type: 'LOCAL_FOLDER',
-          config,
-          samplingCursor: cursor,
-          samplingCursorFingerprint: first.samplingFingerprint,
-        },
-        { restartSweep: true },
-      );
-
-      expect(state.samplingCursor).toBeNull();
-      expect(state.samplingFingerprint).toBe(first.samplingFingerprint);
-      expect(prisma.source.update).toHaveBeenCalledWith({
-        where: { id: 'source-1' },
-        data: { samplingCursor: Prisma.DbNull },
-      });
-      expect(prisma.asset.updateMany).toHaveBeenCalledWith({
-        where: { sourceId: 'source-1', payloadCursor: { not: Prisma.DbNull } },
-        data: { payloadCursor: Prisma.DbNull },
-      });
     });
 
     it('leaves a notebook source cursor alone on a forced full rescan', async () => {
@@ -1866,11 +1741,6 @@ describe('CliRunnerService', () => {
         lastRunAt: expect.any(Date),
       }),
     });
-    expect(bossSend).toHaveBeenCalledWith(
-      expect.stringContaining('auto-schedule'),
-      { sourceId: 'source-1', runnerId: 'runner-1' },
-      expect.anything(),
-    );
   });
 
   it('cancels a queued PENDING runner without advancing its last-run clock', async () => {
@@ -1939,13 +1809,6 @@ describe('CliRunnerService', () => {
         lastErrorMessage: 'Manually stopped',
       },
     });
-    // Same internal updates as a manual stop of a running scan: scheduler
-    // kick via pg-boss plus queue drain.
-    expect(bossSend).toHaveBeenCalledWith(
-      expect.stringContaining('auto-schedule'),
-      { sourceId: 'source-1', runnerId: 'runner-1' },
-      expect.anything(),
-    );
   });
 
   it('stops the launched execution when a queued runner promotes mid-stop', async () => {

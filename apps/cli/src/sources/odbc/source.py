@@ -562,7 +562,7 @@ class OdbcSource(BaseTabularSource):
         self, table_ref: TableRef
     ) -> tuple[list[tuple[Any, ...]], list[str]] | None:
         strategy = self._sampling().strategy
-        if strategy in (SamplingStrategy.AUTOMATIC, SamplingStrategy.ALL):
+        if strategy == SamplingStrategy.ALL:
             return super()._fetch_sample_rows(table_ref)
         columns = self._available_columns(table_ref)
         query, _ = self._build_sampling_query(table_ref, columns)
@@ -605,29 +605,6 @@ class OdbcSource(BaseTabularSource):
                     params.extend([*last_pk_values[:i], last_pk_values[i]])
                 query += " WHERE " + " OR ".join(branches)
         query += f" ORDER BY {pk_order}"
-        return self._read_window(conn, query, params or None, page_size, 0)
-
-    def _fetch_page_key_range(
-        self,
-        conn: Any,
-        base_query: str,
-        *,
-        page_size: int,
-        pk_column: str,
-        after: Any,
-        before: Any,
-    ) -> tuple[list[tuple[Any, ...]], list[str]]:
-        column = self._quote_identifier(pk_column)
-        conditions: list[str] = []
-        params: list[Any] = []
-        if after is not None:
-            conditions.append(f"{column} > ?")
-            params.append(after)
-        if before is not None:
-            conditions.append(f"{column} < ?")
-            params.append(before)
-        where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
-        query = f"{base_query}{where} ORDER BY {column} DESC"
         return self._read_window(conn, query, params or None, page_size, 0)
 
     # ── Identity ─────────────────────────────────────────────────────────

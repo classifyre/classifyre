@@ -193,9 +193,6 @@ class RedshiftSource(BaseTabularSource):
         # be trusted to page by.
         return []
 
-    def _automatic_supports_keyset(self) -> bool:
-        return False
-
     # ── Dialect ──────────────────────────────────────────────────────────
 
     def _quote_identifier(self, identifier: str) -> str:

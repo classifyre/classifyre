@@ -777,7 +777,7 @@ client = ApiClient(
 
 | | Returns |
 | --- | --- |
-| `ctx.strategy` | `"ALL"`, `"AUTOMATIC"`, `"LATEST"` or `"RANDOM"`. |
+| `ctx.strategy` | `"ALL"`, `"LATEST"` or `"RANDOM"`. |
 | `ctx.limit` | How many assets this run wants, or `None` under **All**. |
 | `ctx.offset` | Where to start. **Reading it means you apply it** — see below. |
 | `ctx.page_size` | The configured rows-per-page. |
@@ -953,7 +953,6 @@ each, and may declare at most **50 packages**.
 | _"… returned a value for companies.x that is not a date …"_ | `scan()` yielded a value of another type than `tables()` declares for that column. |
 | _"query_assets is not available while a query reads …"_ | `scan()` called a workspace function; those work in scans only. |
 | A new table is not in the **Tables** tab | `tables()` is read by a scan: run one. |
-| A scan is slower each run | Under **Automatic**, `extract()` is probably producing and discarding earlier items. Use `ctx.offset`. |
 
 ---
 

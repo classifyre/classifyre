@@ -321,7 +321,9 @@ class SalesforceSource(BaseCrmSource):
         return []
 
     def _describe_report(self, report_id: str) -> dict[str, Any]:
-        return self._request_json("GET", f"{self.api_base()}/analytics/reports/{report_id}/describe")
+        return self._request_json(
+            "GET", f"{self.api_base()}/analytics/reports/{report_id}/describe"
+        )
 
     def _list_dashboards(self) -> list[dict[str, Any]]:
         listed = self._list_readable(
@@ -342,7 +344,9 @@ class SalesforceSource(BaseCrmSource):
         return []
 
     def _describe_dashboard(self, dashboard_id: str) -> dict[str, Any]:
-        return self._request_json("GET", f"{self.api_base()}/analytics/dashboards/{dashboard_id}/describe")
+        return self._request_json(
+            "GET", f"{self.api_base()}/analytics/dashboards/{dashboard_id}/describe"
+        )
 
     # ── Extraction & Lineage ─────────────────────────────────────────────
 
@@ -403,7 +407,9 @@ class SalesforceSource(BaseCrmSource):
                 continue
             fname = str(field.get("name") or "")
             formula = str(field.get("calculatedFormula") or "").strip()
-            summarized_object = str(field.get("summarizedObject") or field.get("summaryObject") or "").strip()
+            summarized_object = str(
+                field.get("summarizedObject") or field.get("summaryObject") or ""
+            ).strip()
             summarized_field = str(field.get("summarizedField") or "").strip()
 
             if summarized_object:
@@ -508,9 +514,21 @@ class SalesforceSource(BaseCrmSource):
             return
 
         scope = self._scope_cfg()
-        include_rels = True if scope is None or getattr(scope, "include_relationships", None) is None else bool(scope.include_relationships)
-        include_reports = True if scope is None or getattr(scope, "include_reports", None) is None else bool(scope.include_reports)
-        include_dashboards = True if scope is None or getattr(scope, "include_dashboards", None) is None else bool(scope.include_dashboards)
+        include_rels = (
+            True
+            if scope is None or getattr(scope, "include_relationships", None) is None
+            else bool(scope.include_relationships)
+        )
+        include_reports = (
+            True
+            if scope is None or getattr(scope, "include_reports", None) is None
+            else bool(scope.include_reports)
+        )
+        include_dashboards = (
+            True
+            if scope is None or getattr(scope, "include_dashboards", None) is None
+            else bool(scope.include_dashboards)
+        )
 
         now = datetime.now(UTC)
         sobject_list = self._list_sobjects()
@@ -644,7 +662,9 @@ class SalesforceSource(BaseCrmSource):
                     {
                         "name": col,
                         "type": sf_field_to_sql_type(
-                            (col_info.get(col) or {}).get("dataType") if isinstance(col_info, dict) else None
+                            (col_info.get(col) or {}).get("dataType")
+                            if isinstance(col_info, dict)
+                            else None
                         ),
                     }
                     for col in detail_cols
@@ -694,7 +714,10 @@ class SalesforceSource(BaseCrmSource):
                             continue
                         if "." in fcol:
                             f_obj, _, f_field = fcol.partition(".")
-                            if _REPORT_TYPE_HINTS.get(f_obj.lower(), f_obj).lower() == up_obj.lower():
+                            if (
+                                _REPORT_TYPE_HINTS.get(f_obj.lower(), f_obj).lower()
+                                == up_obj.lower()
+                            ):
                                 mappings.append(
                                     FieldMapping(
                                         downstream=None,
@@ -717,7 +740,10 @@ class SalesforceSource(BaseCrmSource):
                             type=FlowType.VIEW,
                             fields=mappings,
                             method=Method.HEURISTIC,
-                            evidence={"report_type": rt.get("type"), "report_format": rmeta.get("reportFormat")},
+                            evidence={
+                                "report_type": rt.get("type"),
+                                "report_format": rmeta.get("reportFormat"),
+                            },
                         )
                     )
 
@@ -755,14 +781,12 @@ class SalesforceSource(BaseCrmSource):
                     logger.debug("Could not describe Salesforce dashboard %s: %s", dash_id, exc)
                     continue
 
-                dash_name = str(ddesc.get("name") or dash.get("title") or dash.get("name") or dash_id)
+                dash_name = str(
+                    ddesc.get("name") or dash.get("title") or dash.get("name") or dash_id
+                )
                 components = [c for c in (ddesc.get("components") or []) if isinstance(c, dict)]
                 report_ids = list(
-                    dict.fromkeys(
-                        str(c["reportId"])
-                        for c in components
-                        if c.get("reportId")
-                    )
+                    dict.fromkeys(str(c["reportId"]) for c in components if c.get("reportId"))
                 )
                 dash_hash = self.generate_hash_id(f"dashboard:{dash_id}")
                 meta = {
@@ -898,7 +922,9 @@ class SalesforceSource(BaseCrmSource):
             next_url = data.get("nextRecordsUrl") if isinstance(data, dict) else None
             if not next_url or data.get("done", True):
                 break
-            url = next_url if str(next_url).startswith("http") else f"{self.instance_url()}{next_url}"
+            url = (
+                next_url if str(next_url).startswith("http") else f"{self.instance_url()}{next_url}"
+            )
             data = self._request_json("GET", url, headers=headers)
 
     # ── Test connection ──────────────────────────────────────────────────

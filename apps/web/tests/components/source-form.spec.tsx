@@ -313,7 +313,7 @@ for (const [sourceType, credential, field] of [
       <SourceForm
         sourceType={sourceType}
         mode="create"
-        defaultValues={{ name: "crm", sampling: { strategy: "AUTOMATIC" } }}
+        defaultValues={{ name: "crm", sampling: { strategy: "LATEST" } }}
         onSubmit={(data) => {
           submitted = data;
         }}

@@ -160,58 +160,16 @@ class TestSampling:
         assert len(selection.selected) == 10
         assert selection.skipped == []
 
-    def test_automatic_reads_newest_first_then_backfills_and_stops(self) -> None:
-        recipe = _base_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10})
-        items = self._make_items(25)
-        key = "drive_items:drive-1"
-
-        cursor: dict[str, Any] = {}
-        seen: list[str] = []
-        for _ in range(3):
-            source = Microsoft365Source(recipe)
-            source._sampling_cursor = cursor
-            selection = select_assets_for_processing(
-                source, self._build_assets(source, list(items))
-            )
-            seen += [source._item_ref_by_hash[str(a.hash)].item_id for a in selection.selected]
-            cursor = source.current_sampling_cursor()
-        assert seen == [f"item-{i}" for i in range(24, -1, -1)]
-        assert cursor[key]["done"] is True
-
-        # Covered: the sweep does not start over.
-        source = Microsoft365Source(recipe)
-        source._sampling_cursor = cursor
-        selection = select_assets_for_processing(source, self._build_assets(source, list(items)))
-        assert selection.selected == []
-        assert len(selection.skipped) == 25
-
-    def test_automatic_reads_items_added_since_the_last_run_first(self) -> None:
-        recipe = _base_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10})
-        source = Microsoft365Source(recipe)
-        select_assets_for_processing(source, self._build_assets(source, self._make_items(25)))
-
-        source2 = Microsoft365Source(recipe)
-        source2._sampling_cursor = source.current_sampling_cursor()
-        selection = select_assets_for_processing(
-            source2, self._build_assets(source2, self._make_items(27))
-        )
-        assert [source2._item_ref_by_hash[str(a.hash)].item_id for a in selection.selected] == [
-            "item-26",
-            "item-25",
-            *[f"item-{i}" for i in range(14, 6, -1)],
-        ]
-
-    def test_automatic_uses_per_drive_cursor_keys(self) -> None:
-        recipe = _base_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10})
+    def test_latest_samples_per_drive_group(self) -> None:
+        recipe = _base_recipe(sampling={"strategy": "LATEST", "rows_per_page": 10})
         source = Microsoft365Source(recipe)
         items = self._make_items(25)
         assets = self._build_assets(source, list(items), drive_id="drive-1") + self._build_assets(
             source, list(items), drive_id="drive-2"
         )
-        select_assets_for_processing(source, assets)
-        cursor = source.current_sampling_cursor()
-        assert cursor["drive_items:drive-1"]["head"]["id"] == "item-24"
-        assert cursor["drive_items:drive-2"]["head"]["id"] == "item-24"
+        selection = select_assets_for_processing(source, assets)
+        assert len(selection.selected) == 20
+        assert len(selection.skipped) == 30
 
 
 class TestExtensionFiltering:

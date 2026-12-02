@@ -146,12 +146,7 @@ def test_parquet_skips_row_groups_instead_of_decoding_them(
 
 
 def test_a_truncated_parquet_fails_loudly_instead_of_reading_as_empty() -> None:
-    """A byte-capped Parquet has no footer, so it has no rows — and no excuse.
-
-    Yielding nothing here is indistinguishable from an empty file, which the
-    AUTOMATIC cursor banks as a completed sweep; the asset is then skipped by the
-    scan cache on every later run without ever having been read once.
-    """
+    """A byte-capped Parquet has no footer, so it fails loudly instead of reading as empty."""
     payload = _parquet_bytes()
     truncated = payload[: len(payload) // 2]
 
@@ -159,50 +154,6 @@ def test_a_truncated_parquet_fails_loudly_instead_of_reading_as_empty() -> None:
         list(iter_file_pages(truncated, PARQUET_MIME))
     assert excinfo.value.code is TextExtractionCoverageCode.FAILED
     assert "max_object_bytes" in str(excinfo.value)
-
-
-def test_a_truncated_parquet_leaves_the_cursor_alone() -> None:
-    """The failure must not be recorded as progress through the file."""
-    source, store = _source("AUTOMATIC", 100)
-    asset = _asset()
-    store.bind(asset)
-
-    payload = _parquet_bytes()
-    with pytest.raises(TextExtractionCoverageError):
-        list(
-            source.iter_asset_pages(
-                payload[: len(payload) // 2], PARQUET_MIME, asset_id=asset.external_url
-            )
-        )
-
-    assert store.cursor_payload_for(asset) is None
-
-
-def test_a_parquet_whose_length_divides_evenly_still_completes_its_sweep() -> None:
-    """400 rows at 100 per run: the fourth run must end the pass, not wrap."""
-    payload = _parquet_bytes(rows=400)
-    stored: dict[str, Any] | None = None
-    covered: list[list[int]] = []
-
-    for _ in range(4):
-        source, store = _source("AUTOMATIC", 100)
-        asset = _asset()
-        store.bind(asset)
-        if stored:
-            store.record_prior([{"hash": asset.hash, "cursor": stored}])
-        covered.append(
-            _ids(list(source.iter_asset_pages(payload, PARQUET_MIME, asset_id=asset.external_url)))
-        )
-        stored = store.cursor_payload_for(asset)
-
-    assert covered == [
-        list(range(0, 100)),
-        list(range(100, 200)),
-        list(range(200, 300)),
-        list(range(300, 400)),
-    ]
-    assert stored is not None
-    assert (stored["offset"], stored["exhausted"], stored["rows_seen"]) == (0, True, 400)
 
 
 def test_row_count_is_free_for_parquet_and_unknown_for_csv() -> None:
@@ -255,59 +206,6 @@ def _asset(checksum: str = "sum-1") -> SimpleNamespace:
     )
 
 
-@pytest.mark.parametrize(
-    ("mime", "payload"),
-    [(PARQUET_MIME, _parquet_bytes()), (CSV_MIME, _csv_bytes())],
-    ids=["parquet", "csv"],
-)
-def test_three_automatic_runs_cover_disjoint_rows_then_wrap(mime: str, payload: bytes) -> None:
-    """The end-to-end promise: run N reads rows that run N-1 did not."""
-    per_run = 400
-    stored: dict[str, Any] | None = None
-    covered: list[list[int]] = []
-
-    for _ in range(3):
-        source, store = _source("AUTOMATIC", per_run)
-        asset = _asset()
-        store.bind(asset)
-        if stored:
-            store.record_prior([{"hash": asset.hash, "cursor": stored}])
-
-        pages = list(source.iter_asset_pages(payload, mime, asset_id=asset.external_url))
-        covered.append(_ids(pages))
-        stored = store.cursor_payload_for(asset)
-
-    assert covered[0] == list(range(0, 400))
-    assert covered[1] == list(range(400, 800))
-    assert covered[2] == list(range(800, 1000))
-    # The third run ran off the end: the pass is complete and the next one
-    # restarts at the top rather than reading nothing.
-    assert stored is not None
-    assert (stored["offset"], stored["exhausted"], stored["passes"]) == (0, True, 1)
-
-    source, store = _source("AUTOMATIC", per_run)
-    asset = _asset()
-    store.bind(asset)
-    store.record_prior([{"hash": asset.hash, "cursor": stored}])
-    fourth = _ids(list(source.iter_asset_pages(payload, mime, asset_id=asset.external_url)))
-    assert fourth == list(range(0, 400))
-
-
-def test_an_edited_file_restarts_its_sweep() -> None:
-    """A cursor is only valid for the bytes it was measured against."""
-    source, store = _source("AUTOMATIC", 100)
-    asset = _asset(checksum="sum-2")
-    store.bind(asset)
-    store.record_prior(
-        [{"hash": asset.hash, "cursor": {"v": 1, "offset": 600, "checksum": "sum-1"}}]
-    )
-
-    pages = list(
-        source.iter_asset_pages(_parquet_bytes(), PARQUET_MIME, asset_id=asset.external_url)
-    )
-    assert _ids(pages) == list(range(0, 100))
-
-
 def test_latest_reads_the_top_rows_of_the_real_file() -> None:
     source, store = _source("LATEST", 60)
     asset = _asset()
@@ -317,7 +215,6 @@ def test_latest_reads_the_top_rows_of_the_real_file() -> None:
         source.iter_asset_pages(_parquet_bytes(), PARQUET_MIME, asset_id=asset.external_url)
     )
     assert _ids(pages) == list(range(0, 60))
-    assert store.cursor_payload_for(asset) is None
 
 
 def test_random_reads_a_bounded_window_of_the_real_file() -> None:
@@ -342,7 +239,7 @@ def test_all_strategy_still_reads_every_row() -> None:
 
 def test_a_pdf_is_never_windowed() -> None:
     """Only payloads with a row axis are bounded; text keeps streaming whole."""
-    source, store = _source("AUTOMATIC", 2)
+    source, store = _source("LATEST", 2)
     asset = SimpleNamespace(
         hash="doc", checksum="c", name="notes.txt", external_url="file:///notes.txt"
     )
@@ -351,7 +248,6 @@ def test_a_pdf_is_never_windowed() -> None:
     payload = ("\n".join(f"line {i}" for i in range(50))).encode()
     pages = list(source.iter_asset_pages(payload, "text/plain", asset_id=asset.external_url))
     assert "line 49" in "".join(pages)
-    assert store.cursor_payload_for(asset) is None
 
 
 def test_a_source_without_a_store_reads_everything() -> None:

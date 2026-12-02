@@ -32,7 +32,6 @@ Name | Type
 `harnessMaxGlossaryEntries` | number
 `harnessMaxRecalledMemories` | number
 `harnessDreamIntervalDays` | number
-`autoScheduleEnabled` | boolean
 `hfTokenSet` | boolean
 `hfTokenInstanceSet` | boolean
 `createdAt` | Date
@@ -71,7 +70,6 @@ const example = {
   "harnessMaxGlossaryEntries": 20,
   "harnessMaxRecalledMemories": 30,
   "harnessDreamIntervalDays": 2,
-  "autoScheduleEnabled": true,
   "hfTokenSet": false,
   "hfTokenInstanceSet": false,
   "createdAt": null,

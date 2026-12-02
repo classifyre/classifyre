@@ -193,9 +193,6 @@ class JiraSource(BaseSource):
             return f"{query} ORDER BY updated DESC"
         return query
 
-    def asset_sampling_cursor_key(self) -> str:
-        return "issues"
-
     def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
         issue = self._issue_by_hash.get(str(asset.hash))
         if issue is None:

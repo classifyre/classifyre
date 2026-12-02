@@ -55,26 +55,8 @@ Scheduling has three parts:
 | **Timezone** | The timezone the cadence is interpreted in (defaults to UTC). |
 
 You can still run a scan **manually** at any time — the schedule simply adds
-automatic runs on top.
-
-### Scheduling + Automatic sampling = effortless coverage
-
-Recurring scans are most powerful paired with the **Automatic**
-[sampling strategy](/sources/sampling/):
-
-```mermaid
-graph LR
-    Sched["Scheduled run"] --> Slice["Reads the next fresh slice"]
-    Slice --> More["Next run: what's new first,<br/>then on from there"]
-    More --> Cover["Whole source covered over time"]
-    Cover --> Refresh["After that, only what's new"]
-    Refresh --> Sched
-```
-
-Each scheduled run reads a bounded slice — what is new since the last run first,
-then on from where it stopped — and over several runs covers the entire source.
-From then on a run reads only what has been added or changed. A little, often,
-automatically.
+recurring runs on top. Every new source starts with scheduling enabled on a
+randomized daily schedule so scans spread out evenly without colliding.
 
 ---
 

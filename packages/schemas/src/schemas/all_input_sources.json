@@ -4036,18 +4036,17 @@
     "SamplingStrategy": {
       "type": "string",
       "enum": [
-        "AUTOMATIC",
-        "RANDOM",
         "LATEST",
+        "RANDOM",
         "ALL"
       ],
-      "description": "Sampling strategy. AUTOMATIC (recommended default) reads a bounded slice on every run and remembers where it has been: whatever is new since the last run comes first, the rest of the slice continues backwards through older data, and once everything has been covered only new data is read. Changing the source's settings or one of its detectors starts the sweep over. A table or collection with no increasing key cannot tell new rows from old, so it is paged from the start and wraps around instead. RANDOM samples items randomly. LATEST prioritises the most recently modified/created items. ALL scans every item with no limit."
+      "description": "Sampling strategy. LATEST (recommended default) prioritises the most recently modified/created items. RANDOM samples items randomly. ALL scans every item with no limit."
     },
     "SamplingConfig": {
       "title": "SamplingConfig",
       "label": "Sampling",
       "type": "object",
-      "description": "Controls how content is extracted from each source. For tabular sources rows_per_page controls both sample size for AUTOMATIC/RANDOM/LATEST and pagination batch size for ALL.",
+      "description": "Controls how content is extracted from each source. For tabular sources rows_per_page controls both sample size for RANDOM/LATEST and pagination batch size for ALL.",
       "properties": {
         "strategy": {
           "$ref": "#/definitions/SamplingStrategy"
@@ -4071,14 +4070,14 @@
           "minimum": 10,
           "maximum": 10000,
           "default": 100,
-          "description": "For tables, the number of rows per sample (AUTOMATIC/RANDOM/LATEST) or per pagination batch (ALL); for AUTOMATIC this is the size of the incremental slice ingested each run. For documents and other text, the number of lines per page: detectors read one page at a time, so raise it (up to 10000) when a detector should judge a whole document at once. Controls memory usage during large scans."
+          "description": "For tables, the number of rows per sample (RANDOM/LATEST) or per pagination batch (ALL). For documents and other text, the number of lines per page: detectors read one page at a time, so raise it (up to 10000) when a detector should judge a whole document at once. Controls memory usage during large scans."
         }
       },
       "required": [
         "strategy"
       ],
       "default": {
-        "strategy": "AUTOMATIC",
+        "strategy": "LATEST",
         "fallback_to_random": true,
         "include_column_names": true,
         "rows_per_page": 100
@@ -10840,7 +10839,7 @@
         "include_last_commit": {
           "type": "boolean",
           "default": false,
-          "description": "Fetch each file's last-commit date while listing. Needed for accurate LATEST and AUTOMATIC ordering, but makes listing noticeably slower on large repositories. When off, every file inherits the repository's last-modified date."
+          "description": "Fetch each file's last-commit date while listing. Needed for accurate LATEST ordering, but makes listing noticeably slower on large repositories. When off, every file inherits the repository's last-modified date."
         },
         "include_empty_objects": {
           "type": "boolean",
@@ -11137,7 +11136,7 @@
         "include_last_commit": {
           "type": "boolean",
           "default": false,
-          "description": "Record each file's own last-commit date, which is what LATEST and AUTOMATIC sampling order by. Needs the branch's commit history, so it makes the initial transfer larger. When off, every file inherits the date of the scanned commit."
+          "description": "Record each file's own last-commit date, which is what LATEST sampling orders by. Needs the branch's commit history, so it makes the initial transfer larger. When off, every file inherits the date of the scanned commit."
         },
         "include_empty_objects": {
           "type": "boolean",

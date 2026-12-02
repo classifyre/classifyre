@@ -6,7 +6,6 @@ import pytest
 import requests
 
 from src.sources.meilisearch.source import MeilisearchSource
-from src.utils.sampling_cursor import encode_sampling_cursor
 
 _INDEX_LIST_PAGE1 = {
     "results": [
@@ -209,32 +208,6 @@ def test_meilisearch_latest_strategy_falls_back_when_sort_fails(
     assert bodies[0]["sort"] == ["not_sortable:desc"]
     assert "sort" not in bodies[1]
     assert len(docs) == 10
-
-
-def test_meilisearch_automatic_strategy_starts_at_offset_zero(
-    _patch_requests: dict[str, Any],
-) -> None:
-    src = MeilisearchSource(_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10}))
-    docs = src._sample_documents("products", 10)
-    body = _patch_requests["search_body"]
-    assert body["offset"] == 0
-    assert body["limit"] == 10
-    assert len(docs) == 10
-    assert src.current_sampling_cursor() == {"index:products": 10}
-
-
-def test_meilisearch_automatic_strategy_resumes_and_wraps_on_underfill(
-    _patch_requests: dict[str, Any], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    saved_cursor = encode_sampling_cursor({"index:products": 10})
-    monkeypatch.setenv("CLASSIFYRE_SAMPLING_CURSOR", saved_cursor)
-
-    src = MeilisearchSource(_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10}))
-    docs = src._sample_documents("products", 10)
-    body = _patch_requests["search_body"]
-    assert body["offset"] == 10
-    assert len(docs) == 2
-    assert src.current_sampling_cursor() == {"index:products": 0, "_lapped": ["index:products"]}
 
 
 async def test_meilisearch_all_strategy_batches_and_stops_on_underfill(

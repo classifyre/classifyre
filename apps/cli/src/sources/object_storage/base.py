@@ -13,7 +13,6 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from ...models.generated_input import SamplingStrategy
 from ...models.generated_single_asset_scan_results import (
     AssetType as OutputAssetType,
 )
@@ -202,9 +201,7 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         self._object_ref_by_hash: dict[str, ObjectRef] = {}
         # Objects opened by prepare_asset, for the page reader to take over.
         self._prepared: dict[str, tuple[Any, str]] = {}
-        # Object key per asset hash for the whole run. Unlike the ref map it is
-        # never evicted: the AUTOMATIC sweeping list is written at the end of
-        # the run, after every asset's cache has been released.
+        # Object key per asset hash for the run.
         self._object_key_by_hash: dict[str, str] = {}
         self._file_processing_deps_checked = False
         # Keyed by both asset_hash and external_url for O(1) lookup from either.
@@ -541,79 +538,11 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         self._object_key_by_hash[asset_hash] = ref.key
         return asset
 
-    AUTOMATIC_CURSOR_KEY = "objects"
-
-    #: Cursor key listing the objects whose rows are still being swept: a table
-    #: file an earlier run read one window of, with rows left beyond it.
-    SWEEPING_CURSOR_KEY = "objects:sweeping"
-
-    def asset_sampling_cursor_key(self) -> str:
-        return self.AUTOMATIC_CURSOR_KEY
-
     def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
         ref = self._object_ref_by_hash.get(str(asset.hash))
         if ref is not None:
-            # LATEST always orders by the file's own modification time (mtime);
-            # AUTOMATIC delegates to _automatic_rank so LocalFolderSource can
-            # prefer arrival time (ctime) with churn detection.
-            if self.sampling_strategy() == "LATEST":
-                return (time_rank(ref.last_modified), ref.key)
-            return (self._automatic_rank(ref), ref.key)
+            return (time_rank(ref.last_modified), ref.key)
         return super().asset_sampling_rank(asset)
-
-    def is_sweeping_asset(self, asset: SingleAssetScanResults) -> bool:
-        key = self._object_key_by_hash.get(str(asset.hash))
-        return bool(key and key in self._sweeping_object_keys())
-
-    def _sweeping_object_keys(self) -> set[str]:
-        raw = self._sampling_cursor.get(self.SWEEPING_CURSOR_KEY)
-        if not isinstance(raw, list):
-            return set()
-        cache_sig = (id(raw), len(raw))
-        cached = getattr(self, "_sweeping_keys_cache", None)
-        if cached is not None and cached[0] == cache_sig:
-            return cached[1]
-        keys = {str(key) for key in raw}
-        self._sweeping_keys_cache = (cache_sig, keys)
-        return keys
-
-    def current_sampling_cursor(self) -> dict[str, Any] | None:
-        self._record_sweeping_objects()
-        return super().current_sampling_cursor()
-
-    def _record_sweeping_objects(self) -> None:
-        """Carry the objects with rows left into the next run's cursor.
-
-        An object this run read keeps its place when its row cursor is not yet
-        exhausted and loses it when it is. One the run did not get to (it
-        failed, or the run stopped short) stays, so its sweep is not forgotten.
-        """
-        store = getattr(self, "_payload_windows", None)
-        if store is None or self.config.sampling.strategy != SamplingStrategy.AUTOMATIC:
-            return
-        sweeping = self._sweeping_object_keys()
-        for asset_hash, key in self._object_key_by_hash.items():
-            cursor = store.advanced_cursor(asset_hash) or store.advanced_cursor(
-                self._external_url(key)
-            )
-            if cursor is None:
-                continue
-            if cursor.exhausted:
-                sweeping.discard(key)
-            else:
-                sweeping.add(key)
-        if sweeping or self.SWEEPING_CURSOR_KEY in self._sampling_cursor:
-            self._record_cursor_key(self.SWEEPING_CURSOR_KEY, sorted(sweeping))
-        self.note_sweep_frontier(self.SWEEPING_CURSOR_KEY, done=not sweeping)
-
-    def _automatic_rank(self, ref: ObjectRef) -> int:
-        """What makes one object newer than another for AUTOMATIC.
-
-        An object store stamps ``last_modified`` itself, at upload, so it is
-        both "when this changed" and "when this arrived". A source whose
-        timestamps are carried over from somewhere else overrides this.
-        """
-        return time_rank(ref.last_modified)
 
     def _file_extension(self, key: str) -> str:
         return PurePosixPath(key).suffix.lower()

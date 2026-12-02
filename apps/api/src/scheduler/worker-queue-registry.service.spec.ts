@@ -219,7 +219,7 @@ describe('WorkerQueueRegistryService', () => {
         Promise.resolve({
           rows: [
             { queue: 'correlation.scan', feature: 'duplicates' },
-            { queue: 'auto-schedule.tick', feature: null },
+            { queue: 'cron-catchup', feature: null },
           ],
         }),
       );
@@ -227,9 +227,9 @@ describe('WorkerQueueRegistryService', () => {
       const holds = await service.listPauseHolds(namespaceId);
 
       expect(holds.get('correlation.scan')).toBe('duplicates');
-      expect(holds.get('auto-schedule.tick')).toBeNull();
+      expect(holds.get('cron-catchup')).toBeNull();
       expect(await service.listPaused(namespaceId)).toEqual(
-        new Set(['correlation.scan', 'auto-schedule.tick']),
+        new Set(['correlation.scan', 'cron-catchup']),
       );
     });
   });

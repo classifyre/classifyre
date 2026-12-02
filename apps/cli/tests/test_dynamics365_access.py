@@ -37,7 +37,7 @@ def _recipe(environment_url: str = ENV, **scope: Any) -> dict[str, Any]:
         "required": {"environment_url": environment_url},
         "masked": {"tenant_id": "tid", "client_id": "cid", "client_secret": SECRET},
         "optional": {"scope": {"include_views": False, "include_relationships": False, **scope}},
-        "sampling": {"strategy": "AUTOMATIC", "rows_per_page": 10},
+        "sampling": {"strategy": "LATEST", "rows_per_page": 10},
     }
 
 

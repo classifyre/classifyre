@@ -1,9 +1,4 @@
-const VALID_SAMPLING_STRATEGIES = new Set([
-  'AUTOMATIC',
-  'RANDOM',
-  'LATEST',
-  'ALL',
-]);
+const VALID_SAMPLING_STRATEGIES = new Set(['RANDOM', 'LATEST', 'ALL']);
 
 type JsonRecord = Record<string, unknown>;
 
@@ -33,6 +28,9 @@ function normalizeSamplingStrategy(value: unknown): string | undefined {
     return undefined;
   }
   const normalized = value.trim().toUpperCase();
+  if (normalized === 'AUTOMATIC') {
+    return 'LATEST';
+  }
   return VALID_SAMPLING_STRATEGIES.has(normalized) ? normalized : undefined;
 }
 
@@ -165,15 +163,9 @@ function normalizeSampling(config: JsonRecord, sourceType: string) {
     ...(asObject(config.sampling) ?? {}),
   };
 
-  // A notebook connector yields whatever its extract() yields: a notebook that
-  // produces its whole universe every run (the common case) is silently cut to
-  // a 100-asset window per run under AUTOMATIC, so the namespace holds a
-  // partial universe for several AUTO cycles -- and a downstream notebook that
-  // reads it via ctx.query_assets() fails its completeness guard in the
-  // meantime (GENESIS Kreisprofile/Länderwirtschaft field report). ALL is the
-  // sound default here; a notebook that pages at its origin opts into
-  // AUTOMATIC explicitly by reading ctx.strategy/ctx.offset.
-  const defaultStrategy = sourceType === 'CUSTOM' ? 'ALL' : 'AUTOMATIC';
+  // A notebook connector yields whatever its extract() yields, so ALL is the
+  // sound default for CUSTOM sources; every built-in source defaults to LATEST.
+  const defaultStrategy = sourceType === 'CUSTOM' ? 'ALL' : 'LATEST';
   const strategy =
     normalizeSamplingStrategy(sampling.strategy) ??
     normalizeSamplingStrategy(optionalSampling?.strategy) ??

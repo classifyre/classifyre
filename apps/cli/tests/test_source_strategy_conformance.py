@@ -1,24 +1,11 @@
 """Registry-driven conformance test for sampling-strategy support.
 
 Invariant: every concrete source registered in ``src.sources`` must handle all
-four sampling strategies (``AUTOMATIC``, ``RANDOM``, ``LATEST``, ``ALL``),
+three sampling strategies (``RANDOM``, ``LATEST``, ``ALL``),
 either by branching on ``SamplingStrategy`` itself or by inheriting a shared
 base (``BaseTabularSource``, ``BaseSearchEngineSource``, the object-storage
-base, ...) that already does so on its behalf. ``AUTOMATIC`` additionally
-requires the source (or an ancestor) to participate in the cursor protocol
-defined on ``BaseSource`` (``automatic_window`` and its ranged / ordered /
-frontier variants, ``automatic_offset``, ``record_automatic_offset``,
-``_record_cursor_key``, ``set_next_sampling_cursor``, ``_automatic_fetch``, or
-reading ``self._sampling_cursor``) so that AUTOMATIC runs are incremental rather than
-silently re-scanning (or ignoring) the same data every time.
-
-Today this is enforced by convention only: a new source can implement
-``test_connection``/``extract_raw`` and never look at ``recipe["optional"]
-["sampling"]`` at all, and nothing would catch it. This test fails loudly
-when that happens — implement the strategy branching yourself, or inherit a
-base class that already does, or (if the gap is real and tracked) add the
-source to ``KNOWN_STRATEGY_BRANCHING_GAPS`` / ``KNOWN_AUTOMATIC_CURSOR_GAPS``
-below with a reason and a tracking note.
+base, ...) that already does so on its behalf, or by declaring
+``ASSET_SAMPLING_MODE = 'platform'``.
 
 Purely static: sources are imported (via the normal registry discovery path,
 the same one ``get_source`` uses) so we can walk each class's MRO, but no
@@ -45,15 +32,7 @@ from src.sources import BaseSource, _discover_sources, _registry
 # and CI summaries. Remove the entry once the source is fixed; if it stops
 # failing on its own, this test will flag it as an "unexpectedly passing"
 # xfail so the stale entry gets noticed and removed.
-# Keyed per invariant (not per source) since a source can fail one invariant
-# while satisfying the other — e.g. a source can have a real AUTOMATIC cursor
-# but still fail to distinguish RANDOM from LATEST.
 KNOWN_STRATEGY_BRANCHING_GAPS: dict[str, str] = {}
-
-KNOWN_AUTOMATIC_CURSOR_GAPS: dict[str, str] = {
-    # Populate only if the corresponding invariant test still fails for a
-    # source after a real run — see test_source_implements_automatic_cursor.
-}
 
 
 # ---------------------------------------------------------------------------
@@ -106,25 +85,13 @@ def _combined_source_text(cls: type[BaseSource]) -> str:
 # ---------------------------------------------------------------------------
 
 # Shared entry points that already implement full strategy branching
-# (AUTOMATIC/RANDOM/LATEST/ALL) internally: crediting a call/definition site
+# (RANDOM/LATEST/ALL) internally: crediting a call/definition site
 # is enough, the callee's own conformance is exercised by whichever source
 # actually defines it (tabular_base.py, search_engine_base.py, ...).
-_STRATEGY_ENTRY_POINT_RE = re.compile(
-    r"\b(_build_sampling_query|_automatic_fetch|automatic_window)\b"
-)
+_STRATEGY_ENTRY_POINT_RE = re.compile(r"\b(_build_sampling_query)\b")
 
 # Direct SamplingStrategy member references, e.g. `SamplingStrategy.RANDOM`.
 _SAMPLING_STRATEGY_MEMBER_RE = re.compile(r"SamplingStrategy\.(\w+)")
-
-# Cursor primitives from BaseSource that participate in the AUTOMATIC
-# incremental-cursor protocol (see base.py "AUTOMATIC sampling cursor").
-_CURSOR_PRIMITIVE_RE = re.compile(
-    r"\b(automatic_window|automatic_ranged_window|automatic_ordered_window|"
-    r"automatic_frontier|automatic_range_frontier|record_automatic_frontier|"
-    r"automatic_offset|record_automatic_offset|_record_cursor_key|"
-    r"set_next_sampling_cursor|_automatic_fetch)\b"
-    r"|self\._sampling_cursor\b"
-)
 
 
 def _has_strategy_branching(text: str) -> bool:
@@ -133,8 +100,7 @@ def _has_strategy_branching(text: str) -> bool:
         return True
     members = set(_SAMPLING_STRATEGY_MEMBER_RE.findall(text))
     # Require ALL plus at least one of RANDOM/LATEST: a source that only ever
-    # checks `== SamplingStrategy.ALL` (or only AUTOMATIC) hasn't actually
-    # branched on the strategy, it has ignored it.
+    # checks `== SamplingStrategy.ALL` hasn't actually branched on the strategy.
     if "ALL" in members and bool(members & {"RANDOM", "LATEST"}):
         return True
     # Some sources handle ALL implicitly as the "no extra filtering" fallthrough
@@ -143,11 +109,6 @@ def _has_strategy_branching(text: str) -> bool:
     # offset when neither RANDOM nor LATEST applies). Explicit RANDOM *and*
     # LATEST handling is still strong evidence of real per-strategy branching.
     return {"RANDOM", "LATEST"}.issubset(members)
-
-
-def _has_automatic_cursor(text: str) -> bool:
-    """True if *text* participates in the AUTOMATIC incremental-cursor protocol."""
-    return bool(_CURSOR_PRIMITIVE_RE.search(text))
 
 
 # ---------------------------------------------------------------------------
@@ -206,28 +167,9 @@ def test_source_implements_strategy_branching(entry: _SourceEntry) -> None:
         "to branch on sampling strategy (no SamplingStrategy.ALL + RANDOM/LATEST reference, "
         "no shared strategy entry-point call) in itself or its ancestors: "
         f"{[str(p) for p in _ancestor_source_files(entry.source_class)]}. "
-        "Implement strategy branching for AUTOMATIC/RANDOM/LATEST/ALL, set "
+        "Implement strategy branching for RANDOM/LATEST/ALL, set "
         "ASSET_SAMPLING_MODE = 'platform' to use centralized Phase 1.5 sampling, "
         "or inherit a base (BaseTabularSource, BaseSearchEngineSource, object_storage.base, ...) that does."
-    )
-
-
-@pytest.mark.parametrize("entry", _params(KNOWN_AUTOMATIC_CURSOR_GAPS))
-def test_source_implements_automatic_cursor(entry: _SourceEntry) -> None:
-    """Every concrete source must participate in the AUTOMATIC cursor protocol
-    (itself, via a base, or via centralized Phase 1.5 ``ASSET_SAMPLING_MODE = 'platform'``).
-    """
-    if getattr(entry.source_class, "ASSET_SAMPLING_MODE", None) == "platform":
-        return
-    text = _combined_source_text(entry.source_class)
-    assert _has_automatic_cursor(text), (
-        f"Source '{entry.source_type}' ({entry.source_class.__qualname__}) does not appear to "
-        "use any AUTOMATIC cursor primitive (automatic_window/automatic_offset/"
-        "record_automatic_offset/_record_cursor_key/set_next_sampling_cursor/_automatic_fetch, "
-        "or self._sampling_cursor) in itself or its ancestors: "
-        f"{[str(p) for p in _ancestor_source_files(entry.source_class)]}. "
-        "AUTOMATIC sampling needs a real incremental cursor — see base.py's "
-        "'AUTOMATIC sampling cursor' section for the available primitives."
     )
 
 

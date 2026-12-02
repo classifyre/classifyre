@@ -180,7 +180,7 @@ def _hf_source(
             "required": {"repo_id": "acme/corpus", "repo_type": "dataset"},
             "masked": {"token": "hf_test-token"},
             "optional": {"connection": {"max_object_bytes": max_object_bytes}},
-            "sampling": {"strategy": "AUTOMATIC", "rows_per_page": rows_per_page},
+            "sampling": {"strategy": "LATEST", "rows_per_page": rows_per_page},
         }
     )
     source._cached_revision = "0" * 40
@@ -238,36 +238,24 @@ def test_an_oversized_non_parquet_object_is_not_range_read() -> None:
 
 
 @pytest.mark.asyncio
-async def test_successive_runs_read_successive_windows_over_the_wire() -> None:
-    """The end-to-end promise, with nothing downloaded whole in between."""
-    stored: dict[str, Any] | None = None
-    covered: list[list[int]] = []
-    served: list[int] = []
+async def test_windowed_read_fetches_only_needed_range_over_the_wire() -> None:
+    """The end-to-end promise, without downloading the whole payload."""
+    session = _RangeSession(PAYLOAD)
+    source, _ref, url = _hf_source(
+        session, size=len(PAYLOAD), max_object_bytes=1024 * 1024, rows_per_page=50
+    )
+    store = PayloadWindowStore.from_recipe(
+        {"sampling": {"strategy": "LATEST", "rows_per_page": 50}}
+    )
+    source.attach_payload_windows(store)
+    asset = _asset(url, source)
+    store.bind(asset)
 
-    for _ in range(3):
-        session = _RangeSession(PAYLOAD)
-        source, _ref, url = _hf_source(
-            session, size=len(PAYLOAD), max_object_bytes=1024 * 1024, rows_per_page=50
-        )
-        store = PayloadWindowStore.from_recipe(
-            {"sampling": {"strategy": "AUTOMATIC", "rows_per_page": 50}}
-        )
-        source.attach_payload_windows(store)
-        asset = _asset(url, source)
-        store.bind(asset)
-        if stored:
-            store.record_prior([{"hash": asset.hash, "cursor": stored}])
+    pages = [page async for _raw, page in source.fetch_content_pages(url)]
+    ids = [int(p.split("id: ")[1].split("\n")[0]) for p in pages]
 
-        pages = [page async for _raw, page in source.fetch_content_pages(url)]
-        covered.append([int(p.split("id: ")[1].split("\n")[0]) for p in pages])
-        stored = store.cursor_payload_for(asset)
-        served.append(session.bytes_served)
-
-    assert covered[0] == list(range(0, 50))
-    assert covered[1] == list(range(50, 100))
-    assert covered[2] == list(range(100, 150))
-    assert stored is not None and stored["exhausted"] is False
-    assert max(served) < len(PAYLOAD) // 4
+    assert ids == list(range(0, 50))
+    assert session.bytes_served < len(PAYLOAD) // 4
 
 
 # ── embedded child assets ────────────────────────────────────────────────
@@ -324,7 +312,7 @@ async def test_embedded_children_of_an_oversized_parquet_are_extracted_by_range(
         session, size=len(IMAGE_PAYLOAD), max_object_bytes=1024 * 1024, rows_per_page=10
     )
     source.attach_payload_windows(
-        PayloadWindowStore.from_recipe({"sampling": {"strategy": "AUTOMATIC", "rows_per_page": 10}})
+        PayloadWindowStore.from_recipe({"sampling": {"strategy": "LATEST", "rows_per_page": 10}})
     )
 
     def _refuse(_ref: Any) -> tuple[bytes, str]:

@@ -18,7 +18,6 @@ Name | Type
 `autopilotDetectorEnabled` | boolean
 `autopilotEscalationEnabled` | boolean
 `autopilotMcpEnabled` | boolean
-`autoScheduleEnabled` | boolean
 `hfToken` | string
 `harnessRunBudgetMinutes` | number
 `harnessRunStaleAfterMinutes` | number
@@ -53,7 +52,6 @@ const example = {
   "autopilotDetectorEnabled": true,
   "autopilotEscalationEnabled": true,
   "autopilotMcpEnabled": true,
-  "autoScheduleEnabled": true,
   "hfToken": null,
   "harnessRunBudgetMinutes": 20,
   "harnessRunStaleAfterMinutes": 60,

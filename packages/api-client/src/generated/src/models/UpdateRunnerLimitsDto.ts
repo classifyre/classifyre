@@ -31,12 +31,6 @@ export interface UpdateRunnerLimitsDto {
      * @memberof UpdateRunnerLimitsDto
      */
     maxConcurrentRunners?: number | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof UpdateRunnerLimitsDto
-     */
-    autoScheduleMaxConcurrent?: number | null;
 }
 
 /**
@@ -58,7 +52,6 @@ export function UpdateRunnerLimitsDtoFromJSONTyped(json: any, ignoreDiscriminato
         
         'maxRunnersPerSource': json['maxRunnersPerSource'] == null ? undefined : json['maxRunnersPerSource'],
         'maxConcurrentRunners': json['maxConcurrentRunners'] == null ? undefined : json['maxConcurrentRunners'],
-        'autoScheduleMaxConcurrent': json['autoScheduleMaxConcurrent'] == null ? undefined : json['autoScheduleMaxConcurrent'],
     };
 }
 
@@ -75,7 +68,6 @@ export function UpdateRunnerLimitsDtoToJSONTyped(value?: UpdateRunnerLimitsDto |
         
         'maxRunnersPerSource': value['maxRunnersPerSource'],
         'maxConcurrentRunners': value['maxConcurrentRunners'],
-        'autoScheduleMaxConcurrent': value['autoScheduleMaxConcurrent'],
     };
 }
 

@@ -568,7 +568,6 @@ All URIs are relative to *http://localhost*
 *SourcesApi* | [**sourcesControllerListSources**](docs/SourcesApi.md#sourcescontrollerlistsources) | **GET** /sources | List all data sources
 *SourcesApi* | [**sourcesControllerPurgeAssets**](docs/SourcesApi.md#sourcescontrollerpurgeassets) | **DELETE** /sources/{id}/assets | Retire a source\&#39;s assets — all of them, or a named subset
 *SourcesApi* | [**sourcesControllerPurgeFindings**](docs/SourcesApi.md#sourcescontrollerpurgefindings) | **DELETE** /sources/{id}/findings | Purge all findings of a data source
-*SourcesApi* | [**sourcesControllerResumeSchedule**](docs/SourcesApi.md#sourcescontrollerresumeschedule) | **POST** /sources/{id}/schedule/resume | Resume automatic scanning
 *SourcesApi* | [**sourcesControllerStartConnectionTest**](docs/SourcesApi.md#sourcescontrollerstartconnectiontest) | **POST** /sources/{id}/test/async | Start a source connection test without waiting for it
 *SourcesApi* | [**sourcesControllerStartRun**](docs/SourcesApi.md#sourcescontrollerstartrun) | **POST** /sources/{id}/runs | Start a new ingestion run
 *SourcesApi* | [**sourcesControllerTestConnection**](docs/SourcesApi.md#sourcescontrollertestconnection) | **POST** /sources/{id}/test | Test source connection
@@ -997,7 +996,6 @@ All URIs are relative to *http://localhost*
 - [PatternExclusionCandidatesResponseDto](docs/PatternExclusionCandidatesResponseDto.md)
 - [PatternLabelExclusionCandidateDto](docs/PatternLabelExclusionCandidateDto.md)
 - [PatternPreviewResponseDto](docs/PatternPreviewResponseDto.md)
-- [PayloadCursorEntryDto](docs/PayloadCursorEntryDto.md)
 - [PivotGraphDto](docs/PivotGraphDto.md)
 - [PlatformMeDto](docs/PlatformMeDto.md)
 - [PlatformTenantDto](docs/PlatformTenantDto.md)

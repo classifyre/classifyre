@@ -1339,37 +1339,15 @@ export class EmbeddingService {
     after: readonly MediaModality[],
   ): Promise<void> {
     const removed = before.filter((modality) => !after.includes(modality));
-    const added = after.filter((modality) => !before.includes(modality));
     try {
       if (removed.length) await this.dropMedia(removed);
-      if (added.length) await this.revisitScannedSources();
     } catch (error) {
       this.logger.warn(
-        `Could not apply the change in embedded media (removed: ${removed.join(', ') || 'none'}; added: ${added.join(', ') || 'none'}): ${
+        `Could not apply the change in embedded media (removed: ${removed.join(', ') || 'none'}): ${
           error instanceof Error ? error.message : String(error)
         }`,
       );
     }
-  }
-
-  /**
-   * Make the next scans walk every source again from the start.
-   *
-   * A source on the AUTOMATIC sweep keeps its place between runs, and one
-   * that has covered everything discovers nothing more — so pictures it
-   * passed before the workspace could embed them would wait until their files
-   * changed. Dropping the place is all it takes: the scan cache still skips
-   * every unchanged asset without running a detector, and only reads again
-   * the ones that owe media. Notebook sources keep their own state in the
-   * cursor, which is not ours to drop.
-   */
-  private async revisitScannedSources(): Promise<number> {
-    return this.prisma.$executeRaw`
-      UPDATE sources
-      SET sampling_cursor = NULL
-      WHERE sampling_cursor IS NOT NULL
-        AND type::text <> 'CUSTOM'
-    `;
   }
 
   /**

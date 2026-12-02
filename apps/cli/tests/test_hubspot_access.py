@@ -27,7 +27,7 @@ def _recipe(masked: dict[str, str] | None = None, **scope: Any) -> dict[str, Any
         "required": {},
         "masked": masked or {"service_key": SERVICE_KEY},
         "optional": {"scope": {"include_custom_objects": False, **scope}},
-        "sampling": {"strategy": "AUTOMATIC", "rows_per_page": 10},
+        "sampling": {"strategy": "LATEST", "rows_per_page": 10},
     }
 
 
@@ -251,7 +251,9 @@ def test_refused_records_are_explained_without_the_long_address() -> None:
         _content(source, asset)
 
     message = str(refused.value)
-    assert message.startswith("HubSpot refused to read the records of contacts (HTTP 403, MISSING_SCOPES")
+    assert message.startswith(
+        "HubSpot refused to read the records of contacts (HTTP 403, MISSING_SCOPES"
+    )
     assert "run the scan again" in message
     assert "properties=" not in message
 

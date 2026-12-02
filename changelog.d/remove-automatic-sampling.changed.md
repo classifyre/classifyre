@@ -1,0 +1,1 @@
+The Automatic sampling strategy has been removed to keep source configuration predictable. Existing sources using Automatic sampling are automatically migrated to Latest, and Latest is now the default sampling strategy for new sources (Random and All remain available).

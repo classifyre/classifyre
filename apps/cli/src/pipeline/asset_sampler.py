@@ -11,10 +11,9 @@ catalog right away. This module then partitions those discovered assets into:
 
 Centralizing asset-level sampling here removes duplicated ``_apply_sampling`` /
 ``_sample_*`` / reservoir logic from every enumerable connector while preserving
-each source's ordering semantics (via ``asset_sampling_rank``), per-group cursors
-(via ``asset_sampling_group``), exempt container/table assets (via
-``asset_is_sampling_exempt``), and multi-run tabular row sweeps (via
-``PayloadWindowStore`` / ``is_sweeping_asset``).
+each source's ordering semantics (via ``asset_sampling_rank``), per-group
+sampling (via ``asset_sampling_group``), and exempt container/table assets (via
+``asset_is_sampling_exempt``).
 """
 
 from __future__ import annotations
@@ -26,7 +25,6 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from ..models.generated_single_asset_scan_results import SingleAssetScanResults
     from ..sources.base import BaseSource
-    from .payload_window import PayloadWindowStore
 
 
 @dataclass(frozen=True)
@@ -72,24 +70,9 @@ def _select_latest(
     return ordered[:limit]
 
 
-def _is_sweeping(
-    asset: SingleAssetScanResults,
-    source: BaseSource,
-    payload_windows: PayloadWindowStore | None,
-) -> bool:
-    if source.is_sweeping_asset(asset):
-        return True
-    if payload_windows is not None and payload_windows.persists_cursor:
-        prior = payload_windows.prior_for(asset)
-        if prior is not None and not prior.exhausted:
-            return True
-    return False
-
-
 def select_assets_for_processing(
     source: BaseSource,
     assets: list[SingleAssetScanResults],
-    payload_windows: PayloadWindowStore | None = None,
     *,
     rng: random.Random | None = None,
 ) -> SamplingSelection:
@@ -107,7 +90,7 @@ def select_assets_for_processing(
         return SamplingSelection(selected=list(assets), skipped=[])
 
     limit = max(1, source.sampling_window_size())
-    default_key = source.asset_sampling_cursor_key()
+    default_key = "assets"
 
     selected_hashes: set[str] = set()
     selected: list[SingleAssetScanResults] = []
@@ -124,7 +107,7 @@ def select_assets_for_processing(
 
     picker = rng if rng is not None else random
 
-    for group_key, group_items in groups.items():
+    for group_items in groups.values():
         if not group_items:
             continue
 
@@ -136,21 +119,6 @@ def select_assets_for_processing(
             )
         elif strategy == "LATEST":
             chosen = _select_latest(group_items, source=source, limit=limit, rng=rng)
-        elif strategy == "AUTOMATIC":
-            source.prepare_automatic_sampling(group_items)
-            chosen = list(
-                source.automatic_window(
-                    group_items,
-                    key=group_key,
-                    order=source.asset_sampling_rank,
-                )
-            )
-            chosen_hashes = {str(asset.hash) for asset in chosen}
-            for asset in group_items:
-                asset_hash = str(asset.hash)
-                if asset_hash not in chosen_hashes and _is_sweeping(asset, source, payload_windows):
-                    chosen.append(asset)
-                    chosen_hashes.add(asset_hash)
         else:
             raise ValueError(f"Unsupported sampling strategy: {strategy!r}")
 

@@ -374,27 +374,6 @@ export class AssetService {
     };
   }
 
-  /**
-   * Extract the payload cursor the CLI wants persisted for this asset.
-   *
-   * Returns undefined when the payload carries none — which covers the Phase 1
-   * discovery stub, every non-AUTOMATIC strategy, and any asset with no row axis
-   * — so the stored position survives instead of being reset to the top of the
-   * file by a run that never windowed it.
-   *
-   * Stored verbatim. The cursor is the CLI's format, and the API deliberately
-   * does not interpret the offset: only the CLI knows whether it still applies.
-   */
-  private normalizePayloadCursor(
-    asset: Record<string, any>,
-  ): { payloadCursor: Prisma.InputJsonValue } | undefined {
-    const cursor = asset?.payload_cursor;
-    if (cursor == null || typeof cursor !== 'object' || Array.isArray(cursor)) {
-      return undefined;
-    }
-    return { payloadCursor: cursor as Prisma.InputJsonValue };
-  }
-
   /** Read-side: coerce a JSONB column into a plain object for response DTOs. */
   private metadataRecord(value: unknown): Record<string, unknown> | undefined {
     if (value != null && typeof value === 'object' && !Array.isArray(value)) {
@@ -544,35 +523,6 @@ export class AssetService {
       lost: relationshipsLost ?? 0,
       errors,
     };
-  }
-
-  /**
-   * Record the AUTOMATIC sampling cursor this run finished at.
-   *
-   * The source row carries only the newest value and is overwritten in place,
-   * so comparing consecutive runs — the one thing that says whether a sweep
-   * advanced — needs a per-run copy. Opaque and source-defined; stored for
-   * equality comparison, never interpreted.
-   *
-   * `sweepComplete` is the one thing a connector can say about a cursor that
-   * wraps: every unit of it has been covered once, so further movement is the
-   * same ground read again.
-   */
-  async recordRunSamplingCursor(
-    runnerId: string,
-    samplingCursor: Record<string, unknown> | null,
-    sweepComplete?: boolean,
-  ): Promise<void> {
-    await this.prisma.runner.update({
-      where: { id: runnerId },
-      data: {
-        samplingCursor:
-          samplingCursor === null
-            ? Prisma.DbNull
-            : (samplingCursor as Prisma.InputJsonValue),
-        ...(typeof sweepComplete === 'boolean' ? { sweepComplete } : {}),
-      },
-    });
   }
 
   /**
@@ -3217,14 +3167,6 @@ export class AssetService {
           scanCache: Prisma.InputJsonValue;
           contentHash: string | null;
         }[] = [];
-        // And for the payload cursor, which is the common case rather than the
-        // exception: an asset whose file has not changed is precisely the one
-        // whose sweep is being advanced a window at a time, so it lands here as
-        // UNCHANGED with a new position to record.
-        const unchangedPayloadCursorUpdates: {
-          id: string;
-          payloadCursor: Prisma.InputJsonValue;
-        }[] = [];
 
         for (const asset of batch) {
           const { hash, checksum, name, external_url, links, asset_type } =
@@ -3255,9 +3197,6 @@ export class AssetService {
 
           const scanCache = this.normalizeScanCache(asset, scopeFingerprint);
           const scanCachePayload = scanCache ?? {};
-
-          const payloadCursor = this.normalizePayloadCursor(asset);
-          const payloadCursorPayload = payloadCursor ?? {};
 
           // The platform's own name for this object, when the connector could
           // work one out. This is what lets another source's lineage edge point
@@ -3301,7 +3240,6 @@ export class AssetService {
               ...assetData,
               ...metadataPayload,
               ...scanCachePayload,
-              ...payloadCursorPayload,
               status: AssetStatus.NEW,
             });
           } else if (existingAsset.checksum !== String(checksum)) {
@@ -3313,7 +3251,6 @@ export class AssetService {
                 ...assetData,
                 ...metadataPayload,
                 ...scanCachePayload,
-                ...payloadCursorPayload,
                 status: AssetStatus.UPDATED,
               },
             });
@@ -3347,12 +3284,6 @@ export class AssetService {
               unchangedScanCacheUpdates.push({
                 id: existingAsset.id,
                 ...scanCache,
-              });
-            }
-            if (payloadCursor !== undefined) {
-              unchangedPayloadCursorUpdates.push({
-                id: existingAsset.id,
-                ...payloadCursor,
               });
             }
             existingAssetsMap.set(assetHash, {
@@ -3423,12 +3354,6 @@ export class AssetService {
             where: { id },
             data: { scanCache, contentHash },
           });
-        }
-
-        // Same for the payload cursor on UNCHANGED assets — the position an
-        // AUTOMATIC sweep reached this run.
-        for (const { id, payloadCursor } of unchangedPayloadCursorUpdates) {
-          await tx.asset.update({ where: { id }, data: { payloadCursor } });
         }
 
         // Denormalize metadata/outcomes onto runner_assets for Phase 2 passes.

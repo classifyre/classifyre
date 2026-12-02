@@ -176,12 +176,6 @@ export interface InstanceSettingsResponseDto {
      */
     harnessDreamIntervalDays: number;
     /**
-     * Master switch for adaptive ("automatic") source scheduling. When false, no AUTO source is started; each source keeps its phase, so turning this back on resumes exactly where it left off.
-     * @type {boolean}
-     * @memberof InstanceSettingsResponseDto
-     */
-    autoScheduleEnabled: boolean;
-    /**
      * Read-only. Whether a user-configured Hugging Face token is stored (encrypted at rest).
      * @type {boolean}
      * @memberof InstanceSettingsResponseDto
@@ -259,7 +253,6 @@ export function instanceOfInstanceSettingsResponseDto(value: object): value is I
     if (!('harnessMaxGlossaryEntries' in value) || value['harnessMaxGlossaryEntries'] === undefined) return false;
     if (!('harnessMaxRecalledMemories' in value) || value['harnessMaxRecalledMemories'] === undefined) return false;
     if (!('harnessDreamIntervalDays' in value) || value['harnessDreamIntervalDays'] === undefined) return false;
-    if (!('autoScheduleEnabled' in value) || value['autoScheduleEnabled'] === undefined) return false;
     if (!('hfTokenSet' in value) || value['hfTokenSet'] === undefined) return false;
     if (!('hfTokenInstanceSet' in value) || value['hfTokenInstanceSet'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
@@ -303,7 +296,6 @@ export function InstanceSettingsResponseDtoFromJSONTyped(json: any, ignoreDiscri
         'harnessMaxGlossaryEntries': json['harnessMaxGlossaryEntries'],
         'harnessMaxRecalledMemories': json['harnessMaxRecalledMemories'],
         'harnessDreamIntervalDays': json['harnessDreamIntervalDays'],
-        'autoScheduleEnabled': json['autoScheduleEnabled'],
         'hfTokenSet': json['hfTokenSet'],
         'hfTokenInstanceSet': json['hfTokenInstanceSet'],
         'createdAt': (new Date(json['createdAt'])),
@@ -348,7 +340,6 @@ export function InstanceSettingsResponseDtoToJSONTyped(value?: InstanceSettingsR
         'harnessMaxGlossaryEntries': value['harnessMaxGlossaryEntries'],
         'harnessMaxRecalledMemories': value['harnessMaxRecalledMemories'],
         'harnessDreamIntervalDays': value['harnessDreamIntervalDays'],
-        'autoScheduleEnabled': value['autoScheduleEnabled'],
         'hfTokenSet': value['hfTokenSet'],
         'hfTokenInstanceSet': value['hfTokenInstanceSet'],
         'createdAt': value['createdAt'].toISOString(),

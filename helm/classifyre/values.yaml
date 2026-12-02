@@ -248,7 +248,7 @@ api:
     # to sleep (cold mode): its pg-boss instance stops polling, its cron
     # ticks stop contending for global worker slots, and its DB pools are
     # released. Scans define activity — workers wake automatically on the
-    # next scan or schedule change. Namespaces with CRON/AUTO schedules of
+    # next scan or schedule change. Namespaces with scheduled sources of
     # their own never sleep. Code default when unset: 7. Accepts fractions
     # for testing. Set to "0" to disable cold mode.
     NAMESPACE_IDLE_AFTER_DAYS: "7"

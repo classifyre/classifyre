@@ -281,7 +281,6 @@ def test_kafka_start_offsets_respect_sampling_strategy(
 ) -> None:
     src = KafkaSource(_recipe())
     assert src._start_offset(SamplingStrategy.LATEST, 0, 100, 10) == 90
-    assert src._start_offset(SamplingStrategy.AUTOMATIC, 5, 100, 10) == 5
     assert src._start_offset(SamplingStrategy.ALL, 5, 100, 10) == 5
     random_offset = src._start_offset(SamplingStrategy.RANDOM, 0, 100, 10)
     assert 0 <= random_offset <= 90
@@ -293,157 +292,6 @@ def test_kafka_latest_strategy_assigns_tail_offsets(_patch_kafka: _FakeKafkaModu
     src._consume("payments", 10)
     assert len(module.last_assigned) == 1
     assert module.last_assigned[0].offset == 90
-
-
-# ── AUTOMATIC sampling ───────────────────────────────────────────────────
-
-
-def _automatic_run(
-    module: _FakeKafkaModule,
-    monkeypatch: pytest.MonkeyPatch,
-    cursor: dict[str, Any] | None,
-    *,
-    budget: int = 5,
-) -> tuple[list[int], dict[str, Any] | None]:
-    """One AUTOMATIC consume of ``payments``: the offsets read and the cursor left."""
-    if cursor is None:
-        monkeypatch.delenv(CURSOR_ENV, raising=False)
-    else:
-        monkeypatch.setenv(CURSOR_ENV, _encode_cursor(cursor))
-    module.last_assigned = []
-    src = KafkaSource(_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10}))
-    out = src._consume("payments", budget)
-    next_cursor = src.current_sampling_cursor()
-    return [m["offset"] for m in out], next_cursor if next_cursor is not None else cursor
-
-
-def _log(module: _FakeKafkaModule, low: int, high: int) -> None:
-    module.watermarks[("payments", 0)] = (low, high)
-    module.messages = _messages(high - low, start=low)
-
-
-def test_kafka_automatic_first_run_reads_the_newest_messages(
-    _patch_kafka: _FakeKafkaModule, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    module = _patch_kafka
-    _log(module, 0, 100)
-
-    offsets, cursor = _automatic_run(module, monkeypatch, None)
-
-    assert module.last_assigned[0].offset == 95
-    assert offsets == [95, 96, 97, 98, 99]
-    assert cursor == {"payments:0": {"v": 2, "head": 100, "tail": 95}}
-
-
-def test_kafka_automatic_reads_what_was_produced_since_before_older_messages(
-    _patch_kafka: _FakeKafkaModule, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    module = _patch_kafka
-    _log(module, 0, 100)
-    _, cursor = _automatic_run(module, monkeypatch, None)
-
-    _log(module, 0, 103)  # three produced since
-    offsets, cursor = _automatic_run(module, monkeypatch, cursor)
-    assert offsets == [100, 101, 102]
-    assert cursor == {"payments:0": {"v": 2, "head": 103, "tail": 95}}
-
-    # Nothing new this time: the next slice of older messages.
-    offsets, cursor = _automatic_run(module, monkeypatch, cursor)
-    assert module.last_assigned[0].offset == 90
-    assert offsets == [90, 91, 92, 93, 94]
-    assert cursor == {"payments:0": {"v": 2, "head": 103, "tail": 90}}
-
-
-def test_kafka_automatic_catches_up_on_a_backlog_over_several_runs(
-    _patch_kafka: _FakeKafkaModule, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    module = _patch_kafka
-    _log(module, 0, 100)
-    _, cursor = _automatic_run(module, monkeypatch, None)
-
-    _log(module, 0, 112)  # twelve new, five per run
-    read: list[int] = []
-    for _ in range(3):
-        offsets, cursor = _automatic_run(module, monkeypatch, cursor)
-        read += offsets
-    assert read == list(range(100, 112))
-    assert cursor == {"payments:0": {"v": 2, "head": 112, "tail": 95}}
-
-
-def test_kafka_automatic_reads_every_message_once_then_only_new_ones(
-    _patch_kafka: _FakeKafkaModule, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    module = _patch_kafka
-    _log(module, 0, 12)
-
-    read: list[int] = []
-    cursor: dict[str, Any] | None = None
-    for _ in range(4):
-        offsets, cursor = _automatic_run(module, monkeypatch, cursor)
-        read += offsets
-    assert sorted(read) == list(range(12))
-    assert len(read) == len(set(read))
-    assert cursor == {"payments:0": {"v": 2, "head": 12, "tail": 0}}
-
-    # Caught up and backfilled: the partition is not read at all, and the
-    # cursor does not move -- it used to wrap back to the start here.
-    offsets, settled = _automatic_run(module, monkeypatch, cursor)
-    assert offsets == []
-    assert module.last_assigned == []
-    assert settled == cursor
-
-    _log(module, 0, 14)
-    offsets, _ = _automatic_run(module, monkeypatch, cursor)
-    assert offsets == [12, 13]
-
-
-def test_kafka_automatic_follows_retention(
-    _patch_kafka: _FakeKafkaModule, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    module = _patch_kafka
-    # Everything read so far has since been deleted by retention.
-    _log(module, 20, 100)
-
-    offsets, cursor = _automatic_run(
-        module, monkeypatch, {"payments:0": {"v": 2, "head": 10, "tail": 5}}
-    )
-
-    assert module.last_assigned[0].offset == 20  # the earliest offset still there
-    assert offsets == [20, 21, 22, 23, 24]
-    assert cursor == {"payments:0": {"v": 2, "head": 25, "tail": 20}}
-
-
-def test_kafka_automatic_finishes_a_slice_it_could_not_read_to_the_end(
-    _patch_kafka: _FakeKafkaModule, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    module = _patch_kafka
-    module.watermarks[("payments", 0)] = (0, 100)
-    # The broker hands over only part of the slice below the tail.
-    module.messages = _messages(2, start=90)
-
-    offsets, cursor = _automatic_run(
-        module, monkeypatch, {"payments:0": {"v": 2, "head": 100, "tail": 95}}
-    )
-    assert offsets == [90, 91]
-    assert cursor == {"payments:0": {"v": 2, "head": 100, "tail": 90, "fill": [92, 95]}}
-
-    # The rest of it is read before going any lower.
-    module.messages = _messages(100)
-    offsets, cursor = _automatic_run(module, monkeypatch, cursor)
-    assert offsets == [92, 93, 94]
-    assert cursor == {"payments:0": {"v": 2, "head": 100, "tail": 90}}
-
-
-def test_kafka_automatic_starts_over_from_the_old_offset_cursor(
-    _patch_kafka: _FakeKafkaModule, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    module = _patch_kafka
-    _log(module, 0, 100)
-
-    offsets, cursor = _automatic_run(module, monkeypatch, {"payments:0": 5})
-
-    assert offsets == [95, 96, 97, 98, 99]
-    assert cursor == {"payments:0": {"v": 2, "head": 100, "tail": 95}}
 
 
 # ── REST Proxy transport ─────────────────────────────────────────────────
@@ -561,27 +409,6 @@ async def test_kafka_rest_fetch_content_decodes_records(_patch_rest: dict[str, A
     assert "value-0" in text  # base64 payloads are decoded to text
     # The consumer instance is always cleaned up.
     assert _patch_rest["deleted_instance"].endswith("/instances/inst-1")
-
-
-def test_kafka_rest_automatic_positions_from_saved_cursor(
-    _patch_rest: dict[str, Any], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Offsets 0-4 have been read; the log now ends at 12, so 5 onwards is new.
-    monkeypatch.setenv(CURSOR_ENV, _encode_cursor({"payments:0": {"v": 2, "head": 5, "tail": 0}}))
-    src = KafkaSource(_rest_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10}))
-    out = src._consume("payments", 10)
-
-    positions = [
-        body for method, url, body in _patch_rest["requests"] if url.endswith("/positions")
-    ]
-    assert positions == [{"offsets": [{"topic": "payments", "partition": 0, "offset": 5}]}]
-    # The fake proxy replays the log from the start whatever position it was
-    # given, so only the direction is asserted: the head moved up, the tail did not.
-    cursor = src.current_sampling_cursor()
-    assert cursor is not None
-    assert cursor["payments:0"]["head"] > 5
-    assert cursor["payments:0"]["tail"] == 0
-    assert out
 
 
 def test_kafka_rest_plain_http_when_tls_disabled(_patch_rest: dict[str, Any]) -> None:

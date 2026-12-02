@@ -12,7 +12,6 @@ import pytest
 from src.main import run_command_async
 from src.models.generated_single_asset_scan_results import AssetType, SingleAssetScanResults
 from src.sources.base import BaseSource
-from src.utils.sampling_cursor import encode_sampling_cursor
 
 
 class _FakePlatformSource(BaseSource):
@@ -89,11 +88,9 @@ class _FakeSink:
         hashes: list[str],
         *,
         include_scan_cache: bool = False,
-        include_payload_cursor: bool = False,
     ) -> Any:
+        _ = include_scan_cache
         self.registered_hashes.append(list(hashes))
-        if include_payload_cursor:
-            return ([], [])
         return []
 
     async def emit_batch(
@@ -160,7 +157,7 @@ async def test_main_two_phase_discovers_all_skips_unsampled_and_expands_selected
     recipe = {
         "type": "S3_COMPATIBLE_STORAGE",
         "required": {"bucket": "bucket"},
-        "sampling": {"strategy": "AUTOMATIC", "rows_per_page": 2},
+        "sampling": {"strategy": "LATEST", "rows_per_page": 2},
         "detectors": [],
     }
     assets = _sample_assets()
@@ -190,19 +187,4 @@ async def test_main_two_phase_discovers_all_skips_unsampled_and_expands_selected
     processed_hashes = {h for h, status in sink.status_updates if status == "PROCESSED"}
     assert processed_hashes == {"h-2", "h-3", "h-3#member"}
     assert "h-0" not in processed_hashes and "h-1" not in processed_hashes
-
-    # Run 2 with the persisted cursor processes h-0 and h-1 and skips h-2 and h-3
-    assert sink.sampling_cursor is not None
-    monkeypatch.setenv(BaseSource.SAMPLING_CURSOR_ENV, encode_sampling_cursor(sink.sampling_cursor))
-    source2 = _FakePlatformSource(recipe, _sample_assets())
-    sink2 = _FakeSink()
-    monkeypatch.setattr("src.main.get_source", lambda *_a, **_kw: source2)
-    monkeypatch.setattr("src.main.create_output_sink", lambda *_a, **_kw: sink2)
-
-    await run_command_async(_args(), recipe)
-
-    assert sink2.bulk_status_updates == [(["h-2", "h-3"], "SKIPPED")]
-    # h-3 (.zip) was skipped on Run 2, so it was NOT expanded on Run 2
-    assert set(source2.expanded_parents) == {"h-0", "h-1"}
-    processed2 = {h for h, status in sink2.status_updates if status == "PROCESSED"}
-    assert processed2 == {"h-0", "h-1"}
+    assert sink.sampling_cursor is None

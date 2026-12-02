@@ -6,7 +6,6 @@ import type { MaskedConfigCryptoService } from '../../../masked-config-crypto.se
 import type { CliRunnerService } from '../../../cli-runner/cli-runner.service';
 import type { NotificationsService } from '../../../notifications.service';
 import type { DecisionApplierService } from '../../decision-applier.service';
-import type { AutoScheduleService } from '../../../scheduler/auto-schedule.service';
 import type { CustomDetectorsService } from '../../../custom-detectors.service';
 import { computeDetectionFingerprint } from '../../../utils/scope-fingerprint';
 import { configVersion } from '../../../utils/config-version';
@@ -72,7 +71,6 @@ describe('ConfigToolset — config.tune_source', () => {
   const mockApplier = { sourceGate: jest.fn() };
   const mockCliRunner = { startRun: jest.fn() };
   const mockNotifications = { create: jest.fn() };
-  const mockAutoSchedule = { resetToCatchUp: jest.fn() };
   const mockCustomDetectors = {
     sanitizeSourceConfigDetectors: jest.fn((c: unknown) => Promise.resolve(c)),
   };
@@ -86,7 +84,6 @@ describe('ConfigToolset — config.tune_source', () => {
     mockApplier as unknown as DecisionApplierService,
     mockCliRunner as unknown as CliRunnerService,
     mockNotifications as unknown as NotificationsService,
-    mockAutoSchedule as unknown as AutoScheduleService,
     mockCustomDetectors as unknown as CustomDetectorsService,
     mockImpact as unknown as DetectionImpactService,
     mockPosture as unknown as DetectionPostureService,
@@ -345,7 +342,6 @@ describe('ConfigToolset — sources.rescan', () => {
   const mockCliRunner = { startRun: jest.fn() };
   const mockApplier = { sourceGate: jest.fn() };
   const mockNotifications = { create: jest.fn() };
-  const mockAutoSchedule = { resetToCatchUp: jest.fn() };
   const mockCustomDetectors = {
     sanitizeSourceConfigDetectors: jest.fn((c: unknown) => Promise.resolve(c)),
   };
@@ -357,7 +353,6 @@ describe('ConfigToolset — sources.rescan', () => {
     mockApplier as unknown as DecisionApplierService,
     mockCliRunner as unknown as CliRunnerService,
     mockNotifications as unknown as NotificationsService,
-    mockAutoSchedule as unknown as AutoScheduleService,
     mockCustomDetectors as unknown as CustomDetectorsService,
     // sources.rescan never prices or postures — it changes no config.
     {} as unknown as DetectionImpactService,

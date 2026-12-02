@@ -23,7 +23,7 @@ def _recipe(connection: dict[str, Any] | None = None) -> dict[str, Any]:
         "required": {},
         "masked": {"access_token": TOKEN},
         "optional": {"connection": connection or {}},
-        "sampling": {"strategy": "AUTOMATIC"},
+        "sampling": {"strategy": "LATEST"},
     }
 
 
@@ -158,7 +158,9 @@ class _Notes:
         self.refused = refused
         self.asked: list[tuple[int, int]] = []
 
-    def request(self, method: str, url: str, params: Any = None, **kwargs: Any) -> requests.Response:
+    def request(
+        self, method: str, url: str, params: Any = None, **kwargs: Any
+    ) -> requests.Response:
         del method, kwargs
         path = url.removeprefix(API)
         if path == "/v2/self":

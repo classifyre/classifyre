@@ -17,18 +17,15 @@ import {
 } from '@nestjs/swagger';
 import { SearchSourcesFiltersDto } from './search-sources-request.dto';
 
-const SOURCE_SCHEDULE_MODES = ['OFF', 'CRON', 'AUTO'] as const;
-const SOURCE_SAMPLING_STRATEGIES = [
-  'AUTOMATIC',
-  'RANDOM',
-  'LATEST',
-  'ALL',
-] as const;
+const SOURCE_SAMPLING_STRATEGIES = ['LATEST', 'RANDOM', 'ALL'] as const;
 
 export class BulkUpdateSourcesScheduleDto {
-  @ApiProperty({ enum: SOURCE_SCHEDULE_MODES })
-  @IsIn(SOURCE_SCHEDULE_MODES)
-  mode: (typeof SOURCE_SCHEDULE_MODES)[number];
+  @ApiProperty({
+    description: 'Whether to enable a fixed cron schedule for selected sources',
+    example: true,
+  })
+  @IsBoolean()
+  enabled: boolean;
 
   @ApiPropertyOptional({ example: '30 1 * * *' })
   @IsOptional()

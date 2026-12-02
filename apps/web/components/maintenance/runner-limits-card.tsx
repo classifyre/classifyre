@@ -20,7 +20,6 @@ import { apiErrorMessage } from "@/lib/data-query";
 
 const FIELDS = [
   "maxConcurrentRunners",
-  "autoScheduleMaxConcurrent",
   "maxRunnersPerSource",
 ] as const;
 
@@ -38,7 +37,6 @@ export function RunnerLimitsCard() {
   const [limits, setLimits] = React.useState<RunnerLimitsDto | null>(null);
   const [draft, setDraft] = React.useState<Record<Field, string>>({
     maxConcurrentRunners: "",
-    autoScheduleMaxConcurrent: "",
     maxRunnersPerSource: "",
   });
   const [busy, setBusy] = React.useState(false);
@@ -47,9 +45,6 @@ export function RunnerLimitsCard() {
     setLimits(next);
     setDraft({
       maxConcurrentRunners: String(next.maxConcurrentRunners.override ?? ""),
-      autoScheduleMaxConcurrent: String(
-        next.autoScheduleMaxConcurrent.override ?? "",
-      ),
       maxRunnersPerSource: String(next.maxRunnersPerSource.override ?? ""),
     });
   };
@@ -69,7 +64,6 @@ export function RunnerLimitsCard() {
         await api.deploymentSettings.deploymentSettingsControllerUpdate({
           updateRunnerLimitsDto: {
             maxConcurrentRunners: toValue(draft.maxConcurrentRunners),
-            autoScheduleMaxConcurrent: toValue(draft.autoScheduleMaxConcurrent),
             maxRunnersPerSource: toValue(draft.maxRunnersPerSource),
           },
         }),
@@ -89,7 +83,7 @@ export function RunnerLimitsCard() {
         <CardDescription>{t("runnerLimits.description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2">
           {FIELDS.map((field) => {
             const limit = limits?.[field];
             return (

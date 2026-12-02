@@ -27,8 +27,7 @@ describe('AgentSearchService — corpusCoverage', () => {
     lastRunStatus: 'COMPLETED',
     runnerStatus: 'COMPLETED',
     consecutiveFailures: 0,
-    scheduleMode: 'AUTO',
-    autoPhase: 'STEADY',
+    scheduleEnabled: true,
     runners: [
       {
         completedAt: new Date(),
@@ -98,22 +97,7 @@ describe('AgentSearchService — corpusCoverage', () => {
 
   it('counts a source with scheduling switched off and no successful run', async () => {
     mockPrisma.source.findMany.mockResolvedValue([
-      dead({ id: 'off', consecutiveFailures: 0, scheduleMode: 'OFF' }),
-    ]);
-
-    const out = await service.corpusCoverage();
-
-    expect(out.unavailableSources).toBe(1);
-  });
-
-  it('counts a paused adaptive schedule', async () => {
-    mockPrisma.source.findMany.mockResolvedValue([
-      dead({
-        id: 'paused',
-        consecutiveFailures: 0,
-        scheduleMode: 'AUTO',
-        autoPhase: 'PAUSED',
-      }),
+      dead({ id: 'off', consecutiveFailures: 0, scheduleEnabled: false }),
     ]);
 
     const out = await service.corpusCoverage();
@@ -125,7 +109,7 @@ describe('AgentSearchService — corpusCoverage', () => {
     // Failing hard today, but it produced a completed run — we HAVE read it,
     // so it is coverage, not a gap.
     mockPrisma.source.findMany.mockResolvedValue([
-      source({ id: 'a', consecutiveFailures: 20, scheduleMode: 'OFF' }),
+      source({ id: 'a', consecutiveFailures: 20, scheduleEnabled: false }),
       source({ id: 'b' }),
     ]);
 
@@ -139,7 +123,7 @@ describe('AgentSearchService — corpusCoverage', () => {
     // Never scanned, but scheduled and healthy: a real gap, still coming.
     mockPrisma.source.findMany.mockResolvedValue([
       source({ id: 'a' }),
-      dead({ id: 'pending', consecutiveFailures: 0, autoPhase: 'CATCH_UP' }),
+      dead({ id: 'pending', consecutiveFailures: 0, scheduleEnabled: true }),
     ]);
 
     const out = await service.corpusCoverage();

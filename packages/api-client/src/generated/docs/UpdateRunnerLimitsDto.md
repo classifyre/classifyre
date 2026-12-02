@@ -8,7 +8,6 @@ Name | Type
 ------------ | -------------
 `maxRunnersPerSource` | number
 `maxConcurrentRunners` | number
-`autoScheduleMaxConcurrent` | number
 
 ## Example
 
@@ -19,7 +18,6 @@ import type { UpdateRunnerLimitsDto } from '@workspace/api-client'
 const example = {
   "maxRunnersPerSource": null,
   "maxConcurrentRunners": null,
-  "autoScheduleMaxConcurrent": null,
 } satisfies UpdateRunnerLimitsDto
 
 console.log(example)

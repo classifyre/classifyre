@@ -226,12 +226,7 @@ def test_a_row_reads_identically_whichever_container_held_it() -> None:
 
 
 def test_a_truncated_arrow_fails_loudly_instead_of_reading_as_empty() -> None:
-    """A byte-capped payload has lost its footer, so it has no rows — and no excuse.
-
-    Yielding nothing here is indistinguishable from an empty file, which the
-    AUTOMATIC cursor banks as a completed sweep; the asset is then skipped by the
-    scan cache on every later run without ever having been read once.
-    """
+    """A byte-capped payload has lost its footer and fails loudly instead of reading as empty."""
     payload = _arrow_bytes()
 
     with pytest.raises(TextExtractionCoverageError) as excinfo:
@@ -245,8 +240,7 @@ def test_the_row_count_is_not_free_for_arrow() -> None:
 
     Reporting None is the honest answer: totalling the rows would mean reading
     every batch, which is the full pass the window exists to avoid. RANDOM then
-    reservoir-samples and AUTOMATIC infers the end from a short window, exactly as
-    they do for CSV.
+    reservoir-samples, just as it does for CSV.
     """
     assert count_tabular_rows(_arrow_bytes(), ARROW_FILE_MIME_TYPE) is None
 
@@ -294,78 +288,6 @@ def _asset(checksum: str = "sum-1") -> SimpleNamespace:
     )
 
 
-def test_three_automatic_runs_cover_disjoint_rows_then_wrap() -> None:
-    """The end-to-end promise: run N reads rows that run N-1 did not."""
-    payload = _arrow_bytes()
-    per_run = 400
-    stored: dict[str, Any] | None = None
-    covered: list[list[int]] = []
-
-    for _ in range(3):
-        source, store = _source("AUTOMATIC", per_run)
-        asset = _asset()
-        store.bind(asset)
-        if stored:
-            store.record_prior([{"hash": asset.hash, "cursor": stored}])
-
-        pages = list(
-            source.iter_asset_pages(payload, ARROW_FILE_MIME_TYPE, asset_id=asset.external_url)
-        )
-        covered.append(_ids(pages))
-        stored = store.cursor_payload_for(asset)
-
-    assert covered[0] == list(range(0, 400))
-    assert covered[1] == list(range(400, 800))
-    assert covered[2] == list(range(800, 1000))
-    # The third run ran off the end: the pass is complete and the next one
-    # restarts at the top rather than reading nothing.
-    assert stored is not None
-    assert (stored["offset"], stored["exhausted"], stored["passes"]) == (0, True, 1)
-
-    source, store = _source("AUTOMATIC", per_run)
-    asset = _asset()
-    store.bind(asset)
-    store.record_prior([{"hash": asset.hash, "cursor": stored}])
-    fourth = _ids(
-        list(source.iter_asset_pages(payload, ARROW_FILE_MIME_TYPE, asset_id=asset.external_url))
-    )
-    assert fourth == list(range(0, 400))
-
-
-def test_an_edited_file_restarts_its_sweep() -> None:
-    """A cursor is only valid for the bytes it was measured against."""
-    source, store = _source("AUTOMATIC", 100)
-    asset = _asset(checksum="sum-2")
-    store.bind(asset)
-    store.record_prior(
-        [{"hash": asset.hash, "cursor": {"v": 1, "offset": 600, "checksum": "sum-1"}}]
-    )
-
-    pages = list(
-        source.iter_asset_pages(_arrow_bytes(), ARROW_FILE_MIME_TYPE, asset_id=asset.external_url)
-    )
-    assert _ids(pages) == list(range(0, 100))
-
-
-def test_a_truncated_arrow_leaves_the_cursor_alone() -> None:
-    """The failure must not be recorded as progress through the file."""
-    source, store = _source("AUTOMATIC", 100)
-    asset = _asset()
-    store.bind(asset)
-
-    payload = _arrow_bytes()
-    with pytest.raises(TextExtractionCoverageError):
-        list(
-            source.iter_asset_pages(
-                payload[: len(payload) // 2],
-                ARROW_FILE_MIME_TYPE,
-                asset_id=asset.external_url,
-            )
-        )
-
-    assert store.cursor_payload_for(asset) is None
-
-
 def test_latest_reads_the_top_rows_of_the_real_file() -> None:
     source, store = _source("LATEST", 60)
     asset = _asset()
@@ -375,7 +297,6 @@ def test_latest_reads_the_top_rows_of_the_real_file() -> None:
         source.iter_asset_pages(_arrow_bytes(), ARROW_FILE_MIME_TYPE, asset_id=asset.external_url)
     )
     assert _ids(pages) == list(range(0, 60))
-    assert store.cursor_payload_for(asset) is None
 
 
 def test_random_reads_a_bounded_sample_of_the_real_file() -> None:

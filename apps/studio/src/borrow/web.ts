@@ -8,10 +8,10 @@ import type { ComponentType, ReactNode } from "react";
  */
 
 export interface SamplingValue {
-  strategy: "AUTOMATIC" | "RANDOM" | "LATEST" | "ALL";
+  strategy: "LATEST" | "RANDOM" | "ALL";
 }
 export interface ScheduleValue {
-  mode: "OFF" | "CRON" | "AUTO";
+  enabled: boolean;
   [key: string]: unknown;
 }
 

@@ -37,7 +37,7 @@ from typing import Any, ClassVar
 import requests
 
 from ...graph.edges import Ref, edge_from_payload
-from ...models.generated_input import CustomInput, SamplingStrategy
+from ...models.generated_input import CustomInput
 from ...models.generated_single_asset_scan_results import (
     AssetType as OutputAssetType,
 )
@@ -152,7 +152,7 @@ class CustomSource(BaseSource):
         #: Only the keys a Tag(..., severity=) named appear here.
         self._tag_severities_by_hash: dict[str, dict[str, str]] = {}
         # Explicit timestamps from the notebook (None when omitted, so AssetSampler
-        # does not treat datetime.now(UTC) as newly arrived on every AUTOMATIC run).
+        # does not treat datetime.now(UTC) as a real timestamp).
         self._explicit_rank_by_hash: dict[str, int | None] = {}
         self._table_asset_hashes: set[str] = set()
         self._self_sampled: bool = False
@@ -521,7 +521,7 @@ class CustomSource(BaseSource):
             return {}
 
     async def extract_raw(self) -> AsyncGenerator[list[SingleAssetScanResults], None]:
-        legacy_offset, max_assets, cursor_key = self._window()
+        max_assets = self._max_assets()
         self._self_sampled = False
         self._start()
         # The tables a query can read, first: a run stopped or windowed early
@@ -532,8 +532,7 @@ class CustomSource(BaseSource):
         self._send(
             {
                 "command": "extract",
-                # Handed to legacy self-sampling notebooks that read ctx.offset.
-                "offset": legacy_offset,
+                "offset": 0,
                 "limit": max_assets,
             }
         )
@@ -555,7 +554,7 @@ class CustomSource(BaseSource):
                 cohort_stats = frame.get("cohortStats")
                 self.cohort_stats = cohort_stats if isinstance(cohort_stats, dict) else {}
                 self._self_sampled = bool(frame.get("selfSampled"))
-                self._record_cursor(cursor_key, legacy_offset, frame)
+                self._record_cursor(frame)
                 if frame.get("partialCoverage"):
                     self.declare_partial_coverage(
                         str(frame.get("partialCoverageReason") or "")
@@ -709,9 +708,6 @@ class CustomSource(BaseSource):
         """Let AssetSampler sample simple notebooks; never double-sample self-sampling ones."""
         return not self._self_sampled
 
-    def asset_sampling_cursor_key(self) -> str:
-        return "assets"
-
     def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
         asset_hash = str(asset.hash)
         return (
@@ -725,52 +721,12 @@ class CustomSource(BaseSource):
             return True
         return isinstance(asset.metadata, dict) and asset.metadata.get("query") == "scan"
 
-    def prepare_automatic_sampling(self, assets: list[SingleAssetScanResults]) -> None:
-        _ = assets
-        if self.sampling_reset:
-            # For CUSTOM sources the API preserves the cursor across config edits
-            # so notebooks keep their own state; clear only the platform's own
-            # frontier keys so our sweep restarts cleanly.
-            self._sampling_cursor = {
-                k: v
-                for k, v in self._sampling_cursor.items()
-                if k not in {"assets", "assets:unranked", self.LAPPED_KEY}
-            }
-
-    def _window(self) -> tuple[int, int | None, str | None]:
-        """Compute legacy offset (for notebooks reading ``ctx.offset``) and hard cap.
-
-        Simple notebooks yield every asset in Phase 1 (bounded only by an
-        explicit ``optional.limits.max_assets``), and Phase 1.5 (``AssetSampler``)
-        selects which assets are processed while marking the rest ``SKIPPED``.
-        """
-        strategy = getattr(self.config.sampling, "strategy", SamplingStrategy.ALL)
-        max_assets = self._max_assets()
-        if strategy == SamplingStrategy.AUTOMATIC:
-            key = "assets"
-            offset = 0 if self.sampling_reset else self.automatic_offset(key)
-            return offset, max_assets, key
-        return 0, max_assets, None
-
-    def _record_cursor(self, key: str | None, offset: int, frame: dict[str, Any]) -> None:
+    def _record_cursor(self, frame: dict[str, Any]) -> None:
         # A cursor the notebook set itself is explicit intent and is honoured
         # under EVERY sampling strategy.
         notebook_cursor = frame.get("cursor")
         if isinstance(notebook_cursor, dict) and notebook_cursor:
             self.set_next_sampling_cursor(notebook_cursor)
-            return
-        # Only advance the legacy positional offset here when the notebook
-        # actively self-sampled via ctx.offset; simple notebooks let AssetSampler
-        # manage the AUTOMATIC frontier cursor in Phase 1.5.
-        if key is None or not self._handled_offset(frame):
-            return
-        self.set_next_sampling_cursor({k: v for k, v in self._sampling_cursor.items() if k != key})
-        self.record_automatic_offset(
-            key, prev_offset=offset, fetched=int(frame.get("produced") or 0), track=False
-        )
-
-    def _handled_offset(self, frame: dict[str, Any]) -> bool:
-        return bool(frame.get("offsetHandledByNotebook"))
 
     def _to_scan_result(self, data: dict[str, Any]) -> SingleAssetScanResults | None:
         asset_id = str(data.get("id") or "").strip()

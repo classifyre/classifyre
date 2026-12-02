@@ -22,7 +22,6 @@ from ...models.generated_input import (
     Microsoft365RequiredCertificate,
     Microsoft365RequiredClientSecret,
     Microsoft365RequiredManagedIdentity,
-    SamplingStrategy,
 )
 from ...models.generated_single_asset_scan_results import (
     AssetType as OutputAssetType,
@@ -680,12 +679,7 @@ class Microsoft365Source(BaseSource):
         ref = self._item_ref_by_hash.get(str(asset.hash))
         if ref is None:
             return super().asset_sampling_rank(asset)
-        if self.config.sampling.strategy == SamplingStrategy.LATEST:
-            return (time_rank(ref.last_modified), ref.item_id)
-        # Per drive: recently changed or added items first, then the
-        # backfill. A synced upload keeps its original modification time,
-        # so the later of that and its creation in the drive is used.
-        return (time_rank(max(ref.last_modified, ref.created)), ref.item_id)
+        return (time_rank(ref.last_modified), ref.item_id)
 
     def _download_drive_item(self, ref: DriveItemRef) -> tuple[bytes | None, str, str | None]:
         """Download ``ref`` from Graph. Returns ``(bytes, mime_type, parse_error)``."""

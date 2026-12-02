@@ -351,12 +351,11 @@ wrote is replaced.
 A Custom source uses the same [sampling strategies](/sources/sampling/) as
 everything else, and **they all work whether or not your code mentions them.**
 
-| Strategy      | What you get for free                                            | What your code can improve                                                           |
-| ------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| **All**       | Everything you yield is cataloged and scanned                    | —                                                                                    |
-| **Automatic** | All yielded assets are cataloged; a fresh slice is scanned each run, and the rest are marked `Skipped` | Read `ctx.offset` / `ctx.limit` (or call `ctx.set_self_sampled(True)`) to page at the source |
-| **Latest**    | All yielded assets are cataloged; the newest N are scanned and the rest are marked `Skipped` | Set `updated_at` on each `Asset` or yield newest-first and call `ctx.set_self_sampled(True)` |
-| **Random**    | All yielded assets are cataloged; a uniform sample of N is scanned and the rest are marked `Skipped` | Nothing; full discovery guarantees a uniform sample                                  |
+| Strategy   | What you get for free                                                                                | What your code can improve                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **All**    | Everything you yield is cataloged and scanned                                                        | —                                                                                            |
+| **Latest** | All yielded assets are cataloged; the newest N are scanned and the rest are marked `Skipped`         | Set `updated_at` on each `Asset` or yield newest-first and call `ctx.set_self_sampled(True)` |
+| **Random** | All yielded assets are cataloged; a uniform sample of N is scanned and the rest are marked `Skipped` | Nothing; full discovery guarantees a uniform sample                                          |
 
 For very large APIs, push the run's window into your own query:
 

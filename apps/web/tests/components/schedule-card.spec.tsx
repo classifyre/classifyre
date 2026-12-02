@@ -2,56 +2,56 @@ import * as React from "react";
 import { expect, test } from "@playwright/experimental-ct-react";
 import { ScheduleCardHarness } from "./fixtures/schedule-card-harness";
 
-/**
- * The card has three states and the cron controls belong to exactly one of
- * them. Regression guard: they used to be hidden only for AUTO, so a new
- * source — which starts with the schedule off — landed on a bare cron grid
- * with no way to see the Automatic/Fixed choice.
- */
-
-test("a new source lands on the mode selector with Automatic chosen", async ({
+test("a new source starts enabled on a randomized daily cron with no mode selector", async ({
   mount,
 }) => {
   const component = await mount(<ScheduleCardHarness />);
 
+  await expect(component.getByRole("switch")).toBeChecked();
   await expect(
     component.getByRole("button", { name: /Automatic/ }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
     component.getByRole("button", { name: /Fixed schedule/ }),
-  ).toBeVisible();
-
-  await expect(component.getByPlaceholder("e.g. 30 6 * * 1-5")).toBeHidden();
-  await expect(component.getByText("Frequency")).toBeHidden();
-});
-
-test("choosing Fixed reveals the presets and the cron input", async ({
-  mount,
-}) => {
-  const component = await mount(<ScheduleCardHarness />);
-
-  await component.getByRole("button", { name: /Fixed schedule/ }).click();
+  ).toHaveCount(0);
 
   await expect(component.getByText("Frequency")).toBeVisible();
-  await expect(component.getByPlaceholder("e.g. 30 6 * * 1-5")).toBeVisible();
+  await expect(
+    component.getByRole("button", { name: /Daily/ }),
+  ).toBeVisible();
   await expect(
     component.getByRole("button", { name: /Nightly/ }),
   ).toBeVisible();
+
+  const cronInput = component.getByPlaceholder("e.g. 30 6 * * 1-5");
+  await expect(cronInput).toBeVisible();
+  await expect(cronInput).toHaveValue(/^\d{1,2} \d{1,2} \* \* \*$/);
 });
 
-test("switching the schedule off hides both the modes and the cron controls", async ({
+test("switching the schedule off hides the presets and cron controls", async ({
   mount,
 }) => {
   const component = await mount(<ScheduleCardHarness />);
 
   await component.getByRole("switch").click();
 
-  await expect(
-    component.getByRole("button", { name: /Automatic/ }),
-  ).toBeHidden();
   await expect(component.getByText("Frequency")).toBeHidden();
   await expect(component.getByPlaceholder("e.g. 30 6 * * 1-5")).toBeHidden();
   await expect(
     component.getByText("Toggle on to enable automated ingestion"),
   ).toBeVisible();
+});
+
+test("switching the schedule back on generates a randomized daily cron", async ({
+  mount,
+}) => {
+  const component = await mount(<ScheduleCardHarness />);
+
+  await component.getByRole("switch").click();
+  await component.getByRole("switch").click();
+
+  await expect(component.getByText("Frequency")).toBeVisible();
+  await expect(component.getByPlaceholder("e.g. 30 6 * * 1-5")).toHaveValue(
+    /^\d{1,2} \d{1,2} \* \* \*$/,
+  );
 });

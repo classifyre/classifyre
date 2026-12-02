@@ -243,9 +243,6 @@ class ConfluenceSource(BaseSource):
                 params["labels"] = ",".join(str(v) for v in spaces_filter.labels)
         return self.client.iter_confluence_results("/wiki/api/v2/spaces", params=params)
 
-    def asset_sampling_cursor_key(self) -> str:
-        return "pages"
-
     def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
         ref = self._page_ref_by_hash.get(str(asset.hash))
         if ref is None:

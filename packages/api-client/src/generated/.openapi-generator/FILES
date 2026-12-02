@@ -439,7 +439,6 @@ docs/PatternExclusionCandidateDto.md
 docs/PatternExclusionCandidatesResponseDto.md
 docs/PatternLabelExclusionCandidateDto.md
 docs/PatternPreviewResponseDto.md
-docs/PayloadCursorEntryDto.md
 docs/PivotGraphDto.md
 docs/PlatformApi.md
 docs/PlatformMeDto.md
@@ -1208,7 +1207,6 @@ src/models/PatternExclusionCandidateDto.ts
 src/models/PatternExclusionCandidatesResponseDto.ts
 src/models/PatternLabelExclusionCandidateDto.ts
 src/models/PatternPreviewResponseDto.ts
-src/models/PayloadCursorEntryDto.ts
 src/models/PivotGraphDto.ts
 src/models/PlatformMeDto.ts
 src/models/PlatformTenantDto.ts

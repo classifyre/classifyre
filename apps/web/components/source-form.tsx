@@ -6,7 +6,7 @@ import { JsonSchemaForm, type JsonSchemaFormHandle } from "./json-schema-form";
 import type { AugmentationEditorHandle } from "./notebook/augmentation-config";
 import { getSourceSchema, type SourceType } from "@/lib/schema-loader";
 import type { DetectorConfigInput } from "./source-scan-config";
-import type { AutoScheduleStatus, ScheduleValue } from "./schedule-card";
+import type { ScheduleValue } from "./schedule-card";
 import { useTranslation } from "@/hooks/use-translation";
 import {
   CustomSourceConfig,
@@ -53,8 +53,6 @@ interface SourceFormProps {
   showCancel?: boolean;
   schedule?: ScheduleValue;
   onScheduleChange?: (value: ScheduleValue) => void;
-  autoScheduleStatus?: AutoScheduleStatus | null;
-  onResumeSchedule?: () => Promise<void>;
   showActions?: boolean;
   afterNameContent?: React.ReactNode;
   /** CUSTOM: files already stored on the source, and the live uploader's callback. */
@@ -128,8 +126,6 @@ export const SourceForm = React.forwardRef<SourceFormHandle, SourceFormProps>(
       showCancel,
       schedule,
       onScheduleChange,
-      autoScheduleStatus,
-      onResumeSchedule,
       showActions = true,
       afterNameContent,
       files,
@@ -452,8 +448,6 @@ export const SourceForm = React.forwardRef<SourceFormHandle, SourceFormProps>(
         assistantSourceType={sourceType}
         schedule={schedule}
         onScheduleChange={onScheduleChange}
-        autoScheduleStatus={autoScheduleStatus}
-        onResumeSchedule={onResumeSchedule}
         showActions={showActions}
         afterNameContent={
           isCustom ? (

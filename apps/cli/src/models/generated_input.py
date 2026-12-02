@@ -81,18 +81,17 @@ class DetectorType(StrEnum):
 
 class SamplingStrategy(StrEnum):
     """
-    Sampling strategy. AUTOMATIC (recommended default) reads a bounded slice on every run and remembers where it has been: whatever is new since the last run comes first, the rest of the slice continues backwards through older data, and once everything has been covered only new data is read. Changing the source's settings or one of its detectors starts the sweep over. A table or collection with no increasing key cannot tell new rows from old, so it is paged from the start and wraps around instead. RANDOM samples items randomly. LATEST prioritises the most recently modified/created items. ALL scans every item with no limit.
+    Sampling strategy. LATEST (recommended default) prioritises the most recently modified/created items. RANDOM samples items randomly. ALL scans every item with no limit.
     """
 
-    AUTOMATIC = 'AUTOMATIC'
-    RANDOM = 'RANDOM'
     LATEST = 'LATEST'
+    RANDOM = 'RANDOM'
     ALL = 'ALL'
 
 
 class SamplingConfig(BaseModel):
     """
-    Controls how content is extracted from each source. For tabular sources rows_per_page controls both sample size for AUTOMATIC/RANDOM/LATEST and pagination batch size for ALL.
+    Controls how content is extracted from each source. For tabular sources rows_per_page controls both sample size for RANDOM/LATEST and pagination batch size for ALL.
     """
 
     model_config = ConfigDict(
@@ -113,7 +112,7 @@ class SamplingConfig(BaseModel):
     )
     rows_per_page: int | None = Field(
         100,
-        description='For tables, the number of rows per sample (AUTOMATIC/RANDOM/LATEST) or per pagination batch (ALL); for AUTOMATIC this is the size of the incremental slice ingested each run. For documents and other text, the number of lines per page: detectors read one page at a time, so raise it (up to 10000) when a detector should judge a whole document at once. Controls memory usage during large scans.',
+        description='For tables, the number of rows per sample (RANDOM/LATEST) or per pagination batch (ALL). For documents and other text, the number of lines per page: detectors read one page at a time, so raise it (up to 10000) when a detector should judge a whole document at once. Controls memory usage during large scans.',
         ge=10,
         le=10000,
     )
@@ -3518,7 +3517,7 @@ class HuggingFaceOptionalScope(BaseModel):
     )
     include_last_commit: bool | None = Field(
         False,
-        description="Fetch each file's last-commit date while listing. Needed for accurate LATEST and AUTOMATIC ordering, but makes listing noticeably slower on large repositories. When off, every file inherits the repository's last-modified date.",
+        description="Fetch each file's last-commit date while listing. Needed for accurate LATEST ordering, but makes listing noticeably slower on large repositories. When off, every file inherits the repository's last-modified date.",
     )
     include_empty_objects: bool | None = Field(
         False, description='Include zero-byte files in extraction results'
@@ -3720,7 +3719,7 @@ class GitOptionalScope(BaseModel):
     )
     include_last_commit: bool | None = Field(
         False,
-        description="Record each file's own last-commit date, which is what LATEST and AUTOMATIC sampling order by. Needs the branch's commit history, so it makes the initial transfer larger. When off, every file inherits the date of the scanned commit.",
+        description="Record each file's own last-commit date, which is what LATEST sampling orders by. Needs the branch's commit history, so it makes the initial transfer larger. When off, every file inherits the date of the scanned commit.",
     )
     include_empty_objects: bool | None = Field(
         False, description='Include zero-byte files in extraction results'

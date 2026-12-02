@@ -572,12 +572,7 @@ export function QuerySourceTab({
                   <p className="text-xs uppercase text-muted-foreground">
                     {t("sources.detail.scheduleSection")}
                   </p>
-                  {sourceDetails.scheduleMode === "AUTO" ? (
-                    <div className="flex items-center gap-1.5 text-sm font-medium text-[#4a7c00]">
-                      <CalendarClock className="h-4 w-4 shrink-0" />
-                      <span>{t("schedule.modeAutomatic")}</span>
-                    </div>
-                  ) : sourceDetails.scheduleEnabled ? (
+                  {sourceDetails.scheduleEnabled ? (
                     <div className="flex items-center gap-1.5 text-sm font-medium text-[#4a7c00]">
                       <CalendarClock className="h-4 w-4 shrink-0" />
                       <span className="font-mono text-xs">

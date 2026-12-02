@@ -94,7 +94,7 @@ def test_salesforce_sql_query_with_soql_pushdown_and_report() -> None:
         "type": "SALESFORCE",
         "required": {"instance_url": "https://acme.my.salesforce.com"},
         "masked": {"client_id": "cid", "client_secret": "csec"},
-        "sampling": {"strategy": "AUTOMATIC"},
+        "sampling": {"strategy": "LATEST"},
     }
     binding = SourceBinding("sf", 0, recipe, "sf-1")
     client = binding.instance()
@@ -111,8 +111,18 @@ def test_salesforce_sql_query_with_soql_pushdown_and_report() -> None:
                 {
                     "done": True,
                     "records": [
-                        {"Id": "0061", "Name": "Big Deal", "Amount": 80000.0, "StageName": "Closed Won"},
-                        {"Id": "0062", "Name": "Small Deal", "Amount": 5000.0, "StageName": "Prospecting"},
+                        {
+                            "Id": "0061",
+                            "Name": "Big Deal",
+                            "Amount": 80000.0,
+                            "StageName": "Closed Won",
+                        },
+                        {
+                            "Id": "0062",
+                            "Name": "Small Deal",
+                            "Amount": 5000.0,
+                            "StageName": "Prospecting",
+                        },
                     ],
                 }
             )
@@ -138,7 +148,12 @@ def test_salesforce_sql_query_with_soql_pushdown_and_report() -> None:
         kind="connector",
         schema="objects",
         table="Opportunity",
-        columns=(("Id", "VARCHAR"), ("Name", "VARCHAR"), ("Amount", "DOUBLE"), ("StageName", "VARCHAR")),
+        columns=(
+            ("Id", "VARCHAR"),
+            ("Name", "VARCHAR"),
+            ("Amount", "DOUBLE"),
+            ("StageName", "VARCHAR"),
+        ),
         withheld=frozenset({"name"}),
     )
     rep_loc = TableLocation(
@@ -162,7 +177,9 @@ def test_salesforce_sql_query_with_soql_pushdown_and_report() -> None:
     assert "Big Deal" not in seen_soql[0]
     assert "Id" not in seen_soql[0].split("FROM")[0]  # projection pushdown
 
-    rep_rows = conn.execute(f'SELECT "Opportunity.Name", "Opportunity.Amount" FROM {rep_rel}').fetchall()
+    rep_rows = conn.execute(
+        f'SELECT "Opportunity.Name", "Opportunity.Amount" FROM {rep_rel}'
+    ).fetchall()
     assert rep_rows == [("Big Deal", 80000.0)]
     binding.close()
 
@@ -172,7 +189,7 @@ def test_hubspot_sql_query_search_pushdown_and_10k_fallback() -> None:
         "type": "HUBSPOT",
         "required": {},
         "masked": {"service_key": "pat-test"},
-        "sampling": {"strategy": "AUTOMATIC"},
+        "sampling": {"strategy": "LATEST"},
     }
     binding = SourceBinding("hs", 0, recipe, "hs-1")
     client = binding.instance()
@@ -185,7 +202,11 @@ def test_hubspot_sql_query_search_pushdown_and_10k_fallback() -> None:
         calls.append(("POST", url, json))
         if url.endswith("/crm/v3/objects/deals/search"):
             # Simulate >= 10,000 hits to verify automatic fallback to uncapped List API
-            if json and json.get("filterGroups", [{}])[0].get("filters", [{}])[0].get("value") == "fallback":
+            if (
+                json
+                and json.get("filterGroups", [{}])[0].get("filters", [{}])[0].get("value")
+                == "fallback"
+            ):
                 return _fake_response({"total": 12000, "results": []})
             return _fake_response(
                 {
@@ -230,7 +251,9 @@ def test_hubspot_sql_query_search_pushdown_and_10k_fallback() -> None:
     assert calls[0][1].endswith("/crm/v3/objects/deals/search")
 
     # Fallback to uncapped List API when Search hits 10,000 cap
-    res2 = conn.execute(f"SELECT dealname, amount FROM {rel} WHERE dealname = 'fallback'").fetchall()
+    res2 = conn.execute(
+        f"SELECT dealname, amount FROM {rel} WHERE dealname = 'fallback'"
+    ).fetchall()
     assert res2 == [("fallback", 12000.0)]
     assert any(m == "GET" and u.endswith("/crm/v3/objects/deals") for m, u, _ in calls)
     binding.close()
@@ -241,7 +264,7 @@ def test_dynamics365_sql_query_odata_pushdown_and_saved_view() -> None:
         "type": "DYNAMICS_365",
         "required": {"environment_url": "https://contoso.crm.dynamics.com"},
         "masked": {"tenant_id": "tid", "client_id": "cid", "client_secret": "csec"},
-        "sampling": {"strategy": "AUTOMATIC"},
+        "sampling": {"strategy": "LATEST"},
     }
     binding = SourceBinding("d365", 0, recipe, "d365-1")
     client = binding.instance()
@@ -310,7 +333,7 @@ def test_attio_sql_query_reads_every_note() -> None:
         "type": "ATTIO",
         "required": {},
         "masked": {"access_token": "tok"},
-        "sampling": {"strategy": "AUTOMATIC"},
+        "sampling": {"strategy": "LATEST"},
     }
     binding = SourceBinding("attio", 0, recipe, "attio-notes")
     client = binding.instance()
@@ -353,7 +376,7 @@ def test_attio_sql_query_join_object_and_list() -> None:
         "required": {},
         "masked": {"access_token": "tok"},
         "optional": {"connection": {"workspace": "acme"}},
-        "sampling": {"strategy": "AUTOMATIC"},
+        "sampling": {"strategy": "LATEST"},
     }
     binding = SourceBinding("attio", 0, recipe, "attio-1")
     client = binding.instance()
@@ -409,7 +432,12 @@ def test_attio_sql_query_join_object_and_list() -> None:
         schema="lists",
         table="sales_pipeline",
         database="companies",
-        columns=(("entry_id", "VARCHAR"), ("parent_record_id", "VARCHAR"), ("stage", "VARCHAR"), ("arr", "DOUBLE")),
+        columns=(
+            ("entry_id", "VARCHAR"),
+            ("parent_record_id", "VARCHAR"),
+            ("stage", "VARCHAR"),
+            ("arr", "DOUBLE"),
+        ),
     )
 
     conn = duckdb.connect()
@@ -502,7 +530,7 @@ def test_crm_text_neq_and_ranges_withheld_from_case_insensitive_apis() -> None:
         "type": "SALESFORCE",
         "required": {"instance_url": "https://acme.my.salesforce.com"},
         "masked": {"client_id": "cid", "client_secret": "csec"},
-        "sampling": {"strategy": "AUTOMATIC"},
+        "sampling": {"strategy": "LATEST"},
     }
     binding = SourceBinding("sf_neq", 0, recipe, "sf-neq")
     client = binding.instance()
@@ -547,7 +575,7 @@ def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
         "type": "SALESFORCE",
         "required": {"instance_url": "https://acme.my.salesforce.com"},
         "masked": {"client_id": "cid", "client_secret": "csec"},
-        "sampling": {"strategy": "AUTOMATIC"},
+        "sampling": {"strategy": "LATEST"},
     }
     sf_binding = SourceBinding("sf_400", 0, sf_recipe, "sf-400")
     sf_client = sf_binding.instance()
@@ -559,7 +587,9 @@ def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
         q = (params or {}).get("q", "")
         sf_queries.append(q)
         if "WHERE" in q:
-            return _fake_response({"message": "field cannot be filtered in a query call"}, status_code=400)
+            return _fake_response(
+                {"message": "field cannot be filtered in a query call"}, status_code=400
+            )
         return _fake_response(
             {
                 "done": True,
@@ -581,7 +611,9 @@ def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
     )
     conn = duckdb.connect()
     sf_rel = sf_binding.relation(conn, sf_loc)
-    assert conn.execute(f"SELECT Id FROM {sf_rel} WHERE Description = 'match'").fetchall() == [("1",)]
+    assert conn.execute(f"SELECT Id FROM {sf_rel} WHERE Description = 'match'").fetchall() == [
+        ("1",)
+    ]
     assert len(sf_queries) == 2
     assert "WHERE" in sf_queries[0] and "WHERE" not in sf_queries[1]
     sf_binding.close()
@@ -591,7 +623,7 @@ def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
         "type": "DYNAMICS_365",
         "required": {"environment_url": "https://contoso.crm.dynamics.com"},
         "masked": {"tenant_id": "tid", "client_id": "cid", "client_secret": "csec"},
-        "sampling": {"strategy": "AUTOMATIC"},
+        "sampling": {"strategy": "LATEST"},
     }
     d365_binding = SourceBinding("d365_400", 0, d365_recipe, "d365-400")
     d365_client = d365_binding.instance()
@@ -623,7 +655,9 @@ def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
         columns=(("accountid", "VARCHAR"), ("description", "VARCHAR")),
     )
     d365_rel = d365_binding.relation(conn, d365_loc)
-    assert conn.execute(f"SELECT accountid FROM {d365_rel} WHERE description = 'match'").fetchall() == [("a1",)]
+    assert conn.execute(
+        f"SELECT accountid FROM {d365_rel} WHERE description = 'match'"
+    ).fetchall() == [("a1",)]
     assert len(d365_params) == 2
     assert "$filter" in d365_params[0] and "$filter" not in d365_params[1]
     d365_binding.close()
@@ -638,9 +672,11 @@ def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
                 "type": "SALESFORCE",
                 "required": {"instance_url": "https://acme.my.salesforce.com"},
                 "masked": {"client_id": "cid", "client_secret": "csec"},
-                "sampling": {"strategy": "AUTOMATIC"},
+                "sampling": {"strategy": "LATEST"},
             },
-            TableLocation(kind="connector", schema="objects", table="Account", columns=(("Id", "VARCHAR"),)),
+            TableLocation(
+                kind="connector", schema="objects", table="Account", columns=(("Id", "VARCHAR"),)
+            ),
             {"done": True, "records": [{"Id": "001"}]},
         ),
         (
@@ -649,9 +685,11 @@ def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
                 "type": "HUBSPOT",
                 "required": {},
                 "masked": {"personal_access_key": "pak"},
-                "sampling": {"strategy": "AUTOMATIC"},
+                "sampling": {"strategy": "LATEST"},
             },
-            TableLocation(kind="connector", schema="objects", table="contacts", columns=(("id", "VARCHAR"),)),
+            TableLocation(
+                kind="connector", schema="objects", table="contacts", columns=(("id", "VARCHAR"),)
+            ),
             {"results": [{"id": "1", "properties": {}}]},
         ),
         (
@@ -660,9 +698,14 @@ def test_salesforce_and_dynamics365_http_400_filter_fallback() -> None:
                 "type": "DYNAMICS_365",
                 "required": {"environment_url": "https://contoso.crm.dynamics.com"},
                 "masked": {"tenant_id": "tid", "client_id": "cid", "client_secret": "csec"},
-                "sampling": {"strategy": "AUTOMATIC"},
+                "sampling": {"strategy": "LATEST"},
             },
-            TableLocation(kind="connector", schema="objects", table="accounts", columns=(("accountid", "VARCHAR"),)),
+            TableLocation(
+                kind="connector",
+                schema="objects",
+                table="accounts",
+                columns=(("accountid", "VARCHAR"),),
+            ),
             {"value": [{"accountid": "a1"}]},
         ),
     ],
@@ -675,12 +718,16 @@ def test_crm_oauth_token_exchange_enforces_deadline_and_counts_request(
 ) -> None:
     seen_token_timeouts: list[float] = []
 
-    def _fake_session_post(url: str, *, data: Any = None, timeout: float | None = None, **kwargs: Any) -> MagicMock:
+    def _fake_session_post(
+        url: str, *, data: Any = None, timeout: float | None = None, **kwargs: Any
+    ) -> MagicMock:
         del data, kwargs
         if "token" in url or "/localdevauth/" in url:
             assert timeout is not None
             seen_token_timeouts.append(timeout)
-            return _fake_response({"access_token": "live-oauth-tok", "oauthAccessToken": "live-pak-tok"})
+            return _fake_response(
+                {"access_token": "live-oauth-tok", "oauthAccessToken": "live-pak-tok"}
+            )
         return _fake_response(data_payload)
 
     fake_session = MagicMock()

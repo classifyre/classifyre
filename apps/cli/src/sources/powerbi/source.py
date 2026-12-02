@@ -575,9 +575,6 @@ class PowerBISource(BaseSource):
                 return parsed
         return None
 
-    def asset_sampling_cursor_key(self) -> str:
-        return "refs"
-
     def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
         ref = self._asset_lookup.get(str(asset.hash))
         if ref is None:

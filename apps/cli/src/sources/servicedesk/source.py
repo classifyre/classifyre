@@ -199,9 +199,6 @@ class ServiceDeskSource(BaseSource):
             combinations.append(dict(base_filters))
         return combinations
 
-    def asset_sampling_cursor_key(self) -> str:
-        return "requests"
-
     def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
         request = self._request_by_hash.get(str(asset.hash))
         if request is None:
@@ -209,7 +206,7 @@ class ServiceDeskSource(BaseSource):
         return self._request_order(request)
 
     def _request_order(self, request: dict[str, Any]) -> tuple[int | None, str]:
-        """Order for AUTOMATIC/LATEST: last status change, else creation. Never "now"."""
+        """Order for LATEST: last status change, else creation. Never "now"."""
         current_status = request.get("currentStatus")
         status_date = current_status.get("statusDate") if isinstance(current_status, dict) else None
         rank = self._date_dto_rank(status_date)

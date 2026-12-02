@@ -5,7 +5,7 @@ Covers:
 - Asset discovery & strict x-asset-metadata catalog conformance
 - Typed lineage (FLOW + column-level FieldMappings) and FOREIGN_KEY references
 - Out-of-scope upstream preservation via platform URNs
-- All four sampling strategies (AUTOMATIC cursor, RANDOM, LATEST, ALL pagination)
+- All three sampling strategies (RANDOM, LATEST, ALL pagination)
 - Tabular finding-location enrichment (column + primary key)
 """
 
@@ -57,7 +57,9 @@ def _fake_response(payload: Any, status_code: int = 200, text: str | None = None
 # ═══════════════════════════════════════════════════════════════════════════
 
 
-def _salesforce_recipe(strategy: str = "AUTOMATIC", rows_per_page: int = 10, **scope: Any) -> dict[str, Any]:
+def _salesforce_recipe(
+    strategy: str = "LATEST", rows_per_page: int = 10, **scope: Any
+) -> dict[str, Any]:
     return {
         "type": "SALESFORCE",
         "required": {"instance_url": "https://acme.my.salesforce.com"},
@@ -80,7 +82,9 @@ def _mock_salesforce_session(responses: dict[str, Any]) -> MagicMock:
     session = MagicMock()
     session.headers = {}
 
-    def _request(method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+    def _request(
+        method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any
+    ) -> MagicMock:
         del method, kwargs
         q = (params or {}).get("q", "")
         if "COUNT()" in q:
@@ -142,6 +146,7 @@ def test_salesforce_discovery_lineage_and_urns() -> None:
             "fields": [
                 {"name": "Id", "type": "id"},
                 {"name": "Email", "type": "email"},
+                {"name": "LastModifiedDate", "type": "datetime"},
                 {
                     "name": "AccountId",
                     "type": "reference",
@@ -163,14 +168,18 @@ def test_salesforce_discovery_lineage_and_urns() -> None:
             ],
             "childRelationships": [],
         },
-        "/analytics/reports": [{"id": "00O0001", "name": "Q4 Contacts Report", "folderName": "Sales"}],
+        "/analytics/reports": [
+            {"id": "00O0001", "name": "Q4 Contacts Report", "folderName": "Sales"}
+        ],
         "/analytics/reports/00O0001/describe": {
             "reportMetadata": {
                 "name": "Q4 Contacts Report",
                 "reportType": {"type": "ContactList"},
                 "reportFormat": "TABULAR",
                 "detailColumns": ["Contact.Email", "Account.Name"],
-                "reportFilters": [{"column": "Account.AnnualRevenue", "operator": "greaterThan", "value": "1000"}],
+                "reportFilters": [
+                    {"column": "Account.AnnualRevenue", "operator": "greaterThan", "value": "1000"}
+                ],
             },
             "reportExtendedMetadata": {
                 "detailColumnInfo": {
@@ -185,9 +194,15 @@ def test_salesforce_discovery_lineage_and_urns() -> None:
             "folderName": "Executive",
             "components": [{"header": "Contacts", "reportId": "00O0001"}],
         },
-        "account_records": {"done": True, "records": [{"Id": "001A", "Name": "Acme", "AnnualRevenue": 50000}]},
+        "account_records": {
+            "done": True,
+            "records": [{"Id": "001A", "Name": "Acme", "AnnualRevenue": 50000}],
+        },
         "account_offset_records": {"done": True, "records": []},
-        "contact_records": {"done": True, "records": [{"Id": "003A", "Email": "ada@acme.com", "AccountId": "001A"}]},
+        "contact_records": {
+            "done": True,
+            "records": [{"Id": "003A", "Email": "ada@acme.com", "AccountId": "001A"}],
+        },
     }
     src = SalesforceSource(_salesforce_recipe(), source_id="sf-1")
     src._http_session = _mock_salesforce_session(responses)
@@ -219,7 +234,9 @@ def test_salesforce_discovery_lineage_and_urns() -> None:
         if e.relation_class == EdgeClass.REFERENCE and e.relation_type == ReferenceType.FOREIGN_KEY
     ]
     # One edge for the pair of objects, naming every field that links them.
-    contact_to_account = [e for e in fk_edges if e.from_hash == contact.hash and e.to_hash == account.hash]
+    contact_to_account = [
+        e for e in fk_edges if e.from_hash == contact.hash and e.to_hash == account.hash
+    ]
     assert [e.evidence for e in contact_to_account] == [
         {
             "foreign_keys": [
@@ -245,7 +262,9 @@ def test_salesforce_discovery_lineage_and_urns() -> None:
     assert opp_rollup[0].field_mappings[0]["type"] == str(FieldTransform.AGGREGATED)
 
     # 3) Cross-object formula Account.Name -> Contact.Account_Name_Formula__c (regex parse => HEURISTIC)
-    formula_edge = [e for e in flow_edges if e.from_hash == account.hash and e.to_hash == contact.hash]
+    formula_edge = [
+        e for e in flow_edges if e.from_hash == account.hash and e.to_hash == contact.hash
+    ]
     assert len(formula_edge) == 1
     assert formula_edge[0].method == str(Method.HEURISTIC)
     assert formula_edge[0].field_mappings is not None
@@ -270,7 +289,9 @@ def test_salesforce_discovery_lineage_and_urns() -> None:
     )
 
     # 5) Report -> Dashboard (VIEW)
-    rep_to_dash = [e for e in flow_edges if e.from_hash == report.hash and e.to_hash == dashboard.hash]
+    rep_to_dash = [
+        e for e in flow_edges if e.from_hash == report.hash and e.to_hash == dashboard.hash
+    ]
     assert len(rep_to_dash) == 1
     assert rep_to_dash[0].method == str(Method.SYSTEM_CATALOG)
 
@@ -303,13 +324,23 @@ def test_salesforce_fetch_content_pages_batches_for_all_strategy() -> None:
             "queryable": True,
             "fields": [{"name": "Id", "type": "id"}, {"name": "Name", "type": "string"}],
         },
-        "account_records": {"done": False, "nextRecordsUrl": "/services/data/v66.0/query/next", "records": page1},
+        "account_records": {
+            "done": False,
+            "nextRecordsUrl": "/services/data/v66.0/query/next",
+            "records": page1,
+        },
         "account_next_records": {"done": True, "records": page2},
         "account_offset_records": {"done": True, "records": []},
         "contact_records": {"done": True, "records": []},
     }
     src = SalesforceSource(
-        _salesforce_recipe(strategy="ALL", rows_per_page=10, include_objects=["Account"], include_reports=False, include_dashboards=False),
+        _salesforce_recipe(
+            strategy="ALL",
+            rows_per_page=10,
+            include_objects=["Account"],
+            include_reports=False,
+            include_dashboards=False,
+        ),
         source_id="sf-all",
     )
     src._http_session = _mock_salesforce_session(responses)
@@ -343,10 +374,18 @@ def test_hubspot_discovery_lineage_and_pagination() -> None:
     session = MagicMock()
     session.headers = {}
 
-    contact_rows_1 = [{"id": str(i), "properties": {"email": f"u{i}@acme.com", "firstname": f"User{i}"}} for i in range(10)]
-    contact_rows_2 = [{"id": str(i), "properties": {"email": f"u{i}@acme.com", "firstname": f"User{i}"}} for i in range(10, 12)]
+    contact_rows_1 = [
+        {"id": str(i), "properties": {"email": f"u{i}@acme.com", "firstname": f"User{i}"}}
+        for i in range(10)
+    ]
+    contact_rows_2 = [
+        {"id": str(i), "properties": {"email": f"u{i}@acme.com", "firstname": f"User{i}"}}
+        for i in range(10, 12)
+    ]
 
-    def _request(method: str, url: str, params: dict[str, Any] | None = None, json: Any = None, **kwargs: Any) -> MagicMock:
+    def _request(
+        method: str, url: str, params: dict[str, Any] | None = None, json: Any = None, **kwargs: Any
+    ) -> MagicMock:
         del kwargs
         if url.endswith("/account-info/v3/details"):
             return _fake_response({"portalId": 998877})
@@ -382,7 +421,13 @@ def test_hubspot_discovery_lineage_and_pagination() -> None:
         if method == "GET" and (params or {}).get("limit") == 1:
             return _fake_response({"results": []})  # access probe
         if "/crm/v4/associations/deals/contacts/labels" in url:
-            return _fake_response({"results": [{"typeId": 3, "category": "HUBSPOT_DEFINED", "label": "Deal to Contact"}]})
+            return _fake_response(
+                {
+                    "results": [
+                        {"typeId": 3, "category": "HUBSPOT_DEFINED", "label": "Deal to Contact"}
+                    ]
+                }
+            )
         if "/crm/v4/associations/" in url:
             return _fake_response({"results": []})
         if url.endswith("/crm/v3/lists/search"):
@@ -402,9 +447,13 @@ def test_hubspot_discovery_lineage_and_pagination() -> None:
         if url.endswith("/crm/v3/objects/contacts") and method == "GET":
             after = (params or {}).get("after")
             if not after:
-                return _fake_response({"results": contact_rows_1, "paging": {"next": {"after": "10"}}})
+                return _fake_response(
+                    {"results": contact_rows_1, "paging": {"next": {"after": "10"}}}
+                )
             return _fake_response({"results": contact_rows_2})
-        raise AssertionError(f"Unexpected HubSpot request: {method} {url} params={params} json={json}")
+        raise AssertionError(
+            f"Unexpected HubSpot request: {method} {url} params={params} json={json}"
+        )
 
     session.request.side_effect = _request
     src = HubSpotSource(recipe, source_id="hs-1")
@@ -499,9 +548,13 @@ def test_dynamics365_fetchxml_parser_and_discovery() -> None:
     session.headers = {}
 
     rows_p1 = [{"accountid": f"a-{i}", "name": f"Corp {i}", "revenue": 1000 * i} for i in range(10)]
-    rows_p2 = [{"accountid": f"a-{i}", "name": f"Corp {i}", "revenue": 1000 * i} for i in range(10, 12)]
+    rows_p2 = [
+        {"accountid": f"a-{i}", "name": f"Corp {i}", "revenue": 1000 * i} for i in range(10, 12)
+    ]
 
-    def _request(method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+    def _request(
+        method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any
+    ) -> MagicMock:
         del method, kwargs
         if url.endswith("/WhoAmI"):
             return _fake_response({"OrganizationId": "org-123"})
@@ -623,7 +676,11 @@ def test_dynamics365_fetchxml_parser_and_discovery() -> None:
     ]
     # Account -> Active Accounts View (FLOW VIEW with direct + indirect fields)
     acc_to_view = [
-        e for e in edges if e.relation_class == EdgeClass.FLOW and e.from_hash == account.hash and e.to_hash == view.hash
+        e
+        for e in edges
+        if e.relation_class == EdgeClass.FLOW
+        and e.from_hash == account.hash
+        and e.to_hash == view.hash
     ]
     assert len(acc_to_view) == 1
     assert acc_to_view[0].field_mappings is not None
@@ -699,8 +756,18 @@ def test_attio_discovery_lineage_and_pagination() -> None:
             return _fake_response(
                 {
                     "data": [
-                        {"id": {"object_id": "obj-co"}, "api_slug": "companies", "plural_noun": "Companies", "singular_noun": "Company"},
-                        {"id": {"object_id": "obj-pe"}, "api_slug": "people", "plural_noun": "People", "singular_noun": "Person"},
+                        {
+                            "id": {"object_id": "obj-co"},
+                            "api_slug": "companies",
+                            "plural_noun": "Companies",
+                            "singular_noun": "Company",
+                        },
+                        {
+                            "id": {"object_id": "obj-pe"},
+                            "api_slug": "people",
+                            "plural_noun": "People",
+                            "singular_noun": "Person",
+                        },
                     ]
                 }
             )
@@ -718,7 +785,11 @@ def test_attio_discovery_lineage_and_pagination() -> None:
                 {
                     "data": [
                         {"api_slug": "name", "type": "personal-name", "is_multiselect": False},
-                        {"api_slug": "email_addresses", "type": "email-address", "is_multiselect": True},
+                        {
+                            "api_slug": "email_addresses",
+                            "type": "email-address",
+                            "is_multiselect": True,
+                        },
                         {
                             "api_slug": "company",
                             "type": "record-reference",
@@ -825,7 +896,9 @@ def test_hubspot_fetch_content_pages_batches_for_all_strategy() -> None:
     p2 = [{"id": str(i), "properties": {"email": f"h{i}@acme.com"}} for i in range(10, 12)]
     page_calls = 0
 
-    def _request(method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+    def _request(
+        method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any
+    ) -> MagicMock:
         nonlocal page_calls
         del method, kwargs
         if url.endswith("/crm/v3/properties/contacts"):
@@ -872,7 +945,9 @@ def test_dynamics_365_fetch_content_pages_batches_for_all_strategy() -> None:
     rows_p2 = [{"accountid": f"a-{i}", "name": f"Acct {i}"} for i in range(10, 12)]
     page_calls = 0
 
-    def _request(method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+    def _request(
+        method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any
+    ) -> MagicMock:
         nonlocal page_calls
         del method, params
         if (kwargs.get("headers") or {}).get("Prefer") == "odata.maxpagesize=1":
@@ -943,17 +1018,31 @@ def test_attio_fetch_content_pages_batches_for_all_strategy() -> None:
     }
     session = MagicMock()
     session.headers = {}
-    p1 = [{"id": {"record_id": f"r-{i}"}, "values": {"name": [{"full_name": f"N {i}"}]}} for i in range(10)]
-    p2 = [{"id": {"record_id": f"r-{i}"}, "values": {"name": [{"full_name": f"N {i}"}]}} for i in range(10, 12)]
+    p1 = [
+        {"id": {"record_id": f"r-{i}"}, "values": {"name": [{"full_name": f"N {i}"}]}}
+        for i in range(10)
+    ]
+    p2 = [
+        {"id": {"record_id": f"r-{i}"}, "values": {"name": [{"full_name": f"N {i}"}]}}
+        for i in range(10, 12)
+    ]
     page_calls = 0
 
     def _request(method: str, url: str, json: Any = None, **kwargs: Any) -> MagicMock:
         nonlocal page_calls
         del method, kwargs
         if url.endswith("/v2/objects"):
-            return _fake_response({"data": [{"id": {"object_id": "o1"}, "api_slug": "people", "plural_noun": "People"}]})
+            return _fake_response(
+                {
+                    "data": [
+                        {"id": {"object_id": "o1"}, "api_slug": "people", "plural_noun": "People"}
+                    ]
+                }
+            )
         if url.endswith("/v2/objects/people/attributes"):
-            return _fake_response({"data": [{"api_slug": "name", "type": "personal-name", "is_multiselect": False}]})
+            return _fake_response(
+                {"data": [{"api_slug": "name", "type": "personal-name", "is_multiselect": False}]}
+            )
         if url.endswith("/v2/objects/people/records/query"):
             page_calls += 1
             return _fake_response({"data": p1 if (json or {}).get("offset", 0) == 0 else p2})
@@ -976,10 +1065,14 @@ def test_crm_sampling_latest_respects_fallback_to_random() -> None:
         session = MagicMock()
         session.headers = {}
 
-        def _request(method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> MagicMock:
+        def _request(
+            method: str, url: str, params: dict[str, Any] | None = None, **kwargs: Any
+        ) -> MagicMock:
             del method, kwargs
             if url.endswith("/sobjects/"):
-                return _fake_response({"sobjects": [{"name": "Note__c", "label": "Note", "queryable": True}]})
+                return _fake_response(
+                    {"sobjects": [{"name": "Note__c", "label": "Note", "queryable": True}]}
+                )
             if url.endswith("/sobjects/Note__c/describe"):
                 # Deliberately no datetime/ordering column
                 return _fake_response(
@@ -987,7 +1080,10 @@ def test_crm_sampling_latest_respects_fallback_to_random() -> None:
                         "name": "Note__c",
                         "label": "Note",
                         "queryable": True,
-                        "fields": [{"name": "Id", "type": "id"}, {"name": "Body__c", "type": "string"}],
+                        "fields": [
+                            {"name": "Id", "type": "id"},
+                            {"name": "Body__c", "type": "string"},
+                        ],
                     }
                 )
             if "/query" in url:

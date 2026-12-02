@@ -239,7 +239,7 @@ async def test_rest_output_managed_runner_flow(monkeypatch: pytest.MonkeyPatch) 
     assert fake_session.calls[1]["url"].endswith("/sources/source-1/assets/finalize")
     assert fake_session.calls[2]["url"].endswith("/runners/runner-1/status")
     assert fake_session.calls[2]["json"]["status"] == "COMPLETED"
-    # No AUTOMATIC cursor set → finalize omits samplingCursor entirely.
+    # No cursor set → finalize omits samplingCursor entirely.
     assert "samplingCursor" not in fake_session.calls[1]["json"]
 
 
@@ -283,10 +283,9 @@ async def test_rest_output_keeps_namespace_base_for_discovery_and_finding_batche
 
 
 @pytest.mark.asyncio
-async def test_register_discovered_assets_returns_a_bare_list_without_payload_cursors(
+async def test_register_discovered_assets_returns_scan_cache_list(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The pre-payload-window shape is preserved for callers that never ask."""
     fake_session = _FakeSession(
         responses=[_FakeResponse({"registered": 2, "cache": [{"hash": "a"}]})]
     )
@@ -302,59 +301,6 @@ async def test_register_discovered_assets_returns_a_bare_list_without_payload_cu
 
     assert result == [{"hash": "a"}]
     assert "includePayloadCursor" not in fake_session.calls[0]["json"]
-
-
-@pytest.mark.asyncio
-async def test_register_discovered_assets_collects_payload_cursors(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    cursor = {"v": 1, "offset": 300, "checksum": "c1"}
-    fake_session = _FakeSession(
-        responses=[
-            _FakeResponse(
-                {
-                    "registered": 2,
-                    "cache": [{"hash": "a"}],
-                    "payloadCursors": [{"hash": "a", "cursor": cursor}],
-                }
-            )
-        ]
-    )
-    monkeypatch.setattr("src.outputs.rest.requests.Session", lambda: fake_session)
-
-    sink = RestOutputSink(
-        OutputRuntimeContext(source_id="s", runner_id="r", managed_runner=True, batch_size=20),
-        base_url="http://localhost:8000",
-        timeout_sec=DEFAULT_REST_TIMEOUT_SEC,
-    )
-
-    cache, cursors = await sink.register_discovered_assets(
-        ["a", "b"], include_scan_cache=True, include_payload_cursor=True
-    )
-
-    assert fake_session.calls[0]["json"]["includePayloadCursor"] is True
-    assert cache == [{"hash": "a"}]
-    assert cursors == [{"hash": "a", "cursor": cursor}]
-
-
-@pytest.mark.asyncio
-async def test_asset_payload_carries_the_payload_cursor(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """The advanced position rides back on the asset, not on the run."""
-    fake_session = _FakeSession(responses=[_FakeResponse({})])
-    monkeypatch.setattr("src.outputs.rest.requests.Session", lambda: fake_session)
-
-    sink = RestOutputSink(
-        OutputRuntimeContext(source_id="s", runner_id="r", managed_runner=True, batch_size=20),
-        base_url="http://localhost:8000",
-        timeout_sec=DEFAULT_REST_TIMEOUT_SEC,
-    )
-
-    cursor = {"v": 1, "offset": 300, "exhausted": False, "checksum": "c1"}
-    await sink.emit_batch([{"hash": "h1", "payload_cursor": cursor}])
-
-    assert fake_session.calls[0]["json"]["assets"][0]["payload_cursor"] == cursor
 
 
 @pytest.mark.asyncio

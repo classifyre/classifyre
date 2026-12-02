@@ -153,7 +153,7 @@ describe('computeSamplingFingerprint', () => {
     required: { path: '/data' },
     masked: { token: 'enc:v1:aaaa' },
     optional: { scope: { prefix: 'exports/' } },
-    sampling: { strategy: 'AUTOMATIC', rows_per_page: 100 },
+    sampling: { strategy: 'LATEST', rows_per_page: 100 },
     detectors: [
       { type: 'SECRETS', enabled: true },
       { type: 'CUSTOM', enabled: true, custom_detector_key: 'contracts' },
@@ -175,7 +175,7 @@ describe('computeSamplingFingerprint', () => {
     const other: SamplingFingerprintDetector = { ...detector, key: 'invoices' };
     const reordered = {
       detectors: base.detectors,
-      sampling: { rows_per_page: 100, strategy: 'AUTOMATIC' },
+      sampling: { rows_per_page: 100, strategy: 'LATEST' },
       optional: base.optional,
       masked: base.masked,
       required: base.required,
@@ -204,7 +204,7 @@ describe('computeSamplingFingerprint', () => {
     ['the path', { ...base, required: { path: '/elsewhere' } }],
     [
       'the window size',
-      { ...base, sampling: { strategy: 'AUTOMATIC', rows_per_page: 50 } },
+      { ...base, sampling: { strategy: 'LATEST', rows_per_page: 50 } },
     ],
     [
       'a detector switched off',

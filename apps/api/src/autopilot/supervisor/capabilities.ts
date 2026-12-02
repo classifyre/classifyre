@@ -90,9 +90,9 @@ export const CAPABILITY_GROUPS: CapabilityGroup[] = [
     id: 'detection_config',
     labelKey: 'detectionConfig',
     description:
-      'Change which detectors run against a source, how it samples, and how often it is scanned.',
+      'Change which detectors run against a source and how it samples.',
     defaultOn: true,
-    tools: ['config.tune_source', 'sources.rescan', 'schedule.tune'],
+    tools: ['config.tune_source', 'sources.rescan'],
     mcpGroups: ['sources'],
   },
   {

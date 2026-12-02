@@ -56,9 +56,8 @@ export interface BulkUpdateSourcesSamplingDto {
  * @export
  */
 export const BulkUpdateSourcesSamplingDtoStrategyEnum = {
-    Automatic: 'AUTOMATIC',
-    Random: 'RANDOM',
     Latest: 'LATEST',
+    Random: 'RANDOM',
     All: 'ALL'
 } as const;
 export type BulkUpdateSourcesSamplingDtoStrategyEnum = typeof BulkUpdateSourcesSamplingDtoStrategyEnum[keyof typeof BulkUpdateSourcesSamplingDtoStrategyEnum];

@@ -1,7 +1,7 @@
 import { normalizeSourceConfig } from './source-config-normalizer';
 
 describe('normalizeSourceConfig sampling', () => {
-  it('accepts the AUTOMATIC strategy', () => {
+  it('maps legacy AUTOMATIC strategy to LATEST', () => {
     const normalized = normalizeSourceConfig('POSTGRESQL', {
       type: 'POSTGRESQL',
       required: { host: 'db.local', port: 5432 },
@@ -9,11 +9,11 @@ describe('normalizeSourceConfig sampling', () => {
     });
 
     expect((normalized.sampling as Record<string, unknown>)?.strategy).toBe(
-      'AUTOMATIC',
+      'LATEST',
     );
   });
 
-  it('defaults to AUTOMATIC when no strategy is provided', () => {
+  it('defaults to LATEST when no strategy is provided', () => {
     const normalized = normalizeSourceConfig('POSTGRESQL', {
       type: 'POSTGRESQL',
       required: { host: 'db.local', port: 5432 },
@@ -21,7 +21,7 @@ describe('normalizeSourceConfig sampling', () => {
     });
 
     expect((normalized.sampling as Record<string, unknown>)?.strategy).toBe(
-      'AUTOMATIC',
+      'LATEST',
     );
   });
 
@@ -170,11 +170,11 @@ describe('normalizeSourceConfig sampling', () => {
     const normalized = normalizeSourceConfig('CUSTOM', {
       type: 'CUSTOM',
       required: { notebook: { cells: [] } },
-      sampling: { strategy: 'AUTOMATIC' },
+      sampling: { strategy: 'LATEST' },
     });
 
     expect((normalized.sampling as Record<string, unknown>)?.strategy).toBe(
-      'AUTOMATIC',
+      'LATEST',
     );
   });
 });

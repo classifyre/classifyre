@@ -17,7 +17,6 @@ from ...models.generated_input import (
     GoogleWorkspaceMaskedServiceAccount,
     GoogleWorkspaceRequiredOAuth,
     GoogleWorkspaceRequiredServiceAccount,
-    SamplingStrategy,
 )
 from ...models.generated_single_asset_scan_results import (
     AssetType as OutputAssetType,
@@ -577,12 +576,7 @@ class GoogleWorkspaceSource(BaseSource):
         ref = self._file_ref_by_hash.get(str(asset.hash))
         if ref is None:
             return super().asset_sampling_rank(asset)
-        if self.config.sampling.strategy == SamplingStrategy.LATEST:
-            return (time_rank(ref.modified_time), ref.file_id)
-        # Drive keeps a file's own modification time when it is uploaded,
-        # so a file added today can carry last year's date. Its creation
-        # time in Drive is when it arrived; order by the later of the two.
-        return (time_rank(max(ref.modified_time, ref.created_time)), ref.file_id)
+        return (time_rank(ref.modified_time), ref.file_id)
 
     def _download_file_ref(self, ref: FileRef) -> tuple[bytes | None, str, str | None, str | None]:
         """Download or export ``ref``. Returns ``(bytes, mime_type, exported_as, parse_error)``."""

@@ -386,7 +386,7 @@ async def test_a_file_whose_size_is_unknown_is_not_expanded_during_discovery(rem
 
 @pytest.mark.asyncio
 async def test_per_file_commit_dates_are_read_from_history(remote_repo):
-    """LATEST and AUTOMATIC order by these, so they must be the file's own date."""
+    """LATEST orders by these, so they must be the file's own date."""
     source = _source(
         remote_repo,
         optional={"scope": {"include_last_commit": True}, "connection": {"depth": 0}},

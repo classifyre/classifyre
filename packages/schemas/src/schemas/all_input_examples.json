@@ -30,7 +30,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     },
@@ -94,7 +94,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     },
@@ -128,7 +128,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         },
         "detectors": [
           {
@@ -168,7 +168,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     },
@@ -198,7 +198,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         },
         "detectors": [
           {
@@ -231,7 +231,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     },
@@ -262,7 +262,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         },
         "detectors": [
           {
@@ -295,7 +295,7 @@
         },
         "optional": {},
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         }
       }
@@ -325,7 +325,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "fallback_to_random": true,
           "rows_per_page": 50
         }
@@ -356,7 +356,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 30
         },
         "detectors": [
@@ -397,7 +397,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         }
       }
@@ -417,7 +417,7 @@
         },
         "optional": {},
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         },
         "augmentation": {
@@ -468,7 +468,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         }
       }
@@ -498,7 +498,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "fallback_to_random": true,
           "rows_per_page": 50
         }
@@ -529,7 +529,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 30
         },
         "detectors": [
@@ -578,7 +578,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         }
       }
@@ -624,7 +624,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "fallback_to_random": true,
           "rows_per_page": 50
         }
@@ -661,7 +661,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         }
       }
@@ -694,7 +694,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "fallback_to_random": true,
           "rows_per_page": 50
         }
@@ -734,7 +734,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         }
       }
@@ -766,7 +766,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "fallback_to_random": true,
           "rows_per_page": 50
         }
@@ -802,7 +802,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         }
       }
@@ -836,7 +836,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "fallback_to_random": true,
           "rows_per_page": 50
         }
@@ -877,7 +877,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         },
         "detectors": [
@@ -923,7 +923,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         }
       }
@@ -963,7 +963,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "fallback_to_random": true,
           "rows_per_page": 50
         }
@@ -990,7 +990,7 @@
           "token": "your-personal-access-token"
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         }
       }
@@ -1096,7 +1096,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         }
       }
@@ -1131,7 +1131,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         }
       }
@@ -1161,7 +1161,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 30
         },
         "detectors": [
@@ -1198,7 +1198,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     },
@@ -1227,7 +1227,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         },
         "detectors": [
@@ -1251,7 +1251,7 @@
         },
         "masked": {},
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 500
         }
       }
@@ -1287,7 +1287,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     },
@@ -1319,7 +1319,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     }
@@ -1353,7 +1353,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     },
@@ -1385,7 +1385,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     }
@@ -1425,7 +1425,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     },
@@ -1461,7 +1461,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         },
         "detectors": [
           {
@@ -1502,7 +1502,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     },
@@ -1531,7 +1531,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         },
         "detectors": [
           {
@@ -1572,7 +1572,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         }
       }
     },
@@ -1601,7 +1601,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         },
         "detectors": [
           {
@@ -1716,7 +1716,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -1748,7 +1748,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         },
         "detectors": [
@@ -1788,7 +1788,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         },
         "detectors": [
@@ -1894,7 +1894,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -1994,7 +1994,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -2238,7 +2238,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC"
+          "strategy": "LATEST"
         },
         "detectors": [
           {
@@ -2366,7 +2366,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -2447,7 +2447,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 200
         },
         "detectors": [
@@ -2586,7 +2586,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 50
         },
         "detectors": [
@@ -2771,7 +2771,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         },
         "detectors": [
@@ -2833,7 +2833,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 200
         },
         "detectors": [
@@ -2940,7 +2940,7 @@
             }
           },
           "sampling": {
-            "strategy": "AUTOMATIC",
+            "strategy": "LATEST",
             "rows_per_page": 500
           },
           "detectors": [
@@ -3475,7 +3475,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -3527,7 +3527,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -3562,7 +3562,7 @@
           "password": "your-password"
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -3622,7 +3622,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -3689,7 +3689,7 @@
           "aws_secret_access_key": "your-secret-access-key"
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -3735,7 +3735,7 @@
           "gcp_credentials_json": "{\"type\": \"service_account\", \"project_id\": \"acme-analytics\"}"
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -3783,7 +3783,7 @@
           "password": "your-password"
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -3839,7 +3839,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -3894,7 +3894,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -3948,7 +3948,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }
@@ -4001,7 +4001,7 @@
           }
         },
         "sampling": {
-          "strategy": "AUTOMATIC",
+          "strategy": "LATEST",
           "rows_per_page": 100
         }
       }

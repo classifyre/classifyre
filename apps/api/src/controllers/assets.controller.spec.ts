@@ -94,10 +94,10 @@ describe('SourceAssetsController', () => {
     expect(sourceService.updateSamplingCursor).not.toHaveBeenCalled();
   });
 
-  it('persists the sent sampling cursor on a clean run', async () => {
+  it('persists the sent sampling cursor on a clean CUSTOM notebook run', async () => {
     sourceService.source.mockResolvedValue({
       id: 'source-1',
-      type: 'LOCAL_FOLDER',
+      type: 'CUSTOM',
     });
     assetService.finalizeIngestRun.mockResolvedValue({ deleted: 0 });
     const cursor = { objects: { v: 1 } };
@@ -114,42 +114,7 @@ describe('SourceAssetsController', () => {
     );
   });
 
-  it('persists an advancing cursor across degraded runs and remembers them', async () => {
-    // Dropping the cursor on every degraded run would pin the sweep to its
-    // first window for as long as the detector stays refused. The sweep keeps
-    // advancing instead; the degraded keys are remembered for later.
-    for (const [runnerId, cursor] of [
-      ['runner-1', { objects: { v: 1 } }],
-      ['runner-2', { objects: { v: 2 } }],
-    ] as const) {
-      sourceService.source.mockResolvedValue({
-        id: 'source-1',
-        type: 'LOCAL_FOLDER',
-        degradedDetectors:
-          runnerId === 'runner-1' ? null : ['CUSTOM::ticket_triage'],
-      });
-      assetService.finalizeIngestRun.mockResolvedValue({ deleted: 0 });
-
-      await controller.finalizeIngest('source-1', {
-        runnerId,
-        seenHashes: ['h1'],
-        samplingCursor: cursor,
-        detectorsDegraded: ['CUSTOM::ticket_triage'],
-      });
-
-      expect(sourceService.updateSamplingCursor).toHaveBeenCalledWith(
-        'source-1',
-        cursor,
-      );
-    }
-    expect(assetService.recordRunSamplingCursor).toHaveBeenCalledTimes(2);
-    expect(sourceService.updateDegradedDetectors).toHaveBeenLastCalledWith(
-      'source-1',
-      ['CUSTOM::ticket_triage'],
-    );
-  });
-
-  it('unions newly degraded detectors with the remembered ones', async () => {
+  it('remembers degraded detectors across runs and clears them on a clean run', async () => {
     sourceService.source.mockResolvedValue({
       id: 'source-1',
       type: 'LOCAL_FOLDER',
@@ -160,46 +125,30 @@ describe('SourceAssetsController', () => {
     await controller.finalizeIngest('source-1', {
       runnerId: 'runner-2',
       seenHashes: ['h1'],
-      samplingCursor: { objects: { v: 2 } },
       detectorsDegraded: ['CUSTOM::ticket_triage'],
     });
 
-    expect(sourceService.updateSamplingCursor).toHaveBeenCalledWith(
-      'source-1',
-      { objects: { v: 2 } },
-    );
     expect(sourceService.updateDegradedDetectors).toHaveBeenCalledWith(
       'source-1',
       ['CUSTOM::old_detector', 'CUSTOM::ticket_triage'],
     );
-  });
+    expect(sourceService.updateSamplingCursor).not.toHaveBeenCalled();
 
-  it('drops the cursor once on the first clean run after degraded ones', async () => {
     sourceService.source.mockResolvedValue({
       id: 'source-1',
       type: 'LOCAL_FOLDER',
       degradedDetectors: ['CUSTOM::ticket_triage'],
     });
-    assetService.finalizeIngestRun.mockResolvedValue({ deleted: 0 });
 
     await controller.finalizeIngest('source-1', {
       runnerId: 'runner-3',
       seenHashes: ['h1'],
-      samplingCursor: { objects: { v: 3 } },
     });
 
-    // The sent cursor is ignored: this is the one run that restarts the
-    // sweep so the skipped assets are retried.
-    expect(sourceService.updateSamplingCursor).toHaveBeenCalledTimes(1);
-    expect(sourceService.updateSamplingCursor).toHaveBeenCalledWith(
-      'source-1',
-      undefined,
-    );
-    expect(sourceService.updateDegradedDetectors).toHaveBeenCalledWith(
+    expect(sourceService.updateDegradedDetectors).toHaveBeenLastCalledWith(
       'source-1',
       null,
     );
-    expect(assetService.recordRunSamplingCursor).not.toHaveBeenCalled();
   });
 
   it('leaves a notebook source cursor alone across the degraded episode', async () => {
@@ -311,11 +260,11 @@ describe('SourceAssetsController', () => {
     expect(sourceService.acknowledgeSamplingFingerprint).not.toHaveBeenCalled();
   });
 
-  it('persists the AUTOMATIC sampling cursor and is not a full scan', async () => {
+  it('ignores samplingCursor on non-CUSTOM sources and is not a full scan under LATEST', async () => {
     sourceService.source.mockResolvedValue({
       id: 'source-1',
       type: 'POSTGRESQL',
-      config: { sampling: { strategy: 'AUTOMATIC' } },
+      config: { sampling: { strategy: 'LATEST' } },
     });
     assetService.finalizeIngestRun.mockResolvedValue({ deleted: 0 });
 
@@ -326,49 +275,13 @@ describe('SourceAssetsController', () => {
       samplingCursor: cursor,
     });
 
-    expect(sourceService.updateSamplingCursor).toHaveBeenCalledWith(
-      'source-1',
-      cursor,
-    );
-    // Snapshotted on the run too. The source row is overwritten in place, so
-    // without a per-run copy the scheduler cannot tell a sweep that advanced
-    // from one going over ground it already covered — and reading that wrong
-    // stopped a live sweep at 9% of its corpus.
-    expect(assetService.recordRunSamplingCursor).toHaveBeenCalledWith(
-      'runner-1',
-      cursor,
-      undefined,
-    );
-    // AUTOMATIC ingests one slice per run → absence never implies deletion.
+    expect(sourceService.updateSamplingCursor).not.toHaveBeenCalled();
     expect(assetService.finalizeIngestRun).toHaveBeenCalledWith(
       'source-1',
       'runner-1',
       ['h1'],
       false,
       false,
-    );
-  });
-
-  it('hands the scheduler whether a wrapping sweep has gone round once', async () => {
-    sourceService.source.mockResolvedValue({
-      id: 'source-1',
-      type: 'NEO4J',
-      config: { sampling: { strategy: 'AUTOMATIC' } },
-    });
-    assetService.finalizeIngestRun.mockResolvedValue({ deleted: 0 });
-
-    const cursor = { 'label:Chart': 0, _lapped: ['label:Chart'] };
-    await controller.finalizeIngest('source-1', {
-      runnerId: 'runner-1',
-      seenHashes: [],
-      samplingCursor: cursor,
-      sweepComplete: true,
-    });
-
-    expect(assetService.recordRunSamplingCursor).toHaveBeenCalledWith(
-      'runner-1',
-      cursor,
-      true,
     );
   });
 

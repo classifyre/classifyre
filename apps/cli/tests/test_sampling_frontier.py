@@ -1,4 +1,4 @@
-"""The frontier that replaced AUTOMATIC's positional cursor."""
+"""Unit tests for ``ListFrontier`` (resumable newest-first listings)."""
 
 from __future__ import annotations
 
@@ -11,8 +11,6 @@ import pytest
 from src.utils.sampling_frontier import (
     MAX_EDGE_IDS,
     ListFrontier,
-    OrderedFrontier,
-    RangeFrontier,
 )
 
 Item = tuple[int, str]
@@ -285,112 +283,6 @@ def test_random_histories_read_every_item_exactly_once(seed: int) -> None:
     assert state == settled
 
 
-# ── RangeFrontier ────────────────────────────────────────────────────────
-
-
-class _Log:
-    """A store of unique integer positions that serves newest-first ranges."""
-
-    def __init__(self, positions: list[int]) -> None:
-        self.positions = sorted(positions)
-
-    def fetch(self, after: int | None, before: int | None, limit: int) -> list[int]:
-        rows = [
-            position
-            for position in self.positions
-            if (after is None or position > after) and (before is None or position < before)
-        ]
-        return sorted(rows, reverse=True)[:limit]
-
-
-def _range_run(state: Any, log: _Log, budget: int) -> tuple[list[int], Any]:
-    frontier = RangeFrontier(json.loads(json.dumps(state)))
-    read: list[int] = []
-    guard = 0
-    while budget > 0 and (step := frontier.next_step()) is not None:
-        guard += 1
-        assert guard < 10, "range frontier did not settle"
-        rows = log.fetch(step.after, step.before, budget)
-        frontier.record(
-            step,
-            newest=rows[0] if rows else None,
-            oldest=rows[-1] if rows else None,
-            exhausted=len(rows) < budget,
-        )
-        read += rows
-        budget -= len(rows)
-    return read, frontier.to_state()
-
-
-def test_range_first_run_reads_the_newest_then_backfills() -> None:
-    log = _Log(list(range(10)))
-    first, state = _range_run(None, log, 4)
-    assert first == [9, 8, 7, 6]
-    second, state = _range_run(state, log, 4)
-    assert second == [5, 4, 3, 2]
-    third, state = _range_run(state, log, 4)
-    assert third == [1, 0]
-    assert state["done"] is True
-    assert _range_run(state, log, 4) == ([], state)
-
-
-def test_range_new_rows_come_before_the_backfill() -> None:
-    log = _Log(list(range(10)))
-    _, state = _range_run(None, log, 4)
-    log.positions += [10, 11]
-    window, _ = _range_run(state, log, 4)
-    assert window == [11, 10, 5, 4]
-
-
-def test_range_catch_up_closes_the_gap_before_looking_higher() -> None:
-    log = _Log(list(range(3)))
-    _, state = _range_run(None, log, 10)
-    log.positions += list(range(3, 12))  # nine new, window of four
-    first, state = _range_run(state, log, 4)
-    assert first == [11, 10, 9, 8]
-    log.positions += [12]
-    second, state = _range_run(state, log, 4)
-    assert second == [7, 6, 5, 4]
-    third, state = _range_run(state, log, 4)
-    assert third == [3, 12]
-    assert _range_run(state, log, 4)[0] == []
-
-
-def test_range_empty_store_stays_fresh() -> None:
-    read, state = _range_run(None, _Log([]), 4)
-    assert read == []
-    assert state is None
-
-
-@pytest.mark.parametrize("seed", range(25))
-def test_range_random_histories_read_every_row_exactly_once(seed: int) -> None:
-    rng = random.Random(seed)
-    budget = rng.randint(1, 6)
-    log = _Log(list(range(rng.randint(0, 25))))
-    next_position = len(log.positions)
-    read: list[int] = []
-    state: Any = None
-
-    for _ in range(50):
-        if rng.random() < 0.4:
-            for _ in range(rng.randint(1, 2 * budget + 1)):
-                log.positions.append(next_position)
-                next_position += 1
-        if rng.random() < 0.15 and log.positions:
-            log.positions.remove(rng.choice(log.positions))
-        window, state = _range_run(state, log, budget)
-        assert not set(window) & set(read)
-        read += window
-
-    for _ in range(len(log.positions) + 5):
-        window, state = _range_run(state, log, budget)
-        assert not set(window) & set(read)
-        read += window
-        if not window:
-            break
-    assert sorted(position for position in read if position in log.positions) == log.positions
-
-
 def test_items_that_surface_below_a_finished_sweep_are_still_read() -> None:
     # A directory that could not be listed last time, older than everything read.
     items = _files(5, start=10)
@@ -401,95 +293,6 @@ def test_items_that_surface_below_a_finished_sweep_are_still_read() -> None:
     window, state = _run(state, items, 100)
     assert window == [(2, "f0002"), (1, "f0001"), (0, "f0000")]
     assert state["done"] is True
-
-
-# ── OrderedFrontier ──────────────────────────────────────────────────────
-
-
-def _ordered_run(state: Any, listing: list[str], budget: int) -> tuple[list[str], Any]:
-    frontier = OrderedFrontier(json.loads(json.dumps(state)))
-    return frontier.window(list(listing), budget), frontier.to_state()
-
-
-def test_ordered_first_run_then_backfill_then_nothing() -> None:
-    listing = [f"v{n}" for n in range(9, -1, -1)]  # newest first
-    first, state = _ordered_run(None, listing, 4)
-    assert first == ["v9", "v8", "v7", "v6"]
-    second, state = _ordered_run(state, listing, 4)
-    assert second == ["v5", "v4", "v3", "v2"]
-    third, state = _ordered_run(state, listing, 4)
-    assert third == ["v1", "v0"]
-    assert state["done"] is True
-    assert _ordered_run(state, listing, 4) == ([], state)
-
-
-def test_ordered_new_uploads_come_first() -> None:
-    listing = [f"v{n}" for n in range(9, -1, -1)]
-    _, state = _ordered_run(None, listing, 4)
-    listing = ["v11", "v10", *listing]
-    window, _ = _ordered_run(state, listing, 4)
-    assert window == ["v11", "v10", "v5", "v4"]
-
-
-def test_ordered_catch_up_closes_the_gap() -> None:
-    listing = ["v2", "v1", "v0"]
-    _, state = _ordered_run(None, listing, 10)
-    listing = [f"n{n}" for n in range(8, -1, -1)] + listing
-    first, state = _ordered_run(state, listing, 4)
-    assert first == ["n8", "n7", "n6", "n5"]
-    listing = ["z", *listing]
-    second, state = _ordered_run(state, listing, 4)
-    assert second == ["n4", "n3", "n2", "n1"]
-    third, state = _ordered_run(state, listing, 4)
-    assert third == ["n0", "z"]
-    assert _ordered_run(state, listing, 4)[0] == []
-
-
-def test_ordered_survives_a_deleted_boundary_item() -> None:
-    listing = [f"v{n}" for n in range(9, -1, -1)]
-    _, state = _ordered_run(None, listing, 4)  # v9..v6
-    listing.remove("v9")  # the newest covered one is deleted
-    listing.remove("v6")  # and the one the backfill stopped at
-    listing = ["v10", *listing]
-    window, _ = _ordered_run(state, listing, 4)
-    assert window == ["v10", "v5", "v4", "v3"]
-
-
-def test_ordered_losing_every_anchor_starts_over() -> None:
-    listing = [f"v{n}" for n in range(3)]
-    _, state = _ordered_run(None, listing, 10)
-    window, _ = _ordered_run(state, ["a", "b"], 10)
-    assert window == ["a", "b"]
-
-
-@pytest.mark.parametrize("seed", range(25))
-def test_ordered_random_histories_read_every_id_exactly_once(seed: int) -> None:
-    rng = random.Random(seed)
-    budget = rng.randint(1, 6)
-    serial = rng.randint(0, 20)
-    listing = [f"v{n}" for n in range(serial - 1, -1, -1)]
-    read: list[str] = []
-    state: Any = None
-
-    for _ in range(50):
-        if rng.random() < 0.4:
-            for _ in range(rng.randint(1, 2 * budget + 1)):
-                listing.insert(0, f"v{serial}")
-                serial += 1
-        if rng.random() < 0.15 and listing:
-            # One deletion at a time: fewer than the anchors that mark a boundary.
-            listing.remove(rng.choice(listing))
-        window, state = _ordered_run(state, listing, budget)
-        assert not set(window) & set(read)
-        read += window
-
-    for _ in range(len(listing) + 5):
-        window, state = _ordered_run(state, listing, budget)
-        assert not set(window) & set(read)
-        read += window
-        if not window:
-            break
-    assert sorted(ident for ident in read if ident in listing) == sorted(listing)
 
 
 def test_an_incomplete_listing_above_the_head_does_not_move_it() -> None:

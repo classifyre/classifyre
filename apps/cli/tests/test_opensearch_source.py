@@ -6,7 +6,6 @@ import pytest
 import requests
 
 from src.sources.opensearch.source import OpenSearchSource
-from src.utils.sampling_cursor import encode_sampling_cursor
 
 _INDICES = [
     {
@@ -217,32 +216,6 @@ def test_opensearch_latest_strategy_falls_back_to_doc_sort(
     src._sample_documents("logs-app", 10)
     body = _patch_requests["search_body"]
     assert body["sort"] == [{"_doc": "desc"}]
-
-
-def test_opensearch_automatic_strategy_starts_at_offset_zero(
-    _patch_requests: dict[str, Any],
-) -> None:
-    src = OpenSearchSource(_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10}))
-    docs = src._sample_documents("logs-app", 10)
-    body = _patch_requests["search_body"]
-    assert body["from"] == 0
-    assert body["size"] == 10
-    assert len(docs) == 10
-    assert src.current_sampling_cursor() == {"index:logs-app": 10}
-
-
-def test_opensearch_automatic_strategy_resumes_and_wraps_on_underfill(
-    _patch_requests: dict[str, Any], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    saved_cursor = encode_sampling_cursor({"index:logs-app": 10})
-    monkeypatch.setenv("CLASSIFYRE_SAMPLING_CURSOR", saved_cursor)
-
-    src = OpenSearchSource(_recipe(sampling={"strategy": "AUTOMATIC", "rows_per_page": 10}))
-    docs = src._sample_documents("logs-app", 10)
-    body = _patch_requests["search_body"]
-    assert body["from"] == 10
-    assert len(docs) == 2
-    assert src.current_sampling_cursor() == {"index:logs-app": 0, "_lapped": ["index:logs-app"]}
 
 
 async def test_opensearch_all_strategy_scrolls_the_whole_index(

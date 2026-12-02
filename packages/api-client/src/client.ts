@@ -777,7 +777,6 @@ export {
 
 export {
   BulkUpdateSourcesSamplingDtoStrategyEnum,
-  BulkUpdateSourcesScheduleDtoModeEnum,
   BulkUpdateFindingsDtoStatusEnum,
   BulkUpdateFindingsDtoSeverityEnum,
   NotificationResponseDtoSeverityEnum,

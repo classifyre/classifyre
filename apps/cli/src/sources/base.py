@@ -2,8 +2,8 @@ import logging
 import os
 import threading
 from abc import ABC, abstractmethod
-from collections.abc import AsyncGenerator, Callable, Generator, Iterable, Mapping
-from typing import TYPE_CHECKING, Any, Literal, TypeVar
+from collections.abc import AsyncGenerator, Generator, Mapping
+from typing import TYPE_CHECKING, Any, Literal
 
 from ..models.generated_single_asset_scan_results import DetectionResult, SingleAssetScanResults
 from ..outputs.rest import IngestEdge
@@ -12,13 +12,11 @@ if TYPE_CHECKING:
     from ..utils.file_parser import ParsedBytes
 from ..utils.hashing import calculate_checksum, normalize_http_url
 from ..utils.sampling_cursor import decode_sampling_cursor
-from ..utils.sampling_frontier import ListFrontier, OrderedFrontier, RangeFrontier, time_rank
+from ..utils.sampling_frontier import time_rank
 from ..utils.validation import validate_output
 from .recipe_normalizer import normalize_source_recipe
 
 logger = logging.getLogger(__name__)
-
-_T = TypeVar("_T")
 
 
 class BaseSource(ABC):
@@ -97,19 +95,14 @@ class BaseSource(ABC):
             runner_id: Optional runner ID (for API runs)
         """
         normalized_recipe = normalize_source_recipe(recipe, recipe.get("type"))
-        # Cursor carried over from the previous run (AUTOMATIC strategy). Read
-        # before the override hook so subclasses can consult it there if needed.
+        # Cursor carried over from the previous run (used by CUSTOM notebooks).
+        # Read before the override hook so subclasses can consult it if needed.
         self._sampling_cursor: dict[str, Any] = self._load_sampling_cursor()
         self._next_sampling_cursor: dict[str, Any] | None = None
         self._partial_coverage: bool = False
         self._partial_coverage_reason: str = ""
         self._listing_complete: bool = False
         self._listing_errors: int = 0
-        # Ground an AUTOMATIC sweep has to cover, by cursor key, and whether
-        # each unit has been covered once (see ``sweep_complete``).
-        self._sweep_units: dict[str, bool] = {}
-        self._sweep_wraps: bool = False
-        self._sampling_cursor_lock = threading.Lock()
         self._apply_initial_sampling_override(normalized_recipe)
         recipe.clear()
         recipe.update(normalized_recipe)
@@ -142,24 +135,13 @@ class BaseSource(ABC):
     def _apply_initial_sampling_override(self, recipe: dict[str, Any]) -> None:
         pass
 
-    # ── AUTOMATIC sampling cursor ────────────────────────────────────────
+    # ── Sampling cursor (CUSTOM notebooks) ───────────────────────────────
     #
-    # AUTOMATIC sampling keeps a small, opaque, source-defined cursor in the
-    # API between runs. Each run reads the prior cursor (``sampling_cursor``),
-    # ingests the next slice of not-yet-seen data, then records the advanced
+    # Keeps a small, opaque, source-defined cursor in the API between runs
+    # (used by CUSTOM notebook connectors via ``ctx.cursor`` / ``ctx.set_cursor``).
+    # Each run reads the prior cursor (``sampling_cursor``) and records the next
     # cursor (``set_next_sampling_cursor``). The output sink persists it back to
     # the API on finalize via ``current_sampling_cursor``.
-    #
-    # What a source keeps there is a frontier, not a position (see
-    # ``utils/sampling_frontier.py``): each run reads what is new first, then
-    # carries on with the backfill, and a finished sweep reads only what is
-    # new. A source with nothing to order by -- a table with no increasing key
-    # -- keeps an offset and wraps instead (``automatic_offset``), because it
-    # cannot tell new from old and going round again is the only way to see
-    # everything.
-    #
-    # The API drops the cursor when the source's configuration or one of its
-    # detectors changes, so the next run starts from scratch.
 
     @property
     def sampling_reset(self) -> bool:
@@ -189,79 +171,8 @@ class BaseSource(ABC):
         self._next_sampling_cursor = cursor
 
     def current_sampling_cursor(self) -> dict[str, Any] | None:
-        """Cursor to persist for the next run, or None to leave it unchanged.
-
-        Returns None unless this run advanced the cursor (i.e. AUTOMATIC
-        sampling actually ran), so non-AUTOMATIC runs never touch the stored
-        cursor.
-        """
+        """Cursor to persist for the next run, or None to leave it unchanged."""
         return self._next_sampling_cursor
-
-    # ── Has the sweep gone round once? ───────────────────────────────────
-    #
-    # A cursor that wraps (an offset that returns to 0 at the end, a walk that
-    # starts over) never stops moving, by design: walking again is the only way
-    # a store that cannot be ordered by age shows its new rows. So "the cursor
-    # moved" cannot tell a sweep that is still reaching new ground from one that
-    # is going round for the second time, and a scheduler that reads it that way
-    # re-runs such a source every minute for good.
-    #
-    # Each unit of ground therefore records, once, that it has been covered: a
-    # frontier says so itself (``done``); a wrapping unit says so by wrapping
-    # (kept in the cursor under ``LAPPED_KEY``, which only ever grows). The run
-    # reports ``sweep_complete`` when every unit it touched has been covered and
-    # at least one of them wraps -- the only case the cursor cannot speak for.
-
-    #: Cursor key listing the wrapping units that have been covered once.
-    LAPPED_KEY = "_lapped"
-
-    def _lapped_keys(self) -> set[str]:
-        """Wrapping units known to have been covered once, as of this run.
-
-        Callers hold ``_sampling_cursor_lock`` when they mean to write back.
-        """
-        keys: set[str] = set()
-        for cursor in (self._sampling_cursor, self._next_sampling_cursor):
-            raw = cursor.get(self.LAPPED_KEY) if isinstance(cursor, dict) else None
-            if isinstance(raw, list):
-                keys.update(str(k) for k in raw)
-        return keys
-
-    def note_sweep_frontier(self, key: str, *, done: bool) -> None:
-        """Record whether the frontier under ``key`` has covered its ground."""
-        self._sweep_units[key] = bool(done)
-
-    def note_sweep_wrap(self, key: str, *, wrapped: bool) -> None:
-        """Record that the wrapping unit ``key`` was read this run.
-
-        ``wrapped`` says this run reached its end and starts over. That is
-        remembered in the cursor from then on, so a later run that is
-        mid-walk still counts the unit as covered.
-        """
-        with self._sampling_cursor_lock:
-            self._sweep_wraps = True
-            lapped = self._lapped_keys()
-            if wrapped and key not in lapped:
-                lapped.add(key)
-                nxt = (
-                    self._next_sampling_cursor
-                    if isinstance(self._next_sampling_cursor, dict)
-                    else dict(self._sampling_cursor)
-                )
-                self._next_sampling_cursor = {**nxt, self.LAPPED_KEY: sorted(lapped)}
-            self._sweep_units[key] = key in lapped
-
-    @property
-    def sweep_complete(self) -> bool | None:
-        """Whether every unit this run read has been covered at least once.
-
-        None when the run has nothing to say: no unit of it wraps, so the
-        cursor itself already tells a finished sweep (it stops moving).
-        """
-        units = getattr(self, "_sweep_units", None)
-        if not getattr(self, "_sweep_wraps", False) or not units:
-            return None
-        return all(units.values())
 
     def declare_partial_coverage(self, reason: str = "") -> None:
         """Say that this run looked at only part of the source.
@@ -317,7 +228,7 @@ class BaseSource(ABC):
     def partial_coverage_reason(self) -> str:
         return str(getattr(self, "_partial_coverage_reason", ""))
 
-    def sampling_strategy(self, default: str = "AUTOMATIC") -> str:
+    def sampling_strategy(self, default: str = "LATEST") -> str:
         """Resolved uppercase sampling strategy from config or recipe."""
         raw: Any = None
         config = getattr(self, "config", None)
@@ -331,12 +242,12 @@ class BaseSource(ABC):
         if hasattr(raw, "value"):
             raw = raw.value
         strategy = str(raw or default).strip().upper()
-        if strategy not in {"ALL", "AUTOMATIC", "LATEST", "RANDOM"}:
+        if strategy not in {"ALL", "LATEST", "RANDOM"}:
             raise ValueError(f"Unsupported sampling strategy: {strategy!r}")
         return strategy
 
     def sampling_window_size(self, default: int = 100) -> int:
-        """The per-run AUTOMATIC slice size (``rows_per_page``)."""
+        """The per-run sampling slice size (``rows_per_page``)."""
         config = getattr(self, "config", None)
         sampling = getattr(config, "sampling", None) if config is not None else None
         size = getattr(sampling, "rows_per_page", None)
@@ -348,206 +259,6 @@ class BaseSource(ABC):
             return int(size) if size else default
         except (TypeError, ValueError):
             return default
-
-    def _record_cursor_key(self, key: str, value: Any) -> None:
-        """Thread-safely set ``key`` in the cursor to persist for the next run.
-
-        Starts from the cursor this run was given, so a key the run did not
-        get to -- a folder that could not be listed, a drive that timed out --
-        keeps its place instead of being forgotten and swept again from the
-        top.
-        """
-        with self._sampling_cursor_lock:
-            nxt = (
-                self._next_sampling_cursor
-                if isinstance(self._next_sampling_cursor, dict)
-                else dict(self._sampling_cursor)
-            )
-            nxt = {**nxt, key: value}
-            self._next_sampling_cursor = nxt
-
-    def automatic_offset(self, key: str) -> int:
-        """Return the saved offset for a keyed AUTOMATIC DB cursor (0 on first run)."""
-        saved = self._sampling_cursor.get(key)
-        return saved if isinstance(saved, int) and not isinstance(saved, bool) and saved >= 0 else 0
-
-    def record_automatic_offset(
-        self, key: str, *, prev_offset: int, fetched: int, track: bool = True
-    ) -> None:
-        """Advance a keyed offset cursor; wrap to 0 once a page underfills.
-
-        For a store that can only be paged by position (``skip``/``OFFSET``)
-        and offers nothing to order by, so new rows cannot be told from old
-        ones. Wrapping is how such a source ever sees them.
-
-        ``track=False`` keeps the unit out of ``sweep_complete``, for a caller
-        whose cursor holds state this offset knows nothing about.
-        """
-        size = self.sampling_window_size()
-        wrapped = fetched < size
-        next_offset = 0 if wrapped else prev_offset + fetched
-        self._record_cursor_key(key, next_offset)
-        if track:
-            self.note_sweep_wrap(key, wrapped=wrapped)
-
-    def automatic_window(
-        self,
-        items: Iterable[_T],
-        *,
-        order: Callable[[_T], tuple[Any, str]],
-        key: str = "items",
-        below_complete: bool = True,
-    ) -> list[_T]:
-        """Return this run's AUTOMATIC slice of a complete listing.
-
-        Non-tabular sources list their item references, then call this to
-        ingest only ``rows_per_page`` of them: what is newer than anything
-        read so far comes first, the rest of the budget continues the
-        backfill, and once the backfill has reached the end only new items
-        are returned.
-
-        ``order`` maps an item to ``(rank, id)``. ``rank`` is what makes one
-        item newer than another -- pass a timestamp through ``time_rank`` --
-        and must only change when the item does; ``id`` is unique to the item.
-        The listing itself may be in any order.
-
-        An item with no rank (``None``) cannot be placed on that axis, so it
-        cannot be told from one already read. Those are paged by position and
-        wrap around instead, like a table with no key, on whatever the ranked
-        items leave of the budget.
-
-        ``below_complete=False`` says the listing is complete above the
-        backfill but not below it (see ``ListFrontier.window``).
-        """
-        ranked: list[tuple[Any, str, _T]] = []
-        unranked: list[tuple[str, _T]] = []
-        for item in items:
-            rank, ident = order(item)
-            if rank is None:
-                unranked.append((str(ident), item))
-            else:
-                ranked.append((rank, str(ident), item))
-
-        budget = self.sampling_window_size()
-        frontier = self.automatic_frontier(key)
-        # While the ranked backfill still has ground to cover it would take
-        # the whole budget every run; keep a share for the items it can never
-        # reach.
-        reserved = min(len(unranked), max(1, budget // 4)) if ranked and not frontier.done else 0
-        window = (
-            frontier.window(ranked, max(1, budget - reserved), below_complete=below_complete)
-            if ranked
-            else []
-        )
-        self.record_automatic_frontier(key, frontier)
-
-        if unranked and budget > len(window):
-            window.extend(
-                self._automatic_unranked_window(
-                    unranked, budget - len(window), key=f"{key}:unranked"
-                )
-            )
-        return window
-
-    def _automatic_unranked_window(
-        self, items: list[tuple[str, _T]], size: int, *, key: str
-    ) -> list[_T]:
-        """The next ``size`` items of an id-ordered list, wrapping at the end."""
-        items.sort(key=lambda entry: entry[0])
-        saved = self._sampling_cursor.get(key)
-        offset = (
-            saved
-            if isinstance(saved, int) and not isinstance(saved, bool) and 0 <= saved < len(items)
-            else 0
-        )
-        window = items[offset : offset + size]
-        next_offset = offset + len(window)
-        wrapped = next_offset >= len(items)
-        self._record_cursor_key(key, 0 if wrapped else next_offset)
-        self.note_sweep_wrap(key, wrapped=wrapped)
-        return [item for _, item in window]
-
-    def automatic_ranged_window(
-        self,
-        *,
-        fetch: Callable[[Any, Any], Iterable[_T]],
-        order: Callable[[_T], tuple[Any, str]],
-        key: str = "items",
-    ) -> list[_T]:
-        """``automatic_window`` for a listing too long to fetch whole each run.
-
-        ``fetch(lower, upper)`` yields items newest first whose rank lies
-        between the two bounds (either may be None). It is a coarse filter: it
-        may yield items outside the bounds, and is read only as far as it
-        takes to fill the budget. A run asks for what lies at or above the
-        newest rank read, then -- with budget left -- for what lies at or
-        below the rank the backfill has reached.
-        """
-        frontier = self.automatic_frontier(key)
-        budget = self.sampling_window_size()
-        entries: dict[str, tuple[Any, str, _T]] = {}
-
-        def collect(items: Iterable[_T], want: int) -> tuple[int, bool]:
-            """Read until ``want`` unread items are in hand; say if that was all."""
-            pending = 0
-            for item in items:
-                rank, ident = order(item)
-                if rank is None:
-                    continue
-                ident = str(ident)
-                if ident not in entries and frontier.pending(rank, ident):
-                    pending += 1
-                entries[ident] = (rank, ident, item)
-                if pending > want:
-                    return pending, False
-            return pending, True
-
-        if frontier.fresh:
-            _, complete = collect(fetch(None, None), budget)
-            window = frontier.window(entries.values(), budget, below_complete=complete)
-        else:
-            pending, above_complete = collect(fetch(frontier.head_rank, frontier.gap_rank), budget)
-            below_complete = frontier.done
-            if above_complete and pending < budget and not frontier.done:
-                _, below_complete = collect(fetch(None, frontier.tail_rank), budget - pending)
-            window = frontier.window(
-                entries.values(),
-                budget,
-                above_complete=above_complete,
-                below_complete=below_complete,
-            )
-        self.record_automatic_frontier(key, frontier)
-        return window
-
-    def automatic_ordered_window(self, listing: list[str], *, key: str) -> list[str]:
-        """This run's AUTOMATIC slice of a newest-first list of bare ids.
-
-        For a listing that is in order but carries nothing to order by (see
-        ``OrderedFrontier``). Prefer ``automatic_window`` whenever the items
-        have a timestamp.
-        """
-        frontier = OrderedFrontier(self._sampling_cursor.get(key))
-        window = frontier.window(listing, self.sampling_window_size())
-        state = frontier.to_state()
-        if state is not None:
-            self._record_cursor_key(key, state)
-        self.note_sweep_frontier(key, done=frontier.done or frontier.fresh)
-        return window
-
-    def automatic_frontier(self, key: str) -> ListFrontier:
-        """The saved frontier for ``key`` (fresh on a first run or after a reset)."""
-        return ListFrontier(self._sampling_cursor.get(key))
-
-    def automatic_range_frontier(self, key: str) -> RangeFrontier:
-        """The saved range frontier for ``key`` (see ``RangeFrontier``)."""
-        return RangeFrontier(self._sampling_cursor.get(key))
-
-    def record_automatic_frontier(self, key: str, frontier: ListFrontier | RangeFrontier) -> None:
-        """Persist ``frontier`` under ``key``; a still-fresh one records nothing."""
-        state = frontier.to_state()
-        if state is not None:
-            self._record_cursor_key(key, state)
-        self.note_sweep_frontier(key, done=frontier.done or frontier.fresh)
 
     @staticmethod
     def _read_bool_env(name: str) -> bool | None:
@@ -572,19 +283,14 @@ class BaseSource(ABC):
         """Whether Phase 1.5 (``AssetSampler``) should sample discovered assets."""
         return self.ASSET_SAMPLING_MODE == "platform"
 
-    def asset_sampling_cursor_key(self) -> str:
-        """Default AUTOMATIC frontier cursor key when ``ASSET_SAMPLING_MODE == 'platform'``."""
-        return "assets"
-
     def asset_sampling_group(self, asset: SingleAssetScanResults) -> str | None:
-        """Optional cursor-group key (e.g. per drive). None uses ``asset_sampling_cursor_key()``."""
+        """Optional sampling group key (e.g. per drive). None uses the default group."""
         return None
 
     def asset_sampling_rank(self, asset: SingleAssetScanResults) -> tuple[Any, str]:
-        """Return ``(rank, stable_id)`` for AUTOMATIC/LATEST ordering.
+        """Return ``(rank, stable_id)`` for LATEST ordering.
 
-        ``rank=None`` means the asset has no timestamp/order value and participates
-        in the unranked wrapping bucket under AUTOMATIC.
+        ``rank=None`` means the asset has no timestamp/order value.
         """
         return (time_rank(asset.updated_at or asset.created_at), str(asset.hash))
 
@@ -595,14 +301,6 @@ class BaseSource(ABC):
     def asset_is_sampling_exempt(self, asset: SingleAssetScanResults) -> bool:
         """Return True for structural/table assets that must never be skipped by sampling."""
         return False
-
-    def is_sweeping_asset(self, asset: SingleAssetScanResults) -> bool:
-        """Return True if this asset is still sweeping tabular rows across runs."""
-        return False
-
-    def prepare_automatic_sampling(self, assets: list[SingleAssetScanResults]) -> None:
-        """Optional hook called right before AUTOMATIC frontier windowing."""
-        return None
 
     async def expand_selected_assets(
         self, selected: list[SingleAssetScanResults]
@@ -678,9 +376,7 @@ class BaseSource(ABC):
             async for batch in self.extract_raw():
                 if batch:
                     all_assets.extend(batch)
-            selection = select_assets_for_processing(
-                self, all_assets, getattr(self, "_payload_windows", None)
-            )
+            selection = select_assets_for_processing(self, all_assets)
             for skipped in selection.skipped:
                 self.evict_asset_cache(str(skipped.hash))
             selected = list(selection.selected)
@@ -911,10 +607,7 @@ class BaseSource(ABC):
 
         For a payload with a row axis this is where the sampling strategy stops
         being about *which assets* and starts being about *which rows*: under
-        AUTOMATIC/RANDOM/LATEST only one window of the file is read, and the
-        position is remembered per asset so the next run continues rather than
-        restarting. ``asset_id`` is what ties the window to a stored cursor;
-        callers must pass it or the payload streams whole.
+        RANDOM/LATEST only one window of the file is read.
 
         Everything else — PDFs, images, audio — has no row axis and streams
         unchanged.
@@ -946,7 +639,6 @@ class BaseSource(ABC):
             _pages,
             rows_per_unit=self._payload_rows_per_page_unit(mime_type, batch_size),
             row_count=count_tabular_rows(file_bytes, mime_type),
-            on_cursor=lambda cursor: store.record(asset_id, cursor),
         )
 
     @staticmethod

@@ -342,7 +342,7 @@ describe('WorkspaceFeaturesService', () => {
       duplicatesOn: false,
       holds: new Map([
         ['correlation.scan', 'duplicates'],
-        ['auto-schedule.tick', null],
+        ['cron-catchup', null],
       ]),
     });
 

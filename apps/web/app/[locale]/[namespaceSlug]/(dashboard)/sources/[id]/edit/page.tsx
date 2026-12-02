@@ -43,7 +43,6 @@ import {
 import {
   defaultScheduleValue,
   scheduleFieldsFor,
-  type AutoScheduleStatus,
   type ScheduleValue,
 } from "@/components/schedule-card";
 import { toast } from "sonner";
@@ -143,7 +142,6 @@ function EditSourceForm() {
   const [schedule, setSchedule] = useState<ScheduleValue>(
     defaultScheduleValue(),
   );
-  const [autoStatus, setAutoStatus] = useState<AutoScheduleStatus | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSavingConfig, setIsSavingConfig] = useState(false);
   const [isTestingConfig, setIsTestingConfig] = useState(false);
@@ -192,23 +190,9 @@ function EditSourceForm() {
         if (data.type === "SANDBOX" || data.type === "CUSTOM") {
           setUploadedFiles(await listSourceFiles(sourceId));
         }
-        // Read schedule fields from source response. `scheduleMode` is the
-        // authoritative one — an AUTO source has no cron and scheduleEnabled
-        // false, so reading the old pair alone would show it as unscheduled.
-        const mode =
-          typeof data.scheduleMode === "string" ? data.scheduleMode : undefined;
-        if (mode === "AUTO") {
-          setSchedule(defaultScheduleValue({ mode: "AUTO" }));
-          setAutoStatus({
-            phase:
-              (data.autoPhase as AutoScheduleStatus["phase"]) ?? "CATCH_UP",
-            nextRunAt: data.scheduleNextAt ?? null,
-            reason: (data.autoReason as string | null) ?? null,
-          });
-        } else if (data.scheduleEnabled) {
+        if (data.scheduleEnabled) {
           setSchedule({
             enabled: true,
-            mode: "CRON",
             preset: "custom",
             cron:
               typeof data.scheduleCron === "string" ? data.scheduleCron : "",
@@ -625,23 +609,6 @@ function EditSourceForm() {
     }
   };
 
-  /** Clear the circuit breaker on a source whose automatic scanning was paused. */
-  const handleResumeSchedule = async () => {
-    try {
-      await api.sources.sourcesControllerResumeSchedule({ id: sourceId });
-      setAutoStatus({
-        phase: "CATCH_UP",
-        nextRunAt: new Date(),
-        reason: "Resumed by an operator.",
-      });
-      toast.success(t("sources.schedule.resumed"));
-    } catch (error) {
-      toast.error(
-        extractApiErrorMessage(error, "Failed to resume automatic scanning"),
-      );
-    }
-  };
-
   const handleTestConfig = async (data: Record<string, unknown>) => {
     if (!source) return;
 
@@ -781,8 +748,6 @@ function EditSourceForm() {
         selectedCustomDetectorIds={selectedCustomDetectorIds}
         onCustomDetectorsChange={setSelectedCustomDetectorIds}
         onScheduleChange={setSchedule}
-        autoStatus={autoStatus}
-        onResumeSchedule={handleResumeSchedule}
         uploadedFiles={uploadedFiles}
         pendingFiles={pendingFiles}
         pendingRemovalIds={pendingRemovalIds}
@@ -825,8 +790,6 @@ function SourceEditStepperContent({
   selectedCustomDetectorIds,
   onCustomDetectorsChange,
   onScheduleChange,
-  autoStatus,
-  onResumeSchedule,
   uploadedFiles,
   pendingFiles,
   pendingRemovalIds,
@@ -850,8 +813,6 @@ function SourceEditStepperContent({
   selectedCustomDetectorIds: string[];
   onCustomDetectorsChange: (ids: string[]) => void;
   onScheduleChange: (schedule: ScheduleValue) => void;
-  autoStatus: AutoScheduleStatus | null;
-  onResumeSchedule: () => Promise<void>;
   uploadedFiles: UploadedFileMetadata[];
   pendingFiles: File[];
   pendingRemovalIds: Set<string>;
@@ -1024,8 +985,6 @@ function SourceEditStepperContent({
                   showActions={false}
                   schedule={schedule}
                   onScheduleChange={onScheduleChange}
-                  autoScheduleStatus={autoStatus}
-                  onResumeSchedule={onResumeSchedule}
                   files={uploadedFiles}
                   onFilesChange={onUploadedFilesChange}
                   onNotebookBusyChange={setNotebookBusy}

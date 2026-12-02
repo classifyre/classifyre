@@ -7,7 +7,6 @@ import pytest
 from src.sources import get_source, list_available_sources
 from src.sources.object_storage.base import ContentSnapshot, ObjectRef
 from src.sources.sandbox.source import SandboxSource
-from src.utils.sampling_cursor import encode_sampling_cursor
 
 
 def _recipe(strategy: str = "ALL", rows_per_page: int = 10) -> dict:
@@ -77,48 +76,6 @@ async def test_sandbox_sampling_all_latest_and_random(monkeypatch) -> None:
         all_source.cleanup()
         latest_source.cleanup()
         random_source.cleanup()
-
-
-@pytest.mark.asyncio
-async def test_sandbox_automatic_sampling_reads_new_uploads_first_and_does_not_start_over(
-    monkeypatch,
-) -> None:
-    refs = _refs()
-
-    async def run(listing: list[ObjectRef], cursor: dict | None) -> tuple[list[str], dict | None]:
-        if cursor is None:
-            monkeypatch.delenv("CLASSIFYRE_SAMPLING_CURSOR", raising=False)
-        else:
-            monkeypatch.setenv("CLASSIFYRE_SAMPLING_CURSOR", encode_sampling_cursor(cursor))
-        source = SandboxSource(_recipe("AUTOMATIC"), source_id="source-1")
-        try:
-            _disc, sel = await _sample_sandbox(source, listing, monkeypatch)
-            next_cursor = source.current_sampling_cursor()
-        finally:
-            source.cleanup()
-        return [a.metadata["object_key"] for a in sel.selected], (
-            next_cursor if next_cursor is not None else cursor
-        )
-
-    first, cursor = await run(refs, None)
-    assert first == [ref.key for ref in refs[:10]]
-
-    # A file uploaded between runs is read before the backfill carries on.
-    uploaded = ObjectRef(
-        key="file-new",
-        size=1,
-        last_modified=datetime.now(UTC) + timedelta(minutes=1),
-        etag="hash-new",
-        content_type_hint="text/plain",
-    )
-    second, cursor = await run([*refs, uploaded], cursor)
-    assert second == ["file-new", *[ref.key for ref in refs[10:]]]
-    assert cursor is not None and cursor["objects"]["done"] is True
-
-    # Everything has been read: the sweep does not wrap around and start over.
-    third, settled = await run([*refs, uploaded], cursor)
-    assert third == []
-    assert settled == cursor
 
 
 @pytest.mark.asyncio
