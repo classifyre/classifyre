@@ -56,8 +56,6 @@ import {
   assignTableNames,
   isTableShaped,
   joinsDatabasesInSchema,
-  offeredAddress,
-  queriesEnabled,
   TABLE_SHAPED_ASSET_KINDS,
   tableAddress,
   uniqueSourceSqlName,
@@ -814,9 +812,6 @@ export class QueryCatalogService {
     });
     await this.assignSourceNames(sourceRows);
 
-    const queryableIds = sourceRows
-      .filter((source) => queriesEnabled(String(source.type)))
-      .map((source) => source.id);
     const assets = await this.prisma.asset.findMany({
       where: {
         sourceId: { in: sourceRows.map((source) => source.id) },
@@ -858,15 +853,12 @@ export class QueryCatalogService {
       );
       const addressed = list.map((asset) => ({
         asset,
-        address: offeredAddress(
+        address: tableAddress(
           type,
-          tableAddress(
-            type,
-            asset.assetType,
-            asset.name,
-            (asset.metadata ?? {}) as Record<string, unknown>,
-            joinsDatabasesInSchema(type) && databases.size > 1,
-          ),
+          asset.assetType,
+          asset.name,
+          (asset.metadata ?? {}) as Record<string, unknown>,
+          joinsDatabasesInSchema(type) && databases.size > 1,
         ),
       }));
       const names = assignTableNames(
@@ -915,7 +907,7 @@ export class QueryCatalogService {
         name: source.name,
         type: String(source.type),
         sqlName: source.sqlName!,
-        queryable: queryableIds.includes(source.id),
+        queryable: QUERYABLE_SOURCE_TYPES.has(String(source.type)),
       })),
       tables,
       relations,

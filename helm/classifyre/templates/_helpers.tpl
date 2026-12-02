@@ -576,14 +576,9 @@ which each deployment sets on its own after including this block.
   valueFrom:
     fieldRef:
       fieldPath: metadata.namespace
-{{- /* Outside cliJobs.enabled: the API decides what may be queried, and a
-     query it runs itself needs the limits too. It hands them on to query Jobs;
-     the query worker has its own. int64: a large number would render as
-     1e+10, which is no limit the CLI can read. */}}
-{{- with .Values.api.cliJobs.query.previewSources }}
-- name: CLASSIFYRE_QUERY_PREVIEW_SOURCES
-  value: {{ join "," . | quote }}
-{{- end }}
+{{- /* Outside cliJobs.enabled: a query the API runs itself needs the limits
+     too. It hands them on to query Jobs; the query worker has its own. int64:
+     a large number would render as 1e+10, which is no limit the CLI can read. */}}
 {{- with int64 (.Values.api.cliJobs.query.snowflakeMaxEstimatedBytes | default 0) }}
 - name: CLASSIFYRE_QUERY_SNOWFLAKE_MAX_ESTIMATED_BYTES
   value: {{ . | quote }}

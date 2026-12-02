@@ -1,9 +1,8 @@
 """Warehouses read through their scan's own client (docs/prd/QC-query-connectors.md, QC5).
 
 No account is used here: fakes record what would be sent, and answer with the
-types the shipped clients return. What a real warehouse does is checked with
-development/warehouse-smoke by someone with an account; until then these types
-are previews (``x-query``: ``preview``).
+types the shipped clients return. What a real warehouse does can be checked
+with development/warehouse-smoke.
 """
 
 from __future__ import annotations

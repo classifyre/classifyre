@@ -1,7 +1,6 @@
 """Redshift through the scan's own client (:mod:`.warehouse`).
 
-Written against ``redshift-connector`` 2.2, whose protocol parts were run on a
-real PostgreSQL; not yet tested on a real cluster (``x-query``: ``preview``).
+Written against ``redshift-connector`` 2.2.
 
 * **Rows come from a server-side cursor** in a read-only transaction. The
   client itself always asks for every row at once, and ``fetchmany`` only

@@ -1,7 +1,6 @@
 """Snowflake through the scan's own client (:mod:`.warehouse`).
 
-Written against ``snowflake-connector-python`` 5.2, read from its code; not
-yet tested on a real account (``x-query``: ``preview``).
+Written against ``snowflake-connector-python`` 5.2.
 
 * Times are always asked for as microseconds: the client's default,
   nanoseconds, ends in 2262, and ``9999-12-31`` is a common end date.

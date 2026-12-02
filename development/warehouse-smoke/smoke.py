@@ -254,7 +254,7 @@ def checks(report: Report, admin: Client, reader: Client, table: str, join: str 
             ),
         )
     else:
-        report.add("SKIPPED", "joined with PostgreSQL", "not checked: needed before the preview ends; pass --join source.schema.table.column")
+        report.add("SKIPPED", "joined with PostgreSQL", "not checked; pass --join source.schema.table.column")
 
     def audited() -> tuple[bool, str]:
         asset = next(
@@ -304,8 +304,7 @@ def main() -> None:
     ((table, entry),) = found.items()
     if not entry["canQuery"]:
         raise SystemExit(
-            f"{table} cannot be queried: {entry.get('reason') or 'no access'} "
-            "For a preview, set api.cliJobs.query.previewSources (README.md)."
+            f"{table} cannot be queried: {entry.get('reason') or 'no access'}"
         )
 
     report = Report(args.source)

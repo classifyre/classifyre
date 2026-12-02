@@ -1,8 +1,6 @@
 """BigQuery through the scan's own client (:mod:`.warehouse`).
 
-Written against ``google-cloud-bigquery`` 3.47, checked against the real
-client without an account; not yet tested on a real project (``x-query``:
-``preview``).
+Written against ``google-cloud-bigquery`` 3.47.
 
 * **Every query has a limit** (``maximum_bytes_billed``): BigQuery refuses a
   query that would bill more, before it runs. The client sends none unless

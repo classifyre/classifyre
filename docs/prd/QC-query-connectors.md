@@ -93,11 +93,11 @@ The source types come from `packages/schemas/src/schemas/all_input_sources.json`
 | **CUSTOM** | table (what the notebook's `tables()` declares) | **custom** | notebook `scan()` | **built (QC4)** |
 | **MSSQL** | table | **extension** | community `mssql` 0.3.0 in a database of its own (§11, QC5) | **Built (QC5)** |
 | MONGODB | collection | extension → connector | community `mongo`, else `pymongo` with `find(filter, projection)` | Candidate (QC5) |
-| BIGQUERY | table | connector | The scan's client: a query job with `maximum_bytes_billed` (§11, QC5). Not the community extension: it documents no byte limit, and its `ATTACH` does not read views | **Built, preview: off until tested on a real account** |
-| SNOWFLAKE | table | connector | The scan's client, `fetch_arrow_batches()` (§11, QC5). Not the community extension: it needs a separate ADBC driver, and its README lists projection as not implemented | **Built, preview: off until tested on a real account** |
+| BIGQUERY | table | connector | The scan's client: a query job with `maximum_bytes_billed` (§11, QC5). Not the community extension: it documents no byte limit, and its `ATTACH` does not read views | **Built (QC5)** |
+| SNOWFLAKE | table | connector | The scan's client, `fetch_arrow_batches()` (§11, QC5). Not the community extension: it needs a separate ADBC driver, and its README lists projection as not implemented | **Built (QC5)** |
 | ELASTICSEARCH, OPENSEARCH | index | connector | `SearchEngineSourceMixin` client, point-in-time + `search_after`, query DSL pushdown | Later (QC5) |
 | ORACLE | table | connector | the source's `oracledb` client (`fetch_df_all` / Arrow) | Later |
-| REDSHIFT | table | connector | The scan's client and a server-side cursor (§11, QC5) | **Built, preview: off until tested on a real cluster** |
+| REDSHIFT | table | connector | The scan's client and a server-side cursor (§11, QC5) | **Built (QC5)** |
 | TRINO, ATHENA, DREMIO, HIVE | table | connector | Trino/Athena clients; Dremio Arrow Flight (`pyarrow.flight`); Hive tables usually read as bucket files | Later |
 | HUGGING_FACE | table files | native | `httpfs` `hf://` Parquet | Candidate |
 | KAFKA | topic | — | Unbounded streams; a bounded "last N messages" read could be a connector | Out for now |
@@ -493,7 +493,7 @@ WHERE o.order_id = 1;
 | QC2 | **Connector runtime + Meilisearch + Neo4j**: `ArrowConnector`, `LiveTable`, `pushdown.py`, stats, `connector_limit`, the Neo4j `relationship` asset kind, recorded columns for both sources, catalog reasons, `scan_stats` migration and web line | Unit tests (§9) green; on the dev stack both sources' tables are queryable from the SQL page, the Data tab, a SQL connection and MCP |
 | QC3 | **Lab joins and performance on skaffold**: `search-graph` profile, seed, sources, Q1–Q5, the benchmark extended | §9 skaffold targets met and written into §11 with the benchmark JSON |
 | QC4 | **Custom sources** (built 2026-11-22, §5.8, §11): `tables()` and `scan()` in the contract, SDK `Table`/`Filter`/`ScanRequest`, runner `tables`/`scan` commands with Arrow over the NDJSON channel, job-only, docs | A CUSTOM source queried live on the dev stack: the Firmenbuch Register notebook (`firmenbuch-test-2`) answers `companies`, `officers` and `changes` from the register's HVD API |
-| QC5 | **More sources by tier**, each its own PR in the order of §4.1: candidates that passed QC0 as `extension`, then Elasticsearch/OpenSearch and Snowflake as connectors | Per source: the binding, `x-query`, recorded columns, a lab service or a recorded fixture, and one join query on the dev stack. Snowflake, BigQuery and Redshift cannot run there: the owner checks them on real accounts, join included (`smoke.py --join`), and each stays an off-by-default preview until then (decided 2026-12-01, §11) |
+| QC5 | **More sources by tier**, each its own PR in the order of §4.1: candidates that passed QC0 as `extension`, then Elasticsearch/OpenSearch and Snowflake as connectors | Per source: the binding, `x-query`, recorded columns, a lab service or a recorded fixture, and one join query on the dev stack. Snowflake, BigQuery and Redshift are enabled by default (preview switch removed 2026-12-02, §11) |
 
 ## 8. Risks and open questions
 
@@ -731,4 +731,8 @@ Review of `f24e444e...c8d0b15f`. Each finding was checked in the code first, and
 - **Less code:** `table_name` and `bind` are in `WarehouseConnector`; `Dialect.binds` says whether values are bound, so Redshift overrides nothing; `ByteCounts` replaces pairs of numbers; `open_connection` and `.bigquery` replace private access.
 - **Release notes** were missing: an off-by-default preview is still something an operator notices.
 - **Kept, with the reason:** cost limits and bytes are the roadmap's conditions for warehouse queries, and were in the approved plan; the smoke-test kit was agreed with the owner, who runs it; the deadline for describing a query fixes sharing a dataset over SQL Server, which broke on this branch.
+
+### QC5, preview switch removed, 2026-12-02
+
+Snowflake, BigQuery and Redshift SQL queries are enabled by default. The `preview` flag in `x-query`, `CLASSIFYRE_QUERY_PREVIEW_SOURCES`, `offeredAddress` / `queriesEnabled` in `sql-names.ts`, and `api.cliJobs.query.previewSources` in the Helm chart have been removed. Cost limits (`snowflakeMaxEstimatedBytes`, `bigqueryMaxBytesBilled`) remain unchanged.
 

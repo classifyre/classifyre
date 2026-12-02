@@ -36,35 +36,22 @@ To stop: `docker compose -f development/lakehouse-lab/compose.warehouses.yaml st
 
 ## Your own Snowflake, BigQuery or Redshift
 
-These are previews: off until you turn them on, and not tested on a real
-account until you run this. Use a **test** account and only the invented data.
-`smoke.py` never has the warehouse's credentials: they stay in the Classifyre
-source. It only starts queries in Classifyre, and changes nothing there or in
-the warehouse.
+Use a **test** account and only the invented data. `smoke.py` never has the
+warehouse's credentials: they stay in the Classifyre source. It only starts
+queries in Classifyre, and changes nothing there or in the warehouse.
 
 1. **Make the data.** Run `seeds/<warehouse>.sql` in the test account, and make
    the read-only login it describes. It makes a small table, `qc5_orders`. Set
    a spending limit first: a resource monitor (in the Snowflake script), a low
    maximum bytes billed (BigQuery), or a usage limit (Redshift Serverless).
-2. **Turn on that one type** in the instance you test, for example in a Helm
-   values file, then deploy it:
-
-   ```yaml
-   api:
-     cliJobs:
-       query:
-         previewSources: [SNOWFLAKE]   # or BIGQUERY, or REDSHIFT
-   ```
-
-   The CLI image must be built from this branch: it has the clients.
-3. **Add the source** in Classifyre with the read-only login, limit it to this
+2. **Add the source** in Classifyre with the read-only login, limit it to this
    data, and scan it.
-4. **On the table `qc5_orders`, as its owner:**
+3. **On the table `qc5_orders`, as its owner:**
    - give a second person Data reader (masked) on the table;
    - mask `email` (redact);
    - turn on row filtering: that person's group sees `region` in `EU`, and your
      own group sees every row.
-5. **Get a token for each person**, in the way your instance signs people in,
+4. **Get a token for each person**, in the way your instance signs people in,
    and keep them out of your shell history:
 
    ```bash
@@ -75,7 +62,7 @@ the warehouse.
    ```
 
    Tokens expire after some minutes: a run that ends in `HTTP 401` needs new ones.
-6. **Run it:**
+5. **Run it:**
 
    ```bash
    cd development/warehouse-smoke
@@ -84,16 +71,14 @@ the warehouse.
    ```
 
    Pass a PostgreSQL column that holds 1 to 4 once each as well, to check a
-   join: `--join shop.public.ids.id`. It may be left out of a first try, but
-   joining a warehouse with PostgreSQL has to pass before its preview ends.
-7. **Do the MANUAL checks it lists.** The most important one is the warehouse's
+   join: `--join shop.public.ids.id`.
+6. **Do the MANUAL checks it lists.** The most important one is the warehouse's
    own query history: the query for it is at the end of `seeds/<warehouse>.sql`.
 
 `PASS` and `FAIL` are what the script checked itself. `MANUAL` means nobody has
 checked it yet, and `SKIPPED` that it was not run; neither counts as passed.
-The report in `.reports/` (not
-committed) holds results only: no data, no tokens. A warehouse stays a preview
-until every check, the manual ones included, has passed on a real account.
+The report in `.reports/` (not committed) holds results only: no data, no
+tokens.
 
 **Afterwards**, drop the table, login and (for Snowflake) warehouse and resource
 monitor that `seeds/<warehouse>.sql` made. The script never removes anything.

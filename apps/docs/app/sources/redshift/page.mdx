@@ -51,12 +51,12 @@ enforces them, so no reference edges are drawn from them. See
 
 ## Query data & SQL connections
 
-<QueryNote support="none">
-  SQL queries on Redshift are a preview: off until an operator turns them on,
-  and not yet tested on a real Redshift cluster. See
-  [Redshift (preview)](/data-query/#redshift-preview) for how to turn them on
-  and their limits. Without the preview, scan Redshift through its ODBC driver
-  with an ODBC source, or land the data in a bucket as Parquet or Delta.
+<QueryNote support="live-database">
+  Use a user that can only read, and set usage limits (Serverless) or workload
+  management rules on the cluster. Works with both password and IAM sign-in on
+  Serverless workgroups and provisioned clusters. See
+  [Redshift](/data-query/#redshift) for what is sent to Redshift, and the
+  limits.
 </QueryNote>
 
 ## Worth knowing

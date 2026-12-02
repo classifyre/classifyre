@@ -510,11 +510,6 @@ api:
       priorityClassName: interactive
       # -- How much a query may spill to the pod's disk before it is stopped.
       maxSpill: 10GiB
-      # -- Source types that SQL queries may read although they have not been
-      # tested on a real account yet (`SNOWFLAKE`, `BIGQUERY`, `REDSHIFT`). Off by default: a query can
-      # cost money there. Check your own with development/warehouse-smoke
-      # first. Exact names; scans do not need this.
-      previewSources: []
       # -- Refuse a Snowflake read that Snowflake itself estimates
       # (`EXPLAIN`) to be larger than this many bytes, or cannot estimate. 0:
       # no check. An estimate, not a cap on the bill: set a resource monitor on

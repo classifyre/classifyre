@@ -50,12 +50,12 @@ lineage, parsed from the view SQL. See [Lineage & Relationships](/sources/lineag
 
 ## Query data & SQL connections
 
-<QueryNote support="none">
-  SQL queries on BigQuery are a preview: off until an operator turns them on,
-  and not yet tested on a real Google Cloud project. See
-  [BigQuery (preview)](/data-query/#bigquery-preview) for how to turn them on,
-  what they cost and their limits. Without the preview, land the data in a
-  bucket as Parquet or Delta.
+<QueryNote support="live-database">
+  Every query has a maximum bytes billed limit (10 GiB by default, or lower if
+  set on the source), and failed queries are never retried automatically. The
+  service account needs BigQuery Data Viewer and BigQuery Job User in the
+  billing project. See [BigQuery](/data-query/#bigquery) for cost controls, what
+  is sent to BigQuery, and the limits.
 </QueryNote>
 
 ## Worth knowing

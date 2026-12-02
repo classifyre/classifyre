@@ -1,0 +1,1 @@
+SQL queries on Snowflake, BigQuery, and Redshift are now enabled by default without requiring opt-in preview configuration. The `api.cliJobs.query.previewSources` Helm value and `CLASSIFYRE_QUERY_PREVIEW_SOURCES` environment variable have been removed; existing query cost controls (`bigqueryMaxBytesBilled` and `snowflakeMaxEstimatedBytes`) remain unchanged.
