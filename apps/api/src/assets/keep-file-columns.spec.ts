@@ -10,7 +10,10 @@ describe('preserveDiscoveryMetadata', () => {
 
   it('keeps columns when discovery sends the unchanged file without them', () => {
     expect(
-      preserveDiscoveryMetadata({ object_key: 'a/b.csv', size_bytes: 3 }, stored),
+      preserveDiscoveryMetadata(
+        { object_key: 'a/b.csv', size_bytes: 3 },
+        stored,
+      ),
     ).toEqual(stored);
   });
 

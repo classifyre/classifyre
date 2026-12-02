@@ -86,9 +86,9 @@ describe('URN authority normalization', () => {
   });
 
   it('folds CRM platform identifiers down', () => {
-    expect(urn('salesforce', 'Acme.My.Salesforce.com', 'object', 'Account')).toBe(
-      'salesforce://acme.my.salesforce.com/object/account',
-    );
+    expect(
+      urn('salesforce', 'Acme.My.Salesforce.com', 'object', 'Account'),
+    ).toBe('salesforce://acme.my.salesforce.com/object/account');
     expect(urn('hubspot', '12345', 'object', 'Contacts')).toBe(
       'hubspot://12345/object/contacts',
     );

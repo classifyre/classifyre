@@ -113,8 +113,7 @@ export function preserveDiscoveryMetadata(
   const sameFile =
     (typeof next.object_key === 'string' &&
       prior.object_key === next.object_key) ||
-    (typeof next.item_path === 'string' &&
-      prior.item_path === next.item_path);
+    (typeof next.item_path === 'string' && prior.item_path === next.item_path);
 
   for (const key of PHASE2_DISCOVERY_PRESERVED_KEYS) {
     if (key === 'columns') {

@@ -10,7 +10,9 @@ describe('McpToolExecutorService', () => {
       source: jest.fn(),
     };
     const validationService = {
-      validate: jest.fn((_type: string, config: Record<string, unknown>) => config),
+      validate: jest.fn(
+        (_type: string, config: Record<string, unknown>) => config,
+      ),
     };
     const customDetectorsService = {
       sanitizeSourceConfigDetectors: jest.fn().mockResolvedValue(undefined),
@@ -46,7 +48,11 @@ describe('McpToolExecutorService', () => {
   describe('createSource', () => {
     it('defaults to an enabled randomized nightly schedule when schedule fields are omitted', async () => {
       const { executor, sourceService, schedulerService } = createExecutor();
-      const created = { id: 'mcp-src-1', name: 'MCP Source', type: 'CONFLUENCE' };
+      const created = {
+        id: 'mcp-src-1',
+        name: 'MCP Source',
+        type: 'CONFLUENCE',
+      };
       const refreshed = {
         ...created,
         scheduleEnabled: true,

@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client';
 import { MaskedConfigCryptoService } from './masked-config-crypto.service';
 import { SourceService } from './source.service';
 import { MASKED_CONFIG_ENCRYPTED_PREFIX } from './utils/masked-config.utils';

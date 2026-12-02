@@ -202,14 +202,14 @@ describe('media chunks', () => {
       return { ...h, sql };
     }
 
-    // A source that has covered everything discovers nothing more, so the
-    // pictures it passed before the model could see would never be sent.
-    it('sends scans back over their sources when a kind is added', async () => {
+    // Without the AUTOMATIC sweep there is no place kept between scans to
+    // drop: the next scan reads the source again on its own.
+    it('touches nothing when a kind is added', async () => {
       const h = changes();
 
       await h.service.applyMediaChange([], ['image']);
 
-      expect(h.sql().some((text) => /UPDATE sources/.test(text))).toBe(true);
+      expect(h.sql().some((text) => /UPDATE sources/.test(text))).toBe(false);
       expect(h.prisma.assetChunk.deleteMany).not.toHaveBeenCalled();
     });
 
