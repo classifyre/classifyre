@@ -5,6 +5,23 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.14] - 2026-12-02
+
+### Changed
+
+- Newly created built-in sources now default to the Latest sampling strategy instead of Automatic.
+- Newly created sources now start with an enabled randomized nightly schedule (00:00–01:59) across the web UI, REST API, and MCP unless scheduling is explicitly disabled; workspaces with scheduled sources stay active instead of entering idle cold mode until their schedules are switched off.
+- Scans of a source with no active detectors (and no augmentation) now stop after discovery: assets are listed with their metadata and marked Skipped, without downloading content, expanding attachments or archives, or extracting text, so inventory-only scans finish much faster.
+- Existing sources configured with Automatic sampling are automatically migrated to Latest.
+- Existing sources using Automatic scheduling are migrated to a randomized nightly schedule between 00:00 and 01:59 in each source's configured timezone (defaulting to UTC).
+- SQL queries on Snowflake, BigQuery, and Redshift are now enabled by default without requiring opt-in preview configuration; existing query cost controls (`bigqueryMaxBytesBilled` and `snowflakeMaxEstimatedBytes`) remain unchanged.
+
+### Removed
+
+- The Automatic sampling strategy has been removed; Random, Latest, and All remain available.
+- Automatic (adaptive) scheduling has been removed in favor of fixed cron schedules.
+- The `api.cliJobs.query.previewSources` Helm value and `CLASSIFYRE_QUERY_PREVIEW_SOURCES` environment variable have been removed now that cloud warehouse SQL queries are enabled by default.
+
 ## [0.9.13] - 2026-12-01
 
 ### Added

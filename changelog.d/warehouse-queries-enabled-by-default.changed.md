@@ -1,1 +1,0 @@
-SQL queries on Snowflake, BigQuery, and Redshift are now enabled by default without requiring opt-in preview configuration; existing query cost controls (`bigqueryMaxBytesBilled` and `snowflakeMaxEstimatedBytes`) remain unchanged.
