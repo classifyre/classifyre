@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import asyncio
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from src.graph.edges import EdgeClass, FieldTransform, FlowType, Method, ReferenceType
 from src.models.generated_single_asset_scan_results import DetectionResult
@@ -1110,7 +1110,9 @@ def test_crm_sampling_latest_respects_fallback_to_random() -> None:
         src._http_session = session
         assets = _run(_collect_assets(src))
         seen_soql.clear()
-        _run(src.fetch_content(assets[0].hash))
+        # Pin the random offset: an offset of 0 emits no OFFSET clause.
+        with patch("src.sources.crm_base.random.randint", return_value=42):
+            _run(src.fetch_content(assets[0].hash))
         return seen_soql
 
     with_fallback = _run_case(True)

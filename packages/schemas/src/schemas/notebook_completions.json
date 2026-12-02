@@ -284,7 +284,7 @@
           "label": "offset",
           "kind": "property",
           "detail": "int",
-          "documentation": "How many assets this run should skip before the ones it wants.\n\nDefaults to 0. For run-to-run pagination or state in a custom notebook,\nprefer ``ctx.cursor`` / ``ctx.set_cursor()`` or ``ctx.newest_first()``.",
+          "documentation": "How many assets this run should skip before the ones it wants (always 0).\n\nRetained for backwards compatibility with notebooks that read\n``ctx.offset``. For resumable paging across runs, persist your own\nposition via ``ctx.cursor`` / ``ctx.set_cursor()`` or use\n``ctx.newest_first()`` / ``ctx.cohort()``.",
           "insertText": "offset"
         },
         {

@@ -53,12 +53,12 @@ def test_runtime_only_members_are_not_offered_to_authors() -> None:
 
 
 def test_the_offset_hand_off_is_discoverable() -> None:
-    # Reading ctx.offset changes who applies the window, so the editor has to
-    # surface it -- an author will not guess it exists.
+    # ctx.offset is kept for old notebooks; the editor still surfaces it and
+    # points authors at the cursor for resumable paging.
     module = _generator()
     members = {m["label"]: m for m in module.build()["objects"]["ctx"]["members"]}
     assert "offset" in members
-    assert "responsibility" in members["offset"]["documentation"].lower()
+    assert "ctx.cursor" in members["offset"]["documentation"]
 
 
 def test_completions_cover_every_asset_field() -> None:
