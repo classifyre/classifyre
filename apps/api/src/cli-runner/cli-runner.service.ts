@@ -518,8 +518,7 @@ export class CliRunnerService {
    * once. A Kubernetes Job can disappear long after boot (TTL cleanup, an
    * evicted node, or the job finishing while this process was being
    * redeployed), and nothing looked again. The runner row stayed `RUNNING`
-   * forever, and because the adaptive scheduler budgets on
-   * `source.runnerStatus`, each orphan permanently consumed a slot.
+   * forever, and each orphan permanently consumed a concurrency slot.
    *
    * Observed live: four sources marked RUNNING against **one** surviving Job,
    * every slot taken, no source able to start, and no error anywhere — the
@@ -532,12 +531,11 @@ export class CliRunnerService {
       // execution *by design* -- that is what PENDING means -- so "is its
       // execution still there?" is not a question that applies to it.
       //
-      // Including it made the queue unusable. Both callers reconcile at
-      // precisely the moment runners are queued (auto-schedule only when
-      // `budget <= 0`, and startRun before admitting another), every PENDING
-      // row has a null jobName, and isRunnerExecutionActive() reads a null
-      // jobName as "gone" -- so a runner that had correctly waited its turn was
-      // failed within a minute with "its execution no longer exists". Observed
+      // Including it made the queue unusable. `startRun` reconciles at
+      // precisely the moment runners are queued before admitting another, every
+      // PENDING row has a null jobName, and isRunnerExecutionActive() reads a
+      // null jobName as "gone" -- so a runner that had correctly waited its turn
+      // was failed within a minute with "its execution no longer exists". Observed
       // in classifyre-dev: five runs killed 30-95s after trigger, all with a
       // null job_name and a null started_at, i.e. none of them had ever run.
       where: { status: RunnerStatus.RUNNING },
@@ -4790,17 +4788,9 @@ export class CliRunnerService {
     //
     // Without this the instance deadlocks, and silently. `startRun` queues a
     // runner as PENDING when the cap is reached, and the only things that ever
-    // promote a PENDING runner are these three call sites plus boot. But the
-    // budget in AutoScheduleService counts PENDING *and* RUNNING — so a queued
-    // runner that nothing will start still consumes the slot it is waiting
-    // for, against itself, forever.
-    //
-    // Observed: one stopped scan left a PENDING runner idle for 25+ minutes on
-    // a completely empty cluster, with `Auto-schedule yielding: 1 scan(s)
-    // already in flight (cap 1)` on repeat — the one scan in flight being the
-    // queued runner itself. It clears only on restart, which is what
-    // "Runner was left pending during application restart" in the run history
-    // actually is.
+    // promote a PENDING runner are these three call sites plus boot — so a
+    // queued runner that nothing promotes stays PENDING forever, clearing only
+    // on restart ("Runner was left pending during application restart").
     void this.dequeueNextPendingRunner();
 
     return { message: 'Runner stopped' };

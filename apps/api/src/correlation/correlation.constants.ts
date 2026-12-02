@@ -72,10 +72,8 @@ export function valuesIndexJobOptions(sourceId: string) {
  * scan enqueued its own recompute — the "debounce" this queue documented did
  * not exist.
  *
- * Sized against the adaptive scheduler, which deliberately rescans a source
- * back-to-back while it is still ingesting. One minute collapses that burst
- * while staying well inside the autopilot's own 120s start-after, so the
- * handoff is not meaningfully delayed.
+ * One minute collapses back-to-back scan bursts while staying well inside the
+ * autopilot's own 120s start-after, so the handoff is not meaningfully delayed.
  */
 export const CORRELATION_SCAN_COALESCE_SECONDS = 60;
 

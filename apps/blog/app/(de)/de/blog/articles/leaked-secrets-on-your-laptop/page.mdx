@@ -197,25 +197,19 @@ der Scan ihn sieht**, also im Container, nicht wie der Finder ihn anzeigt. Sie
 haben Ihren Home-Ordner unter `/my-laptop` eingebunden, Ihr Desktop ist also
 `/my-laptop/Desktop`.
 
-### Stichprobe und Zeitplan auf Automatic lassen
+### Alle Dateien scannen und den nächtlichen Zeitplan behalten
 
-Beides steht standardmäßig auf **Automatic** (Automatisch), und für einen
-Laptop ist das die richtige Antwort.
+Neue Quellen starten standardmäßig mit der Stichprobe **Latest** (Neueste) und
+einem **zufälligen nächtlichen Zeitplan** (00:00–01:59). Für einen
+Laptop-Ordner, den Sie vollständig prüfen möchten, stellen Sie die
+[Stichprobe](https://docs.classifyre.com/sources/sampling/) auf **All** (Alle),
+damit beim ersten Durchlauf jede Datei im Ordner gelesen wird – unveränderte
+Dateien bleiben danach im Cache, sodass spätere Scans nur noch neue oder
+geänderte Dateien prüfen.
 
-![Die Karten für Sampling und Ingestion Schedule einer Classifyre-Quelle, beide auf Automatic, daneben ein Diagramm: dreißig Dateien werden in Scheiben von sechs pro Scan gelesen, die neuesten zuerst, bis alle erfasst sind](/blog/assets/images/classifyre-automatic-sampling-one-slice-per-scan.webp)
-
-Die [automatische Stichprobe](https://docs.classifyre.com/sources/sampling/)
-liest pro Scan eine begrenzte Scheibe statt alles auf einmal. Der erste Scan
-nimmt die neuesten Dateien. Jeder weitere liest zuerst, was neu ist, und
-arbeitet sich dann rückwärts durch das, was er noch nicht gesehen hat. Ist er
-einmal ganz durch, fängt er nicht wieder von vorn an, sondern liest nur noch
-Neues.
-
-Der automatische Zeitplan lässt diese Scans direkt hintereinander laufen,
-solange jeder noch neue Daten bringt, und vergrößert den Abstand dann von
-selbst, bis zu einmal am Tag. In der Praxis heißt das: Der Laptop bleibt
-während des ersten Durchgangs benutzbar, und danach merken Sie nichts mehr
-davon.
+Lassen Sie den wiederkehrenden Zeitplan eingeschaltet (oder wählen Sie eine
+Cron-Zeit, zu der Ihr Laptop läuft), damit neue Screenshots und Notizen
+automatisch erfasst werden.
 
 ### Zwei vorgefertigte Detektoren einschalten
 

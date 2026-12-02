@@ -23,7 +23,7 @@ def _as_positive_int(value: Any) -> int | None:
     return parsed if parsed > 0 else None
 
 
-def _normalize_sampling_strategy(value: Any) -> str | None:
+def normalize_sampling_strategy(value: Any) -> str | None:
     if not isinstance(value, str):
         return None
     normalized = value.strip().upper()
@@ -130,9 +130,9 @@ def normalize_source_recipe(
     sampling = _as_dict(normalized.get("sampling"))
 
     strategy = _pick(
-        _normalize_sampling_strategy(sampling.get("strategy")),
-        _normalize_sampling_strategy(optional_sampling.get("strategy")),
-        _normalize_sampling_strategy(optional_sampling.get("mode")),
+        normalize_sampling_strategy(sampling.get("strategy")),
+        normalize_sampling_strategy(optional_sampling.get("strategy")),
+        normalize_sampling_strategy(optional_sampling.get("mode")),
         "LATEST",
     )
 

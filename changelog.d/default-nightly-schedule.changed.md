@@ -1,0 +1,1 @@
+Newly created sources now start with an enabled randomized nightly schedule (00:00–01:59) across the web UI, REST API, and MCP unless scheduling is explicitly disabled; workspaces with scheduled sources stay active instead of entering idle cold mode until their schedules are switched off.

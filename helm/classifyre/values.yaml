@@ -249,8 +249,10 @@ api:
     # ticks stop contending for global worker slots, and its DB pools are
     # released. Scans define activity — workers wake automatically on the
     # next scan or schedule change. Namespaces with scheduled sources of
-    # their own never sleep. Code default when unset: 7. Accepts fractions
-    # for testing. Set to "0" to disable cold mode.
+    # their own never sleep (note: newly created sources enable a nightly
+    # schedule by default, so disable their schedules to let a workspace idle).
+    # Code default when unset: 7. Accepts fractions for testing. Set to "0" to
+    # disable cold mode.
     NAMESPACE_IDLE_AFTER_DAYS: "7"
     # -- How often (milliseconds) worker pods re-evaluate namespace idleness
     # and wake sleeping namespaces. Code default when unset: 60000.

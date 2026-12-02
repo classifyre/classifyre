@@ -250,7 +250,7 @@ Each ships with test scenarios.
 - **Cache:** an unchanged asset with an unchanged rule is skipped. Changing the rule's code re-runs only this detector across the corpus. `deterministic: false` is never skipped.
 - **needs_findings:** the composite rule sees PII findings from the same run and not PYTHON findings from other rules.
 - **Security:** secrets are absent from logs, preview output and the API response. The child environment has no `CLASSIFYRE_INTERNAL_KEY`.
-- **Scale:** a 100k-row Parquet asset under AUTOMATIC sampling stays within the payload window (`pipeline/payload_window.py`), and `rows()` streams without loading everything.
+- **Scale:** a 100k-row Parquet asset under LATEST/RANDOM sampling stays within the payload window (`pipeline/payload_window.py`), and `rows()` streams without loading everything.
 - **E2E (Playwright, `apps/e2e`):** create from the row-integrity template, preview on an asset, attach to a source, run, and see a finding with a row location and fields.
 
 ## 11. Success measures

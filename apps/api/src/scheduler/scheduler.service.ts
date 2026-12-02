@@ -7,6 +7,7 @@ import { PgBossService } from './pg-boss.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { CLS_SCHEMA } from '../namespace/namespace.constants';
 import { previousCronOccurrence } from './cron-window';
+import { DEFAULT_SCHEDULE_TIMEZONE } from './schedule-input';
 import { SOURCES_IN_FLIGHT } from '../source-filters';
 
 const JOB_NAME_PREFIX = 'ingest-source-';
@@ -381,7 +382,7 @@ export class SchedulerService {
           name,
           source.scheduleCron,
           { sourceId: source.id },
-          { tz: source.scheduleTimezone ?? 'UTC' },
+          { tz: source.scheduleTimezone ?? DEFAULT_SCHEDULE_TIMEZONE },
         );
         this.logger.log(`Registered missing schedule for source ${source.id}`);
       }
@@ -412,7 +413,7 @@ export class SchedulerService {
   async upsertSchedule(
     sourceId: string,
     cron: string,
-    timezone: string = 'UTC',
+    timezone: string = DEFAULT_SCHEDULE_TIMEZONE,
   ): Promise<void> {
     const boss = await this.getBoss();
     const name = jobName(sourceId);

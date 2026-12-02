@@ -34,6 +34,12 @@ import { CustomDetectorsService } from '../custom-detectors.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { SchedulerService } from '../scheduler/scheduler.service';
 import {
+  createScheduledSource,
+  DEFAULT_SCHEDULE_TIMEZONE,
+  requireEnabledCron,
+  type ScheduleInput,
+} from '../scheduler/schedule-input';
+import {
   Source as SourceModel,
   RunnerStatus,
   Prisma,
@@ -111,12 +117,7 @@ export class SourcesController {
       );
     }
     if (dto.schedule?.enabled) {
-      if (!dto.schedule.cron) {
-        throw new BadRequestException(
-          'schedule.cron is required when schedule.enabled is true.',
-        );
-      }
-      this.assertValidCronExpression(dto.schedule.cron);
+      requireEnabledCron(dto.schedule.cron, 'schedule.cron');
     }
 
     const sources = await this.sourceService.sources({
@@ -160,15 +161,11 @@ export class SourcesController {
       }
       try {
         if (dto.schedule) {
-          await this.applySchedule(
-            source.id,
-            {
-              scheduleEnabled: dto.schedule.enabled,
-              scheduleCron: dto.schedule.cron,
-              scheduleTimezone: dto.schedule.timezone,
-            },
-            'updated',
-          );
+          await this.applySchedule(source.id, {
+            scheduleEnabled: dto.schedule.enabled,
+            scheduleCron: dto.schedule.cron,
+            scheduleTimezone: dto.schedule.timezone,
+          });
         }
       } catch (error) {
         if (normalizedConfig) {
@@ -601,15 +598,20 @@ export class SourcesController {
       normalizedConfigRecord,
     );
 
-    // Create source in database
-    const source = await this.sourceService.createFromConfig({
-      ...createSourceDto,
-      config: normalizedConfigRecord,
-    });
-
-    await this.applySchedule(source.id, createSourceDto, 'created');
-
-    return source;
+    return createScheduledSource(
+      {
+        createSource: () =>
+          this.sourceService.createFromConfig({
+            ...createSourceDto,
+            config: normalizedConfigRecord,
+          }),
+        deleteSource: (id) => this.sourceService.deleteSource({ id }),
+        fetchSource: (id) => this.sourceService.source({ id }),
+        upsertSchedule: (id, cron, tz) =>
+          this.schedulerService.upsertSchedule(id, cron, tz),
+      },
+      createSourceDto,
+    );
   }
 
   @Get()
@@ -789,12 +791,7 @@ export class SourcesController {
 
     // Validate cron expression up-front before any mutations
     if (updateSourceDto.scheduleEnabled === true) {
-      if (!updateSourceDto.scheduleCron) {
-        throw new BadRequestException(
-          'scheduleCron is required when scheduleEnabled is true.',
-        );
-      }
-      this.assertValidCronExpression(updateSourceDto.scheduleCron);
+      requireEnabledCron(updateSourceDto.scheduleCron);
     }
 
     let updated: SourceModel;
@@ -807,11 +804,7 @@ export class SourcesController {
         config: normalizedConfigRecord ?? normalizedConfig,
       });
 
-      scheduleUpdated = await this.applySchedule(
-        id,
-        updateSourceDto,
-        'updated',
-      );
+      scheduleUpdated = await this.applySchedule(id, updateSourceDto);
     } catch (error) {
       await this.sourceService.updateSource({
         where: { id },
@@ -839,50 +832,24 @@ export class SourcesController {
    */
   private async applySchedule(
     sourceId: string,
-    dto: {
-      scheduleEnabled?: boolean;
-      scheduleCron?: string;
-      scheduleTimezone?: string;
-    },
-    verb: 'created' | 'updated',
+    dto: ScheduleInput,
   ): Promise<boolean> {
     if (dto.scheduleEnabled === true) {
-      if (!dto.scheduleCron) {
-        throw new BadRequestException(
-          'scheduleCron is required when scheduleEnabled is true.',
-        );
-      }
-      this.assertValidCronExpression(dto.scheduleCron);
+      const cron = requireEnabledCron(dto.scheduleCron);
       await this.schedulerService.upsertSchedule(
         sourceId,
-        dto.scheduleCron,
-        dto.scheduleTimezone ?? 'UTC',
+        cron,
+        dto.scheduleTimezone ?? DEFAULT_SCHEDULE_TIMEZONE,
       );
       return true;
     }
 
-    if (dto.scheduleEnabled === false && verb === 'updated') {
+    if (dto.scheduleEnabled === false) {
       await this.schedulerService.removeSchedule(sourceId);
       return true;
     }
 
     return false;
-  }
-
-  private assertValidCronExpression(cron: string): void {
-    const cronPartPattern = /^[-\d*/,]+$/;
-    const parts = cron.trim().split(/\s+/);
-    if (parts.length !== 5) {
-      throw new BadRequestException(
-        'Invalid cron expression. Expected 5 fields.',
-      );
-    }
-
-    for (const part of parts) {
-      if (!cronPartPattern.test(part)) {
-        throw new BadRequestException('Invalid cron expression.');
-      }
-    }
   }
 
   @BlockWhenPaused()

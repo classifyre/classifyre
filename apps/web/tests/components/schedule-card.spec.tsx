@@ -2,7 +2,7 @@ import * as React from "react";
 import { expect, test } from "@playwright/experimental-ct-react";
 import { ScheduleCardHarness } from "./fixtures/schedule-card-harness";
 
-test("a new source starts enabled on a randomized daily cron with no mode selector", async ({
+test("a new source starts enabled on a randomized nightly cron with no mode selector", async ({
   mount,
 }) => {
   const component = await mount(<ScheduleCardHarness />);
@@ -25,7 +25,7 @@ test("a new source starts enabled on a randomized daily cron with no mode select
 
   const cronInput = component.getByPlaceholder("e.g. 30 6 * * 1-5");
   await expect(cronInput).toBeVisible();
-  await expect(cronInput).toHaveValue(/^\d{1,2} \d{1,2} \* \* \*$/);
+  await expect(cronInput).toHaveValue(/^\d{1,2} [01] \* \* \*$/);
 });
 
 test("switching the schedule off hides the presets and cron controls", async ({
@@ -42,7 +42,7 @@ test("switching the schedule off hides the presets and cron controls", async ({
   ).toBeVisible();
 });
 
-test("switching the schedule back on generates a randomized daily cron", async ({
+test("switching the schedule back on generates a randomized nightly cron", async ({
   mount,
 }) => {
   const component = await mount(<ScheduleCardHarness />);
@@ -52,6 +52,6 @@ test("switching the schedule back on generates a randomized daily cron", async (
 
   await expect(component.getByText("Frequency")).toBeVisible();
   await expect(component.getByPlaceholder("e.g. 30 6 * * 1-5")).toHaveValue(
-    /^\d{1,2} \d{1,2} \* \* \*$/,
+    /^\d{1,2} [01] \* \* \*$/,
   );
 });

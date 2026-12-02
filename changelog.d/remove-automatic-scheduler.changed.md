@@ -1,1 +1,0 @@
-Automatic (adaptive) scheduling has been removed in favor of fixed cron schedules. Existing sources on Automatic scheduling are migrated to a randomized nightly schedule (00:00–01:59 UTC), and newly created sources now default to an enabled randomized daily schedule.

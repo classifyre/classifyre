@@ -54,16 +54,16 @@ Two-phase discovery & sampling contract (mandatory for enumerable non-tabular so
 - Set the class attribute `source_type = "<source_type>"` on the source (it is uppercased to index the catalog). Add a conformance assertion to your source test and ensure `tests/test_assets_metadata_catalog.py` still passes.
 
 Content pagination rule (mandatory for tabular sources):
-- Inherit `BaseTabularSource`; do not write your own row loop. It already implements every sampling strategy: RANDOM/LATEST as one bounded query, ALL as a streamed scan in `fetch_content_pages` (keyset pagination when the table has a primary key, `cursor.fetchmany` otherwise), and AUTOMATIC as an incremental slice whose position is carried between runs in the sampling cursor.
+- Inherit `BaseTabularSource`; do not write your own row loop. It already implements every sampling strategy: RANDOM/LATEST as one bounded query, and ALL as a streamed scan in `fetch_content_pages` (keyset pagination when the table has a primary key, `cursor.fetchmany` otherwise).
 - The page size is `sampling.rows_per_page` (default 100) for all of them. There is no `content_batch_size` and no `_fetch_all_rows_batched` any more.
 - Never call `cursor.fetchall()` on an unbounded query — that is an OOM on a large table.
 - What you override depends on the driver:
-  - Parameter-less drivers (Snowflake, Databricks): override `_build_sampling_query` and `_fetch_one_page` to inline `LIMIT`/`OFFSET`, and return `False` from `_automatic_supports_keyset`.
+  - Parameter-less drivers (Snowflake, Databricks): override `_build_sampling_query` and `_fetch_one_page` to inline `LIMIT`/`OFFSET`.
   - Dialects with other syntax (MSSQL, Oracle): override `_limit_clause` / `_offset_clause`.
   - No DB-API driver at all (Dremio over REST): give `_connect` an object with the handful of cursor methods the base calls (`execute`, `fetchmany`, `fetchall`, `fetchone`, `description`) — see `dremio/client.py`.
 - If the platform caps or truncates results silently, bound each query yourself so a short page is real evidence the table ended (see `JOB_ROW_WINDOW` in `dremio/client.py`). A failed read must raise, never return empty.
 - Add a test named `test_<source>_fetch_content_pages_batches_for_all_strategy`: `rows_per_page=10` over 12 mock rows, asserting every row is yielded and how many queries were issued.
-- `tests/test_source_strategy_conformance.py` checks statically that every registered source handles all four strategies; inheriting the base satisfies it.
+- `tests/test_source_strategy_conformance.py` checks statically that every registered source handles all three strategies (`LATEST`, `RANDOM`, `ALL`); inheriting the base satisfies it.
 
 Large payload contract (mandatory for file/object sources):
 - **Never truncate a payload.** A file cut off at a byte cap is not a smaller file, it is a corrupt one: a Parquet loses the footer that indexes its row groups and yields *zero* rows, a zip loses its central directory. Worse, the readers used to return empty on such a payload, so the asset was recorded as scanned-and-empty — indistinguishable from a genuinely empty file. If a payload cannot be read, raise; do not return nothing.
@@ -75,8 +75,8 @@ Large payload contract (mandatory for file/object sources):
 - **`pyarrow` pitfall**: an open-ended `iter_batches()` buffers *every* row group before yielding the first batch, which over a range-reading handle downloads the whole object. Always name the row groups (`_parquet_row_group_span` computes them from a row window, bounded at both ends), including for the column-classification sample.
 
 Payload sampling window contract (mandatory for row-oriented sources):
-- Route payload pages through `BaseSource.iter_asset_pages(..., asset_id=...)`. Omitting `asset_id` silently streams the whole file and loses the stored cursor; `tests/test_source_strategy_conformance.py` enforces this statically.
-- Under AUTOMATIC the per-asset row cursor (`Asset.payload_cursor`) decides which rows a run reads. `exhausted` may only be set on positive proof the payload was covered — from the reader's row count where it is free (the Parquet footer), never inferred from "this window came back short". A window that read nothing is not evidence of an empty file, and banking it retires the asset from every later scan because the scan cache skips on that flag.
+- Route payload pages through `BaseSource.iter_asset_pages(..., asset_id=...)`. Omitting `asset_id` silently streams the whole file instead of applying the sampling window; `tests/test_source_strategy_conformance.py` enforces this statically.
+- Under `LATEST` and `RANDOM`, `PayloadWindowStore` bounds how many rows are read per tabular payload (`rows_per_page`); under `ALL` the full payload is streamed.
 - A reader that fails must raise `TextExtractionCoverageError(FAILED)`, which routes into the incomplete-extraction tombstone so the next run retries. Returning empty instead records a clean, complete scan of a file that was never read.
 
 ## Canonical References
@@ -96,7 +96,7 @@ Use these files as the source of truth for current behavior:
 - `apps/cli/src/sources/hugging_face/source.py` (canonical range-reading object source — `_stream_object` + `_open_object_range_reader`)
 - `apps/cli/src/sources/s3_compatible_storage/source.py` (canonical SDK range reader via `CallableRangeReader`)
 - `apps/cli/src/sources/local_folder/source.py` (`_open_object` override — a local file needs neither download nor spool)
-- `apps/cli/src/pipeline/payload_window.py` (AUTOMATIC row cursor; `_advanced` decides `exhausted`)
+- `apps/cli/src/pipeline/payload_window.py` (per-asset bounded row windows for `LATEST` and `RANDOM`)
 - `apps/cli/tests/test_object_storage_download_efficiency.py` (family-wide: one read per object, size ceiling gone)
 - `apps/cli/tests/test_range_reading.py` (range reads, embedded children of an oversized container)
 - `apps/cli/src/sources/tabular_base.py` (`_table_to_asset` — tabular metadata defaults)

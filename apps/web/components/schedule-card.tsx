@@ -37,7 +37,7 @@ function rand(n: number): number {
   return Math.floor(Math.random() * n);
 }
 
-export function generateCronForPreset(
+function generateCronForPreset(
   preset: Exclude<SchedulePreset, "none" | "custom">,
 ): string {
   switch (preset) {
@@ -54,12 +54,12 @@ export function generateCronForPreset(
   }
 }
 
-export function createDefaultDailySchedule(timezone = "UTC"): ScheduleValue {
+export function createDefaultNightlySchedule(): ScheduleValue {
   return {
     enabled: true,
-    preset: "daily",
-    cron: generateCronForPreset("daily"),
-    timezone,
+    preset: "nightly",
+    cron: generateCronForPreset("nightly"),
+    timezone: "UTC",
   };
 }
 
@@ -150,7 +150,7 @@ export function ScheduleCard({
     }
     const preset: Exclude<SchedulePreset, "none" | "custom"> =
       value.preset === "none" || value.preset === "custom"
-        ? "daily"
+        ? "nightly"
         : value.preset;
     onChange({
       ...value,

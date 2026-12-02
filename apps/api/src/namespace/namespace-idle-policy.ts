@@ -4,7 +4,7 @@
  * Scans define activity: a namespace whose sources are not scanning anything —
  * no runs in flight, nothing recently finished, and no schedule that would
  * start one on its own — has no work for its workers, only cron overhead (the
- * per-minute auto-schedule tick, the 5-minute orphan reaper, the 15-minute
+ * 5-minute orphan reaper, the 10-minute cron catch-up sweep, the 15-minute
  * autopilot heartbeat, the embedding queue). Putting such a namespace to sleep
  * stops its pg-boss instance (5 pooled connections plus maintenance polling),
  * releases its Prisma background client, and stops every per-namespace cron
@@ -14,8 +14,7 @@
  * all of these at once:
  *  - no runner or source mid-scan,
  *  - no sources marked dirty for the autopilot,
- *  - no CRON-enabled or AUTO (non-paused) source that could start a scan
- *    on its own,
+ *  - no scheduled source that could start a scan on its own,
  *  - no scan finished within the idle window.
  *
  * Anything that creates activity — an operator or schedule starting a scan,
@@ -32,7 +31,7 @@ export interface NamespaceActivitySnapshot {
   inFlightSources: number;
   /** Sources with autopilotDirtyAt set. */
   dirtySources: number;
-  /** CRON-enabled sources plus AUTO sources outside PAUSED. */
+  /** Sources with recurring scheduling enabled. */
   plannedSources: number;
   /** Newest runner triggeredAt, or null when the namespace never scanned. */
   latestRunnerAt: Date | null;

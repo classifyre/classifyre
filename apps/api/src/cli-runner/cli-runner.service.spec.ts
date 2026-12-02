@@ -388,7 +388,7 @@ describe('CliRunnerService', () => {
     expect(command).not.toContain('CLASSIFYRE_SAMPLING_CURSOR');
   });
 
-  it('injects the AUTOMATIC sampling cursor env var when provided', () => {
+  it('injects the CUSTOM sampling cursor env var when provided', () => {
     const { service } = createService();
     const cursorB64 = Buffer.from(
       JSON.stringify({ tables: { 'db_#_users': { pk: [42] } } }),
@@ -1718,8 +1718,7 @@ describe('CliRunnerService', () => {
       'runner-1',
     );
     // STOPPED, not ERROR: an operator's decision is not a failed scan, and as
-    // ERROR it counted against the source's failure streak and backed off its
-    // adaptive schedule (field report P8).
+    // ERROR it counted against the source's failure streak (field report P8).
     expect(tx.runner.update).toHaveBeenCalledWith({
       where: { id: 'runner-1' },
       data: expect.objectContaining({
@@ -1731,8 +1730,7 @@ describe('CliRunnerService', () => {
       where: { id: 'source-1', currentRunnerId: 'runner-1' },
       data: { runnerStatus: 'STOPPED', currentRunnerId: null },
     });
-    // A run that started consumed its window: the last-run clock advances and
-    // the scheduler is kicked via pg-boss like every other terminal outcome.
+    // A run that started consumed its window: the last-run clock advances.
     expect(prisma.source.update).toHaveBeenCalledWith({
       where: { id: 'source-1' },
       data: expect.objectContaining({
@@ -1875,8 +1873,7 @@ describe('CliRunnerService', () => {
 
   it('drains the queue after a stop, so a PENDING runner cannot block on itself', async () => {
     // Regression: stopRunner freed the slot but never promoted the next queued
-    // runner, and AutoScheduleService counts PENDING as in-flight — so the
-    // queued runner held the only slot against itself until the next restart.
+    // runner, leaving a queued runner stranded until the next restart.
     const { service, prisma } = createService();
     const dequeue = jest
       .spyOn(service as any, 'dequeueNextPendingRunner')

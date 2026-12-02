@@ -249,9 +249,9 @@ export class SourceService {
   }
 
   /**
-   * Persist the opaque AUTOMATIC sampling cursor for a source. The value is
-   * source-defined and never interpreted here; it is injected into the next
-   * run so extraction resumes where it left off.
+   * Persist the opaque notebook sampling cursor for a CUSTOM source. The value
+   * is notebook-defined and never interpreted here; it is injected into the
+   * next run so extraction resumes where it left off.
    */
   updateSamplingCursor(
     sourceId: string,
@@ -588,17 +588,6 @@ export class SourceService {
     const doomedIds = doomed.map((a) => a.id);
 
     const result = await this.prisma.asset.deleteMany({ where });
-
-    // The sweep's saved place says the purged ground has been read. It has,
-    // but what was read is gone, and a sweep that has finished would never go
-    // back for it. Start it over. A notebook source keeps its own state in
-    // the cursor and decides for itself what a purge means.
-    if (result.count > 0 && source.type !== AssetType.CUSTOM) {
-      await this.prisma.source.updateMany({
-        where: { id: sourceId },
-        data: { samplingCursor: Prisma.DbNull },
-      });
-    }
 
     let edgesRemoved = 0;
     for (const slice of chunkIds(doomedIds, PURGE_EDGE_CHUNK)) {

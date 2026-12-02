@@ -1,35 +1,31 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CliRunnerService } from './cli-runner/cli-runner.service';
 import { CustomDetectorsService } from './custom-detectors.service';
 import type { CreateCustomDetectorDto } from './dto/create-custom-detector.dto';
 import { CustomDetectorTestsService } from './custom-detector-tests.service';
 import { SchedulerService } from './scheduler/scheduler.service';
+import {
+  createScheduledSource,
+  DEFAULT_SCHEDULE_TIMEZONE,
+  requireEnabledCron,
+  type ScheduleInput,
+} from './scheduler/schedule-input';
 import { SourceService } from './source.service';
 import { ValidationService } from './validation.service';
 
 type JsonRecord = Record<string, unknown>;
 
-export type CreateSourceArgs = {
+export type CreateSourceArgs = ScheduleInput & {
   type: string;
   name?: string;
   config: JsonRecord;
-  scheduleEnabled?: boolean;
-  scheduleCron?: string;
-  scheduleTimezone?: string;
 };
 
-export type UpdateSourceArgs = {
+export type UpdateSourceArgs = ScheduleInput & {
   id: string;
   type?: string;
   name?: string;
   config?: JsonRecord;
-  scheduleEnabled?: boolean;
-  scheduleCron?: string;
-  scheduleTimezone?: string;
 };
 
 export type CreateCustomDetectorArgs = CreateCustomDetectorDto;
@@ -55,22 +51,21 @@ export class McpToolExecutorService {
       args.type,
       args.config,
     );
-    const source = await this.sourceService.createFromConfig({
-      type: args.type,
-      name: args.name,
-      config: normalizedConfig,
-    });
-
-    if (args.scheduleEnabled === true && args.scheduleCron) {
-      this.assertValidCronExpression(args.scheduleCron);
-      await this.schedulerService.upsertSchedule(
-        source.id,
-        args.scheduleCron,
-        args.scheduleTimezone ?? 'UTC',
-      );
-    }
-
-    return this.requireSource(source.id);
+    return createScheduledSource(
+      {
+        createSource: () =>
+          this.sourceService.createFromConfig({
+            type: args.type,
+            name: args.name,
+            config: normalizedConfig,
+          }),
+        deleteSource: (id) => this.sourceService.deleteSource({ id }),
+        fetchSource: (id) => this.requireSource(id),
+        upsertSchedule: (id, cron, tz) =>
+          this.schedulerService.upsertSchedule(id, cron, tz),
+      },
+      args,
+    );
   }
 
   async updateSource(args: UpdateSourceArgs) {
@@ -84,9 +79,10 @@ export class McpToolExecutorService {
       );
     }
 
-    if (args.scheduleEnabled === true && args.scheduleCron) {
-      this.assertValidCronExpression(args.scheduleCron);
-    }
+    const enabledCron =
+      args.scheduleEnabled === true
+        ? requireEnabledCron(args.scheduleCron)
+        : undefined;
 
     const updated = await this.sourceService.updateFromConfig(args.id, {
       type: args.type,
@@ -95,11 +91,11 @@ export class McpToolExecutorService {
     });
 
     if (args.scheduleEnabled !== undefined) {
-      if (args.scheduleEnabled === true && args.scheduleCron) {
+      if (enabledCron) {
         await this.schedulerService.upsertSchedule(
           args.id,
-          args.scheduleCron,
-          args.scheduleTimezone ?? 'UTC',
+          enabledCron,
+          args.scheduleTimezone ?? DEFAULT_SCHEDULE_TIMEZONE,
         );
       } else if (args.scheduleEnabled === false) {
         await this.schedulerService.removeSchedule(args.id);
@@ -178,21 +174,5 @@ export class McpToolExecutorService {
     }
 
     return source;
-  }
-
-  private assertValidCronExpression(cron: string): void {
-    const cronPartPattern = /^[-\d*/,]+$/;
-    const parts = cron.trim().split(/\s+/);
-    if (parts.length !== 5) {
-      throw new BadRequestException(
-        'Invalid cron expression. Expected 5 fields.',
-      );
-    }
-
-    for (const part of parts) {
-      if (!cronPartPattern.test(part)) {
-        throw new BadRequestException('Invalid cron expression.');
-      }
-    }
   }
 }

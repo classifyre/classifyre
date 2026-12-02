@@ -37,17 +37,15 @@ Scope to what you intend to analyse. Note that scope is part of the source's ide
 
 ### `rows_per_page`
 
-The schema describes this as tabular-only. **It is not** — local-folder sampling uses it to bound `AUTOMATIC`, `RANDOM` and `LATEST` too (G-002, still open). If you read the schema and conclude you cannot bound a local-folder exploration, the schema misled you; the runtime honours it.
+The schema describes this as tabular-only. **It is not** — local-folder sampling uses it to bound `RANDOM` and `LATEST` too (G-002, still open). If you read the schema and conclude you cannot bound a local-folder exploration, the schema misled you; the runtime honours it.
 
 ## Sampling: how to get coverage you can reason about
 
 | Strategy | Behaviour | Use it when |
 |---|---|---|
-| `RANDOM` | **Seeded with 0** — re-running selects the *same* objects every time (G-003, still open) | One reproducible exploratory sample. Never for broadening coverage — it cannot. |
-| `AUTOMATIC` | Progressive, non-repeating, cursor-based | Bounded coverage that advances each run |
+| `LATEST` | Default for built-in sources; selects the newest items / top `rows_per_page` rows | Bounded incremental checks of recent activity |
+| `RANDOM` | Samples a bounded random subset (`rows_per_page`) | Exploratory sampling across a corpus |
 | `ALL` | Every object in scope | Full corpus, and the only strategy where absence can imply deletion |
-
-The trap: `RANDOM` looks like it broadens coverage across runs and does not. Use one `RANDOM` run for a reproducible baseline, then switch to `AUTOMATIC`.
 
 `ALL` carries the deletion semantics — see below.
 

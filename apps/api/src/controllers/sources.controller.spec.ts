@@ -218,12 +218,89 @@ describe('SourcesController', () => {
     });
   });
 
-  describe('schedule cron validation', () => {
-    it('should reject malformed cron expressions on create', async () => {
-      mockSourceService.createFromConfig.mockResolvedValue({
+  describe('createSource default scheduling', () => {
+    it('enables a randomized nightly schedule by default when omitted', async () => {
+      const created = {
         ...mockSource,
         id: 'created-source-id',
+        scheduleEnabled: false,
+        scheduleCron: null,
+        scheduleTimezone: 'UTC',
+      };
+      const refreshed = {
+        ...created,
+        scheduleEnabled: true,
+        scheduleCron: '12 1 * * *',
+        scheduleTimezone: 'UTC',
+      };
+      mockValidationService.validate.mockReturnValue({ type: 'CONFLUENCE' });
+      mockSourceService.createFromConfig.mockResolvedValue(created);
+      mockSchedulerService.upsertSchedule.mockResolvedValue(undefined);
+      mockSourceService.source.mockResolvedValue(refreshed);
+
+      const result = await controller.createSource({
+        type: 'CONFLUENCE',
+        name: 'Test Source',
+        config: {},
       });
+
+      expect(mockSchedulerService.upsertSchedule).toHaveBeenCalledWith(
+        'created-source-id',
+        expect.stringMatching(/^([0-9]|[1-5][0-9]) [01] \* \* \*$/),
+        'UTC',
+      );
+      expect(result).toEqual(refreshed);
+    });
+
+    it('leaves the schedule disabled when scheduleEnabled is false', async () => {
+      const created = {
+        ...mockSource,
+        id: 'disabled-source-id',
+        scheduleEnabled: false,
+      };
+      mockValidationService.validate.mockReturnValue({ type: 'CONFLUENCE' });
+      mockSourceService.createFromConfig.mockResolvedValue(created);
+
+      const result = await controller.createSource({
+        type: 'CONFLUENCE',
+        name: 'Unscheduled Source',
+        config: {},
+        scheduleEnabled: false,
+      });
+
+      expect(mockSchedulerService.upsertSchedule).not.toHaveBeenCalled();
+      expect(result).toEqual(created);
+    });
+
+    it('deletes the created source if registering its initial schedule fails', async () => {
+      const created = {
+        ...mockSource,
+        id: 'orphan-source-id',
+      };
+      mockValidationService.validate.mockReturnValue({ type: 'CONFLUENCE' });
+      mockSourceService.createFromConfig.mockResolvedValue(created);
+      mockSchedulerService.upsertSchedule.mockRejectedValue(
+        new Error('pg-boss unavailable'),
+      );
+      mockSourceService.deleteSource.mockResolvedValue(created);
+
+      await expect(
+        controller.createSource({
+          type: 'CONFLUENCE',
+          name: 'Test Source',
+          config: {},
+        }),
+      ).rejects.toThrow('pg-boss unavailable');
+
+      expect(mockSourceService.deleteSource).toHaveBeenCalledWith({
+        id: 'orphan-source-id',
+      });
+    });
+  });
+
+  describe('schedule cron validation', () => {
+    it('should reject malformed cron expressions on create before creating the source', async () => {
+      mockValidationService.validate.mockReturnValue({ type: 'CONFLUENCE' });
 
       await expect(
         controller.createSource({
@@ -235,6 +312,7 @@ describe('SourcesController', () => {
         }),
       ).rejects.toThrow(BadRequestException);
 
+      expect(mockSourceService.createFromConfig).not.toHaveBeenCalled();
       expect(mockSchedulerService.upsertSchedule).not.toHaveBeenCalled();
     });
 

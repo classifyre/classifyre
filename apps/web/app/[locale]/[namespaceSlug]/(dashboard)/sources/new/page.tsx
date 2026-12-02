@@ -46,7 +46,7 @@ import {
   type TestConnectionStatus,
 } from "@/components/test-connection-dialog";
 import {
-  createDefaultDailySchedule,
+  createDefaultNightlySchedule,
   scheduleFieldsFor,
   type ScheduleValue,
 } from "@/components/schedule-card";
@@ -65,12 +65,6 @@ import {
 } from "@/components/uploaded-files";
 import { deleteSourceFile, uploadSourceFile } from "@/lib/source-files-api";
 import { loadScaffold } from "@/components/notebook/custom-source-config";
-
-/**
- * Every new source starts with scheduling enabled on a freshly randomized
- * daily cron expression so scans spread out automatically across the day.
- */
-const newSourceSchedule = () => createDefaultDailySchedule();
 
 /**
  * A CUSTOM source is created the moment its starting point is chosen, rather
@@ -127,7 +121,9 @@ export default function NewSourcePage() {
   );
   const [isSavingConfig, setIsSavingConfig] = useState(false);
   const [isTestingConfig, setIsTestingConfig] = useState(false);
-  const [schedule, setSchedule] = useState<ScheduleValue>(newSourceSchedule());
+  const [schedule, setSchedule] = useState<ScheduleValue>(
+    createDefaultNightlySchedule,
+  );
   const [testConnectionDialog, setTestConnectionDialog] = useState<{
     open: boolean;
     status: TestConnectionStatus;
@@ -150,7 +146,6 @@ export default function NewSourcePage() {
     extras?: {
       detectors?: DetectorConfigInput[];
       customDetectorIds?: string[];
-      schedule?: SourceExample["schedule"];
     },
   ) => {
     setIsSavingConfig(true);
@@ -185,7 +180,7 @@ export default function NewSourcePage() {
               ? { custom_detectors: extras.customDetectorIds }
               : {}),
           },
-          ...scheduleFieldsFor(newSourceSchedule()),
+          ...scheduleFieldsFor(createDefaultNightlySchedule()),
         } as never,
       });
       if (!created?.id) {
@@ -228,7 +223,6 @@ export default function NewSourcePage() {
       void createCustomDraft(sanitizeTemplateConfig(configData), {
         detectors: templateDetectors,
         customDetectorIds: templateCustomDetectorIds,
-        schedule: example.schedule,
       });
       return;
     }
@@ -237,7 +231,7 @@ export default function NewSourcePage() {
     setSelectedCustomDetectorIds(templateCustomDetectorIds);
     setDetectors(templateDetectors);
     setDetectorDefaults(templateDetectors);
-    setSchedule(newSourceSchedule());
+    setSchedule(createDefaultNightlySchedule());
     setSourceId(null);
     setUploadedFiles([]);
     setPendingFiles([]);
@@ -255,7 +249,7 @@ export default function NewSourcePage() {
     setDetectors([]);
     setSelectedCustomDetectorIds([]);
     setDetectorDefaults([]);
-    setSchedule(newSourceSchedule());
+    setSchedule(createDefaultNightlySchedule());
     setSourceId(null);
     setUploadedFiles([]);
     setPendingFiles([]);
@@ -268,7 +262,7 @@ export default function NewSourcePage() {
     setDetectors([]);
     setSelectedCustomDetectorIds([]);
     setDetectorDefaults([]);
-    setSchedule(newSourceSchedule());
+    setSchedule(createDefaultNightlySchedule());
     setSourceId(null);
     setUploadedFiles([]);
     setPendingFiles([]);

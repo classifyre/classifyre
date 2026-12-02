@@ -533,18 +533,14 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
    * The concurrency cap spans namespaces (see countRowsAcrossNamespaces), so
    * the queue has to as well. Promoting only within the namespace whose run
    * just finished left every other namespace's queued runs stranded: nothing
-   * in their own namespace ever finished to promote them, and the adaptive
-   * scheduler counts a PENDING run as in flight and yields to it. Observed on
+   * in their own namespace ever finished to promote them. Observed on
    * 2026-09-14: two queued runs in two namespaces, an idle runner slot, and
    * nothing started for as long as anyone waited.
    *
    * Global FIFO fixed that and introduced a second unfairness: it is fair per
-   * *run*, not per tenant. A namespace whose adaptive scheduler is in CATCH_UP
-   * re-enqueues every 15 minutes, so it almost always holds the oldest ticket,
-   * and a single sweep has no time budget. One tenant's register sweep — two
-   * previous runs of 26 minutes and 13.9 hours — meant nothing in three other
-   * namespaces could run at all, not a scan and not a connection test, until
-   * the owner switched that tenant's schedules off (field report P1).
+   * *run*, not per tenant. A busy namespace with frequent scheduled runs can
+   * repeatedly hold the oldest ticket while long scans occupy the slot —
+   * starving other namespaces of scans and connection tests (field report P1).
    *
    * So the choice is made in two steps:
    *

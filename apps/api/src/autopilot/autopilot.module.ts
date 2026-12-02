@@ -79,9 +79,8 @@ import { InquiriesService } from '../inquiries.service';
     CorrelationModule,
     CliRunnerModule,
     EmbeddingModule,
-    // The config agent can read and (narrowly) tune scan cadence, so the
-    // adaptive scheduler and the agents share one implementation rather than
-    // each having their own idea of when a source should run.
+    // The config agent can inspect source schedules via the same scheduler
+    // service used by the rest of the application.
     SchedulerModule,
     GlossaryModule,
   ],

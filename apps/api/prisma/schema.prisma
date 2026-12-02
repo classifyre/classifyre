@@ -397,7 +397,6 @@ model Asset {
   // run skips a detector only while its fingerprint still matches, which is what
   // makes a detector-config edit re-run that detector alone.
   scanCache                 Json?                      @map("scan_cache") @db.JsonB
-  // How far a sampling strategy has read into this asset's tabular payload:
   metadata                  Json?                      @db.JsonB
   runner                    Runner?                    @relation(fields: [runnerId], references: [id])
   source                    Source                     @relation(fields: [sourceId], references: [id], onDelete: Cascade)
@@ -1744,10 +1743,10 @@ enum RunnerStatus {
   WARNING
   ERROR
   // An operator stopped this run. Terminal like ERROR, but a decision rather
-  // than a failure: it must not count towards a source's failure streak or
-  // back off its adaptive schedule (GENESIS field report P8). Before this
-  // existed a stop was ERROR with errorMessage 'Manually stopped', which every
-  // dashboard that counts errors read as a failed scan.
+  // than a failure: it must not count towards a source's failure streak
+  // (GENESIS field report P8). Before this existed a stop was ERROR with
+  // errorMessage 'Manually stopped', which every dashboard that counts errors
+  // read as a failed scan.
   STOPPED
 }
 

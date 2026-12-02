@@ -364,8 +364,8 @@ export class SystemBriefService {
    *
    * The ratio is scanned / (scanned + reachable-but-unread), NOT scanned / all.
    * Sources that cannot be scanned — a failure streak with no successful run
-   * ever, a paused adaptive schedule, or scheduling switched off on a source
-   * nobody has ever run — are counted separately and named in the brief. Left in
+   * ever, or scheduling switched off on a source nobody has ever run — are
+   * counted separately and named in the brief. Left in
    * the denominator they made coverage a ratchet: it could never reach the
    * threshold, so the agent was permanently told it was seeing a sample and
    * permanently told to defer instead of act. Excluding them does not hide the

@@ -44,7 +44,8 @@ export class CreateSourceDto {
   config: Record<string, any>;
 
   @ApiProperty({
-    description: 'Whether to enable a recurring schedule for this source',
+    description:
+      'Whether to enable a recurring schedule for this source. Defaults to true for newly created sources.',
     example: true,
     required: false,
   })
@@ -52,7 +53,7 @@ export class CreateSourceDto {
 
   @ApiProperty({
     description:
-      '5-field cron expression (required when scheduleEnabled is true)',
+      '5-field cron expression. Defaults to a randomized nightly schedule (00:00–01:59) when scheduling is enabled and no expression is supplied.',
     example: '30 1 * * *',
     required: false,
   })

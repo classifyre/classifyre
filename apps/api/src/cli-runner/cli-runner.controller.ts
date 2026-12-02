@@ -148,8 +148,8 @@ export class CliRunnerController {
       'A RUNNING scan is torn down and a PENDING (queued) one is cancelled outright. ' +
       'Both end STOPPED with "Manually stopped": the source is released, its ' +
       'last-run bookkeeping records the decision (a queued run never consumed ' +
-      'its window, so its last-run clock is left alone), the adaptive ' +
-      'scheduler is kicked via pg-boss, and the next queued scan is promoted.',
+      'its window, so its last-run clock is left alone), and the next queued ' +
+      'scan is promoted.',
   })
   @ApiResponse({ status: 200, type: StopRunnerResponseDto })
   async stopRunner(@Param('runnerId') runnerId: string) {

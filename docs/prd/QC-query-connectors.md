@@ -734,5 +734,5 @@ Review of `f24e444e...c8d0b15f`. Each finding was checked in the code first, and
 
 ### QC5, preview switch removed, 2026-12-02
 
-Snowflake, BigQuery and Redshift SQL queries are enabled by default. The `preview` flag in `x-query`, `CLASSIFYRE_QUERY_PREVIEW_SOURCES`, `offeredAddress` / `queriesEnabled` in `sql-names.ts`, and `api.cliJobs.query.previewSources` in the Helm chart have been removed. Cost limits (`snowflakeMaxEstimatedBytes`, `bigqueryMaxBytesBilled`) remain unchanged.
+Snowflake, BigQuery and Redshift SQL queries are enabled by default. The `preview` flag in `x-query`, `CLASSIFYRE_QUERY_PREVIEW_SOURCES`, `offeredAddress` / `queriesEnabled` in `sql-names.ts`, and `api.cliJobs.query.previewSources` in the Helm chart have been removed. Cost limits (`snowflakeMaxEstimatedBytes`, `bigqueryMaxBytesBilled`) remain unchanged. The 2026-12-01 real-account verification items above remain tracked for live cloud smoke runs (`development/warehouse-smoke/smoke.py`).
 

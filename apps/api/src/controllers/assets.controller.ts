@@ -564,8 +564,8 @@ export class SourceAssetsController {
 
     // Derive whether this was a full scan from the source's sampling strategy.
     // Only strategy=ALL guarantees every asset was visited, so only then can
-    // absence imply deletion. AUTOMATIC ingests one incremental slice per run,
-    // so (like RANDOM/LATEST) absence never implies deletion.
+    // absence imply deletion; under RANDOM or LATEST absence never implies
+    // deletion.
     //
     // The strategy alone is not enough, though: it describes what the RUNTIME
     // does with the connector's stream, not how much of the source the

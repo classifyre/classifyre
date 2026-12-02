@@ -2366,9 +2366,9 @@ export class AssetService {
       // finding: a company that filed its overdue accounts stayed "overdue",
       // and a case built on that finding never let it go.
       //
-      // Only when the assets were read whole. Under RANDOM, LATEST or
-      // AUTOMATIC sampling a run sees part of an asset, and a finding in the
-      // rows it skipped is not absent.
+      // Only when the assets were read whole. Under RANDOM or LATEST sampling
+      // a run sees part of an asset, and a finding in the rows it skipped is
+      // not absent.
       const resolvedForAbsence = scannedAssetsComplete
         ? await this.prisma.$transaction(
             (tx) => this.resolveFindingsNotRedetected(tx, sourceId, runnerId),

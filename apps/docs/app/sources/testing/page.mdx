@@ -56,7 +56,10 @@ Scheduling has three parts:
 
 You can still run a scan **manually** at any time — the schedule simply adds
 recurring runs on top. Every new source starts with scheduling enabled on a
-randomized daily schedule so scans spread out evenly without colliding.
+randomized nightly schedule (00:00–01:59) so scans spread out evenly without colliding.
+Because workspaces with scheduled sources keep their background workers awake so
+scheduled scans can fire, switch a source's schedule off if you want an inactive
+workspace to enter idle cold mode (`NAMESPACE_IDLE_AFTER_DAYS`).
 
 ---
 

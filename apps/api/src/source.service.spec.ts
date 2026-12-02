@@ -70,7 +70,7 @@ describe('SourceService', () => {
     };
   }
 
-  it('persists the AUTOMATIC sampling cursor on the source', async () => {
+  it('persists the CUSTOM notebook sampling cursor on the source', async () => {
     const { service, prisma } = createService();
     prisma.source.update.mockImplementation(({ data }: any) => ({
       id: 'source-1',
@@ -754,32 +754,16 @@ describe('SourceService', () => {
       expect(deleteMany).not.toHaveBeenCalled();
     });
 
-    it('starts the sweep over, since what it had read is gone', async () => {
-      const { service, sourceUpdateMany } = arrange(3);
+    it.each(['CONFLUENCE', 'CUSTOM'] as const)(
+      'leaves samplingCursor untouched when purging a %s source',
+      async (type) => {
+        const { service, sourceUpdateMany } = arrange(3, type);
 
-      await service.purgeAssets('src-1');
+        await service.purgeAssets('src-1');
 
-      expect(sourceUpdateMany).toHaveBeenCalledWith({
-        where: { id: 'src-1' },
-        data: { samplingCursor: Prisma.DbNull },
-      });
-    });
-
-    it('leaves a notebook source its cursor', async () => {
-      const { service, sourceUpdateMany } = arrange(3, 'CUSTOM');
-
-      await service.purgeAssets('src-1');
-
-      expect(sourceUpdateMany).not.toHaveBeenCalled();
-    });
-
-    it('leaves the cursor alone when nothing was purged', async () => {
-      const { service, sourceUpdateMany } = arrange(0);
-
-      await service.purgeAssets('src-1');
-
-      expect(sourceUpdateMany).not.toHaveBeenCalled();
-    });
+        expect(sourceUpdateMany).not.toHaveBeenCalled();
+      },
+    );
 
     it('clears the edges that named the purged assets', async () => {
       const { service, edgeDeleteMany } = arrange(3);

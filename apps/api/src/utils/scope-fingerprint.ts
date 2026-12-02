@@ -146,12 +146,13 @@ function withoutCredentials(value: unknown): unknown {
 /**
  * Fingerprints everything that decides what a scan of this source does.
  *
- * An AUTOMATIC sweep keeps its place between runs, and that place is only
+ * A CUSTOM notebook cursor keeps its place between runs, and that place is only
  * worth keeping while the source is being scanned the same way. Move the
  * scope, change the sampling, switch a detector on or off, edit or retrain or
  * delete a custom detector the source uses: the ground already covered was
- * covered under other terms, so the sweep starts over. Two runs sharing this
- * fingerprint are continuing one sweep; two that differ are not.
+ * covered under other terms, so the notebook can see `ctx.config_changed` and
+ * decide whether to reset. Two runs sharing this fingerprint ran under the
+ * same settings; two that differ did not.
  *
  * Unlike the scope and detection fingerprints this takes the whole config,
  * because "any setting" is the rule. The one exception is credentials

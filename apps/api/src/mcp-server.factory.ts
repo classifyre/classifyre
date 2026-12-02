@@ -1623,7 +1623,7 @@ export class McpServerFactoryService {
       {
         title: 'Create Source',
         description:
-          'Create a new source after validating the config against the source JSON Schema.',
+          'Create a new source after validating the config against the source JSON Schema. New sources default to an enabled randomized nightly schedule (00:00–01:59) unless scheduleEnabled is false.',
         inputSchema: {
           type: z.string(),
           name: z.string().min(1).max(255).optional(),

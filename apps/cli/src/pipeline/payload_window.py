@@ -23,6 +23,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
+from ..sources.recipe_normalizer import normalize_sampling_strategy
 from ..utils.file_parser import is_tabular_mime_type, tabular_mime_type_for_name
 
 STRATEGY_RANDOM = "RANDOM"
@@ -175,8 +176,7 @@ class PayloadWindowStore:
         *,
         rng: random.Random | None = None,
     ) -> None:
-        normalized = (strategy or STRATEGY_LATEST).strip().upper()
-        self.strategy = STRATEGY_LATEST if normalized == "AUTOMATIC" else normalized
+        self.strategy = normalize_sampling_strategy(strategy) or STRATEGY_LATEST
         self.rows_per_page = (
             rows_per_page if rows_per_page and rows_per_page > 0 else DEFAULT_ROWS_PER_PAGE
         )

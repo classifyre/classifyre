@@ -187,22 +187,17 @@ The path is the one thing people get wrong. It is the path **as the scan sees
 it**, inside the container, not as Finder shows it. You mounted your home
 folder at `/my-laptop`, so your Desktop is `/my-laptop/Desktop`.
 
-### Leave sampling and schedule on Automatic
+### Pick All sampling and keep the nightly schedule
 
-Both default to **Automatic**, and for a laptop that is the right answer.
+New sources default to **Latest** sampling and a **randomized nightly schedule**
+(00:00–01:59). For a laptop folder you want checked end-to-end, switch
+[sampling](https://docs.classifyre.com/sources/sampling/) to **All** so every
+file in the folder is scanned on the first pass — unchanged files are cached
+afterwards, so later runs only re-read what changed or was added.
 
-![The sampling and ingestion schedule cards of a Classifyre source, both set to Automatic, next to a diagram of thirty files being read one slice of six per scan, newest first, until all are covered](/blog/assets/images/classifyre-automatic-sampling-one-slice-per-scan.webp)
-
-[Automatic sampling](https://docs.classifyre.com/sources/sampling/) reads one
-bounded slice per scan instead of everything at once. The first scan takes the
-newest files; each one after that takes whatever is new first and then works
-backwards through what it has not seen. Once it has been all the way through,
-it stops going over old ground and only reads what is new.
-
-The automatic schedule runs those scans back to back while each one still
-brings in new data, then widens the gap by itself, up to once a day. In
-practice: the laptop stays usable while the first pass runs, and afterwards you
-do not notice it at all.
+Leave the recurring schedule enabled (or pick a cron cadence that fits when
+your laptop is awake) so newly saved screenshots and notes are picked up
+automatically.
 
 ### Switch on two pre-built detectors
 

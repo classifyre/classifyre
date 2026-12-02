@@ -3,6 +3,10 @@ import { ConflictException } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { TriggerType } from '@prisma/client';
 import { SchedulerService } from './scheduler.service';
+import {
+  generateDefaultNightlyCron,
+  resolveCreateSchedule,
+} from './schedule-input';
 import { PgBossService } from './pg-boss.service';
 import { PrismaService } from '../prisma.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
@@ -137,6 +141,17 @@ describe('SchedulerService', () => {
       );
     });
 
+    it('unschedules leftover legacy auto-schedule.tick jobs on startup sync', async () => {
+      mockPrisma.source.findMany.mockResolvedValueOnce([]);
+      mockBoss.getSchedules.mockResolvedValueOnce([
+        { name: 'auto-schedule.tick' },
+      ]);
+
+      await service.registerForNamespace();
+
+      expect(mockBoss.unschedule).toHaveBeenCalledWith('auto-schedule.tick');
+    });
+
     it('does not register a duplicate worker on second bootstrap call', async () => {
       const sourceId = 'source-dedup';
       mockPrisma.source.findMany.mockResolvedValue([
@@ -152,6 +167,32 @@ describe('SchedulerService', () => {
           String(c[0]).startsWith('ingest-source-'),
         ),
       ).toHaveLength(1);
+    });
+  });
+
+  describe('resolveCreateSchedule', () => {
+    it('generates a randomized nightly cron between 00:00 and 01:59 when omitted', () => {
+      const cron = generateDefaultNightlyCron();
+      expect(cron).toMatch(/^([0-9]|[1-5][0-9]) [01] \* \* \*$/);
+
+      const resolved = resolveCreateSchedule({});
+      expect(resolved).toEqual({
+        cron: expect.stringMatching(/^([0-9]|[1-5][0-9]) [01] \* \* \*$/),
+        timezone: 'UTC',
+      });
+    });
+
+    it('returns null when scheduleEnabled is explicitly false', () => {
+      expect(resolveCreateSchedule({ scheduleEnabled: false })).toBeNull();
+    });
+
+    it('uses the supplied cron and timezone when provided', () => {
+      expect(
+        resolveCreateSchedule({
+          scheduleCron: '15 4 * * 1-5',
+          scheduleTimezone: 'Europe/Berlin',
+        }),
+      ).toEqual({ cron: '15 4 * * 1-5', timezone: 'Europe/Berlin' });
     });
   });
 
