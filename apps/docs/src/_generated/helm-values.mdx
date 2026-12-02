@@ -17,6 +17,7 @@
 | api.cliJobs.cleanupPolicy | string | `"always"` | Cleanup policy for CLI jobs: none, failed, or always. |
 | api.cliJobs.containerSecurityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false}` | Container security context for CLI job container. |
 | api.cliJobs.detectorFlushBatchSize | int | `5` | Number of detector-processed assets to accumulate before pushing findings to the API. |
+| api.cliJobs.duckdbBakedExtensionDir | string | `"/opt/duckdb-extensions"` | Directory holding DuckDB extensions baked into the CLI image (core and SHA-256-pinned community extensions such as `mssql` and `oracle_scanner`). Exported as `CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR` to both CLI Jobs and the query worker so every baked extension is available by default. |
 | api.cliJobs.enabled | bool | `true` | Enable Kubernetes-backed CLI jobs. |
 | api.cliJobs.extraEnv | list | `[]` | Additional environment variables for CLI jobs (list of EnvVar objects; supports secretKeyRef etc.). |
 | api.cliJobs.extraVolumeMounts | list | `[]` | Extra volume mounts for CLI job containers. |

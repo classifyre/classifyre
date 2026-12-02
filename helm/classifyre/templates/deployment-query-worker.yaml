@@ -126,6 +126,14 @@ spec:
             # filesystem is read-only): nothing to install while queries run.
             - name: CLASSIFYRE_CLI_AUTO_INSTALL_OPTIONAL_DEPS
               value: "0"
+            {{- $extra := list }}
+            {{- range (concat ($cli.extraEnv | default list) ($qw.extraEnv | default list)) }}
+            {{- $extra = append $extra .name }}
+            {{- end }}
+            {{- if and $cli.duckdbBakedExtensionDir (not (has "CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR" $extra)) }}
+            - name: CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR
+              value: {{ $cli.duckdbBakedExtensionDir | quote }}
+            {{- end }}
             - name: HOME
               value: /tmp
             - name: UV_CACHE_DIR
@@ -134,10 +142,6 @@ spec:
               value: "1"
             {{- /* The worker passes queries only an allowlisted environment;
                  what an operator adds below is kept on purpose. */}}
-            {{- $extra := list }}
-            {{- range (concat ($cli.extraEnv | default list) ($qw.extraEnv | default list)) }}
-            {{- $extra = append $extra .name }}
-            {{- end }}
             {{- if $extra }}
             - name: CLASSIFYRE_QUERY_WORKER_ENV_ALLOW
               value: {{ join "," $extra | quote }}

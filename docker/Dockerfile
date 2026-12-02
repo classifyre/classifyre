@@ -137,7 +137,8 @@ RUN set -eux; \
       libx11-6 libx11-xcb1 libxcb1 libxcomposite1 libxdamage1 libxext6 \
       libxfixes3 libxkbcommon0 libxrandr2 libxshmfence1 libxtst6 \
       libreoffice-core-nogui libreoffice-writer-nogui \
-      libreoffice-calc-nogui libreoffice-impress-nogui; \
+      libreoffice-calc-nogui libreoffice-impress-nogui \
+      unixodbc odbc-postgresql; \
     rm -rf /var/lib/apt/lists/*; \
     ls /usr/share/postgresql/${PG_MAJOR}/extension/vector.control; \
     HOME=/tmp/soffice-check soffice --version; rm -rf /tmp/soffice-check
@@ -194,6 +195,7 @@ RUN set -eux; \
 COPY --from=api-image /app /app
 COPY --from=web-image /app /app/web
 COPY --from=cli-image /app/apps/cli /app/apps/cli
+COPY --from=cli-image /opt/duckdb-extensions /opt/duckdb-extensions
 # packages/schemas comes from the *cli* image, overwriting the api image's copy.
 # Both carry the same files, but the CLI's uv.lock pins it as an editable path
 # dependency and records its version, so `uv run --locked` — which is how the
@@ -251,8 +253,25 @@ RUN set -eux; \
       /app/apps/cli /app/packages "${UV_CACHE_DIR}" "${EMBEDDING_CACHE_DIR}" \
       "${RUNNER_LOG_DIR}" "${PLAYWRIGHT_BROWSERS_PATH}" /home/classifyre \
       /var/lib/classifyre/tmp /opt/keycloak/data; \
+    chmod -R a+rX /opt/duckdb-extensions; \
     chmod +x /entrypoint.sh /opt/classifyre/*.sh; \
-    find /etc/s6-overlay/s6-rc.d -type f \( -name run -o -name up -o -name finish \) -exec chmod +x {} +
+    find /etc/s6-overlay/s6-rc.d -type f \( -name run -o -name up -o -name finish \) -exec chmod +x {} +; \
+    # Verify ODBC and every pinned DuckDB community extension (mssql,
+    # oracle_scanner, …) load as the runtime user from /opt/duckdb-extensions.
+    # Throwaway HOME/UV_CACHE_DIR so no build-time cache files stay behind.
+    mkdir -p /tmp/duckdb-check; \
+    chown 10001:10001 /tmp/duckdb-check; \
+    s6-setuidgid classifyre env \
+      HOME=/tmp/duckdb-check \
+      UV_CACHE_DIR=/tmp/duckdb-check \
+      CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR=/opt/duckdb-extensions \
+      PYTHONPATH=/app/apps/cli \
+      /app/apps/cli/.venv/bin/python -c "\
+import pyodbc; print(pyodbc.drivers()); \
+from src.utils.duckdb_engine import PINNED_EXTENSIONS, connect, load_pinned_extension; \
+for ext in sorted(PINNED_EXTENSIONS): \
+    c = connect(); load_pinned_extension(c, ext); c.close(); print(ext, 'OK')"; \
+    rm -rf /tmp/duckdb-check
 
 # ── Runtime configuration ─────────────────────────────────────────────────────
 # Every value here is a default the operator can override with `docker run -e`.
@@ -274,6 +293,7 @@ ENV PORT_HTTP=3000 \
     NEXT_PUBLIC_API_URL=/api \
     EMBEDDING_ALLOW_REMOTE_MODELS=false \
     CLASSIFYRE_CLI_AUTO_INSTALL_OPTIONAL_DEPS=1 \
+    CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR=/opt/duckdb-extensions \
     CLASSIFYRE_PLAYWRIGHT_INSTALL_WITH_DEPS=0 \
     CLASSIFYRE_BOOTSTRAP_NAMESPACE=default \
     CLASSIFYRE_ALLINONE=1 \

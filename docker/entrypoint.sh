@@ -47,10 +47,11 @@ default() {
 : "${TEMP_DIR:=/var/lib/classifyre/tmp}"
 : "${RUNNER_LOG_DIR:=/var/lib/classifyre/runner-logs}"
 : "${UV_CACHE_DIR:=/cache/uv}"
+: "${CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR:=/opt/duckdb-extensions}"
 : "${EMBEDDING_CACHE_DIR:=/opt/classifyre/models}"
 : "${PLAYWRIGHT_BROWSERS_PATH:=/var/lib/classifyre/playwright}"
 export PG_MAJOR PGDATA PGPORT POSTGRES_USER POSTGRES_DB PORT_HTTP API_PORT WEB_PORT
-export TEMP_DIR RUNNER_LOG_DIR UV_CACHE_DIR EMBEDDING_CACHE_DIR PLAYWRIGHT_BROWSERS_PATH
+export TEMP_DIR RUNNER_LOG_DIR UV_CACHE_DIR CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR EMBEDDING_CACHE_DIR PLAYWRIGHT_BROWSERS_PATH
 # The folders a local-folder source may point at, for scans and queries
 # (apps/cli/src/utils/local_roots.py): the data mounted under /data, never
 # /var/lib/classifyre, whose masked-config.key decrypts every workspace's

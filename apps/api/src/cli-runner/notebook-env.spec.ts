@@ -110,6 +110,30 @@ describe('notebook execution environment', () => {
     ).toBe('');
   });
 
+  it('passes through DuckDB extension and ODBC settings without leaking credentials', () => {
+    const env = buildNotebookEnvironment({
+      ...hostile,
+      CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR: '/opt/duckdb-extensions',
+      CLASSIFYRE_DUCKDB_EXTENSION_DIR: '/cache/uv/duckdb-extensions',
+      CLASSIFYRE_DUCKDB_EXTENSION_REPOSITORY: 'https://mirror.internal/duckdb',
+      ODBCSYSINI: '/etc/odbc',
+      ODBCINI: '/etc/odbc/odbc.ini',
+    });
+    expect(env.CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR).toBe(
+      '/opt/duckdb-extensions',
+    );
+    expect(env.CLASSIFYRE_DUCKDB_EXTENSION_DIR).toBe(
+      '/cache/uv/duckdb-extensions',
+    );
+    expect(env.CLASSIFYRE_DUCKDB_EXTENSION_REPOSITORY).toBe(
+      'https://mirror.internal/duckdb',
+    );
+    expect(env.ODBCSYSINI).toBe('/etc/odbc');
+    expect(env.ODBCINI).toBe('/etc/odbc/odbc.ini');
+    expect(env.CLASSIFYRE_INTERNAL_KEY).toBeUndefined();
+    expect(env.DATABASE_URL).toBeUndefined();
+  });
+
   it('passes through the directory holding the source uploaded files', () => {
     // ctx.files is a path, not a credential: it is how a notebook reaches its
     // uploads without holding the means to fetch anything from the API.

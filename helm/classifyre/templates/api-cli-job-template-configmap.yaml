@@ -75,6 +75,16 @@ data:
                     "name": "HF_HOME",
                     "value": "{{ if .Values.api.cliJobs.uvCache.enabled }}{{ .Values.api.cliJobs.uvCache.mountPath }}/hf{{ else }}/tmp/uv-cache/hf{{ end }}"
                   }
+                  {{- $cliExtraNames := list }}
+                  {{- range .Values.api.cliJobs.extraEnv }}
+                  {{- $cliExtraNames = append $cliExtraNames .name }}
+                  {{- end }}
+                  {{- if and .Values.api.cliJobs.duckdbBakedExtensionDir (not (has "CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR" $cliExtraNames)) }},
+                  {
+                    "name": "CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR",
+                    "value": {{ .Values.api.cliJobs.duckdbBakedExtensionDir | quote }}
+                  }
+                  {{- end }}
                   {{- if .Values.api.cliJobs.huggingFace.existingSecret }},
                   {
                     "name": "HF_TOKEN",

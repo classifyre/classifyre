@@ -557,6 +557,12 @@ api:
     pollIntervalMs: 2000
     # -- Working directory inside CLI job container.
     workDir: /app/apps/cli
+    # -- Directory holding DuckDB extensions baked into the CLI image (core
+    # and SHA-256-pinned community extensions such as `mssql` and
+    # `oracle_scanner`). Exported as `CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR`
+    # to both CLI Jobs and the query worker so every baked extension is
+    # available by default.
+    duckdbBakedExtensionDir: /opt/duckdb-extensions
     # -- Allow CLI to auto-install optional detector dependencies at runtime.
     # The slim cli image installs detector/source groups on demand into a
     # per-pod venv; concurrent/interrupted syncs are made safe by the file

@@ -180,3 +180,31 @@ def test_no_pinned_extension_is_loaded_before_a_query_process_is_forked() -> Non
     from src.query.warm import DEFAULT_EXTENSIONS
 
     assert not engine.PINNED_EXTENSIONS & set(DEFAULT_EXTENSIONS)
+
+
+def test_all_in_one_docker_image_ships_baked_extensions_and_odbc() -> None:
+    dockerfile = (ROOT / "docker/Dockerfile").read_text("utf-8")
+    assert "COPY --from=cli-image /opt/duckdb-extensions /opt/duckdb-extensions" in dockerfile
+    assert "CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR=/opt/duckdb-extensions" in dockerfile
+    assert "unixodbc" in dockerfile
+    assert "load_pinned_extension" in dockerfile
+
+    entrypoint = (ROOT / "docker/entrypoint.sh").read_text("utf-8")
+    assert "CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR" in entrypoint
+
+
+def test_helm_chart_exposes_baked_extensions_dir_by_default() -> None:
+    values = (ROOT / "helm/classifyre/values.yaml").read_text("utf-8")
+    assert "duckdbBakedExtensionDir: /opt/duckdb-extensions" in values
+
+    for template in (
+        "helm/classifyre/templates/deployment-query-worker.yaml",
+        "helm/classifyre/templates/api-cli-job-template-configmap.yaml",
+    ):
+        text = (ROOT / template).read_text("utf-8")
+        assert "CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR" in text, template
+
+
+def test_api_direct_cli_runner_preserves_duckdb_extension_env() -> None:
+    notebook_env = (ROOT / "apps/api/src/cli-runner/notebook-env.ts").read_text("utf-8")
+    assert "'CLASSIFYRE_DUCKDB_'" in notebook_env

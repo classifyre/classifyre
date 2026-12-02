@@ -61,6 +61,10 @@ const ALLOWED_ENV_KEYS = new Set([
   'http_proxy',
   'https_proxy',
   'no_proxy',
+  // ODBC driver configuration and native library lookup (matched with worker.py).
+  'ODBCSYSINI',
+  'ODBCINI',
+  'LD_LIBRARY_PATH',
   // Windows cannot spawn a process without these.
   'SYSTEMROOT',
   'COMSPEC',
@@ -74,11 +78,14 @@ const ALLOWED_ENV_KEYS = new Set([
 /**
  * The query engine's settings (CLASSIFYRE_QUERY_LOCAL_ROOTS above all, the
  * folders a local source may lie in; also memory, threads, spill and the
- * connector row cap): settings, never credentials. Without them a query the
- * API runs itself (the worker busy or off) would check local folders
- * against the denylist only (re-review 2026-11-22).
+ * connector row cap) and DuckDB's extension settings
+ * (CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR, extension directory and mirrors):
+ * settings, never credentials. Without them a query the API runs itself
+ * (the worker busy, off, or bypassed for job-only sources) would check local
+ * folders against the denylist only (re-review 2026-11-22) and lose access to
+ * pinned community extensions baked into the image.
  */
-const ALLOWED_ENV_PREFIXES = ['CLASSIFYRE_QUERY_'];
+const ALLOWED_ENV_PREFIXES = ['CLASSIFYRE_QUERY_', 'CLASSIFYRE_DUCKDB_'];
 
 function allowed(key: string): boolean {
   return (
