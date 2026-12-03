@@ -192,7 +192,7 @@ function withSourceSidebarChildren(pageMap: PageMapItem[]): PageMapItem[] {
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteOrigin),
+  metadataBase: new URL(`${docsSiteUrl}/`),
   title: {
     default: "Classifyre Docs – Sovereign Data Governance Platform",
     template: "%s | Classifyre Docs",

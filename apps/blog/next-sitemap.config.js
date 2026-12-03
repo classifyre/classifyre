@@ -52,6 +52,22 @@ function routeExistsInExport(outDir, route) {
   return fs.existsSync(outFileForRoute(outDir, route));
 }
 
+function isNoindexExport(outDir, route) {
+  const htmlPath = outFileForRoute(outDir, route);
+  if (!fs.existsSync(htmlPath)) {
+    return false;
+  }
+
+  try {
+    const html = fs.readFileSync(htmlPath, "utf8");
+    return /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(
+      html,
+    );
+  } catch {
+    return false;
+  }
+}
+
 function mdxFileForRoute(route) {
   const { locale, rest } = splitLocale(route);
   if (!rest.startsWith("/blog/")) return null;
@@ -133,26 +149,50 @@ function alternateRefsForRoute(config, outDir, route) {
 
 /** @type {import("next-sitemap").IConfig} */
 const config = {
-  siteUrl: process.env.NEXT_PUBLIC_BLOG_SITE_URL || "https://blog.classifyre.local",
+  siteUrl: (
+    process.env.NEXT_PUBLIC_BLOG_SITE_URL || "https://blog.classifyre.local"
+  ).replace(/\/$/, ""),
   generateRobotsTxt: true,
   output: "export",
   outDir: "out",
   sourceDir: "out",
+  trailingSlash: true,
   changefreq: "weekly",
   priority: 0.7,
   sitemapSize: 5000,
-  exclude: ["/api/*", "/_next/*", "/404", "/500", "/download", "/de/download"],
+  exclude: [
+    "/api/*",
+    "/_next/*",
+    "/404",
+    "/404/",
+    "/500",
+    "/500/",
+    "/download",
+    "/download/",
+    "/de/download",
+    "/de/download/",
+  ],
   alternateRefs: [],
   transform: async (config, route) => {
     if (route.includes("/_next/") || route.includes("/api/")) {
       return null;
     }
 
-    // /download (and its German twin) are noindex stubs that only redirect to
-    // /get — kept for links that shipped before the rename. Advertising them
-    // would point crawlers at pages whose whole job is to send them elsewhere.
+    // Exclude error pages and noindex redirect stubs (e.g. /download and its
+    // German twin, kept for links that shipped before the rename to /get).
     const normalized = normalizeRoute(route);
-    if (normalized === "/download" || normalized === "/de/download") {
+    if (
+      normalized === "/404" ||
+      normalized === "/500" ||
+      normalized === "/_not-found" ||
+      normalized === "/download" ||
+      normalized === "/de/download"
+    ) {
+      return null;
+    }
+
+    const outDir = path.join(process.cwd(), config.sourceDir || "out");
+    if (isNoindexExport(outDir, normalized)) {
       return null;
     }
 
@@ -182,10 +222,8 @@ const config = {
       changefreq = "daily";
     }
 
-    const outDir = path.join(process.cwd(), config.sourceDir || "out");
-
     return {
-      loc: route,
+      loc: normalized,
       changefreq,
       priority,
       lastmod: lastmod || (config.autoLastmod ? new Date().toISOString() : undefined),
