@@ -1,1 +1,0 @@
-The Data tab is now always visible on sources and assets with inline actions to run a scan, grant or request access, or open SQL connections, and the Governance tab has a cleaner flat layout with integrated coverage progress, side-by-side SQL connections and access requests, and an inline Activity table at the bottom.

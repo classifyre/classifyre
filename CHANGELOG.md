@@ -5,6 +5,16 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.17] - 2026-12-03
+
+### Added
+
+- You can now open or close SQL connections directly from any source or table Data tab and from Connect a tool, and individual tables can override their source's SQL connection setting without losing that override when the source setting changes.
+
+### Changed
+
+- The Data tab is now always visible on sources and assets with inline actions to run a scan, grant or request access, or open SQL connections, and the Governance tab has a cleaner flat layout with integrated coverage progress, side-by-side SQL connections and access requests, and an inline Activity table at the bottom.
+
 ## [0.9.16] - 2026-12-03
 
 ### Added

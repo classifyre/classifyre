@@ -1,1 +1,0 @@
-You can now open or close SQL connections directly from any source or table Data tab and from Connect a tool, and individual tables can override their source's SQL connection setting without losing that override when the source setting changes.
