@@ -70,8 +70,13 @@ take table lineage without paying for a query-history sweep. See
 <QueryNote support="live-database">
   Use a login that can only read. Queries check the server's certificate, which
   scans do not, and need a SQL Server login: domain sign-in (LDAP) works for
-  scans only. See [SQL Server](/data-query/#sql-server) for what is sent to the
-  server, and the limits.
+  scans only. If a SQL query fails with a TLS or self-signed certificate error
+  (such as `TLS handshake failed: certificate verification failed ... self-signed
+  certificate` or `Set TrustServerCertificate=yes`), open the source's
+  connection settings and tick **Trust Server Certificate**
+  (`trust_server_certificate`), or trust your private CA via `SSL_CERT_FILE` on
+  the query worker. See [SQL Server](/data-query/#sql-server) for what is sent
+  to the server, and the limits.
 </QueryNote>
 
 ## Worth knowing
