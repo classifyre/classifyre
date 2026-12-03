@@ -5,6 +5,22 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.16] - 2026-12-03
+
+### Added
+
+- Clicking Save & Scan on a source that already has a scan running now shows an inline alert letting you either save your changes without starting a new scan or stop the running scan and start a fresh one.
+- You can now filter workspaces by name, slug, description, or category using the search bar on the workspace directory and category pages.
+
+### Changed
+
+- When creating a new source, the back button now returns to the previous step (templates or source types) instead of always leaving to the sources list.
+
+### Fixed
+
+- Recently opened workspaces and open workspace tabs are now kept per signed-in user so they persist across sign-out and sign-in, while workspaces you can no longer access are automatically removed from both.
+- Saving or testing a source configuration no longer triggers browser prompts to save connection credentials as site logins.
+
 ## [0.9.15] - 2026-12-03
 
 ### Fixed

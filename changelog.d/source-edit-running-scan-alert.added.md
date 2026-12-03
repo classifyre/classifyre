@@ -1,1 +1,0 @@
-Clicking Save & Scan on a source that already has a scan running now shows an inline alert letting you either save your changes without starting a new scan or stop the running scan and start a fresh one.
