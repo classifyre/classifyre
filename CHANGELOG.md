@@ -5,6 +5,12 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.15] - 2026-12-03
+
+### Fixed
+
+- SQL queries on SQL Server and other sources that rely on bundled DuckDB community extensions or ODBC drivers now work out of the box in the all-in-one Docker image and Helm deployments.
+
 ## [0.9.14] - 2026-12-02
 
 ### Changed
