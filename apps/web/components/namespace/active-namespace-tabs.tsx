@@ -8,6 +8,9 @@ import { NamespaceTabs } from "@workspace/ui/components/namespace-tabs";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNamespace } from "@/components/namespace-provider";
 import { useActiveNamespaces } from "@/components/active-namespaces-provider";
+import { useCanPruneWorkspaces } from "@/hooks/use-can-prune-workspaces";
+import { forgetUnavailableWorkspaces } from "@/lib/recently-opened";
+import { useUserScope } from "@/lib/user-scope";
 import {
   currentNamespaceHref,
   filterExistingNamespaces,
@@ -75,14 +78,17 @@ export function ActiveNamespaceTabs() {
     };
   }, [current, pathname, remember]);
 
-  // A workspace deleted elsewhere (another window, the API) leaves a tab that
-  // points at a registry entry that no longer exists. Reconcile the persisted
-  // strip once against the registry and drop whatever is gone. Failures keep
-  // the tabs untouched: a registry outage must not eat the strip.
-  const prunedRef = React.useRef(false);
+  // A workspace deleted elsewhere (another window, the API), or no longer
+  // shared with this person, leaves a tab that points at something they cannot
+  // open. Reconcile the persisted strip against the registry — the same rule
+  // as the "recently opened" row — once per person, and drop whatever is gone.
+  // Failures keep the tabs untouched: a registry outage must not eat the strip.
+  const scope = useUserScope();
+  const canPrune = useCanPruneWorkspaces();
+  const prunedForRef = React.useRef<string | null>(null);
   React.useEffect(() => {
-    if (prunedRef.current) return;
-    prunedRef.current = true;
+    if (!scope || !canPrune || prunedForRef.current === scope) return;
+    prunedForRef.current = scope;
     let cancelled = false;
     void (async () => {
       try {
@@ -91,14 +97,17 @@ export function ActiveNamespaceTabs() {
         const stored = readActiveNamespaces();
         const kept = filterExistingNamespaces(stored, namespaces);
         if (kept.length !== stored.length) replace(kept);
+        forgetUnavailableWorkspaces(namespaces);
       } catch {
         // Keep the tabs as they are when the registry cannot be reached.
+        prunedForRef.current = null;
       }
     })();
     return () => {
       cancelled = true;
+      if (prunedForRef.current === scope) prunedForRef.current = null;
     };
-  }, [replace]);
+  }, [canPrune, replace, scope]);
 
   const persistCurrentLocation = React.useCallback(() => {
     return remember({

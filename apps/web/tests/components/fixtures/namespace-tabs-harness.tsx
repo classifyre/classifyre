@@ -10,6 +10,7 @@ import {
   useActiveNamespaces,
 } from "@/components/active-namespaces-provider";
 import { currentNamespaceHref } from "@/lib/active-namespaces";
+import { setUserScope } from "@/lib/user-scope";
 
 const INITIAL_ITEMS: NamespaceTabItem[] = [
   { id: "alpha", label: "Alpha investigation", href: "/alpha" },
@@ -157,6 +158,8 @@ function ActiveNamespacesFlow() {
 }
 
 export function ActiveNamespacesFlowHarness() {
+  // The tabs are kept per person; the page learns who from the server.
+  setUserScope("harness-user");
   return (
     <ActiveNamespacesProvider>
       <ActiveNamespacesFlow />

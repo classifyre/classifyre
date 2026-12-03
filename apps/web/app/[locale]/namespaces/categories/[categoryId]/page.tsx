@@ -3,7 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, FolderOpen, Pencil, RefreshCw, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  FolderOpen,
+  Pencil,
+  RefreshCw,
+  Search,
+  Trash2,
+} from "lucide-react";
 import {
   api,
   setActiveNamespaceSlug,
@@ -16,6 +23,8 @@ import { Card, CardContent } from "@workspace/ui/components/card";
 import { EmptyState } from "@workspace/ui/components/empty-state";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { WorkspaceHeader } from "@/components/namespace/workspace-header";
+import { WorkspaceSearch } from "@/components/namespace/workspace-search";
+import { filterWorkspaces } from "@/lib/workspace-search";
 import { CategoryEditDialog } from "@/components/namespace/category-edit-dialog";
 import { CategoryDeleteDialog } from "@/components/namespace/category-delete-dialog";
 import {
@@ -50,6 +59,7 @@ export default function CategoryDetailPage() {
   const [stats, setStats] = React.useState<Record<string, NamespaceStats>>({});
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
+  const [query, setQuery] = React.useState("");
   const [editing, setEditing] = React.useState(false);
   const [confirmingDelete, setConfirmingDelete] = React.useState(false);
 
@@ -99,6 +109,10 @@ export default function CategoryDetailPage() {
     () =>
       (namespaces ?? []).filter((ns) => ns.categoryIds.includes(categoryId)),
     [namespaces, categoryId],
+  );
+  const shown = React.useMemo(
+    () => filterWorkspaces(filed, query),
+    [filed, query],
   );
 
   return (
@@ -201,6 +215,14 @@ export default function CategoryDetailPage() {
               </span>
             </div>
 
+            {filed.length > 0 && (
+              <WorkspaceSearch
+                value={query}
+                onChange={setQuery}
+                className="mb-5"
+              />
+            )}
+
             {filed.length === 0 ? (
               <Card className="shadow-none">
                 <EmptyState
@@ -213,9 +235,20 @@ export default function CategoryDetailPage() {
                   }}
                 />
               </Card>
+            ) : shown.length === 0 ? (
+              <Card
+                className="shadow-none"
+                data-testid="workspace-search-empty"
+              >
+                <EmptyState
+                  icon={Search}
+                  title={t("workspaces.searchNoResultsTitle")}
+                  description={t("workspaces.searchNoResultsDescription")}
+                />
+              </Card>
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {filed.map((ns) => (
+                {shown.map((ns) => (
                   <WorkspaceCard
                     key={ns.id}
                     namespace={ns}

@@ -1,0 +1,1 @@
+Recently opened workspaces and open workspace tabs are now kept per signed-in user so they persist across sign-out and sign-in, while workspaces you can no longer access are automatically removed from both.

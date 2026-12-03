@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import {
-  ACTIVE_NAMESPACES_STORAGE_KEY,
+  activeNamespacesStorageKey,
   normalizeActiveNamespaces,
   readActiveNamespaces,
   removeActiveNamespaceFromItems,
@@ -12,6 +12,7 @@ import {
   writeActiveNamespaces,
   type ActiveNamespace,
 } from "@/lib/active-namespaces";
+import { useUserScope } from "@/lib/user-scope";
 
 interface ActiveNamespacesContextValue {
   items: ActiveNamespace[];
@@ -47,20 +48,29 @@ export function ActiveNamespacesProvider({
     writeActiveNamespaces(normalized);
   }, []);
 
+  // The tabs are the signed-in person's own: they are loaded once we know who
+  // that is, and a visitor's are separate from everyone else's.
+  const scope = useUserScope();
   React.useEffect(() => {
-    const stored = readActiveNamespaces();
+    if (!scope) return;
+    // Tabs opened while the lookup was still out go in with the stored ones.
+    const stored = itemsRef.current.reduce(
+      (all, item) => upsertActiveNamespace(all, item),
+      readActiveNamespaces(),
+    );
     itemsRef.current = stored;
     setItems(stored);
+    writeActiveNamespaces(stored);
 
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== ACTIVE_NAMESPACES_STORAGE_KEY) return;
+      if (event.key !== activeNamespacesStorageKey()) return;
       const next = readActiveNamespaces();
       itemsRef.current = next;
       setItems(next);
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  }, [scope]);
 
   const activate = React.useCallback(
     (namespace: ActiveNamespace) => {

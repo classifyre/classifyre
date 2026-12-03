@@ -3,7 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { FolderOpen, History, Plus, RefreshCw, Tags } from "lucide-react";
+import {
+  FolderOpen,
+  History,
+  Plus,
+  RefreshCw,
+  Search,
+  Tags,
+} from "lucide-react";
 import {
   api,
   setActiveNamespaceSlug,
@@ -30,11 +37,14 @@ import { SectionHeading } from "@/components/section-heading";
 import { useTranslation } from "@/hooks/use-translation";
 import { useLocalePath } from "@/lib/app-path";
 import {
-  forgetOpened,
+  forgetUnavailableWorkspaces,
   RECENT_WORKSPACES,
   useRecentlyOpened,
 } from "@/lib/recently-opened";
+import { useCanPruneWorkspaces } from "@/hooks/use-can-prune-workspaces";
 import { WorkspaceHeader } from "@/components/namespace/workspace-header";
+import { WorkspaceSearch } from "@/components/namespace/workspace-search";
+import { filterWorkspaces } from "@/lib/workspace-search";
 import { useActiveNamespaces } from "@/components/active-namespaces-provider";
 import { useNamespaceCategories } from "@/hooks/use-namespace-categories";
 import { useOpenWorkspace } from "@/hooks/use-open-workspace";
@@ -123,6 +133,7 @@ export default function LandingPage() {
   const [stats, setStats] = React.useState<Record<string, NamespaceStats>>({});
   const [error, setError] = React.useState<string | null>(null);
   const [createOpen, setCreateOpen] = React.useState(false);
+  const [query, setQuery] = React.useState("");
   const [pendingDelete, setPendingDelete] = React.useState<Namespace | null>(
     null,
   );
@@ -210,24 +221,25 @@ export default function LandingPage() {
     return recent.flatMap((r) => byId.get(r.id) ?? []).slice(0, RECENT_COUNT);
   }, [namespaces, recent]);
 
-  // Deleted since they were opened: out of the row, so the next one moves up.
+  // Deleted since they were opened, or no longer shared with this person: out
+  // of the row, so the next one moves up. Same rule as the workspace tabs.
+  const canPrune = useCanPruneWorkspaces();
   React.useEffect(() => {
-    if (!namespaces) return;
-    const live = new Set(namespaces.map((ns) => ns.id));
-    forgetOpened(
-      RECENT_WORKSPACES,
-      recent.filter((r) => !live.has(r.id)).map((r) => r.id),
-    );
-  }, [namespaces, recent]);
+    if (!namespaces || !canPrune) return;
+    forgetUnavailableWorkspaces(namespaces);
+  }, [namespaces, recent, canPrune]);
 
+  // Searching is a plain client-side filter of what is already loaded. While a
+  // query is on, the directory is one list of matches: the "recently opened"
+  // shortcut row would only repeat some of them.
+  const searching = query.trim() !== "";
+  const matches = React.useMemo(
+    () => filterWorkspaces(namespaces ?? [], query, categories),
+    [namespaces, query, categories],
+  );
   const groups = React.useMemo(
-    () =>
-      groupByCategory(
-        namespaces ?? [],
-        categories,
-        t("categories.uncategorized"),
-      ),
-    [namespaces, categories, t],
+    () => groupByCategory(matches, categories, t("categories.uncategorized")),
+    [matches, categories, t],
   );
   // A single group is not a grouping — showing one heading over every card just
   // adds a line the reader has to skip.
@@ -332,7 +344,22 @@ export default function LandingPage() {
           </Card>
         ) : (
           <div className="space-y-12">
-            {recentWorkspaces.length > 0 && (
+            {hasWorkspaces && (
+              <WorkspaceSearch value={query} onChange={setQuery} />
+            )}
+            {searching && matches.length === 0 && (
+              <Card
+                className="bg-card/90 shadow-none"
+                data-testid="workspace-search-empty"
+              >
+                <EmptyState
+                  icon={Search}
+                  title={t("workspaces.searchNoResultsTitle")}
+                  description={t("workspaces.searchNoResultsDescription")}
+                />
+              </Card>
+            )}
+            {!searching && recentWorkspaces.length > 0 && (
               <section
                 aria-labelledby={`${headingId}-recent`}
                 className="space-y-5"
@@ -359,13 +386,13 @@ export default function LandingPage() {
             {groups.length > 0 && (
               <section
                 aria-labelledby={
-                  recentWorkspaces.length > 0
+                  !searching && recentWorkspaces.length > 0
                     ? `${headingId}-rest`
                     : undefined
                 }
                 className="space-y-5"
               >
-                {recentWorkspaces.length > 0 && (
+                {!searching && recentWorkspaces.length > 0 && (
                   <SectionHeading
                     id={`${headingId}-rest`}
                     title={t("workspaces.allWorkspaces")}

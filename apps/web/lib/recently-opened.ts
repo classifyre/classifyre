@@ -2,15 +2,25 @@
 
 import * as React from "react";
 
+import {
+  filterAvailableWorkspaces,
+  type AvailableWorkspace,
+} from "@/lib/available-workspaces";
+import {
+  scopedStorageKey,
+  subscribeUserScope,
+} from "@/lib/user-scope";
+
 /**
- * What this browser opened last, newest first: the "Recently opened" rows of
- * the workspace directory and of each workspace's investigations page, and
- * the "Opened 2 hours ago" badge on their cards.
+ * What this person opened last on this browser, newest first: the "Recently
+ * opened" rows of the workspace directory and of each workspace's
+ * investigations page, and the "Opened 2 hours ago" badge on their cards.
  *
- * Browser storage on purpose. The app has no user model yet (X-Actor-Name is
- * attribution, not identity), so a list kept on the server would be everyone's.
- * More entries are kept than a row shows, so something deleted can drop out
- * and the row still fills.
+ * Browser storage on purpose, kept per signed-in person (`lib/user-scope.ts`):
+ * signing out and back in finds the lists as they were. A visitor has a list
+ * of their own, so what the public directory shows (and prunes) never touches
+ * a signed-in person's. More entries are kept than a row shows, so something
+ * deleted can drop out and the row still fills.
  */
 
 export interface RecentlyOpened {
@@ -32,11 +42,14 @@ const KEEP = 12;
 const EMPTY: RecentlyOpened[] = [];
 const listeners = new Set<() => void>();
 
-const storageKey = (list: RecentList) => `classifyre:recent:${list}`;
+/** Null until we know whose list it is. */
+const storageKey = (list: RecentList) => scopedStorageKey(`recent:${list}`);
 
 function readRaw(list: RecentList): string | null {
+  const key = storageKey(list);
+  if (!key) return null;
   try {
-    return window.localStorage.getItem(storageKey(list));
+    return window.localStorage.getItem(key);
   } catch {
     return null;
   }
@@ -57,25 +70,67 @@ function parse(raw: string | null): RecentlyOpened[] {
 }
 
 function write(list: RecentList, entries: RecentlyOpened[]): void {
+  const key = storageKey(list);
+  if (!key) return;
   try {
-    window.localStorage.setItem(storageKey(list), JSON.stringify(entries));
+    window.localStorage.setItem(key, JSON.stringify(entries));
   } catch {
     // Private mode or storage full: the row just stays as it was.
   }
   for (const listener of listeners) listener();
 }
 
+/** Opened before the person was known: recorded once they are. */
+const waiting: Array<{ list: RecentList; id: string; at: number }> = [];
+
 export function recordOpened(list: RecentList, id: string): void {
+  if (!storageKey(list)) {
+    waiting.push({ list, id, at: Date.now() });
+    return;
+  }
   const rest = parse(readRaw(list)).filter((r) => r.id !== id);
   write(list, [{ id, at: Date.now() }, ...rest].slice(0, KEEP));
 }
 
+function recordWaiting(): void {
+  for (const { list, id, at } of waiting.splice(0)) {
+    const rest = parse(readRaw(list)).filter((r) => r.id !== id);
+    write(list, [{ id, at }, ...rest].slice(0, KEEP));
+  }
+}
+
+// Once the person is known the lists change under every reader.
+if (typeof window !== "undefined") {
+  subscribeUserScope(() => {
+    recordWaiting();
+    for (const listener of listeners) listener();
+  });
+}
+
 /** Drop entries that no longer exist. */
 export function forgetOpened(list: RecentList, ids: readonly string[]): void {
-  if (ids.length === 0) return;
+  if (ids.length === 0 || !storageKey(list)) return;
   const entries = parse(readRaw(list));
   const kept = entries.filter((r) => !ids.includes(r.id));
   if (kept.length !== entries.length) write(list, kept);
+}
+
+/**
+ * Drop the workspaces the person can no longer reach (deleted, or no longer
+ * shared with them) from the recently opened list — the rule the workspace
+ * tabs use too. Only call it with a registry list read as that person.
+ */
+export function forgetUnavailableWorkspaces(
+  available: readonly AvailableWorkspace[],
+): void {
+  const entries = parse(readRaw(RECENT_WORKSPACES));
+  const gone = entries.filter(
+    (entry) => filterAvailableWorkspaces([entry], available).length === 0,
+  );
+  forgetOpened(
+    RECENT_WORKSPACES,
+    gone.map((entry) => entry.id),
+  );
 }
 
 function subscribe(listener: () => void): () => void {

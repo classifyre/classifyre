@@ -58,6 +58,7 @@ import {
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group";
 import { Plus, X } from "lucide-react";
+import { SECRET_INPUT_PROPS, SECRET_MASK_STYLE } from "@/lib/secret-input";
 import { FolderPathInput } from "@/components/folder-path-input";
 import { AiAssistedCard } from "@/components/ai-assisted-card";
 import {
@@ -2137,12 +2138,17 @@ function SchemaField({
           )}
           <FormControl>
             {isPassword ? (
+              // Not `type="password"`: saving a source is not signing in, and
+              // the browser must not offer to keep (or later fill in) a
+              // credential that belongs to another system.
+              // See `lib/secret-input.ts`.
               <Input
-                type="password"
                 placeholder={formatPlaceholder(name, normalizedSchema, t)}
                 {...field}
+                {...SECRET_INPUT_PROPS}
                 value={field.value ?? ""}
-                autoComplete="new-password"
+                style={SECRET_MASK_STYLE}
+                data-masked="true"
                 disabled={disabled}
                 data-testid={`input-${fieldName.toLowerCase().replace(/[^a-z0-9]/g, "-")}`}
               />

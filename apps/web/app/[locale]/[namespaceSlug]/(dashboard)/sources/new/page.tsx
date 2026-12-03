@@ -528,6 +528,33 @@ export default function NewSourcePage() {
     ? getSourceExamples(selectedSourceType)
     : [];
 
+  // Back goes one step back through what was chosen — form → template → source
+  // type → the source list — rather than always out to the list. A source that
+  // was already saved from the form has nowhere earlier to go back to: picking
+  // again would start a second source.
+  const inForm = !!selectedSourceType && !(showExamples && !formDefaultValues);
+  const backTarget: "sources" | "types" | "templates" =
+    !selectedSourceType || sourceId
+      ? "sources"
+      : inForm && selectedSourceType !== "SANDBOX" && examples.length > 0
+        ? "templates"
+        : "types";
+  const backLabel = t(
+    backTarget === "sources"
+      ? "sources.new.backToSources"
+      : backTarget === "types"
+        ? "sources.new.backToSourceTypes"
+        : "sources.new.backToTemplates",
+  );
+  const handleBack = () => {
+    if (backTarget === "sources") {
+      router.push(nsPath("/sources"));
+      return;
+    }
+    if (backTarget === "types") setSelectedSourceType(null);
+    resetSourceFlowState();
+  };
+
   const assistantBridge = useMemo<AssistantPageBridge | null>(() => {
     if (!selectedSourceType || showExamples) {
       return null;
@@ -699,11 +726,14 @@ export default function NewSourcePage() {
       <div>
         <Button
           variant="outline"
-          onClick={() => router.push(nsPath("/sources"))}
+          onClick={handleBack}
+          disabled={isSavingConfig || isTestingConfig}
           className="mb-4 rounded-[4px] border-2 border-border"
+          data-testid="btn-back"
+          data-back-target={backTarget}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
-          {t("sources.new.backToSources")}
+          {backLabel}
         </Button>
         <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
           {selectedSourceType

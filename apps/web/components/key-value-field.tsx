@@ -4,6 +4,7 @@ import * as React from "react";
 import { Eye, EyeOff, KeyRound, Plus, X } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
+import { SECRET_INPUT_PROPS, SECRET_MASK_STYLE } from "@/lib/secret-input";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import { validateKey, type KeyValueEntry } from "@/lib/key-value";
@@ -144,7 +145,12 @@ export function KeyValueField({
                         ? t("notebook.config.secretUnchanged")
                         : (valuePlaceholder ?? "")
                     }
-                    type={secret && !isRevealed ? "password" : "text"}
+                    // A secret is dots on a text input, not a password input:
+                    // saving a source must not make the browser offer to keep
+                    // it as a login (`lib/secret-input.ts`).
+                    {...(secret ? SECRET_INPUT_PROPS : {})}
+                    style={secret && !isRevealed ? SECRET_MASK_STYLE : undefined}
+                    data-masked={secret && !isRevealed ? "true" : undefined}
                     disabled={disabled}
                     autoComplete="off"
                     spellCheck={false}

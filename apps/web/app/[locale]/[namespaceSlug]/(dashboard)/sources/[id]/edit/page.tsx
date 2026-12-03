@@ -1,9 +1,21 @@
 "use client";
 
 import { nsPath } from "@/lib/ns-path";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { useRouter } from "next/navigation";
 import { useRouteId } from "@/lib/use-route-id";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@workspace/ui/components/alert";
 import {
   Card,
   CardContent,
@@ -56,13 +68,18 @@ import {
   setValueAtPath,
 } from "@/lib/assistant-form-utils";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
+import {
+  findActiveScanIds,
+  isScanAlreadyRunning,
+  stopScans,
+} from "@/lib/active-scans";
 import { useTranslation } from "@/hooks/use-translation";
 import {
   UploadedFiles,
   type UploadedFileMetadata,
 } from "@/components/uploaded-files";
 import { deleteSourceFile, listSourceFiles, uploadSourceFile } from "@/lib/source-files-api";
-import { Eye, Loader2, Play } from "lucide-react";
+import { AlertTriangle, Eye, Loader2, Play, X } from "lucide-react";
 import Link from "next/link";
 import { useMe } from "@/hooks/use-me";
 import { Button } from "@workspace/ui/components/button";
@@ -145,6 +162,11 @@ function EditSourceForm() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSavingConfig, setIsSavingConfig] = useState(false);
   const [isTestingConfig, setIsTestingConfig] = useState(false);
+  const [isStoppingAndRestarting, setIsStoppingAndRestarting] = useState(false);
+  const [runningScanConflict, setRunningScanConflict] = useState<{
+    data: Record<string, unknown>;
+    activeIds: string[];
+  } | null>(null);
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFileMetadata[]>(
     [],
   );
@@ -665,31 +687,83 @@ function EditSourceForm() {
     }
   };
 
+  const startNewScan = async (sourceName: string) => {
+    const startRunnerDto: StartRunnerDto = { triggerType: "MANUAL" };
+    const runner = await api.runners.cliRunnerControllerStartRunner({
+      sourceId,
+      startRunnerDto,
+    });
+    toast.success(t("sources.updated", { name: sourceName }));
+    if (runner?.id) {
+      router.push(nsPath(`/scans/${runner.id}`));
+    } else {
+      router.push(nsPath("/scans"));
+    }
+  };
+
   const handleSaveAndRun = async (data: Record<string, unknown>) => {
     if (!source) return;
 
     try {
+      // Check for an active scan before saving & starting, because the API
+      // refuses parallel runs for the same source with 409.
+      const activeIds = await findActiveScanIds(sourceId).catch(() => []);
+      if (activeIds.length > 0) {
+        setRunningScanConflict({ data, activeIds });
+        return;
+      }
+
       const didPersist = await persistSource(data);
       if (!didPersist) return;
 
-      toast.success(t("sources.updated", { name: source.name }));
-      const startRunnerDto: StartRunnerDto = { triggerType: "MANUAL" };
-      const runner = await api.runners.cliRunnerControllerStartRunner({
-        sourceId,
-        startRunnerDto,
-      });
-      if (runner?.id) {
-        router.push(nsPath(`/scans/${runner.id}`));
-      } else {
-        router.push(nsPath("/scans"));
-      }
+      await startNewScan(source.name);
     } catch (error) {
+      if (isScanAlreadyRunning(error)) {
+        const activeIds = await findActiveScanIds(sourceId).catch(() => []);
+        setRunningScanConflict({ data, activeIds });
+        return;
+      }
       console.error("Failed to save and run source:", error);
       toast.error(
-        error instanceof Error
-          ? `Failed to update source: ${error.message}`
-          : "Failed to update source",
+        await extractApiErrorMessage(error, "Failed to update source"),
       );
+    }
+  };
+
+  const handleSaveOnlyFromConflict = async () => {
+    if (!source || !runningScanConflict) return;
+    const { data } = runningScanConflict;
+    setRunningScanConflict(null);
+    const didPersist = await persistSource(data);
+    if (!didPersist) return;
+    toast.success(t("sources.updated", { name: source.name }));
+  };
+
+  const handleStopAndSaveAndRun = async () => {
+    if (!source || !runningScanConflict) return;
+    const { data, activeIds } = runningScanConflict;
+    setIsStoppingAndRestarting(true);
+    try {
+      const idsToStop =
+        activeIds.length > 0
+          ? activeIds
+          : await findActiveScanIds(sourceId).catch(() => []);
+      if (idsToStop.length > 0) {
+        await stopScans(idsToStop);
+      }
+
+      const didPersist = await persistSource(data);
+      if (!didPersist) return;
+
+      setRunningScanConflict(null);
+      await startNewScan(source.name);
+    } catch (error) {
+      console.error("Failed to stop scan and restart:", error);
+      toast.error(
+        await extractApiErrorMessage(error, t("scans.failedToStop")),
+      );
+    } finally {
+      setIsStoppingAndRestarting(false);
     }
   };
 
@@ -734,16 +808,78 @@ function EditSourceForm() {
         formDefaults={formDefaults}
         defaultDetectors={defaultDetectors}
         schedule={schedule}
-        isSavingConfig={isSavingConfig}
+        isSavingConfig={isSavingConfig || isStoppingAndRestarting}
         isTestingConfig={isTestingConfig}
         onSave={async (data) => {
+          setRunningScanConflict(null);
           const didPersist = await persistSource(data);
           if (!didPersist) return;
           toast.success(t("sources.updated", { name: source.name }));
         }}
         onSilentSave={(data) => persistSource(data)}
-        onTestConfig={handleTestConfig}
+        onTestConfig={(data) => {
+          setRunningScanConflict(null);
+          void handleTestConfig(data);
+        }}
         onSaveAndRun={handleSaveAndRun}
+        toolbarNotice={
+          runningScanConflict ? (
+            <Alert
+              data-testid="running-scan-conflict-alert"
+              className="mb-3 border-amber-500/60 bg-amber-50/70 text-foreground dark:border-amber-500/40 dark:bg-amber-950/30"
+            >
+              <AlertTriangle className="text-amber-600 dark:text-amber-400" />
+              <div className="col-start-2 flex items-start justify-between gap-2">
+                <AlertTitle>
+                  {t("sources.edit.runningScanConflictTitle")}
+                </AlertTitle>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="-mr-2 -mt-1 size-6 shrink-0"
+                  disabled={isSavingConfig || isStoppingAndRestarting}
+                  onClick={() => setRunningScanConflict(null)}
+                  aria-label={t("common.close")}
+                >
+                  <X className="size-3.5" />
+                </Button>
+              </div>
+              <AlertDescription className="space-y-3">
+                <p>{t("sources.edit.runningScanConflictDescription")}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isSavingConfig || isStoppingAndRestarting}
+                    onClick={() => void handleSaveOnlyFromConflict()}
+                    data-testid="btn-conflict-save-only"
+                  >
+                    {t("common.save")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    disabled={isSavingConfig || isStoppingAndRestarting}
+                    onClick={() => void handleStopAndSaveAndRun()}
+                    data-testid="btn-conflict-stop-and-run"
+                  >
+                    {isStoppingAndRestarting ? (
+                      <>
+                        <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+                        {t("sources.edit.stoppingAndRestarting")}
+                      </>
+                    ) : (
+                      t("sources.edit.stopAndSaveAndScan")
+                    )}
+                  </Button>
+                </div>
+              </AlertDescription>
+            </Alert>
+          ) : null
+        }
         onDetectorsChange={setDetectors}
         selectedCustomDetectorIds={selectedCustomDetectorIds}
         onCustomDetectorsChange={setSelectedCustomDetectorIds}
@@ -796,6 +932,7 @@ function SourceEditStepperContent({
   onPendingFilesChange,
   onPendingRemovalIdsChange,
   onUploadedFilesChange,
+  toolbarNotice,
 }: {
   sourceType: SourceType;
   sourceId: string;
@@ -819,6 +956,7 @@ function SourceEditStepperContent({
   onPendingFilesChange: (files: File[]) => void;
   onPendingRemovalIdsChange: (ids: Set<string>) => void;
   onUploadedFilesChange: (files: UploadedFileMetadata[]) => void;
+  toolbarNotice?: ReactNode;
 }) {
   const { t } = useTranslation();
   const isCustom = sourceType === "CUSTOM";
@@ -1045,6 +1183,7 @@ function SourceEditStepperContent({
             </SourceDetectorConfigCard>
           </section>
           <StickyActionToolbar
+            notice={toolbarNotice}
             onSave={() => void withValidFormData(onSave)}
             onTest={() => void withValidFormData(onTestConfig)}
             onSaveAndRun={() => void withValidFormData(onSaveAndRun)}

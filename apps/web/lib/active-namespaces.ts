@@ -1,6 +1,18 @@
 import { stripLocalePrefix, withLocalePrefix } from "@/lib/locale-detection";
+import {
+  filterAvailableWorkspaces,
+  type AvailableWorkspace,
+} from "@/lib/available-workspaces";
+import { scopedStorageKey } from "@/lib/user-scope";
 
-export const ACTIVE_NAMESPACES_STORAGE_KEY = "classifyre.active-namespaces.v1";
+/**
+ * Where this person's workspace tabs are kept (`lib/user-scope.ts`): their
+ * own bucket, so signing out and back in brings the tabs back. Null until we
+ * know whose they are.
+ */
+export function activeNamespacesStorageKey(): string | null {
+  return scopedStorageKey("active-namespaces");
+}
 
 export interface ActiveNamespace {
   id: string;
@@ -65,11 +77,10 @@ export function normalizeActiveNamespaces(
 
 /** Read the persisted tab records, ignoring malformed or duplicate entries. */
 export function readActiveNamespaces(): ActiveNamespace[] {
-  if (typeof window === "undefined") return [];
+  const key = activeNamespacesStorageKey();
+  if (typeof window === "undefined" || !key) return [];
   try {
-    const raw: unknown = JSON.parse(
-      window.localStorage.getItem(ACTIVE_NAMESPACES_STORAGE_KEY) ?? "[]",
-    );
+    const raw: unknown = JSON.parse(window.localStorage.getItem(key) ?? "[]");
     return Array.isArray(raw) ? normalizeActiveNamespaces(raw) : [];
   } catch {
     return [];
@@ -78,12 +89,10 @@ export function readActiveNamespaces(): ActiveNamespace[] {
 
 /** Persist a tab set. Browser storage events keep other windows in sync. */
 export function writeActiveNamespaces(items: ActiveNamespace[]): void {
-  if (typeof window === "undefined") return;
+  const key = activeNamespacesStorageKey();
+  if (typeof window === "undefined" || !key) return;
   try {
-    window.localStorage.setItem(
-      ACTIVE_NAMESPACES_STORAGE_KEY,
-      JSON.stringify(items),
-    );
+    window.localStorage.setItem(key, JSON.stringify(items));
   } catch {
     // Tabs still work for this render when storage is unavailable or full.
   }
@@ -111,18 +120,15 @@ export function removeActiveNamespaceFromItems(
 }
 
 /**
- * Drop tabs whose workspace no longer exists in the registry. A tab matches
- * when either its id or its slug is still known — the slug covers workspaces
- * created before the tab record stored a registry id, the id covers renames
- * that changed the slug after the tab was opened.
+ * Drop tabs whose workspace is no longer available to the person — deleted, or
+ * no longer shared with them. The same rule as the "recently opened" row
+ * (`lib/available-workspaces.ts`).
  */
 export function filterExistingNamespaces(
   items: ActiveNamespace[],
-  existing: Pick<ActiveNamespace, "id" | "slug">[],
+  existing: AvailableWorkspace[],
 ): ActiveNamespace[] {
-  const ids = new Set(existing.map((item) => item.id));
-  const slugs = new Set(existing.map((item) => item.slug));
-  return items.filter((item) => ids.has(item.id) || slugs.has(item.slug));
+  return filterAvailableWorkspaces(items, existing);
 }
 
 /** Keep an existing tab valid after workspace settings rename its slug/name. */

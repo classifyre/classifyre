@@ -10,6 +10,7 @@ import { PostHogProvider } from "@/components/posthog-provider";
 import { ActiveNamespacesProvider } from "@/components/active-namespaces-provider";
 import { LocaleAutoRedirect } from "@/components/locale-auto-redirect";
 import type { Locale } from "@/lib/locale-detection";
+import { UserScopeResolver } from "@/lib/user-scope";
 
 export function Providers({
   children,
@@ -29,6 +30,9 @@ export function Providers({
         enableColorScheme
       >
         <ActiveNamespacesProvider>
+          {/* Names whose browser storage this is (last opened, workspace
+              tabs), so it survives signing out and in. */}
+          <UserScopeResolver />
           <InstanceSettingsProvider routeLocale={locale}>
             <AssistantWorkflowProvider>
               {children}

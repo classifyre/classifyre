@@ -197,7 +197,11 @@ test("a stored secret shows as set without exposing its value", async ({
     />,
   );
   const value = component.getByTestId("kv-value-0");
-  await expect(value).toHaveAttribute("type", "password");
+  // Dots on a text input, never a password input: the browser must not offer
+  // to save a source's secret as a login.
+  await expect(value).toHaveAttribute("type", "text");
+  await expect(value).toHaveAttribute("data-masked", "true");
+  await expect(value).toHaveAttribute("autocomplete", "off");
   await expect(value).toHaveValue("");
 });
 

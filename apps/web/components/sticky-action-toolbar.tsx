@@ -65,6 +65,11 @@ type StickyActionToolbarProps = {
    * notebook editor.
    */
   extraActions?: ReactNode;
+  /**
+   * Something the person has to answer before going on (an Alert), shown
+   * inside the toolbar so it is seen wherever the page is scrolled to.
+   */
+  notice?: ReactNode;
 };
 
 export function StickyActionToolbar({
@@ -87,6 +92,7 @@ export function StickyActionToolbar({
   testIcon,
   runIcon,
   extraActions,
+  notice,
 }: StickyActionToolbarProps) {
   const toolbarRef = useRef<HTMLDivElement | null>(null);
   useAssistantFabOffset(toolbarRef);
@@ -96,6 +102,7 @@ export function StickyActionToolbar({
       ref={toolbarRef}
       className={cn("sticky bottom-0 z-30 p-4", className)}
     >
+      {notice ? <div className="mb-1">{notice}</div> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           {onCancel && cancelLabel && (
