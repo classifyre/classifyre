@@ -144,6 +144,8 @@ export interface VisualSchemaExtensions {
   topLeftSlot?: React.ReactNode;
   rightTabs?: VisualSchemaRightTab[];
   defaultRightTab?: string;
+  /** Fixed footer rendered below the inspector tabs, visible across all tabs. */
+  inspectorFooter?: React.ReactNode;
   onInspectTableData?: (table: QueryCatalogTable) => void;
   onPinComment?: (
     anchor: { tableId: string; column?: string },

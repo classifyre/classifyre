@@ -20,6 +20,14 @@ test("QuerySchemaTab: cross-source tables, Find Links, locked table warning, Ope
   // Find Links wires the cross-source FK
   await component.getByTestId("vs-btn-find-links").click();
 
+  // Bottom toolbar stays visible when switching to Properties or Relations tabs
+  await component.getByTestId("vs-tab-properties").click();
+  await expect(component.getByTestId("vs-open-in-sql-btn")).toBeVisible();
+  await expect(component.getByTestId("vs-copy-sql-btn")).toBeVisible();
+  await expect(component.getByTestId("vs-request-dataset-btn")).toBeVisible();
+  await component.getByTestId("vs-tab-relations").click();
+  await expect(component.getByTestId("vs-open-in-sql-btn")).toBeVisible();
+
   // Open in SQL sends valid generated SQL
   await expect(component.getByTestId("vs-open-in-sql-btn")).toBeEnabled();
   await component.getByTestId("vs-open-in-sql-btn").click();

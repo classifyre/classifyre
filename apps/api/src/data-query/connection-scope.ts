@@ -20,17 +20,25 @@ export interface ConnectionScope {
   blockedAssetIds: string[];
   /**
    * What the workspace opened to SQL connections (opt-in): a table is
-   * reachable when it or its source is here.
+   * reachable when it or its source is open, unless the table itself has an
+   * explicit closed override (`closedAssetIds`).
    */
   openSourceIds: string[];
   openAssetIds: string[];
+  /** Tables explicitly closed to SQL connections, overriding an open source. */
+  closedAssetIds?: string[];
 }
 
-/** Whether a table is open to SQL connections at all (it, or its source, opened). */
+/** Whether a table is open to SQL connections at all (respecting per-table overrides). */
 export function isOpenToConnections(
-  open: { openSourceIds: readonly string[]; openAssetIds: readonly string[] },
+  open: {
+    openSourceIds: readonly string[];
+    openAssetIds: readonly string[];
+    closedAssetIds?: readonly string[];
+  },
   table: { assetId: string; sourceId: string },
 ): boolean {
+  if (open.closedAssetIds?.includes(table.assetId)) return false;
   return (
     open.openAssetIds.includes(table.assetId) ||
     open.openSourceIds.includes(table.sourceId)

@@ -310,51 +310,52 @@ export function QuerySchemaTab({
           readOnly
         />
       </div>
+    </div>
+  );
 
-      {/* Actions */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        {onOpenInSql && (
-          <Button
-            type="button"
-            size="sm"
-            className="h-8 flex-1 gap-1.5 text-xs"
-            disabled={!sql || hasErrors}
-            onClick={() => onOpenInSql(sql)}
-            data-testid="vs-open-in-sql-btn"
-          >
-            <TerminalSquare className="h-3.5 w-3.5" />
-            {t("dataQuery.schema.openInSql")}
-          </Button>
+  const inspectorFooter = (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {onOpenInSql && (
+        <Button
+          type="button"
+          size="sm"
+          className="h-8 flex-1 gap-1.5 text-xs"
+          disabled={!sql || hasErrors}
+          onClick={() => onOpenInSql(sql)}
+          data-testid="vs-open-in-sql-btn"
+        >
+          <TerminalSquare className="h-3.5 w-3.5" />
+          {t("dataQuery.schema.openInSql")}
+        </Button>
+      )}
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="h-8 gap-1 text-xs"
+        disabled={!sql}
+        onClick={() => void handleCopySql()}
+        data-testid="vs-copy-sql-btn"
+      >
+        {copied ? (
+          <Check className="h-3.5 w-3.5 text-[var(--accent-ink)]" />
+        ) : (
+          <Copy className="h-3.5 w-3.5" />
         )}
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="h-8 gap-1 text-xs"
-          disabled={!sql}
-          onClick={() => void handleCopySql()}
-          data-testid="vs-copy-sql-btn"
-        >
-          {copied ? (
-            <Check className="h-3.5 w-3.5 text-[var(--accent-ink)]" />
-          ) : (
-            <Copy className="h-3.5 w-3.5" />
-          )}
-          {t("dataQuery.objectView.copySql")}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          className="h-8 gap-1 text-xs"
-          disabled={spec.tables.length === 0}
-          onClick={handleRequestAsDataset}
-          data-testid="vs-request-dataset-btn"
-        >
-          <FilePlus2 className="h-3.5 w-3.5" />
-          {t("dataQuery.schema.requestDataset")}
-        </Button>
-      </div>
+        {t("dataQuery.objectView.copySql")}
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant="secondary"
+        className="h-8 gap-1 text-xs"
+        disabled={spec.tables.length === 0}
+        onClick={handleRequestAsDataset}
+        data-testid="vs-request-dataset-btn"
+      >
+        <FilePlus2 className="h-3.5 w-3.5" />
+        {t("dataQuery.schema.requestDataset")}
+      </Button>
     </div>
   );
 
@@ -415,6 +416,7 @@ export function QuerySchemaTab({
         extensions={{
           topLeftSlot,
           defaultRightTab: "sql",
+          inspectorFooter,
           rightTabs: [
             {
               value: "sql",

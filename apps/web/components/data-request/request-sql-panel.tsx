@@ -130,7 +130,7 @@ export function RequestSqlPanel({
 
   return (
     <section
-      className="flex h-full flex-col border-l bg-background"
+      className="flex h-full flex-col border-r bg-background"
       data-testid="request-sql-panel"
     >
       <Tabs defaultValue="sql" className="flex min-h-0 flex-1 flex-col">

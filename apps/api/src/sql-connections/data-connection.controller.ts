@@ -95,7 +95,9 @@ export class DataConnectionController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: SetDataConnectionExposureDto,
   ): Promise<DataConnectionExposureDto> {
-    return this.opening.setExposure('asset', id, body.open);
+    return this.opening.setExposure('asset', id, body.open, {
+      inherit: body.inherit,
+    });
   }
 
   @Put('sources/:id/data-connections/exposure')

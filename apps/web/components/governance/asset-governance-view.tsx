@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ShieldCheck } from "lucide-react";
 import { api } from "@workspace/api-client";
-import { Spinner } from "@workspace/ui/components";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Spinner,
+} from "@workspace/ui/components";
 import { useTranslation } from "@/hooks/use-translation";
+import { useCan } from "@/hooks/use-me";
 import type {
   AssetQualityDto,
   AssetColumnsDto,
@@ -28,8 +35,7 @@ import { RowsCard } from "./rows-card";
 import { AccessRequestsCard } from "./access-requests-card";
 import { GovernanceBadge } from "./governance-badge";
 import { QualityChip } from "./quality-chip";
-import { RoleIcon } from "./role-style";
-import { ChangedBy } from "@/components/audit-history";
+import { AuditEventTable } from "@/components/audit-history";
 
 /** Which step fixes which checklist item. */
 const STEP_OF: Record<string, string> = {
@@ -79,6 +85,7 @@ export function AssetGovernanceView({
   extraSteps?: GovernanceStep[];
 }) {
   const { t } = useTranslation();
+  const canViewActivity = useCan("activity.view");
   const [jump, setJump] = useState<{ id: string; at: number } | null>(null);
   // Bumped on every change made here, so "last changed" reads the trail again.
   const [changes, setChanges] = useState(0);
@@ -223,16 +230,18 @@ export function AssetGovernanceView({
             complete: true,
             content: (
               <div className="space-y-4">
-                <AccessRequestsCard
-                  filter={{ scopeType: "asset", scopeId: assetId }}
-                />
-                <AccessCard
-                  target={{
-                    type: "asset",
-                    id: assetId,
-                    name: t("sqlConnections.thisTable"),
-                  }}
-                />
+                <div className="grid items-start gap-4 lg:grid-cols-2">
+                  <AccessCard
+                    target={{
+                      type: "asset",
+                      id: assetId,
+                      name: t("sqlConnections.thisTable"),
+                    }}
+                  />
+                  <AccessRequestsCard
+                    filter={{ scopeType: "asset", scopeId: assetId }}
+                  />
+                </div>
                 <DatasetUsesCard scopeType="asset" scopeId={assetId} />
               </div>
             ),
@@ -270,6 +279,32 @@ export function AssetGovernanceView({
         </div>
       ),
     },
+    ...(canViewActivity
+      ? [
+          {
+            id: "activity",
+            title: t("governance.activity.title"),
+            description: t("governance.activity.stepDesc"),
+            complete: true,
+            content: (
+              <Card data-testid="asset-governance-activity">
+                <CardHeader className="pb-3">
+                  <CardTitle>{t("governance.activity.title")}</CardTitle>
+                  <CardDescription>
+                    {t("governance.activity.description.asset")}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <AuditEventTable
+                    key={changes}
+                    filter={{ resource: `asset:${assetId}` }}
+                  />
+                </CardContent>
+              </Card>
+            ),
+          },
+        ]
+      : []),
   ];
 
   const owner = governance.roles.find(
@@ -290,7 +325,6 @@ export function AssetGovernanceView({
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <OverviewTile
               label={t("governance.overview.status")}
-              icon={<ShieldCheck className="h-4 w-4" aria-hidden />}
               onClick={() => setJump({ id: "certification", at: Date.now() })}
             >
               <GovernanceBadge status={governance.status} />
@@ -304,7 +338,6 @@ export function AssetGovernanceView({
             </OverviewTile>
             <OverviewTile
               label={t("governance.role.OWNER")}
-              icon={<RoleIcon role="OWNER" size="sm" />}
               onClick={() => setJump({ id: "ownership", at: Date.now() })}
             >
               <span className="truncate text-sm font-semibold">
@@ -312,23 +345,23 @@ export function AssetGovernanceView({
                   t("governance.ownership.nobody")}
               </span>
               {owner?.inherited && (
-                <span className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                   {t("governance.ownership.inherited")}
                 </span>
               )}
             </OverviewTile>
             <OverviewTile
               label={t("governance.overview.checklist")}
-              icon={
-                <span className="font-mono text-xs">
+              meta={
+                <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                   {checked}/{total}
                 </span>
               }
               onClick={() => setJump({ id: "certification", at: Date.now() })}
             >
-              <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full bg-accent-ink"
+                  className="h-full bg-foreground/80"
                   style={{
                     width: `${total ? Math.round((checked / total) * 100) : 0}%`,
                   }}
@@ -340,7 +373,6 @@ export function AssetGovernanceView({
             </OverviewTile>
             <OverviewTile
               label={t("governance.steps.quality")}
-              icon={null}
               onClick={() => setJump({ id: "quality", at: Date.now() })}
             >
               {quality && quality.rules.length > 0 ? (
@@ -365,10 +397,9 @@ export function AssetGovernanceView({
               )}
             </OverviewTile>
           </div>
-          <ChangedBy key={changes} entityType="asset" entityId={assetId} />
           {!governance.governed && (
             <div
-              className="rounded-[4px] border-2 border-dashed border-border p-4"
+              className="rounded-[6px] border-2 border-dashed border-border p-4"
               data-testid="ungoverned-banner"
             >
               <div className="font-semibold">
@@ -385,15 +416,15 @@ export function AssetGovernanceView({
   );
 }
 
-/** One fact of the overview row; clicking it goes to the step behind it. */
+/** One flat KPI card of the overview row; clicking it jumps to its step. */
 function OverviewTile({
   label,
-  icon,
+  meta,
   onClick,
   children,
 }: {
   label: string;
-  icon: ReactNode;
+  meta?: ReactNode;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -401,13 +432,13 @@ function OverviewTile({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-w-0 flex-col items-start gap-2 rounded-[4px] border border-border bg-card p-3 text-left shadow-[3px_3px_0_0_var(--border)] transition-transform hover:-translate-y-0.5"
+      className="flex min-w-0 flex-col items-start gap-2 rounded-[6px] border-2 border-border bg-card p-4 text-left transition-colors hover:border-foreground/40"
     >
       <span className="flex w-full items-center justify-between gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
           {label}
         </span>
-        {icon}
+        {meta}
       </span>
       {children}
     </button>

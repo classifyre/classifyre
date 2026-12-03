@@ -13,9 +13,12 @@ import {
 } from '../identity/audit-resources';
 import { GovernanceService } from '../governance/governance.service';
 import { QueryCatalogService } from '../data-query/query-catalog.service';
-import type { ScopeIds } from '../data-query/connection-scope';
+import {
+  isOpenToConnections,
+  type ScopeIds,
+} from '../data-query/connection-scope';
 import { ConnectionRightsService } from './connection-rights.service';
-import { splitScoped } from './connection-scope-rules';
+import { splitExposures, splitScoped } from './connection-scope-rules';
 import type {
   DataConnectionExposureDto,
   DataConnectionExposureItemDto,
@@ -45,9 +48,13 @@ export class ConnectionExposureService {
     private readonly rights: ConnectionRightsService,
   ) {}
 
-  /** Every opened source and table. */
-  async open(): Promise<ScopeIds> {
-    return splitScoped(await this.prisma.dataConnectionExposure.findMany());
+  /** Every opened source/table and explicitly closed table override. */
+  async open(): Promise<{
+    openSourceIds: string[];
+    openAssetIds: string[];
+    closedAssetIds: string[];
+  }> {
+    return splitExposures(await this.prisma.dataConnectionExposure.findMany());
   }
 
   /** Is a table or source open to connections, and by whom (itself or its source)? */
@@ -75,27 +82,59 @@ export class ConnectionExposureService {
       type === 'asset'
         ? rows.find((r) => r.scopeType === 'SOURCE' && r.scopeId === sourceId)
         : undefined;
-    const effective = own ?? viaSource;
+    const sourceOpen =
+      type === 'source'
+        ? Boolean(own && own.open !== false)
+        : Boolean(viaSource && viaSource.open !== false);
+    if (type === 'source') {
+      return {
+        open: sourceOpen,
+        inheritedFromSource: false,
+        overridden: false,
+        sourceOpen,
+        openedBy: sourceOpen ? (own?.openedBy ?? null) : null,
+        openedAt: sourceOpen ? (own?.openedAt ?? null) : null,
+      };
+    }
+    if (own) {
+      const ownOpen = own.open !== false;
+      return {
+        open: ownOpen,
+        inheritedFromSource: false,
+        overridden: true,
+        sourceOpen,
+        openedBy: own.openedBy ?? null,
+        openedAt: own.openedAt ?? null,
+      };
+    }
     return {
-      open: Boolean(effective),
-      inheritedFromSource: !own && Boolean(viaSource),
-      openedBy: effective?.openedBy ?? null,
-      openedAt: effective?.openedAt ?? null,
+      open: sourceOpen,
+      inheritedFromSource: sourceOpen,
+      overridden: false,
+      sourceOpen,
+      openedBy: sourceOpen ? (viaSource?.openedBy ?? null) : null,
+      openedAt: sourceOpen ? (viaSource?.openedAt ?? null) : null,
     };
   }
 
   /**
    * Opens or closes a table or source to SQL connections. Who governs it
-   * decides: `asset.govern`, its owner or steward, or a manager. Closing a
-   * table its source opened is refused: close the source. A table a draft or
-   * active shared dataset open to connections reads stays open until that
-   * dataset is deprecated, retired or closed itself; a dataset opens only once
-   * its tables are open (DQ §5.12).
+   * decides: `asset.govern`, its owner or steward, or a manager.
+   *
+   * Opening or closing a source applies to all its existing and future tables
+   * unless a table has its own explicit override (`open = true` or `open = false`).
+   * A table can override its source's setting, or pass `inherit: true` to clear
+   * its override and follow its source again.
+   *
+   * A table a draft or active shared dataset open to connections reads stays
+   * open until that dataset is deprecated, retired or closed itself; a dataset
+   * opens only once its tables are open (DQ §5.12).
    */
   async setExposure(
     type: 'asset' | 'source',
     id: string,
     open: boolean,
+    options?: { inherit?: boolean },
   ): Promise<DataConnectionExposureDto> {
     const scopeType = type === 'asset' ? 'ASSET' : 'SOURCE';
     const governed = await this.governance.mayGovernScope({
@@ -106,39 +145,83 @@ export class ConnectionExposureService {
       this.rights.refuse('asset.govern');
     }
     const before = await this.exposureOf(type, id, governed.sourceId);
-    if (open && !before.open && type === 'asset') {
+    const inherit = type === 'asset' && Boolean(options?.inherit);
+    const targetOpen = inherit ? before.sourceOpen : open;
+
+    if (targetOpen && !before.open && type === 'asset') {
       await this.assertDatasetInputsOpen(id);
     }
-    if (!open && before.open && !before.inheritedFromSource) {
+    if (!targetOpen && before.open) {
       await this.assertNoLiveDatasetReads(type, id);
     }
-    if (open) {
+
+    const actorRef = this.actors.current().ref ?? null;
+    if (type === 'source') {
+      if (targetOpen) {
+        await this.prisma.dataConnectionExposure.upsert({
+          where: { scopeType_scopeId: { scopeType, scopeId: id } },
+          create: {
+            scopeType,
+            scopeId: id,
+            open: true,
+            openedBy: actorRef,
+          },
+          update: {
+            open: true,
+            openedBy: actorRef,
+            openedAt: new Date(),
+          },
+        });
+      } else {
+        await this.prisma.dataConnectionExposure.deleteMany({
+          where: { scopeType, scopeId: id },
+        });
+      }
+    } else if (inherit) {
+      await this.prisma.dataConnectionExposure.deleteMany({
+        where: { scopeType, scopeId: id },
+      });
+    } else if (targetOpen === before.sourceOpen) {
+      // Setting an asset to match its source clears an opposite override,
+      // while leaving an already-matching explicit pin intact.
+      if (before.overridden && before.open !== targetOpen) {
+        await this.prisma.dataConnectionExposure.deleteMany({
+          where: { scopeType, scopeId: id },
+        });
+      }
+    } else {
+      // Asset state differs from its source: record an explicit per-asset override.
       await this.prisma.dataConnectionExposure.upsert({
         where: { scopeType_scopeId: { scopeType, scopeId: id } },
         create: {
           scopeType,
           scopeId: id,
-          openedBy: this.actors.current().ref ?? null,
+          open: targetOpen,
+          openedBy: actorRef,
         },
-        update: {},
-      });
-    } else {
-      if (before.inheritedFromSource) {
-        throw new BadRequestException(
-          'Its source is open to SQL connections: close the source, or block this table for single connections.',
-        );
-      }
-      await this.prisma.dataConnectionExposure.deleteMany({
-        where: { scopeType, scopeId: id },
+        update: {
+          open: targetOpen,
+          openedBy: actorRef,
+          openedAt: new Date(),
+        },
       });
     }
+
     const after = await this.exposureOf(type, id, governed.sourceId);
-    if (before.open !== after.open) {
+    if (before.open !== after.open || before.overridden !== after.overridden) {
+      const describe = (state: DataConnectionExposureDto) =>
+        type === 'asset' && state.overridden
+          ? `${state.open ? 'open' : 'closed'} (override)`
+          : state.open
+            ? 'open'
+            : 'closed';
       void this.audit.record({
         actor: this.actors.current(),
         channel: 'rest',
         capability: 'asset.govern',
-        operation: open ? 'data-connections.open' : 'data-connections.close',
+        operation: after.open
+          ? 'data-connections.open'
+          : 'data-connections.close',
         entityType: type,
         entityId: id,
         entityName: governed.name,
@@ -152,8 +235,8 @@ export class ConnectionExposureService {
         changes: [
           {
             field: 'SQL connections',
-            from: before.open ? 'open' : 'closed',
-            to: after.open ? 'open' : 'closed',
+            from: describe(before),
+            to: describe(after),
           },
         ],
       });
@@ -190,10 +273,11 @@ export class ConnectionExposureService {
     );
     if (!live.length) return;
     const open = await this.open();
-    let reading = live.filter(
-      (d) =>
-        open.assetIds.includes(d.assetId) ||
-        open.sourceIds.includes(d.asset.sourceId),
+    let reading = live.filter((d) =>
+      isOpenToConnections(open, {
+        assetId: d.assetId,
+        sourceId: d.asset.sourceId,
+      }),
     );
     if (type === 'source' && reading.length) {
       const closing = new Set(
@@ -207,7 +291,11 @@ export class ConnectionExposureService {
           })
         )
           .map((a) => a.id)
-          .filter((assetId) => !open.assetIds.includes(assetId)),
+          .filter(
+            (assetId) =>
+              !open.openAssetIds.includes(assetId) &&
+              !open.closedAssetIds.includes(assetId),
+          ),
       );
       reading = reading.filter((d) => d.inputs.some((i) => closing.has(i)));
     }
@@ -242,8 +330,8 @@ export class ConnectionExposureService {
     const closedIds = dataset.inputs.filter((inputId) => {
       const input = inputs.find((a) => a.id === inputId);
       return !(
-        open.assetIds.includes(inputId) ||
-        (input && open.sourceIds.includes(input.sourceId))
+        input &&
+        isOpenToConnections(open, { assetId: inputId, sourceId: input.sourceId })
       );
     });
     if (!closedIds.length) return;
@@ -263,10 +351,12 @@ export class ConnectionExposureService {
   /** Everything open to SQL connections, for Settings. */
   async listExposures(): Promise<DataConnectionExposureItemDto[]> {
     const rows = await this.prisma.dataConnectionExposure.findMany({
+      where: { open: true },
       orderBy: { openedAt: 'desc' },
     });
-    const names = await this.names(splitScoped(rows));
-    return rows.flatMap((r) => {
+    const openRows = rows.filter((r) => r.open !== false);
+    const names = await this.names(splitScoped(openRows));
+    return openRows.flatMap((r) => {
       const type = r.scopeType === 'ASSET' ? 'asset' : 'source';
       const item = names.get(`${type}:${r.scopeId}`);
       return item
@@ -284,8 +374,7 @@ export class ConnectionExposureService {
       this.catalog.catalog(),
       this.open(),
     ]);
-    const openSources = new Set(open.sourceIds);
-    const openAssets = new Set(open.assetIds);
+    const openSources = new Set(open.openSourceIds);
     return catalog.sources
       .map((source) => ({
         id: source.id,
@@ -296,7 +385,10 @@ export class ConnectionExposureService {
           .filter(
             (t) =>
               t.canQuery &&
-              (openSources.has(source.id) || openAssets.has(t.assetId)),
+              isOpenToConnections(open, {
+                assetId: t.assetId,
+                sourceId: source.id,
+              }),
           )
           .map((t) => ({ id: t.assetId, name: t.name, sqlName: t.sqlName })),
       }))
@@ -332,12 +424,17 @@ export class ConnectionExposureService {
         'A source or table in the scope does not exist.',
       );
     }
-    const openSources = new Set(open.sourceIds);
-    const openAssets = new Set(open.assetIds);
+    const openSources = new Set(open.openSourceIds);
     const closed = [
       ...sources.filter((s) => !openSources.has(s.id)).map((s) => s.name),
       ...assets
-        .filter((a) => !openAssets.has(a.id) && !openSources.has(a.sourceId))
+        .filter(
+          (a) =>
+            !isOpenToConnections(open, {
+              assetId: a.id,
+              sourceId: a.sourceId,
+            }),
+        )
         .map((a) => a.name),
     ];
     if (closed.length) {

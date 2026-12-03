@@ -32,6 +32,18 @@ export interface DataConnectionExposureDto {
      */
     inheritedFromSource: boolean;
     /**
+     * For a table: has its own explicit open or closed rule overriding its source.
+     * @type {boolean}
+     * @memberof DataConnectionExposureDto
+     */
+    overridden: boolean;
+    /**
+     * Whether the parent source is open to SQL connections.
+     * @type {boolean}
+     * @memberof DataConnectionExposureDto
+     */
+    sourceOpen: boolean;
+    /**
      * 
      * @type {string}
      * @memberof DataConnectionExposureDto
@@ -51,6 +63,8 @@ export interface DataConnectionExposureDto {
 export function instanceOfDataConnectionExposureDto(value: object): value is DataConnectionExposureDto {
     if (!('open' in value) || value['open'] === undefined) return false;
     if (!('inheritedFromSource' in value) || value['inheritedFromSource'] === undefined) return false;
+    if (!('overridden' in value) || value['overridden'] === undefined) return false;
+    if (!('sourceOpen' in value) || value['sourceOpen'] === undefined) return false;
     if (!('openedBy' in value) || value['openedBy'] === undefined) return false;
     if (!('openedAt' in value) || value['openedAt'] === undefined) return false;
     return true;
@@ -68,6 +82,8 @@ export function DataConnectionExposureDtoFromJSONTyped(json: any, ignoreDiscrimi
         
         'open': json['open'],
         'inheritedFromSource': json['inheritedFromSource'],
+        'overridden': json['overridden'],
+        'sourceOpen': json['sourceOpen'],
         'openedBy': json['openedBy'],
         'openedAt': (json['openedAt'] == null ? null : new Date(json['openedAt'])),
     };
@@ -86,6 +102,8 @@ export function DataConnectionExposureDtoToJSONTyped(value?: DataConnectionExpos
         
         'open': value['open'],
         'inheritedFromSource': value['inheritedFromSource'],
+        'overridden': value['overridden'],
+        'sourceOpen': value['sourceOpen'],
         'openedBy': value['openedBy'],
         'openedAt': value['openedAt'] == null ? value['openedAt'] : value['openedAt'].toISOString(),
     };

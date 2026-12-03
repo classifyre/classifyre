@@ -26,8 +26,9 @@ describe('connection scope rules', () => {
         blocks: [{ scopeType: 'ASSET', scopeId: 'a9' }] as never,
       },
       [
-        { scopeType: 'SOURCE', scopeId: 's1' },
-        { scopeType: 'ASSET', scopeId: 'a2' },
+        { scopeType: 'SOURCE', scopeId: 's1', open: true },
+        { scopeType: 'ASSET', scopeId: 'a2', open: true },
+        { scopeType: 'ASSET', scopeId: 'a3', open: false },
       ],
     );
     expect(scope).toEqual({
@@ -37,6 +38,7 @@ describe('connection scope rules', () => {
       blockedAssetIds: ['a9'],
       openSourceIds: ['s1'],
       openAssetIds: ['a2'],
+      closedAssetIds: ['a3'],
     });
   });
 

@@ -198,6 +198,28 @@ export function getAvailableSourceTypes(): SourceType[] {
   return Object.keys(SCHEMA_MAP) as SourceType[];
 }
 
+const QUERYABLE_SOURCE_TYPES = new Set<string>([
+  "SHARED_DATASET",
+  ...Object.keys(
+    (
+      allInputSources as unknown as {
+        "x-query"?: { sources?: Record<string, unknown> };
+      }
+    )["x-query"]?.sources ?? {},
+  ).map((key) => key.toUpperCase()),
+]);
+
+/**
+ * Whether a source type supports SQL querying (single source of truth from
+ * packages/schemas/src/schemas/all_input_sources.json `x-query.sources`).
+ */
+export function isQueryableSourceType(
+  sourceType: string | null | undefined,
+): boolean {
+  if (!sourceType) return false;
+  return QUERYABLE_SOURCE_TYPES.has(sourceType.toUpperCase());
+}
+
 /**
  * Get schema properties for a source type
  */

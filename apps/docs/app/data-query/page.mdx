@@ -14,6 +14,8 @@ Classifyre already knows every table in a workspace — database tables, Delta a
 - a source's **Data** tab, with the source's tables listed beside the editor;
 - the **Query data** page, to query and join tables of every source at once (who may query is managed in **Settings → Access** and on the Data tabs).
 
+The **Data** tab is always visible on every source and asset, even when SQL querying is not ready yet. If a source type is unsupported, has not been scanned yet, lacks **Data reader** access, or is not yet open to [SQL connections](/sql-connections), the tab explains what is missing and surfaces the matching action right in place (**Run scan**, **Give access**, **Request access**, or **Open to SQL connections**, depending on your permissions).
+
 The **Query data** page (in the sidebar) works like a small IDE: the editor fills the space, and the **Tables**, **History** and **Saved** tabs sit beside it. Switch the top toggle from **SQL** to **[Visual Schema](/visual-schema/)** whenever you prefer to explore tables and build cross-source joins visually. A query can join tables of different sources. **Connect a tool**, at the top right, connects Power BI, Excel, DBeaver and the like over a [SQL connection](/sql-connections).
 
 Each query runs in its own short-lived worker, next to your scans, and only ever sees the tables you are allowed to read.
@@ -271,7 +273,7 @@ On a table's or a source's **Data** tab, someone who cannot query it presses **R
 - **for how many days** — 1 to 365, 90 by default;
 - **why** — the person deciding reads this.
 
-The request goes to the table's **owner** (its own, or its source's). With no owner it goes to the **stewards**; with neither, to the workspace's admins. They are notified, and decide on the table's **Governance** tab (step *Access*); admins also see every waiting request in **Settings → Access**.
+The request goes to the table's **owner** (its own, or its source's). With no owner it goes to the **stewards**; with neither, to the workspace's admins. They are notified, and decide on the source's or table's **Governance** tab (in **Access requests**, beside **Access through SQL connections**); admins also see every waiting request in **Settings → Access**. Workspace admins (`access.manage`) also see a direct **Give access** button right on a locked **Data** tab or **Query data** subtab so they can grant access immediately without waiting for a request.
 
 **Approve** gives the named group the role on exactly that table or source until the end date — the decider can shorten it, or give Data reader where the unmasked role was asked for. **Decline** takes a note the requester reads. The requester is notified either way, and can withdraw a request still waiting. When the time is up the access ends by itself; to keep it, ask again.
 

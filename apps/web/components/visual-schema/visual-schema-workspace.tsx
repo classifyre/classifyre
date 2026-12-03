@@ -4,8 +4,8 @@ import * as React from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import {
   GitCompareArrows,
+  PanelLeftClose,
   PanelLeftOpen,
-  PanelRightClose,
   PanelRightOpen,
   SlidersHorizontal,
 } from "lucide-react";
@@ -220,29 +220,106 @@ function VisualSchemaWorkspaceInner({
       data-testid="visual-schema-workspace"
     >
       <ResizablePanelGroup orientation="horizontal" className="h-full w-full">
-        {railOpen && (
+        {inspectorOpen && (
           <>
             <ResizablePanel
-              id="vs-rail"
-              defaultSize="20%"
-              minSize="15%"
-              maxSize="32%"
+              id="vs-inspector"
+              defaultSize="32%"
+              minSize="22%"
+              maxSize="48%"
             >
-              <SchemaCatalogRail
-                catalog={adapter.catalog}
-                loading={adapter.catalogLoading}
-                canEdit={adapter.capabilities.canEdit}
-                hideSharedDatasets={adapter.capabilities.hideSharedDatasets}
-                allowLockedTables={adapter.capabilities.allowLockedTables}
-                placedAssetIds={placedAssetIds}
-                onAddTables={(tbls) => {
-                  addTablesWithCapToast(adapter, tbls, undefined, t);
-                }}
-                onGenerateSource={(src) => void handleGenerateSource(src)}
-                onRefresh={adapter.onRefreshCatalog}
-                onCollapse={() => setRailOpen(false)}
-                testId={extensions?.railTestId}
-              />
+              {customRightPanel ? (
+                customRightPanel({
+                  propertiesPanel,
+                  relationsPanel,
+                })
+              ) : (
+                <div className="flex h-full flex-col border-r border-border/50 bg-background">
+                  <Tabs
+                    value={rightTab}
+                    onValueChange={setRightTab}
+                    className="flex min-h-0 flex-1 flex-col overflow-hidden"
+                  >
+                    <div className="flex shrink-0 items-center border-b border-border/50 px-2 pt-2">
+                      <TabsList className="h-8 flex-1 justify-start gap-0.5 bg-transparent p-0">
+                        {(extensions?.rightTabs ?? []).map((tab) => (
+                          <TabsTrigger
+                            key={tab.value}
+                            value={tab.value}
+                            className="h-7 gap-1 rounded-xs px-2 text-xs"
+                            data-testid={tab.testId ?? `vs-tab-${tab.value}`}
+                          >
+                            {tab.icon}
+                            <span>{tab.label}</span>
+                            {tab.badge}
+                          </TabsTrigger>
+                        ))}
+                        <TabsTrigger
+                          value="properties"
+                          className="h-7 gap-1 rounded-xs px-2 text-xs"
+                          data-testid="vs-tab-properties"
+                        >
+                          <SlidersHorizontal className="h-3.5 w-3.5" />
+                          <span>{t("visualSchema.inspector.properties")}</span>
+                        </TabsTrigger>
+                        <TabsTrigger
+                          value="relations"
+                          className="h-7 gap-1 rounded-xs px-2 text-xs"
+                          data-testid="vs-tab-relations"
+                        >
+                          <GitCompareArrows className="h-3.5 w-3.5" />
+                          <span>{t("visualSchema.inspector.relations")}</span>
+                          {adapter.spec.joins.length > 0 && (
+                            <span className="ml-0.5 font-mono text-[10px] text-muted-foreground">
+                              {adapter.spec.joins.length}
+                            </span>
+                          )}
+                        </TabsTrigger>
+                      </TabsList>
+                      <button
+                        type="button"
+                        onClick={() => setInspectorOpen(false)}
+                        className="mb-1 ml-1 shrink-0 rounded-xs p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                        title={t("visualSchema.inspector.collapse")}
+                        aria-label={t("visualSchema.inspector.collapse")}
+                      >
+                        <PanelLeftClose className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    {(extensions?.rightTabs ?? []).map((tab) => (
+                      <TabsContent
+                        key={tab.value}
+                        value={tab.value}
+                        className="mt-0 min-h-0 flex-1 overflow-hidden"
+                      >
+                        {tab.content}
+                      </TabsContent>
+                    ))}
+                    <TabsContent
+                      value="properties"
+                      className="mt-0 min-h-0 flex-1 overflow-hidden"
+                    >
+                      {propertiesPanel}
+                    </TabsContent>
+                    <TabsContent
+                      value="relations"
+                      className="mt-0 min-h-0 flex-1 overflow-hidden"
+                    >
+                      {relationsPanel}
+                    </TabsContent>
+                  </Tabs>
+
+                  {extensions?.inspectorFooter && (
+                    <div
+                      className="shrink-0 border-t border-border/50 bg-background p-3"
+                      data-testid="vs-inspector-footer"
+                    >
+                      {extensions.inspectorFooter}
+                    </div>
+                  )}
+                </div>
+              )}
             </ResizablePanel>
             <ResizableHandle withHandle />
           </>
@@ -264,26 +341,26 @@ function VisualSchemaWorkspaceInner({
             style={{ position: "relative", width: "100%", height: "100%" }}
           >
             {/* Below the canvas toolbars, which are 58px from the top. */}
-            {!railOpen && (
-              <button
-                type="button"
-                onClick={() => setRailOpen(true)}
-                className="absolute left-4 top-[4.25rem] z-10 flex size-8 items-center justify-center rounded-[4px] border-2 border-border bg-card text-foreground hover:bg-muted"
-                title={t("visualSchema.rail.expand")}
-                aria-label={t("visualSchema.rail.expand")}
-                data-testid="vs-open-rail"
-              >
-                <PanelLeftOpen className="size-4" />
-              </button>
-            )}
             {!inspectorOpen && (
               <button
                 type="button"
                 onClick={() => setInspectorOpen(true)}
-                className="absolute right-4 top-[4.25rem] z-10 flex size-8 items-center justify-center rounded-[4px] border-2 border-border bg-card text-foreground hover:bg-muted"
+                className="absolute left-4 top-[4.25rem] z-10 flex size-8 items-center justify-center rounded-[4px] border-2 border-border bg-card text-foreground hover:bg-muted"
                 title={t("visualSchema.inspector.expand")}
                 aria-label={t("visualSchema.inspector.expand")}
                 data-testid="vs-open-inspector"
+              >
+                <PanelLeftOpen className="size-4" />
+              </button>
+            )}
+            {!railOpen && (
+              <button
+                type="button"
+                onClick={() => setRailOpen(true)}
+                className="absolute right-4 top-[4.25rem] z-10 flex size-8 items-center justify-center rounded-[4px] border-2 border-border bg-card text-foreground hover:bg-muted"
+                title={t("visualSchema.rail.expand")}
+                aria-label={t("visualSchema.rail.expand")}
+                data-testid="vs-open-rail"
               >
                 <PanelRightOpen className="size-4" />
               </button>
@@ -304,96 +381,30 @@ function VisualSchemaWorkspaceInner({
           </div>
         </ResizablePanel>
 
-        {inspectorOpen && (
+        {railOpen && (
           <>
             <ResizableHandle withHandle />
             <ResizablePanel
-              id="vs-inspector"
-              defaultSize="32%"
-              minSize="22%"
-              maxSize="48%"
+              id="vs-rail"
+              defaultSize="20%"
+              minSize="15%"
+              maxSize="32%"
             >
-              {customRightPanel ? (
-                customRightPanel({
-                  propertiesPanel,
-                  relationsPanel,
-                })
-              ) : (
-                <Tabs
-                  value={rightTab}
-                  onValueChange={setRightTab}
-                  className="flex h-full flex-col border-l border-border/50 bg-background"
-                >
-                  <div className="flex items-center border-b border-border/50 px-2 pt-2">
-                    <TabsList className="h-8 flex-1 justify-start gap-0.5 bg-transparent p-0">
-                      {(extensions?.rightTabs ?? []).map((tab) => (
-                        <TabsTrigger
-                          key={tab.value}
-                          value={tab.value}
-                          className="h-7 gap-1 rounded-xs px-2 text-xs"
-                          data-testid={tab.testId ?? `vs-tab-${tab.value}`}
-                        >
-                          {tab.icon}
-                          <span>{tab.label}</span>
-                          {tab.badge}
-                        </TabsTrigger>
-                      ))}
-                      <TabsTrigger
-                        value="properties"
-                        className="h-7 gap-1 rounded-xs px-2 text-xs"
-                        data-testid="vs-tab-properties"
-                      >
-                        <SlidersHorizontal className="h-3.5 w-3.5" />
-                        <span>{t("visualSchema.inspector.properties")}</span>
-                      </TabsTrigger>
-                      <TabsTrigger
-                        value="relations"
-                        className="h-7 gap-1 rounded-xs px-2 text-xs"
-                        data-testid="vs-tab-relations"
-                      >
-                        <GitCompareArrows className="h-3.5 w-3.5" />
-                        <span>{t("visualSchema.inspector.relations")}</span>
-                        {adapter.spec.joins.length > 0 && (
-                          <span className="ml-0.5 font-mono text-[10px] text-muted-foreground">
-                            {adapter.spec.joins.length}
-                          </span>
-                        )}
-                      </TabsTrigger>
-                    </TabsList>
-                    <button
-                      type="button"
-                      onClick={() => setInspectorOpen(false)}
-                      className="mb-1 ml-1 shrink-0 rounded-xs p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                      title={t("visualSchema.inspector.collapse")}
-                      aria-label={t("visualSchema.inspector.collapse")}
-                    >
-                      <PanelRightClose className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-
-                  {(extensions?.rightTabs ?? []).map((tab) => (
-                    <TabsContent
-                      key={tab.value}
-                      value={tab.value}
-                      className="mt-0 min-h-0 flex-1 overflow-hidden"
-                    >
-                      {tab.content}
-                    </TabsContent>
-                  ))}
-                  <TabsContent
-                    value="properties"
-                    className="mt-0 min-h-0 flex-1 overflow-hidden"
-                  >
-                    {propertiesPanel}
-                  </TabsContent>
-                  <TabsContent
-                    value="relations"
-                    className="mt-0 min-h-0 flex-1 overflow-hidden"
-                  >
-                    {relationsPanel}
-                  </TabsContent>
-                </Tabs>
-              )}
+              <SchemaCatalogRail
+                catalog={adapter.catalog}
+                loading={adapter.catalogLoading}
+                canEdit={adapter.capabilities.canEdit}
+                hideSharedDatasets={adapter.capabilities.hideSharedDatasets}
+                allowLockedTables={adapter.capabilities.allowLockedTables}
+                placedAssetIds={placedAssetIds}
+                onAddTables={(tbls) => {
+                  addTablesWithCapToast(adapter, tbls, undefined, t);
+                }}
+                onGenerateSource={(src) => void handleGenerateSource(src)}
+                onRefresh={adapter.onRefreshCatalog}
+                onCollapse={() => setRailOpen(false)}
+                testId={extensions?.railTestId}
+              />
             </ResizablePanel>
           </>
         )}

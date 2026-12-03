@@ -59,6 +59,15 @@ import {
   useDataAccessGrants,
   type DataScope,
 } from "@/components/data-query/data-access";
+import { DataNotice } from "@/components/data-query/data-tab";
+import { RequestAccess } from "@/components/access-requests/request-access";
+import { ConnectToolButton } from "@/components/sql-connections/connect-tool-button";
+import { InlineSqlExposureButton } from "@/components/sql-connections/exposure-switch";
+import {
+  endpointState,
+  useDataConnections,
+  useSqlEndpoint,
+} from "@/lib/sql-connections";
 import { SourceGovernanceView } from "@/components/governance/source-ownership";
 import { SourceGovernanceSummary } from "@/components/governance/governance-summary";
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
@@ -121,11 +130,15 @@ export function QuerySourceTab({
   catalog,
   onOpenTable,
   onEditInQuery,
+  onSubtabChange,
+  onReloadCatalog,
 }: {
   source: QueryCatalogSource;
   catalog?: QueryCatalog | null;
   onOpenTable: (table: QueryCatalogTable, source: QueryCatalogSource) => void;
   onEditInQuery?: (sql: string) => void;
+  onSubtabChange?: (subtab: string) => void;
+  onReloadCatalog?: () => void;
 }) {
   const { t } = useTranslation();
   const { nsHref } = useNamespace();
@@ -133,6 +146,7 @@ export function QuerySourceTab({
   const formatDuration = useFormatDuration();
   const canManageSource = useCan("source.manage");
   const canManageAccess = useCan("access.manage");
+  const canManageSql = useCan("data.connection.manage");
 
   const [subtab, setSubtab] = React.useState("tables");
   const [tableFilter, setTableFilter] = React.useState("");
@@ -153,6 +167,18 @@ export function QuerySourceTab({
     [source.id, source.name],
   );
   const access = useDataAccessGrants(scope);
+  const endpoint = useSqlEndpoint();
+  const gatewayAvailable = endpointState(endpoint) !== "off";
+  const canGovernExposure = Boolean(sourceGovernance.data?.canGovern);
+  const connections = useDataConnections(
+    gatewayAvailable && (canGovernExposure || canManageSql)
+      ? { kind: "source", id: source.id }
+      : null,
+  );
+  const exposure = connections.data?.exposure;
+  const canChangeExposure = Boolean(
+    connections.data?.canGovern || connections.data?.canManage,
+  );
 
   React.useEffect(() => {
     let active = true;
@@ -260,11 +286,39 @@ export function QuerySourceTab({
     [t],
   );
 
+  const hasAnyQueryable = source.tables.some((table) => table.queryable);
+  const allLocked = hasAnyQueryable && queryableTables.length === 0;
+
   const tablesContent = (
     <div
       className="flex min-h-0 flex-1 flex-col gap-3"
       data-testid={`source-tab-tables-${source.id}`}
     >
+      {!hasAnyQueryable && (
+        <DataNotice title={t("dataQuery.notQueryable")}>
+          {source.tables[0]?.reason ?? t("dataQuery.noTables")}
+        </DataNotice>
+      )}
+      {allLocked && (
+        <div className="space-y-3">
+          <DataNotice
+            title={t("dataQuery.assetLockedTitle")}
+            locked
+            actions={
+              canManageAccess ? (
+                <GiveDataAccessButton
+                  scope={scope}
+                  access={access}
+                  onChanged={onReloadCatalog}
+                />
+              ) : undefined
+            }
+          >
+            {t("dataQuery.sourceLocked", { name: source.name })}
+          </DataNotice>
+          <RequestAccess target={{ scopeType: "source", scopeId: source.id }} />
+        </div>
+      )}
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <div className="relative min-w-[200px] max-w-sm flex-1">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -785,13 +839,38 @@ export function QuerySourceTab({
         name: source.sqlName,
       })}
       actions={
-        canManageAccess ? (
-          <GiveDataAccessButton scope={scope} access={access} />
-        ) : undefined
+        <div className="flex flex-wrap items-center gap-1.5">
+          {canManageAccess && (
+            <GiveDataAccessButton
+              scope={scope}
+              access={access}
+              onChanged={onReloadCatalog}
+            />
+          )}
+          {gatewayAvailable &&
+            canChangeExposure &&
+            exposure &&
+            !exposure.open && (
+              <InlineSqlExposureButton
+                target={{ type: "source", id: source.id }}
+                exposure={exposure}
+                canChange={canChangeExposure}
+                onChange={() => void connections.reload()}
+              />
+            )}
+          <ConnectToolButton
+            scope={scope}
+            canGovernExposure={canGovernExposure}
+            onExposureChanged={() => void connections.reload()}
+          />
+        </div>
       }
       tabs={tabs}
       activeTab={subtab}
-      onTabChange={setSubtab}
+      onTabChange={(next) => {
+        setSubtab(next);
+        onSubtabChange?.(next);
+      }}
     />
   );
 }

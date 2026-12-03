@@ -30,7 +30,6 @@ import {
   type GovernanceRoleKind,
 } from "@/lib/governance";
 import { PrincipalPicker } from "./principal-picker";
-import { RoleIcon } from "./role-style";
 
 function Holder({
   role,
@@ -48,36 +47,39 @@ function Holder({
   const detail = role.principal.email ?? role.principal.path;
   return (
     <li
-      className="group flex min-w-0 items-center gap-1.5 rounded-[4px] border border-border/50 bg-background px-2 py-1"
+      className="group flex min-w-0 items-center gap-2 py-1 text-sm"
       title={detail ?? undefined}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-      <span className="min-w-0 truncate text-sm font-medium">
+      <Icon
+        className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+        aria-hidden
+      />
+      <span className="min-w-0 truncate font-medium text-foreground">
         {role.principal.displayName}
       </span>
       {role.inherited &&
         (sourceHref ? (
           <a
             href={sourceHref}
-            className="shrink-0 font-mono text-[9px] uppercase tracking-wider text-muted-foreground hover:underline"
+            className="shrink-0 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground hover:text-foreground hover:underline"
           >
             {t("governance.ownership.inherited")}
           </a>
         ) : (
-          <span className="shrink-0 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+          <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
             {t("governance.ownership.inherited")}
           </span>
         ))}
       {canEnd && (
         <button
           type="button"
-          className="ml-auto shrink-0 rounded p-0.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          className="ml-auto shrink-0 rounded p-0.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
           aria-label={t("governance.ownership.end", {
             name: role.principal.displayName,
           })}
           onClick={onEnd}
         >
-          <X className="h-3 w-3" aria-hidden />
+          <X className="h-3.5 w-3.5" aria-hidden />
         </button>
       )}
     </li>
@@ -85,9 +87,9 @@ function Holder({
 }
 
 /**
- * Owner, stewards and custodian of an asset or a source (GOV §5.7), as three
- * tiles side by side. Roles a source gives its assets show as inherited and
- * are changed on the source. Who changed what is in Activity.
+ * Owner, stewards and custodian of an asset or a source (GOV §5.7), rendered
+ * inside a single flat Card as three divided columns without nested boxes or
+ * decorative colors. Roles inherited from a source link back to it.
  */
 export function OwnershipCard({
   scope,
@@ -149,15 +151,15 @@ export function OwnershipCard({
   };
 
   return (
-    <Card data-testid={`${scope}-ownership-card`}>
-      <CardHeader className="pb-3">
+    <Card className="gap-0 pb-0" data-testid={`${scope}-ownership-card`}>
+      <CardHeader className="pb-4">
         <CardTitle>{t("governance.ownership.title")}</CardTitle>
         <CardDescription>
           {t(`governance.ownership.description.${scope}`)}
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="grid gap-3 md:grid-cols-3">
+      <CardContent className="border-t border-border p-0">
+        <div className="grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
           {GOVERNANCE_ROLE_KINDS.map((kind) => {
             const held = rolesOf(roles, kind);
             const inherited = held.some((role) => role.inherited);
@@ -167,16 +169,18 @@ export function OwnershipCard({
             return (
               <div
                 key={kind}
-                className="flex flex-col gap-2 rounded-[4px] border border-border/60 bg-muted/30 p-3"
+                className="flex flex-col gap-2.5 p-4"
                 data-testid={`role-${kind}`}
               >
-                <div className="flex items-start gap-2">
-                  <RoleIcon role={kind} />
-                  <div className="min-w-0 flex-1">
-                    <div className="font-serif text-sm font-black uppercase tracking-[0.08em]">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
                       {t(`governance.role.${kind}`)}
                     </div>
-                    <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground" title={t(`governance.roleHint.${kind}`)}>
+                    <p
+                      className="text-xs leading-snug text-muted-foreground"
+                      title={t(`governance.roleHint.${kind}`)}
+                    >
                       {t(`governance.roleHint.${kind}`)}
                     </p>
                   </div>
@@ -210,11 +214,11 @@ export function OwnershipCard({
                   )}
                 </div>
                 {held.length === 0 ? (
-                  <p className="text-xs italic text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {t("governance.ownership.nobody")}
                   </p>
                 ) : (
-                  <ul className="flex flex-col gap-1">
+                  <ul className="divide-y divide-border/50">
                     {held.map((role) => (
                       <Holder
                         key={role.id}
@@ -238,8 +242,7 @@ export function OwnershipCard({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              {assigning && <RoleIcon role={assigning} size="sm" />}
+            <DialogTitle>
               {assigning &&
                 t("governance.ownership.dialogTitle", {
                   role: t(`governance.role.${assigning}`),

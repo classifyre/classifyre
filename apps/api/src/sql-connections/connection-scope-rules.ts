@@ -10,6 +10,11 @@ interface ScopedRow {
   scopeId: string;
 }
 
+/** Exposure rows may explicitly close an asset (`open: false`) to override its source. */
+export interface ExposureRow extends ScopedRow {
+  open?: boolean;
+}
+
 /** `source:<id>` / `asset:<id>` items as source and table ids, deduplicated. */
 export function parseScope(items: readonly string[] | undefined): ScopeIds {
   const sourceIds: string[] = [];
@@ -40,20 +45,41 @@ export function splitScoped(rows: readonly ScopedRow[]): ScopeIds {
   };
 }
 
+/** Exposure rows split into open sources, open tables, and explicitly closed table overrides. */
+export function splitExposures(rows: readonly ExposureRow[]): {
+  openSourceIds: string[];
+  openAssetIds: string[];
+  closedAssetIds: string[];
+} {
+  return {
+    openSourceIds: rows
+      .filter((r) => r.scopeType === 'SOURCE' && r.open !== false)
+      .map((r) => r.scopeId),
+    openAssetIds: rows
+      .filter((r) => r.scopeType === 'ASSET' && r.open !== false)
+      .map((r) => r.scopeId),
+    closedAssetIds: rows
+      .filter((r) => r.scopeType === 'ASSET' && r.open === false)
+      .map((r) => r.scopeId),
+  };
+}
+
 /** A connection's whole scope: what it names, its blocks, and what is open. */
 export function connectionScopeOf(
   row: Pick<ConnectionRow, 'scopeSourceIds' | 'scopeAssetIds' | 'blocks'>,
-  exposures: readonly ScopedRow[],
+  exposures: readonly ExposureRow[],
 ): ConnectionScope {
   const blocked = splitScoped(row.blocks);
-  const open = splitScoped(exposures);
+  const { openSourceIds, openAssetIds, closedAssetIds } =
+    splitExposures(exposures);
   return {
     sourceIds: row.scopeSourceIds,
     assetIds: row.scopeAssetIds,
     blockedSourceIds: blocked.sourceIds,
     blockedAssetIds: blocked.assetIds,
-    openSourceIds: open.sourceIds,
-    openAssetIds: open.assetIds,
+    openSourceIds,
+    openAssetIds,
+    closedAssetIds,
   };
 }
 

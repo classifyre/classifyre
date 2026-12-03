@@ -119,16 +119,23 @@ test("renders hierarchical folders, opens source & asset tabs, preloads 200-row 
 
   const component = await mount(<QueryGuiHarness />);
 
-  // 1. Hierarchical folders: single-schema source renders "Tables" folder; multi-schema renders schema folders.
+  // 1. Shared Catalog renders sources & tables with Copy + Details actions (no + button).
   await expect(
-    component.getByTestId("catalog-folder-src-s3:default"),
-  ).toContainText("Tables");
+    component.getByTestId("catalog-table-bucket_files.default.events"),
+  ).toBeVisible();
   await expect(
-    component.getByTestId("catalog-folder-src-pg:public"),
-  ).toContainText("public");
+    component.getByTestId("catalog-table-shop_pg.public.orders"),
+  ).toBeVisible();
   await expect(
-    component.getByTestId("catalog-folder-src-pg:analytics"),
-  ).toContainText("analytics");
+    component.getByTestId("catalog-table-shop_pg.analytics.customers"),
+  ).toBeVisible();
+  await expect(
+    component.getByTestId("catalog-copy-shop_pg.public.orders"),
+  ).toBeVisible();
+  await expect(
+    component.getByTestId("catalog-details-shop_pg.public.orders"),
+  ).toHaveAttribute("href", /\/assets\/asset-orders$/);
+  await expect(component.getByTestId(/^add-table-/)).toHaveCount(0);
 
   // 2. Pinned SQL Query tab cannot be closed.
   await expect(
@@ -183,11 +190,6 @@ test("renders hierarchical folders, opens source & asset tabs, preloads 200-row 
   );
   await expect.poll(() => startedSqls.length).toBeGreaterThan(0);
   expect(startedSqls[0]).toBe("SELECT *\nFROM shop_pg.public.orders\nLIMIT 200");
-
-  // The asset is now first under "Recently opened", one click reopens it.
-  await expect(
-    component.getByTestId("query-recent-asset-orders"),
-  ).toContainText("orders");
 
   // 5. Clicking "Edit in SQL" navigates back to the pinned main Query tab with the SQL loaded.
   await component.getByTestId("asset-edit-in-query").click();

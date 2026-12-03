@@ -1,15 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import {
-  BadgeCheck,
-  Boxes,
-  CircleDashed,
-  Gauge,
-  TriangleAlert,
-  type LucideIcon,
-} from "lucide-react";
 import { api } from "@workspace/api-client";
 import {
   Card,
@@ -19,19 +10,19 @@ import {
   CardTitle,
 } from "@workspace/ui/components";
 import { useTranslation } from "@/hooks/use-translation";
+import { useCan } from "@/hooks/use-me";
 import { useNsPath } from "@/lib/ns-path";
 import type { SourceGovernanceDto } from "@/lib/governance";
-import { ChangedBy } from "@/components/audit-history";
+import { AuditEventTable } from "@/components/audit-history";
 import { OwnershipCard } from "./ownership-card";
 import { AccessCard } from "./access-card";
 import { DatasetUsesCard } from "@/components/shared-datasets/dataset-cards";
 import { AccessRequestsCard } from "./access-requests-card";
-import { RoleIcon } from "./role-style";
 
 /**
- * A source's Governance tab (GOV §5.7), on the page's full width: how much of
- * it is governed, each number a way to those assets, and the roles its assets
- * inherit. Who changed what is in Activity.
+ * A source's Governance tab (GOV §5.7): flat KPI cards with integrated
+ * coverage progress, flattened Ownership, side-by-side SQL connections (left)
+ * and Access requests (right), dataset uses, and inline Activity at the bottom.
  */
 export function SourceGovernanceView({
   sourceId,
@@ -44,7 +35,9 @@ export function SourceGovernanceView({
 }) {
   const { t } = useTranslation();
   const nsPath = useNsPath();
+  const canViewActivity = useCan("activity.view");
   const { assets, owned, active, checked, failing } = governance.coverage;
+  const ungoverned = Math.max(0, assets - owned);
   const list = (filter?: string) =>
     nsPath(
       `/assets?source=${encodeURIComponent(sourceId)}${filter ? `&governance=${filter}` : ""}`,
@@ -55,46 +48,45 @@ export function SourceGovernanceView({
     <div className="w-full space-y-6" data-testid="source-governance">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <CoverageTile
-          icon={Boxes}
           label={t("governance.coverage.assets")}
           value={assets}
           href={list()}
         />
         <CoverageTile
-          icon={RoleIconOwner}
           label={t("governance.totals.owned")}
           value={owned}
           of={assets}
+          progress={{ value: owned, total: assets }}
+          note={!owner ? t("governance.coverage.noSourceOwner") : undefined}
           href={list("governed")}
         />
         <CoverageTile
-          icon={BadgeCheck}
           label={t("governance.totals.active")}
           value={active}
           of={assets}
+          progress={{ value: active, total: assets }}
           href={list("active")}
-          tone="done"
         />
         <CoverageTile
-          icon={CircleDashed}
           label={t("governance.totals.ungoverned")}
-          value={assets - owned}
+          value={ungoverned}
           of={assets}
+          progress={{ value: ungoverned, total: assets }}
           href={list("ungoverned")}
-          tone={assets - owned > 0 ? "warn" : undefined}
         />
         <CoverageTile
-          icon={failing > 0 ? TriangleAlert : Gauge}
           label={t("governance.coverage.failing")}
           value={failing}
           of={checked}
-          ofLabel={t("governance.coverage.checked", { count: checked })}
+          progress={{
+            value: checked,
+            total: assets,
+            label: t("governance.coverage.withChecks"),
+          }}
+          emphasizeError={failing > 0}
           href={list("failing")}
-          tone={failing > 0 ? "error" : undefined}
         />
       </div>
-
-      <ChangedBy entityType="source" entityId={sourceId} />
 
       <OwnershipCard
         scope="source"
@@ -119,136 +111,123 @@ export function SourceGovernanceView({
       />
 
       {governance.canGovern && (
-        <AccessRequestsCard
-          filter={{ scopeType: "source", scopeId: sourceId }}
-        />
-      )}
-
-      {governance.canGovern && (
-        <AccessCard
-          target={{
-            type: "source",
-            id: sourceId,
-            name: t("sqlConnections.thisSource"),
-          }}
-        />
+        <div
+          className="grid items-start gap-4 lg:grid-cols-2"
+          data-testid="source-governance-access-grid"
+        >
+          <AccessCard
+            target={{
+              type: "source",
+              id: sourceId,
+              name: t("sqlConnections.thisSource"),
+            }}
+          />
+          <AccessRequestsCard
+            filter={{ scopeType: "source", scopeId: sourceId }}
+          />
+        </div>
       )}
 
       {governance.canGovern && (
         <DatasetUsesCard scopeType="source" scopeId={sourceId} />
       )}
 
-      <Card data-testid="source-coverage">
-        <CardHeader className="pb-3">
-          <CardTitle>{t("governance.steps.coverage")}</CardTitle>
-          <CardDescription>{t("governance.coverage.lead")}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Bar
-            label={t("governance.totals.owned")}
-            value={owned}
-            of={assets}
-          />
-          <Bar
-            label={t("governance.totals.active")}
-            value={active}
-            of={assets}
-          />
-          <Bar
-            label={t("governance.coverage.withChecks")}
-            value={checked}
-            of={assets}
-          />
-          {!owner && (
-            <p className="text-sm text-muted-foreground">
-              {t("governance.coverage.noSourceOwner")}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+      {canViewActivity && (
+        <Card data-testid="source-governance-activity">
+          <CardHeader className="pb-3">
+            <CardTitle>{t("governance.activity.title")}</CardTitle>
+            <CardDescription>
+              {t("governance.activity.description.source")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AuditEventTable filter={{ resource: `source:${sourceId}` }} />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
 
-function RoleIconOwner() {
-  return <RoleIcon role="OWNER" size="sm" />;
-}
-
-const TONE = {
-  done: "border-border bg-accent/20",
-  warn: "border-amber-600/40 bg-amber-50 dark:bg-amber-950/30",
-  error: "border-destructive/50 bg-destructive/10",
-} as const;
-
-/** One number of the coverage row, linking to the assets it counts. */
+/** One flat KPI card matching the app's border-2 Card language, with optional inline coverage bar. */
 function CoverageTile({
-  icon: Icon,
   label,
   value,
   of,
-  ofLabel,
+  progress,
+  note,
+  emphasizeError = false,
   href,
-  tone,
 }: {
-  icon: LucideIcon | (() => ReactNode);
   label: string;
   value: number;
   of?: number;
-  ofLabel?: string;
+  progress?: { value: number; total: number; label?: string };
+  note?: string;
+  emphasizeError?: boolean;
   href: string;
-  tone?: keyof typeof TONE;
 }) {
+  const percent =
+    progress && progress.total > 0
+      ? Math.round((progress.value / progress.total) * 100)
+      : 0;
   return (
     <Link
       href={href}
-      className={`flex flex-col gap-2 rounded-[4px] border p-4 shadow-[3px_3px_0_0_var(--border)] transition-transform hover:-translate-y-0.5 ${
-        tone ? TONE[tone] : "border-border bg-card"
-      }`}
+      className="flex flex-col justify-between gap-2.5 rounded-[6px] border-2 border-border bg-card p-4 transition-colors hover:border-foreground/40"
     >
-      <span className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-          {label}
-        </span>
-        <Icon className="h-4 w-4" aria-hidden />
-      </span>
-      <span className="text-3xl font-black leading-none">
-        {value}
-        {of !== undefined && (
-          <span className="text-sm font-normal text-muted-foreground">
-            {" "}
-            / {of}
+      <div className="space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+            {label}
           </span>
-        )}
-      </span>
-      {ofLabel && (
-        <span className="text-[11px] text-muted-foreground">{ofLabel}</span>
+          {progress && (
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+              {percent}%
+            </span>
+          )}
+        </div>
+        <div
+          className={`text-3xl font-black leading-none tabular-nums ${
+            emphasizeError ? "text-destructive" : "text-foreground"
+          }`}
+          style={{ fontFamily: "var(--font-hero)" }}
+        >
+          {value.toLocaleString()}
+          {of !== undefined && (
+            <span className="text-sm font-normal text-muted-foreground">
+              {" "}
+              / {of.toLocaleString()}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {(progress || note) && (
+        <div className="space-y-1.5">
+          {progress && (
+            <>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full bg-foreground/80 transition-all"
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+              {progress.label && (
+                <p className="text-[11px] text-muted-foreground">
+                  {progress.label}: {progress.value.toLocaleString()} /{" "}
+                  {progress.total.toLocaleString()}
+                </p>
+              )}
+            </>
+          )}
+          {note && (
+            <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">
+              {note}
+            </p>
+          )}
+        </div>
       )}
     </Link>
-  );
-}
-
-function Bar({
-  label,
-  value,
-  of,
-}: {
-  label: string;
-  value: number;
-  of: number;
-}) {
-  const percent = of ? Math.round((value / of) * 100) : 0;
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between text-xs">
-        <span>{label}</span>
-        <span className="font-mono">{percent}%</span>
-      </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-        <div
-          className="h-full bg-accent-ink"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-    </div>
   );
 }

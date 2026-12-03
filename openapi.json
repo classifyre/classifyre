@@ -42044,6 +42044,14 @@
             "type": "boolean",
             "description": "Open because its source is."
           },
+          "overridden": {
+            "type": "boolean",
+            "description": "For a table: has its own explicit open or closed rule overriding its source."
+          },
+          "sourceOpen": {
+            "type": "boolean",
+            "description": "Whether the parent source is open to SQL connections."
+          },
           "openedBy": {
             "type": "string",
             "nullable": true
@@ -42057,6 +42065,8 @@
         "required": [
           "open",
           "inheritedFromSource",
+          "overridden",
+          "sourceOpen",
           "openedBy",
           "openedAt"
         ]
@@ -42242,6 +42252,10 @@
         "properties": {
           "open": {
             "type": "boolean"
+          },
+          "inherit": {
+            "type": "boolean",
+            "description": "For a table: clear its override so it inherits its source’s setting."
           }
         },
         "required": [

@@ -9,20 +9,16 @@ import { SCHEMA_TABLE_WIDTH, snapSchemaCoord } from "../types";
 const GRID_HORIZONTAL_GAP = 56;
 const GRID_VERTICAL_GAP = 60;
 const CARD_HEADER_HEIGHT = 88;
-const CARD_ROW_HEIGHT = 26;
+const CARD_ROW_HEIGHT = 28;
 const CARD_COLLAPSED_HEIGHT = 68;
-const DEFAULT_MAX_CARD_HEIGHT = 320;
 
 export function estimateTableCardHeight(
   table: DataRequestTable,
   columnCount?: number,
 ): number {
   if (table.collapsed) return CARD_COLLAPSED_HEIGHT;
-  if (typeof table.height === "number" && Number.isFinite(table.height)) {
-    return table.height + 64;
-  }
   const count = columnCount ?? Math.max(3, table.keep.length);
-  return Math.min(DEFAULT_MAX_CARD_HEIGHT, CARD_HEADER_HEIGHT + count * CARD_ROW_HEIGHT);
+  return CARD_HEADER_HEIGHT + count * CARD_ROW_HEIGHT;
 }
 
 function columnCountMap(catalog: QueryCatalog | null): Map<string, number> {

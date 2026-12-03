@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components";
 import { useTranslation } from "@/hooks/use-translation";
+import { useCan } from "@/hooks/use-me";
 import { useNamespace } from "@/components/namespace-provider";
 import type { DataScope } from "@/components/data-query/data-access";
 import {
@@ -29,6 +30,7 @@ import {
 } from "@/lib/sql-connections";
 import { ConnectDetails, ConnectIcon } from "./connect-details";
 import { SqlEndpointNotice } from "./endpoint-notice";
+import { ExposureSwitch } from "./exposure-switch";
 import {
   ConnectionSecretDialog,
   CreateConnectionDialog,
@@ -52,14 +54,35 @@ function covers(connection: DataConnectionDto, scope?: DataScope): boolean {
  * source's Data tab it says whether that is open to SQL connections, lists
  * your connections that reach it, and makes a new one for it.
  */
-export function ConnectToolButton({ scope }: { scope?: DataScope }) {
+export function ConnectToolButton({
+  scope,
+  canGovernExposure = false,
+  onExposureChanged,
+}: {
+  scope?: DataScope;
+  /** Caller can open/close SQL connections on this scope (owner, steward, asset.govern, or admin). */
+  canGovernExposure?: boolean;
+  onExposureChanged?: () => void;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [secret, setSecret] = useState<DataConnectionSecretDto | null>(null);
+  const [reachableVersion, setReachableVersion] = useState(0);
+  const canManageSql = useCan("data.connection.manage");
+  const canCheckTargetExposure = Boolean(
+    scope && (canGovernExposure || canManageSql),
+  );
   const endpoint = useSqlEndpoint();
   const mine = useDataConnections(open ? { kind: "mine" } : null);
-  const reachable = useReachable(open);
+  const targetScope =
+    open && canCheckTargetExposure && scope
+      ? scope.kind === "asset"
+        ? ({ kind: "asset", id: scope.assetId } as const)
+        : ({ kind: "source", id: scope.sourceId } as const)
+      : null;
+  const targetConnections = useDataConnections(targetScope);
+  const reachable = useReachable(open, reachableVersion);
   const { nsHref } = useNamespace();
   const usable = (mine.data?.items ?? []).filter((c) => covers(c, scope));
   const [chosen, setChosen] = useState<string | null>(null);
@@ -71,20 +94,33 @@ export function ConnectToolButton({ scope }: { scope?: DataScope }) {
   if (state === "loading" || state === "off") return null;
   const unconfigured = state === "unconfigured";
 
+  const exposure = targetConnections.data?.exposure;
+  const canChangeExposure = Boolean(
+    targetConnections.data?.canGovern || targetConnections.data?.canManage,
+  );
   const reachableHere =
-    !scope || !reachable
+    !scope
       ? true
-      : reachable.some((source) =>
-          scope.kind === "source"
-            ? source.id === scope.sourceId
-            : source.tables.some((table) => table.id === scope.assetId),
-        );
+      : exposure
+        ? exposure.open
+        : !reachable
+          ? true
+          : reachable.some((source) =>
+              scope.kind === "source"
+                ? source.id === scope.sourceId
+                : source.tables.some((table) => table.id === scope.assetId),
+            );
   const governanceHref =
     scope?.kind === "asset"
       ? nsHref(`/assets/${scope.assetId}?tab=governance`)
       : scope?.kind === "source"
         ? nsHref(`/sources/${scope.sourceId}?tab=governance`)
         : null;
+  const targetForExposure = scope
+    ? scope.kind === "asset"
+      ? ({ type: "asset", id: scope.assetId } as const)
+      : ({ type: "source", id: scope.sourceId } as const)
+    : null;
 
   return (
     <>
@@ -116,14 +152,28 @@ export function ConnectToolButton({ scope }: { scope?: DataScope }) {
           </DialogHeader>
           <SqlEndpointNotice endpoint={endpoint} />
           {!reachableHere ? (
-            <p className="rounded-[4px] border border-dashed px-3 py-3 text-sm text-muted-foreground">
-              {t("sqlConnections.notOpenHere")}{" "}
-              {governanceHref && (
-                <Link href={governanceHref} className="font-medium underline underline-offset-4">
-                  {t("sqlConnections.openOnGovernance")}
-                </Link>
-              )}
-            </p>
+            targetForExposure && exposure && canChangeExposure ? (
+              <ExposureSwitch
+                target={targetForExposure}
+                exposure={exposure}
+                canChange={canChangeExposure}
+                compact
+                onChange={() => {
+                  void targetConnections.reload();
+                  setReachableVersion((v) => v + 1);
+                  onExposureChanged?.();
+                }}
+              />
+            ) : (
+              <p className="rounded-[4px] border border-dashed px-3 py-3 text-sm text-muted-foreground">
+                {t("sqlConnections.notOpenHere")}{" "}
+                {governanceHref && (
+                  <Link href={governanceHref} className="font-medium underline underline-offset-4">
+                    {t("sqlConnections.openOnGovernance")}
+                  </Link>
+                )}
+              </p>
+            )
           ) : usable.length > 0 && current ? (
             <div className="space-y-3">
               {usable.length > 1 && (

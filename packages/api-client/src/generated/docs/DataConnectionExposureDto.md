@@ -8,6 +8,8 @@ Name | Type
 ------------ | -------------
 `open` | boolean
 `inheritedFromSource` | boolean
+`overridden` | boolean
+`sourceOpen` | boolean
 `openedBy` | string
 `openedAt` | Date
 
@@ -20,6 +22,8 @@ import type { DataConnectionExposureDto } from '@workspace/api-client'
 const example = {
   "open": null,
   "inheritedFromSource": null,
+  "overridden": null,
+  "sourceOpen": null,
   "openedBy": null,
   "openedAt": null,
 } satisfies DataConnectionExposureDto

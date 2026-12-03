@@ -44,6 +44,13 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { RequestAccess } from "@/components/access-requests/request-access";
+import { ConnectToolButton } from "@/components/sql-connections/connect-tool-button";
+import { InlineSqlExposureButton } from "@/components/sql-connections/exposure-switch";
+import {
+  endpointState,
+  useDataConnections,
+  useSqlEndpoint,
+} from "@/lib/sql-connections";
 import { AssetMetadataCard } from "@/components/asset-metadata-card";
 import { ColumnLineagePanel } from "@/components/column-lineage-panel";
 import { FindingsTable } from "@/components/findings-table";
@@ -137,18 +144,21 @@ export function QueryAssetTab({
   onEditInQuery,
   onOpenSource,
   onRunFinished,
+  onReloadCatalog,
 }: {
   table: QueryCatalogTable;
   source: QueryCatalogSource;
   onEditInQuery: (sql: string) => void;
   onOpenSource: (source: QueryCatalogSource) => void;
   onRunFinished?: (run: QueryRun) => void;
+  onReloadCatalog?: () => void;
 }) {
   const { t } = useTranslation();
   const { nsHref } = useNamespace();
   const canViewActivity = useCan("activity.view");
   const canViewAccess = useCan("access.view");
   const canManageAccess = useCan("access.manage");
+  const canManageSql = useCan("data.connection.manage");
 
   const [subtab, setSubtab] = React.useState("data");
   const [showSql, setShowSql] = React.useState(false);
@@ -301,6 +311,18 @@ export function QueryAssetTab({
     [table.assetId, table.name, table.sourceId],
   );
   const access = useDataAccessGrants(scope);
+  const endpoint = useSqlEndpoint();
+  const gatewayAvailable = endpointState(endpoint) !== "off";
+  const canGovernExposure = Boolean(governance.data?.canGovern);
+  const connections = useDataConnections(
+    gatewayAvailable && (canGovernExposure || canManageSql)
+      ? { kind: "asset", id: table.assetId }
+      : null,
+  );
+  const exposure = connections.data?.exposure;
+  const canChangeExposure = Boolean(
+    connections.data?.canGovern || connections.data?.canManage,
+  );
 
   const masked =
     (table.hiddenColumns ?? 0) > 0 ||
@@ -325,8 +347,20 @@ export function QueryAssetTab({
     </DataNotice>
   ) : !table.canQuery ? (
     <div className="space-y-3">
-      <DataNotice title={t("dataQuery.assetLockedTitle")} locked>
-        {t("dataQuery.assetLocked")}
+      <DataNotice
+        title={t("dataQuery.assetLockedTitle")}
+        locked
+        actions={
+          canManageAccess ? (
+            <GiveDataAccessButton
+              scope={scope}
+              access={access}
+              onChanged={onReloadCatalog}
+            />
+          ) : undefined
+        }
+      >
+        {table.reason ?? t("dataQuery.assetLocked")}
       </DataNotice>
       <RequestAccess target={{ scopeType: "asset", scopeId: table.assetId }} />
     </div>
@@ -800,7 +834,11 @@ export function QueryAssetTab({
               <div className="space-y-3">
                 {canManageAccess && (
                   <div className="flex justify-end">
-                    <GiveDataAccessButton scope={scope} access={access} />
+                    <GiveDataAccessButton
+                      scope={scope}
+                      access={access}
+                      onChanged={onReloadCatalog}
+                    />
                   </div>
                 )}
                 <DataAccessSection scope={scope} access={access} />
@@ -842,13 +880,34 @@ export function QueryAssetTab({
         </button>
       }
       actions={
-        table.canQuery && masked ? (
-          <RequestAccess
-            target={{ scopeType: "asset", scopeId: table.assetId }}
-            unmasked
-            compact
-          />
-        ) : undefined
+        <div className="flex flex-wrap items-center gap-1.5">
+          {table.canQuery && masked && (
+            <RequestAccess
+              target={{ scopeType: "asset", scopeId: table.assetId }}
+              unmasked
+              compact
+            />
+          )}
+          {table.queryable &&
+            gatewayAvailable &&
+            canChangeExposure &&
+            exposure &&
+            !exposure.open && (
+              <InlineSqlExposureButton
+                target={{ type: "asset", id: table.assetId }}
+                exposure={exposure}
+                canChange={canChangeExposure}
+                onChange={() => void connections.reload()}
+              />
+            )}
+          {table.canQuery && (
+            <ConnectToolButton
+              scope={scope}
+              canGovernExposure={canGovernExposure}
+              onExposureChanged={() => void connections.reload()}
+            />
+          )}
+        </div>
       }
       tabs={tabs}
       activeTab={subtab}

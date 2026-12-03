@@ -2,14 +2,23 @@
 import { ConflictException } from '@nestjs/common';
 import { ConnectionExposureService } from './connection-exposure.service';
 
-type Exposure = { scopeType: 'ASSET' | 'SOURCE'; scopeId: string };
+type Exposure = {
+  scopeType: 'ASSET' | 'SOURCE';
+  scopeId: string;
+  open?: boolean;
+};
 
 /**
  * A workspace with table `orders` (source `shop`) and one shared dataset
  * `ds` (built-in source `shared`) reading it.
  */
-function setup(options: { exposures: Exposure[]; status?: string }) {
-  let exposures = [...options.exposures];
+function setup(options: {
+  exposures: Exposure[];
+  status?: string;
+  canGovern?: boolean;
+  canManage?: boolean;
+}) {
+  let exposures = options.exposures.map((e) => ({ open: true, ...e }));
   const dataset = {
     assetId: 'ds',
     domain: 'sales',
@@ -22,23 +31,54 @@ function setup(options: { exposures: Exposure[]; status?: string }) {
   };
   const assets = [
     { id: 'orders', sourceId: 'shop', name: 'orders' },
+    { id: 'customers', sourceId: 'shop', name: 'customers' },
     { id: 'ds', sourceId: 'shared', name: 'orders_by_region' },
   ];
+  const refuse = jest.fn(() => {
+    throw new Error('FORBIDDEN');
+  });
   const prisma = {
     dataConnectionExposure: {
       findMany: jest.fn(
-        async ({ where }: { where?: { OR?: Exposure[] } } = {}) =>
-          where?.OR
-            ? exposures.filter((e) =>
-                where.OR!.some(
-                  (o) => o.scopeType === e.scopeType && o.scopeId === e.scopeId,
-                ),
-              )
-            : exposures,
+        async ({
+          where,
+        }: { where?: { OR?: Exposure[]; open?: boolean } } = {}) =>
+          exposures.filter((e) => {
+            if (where?.open !== undefined && e.open !== where.open) {
+              return false;
+            }
+            if (where?.OR) {
+              return where.OR.some(
+                (o) => o.scopeType === e.scopeType && o.scopeId === e.scopeId,
+              );
+            }
+            return true;
+          }),
       ),
-      upsert: jest.fn(async ({ create }: { create: Exposure }) => {
-        exposures.push(create);
-      }),
+      upsert: jest.fn(
+        async ({
+          where,
+          create,
+          update,
+        }: {
+          where: {
+            scopeType_scopeId: { scopeType: 'ASSET' | 'SOURCE'; scopeId: string };
+          };
+          create: Exposure;
+          update: Partial<Exposure>;
+        }) => {
+          const existing = exposures.find(
+            (e) =>
+              e.scopeType === where.scopeType_scopeId.scopeType &&
+              e.scopeId === where.scopeType_scopeId.scopeId,
+          );
+          if (existing) {
+            Object.assign(existing, update);
+          } else {
+            exposures.push({ open: true, ...create });
+          }
+        },
+      ),
       deleteMany: jest.fn(async ({ where }: { where: Exposure }) => {
         exposures = exposures.filter(
           (e) =>
@@ -79,7 +119,7 @@ function setup(options: { exposures: Exposure[]; status?: string }) {
     { record: jest.fn() } as never,
     {
       mayGovernScope: async ({ scopeId }: { scopeId: string }) => ({
-        allowed: true,
+        allowed: options.canGovern ?? true,
         sourceId: assets.find((a) => a.id === scopeId)?.sourceId ?? scopeId,
         name: scopeId,
       }),
@@ -89,9 +129,9 @@ function setup(options: { exposures: Exposure[]; status?: string }) {
         tables: [{ assetId: 'orders', sqlName: 'shop.public.orders' }],
       }),
     } as never,
-    { canManage: async () => false, refuse: jest.fn() } as never,
+    { canManage: async () => options.canManage ?? false, refuse } as never,
   );
-  return { service, prisma };
+  return { service, prisma, refuse };
 }
 
 describe('ConnectionExposureService and shared datasets (DQ §5.12)', () => {
@@ -179,5 +219,91 @@ describe('ConnectionExposureService and shared datasets (DQ §5.12)', () => {
     await expect(
       open.service.setExposure('asset', 'ds', true),
     ).resolves.toMatchObject({ open: true });
+  });
+
+  it('allows an asset to override an open source closed, and preserves overrides when source toggles', async () => {
+    const { service } = setup({
+      exposures: [{ scopeType: 'SOURCE', scopeId: 'shop', open: true }],
+    });
+    // Inheriting open initially
+    await expect(
+      service.exposureOf('asset', 'customers', 'shop'),
+    ).resolves.toMatchObject({
+      open: true,
+      inheritedFromSource: true,
+      overridden: false,
+      sourceOpen: true,
+    });
+
+    // Override closed on the asset while the source remains open
+    await expect(
+      service.setExposure('asset', 'customers', false),
+    ).resolves.toMatchObject({
+      open: false,
+      inheritedFromSource: false,
+      overridden: true,
+      sourceOpen: true,
+    });
+
+    // Toggling source closed then open preserves the closed override on customers
+    await service.setExposure('source', 'shop', false);
+    await service.setExposure('source', 'shop', true);
+    await expect(
+      service.exposureOf('asset', 'customers', 'shop'),
+    ).resolves.toMatchObject({
+      open: false,
+      overridden: true,
+      sourceOpen: true,
+    });
+
+    // Resetting to inherit restores source default (open)
+    await expect(
+      service.setExposure('asset', 'customers', true, { inherit: true }),
+    ).resolves.toMatchObject({
+      open: true,
+      inheritedFromSource: true,
+      overridden: false,
+      sourceOpen: true,
+    });
+  });
+
+  it('refuses closing an inherited table when an active open dataset reads it', async () => {
+    const { service } = setup({
+      exposures: [
+        { scopeType: 'SOURCE', scopeId: 'shop', open: true },
+        { scopeType: 'ASSET', scopeId: 'ds', open: true },
+      ],
+      status: 'ACTIVE',
+    });
+    await expect(service.setExposure('asset', 'orders', false)).rejects.toThrow(
+      ConflictException,
+    );
+  });
+
+  it('preserves explicit open override on an asset when the source is closed', async () => {
+    const { service } = setup({
+      exposures: [{ scopeType: 'ASSET', scopeId: 'customers', open: true }],
+    });
+    await service.setExposure('source', 'shop', true);
+    await service.setExposure('source', 'shop', false);
+    await expect(
+      service.exposureOf('asset', 'customers', 'shop'),
+    ).resolves.toMatchObject({
+      open: true,
+      overridden: true,
+      sourceOpen: false,
+    });
+  });
+
+  it('still refuses callers who neither govern the scope nor manage SQL connections', async () => {
+    const { service, refuse } = setup({
+      exposures: [],
+      canGovern: false,
+      canManage: false,
+    });
+    await expect(
+      service.setExposure('source', 'shop', true),
+    ).rejects.toThrow('FORBIDDEN');
+    expect(refuse).toHaveBeenCalledWith('asset.govern');
   });
 });

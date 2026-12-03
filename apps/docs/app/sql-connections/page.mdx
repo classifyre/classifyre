@@ -10,7 +10,7 @@ import { Callout, Steps, Tabs } from "nextra/components"
 
 The [Query data](/data-query) page and the Data tabs run queries in the app. A **SQL connection** lets the tools you already use do the same: Power BI, Excel, Tableau, DBeaver, Metabase, `psql`, and anything with a PostgreSQL JDBC or ODBC driver. Classifyre answers as a PostgreSQL database: the workspace is the database, each source schema is a schema, each table you may query is a table.
 
-- **Nothing is reachable until it is opened.** A source or table is reachable through SQL connections only after its owner, a steward or an admin opens it on its **Governance** tab (opening a source opens all its tables). Opening gives nobody access: people still need the right to query it.
+- **Nothing is reachable until it is opened.** A source or table is reachable through SQL connections only after its owner, a steward or an admin opens it — either directly from its **Data** tab (via **Open to SQL connections** or inside **Connect a tool**), in the **Query data** workbench, or on its **Governance** tab. Opening a source applies to **all current and future tables** in that source unless a table has its own explicit per-table override. Opening gives nobody access: people still need the right to query it.
 - **It names what it is for.** Like *Give access*, a connection is for a whole source or for single tables — chosen from what is open and what you may query. Only admins and people who answer for data (owners, stewards, custodians) may make or give one for everything open.
 - **It is yours.** A connection belongs to one person and reads exactly what that person may query right now — their roles, their Data reader grants, the tables they own. It never gives access of its own: when a grant is removed, the connection stops reading that table at once.
 - **Masks apply.** Columns governance masks or hides for its person are masked or missing here too, and a masked column's description says so (see [Masked and hidden columns](/data-query#masked-and-hidden-columns)).
@@ -153,17 +153,30 @@ A query runs in the warm query worker and usually answers in about a second, lik
 
 ## Opening a source or table
 
-On a table's or source's **Governance** tab, the **Access** step starts with **Open to SQL connections**. Its owner, a steward or an admin switches it on; a table is open when it or its source is. **Settings → SQL connections** lists everything open, by whom and since when. Closing it again stops every connection from reaching it at once.
+A source or table can be opened to SQL connections in three places by its owner, a steward, someone with `asset.govern`, or an admin (`data.connection.manage`):
+
+- directly on its **Data** tab via the **Open to SQL connections** button (or inside the **Connect a tool** dialog when closed);
+- in the **Query data** workbench on the source or table subtab;
+- on its **Governance** tab, in **Access through SQL connections** (shown side by side with **Access requests**).
+
+### Inheritance and per-table overrides
+
+- **Source-level default:** Opening a source applies to **all existing and future tables** in that source that do not have their own override. Closing a source closes all inherited tables immediately while leaving any table that was explicitly opened on its own untouched.
+- **Per-table overrides:** On an individual table, you can close a table even when its source is open (creating a **Closed · Override** rule) or open a single table while its source is closed (**Open · Override**). Toggling the source later never overwrites existing per-table overrides. Click **Use source setting** on an overridden table at any time to return it to inheriting from its source.
+- **Shared dataset protection:** Closing a table (including an inherited one) or a source is still refused while a draft or active [shared dataset](/data-query#shared-datasets) that is open to SQL connections reads it.
+
+**Settings → SQL connections** lists everything currently open, by whom and since when. Closing a source or table stops every connection from reaching it at once.
 
 ## Governance and activity
 
-On a table's or source's **Governance** tab, **Access** lists the SQL connections that read it in the last 90 days, how often and when, whose they are, and those its scope names or that are closed on it. Its owner and stewards can:
+On a table's or source's **Governance** tab, **Access through SQL connections** sits beside **Access requests** and lists the SQL connections that read it in the last 90 days, how often and when, whose they are, and those its scope names or that are closed on it. Its owner and stewards can:
 
+- **open or close** it to SQL connections (and reset a per-table override back to its source setting);
 - **give a connection** for it to a person;
 - **close it here** for one connection — the rest of that connection keeps working, and its person is told;
 - open it again.
 
-The table's **Activity** shows each read with the connection's name (*via SQL connection Power BI*), and its **Usage** counts the people reading it, however they read. Creating, giving, revealing, revoking and closing connections, sign-ins (at most once an hour per connection) and refused sign-ins are on the workspace's activity too.
+The inline **Activity** table at the bottom of the **Governance** tab (and on the table's **Data** tab) shows every read with the connection's name (*via SQL connection Power BI*), along with exposure toggles, access grants, access requests and governance updates; **Usage** counts the people reading it, however they read. Creating, giving, revealing, revoking and closing connections, sign-ins (at most once an hour per connection) and refused sign-ins are on the workspace's activity too.
 
 ## Who may do what
 

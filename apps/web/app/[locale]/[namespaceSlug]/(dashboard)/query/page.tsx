@@ -26,7 +26,6 @@ import { useNsPath } from "@/lib/ns-path";
 import { useMe } from "@/hooks/use-me";
 import { useNamespace } from "@/components/namespace-provider";
 import {
-  pushRecent,
   queryTabsCookieName,
   readQueryTabs,
   writeQueryTabs,
@@ -121,6 +120,12 @@ function QueryPageContent() {
   const [activeTabId, setActiveTabId] = React.useState<string>(
     MAIN_QUERY_TAB_ID,
   );
+  const [sourceSubtabs, setSourceSubtabs] = React.useState<
+    Record<string, string>
+  >({});
+  const [workspaceSchemaMounted, setWorkspaceSchemaMounted] =
+    React.useState(false);
+  const lastTabRef = React.useRef<string>(MAIN_QUERY_TAB_ID);
   const workbench = React.useRef<QueryWorkbenchHandle>(null);
   const seeded = React.useRef(false);
   const { t } = useTranslation();
@@ -130,7 +135,6 @@ function QueryPageContent() {
   const editing = useSharedDataset(params.get("dataset"));
   const shareOptions = useSharedDatasetOptions();
   const [shareSql, setShareSql] = React.useState<string | null>(null);
-  const [recent, setRecent] = React.useState<string[]>([]);
   const me = useMe();
   const { slug } = useNamespace();
   const cookieName = me
@@ -140,11 +144,15 @@ function QueryPageContent() {
   // this person had open in this workspace.
   const restoredFor = React.useRef<string | null>(null);
 
-  React.useEffect(() => {
+  const refreshCatalog = React.useCallback(() => {
     fetchCatalog()
       .then(setCatalog)
       .catch(() => setFailed(true));
   }, []);
+
+  React.useEffect(() => {
+    refreshCatalog();
+  }, [refreshCatalog]);
 
   const reloadHistory = React.useCallback(() => {
     setHistoryLoading(true);
@@ -186,11 +194,7 @@ function QueryPageContent() {
       .map((tab): DynamicTab | null => {
         if (tab.kind === "schema") {
           if (tab.id === "workspace") {
-            return {
-              kind: "schema",
-              id: WORKSPACE_SCHEMA_TAB_ID,
-              title: t("dataQuery.schema.tabTitle"),
-            };
+            return null;
           }
           const source = catalog.sources.find((s) => s.id === tab.id);
           return source
@@ -216,11 +220,15 @@ function QueryPageContent() {
       })
       .filter((tab): tab is DynamicTab => tab !== null);
     setOpenTabs(tabs);
-    setRecent(saved.recent);
     // A link that carries SQL (or a dataset to edit) lands on the editor.
     const linkedSql = Boolean(params.get("sql") || params.get("dataset"));
-    if (!linkedSql && tabs.some((tab) => tab.id === saved.active)) {
-      setActiveTabId(saved.active);
+    if (!linkedSql) {
+      if (saved.active === WORKSPACE_SCHEMA_TAB_ID) {
+        setWorkspaceSchemaMounted(true);
+        setActiveTabId(WORKSPACE_SCHEMA_TAB_ID);
+      } else if (tabs.some((tab) => tab.id === saved.active)) {
+        setActiveTabId(saved.active);
+      }
     }
   }, [catalog, cookieName, params]);
 
@@ -235,20 +243,9 @@ function QueryPageContent() {
             : { kind: "asset", id: tab.table.assetId },
       ),
       active: activeTabId,
-      recent,
+      recent: [],
     });
-  }, [cookieName, openTabs, activeTabId, recent]);
-
-  const recentTables = React.useMemo(() => {
-    if (!catalog) return [];
-    return recent.flatMap((assetId) => {
-      for (const source of catalog.sources) {
-        const table = source.tables.find((t) => t.assetId === assetId);
-        if (table) return [{ table, source }];
-      }
-      return [];
-    });
-  }, [catalog, recent]);
+  }, [cookieName, openTabs, activeTabId]);
 
   const recordRun = React.useCallback((run: QueryRun) => {
     setHistory((current) => {
@@ -267,16 +264,25 @@ function QueryPageContent() {
     setActiveTabId(id);
   }, []);
 
+  const toggleWorkspaceSchema = React.useCallback(() => {
+    setActiveTabId((current) => {
+      if (current === WORKSPACE_SCHEMA_TAB_ID) {
+        return lastTabRef.current;
+      }
+      lastTabRef.current = current;
+      setWorkspaceSchemaMounted(true);
+      return WORKSPACE_SCHEMA_TAB_ID;
+    });
+  }, []);
+
   const openSchemaTab = React.useCallback(
-    (source?: QueryCatalogSource) => {
-      const id = source ? `schema:${source.id}` : WORKSPACE_SCHEMA_TAB_ID;
-      const title = source
-        ? `${source.name} · ${t("dataQuery.schema.shortTitle")}`
-        : t("dataQuery.schema.tabTitle");
+    (source: QueryCatalogSource) => {
+      const id = `schema:${source.id}`;
+      const title = `${source.name} · ${t("dataQuery.schema.shortTitle")}`;
       setOpenTabs((current) =>
         current.some((tab) => tab.id === id)
           ? current
-          : [...current, { kind: "schema", id, title, sourceId: source?.id }],
+          : [...current, { kind: "schema", id, title, sourceId: source.id }],
       );
       setActiveTabId(id);
     },
@@ -292,7 +298,6 @@ function QueryPageContent() {
           : [...current, { kind: "asset", id, table, source }],
       );
       setActiveTabId(id);
-      setRecent((current) => pushRecent(current, table.assetId));
     },
     [],
   );
@@ -412,6 +417,11 @@ function QueryPageContent() {
   const activeAssetId = activeTabId.startsWith("asset:")
     ? activeTabId.slice("asset:".length)
     : null;
+  const isWorkspaceSchemaActive = activeTabId === WORKSPACE_SCHEMA_TAB_ID;
+  const isVisualSchemaActive =
+    activeTabId.startsWith("schema:") ||
+    (activeSourceId !== null &&
+      sourceSubtabs[activeSourceId] === "visual-schema");
 
   const editable = editing.data?.canEdit ? editing.data : null;
   const canShare = Boolean(editable || shareOptions.data?.canShare);
@@ -435,10 +445,11 @@ function QueryPageContent() {
         </div>
         <Button
           type="button"
-          variant="outline"
+          variant={isWorkspaceSchemaActive ? "default" : "outline"}
           size="sm"
+          aria-pressed={isWorkspaceSchemaActive}
           className="h-8 gap-1.5 text-xs"
-          onClick={() => openSchemaTab()}
+          onClick={toggleWorkspaceSchema}
           disabled={!catalog}
           data-testid="open-visual-schema-btn"
         >
@@ -454,7 +465,14 @@ function QueryPageContent() {
         </p>
       )}
 
-      <div className="grid min-h-0 flex-1 gap-0 lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden">
+      <div
+        className={cn(
+          "grid min-h-0 flex-1 gap-0 lg:overflow-hidden",
+          isVisualSchemaActive
+            ? "lg:grid-cols-1"
+            : "lg:grid-cols-[minmax(0,1fr)_20rem]",
+        )}
+      >
         <section className="flex min-h-0 min-w-0 flex-col overflow-hidden">
           <div className="shrink-0 border-b bg-muted/35 px-2">
             <NamespaceTabs
@@ -527,6 +545,24 @@ function QueryPageContent() {
               />
             </div>
 
+            {workspaceSchemaMounted && (
+              <div
+                className={cn(
+                  "min-h-0 flex-1 overflow-hidden",
+                  !isWorkspaceSchemaActive && "hidden",
+                )}
+                aria-hidden={!isWorkspaceSchemaActive}
+              >
+                <QuerySchemaTab
+                  catalog={catalog}
+                  scopeKey="workspace"
+                  onOpenInSql={editInQuery}
+                  onOpenTable={openAssetTab}
+                  onRefreshCatalog={refreshCatalog}
+                />
+              </div>
+            )}
+
             {openTabs.map((tab) => {
               const isActive = activeTabId === tab.id;
               return (
@@ -547,6 +583,13 @@ function QueryPageContent() {
                       catalog={catalog}
                       onOpenTable={openAssetTab}
                       onEditInQuery={editInQuery}
+                      onReloadCatalog={refreshCatalog}
+                      onSubtabChange={(next) =>
+                        setSourceSubtabs((prev) => ({
+                          ...prev,
+                          [tab.source.id]: next,
+                        }))
+                      }
                     />
                   ) : tab.kind === "schema" ? (
                     <QuerySchemaTab
@@ -555,21 +598,28 @@ function QueryPageContent() {
                       autoPopulateSourceId={tab.sourceId}
                       onOpenInSql={editInQuery}
                       onOpenTable={openAssetTab}
-                      onRefreshCatalog={() => {
-                        fetchCatalog().then(setCatalog).catch(() => undefined);
-                      }}
+                      onRefreshCatalog={refreshCatalog}
                     />
                   ) : (
-                    <QueryAssetTab
-                      table={tab.table}
-                      source={
+                    (() => {
+                      const liveSource =
                         catalog?.sources.find((s) => s.id === tab.source.id) ??
-                        tab.source
-                      }
-                      onEditInQuery={editInQuery}
-                      onOpenSource={openSourceTab}
-                      onRunFinished={recordRun}
-                    />
+                        tab.source;
+                      const liveTable =
+                        liveSource.tables.find(
+                          (item) => item.assetId === tab.table.assetId,
+                        ) ?? tab.table;
+                      return (
+                        <QueryAssetTab
+                          table={liveTable}
+                          source={liveSource}
+                          onEditInQuery={editInQuery}
+                          onOpenSource={openSourceTab}
+                          onRunFinished={recordRun}
+                          onReloadCatalog={refreshCatalog}
+                        />
+                      );
+                    })()
                   )}
                 </div>
               );
@@ -578,8 +628,13 @@ function QueryPageContent() {
         </section>
 
         <aside
-          aria-label={t("dataQuery.explorer.tables")}
-          className="flex min-h-[24rem] w-full min-w-0 shrink-0 flex-col overflow-hidden border-t bg-background px-2 py-2 lg:h-full lg:min-h-0 lg:w-80 lg:border-l lg:border-t-0"
+          aria-label={t("dataRequest.rail.title")}
+          aria-hidden={isVisualSchemaActive}
+          data-testid="query-outer-sidebar"
+          className={cn(
+            "flex min-h-[24rem] w-full min-w-0 shrink-0 flex-col overflow-hidden border-t bg-muted/20 lg:h-full lg:min-h-0 lg:w-80 lg:border-l lg:border-t-0",
+            isVisualSchemaActive && "hidden",
+          )}
         >
           <QueryExplorer
             catalog={catalog}
@@ -593,7 +648,7 @@ function QueryPageContent() {
             onOpenSource={openSourceTab}
             onOpenSchema={openSchemaTab}
             onOpenTable={openAssetTab}
-            recent={recentTables}
+            onRefresh={refreshCatalog}
             onInsert={(text) => {
               setActiveTabId(MAIN_QUERY_TAB_ID);
               workbench.current?.insert(text);

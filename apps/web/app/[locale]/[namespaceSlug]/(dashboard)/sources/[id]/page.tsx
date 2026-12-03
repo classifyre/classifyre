@@ -151,8 +151,10 @@ export default function SourceViewPage() {
   const hasActions = canManage || canPurge || canUseAgent;
 
   const [source, setSource] = useState<SourceResponseDto | null>(null);
-  // What SQL can read: the Data tab shows only for a source with tables.
+  // SQL catalog for the Data tab (the Data tab is always visible so users see
+  // why querying is unavailable and can enable/scan/grant access inline).
   const [queryCatalog, setQueryCatalog] = useState<QueryCatalog | null>(null);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [assetCharts, setAssetCharts] =
     useState<SearchAssetsChartsResponseDto>(EMPTY_CHARTS);
   const [recentRunners, setRecentRunners] = useState<
@@ -219,18 +221,17 @@ export default function SourceViewPage() {
     [sourceId],
   );
 
-  useEffect(() => {
-    let active = true;
+  const reloadCatalog = useCallback(() => {
+    setCatalogLoading(true);
     fetchCatalog()
-      .then((catalog) => active && setQueryCatalog(catalog))
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
+      .then((catalog) => setQueryCatalog(catalog))
+      .catch(() => undefined)
+      .finally(() => setCatalogLoading(false));
   }, []);
-  const hasData = Boolean(
-    queryCatalog?.sources?.some((s) => s.id === sourceId && s.tables.length),
-  );
+
+  useEffect(() => {
+    reloadCatalog();
+  }, [reloadCatalog]);
 
   useEffect(() => {
     if (sourceId) {
@@ -649,9 +650,6 @@ export default function SourceViewPage() {
       />
 
       <Tabs
-        // Remounted once the Data tab is known, so ?tab=data opens it: the
-        // tabs read the address when they mount.
-        key={hasData ? "with-data" : "without-data"}
         value={tab}
         onValueChange={setTab}
         urlParam="tab"
@@ -677,15 +675,13 @@ export default function SourceViewPage() {
           <TabsTrigger value="connections" className="rounded-[3px]">
             {t("sources.detail.tabConnections")}
           </TabsTrigger>
-          {hasData && (
-            <TabsTrigger
-              value="data"
-              className="rounded-[3px]"
-              data-testid="source-data-tab-trigger"
-            >
-              {t("sources.detail.tabData")}
-            </TabsTrigger>
-          )}
+          <TabsTrigger
+            value="data"
+            className="rounded-[3px]"
+            data-testid="source-data-tab-trigger"
+          >
+            {t("sources.detail.tabData")}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
@@ -1087,15 +1083,22 @@ export default function SourceViewPage() {
           />
         </TabsContent>
 
-        {hasData && queryCatalog && (
-          <TabsContent value="data" className="space-y-4">
-            <SourceDataTab
-              catalog={queryCatalog}
-              sourceId={sourceId}
-              sourceName={source.name}
-            />
-          </TabsContent>
-        )}
+        <TabsContent value="data" className="space-y-4">
+          <SourceDataTab
+            catalog={queryCatalog}
+            catalogLoading={catalogLoading}
+            sourceId={sourceId}
+            sourceName={source.name}
+            sourceType={source.type}
+            hasScanned={recentRunners.length > 0}
+            canRunScan={canRun}
+            isScanning={isStartingScan || isRunning}
+            onRunScan={() => void handleStartScan()}
+            canGovernExposure={Boolean(sourceGovernance.data?.canGovern)}
+            onReloadCatalog={reloadCatalog}
+            onOpenGovernance={() => setTab("governance")}
+          />
+        </TabsContent>
       </Tabs>
 
       <BulkUpdateDialog

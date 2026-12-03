@@ -153,6 +153,17 @@ export class DataConnectionExposureDto {
   @ApiProperty({ description: 'Open because its source is.' })
   inheritedFromSource: boolean;
 
+  @ApiProperty({
+    description:
+      'For a table: has its own explicit open or closed rule overriding its source.',
+  })
+  overridden: boolean;
+
+  @ApiProperty({
+    description: 'Whether the parent source is open to SQL connections.',
+  })
+  sourceOpen: boolean;
+
   @ApiProperty({ type: String, nullable: true })
   openedBy: string | null;
 
@@ -202,6 +213,14 @@ export class SetDataConnectionExposureDto {
   @ApiProperty()
   @IsBoolean()
   open: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'For a table: clear its override so it inherits its source’s setting.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  inherit?: boolean;
 }
 
 export class DataConnectionListDto {

@@ -6,17 +6,17 @@ import { toast } from "sonner";
 import {
   Archive,
   BadgeCheck,
-  BookCheck,
   BookOpen,
   CheckCircle2,
   Circle,
-  Crown,
   FileText,
   Gauge,
   Pencil,
   PencilLine,
   Tags,
   TriangleAlert,
+  User,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { api } from "@workspace/api-client";
@@ -291,8 +291,8 @@ const STATUS_ICON: Record<GovernanceStatus, LucideIcon> = {
 
 /** What each checklist item looks like; unknown keys get a plain circle. */
 const CHECK_ICON: Record<string, LucideIcon> = {
-  owner: Crown,
-  steward: BookCheck,
+  owner: User,
+  steward: Users,
   description: FileText,
   meaning: BookOpen,
   classification: Tags,
@@ -354,30 +354,30 @@ export function CertificationCard({
                   type="button"
                   disabled={!jumpable}
                   onClick={() => onJump?.(item.key)}
-                  className={`relative flex h-full w-full flex-col items-start gap-2 rounded-[4px] border p-3 text-left transition-colors enabled:hover:border-border ${
+                  className={`relative flex h-full w-full flex-col items-start gap-2 rounded-[4px] border p-3 text-left transition-colors enabled:hover:border-foreground/40 ${
                     item.done
-                      ? "border-accent-ink/40 bg-accent/15"
+                      ? "border-border bg-card"
                       : "border-dashed border-border/60 bg-background"
                   }`}
                 >
                   <span
-                    className={`inline-flex h-8 w-8 items-center justify-center rounded-[4px] border ${
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-[4px] border ${
                       item.done
-                        ? "border-border bg-accent text-accent-foreground"
-                        : "border-border/40 bg-muted text-muted-foreground"
+                        ? "border-border bg-muted text-foreground"
+                        : "border-border/40 bg-background text-muted-foreground"
                     }`}
                     aria-hidden
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className="h-3.5 w-3.5" />
                   </span>
                   <span
-                    className={`text-xs font-medium leading-snug ${item.done ? "" : "text-muted-foreground"}`}
+                    className={`text-xs font-medium leading-snug ${item.done ? "text-foreground" : "text-muted-foreground"}`}
                   >
                     {t(`governance.checklist.${item.key}` as TranslationKey)}
                   </span>
                   <span className="absolute right-2 top-2" aria-hidden>
                     {item.done ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-accent-ink" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-foreground" />
                     ) : (
                       <Circle className="h-3.5 w-3.5 text-muted-foreground/60" />
                     )}
@@ -402,14 +402,14 @@ export function CertificationCard({
                   data-current={current}
                   className={`relative flex items-start gap-2 rounded-[4px] border p-3 ${
                     current
-                      ? "border-border bg-accent/20 shadow-[3px_3px_0_0_var(--border)]"
-                      : "border-border/40 bg-muted/30 text-muted-foreground"
+                      ? "border-2 border-foreground bg-card"
+                      : "border-border/60 bg-muted/20 text-muted-foreground"
                   }`}
                 >
                   <span
                     className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border ${
                       current
-                        ? "border-border bg-accent text-accent-foreground"
+                        ? "border-border bg-muted text-foreground"
                         : "border-border/40 bg-background"
                     }`}
                     aria-hidden

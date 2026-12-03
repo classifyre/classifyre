@@ -186,9 +186,11 @@ function DataAccessOverview({
 export function GiveDataAccessButton({
   scope,
   access,
+  onChanged,
 }: {
   scope: DataScope;
   access: DataAccessGrants;
+  onChanged?: () => void;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
@@ -217,7 +219,10 @@ export function GiveDataAccessButton({
           roleChoices: [DATA_READER, DATA_READER_UNMASKED],
           target,
         }}
-        onAdded={access.reload}
+        onAdded={async () => {
+          await access.reload();
+          onChanged?.();
+        }}
       />
     </>
   );

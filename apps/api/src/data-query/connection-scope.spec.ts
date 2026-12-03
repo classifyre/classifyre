@@ -32,4 +32,16 @@ describe('connectionAllows', () => {
       false,
     );
   });
+
+  it('honours explicit per-table closed overrides even when the source is open', () => {
+    const scope: ConnectionScope = {
+      ...base,
+      openSourceIds: ['s1'],
+      closedAssetIds: ['a1'],
+    };
+    expect(connectionAllows(scope, table)).toBe(false);
+    expect(connectionAllows(scope, { assetId: 'a2', sourceId: 's1' })).toBe(
+      true,
+    );
+  });
 });

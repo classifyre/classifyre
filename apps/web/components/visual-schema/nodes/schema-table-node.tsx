@@ -3,9 +3,7 @@
 import * as React from "react";
 import {
   Handle,
-  NodeResizeControl,
   Position,
-  ResizeControlVariant,
   useStore as useFlowStore,
   type NodeProps,
 } from "@xyflow/react";
@@ -87,7 +85,6 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
     onSetTablesAllColumns,
     onAddFilter,
     onRemoveFilter,
-    onResizeTable,
     onSetColor,
     onFindLinks,
     onRemoveLinks,
@@ -141,7 +138,6 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
 
   const allSelected =
     columns.length > 0 && columns.every((c) => keepSet.has(c.name));
-  const bodyHeight = table.height ?? 260;
 
   const cardBody = compact ? (
     <div
@@ -207,14 +203,14 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
   ) : (
     <div
       className={cn(
-        "relative rounded-xs border border-border bg-card text-card-foreground",
+        "relative overflow-visible rounded-xs border border-border bg-card text-card-foreground",
         selected && "outline-2 outline-[var(--cb-select)] outline-offset-1",
         hasError && "border-destructive",
         isMissing && "opacity-65 grayscale",
         isHiddenRevealed && "border-dashed opacity-50",
       )}
       style={{
-        width: SCHEMA_TABLE_WIDTH,
+        minWidth: SCHEMA_TABLE_WIDTH,
         borderTopWidth: 3,
         borderTopColor: accentColor,
       }}
@@ -404,10 +400,7 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
           ))}
         </>
       ) : (
-        <div
-          className="nodrag nowheel divide-y divide-border/30 overflow-y-auto"
-          style={{ maxHeight: bodyHeight }}
-        >
+        <div className="nodrag divide-y divide-border/30 overflow-visible">
           {columns.length === 0 ? (
             <div className="px-2.5 py-3 text-center text-[11px] text-muted-foreground">
               {isMissing
@@ -454,7 +447,6 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
                       checked={checked}
                       disabled={!canEdit}
                       onCheckedChange={() => onToggleColumn(table.id, col.name)}
-                      className="h-3.5 w-3.5"
                       aria-label={`${table.alias}.${col.name}`}
                       data-testid={`col-check-${table.alias}-${col.name}`}
                     />
@@ -474,7 +466,7 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
 
                   <span
                     className={cn(
-                      "min-w-0 flex-1 truncate font-mono text-[11px]",
+                      "min-w-0 flex-1 whitespace-nowrap font-mono text-[11px]",
                       showColumnSelection && !checked && "text-muted-foreground",
                     )}
                     title={col.name}
@@ -546,22 +538,6 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
             {t("visualSchema.node.hiddenColumns", { count: hiddenColumns })}
           </span>
         </div>
-      )}
-
-      {/* Bottom height-only resizer */}
-      {canEdit && !table.collapsed && (
-        <NodeResizeControl
-          position="bottom"
-          variant={ResizeControlVariant.Line}
-          minWidth={SCHEMA_TABLE_WIDTH}
-          maxWidth={SCHEMA_TABLE_WIDTH}
-          minHeight={140}
-          maxHeight={800}
-          onResizeEnd={(_event, params) => {
-            const nextHeight = Math.max(120, Math.min(800, Math.round(params.height - 64)));
-            onResizeTable(table.id, nextHeight);
-          }}
-        />
       )}
     </div>
   );

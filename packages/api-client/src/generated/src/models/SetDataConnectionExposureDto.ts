@@ -25,6 +25,12 @@ export interface SetDataConnectionExposureDto {
      * @memberof SetDataConnectionExposureDto
      */
     open: boolean;
+    /**
+     * For a table: clear its override so it inherits its source’s setting.
+     * @type {boolean}
+     * @memberof SetDataConnectionExposureDto
+     */
+    inherit?: boolean;
 }
 
 /**
@@ -46,6 +52,7 @@ export function SetDataConnectionExposureDtoFromJSONTyped(json: any, ignoreDiscr
     return {
         
         'open': json['open'],
+        'inherit': json['inherit'] == null ? undefined : json['inherit'],
     };
 }
 
@@ -61,6 +68,7 @@ export function SetDataConnectionExposureDtoToJSONTyped(value?: SetDataConnectio
     return {
         
         'open': value['open'],
+        'inherit': value['inherit'],
     };
 }
 

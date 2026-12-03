@@ -19,7 +19,6 @@ import {
   type SourceGovernanceDto,
 } from "@/lib/governance";
 import { GovernanceBadge } from "./governance-badge";
-import { RoleIcon } from "./role-style";
 
 function RoleLines({ roles }: { roles: GovernanceRoleDto[] }) {
   const { t } = useTranslation();
@@ -29,8 +28,7 @@ function RoleLines({ roles }: { roles: GovernanceRoleDto[] }) {
         const held = rolesOf(roles, kind);
         return (
           <div key={kind} className="contents">
-            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <RoleIcon role={kind} size="sm" />
+            <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
               {t(`governance.role.${kind}`)}
             </dt>
             <dd className="flex flex-wrap items-center gap-x-3 gap-y-1">

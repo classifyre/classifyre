@@ -1,7 +1,7 @@
 "use client";
 
 import { useNsPath } from "@/lib/ns-path";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRouteId } from "@/lib/use-route-id";
 import Link from "next/link";
@@ -114,18 +114,22 @@ export default function AssetDetailPage() {
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // What SQL can read: the Data tab shows only for an asset that is a table.
+  // SQL catalog for the Data tab (always rendered so users see why an asset
+  // cannot be queried and can grant/request access or open SQL connections).
   const [queryCatalog, setQueryCatalog] = useState<QueryCatalog | null>(null);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+
+  const reloadCatalog = useCallback(() => {
+    setCatalogLoading(true);
+    fetchCatalog()
+      .then((catalog) => setQueryCatalog(catalog))
+      .catch(() => undefined)
+      .finally(() => setCatalogLoading(false));
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    fetchCatalog()
-      .then((catalog) => active && setQueryCatalog(catalog))
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
+    reloadCatalog();
+  }, [reloadCatalog]);
   const queryTable = assetId ? catalogTableFor(queryCatalog, assetId) : null;
   // Owners, description, lifecycle (docs/prd/GOV-governed-data-assets.md).
   const governance = useAssetGovernance(assetId);
@@ -338,9 +342,7 @@ export default function AssetDetailPage() {
 
       {lockedFilters && (
         <Tabs
-          // Remounted once the Data tab is known, so ?tab=data opens it: the
-          // tabs read the address when they mount.
-          key={`${queryTable ? "with-data" : "without-data"}-${isDataset ? "dataset" : "asset"}`}
+          key={isDataset ? "dataset" : "asset"}
           value={tab}
           onValueChange={setTab}
           urlParam="tab"
@@ -369,11 +371,9 @@ export default function AssetDetailPage() {
             >
               {t("explore.assetTab")}
             </TabsTrigger>
-            {queryTable && (
-              <TabsTrigger value="data" data-testid="asset-data-tab-trigger">
-                {t("dataQuery.assetTab")}
-              </TabsTrigger>
-            )}
+            <TabsTrigger value="data" data-testid="asset-data-tab-trigger">
+              {t("dataQuery.assetTab")}
+            </TabsTrigger>
             {isDataset && canViewActivity && (
               <TabsTrigger value="activity" data-testid="dataset-activity-tab">
                 {t("sharedDatasets.activityTab")}
@@ -557,11 +557,20 @@ export default function AssetDetailPage() {
               columns={columnNames(assetDetails.metadata)}
             />
           </TabsContent>
-          {queryTable && queryCatalog && (
-            <TabsContent value="data" className="space-y-4">
-              <AssetDataTab catalog={queryCatalog} table={queryTable} />
-            </TabsContent>
-          )}
+          <TabsContent value="data" className="space-y-4">
+            <AssetDataTab
+              catalog={queryCatalog}
+              catalogLoading={catalogLoading}
+              table={queryTable}
+              assetId={assetDetails.id}
+              assetName={assetLabel}
+              sourceId={sourceId}
+              sourceType={assetDetails.sourceType}
+              canGovernExposure={Boolean(governance.data?.canGovern)}
+              onReloadCatalog={reloadCatalog}
+              onOpenGovernance={() => setTab("governance")}
+            />
+          </TabsContent>
         </Tabs>
       )}
     </div>

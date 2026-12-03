@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `open` | boolean
+`inherit` | boolean
 
 ## Example
 
@@ -16,6 +17,7 @@ import type { SetDataConnectionExposureDto } from '@workspace/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "open": null,
+  "inherit": null,
 } satisfies SetDataConnectionExposureDto
 
 console.log(example)

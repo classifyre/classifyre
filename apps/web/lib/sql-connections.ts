@@ -134,7 +134,7 @@ export const unblockConnection = (id: string, blockId: string) =>
   api.sqlConnections.dataConnectionControllerUnblock({ id, blockId });
 
 /** What the caller may put in a connection: readable by them and open to SQL connections. */
-export function useReachable(enabled = true) {
+export function useReachable(enabled = true, version = 0) {
   const [sources, setSources] = useState<DataConnectionReachableSourceDto[] | null>(null);
   useEffect(() => {
     if (!enabled) return;
@@ -146,7 +146,7 @@ export function useReachable(enabled = true) {
     return () => {
       alive = false;
     };
-  }, [enabled]);
+  }, [enabled, version]);
   return sources;
 }
 
@@ -168,11 +168,15 @@ export function useExposures() {
 export const setExposure = (
   target: { type: "asset" | "source"; id: string },
   open: boolean,
+  options?: { inherit?: boolean },
 ) =>
   target.type === "asset"
     ? api.sqlConnections.dataConnectionControllerExposeAsset({
         id: target.id,
-        setDataConnectionExposureDto: { open },
+        setDataConnectionExposureDto: {
+          open,
+          ...(options?.inherit ? { inherit: true } : {}),
+        },
       })
     : api.sqlConnections.dataConnectionControllerExposeSource({
         id: target.id,

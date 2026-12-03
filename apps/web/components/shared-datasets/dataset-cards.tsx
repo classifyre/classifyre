@@ -6,7 +6,6 @@ import {
   Ban,
   ChevronDown,
   ChevronRight,
-  Crown,
   GitBranch,
   History,
   Loader2,
@@ -127,8 +126,7 @@ export function DatasetOverviewCard({
             <dt className="text-xs text-muted-foreground">
               {t("sharedDatasets.overview.owner")}
             </dt>
-            <dd className="flex items-center gap-1 font-medium">
-              <Crown className="h-3.5 w-3.5 text-muted-foreground" />
+            <dd className="font-medium">
               {dataset.owner?.name ?? t("sharedDatasets.overview.noOwner")}
             </dd>
           </div>

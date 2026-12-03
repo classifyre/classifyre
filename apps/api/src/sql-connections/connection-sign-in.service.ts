@@ -64,7 +64,7 @@ export class ConnectionSignInService {
   /** The connection's scope, with its blocks and what is open now. */
   async scopeFor(row: ConnectionRow): Promise<ConnectionScope> {
     const exposures = await this.prisma.dataConnectionExposure.findMany({
-      select: { scopeType: true, scopeId: true },
+      select: { scopeType: true, scopeId: true, open: true },
     });
     return connectionScopeOf(row, exposures);
   }
