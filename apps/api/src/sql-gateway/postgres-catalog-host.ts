@@ -210,6 +210,19 @@ export class PostgresCatalogHost {
     return this.catalogs.size;
   }
 
+  /**
+   * The workspace whose catalog database `name` is, when this gateway holds it.
+   *
+   * A session's `current_database()` is its opaque `c_<hash>`, and some tools
+   * (pgAdmin's object tree, for one) open a new connection to each database by
+   * that name. Sign-in reads the name back as its workspace, so the client
+   * reaches the same workspace it signed in to — and still has to sign in.
+   */
+  workspaceOfDatabase(name: string): string | null {
+    if (!DB_NAME_RE.test(name)) return null;
+    return this.catalogs.get(name.slice(2))?.workspaceId ?? null;
+  }
+
   /** Metadata about a tracked catalog hash (for tests and diagnostics). */
   catalogInfo(hash: string): {
     dbName: string;

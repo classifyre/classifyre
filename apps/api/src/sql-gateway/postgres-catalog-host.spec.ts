@@ -167,6 +167,26 @@ describe('PostgresCatalogHost unit lifecycle', () => {
     await host.close();
   });
 
+  it('names the workspace of a catalog database it tracks, so a client can reconnect to it by name', async () => {
+    stubConnect();
+    const metrics = new SqlGatewayMetrics();
+    const host = new PostgresCatalogHost(metrics, { sweepIntervalMs: 0 });
+    const schema = ddl('CREATE TABLE "shop.public".orders (id int);');
+    const session = await host.open({
+      workspaceId: 'ws-1',
+      connectionId: 'c1',
+      ddl: schema,
+    });
+
+    expect(host.workspaceOfDatabase(session.database)).toBe('ws-1');
+    expect(host.workspaceOfDatabase(`c_${'f'.repeat(24)}`)).toBeNull();
+    expect(host.workspaceOfDatabase('default')).toBeNull();
+    expect(host.workspaceOfDatabase('postgres')).toBeNull();
+
+    await session.close();
+    await host.close();
+  });
+
   it('prevents concurrent distinct-hash sign-ins from overshooting maxCatalogDbs', async () => {
     stubConnect();
     const host = new PostgresCatalogHost(new SqlGatewayMetrics(), {

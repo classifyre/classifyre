@@ -641,7 +641,11 @@ export class SqlGatewayService implements OnModuleInit, OnApplicationShutdown {
     const database = params.database ?? username;
     if (!username)
       throw new Refusal('28000', 'Give a user name: the SQL connection’s.');
-    const ns = await this.registry.resolve(database).catch(() => null);
+    // A catalog database's own name (`c_<hash>`, what `current_database()`
+    // says) stands for its workspace: tools reconnect to it by that name.
+    const ns = await this.registry
+      .resolve(this.host.workspaceOfDatabase(database) ?? database)
+      .catch(() => null);
     // User names are looked up without case: so is the lockout, or `Ana`,
     // `ANA`, … would each get their own ten tries. The name is locked per
     // client address, so nobody can lock a BI tool out by failing on
