@@ -5,6 +5,12 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.18] - 2026-12-04
+
+### Fixed
+
+- pgAdmin can browse a workspace over a SQL connection: opening the database in its object tree, or a Query Tool on it, no longer fails with "password authentication failed".
+
 ## [0.9.17] - 2026-12-03
 
 ### Added
