@@ -87,7 +87,31 @@ export class ConnectionExposureService {
         ? Boolean(own && own.open !== false)
         : Boolean(viaSource && viaSource.open !== false);
     if (type === 'source') {
+      const overrideRows = await this.prisma.dataConnectionExposure.findMany({
+        where: { scopeType: 'ASSET' },
+      });
+      const assets = overrideRows.length
+        ? await this.prisma.asset.findMany({
+            where: {
+              id: { in: overrideRows.map((r) => r.scopeId) },
+              sourceId: id,
+            },
+            select: { id: true, name: true },
+            orderBy: { name: 'asc' },
+          })
+        : [];
+      const ruleOf = new Map(
+        overrideRows.map((r) => [r.scopeId, r.open !== false]),
+      );
+      const overrides = assets
+        .filter((a) => ruleOf.get(a.id) !== sourceOpen)
+        .map((a) => ({
+          id: a.id,
+          name: a.name,
+          open: ruleOf.get(a.id) === true,
+        }));
       return {
+        overrides,
         open: sourceOpen,
         inheritedFromSource: false,
         overridden: false,

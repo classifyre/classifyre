@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Loader2, Lock, Plug, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, Button } from "@workspace/ui/components";
 import { useTranslation } from "@/hooks/use-translation";
 import { ActorChip } from "@/components/actor-chip";
+import { useNsPath } from "@/lib/ns-path";
 import { formatDate } from "@/lib/date";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { setExposure, type DataConnectionExposureDto } from "@/lib/sql-connections";
@@ -31,6 +33,13 @@ export function ExposureSwitch({
 }) {
   const { t } = useTranslation();
   const [saving, setSaving] = useState(false);
+  const nsPath = useNsPath();
+  // An override only matters when it differs from the source's rule.
+  const differs =
+    target.type === "asset" &&
+    exposure.overridden &&
+    exposure.open !== exposure.sourceOpen;
+  const overrides = target.type === "source" ? (exposure.overrides ?? []) : [];
 
   const run = async (open: boolean, options?: { inherit?: boolean }) => {
     setSaving(true);
@@ -63,11 +72,11 @@ export function ExposureSwitch({
       if (exposure.inheritedFromSource) {
         return t("sqlConnections.openViaSource");
       }
-      return exposure.overridden
+      return differs
         ? t("sqlConnections.openOverrideHint")
         : t("sqlConnections.openHint");
     }
-    return exposure.overridden
+    return differs
       ? t("sqlConnections.closedOverrideHint")
       : t("sqlConnections.closedHint");
   })();
@@ -77,12 +86,12 @@ export function ExposureSwitch({
       if (target.type === "asset" && exposure.inheritedFromSource) {
         return t("sqlConnections.stateOpenInherited");
       }
-      if (target.type === "asset" && exposure.overridden) {
+      if (differs) {
         return t("sqlConnections.stateOpenOverride");
       }
       return t("sqlConnections.stateOpen");
     }
-    if (target.type === "asset" && exposure.overridden) {
+    if (differs) {
       return t("sqlConnections.stateClosedOverride");
     }
     return t("sqlConnections.stateClosed");
@@ -161,6 +170,44 @@ export function ExposureSwitch({
           </div>
         )}
       </div>
+      {overrides.length > 0 && (
+        <div
+          className="space-y-1.5 border-t-2 border-border pt-3"
+          data-testid="sql-exposure-overrides"
+        >
+          <p className="text-xs font-semibold text-foreground">
+            {t("sqlConnections.overridesTitle", { count: overrides.length })}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {exposure.open
+              ? t("sqlConnections.overridesLeadOpen")
+              : t("sqlConnections.overridesLeadClosed")}
+          </p>
+          <ul className="flex flex-col gap-1">
+            {overrides.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-center justify-between gap-2"
+              >
+                <Link
+                  href={nsPath(`/assets/${item.id}`)}
+                  className="min-w-0 truncate text-sm font-medium underline-offset-2 hover:underline"
+                >
+                  {item.name}
+                </Link>
+                <Badge
+                  variant={item.open ? "default" : "outline"}
+                  className="rounded-[4px] font-mono text-[10px] uppercase tracking-[0.08em]"
+                >
+                  {item.open
+                    ? t("sqlConnections.stateOpenOverride")
+                    : t("sqlConnections.stateClosedOverride")}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

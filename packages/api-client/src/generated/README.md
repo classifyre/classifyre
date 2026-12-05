@@ -814,6 +814,7 @@ All URIs are relative to *http://localhost*
 - [DataConnectionEndpointDto](docs/DataConnectionEndpointDto.md)
 - [DataConnectionExposureDto](docs/DataConnectionExposureDto.md)
 - [DataConnectionExposureItemDto](docs/DataConnectionExposureItemDto.md)
+- [DataConnectionExposureOverrideDto](docs/DataConnectionExposureOverrideDto.md)
 - [DataConnectionListDto](docs/DataConnectionListDto.md)
 - [DataConnectionReachableSourceDto](docs/DataConnectionReachableSourceDto.md)
 - [DataConnectionReachableTableDto](docs/DataConnectionReachableTableDto.md)

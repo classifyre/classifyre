@@ -42033,6 +42033,26 @@
           "canRevoke"
         ]
       },
+      "DataConnectionExposureOverrideDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean",
+            "description": "The table’s own rule: open or closed."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "open"
+        ]
+      },
       "DataConnectionExposureDto": {
         "type": "object",
         "properties": {
@@ -42060,6 +42080,13 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "overrides": {
+            "description": "For a source: its tables whose own rule differs from the source rule.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataConnectionExposureOverrideDto"
+            }
           }
         },
         "required": [

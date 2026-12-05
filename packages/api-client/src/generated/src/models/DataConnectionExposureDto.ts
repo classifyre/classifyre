@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { DataConnectionExposureOverrideDto } from './DataConnectionExposureOverrideDto';
+import {
+    DataConnectionExposureOverrideDtoFromJSON,
+    DataConnectionExposureOverrideDtoFromJSONTyped,
+    DataConnectionExposureOverrideDtoToJSON,
+    DataConnectionExposureOverrideDtoToJSONTyped,
+} from './DataConnectionExposureOverrideDto';
+
 /**
  * 
  * @export
@@ -55,6 +63,12 @@ export interface DataConnectionExposureDto {
      * @memberof DataConnectionExposureDto
      */
     openedAt: Date | null;
+    /**
+     * For a source: its tables whose own rule differs from the source rule.
+     * @type {Array<DataConnectionExposureOverrideDto>}
+     * @memberof DataConnectionExposureDto
+     */
+    overrides?: Array<DataConnectionExposureOverrideDto>;
 }
 
 /**
@@ -86,6 +100,7 @@ export function DataConnectionExposureDtoFromJSONTyped(json: any, ignoreDiscrimi
         'sourceOpen': json['sourceOpen'],
         'openedBy': json['openedBy'],
         'openedAt': (json['openedAt'] == null ? null : new Date(json['openedAt'])),
+        'overrides': json['overrides'] == null ? undefined : ((json['overrides'] as Array<any>).map(DataConnectionExposureOverrideDtoFromJSON)),
     };
 }
 
@@ -106,6 +121,7 @@ export function DataConnectionExposureDtoToJSONTyped(value?: DataConnectionExpos
         'sourceOpen': value['sourceOpen'],
         'openedBy': value['openedBy'],
         'openedAt': value['openedAt'] == null ? value['openedAt'] : value['openedAt'].toISOString(),
+        'overrides': value['overrides'] == null ? undefined : ((value['overrides'] as Array<any>).map(DataConnectionExposureOverrideDtoToJSON)),
     };
 }
 

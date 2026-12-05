@@ -225,6 +225,7 @@ export * from './DataConnectionDto';
 export * from './DataConnectionEndpointDto';
 export * from './DataConnectionExposureDto';
 export * from './DataConnectionExposureItemDto';
+export * from './DataConnectionExposureOverrideDto';
 export * from './DataConnectionListDto';
 export * from './DataConnectionReachableSourceDto';
 export * from './DataConnectionReachableTableDto';

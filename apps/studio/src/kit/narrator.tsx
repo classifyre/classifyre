@@ -72,7 +72,14 @@ export function Captions({ scene }: { scene: SceneCue }) {
 }
 
 /** What plays under the voice, and well under it, for the whole video. */
-export function Bed({ src, volume = 0.8 }: { src: string; volume?: number }) {
+export function Bed({
+  src,
+  volume = 0.8,
+}: {
+  src: string;
+  /** A level, or one per frame of the bed (to lift it where nobody speaks). */
+  volume?: number | ((frame: number) => number);
+}) {
   return <Html5Audio src={src} volume={volume} />;
 }
 

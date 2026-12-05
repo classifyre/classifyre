@@ -12,6 +12,7 @@ Name | Type
 `sourceOpen` | boolean
 `openedBy` | string
 `openedAt` | Date
+`overrides` | [Array&lt;DataConnectionExposureOverrideDto&gt;](DataConnectionExposureOverrideDto.md)
 
 ## Example
 
@@ -26,6 +27,7 @@ const example = {
   "sourceOpen": null,
   "openedBy": null,
   "openedAt": null,
+  "overrides": null,
 } satisfies DataConnectionExposureDto
 
 console.log(example)

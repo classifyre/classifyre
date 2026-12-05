@@ -146,6 +146,17 @@ export class DataConnectionDto {
   reads?: DataConnectionReadsDto;
 }
 
+export class DataConnectionExposureOverrideDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ description: 'The table’s own rule: open or closed.' })
+  open: boolean;
+}
+
 export class DataConnectionExposureDto {
   @ApiProperty({ description: 'Reachable through SQL connections (opt-in).' })
   open: boolean;
@@ -169,6 +180,13 @@ export class DataConnectionExposureDto {
 
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   openedAt: Date | null;
+
+  @ApiPropertyOptional({
+    type: [DataConnectionExposureOverrideDto],
+    description:
+      'For a source: its tables whose own rule differs from the source rule.',
+  })
+  overrides?: DataConnectionExposureOverrideDto[];
 }
 
 export class DataConnectionExposureItemDto extends DataConnectionScopeItemDto {

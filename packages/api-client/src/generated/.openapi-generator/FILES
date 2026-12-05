@@ -240,6 +240,7 @@ docs/DataConnectionDto.md
 docs/DataConnectionEndpointDto.md
 docs/DataConnectionExposureDto.md
 docs/DataConnectionExposureItemDto.md
+docs/DataConnectionExposureOverrideDto.md
 docs/DataConnectionListDto.md
 docs/DataConnectionReachableSourceDto.md
 docs/DataConnectionReachableTableDto.md
@@ -1025,6 +1026,7 @@ src/models/DataConnectionDto.ts
 src/models/DataConnectionEndpointDto.ts
 src/models/DataConnectionExposureDto.ts
 src/models/DataConnectionExposureItemDto.ts
+src/models/DataConnectionExposureOverrideDto.ts
 src/models/DataConnectionListDto.ts
 src/models/DataConnectionReachableSourceDto.ts
 src/models/DataConnectionReachableTableDto.ts
