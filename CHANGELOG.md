@@ -5,6 +5,12 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.19] - 2026-12-05
+
+### Added
+
+- A source's governance now lists the tables whose SQL access rule differs from the source's, each linked to its asset page, and a table's governance shows when it overrides its source.
+
 ## [0.9.18] - 2026-12-04
 
 ### Fixed
