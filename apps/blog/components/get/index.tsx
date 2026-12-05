@@ -278,6 +278,27 @@ export function GetPage({ locale }: { locale: Locale }) {
                 </Enter>
               ))}
             </div>
+
+            {/* The walkthrough film: everything above, on a real laptop. */}
+            <figure className="mx-auto mt-16 max-w-4xl">
+              <iframe
+                className="aspect-video w-full border-2 border-foreground/80"
+                src={`https://www.youtube.com/embed/${copy.docker.video.youtubeId}`}
+                title={copy.docker.video.title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+              <figcaption className="mt-4 text-sm leading-6 text-muted-foreground">
+                {copy.docker.video.caption}{" "}
+                <a
+                  href={copy.docker.video.guideHref}
+                  className="whitespace-nowrap font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4"
+                >
+                  {copy.docker.video.guideLabel} →
+                </a>
+              </figcaption>
+            </figure>
           </div>
         </section>
 

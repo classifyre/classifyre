@@ -36,6 +36,14 @@ const deDocker = {
     afterLink:
       " beschreibt Umgebungsvariablen, externe Datenbanken und Object Storage.",
   },
+  video: {
+    youtubeId: "rdN2UWs3a0o",
+    title: "Run Classifyre on Your Laptop: Docker All-in-One Quick Start",
+    caption:
+      "Sieben Minuten, live aufgenommen: Installation, ein erster Scan, SQL aus pgAdmin und Metabase und das Update mit einem Befehl. Auf Englisch.",
+    guideLabel: "Jeder Schritt zum Nachlesen",
+    guideHref: "/de/blog/articles/data-governance-on-your-laptop-docker/",
+  },
   includes: [
     {
       title: "Integriertes PostgreSQL",

@@ -48,6 +48,14 @@ export type GetCopy = {
       afterLink: string;
     };
     includes: readonly { title: string; body: string }[];
+    /** The walkthrough film on YouTube, and the written guide that goes with it. */
+    video: {
+      youtubeId: string;
+      title: string;
+      caption: string;
+      guideLabel: string;
+      guideHref: string;
+    };
   };
   firstRun: {
     marker: string;
@@ -134,6 +142,14 @@ const enDocker = {
     linkLabel: "Docker guide",
     afterLink:
       " for environment variables, external databases, and object storage.",
+  },
+  video: {
+    youtubeId: "rdN2UWs3a0o",
+    title: "Run Classifyre on Your Laptop: Docker All-in-One Quick Start",
+    caption:
+      "Seven minutes, recorded live: the install, a first scan, SQL from pgAdmin and Metabase, and the one-command update.",
+    guideLabel: "Every step written out",
+    guideHref: "/blog/articles/data-governance-on-your-laptop-docker/",
   },
   includes: [
     {

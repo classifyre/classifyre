@@ -94,26 +94,11 @@ run `bun run web:dev:lan` instead. Details:
 ### Or just run the image
 
 To try Classifyre without a cluster, the all-in-one image carries the whole
-stack — API, web UI, scan workers and PostgreSQL — in one container:
+stack — API, web UI, scan workers and PostgreSQL — in one container.
+The 7-minute walkthrough shows the install, a first scan, SQL from pgAdmin and
+Metabase, and the update:
 
-```bash
-docker run -d --name classifyre \
-  -p 3000:3000 -p 5433:5433 --shm-size=1g \
-  -v classifyre-pgdata:/var/lib/postgresql/data \
-  -v classifyre-data:/var/lib/classifyre \
-  -v classifyre-uv-cache:/cache/uv \
-  classifyre/all-in-one:latest
-```
-
-Then open [http://localhost:3000](http://localhost:3000). The API is on
-<http://localhost:8811>. To open the app from another device on the same wifi,
-run `bun run web:dev:lan` instead. Details:
-[`scripts/dev/README.md`](scripts/dev/README.md).
-
-### Or just run the image
-
-To try Classifyre without a cluster, the all-in-one image carries the whole
-stack — API, web UI, scan workers and PostgreSQL — in one container:
+[![Run Classifyre on Your Laptop: Docker All-in-One Quick Start](https://img.youtube.com/vi/rdN2UWs3a0o/maxresdefault.jpg)](https://www.youtube.com/watch?v=rdN2UWs3a0o)
 
 ```bash
 docker run -d --name classifyre \

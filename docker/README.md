@@ -12,8 +12,15 @@ dependencies to provision, nothing to connect.
 
 This is the fastest way to try Classifyre on real data, and it is a reasonable
 way to run it for one person or a small team. For a larger team, or for anything that has to
-survive a machine dying, use the [Helm chart](../helm/classifyre) instead — it
+survive a machine dying, use the [Helm chart](https://github.com/classifyre/classifyre/tree/develop/helm/classifyre) instead — it
 runs the same code as separate, independently scalable workloads.
+
+A 7-minute walkthrough of this image: the install, a first scan, SQL from pgAdmin
+and Metabase, and the one-command update.
+
+[![Run Classifyre on Your Laptop: Docker All-in-One Quick Start](https://img.youtube.com/vi/rdN2UWs3a0o/maxresdefault.jpg)](https://www.youtube.com/watch?v=rdN2UWs3a0o)
+
+Step by step, with every setting: [Data governance on your laptop](https://www.classifyre.com/blog/articles/data-governance-on-your-laptop-docker/).
 
 ---
 
@@ -374,7 +381,7 @@ Scan logs are in the UI, per run, and on disk under `/var/lib/classifyre/runner-
 
 ## Moving to Kubernetes
 
-The [Helm chart](../helm/classifyre) runs the same images this one is composed
+The [Helm chart](https://github.com/classifyre/classifyre/tree/develop/helm/classifyre) runs the same images this one is composed
 from.
 
 ---

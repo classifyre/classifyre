@@ -73,6 +73,14 @@ twitter:
       applicationCategory: "Data governance software",
     },
   ]}
+  video={{
+    name: "Run Classifyre on Your Laptop: Docker All-in-One Quick Start",
+    description:
+      "Install Classifyre with one Docker command, connect Databricks, MySQL and Salesforce, find personal data, query across them with SQL, pgAdmin and Metabase, and update with one more command. Recorded live on a MacBook with Docker Desktop.",
+    youtubeId: "rdN2UWs3a0o",
+    uploadDate: "2026-12-05",
+    duration: "PT6M50S",
+  }}
 />
 
 <ArticleSideRail
@@ -83,7 +91,13 @@ twitter:
   backLabel="All articles"
 />
 
-{/* VIDEO: embed the YouTube film here once it is published, and add the `video` prop to ArticleJsonLd. */}
+<iframe
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/rdN2UWs3a0o"
+  title="Run Classifyre on Your Laptop: Docker All-in-One Quick Start"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
 
 Trying a data governance tool usually means a cluster, a cloud account or a sales
 call. Classifyre's Docker image skips all three. **One `docker run` starts the whole
