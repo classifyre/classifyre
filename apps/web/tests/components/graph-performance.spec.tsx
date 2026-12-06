@@ -102,7 +102,7 @@ test.describe("graph performance", () => {
     });
 
     // Mock the correlation graph API
-    await page.route("**/graph**", async (route) => {
+    await page.route("**/correlation/graph**", async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
