@@ -1,0 +1,206 @@
+---
+title: "Stichproben sind kein Datenzugriff: Von Metadaten-Kopien zu gesteuerten Live-Abfragen"
+description: "Warum Beispielzeilen im Datenkatalog PII-Risiken schaffen, wie DataHub und OpenMetadata Vorschauen speichern und wie live maskiertes SQL, BI und MCP funktionieren."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - dynamic-masking
+  - data-access
+  - mcp
+  - data-catalog
+  - privacy
+categories:
+  - Guides
+author: Classifyre Team
+image: /blog/assets/images/sample-values-are-not-data-access.webp
+keywords:
+  - Datenkatalog Stichproben PII Risiko
+  - gesteuerter SQL Datenzugriff
+  - MCP Datenmaskierung
+  - dynamische Datenmaskierung Open Source
+  - DataHub Beispielwerte Datenschutz
+  - OpenMetadata sampleData Maskierung
+  - progressives Sampling
+  - PostgreSQL BI Zeilenfilter
+  - DSGVO Datenminimierung
+  - Classifyre
+alternates:
+  canonical: /de/blog/articles/sample-values-are-not-data-access
+  languages:
+    en: /blog/articles/sample-values-are-not-data-access/
+    de: /de/blog/articles/sample-values-are-not-data-access/
+    x-default: /blog/articles/sample-values-are-not-data-access/
+openGraph:
+  type: article
+  title: "Stichproben sind kein Datenzugriff: Von Metadaten-Kopien zu gesteuerten Live-Abfragen"
+  description: "Datenkataloge kopieren 20 bis 50 Produktionszeilen in Suchindizes oder JSON-Blobs. Warum das PII exponiert — und wie progressives Scannen plus live maskiertes SQL die Lücke schließt."
+  url: /de/blog/articles/sample-values-are-not-data-access
+  siteName: Classifyre
+  publishedTime: 2026-12-06T00:00:00.000Z
+  modifiedTime: 2026-12-06T00:00:00.000Z
+  authors:
+    - Classifyre Team
+  section: Guides
+  tags:
+    - Datenmaskierung
+    - Datenzugriff steuern
+    - MCP
+    - Datenkatalog
+    - Datenschutz
+  images:
+    - /blog/assets/images/sample-values-are-not-data-access.webp
+twitter:
+  card: summary_large_image
+  title: "Stichproben sind kein Datenzugriff: Live maskiertes SQL, BI & MCP"
+  description: "Warum 20–50 Beispielzeilen im Katalog PII leaken, welcher WHERE-Test naive Maskierung entlarvt und wie gesteuerte Live-Abfragen Regeln direkt durchsetzen."
+  images:
+    - /blog/assets/images/sample-values-are-not-data-access.webp
+---
+
+<ArticleHero
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  eyebrow="Anleitung"
+  title="Stichproben sind kein Datenzugriff: Von Metadaten-Kopien zu gesteuerten Live-Abfragen"
+  description="Datenkataloge kopieren 20 bis 50 echte Produktionszeilen in Suchindizes oder JSON-Spalten und nennen das Vorschau. Warum das PII-Risiken schafft — und wie progressives Scannen plus live maskiertes SQL die Lücke schließt."
+/>
+
+<ArticleJsonLd
+  headline="Stichproben sind kein Datenzugriff: Von Metadaten-Kopien zu gesteuerten Live-Abfragen"
+  description="Warum Beispielzeilen im Datenkatalog PII-Risiken schaffen, wie DataHub und OpenMetadata Vorschauen speichern, wie ein einzelner WHERE-Test Ausgabemaskierung aushebelt und wie gesteuerte Live-Abfragen für SQL, BI und MCP funktionieren."
+  path="/de/blog/articles/sample-values-are-not-data-access"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  about={[
+    "Dynamische Datenmaskierung",
+    "Datenkatalog Stichproben Datenschutz",
+    "Gesteuerter SQL-Datenzugriff",
+    "MCP Data Governance",
+    "Progressives Sampling",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Stichproben sind kein Datenzugriff: Von Metadaten-Kopien zu gesteuerten Live-Abfragen"
+  path="/de/blog/articles/sample-values-are-not-data-access/"
+  tags={["dynamic-masking", "data-access", "mcp", "data-catalog", "privacy"]}
+  backHref="/de/blog/articles"
+  backLabel="Alle Artikel"
+/>
+
+Ein Datenteam installiert am Montag einen Open-Source-Datenkatalog, aktiviert am Dienstag das Profiling für `crm.customers` und entdeckt am Mittwoch, dass zwanzig echte Kunden-IBANs und E-Mail-Adressen für jeden Katalog-Leser sichtbar in Elasticsearch liegen. Niemand hat einen Export gestartet. Niemand hat IAM umgangen. Der Standard-Sammler für Beispielwerte hat schlicht `SELECT col ... WHERE col IS NOT NULL LIMIT 20` ausgeführt und die ersten zwanzig Werte kopiert.
+
+Produktionszeilen in einen Metadatenspeicher zu kopieren löst ein kleines Problem — man sieht das Format einer Spalte —, schafft aber zwei größere: ungeschützte Kopien, die Löschungen überleben, und keinerlei Schutz mehr, sobald Analysten den Katalog verlassen, Metabase öffnen, SQL schreiben oder einen KI-Agenten per MCP verbinden. Im Folgenden zeigen wir, was die großen Open-Source-Kataloge tatsächlich speichern, welche einzelne SQL-Abfrage unzureichende Maskierung entlarvt und wie gesteuerte Live-Abfragen stattdessen arbeiten.
+
+## Was Open-Source-Datenkataloge wirklich kopieren und speichern
+
+Ein Blick in die aktuellen Codebases von [DataHub](https://github.com/datahub-project/datahub) (Commit `a627803`, Dezember 2026) und [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (Commit `156ea637`, Dezember 2026) macht den Unterschied zwischen Katalog-Vorschau und gesteuertem Datenzugriff konkret:
+
+- **Standard-Profiler in DataHub:** In [`source/profiling/config.py`](https://github.com/datahub-project/datahub/blob/a627803/metadata-ingestion/src/datahub/ingestion/source/profiling/config.py) ist `include_field_sample_values: true` voreingestellt. Für jede profilierte Spalte speichert DataHub bis zu 20 Nicht-Null-Werte im `datasetProfile`-Timeseries-Aspekt in Elasticsearch oder OpenSearch. Bei regulären SQL-Quellen sind das die ersten Werte in Speicherreihenfolge, keine Zufallsstichprobe. Reader mit `VIEW_DATASET_PROFILE` sehen sie ohne Lesemaskierung, und es gibt keine automatische TTL — alte Snapshots müssen explizit per CLI gelöscht werden.
+- **Auto-Classification-Workflow in OpenMetadata:** Der Workflow liest bis zu 1.000 Zeilen für Presidio- und spaCy-Erkenner und legt bei aktiviertem `storeSampleData` bis zu 50 erste Zeilen unverschlüsselt als JSON in der relationalen Tabelle `entity_extension` ab ([OpenMetadata Auto-Classification-Doku](https://docs.open-metadata.org/latest/how-to-guides/data-governance/classification/auto-classification)). Beim Lesen in der Oberfläche verbirgt `PIIMasker` Spalten mit dem Tag `PII.Sensitive` vor Nicht-Ownern und Nicht-Admins, während der Standard `ViewAll` allen Nutzern Zugriff auf nicht getaggte Spalten gibt.
+
+Beide Mechanismen enden im Browser-Tab des Katalogs. Sobald eine Regional-Analystin eine echte Kennzahl, einen systemübergreifenden Join oder ein BI-Dashboard braucht, bittet sie wieder um ein Datenbank-Passwort oder einen CSV-Abzug.
+
+![Zweibahniges Architekturdiagramm: Muster A zeigt statische Stichproben-Kopien (20 bis 50 erste Zeilen in Elasticsearch oder DB-JSON, während BI, SQL und MCP am Katalog vorbeilaufen) im Vergleich zu Muster B (gesteuerte Live-Abfrage über flüchtige DuckDB-Worker mit Fail-Closed-Zeilenfiltern und Spaltenmasken vor WHERE für Query-UI, BI über PostgreSQL TLS und MCP).](/blog/assets/images/sample-values-metadata-vs-governed-live-read.png)
+
+## Warum reine Ausgabemaskierung an einer WHERE-Klausel scheitert
+
+Selbst Teams, die einen Maskierungs-Proxy vorschalten, tappen häufig in eine Ausführungsreihenfolge-Falle: Spalten werden erst im Ergebnis maskiert, nachdem die Datenbank die Abfrage schon ausgewertet hat. Nehmen wir an, eine Analystin ohne Klartext-Berechtigung führt diese Abfrage auf `crm.customers` aus:
+
+```sql
+-- Prüf-Abfrage: Wertet die Engine WHERE vor oder nach der Maskierung aus?
+SELECT COUNT(*) AS matches
+FROM crm.customers
+WHERE email LIKE 'anna.m%';
+```
+
+Leitet der Proxy `WHERE email LIKE 'anna.m%'` an PostgreSQL oder SQL Server weiter und maskiert erst die Rückgabespalte, verrät `matches = 1` das exakte Präfix der E-Mail-Adresse. Mit zehn weiteren Abfragen lässt sich der gesamte Klartext rekonstruieren, ohne dass je ein Klartextwert im Ergebnis erscheint. Dasselbe Leck entsteht bei `JOIN` und `GROUP BY` auf ungeschützten Schlüsseln.
+
+Echte Engine-Governance muss eine feste Reihenfolge einhalten: zuerst den Zeilenfilter der aufrufenden Person anwenden, dann Spaltenmasken vor `WHERE`, `JOIN` und `GROUP BY` ausführen und niemals eine Bedingung auf einer maskierten oder ausgeblendeten Spalte an die Quell-Datenbank weiterreichen.
+
+## Kontrolliertes Scannen und Live-Abfragen sauber trennen
+
+Um beide Hälften sauber zu lösen, trennt man zwei Aufgaben, die klassische Kataloge vermischen: **Erkennen, wo sensible Daten liegen** (begrenzt, asynchron, planbare Kosten) und **Live-Zeilen für Menschen, BI-Tools und KI-Agenten ausliefern** (am Ursprungsort, maskiert, gefiltert und protokolliert).
+
+Auf der Erkennungsseite erzwingen klassische Profiler oft eine Wahl zwischen kompletten Vollscans bei jedem Lauf oder harten Obergrenzen, die große Tabellen ganz überspringen (etwa DataHubs Limit von 5 GB / 5 Mio. Zeilen). [Classifyres Automatic-Sampling](https://docs.classifyre.com/sources/sampling/) arbeitet stattdessen progressiv: Jeder Lauf liest genau eine begrenzte Scheibe — beginnend mit neuen oder geänderten Elementen, danach rückwärts durch noch ungesehene ältere Einträge — und wiederholt bereits abgedeckte Bereiche nicht mehr, sobald der Durchlauf abgeschlossen ist.
+
+![Zeitachsen-Diagramm für das progressive Automatic-Sampling in Classifyre: Lauf 1 liest die neueste Scheibe, Lauf 2 neue Einträge plus die nächste ältere Scheibe, Lauf N erreicht 100 Prozent Abdeckung und Lauf N+1 liest nur noch neue Deltas ohne Wiederholungsrunden.](/blog/assets/images/sample-values-progressive-sampling.png)
+
+Auf der Zugriffsseite führt [Classifyres gesteuerte SQL-Engine](https://docs.classifyre.com/data-query/) jede Abfrage in einem eigenen, kurzlebigen DuckDB-Worker aus und liest Tabellen direkt dort, wo sie liegen — PostgreSQL, MySQL, SQL Server, S3/Azure/GCS Delta- und Iceberg-Tabellen, Parquet-Dateien oder Live-CRM-APIs wie Salesforce und HubSpot — ohne vorherige Kopie in ein Warehouse. Eine Abfrage kann Tabellen aus bis zu acht Quellen verknüpfen. Zeilenfilter greifen vor jedem `WHERE`, `JOIN` oder `GROUP BY`; Masken folgen standardmäßig der Klassifizierung (personenbezogene und sensible Spalten maskiert, Secrets ausgeblendet) und gelten für die gesamte Abfrage, sodass eine Bedingung auf einer maskierten Spalte die Quelle nie erreicht. Direkte Dateiaufrufe wie `read_csv` oder `s3://`-URLs sind blockiert.
+
+Dieselben Regeln greifen über alle drei Wege, auf denen Daten tatsächlich genutzt werden:
+
+1. **Interaktives SQL und Exporte** auf der Seite *Query data* (wie diese Mechaniken über fünf Engines zusammenspielen, zeigt [Gleiches SQL, fünf Überraschungen](https://www.classifyre.com/de/blog/articles/five-surprises-in-governed-sql/)).
+2. **BI-Tools über PostgreSQL TLS** ([SQL-Verbindungen](https://docs.classifyre.com/sql-connections/)): Metabase, Power BI, Excel und `psql` verbinden sich mit persönlichen, ablaufenden Zugangsdaten und übernehmen Spaltenmasken wie Zeilenfilter.
+3. **KI-Agenten über MCP:** Liest ein KI-Agent Zeilen über MCP mit dem Token einer angemeldeten Person, sieht er niemals mehr als diese Person — autonom laufende Agenten ohne Token einer angemeldeten Person lesen keine Zeilen.
+
+Jede per SQL gelesene Tabelle wird einmal mit der ausführenden Person protokolliert ([Zugriffs-Dokumentation](https://docs.classifyre.com/access/)). In diesem Protokoll werden ausschließlich Tabellenzeilen erfasst, die per SQL gelesen wurden; andere Lesevorgänge nicht.
+
+## Direktvergleich: Gespeicherte Vorschauen vs. gesteuerte Live-Abfragen
+
+| Frage | DataHub (Standard) | OpenMetadata (Auto-Classification) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Welche Werte werden gespeichert?** | 20 erste Nicht-Null-Werte/Spalte in Elasticsearch-Timeseries (standardmäßig an) | Bis zu 50 erste Zeilen als unverschlüsseltes JSON in `entity_extension` (wenn aktiv) | Scan-Befunde (können gefundene Werte enthalten) + Abfrageergebnisse für 24 h |
+| **Wer sieht Klartextwerte?** | Jeder Reader mit `VIEW_DATASET_PROFILE` (keine Lesemaskierung) | Alle Nutzer via `ViewAll` außer `PII.Sensitive`-Spalten (Owner/Admins/Bots sehen Klartext) | Owner und Stewards sehen Originalwerte; Data Reader sehen maskierte/gefilterte Zeilen |
+| **Steuert es Live-SQL / BI?** | Nein — nur Katalog-Metadaten & Profil-Vorschau | Nein — nur Katalog-Vorschau & DQ-Testsuiten | Ja — Live-DuckDB-Worker + PostgreSQL-TLS-BI-Gateway + MCP als angemeldete Person |
+| **Maskierung bei `WHERE` / `JOIN`** | Nicht anwendbar | Nur Katalog-Vorschau (`PIIMasker`) | Masken gelten in `WHERE`, `JOIN`, `GROUP BY`; maskierte Bedingungen gehen nie an die Quelle |
+| **Protokoll & Aufbewahrung** | Keine automatische Profil-TTL; manuelles Löschen per CLI | Wöchentlicher Retention-Job (Standard: 1.440 Tage) in relationaler DB | Jede per SQL gelesene Tabelle mit Person erfasst; Ergebnisse verfallen nach 24 h |
+| **Betriebsgrenze** | Sample-Werte abschalten oder `tags_to_ignore_sampling` pflegen | Erfordert Auto-Classification-Tags, bevor `PIIMasker` Spalten schützt | 10k-Zeilen / 32 MB / 120 s Ergebnislimit, 1-Mio.-Live-Cap; direkte DB-Logins entziehen |
+
+## Ehrliche Grenzen und Betriebsbedingungen
+
+<Alert>
+  <AlertTitle>Grenzen, die Sie vorab einplanen sollten</AlertTitle>
+  <AlertDescription>
+    Erstens schützt die Governance nur Abfragen über das Gateway — direkte Analysten- und geteilte BI-Logins auf der Datenbank müssen separat entzogen werden. Zweitens speichert Classifyre Scan-Befunde (die gefundene Werte enthalten können) sowie Abfrageergebnisse für 24 Stunden, und Owner sowie Stewards einer Tabelle sehen weiterhin Originalwerte. Drittens sind beim Automatic-Sampling neu entdeckte <code>Skipped</code>-Assets sofort abfragbar; befundgesteuerte Masken greifen nach dem Scan, explizite und Steward-Regeln sofort. Viertens ist interaktives SQL standardmäßig auf 10.000 Zeilen, 32 MB und 120 Sekunden pro Ergebnis sowie 1.000.000 gelesene Live-Zeilen begrenzt; SQL-Abfragen auf Snowflake, BigQuery und Redshift sind standardmäßig deaktivierte Vorschauen; und Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch sowie Kafka unterstützen kein gesteuertes SQL.
+  </AlertDescription>
+</Alert>
+
+Wenn Sie vor einem lokalen Test sehen möchten, wie Befunde auf maskierte Tabellen abgebildet werden, öffnen Sie den [Kestrel-&-Finch-Showcase zu Befunden](https://showcase.classifyre.com/kestrel-finch/findings/).
+
+## Häufige Fragen
+
+### Warum sind Beispielzeilen in Datenkatalogen ein Datenschutzrisiko?
+Standard-Sammler kopieren die ersten 20 bis 50 Nicht-Null-Zeilen aus Produktionstabellen in Suchindizes (Elasticsearch/OpenSearch) oder relationale JSON-Felder. Diese Kopien können ungeschützte personenbezogene Daten enthalten, DSGVO-Löschungen überdauern und tauchen in keinem Datenbank-Zugriffsprotokoll auf.
+
+### Wie können KI-Agenten Tabellen per MCP abfragen, ohne sensible Spalten offenzulegen?
+In Classifyre liest ein KI-Agent Zeilen über MCP ausschließlich mit dem Token einer angemeldeten Person — niemals autonom — und jede Abfrage läuft im selben kurzlebigen DuckDB-Worker, der Zeilenfilter und Spaltenmasken vor `WHERE`, `JOIN` und `GROUP BY` durchsetzt.
+
+### Kopiert Classifyre meine Datenbanktabellen für die Maskierung?
+Nein. Jede Abfrage liest Tabellen direkt dort, wo sie liegen (PostgreSQL, MySQL, SQL Server, S3/Azure/GCS Delta, Iceberg, Parquet oder CRM-APIs), ohne sie vorab zu kopieren. Classifyre speichert jedoch Scan-Befunde (die gefundene Werte enthalten können) und Abfrageergebnisse für 24 Stunden.
+
+## Den WHERE-Präfix-Test an Ihrer eigenen maskierten Tabelle ausführen
+
+Die Abfrage `WHERE email LIKE 'anna.m%'` aus Abschnitt 2 zeigt sofort, ob eine Maskierung gegen Rückschlüsse schützt. In Classifyre wird eine Bedingung auf einer maskierten Spalte niemals an die Quelle gesendet, und dieselben Masken und Zeilenfilter gelten in BI-Tools und MCP.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Geben Sie Docker mindestens 4 GB Arbeitsspeicher (Docker Desktop startet oft mit 2 GB), öffnen Sie `localhost:3000`, melden Sie sich als `classifyre` mit dem temporären Passwort `classifyre` an, verbinden Sie eine Testkopie Ihrer PostgreSQL- oder S3-Tabelle, scannen Sie sie und führen Sie den Präfix-Test als Data Reader aus. Alle Schritte stehen im [Docker-Schnellstart](https://docs.classifyre.com/deployment/docker/); für Teams steht das 100-%-Apache-2.0-[Helm-Chart für Kubernetes und OpenShift](https://docs.classifyre.com/deployment/kubernetes/) bereit.

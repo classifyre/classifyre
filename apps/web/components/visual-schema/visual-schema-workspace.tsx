@@ -31,6 +31,7 @@ import { exportDiagramDbml } from "./lib/dbml";
 import { findLinks } from "./lib/find-links";
 import { layoutConnectedGroups, layoutGrid } from "./lib/layout";
 import { SchemaPropertiesPanel } from "./panels/schema-properties-panel";
+import { LineageTrace, useLineageState } from "./lineage-overlay";
 import { SchemaRelationsPanel } from "./panels/schema-relations-panel";
 import { SchemaCatalogRail } from "./schema-catalog-rail";
 import type { VisualSchemaAdapter, VisualSchemaExtensions } from "./types";
@@ -77,6 +78,17 @@ function VisualSchemaWorkspaceInner({
     extensions?.rightTabs?.[0]?.value ??
     "properties";
   const [rightTab, setRightTab] = React.useState(defaultTab);
+
+  // Column lineage: drawn by the canvas, traced here in the inspector.
+  const lineage = useLineageState(adapter.spec.tables);
+  const lineageColumn = lineage.selected
+    ? `${lineage.selected.assetId}:${lineage.selected.column}`
+    : null;
+  React.useEffect(() => {
+    if (!lineageColumn) return;
+    setInspectorOpen(true);
+    setRightTab("properties");
+  }, [lineageColumn]);
 
   const placedAssetIds = React.useMemo(
     () => new Set(adapter.spec.tables.map((tbl) => tbl.assetId)),
@@ -187,7 +199,9 @@ function VisualSchemaWorkspaceInner({
   const selectedTableId =
     selectedTableIds.length === 1 ? selectedTableIds[0]! : null;
 
-  const propertiesPanel = (
+  const propertiesPanel = lineage.selected ? (
+    <LineageTrace state={lineage} tables={adapter.spec.tables} />
+  ) : (
     <SchemaPropertiesPanel
       adapter={adapter}
       selectedTableId={selectedTableId}
@@ -368,6 +382,7 @@ function VisualSchemaWorkspaceInner({
 
             <VisualSchemaCanvas
               ref={canvasRef}
+              lineage={lineage}
               adapter={adapter}
               extensions={extensions}
               selectedTableIds={selectedTableIds}

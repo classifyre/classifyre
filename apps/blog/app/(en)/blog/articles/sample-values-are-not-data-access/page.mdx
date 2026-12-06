@@ -1,0 +1,206 @@
+---
+title: "Sample Values Are Not Data Access: From Metadata Copies to Governed Live Queries"
+description: "Why copying sample rows into a data catalog leaks PII, how DataHub and OpenMetadata handle previews, and how live masked SQL, BI, and MCP work in place."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - dynamic-masking
+  - data-access
+  - mcp
+  - data-catalog
+  - privacy
+categories:
+  - Guides
+author: Classifyre Team
+image: /blog/assets/images/sample-values-are-not-data-access.webp
+keywords:
+  - data catalog sample data PII risk
+  - governed SQL data access
+  - MCP data masking
+  - dynamic data masking open source
+  - DataHub sample values PII
+  - OpenMetadata sampleData masking
+  - progressive data sampling
+  - PostgreSQL BI masking
+  - row level security SQL
+  - Classifyre
+alternates:
+  canonical: /blog/articles/sample-values-are-not-data-access
+  languages:
+    en: /blog/articles/sample-values-are-not-data-access/
+    de: /de/blog/articles/sample-values-are-not-data-access/
+    x-default: /blog/articles/sample-values-are-not-data-access/
+openGraph:
+  type: article
+  title: "Sample Values Are Not Data Access: From Metadata Copies to Governed Live Queries"
+  description: "Data catalogs copy 20 to 50 rows of production values into search indexes or JSON blobs. Why that leaks PII, and how progressive scanning plus live masked SQL closes the gap."
+  url: /blog/articles/sample-values-are-not-data-access
+  siteName: Classifyre
+  publishedTime: 2026-12-06T00:00:00.000Z
+  modifiedTime: 2026-12-06T00:00:00.000Z
+  authors:
+    - Classifyre Team
+  section: Guides
+  tags:
+    - dynamic data masking
+    - data access governance
+    - MCP
+    - data catalog
+    - privacy
+  images:
+    - /blog/assets/images/sample-values-are-not-data-access.webp
+twitter:
+  card: summary_large_image
+  title: "Sample Values Are Not Data Access: Live Masked SQL, BI & MCP"
+  description: "Why copying 20-50 production rows into a catalog leaks PII, the SQL WHERE probe that breaks naive masking, and how governed live reads enforce rules in place."
+  images:
+    - /blog/assets/images/sample-values-are-not-data-access.webp
+---
+
+<ArticleHero
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  eyebrow="Guide"
+  title="Sample Values Are Not Data Access: From Metadata Copies to Governed Live Queries"
+  description="Data catalogs copy 20 to 50 rows of real production values into search indexes or JSON blobs and call it preview. Here is why that leaks PII, and how progressive scanning plus live masked SQL closes the gap."
+/>
+
+<ArticleJsonLd
+  headline="Sample Values Are Not Data Access: From Metadata Copies to Governed Live Queries"
+  description="Why copying sample rows into a data catalog leaks PII, how DataHub and OpenMetadata handle sample previews, the WHERE-clause probe that defeats output-only masking, and how progressive scanning plus governed live SQL, BI, and MCP work in place."
+  path="/blog/articles/sample-values-are-not-data-access"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  about={[
+    "Dynamic data masking",
+    "Data catalog sample data privacy",
+    "Governed SQL data access",
+    "MCP data governance",
+    "Progressive data sampling",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Sample Values Are Not Data Access: From Metadata Copies to Governed Live Queries"
+  path="/blog/articles/sample-values-are-not-data-access/"
+  tags={["dynamic-masking", "data-access", "mcp", "data-catalog", "privacy"]}
+  backHref="/blog/articles"
+  backLabel="All articles"
+/>
+
+A data team deploys an open-source data catalog on Monday, turns on profiling for `crm.customers` on Tuesday, and discovers on Wednesday that twenty real customer IBANs and email addresses are sitting in Elasticsearch for every catalog reader to browse. Nobody ran a data export. Nobody bypassed IAM. The catalog's default sample-value collector simply ran `SELECT col ... WHERE col IS NOT NULL LIMIT 20` and copied the first twenty rows it found.
+
+Copying a slice of production values into a metadata store solves one narrow problem — helping someone guess what format a column uses — while creating two harder ones: unmasked copies that drift out of sync with deletions, and zero protection once an analyst leaves the catalog to open Metabase, run SQL, or wire up an AI agent over MCP. Below is how the major open-source catalogs handle sample data today, the single SQL query that exposes broken masking, and how governed live reads work instead.
+
+## What open-source data catalogs actually copy and store
+
+Reading the current codebases of [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`, December 2026) and [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`, December 2026) makes the difference between metadata preview and governed access concrete:
+
+- **DataHub's default profiler** sets `include_field_sample_values: true` in [`source/profiling/config.py`](https://github.com/datahub-project/datahub/blob/a627803/metadata-ingestion/src/datahub/ingestion/source/profiling/config.py). For every profiled column, it stores up to 20 non-null sample values inside the `datasetProfile` timeseries aspect in Elasticsearch or OpenSearch. On standard SQL sources these are the first values in storage order, not a random sample. Readers with `VIEW_DATASET_PROFILE` see them with no read-time masking, and profiles have no automatic TTL — removing old snapshots requires an explicit CLI delete.
+- **OpenMetadata's auto-classification workflow** reads up to 1,000 rows to run Presidio and spaCy PII recognizers and, when `storeSampleData` is on, stores up to 50 first-N rows as unmasked JSON in the relational table `entity_extension` ([OpenMetadata auto-classification docs](https://docs.open-metadata.org/latest/how-to-guides/data-governance/classification/auto-classification)). At read time in the UI, `PIIMasker` hides columns tagged `PII.Sensitive` from non-owners and non-admins, while default `ViewAll` grants every user access to untagged columns.
+
+Both mechanisms stop at the catalog browser tab. The moment a regional analyst needs a real count, a cross-system join, or a dashboard refresh, they still ask IT for a database password or a CSV dump. The catalog saw twenty rows; the governance policy never followed the analyst into SQL.
+
+![Two-lane architecture diagram contrasting Pattern A (Static Sample Copy, where 20 to 50 first-N rows are copied into Elasticsearch or DB JSON while BI, SQL, and MCP bypass the catalog) against Pattern B (Governed Live Payload Read, where a short-lived DuckDB worker applies fail-closed row filters and column masks before WHERE across the Query UI, BI over PostgreSQL TLS, and MCP).](/blog/assets/images/sample-values-metadata-vs-governed-live-read.png)
+
+## Why output-only masking fails one WHERE clause
+
+Even teams that add a masking proxy often get caught by a subtle execution-order trap: masking the final output columns after the database has already evaluated the query. Suppose an analyst without access to clear emails runs this query against `crm.customers`:
+
+```sql
+-- Probe test: does the engine evaluate WHERE before or after masking?
+SELECT COUNT(*) AS matches
+FROM crm.customers
+WHERE email LIKE 'anna.m%';
+```
+
+If the proxy pushes `WHERE email LIKE 'anna.m%'` down to PostgreSQL or SQL Server and only masks the returned column afterwards, `matches = 1` confirms the exact email address prefix. Repeat ten times with single characters and an unprivileged reader recovers the full value without ever seeing a clear cell in the result grid. The same leak happens through `JOIN` and `GROUP BY` on unmasked keys.
+
+Real query-engine governance has to run in a strict order: evaluate the caller's row filter first, apply column masks before `WHERE`, `JOIN`, or `GROUP BY` execute, and refuse to push any predicate on a masked or hidden column down to the underlying source system.
+
+## Separating controlled scanning from live payload reads
+
+Solving both halves of the problem means separating two jobs that catalogs often tangle together: **finding where sensitive data lives** (bounded, asynchronous, predictable cost) and **serving live rows to people, BI tools, and AI agents** (in place, masked, filtered, and recorded).
+
+On the discovery side, traditional profilers force an awkward trade-off between full-table scans on every run and hard cutoffs that skip large tables altogether (such as DataHub's 5 GB / 5M-row limit). [Classifyre's Automatic sampling](https://docs.classifyre.com/sources/sampling/) takes a progressive slicing approach: each run reads one bounded slice — starting with new or changed items first, then working backwards through older unseen items — and stops repeating covered ground once the sweep finishes.
+
+![Multi-run timeline diagram of Classifyre Automatic sampling showing Run 1 reading the newest slice, Run 2 reading new items plus the next older slice, Run N completing 100 percent coverage, and Run N+1 reading only new deltas with no repeated laps.](/blog/assets/images/sample-values-progressive-sampling.png)
+
+On the access side, [Classifyre's governed SQL engine](https://docs.classifyre.com/data-query/) runs each query inside its own short-lived DuckDB worker and reads tables where they sit — PostgreSQL, MySQL, SQL Server, S3/Azure/GCS Delta and Iceberg tables, Parquet files, or live CRM APIs such as Salesforce and HubSpot — without copying them into a warehouse first. One query can join tables from up to eight sources. Row filters apply before any `WHERE`, `JOIN`, or `GROUP BY`; masks follow classification by default (personal and sensitive columns masked, secrets hidden) and apply across the entire query so a condition on a masked column is never sent to the source. A query also cannot call `read_csv` or direct `s3://` URLs to route around table rules.
+
+Crucially, the exact same rules apply across all three surfaces where people actually consume data:
+
+1. **Interactive SQL and exports** in the Query data UI (see how these rules behave across five live engines in [Same SQL, Five Surprises](https://www.classifyre.com/blog/articles/five-surprises-in-governed-sql/)).
+2. **BI tools over PostgreSQL TLS** ([SQL connections](https://docs.classifyre.com/sql-connections/)): Metabase, Power BI, Excel, and `psql` connect over personal expiring credentials, inheriting the same column masks and row filters.
+3. **AI agents over MCP:** when an AI agent reads rows over MCP using a signed-in person's token, it can never read more than that person could — and agents running on their own without a signed-in person's token do not read rows.
+
+Each table read with SQL is recorded once with the person who ran it ([access docs](https://docs.classifyre.com/access/)). Only table rows read with SQL are recorded in that log; other reads are not.
+
+## Side-by-side: stored previews vs governed live payload reads
+
+| Question | DataHub (default) | OpenMetadata (auto-classification) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **What values are stored?** | 20 first-N non-null values/col in Elasticsearch timeseries (on by default) | Up to 50 first-N rows as unmasked JSON in `entity_extension` (when enabled) | Scan findings (can include found values) + query results kept for 24 h |
+| **Who sees clear values?** | Any Reader with `VIEW_DATASET_PROFILE` (no read-time masking) | All users via `ViewAll` except `PII.Sensitive` columns (owners/admins/bots see clear) | Owners and stewards see original values; Data readers see masked/filtered rows |
+| **Does it govern live SQL / BI?** | No — catalog metadata & profile preview only | No — catalog preview & DQ test suites only | Yes — live DuckDB workers + PostgreSQL TLS BI gateway + MCP as signed-in person |
+| **Masking under `WHERE` / `JOIN`** | Not applicable | Catalog preview only (`PIIMasker`) | Masks apply to `WHERE`, `JOIN`, `GROUP BY`; masked predicates never sent to source |
+| **Audit trail & retention** | No automatic profile TTL; manual aspect delete CLI | Weekly retention job (1,440 days default) in relational DB | Each table read via SQL recorded with person; results expire after 24 h |
+| **Operational boundary** | Disable sample values or set `tags_to_ignore_sampling` | Requires auto-classification tags before `PIIMasker` hides columns | 10k-row / 32 MB / 120 s result caps, 1M live-read cap; direct DB logins must be revoked |
+
+## Honest trade-offs and operational boundaries
+
+<Alert>
+  <AlertTitle>Boundaries to design around</AlertTitle>
+  <AlertDescription>
+    First, governance covers only queries that go through the gateway — direct analyst and shared BI database logins must be revoked separately. Second, Classifyre stores scan findings (which can include found values) and query results for 24 hours, and a table's owner and stewards still see original values. Third, newly discovered <code>Skipped</code> assets under Automatic sampling are queryable right away; findings-driven masks apply after an asset is scanned, while steward and explicit column policies apply immediately. Fourth, interactive SQL defaults to 10,000 rows, 32 MB, and 120 seconds per result with a 1,000,000-row live-read cap; SQL queries on Snowflake, BigQuery, and Redshift are off-by-default previews; and Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka do not support governed SQL.
+  </AlertDescription>
+</Alert>
+
+If you want to inspect how findings map onto masked tables before running anything locally, open the [Kestrel & Finch findings workspace on the live showcase](https://showcase.classifyre.com/kestrel-finch/findings/).
+
+## Frequently asked questions
+
+### Why are catalog sample values a privacy risk?
+Default sample-value collectors copy the first 20 to 50 non-null rows from production tables into search indexes (Elasticsearch/OpenSearch) or relational JSON blobs. Those copies can contain unmasked PII, drift out of sync with GDPR deletions, and sit outside your database access logs.
+
+### How can an AI agent query tables over MCP without leaking sensitive columns?
+In Classifyre, an AI agent can only read rows over MCP using a signed-in person's token — never on its own — and every query executes inside the same short-lived DuckDB worker that enforces the person's row filters and column masks before `WHERE`, `JOIN`, and `GROUP BY`.
+
+### Does Classifyre copy my database tables to mask them?
+No. Each query reads tables where they sit (PostgreSQL, MySQL, SQL Server, S3/Azure/GCS Delta, Iceberg, Parquet, or CRM APIs) without copying the table first. Classifyre does store scan findings (which can include found values) and query results for 24 hours.
+
+## Run the WHERE-clause prefix test on your own masked table
+
+The `WHERE email LIKE 'anna.m%'` query from section 2 is the fastest way to verify whether masking protects against inference. In Classifyre, a condition on a masked column is never sent to the source, and the same masks and row filters follow your users into BI tools and MCP.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Give Docker at least 4 GB of memory (Docker Desktop often defaults to 2 GB), open `localhost:3000`, sign in as `classifyre` with the temporary password `classifyre`, connect a test copy of your PostgreSQL or S3 table, scan it, and run the prefix probe as a Data reader. Follow the [Docker quick-start guide](https://docs.classifyre.com/deployment/docker/), or deploy for a full team with the 100% Apache-2.0 [Kubernetes and OpenShift Helm chart](https://docs.classifyre.com/deployment/kubernetes/).

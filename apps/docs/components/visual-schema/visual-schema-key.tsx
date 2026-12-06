@@ -20,6 +20,7 @@ import {
   Shield,
   Sparkles,
   Trash2,
+  Waypoints,
 } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -192,6 +193,9 @@ export function VisualSchemaControlsKey() {
     <div className="my-6 flex flex-wrap items-center justify-center gap-6">
       <div className="flex flex-col items-center gap-1.5">
         <div className="flex items-center gap-0.5 rounded-[6px] border-2 border-border bg-card p-1" role="img" aria-label="Floating top-right toolbar">
+          <span className="flex h-8 items-center gap-1 rounded-[3px] bg-foreground px-2 font-mono text-[11px] font-semibold text-background" title="Column lineage">
+            <Waypoints className="size-4" aria-hidden />6
+          </span>
           {[
             { icon: Grid3x3, label: "Grid", active: true },
             { icon: LayoutGrid, label: "Arrange" },

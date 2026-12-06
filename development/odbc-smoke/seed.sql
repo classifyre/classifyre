@@ -28,6 +28,11 @@ CREATE VIEW sales.large_orders AS
   SELECT o.id, c.name, o.total FROM sales.orders o JOIN sales.customers c ON c.id = o.customer_id
   WHERE o.total > 500;
 
+-- A view of a view, aggregated: two hops of column lineage (orders.total →
+-- large_orders.total → SUM → vip_customers.spend) for the Explore canvas.
+CREATE VIEW sales.vip_customers AS
+  SELECT name, SUM(total) AS spend, COUNT(*) AS orders FROM sales.large_orders GROUP BY name;
+
 -- No primary key: read in order of arrival.
 CREATE TABLE sales.support_notes (note text NOT NULL);
 INSERT INTO sales.support_notes

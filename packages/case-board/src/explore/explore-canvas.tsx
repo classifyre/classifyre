@@ -11,6 +11,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
   useStore,
+  useStoreApi,
   type Connection,
   type NodeChange,
 } from "@xyflow/react";
@@ -18,10 +19,19 @@ import { FileText, Map as MapIcon, Maximize2, Minus, Plus, ScanSearch, type Luci
 import { cn } from "@workspace/ui/lib/utils";
 import { EdgeMarkers } from "../components/markers";
 import { ASSET_NODE, ASSET_ROUND, EVIDENCE_ROUND, SOURCE_PORT, TARGET_PORT, type XY } from "../lib/geometry";
+import { colHandleId, SCHEMA_TABLE_WIDTH, tableCardHeight } from "../table/geometry";
 import { ENGLISH_WORDS, ExploreCanvasProvider, type ExploreCanvasState, type ExploreWords } from "./canvas-context";
-import { EXPLORE_EDGE_TYPES, type ExploreFlowEdge } from "./edges";
+import { cardColumns, columnKey, columnPath, linkedColumns, type CardColumns } from "./column-paths";
+import { EXPLORE_EDGE_TYPES, type ExploreColumnFlowEdge, type ExploreFlowEdge } from "./edges";
 import { layoutExplore, TERM_CHIP } from "./layout";
-import { termNodeId, type ExploreGraph, type ExploreKind, type ExploreSelection } from "./model";
+import {
+  termNodeId,
+  type ExploreAsset,
+  type ExploreColumnLink,
+  type ExploreGraph,
+  type ExploreKind,
+  type ExploreSelection,
+} from "./model";
 import { EXPLORE_NODE_TYPES, type ExploreFlowNode } from "./nodes";
 
 const FIT = { padding: 0.12, maxZoom: 1, duration: 200 };
@@ -76,6 +86,16 @@ export interface ExploreCanvasProps {
   positions?: Readonly<Record<string, XY>>;
   /** A drag ended: every position moved so far, the new one included. */
   onPositionsChange?: (positions: Record<string, XY>) => void;
+  /**
+   * Columns on: tables on the lineage band (the starting points and what
+   * feeds or reads them) are drawn as table cards with their columns, and
+   * lineage runs column to column where the graph has `columnLinks`.
+   */
+  columns?: boolean;
+  /** With columns on: leave out every asset no column line touches (the starting points stay). */
+  columnsOnly?: boolean;
+  /** With a column selected: draw its path alone. */
+  isolate?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -113,8 +133,12 @@ function Canvas({
   overlay,
   positions,
   onPositionsChange,
+  columns = false,
+  columnsOnly = false,
+  isolate = false,
 }: ExploreCanvasProps) {
   const rf = useReactFlow<ExploreFlowNode, ExploreFlowEdge>();
+  const store = useStoreApi();
   const [hoveredLinkId, setHoveredLinkId] = React.useState<string | null>(null);
   // Where people dragged things: the caller's, or until the starting points change.
   const controlled = positions !== undefined;
@@ -126,12 +150,115 @@ function Canvas({
     if (!controlled) setMoved(new Map());
   }, [controlled, fitKey]);
 
-  const layout = React.useMemo(() => layoutExplore(graph, kinds), [graph, kinds]);
+  // ── Columns ────────────────────────────────────────────────────────────
+  const [expanded, setExpanded] = React.useState<ReadonlySet<string>>(() => new Set());
+  const allColumnLinks = React.useMemo(() => (columns ? (graph.columnLinks ?? []) : []), [columns, graph.columnLinks]);
+  const path = React.useMemo(
+    () => (selection?.type === "column" ? columnPath(allColumnLinks, selection.id, selection.column) : null),
+    [allColumnLinks, selection],
+  );
+
+  // What is drawn: everything, only what column lines touch, or one path.
+  const shown = React.useMemo<ExploreGraph>(() => {
+    if (!columns) return graph;
+    let assets = graph.assets;
+    let links = graph.links;
+    let terms = graph.terms;
+    if (columnsOnly) {
+      const touched = new Set(allColumnLinks.flatMap((l) => [l.source, l.target]));
+      assets = assets.filter((a) => a.side === "seed" || touched.has(a.id));
+      terms = [];
+    }
+    const isolating = !!path && isolate;
+    if (path && isolate) {
+      assets = assets.filter((a) => path.assets.has(a.id));
+      terms = [];
+    }
+    if (assets === graph.assets) return graph;
+    const kept = new Set(assets.map((a) => a.id));
+    links = links.filter((l) => kept.has(l.source) && kept.has(l.target));
+    // The path alone: only the table-level lines its column lines stand in for
+    // (they place the tables, and are drawn as those column lines).
+    if (isolating) {
+      const carried = new Set([...path.links].map((id) => allColumnLinks.find((c) => c.id === id)?.edgeId));
+      links = links.filter((l) => carried.has(l.id));
+    }
+    return { ...graph, assets, links, terms };
+  }, [allColumnLinks, columns, columnsOnly, graph, isolate, path]);
+
+  // Which assets are table cards, and what each card shows.
+  const cards = React.useMemo(() => {
+    const out = new Map<string, CardColumns & { expanded: boolean; names: Map<string, string> }>();
+    if (!columns) return out;
+    const linked = linkedColumns(allColumnLinks);
+    const named = new Map<string, string[]>();
+    for (const l of allColumnLinks) {
+      named.set(l.source, [...(named.get(l.source) ?? []), l.sourceColumn]);
+      named.set(l.target, [...(named.get(l.target) ?? []), l.targetColumn]);
+    }
+    for (const a of shown.assets) {
+      if (!isCardCandidate(a, linked)) continue;
+      const open = expanded.has(a.id);
+      const c = cardColumns(a, linked.get(a.id), open, named.get(a.id) ?? []);
+      // Lower-cased name → the name the card draws, for the lines' handle ids.
+      const names = new Map(c.shown.map((col) => [col.name.toLowerCase(), col.name]));
+      out.set(a.id, { ...c, expanded: open, names });
+    }
+    return out;
+  }, [allColumnLinks, columns, expanded, shown.assets]);
+
+  const sizeOf = React.useCallback(
+    (id: string) => {
+      const c = cards.get(id);
+      return c ? { width: SCHEMA_TABLE_WIDTH, height: cardHeight(c) } : null;
+    },
+    [cards],
+  );
+
+  const layout = React.useMemo(
+    () => layoutExplore(shown, kinds, cards.size ? sizeOf : undefined),
+    [cards.size, kinds, shown, sizeOf],
+  );
+
+  // Column lines with both ends on a card are drawn; one end elsewhere marks the column.
+  const columnState = React.useMemo(() => {
+    // Path only: the other columns' lines go too.
+    const onPath = (l: ExploreColumnLink) => !path || !isolate || path.links.has(l.id);
+    const drawn = allColumnLinks.filter(
+      (l) =>
+        onPath(l) &&
+        cards.get(l.source)?.names.has(l.sourceColumn.toLowerCase()) &&
+        cards.get(l.target)?.names.has(l.targetColumn.toLowerCase()),
+    );
+    const linked = new Set<string>();
+    const continues = new Set<string>();
+    for (const l of drawn) {
+      linked.add(columnKey(l.source, l.sourceColumn));
+      linked.add(columnKey(l.target, l.targetColumn));
+    }
+    for (const l of allColumnLinks) {
+      if (!onPath(l)) continue;
+      const s = cards.has(l.source);
+      const t = cards.has(l.target);
+      if (s === t) continue;
+      const key = s ? columnKey(l.source, l.sourceColumn) : columnKey(l.target, l.targetColumn);
+      continues.add(key);
+      linked.add(key);
+    }
+    // A table-level lineage line between two cards that have column lines is replaced by them.
+    const pairs = new Set(drawn.map((l) => `${l.source}|${l.target}`));
+    const replaced = new Set(drawn.map((l) => l.edgeId));
+    return { drawn, linked, continues, pairs, replaced };
+  }, [allColumnLinks, cards, isolate, path]);
 
   // Focus: with something selected or a counter lit, the rest steps back.
   const focus = React.useMemo(() => {
     const nodes = new Set<string>();
     const links = new Set<string>();
+    if (selection?.type === "column") {
+      // A column's path: its tables stay, every other line steps back.
+      return { nodes: new Set(path?.assets ?? [selection.id]), links };
+    }
     if (selection) {
       const at =
         selection.type === "term" ? termNodeId(selection.id) : selection.type === "asset" ? selection.id : null;
@@ -175,7 +302,7 @@ function Canvas({
       }
     }
     return { nodes, links };
-  }, [highlight, layout, selection, spotlight]);
+  }, [highlight, layout, path, selection, spotlight]);
 
   const nodes = React.useMemo<ExploreFlowNode[]>(() => {
     const termCount = new Map<string, number>();
@@ -200,6 +327,21 @@ function Canvas({
       });
     }
     for (const a of layout.assets) {
+      const card = cards.get(a.id);
+      if (card) {
+        const size = { width: SCHEMA_TABLE_WIDTH, height: cardHeight(card) };
+        out.push({
+          id: a.id,
+          type: "explore-table",
+          position: at(a.id),
+          data: { node: "table", asset: a, columns: card.shown, folded: card.folded, expanded: card.expanded },
+          ...size,
+          measured: size,
+          className: cn(dim(!!focus && !focus.nodes.has(a.id)), highlight?.has(a.id) && !selection && "cb-glow"),
+          selected: selection?.type === "asset" && selection.id === a.id,
+        });
+        continue;
+      }
       out.push({
         id: a.id,
         type: "explore-asset",
@@ -226,12 +368,23 @@ function Canvas({
       });
     }
     return out;
-  }, [focus, highlight, layout, moved, selection, words]);
+  }, [cards, focus, highlight, layout, moved, selection, words]);
 
-  const edges = React.useMemo<ExploreFlowEdge[]>(() => {
+  const edges = React.useMemo<Array<ExploreFlowEdge | ExploreColumnFlowEdge>>(() => {
     // Several kinds between one pair bow apart instead of lying on each other.
     const seen = new Map<string, number>();
-    return layout.links.map((l) => {
+    const at = (id: string) => moved.get(id) ?? layout.positions.get(id) ?? { x: 0, y: 0 };
+    const tableLines = layout.links
+      .filter(
+        (l) =>
+          !(
+            l.kind === "lineage" &&
+            (columnState.replaced.has(l.id) ||
+              columnState.pairs.has(`${l.source}|${l.target}`) ||
+              columnState.pairs.has(`${l.target}|${l.source}`))
+          ),
+      )
+      .map((l): ExploreFlowEdge => {
       const pair = [l.source, l.target].sort().join("|");
       const n = seen.get(pair) ?? 0;
       seen.set(pair, n + 1);
@@ -250,7 +403,28 @@ function Canvas({
         reconnectable: false,
       };
     });
-  }, [focus, layout, selection]);
+    // Column lines leave the side of a card facing the other card.
+    const columnLines = columnState.drawn.map((l): ExploreColumnFlowEdge => {
+      const s = cards.get(l.source)!;
+      const t = cards.get(l.target)!;
+      const rightwards = at(l.source).x <= at(l.target).x;
+      const onPath = !!path?.links.has(l.id);
+      return {
+        id: l.id,
+        type: "explore-column",
+        source: l.source,
+        target: l.target,
+        sourceHandle: colHandleId(rightwards ? "r" : "l", s.names.get(l.sourceColumn.toLowerCase())!),
+        targetHandle: colHandleId(rightwards ? "l" : "r", t.names.get(l.targetColumn.toLowerCase())!),
+        data: { column: l, onPath },
+        className: dim(!!path && !onPath) ?? dim(!!focus && !path && !(focus.nodes.has(l.source) && focus.nodes.has(l.target))),
+        zIndex: onPath ? 2 : 1,
+        deletable: false,
+        reconnectable: false,
+      };
+    });
+    return [...tableLines, ...columnLines];
+  }, [cards, columnState, focus, layout, moved, path, selection]);
 
   // New starting points refit; toggling a kind keeps the view where it is.
   // The first fit is React Flow's own (`fitView` below); later ones wait a
@@ -288,6 +462,32 @@ function Canvas({
     return () => window.clearTimeout(timer);
   }, [highlightKey, rf]);
 
+  // A column's path comes into view whole: on picking it, and when the canvas
+  // narrows (Details opening beside it). Never zooms in, never moves a path
+  // already in view.
+  const pathKey = path ? [...path.assets].sort().join(",") : "";
+  const paneWidth = useStore((st) => st.width);
+  const paneHeight = useStore((st) => st.height);
+  React.useEffect(() => {
+    if (!pathKey) return;
+    const timer = window.setTimeout(() => {
+      const { width, height, transform } = store.getState();
+      const [tx, ty, zoom] = transform;
+      const ids = pathKey.split(",");
+      const outside = ids.some((id) => {
+        const n = rf.getInternalNode(id);
+        if (!n) return false;
+        const x = n.internals.positionAbsolute.x * zoom + tx;
+        const y = n.internals.positionAbsolute.y * zoom + ty;
+        const w = (n.measured.width ?? 0) * zoom;
+        const h = (n.measured.height ?? 0) * zoom;
+        return x < 0 || y < 0 || x + w > width || y + h > height;
+      });
+      if (outside) void rf.fitView({ nodes: ids.map((id) => ({ id })), padding: 0.15, maxZoom: zoom, duration: 300 });
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [pathKey, paneWidth, paneHeight, rf, store]);
+
   const [minimap, setMinimap] = React.useState(false);
 
   const onNodesChange = React.useCallback((changes: NodeChange<ExploreFlowNode>[]) => {
@@ -309,15 +509,40 @@ function Canvas({
     [onLink],
   );
 
+  const onColumn = React.useCallback(
+    (assetId: string, column: string) => {
+      const same =
+        selection?.type === "column" && selection.id === assetId && selection.column.toLowerCase() === column.toLowerCase();
+      onSelect(same ? null : { type: "column", id: assetId, column });
+    },
+    [onSelect, selection],
+  );
+  const onToggleExpanded = React.useCallback((assetId: string) => {
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(assetId)) next.delete(assetId);
+      else next.add(assetId);
+      return next;
+    });
+  }, []);
+
   const state = React.useMemo<ExploreCanvasState>(
-    () => ({ words, iconFor, hoveredLinkId, canLink: !!onLink }),
-    [hoveredLinkId, iconFor, onLink, words],
+    () => ({
+      words,
+      iconFor,
+      hoveredLinkId,
+      canLink: !!onLink,
+      columns: columns
+        ? { path, continues: columnState.continues, linked: columnState.linked, onColumn, onToggleExpanded }
+        : null,
+    }),
+    [columnState, columns, hoveredLinkId, iconFor, onColumn, onLink, onToggleExpanded, path, words],
   );
 
   return (
     <ExploreCanvasProvider value={state}>
       <EdgeMarkers />
-      <ReactFlow<ExploreFlowNode, ExploreFlowEdge>
+      <ReactFlow<ExploreFlowNode, ExploreFlowEdge | ExploreColumnFlowEdge>
         nodes={nodes}
         edges={edges}
         nodeTypes={EXPLORE_NODE_TYPES}
@@ -331,28 +556,36 @@ function Canvas({
         }}
         onConnect={onConnect}
         onNodeClick={(_, n) => {
-          if (n.data.node === "asset") onSelect({ type: "asset", id: n.id });
+          if (n.data.node === "asset" || n.data.node === "table") onSelect({ type: "asset", id: n.id });
           else if (n.data.node === "term") onSelect({ type: "term", id: n.data.term.id });
         }}
         onNodeDoubleClick={(_, n) => {
-          if (n.data.node === "asset" && !n.data.asset.external) onWalk?.(n.id);
+          if ((n.data.node === "asset" || n.data.node === "table") && !n.data.asset.external) onWalk?.(n.id);
         }}
-        onEdgeClick={(_, e) => onSelect({ type: "link", id: e.id })}
+        onEdgeClick={(_, e) => {
+          // A column line traces the column it feeds.
+          const column = (e as ExploreColumnFlowEdge).type === "explore-column" ? (e as ExploreColumnFlowEdge).data?.column : null;
+          if (column) onColumn(column.target, column.targetColumn);
+          else onSelect({ type: "link", id: e.id });
+        }}
         onEdgeMouseEnter={(_, e) => setHoveredLinkId(e.id)}
         onEdgeMouseLeave={() => setHoveredLinkId(null)}
         onPaneClick={() => onSelect(null)}
         onNodeContextMenu={(_, n) => {
-          if (n.data.node === "asset") onMenuTarget?.({ type: "asset", id: n.id });
+          if (n.data.node === "asset" || n.data.node === "table") onMenuTarget?.({ type: "asset", id: n.id });
           else if (n.data.node === "term") onMenuTarget?.({ type: "term", id: n.data.term.id });
           else onMenuTarget?.({ type: "pane" });
         }}
-        onEdgeContextMenu={(_, e) => onMenuTarget?.({ type: "link", id: e.id })}
+        onEdgeContextMenu={(_, e) =>
+          onMenuTarget?.(e.type === "explore-column" ? { type: "pane" } : { type: "link", id: e.id })
+        }
         onPaneContextMenu={() => onMenuTarget?.({ type: "pane" })}
         fitView
         fitViewOptions={FIT}
         nodesConnectable={!!onLink}
         connectionMode={ConnectionMode.Loose}
         connectionRadius={28}
+        onError={quietColumnHandles}
         onlyRenderVisibleElements
         minZoom={0.1}
         maxZoom={2}
@@ -465,4 +698,33 @@ function ZoomControls({ words, minimap, onMinimap }: { words: ExploreWords; mini
       </ZoomButton>
     </div>
   );
+}
+
+/**
+ * An asset drawn as a table card when columns are on: one that has columns
+ * (or that column lines name, as an upstream not scanned yet) and sits on
+ * the lineage band. Sideways assets (duplicates, look-alikes) stay bubbles:
+ * their lanes are laid out for bubbles.
+ */
+/**
+ * React Flow's warnings, less one: a bubble turning into a table card keeps
+ * its node id, so for a frame its column handles are not measured yet and
+ * the column lines wait (code 008). They are drawn the next frame.
+ */
+// The bundler inlines process.env.NODE_ENV; this package carries no node types.
+declare const process: { env?: { NODE_ENV?: string } } | undefined;
+
+function quietColumnHandles(code: string, message: string) {
+  if (code === "008" && message.includes('handle id: "col:')) return;
+  if (typeof process !== "undefined" && process.env?.NODE_ENV === "production") return;
+  console.warn(`[React Flow]: ${message}`);
+}
+
+function isCardCandidate(a: ExploreAsset, linked: Map<string, Set<string>>): boolean {
+  if (a.side !== "seed" && a.side !== "up" && a.side !== "down") return false;
+  return (a.columns?.length ?? 0) > 0 || (linked.get(a.id)?.size ?? 0) > 0;
+}
+
+function cardHeight(card: CardColumns & { expanded: boolean }): number {
+  return tableCardHeight(card.shown.length, { footer: card.folded > 0 || card.expanded });
 }

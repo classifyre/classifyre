@@ -27,6 +27,7 @@ export function Ports({
   round,
   core,
   hidden = false,
+  quiet,
 }: {
   connectable: boolean;
   /** Circle the ports sit around (see RoundPorts); boxes leave it out. */
@@ -35,6 +36,11 @@ export function Ports({
   core?: { cx: number; cy: number; d: number };
   /** Edges still need the handles; nobody should see or use them. */
   hidden?: boolean;
+  /**
+   * Sides kept for edges but never shown: a table card's sides belong to its
+   * column handles, so links are pulled from its top and bottom.
+   */
+  quiet?: readonly ("top" | "right" | "bottom" | "left")[];
 }) {
   const live = connectable && !hidden;
   return (
@@ -66,7 +72,7 @@ export function Ports({
               "board-port",
               round ? "board-port-round" : "board-port-box",
               main && "board-port-main",
-              hidden && "board-port-hidden",
+              (hidden || quiet?.includes(side.position as "top" | "right" | "bottom" | "left")) && "board-port-hidden",
             )}
             style={style}
             isConnectable={live}

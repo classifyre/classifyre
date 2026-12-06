@@ -1,19 +1,31 @@
 "use client";
 
 import * as React from "react";
-import type { Node, NodeProps } from "@xyflow/react";
-import { BookOpen, UserRound } from "lucide-react";
+import { useStore, type Node, type NodeProps } from "@xyflow/react";
+import { BookOpen, ChevronsDownUp, CornerUpLeft, UserRound } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 import { AssetNode, type NodeBadge } from "../components/asset-node";
 import { Ports } from "../components/ports";
 import { useLod } from "../hooks/use-lod";
 import type { RoundShape } from "../lib/geometry";
+import { LOD_ZOOM_THRESHOLD } from "../table/geometry";
+import { TableCard, TableCardFooter, type TableCardColumn } from "../table/table-card";
 import { useExploreCanvas } from "./canvas-context";
+import { columnKey } from "./column-paths";
 import { TERM_CHIP } from "./layout";
 import { EXPLORE_KIND_STROKE, type ExploreAsset, type ExploreTerm } from "./model";
 
 export type ExploreNodeData =
   | { node: "asset"; asset: ExploreAsset; round: RoundShape }
+  | {
+      node: "table";
+      asset: ExploreAsset;
+      /** What the card draws: the lineage columns and keys, or all of them. */
+      columns: TableCardColumn[];
+      /** Folded under "+N more". */
+      folded: number;
+      expanded: boolean;
+    }
   | { node: "term"; term: ExploreTerm; count: number; anchor?: boolean }
   | { node: "lane"; text: string };
 
@@ -95,6 +107,133 @@ export const ExploreAssetNode = React.memo(function ExploreAssetNode({ data, sel
 });
 
 /**
+ * A table on the lineage band, drawn as Visual Schema draws one: its columns
+ * with a handle each side, so lineage runs column to column. The starting
+ * points keep their lime ring; the corner marks of the bubble (hops, cases,
+ * watches, other source) sit in the header. Clicking a column with lineage
+ * lights its path; a double click dives into the table, as for a bubble.
+ */
+export const ExploreTableNode = React.memo(function ExploreTableNode({ data, selected }: NodeProps<ExploreFlowNode>) {
+  const canvas = useExploreCanvas();
+  const compact = useStore((s) => s.transform[2] < LOD_ZOOM_THRESHOLD);
+  if (data.node !== "table") return null;
+  const a = data.asset;
+  const cols = canvas.columns;
+  const seed = a.side === "seed";
+  const placed = a.side === "up" || a.side === "down";
+  const where = placed ? canvas.words.where(a.side as "up" | "down", a.depth) : null;
+  const parts = a.label.split(".");
+  const title = parts[parts.length - 1] ?? a.label;
+  const prefix = parts.slice(0, -1).join(".") || undefined;
+  const Icon = canvas.iconFor(a.assetType);
+  const path = cols?.path ?? null;
+  const key = (c: TableCardColumn) => columnKey(a.id, c.name);
+  const cases = a.cases ?? [];
+  const watches = a.watches ?? [];
+  const marks = (
+    <>
+      {placed && (
+        <span className="shrink-0 font-mono text-[10px] font-bold text-muted-foreground" title={where ?? ""}>
+          {SIDE_MARK[a.side as "up" | "down"]}
+          {a.depth}
+        </span>
+      )}
+      {cases.length > 0 && (
+        <span
+          className="shrink-0 rounded-[3px] bg-[var(--cb-evidence)] px-1 font-mono text-[9px] font-bold text-background"
+          title={`${canvas.words.inCase}: ${cases.join(", ")}`}
+        >
+          {canvas.words.caseMark}
+        </span>
+      )}
+      {watches.length > 0 && (
+        <span
+          className="shrink-0 rounded-[3px] border border-border px-1 font-mono text-[9px] font-bold"
+          title={`${canvas.words.watched}: ${watches.join(", ")}`}
+        >
+          {canvas.words.watchMark}
+        </span>
+      )}
+    </>
+  );
+  return (
+    <>
+      <TableCard
+        title={title}
+        fullName={[a.label, a.sourceName, where, seed || a.external ? null : canvas.words.walk]
+          .filter(Boolean)
+          .join(" · ")}
+        prefix={prefix}
+        meta={a.foreign && a.sourceName ? shorten(a.sourceName, 18) : undefined}
+        icon={<Icon className="h-3.5 w-3.5" aria-hidden />}
+        marks={marks}
+        accentColor={seed ? "var(--cb-evidence)" : a.external ? "var(--cb-edge)" : "var(--foreground)"}
+        columns={data.columns}
+        compact={compact}
+        selected={!!selected}
+        fixedWidth
+        className={cn(
+          seed && "ring-2 ring-[var(--cb-evidence)] ring-offset-2 ring-offset-background",
+          a.external && "border-dashed opacity-80",
+        )}
+        testId="explore-table"
+        dataAttributes={{ "data-asset-id": a.id }}
+        footer={
+          data.folded > 0 || data.expanded ? (
+            <TableCardFooter onClick={cols ? () => cols.onToggleExpanded(a.id) : undefined} testId="explore-table-more">
+              {data.expanded ? (
+                <>
+                  <ChevronsDownUp className="h-3 w-3" aria-hidden />
+                  {canvas.words.fewerColumns}
+                </>
+              ) : (
+                canvas.words.moreColumns(data.folded)
+              )}
+            </TableCardFooter>
+          ) : undefined
+        }
+        rowTestId={(c) => `explore-col-${c.name}`}
+        rowClassName={(c) =>
+          cn(
+            path && (path.columns.has(key(c)) ? "cb-col-path" : "cb-col-dim"),
+            path && key(c) === path.origin && "cb-col-origin",
+          )
+        }
+        nameClassName={(c) => (cols?.linked.has(key(c)) ? "font-semibold" : undefined)}
+        columnTrail={(c) =>
+          cols?.continues.has(key(c)) ? (
+            <span
+              title={canvas.words.continues}
+              className="shrink-0 text-muted-foreground"
+              data-testid="explore-col-continues"
+            >
+              <CornerUpLeft className="h-3 w-3" aria-hidden />
+            </span>
+          ) : null
+        }
+        handleClassName={(c) =>
+          cn(
+            cols?.linked.has(key(c)) ? "vs-col-handle-lineage" : "!opacity-0",
+            path?.columns.has(key(c)) && "vs-col-handle-joined",
+          )
+        }
+        onColumnClick={
+          cols
+            ? (c, e) => {
+                if (!cols.linked.has(key(c))) return;
+                e.stopPropagation();
+                cols.onColumn(a.id, c.name);
+              }
+            : undefined
+        }
+      />
+      {/* Table-level lines (a link, a duplicate) end on the card's border; links are pulled from top or bottom. */}
+      <Ports connectable={canvas.canLink && !a.external} hidden={!canvas.canLink} quiet={["left", "right"]} />
+    </>
+  );
+});
+
+/**
  * A glossary term two or more assets share, drawn between them: the reason
  * they are tied, in words, instead of a bare line.
  */
@@ -142,6 +281,7 @@ export const ExploreLaneNode = React.memo(function ExploreLaneNode({ data }: Nod
 
 export const EXPLORE_NODE_TYPES = {
   "explore-asset": ExploreAssetNode,
+  "explore-table": ExploreTableNode,
   "explore-term": ExploreTermNode,
   "explore-lane": ExploreLaneNode,
 };

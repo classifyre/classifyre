@@ -64,7 +64,99 @@ const survey: ExploreGraph = {
   ],
 };
 
+/**
+ * Column lineage: the repairs warehouse counts complaints per block, and the
+ * damp report reads those counts. Tables are cards, lineage runs column to
+ * column; the spreadsheet built on the view stays a bubble.
+ */
+const byBlock: ExploreGraph = {
+  assets: [
+    {
+      id: "by-block",
+      label: "repairs.complaints_by_block",
+      assetType: "table",
+      sourceName: "Warehouse",
+      side: "seed",
+      depth: 0,
+      kinds: [],
+      columns: [
+        { name: "block", type: "text" },
+        { name: "category", type: "text" },
+        { name: "complaints", type: "bigint" },
+        { name: "last_received", type: "timestamptz" },
+      ],
+    },
+    {
+      id: "complaints",
+      label: "repairs.complaints",
+      assetType: "table",
+      sourceName: "Warehouse",
+      side: "up",
+      depth: 1,
+      kinds: ["lineage"],
+      columns: [
+        { name: "id", type: "integer", isPrimaryKey: true },
+        { name: "flat_id", type: "integer", isFk: true },
+        { name: "tenant_name", type: "text" },
+        { name: "category", type: "text" },
+        { name: "received_at", type: "timestamptz" },
+        { name: "body", type: "text" },
+      ],
+    },
+    {
+      id: "flats",
+      label: "repairs.flats",
+      assetType: "table",
+      sourceName: "Warehouse",
+      side: "up",
+      depth: 1,
+      kinds: ["lineage"],
+      columns: [
+        { name: "id", type: "integer", isPrimaryKey: true },
+        { name: "address", type: "text" },
+        { name: "block", type: "text" },
+      ],
+    },
+    {
+      id: "damp",
+      label: "reports.damp_by_block",
+      assetType: "table",
+      sourceName: "Warehouse",
+      side: "down",
+      depth: 1,
+      kinds: ["lineage"],
+      columns: [
+        { name: "block", type: "text" },
+        { name: "damp_complaints", type: "bigint" },
+      ],
+    },
+    { id: "weekly", label: "Weekly complaints report.xlsx", assetType: "file", sourceName: "Shared drive", side: "down", depth: 1, kinds: ["lineage"] },
+  ],
+  terms: [],
+  links: [
+    { id: "v1", source: "complaints", target: "by-block", kind: "lineage", label: "view of", directed: true },
+    { id: "v2", source: "flats", target: "by-block", kind: "lineage", label: "view of", directed: true },
+    { id: "v3", source: "by-block", target: "damp", kind: "lineage", label: "view of", directed: true },
+    { id: "v4", source: "by-block", target: "weekly", kind: "lineage", label: "exported to", directed: true },
+  ],
+  columnLinks: [
+    { id: "v2|block|block", edgeId: "v2", source: "flats", sourceColumn: "block", target: "by-block", targetColumn: "block", type: "IDENTITY", steps: [], method: "SQL_PARSED", confidence: 0.8 },
+    { id: "v1|category|category", edgeId: "v1", source: "complaints", sourceColumn: "category", target: "by-block", targetColumn: "category", type: "TRANSFORMED", steps: ["LOWER"], method: "SQL_PARSED", confidence: 0.8 },
+    { id: "v1|id|complaints", edgeId: "v1", source: "complaints", sourceColumn: "id", target: "by-block", targetColumn: "complaints", type: "AGGREGATED", steps: ["COUNT"], method: "SQL_PARSED", confidence: 0.8 },
+    { id: "v1|received_at|last_received", edgeId: "v1", source: "complaints", sourceColumn: "received_at", target: "by-block", targetColumn: "last_received", type: "AGGREGATED", steps: ["MAX"], method: "SQL_PARSED", confidence: 0.8 },
+    { id: "v3|block|block", edgeId: "v3", source: "by-block", sourceColumn: "block", target: "damp", targetColumn: "block", type: "IDENTITY", steps: [], method: "SQL_PARSED", confidence: 0.8 },
+    { id: "v3|complaints|damp_complaints", edgeId: "v3", source: "by-block", sourceColumn: "complaints", target: "damp", targetColumn: "damp_complaints", type: "AGGREGATED", steps: ["SUM"], method: "SQL_PARSED", confidence: 0.8 },
+  ],
+};
+
 export const EXPLORE_SCENES = {
+  columns: {
+    label: "Column lineage on the canvas: complaints and flats feed a per-block count, which feeds the damp report, column to column",
+    start: "by-block",
+    views: { "by-block": byBlock },
+    kinds: ["lineage", "links"],
+    columns: true,
+  },
   complaint: {
     label: "Explore, started from a tenant's complaint about mould: lineage to the right, the same email above, the concepts and people it shares and what reads alike below",
     start: "complaint",

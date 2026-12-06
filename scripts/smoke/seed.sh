@@ -8,7 +8,8 @@
 #   - in the identity server, `smoke-admin` (member of the first tenant's
 #     `admins` group) and `smoke-viewer` (member of a new `smoke-viewers`
 #     group), with new random passwords;
-#   - the Playwright env file with their credentials.
+#   - the Playwright env file with their credentials (and, on the dev stack,
+#     where its sales database is, for the column lineage step).
 # Idempotent: existing smoke users are replaced.
 #
 #   NS=classifyre-dev RELEASE=classifyre BASE_URL=http://localhost:3000 scripts/smoke/seed.sh
@@ -108,4 +109,9 @@ SMOKE_VIEWER_PASSWORD=$SMOKE_VIEWER_PASSWORD
 SMOKE_VIEWERS_GROUP=/smoke-viewers
 SMOKE_FOLDER=$FOLDER
 ENV
+# The dev stack's sales database (development/odbc-smoke), when it is there:
+# the smoke test then scans it and checks column lineage on the canvas.
+if [ "$TARGET" = k8s ] && kubectl -n "$NS" get service odbc-smoke-postgres >/dev/null 2>&1; then
+  echo "SMOKE_LINEAGE_PG_HOST=odbc-smoke-postgres.$NS.svc" >> "$OUT"
+fi
 echo "Seeded the $TARGET install; Playwright settings in $OUT"

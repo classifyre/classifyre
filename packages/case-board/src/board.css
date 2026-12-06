@@ -377,3 +377,50 @@
 .cb-markdown h1, .cb-markdown h2, .cb-markdown h3 { font-weight: 700; margin: 0 0 0.3em; }
 .cb-markdown code { font-family: var(--font-mono); font-size: 0.9em; }
 .cb-markdown a { text-decoration: underline; }
+
+/* ── Table cards (shared by Visual Schema and Explore's column lineage) ── */
+
+/* Per-column join handles: unobtrusive until hovered or joined */
+.react-flow .vs-col-handle {
+  width: 9px;
+  height: 9px;
+  min-width: 9px;
+  min-height: 9px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  transition: transform 0.1s, background-color 0.1s, border-color 0.1s;
+}
+
+.react-flow .vs-col-handle:hover,
+.react-flow .vs-col-handle.connectingfrom,
+.react-flow .vs-col-handle.connectingto {
+  transform: scale(1.35);
+  border-color: var(--cb-select);
+  background: var(--cb-select);
+}
+
+.react-flow .vs-col-handle-joined {
+  border-color: var(--cb-select);
+  background: var(--cb-select);
+}
+
+/* Lineage handles: a column a line touches shows its dot. */
+.react-flow .vs-col-handle-lineage {
+  border-color: var(--foreground);
+}
+
+/* A column's lineage path: on it, tinted; off it, stepped back. */
+.case-board .cb-col-path,
+.visual-schema .cb-col-path {
+  background: color-mix(in oklab, var(--cb-select) 14%, transparent);
+}
+.case-board .cb-col-origin,
+.visual-schema .cb-col-origin {
+  background: color-mix(in oklab, var(--cb-select) 28%, transparent);
+  box-shadow: inset 3px 0 0 var(--cb-select);
+}
+.case-board .cb-col-dim,
+.visual-schema .cb-col-dim {
+  opacity: 0.38;
+}

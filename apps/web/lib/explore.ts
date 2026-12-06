@@ -1,10 +1,13 @@
 import type {
+  ExploreColumnsResponseDto,
   ExploreEdgeDto,
   ExploreNeighbourhoodResponseDto,
 } from "@workspace/api-client";
 import {
   EXPLORE_KINDS,
   termNodeId,
+  type ColumnTransform,
+  type ExploreColumnLink,
   type ExploreGraph,
   type ExploreKind,
 } from "@workspace/case-board/explore/model";
@@ -36,6 +39,14 @@ export const VIEW_KINDS: Record<ExploreViewName, ExploreKind[]> = {
 };
 
 export type TraceDirection = "up" | "down" | "both";
+
+/**
+ * Column lineage on the canvas. `auto` (the default) draws tables as cards
+ * with their columns whenever the canvas has column lineage; `off` keeps the
+ * bubbles; `only` keeps just the assets column lines touch.
+ */
+export const EXPLORE_COLUMN_MODES = ["auto", "off", "only"] as const;
+export type ExploreColumnMode = (typeof EXPLORE_COLUMN_MODES)[number];
 /** Which connections to keep: all, those inside the source, those leaving it. */
 export const EXPLORE_SCOPES = ["all", "internal", "external"] as const;
 export type ExploreScope = (typeof EXPLORE_SCOPES)[number];
@@ -58,6 +69,8 @@ export interface ExploreView {
   q: string;
   /** The saved view this is, when one was opened or saved. */
   saved: string | null;
+  /** Column lineage: on where there is some (auto), off, or alone. */
+  columns: ExploreColumnMode;
 }
 
 /** An empty view: nothing on the canvas, defaults everywhere. */
@@ -70,6 +83,7 @@ export const EMPTY_VIEW: ExploreView = {
   scope: "all",
   q: "",
   saved: null,
+  columns: "auto",
 };
 
 const list = (value: string | null) =>
@@ -94,6 +108,7 @@ export function readExploreView(params: URLSearchParams): ExploreView {
     scope: scope === "internal" || scope === "external" ? scope : "all",
     q: params.get("q") ?? "",
     saved: params.get("saved") || null,
+    columns: params.get("cols") === "off" ? "off" : params.get("cols") === "only" ? "only" : "auto",
   };
 }
 
@@ -108,6 +123,7 @@ export function exploreViewQuery(view: ExploreView): string {
   if (view.scope !== "all") params.set("scope", view.scope);
   if (view.q.trim()) params.set("q", view.q.trim());
   if (view.saved) params.set("saved", view.saved);
+  if (view.columns !== "auto") params.set("cols", view.columns);
   return params.toString();
 }
 
@@ -307,4 +323,113 @@ export function rankSuggestions(
       kinds: shown,
       best: best.get(n.id) ?? null,
     }));
+}
+
+/** Assets one columns request asks about (the API's own cap). */
+export const EXPLORE_COLUMNS_MAX = 80;
+
+/**
+ * Which assets' columns to ask for: those on the lineage band, where tables
+ * become cards (the starting points first, then nearest first). Sideways
+ * assets stay bubbles, and an upstream not scanned yet has no columns.
+ */
+export function columnAssetIds(graph: ExploreGraph, limit = EXPLORE_COLUMNS_MAX): string[] {
+  const rank = (side: string) => (side === "seed" ? 0 : 1);
+  return graph.assets
+    .filter((a) => !a.external && (a.side === "seed" || a.side === "up" || a.side === "down"))
+    .sort((a, b) => rank(a.side) - rank(b.side) || a.depth - b.depth || a.label.localeCompare(b.label))
+    .slice(0, limit)
+    .map((a) => a.id);
+}
+
+const TRANSFORMS: readonly ColumnTransform[] = ["IDENTITY", "TRANSFORMED", "AGGREGATED", "MAPPED"];
+
+/**
+ * One line per upstream column of every mapping: `orders.total →
+ * large_orders.total`. Indirect dependencies (a WHERE, a join key) feed no
+ * column and are kept apart, in `indirectOf`.
+ */
+export function toColumnLinks(res: ExploreColumnsResponseDto): ExploreColumnLink[] {
+  const out: ExploreColumnLink[] = [];
+  const seen = new Set<string>();
+  for (const edge of res.edges) {
+    for (const m of edge.mappings) {
+      if (!m.downstream || m.type === "INDIRECT") continue;
+      const type = (TRANSFORMS as readonly string[]).includes(m.type) ? (m.type as ColumnTransform) : "TRANSFORMED";
+      for (const upstream of m.upstreams) {
+        const id = `${edge.id}|${upstream}|${m.downstream}`;
+        if (seen.has(id.toLowerCase())) continue;
+        seen.add(id.toLowerCase());
+        out.push({
+          id,
+          edgeId: edge.id,
+          source: edge.fromId,
+          sourceColumn: upstream,
+          target: edge.toId,
+          targetColumn: m.downstream,
+          type,
+          transform: m.transform ?? null,
+          steps: m.steps,
+          method: edge.method,
+          confidence: edge.confidence,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/** The columns that shaped which rows of an asset came out, without feeding a value. */
+export function indirectOf(res: ExploreColumnsResponseDto, assetId: string): { from: string; columns: string[] }[] {
+  return res.edges
+    .filter((e) => e.toId === assetId)
+    .map((e) => ({
+      from: e.fromLabel,
+      columns: e.mappings.filter((m) => !m.downstream || m.type === "INDIRECT").flatMap((m) => m.upstreams),
+    }))
+    .filter((x) => x.columns.length > 0);
+}
+
+/**
+ * Whether the view sets this column itself (`'web' AS channel`,
+ * `CURRENT_TIMESTAMP AS loaded_at`): a mapping into it that names no
+ * upstream column. Answers the functions it passes through, or null.
+ */
+export function constantOf(
+  res: ExploreColumnsResponseDto,
+  assetId: string,
+  column: string,
+): { steps: string[]; aggregated: boolean } | null {
+  const lower = column.toLowerCase();
+  for (const e of res.edges) {
+    if (e.toId !== assetId) continue;
+    const m = e.mappings.find((x) => x.downstream?.toLowerCase() === lower && x.upstreams.length === 0);
+    // COUNT(*) names no column either, but counts rows: aggregated, not a constant.
+    if (m) return { steps: m.steps, aggregated: m.type === "AGGREGATED" };
+  }
+  return null;
+}
+
+/** The canvas's graph with each asset's columns and the column lines among them. */
+export function withColumns(graph: ExploreGraph, res: ExploreColumnsResponseDto | null): ExploreGraph {
+  if (!res) return graph;
+  const byAsset = new Map(res.assets.map((a) => [a.assetId, a.columns]));
+  return {
+    ...graph,
+    assets: graph.assets.map((a) => {
+      const columns = byAsset.get(a.id);
+      return columns
+        ? {
+            ...a,
+            columns: columns.map((c) => ({
+              name: c.name,
+              type: c.type ?? null,
+              isPrimaryKey: c.isPrimaryKey ?? null,
+              nullable: c.nullable ?? null,
+            })),
+          }
+        : a;
+    }),
+    columnLinks: toColumnLinks(res),
+  };
 }

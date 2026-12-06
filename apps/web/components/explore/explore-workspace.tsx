@@ -29,7 +29,6 @@ import {
   type ExploreMenuTarget,
   type ExploreSelection,
   type ExploreSpotlight,
-  type ExploreWords,
 } from "@workspace/case-board/explore";
 import { Button, EmptyState } from "@workspace/ui/components";
 import { ContextMenu, ContextMenuTrigger } from "@workspace/ui/components/context-menu";
@@ -48,6 +47,7 @@ import { useFullBleedHeight } from "@/hooks/use-full-bleed-height";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import { getAssetKindIcon } from "@/lib/asset-kind";
+import { useNsPath } from "@/lib/ns-path";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import {
   EMPTY_VIEW,
@@ -61,6 +61,7 @@ import {
   sameNeighbours,
   toExploreGraph,
   viewCount,
+  withColumns,
   type ExploreView,
   type ExploreViewName,
 } from "@/lib/explore";
@@ -75,7 +76,9 @@ import {
 } from "./explore-chrome";
 import { ExploreContextMenuContent } from "./explore-context-menu";
 import { DetailsDrawer, FindDrawer, MarksDrawer, SuggestionsDrawer, useCanvasFind, useExploreSearch } from "./explore-drawers";
+import { ColumnsSwitch, ColumnTrace, useExploreColumns } from "./explore-columns";
 import { ExploreHome } from "./explore-home";
+import { useExploreWords } from "./use-explore-words";
 import { LinkAssetsDialog } from "./link-assets-dialog";
 import { SaveViewDialog } from "./save-view-dialog";
 
@@ -152,7 +155,14 @@ function useViewState(
   const diveIn = React.useCallback(
     (id: string, here: string) => {
       setTrail((levels) => [...levels, { view: local, label: here }]);
-      setLocal({ ...EMPTY_VIEW, depth: local.depth, direction: local.direction, scope: local.scope, seeds: [id] });
+      setLocal({
+        ...EMPTY_VIEW,
+        depth: local.depth,
+        direction: local.direction,
+        scope: local.scope,
+        columns: local.columns,
+        seeds: [id],
+      });
     },
     [local],
   );
@@ -161,7 +171,7 @@ function useViewState(
     (index: number) => {
       const level = trail[index];
       if (!level) return;
-      setLocal({ ...level.view, depth: local.depth, direction: local.direction, scope: local.scope });
+      setLocal({ ...level.view, depth: local.depth, direction: local.direction, scope: local.scope, columns: local.columns });
       setTrail(trail.slice(0, index));
     },
     [local, trail],
@@ -170,7 +180,7 @@ function useViewState(
 }
 
 /** The address keys an Explore view is kept in. */
-export const EXPLORE_URL_KEYS = ["seeds", "view", "kinds", "depth", "direction", "scope", "q", "saved"] as const;
+export const EXPLORE_URL_KEYS = ["seeds", "view", "kinds", "depth", "direction", "scope", "q", "saved", "cols"] as const;
 
 const samePositions = (a: Positions, b: Positions) => {
   const ka = Object.keys(a);
@@ -227,6 +237,7 @@ export function ExploreWorkspace({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const nsPath = useNsPath();
   const onPage = mode === "page";
   const onSource = mode === "source";
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -407,7 +418,24 @@ export function ExploreWorkspace({
   const kinds = React.useMemo<ReadonlySet<ExploreKind>>(() => new Set(kindList), [kindList.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   // On a term's page the term stays on the canvas whatever is shown, until a dive leaves it.
   const anchor = atRoot && mode === "term" ? (termId ?? null) : null;
-  const graph = React.useMemo(() => (data ? { ...toExploreGraph(data, t), anchor } : null), [anchor, data, t]);
+  const baseGraph = React.useMemo(() => (data ? { ...toExploreGraph(data, t), anchor } : null), [anchor, data, t]);
+  // Column lineage: the tables' columns and which column feeds which, read
+  // for what the canvas shows. Tables are drawn as cards with their columns
+  // wherever there is some, unless turned off.
+  const columnsData = useExploreColumns(baseGraph, !!baseGraph);
+  const graph = React.useMemo(
+    () => (baseGraph ? withColumns(baseGraph, columnsData) : null),
+    [baseGraph, columnsData],
+  );
+  const columnLinkCount = graph?.columnLinks?.length ?? 0;
+  const columnsOn = view.columns !== "off" && columnLinkCount > 0;
+  const columnsOnly = columnsOn && view.columns === "only";
+  const [isolate, setIsolate] = React.useState(false);
+  // "Only" shows lineage alone; the other kinds' lines would have nothing to join.
+  const canvasKinds = React.useMemo<ReadonlySet<ExploreKind>>(
+    () => (columnsOnly ? new Set<ExploreKind>(["lineage"]) : kinds),
+    [columnsOnly, kinds],
+  );
   const suggestions = React.useMemo(() => (data ? rankSuggestions(data, kinds) : []), [data, kinds]);
   const canvasIds = React.useMemo(() => graph?.assets.filter((a) => !a.external).map((a) => a.id) ?? [], [graph]);
   const viewCounts = React.useMemo(
@@ -456,6 +484,13 @@ export function ExploreWorkspace({
   // A detail opened from a panel's list shows in that panel, with a way back.
   const [peek, setPeek] = React.useState(false);
 
+  React.useEffect(() => {
+    if (!columnsOn && selection?.type === "column") setSelection(null);
+  }, [columnsOn, selection]);
+  React.useEffect(() => {
+    if (selection?.type !== "column") setIsolate(false);
+  }, [selection]);
+
   // From the canvas: Details shows it.
   const select = React.useCallback((next: ExploreSelection | null) => {
     setSelection(next);
@@ -501,36 +536,7 @@ export function ExploreWorkspace({
     [go, seedsNow],
   );
 
-  const words = React.useMemo<ExploreWords>(
-    () => ({
-      kinds: Object.fromEntries(EXPLORE_KINDS.map((k) => [k, t(`explore.kind.${k}` as TranslationKey)])) as ExploreWords["kinds"],
-      lanes: {
-        duplicates: t("explore.lane.duplicates"),
-        similar: t("explore.lane.similar"),
-        terms: t("explore.lane.terms"),
-        meaning: t("explore.lane.meaning"),
-        alike: t("explore.lane.alike"),
-        links: t("explore.lane.links"),
-      },
-      where: (side, depth) => t(side === "up" ? "explore.where.up" : "explore.where.down", { count: depth }),
-      walk: onPage ? t("explore.walk") : t("explore.walkDive"),
-      elsewhere: t("explore.elsewhere"),
-      caseMark: t("explore.caseMark"),
-      inCase: t("explore.inCase"),
-      watchMark: t("explore.watchMark"),
-      watched: t("explore.watchedLead"),
-      concept: t("explore.concept"),
-      entity: t("explore.entity"),
-      yours: t("explore.yours"),
-      zoomIn: t("explore.zoomIn"),
-      zoomOut: t("explore.zoomOut"),
-      zoomReset: t("explore.zoomReset"),
-      fit: t("explore.fit"),
-      zoomSelection: t("explore.zoomSelection"),
-      minimap: t("explore.minimap"),
-    }),
-    [onPage, t],
-  );
+  const words = useExploreWords(onPage);
 
   const sendToCase = (ids: string[]) =>
     setCaseCandidates(
@@ -661,7 +667,21 @@ export function ExploreWorkspace({
   ) : null;
 
   const details =
-    data && graph ? (
+    data && graph && selection?.type === "column" ? (
+      <ColumnTrace
+        key={`${selection.id}:${selection.column}`}
+        graph={graph}
+        columns={columnsData}
+        assetId={selection.id}
+        column={selection.column}
+        isolate={isolate}
+        onIsolate={setIsolate}
+        onClear={() => setSelection(null)}
+        onSelectColumn={(id, column) => setSelection({ type: "column", id, column })}
+        onDiveIn={onPage ? (id) => startFrom([id]) : dive}
+        openHref={(id) => nsPath(`/assets/${id}`)}
+      />
+    ) : data && graph ? (
       <DetailsDrawer
         data={data}
         graph={graph}
@@ -732,6 +752,16 @@ export function ExploreWorkspace({
         }}
         words={words}
         actions={actions}
+        columns={
+          graph && columnsData ? (
+            <ColumnsSwitch
+              mode={view.columns}
+              onMode={(columns) => go({ columns }, "replace")}
+              links={columnLinkCount}
+              loading={!columnsData}
+            />
+          ) : undefined
+        }
       />
 
       <div className="relative flex min-h-0 flex-1">
@@ -770,7 +800,10 @@ export function ExploreWorkspace({
                 <div className="h-full">
                   <ExploreCanvas
                     graph={graph}
-                    kinds={kinds}
+                    kinds={canvasKinds}
+                    columns={columnsOn}
+                    columnsOnly={columnsOnly}
+                    isolate={isolate}
                     selection={selection}
                     onSelect={select}
                     spotlight={spotlight}
@@ -780,7 +813,7 @@ export function ExploreWorkspace({
                     onLink={(from, to) => setLinkPair({ from, to })}
                     iconFor={getAssetKindIcon}
                     words={words}
-                    fitKey={`${data?.seeds.join(",")}|${dataKey}|${kindList.join(",")}|${savedView?.id ?? ""}|${fitNonce}`}
+                    fitKey={`${data?.seeds.join(",")}|${dataKey}|${kindList.join(",")}|${savedView?.id ?? ""}|${fitNonce}|${columnsOn ? view.columns : "off"}|${isolate}`}
                     positions={positions}
                     onPositionsChange={setPositions}
                     className="h-full"

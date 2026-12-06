@@ -45,6 +45,10 @@ export default {
     type: "menu",
     title: "Vergleich",
     items: {
+      datahubOpenmetadata: {
+        title: "vs. DataHub & OpenMetadata",
+        href: "/de/datahub-openmetadata-comparison",
+      },
       immuta: {
         title: "vs. Immuta",
         href: "/de/immuta-alternative",
@@ -136,6 +140,11 @@ export default {
   "unity-catalog-alternative": {
     type: "page",
     title: "Unity-Catalog-Alternative",
+    display: "hidden",
+  },
+  "datahub-openmetadata-comparison": {
+    type: "page",
+    title: "DataHub vs. OpenMetadata vs. Classifyre",
     display: "hidden",
   },
   privacy: {

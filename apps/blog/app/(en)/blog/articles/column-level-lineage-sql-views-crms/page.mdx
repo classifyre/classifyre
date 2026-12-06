@@ -1,0 +1,210 @@
+---
+title: "Column-Level Lineage Beyond SQL Views: Function Chains, Filter Columns, and CRM Formulas"
+description: "Why table-level graphs and foreign keys break impact analysis, how SQL view function chains and filter columns work, and how lineage extends into CRMs."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - column-lineage
+  - data-lineage
+  - sql
+  - salesforce
+  - data-governance
+categories:
+  - Guides
+author: Classifyre Team
+image: /blog/assets/images/column-level-lineage-sql-views-crms.webp
+keywords:
+  - column level lineage open source
+  - Salesforce report column lineage
+  - SQL view column lineage
+  - foreign key vs data lineage
+  - DataHub sqlglot column lineage
+  - OpenMetadata sqllineage
+  - HubSpot calculated property lineage
+  - Dynamics 365 FetchXML lineage
+  - Classifyre
+alternates:
+  canonical: /blog/articles/column-level-lineage-sql-views-crms
+  languages:
+    en: /blog/articles/column-level-lineage-sql-views-crms/
+    de: /de/blog/articles/column-level-lineage-sql-views-crms/
+    x-default: /blog/articles/column-level-lineage-sql-views-crms/
+openGraph:
+  type: article
+  title: "Column-Level Lineage Beyond SQL Views: Function Chains, Filter Columns, and CRM Formulas"
+  description: "Why table-level graphs and foreign keys break impact analysis, how SQL function chains and filter columns stay separate, and how column lineage extends into Salesforce, HubSpot, and Dynamics 365."
+  url: /blog/articles/column-level-lineage-sql-views-crms
+  siteName: Classifyre
+  publishedTime: 2026-12-06T00:00:00.000Z
+  modifiedTime: 2026-12-06T00:00:00.000Z
+  authors:
+    - Classifyre Team
+  section: Guides
+  tags:
+    - column lineage
+    - data lineage
+    - SQL views
+    - Salesforce
+    - data governance
+  images:
+    - /blog/assets/images/column-level-lineage-sql-views-crms.webp
+twitter:
+  card: summary_large_image
+  title: "Column-Level Lineage: SQL Function Chains, Filters & CRMs"
+  description: "Separating value chains (CASE -> SUM -> ROUND), row-shaping filter columns, non-propagating foreign keys, and CRM formula lineage."
+  images:
+    - /blog/assets/images/column-level-lineage-sql-views-crms.webp
+---
+
+<ArticleHero
+  image="/blog/assets/images/column-level-lineage-sql-views-crms.webp"
+  eyebrow="Guide"
+  title="Column-Level Lineage Beyond SQL Views: Function Chains, Filter Columns, and CRM Formulas"
+  description="A table-level graph tells you two views read orders. It never tells you whether dropping customers.email breaks a dashboard, or which CRM formula copied a sensitive field."
+/>
+
+<ArticleJsonLd
+  headline="Column-Level Lineage Beyond SQL Views: Function Chains, Filter Columns, and CRM Formulas"
+  description="Why table-level graphs and foreign keys break impact analysis, how SQL view function chains and filter columns work, and how column-level lineage extends into Salesforce, HubSpot, Microsoft Dynamics 365, and Attio."
+  path="/blog/articles/column-level-lineage-sql-views-crms"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/column-level-lineage-sql-views-crms.webp"
+  about={[
+    "Column-level data lineage",
+    "SQL view impact analysis",
+    "Salesforce report column lineage",
+    "Data lineage relationship classes",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Column-Level Lineage Beyond SQL Views: Function Chains, Filter Columns, and CRM Formulas"
+  path="/blog/articles/column-level-lineage-sql-views-crms/"
+  tags={["column-lineage", "data-lineage", "sql", "salesforce", "data-governance"]}
+  backHref="/blog/articles"
+  backLabel="All articles"
+/>
+
+Table-level lineage graphs look impressive in a demo and fall apart during an actual schema migration or privacy incident. Knowing that `top_customers` depends on `orders` and `customers` does not answer the two questions engineers and DPOs actually ask: *does anything still read `customers.email`?* and *which upstream column leaked customer names into that report view, and was anything done to them on the way?*
+
+Worse, many lineage graphs collapse foreign keys, dashboard attachments, and data derivations into one undifferentiated edge type, turning impact analysis into an unreadable hairball. Below is how open-source SQL lineage engines compare today, why separating value chains from filter columns and foreign keys matters, and how column-level lineage reaches beyond SQL warehouses into CRMs.
+
+## How open-source SQL lineage engines parse views today
+
+Inspecting the December 2026 repositories of [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`) and [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`) shows two distinct lineage strategies:
+
+- **DataHub** standardizes on a single patched `sqlglot` 30.22 parser paired with `SchemaResolver` (backed by ingested schemas) and `SqlParsingAggregator`. That architecture gives strong column-level lineage across SQL views, warehouse query logs, dbt models, and BI-embedded SQL.
+- **OpenMetadata** uses its `collate-sqllineage` fork (falling back across SqlGlot, SqlFluff, and SqlParse) and resolves table names and view definitions through its Elasticsearch/OpenSearch index in a separate lineage pipeline — meaning metadata ingestion must finish first and the search index must be healthy for lineage to resolve.
+
+Both approaches focus heavily on warehouse SQL and query logs. Neither separates transformation function chains from filter-only columns cleanly in the graph, and neither traces column-level formulas and report fields inside operational CRMs.
+
+## Value chains vs. filter columns vs. engine noise
+
+Suppose a report view stacks on top of an intermediate view over `orders` and `customers`:
+
+```sql
+CREATE VIEW customer_income AS
+SELECT
+  c.id,
+  LOWER(c.name) AS customer,
+  SUM(CASE WHEN o.amount > 0 THEN o.amount ELSE 0 END) AS income
+FROM orders AS o
+JOIN customers AS c ON o.customer_id = c.id
+WHERE o.created_at >= DATE '2026-01-01'
+GROUP BY c.id, c.name;
+
+CREATE VIEW top_customers AS
+SELECT customer, ROUND(income, 2) AS income
+FROM customer_income;
+```
+
+When tracing `top_customers.income` back to its origin, three separate facts matter — and blurring them ruins impact analysis:
+
+1. **The value-transforming function chain:** `orders.amount` passes through `CASE → SUM` to produce `customer_income.income`, then `ROUND` to produce `top_customers.income`. Meanwhile, `customers.name` passes through `LOWER` into `customer` — meaning PII is still present even though the string changed case. Engine noise such as PostgreSQL's constant casts (`'web'::text`, `NULL::numeric`) and pure branch conditions (`amount > 0`) do not alter the value and belong out of the chain.
+2. **Columns that only shape which rows appear:** `orders.created_at` (in `WHERE`), `o.customer_id` and `c.id` (in `JOIN`), and `GROUP BY` keys never put a value into `income`, yet dropping them breaks the view. Listing them separately under shaping columns keeps value sensitivity distinct from query breakage.
+3. **When to refuse to guess:** a `SELECT *` view or an unprefixed column in a join (`SELECT amount FROM orders JOIN refunds`) is genuinely ambiguous without guessing. Leaving the link at table level instead of emitting a false column edge prevents teams from dropping a column based on a hallucinated trace.
+
+![Diagram of multi-hop column-level lineage tracing orders.amount through CASE and SUM to customer_income.income and ROUND to top_customers.income, plus customers.name through LOWER to order_summary.customer, while separating WHERE/JOIN/GROUP BY shaping columns and non-propagating foreign-key REFERENCE edges.](/blog/assets/images/column-lineage-transformation-chain.png)
+
+## Why foreign keys do not belong in a lineage path
+
+The fastest way to break a lineage graph is treating a foreign key like data movement. A foreign key in `orders.customer_id → customers.id` moves zero data; it is a schema pointer. If your graph walks across foreign keys during a leak investigation, one sensitive column in `customers` appears to "flow" into every table in the database.
+
+In [Classifyre's relationship model](https://docs.classifyre.com/sources/lineage/), every recorded edge carries one of five strict classes — `FLOW`, `CONTAINMENT`, `IDENTITY`, `REFERENCE`, and `USAGE`. Only `FLOW` builds the lineage graph. Foreign keys and CRM lookup fields stay in `REFERENCE`, which never propagates impact or sensitivity.
+
+![Five-row diagram of relationship classes: FLOW highlighted in acid lime as the only class that forms lineage paths, CONTAINMENT for collapsing parts, IDENTITY for merging duplicates, REFERENCE in red for non-propagating foreign keys and lookups, and USAGE as activity weight only.](/blog/assets/images/column-lineage-five-relationship-classes.png)
+
+## Column-level lineage across SQL views, Unity Catalog, and CRMs
+
+[Classifyre's column-level lineage](https://docs.classifyre.com/sources/lineage/column-level/) follows SQL views through CTEs (`WITH`), subqueries, `UNION` branches, and stacked views-of-views (up to five steps back in the column panel) across PostgreSQL, SQL Server, Oracle, Hive, Snowflake, and Dremio. On Databricks, it reads Unity Catalog's native column lineage (marked *Catalog · 95%*, type *Mapped* because the catalog names the columns without the functions between them), while SQL-parsed view chains carry *SQL parsed · 80%* confidence alongside a button to inspect the exact SQL expression.
+
+Just as important for DPOs and revenue-ops teams is what happens outside the warehouse. Customer data routinely flows through [CRM systems](https://www.classifyre.com/crm-data-governance/) where column lineage rarely exists:
+
+- **[Salesforce](https://www.classifyre.com/salesforce-data-governance/):** traces SObjects → Analytics reports → dashboards with direct and filter column mappings, plus cross-object formula and roll-up summary lineage, while keeping lookup and master-detail fields as non-propagating `REFERENCE` edges.
+- **HubSpot:** maps CRM objects → lists/segments plus calculated and roll-up property lineage at column level, with object associations stored as references.
+- **Microsoft Dynamics 365:** parses FetchXML saved views from Dataverse tables (including linked entities) into direct and filter column mappings plus calculated and roll-up fields.
+- **Attio:** maps parent objects → lists (`record_id → parent_record_id`) with record references kept outside lineage.
+
+When a bespoke pipeline moves data between two systems whose catalogs do not know about each other, [source augmentation](https://docs.classifyre.com/sources/augmentation/) lets you declare explicit `FLOW` edges (including transformation steps) in Python right inside the scan.
+
+## Column-level lineage comparison (December 2026)
+
+| Dimension | DataHub (v1.9+) | OpenMetadata (v2.1+) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **SQL parser** | Patched `sqlglot` 30.22 + `SchemaResolver` + `SqlParsingAggregator` | `collate-sqllineage` fork (SqlGlot → SqlFluff → SqlParse fallback) | View SQL parser tracing CTEs, subqueries, `UNION`s, views-of-views (5 hops) |
+| **Resolution dependency** | Ingested schemas + warehouse query logs / dbt / BI SQL | Resolves tables & view SQL through OpenMetadata search index | Stored per view + Unity Catalog native column lineage (95% confidence) |
+| **Value vs. filter detail** | Column edges from query logs, views, and dbt | Table & column edges from views and query history | Exact function chain (`CASE → SUM → ROUND`) + filter columns listed separately |
+| **CRM column lineage** | Salesforce metadata connector (no CRM formula/report column graph) | Salesforce metadata connector | Salesforce SObjects → Reports → Dashboards + formulas/rollups; HubSpot, Dynamics FetchXML, Attio |
+| **Graph hygiene & limits** | Broad query-log coverage across warehouses & BI | Requires search index healthy; lineage runs as separate pipeline | 5 strict classes (FK = `REFERENCE`); skips `SELECT *` & ambiguous joins rather than guessing |
+
+<Alert>
+  <AlertTitle>Honest scope limits</AlertTitle>
+  <AlertDescription>
+    Views must be included in your source scan (<em>Include views</em>) and base tables must be in scope for view lineage to stitch together. <code>SELECT *</code> views and unprefixed columns inside multi-table joins intentionally stay at table level rather than guessing — adding explicit table prefixes like <code>o.amount</code> unlocks the column chain. If you need warehouse query-log lineage across hundreds of ad-hoc ETL jobs or dbt runs, DataHub's query-log <code>SqlParsingAggregator</code> remains the broader pure-metadata graph.
+  </AlertDescription>
+</Alert>
+
+## Frequently asked questions
+
+### Why shouldn't foreign keys appear as data lineage edges?
+A foreign key is a referential constraint, not a copy or transformation of values. Treating foreign keys as lineage causes sensitivity and impact analysis to bleed across unrelated tables; Classifyre files them under `REFERENCE`, which never propagates in lineage traces.
+
+### Does Classifyre support column-level lineage for Salesforce reports and formulas?
+Yes. Classifyre traces Salesforce SObjects → Analytics reports → dashboards with direct and filter column mappings, plus cross-object formula and roll-up summary lineage, while keeping lookup and master-detail fields as non-propagating references.
+
+## Trace one real view stack and one CRM report before your next migration
+
+Once you see which columns carry values and which only filter rows, the next question is what sensitive fields flow into your own reporting views and Salesforce or HubSpot dashboards. Classifyre is 100% Apache-2.0, runs on your own infrastructure, and parses SQL view chains plus CRM column lineage on your first scan.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Allocate at least 4 GB of memory to Docker, open `localhost:3000`, sign in as `classifyre` / `classifyre`, connect one PostgreSQL database with views enabled (or a Salesforce sandbox), open any view's **Connections** tab, and click a column to inspect its transformation chain and exact SQL. Follow the [Docker deployment guide](https://docs.classifyre.com/deployment/docker/), or deploy for a platform team with the [Kubernetes and OpenShift Helm chart](https://docs.classifyre.com/deployment/kubernetes/).

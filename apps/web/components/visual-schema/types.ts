@@ -16,13 +16,21 @@ import {
 } from "@workspace/schemas/data-request";
 import type { QueryCatalog, QueryCatalogTable } from "@/lib/data-query";
 
+// The table card's measures and handle ids are shared with Explore's column
+// lineage; re-exported so existing imports keep working.
+export {
+  colHandleId,
+  formatRowCount,
+  LOD_ZOOM_THRESHOLD,
+  parseColHandleId,
+  SCHEMA_TABLE_WIDTH,
+} from "@workspace/case-board/table/geometry";
+
 export const SCHEMA_DRAG_MIME = "application/x-classifyre-schema-tables";
 export const LEGACY_REQUEST_TABLE_DRAG_MIME =
   "application/x-classifyre-request-table";
 
 export const VISUAL_SCHEMA_GRID_SNAP = 20;
-export const SCHEMA_TABLE_WIDTH = 268;
-export const LOD_ZOOM_THRESHOLD = 0.45;
 
 export type CanvasInteractionMode = "pan" | "select";
 
@@ -158,33 +166,8 @@ export interface VisualSchemaExtensions {
   railTestId?: string;
 }
 
-export function colHandleId(side: "l" | "r", column: string): string {
-  return `col:${side}:${column}`;
-}
-
-export function parseColHandleId(
-  handleId: string | null | undefined,
-): string | null {
-  if (!handleId || !handleId.startsWith("col:")) return null;
-  const parts = handleId.split(":");
-  return parts.length >= 3 ? parts.slice(2).join(":") : null;
-}
-
 export function snapSchemaCoord(value: number): number {
   return Math.round(value / VISUAL_SCHEMA_GRID_SNAP) * VISUAL_SCHEMA_GRID_SNAP;
-}
-
-export function formatRowCount(count: number | undefined): string | null {
-  if (typeof count !== "number" || !Number.isFinite(count) || count < 0) {
-    return null;
-  }
-  if (count >= 1_000_000) {
-    return `~${(count / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
-  }
-  if (count >= 1_000) {
-    return `~${(count / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
-  }
-  return `~${count}`;
 }
 
 export const SWATCH_CSS_VAR: Readonly<Record<SchemaTableColor, string>> = {

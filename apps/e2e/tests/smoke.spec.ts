@@ -222,6 +222,55 @@ test.describe.serial("smoke with sign-in", () => {
       .toBe(true);
   });
 
+  test("column lineage of a scanned database reads column to column on the canvas", async () => {
+    const host = process.env.SMOKE_LINEAGE_PG_HOST;
+    test.skip(!host, "needs the dev stack's sales database (SMOKE_LINEAGE_PG_HOST, set by the seed)");
+    const { page, api } = admin;
+    // orders and customers → the view large_orders → the view vip_customers (development/odbc-smoke/seed.sql).
+    const source = await api.ok<{ id: string }>("POST", `/${SLUG}/sources`, {
+      type: "POSTGRESQL",
+      name: `Sales ${RUN}`,
+      config: {
+        type: "POSTGRESQL",
+        required: { host, port: 5432 },
+        masked: { username: "admin", password: "admin" },
+        optional: { scope: { database: "warehouse" } },
+        sampling: { strategy: "ALL", rows_per_page: 50 },
+        detectors: [{ type: "PII", enabled: true }],
+      },
+    });
+    await api.ok("POST", `/${SLUG}/sources/${source.id}/runs`);
+    await expect
+      .poll(
+        async () => (await api.ok<{ runnerStatus?: string }>("GET", `/${SLUG}/sources/${source.id}`)).runnerStatus,
+        { timeout: 12 * 60_000, intervals: [5_000] },
+      )
+      .toBe("COMPLETED");
+    const assets = await api.ok<{ items: Array<{ id: string; name: string }> }>(
+      "GET",
+      `/${SLUG}/sources/${source.id}/assets`,
+    );
+    const id = (name: string) => assets.items.find((a) => a.name.endsWith(`.sales.${name}`))?.id ?? "";
+    const table = (name: string) => page.locator(`[data-testid="explore-table"][data-asset-id="${id(name)}"]`);
+
+    // The view's Connections tab: its tables drawn with their columns.
+    await page.goto(`/${SLUG}/assets/${id("large_orders")}`);
+    await page.getByTestId("asset-connections-tab").click();
+    await expect(table("large_orders")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId("explore-columns-auto")).toHaveAttribute("aria-pressed", "true");
+
+    // total: copied from orders.total, summed into vip_customers.spend.
+    await table("large_orders").getByTestId("explore-col-total").click();
+    await expect(table("orders").getByTestId("explore-col-total")).toHaveClass(/cb-col-path/);
+    await expect(table("vip_customers").getByTestId("explore-col-spend")).toHaveClass(/cb-col-path/);
+    await expect(page.getByTestId("explore-trace-downstream")).toContainText("SUM");
+
+    // The path alone: customers feeds large_orders, but not its total.
+    await page.getByTestId("explore-column-isolate").click();
+    await expect(table("customers")).toHaveCount(0);
+    await expect(table("orders")).toBeVisible();
+  });
+
   test("a viewer sees the workspace only once given access, and only reads", async ({ browser }) => {
     viewer = await signedIn(browser, VIEWER);
     const before = await viewer.api.ok<Array<{ slug: string }>>("GET", "/namespaces");

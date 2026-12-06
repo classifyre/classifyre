@@ -7516,6 +7516,39 @@
         ]
       }
     },
+    "/explore/columns": {
+      "post": {
+        "description": "For up to 80 assets: the columns each table has (with keys and types), and every field-level data-flow edge into or out of them, both directions, with which column feeds which, the transformation on the way, how the edge was learned and the SQL it was read from. Explore and Visual Schema draw column lineage from this.",
+        "operationId": "ExploreController_columns",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreColumnsRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreColumnsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Columns and column lineage of the assets on a canvas",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
     "/explore/starters": {
       "get": {
         "description": "The assets with the most lineage, the duplicate patterns with the most pairs (each with its strongest pair), and the links people drew last.",
@@ -31917,6 +31950,187 @@
         "required": [
           "hits",
           "meaning"
+        ]
+      },
+      "ExploreColumnsRequestDto": {
+        "type": "object",
+        "properties": {
+          "assetIds": {
+            "maxItems": 80,
+            "description": "Asset ids (what an Explore or Visual Schema canvas shows). Unknown, deleted and non-tabular assets are answered without columns.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "assetIds"
+        ]
+      },
+      "ExploreColumnDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "The type the scan recorded, if any"
+          },
+          "isPrimaryKey": {
+            "type": "boolean"
+          },
+          "nullable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ExploreAssetColumnsDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreColumnDto"
+            }
+          }
+        },
+        "required": [
+          "assetId",
+          "columns"
+        ]
+      },
+      "ExploreFieldMappingDto": {
+        "type": "object",
+        "properties": {
+          "downstream": {
+            "type": "string",
+            "nullable": true,
+            "description": "The output column. Null when the upstreams only shaped which rows came out (ORDER BY, WHERE, join keys)."
+          },
+          "upstreams": {
+            "description": "Input columns it is computed from",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "transform": {
+            "type": "string",
+            "nullable": true
+          },
+          "steps": {
+            "description": "Transformations on the way, outermost first",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "type": "string",
+            "description": "IDENTITY | TRANSFORMED | AGGREGATED | MAPPED | INDIRECT"
+          }
+        },
+        "required": [
+          "upstreams",
+          "steps",
+          "type"
+        ]
+      },
+      "ExploreColumnEdgeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The edge id (the same id Explore draws the table-level line with)"
+          },
+          "fromId": {
+            "type": "string",
+            "description": "Upstream: an asset id, or a URN not scanned yet"
+          },
+          "fromType": {
+            "type": "string",
+            "enum": [
+              "asset",
+              "external"
+            ]
+          },
+          "fromLabel": {
+            "type": "string",
+            "description": "Upstream name (its asset name, or what its URN names)"
+          },
+          "toId": {
+            "type": "string",
+            "description": "Downstream asset id"
+          },
+          "toLabel": {
+            "type": "string",
+            "description": "Downstream asset name"
+          },
+          "method": {
+            "type": "string",
+            "description": "How the edge was learned: RUNTIME_OBSERVED | SYSTEM_CATALOG | SQL_PARSED | HEURISTIC | MANUAL"
+          },
+          "confidence": {
+            "type": "number",
+            "description": "0–1"
+          },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreFieldMappingDto"
+            }
+          },
+          "sql": {
+            "type": "string",
+            "nullable": true,
+            "description": "The SQL it was read from"
+          }
+        },
+        "required": [
+          "id",
+          "fromId",
+          "fromType",
+          "fromLabel",
+          "toId",
+          "toLabel",
+          "method",
+          "confidence",
+          "mappings"
+        ]
+      },
+      "ExploreColumnsResponseDto": {
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreAssetColumnsDto"
+            }
+          },
+          "edges": {
+            "description": "Every field-level data-flow edge into or out of the assets asked about, both directions, so a column can be followed to what it feeds as well.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreColumnEdgeDto"
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "More edges existed than were read"
+          }
+        },
+        "required": [
+          "assets",
+          "edges",
+          "truncated"
         ]
       },
       "ExploreAssetRefDto": {

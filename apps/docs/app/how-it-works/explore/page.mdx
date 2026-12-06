@@ -178,13 +178,41 @@ and links are traced:
 
 On the canvas, lineage reads left to right: what feeds your starting points stands
 to their left, one column per step, what they feed stands to their right. A small
-↑2 or ↓1 says how many steps away it is.
+↑2 or ↓1 says how many steps away it is. When your starting points feed one
+another, as on a source's **Connections** tab or the Assets page where every table
+is one, they are set out the same way: a column per step of the flow, so a line
+never runs through a table between its two ends. A reference, such as a foreign
+key, does not move data and does not decide the columns.
 
 <ExploreDemo
   scene="lineage"
   height={360}
   caption="The lineage view: the complaint is loaded into a table, and the table is summarised in a weekly report."
 />
+
+## Columns
+
+Tables and views with [column-level lineage](/sources/lineage/column-level/) are
+drawn as tables, with their columns, and lineage runs **from column to column**.
+It is on by default wherever there is any, at every level: an asset, a source,
+and the whole workspace.
+
+<ExploreDemo
+  scene="columns"
+  height={460}
+  caption="Columns on: the per-block count is built from complaints and flats and feeds the damp report, column by column. The spreadsheet exported from it has no columns, so it stays a bubble."
+/>
+
+- **Columns** in the top bar counts the column links on the canvas. **On** draws
+  tables as cards beside everything else, **Only** keeps just the tables column
+  lineage connects, **Off** goes back to bubbles.
+- A table shows the columns lineage runs through, and its keys; **+N more
+  columns** unfolds the rest.
+- **Click a column** to light its whole path, upstream and downstream. Details
+  traces it step by step, with the functions and the SQL, and **Show path only**
+  hides everything off the path.
+- ↤ marks a column whose lineage goes on past the canvas: double-click the table
+  to follow it.
 
 ## Reading the canvas
 
@@ -241,7 +269,7 @@ One rail on the right opens the panels, as on the case board:
 |---|---|
 | **Find** | One search box. What it matches **on the canvas** glows there and is listed first: by name, by the words of a passage, or closest by meaning (the few that stand out from the rest of the canvas). What it matches **elsewhere** in the workspace can be brought in. Then your starting points |
 | **Worth adding next** | The neighbours reached by the most kinds of connection, the strongest first |
-| **Details** | What you selected: an asset's links with their reasons and the cases and watches it is part of, a line's reason and score, a term's documents |
+| **Details** | What you selected: an asset's links with their reasons and the cases and watches it is part of, a line's reason and score, a term's documents, a column's lineage step by step |
 | **Cases and watches** | The cases holding these assets and the watches they answer |
 
 Click an asset in a panel's list and its details open in that panel, with an

@@ -24,6 +24,8 @@ import { toast } from "sonner";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalogTable } from "@/lib/data-query";
+import { EdgeMarkers } from "@workspace/case-board/components/markers";
+import { ExploreColumnEdge } from "@workspace/case-board/explore";
 import { CanvasFloatingToolbar } from "./canvas-floating-toolbar";
 import { CanvasZoomDock } from "./canvas-zoom-dock";
 import { SchemaRelationEdge } from "./edges/schema-relation-edge";
@@ -38,6 +40,7 @@ import {
   exportSpecJson,
   parseImportedSpecJson,
 } from "./lib/export-diagram";
+import { useLineageOverlay, type LineageState } from "./lineage-overlay";
 import { SchemaTableNode } from "./nodes/schema-table-node";
 import {
   SchemaTableActionsProvider,
@@ -64,6 +67,8 @@ const BASE_NODE_TYPES: NodeTypes = {
 
 const EDGE_TYPES = {
   "schema-relation": SchemaRelationEdge,
+  // Column lineage, read-only, drawn as Explore draws it.
+  "explore-column": ExploreColumnEdge,
 };
 
 export interface VisualSchemaCanvasHandle {
@@ -82,6 +87,8 @@ export interface VisualSchemaCanvasProps {
   onArrangeConnected: () => void;
   onArrangeGrid: () => void;
   onExportDbml?: () => void;
+  /** Column lineage over the tables (the workspace holds it for the inspector). */
+  lineage: LineageState;
 }
 
 export function VisualSchemaCanvas({
@@ -95,6 +102,7 @@ export function VisualSchemaCanvas({
   onArrangeConnected,
   onArrangeGrid,
   onExportDbml,
+  lineage: lineageState,
 }: VisualSchemaCanvasProps) {
   const { t } = useTranslation();
   const rf = useReactFlow();
@@ -173,6 +181,18 @@ export function VisualSchemaCanvas({
     () => new Map(visibleTables.map((tbl) => [tbl.id, tbl])),
     [visibleTables],
   );
+
+  const positionOf = React.useCallback(
+    (tbl: { id: string; x: number; y: number }) =>
+      dragPositions[tbl.id] ?? { x: tbl.x, y: tbl.y },
+    [dragPositions],
+  );
+  const lineage = useLineageOverlay({
+    state: lineageState,
+    tables: visibleTables,
+    catalogByAsset,
+    positions: positionOf,
+  });
 
   const joinedColsByTable = React.useMemo(() => {
     const map = new Map<string, Set<string>>();
@@ -265,8 +285,10 @@ export function VisualSchemaCanvas({
       onRemoveTables: adapter.removeTables,
       onInspectTableData: extensions?.onInspectTableData,
       onPinComment: extensions?.onPinComment,
+      lineage: lineage.actions,
     }),
     [
+      lineage.actions,
       adapter,
       handleSetTablesAllColumns,
       onFindLinks,
@@ -290,6 +312,7 @@ export function VisualSchemaCanvas({
         draggable: capabilities.canEdit,
         selected: selectedSet.has(table.id),
         className: isDimmed ? "vs-dim" : undefined,
+        hidden: lineage.hiddenTableIds.has(table.id),
         data: {
           table,
           catalogTable,
@@ -318,6 +341,7 @@ export function VisualSchemaCanvas({
     fkColumnsByAsset,
     errorTableIds,
     extensions?.extraNodes,
+    lineage.hiddenTableIds,
   ]);
 
   const edges: SchemaRelationFlowEdge[] = React.useMemo(() => {
@@ -347,6 +371,9 @@ export function VisualSchemaCanvas({
           targetHandle: colHandleId(leftIsLeft ? "l" : "r", join.right.column),
           selected: selectedJoinId === join.id,
           className: isDimmed ? "vs-dim" : undefined,
+          hidden:
+            lineage.hiddenTableIds.has(join.left.tableId) ||
+            lineage.hiddenTableIds.has(join.right.tableId),
           data: {
             join,
             canEdit: capabilities.canEdit,
@@ -366,7 +393,13 @@ export function VisualSchemaCanvas({
     capabilities.canEdit,
     handleToggleJoinType,
     adapter.removeJoin,
+    lineage.hiddenTableIds,
   ]);
+
+  const allEdges = React.useMemo(
+    () => [...(edges as Edge[]), ...lineage.edges],
+    [edges, lineage.edges],
+  );
 
   const onNodesChange = React.useCallback(
     (changes: NodeChange<Node>[]) => {
@@ -675,13 +708,14 @@ export function VisualSchemaCanvas({
       data-testid={extensions?.canvasTestId ?? "request-canvas"}
       data-interaction-mode={interactionMode}
     >
+      <EdgeMarkers />
       <SchemaTableActionsProvider value={tableActions}>
         <ReactFlow
         className={
           interactionMode === "pan" ? "vs-tool-pan" : "vs-tool-select"
         }
         nodes={nodes}
-        edges={edges as Edge[]}
+        edges={allEdges}
         nodeTypes={nodeTypes}
         edgeTypes={EDGE_TYPES}
         connectionMode={ConnectionMode.Loose}
@@ -695,6 +729,7 @@ export function VisualSchemaCanvas({
         onNodesChange={onNodesChange}
         onConnect={onConnect}
         onEdgeClick={(_event, edge) => {
+          if (lineage.onEdgeClick(edge)) return;
           onSelectionChange([], edge.id);
         }}
         onPaneClick={(event) => {
@@ -742,8 +777,10 @@ export function VisualSchemaCanvas({
             onExportJson={() => exportSpecJson(spec)}
             onExportDbml={onExportDbml}
             onImportJson={(f) => void handleImportJson(f)}
+            lineage={lineage.toolbar}
           />
         </Panel>
+
 
         <Panel position="bottom-left" className="z-20 m-3">
           <CanvasZoomDock

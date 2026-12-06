@@ -844,10 +844,278 @@ const crm: TopicCopy = {
   related: ["salesforce-data-governance", "data-access-governance"],
 };
 
+const datahubOpenmetadata: TopicCopy = {
+  id: "datahub-openmetadata-comparison",
+  name: "DataHub vs OpenMetadata vs Classifyre",
+  metaTitle: "DataHub vs OpenMetadata vs Classifyre: Open-Source Comparison (Dec 2026)",
+  metaDescription:
+    "Commit-pinned comparison of DataHub (a627803), OpenMetadata (156ea637), and Classifyre (v0.9.13): licensing, profiling cost, PII detection, column lineage, and live masked SQL/BI/MCP.",
+  keywords: [
+    "DataHub vs OpenMetadata",
+    "open source data catalog comparison",
+    "DataHub alternative",
+    "OpenMetadata alternative",
+    "OpenMetadata Collate Community License",
+    "DataHub Great Expectations removed",
+    "open source data governance platform",
+    "governed SQL data access",
+  ],
+  h1: "DataHub vs OpenMetadata vs Classifyre: three open-source architectures compared",
+  lede: "Evaluating DataHub vs OpenMetadata in late 2026 is really a three-archetype architectural decision. DataHub is a stream-first Apache-2.0 metadata graph; OpenMetadata pairs a catalog with open-source data quality (with Collate Community License 1.0 on ingestion); Classifyre is a 100% Apache-2.0 platform that goes beyond metadata into multi-engine detection, deep SQL and CRM column lineage, and live masked SQL, BI, and MCP access.",
+  demo: "query",
+  demoCaption:
+    "Live governed SQL joining tables in place with column masks applied across WHERE, JOIN, and GROUP BY — where pure metadata catalogs stop.",
+  mascot: "looking-around",
+  mascotAlt: "Comparing DataHub, OpenMetadata, and Classifyre architectures",
+  pointsTitle: "Where the three architectures diverge",
+  points: [
+    {
+      title: "Metadata catalog previews vs. governed live payload access",
+      body: "DataHub copies 20 non-null sample values per column into Elasticsearch by default (no read-time masking), and OpenMetadata stores up to 50 sample rows in JSON via auto-classification (with UI-level PIIMasker). Neither governs downstream SQL or BI. Classifyre reads tables in place via short-lived DuckDB workers and enforces column masks and fail-closed row filters across SQL, PostgreSQL-compatible BI connections, and MCP.",
+      href: docs.dataQuery,
+      linkLabel: "Governed SQL & masking docs",
+    },
+    {
+      title: "100% Apache-2.0 end to end vs. mixed commercial/community licensing",
+      body: "DataHub is Apache-2.0 across its OSS codebase (with Observe/assertions in DataHub Cloud). OpenMetadata's server and UI are Apache-2.0, while openmetadata-ingestion uses Collate Community License 1.0 (barring competing SaaS) and ~30 connector schemas are Collate-only. Classifyre is 100% Apache-2.0 across every feature and Helm chart, with no paid tier and no SaaS.",
+      href: docs.deployment,
+      linkLabel: "Apache-2.0 Docker & Helm deployment",
+    },
+    {
+      title: "Operational footprint: one container or Helm chart vs. multi-service stacks",
+      body: "DataHub runs Kafka, Elasticsearch/OpenSearch, and an RDBMS. OpenMetadata drops Kafka for RDBMS, Elasticsearch/OpenSearch, and Airflow or OMJob. Classifyre starts with one Docker image (4 GB min) and scales on Kubernetes 1.26+ or OpenShift 4+ with PostgreSQL and ephemeral scan and query Jobs that scale to zero between runs.",
+      href: docs.kubernetes,
+      linkLabel: "Kubernetes & OpenShift guide",
+    },
+    {
+      title: "Runtime Python connectors, augmentation, and CRM column lineage",
+      body: "Instead of packaging custom plugins and rebuilding ingestion images, Classifyre offers versioned in-app Python notebooks (with tables() + scan() for live SQL over bespoke APIs) and additive-only source augmentation, plus column-level lineage across SQL views and CRMs (Salesforce, HubSpot, Dynamics 365, Attio).",
+      href: "/blog/articles/datahub-openmetadata-source-code-audit/",
+      linkLabel: "Read the Dec 2026 source code audit",
+    },
+  ],
+  detail: {
+    title: "Choose the layer your team actually needs to fix",
+    paragraphs: [
+      "Most DataHub vs OpenMetadata comparisons still repeat facts from 2023 that no longer match the repositories. Static inspection of DataHub master@a627803 (4 December 2026) and OpenMetadata main@156ea637 (5 December 2026) shows that DataHub removed Great Expectations in v1.8.0 (replaced by its own SQLAlchemy profiler with a greenlet query combiner) and removed its built-in PII classifier, while OpenMetadata's ingestion framework is licensed under Collate Community License 1.0 and runs sequential table profiling without a query combiner (~1 + 3x columns queries per table).",
+      "Both remain strong open-source metadata platforms with 100+ connectors. DataHub leads on broad connector coverage (125 plugins including Iceberg and Delta), Kafka metadata streams, and cost-conscious warehouse profiling. OpenMetadata leads on built-in open-source data-quality test suites, Presidio + spaCy PII tagging, and catalog-UI masking.",
+      "Classifyre is built for the adjacent problem most mid-sized and regulated teams hit right after standing up a catalog: turning sensitivity findings into live column masking and row filters across PostgreSQL, MySQL, SQL Server, S3/Azure/GCS Delta and Iceberg tables, CRMs, BI tools, and AI agents over MCP — without operating Kafka, Elasticsearch, or Airflow.",
+    ],
+    href: "/blog/articles/datahub-openmetadata-source-code-audit/",
+    linkLabel: "Full commit-pinned code audit (Dec 2026)",
+  },
+  comparison: {
+    title: "Metadata catalogs (DataHub / OpenMetadata) vs. Classifyre",
+    asOf: "Based on static code inspection of DataHub master@a627803 (2026-12-04), OpenMetadata main@156ea637 (2026-12-05), and Classifyre v0.9.13.",
+    columns: {
+      aspect: "Dimension",
+      them: "DataHub & OpenMetadata",
+      us: "Classifyre (v0.9.13)",
+    },
+    architecture: {
+      title: "Metadata graph vs. governed live payload access",
+      lede: "DataHub and OpenMetadata index metadata and copy static sample rows into search or JSON stores. Classifyre pairs progressive scanning with live governed query workers.",
+      them: {
+        name: "DataHub / OpenMetadata",
+        badge: "Metadata catalogs · Kafka/ES/Airflow stacks",
+        flow: [
+          {
+            step: "01 · Metadata & profiling pipelines",
+            detail: "125 OSS plugins (DataHub) or 106 OSS + ~30 Collate schemas (OpenMetadata) index schemas and stats",
+          },
+          {
+            step: "02 · Static sample copies",
+            detail: "20 values/col in ES (DataHub default) or up to 50 rows in DB JSON (OpenMetadata auto-classification)",
+          },
+          {
+            step: "03 · Catalog discovery & DQ",
+            detail: "Browse glossary, lineage, and OSS DQ tests (OpenMetadata); downstream SQL/BI queries stay outside",
+          },
+        ],
+        takeaway: "Best when your primary goal is a wide enterprise metadata graph across 100+ tools or OSS data-quality test suites.",
+      },
+      us: {
+        name: "Classifyre",
+        badge: "Detection + governed access · 100% Apache-2.0",
+        flow: [
+          {
+            step: "01 · Progressive Automatic scans",
+            detail: "Bounded slices (newest first, no laps) + pre-built PII/Secrets/YARA packs & custom Regex/GLiNER2/LLM detectors",
+          },
+          {
+            step: "02 · Classification-driven policies",
+            detail: "Findings automatically drive column masking & hiding alongside directory groups and fail-closed row filters",
+          },
+          {
+            step: "03 · Live masked SQL, BI & MCP",
+            detail: "Short-lived DuckDB workers enforce masks before WHERE/JOIN/GROUP BY across SQL, BI over PG TLS, and MCP",
+          },
+        ],
+        takeaway: "Best when you need PII/secret detection wired straight into live masked SQL, BI, and MCP with a simple Docker or K8s/OpenShift footprint.",
+      },
+    },
+    scorecard: {
+      title: "Capability scorecard at a glance",
+      lede: "Where DataHub and OpenMetadata lead, and where Classifyre is the stronger fit.",
+      items: [
+        {
+          dimension: "Breadth of built-in metadata connectors (100+ tools)",
+          them: { level: "native", label: "125 (DataHub) / 106 (OM)" },
+          us: { level: "partial", label: "~40+ plus in-app Python notebooks" },
+        },
+        {
+          dimension: "Live masked SQL, BI (PG TLS), and MCP access enforcement",
+          them: { level: "none", label: "Catalog previews only" },
+          us: { level: "native", label: "Masks before WHERE/JOIN/GROUP BY" },
+        },
+        {
+          dimension: "Built-in PII & secret detection without plugins",
+          them: { level: "partial", label: "OM Presidio; DataHub removed" },
+          us: { level: "native", label: "Pre-built packs + local GLiNER2/LLM" },
+        },
+        {
+          dimension: "100% Apache-2.0 across ingestion, features, and Helm",
+          them: { level: "partial", label: "DataHub OSS yes; OM ingestion Collate 1.0" },
+          us: { level: "native", label: "100% Apache-2.0, no paid tier" },
+        },
+        {
+          dimension: "Operational simplicity (no Kafka, ES, or Airflow)",
+          them: { level: "none", label: "Multi-service stacks" },
+          us: { level: "native", label: "1 Docker or K8s/OpenShift Helm" },
+        },
+        {
+          dimension: "Column-level lineage across SQL views & CRMs",
+          them: { level: "supported", label: "Strong warehouse/dbt SQL" },
+          us: { level: "native", label: "SQL chains + Salesforce/HubSpot/Dynamics" },
+        },
+      ],
+    },
+    tradeoffs: {
+      title: "Honest strengths and trade-offs",
+      lede: "Every open-source governance platform makes architectural trade-offs. Know them before running a POC.",
+      themPros: {
+        heading: "Where DataHub & OpenMetadata lead",
+        items: [
+          "125 OSS plugins (DataHub) and 106 OSS connectors (OpenMetadata) across warehouses, orchestrators, and BI",
+          "DataHub's greenlet query combiner and approximate distincts keep cloud-warehouse profiling cheap",
+          "OpenMetadata includes open-source data-quality test suites and relational DB profile history",
+          "Mature query-log and dbt lineage coverage across large analytics estates",
+        ],
+      },
+      themCons: {
+        heading: "Where DataHub & OpenMetadata fall short",
+        items: [
+          "Neither enforces dynamic column masking or row filters on live SQL, BI, or MCP queries",
+          "DataHub removed its built-in PII classifier and copies 20 sample values/col to ES by default",
+          "OpenMetadata's ingestion package uses Collate Community License 1.0 and sends ~1 + 3x columns SQL queries per table",
+          "Heavier operational stacks (Kafka, Elasticsearch/OpenSearch, Airflow/OMJob)",
+        ],
+      },
+      usPros: {
+        heading: "Where Classifyre leads",
+        items: [
+          "100% Apache-2.0 across every feature and Helm chart, self-hosted with no paid tier or SaaS",
+          "Live governed SQL, PostgreSQL TLS BI gateway, and MCP (inheriting the signed-in person's token) with masks applied before WHERE",
+          "Simple stack: one Docker image (4 GB min) or one OCI Helm chart for Kubernetes 1.26+ and OpenShift 4+",
+          "In-app Python custom connectors (including live SQL via tables()/scan()) and additive-only source augmentation",
+        ],
+      },
+      usCons: {
+        heading: "Classifyre's honest boundaries",
+        items: [
+          "Narrower built-in metadata connector count (~40+ vs. 100+)",
+          "Interactive SQL caps (default 10,000 rows, 32 MB, 120 s; 1,000,000-row live-read cap) — not a bulk ETL engine",
+          "SQL queries on Snowflake, BigQuery, and Redshift are off-by-default previews; no governed SQL on Athena, Trino, Dremio, Hive, MongoDB, ES, OpenSearch, or Kafka",
+          "Stores scan findings (which can include found values) and query results for 24 h; owners/stewards see clear values; direct DB logins must be revoked",
+        ],
+      },
+    },
+    chooseWhen: {
+      title: "Which one should you shortlist?",
+      them: {
+        heading: "Choose DataHub or OpenMetadata when",
+        items: [
+          "You need passive metadata discovery and query-log lineage across 100+ tools right away (DataHub)",
+          "You want turnkey open-source data-quality test suites and catalog-level PII tagging (OpenMetadata)",
+          "You already enforce row/column access elsewhere and do not need a governed SQL/BI/MCP gateway",
+        ],
+      },
+      us: {
+        heading: "Choose Classifyre when",
+        items: [
+          "You need PII and secret detection connected directly to live masked SQL, BI tools, and MCP agents",
+          "You want 100% Apache-2.0 licensing end to end with no paid enterprise edition",
+          "You want to run on Docker, Kubernetes, or OpenShift without maintaining Kafka, Elasticsearch, or Airflow",
+        ],
+      },
+    },
+    rows: [
+      {
+        aspect: "Ingestion licence",
+        them: "DataHub: Apache-2.0 (Cloud adds Observe) · OpenMetadata: Collate Community License 1.0 (server/UI Apache-2.0)",
+        us: "100% Apache-2.0 across every feature, connector, and Helm chart; no paid tier",
+      },
+      {
+        aspect: "Runtime infrastructure",
+        them: "DataHub: Kafka + ES + RDBMS · OpenMetadata: RDBMS + ES + Airflow/OMJob",
+        us: "Single Docker image (4 GB min) or K8s 1.26+ / OpenShift 4+ Helm (PostgreSQL + ephemeral Jobs)",
+      },
+      {
+        aspect: "Profiling & scanning",
+        them: "DataHub: in-house SQLAlchemy (GX removed v1.8.0) + combiner · OpenMetadata: sequential, ~1+3x cols, exact distincts",
+        us: "Progressive Automatic sampling (bounded slice, newest first, no laps) + Latest/Random/All",
+      },
+      {
+        aspect: "PII & secret detection",
+        them: "DataHub: built-in classifier removed · OpenMetadata: Presidio + spaCy (50–1,000 rows)",
+        us: "Pre-built packs (PII, Secrets, YARA, Broken Links, Code Security) + Regex, local CPU GLiNER2, LLM",
+      },
+      {
+        aspect: "Live SQL, BI & MCP access",
+        them: "Not supported (metadata previews only)",
+        us: "Short-lived DuckDB workers, PostgreSQL TLS BI connections, MCP as signed-in person; masks before WHERE",
+      },
+      {
+        aspect: "Audit log scope",
+        them: "Catalog activity & profile history",
+        us: "Each table read with SQL recorded with the person who ran it (other reads are not recorded)",
+      },
+    ],
+    note: "All DataHub and OpenMetadata facts come from static inspection of public commits a627803 and 156ea637; no unverified runtime defects are claimed. Classifyre facts match release v0.9.13.",
+    sources: [
+      { label: "DataHub repository (commit a627803)", href: "https://github.com/datahub-project/datahub" },
+      { label: "OpenMetadata repository & ingestion/LICENSE (156ea637)", href: "https://github.com/open-metadata/OpenMetadata/blob/156ea637/ingestion/LICENSE" },
+      { label: "DataHub SQL profiling docs", href: "https://docs.datahub.com/docs/metadata-ingestion/docs/dev_guides/sql_profiles" },
+      { label: "OpenMetadata profiler workflow docs", href: "https://docs.open-metadata.org/latest/how-to-guides/data-quality-observability/profiler/profiler-workflow" },
+      { label: "Classifyre Dec 2026 source code audit", href: "/blog/articles/datahub-openmetadata-source-code-audit/" },
+    ],
+  },
+  notDo: {
+    title: "What Classifyre does not replace",
+    body: "Classifyre does not replace a bulk ETL engine (SQL results cap at 10,000 rows / 32 MB / 120 s by default, with a 1,000,000-row live-read cap) or a 125-plugin pure metadata graph if your goal is cataloging dozens of niche orchestrators without live access control. SQL queries on Snowflake, BigQuery, and Redshift are off-by-default previews (scanning Snowflake is separate), and Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka have no governed SQL. Only table rows read with SQL are recorded in the read log, scan findings and 24-hour query results are stored, owners and stewards see original values, and direct database logins must be revoked to prevent bypass.",
+  },
+  faq: [
+    {
+      q: "Does DataHub still use Great Expectations for SQL profiling?",
+      a: "No. DataHub removed Great Expectations in v1.8.0 and replaced it with its own SQLAlchemy profiler and greenlet query combiner. File profiling on S3, GCS, and Azure Blob now uses PyArrow and Apache DataSketches.",
+    },
+    {
+      q: "Is OpenMetadata 100% Apache-2.0 licensed?",
+      a: "OpenMetadata's server and UI are Apache-2.0, while openmetadata-ingestion (ingestion/LICENSE) is licensed under the Collate Community License 1.0, which allows internal use and modification but prohibits offering a competing SaaS.",
+    },
+    {
+      q: "Can Classifyre run alongside DataHub or OpenMetadata?",
+      a: "Yes. Some organisations keep a broad metadata graph for passive cataloging across 100+ systems while running Classifyre as the 100% Apache-2.0 detection and live masked SQL, BI, and MCP access layer.",
+    },
+  ],
+  related: ["data-access-governance", "immuta-alternative", "unity-catalog-alternative"],
+};
+
 export const enTopics: Record<TopicId, TopicCopy> = {
   "data-access-governance": accessGovernance,
   "immuta-alternative": immuta,
   "unity-catalog-alternative": unity,
+  "datahub-openmetadata-comparison": datahubOpenmetadata,
   "salesforce-data-governance": salesforce,
   "crm-data-governance": crm,
 };

@@ -516,3 +516,133 @@ export class ExploreFindResponseDto {
   })
   meaning!: 'ok' | 'off';
 }
+
+/** The assets on a canvas whose columns and column lineage to read. */
+export class ExploreColumnsRequestDto {
+  @ApiProperty({
+    type: [String],
+    maxItems: 80,
+    description:
+      'Asset ids (what an Explore or Visual Schema canvas shows). Unknown, deleted ' +
+      'and non-tabular assets are answered without columns.',
+  })
+  @IsArray()
+  @ArrayMaxSize(80)
+  @IsString({ each: true })
+  assetIds!: string[];
+}
+
+export class ExploreColumnDto {
+  @ApiProperty()
+  name!: string;
+
+  @ApiPropertyOptional({ description: 'The type the scan recorded, if any' })
+  type?: string;
+
+  @ApiPropertyOptional()
+  isPrimaryKey?: boolean;
+
+  @ApiPropertyOptional()
+  nullable?: boolean;
+}
+
+export class ExploreAssetColumnsDto {
+  @ApiProperty()
+  assetId!: string;
+
+  @ApiProperty({ type: [ExploreColumnDto] })
+  columns!: ExploreColumnDto[];
+}
+
+/** A column mapping on a field-level lineage edge. */
+export class ExploreFieldMappingDto {
+  @ApiPropertyOptional({
+    nullable: true,
+    description:
+      'The output column. Null when the upstreams only shaped which rows came out ' +
+      '(ORDER BY, WHERE, join keys).',
+  })
+  downstream?: string | null;
+
+  @ApiProperty({
+    type: [String],
+    description: 'Input columns it is computed from',
+  })
+  upstreams!: string[];
+
+  @ApiPropertyOptional({ nullable: true })
+  transform?: string | null;
+
+  @ApiProperty({
+    type: [String],
+    description: 'Transformations on the way, outermost first',
+  })
+  steps!: string[];
+
+  @ApiProperty({
+    description: 'IDENTITY | TRANSFORMED | AGGREGATED | MAPPED | INDIRECT',
+  })
+  type!: string;
+}
+
+/** A data-flow edge between two datasets that says which column feeds which. */
+export class ExploreColumnEdgeDto {
+  @ApiProperty({
+    description:
+      'The edge id (the same id Explore draws the table-level line with)',
+  })
+  id!: string;
+
+  @ApiProperty({
+    description: 'Upstream: an asset id, or a URN not scanned yet',
+  })
+  fromId!: string;
+
+  @ApiProperty({ enum: ['asset', 'external'] })
+  fromType!: string;
+
+  @ApiProperty({
+    description: 'Upstream name (its asset name, or what its URN names)',
+  })
+  fromLabel!: string;
+
+  @ApiProperty({ description: 'Downstream asset id' })
+  toId!: string;
+
+  @ApiProperty({ description: 'Downstream asset name' })
+  toLabel!: string;
+
+  @ApiProperty({
+    description:
+      'How the edge was learned: RUNTIME_OBSERVED | SYSTEM_CATALOG | SQL_PARSED | HEURISTIC | MANUAL',
+  })
+  method!: string;
+
+  @ApiProperty({ description: '0–1' })
+  confidence!: number;
+
+  @ApiProperty({ type: [ExploreFieldMappingDto] })
+  mappings!: ExploreFieldMappingDto[];
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'The SQL it was read from',
+  })
+  sql?: string | null;
+}
+
+export class ExploreColumnsResponseDto {
+  @ApiProperty({ type: [ExploreAssetColumnsDto] })
+  assets!: ExploreAssetColumnsDto[];
+
+  @ApiProperty({
+    type: [ExploreColumnEdgeDto],
+    description:
+      'Every field-level data-flow edge into or out of the assets asked about, ' +
+      'both directions, so a column can be followed to what it feeds as well.',
+  })
+  edges!: ExploreColumnEdgeDto[];
+
+  @ApiProperty({ description: 'More edges existed than were read' })
+  truncated!: boolean;
+}

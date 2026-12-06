@@ -8,5 +8,9 @@ export default {
   "leaked-secrets-on-your-laptop": "Leaked secrets on your laptop",
   "five-surprises-in-governed-sql": "Same SQL, five surprises: governed access across five engines",
   "what-is-in-your-salesforce-cases": "What is in your Salesforce cases?",
-  "data-governance-on-your-laptop-docker": "Data governance on your laptop: Docker quick start"
+  "data-governance-on-your-laptop-docker": "Data governance on your laptop: Docker quick start",
+  "datahub-openmetadata-source-code-audit": "DataHub vs OpenMetadata (2026): source code audit",
+  "sample-values-are-not-data-access": "Sample values are not data access",
+  "custom-python-connectors-source-augmentation": "Runtime Python connectors & source augmentation",
+  "column-level-lineage-sql-views-crms": "Column-level lineage: SQL views & CRMs"
 };

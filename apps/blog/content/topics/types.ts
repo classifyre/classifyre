@@ -15,6 +15,7 @@ export type TopicId =
   | "data-access-governance"
   | "immuta-alternative"
   | "unity-catalog-alternative"
+  | "datahub-openmetadata-comparison"
   | "salesforce-data-governance"
   | "crm-data-governance";
 

@@ -1,0 +1,202 @@
+---
+title: "Eigene Daten-Konnektoren und Source Augmentation zur Laufzeit — ohne Repo-Fork"
+description: "Eigene APIs anbinden und bestehende Quellen mit Python-Notebooks zur Laufzeit anreichern — ohne Container-Neubau — und interne APIs live per gesteuertem SQL abfragen."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - custom-connectors
+  - python
+  - data-governance
+  - sql
+  - open-source
+categories:
+  - Guides
+author: Classifyre Team
+image: /blog/assets/images/custom-python-connectors-source-augmentation.webp
+keywords:
+  - eigener Datenkonnektor Python
+  - Open Source Data Governance Custom Source
+  - REST API mit SQL abfragen
+  - Source Augmentation Metadaten
+  - DataHub Custom Plugin Alternative
+  - OpenMetadata eigener Konnektor
+  - gesteuertes SQL über REST API
+  - Python Notebook Konnektor
+  - Classifyre
+alternates:
+  canonical: /de/blog/articles/custom-python-connectors-source-augmentation
+  languages:
+    en: /blog/articles/custom-python-connectors-source-augmentation/
+    de: /de/blog/articles/custom-python-connectors-source-augmentation/
+    x-default: /blog/articles/custom-python-connectors-source-augmentation/
+openGraph:
+  type: article
+  title: "Eigene Daten-Konnektoren und Source Augmentation zur Laufzeit — ohne Repo-Fork"
+  description: "Wie Python-Notebooks direkt in der App Plugin-Packaging ersetzen, bestehende Quellen sicher anreichern und interne APIs als live maskierte SQL-Tabellen bereitstellen."
+  url: /de/blog/articles/custom-python-connectors-source-augmentation
+  siteName: Classifyre
+  publishedTime: 2026-12-06T00:00:00.000Z
+  modifiedTime: 2026-12-06T00:00:00.000Z
+  authors:
+    - Classifyre Team
+  section: Guides
+  tags:
+    - Custom Konnektoren
+    - Python
+    - Source Augmentation
+    - Gesteuertes SQL
+    - Open Source
+  images:
+    - /blog/assets/images/custom-python-connectors-source-augmentation.webp
+twitter:
+  card: summary_large_image
+  title: "Eigene Python-Konnektoren & Source Augmentation zur Laufzeit"
+  description: "Interne APIs per Python-Notebook anbinden und live mit gesteuertem SQL, BI und MCP abfragen — ganz ohne Repo-Fork oder Container-Rebuild."
+  images:
+    - /blog/assets/images/custom-python-connectors-source-augmentation.webp
+---
+
+<ArticleHero
+  image="/blog/assets/images/custom-python-connectors-source-augmentation.webp"
+  eyebrow="Anleitung"
+  title="Eigene Daten-Konnektoren und Source Augmentation zur Laufzeit — ohne Repo-Fork"
+  description="Jedes Unternehmen hat mindestens eine interne API oder ein Fachregister, das kein Katalog ab Werk kennt. Wie Laufzeit-Python-Notebooks Plugin-Packaging ersetzen und eigene APIs in live maskierte SQL-Tabellen verwandeln."
+/>
+
+<ArticleJsonLd
+  headline="Eigene Daten-Konnektoren und Source Augmentation zur Laufzeit — ohne Repo-Fork"
+  description="Interne APIs anbinden und bestehende Datenquellen mit Python-Notebooks zur Laufzeit anreichern — ohne Repo-Forks oder Image-Neubauten — und eigene APIs per gesteuertem SQL, BI und MCP abfragen."
+  path="/de/blog/articles/custom-python-connectors-source-augmentation"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/custom-python-connectors-source-augmentation.webp"
+  about={[
+    "Eigene Python-Datenkonnektoren",
+    "Source Augmentation",
+    "Gesteuertes SQL über REST-APIs",
+    "Open-Source Data-Governance-Erweiterbarkeit",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Eigene Daten-Konnektoren und Source Augmentation zur Laufzeit — ohne Repo-Fork"
+  path="/de/blog/articles/custom-python-connectors-source-augmentation/"
+  tags={["custom-connectors", "python", "data-governance", "sql", "open-source"]}
+  backHref="/de/blog/articles"
+  backLabel="Alle Artikel"
+/>
+
+Keine Konnektor-Liste deckt jemals 100 Prozent Ihrer Systemlandschaft ab. Eine Plattform kann 125 Plugins mitbringen und trotzdem Ihr nationales Firmenregister, das ERP hinter einem internen REST-Gateway oder das Legal-Hold-Flag aus einem separaten Microservice vermissen. Sobald diese Lücke auftaucht, stehen Teams oft vor einem fünfstufigen Packaging-Zyklus für fünfzig Zeilen Python.
+
+Die meisten Open-Source-Metadatenplattformen behandeln Erweiterbarkeit als Software-Deployment-Problem: Python-Paket schreiben, Entry-Point oder JSON-Schema registrieren, Ingestion-Container neu bauen, Orchestrator neu ausrollen und diesen Fork bei jedem Upstream-Update nachpflegen. Hier vergleichen wir klassisches Plugin-Packaging mit Laufzeit-Notebooks — und zeigen, wie ein rein additiver Vertrag verhindert, dass eigener Python-Code jemals einen produktiven Scan abbricht.
+
+## Warum eigene Konnektoren in klassischen Metadaten-Plattformen ausbremsen
+
+Ein Blick in die Ingestion-Codebases von [DataHub](https://github.com/datahub-project/datahub) (Commit `a627803`) und [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (Commit `156ea637`) zeigt echte Erweiterungspunkte — aber eben auch Build- und Deployment-Aufwand:
+
+- **Eigene Quellen in DataHub** implementieren das Python-`Source`-Interface (`get_workunits_internal()` liefert Metadata Change Proposals), registrieren sich als `setuptools`-Entry-Point unter `datahub.ingestion.source.plugins` und müssen vor der Ausführung in das CLI- oder `datahub-actions`-Image eingebaut werden.
+- **Eigene Konnektoren in OpenMetadata** bündeln ein Python-Modul samt Verbindungs-Schema im Airflow- oder Kubernetes-OMJob-Runner; nachgelagerte Anreicherungen laufen als separate, serverabhängige Pipeline außerhalb des Scans.
+
+Für große Plattform-Teams mit eigenen Container-Build-Pipelines ist das machbar. Für ein fünfköpfiges Datenteam, das nur Risikowerte aus einer internen API laden oder Compliance-Tags anreichern will, entsteht schnell Wartungsballast bei jedem Release.
+
+![Dreizeiliges Ablaufdiagramm im Vergleich: fünf Packaging- und Deployment-Schritte für DataHub-Plugins und OpenMetadata-Konnektoren gegenüber drei Laufzeit-Schritten in Classifyre: Starter-Notebook bearbeiten, Testlauf/Sample prüfen und Revision speichern für Scan und Live-SQL.](/blog/assets/images/custom-python-connectors-packaging-steps.png)
+
+## Zwei getrennte Aufgaben: Extraktion ersetzen vs. bestehende Quelle anreichern
+
+Teams greifen oft zu einem eigenen Konnektor, obwohl sie eigentlich nur Metadaten an eine bestehende Datenbank oder einen Bucket anhängen möchten. Die klare Trennung hält eigenen Code klein und sicher:
+
+1. **Eigener Konnektor (Extraktion ersetzen):** wenn das System selbst unbekannt ist — eine interne REST-API, ein Fachregister oder ein eigenes Exportformat.
+2. **Source Augmentation (eingebaute Quelle anreichern):** wenn ein eingebauter Konnektor Tabellen oder Dateien bereits extrahiert und Sie zusätzlich Join-Schlüssel berechnen, bekannte Klassifizierungen als Tag setzen oder eine Lineage-Kante zu einer anderen Quelle ziehen möchten.
+
+![Zweibahniges Architekturdiagramm der Python-Laufzeitbausteine in Classifyre: Bahn 1 zeigt einen Custom-Konnektor mit test_connection, extract und optionalem tables plus scan als isolierten Kubernetes-Job für maskiertes SQL, BI und MCP; Bahn 2 zeigt Source Augmentation mit augment(asset) zwischen Extraktion und Detektoren samt additivem Vertrag und Circuit Breaker bei 10 Fehlern.](/blog/assets/images/custom-python-connectors-flow.png)
+
+## Live-SQL über jede interne API mit tables() und scan()
+
+In [Classifyres Custom-Konnektoren](https://docs.classifyre.com/sources/custom-connectors/) starten Sie direkt in der App mit einem lauffähigen Starter-Notebook — inklusive pip-Paketen, Variablen und verschlüsselten Secrets an der Quelle. Für Scans genügen `test_connection()` und `extract()`. Jedes Speichern erhöht die Revisionsnummer, parallele Änderungen überschreiben einander nicht stillschweigend, und geplante Läufe führen ausschließlich gespeicherte Revisionen aus.
+
+Über reine Metadatenkataloge hinaus geht optionales Live-SQL. Mit zwei weiteren Funktionen — `tables()` für das Schema und `scan(table, request)` zum Live-Abruf der Zeilen — erscheint Ihre interne Python-Quelle als `<source>.main.<table>` in [Query data](https://docs.classifyre.com/data-query/), in BI-Tools über [SQL-Verbindungen](https://docs.classifyre.com/sql-connections/) sowie über MCP mit dem Token der angemeldeten Person:
+
+```sql
+-- Zwei Tabellen eines eigenen Python-Registerkonnektors live per gesteuertem SQL verbinden
+SELECT c.name, c.legal_form, o.name AS officer, o.role
+FROM firmenbuch_register.main.companies AS c
+JOIN firmenbuch_register.main.officers AS o USING (fnr)
+WHERE c.fnr IN ('606601k', '247579m')
+  AND o.fnr IN ('606601k', '247579m');
+```
+
+Während der Ausführung erhält `scan()` die angeforderten Spalten und Filterbedingungen, damit sichere Filter direkt an die API weitergereicht werden können; der Worker prüft jede zurückgelieferte Zeile nochmals gegen die Abfrage. Eine Abfrage kann die API-Daten mit bis zu acht weiteren Quellen — etwa PostgreSQL oder einer Delta-Tabelle in S3 — unter denselben Spaltenmasken und Zeilenfiltern verknüpfen. Auf Kubernetes läuft jede SQL-Abfrage auf einer eigenen Quelle immer in einem isolierten Job.
+
+Ein reales Beispiel für angebundene Registerdaten sehen Sie im [österreichischen Firmenbuch-Showcase](https://showcase.classifyre.com/firmenbuch-austria/sources/).
+
+## Rein additive Source Augmentation, die keinen Scan abbrechen kann
+
+Viele Teams scheuen Inline-Anreicherung, weil ein einzelner `KeyError` um zwei Uhr morgens den gesamten Nachtlauf stoppen könnte. [Classifyres Source Augmentation](https://docs.classifyre.com/sources/augmentation/) setzt daher einen strikten Sicherheitsvertrag für `augment(asset)` zwischen Extraktion und Detektoren durch:
+
+- **Rein additiv:** Das Notebook darf ausschließlich Schlüssel unter `metadata["augmentation"]` ergänzen, Tags setzen (aufgelöst über einen Tag-Detektor), Hash-Links hinzufügen, eine leere URN füllen oder quellenübergreifende Lineage-Kanten via `yield flow(...)` liefern. Es kann weder Konnektor-Felder überschreiben noch Assets verwerfen.
+- **Lazy Payload-Abruf:** `asset.text()` kostet nichts; `asset.payload()` lädt Rohdaten erst bei Aufruf (Standardlimit 32 MiB) und cacht sie pro Asset.
+- **Automatische Cache-Invalidierung:** Die Notebook-Revision fließt in die Cache-Signatur ein, sodass Code-Änderungen gecachte Assets beim nächsten Lauf automatisch neu anreichern.
+- **Circuit-Breaker-Isolation:** Wirft ein Asset eine Exception oder überschreitet `per_asset_timeout_seconds` (Standard 30 s), protokolliert der Scan eine Warnung und übernimmt das Asset unverändert. Nach 10 Fehlern in Folge (`max_consecutive_failures`) schaltet sich die Augmentation für den Rest des Laufs ab.
+
+Vor dem Produktiveinsatz prüft **Run sample** `setup()`, `augment()` und `finalize()` rein lesend auf einer Zufallsstichprobe von 5 bis 25 echten Assets und zeigt die Diffs pro Asset an, ohne Daten zu schreiben.
+
+## Erweiterbarkeit im Vergleich (Dezember 2026)
+
+| Fähigkeit | DataHub (v1.9+) | OpenMetadata (v2.1+) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Eigene Quelle registrieren** | Python-Paket + `setuptools`-Entry-Point (`datahub.ingestion.source.plugins`) | Python-Klasse + Verbindungs-Schema im Airflow/OMJob-Runner | Python-Notebook direkt in der App (`test_connection` + `extract`); versioniert |
+| **Bestehende Quellen anreichern** | Transformer im YAML-Rezept oder eigenes Python-Paket | Separate Downstream-Pipeline oder API-Skript | Source-Augmentation-Notebook `augment(asset)` an jeder eingebauten Quelle |
+| **Fehlerisolation** | Abhängig vom Error-Handling im Rezeptlauf | Separate Pipeline; abhängig vom Serverzustand | Rein additiv; bricht keinen Scan ab; Circuit Breaker bei 10 Fehlern |
+| **Live-SQL über eigene API** | Nein (nur Metadaten-Ingestion) | Nein (nur Metadaten & DQ) | Ja: `tables()` + `scan()` für maskiertes SQL, BI, MCP & Cross-Source-Joins |
+| **Ehrliche Grenze** | Breites Ökosystem (125 Plugins) vor eigenem Code | 106 OSS-Konnektoren + OpenLineage & REST-APIs | 128 KB komprimiertes Rezeptlimit, max. 50 Zellen, 32 MiB Payload, K8s-Job-Isolation |
+
+<Alert>
+  <AlertTitle>Betriebsgrenzen im Blick behalten</AlertTitle>
+  <AlertDescription>
+    Konnektor- und Augmentation-Notebook teilen sich das komprimierte 128-KB-Rezeptbudget (Augmentation maximal 50 Zellen), <code>timeout_seconds</code> liegt standardmäßig bei 900 s pro Lauf, und Live-SQL folgt den interaktiven Grenzen von Classifyre (Standard 10.000 Zeilen, 32 MB, 120 s pro Ergebnis sowie maximal 1.000.000 gelesene Live-Zeilen). Vollständige Signaturen stehen in der <a href="https://docs.classifyre.com/sources/custom-connectors/reference/">Konnektor-Referenz</a> und der <a href="https://docs.classifyre.com/sources/augmentation/reference/">Augmentation-Referenz</a>.
+  </AlertDescription>
+</Alert>
+
+## Häufige Fragen
+
+### Kann ich eine interne REST-API per SQL abfragen und mit PostgreSQL verknüpfen?
+Ja. Wenn Sie `tables()` und `scan(table, request)` in einem Classifyre-Custom-Konnektor-Notebook implementieren, steht die API als `<source>.main.<table>` in Query data, BI-Verbindungen und MCP bereit und lässt sich mit bis zu acht Quellen in einer gesteuerten Abfrage verknüpfen.
+
+### Kann ein fehlerhaftes Augmentation-Notebook meinen nächtlichen Produktions-Scan abbrechen?
+Nein. Source Augmentation ist rein additiv und isoliert: Fehler oder Timeouts (`per_asset_timeout_seconds`, Standard 30 s) erzeugen eine Warnung und lassen das Asset unverändert passieren; nach 10 Fehlern in Folge (`max_consecutive_failures`) greift der Circuit Breaker.
+
+## Ein eigenes Plugin-Repo durch ein versioniertes Python-Notebook ersetzen
+
+Vorher: privater Fork, Container-Neubau bei jedem Release und dennoch kein gesteuertes SQL über interne APIs. Nachher: ein Starter-Python-Notebook direkt in einer 100-%-Apache-2.0-Classifyre-Instanz, Vorschau per **Run sample** und Live-Joins mit PostgreSQL oder Delta-Tabellen unter aktiven Masken.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Geben Sie Docker mindestens 4 GB RAM (Docker Desktop startet oft mit 2 GB), öffnen Sie `localhost:3000`, melden Sie sich als `classifyre` mit dem temporären Passwort `classifyre` an, legen Sie eine Custom-Quelle an und testen Sie `tables()` und `scan()` gegen einen internen JSON-Endpunkt. Alle Details stehen im [Docker-Leitfaden](https://docs.classifyre.com/deployment/docker/) und im [Helm-Chart für Kubernetes und OpenShift](https://docs.classifyre.com/deployment/kubernetes/).

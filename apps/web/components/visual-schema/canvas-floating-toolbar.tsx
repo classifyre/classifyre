@@ -14,6 +14,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  Waypoints,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -58,6 +59,8 @@ export interface CanvasFloatingToolbarProps {
   onExportJson: () => void;
   onExportDbml?: () => void;
   onImportJson: (file: File) => void;
+  /** Column lineage drawn between the tables (read-only, never a join). */
+  lineage?: { on: boolean; count: number; onToggle: () => void };
 }
 
 export function CanvasFloatingToolbar({
@@ -78,6 +81,7 @@ export function CanvasFloatingToolbar({
   onExportJson,
   onExportDbml,
   onImportJson,
+  lineage,
 }: CanvasFloatingToolbarProps) {
   const { t } = useTranslation();
   const [confirmClear, setConfirmClear] = React.useState(false);
@@ -123,6 +127,36 @@ export function CanvasFloatingToolbar({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+        )}
+
+        {/* Column lineage */}
+        {lineage && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={t("visualSchema.toolbar.lineage")}
+                aria-pressed={lineage.on && lineage.count > 0}
+                disabled={lineage.count === 0}
+                onClick={lineage.onToggle}
+                className={cn(
+                  "flex h-8 items-center gap-1 rounded-[3px] px-2 font-mono text-[11px] font-semibold transition-colors hover:bg-muted disabled:opacity-40",
+                  lineage.on && lineage.count > 0 && "bg-foreground text-background hover:bg-foreground",
+                )}
+                data-testid="vs-btn-lineage"
+              >
+                <Waypoints className="size-4" />
+                {lineage.count > 0 && <span className="tabular-nums">{lineage.count}</span>}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {lineage.count === 0
+                ? t("visualSchema.toolbar.lineageNone")
+                : lineage.on
+                  ? t("visualSchema.toolbar.lineageOn", { count: lineage.count })
+                  : t("visualSchema.toolbar.lineageOff")}
+            </TooltipContent>
+          </Tooltip>
         )}
 
         {/* Grid Toggle */}

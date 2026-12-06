@@ -33,6 +33,8 @@
     "./components/*": "./src/components/*.tsx",
     "./demo": "./src/demo/index.ts",
     "./explore": "./src/explore/index.ts",
-    "./explore/*": "./src/explore/*.ts"
+    "./explore/*": "./src/explore/*.ts",
+    "./table": "./src/table/index.ts",
+    "./table/*": "./src/table/*.ts"
   }
 }

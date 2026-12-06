@@ -85,15 +85,15 @@ precise enough to act on — before you drop a column you need to know whether
 
 Where the information exists, Classifyre records the mapping **per column**:
 which upstream columns feed each output column, and every function the value
-passes through on the way — `customers.name → LOWER → customer`. Open an asset
-with columns and pick one to see exactly what feeds it, up to five steps back.
+passes through on the way — `customers.name → LOWER → customer`. Open an asset's
+**Connections** tab and click a column to see exactly what feeds it and what it feeds.
 
 A column can also matter *without* feeding any output column — a date used in a
 `WHERE`, a join key, a sort. Those shape which rows came out but no particular
 value, and they're listed separately as **indirect** dependencies rather than
 being drawn as an arrow into a column they don't actually feed.
 
-How the panel reads, where the detail comes from, and when it is left out on
+How it reads on the canvas, where the detail comes from, and when it is left out on
 purpose: see [Column-Level Lineage](/sources/lineage/column-level/).
 
 ---
@@ -225,8 +225,11 @@ to its right, one column per step.
 | **How far** | One step at a time up to **∞**, as far as the lineage goes |
 
 Endpoints in systems you haven't connected yet are drawn faded: the lineage
-reaches them, but there is nothing to open. Below the canvas, the **column
-lineage** panel traces a single column.
+reaches them, but there is nothing to open. Tables with column lineage are drawn
+with their columns, and lineage runs **column to column**: click a column to
+light its whole path, upstream and downstream. The same goes for a source's
+**Connections** tab and the **Explore** tab of the Assets page; see
+[Reading column lineage on the canvas](/sources/lineage/column-level/#reading-column-lineage-on-the-canvas).
 
 [Explore](/how-it-works/explore/) opens on lineage whenever an asset has any:
 what feeds it stands to its left, what it feeds to its right, one column per
