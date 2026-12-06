@@ -19,7 +19,7 @@ keywords:
   - dynamische Datenmaskierung Open Source
   - DataHub Beispielwerte Datenschutz
   - OpenMetadata sampleData Maskierung
-  - progressives Sampling
+  - begrenztes Sampling
   - PostgreSQL BI Zeilenfilter
   - DSGVO Datenminimierung
   - Classifyre
@@ -32,7 +32,7 @@ alternates:
 openGraph:
   type: article
   title: "Stichproben sind kein Datenzugriff: Von Metadaten-Kopien zu gesteuerten Live-Abfragen"
-  description: "Datenkataloge kopieren 20 bis 50 Produktionszeilen in Suchindizes oder JSON-Blobs. Warum das PII exponiert — und wie progressives Scannen plus live maskiertes SQL die Lücke schließt."
+  description: "Datenkataloge kopieren 20 bis 50 Produktionszeilen in Suchindizes oder JSON-Blobs. Warum das PII exponiert — und wie begrenztes Scannen plus live maskiertes SQL die Lücke schließt."
   url: /de/blog/articles/sample-values-are-not-data-access
   siteName: Classifyre
   publishedTime: 2026-12-06T00:00:00.000Z
@@ -60,7 +60,7 @@ twitter:
   image="/blog/assets/images/sample-values-are-not-data-access.webp"
   eyebrow="Anleitung"
   title="Stichproben sind kein Datenzugriff: Von Metadaten-Kopien zu gesteuerten Live-Abfragen"
-  description="Datenkataloge kopieren 20 bis 50 echte Produktionszeilen in Suchindizes oder JSON-Spalten und nennen das Vorschau. Warum das PII-Risiken schafft — und wie progressives Scannen plus live maskiertes SQL die Lücke schließt."
+  description="Datenkataloge kopieren 20 bis 50 echte Produktionszeilen in Suchindizes oder JSON-Spalten und nennen das Vorschau. Warum das PII-Risiken schafft — und wie begrenztes Scannen plus live maskiertes SQL die Lücke schließt."
 />
 
 <ArticleJsonLd
@@ -77,7 +77,7 @@ twitter:
     "Datenkatalog Stichproben Datenschutz",
     "Gesteuerter SQL-Datenzugriff",
     "MCP Data Governance",
-    "Progressives Sampling",
+    "Begrenztes Sampling",
   ]}
   mentions={[
     {
@@ -143,9 +143,9 @@ Echte Engine-Governance muss eine feste Reihenfolge einhalten: zuerst den Zeilen
 
 Um beide Hälften sauber zu lösen, trennt man zwei Aufgaben, die klassische Kataloge vermischen: **Erkennen, wo sensible Daten liegen** (begrenzt, asynchron, planbare Kosten) und **Live-Zeilen für Menschen, BI-Tools und KI-Agenten ausliefern** (am Ursprungsort, maskiert, gefiltert und protokolliert).
 
-Auf der Erkennungsseite erzwingen klassische Profiler oft eine Wahl zwischen kompletten Vollscans bei jedem Lauf oder harten Obergrenzen, die große Tabellen ganz überspringen (etwa DataHubs Limit von 5 GB / 5 Mio. Zeilen). [Classifyres Automatic-Sampling](https://docs.classifyre.com/sources/sampling/) arbeitet stattdessen progressiv: Jeder Lauf liest genau eine begrenzte Scheibe — beginnend mit neuen oder geänderten Elementen, danach rückwärts durch noch ungesehene ältere Einträge — und wiederholt bereits abgedeckte Bereiche nicht mehr, sobald der Durchlauf abgeschlossen ist.
+Auf der Erkennungsseite erzwingen klassische Profiler oft eine Wahl zwischen kompletten Vollscans bei jedem Lauf oder harten Obergrenzen, die große Tabellen ganz überspringen (etwa DataHubs Limit von 5 GB / 5 Mio. Zeilen). [Das Sampling von Classifyre](https://docs.classifyre.com/sources/sampling/) hält stattdessen jeden Scan begrenzt: Standardmäßig liest es die neuesten Einträge zuerst (Latest, die 100 neuesten Zeilen einer Tabelle), alternativ eine Zufallsstichprobe oder bei kleinen Quellen alles, und alle Detektoren arbeiten auf diesem einen Lesevorgang. In unserem [Live-Test auf denselben Daten](/de/blog/articles/datahub-openmetadata-source-code-audit/) war das eine Abfrage auf eine Kundentabelle mit 13 Spalten, während DataHub 14 und OpenMetadata 39 schickten. Wo Sie Qualitätsprüfungen brauchen, laufen ODCS-Regeln einer Tabelle als eine Abfrage, nach einem Scan oder nach Zeitplan.
 
-![Zeitachsen-Diagramm für das progressive Automatic-Sampling in Classifyre: Lauf 1 liest die neueste Scheibe, Lauf 2 neue Einträge plus die nächste ältere Scheibe, Lauf N erreicht 100 Prozent Abdeckung und Lauf N+1 liest nur noch neue Deltas ohne Wiederholungsrunden.](/blog/assets/images/sample-values-progressive-sampling.png)
+![Classifyre: Detektoren arbeiten auf einem begrenzten Lesevorgang (Regex, GLiNER2 auf Ihrer CPU, KI-Detektor, Decision, Text- und Bildmodelle, Python-Prüfungen); Qualitätsregeln werden zu einer Abfrage pro Tabelle; Source Augmentation ergänzt jede Quelle um einen eigenen Python-Schritt.](/blog/assets/images/datahub-openmetadata-live-classifyre-checks.webp)
 
 Auf der Zugriffsseite führt [Classifyres gesteuerte SQL-Engine](https://docs.classifyre.com/data-query/) jede Abfrage in einem eigenen, kurzlebigen DuckDB-Worker aus und liest Tabellen direkt dort, wo sie liegen — PostgreSQL, MySQL, SQL Server, S3/Azure/GCS Delta- und Iceberg-Tabellen, Parquet-Dateien oder Live-CRM-APIs wie Salesforce und HubSpot — ohne vorherige Kopie in ein Warehouse. Eine Abfrage kann Tabellen aus bis zu acht Quellen verknüpfen. Zeilenfilter greifen vor jedem `WHERE`, `JOIN` oder `GROUP BY`; Masken folgen standardmäßig der Klassifizierung (personenbezogene und sensible Spalten maskiert, Secrets ausgeblendet) und gelten für die gesamte Abfrage, sodass eine Bedingung auf einer maskierten Spalte die Quelle nie erreicht. Direkte Dateiaufrufe wie `read_csv` oder `s3://`-URLs sind blockiert.
 
@@ -173,7 +173,7 @@ Jede per SQL gelesene Tabelle wird einmal mit der ausführenden Person protokoll
 <Alert>
   <AlertTitle>Grenzen, die Sie vorab einplanen sollten</AlertTitle>
   <AlertDescription>
-    Erstens schützt die Governance nur Abfragen über das Gateway — direkte Analysten- und geteilte BI-Logins auf der Datenbank müssen separat entzogen werden. Zweitens speichert Classifyre Scan-Befunde (die gefundene Werte enthalten können) sowie Abfrageergebnisse für 24 Stunden, und Owner sowie Stewards einer Tabelle sehen weiterhin Originalwerte. Drittens sind beim Automatic-Sampling neu entdeckte <code>Skipped</code>-Assets sofort abfragbar; befundgesteuerte Masken greifen nach dem Scan, explizite und Steward-Regeln sofort. Viertens ist interaktives SQL standardmäßig auf 10.000 Zeilen, 32 MB und 120 Sekunden pro Ergebnis sowie 1.000.000 gelesene Live-Zeilen begrenzt; SQL-Abfragen auf Snowflake, BigQuery und Redshift sind standardmäßig deaktivierte Vorschauen; und Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch sowie Kafka unterstützen kein gesteuertes SQL.
+    Erstens schützt die Governance nur Abfragen über das Gateway — direkte Analysten- und geteilte BI-Logins auf der Datenbank müssen separat entzogen werden. Zweitens speichert Classifyre Scan-Befunde (die gefundene Werte enthalten können) sowie Abfrageergebnisse für 24 Stunden, und Owner sowie Stewards einer Tabelle sehen weiterhin Originalwerte. Drittens sind neu entdeckte <code>Skipped</code>-Assets (gefunden, aber noch von keinem Scan gelesen) sofort abfragbar; befundgesteuerte Masken greifen nach dem Scan, explizite und Steward-Regeln sofort. Viertens ist interaktives SQL standardmäßig auf 10.000 Zeilen, 32 MB und 120 Sekunden pro Ergebnis sowie 1.000.000 gelesene Live-Zeilen begrenzt; SQL-Abfragen auf Snowflake, BigQuery und Redshift sind standardmäßig deaktivierte Vorschauen; und Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch sowie Kafka unterstützen kein gesteuertes SQL.
   </AlertDescription>
 </Alert>
 

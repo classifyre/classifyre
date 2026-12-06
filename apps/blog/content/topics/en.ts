@@ -849,7 +849,7 @@ const datahubOpenmetadata: TopicCopy = {
   name: "DataHub vs OpenMetadata vs Classifyre",
   metaTitle: "DataHub vs OpenMetadata vs Classifyre: Open-Source Comparison (Dec 2026)",
   metaDescription:
-    "Commit-pinned comparison of DataHub (a627803), OpenMetadata (156ea637), and Classifyre (v0.9.13): licensing, profiling cost, PII detection, column lineage, and live masked SQL/BI/MCP.",
+    "DataHub vs OpenMetadata vs Classifyre, compared on the same data in a live test (Dec 2026) and in the source code: queries per table, sample values, PII and secrets, lineage, profiling cost, and live masked SQL/BI/MCP.",
   keywords: [
     "DataHub vs OpenMetadata",
     "open source data catalog comparison",
@@ -859,6 +859,8 @@ const datahubOpenmetadata: TopicCopy = {
     "DataHub Great Expectations removed",
     "open source data governance platform",
     "governed SQL data access",
+    "DataHub vs OpenMetadata vs Classifyre",
+    "data profiling cost Snowflake",
   ],
   h1: "DataHub vs OpenMetadata vs Classifyre: three open-source architectures compared",
   lede: "Evaluating DataHub vs OpenMetadata in late 2026 is really a three-archetype architectural decision. DataHub is a stream-first Apache-2.0 metadata graph; OpenMetadata pairs a catalog with open-source data quality (with Collate Community License 1.0 on ingestion); Classifyre is a 100% Apache-2.0 platform that goes beyond metadata into multi-engine detection, deep SQL and CRM column lineage, and live masked SQL, BI, and MCP access.",
@@ -906,15 +908,92 @@ const datahubOpenmetadata: TopicCopy = {
   },
   comparison: {
     title: "Metadata catalogs (DataHub / OpenMetadata) vs. Classifyre",
-    asOf: "Based on static code inspection of DataHub master@a627803 (2026-12-04), OpenMetadata main@156ea637 (2026-12-05), and Classifyre v0.9.13.",
+    asOf: "Based on static code inspection of DataHub master@a627803 (2026-12-04), OpenMetadata main@156ea637 (2026-12-05), and Classifyre v0.9.20, plus a live run of all three on the same data on 6 December 2026.",
     columns: {
       aspect: "Dimension",
       them: "DataHub & OpenMetadata",
-      us: "Classifyre (v0.9.13)",
+      us: "Classifyre (v0.9.20)",
+    },
+    liveTest: {
+      mark: "Live test · 6 Dec 2026",
+      title: "We ran all three on the same data",
+      lede: "Same Postgres database, Salesforce org, Databricks workspace and storage bucket. Default settings, one read-only login per tool, and Postgres logged every query. DataHub v1.9.1 quickstart, OpenMetadata 2.1.1, Classifyre 0.9.18 with fixes. One run each on one laptop: a rough guide, not a benchmark.",
+      columns: ["What we checked", "DataHub", "OpenMetadata", "Classifyre"],
+      rows: [
+        { aspect: "Queries on the shop database (first run)", cells: ["234", "8,327", "83"] },
+        { aspect: "Queries to one 13-column customer table", cells: ["14", "39", "1"] },
+        { aspect: "Queries per extra column", cells: ["+1", "+3", "+0: one read of the table"] },
+        { aspect: "Values kept", cells: ["20 clear values per column, for anyone who opens the table", "No sample rows by default", "What it found, shown by role"] },
+        { aspect: "AWS key pasted into support ticket 418", cells: ["Not found (no tags)", "Whole ticket column tagged PII.Sensitive", "Found: AWS Access Key, critical"] },
+        { aspect: "How lifetime_value is made", cells: ["Column edges", "Column edges", "CASE → SUM → ROUND"] },
+        { aspect: "Delta and Iceberg in a bucket", cells: ["Delta through a separate source", "27 log and data files listed", "3 tables you can query"] },
+        { aspect: "Serves the data", cells: ["No", "No", "Yes: LIKE 'anna%' on a masked email returns 0 (real: 19)"] },
+        { aspect: "Idle memory, one machine", cells: ["~4.7 GB, 6 containers", "~5.7 GB, 4 containers", "~1.95 GB, 1 container"] },
+      ],
+      figures: [
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-scorecard.webp",
+          alt: "Scorecard from the live test: queries to crm.customers 14, 39 and 1; queries per extra column +1, +3 and +0; values kept; the AWS key in ticket 418; how a value is made; Delta and Iceberg in a bucket; and whether each tool serves the data.",
+          caption: "The scorecard from the video. Every cell is a result of the live run.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-profiling-price.webp",
+          alt: "OpenMetadata's profiler sent three queries for each of the 13 columns of crm.customers, 39 in total. On Snowflake, BigQuery or Databricks each query uses compute you pay for.",
+          caption: "Profiling has a price: 3 queries per column on one table, and on a cloud warehouse every query is billed.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-checks.webp",
+          alt: "Classifyre: detectors work on one read (Regex, GLiNER2 on your CPU, AI detector, Decision, text and image models, Python checks); quality rules compile into one query per table; source augmentation adds your own Python step to any source.",
+          caption: "Classifyre's checks: detectors on one read, quality rules as one query per table, and augmentation where you need more.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-datahub-sample-values.webp",
+          alt: "DataHub's Sample Values drawer for the email column of crm.customers, with the stored values blurred.",
+          caption: "DataHub stores 20 clear sample values per column by default (blurred here).",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-openmetadata-suggested-tags.webp",
+          alt: "OpenMetadata's column list for crm.customers with suggested PII.Sensitive tags on email, first_name, last_name and iban.",
+          caption: "OpenMetadata's auto-classification suggests PII tags per column.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-aws-key-finding.webp",
+          alt: "Classifyre finding details: AWS Access Key in fernhollow.support.tickets, critical, 95% confidence.",
+          caption: "Classifyre names the AWS key in ticket 418 as a critical finding.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-masked-query.webp",
+          alt: "Classifyre Query data: a marketing user's query on vip_mailing_list returns full_name and email masked as ****.",
+          caption: "The read itself: masked columns, and a filter on them cannot be used to guess values.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-column-lineage.webp",
+          alt: "Classifyre column lineage canvas: lifetime_value traced through CASE, SUM and ROUND to its source columns.",
+          caption: "Column lineage with the transformation chain, not only an edge.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-openmetadata-bucket-files.webp",
+          alt: "OpenMetadata lists Delta log JSON files and Parquet part files from the bucket as separate tables.",
+          caption: "OpenMetadata on the bucket: 40 entries, 27 of them lakehouse log and data files.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-delta-table.webp",
+          alt: "Classifyre queries the Delta table in the bucket and returns 4 rows: the row deleted in a later Delta commit is gone.",
+          caption: "Classifyre reads the Delta table as a table, and honours a later delete.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-kubernetes-parts.webp",
+          alt: "Classifyre on Kubernetes with the Helm chart: API, worker, web, query worker, SQL gateway, Keycloak and PostgreSQL with their memory, about 3.1 GiB in total; scan jobs use nothing when idle.",
+          caption: "Classifyre on Kubernetes (live showcase, chart 0.9.20, data loaded): ~3.1 GiB over 7 parts; scans run as Jobs.",
+        },
+      ],
+      note: "Fernhollow Outfitters is a reference setup modelled on cases we have seen. Query counts come from the Postgres statement log, per login; memory from docker stats and kubectl top.",
+      href: "/blog/articles/datahub-openmetadata-source-code-audit/",
+      linkLabel: "Read the full write-up with the source-code audit",
     },
     architecture: {
       title: "Metadata graph vs. governed live payload access",
-      lede: "DataHub and OpenMetadata index metadata and copy static sample rows into search or JSON stores. Classifyre pairs progressive scanning with live governed query workers.",
+      lede: "DataHub and OpenMetadata index metadata, profile columns and copy static sample rows into search or JSON stores. Classifyre reads a bounded sample once per scan and pairs it with live governed query workers.",
       them: {
         name: "DataHub / OpenMetadata",
         badge: "Metadata catalogs · Kafka/ES/Airflow stacks",
@@ -939,8 +1018,8 @@ const datahubOpenmetadata: TopicCopy = {
         badge: "Detection + governed access · 100% Apache-2.0",
         flow: [
           {
-            step: "01 · Progressive Automatic scans",
-            detail: "Bounded slices (newest first, no laps) + pre-built PII/Secrets/YARA packs & custom Regex/GLiNER2/LLM detectors",
+            step: "01 · One bounded read per scan",
+            detail: "Latest (100 newest rows by default), Random or All + pre-built PII/Secrets/YARA packs & custom Regex/GLiNER2/LLM/Python detectors",
           },
           {
             step: "02 · Classification-driven policies",
@@ -984,6 +1063,11 @@ const datahubOpenmetadata: TopicCopy = {
           us: { level: "native", label: "1 Docker or K8s/OpenShift Helm" },
         },
         {
+          dimension: "Checks without per-column profiling queries",
+          them: { level: "partial", label: "Profiling: +1 (DataHub) / +3 (OM) queries per column" },
+          us: { level: "native", label: "1 read; quality rules = 1 query per table" },
+        },
+        {
           dimension: "Column-level lineage across SQL views & CRMs",
           them: { level: "supported", label: "Strong warehouse/dbt SQL" },
           us: { level: "native", label: "SQL chains + Salesforce/HubSpot/Dynamics" },
@@ -1018,12 +1102,14 @@ const datahubOpenmetadata: TopicCopy = {
           "Live governed SQL, PostgreSQL TLS BI gateway, and MCP (inheriting the signed-in person's token) with masks applied before WHERE",
           "Simple stack: one Docker image (4 GB min) or one OCI Helm chart for Kubernetes 1.26+ and OpenShift 4+",
           "In-app Python custom connectors (including live SQL via tables()/scan()) and additive-only source augmentation",
+          "No per-column profiling bill: detectors run on one bounded read, and ODCS quality rules (empty, missing, invalid, duplicate values, row count, freshness, your own SQL) compile into one query per table",
         ],
       },
       usCons: {
         heading: "Classifyre's honest boundaries",
         items: [
           "Narrower built-in metadata connector count (~40+ vs. 100+)",
+          "Lighter column profiling (no histograms or percentile statistics) and fewer ready-made data-quality test types than OpenMetadata",
           "Interactive SQL caps (default 10,000 rows, 32 MB, 120 s; 1,000,000-row live-read cap) — not a bulk ETL engine",
           "SQL queries on Snowflake, BigQuery, and Redshift are off-by-default previews; no governed SQL on Athena, Trino, Dremio, Hive, MongoDB, ES, OpenSearch, or Kafka",
           "Stores scan findings (which can include found values) and query results for 24 h; owners/stewards see clear values; direct DB logins must be revoked",
@@ -1063,7 +1149,7 @@ const datahubOpenmetadata: TopicCopy = {
       {
         aspect: "Profiling & scanning",
         them: "DataHub: in-house SQLAlchemy (GX removed v1.8.0) + combiner · OpenMetadata: sequential, ~1+3x cols, exact distincts",
-        us: "Progressive Automatic sampling (bounded slice, newest first, no laps) + Latest/Random/All",
+        us: "Latest (default, 100 newest rows), Random or All sampling; 1 query to a 13-column table in the live test; ODCS quality rules compiled into one query per table",
       },
       {
         aspect: "PII & secret detection",
@@ -1081,7 +1167,7 @@ const datahubOpenmetadata: TopicCopy = {
         us: "Each table read with SQL recorded with the person who ran it (other reads are not recorded)",
       },
     ],
-    note: "All DataHub and OpenMetadata facts come from static inspection of public commits a627803 and 156ea637; no unverified runtime defects are claimed. Classifyre facts match release v0.9.13.",
+    note: "Architecture and licence facts come from static inspection of public commits a627803 and 156ea637. Runtime numbers come from one live run on 6 December 2026 (DataHub v1.9.1, OpenMetadata 2.1.1, default settings). Classifyre facts match release v0.9.20.",
     sources: [
       { label: "DataHub repository (commit a627803)", href: "https://github.com/datahub-project/datahub" },
       { label: "OpenMetadata repository & ingestion/LICENSE (156ea637)", href: "https://github.com/open-metadata/OpenMetadata/blob/156ea637/ingestion/LICENSE" },
@@ -1102,6 +1188,10 @@ const datahubOpenmetadata: TopicCopy = {
     {
       q: "Is OpenMetadata 100% Apache-2.0 licensed?",
       a: "OpenMetadata's server and UI are Apache-2.0, while openmetadata-ingestion (ingestion/LICENSE) is licensed under the Collate Community License 1.0, which allows internal use and modification but prohibits offering a competing SaaS.",
+    },
+    {
+      q: "Does Classifyre profile every column like OpenMetadata?",
+      a: "No, on purpose. In our live test OpenMetadata's profiler sent 3 queries per column (39 for a 13-column table) and DataHub 1 per column; on Snowflake, BigQuery or Databricks each of those queries uses compute you pay for. Classifyre reads a bounded sample once per scan and runs its detectors on it (Regex, GLiNER2 on your own CPU, AI detectors, Python checks). Where you need quality checks, you add ODCS rules to a table and they run as one query, after a scan or on a schedule. Source augmentation adds your own Python step to any source to read more, tag assets or add lineage where needed.",
     },
     {
       q: "Can Classifyre run alongside DataHub or OpenMetadata?",

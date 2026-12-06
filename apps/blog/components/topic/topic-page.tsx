@@ -13,7 +13,11 @@ import {
   topicPath,
   type TopicId,
 } from "@/content/topics";
-import type { ScorecardLevel, TopicComparison } from "@/content/topics/types";
+import type {
+  ScorecardLevel,
+  TopicComparison,
+  TopicLiveTest,
+} from "@/content/topics/types";
 import type { Locale } from "@/lib/locale";
 import { withLocalePrefix } from "@/lib/locale";
 import {
@@ -185,6 +189,103 @@ function ArchitectureComparison({
   );
 }
 
+/** A dated live run on the same data: the result table, then screenshots from the run. */
+function LiveTest({ live }: { live: TopicLiveTest }) {
+  return (
+    <LandingSection className="py-20 lg:py-24">
+      <div aria-labelledby="live-test-title">
+        <LandingHead
+          id="live-test-title"
+          mark={live.mark}
+          title={live.title}
+          lede={live.lede}
+        />
+
+        <div className="mt-10 overflow-x-auto">
+          <table className="w-full min-w-[720px] border-2 border-foreground/80 bg-card text-left">
+            <thead className="border-b-2 border-foreground/80 bg-muted/40">
+              <tr>
+                {live.columns.map((column, index) => (
+                  <th key={column} scope="col" className="px-4 py-3 align-bottom">
+                    <Micro
+                      className={
+                        index === 3
+                          ? "text-accent-ink dark:text-accent"
+                          : "text-muted-foreground"
+                      }
+                    >
+                      {column}
+                    </Micro>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-foreground/15">
+              {live.rows.map((row) => (
+                <tr key={row.aspect}>
+                  <th
+                    scope="row"
+                    className="px-4 py-3 font-sans text-sm font-semibold leading-snug text-foreground"
+                  >
+                    {row.aspect}
+                  </th>
+                  {row.cells.map((cell, index) => (
+                    <td
+                      key={`${row.aspect}-${index}`}
+                      className={cn(
+                        "px-4 py-3 font-mono text-[12px] leading-5",
+                        index === 2
+                          ? "font-semibold text-foreground"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {index === 2 ? (
+                        <span className="bg-accent px-1 text-black">{cell}</span>
+                      ) : (
+                        cell
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="mt-12 grid gap-8 md:grid-cols-2">
+          {live.figures.map((figure) => (
+            <figure key={figure.src} className="flex flex-col gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={figure.src}
+                alt={figure.alt}
+                loading="lazy"
+                decoding="async"
+                className="w-full border-2 border-foreground/80 bg-black"
+              />
+              <figcaption className="font-mono text-[11px] leading-5 text-muted-foreground">
+                {figure.caption}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <p className="mt-10 max-w-3xl font-mono text-[11px] leading-5 text-muted-foreground">
+          {live.note}
+          {live.href ? (
+            <>
+              {" "}
+              <a href={live.href} className="underline underline-offset-4 hover:text-foreground">
+                {live.linkLabel}
+              </a>
+            </>
+          ) : null}
+        </p>
+      </div>
+    </LandingSection>
+  );
+}
+
 /** Visual scorecard + 2x2 honest strengths & limitations + decision guide. */
 function ComparisonDeepDive({
   comparison,
@@ -201,6 +302,8 @@ function ComparisonDeepDive({
 }) {
   return (
     <>
+      {comparison.liveTest ? <LiveTest live={comparison.liveTest} /> : null}
+
       {comparison.architecture ? (
         <ArchitectureComparison
           mark={marks.architecture}

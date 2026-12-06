@@ -43,10 +43,26 @@ export type ComparisonArchitectureSide = {
   takeaway: string;
 };
 
+/** A dated live run of the compared tools on the same data, with screenshots. */
+export type TopicLiveTest = {
+  mark: string;
+  title: string;
+  lede: string;
+  /** Aspect, then the three tools (Classifyre last, highlighted). */
+  columns: readonly [string, string, string, string];
+  rows: readonly { aspect: string; cells: readonly [string, string, string] }[];
+  figures: readonly { src: string; alt: string; caption: string }[];
+  note: string;
+  href?: string;
+  linkLabel?: string;
+};
+
 export type TopicComparison = {
   title: string;
   asOf: string;
   columns: { aspect: string; them: string; us: string };
+  /** Results of a live run on the same data, shown before the static comparison. */
+  liveTest?: TopicLiveTest;
   /** Visual side-by-side architecture flow showing how each platform enforces rules. */
   architecture?: {
     title: string;

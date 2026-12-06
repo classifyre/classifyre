@@ -29,7 +29,7 @@ Organisations run Classifyre themselves, with their own team or integrator. Ques
 - [Classifyre vs Immuta](https://www.classifyre.com/immuta-alternative/): Balanced architectural comparison, scorecard, strengths & honest limitations
 - [Classifyre vs Unity Catalog](https://www.classifyre.com/unity-catalog-alternative/): Databricks-native vs. cross-system open-source governance comparison
 - [Source Code Audit: DataHub vs OpenMetadata (Dec 2026)](https://www.classifyre.com/blog/articles/datahub-openmetadata-source-code-audit/): Line-by-line audit of DataHub `a627803` and OpenMetadata `156ea637`
-- [Sample Values Are Not Data Access](https://www.classifyre.com/blog/articles/sample-values-are-not-data-access/): Static catalog sample copies vs. progressive scanning and governed live SQL/BI/MCP
+- [Sample Values Are Not Data Access](https://www.classifyre.com/blog/articles/sample-values-are-not-data-access/): Static catalog sample copies vs. bounded scanning and governed live SQL/BI/MCP
 - [Runtime Python Connectors & Source Augmentation](https://www.classifyre.com/blog/articles/custom-python-connectors-source-augmentation/): In-app Python notebooks (`tables()`/`scan()` + additive-only `augment(asset)`) without repo forks
 - [Column-Level Lineage Beyond SQL Views & CRMs](https://www.classifyre.com/blog/articles/column-level-lineage-sql-views-crms/): Function chains, row-shaping filter columns, 5 strict relationship classes, and Salesforce/HubSpot/Dynamics/Attio lineage
 - [Supported Sources](https://www.classifyre.com/sources/): Full live catalogue of 40+ built-in connectors and custom plugins

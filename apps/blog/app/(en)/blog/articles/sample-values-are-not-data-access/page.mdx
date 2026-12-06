@@ -19,7 +19,7 @@ keywords:
   - dynamic data masking open source
   - DataHub sample values PII
   - OpenMetadata sampleData masking
-  - progressive data sampling
+  - bounded data sampling
   - PostgreSQL BI masking
   - row level security SQL
   - Classifyre
@@ -32,7 +32,7 @@ alternates:
 openGraph:
   type: article
   title: "Sample Values Are Not Data Access: From Metadata Copies to Governed Live Queries"
-  description: "Data catalogs copy 20 to 50 rows of production values into search indexes or JSON blobs. Why that leaks PII, and how progressive scanning plus live masked SQL closes the gap."
+  description: "Data catalogs copy 20 to 50 rows of production values into search indexes or JSON blobs. Why that leaks PII, and how bounded scanning plus live masked SQL closes the gap."
   url: /blog/articles/sample-values-are-not-data-access
   siteName: Classifyre
   publishedTime: 2026-12-06T00:00:00.000Z
@@ -60,12 +60,12 @@ twitter:
   image="/blog/assets/images/sample-values-are-not-data-access.webp"
   eyebrow="Guide"
   title="Sample Values Are Not Data Access: From Metadata Copies to Governed Live Queries"
-  description="Data catalogs copy 20 to 50 rows of real production values into search indexes or JSON blobs and call it preview. Here is why that leaks PII, and how progressive scanning plus live masked SQL closes the gap."
+  description="Data catalogs copy 20 to 50 rows of real production values into search indexes or JSON blobs and call it preview. Here is why that leaks PII, and how bounded scanning plus live masked SQL closes the gap."
 />
 
 <ArticleJsonLd
   headline="Sample Values Are Not Data Access: From Metadata Copies to Governed Live Queries"
-  description="Why copying sample rows into a data catalog leaks PII, how DataHub and OpenMetadata handle sample previews, the WHERE-clause probe that defeats output-only masking, and how progressive scanning plus governed live SQL, BI, and MCP work in place."
+  description="Why copying sample rows into a data catalog leaks PII, how DataHub and OpenMetadata handle sample previews, the WHERE-clause probe that defeats output-only masking, and how bounded scanning plus governed live SQL, BI, and MCP work in place."
   path="/blog/articles/sample-values-are-not-data-access"
   datePublished="2026-12-06T00:00:00.000Z"
   dateModified="2026-12-06T00:00:00.000Z"
@@ -77,7 +77,7 @@ twitter:
     "Data catalog sample data privacy",
     "Governed SQL data access",
     "MCP data governance",
-    "Progressive data sampling",
+    "Bounded data sampling",
   ]}
   mentions={[
     {
@@ -143,9 +143,9 @@ Real query-engine governance has to run in a strict order: evaluate the caller's
 
 Solving both halves of the problem means separating two jobs that catalogs often tangle together: **finding where sensitive data lives** (bounded, asynchronous, predictable cost) and **serving live rows to people, BI tools, and AI agents** (in place, masked, filtered, and recorded).
 
-On the discovery side, traditional profilers force an awkward trade-off between full-table scans on every run and hard cutoffs that skip large tables altogether (such as DataHub's 5 GB / 5M-row limit). [Classifyre's Automatic sampling](https://docs.classifyre.com/sources/sampling/) takes a progressive slicing approach: each run reads one bounded slice — starting with new or changed items first, then working backwards through older unseen items — and stops repeating covered ground once the sweep finishes.
+On the discovery side, traditional profilers force an awkward trade-off between full-table scans on every run and hard cutoffs that skip large tables altogether (such as DataHub's 5 GB / 5M-row limit). [Classifyre's sampling](https://docs.classifyre.com/sources/sampling/) keeps every scan bounded instead: by default it reads the newest items first (Latest, the 100 newest rows of a table), or a random sample, or everything when a source is small, and all detectors work on that one read. In our [live test on the same data](/blog/articles/datahub-openmetadata-source-code-audit/), that was one query to a 13-column customer table, where DataHub sent 14 and OpenMetadata 39. Where you need quality checks, ODCS rules on a table run as one query, after a scan or on a schedule.
 
-![Multi-run timeline diagram of Classifyre Automatic sampling showing Run 1 reading the newest slice, Run 2 reading new items plus the next older slice, Run N completing 100 percent coverage, and Run N+1 reading only new deltas with no repeated laps.](/blog/assets/images/sample-values-progressive-sampling.png)
+![Classifyre: detectors work on one bounded read (Regex, GLiNER2 on your CPU, AI detector, Decision, text and image models, Python checks); quality rules compile into one query per table; source augmentation adds your own Python step to any source.](/blog/assets/images/datahub-openmetadata-live-classifyre-checks.webp)
 
 On the access side, [Classifyre's governed SQL engine](https://docs.classifyre.com/data-query/) runs each query inside its own short-lived DuckDB worker and reads tables where they sit — PostgreSQL, MySQL, SQL Server, S3/Azure/GCS Delta and Iceberg tables, Parquet files, or live CRM APIs such as Salesforce and HubSpot — without copying them into a warehouse first. One query can join tables from up to eight sources. Row filters apply before any `WHERE`, `JOIN`, or `GROUP BY`; masks follow classification by default (personal and sensitive columns masked, secrets hidden) and apply across the entire query so a condition on a masked column is never sent to the source. A query also cannot call `read_csv` or direct `s3://` URLs to route around table rules.
 
@@ -173,7 +173,7 @@ Each table read with SQL is recorded once with the person who ran it ([access do
 <Alert>
   <AlertTitle>Boundaries to design around</AlertTitle>
   <AlertDescription>
-    First, governance covers only queries that go through the gateway — direct analyst and shared BI database logins must be revoked separately. Second, Classifyre stores scan findings (which can include found values) and query results for 24 hours, and a table's owner and stewards still see original values. Third, newly discovered <code>Skipped</code> assets under Automatic sampling are queryable right away; findings-driven masks apply after an asset is scanned, while steward and explicit column policies apply immediately. Fourth, interactive SQL defaults to 10,000 rows, 32 MB, and 120 seconds per result with a 1,000,000-row live-read cap; SQL queries on Snowflake, BigQuery, and Redshift are off-by-default previews; and Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka do not support governed SQL.
+    First, governance covers only queries that go through the gateway — direct analyst and shared BI database logins must be revoked separately. Second, Classifyre stores scan findings (which can include found values) and query results for 24 hours, and a table's owner and stewards still see original values. Third, newly discovered <code>Skipped</code> assets (found, but not yet read by a scan) are queryable right away; findings-driven masks apply after an asset is scanned, while steward and explicit column policies apply immediately. Fourth, interactive SQL defaults to 10,000 rows, 32 MB, and 120 seconds per result with a 1,000,000-row live-read cap; SQL queries on Snowflake, BigQuery, and Redshift are off-by-default previews; and Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka do not support governed SQL.
   </AlertDescription>
 </Alert>
 

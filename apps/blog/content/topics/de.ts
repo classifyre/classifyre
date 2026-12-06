@@ -846,7 +846,7 @@ const datahubOpenmetadata: TopicCopy = {
   name: "DataHub vs. OpenMetadata vs. Classifyre",
   metaTitle: "DataHub vs. OpenMetadata vs. Classifyre: Open-Source-Vergleich (Dez 2026)",
   metaDescription:
-    "Commit-basierter Vergleich von DataHub (a627803), OpenMetadata (156ea637) und Classifyre (v0.9.13): Lizenzen, Profiling-Kosten, PII-Erkennung, Spalten-Lineage und live maskiertes SQL/BI/MCP.",
+    "DataHub vs. OpenMetadata vs. Classifyre im Vergleich auf denselben Daten (Live-Test, Dez. 2026) und im Quellcode: Abfragen pro Tabelle, Beispielwerte, PII und Secrets, Lineage, Profiling-Kosten und live maskiertes SQL/BI/MCP.",
   keywords: [
     "DataHub vs OpenMetadata",
     "Open Source Datenkatalog Vergleich",
@@ -856,6 +856,8 @@ const datahubOpenmetadata: TopicCopy = {
     "DataHub Great Expectations entfernt",
     "Open Source Data Governance Plattform",
     "gesteuerter SQL Datenzugriff",
+    "DataHub vs OpenMetadata vs Classifyre",
+    "Profiling Kosten Snowflake",
   ],
   h1: "DataHub vs. OpenMetadata vs. Classifyre: drei Open-Source-Architekturen im Vergleich",
   lede: "Wer Ende 2026 DataHub gegen OpenMetadata bewertet, entscheidet eigentlich zwischen drei Architekturen: DataHub ist ein Stream-First-Metadatengraph (Apache-2.0); OpenMetadata kombiniert Katalog und Open-Source-Datenqualität (mit Collate Community License 1.0 für Ingestion); Classifyre ist eine 100-%-Apache-2.0-Plattform, die über Metadaten hinaus Erkennung, SQL- und CRM-Spalten-Lineage sowie live maskiertes SQL, BI und MCP vereint.",
@@ -903,15 +905,92 @@ const datahubOpenmetadata: TopicCopy = {
   },
   comparison: {
     title: "Metadatenkataloge (DataHub / OpenMetadata) vs. Classifyre",
-    asOf: "Basierend auf statischer Code-Prüfung von DataHub master@a627803 (04.12.2026), OpenMetadata main@156ea637 (05.12.2026) und Classifyre v0.9.13.",
+    asOf: "Basierend auf statischer Code-Prüfung von DataHub master@a627803 (04.12.2026), OpenMetadata main@156ea637 (05.12.2026) und Classifyre v0.9.20 sowie einem Live-Lauf aller drei Tools auf denselben Daten am 06.12.2026.",
     columns: {
       aspect: "Kriterium",
       them: "DataHub & OpenMetadata",
-      us: "Classifyre (v0.9.13)",
+      us: "Classifyre (v0.9.20)",
+    },
+    liveTest: {
+      mark: "Live-Test · 06.12.2026",
+      title: "Wir haben alle drei auf denselben Daten laufen lassen",
+      lede: "Dieselbe Postgres-Datenbank, dieselbe Salesforce-Org, derselbe Databricks-Workspace und derselbe Storage-Bucket. Standardeinstellungen, ein Login mit Leserechten pro Tool, und Postgres hat jede Abfrage protokolliert. DataHub v1.9.1 Quickstart, OpenMetadata 2.1.1, Classifyre 0.9.18 mit Fixes. Je ein Lauf auf einem Laptop: eine grobe Orientierung, kein Benchmark.",
+      columns: ["Was wir geprüft haben", "DataHub", "OpenMetadata", "Classifyre"],
+      rows: [
+        { aspect: "Abfragen auf die Shop-Datenbank (erster Lauf)", cells: ["234", "8.327", "83"] },
+        { aspect: "Abfragen auf eine Kundentabelle mit 13 Spalten", cells: ["14", "39", "1"] },
+        { aspect: "Abfragen pro zusätzlicher Spalte", cells: ["+1", "+3", "+0: ein Lesevorgang pro Tabelle"] },
+        { aspect: "Gespeicherte Werte", cells: ["20 Klartextwerte pro Spalte, für alle, die die Tabelle öffnen", "Standardmäßig keine Beispielzeilen", "Was es gefunden hat, sichtbar je nach Rolle"] },
+        { aspect: "AWS-Schlüssel in Support-Ticket 418", cells: ["Nicht gefunden (keine Tags)", "Ganze Ticket-Spalte als PII.Sensitive markiert", "Gefunden: AWS Access Key, kritisch"] },
+        { aspect: "Wie lifetime_value entsteht", cells: ["Spaltenkanten", "Spaltenkanten", "CASE → SUM → ROUND"] },
+        { aspect: "Delta und Iceberg in einem Bucket", cells: ["Delta über eine eigene Quelle", "27 Log- und Datendateien gelistet", "3 abfragbare Tabellen"] },
+        { aspect: "Liefert die Daten selbst aus", cells: ["Nein", "Nein", "Ja: LIKE 'anna%' auf maskierter E-Mail liefert 0 (echt: 19)"] },
+        { aspect: "Arbeitsspeicher im Leerlauf, ein Rechner", cells: ["~4,7 GB, 6 Container", "~5,7 GB, 4 Container", "~1,95 GB, 1 Container"] },
+      ],
+      figures: [
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-scorecard.webp",
+          alt: "Ergebnistabelle aus dem Live-Test: Abfragen auf crm.customers 14, 39 und 1; pro zusätzlicher Spalte +1, +3 und +0; gespeicherte Werte; der AWS-Schlüssel in Ticket 418; wie ein Wert entsteht; Delta und Iceberg im Bucket; und ob das Tool die Daten ausliefert.",
+          caption: "Die Ergebnistabelle aus dem Video. Jede Zelle ist ein Ergebnis des Live-Laufs.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-profiling-price.webp",
+          alt: "Der OpenMetadata-Profiler schickte drei Abfragen für jede der 13 Spalten von crm.customers, insgesamt 39. Auf Snowflake, BigQuery oder Databricks kostet jede Abfrage Rechenleistung.",
+          caption: "Profiling hat seinen Preis: 3 Abfragen pro Spalte bei einer Tabelle, und im Cloud-Warehouse wird jede Abfrage abgerechnet.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-checks.webp",
+          alt: "Classifyre: Detektoren arbeiten auf einem Lesevorgang (Regex, GLiNER2 auf Ihrer CPU, KI-Detektor, Decision, Text- und Bildmodelle, Python-Prüfungen); Qualitätsregeln werden zu einer Abfrage pro Tabelle; Source Augmentation ergänzt jede Quelle um einen eigenen Python-Schritt.",
+          caption: "Die Prüfungen in Classifyre: Detektoren auf einem Lesevorgang, Qualitätsregeln als eine Abfrage pro Tabelle, Augmentation dort, wo Sie mehr brauchen.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-datahub-sample-values.webp",
+          alt: "DataHubs Sample-Values-Ansicht für die Spalte email von crm.customers, gespeicherte Werte unscharf gemacht.",
+          caption: "DataHub speichert standardmäßig 20 Klartextwerte pro Spalte (hier unscharf).",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-openmetadata-suggested-tags.webp",
+          alt: "OpenMetadatas Spaltenliste für crm.customers mit vorgeschlagenen PII.Sensitive-Tags auf email, first_name, last_name und iban.",
+          caption: "Die Auto-Klassifizierung von OpenMetadata schlägt PII-Tags pro Spalte vor.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-aws-key-finding.webp",
+          alt: "Classifyre-Befunddetails: AWS Access Key in fernhollow.support.tickets, kritisch, 95 % Konfidenz.",
+          caption: "Classifyre benennt den AWS-Schlüssel in Ticket 418 als kritischen Befund.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-masked-query.webp",
+          alt: "Classifyre Query data: Die Abfrage einer Marketing-Nutzerin auf vip_mailing_list liefert full_name und email maskiert als ****.",
+          caption: "Der Lesezugriff selbst: maskierte Spalten, und ein Filter darauf verrät keine Werte.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-column-lineage.webp",
+          alt: "Classifyre-Spalten-Lineage: lifetime_value über CASE, SUM und ROUND bis zu den Quellspalten verfolgt.",
+          caption: "Spalten-Lineage mit der Rechenkette, nicht nur einer Kante.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-openmetadata-bucket-files.webp",
+          alt: "OpenMetadata listet Delta-Log-JSON-Dateien und Parquet-Datendateien aus dem Bucket als einzelne Tabellen.",
+          caption: "OpenMetadata im Bucket: 40 Einträge, davon 27 Log- und Datendateien der Lakehouse-Tabellen.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-delta-table.webp",
+          alt: "Classifyre fragt die Delta-Tabelle im Bucket ab und liefert 4 Zeilen: Die in einem späteren Delta-Commit gelöschte Zeile fehlt.",
+          caption: "Classifyre liest die Delta-Tabelle als Tabelle und beachtet ein späteres Löschen.",
+        },
+        {
+          src: "/blog/assets/images/datahub-openmetadata-live-classifyre-kubernetes-parts.webp",
+          alt: "Classifyre auf Kubernetes mit dem Helm-Chart: API, Worker, Web, Query-Worker, SQL-Gateway, Keycloak und PostgreSQL mit ihrem Arbeitsspeicher, zusammen etwa 3,1 GiB; Scan-Jobs brauchen im Leerlauf nichts.",
+          caption: "Classifyre auf Kubernetes (Live-Showcase, Chart 0.9.20, mit Daten): ~3,1 GiB über 7 Teile; Scans laufen als Jobs.",
+        },
+      ],
+      note: "Fernhollow Outfitters ist ein Referenz-Setup, angelehnt an Fälle aus unserer Praxis. Abfragezahlen stammen aus dem Postgres-Statement-Log pro Login, Speicherwerte aus docker stats und kubectl top.",
+      href: "/de/blog/articles/datahub-openmetadata-source-code-audit/",
+      linkLabel: "Zum ausführlichen Beitrag mit Quellcode-Analyse",
     },
     architecture: {
       title: "Metadatengraph vs. gesteuerter Live-Datenzugriff",
-      lede: "DataHub und OpenMetadata indexieren Metadaten und kopieren statische Beispielzeilen in Such- oder JSON-Speicher. Classifyre verbindet progressives Scannen mit gesteuerten Live-Query-Workern.",
+      lede: "DataHub und OpenMetadata indexieren Metadaten, profilieren Spalten und kopieren statische Beispielzeilen in Such- oder JSON-Speicher. Classifyre liest pro Scan einmal eine begrenzte Stichprobe und verbindet sie mit gesteuerten Live-Query-Workern.",
       them: {
         name: "DataHub / OpenMetadata",
         badge: "Metadatenkataloge · Kafka/ES/Airflow-Stacks",
@@ -936,8 +1015,8 @@ const datahubOpenmetadata: TopicCopy = {
         badge: "Erkennung + gesteuerter Zugriff · 100 % Apache-2.0",
         flow: [
           {
-            step: "01 · Progressives Automatic-Sampling",
-            detail: "Begrenzte Scheiben (Neues zuerst, keine Schleifen) + fertige PII-/Secrets-/YARA-Pakete & Regex/GLiNER2/LLM-Detektoren",
+            step: "01 · Ein begrenzter Lesevorgang pro Scan",
+            detail: "Latest (standardmäßig die 100 neuesten Zeilen), Random oder All + fertige PII-/Secrets-/YARA-Pakete & Regex/GLiNER2/LLM/Python-Detektoren",
           },
           {
             step: "02 · Befundgesteuerte Regeln",
@@ -981,6 +1060,11 @@ const datahubOpenmetadata: TopicCopy = {
           us: { level: "native", label: "1 Docker oder K8s/OpenShift-Helm" },
         },
         {
+          dimension: "Prüfungen ohne Profiling-Abfragen pro Spalte",
+          them: { level: "partial", label: "Profiling: +1 (DataHub) / +3 (OM) Abfragen pro Spalte" },
+          us: { level: "native", label: "1 Lesevorgang; Qualitätsregeln = 1 Abfrage pro Tabelle" },
+        },
+        {
           dimension: "Spalten-Lineage über SQL-Views & CRMs",
           them: { level: "supported", label: "Starkes Warehouse-/dbt-SQL" },
           us: { level: "native", label: "SQL-Ketten + Salesforce/HubSpot/Dynamics" },
@@ -1015,12 +1099,14 @@ const datahubOpenmetadata: TopicCopy = {
           "Gesteuertes Live-SQL, PostgreSQL-TLS-BI-Gateway und MCP (mit dem Token der angemeldeten Person) samt Masken vor WHERE",
           "Schlanker Stack: ein Docker-Image (ab 4 GB) oder ein OCI-Helm-Chart für Kubernetes 1.26+ und OpenShift 4+",
           "In-App-Python-Konnektoren (inkl. Live-SQL via tables()/scan()) und rein additive Source Augmentation",
+          "Keine Profiling-Rechnung pro Spalte: Detektoren arbeiten auf einem begrenzten Lesevorgang, und ODCS-Qualitätsregeln (leere, fehlende, ungültige, doppelte Werte, Zeilenzahl, Aktualität, eigenes SQL) werden zu einer Abfrage pro Tabelle",
         ],
       },
       usCons: {
         heading: "Ehrliche Grenzen von Classifyre",
         items: [
           "Schmalere eingebaute Metadaten-Konnektorzahl (~40+ gegenüber 100+)",
+          "Schlankeres Spalten-Profiling (keine Histogramme oder Perzentile) und weniger fertige Datenqualitätstests als OpenMetadata",
           "Interaktive SQL-Limits (Standard 10.000 Zeilen, 32 MB, 120 s; 1-Mio.-Live-Leselimit) — keine ETL-Engine",
           "SQL-Abfragen auf Snowflake, BigQuery und Redshift sind deaktivierte Vorschauen; kein gesteuertes SQL für Athena, Trino, Dremio, Hive, MongoDB, ES, OpenSearch oder Kafka",
           "Speichert Scan-Befunde (können gefundene Werte enthalten) und Abfrageergebnisse für 24 h; Owner/Stewards sehen Klartext; direkte DB-Logins müssen entzogen werden",
@@ -1060,7 +1146,7 @@ const datahubOpenmetadata: TopicCopy = {
       {
         aspect: "Profiling & Scannen",
         them: "DataHub: eigener SQLAlchemy-Profiler (GX entfernt v1.8.0) + Combiner · OpenMetadata: sequenziell, ~1+3x Spalten, exakt",
-        us: "Progressives Automatic-Sampling (begrenzte Scheibe, Neues zuerst, keine Schleifen) + Latest/Random/All",
+        us: "Sampling Latest (Standard, 100 neueste Zeilen), Random oder All; 1 Abfrage auf eine Tabelle mit 13 Spalten im Live-Test; ODCS-Qualitätsregeln als eine Abfrage pro Tabelle",
       },
       {
         aspect: "PII- & Secret-Erkennung",
@@ -1078,7 +1164,7 @@ const datahubOpenmetadata: TopicCopy = {
         us: "Jede per SQL gelesene Tabelle mit Person protokolliert (andere Lesevorgänge werden nicht protokolliert)",
       },
     ],
-    note: "Alle Angaben zu DataHub und OpenMetadata stammen aus statischer Prüfung der öffentlichen Commits a627803 und 156ea637; es werden keine unbestätigten Laufzeitfehler behauptet. Angaben zu Classifyre entsprechen Release v0.9.13.",
+    note: "Architektur- und Lizenzangaben stammen aus statischer Prüfung der öffentlichen Commits a627803 und 156ea637. Laufzeitzahlen stammen aus einem Live-Lauf am 06.12.2026 (DataHub v1.9.1, OpenMetadata 2.1.1, Standardeinstellungen). Angaben zu Classifyre entsprechen Release v0.9.20.",
     sources: [
       { label: "DataHub-Repository (Commit a627803)", href: "https://github.com/datahub-project/datahub" },
       { label: "OpenMetadata-Repository & ingestion/LICENSE (156ea637)", href: "https://github.com/open-metadata/OpenMetadata/blob/156ea637/ingestion/LICENSE" },
@@ -1099,6 +1185,10 @@ const datahubOpenmetadata: TopicCopy = {
     {
       q: "Steht OpenMetadata vollständig unter Apache-2.0?",
       a: "Server und Oberfläche stehen unter Apache-2.0, das Paket openmetadata-ingestion (ingestion/LICENSE) steht jedoch unter der Collate Community License 1.0, die interne Nutzung und Anpassungen erlaubt, aber konkurrierendes SaaS ausschließt.",
+    },
+    {
+      q: "Profiliert Classifyre jede Spalte wie OpenMetadata?",
+      a: "Nein, bewusst nicht. In unserem Live-Test schickte der OpenMetadata-Profiler 3 Abfragen pro Spalte (39 für eine Tabelle mit 13 Spalten), DataHub 1 pro Spalte; auf Snowflake, BigQuery oder Databricks kostet jede dieser Abfragen Rechenleistung. Classifyre liest pro Scan einmal eine begrenzte Stichprobe und lässt seine Detektoren darauf laufen (Regex, GLiNER2 auf Ihrer eigenen CPU, KI-Detektoren, Python-Prüfungen). Wo Sie Qualitätsprüfungen brauchen, legen Sie ODCS-Regeln für eine Tabelle an; sie laufen als eine Abfrage, nach einem Scan oder nach Zeitplan. Source Augmentation ergänzt jede Quelle um einen eigenen Python-Schritt, um mehr zu lesen, Assets zu taggen oder Lineage zu ergänzen.",
     },
     {
       q: "Kann Classifyre neben DataHub oder OpenMetadata laufen?",
