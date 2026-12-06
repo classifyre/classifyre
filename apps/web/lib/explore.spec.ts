@@ -1,7 +1,7 @@
 import type { ExploreColumnsResponseDto, ExploreEdgeDto, ExploreNeighbourhoodResponseDto } from "@workspace/api-client";
 import { cardColumns, columnPath, linkedColumns } from "@workspace/case-board/explore/column-paths";
 import { layoutExplore, visibleGraph } from "@workspace/case-board/explore/layout";
-import type { ExploreGraph } from "@workspace/case-board/explore/model";
+import type { ExploreGraph, ExploreKind } from "@workspace/case-board/explore/model";
 import {
   columnAssetIds,
   constantOf,
@@ -506,5 +506,73 @@ describe("column lineage", () => {
     expect([...layoutExplore(graph, new Set(["lineage"])).positions]).toEqual([
       ...layoutExplore(graph, new Set(["lineage"]), () => null).positions,
     ]);
+  });
+});
+
+describe("laying out starting points that feed each other", () => {
+  // Every table a starting point (the Assets page's Explore): customers and
+  // orders feed large, large feeds vip; raw sits upstream of orders.
+  const graph: ExploreGraph = {
+    assets: [
+      { id: "large", label: "a large", side: "seed", depth: 0, kinds: [] },
+      { id: "customers", label: "b customers", side: "seed", depth: 0, kinds: [] },
+      { id: "orders", label: "c orders", side: "seed", depth: 0, kinds: [] },
+      { id: "vip", label: "d vip", side: "seed", depth: 0, kinds: [] },
+      { id: "raw", label: "raw", side: "up", depth: 1, kinds: ["lineage"] },
+      { id: "copy", label: "copy", side: "side", depth: 1, kinds: ["duplicates"] },
+    ],
+    terms: [],
+    links: [
+      { id: "a", source: "orders", target: "large", kind: "lineage", label: "", directed: true },
+      { id: "b", source: "customers", target: "large", kind: "lineage", label: "", directed: true },
+      { id: "c", source: "large", target: "vip", kind: "lineage", label: "", directed: true },
+      { id: "r", source: "raw", target: "orders", kind: "lineage", label: "", directed: true },
+      { id: "d", source: "orders", target: "copy", kind: "duplicates", label: "", strength: 0.9 },
+      // A foreign key: a reference, not a flow, so it does not set the columns.
+      { id: "f", source: "orders", target: "customers", kind: "links", label: "references", directed: true },
+    ],
+  };
+  const kinds = new Set<ExploreKind>(["lineage", "duplicates", "links"]);
+  const centre = (layout: ReturnType<typeof layoutExplore>, id: string, width: number) =>
+    layout.positions.get(id)!.x + width / 2;
+
+  it.each([
+    ["bubbles", undefined, 0],
+    ["table cards", (id: string) => (id === "copy" ? null : { width: 268, height: id === "large" ? 124 : 100 }), 268],
+  ] as const)("puts them in columns the way the data flows (%s)", (_name, sizeOf, width) => {
+    const layout = layoutExplore(graph, kinds, sizeOf ?? undefined);
+    const x = (id: string) => centre(layout, id, width);
+    // raw → orders, customers → large → vip: one column each step, never a line through a node.
+    expect(x("raw")).toBeLessThan(x("orders"));
+    expect(x("orders")).toBe(x("customers"));
+    expect(x("orders")).toBeLessThan(x("large"));
+    expect(x("large")).toBeLessThan(x("vip"));
+    // Each step one column: raw sits right before orders, not further out.
+    expect(x("orders") - x("raw")).toBe(x("large") - x("orders"));
+    // The two feeding large stack without overlapping.
+    const top = (id: string) => layout.positions.get(id)!.y;
+    const [first, second] = ["orders", "customers"].sort((p, q) => top(p) - top(q));
+    expect(top(first!) + (width ? 100 : 60)).toBeLessThan(top(second!));
+    // Sideways lanes are untouched: the duplicate still stands above.
+    expect(top("copy")).toBeLessThan(Math.min(...["large", "orders", "customers", "vip"].map(top)));
+  });
+
+  it("keeps the row when nothing feeds anything", () => {
+    const loose: ExploreGraph = { ...graph, links: [], assets: graph.assets.filter((a) => a.side === "seed") };
+    const layout = layoutExplore(loose, kinds);
+    const ys = new Set(["large", "customers", "orders", "vip"].map((id) => layout.positions.get(id)!.y));
+    expect(ys.size).toBe(1);
+  });
+
+  it("lays out a loop without hanging", () => {
+    const loop: ExploreGraph = {
+      ...graph,
+      links: [
+        { id: "a", source: "orders", target: "large", kind: "lineage", label: "", directed: true },
+        { id: "b", source: "large", target: "orders", kind: "lineage", label: "", directed: true },
+      ],
+    };
+    const layout = layoutExplore(loop, kinds);
+    for (const id of ["large", "customers", "orders", "vip"]) expect(layout.positions.has(id)).toBe(true);
   });
 });
