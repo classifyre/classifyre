@@ -106,6 +106,28 @@ def _as_directory(path: str) -> str:
     return resolved if resolved.endswith("/") or not Path(resolved).is_dir() else resolved + "/"
 
 
+#: Where TLS libraries look for the system's CA certificates (DuckDB's httpfs
+#: tries these in turn, Debian first).
+_CA_BUNDLES = (
+    "/etc/ssl/certs/ca-certificates.crt",
+    "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem",
+    "/etc/pki/tls/certs/ca-bundle.crt",
+    "/etc/ssl/ca-bundle.pem",
+    "/etc/ssl/cert.pem",
+)
+
+
+def ca_bundle_paths() -> list[str]:
+    """The CA bundles on this host, ``SSL_CERT_FILE`` first.
+
+    DuckDB reads one on its first HTTPS request. When that request comes after
+    the lockdown (a Delta table in a bucket opens it only when the query runs),
+    the bundle must be an allowed path. It holds public certificates only.
+    """
+    candidates = [os.environ.get("SSL_CERT_FILE", ""), *_CA_BUNDLES]
+    return [p for p in dict.fromkeys(candidates) if p and Path(p).is_file()]
+
+
 def _sql_list(values: list[str]) -> str:
     return "[" + ", ".join("'" + v.replace("'", "''") + "'" for v in values) + "]"
 
@@ -547,6 +569,7 @@ class QuerySession:
             if path.startswith("/"):  # not a DuckLake's "ducklake:postgres:…"
                 check_local_root(path)
         conn.execute(f"SET allowed_directories = {_sql_list(sorted(set(allowed)))}")
+        allowed_files += ca_bundle_paths()
         if allowed_files:
             conn.execute(f"SET allowed_paths = {_sql_list(sorted(set(allowed_files)))}")
         external = sorted(

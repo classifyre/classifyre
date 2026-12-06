@@ -1173,3 +1173,45 @@ def test_salesforce_report_listing_falls_back_to_the_recent_list() -> None:
     )
     assert [r["id"] for r in source._list_reports()] == ["00O9"]
     assert [d["id"] for d in source._list_dashboards()] == ["01Z9"]
+
+
+def test_salesforce_report_salesforce_refuses_to_run_reads_as_empty() -> None:
+    """A report saved with no columns cannot be run (400, code 203). It holds no
+    rows to scan, so it must not fail the asset and turn the whole scan into a warning."""
+    import requests
+
+    from src.sources.crm_base import CrmAssetHandle
+
+    refused = _fake_response(
+        [{"errorCode": "BAD_REQUEST", "message": "no columns", "specificErrorCode": 203}],
+        status_code=400,
+    )
+    refused.raise_for_status.side_effect = requests.HTTPError("400 Client Error", response=refused)
+    session = MagicMock()
+    session.headers = {}
+    session.request.return_value = refused
+    src = SalesforceSource(_salesforce_recipe(), source_id="sf-1")
+    src._http_session = session
+    handle = CrmAssetHandle(kind="report", identifier="00O1", display_name="Empty report")
+
+    assert src._fetch_records_page(handle, limit=10) == []
+    assert list(src._iter_all_records(handle, page_size=10)) == []
+
+
+def test_salesforce_report_other_errors_still_fail() -> None:
+    import pytest
+    import requests
+
+    from src.sources.crm_base import CrmAssetHandle
+
+    denied = _fake_response([{"errorCode": "FORBIDDEN"}], status_code=403)
+    denied.raise_for_status.side_effect = requests.HTTPError("403 Client Error", response=denied)
+    session = MagicMock()
+    session.headers = {}
+    session.request.return_value = denied
+    src = SalesforceSource(_salesforce_recipe(), source_id="sf-1")
+    src._http_session = session
+    handle = CrmAssetHandle(kind="report", identifier="00O1", display_name="Secret report")
+
+    with pytest.raises(requests.HTTPError):
+        src._fetch_records_page(handle, limit=10)

@@ -1274,6 +1274,30 @@ def _locked_with_odbc(folder: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     return session, conn
 
 
+def test_locked_session_can_still_verify_https(folder: Path) -> None:
+    """DuckDB reads the system CA bundle on its first HTTPS request. A Delta
+    table in a bucket makes that request only when the query runs, after the
+    lockdown, and failed with "Cannot read a CA certificate bundle: file system
+    access is restricted". The bundle (public certificates) stays readable;
+    other files do not."""
+    from src.query.session import QueryRequest, QuerySession, ca_bundle_paths
+
+    bundles = ca_bundle_paths()
+    if not bundles:
+        pytest.skip("no system CA bundle on this host")
+    session = QuerySession(QueryRequest.from_dict(_request(folder, "SELECT 1")))
+    try:
+        conn = session._open()
+        session._conn = conn
+        session._attach_tables_as_views(conn, set(session._tables))
+        session._lock_down(conn)
+        assert conn.execute(f"SELECT count(*) FROM read_text('{bundles[0]}')").fetchone() == (1,)
+        with pytest.raises(duckdb.PermissionException):
+            conn.execute("SELECT * FROM read_text('/etc/hosts')").fetchall()
+    finally:
+        session.close()
+
+
 def test_odbc_session_keeps_external_access_but_still_locks_the_rest(
     folder: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

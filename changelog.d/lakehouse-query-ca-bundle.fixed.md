@@ -1,0 +1,1 @@
+Queries over a Delta table in an S3-compatible bucket no longer fail with "Cannot read a CA certificate bundle": the query's locked-down engine may now read the system's public CA certificates, so it can verify the bucket's HTTPS certificate.

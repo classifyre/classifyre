@@ -293,20 +293,9 @@ class SnowflakeSource(BaseTabularSource):
     # ── Case-insensitive column resolution ───────────────────────────────
 
     def _resolve_latest_order_column(self, columns: list[str]) -> str | None:
-        sampling = self._sampling()
-        configured = sampling.order_by_column
-        if configured:
-            for column in columns:
-                if column == configured or column.lower() == configured.lower():
-                    return column
+        from ..tabular_base import pick_latest_order_column
 
-        from ..tabular_base import _LATEST_COLUMN_CANDIDATES
-
-        lower_lookup = {column.lower(): column for column in columns}
-        for candidate in _LATEST_COLUMN_CANDIDATES:
-            if candidate in lower_lookup:
-                return lower_lookup[candidate]
-        return None
+        return pick_latest_order_column(columns, self._sampling().order_by_column)
 
     # ── Decimal/date handling in cell serialization ──────────────────────
 

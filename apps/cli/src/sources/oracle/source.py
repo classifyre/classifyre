@@ -212,22 +212,9 @@ class OracleSource(BaseTabularSource):
     # ── Case-insensitive column resolution (Oracle uppercases) ───────────
 
     def _resolve_latest_order_column(self, columns: list[str]) -> str | None:
-        sampling = self._sampling()
-        normalized = {column.lower(): column for column in columns}
+        from ..tabular_base import pick_latest_order_column
 
-        configured = sampling.order_by_column
-        if configured:
-            resolved = normalized.get(configured.lower())
-            if resolved:
-                return resolved
-
-        from ..tabular_base import _LATEST_COLUMN_CANDIDATES
-
-        for candidate in _LATEST_COLUMN_CANDIDATES:
-            resolved = normalized.get(candidate)
-            if resolved:
-                return resolved
-        return None
+        return pick_latest_order_column(columns, self._sampling().order_by_column)
 
     # ── LOB handling in cell serialization ────────────────────────────────
 

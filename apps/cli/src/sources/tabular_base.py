@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import functools
 import logging
+import re
 import threading
 from abc import abstractmethod
 from collections.abc import AsyncGenerator
@@ -73,6 +74,62 @@ _LATEST_COLUMN_CANDIDATES = (
     "ts",
     "date",
 )
+
+# Words that end a timestamp-like column name (`opened_at`, `event_time`, `CreatedDate`).
+_TIME_SUFFIXES = (
+    "at",
+    "on",
+    "date",
+    "time",
+    "datetime",
+    "timestamp",
+    "ts",
+    "dt",
+    "stamp",
+    "modstamp",
+)
+# Words that say a date is not when the row last changed (`birth_date`, `expiry_date`).
+_NOT_RECENCY = ("birth", "dob", "expir", "valid", "due", "deadline", "until")
+
+
+def _words(name: str) -> list[str]:
+    """`LastModifiedDate` / `last_modified_date` → ["last", "modified", "date"]."""
+    spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name)
+    return [w for w in re.split(r"[^A-Za-z0-9]+", spaced.lower()) if w]
+
+
+def pick_latest_order_column(columns: list[str], configured: str | None = None) -> str | None:
+    """The column LATEST sampling orders by, newest first, or None (then RANDOM).
+
+    A configured column wins (matched ignoring case). Otherwise the classic names
+    (`updated_at`, `created_at`, …) are tried in priority order, then any column
+    whose name ends like a timestamp (`opened_at`, `event_time`, `LastModifiedDate`),
+    preferring "updated/modified", then "created/inserted", then the rest.
+    """
+    by_lower = {column.lower(): column for column in columns}
+    if configured:
+        found = by_lower.get(configured.lower())
+        if found:
+            return found
+    for candidate in _LATEST_COLUMN_CANDIDATES:
+        if candidate in by_lower:
+            return by_lower[candidate]
+
+    ranked: list[tuple[int, int, str]] = []
+    for position, column in enumerate(columns):
+        words = _words(column)
+        if len(words) < 2 and not (words and words[0] in ("timestamp", "modstamp")):
+            continue
+        if words[-1] not in _TIME_SUFFIXES or any(w.startswith(_NOT_RECENCY) for w in words):
+            continue
+        joined = "".join(words)
+        rank = (
+            0
+            if ("updat" in joined or "modif" in joined or "modstamp" in joined)
+            else (1 if ("creat" in joined or "insert" in joined) else 2)
+        )
+        ranked.append((rank, position, column))
+    return min(ranked)[2] if ranked else None
 
 
 class BaseTabularSource(BaseSource):
@@ -505,14 +562,7 @@ class BaseTabularSource(BaseSource):
     # ── Sampling query builder ───────────────────────────────────────────
 
     def _resolve_latest_order_column(self, columns: list[str]) -> str | None:
-        sampling = self._sampling()
-        configured = sampling.order_by_column
-        if configured and configured in columns:
-            return configured
-        for candidate in _LATEST_COLUMN_CANDIDATES:
-            if candidate in columns:
-                return candidate
-        return None
+        return pick_latest_order_column(columns, self._sampling().order_by_column)
 
     def _build_sampling_query(
         self, table_ref: TableRef, columns: list[str]

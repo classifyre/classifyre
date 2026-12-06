@@ -865,6 +865,33 @@ class SalesforceSource(BaseCrmSource):
             soql += f" OFFSET {int(offset)}"
         return soql
 
+    def _run_report(self, handle: CrmAssetHandle) -> list[dict[str, Any]]:
+        """Run a report and return its detail rows.
+
+        Salesforce refuses to run some saved reports with 400 Bad Request, for
+        example one with no columns selected. Such a report has no rows to
+        scan, so it reads as empty instead of failing the asset.
+        """
+        try:
+            run = self._request_json(
+                "GET",
+                f"{self.api_base()}/analytics/reports/{handle.identifier}",
+                params={"includeDetails": "true"},
+            )
+        except requests.HTTPError as exc:
+            response = exc.response
+            if response is None or response.status_code != 400:
+                raise
+            logger.warning(
+                "Salesforce cannot run report %s (%s), so it is read as empty: %s",
+                handle.display_name,
+                handle.identifier,
+                (response.text or "")[:300],
+            )
+            return []
+        _, rows = parse_report_rows(run)
+        return rows
+
     def _fetch_records_page(
         self,
         handle: CrmAssetHandle,
@@ -874,13 +901,7 @@ class SalesforceSource(BaseCrmSource):
         order_by: str | None = None,
     ) -> list[dict[str, Any]]:
         if handle.kind == "report":
-            run = self._request_json(
-                "GET",
-                f"{self.api_base()}/analytics/reports/{handle.identifier}",
-                params={"includeDetails": "true"},
-            )
-            _, rows = parse_report_rows(run)
-            return rows[offset : offset + limit]
+            return self._run_report(handle)[offset : offset + limit]
 
         # SOQL OFFSET has a platform cap of 2000; clamp safely for sampling
         effective_offset = min(offset, 2000)
@@ -896,12 +917,7 @@ class SalesforceSource(BaseCrmSource):
         page_size: int,
     ) -> Iterator[list[dict[str, Any]]]:
         if handle.kind == "report":
-            run = self._request_json(
-                "GET",
-                f"{self.api_base()}/analytics/reports/{handle.identifier}",
-                params={"includeDetails": "true"},
-            )
-            _, rows = parse_report_rows(run)
+            rows = self._run_report(handle)
             for idx in range(0, len(rows), page_size):
                 yield rows[idx : idx + page_size]
             return
