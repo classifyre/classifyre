@@ -1,0 +1,210 @@
+---
+title: "Spalten-Lineage über SQL-Views hinaus: Funktionsketten, Filterspalten und CRM-Formeln"
+description: "Warum Tabellen-Graphen und Fremdschlüssel Wirkungsanalysen verzerren, wie SQL-Funktionsketten und Filterspalten getrennt bleiben und wie Spalten-Lineage in CRMs reicht."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - column-lineage
+  - data-lineage
+  - sql
+  - salesforce
+  - data-governance
+categories:
+  - Guides
+author: Classifyre Team
+image: /blog/assets/images/column-level-lineage-sql-views-crms.webp
+keywords:
+  - Spalten Lineage Open Source
+  - Salesforce Report Spalten Lineage
+  - SQL View Spalten Lineage
+  - Fremdschlüssel vs Data Lineage
+  - DataHub sqlglot Lineage
+  - OpenMetadata sqllineage
+  - HubSpot berechnete Eigenschaften Lineage
+  - Dynamics 365 FetchXML Lineage
+  - Classifyre
+alternates:
+  canonical: /de/blog/articles/column-level-lineage-sql-views-crms
+  languages:
+    en: /blog/articles/column-level-lineage-sql-views-crms/
+    de: /de/blog/articles/column-level-lineage-sql-views-crms/
+    x-default: /blog/articles/column-level-lineage-sql-views-crms/
+openGraph:
+  type: article
+  title: "Spalten-Lineage über SQL-Views hinaus: Funktionsketten, Filterspalten und CRM-Formeln"
+  description: "Warum Tabellen-Graphen und Fremdschlüssel Wirkungsanalysen verzerren, wie SQL-Funktionsketten sauber getrennt bleiben und wie Spalten-Lineage Salesforce, HubSpot und Dynamics 365 abdeckt."
+  url: /de/blog/articles/column-level-lineage-sql-views-crms
+  siteName: Classifyre
+  publishedTime: 2026-12-06T00:00:00.000Z
+  modifiedTime: 2026-12-06T00:00:00.000Z
+  authors:
+    - Classifyre Team
+  section: Guides
+  tags:
+    - Spalten-Lineage
+    - Data Lineage
+    - SQL-Views
+    - Salesforce
+    - Data Governance
+  images:
+    - /blog/assets/images/column-level-lineage-sql-views-crms.webp
+twitter:
+  card: summary_large_image
+  title: "Spalten-Lineage: SQL-Funktionsketten, Filter & CRMs"
+  description: "Wertketten (CASE -> SUM -> ROUND), Filterspalten, nicht-propagierende Fremdschlüssel und CRM-Formel-Lineage sauber getrennt."
+  images:
+    - /blog/assets/images/column-level-lineage-sql-views-crms.webp
+---
+
+<ArticleHero
+  image="/blog/assets/images/column-level-lineage-sql-views-crms.webp"
+  eyebrow="Anleitung"
+  title="Spalten-Lineage über SQL-Views hinaus: Funktionsketten, Filterspalten und CRM-Formeln"
+  description="Ein Tabellen-Graph zeigt nur, dass zwei Views orders lesen. Er verrät weder, ob das Löschen von customers.email ein Dashboard bricht, noch welche CRM-Formel ein sensibles Feld übernimmt."
+/>
+
+<ArticleJsonLd
+  headline="Spalten-Lineage über SQL-Views hinaus: Funktionsketten, Filterspalten und CRM-Formeln"
+  description="Warum Tabellen-Graphen und Fremdschlüssel Wirkungsanalysen verzerren, wie SQL-View-Funktionsketten und Filterspalten getrennt bleiben und wie Spalten-Lineage in Salesforce, HubSpot, Microsoft Dynamics 365 und Attio reicht."
+  path="/de/blog/articles/column-level-lineage-sql-views-crms"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/column-level-lineage-sql-views-crms.webp"
+  about={[
+    "Spalten-Lineage",
+    "SQL-View Wirkungsanalyse",
+    "Salesforce Report Spalten-Lineage",
+    "Data-Lineage Beziehungsklassen",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Spalten-Lineage über SQL-Views hinaus: Funktionsketten, Filterspalten und CRM-Formeln"
+  path="/de/blog/articles/column-level-lineage-sql-views-crms/"
+  tags={["column-lineage", "data-lineage", "sql", "salesforce", "data-governance"]}
+  backHref="/de/blog/articles"
+  backLabel="Alle Artikel"
+/>
+
+Tabellen-Lineage sieht in Demos gut aus, hilft bei echten Schema-Migrationen oder Datenschutzvorfällen aber selten weiter. Zu wissen, dass `top_customers` von `orders` und `customers` abhängt, beantwortet keine der beiden praktischen Fragen: *Liest noch irgendetwas `customers.email`?* und *Aus welcher Quellspalte stammen die Kundennamen in dieser Report-View — und wie wurden sie unterwegs verändert?*
+
+Noch schlimmer: Viele Lineage-Graphen werfen Fremdschlüssel, Dashboard-Anhänge und echte Datenableitungen in denselben Kantentyp und verwandeln Wirkungsanalysen in unlesbare Knäuel. Hier vergleichen wir aktuelle Open-Source-Lineage-Engines, erklären die Trennung von Wertketten, Filterspalten und Fremdschlüsseln und zeigen, wie Spalten-Lineage bis in operative CRMs reicht.
+
+## Wie Open-Source-Lineage-Engines SQL-Views heute auswerten
+
+Die Repositories von [DataHub](https://github.com/datahub-project/datahub) (Commit `a627803`) und [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (Commit `156ea637`) zeigen Ende 2026 zwei unterschiedliche Ansätze:
+
+- **DataHub** setzt einheitlich auf ein gepatchtes `sqlglot` 30.22 mit `SchemaResolver` (aus eingelesenen Schemas) und `SqlParsingAggregator`. Das liefert starke Spalten-Lineage über SQL-Views, Warehouse-Query-Logs, dbt-Modelle und BI-SQL.
+- **OpenMetadata** nutzt seinen `collate-sqllineage`-Fork (Fallback von SqlGlot über SqlFluff bis SqlParse) und löst Tabellennamen sowie View-Definitionen in einer separaten Lineage-Pipeline über den Elasticsearch-/OpenSearch-Index auf — Metadaten-Ingestion muss also vorab laufen und der Suchindex gesund sein.
+
+Beide konzentrieren sich stark auf Warehouse-SQL und Query-Logs. Keine der beiden trennt Transformations-Funktionsketten konsequent von reinen Filterspalten im Graphen oder verfolgt Formeln und Report-Spalten in operativen CRMs.
+
+## Wertketten vs. Filterspalten vs. Engine-Rauschen
+
+Betrachten wir eine Report-View über einer Zwischen-View auf `orders` und `customers`:
+
+```sql
+CREATE VIEW customer_income AS
+SELECT
+  c.id,
+  LOWER(c.name) AS customer,
+  SUM(CASE WHEN o.amount > 0 THEN o.amount ELSE 0 END) AS income
+FROM orders AS o
+JOIN customers AS c ON o.customer_id = c.id
+WHERE o.created_at >= DATE '2026-01-01'
+GROUP BY c.id, c.name;
+
+CREATE VIEW top_customers AS
+SELECT customer, ROUND(income, 2) AS income
+FROM customer_income;
+```
+
+Beim Zurückverfolgen von `top_customers.income` zählen drei getrennte Fakten:
+
+1. **Die wertverändernde Funktionskette:** `orders.amount` läuft über `CASE → SUM` in `customer_income.income` und danach über `ROUND` in `top_customers.income`. Gleichzeitig fließt `customers.name` über `LOWER` in `customer` — personenbezogene Daten bleiben also enthalten, auch wenn nur Kleinschreibung ausgegeben wird. Engine-Rauschen wie PostgreSQL-Konstanten-Casts (`'web'::text`, `NULL::numeric`) oder reine Verzweigungsbedingungen (`amount > 0`) verändern keinen Wert und bleiben draußen.
+2. **Spalten, die nur Zeilen auswählen:** `orders.created_at` (`WHERE`), `o.customer_id` und `c.id` (`JOIN`) sowie `GROUP BY`-Schlüssel liefern keinen Wert in `income`, brechen die View beim Löschen aber trotzdem. Sie separat als zeilenformende Spalten auszuweisen trennt Sensitivität sauber von Abfrage-Abhängigkeiten.
+3. **Bewusst nicht raten:** Eine `SELECT *`-View oder eine mehrdeutige Spalte ohne Tabellenpräfix im Join (`SELECT amount FROM orders JOIN refunds`) bleibt bewusst auf Tabellenebene statt falsche Spaltenkanten zu erfinden.
+
+![Diagramm mehrstufiger Spalten-Lineage: orders.amount über CASE und SUM zu customer_income.income und ROUND zu top_customers.income sowie customers.name über LOWER zu order_summary.customer — klar getrennt von WHERE/JOIN/GROUP-BY-Filterspalten und nicht-propagierenden Fremdschlüssel-Referenzen.](/blog/assets/images/column-lineage-transformation-chain.png)
+
+## Warum Fremdschlüssel nicht in einen Lineage-Pfad gehören
+
+Der schnellste Weg, einen Lineage-Graphen unbrauchbar zu machen, ist die Gleichsetzung von Fremdschlüsseln mit Datenfluss. Ein Fremdschlüssel `orders.customer_id → customers.id` bewegt null Bytes; er ist ein Schema-Verweis. Läuft eine Datenschutzprüfung über Fremdschlüssel hinweg, scheint jede sensible Kundenspalte in jede Tabelle der Datenbank zu „fließen“.
+
+In [Classifyres Beziehungsmodell](https://docs.classifyre.com/sources/lineage/) trägt jede Kante genau eine von fünf strikten Klassen — `FLOW`, `CONTAINMENT`, `IDENTITY`, `REFERENCE` und `USAGE`. Nur `FLOW` bildet den Lineage-Graphen. Fremdschlüssel und CRM-Lookup-Felder bleiben `REFERENCE` und propagieren weder Auswirkung noch Sensitivität.
+
+![Fünfzeiliges Diagramm der Beziehungsklassen: FLOW in Acid-Lime als einzige Klasse für Lineage-Pfade, CONTAINMENT zum Einklappen von Teilen, IDENTITY zum Zusammenführen von Dubletten, REFERENCE in Rot für nicht-propagierende Fremdschlüssel und Lookups sowie USAGE rein als Aktivitätsgewicht.](/blog/assets/images/column-lineage-five-relationship-classes.png)
+
+## Spalten-Lineage über SQL-Views, Unity Catalog und CRMs
+
+[Classifyres Spalten-Lineage](https://docs.classifyre.com/sources/lineage/column-level/) verfolgt SQL-Views durch CTEs (`WITH`), Unterabfragen, `UNION`-Zweige und verschachtelte Views (bis zu fünf Schritte rückwärts im Panel) über PostgreSQL, SQL Server, Oracle, Hive, Snowflake und Dremio. Auf Databricks liest es Unity Catalogs native Spalten-Lineage (*Catalog · 95 %*, Typ *Mapped*), während geparste SQL-View-Ketten *SQL parsed · 80 %* samt Direktansicht des exakten SQL-Ausdrucks zeigen.
+
+Genauso entscheidend für Datenschutz- und RevOps-Teams ist der Blick über das Warehouse hinaus in [CRM-Systeme](https://www.classifyre.com/de/crm-datenzugriff-steuern/):
+
+- **[Salesforce](https://www.classifyre.com/de/salesforce-daten-maskieren/):** verfolgt SObjects → Analytics-Reports → Dashboards samt direkten und Filter-Spaltenzuordnungen sowie objektübergreifender Formel- und Roll-up-Summary-Lineage; Lookup- und Master-Detail-Felder bleiben nicht-propagierende `REFERENCE`-Kanten.
+- **HubSpot:** bildet CRM-Objekte → Listen/Segmente sowie berechnete und Roll-up-Eigenschaften auf Spaltenebene ab; Objekt-Assoziationen bleiben Referenzen.
+- **Microsoft Dynamics 365:** parst gespeicherte FetchXML-Ansichten aus Dataverse-Tabellen (inkl. verknüpfter Entitäten) in direkte und Filter-Spaltenzuordnungen sowie berechnete/Roll-up-Felder.
+- **Attio:** verknüpft Elternobjekte → Listen (`record_id → parent_record_id`), während Record-Referenzen außerhalb der Lineage bleiben.
+
+Wo eigene Pipelines zwei getrennte Systeme verbinden, erlaubt [Source Augmentation](https://docs.classifyre.com/sources/augmentation/) das explizite Deklarieren von `FLOW`-Kanten samt Transformationsschritten direkt per Python im Scan.
+
+## Vergleich der Spalten-Lineage-Architekturen (Dezember 2026)
+
+| Kriterium | DataHub (v1.9+) | OpenMetadata (v2.1+) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **SQL-Parser** | Gepatchtes `sqlglot` 30.22 + `SchemaResolver` + `SqlParsingAggregator` | `collate-sqllineage`-Fork (SqlGlot → SqlFluff → SqlParse) | View-SQL-Parser für CTEs, Subqueries, `UNION`, Views-of-Views (5 Hops) |
+| **Auflösungs-Abhängigkeit** | Eingelesene Schemas + Warehouse-Query-Logs / dbt / BI-SQL | Löst Tabellen & View-SQL über den OpenMetadata-Suchindex auf | Pro View gespeichert + native Unity-Catalog-Spalten-Lineage (95 %) |
+| **Wert- vs. Filterdetail** | Spaltenkanten aus Query-Logs, Views und dbt | Tabellen- & Spaltenkanten aus Views und Query-Historie | Exakte Funktionskette (`CASE → SUM → ROUND`) + Filterspalten separat |
+| **CRM-Spalten-Lineage** | Salesforce-Metadaten-Konnektor (kein Formel-/Report-Spaltengraph) | Salesforce-Metadaten-Konnektor | Salesforce SObjects → Reports → Dashboards + Formeln/Rollups; HubSpot, Dynamics FetchXML, Attio |
+| **Graph-Hygiene & Grenzen** | Breite Query-Log-Abdeckung über Warehouses & BI | Benötigt gesunden Suchindex; separate Lineage-Pipeline | 5 strikte Klassen (FK = `REFERENCE`); überspringt `SELECT *` & mehrdeutige Joins statt zu raten |
+
+<Alert>
+  <AlertTitle>Ehrliche Grenzen</AlertTitle>
+  <AlertDescription>
+    Views müssen im Scan aktiviert sein (<em>Include views</em>) und Basistabellen im Scope liegen. <code>SELECT *</code>-Views und unpräfixierte Spalten in Multi-Table-Joins bleiben bewusst auf Tabellenebene — ein explizites Präfix wie <code>o.amount</code> schaltet die Spaltenkette frei. Wer Warehouse-Query-Log-Lineage über hunderte Ad-hoc-ETL-Jobs und dbt-Läufe braucht, findet im Query-Log-<code>SqlParsingAggregator</code> von DataHub den breiteren reinen Metadatengraphen.
+  </AlertDescription>
+</Alert>
+
+## Häufige Fragen
+
+### Warum gehören Fremdschlüssel nicht als Kanten in den Lineage-Graphen?
+Ein Fremdschlüssel ist eine Referenzbedingung, kein Kopieren oder Transformieren von Werten. Wer ihn als Lineage behandelt, lässt Sensitivitäts- und Wirkungsanalysen über unbeteiligte Tabellen ausufern; Classifyre legt ihn unter `REFERENCE` ab, ohne Propagation.
+
+### Unterstützt Classifyre Spalten-Lineage für Salesforce-Reports und -Formeln?
+Ja. Classifyre verfolgt Salesforce SObjects → Analytics-Reports → Dashboards mit direkten und Filter-Spaltenzuordnungen sowie objektübergreifender Formel- und Roll-up-Summary-Lineage; Lookup- und Master-Detail-Felder bleiben nicht-propagierende Referenzen.
+
+## Einen echten View-Stack und einen CRM-Report vor der nächsten Migration prüfen
+
+Sobald klar ist, welche Spalten Werte transportieren und welche nur Zeilen filtern, folgt die nächste Frage: Welche sensiblen Felder fließen in Ihre eigenen Reporting-Views und Salesforce- oder HubSpot-Dashboards? Classifyre steht zu 100 % unter Apache-2.0, läuft auf Ihrer eigenen Infrastruktur und analysiert SQL-View-Ketten wie CRM-Spalten-Lineage schon beim ersten Scan.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Weisen Sie Docker mindestens 4 GB RAM zu, öffnen Sie `localhost:3000`, melden Sie sich als `classifyre` / `classifyre` an, verbinden Sie eine PostgreSQL-Datenbank mit aktivierten Views (oder eine Salesforce-Sandbox), öffnen Sie den Tab **Connections** einer View und klicken Sie eine Spalte an, um Funktionskette und exaktes SQL zu prüfen. Details stehen im [Docker-Leitfaden](https://docs.classifyre.com/deployment/docker/) und im [Helm-Chart für Kubernetes und OpenShift](https://docs.classifyre.com/deployment/kubernetes/).

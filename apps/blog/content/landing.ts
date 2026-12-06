@@ -480,9 +480,43 @@ const enSectors = {
   ],
   footnote:
     "Every scenario runs on the same Apache-2.0 core — no separate modules or paid add-ons required.",
+  compareBox: {
+    marker: "Comparing open-source & enterprise platforms?",
+    title: "See how Classifyre compares before running a POC",
+    lede: "Honest, source-cited architectural comparisons covering licensing, profiling cost, dynamic masking, and operational footprint.",
+    cards: [
+      {
+        badge: "3-Way Architecture Comparison · Dec 2026",
+        title: "DataHub vs OpenMetadata vs Classifyre",
+        body: "Commit-pinned audit of profiling, sampling, Collate Community License 1.0, and where live masked SQL/BI/MCP fits.",
+        href: "/datahub-openmetadata-comparison",
+        cta: "Compare all three",
+        secondaryHref: "/blog/articles/datahub-openmetadata-source-code-audit",
+        secondaryLabel: "Read source code audit",
+        featured: true,
+      },
+      {
+        badge: "Commercial Governance",
+        title: "Classifyre vs Immuta",
+        body: "Self-hosted 100% Apache-2.0 governance vs. closed-source enterprise data security.",
+        href: "/immuta-alternative",
+        cta: "Compare with Immuta",
+        featured: false,
+      },
+      {
+        badge: "Lakehouse Metastore",
+        title: "Classifyre vs Unity Catalog",
+        body: "Cross-estate databases, CRMs, Iceberg & BI vs. Databricks-native governance.",
+        href: "/unity-catalog-alternative",
+        cta: "Compare with Unity Catalog",
+        featured: false,
+      },
+    ],
+  },
   links: [
     { label: "Data access governance", href: "/data-access-governance" },
     { label: "Supported sources", href: routes.sources },
+    { label: "vs DataHub & OpenMetadata", href: "/datahub-openmetadata-comparison" },
     { label: "vs Immuta", href: "/immuta-alternative" },
     { label: "vs Unity Catalog", href: "/unity-catalog-alternative" },
     { label: "About Classifyre", href: routes.madeInEurope },

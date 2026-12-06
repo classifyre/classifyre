@@ -15,6 +15,11 @@
     "de": "unity-catalog-alternative"
   },
   {
+    "id": "datahub-openmetadata-comparison",
+    "en": "datahub-openmetadata-comparison",
+    "de": "datahub-openmetadata-comparison"
+  },
+  {
     "id": "salesforce-data-governance",
     "en": "salesforce-data-governance",
     "de": "salesforce-daten-maskieren"

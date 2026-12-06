@@ -66,7 +66,80 @@ export function Sectors({ locale }: { locale: Locale }) {
           {copy.sectors.footnote}
         </p>
 
-        <nav aria-label={copy.sectors.marker} className="mt-6 flex flex-wrap gap-x-6 gap-y-2.5">
+        {/* Prominent architecture comparison strip */}
+        <div className="mt-14 border-t-2 border-foreground/80 pt-10">
+          <div className="max-w-3xl space-y-2">
+            <Micro className="text-accent-ink dark:text-accent">
+              {copy.sectors.compareBox.marker}
+            </Micro>
+            <h3 className="font-hero text-3xl uppercase leading-[0.95] tracking-[0.01em] text-foreground sm:text-4xl">
+              {copy.sectors.compareBox.title}
+            </h3>
+            <p className="text-sm leading-6 text-muted-foreground sm:text-base">
+              {copy.sectors.compareBox.lede}
+            </p>
+          </div>
+
+          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+            {copy.sectors.compareBox.cards.map((card) => (
+              <div
+                key={card.href}
+                className={
+                  card.featured
+                    ? "flex flex-col justify-between border-2 border-foreground bg-foreground p-6 text-background shadow-[4px_4px_0_0_var(--color-accent)]"
+                    : "flex flex-col justify-between border-2 border-foreground/80 bg-card p-6 text-foreground"
+                }
+              >
+                <div className="space-y-2.5">
+                  <Micro
+                    className={
+                      card.featured
+                        ? "text-accent"
+                        : "text-muted-foreground"
+                    }
+                  >
+                    {card.badge}
+                  </Micro>
+                  <h4 className="font-sans text-lg font-bold leading-snug">
+                    {card.title}
+                  </h4>
+                  <p
+                    className={
+                      card.featured
+                        ? "text-sm leading-6 text-background/80"
+                        : "text-sm leading-6 text-muted-foreground"
+                    }
+                  >
+                    {card.body}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 border-t border-current/15">
+                  <a
+                    href={`${withLocalePrefix(locale, card.href)}/`}
+                    className={
+                      card.featured
+                        ? "inline-flex items-center bg-accent px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-black transition-colors hover:bg-white"
+                        : "font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-accent-ink underline-offset-4 hover:underline dark:text-accent"
+                    }
+                  >
+                    {card.cta} →
+                  </a>
+                  {"secondaryHref" in card && card.secondaryHref ? (
+                    <a
+                      href={`${withLocalePrefix(locale, card.secondaryHref)}/`}
+                      className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-background/85 underline underline-offset-4 hover:text-accent"
+                    >
+                      {card.secondaryLabel} →
+                    </a>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <nav aria-label={copy.sectors.marker} className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5">
           {copy.sectors.links.map((link) => (
             <a
               key={link.href}

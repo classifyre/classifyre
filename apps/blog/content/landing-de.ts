@@ -456,9 +456,43 @@ const de: LandingCopy = {
     ],
     footnote:
       "Alle Szenarien laufen auf demselben Apache-2.0-Kern – ohne separate Module oder kostenpflichtige Zusatzpakete.",
+    compareBox: {
+      marker: "Open-Source- & Enterprise-Plattformen im Vergleich",
+      title: "Wie Classifyre im Architekturvergleich abschneidet",
+      lede: "Ehrliche, quellenbasierte Vergleiche zu Lizenzierung, Profiling-Kosten, dynamischer Maskierung und Betriebsaufwand.",
+      cards: [
+        {
+          badge: "3-Wege-Vergleich · Dez 2026",
+          title: "DataHub vs. OpenMetadata vs. Classifyre",
+          body: "Commit-basiertes Audit zu Profiling, Sampling, Collate Community License 1.0 und live maskiertem SQL, BI & MCP.",
+          href: "/datahub-openmetadata-comparison",
+          cta: "Alle drei vergleichen",
+          secondaryHref: "/blog/articles/datahub-openmetadata-source-code-audit",
+          secondaryLabel: "Zum Code-Audit",
+          featured: true,
+        },
+        {
+          badge: "Enterprise-Governance",
+          title: "Classifyre vs. Immuta",
+          body: "Selbst betriebenes 100-%-Apache-2.0-Modell vs. proprietäre Enterprise-Suite.",
+          href: "/immuta-alternative",
+          cta: "Mit Immuta vergleichen",
+          featured: false,
+        },
+        {
+          badge: "Lakehouse-Metastore",
+          title: "Classifyre vs. Unity Catalog",
+          body: "Systemübergreifende Datenbanken, CRMs, Iceberg & BI vs. Databricks-fokussierte Governance.",
+          href: "/unity-catalog-alternative",
+          cta: "Mit Unity Catalog vergleichen",
+          featured: false,
+        },
+      ],
+    },
     links: [
       { label: "Berechtigungskonzept umsetzen", href: "/berechtigungskonzept-umsetzen" },
       { label: "Unterstützte Quellen", href: routes.sources },
+      { label: "vs. DataHub & OpenMetadata", href: "/datahub-openmetadata-comparison" },
       { label: "vs. Immuta", href: "/immuta-alternative" },
       { label: "vs. Unity Catalog", href: "/unity-catalog-alternative" },
       { label: "Über Classifyre", href: routes.madeInEurope },

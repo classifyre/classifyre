@@ -1,0 +1,202 @@
+---
+title: "Custom Data Connectors and Source Augmentation at Runtime—Without Forking a Repo"
+description: "Connect bespoke APIs and enrich built-in data sources with runtime Python notebooks—no repo forks or image rebuilds—and query custom APIs with governed SQL."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - custom-connectors
+  - python
+  - data-governance
+  - sql
+  - open-source
+categories:
+  - Guides
+author: Classifyre Team
+image: /blog/assets/images/custom-python-connectors-source-augmentation.webp
+keywords:
+  - custom data connector python
+  - open source data governance custom source
+  - query REST API with SQL
+  - source augmentation metadata
+  - DataHub custom source plugin
+  - OpenMetadata custom connector
+  - governed SQL over REST API
+  - runtime data connector notebook
+  - Classifyre
+alternates:
+  canonical: /blog/articles/custom-python-connectors-source-augmentation
+  languages:
+    en: /blog/articles/custom-python-connectors-source-augmentation/
+    de: /de/blog/articles/custom-python-connectors-source-augmentation/
+    x-default: /blog/articles/custom-python-connectors-source-augmentation/
+openGraph:
+  type: article
+  title: "Custom Data Connectors and Source Augmentation at Runtime—Without Forking a Repo"
+  description: "How runtime Python notebooks replace plugin packaging, enrich built-in sources safely, and turn custom APIs into live masked SQL tables."
+  url: /blog/articles/custom-python-connectors-source-augmentation
+  siteName: Classifyre
+  publishedTime: 2026-12-06T00:00:00.000Z
+  modifiedTime: 2026-12-06T00:00:00.000Z
+  authors:
+    - Classifyre Team
+  section: Guides
+  tags:
+    - custom connectors
+    - Python
+    - source augmentation
+    - governed SQL
+    - open source
+  images:
+    - /blog/assets/images/custom-python-connectors-source-augmentation.webp
+twitter:
+  card: summary_large_image
+  title: "Custom Python Data Connectors & Source Augmentation at Runtime"
+  description: "Connect bespoke APIs and enrich built-in sources with runtime Python notebooks—and query custom APIs with live masked SQL, BI, and MCP."
+  images:
+    - /blog/assets/images/custom-python-connectors-source-augmentation.webp
+---
+
+<ArticleHero
+  image="/blog/assets/images/custom-python-connectors-source-augmentation.webp"
+  eyebrow="Guide"
+  title="Custom Data Connectors and Source Augmentation at Runtime—Without Forking a Repo"
+  description="Every company has one internal API or legacy register no catalog supports out of the box. How runtime Python notebooks replace plugin packaging and turn custom APIs into live masked SQL tables."
+/>
+
+<ArticleJsonLd
+  headline="Custom Data Connectors and Source Augmentation at Runtime—Without Forking a Repo"
+  description="Connect bespoke APIs and enrich built-in data sources with runtime Python notebooks—no repo forks or image rebuilds—and query custom APIs with governed SQL across BI tools and MCP."
+  path="/blog/articles/custom-python-connectors-source-augmentation"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/custom-python-connectors-source-augmentation.webp"
+  about={[
+    "Custom Python data connectors",
+    "Source augmentation",
+    "Governed SQL over REST APIs",
+    "Open-source data governance extensibility",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Custom Data Connectors and Source Augmentation at Runtime—Without Forking a Repo"
+  path="/blog/articles/custom-python-connectors-source-augmentation/"
+  tags={["custom-connectors", "python", "data-governance", "sql", "open-source"]}
+  backHref="/blog/articles"
+  backLabel="All articles"
+/>
+
+No connector list ever reaches 100 percent of your estate. A platform can ship 125 plugins and still miss your national company register, the ERP behind an internal REST gateway, or the legal-hold flag stored in a separate microservice. When that gap hits during a governance rollout, teams usually face a five-step packaging cycle just to add fifty lines of Python.
+
+Most open-source metadata platforms treat extensibility as a software-delivery problem: write a Python package, register an entry point or JSON schema, rebuild the ingestion container image, redeploy the orchestrator, and maintain that fork across every upstream upgrade. Below is how plugin packaging compares to runtime notebook primitives — and how an additive-only contract keeps custom Python from ever breaking production scans.
+
+## Why custom connectors stall in traditional metadata platforms
+
+Looking at the ingestion codebases of [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`) and [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`), both offer real extension points — and both require build-and-deploy plumbing:
+
+- **DataHub custom sources** implement the Python `Source` interface (`get_workunits_internal()` yielding Metadata Change Proposals), register as a `setuptools` entry point under `datahub.ingestion.source.plugins`, and must be installed into the CLI or `datahub-actions` image before a recipe can invoke them.
+- **OpenMetadata custom connectors** package a Python module alongside a connection schema deployed into the Airflow or Kubernetes OMJob runner, and downstream enrichment runs as a separate server-dependent pipeline rather than inside the scan loop.
+
+For a large platform engineering team managing dedicated CI pipelines for ingestion images, that model is completely workable. For a five-person data team that just needs to pull vendor risk scores from an internal API or attach a compliance tag from an existing JSON export, rebuilding images on every upstream release quickly turns into maintenance debt.
+
+![Three-row workflow diagram comparing five packaging and deployment steps for DataHub entry-point plugins and OpenMetadata custom connectors against three runtime steps in Classifyre: edit starter notebook, dry-run or run sample, and save revision for scanning and live SQL.](/blog/assets/images/custom-python-connectors-packaging-steps.png)
+
+## Two distinct jobs: replacing extraction vs. enriching a built-in source
+
+Teams often reach for a custom connector when they actually only want to add metadata to an existing database or bucket. Separating the two jobs keeps custom code tiny and safe:
+
+1. **Custom connector (replace extraction):** use this when the system itself is unknown — an internal REST API, a bespoke register, or a custom export format.
+2. **Source augmentation (enrich a built-in source):** use this when a built-in connector already extracts the tables or files, and you want to compute a join key, assert a tag the source system already knows, or draw a lineage edge to an asset owned by another source.
+
+![Two-lane architecture diagram of Classifyre runtime Python primitives: Lane 1 shows a Custom Connector notebook with test_connection, extract, and optional tables plus scan running as an isolated Kubernetes Job for masked SQL, BI, and MCP; Lane 2 shows Source Augmentation running augment(asset) between built-in extraction and detectors with an additive-only guarantee and a 10-failure circuit breaker.](/blog/assets/images/custom-python-connectors-flow.png)
+
+## Live SQL over any internal API with tables() and scan()
+
+In [Classifyre custom connectors](https://docs.classifyre.com/sources/custom-connectors/), you start from a working starter notebook inside the app — adding pip packages, variables, and encrypted secrets on the source itself. Two functions are required for scanning: `test_connection()` and `extract()`. Every save bumps a notebook revision, concurrent edits refuse silent overwrites, and scheduled scans execute only saved revisions.
+
+Where the design goes past metadata catalogs is optional live SQL. By defining two more functions — `tables()` to declare table schemas and `scan(table, request)` to fetch rows on demand — your custom Python source shows up as `<source>.main.<table>` on the [Query data](https://docs.classifyre.com/data-query/) page, in BI tools over [SQL connections](https://docs.classifyre.com/sql-connections/), and over MCP using a signed-in person's token:
+
+```sql
+-- Join two tables exposed by a custom Python registry connector with governed SQL
+SELECT c.name, c.legal_form, o.name AS officer, o.role
+FROM firmenbuch_register.main.companies AS c
+JOIN firmenbuch_register.main.officers AS o USING (fnr)
+WHERE c.fnr IN ('606601k', '247579m')
+  AND o.fnr IN ('606601k', '247579m');
+```
+
+During execution, `scan()` receives the query's requested columns and filter conditions so it can push safe filters to the upstream API; every returned row is checked against the query again inside the worker so results stay exact even when the API ignores a filter. One query can join that API output with up to eight other sources — say PostgreSQL or a Delta table in S3 — with the same column masks and row filters applied. On Kubernetes, any query reading a custom source always runs in its own isolated Job.
+
+You can inspect a real live example of custom registry data modelled in Classifyre on the [Austrian Firmenbuch showcase workspace](https://showcase.classifyre.com/firmenbuch-austria/sources/).
+
+## Additive-only source augmentation that cannot fail a scan
+
+Most teams avoid inline enrichment hooks because one unhandled `KeyError` at 2 a.m. can abort the entire nightly scan. [Classifyre source augmentation](https://docs.classifyre.com/sources/augmentation/) enforces an explicit safety contract on `augment(asset)`, which runs after built-in extraction and before detectors:
+
+- **Additive only:** the notebook may only add keys under `metadata["augmentation"]`, assert tags (resolved by a Tag detector), add hash links, set a URN if the connector left it blank, or yield cross-source lineage edges via `yield flow(...)`. It cannot overwrite connector fields or drop an asset.
+- **Lazy payload reads:** calling `asset.text()` is free; calling `asset.payload()` fetches raw bytes or row payloads lazily (capped at 32 MiB by default) and memoizes them per asset so nothing is downloaded twice.
+- **Automatic cache invalidation:** the notebook revision rides inside the scan cache signature, so editing the notebook automatically re-augments cached assets on the next run.
+- **Circuit-breaker isolation:** if an asset raises an exception or exceeds `per_asset_timeout_seconds` (default 30 s), the scan logs a warning and ingests the asset unchanged. After 10 consecutive failures (`max_consecutive_failures`), augmentation disables itself for the rest of the run rather than flooding the log.
+
+Before saving to production, **Run sample** executes `setup()`, `augment()`, and `finalize()` read-only against a random sample of 5 to 25 real assets from the connector and shows per-asset diffs without writing a single record.
+
+## Extensibility comparison (December 2026)
+
+| Capability | DataHub (v1.9+) | OpenMetadata (v2.1+) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Custom source registration** | Python package + `setuptools` entry point (`datahub.ingestion.source.plugins`) | Python class + custom connection schema deployed to Airflow/OMJob | In-app Python notebook (`test_connection` + `extract`); versioned revisions |
+| **Enriching built-in sources** | Transformers in YAML recipe or custom Python transformer package | Separate downstream pipeline or API enrichment script | Source augmentation notebook `augment(asset)` on any built-in source |
+| **Failure isolation** | Depends on transformer error handling in recipe run | Separate pipeline isolation; depends on server state | Additive-only; cannot drop assets or fail a scan; circuit breaker at 10 failures |
+| **Live SQL over custom API** | No (metadata ingestion only) | No (metadata & DQ only) | Yes: add `tables()` + `scan()` for masked SQL, BI, MCP & cross-source joins |
+| **Honest boundary** | Broad ecosystem (125 plugins) before writing custom code | 106 OSS connectors + OpenLineage & REST APIs | 128 KB compressed recipe budget, 50-cell augmentation cap, 32 MiB payload cap, K8s Job isolation |
+
+<Alert>
+  <AlertTitle>Operational limits to know</AlertTitle>
+  <AlertDescription>
+    Combined connector and augmentation notebooks must fit the 128 KB compressed recipe budget (augmentation notebooks are capped at 50 cells), <code>timeout_seconds</code> defaults to 900 s per augmentation run, and live SQL queries still follow Classifyre's interactive caps (default 10,000 rows, 32 MB, 120 s per result, and 1,000,000 rows per live table read). See the <a href="https://docs.classifyre.com/sources/custom-connectors/reference/">custom connector reference</a> and <a href="https://docs.classifyre.com/sources/augmentation/reference/">augmentation reference</a> for full signatures.
+  </AlertDescription>
+</Alert>
+
+## Frequently asked questions
+
+### Can I query an internal REST API with SQL and join it with PostgreSQL?
+Yes. Implementing `tables()` and `scan(table, request)` in a Classifyre custom connector notebook exposes the API as `<source>.main.<table>` in Query data, BI connections, and MCP, and lets you join up to eight sources in one governed query.
+
+### Can a buggy augmentation notebook break my scheduled production scan?
+No. Source augmentation is additive-only and isolated: exceptions or timeouts (`per_asset_timeout_seconds`, default 30 s) log a warning and ingest the asset unchanged, and after 10 consecutive failures (`max_consecutive_failures`) the circuit breaker disables augmentation for the rest of the run.
+
+## Replace a custom plugin repo with one versioned Python notebook
+
+Before: maintaining a private fork, rebuilding ingestion containers on every release, and still lacking governed SQL over your internal API. After: editing a starter Python notebook inside a 100% Apache-2.0 Classifyre instance, previewing assets with **Run sample**, and joining the output with PostgreSQL or Delta tables under live masks.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Give Docker at least 4 GB of memory (Docker Desktop often defaults to 2 GB), open `localhost:3000`, sign in as `classifyre` with temporary password `classifyre`, create a Custom source, and implement `tables()` and `scan()` against one internal JSON endpoint. Follow the [Docker deployment guide](https://docs.classifyre.com/deployment/docker/), or deploy on a cluster with the [Kubernetes and OpenShift Helm chart](https://docs.classifyre.com/deployment/kubernetes/) so every custom SQL query runs in its own isolated Job.

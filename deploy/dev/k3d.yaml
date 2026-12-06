@@ -23,9 +23,6 @@ options:
       - arg: --disable=traefik
         nodeFilters:
           - server:*
-      - arg: --kubelet-arg=image-pull-progress-deadline=15m
-        nodeFilters:
-          - server:*
       - arg: --kubelet-arg=runtime-request-timeout=15m
         nodeFilters:
           - server:*

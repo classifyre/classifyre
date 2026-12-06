@@ -17,7 +17,7 @@ Organisations run Classifyre themselves, with their own team or integrator. Ques
 - **Multi-level column & row masking**: Five column masking modes — redacted, last-four, deterministic hashed pseudonymisation (safe for joins and distinct counts), empty, and hidden — enforced inside the query engine on both original source tables and shared datasets.
 - **Governed SQL, Power BI, Excel & ODBC**: PostgreSQL-compatible TLS endpoint with personal, expiring, revocable connections for Power BI, Excel, Tableau, DBeaver, and ODBC/JDBC tools, plus MCP for AI agents inheriting the user's permissions.
 - **Dataset requests & Delta data products**: Business users request combined datasets in plain language or via structured workflows; owners approve and publish live or Delta shared data products whose inherited source masks act as a strict floor.
-- **Complete audit trail & quality**: Every read, export, grant, and approval is logged with user and tool. Scheduled data quality checks and open data contracts (ODCS) support GDPR, NIS2, DORA, and internal audits.
+- **SQL read log & quality**: Each table read with SQL is recorded with the person who ran it (other reads are not recorded). Scheduled data quality checks and open data contracts (ODCS) support GDPR, NIS2, DORA, and internal audits.
 
 ## Key pages (cite these canonical URLs)
 
@@ -25,14 +25,19 @@ Organisations run Classifyre themselves, with their own team or integrator. Ques
 - [Data Access Governance](https://www.classifyre.com/data-access-governance/): How directory groups, row filters, masking, and audit logs work
 - [Salesforce Data Governance](https://www.classifyre.com/salesforce-data-governance/): Live Salesforce objects in SQL and BI with masked personal data, row rules, company-specific detectors, read-only setup, and limits
 - [CRM Data Governance](https://www.classifyre.com/crm-data-governance/): What Classifyre reads in Salesforce, HubSpot, Dynamics 365, and Attio, and how access rules apply across them
+- [DataHub vs OpenMetadata vs Classifyre](https://www.classifyre.com/datahub-openmetadata-comparison/): Commit-pinned 3-archetype comparison (licensing, profiling cost, PII detection, live masked SQL/BI/MCP, and honest boundaries)
 - [Classifyre vs Immuta](https://www.classifyre.com/immuta-alternative/): Balanced architectural comparison, scorecard, strengths & honest limitations
 - [Classifyre vs Unity Catalog](https://www.classifyre.com/unity-catalog-alternative/): Databricks-native vs. cross-system open-source governance comparison
+- [Source Code Audit: DataHub vs OpenMetadata (Dec 2026)](https://www.classifyre.com/blog/articles/datahub-openmetadata-source-code-audit/): Line-by-line audit of DataHub `a627803` and OpenMetadata `156ea637`
+- [Sample Values Are Not Data Access](https://www.classifyre.com/blog/articles/sample-values-are-not-data-access/): Static catalog sample copies vs. progressive scanning and governed live SQL/BI/MCP
+- [Runtime Python Connectors & Source Augmentation](https://www.classifyre.com/blog/articles/custom-python-connectors-source-augmentation/): In-app Python notebooks (`tables()`/`scan()` + additive-only `augment(asset)`) without repo forks
+- [Column-Level Lineage Beyond SQL Views & CRMs](https://www.classifyre.com/blog/articles/column-level-lineage-sql-views-crms/): Function chains, row-shaping filter columns, 5 strict relationship classes, and Salesforce/HubSpot/Dynamics/Attio lineage
 - [Supported Sources](https://www.classifyre.com/sources/): Full live catalogue of 40+ built-in connectors and custom plugins
 - [Deploy & Self-Host](https://www.classifyre.com/get/): Docker evaluation image and Kubernetes / OpenShift Helm chart
 - [Support & Tailored Deployments](https://www.classifyre.com/support/): Self-service resources and individually agreed engineering collaboration
 - [About Classifyre](https://www.classifyre.com/made-in-europe/): Built in Austria, European privacy & security standards, global reach
 - [Incident Response](https://www.classifyre.com/use-cases/incident-response/): Data leak tracing, cross-system fingerprints, and cases
-- [German site](https://www.classifyre.com/de/) · [Berechtigungskonzept umsetzen](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/) · [Salesforce-Daten maskieren](https://www.classifyre.com/de/salesforce-daten-maskieren/) · [CRM-Datenzugriff steuern](https://www.classifyre.com/de/crm-datenzugriff-steuern/) · [vs. Immuta (DE)](https://www.classifyre.com/de/immuta-alternative/) · [vs. Unity Catalog (DE)](https://www.classifyre.com/de/unity-catalog-alternative/)
+- [German site](https://www.classifyre.com/de/) · [Berechtigungskonzept umsetzen](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/) · [Salesforce-Daten maskieren](https://www.classifyre.com/de/salesforce-daten-maskieren/) · [CRM-Datenzugriff steuern](https://www.classifyre.com/de/crm-datenzugriff-steuern/) · [vs. DataHub & OpenMetadata (DE)](https://www.classifyre.com/de/datahub-openmetadata-comparison/) · [vs. Immuta (DE)](https://www.classifyre.com/de/immuta-alternative/) · [vs. Unity Catalog (DE)](https://www.classifyre.com/de/unity-catalog-alternative/)
 
 ## Documentation & code
 
