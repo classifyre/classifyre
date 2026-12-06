@@ -52,7 +52,6 @@ import {
   useSqlEndpoint,
 } from "@/lib/sql-connections";
 import { AssetMetadataCard } from "@/components/asset-metadata-card";
-import { ColumnLineagePanel } from "@/components/column-lineage-panel";
 import { FindingsTable } from "@/components/findings-table";
 import { ReferencingFindingsPanel } from "@/components/referencing-findings-panel";
 import { AssetGovernanceView } from "@/components/governance/asset-governance-view";
@@ -114,20 +113,6 @@ const ExploreWorkspace = dynamic(
     ),
   { ssr: false },
 );
-
-function columnNames(metadata: unknown): string[] {
-  const columns = (metadata as { columns?: unknown } | null)?.columns;
-  if (!Array.isArray(columns)) return [];
-  return columns
-    .map((column) =>
-      typeof column === "string"
-        ? column
-        : ((column as { name?: unknown })?.name ?? ""),
-    )
-    .filter(
-      (name): name is string => typeof name === "string" && name.length > 0,
-    );
-}
 
 /**
  * A table/asset tab inside the SQL workbench (DBeaver-style):
@@ -810,17 +795,9 @@ export function QueryAssetTab({
       icon: <GitFork className="h-3.5 w-3.5" />,
       testId: `asset-subtab-connections-${table.assetId}`,
       content: (
-        <div className="space-y-4">
-          <ExploreWorkspace mode="asset" assetId={table.assetId} />
-          <ColumnLineagePanel
-            assetId={table.assetId}
-            columns={
-              assetDetails
-                ? columnNames(assetDetails.metadata)
-                : table.columns.map((col) => col.name)
-            }
-          />
-        </div>
+        // Column lineage is drawn on the canvas itself: the table and what
+        // feeds or reads it as cards, column to column.
+        <ExploreWorkspace mode="asset" assetId={table.assetId} />
       ),
     },
     ...(canViewAccess

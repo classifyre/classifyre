@@ -43,6 +43,17 @@ const BELOW: readonly ExploreLane[] = ["terms", "meaning", "alike", "links"];
 /** The lane a sideways asset takes: the first of its kinds in this order. */
 const LANE_ORDER: readonly ExploreKind[] = ["duplicates", "similar", "meaning", "alike", "links", "lineage"];
 
+/** A node drawn other than as a bubble (a table card), by its outer size. */
+export interface ExploreNodeSize {
+  width: number;
+  height: number;
+}
+
+/** Room between two table cards stacked in one lineage column. */
+const CARD_GAP = 36;
+/** Room between lineage columns of cards, for the column lines to curve in. */
+const CARD_COLUMN_GAP = 150;
+
 export interface ExploreLayout {
   assets: ExploreAsset[];
   terms: ExploreTerm[];
@@ -88,7 +99,17 @@ export function visibleGraph(graph: ExploreGraph, kinds: ReadonlySet<ExploreKind
   return { assets, terms, links, anchor: graph.anchor };
 }
 
-export function layoutExplore(graph: ExploreGraph, kinds: ReadonlySet<ExploreKind>): ExploreLayout {
+/**
+ * `sizeOf` names the nodes drawn as cards (Explore's table cards with
+ * columns on): those stack by their heights, and the lineage columns widen
+ * to fit them. Without it, or when it names none, the picture is exactly
+ * the bubbles' one.
+ */
+export function layoutExplore(
+  graph: ExploreGraph,
+  kinds: ReadonlySet<ExploreKind>,
+  sizeOf?: (id: string) => ExploreNodeSize | null,
+): ExploreLayout {
   const shown = visibleGraph(graph, kinds);
   const positions = new Map<string, XY>();
   const lanes: ExploreLaneLabel[] = [];
@@ -135,22 +156,22 @@ export function layoutExplore(graph: ExploreGraph, kinds: ReadonlySet<ExploreKin
       .map(({ item }) => item);
 
   // The band in the middle: the seeds in rows, the lineage columns either side.
-  const seedRows: ExploreAsset[][] = [];
-  for (let i = 0; i < seeds.length; i += SEED_PER_ROW) seedRows.push(seeds.slice(i, i + SEED_PER_ROW));
-  seedRows.forEach((row, r) => {
-    const y = (r - (seedRows.length - 1) / 2) * ROW;
-    row.forEach((a, i) => placeAsset(a.id, { x: (i - (row.length - 1) / 2) * SLOT, y }));
-  });
-  const seedHalfWidth = ((Math.min(seeds.length, SEED_PER_ROW) - 1) / 2) * SLOT;
-  let tallest = seedRows.length;
-  for (const [key, list] of columns) {
-    const [side, depth] = key.split(":") as ["up" | "down", string];
-    list.sort(byLabel);
-    const x = (side === "up" ? -1 : 1) * (seedHalfWidth + Number(depth) * COL);
-    list.forEach((a, i) => placeAsset(a.id, { x, y: (i - (list.length - 1) / 2) * ROW }));
-    tallest = Math.max(tallest, list.length);
+  const cards = new Map<string, ExploreNodeSize>();
+  if (sizeOf) {
+    for (const a of seeds) {
+      const size = sizeOf(a.id);
+      if (size) cards.set(a.id, size);
+    }
+    for (const list of columns.values()) {
+      for (const a of list) {
+        const size = sizeOf(a.id);
+        if (size) cards.set(a.id, size);
+      }
+    }
   }
-  const bandHalf = ((tallest - 1) / 2) * ROW + ASSET_NODE.height / 2;
+  const bandHalf = cards.size
+    ? placeCardBand({ seeds, columns, cards, positions, partners, byLabel })
+    : placeBubbleBand({ seeds, columns, placeAsset, byLabel });
 
   // Terms that tie the most first when nothing is placed to order them by.
   const termDegree = new Map<string, number>();
@@ -215,4 +236,109 @@ export function layoutExplore(graph: ExploreGraph, kinds: ReadonlySet<ExploreKin
   }
 
   return { ...shown, terms, positions, lanes };
+}
+
+const bubbleSize: ExploreNodeSize = { width: ASSET_NODE.width, height: ASSET_NODE.height };
+
+/** The band as bubbles: seeds in rows of four, a column per hop at fixed spacing. */
+function placeBubbleBand({
+  seeds,
+  columns,
+  placeAsset,
+  byLabel,
+}: {
+  seeds: ExploreAsset[];
+  columns: Map<string, ExploreAsset[]>;
+  placeAsset: (id: string, centre: XY) => void;
+  byLabel: (a: ExploreAsset, b: ExploreAsset) => number;
+}): number {
+  const seedRows: ExploreAsset[][] = [];
+  for (let i = 0; i < seeds.length; i += SEED_PER_ROW) seedRows.push(seeds.slice(i, i + SEED_PER_ROW));
+  seedRows.forEach((row, r) => {
+    const y = (r - (seedRows.length - 1) / 2) * ROW;
+    row.forEach((a, i) => placeAsset(a.id, { x: (i - (row.length - 1) / 2) * SLOT, y }));
+  });
+  const seedHalfWidth = ((Math.min(seeds.length, SEED_PER_ROW) - 1) / 2) * SLOT;
+  let tallest = seedRows.length;
+  for (const [key, list] of columns) {
+    const [side, depth] = key.split(":") as ["up" | "down", string];
+    list.sort(byLabel);
+    const x = (side === "up" ? -1 : 1) * (seedHalfWidth + Number(depth) * COL);
+    list.forEach((a, i) => placeAsset(a.id, { x, y: (i - (list.length - 1) / 2) * ROW }));
+    tallest = Math.max(tallest, list.length);
+  }
+  return ((tallest - 1) / 2) * ROW + ASSET_NODE.height / 2;
+}
+
+/**
+ * The band with table cards in it. Every node is placed by its top-left
+ * corner from its real size: the seeds in rows, each lineage column a stack
+ * centred on the band, as wide as its widest card plus room for the column
+ * lines to curve. Columns nearest the seeds go first, and each orders its
+ * stack by where what it is linked to already stands, so lines run short
+ * and cross less. Returns half the band's height.
+ */
+function placeCardBand({
+  seeds,
+  columns,
+  cards,
+  positions,
+  partners,
+  byLabel,
+}: {
+  seeds: ExploreAsset[];
+  columns: Map<string, ExploreAsset[]>;
+  cards: Map<string, ExploreNodeSize>;
+  positions: Map<string, XY>;
+  partners: Map<string, string[]>;
+  byLabel: (a: ExploreAsset, b: ExploreAsset) => number;
+}): number {
+  const size = (id: string) => cards.get(id) ?? bubbleSize;
+  const widest = Math.max(...[...cards.values()].map((c) => c.width), ASSET_NODE.width);
+  const slot = widest + 48;
+  const colStep = Math.max(COL, widest + CARD_COLUMN_GAP);
+
+  // Seeds: rows of four, each row as tall as its tallest card.
+  const seedRows: ExploreAsset[][] = [];
+  for (let i = 0; i < seeds.length; i += SEED_PER_ROW) seedRows.push(seeds.slice(i, i + SEED_PER_ROW));
+  const rowHeights = seedRows.map((row) => Math.max(...row.map((a) => size(a.id).height)));
+  const seedsHeight = rowHeights.reduce((t, h) => t + h, 0) + CARD_GAP * Math.max(0, seedRows.length - 1);
+  let top = -seedsHeight / 2;
+  seedRows.forEach((row, r) => {
+    row.forEach((a, i) => {
+      const s = size(a.id);
+      const cx = (i - (row.length - 1) / 2) * slot;
+      positions.set(a.id, { x: cx - s.width / 2, y: top + (rowHeights[r]! - s.height) / 2 });
+    });
+    top += rowHeights[r]! + CARD_GAP;
+  });
+  const seedHalfWidth = ((Math.min(seeds.length, SEED_PER_ROW) - 1) / 2) * slot;
+  let half = seedsHeight / 2;
+
+  const centreY = (id: string): number | null => {
+    const p = positions.get(id);
+    return p ? p.y + size(id).height / 2 : null;
+  };
+  const order = [...columns.keys()].sort((a, b) => Number(a.split(":")[1]) - Number(b.split(":")[1]) || a.localeCompare(b));
+  for (const key of order) {
+    const [side, depth] = key.split(":") as ["up" | "down", string];
+    const list = columns
+      .get(key)!
+      .map((a) => {
+        const ys = (partners.get(a.id) ?? []).map(centreY).filter((y): y is number => y !== null);
+        return { a, y: ys.length ? ys.reduce((t, y) => t + y, 0) / ys.length : 0 };
+      })
+      .sort((p, q) => p.y - q.y || byLabel(p.a, q.a))
+      .map(({ a }) => a);
+    const x = (side === "up" ? -1 : 1) * (seedHalfWidth + Number(depth) * colStep);
+    const height = list.reduce((t, a) => t + size(a.id).height, 0) + CARD_GAP * Math.max(0, list.length - 1);
+    let y = -height / 2;
+    for (const a of list) {
+      const s = size(a.id);
+      positions.set(a.id, { x: x - s.width / 2, y });
+      y += s.height + CARD_GAP;
+    }
+    half = Math.max(half, height / 2);
+  }
+  return half;
 }

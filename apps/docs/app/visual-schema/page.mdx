@@ -115,6 +115,7 @@ Edges connect exact column rows (`from.column` → `to.column`) and stay legible
 - **Grid** — toggle the background dot grid on or off.
 - **Arrange** — run hierarchical **ELK Auto-Arrange** to untangle overlapping cards into a clean left-to-right flow.
 - **Find links** — discover and wire missing relationships across all tables on the canvas.
+- **Column lineage** — draw which column of one table is computed from which column of another, for the tables on the canvas; the button counts the links. On by default wherever there is any. The lines are read-only: they are never joins and never reach the SQL. Click a column with lineage to light its path both ways and read its trace (with **Show path only** and **Open in Explore**). See [Column-Level Lineage](/sources/lineage/column-level/#in-visual-schema).
 - **Clear** — empty the canvas (with undo support).
 - **Export / Import** — export the diagram or load a previously saved JSON spec.
 - **Pan / Select dock** — switch between dragging the viewport (**Pan**) and marquee-selecting multiple cards (**Select**), plus zoom controls, fit view, and a collapsible **Minimap**.

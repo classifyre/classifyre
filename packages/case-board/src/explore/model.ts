@@ -6,6 +6,7 @@
  */
 
 import type { XY } from "../lib/geometry";
+import type { TableCardColumn } from "../table/table-card";
 
 export type ExploreKind = "lineage" | "links" | "duplicates" | "similar" | "meaning" | "alike";
 
@@ -33,6 +34,42 @@ export interface ExploreAsset {
   cases?: string[];
   /** Watches (inquiries) its findings answer, by title. */
   watches?: string[];
+  /**
+   * A table's columns, in the order the scan read them. With columns on, an
+   * asset that has them and sits on the lineage band is drawn as a table
+   * card instead of a bubble.
+   */
+  columns?: TableCardColumn[];
+}
+
+/** How a column's value came from its upstream columns. */
+export type ColumnTransform = "IDENTITY" | "TRANSFORMED" | "AGGREGATED" | "MAPPED";
+
+/**
+ * One column feeding another, across a data-flow edge between two tables:
+ * `orders.total → large_orders.total`. Indirect dependencies (a WHERE, a
+ * join key) feed no column and are not drawn as one.
+ */
+export interface ExploreColumnLink {
+  /** `<edgeId>|<sourceColumn>|<targetColumn>`. */
+  id: string;
+  /** The table-level edge it rides on (the lineage line it replaces). */
+  edgeId: string;
+  /** Upstream asset id (or the URN of one not scanned yet). */
+  source: string;
+  sourceColumn: string;
+  /** Downstream asset id. */
+  target: string;
+  targetColumn: string;
+  type: ColumnTransform;
+  /** The expression, when one is known. */
+  transform?: string | null;
+  /** Functions on the way, outermost first: AVG(LOWER(x)) → ["AVG", "LOWER"]. */
+  steps?: string[];
+  /** How the edge was learned (SQL_PARSED, SYSTEM_CATALOG, …). */
+  method?: string;
+  /** 0–1. */
+  confidence?: number | null;
 }
 
 export interface ExploreTerm {
@@ -62,6 +99,8 @@ export interface ExploreGraph {
   assets: ExploreAsset[];
   terms: ExploreTerm[];
   links: ExploreLink[];
+  /** Column to column lineage among (and out of) these assets. */
+  columnLinks?: ExploreColumnLink[];
   /**
    * A term the canvas is about (a glossary term's page): drawn with every
    * asset that carries it, whatever kinds are shown, so the reason the
@@ -76,7 +115,9 @@ export const termNodeId = (termId: string) => `term:${termId}`;
 export type ExploreSelection =
   | { type: "asset"; id: string }
   | { type: "term"; id: string }
-  | { type: "link"; id: string };
+  | { type: "link"; id: string }
+  /** One column of a table card: its whole lineage path lights up. */
+  | { type: "column"; id: string; column: string };
 
 /**
  * How each kind's line is drawn, so a legend glyph and the line on the

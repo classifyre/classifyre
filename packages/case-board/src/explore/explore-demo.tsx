@@ -4,6 +4,7 @@ import * as React from "react";
 import { cn } from "@workspace/ui/lib/utils";
 import { ENGLISH_WORDS } from "./canvas-context";
 import { ExploreCanvas, type ExploreSpotlight } from "./explore-canvas";
+import { columnPath } from "./column-paths";
 import { KindLine } from "./kind-line";
 import { EXPLORE_KINDS, termNodeId, type ExploreGraph, type ExploreKind, type ExploreLink, type ExploreSelection } from "./model";
 
@@ -21,6 +22,8 @@ export interface ExploreScene {
   views: Record<string, ExploreGraph>;
   /** Kinds drawn (default: all). */
   kinds?: ExploreKind[];
+  /** Tables as cards, lineage column to column (the views' `columnLinks`). */
+  columns?: boolean;
 }
 
 export function ExploreDemo({
@@ -40,6 +43,8 @@ export function ExploreDemo({
   const [selection, setSelection] = React.useState<ExploreSelection | null>(null);
   const [drawn, setDrawn] = React.useState<ExploreLink[]>([]);
   const [message, setMessage] = React.useState<string | null>(null);
+  const [isolate, setIsolate] = React.useState(false);
+  const columnPicked = selection?.type === "column";
   const base = scene.views[viewId] ?? scene.views[scene.start]!;
   const graph = React.useMemo<ExploreGraph>(() => ({ ...base, links: [...base.links, ...drawn] }), [base, drawn]);
 
@@ -105,6 +110,20 @@ export function ExploreDemo({
             );
           })}
         </div>
+        {scene.columns && (
+          <button
+            type="button"
+            onClick={() => setIsolate((v) => !v)}
+            disabled={!columnPicked}
+            aria-pressed={isolate && columnPicked}
+            className={cn(
+              "ml-auto h-9 rounded-[4px] border-2 border-border px-3 font-mono text-[10px] tracking-[0.12em] uppercase transition-colors disabled:opacity-45",
+              isolate && columnPicked ? "bg-foreground text-background" : "bg-card enabled:hover:bg-muted",
+            )}
+          >
+            Path only
+          </button>
+        )}
       </div>
       <div className="relative">
         <ExploreCanvas
@@ -114,11 +133,14 @@ export function ExploreDemo({
           onSelect={(next) => {
             setSelection(next);
             if (next) setSpotlight(null);
+            if (next?.type !== "column") setIsolate(false);
           }}
+          columns={scene.columns}
+          isolate={isolate && columnPicked}
           spotlight={spotlight}
           onWalk={walk}
           onLink={link}
-          fitKey={viewId}
+          fitKey={`${viewId}|${isolate && columnPicked}`}
           zoomOnScroll={false}
           style={{ height }}
         />
@@ -132,7 +154,10 @@ export function ExploreDemo({
         )}
       </div>
       <p className="min-h-10 border-t-2 border-border px-3 py-2 text-xs leading-snug text-muted-foreground">
-        {describe(graph, selection) ?? "Light a counter, click an asset, a term or a line to read why it is here, or double-click a neighbour to walk on."}
+        {describe(graph, selection) ??
+          (scene.columns
+            ? "Click a column to light where its values come from and where they go; then Path only hides the rest."
+            : "Light a counter, click an asset, a term or a line to read why it is here, or double-click a neighbour to walk on.")}
       </p>
     </div>
   );
@@ -150,6 +175,14 @@ function describe(graph: ExploreGraph, selection: ExploreSelection | null): stri
     if (a.side === "seed") return `${a.label} is where this view starts${marks.length ? `; ${marks.join("; ")}` : ""}.`;
     const ways = a.kinds.map((k) => ENGLISH_WORDS.kinds[k].toLowerCase()).join(", ");
     return `${a.label}${a.sourceName ? ` (${a.sourceName})` : ""}: reached by ${ways}${marks.length ? `; ${marks.join("; ")}` : ""}.`;
+  }
+  if (selection.type === "column") {
+    const path = columnPath(graph.columnLinks ?? [], selection.id, selection.column);
+    const name = (id: string) => graph.assets.find((a) => a.id === id)?.label ?? id;
+    const via = (steps?: string[]) => (steps?.length ? ` (${steps.join(" → ")})` : "");
+    const from = path.upstream.map(({ link }) => `${name(link.source)}.${link.sourceColumn}${via(link.steps)}`);
+    const to = path.downstream.map(({ link }) => `${name(link.target)}.${link.targetColumn}${via(link.steps)}`);
+    return `${name(selection.id)}.${selection.column}: ${from.length ? `computed from ${from.join(", ")}` : "no upstream column on the canvas"}; ${to.length ? `feeds ${to.join(", ")}` : "feeds nothing on the canvas"}.`;
   }
   if (selection.type === "term") {
     const t = graph.terms.find((x) => x.id === selection.id);

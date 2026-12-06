@@ -18,6 +18,8 @@ import {
 import { ReadsOnly } from '../reads-only.decorator';
 import { ReadOnlyEndpoint } from '../db/read-only-endpoint.decorator';
 import {
+  ExploreColumnsRequestDto,
+  ExploreColumnsResponseDto,
   ExploreNeighbourhoodRequestDto,
   ExploreNeighbourhoodResponseDto,
   ExplorePositionDto,
@@ -76,6 +78,25 @@ export class ExploreController {
   @ApiResponse({ status: 200, type: ExploreFindResponseDto })
   find(@Body() body: ExploreFindRequestDto): Promise<ExploreFindResponseDto> {
     return this.explore.find(body);
+  }
+
+  @ReadsOnly()
+  @ReadOnlyEndpoint()
+  @Post('columns')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Columns and column lineage of the assets on a canvas',
+    description:
+      'For up to 80 assets: the columns each table has (with keys and types), and every ' +
+      'field-level data-flow edge into or out of them, both directions, with which column ' +
+      'feeds which, the transformation on the way, how the edge was learned and the SQL it ' +
+      'was read from. Explore and Visual Schema draw column lineage from this.',
+  })
+  @ApiResponse({ status: 200, type: ExploreColumnsResponseDto })
+  columns(
+    @Body() body: ExploreColumnsRequestDto,
+  ): Promise<ExploreColumnsResponseDto> {
+    return this.explore.columns(body);
   }
 
   @ReadsOnly()

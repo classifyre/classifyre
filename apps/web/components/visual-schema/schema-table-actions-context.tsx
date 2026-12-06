@@ -7,6 +7,18 @@ import type {
 } from "@workspace/schemas/data-request";
 import type { QueryCatalogTable } from "@/lib/data-query";
 
+/**
+ * Column lineage drawn over the canvas (read-only): which columns have it,
+ * how a column on the selected path is marked, and what clicking one does.
+ */
+export interface SchemaTableLineage {
+  has: (assetId: string, column: string) => boolean;
+  rowClassName: (assetId: string, column: string) => string | undefined;
+  handleClassName: (assetId: string, column: string) => string | undefined;
+  trail: (assetId: string, column: string) => React.ReactNode;
+  onColumnClick: (assetId: string, column: string) => void;
+}
+
 export interface SchemaTableActions {
   onToggleCollapsed: (tableId: string) => void;
   onSetTablesCollapsed: (tableIds: string[], collapsed: boolean) => void;
@@ -26,6 +38,8 @@ export interface SchemaTableActions {
     anchor: { tableId: string; column?: string },
     screen: { x: number; y: number },
   ) => void;
+  /** Set while the Lineage overlay is on. */
+  lineage?: SchemaTableLineage | null;
 }
 
 const SchemaTableActionsContext =

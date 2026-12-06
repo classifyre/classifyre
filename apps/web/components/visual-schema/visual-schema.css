@@ -61,30 +61,8 @@
   stroke-linejoin: round;
 }
 
-/* Per-column join handles: unobtrusive until hovered or joined */
-.visual-schema .vs-col-handle {
-  width: 9px;
-  height: 9px;
-  min-width: 9px;
-  min-height: 9px;
-  border-radius: 9999px;
-  border: 1.5px solid var(--border);
-  background: var(--card);
-  transition: transform 0.1s, background-color 0.1s, border-color 0.1s;
-}
-
-.visual-schema .vs-col-handle:hover,
-.visual-schema .vs-col-handle.connectingfrom,
-.visual-schema .vs-col-handle.connectingto {
-  transform: scale(1.35);
-  border-color: var(--cb-select);
-  background: var(--cb-select);
-}
-
-.visual-schema .vs-col-handle-joined {
-  border-color: var(--cb-select);
-  background: var(--cb-select);
-}
+/* Per-column handles (.vs-col-handle) live in @workspace/case-board/board.css,
+   shared with Explore's column lineage. */
 
 .visual-schema .react-flow__resize-control.line.bottom {
   border-color: transparent;

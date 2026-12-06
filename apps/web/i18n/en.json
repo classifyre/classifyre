@@ -3780,7 +3780,57 @@
     "zoomReset": "Back to 100%",
     "zoomSelection": "Zoom to selection",
     "minimap": "Mini-map",
-    "backTo": "Back to {{name}}"
+    "backTo": "Back to {{name}}",
+    "columns": {
+      "label": "Columns",
+      "groupLabel": "Column lineage on the canvas",
+      "on": "On",
+      "only": "Only",
+      "off": "Off",
+      "onHint": "Tables are drawn with their columns, and lineage runs column to column.",
+      "onlyHint": "Only the tables column lineage connects, column to column.",
+      "offHint": "Every asset as a bubble; lineage runs table to table.",
+      "none": "No column lineage here",
+      "noneHint": "Column-level detail comes from view definitions, warehouse catalogs and the SQL a scan reads. These assets have none yet; lineage is drawn table to table.",
+      "count": "{{count}} column links",
+      "more": "+{{count}} more columns",
+      "fewer": "Show lineage columns only",
+      "continues": "Lineage continues past this canvas: double-click the table to follow it",
+      "truncated": "More column lineage exists than the canvas reads at once.",
+      "transform": {
+        "IDENTITY": "copied",
+        "TRANSFORMED": "transformed",
+        "AGGREGATED": "aggregated",
+        "MAPPED": "mapped"
+      },
+      "trace": {
+        "title": "Column lineage",
+        "highlight": "Highlight path",
+        "isolate": "Show path only",
+        "clear": "Clear",
+        "computedFrom": "Computed from",
+        "computedFromNone": "Nothing on this canvas feeds this column.",
+        "feeds": "Feeds",
+        "feedsNone": "Nothing on this canvas is computed from this column.",
+        "shapedBy": "Columns that shaped which rows came out",
+        "shapedByHint": "An ORDER BY, a WHERE or a join key in {{from}}. They did not feed the value, so changing one changes which rows you get, not what is in them.",
+        "continuesIn": "Continues in {{name}}, which is not on the canvas",
+        "diveIn": "Follow it",
+        "openTable": "Open table",
+        "sql": "SQL",
+        "howToRead": "How to read this",
+        "learned": "How this edge was learned, and how sure we are of it",
+        "constant": "constant",
+        "counted": "counted rows"
+      },
+      "method": {
+        "RUNTIME_OBSERVED": "observed",
+        "SYSTEM_CATALOG": "catalog",
+        "SQL_PARSED": "SQL parsed",
+        "HEURISTIC": "heuristic",
+        "MANUAL": "manual"
+      }
+    }
   },
   "breadcrumb": {
     "home": "Home",
@@ -8831,7 +8881,11 @@
       "arrangeGrid": "Grid layout",
       "findLinks": "Find links",
       "clear": "Clear canvas",
-      "export": "Export / Import"
+      "export": "Export / Import",
+      "lineage": "Column lineage",
+      "lineageOn": "Column lineage: {{count}} links. Click to hide.",
+      "lineageOff": "Show column lineage between these tables",
+      "lineageNone": "No column lineage between these tables"
     },
     "export": {
       "png1x": "Export PNG (1×)",
@@ -8904,6 +8958,10 @@
       "sourceAlreadyPlaced": "All eligible tables from this source are already on the canvas.",
       "maxTablesReached": "Canvas limit of {{max}} tables reached.",
       "truncatedTables": "Placed {{added}} of {{total}} tables (canvas limit reached)."
+    },
+    "lineage": {
+      "openInExplore": "Open in Explore",
+      "close": "Close"
     }
   }
 }

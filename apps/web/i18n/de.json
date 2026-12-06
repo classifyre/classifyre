@@ -3780,7 +3780,57 @@
     "zoomReset": "Zurück auf 100 %",
     "zoomSelection": "Auf Auswahl zoomen",
     "minimap": "Übersichtskarte",
-    "backTo": "Zurück zu {{name}}"
+    "backTo": "Zurück zu {{name}}",
+    "columns": {
+      "label": "Spalten",
+      "groupLabel": "Spalten-Herkunft auf der Fläche",
+      "on": "An",
+      "only": "Nur",
+      "off": "Aus",
+      "onHint": "Tabellen werden mit ihren Spalten gezeigt, die Herkunft verläuft von Spalte zu Spalte.",
+      "onlyHint": "Nur die Tabellen, die die Spalten-Herkunft verbindet, von Spalte zu Spalte.",
+      "offHint": "Jedes Asset als Kreis; die Herkunft verläuft von Tabelle zu Tabelle.",
+      "none": "Hier keine Spalten-Herkunft",
+      "noneHint": "Details auf Spaltenebene stammen aus View-Definitionen, Warehouse-Katalogen und dem SQL, das ein Scan liest. Diese Assets haben noch keine; die Herkunft wird von Tabelle zu Tabelle gezeigt.",
+      "count": "{{count}} Spaltenverbindungen",
+      "more": "+{{count}} weitere Spalten",
+      "fewer": "Nur Herkunftsspalten zeigen",
+      "continues": "Die Herkunft geht über diese Fläche hinaus: Tabelle doppelklicken, um ihr zu folgen",
+      "truncated": "Es gibt mehr Spalten-Herkunft, als die Fläche auf einmal liest.",
+      "transform": {
+        "IDENTITY": "kopiert",
+        "TRANSFORMED": "umgeformt",
+        "AGGREGATED": "aggregiert",
+        "MAPPED": "zugeordnet"
+      },
+      "trace": {
+        "title": "Spalten-Herkunft",
+        "highlight": "Pfad hervorheben",
+        "isolate": "Nur den Pfad zeigen",
+        "clear": "Zurücksetzen",
+        "computedFrom": "Berechnet aus",
+        "computedFromNone": "Nichts auf dieser Fläche speist diese Spalte.",
+        "feeds": "Speist",
+        "feedsNone": "Nichts auf dieser Fläche wird aus dieser Spalte berechnet.",
+        "shapedBy": "Spalten, die bestimmt haben, welche Zeilen herauskamen",
+        "shapedByHint": "Ein ORDER BY, ein WHERE oder ein Join-Schlüssel in {{from}}. Sie haben den Wert nicht gespeist: Eine Änderung ändert, welche Zeilen Sie bekommen, nicht, was darin steht.",
+        "continuesIn": "Geht weiter in {{name}}, das nicht auf der Fläche ist",
+        "diveIn": "Folgen",
+        "openTable": "Tabelle öffnen",
+        "sql": "SQL",
+        "howToRead": "So lesen Sie das",
+        "learned": "Wie diese Verbindung erkannt wurde und wie sicher sie ist",
+        "constant": "Konstante",
+        "counted": "gezählte Zeilen"
+      },
+      "method": {
+        "RUNTIME_OBSERVED": "beobachtet",
+        "SYSTEM_CATALOG": "Katalog",
+        "SQL_PARSED": "SQL gelesen",
+        "HEURISTIC": "Heuristik",
+        "MANUAL": "manuell"
+      }
+    }
   },
   "breadcrumb": {
     "home": "Startseite",
@@ -8831,7 +8881,11 @@
       "arrangeGrid": "Raster-Layout",
       "findLinks": "Verknüpfungen suchen",
       "clear": "Canvas leeren",
-      "export": "Exportieren / Importieren"
+      "export": "Exportieren / Importieren",
+      "lineage": "Spalten-Herkunft",
+      "lineageOn": "Spalten-Herkunft: {{count}} Verbindungen. Klicken zum Ausblenden.",
+      "lineageOff": "Spalten-Herkunft zwischen diesen Tabellen zeigen",
+      "lineageNone": "Keine Spalten-Herkunft zwischen diesen Tabellen"
     },
     "export": {
       "png1x": "PNG exportieren (1×)",
@@ -8904,6 +8958,10 @@
       "sourceAlreadyPlaced": "Alle zulässigen Tabellen dieser Quelle sind bereits auf dem Canvas.",
       "maxTablesReached": "Canvas-Limit von {{max}} Tabellen erreicht.",
       "truncatedTables": "{{added}} von {{total}} Tabellen platziert (Canvas-Limit erreicht)."
+    },
+    "lineage": {
+      "openInExplore": "In Erkunden öffnen",
+      "close": "Schließen"
     }
   }
 }

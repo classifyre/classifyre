@@ -1,20 +1,12 @@
 "use client";
 
 import * as React from "react";
-import {
-  Handle,
-  Position,
-  useStore as useFlowStore,
-  type NodeProps,
-} from "@xyflow/react";
+import { useStore as useFlowStore, type NodeProps } from "@xyflow/react";
+import { TableCard, TableCardFooter } from "@workspace/case-board/table";
 import {
   AlertTriangle,
-  ChevronDown,
-  ChevronRight,
   ExternalLink,
   EyeOff,
-  KeyRound,
-  Link2,
   Lock,
   MessageSquarePlus,
   Shield,
@@ -44,10 +36,8 @@ import { useTranslation } from "@/hooks/use-translation";
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
 import type { ColumnAction, MaskKind } from "@/lib/column-access";
 import {
-  colHandleId,
   formatRowCount,
   LOD_ZOOM_THRESHOLD,
-  SCHEMA_TABLE_WIDTH,
   swatchCssColor,
   type SchemaTableFlowNode,
 } from "../types";
@@ -92,6 +82,7 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
     onRemoveTables,
     onInspectTableData,
     onPinComment,
+    lineage,
   } = useSchemaTableActions();
 
   const isMissing = catalogTable === null;
@@ -121,6 +112,11 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
     }));
   }, [catalogTable, table.keep, joinedColumns]);
 
+  const cardColumns = React.useMemo(
+    () => columns.map((col) => ({ ...col, isFk: fkSet.has(col.name.toLowerCase()) })),
+    [columns, fkSet],
+  );
+
   const parts = table.sqlName.split(".");
   const leafName = parts[parts.length - 1] ?? table.sqlName;
   const prefix = parts.slice(0, -1).join(".");
@@ -139,412 +135,280 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
   const allSelected =
     columns.length > 0 && columns.every((c) => keepSet.has(c.name));
 
-  const cardBody = compact ? (
-    <div
-      className={cn(
-        "flex min-h-[64px] flex-col justify-center rounded-xs border border-border bg-card px-3 py-2 text-card-foreground",
-        selected && "outline-2 outline-[var(--cb-select)] outline-offset-1",
-        hasError && "border-destructive",
-        isMissing && "opacity-65 grayscale",
-        isHiddenRevealed && "border-dashed opacity-50",
+  const fullCardMarks = (
+    <>
+      {isLocked && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Lock
+              className="h-3 w-3 shrink-0 text-[var(--cb-amber)]"
+              aria-label={t("dataRequest.rail.lockedHint")}
+            />
+          </TooltipTrigger>
+          <TooltipContent>{t("dataRequest.rail.lockedHint")}</TooltipContent>
+        </Tooltip>
       )}
-      style={{
-        width: SCHEMA_TABLE_WIDTH,
-        borderLeftWidth: 4,
-        borderLeftColor: accentColor,
-      }}
-      data-testid={`request-table-node-${table.alias}`}
-      data-table-id={table.id}
-      data-lod="compact"
-    >
-      <div className="flex items-center gap-1.5">
-        <span className="truncate font-mono text-sm font-bold">{leafName}</span>
-        <span className="shrink-0 rounded-xs border border-border/40 bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground">
-          {table.alias}
-        </span>
-        {isLocked && (
-          <Lock
-            className="h-3.5 w-3.5 shrink-0 text-[var(--cb-amber)]"
-            aria-label={t("dataRequest.rail.lockedHint")}
-          />
-        )}
-        {isMissing && (
-          <AlertTriangle
-            className="h-3.5 w-3.5 shrink-0 text-destructive"
-            aria-label={t("dataRequest.canvas.tableMissing")}
-          />
-        )}
-      </div>
-      {prefix && (
-        <div className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground">
-          {prefix}
-        </div>
+      {hasRowFilter && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Shield
+              className="h-3 w-3 shrink-0 text-[var(--cb-amber)]"
+              aria-label={t("visualSchema.node.rowFilterActive")}
+            />
+          </TooltipTrigger>
+          <TooltipContent>{t("visualSchema.node.rowFilterActive")}</TooltipContent>
+        </Tooltip>
       )}
-      {/* Keep invisible handles mounted so edges stay anchored during compact LOD */}
-      {columns.map((col) => (
-        <React.Fragment key={col.name}>
-          <Handle
-            type="source"
-            position={Position.Left}
-            id={colHandleId("l", col.name)}
-            isConnectable={false}
-            className="!pointer-events-none !h-1 !w-1 !border-0 !bg-transparent !opacity-0"
-          />
-          <Handle
-            type="source"
-            position={Position.Right}
-            id={colHandleId("r", col.name)}
-            isConnectable={false}
-            className="!pointer-events-none !h-1 !w-1 !border-0 !bg-transparent !opacity-0"
-          />
-        </React.Fragment>
-      ))}
-    </div>
-  ) : (
-    <div
-      className={cn(
-        "relative overflow-visible rounded-xs border border-border bg-card text-card-foreground",
-        selected && "outline-2 outline-[var(--cb-select)] outline-offset-1",
-        hasError && "border-destructive",
-        isMissing && "opacity-65 grayscale",
-        isHiddenRevealed && "border-dashed opacity-50",
+      {isMissing && (
+        <AlertTriangle
+          className="h-3 w-3 shrink-0 text-destructive"
+          aria-label={t("dataRequest.canvas.tableMissing")}
+        />
       )}
-      style={{
-        minWidth: SCHEMA_TABLE_WIDTH,
-        borderTopWidth: 3,
-        borderTopColor: accentColor,
-      }}
-      data-testid={`request-table-node-${table.alias}`}
-      data-table-id={table.id}
-      data-lod="full"
-    >
-      {/* Header */}
-      <div className="flex items-start gap-1 border-b border-border/50 bg-muted/30 px-2 py-1.5">
+    </>
+  );
+
+  const compactMarks = (
+    <>
+      {isLocked && (
+        <Lock
+          className="h-3.5 w-3.5 shrink-0 text-[var(--cb-amber)]"
+          aria-label={t("dataRequest.rail.lockedHint")}
+        />
+      )}
+      {isMissing && (
+        <AlertTriangle
+          className="h-3.5 w-3.5 shrink-0 text-destructive"
+          aria-label={t("dataRequest.canvas.tableMissing")}
+        />
+      )}
+    </>
+  );
+
+  const actions = (
+    <>
+      {onInspectTableData && catalogTable && (
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            onToggleCollapsed(table.id);
+            onInspectTableData(catalogTable);
           }}
-          className="mt-0.5 shrink-0 rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-          aria-label={
-            table.collapsed
-              ? t("visualSchema.node.expand")
-              : t("visualSchema.node.collapse")
-          }
-          data-testid={`vs-collapse-${table.alias}`}
+          className="rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+          title={t("visualSchema.node.openData")}
+          aria-label={t("visualSchema.node.openData")}
+          data-testid={`vs-open-data-${table.alias}`}
         >
-          {table.collapsed ? (
-            <ChevronRight className="h-3.5 w-3.5" />
-          ) : (
-            <ChevronDown className="h-3.5 w-3.5" />
-          )}
+          <ExternalLink className="h-3 w-3" />
         </button>
+      )}
+      {showComments && onPinComment && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onPinComment({ tableId: table.id }, { x: e.clientX, y: e.clientY });
+          }}
+          className="rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+          title={t("dataRequest.canvas.pinComment")}
+          aria-label={`Comment on ${table.sqlName}`}
+          data-testid={`comment-table-${table.alias}`}
+        >
+          <MessageSquarePlus className="h-3.5 w-3.5" />
+        </button>
+      )}
+      {showFilters && (
+        <SchemaFilterPopover
+          tableId={table.id}
+          columns={columns}
+          filters={table.filters}
+          canEdit={canEdit}
+          onAdd={(filter) => onAddFilter(table.id, filter)}
+          onRemove={(idx) => onRemoveFilter(table.id, idx)}
+        />
+      )}
+      {canEdit && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemoveTables([table.id]);
+          }}
+          className="rounded-xs p-0.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          title={t("common.remove")}
+          aria-label={`Remove ${table.sqlName}`}
+          data-testid={`remove-table-${table.alias}`}
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      )}
+    </>
+  );
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="truncate font-mono text-xs font-semibold" title={table.sqlName}>
-              {leafName}
-            </span>
-            <span className="shrink-0 rounded-xs border border-border/40 bg-muted px-1 py-0.2 font-mono text-[10px] font-semibold text-foreground">
-              {table.alias}
-            </span>
-            {isLocked && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Lock
-                    className="h-3 w-3 shrink-0 text-[var(--cb-amber)]"
-                    aria-label={t("dataRequest.rail.lockedHint")}
-                  />
-                </TooltipTrigger>
-                <TooltipContent>{t("dataRequest.rail.lockedHint")}</TooltipContent>
-              </Tooltip>
-            )}
-            {hasRowFilter && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Shield
-                    className="h-3 w-3 shrink-0 text-[var(--cb-amber)]"
-                    aria-label={t("visualSchema.node.rowFilterActive")}
-                  />
-                </TooltipTrigger>
-                <TooltipContent>
-                  {t("visualSchema.node.rowFilterActive")}
-                </TooltipContent>
-              </Tooltip>
-            )}
-            {isMissing && (
-              <AlertTriangle
-                className="h-3 w-3 shrink-0 text-destructive"
-                aria-label={t("dataRequest.canvas.tableMissing")}
-              />
-            )}
-          </div>
-          <div className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
-            {prefix && <span className="truncate">{prefix}</span>}
-            {rowCountLabel && (
-              <span className="ml-auto shrink-0 tabular-nums" title={t("visualSchema.node.estimatedRows")}>
-                {rowCountLabel}
-              </span>
-            )}
-          </div>
-        </div>
+  const toolbar =
+    showColumnSelection && canEdit && columns.length > 0 ? (
+      <div className="flex items-center justify-between border-b border-border/40 bg-muted/15 px-2.5 py-1 text-[10px] text-muted-foreground">
+        <span className="font-mono tabular-nums">
+          {keepSet.size}/{columns.length} {t("dataRequest.canvas.columnsKept")}
+        </span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSetTableColumns(
+              table.id,
+              allSelected ? [] : columns.map((c) => c.name),
+            );
+          }}
+          className="font-mono font-semibold text-[var(--accent-ink)] hover:underline"
+        >
+          {allSelected
+            ? t("dataRequest.canvas.selectNone")
+            : t("dataRequest.canvas.selectAll")}
+        </button>
+      </div>
+    ) : null;
 
-        <div className="flex shrink-0 items-center gap-0.5">
-          {onInspectTableData && catalogTable && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onInspectTableData(catalogTable);
-              }}
-              className="rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-              title={t("visualSchema.node.openData")}
-              aria-label={t("visualSchema.node.openData")}
-              data-testid={`vs-open-data-${table.alias}`}
-            >
-              <ExternalLink className="h-3 w-3" />
-            </button>
+  type Column = (typeof cardColumns)[number];
+
+  const cardBody = (
+    <TableCard<Column>
+      title={leafName}
+      fullName={table.sqlName}
+      prefix={prefix || undefined}
+      meta={
+        rowCountLabel ? (
+          <span title={t("visualSchema.node.estimatedRows")}>{rowCountLabel}</span>
+        ) : undefined
+      }
+      chip={
+        <span
+          className={cn(
+            "shrink-0 rounded-xs border border-border/40 bg-muted font-mono text-[10px] font-semibold text-foreground",
+            compact ? "px-1.5 py-0.5" : "px-1 py-0.2",
           )}
+        >
+          {table.alias}
+        </span>
+      }
+      marks={compact ? compactMarks : fullCardMarks}
+      actions={compact ? undefined : actions}
+      accentColor={accentColor}
+      columns={cardColumns}
+      collapsed={Boolean(table.collapsed)}
+      onToggleCollapsed={() => onToggleCollapsed(table.id)}
+      collapseLabel={t("visualSchema.node.collapse")}
+      expandLabel={t("visualSchema.node.expand")}
+      collapseTestId={`vs-collapse-${table.alias}`}
+      compact={compact}
+      selected={selected}
+      className={cn(
+        hasError && "border-destructive",
+        isMissing && "opacity-65 grayscale",
+        isHiddenRevealed && "border-dashed opacity-50",
+      )}
+      testId={`request-table-node-${table.alias}`}
+      dataAttributes={{ "data-table-id": table.id }}
+      toolbar={toolbar}
+      empty={
+        isMissing
+          ? t("dataRequest.canvas.tableMissing")
+          : t("dataRequest.rail.noColumns")
+      }
+      footer={
+        hiddenColumns > 0 ? (
+          <TableCardFooter testId={`vs-hidden-cols-${table.alias}`}>
+            <EyeOff className="h-3 w-3 text-[var(--cb-amber)]" />
+            <span>{t("visualSchema.node.hiddenColumns", { count: hiddenColumns })}</span>
+          </TableCardFooter>
+        ) : undefined
+      }
+      rowTestId={(col) => `col-row-${table.alias}-${col.name}`}
+      rowClassName={(col) =>
+        cn(
+          joinedSet.has(col.name) &&
+            "bg-[color-mix(in_oklab,var(--cb-select)_12%,transparent)]",
+          lineage?.rowClassName(table.assetId, col.name),
+        )
+      }
+      nameClassName={(col) =>
+        showColumnSelection && !keepSet.has(col.name)
+          ? "text-muted-foreground"
+          : undefined
+      }
+      columnLead={
+        showColumnSelection
+          ? (col) => (
+              <Checkbox
+                checked={keepSet.has(col.name)}
+                disabled={!canEdit}
+                onCheckedChange={() => onToggleColumn(table.id, col.name)}
+                aria-label={`${table.alias}.${col.name}`}
+                data-testid={`col-check-${table.alias}-${col.name}`}
+              />
+            )
+          : undefined
+      }
+      columnBadges={(col) =>
+        col.access ? (
+          <ColumnAccessChip
+            action={col.access as ColumnAction}
+            mask={col.mask as MaskKind | undefined}
+            inClear={col.inClear}
+            compact
+          />
+        ) : null
+      }
+      columnTrail={(col) => (
+        <>
+          {lineage?.trail(table.assetId, col.name)}
           {showComments && onPinComment && (
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onPinComment(
-                  { tableId: table.id },
+                  { tableId: table.id, column: col.name },
                   { x: e.clientX, y: e.clientY },
                 );
               }}
-              className="rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-              title={t("dataRequest.canvas.pinComment")}
-              aria-label={`Comment on ${table.sqlName}`}
-              data-testid={`comment-table-${table.alias}`}
+              className="hidden shrink-0 rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground group-hover:inline-flex"
+              title={`${table.alias}.${col.name}`}
+              aria-label={`Comment on ${table.alias}.${col.name}`}
+              data-testid={`comment-col-${table.alias}-${col.name}`}
             >
-              <MessageSquarePlus className="h-3.5 w-3.5" />
+              <MessageSquarePlus className="h-3 w-3" />
             </button>
           )}
-          {showFilters && (
-            <SchemaFilterPopover
-              tableId={table.id}
-              columns={columns}
-              filters={table.filters}
-              canEdit={canEdit}
-              onAdd={(filter) => onAddFilter(table.id, filter)}
-              onRemove={(idx) => onRemoveFilter(table.id, idx)}
-            />
-          )}
-          {canEdit && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onRemoveTables([table.id]);
-              }}
-              className="rounded-xs p-0.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-              title={t("common.remove")}
-              aria-label={`Remove ${table.sqlName}`}
-              data-testid={`remove-table-${table.alias}`}
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Column Selection Toolbar */}
-      {!table.collapsed && showColumnSelection && canEdit && columns.length > 0 && (
-        <div className="flex items-center justify-between border-b border-border/40 bg-muted/15 px-2.5 py-1 text-[10px] text-muted-foreground">
-          <span className="font-mono tabular-nums">
-            {keepSet.size}/{columns.length} {t("dataRequest.canvas.columnsKept")}
-          </span>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSetTableColumns(
-                table.id,
-                allSelected ? [] : columns.map((c) => c.name),
-              );
-            }}
-            className="font-mono font-semibold text-[var(--accent-ink)] hover:underline"
-          >
-            {allSelected
-              ? t("dataRequest.canvas.selectNone")
-              : t("dataRequest.canvas.selectAll")}
-          </button>
-        </div>
-      )}
-
-      {/* Columns */}
-      {table.collapsed ? (
-        // Anchor handles on collapsed header so edges remain valid
-        <>
-          {columns.map((col) => (
-            <React.Fragment key={col.name}>
-              <Handle
-                type="source"
-                position={Position.Left}
-                id={colHandleId("l", col.name)}
-                isConnectable={false}
-                className="!pointer-events-none !h-1 !w-1 !border-0 !bg-transparent !opacity-0"
-              />
-              <Handle
-                type="source"
-                position={Position.Right}
-                id={colHandleId("r", col.name)}
-                isConnectable={false}
-                className="!pointer-events-none !h-1 !w-1 !border-0 !bg-transparent !opacity-0"
-              />
-            </React.Fragment>
-          ))}
         </>
-      ) : (
-        <div className="nodrag divide-y divide-border/30 overflow-visible">
-          {columns.length === 0 ? (
-            <div className="px-2.5 py-3 text-center text-[11px] text-muted-foreground">
-              {isMissing
-                ? t("dataRequest.canvas.tableMissing")
-                : t("dataRequest.rail.noColumns")}
-            </div>
-          ) : (
-            columns.map((col) => {
-              const checked = keepSet.has(col.name);
-              const isJoined = joinedSet.has(col.name);
-              const isFk = fkSet.has(col.name.toLowerCase());
-              const isPk = Boolean(col.isPrimaryKey);
-              const shortType = col.type ? col.type.split("(")[0] : "";
-              const typeDisplay =
-                shortType && col.nullable === true
-                  ? `${shortType}?`
-                  : shortType;
-
-              return (
-                <div
-                  key={col.name}
-                  className={cn(
-                    "group relative flex items-center gap-1.5 px-2.5 py-1 text-xs hover:bg-muted/40",
-                    isJoined &&
-                      "bg-[color-mix(in_oklab,var(--cb-select)_12%,transparent)]",
-                  )}
-                  data-testid={`col-row-${table.alias}-${col.name}`}
-                >
-                  <Handle
-                    type="source"
-                    position={Position.Left}
-                    id={colHandleId("l", col.name)}
-                    isConnectable={canEdit && !isMissing}
-                    className={cn(
-                      "vs-col-handle !-left-1.5",
-                      isJoined && "vs-col-handle-joined",
-                      !canEdit && "!opacity-35",
-                    )}
-                    data-testid={`handle-l-${table.alias}-${col.name}`}
-                  />
-
-                  {showColumnSelection && (
-                    <Checkbox
-                      checked={checked}
-                      disabled={!canEdit}
-                      onCheckedChange={() => onToggleColumn(table.id, col.name)}
-                      aria-label={`${table.alias}.${col.name}`}
-                      data-testid={`col-check-${table.alias}-${col.name}`}
-                    />
-                  )}
-
-                  {isPk ? (
-                    <KeyRound
-                      className="h-3 w-3 shrink-0 text-[var(--cb-amber)]"
-                      aria-label="PK"
-                    />
-                  ) : isFk ? (
-                    <Link2
-                      className="h-3 w-3 shrink-0 text-[var(--cb-violet)]"
-                      aria-label="FK"
-                    />
-                  ) : null}
-
-                  <span
-                    className={cn(
-                      "min-w-0 flex-1 whitespace-nowrap font-mono text-[11px]",
-                      showColumnSelection && !checked && "text-muted-foreground",
-                    )}
-                    title={col.name}
-                  >
-                    {col.name}
-                  </span>
-
-                  {col.access && (
-                    <ColumnAccessChip
-                      action={col.access as ColumnAction}
-                      mask={col.mask as MaskKind | undefined}
-                      inClear={col.inClear}
-                      compact
-                    />
-                  )}
-
-                  {typeDisplay && (
-                    <span className="shrink-0 font-mono text-[9px] uppercase text-muted-foreground">
-                      {typeDisplay}
-                    </span>
-                  )}
-
-                  {showComments && onPinComment && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onPinComment(
-                          { tableId: table.id, column: col.name },
-                          { x: e.clientX, y: e.clientY },
-                        );
-                      }}
-                      className="hidden shrink-0 rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground group-hover:inline-flex"
-                      title={`${table.alias}.${col.name}`}
-                      aria-label={`Comment on ${table.alias}.${col.name}`}
-                      data-testid={`comment-col-${table.alias}-${col.name}`}
-                    >
-                      <MessageSquarePlus className="h-3 w-3" />
-                    </button>
-                  )}
-
-                  <Handle
-                    type="source"
-                    position={Position.Right}
-                    id={colHandleId("r", col.name)}
-                    isConnectable={canEdit && !isMissing}
-                    className={cn(
-                      "vs-col-handle !-right-1.5",
-                      isJoined && "vs-col-handle-joined",
-                      !canEdit && "!opacity-35",
-                    )}
-                    data-testid={`handle-r-${table.alias}-${col.name}`}
-                  />
-                </div>
-              );
-            })
-          )}
-        </div>
       )}
-
-      {/* Governance hidden-column footer count (never names hidden columns) */}
-      {!table.collapsed && hiddenColumns > 0 && (
-        <div
-          className="flex items-center gap-1 border-t border-border/40 bg-muted/20 px-2.5 py-1 font-mono text-[10px] text-muted-foreground"
-          data-testid={`vs-hidden-cols-${table.alias}`}
-        >
-          <EyeOff className="h-3 w-3 text-[var(--cb-amber)]" />
-          <span>
-            {t("visualSchema.node.hiddenColumns", { count: hiddenColumns })}
-          </span>
-        </div>
-      )}
-    </div>
+      connectable={() => canEdit && !isMissing}
+      handleClassName={(col) =>
+        cn(
+          joinedSet.has(col.name) && "vs-col-handle-joined",
+          lineage?.handleClassName(table.assetId, col.name),
+          !canEdit && "!opacity-35",
+        )
+      }
+      handleTestId={(col, side) => `handle-${side}-${table.alias}-${col.name}`}
+      onColumnClick={
+        lineage
+          ? (col, e) => {
+              if (!lineage.has(table.assetId, col.name)) return;
+              e.stopPropagation();
+              lineage.onColumnClick(table.assetId, col.name);
+            }
+          : undefined
+      }
+    />
   );
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger asChild>{cardBody}</ContextMenuTrigger>
+      <ContextMenuTrigger asChild>
+        {/* The card does not forward props; the trigger needs an element that does. */}
+        <div>{cardBody}</div>
+      </ContextMenuTrigger>
       <ContextMenuContent className="w-52">
         {canEdit && (
           <>

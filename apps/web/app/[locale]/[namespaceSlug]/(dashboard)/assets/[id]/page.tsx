@@ -26,7 +26,6 @@ import {
 } from "@workspace/ui/components";
 import { FindingsTable } from "@/components/findings-table";
 import dynamic from "next/dynamic";
-import { ColumnLineagePanel } from "@/components/column-lineage-panel";
 import { AssetMetadataCard } from "@/components/asset-metadata-card";
 import { AssetKindBadge } from "@/components/asset-kind-badge";
 import { ReferencingFindingsPanel } from "@/components/referencing-findings-panel";
@@ -78,26 +77,6 @@ const ExploreWorkspace = dynamic(
     ),
   { ssr: false },
 );
-
-/**
- * Column names off an asset's normalized metadata.
- *
- * The tabular sources record `columns` as `[{name, type}]`; anything else has
- * no columns and the column-lineage panel hides itself.
- */
-function columnNames(metadata: unknown): string[] {
-  const columns = (metadata as { columns?: unknown } | null)?.columns;
-  if (!Array.isArray(columns)) return [];
-  return columns
-    .map((column) =>
-      typeof column === "string"
-        ? column
-        : ((column as { name?: unknown })?.name ?? ""),
-    )
-    .filter(
-      (name): name is string => typeof name === "string" && name.length > 0,
-    );
-}
 
 export default function AssetDetailPage() {
   const nsPath = useNsPath();
@@ -546,16 +525,14 @@ export default function AssetDetailPage() {
           </TabsContent>
           {/*
             What this asset is connected to and why: lineage traced either
-            way, duplicates and shared values (fingerprints), the concepts it
-            is about and what reads alike, on Explore's canvas. Its meaning
-            and links by hand are in the canvas's Details for the asset.
+            way (column to column where the scan read it: tables are drawn
+            with their columns), duplicates and shared values (fingerprints),
+            the concepts it is about and what reads alike, on Explore's
+            canvas. Its meaning and links by hand are in the canvas's Details
+            for the asset; a column's lineage path, in Details for the column.
           */}
           <TabsContent value="connections" className="space-y-4">
             <ExploreWorkspace mode="asset" assetId={assetDetails.id} />
-            <ColumnLineagePanel
-              assetId={assetDetails.id}
-              columns={columnNames(assetDetails.metadata)}
-            />
           </TabsContent>
           <TabsContent value="data" className="space-y-4">
             <AssetDataTab

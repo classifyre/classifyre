@@ -20,6 +20,7 @@ keywords:
 ---
 
 import { Callout } from "nextra/components"
+import { ExploreDemo } from "@/components/explore/explore-demo"
 
 # Column-Level Lineage
 
@@ -44,29 +45,94 @@ graph LR
 
 ---
 
-## Reading the column lineage panel
+## Reading column lineage on the canvas
 
-Open any table or view, choose the **Connections** tab, and pick a column in the
-**Column lineage** panel below the canvas. Each row is one step back, read left
-to right in the direction the data moves:
+Column lineage is drawn where the rest of lineage is: on the
+[Explore](/how-it-works/explore/) canvas. It is there at every level, on its own,
+wherever there is any:
 
-> `customer_income` · `income → ROUND → income`
-> ↳ `orders` · `amount → CASE → SUM → income`
+- an asset's **Connections** tab;
+- a source's **Connections** tab;
+- the **Explore** tab of the **Assets** page, across the whole workspace.
 
-The first row says that `top_customers.income` is `ROUND(income)` from the
-`customer_income` view. The indented row goes one step further back: that
-`income` is a `CASE` on `orders.amount`, summed. The panel follows columns up to
-five steps back, across views and across systems.
+Tables and views that have column lineage are drawn as **tables**, the same
+cards as in [Visual Schema](/visual-schema/), and each line runs from the column
+that feeds to the column it feeds. Files, pages and other assets without columns
+stay round, and their lines still run table to table.
 
-Each row shows:
+<ExploreDemo
+  scene="columns"
+  height={460}
+  caption="Click a column: everything it is computed from and everything computed from it lights up, across as many tables as the canvas holds. Path only hides the rest."
+/>
 
-| Part | What it tells you |
+### The Columns switch
+
+**Columns**, in the top bar, says how much of this to draw. It counts the column
+links on the canvas.
+
+| Choice | Draws |
 |---|---|
-| **Table** | Where the upstream columns live. Indented rows are further upstream. |
-| **Chain** | The source columns, the functions in the order the value meets them, and the column they produce |
-| **Type** | **Identity** (copied as-is), **Transformed** (an expression changed it), **Aggregated** (`SUM`, `COUNT` and the like over many rows) or **Mapped** (the platform says this column feeds that one, but not how) |
-| **Source and confidence** | How the mapping was learned, for example *SQL parsed · 80%* |
-| **SQL** | Opens the exact expression, and the full view definition it was read from |
+| **On** (the default) | Tables as cards, lineage column to column, and everything else as usual |
+| **Only** | Only the tables column lineage connects, column to column. Nothing else |
+| **Off** | Every asset as a bubble, lineage table to table, as before |
+
+The switch is greyed out when nothing on the canvas has column lineage. Your
+choice is kept in the address, so a link you share opens the same way.
+
+### What a table shows
+
+A table shows its **lineage columns** (the ones a line starts or ends on) and its
+keys. The rest are folded away; **+N more columns** at the bottom unfolds them
+all, and **Show lineage columns only** folds them back. The ring, the
+↑/↓ steps, **CASE** and **WATCH** marks are the same as on a bubble, in the
+table's header.
+
+A column whose lineage goes on to a table that is **not on the canvas** is marked
+with ↤. Double-click the table to dive in and follow it.
+
+### The lines
+
+| Line | Means |
+|---|---|
+| **Solid** | The value is copied as-is, or transformed by an expression |
+| **Long dashes** | Aggregated: `SUM`, `COUNT` and the like over many rows |
+| **Short dashes** | Mapped: the platform says this column feeds that one, but not how |
+
+Point at a line to read it: the functions in the order the value meets them
+(*CASE → SUM*), how it was learned and how sure that is (*SQL parsed · 80%*).
+
+### Following a column
+
+**Click a column.** Its whole path lights up, both ways and every step on the
+canvas: the columns it is **computed from**, and the columns **computed from
+it**, and theirs. Everything else steps back. Click it again, or **Clear**, to
+see everything.
+
+**Details** then traces the column, read in the direction the data moves:
+
+> **Computed from** · `customer_income.income → ROUND → income`
+> ↳ `orders.amount → CASE → SUM → income`
+>
+> **Feeds** · `top_customers.income`
+
+Each step shows the table, the chain of functions, how it was learned, and
+**SQL**, which opens the exact expression and the view definition it was read
+from. Click any column in it to follow that one instead.
+
+- **Highlight path** keeps the rest of the canvas, faded.
+- **Show path only** hides every table that is not on the path, so a long chain
+  through a busy canvas reads on its own.
+
+Where the path leaves the canvas, Details says so and offers to **follow it**.
+
+### In Visual Schema
+
+On a [Visual Schema](/visual-schema/) canvas, the **Column lineage** button in the
+toolbar draws the same lines between the tables you placed, counted on the
+button. They are read-only: a lineage line is never a join, and never ends up in
+the diagram's SQL. Click a column with lineage to light its path and read its
+trace; **Open in Explore** takes the tables on the path there.
 
 ### What counts as a step
 
@@ -86,14 +152,15 @@ Some things are deliberately left out of the chain:
 
 A column can matter without feeding any output value: a date in a `WHERE`, a
 join key, a `GROUP BY`, a sort. These shape **which rows** come out, not what is
-in them. They are listed separately, under **Columns that shaped which rows came
-out**, each against its own table.
+in them. They are not drawn as lines. When you follow a column, Details lists them
+separately, under **Columns that shaped which rows came out**, each against its
+own table.
 
 ### Columns with no source
 
 A column such as `'web' AS channel` or `CURRENT_TIMESTAMP AS loaded_at` is not
-fed by any table. It is still listed, as a *constant*, so you can see the view
-sets it itself.
+fed by any table, so no line reaches it. When you follow it, Details marks it as
+a *constant*, so you can see the view sets it itself.
 
 ---
 
@@ -108,8 +175,8 @@ follows each output column back to the base tables:
 - **Through `UNION`s.** Each branch is followed separately, so
   `SELECT amount FROM orders UNION ALL SELECT -amount FROM refunds` shows
   `orders.amount` copied as-is and `refunds.amount` negated.
-- **Across views of views.** Each view's mapping is stored once, and the panel
-  chains them together, so a stack of views reads as one trace.
+- **Across views of views.** Each view's mapping is stored once, and the canvas
+  chains them together, so a stack of views reads as one path.
 - **Per table.** In a view that joins `orders` and `customers`, each column is
   tied to the table it actually comes from, never to both.
 
@@ -132,7 +199,8 @@ this column?* Writing `o.amount` instead of `amount` in the view fixes it.
 
 ## How much to trust a mapping
 
-Every mapping records how it was learned, and the panel shows it on each row:
+Every mapping records how it was learned. Point at a line, or follow a column in
+Details, to see it:
 
 | Shown as | Meaning | Confidence |
 |---|---|---|
@@ -157,11 +225,11 @@ follow data out of the evidence:
   far to look.
 - **Show connections** with *Upstream* and *Lineage* walks back to where a
   value came from, as many hops as you ask for.
-- Open any table on the board and its **Connections** tab has the same column
-  panel, to see which column carried the data.
+- Open any table on the board: its **Connections** tab draws the same columns,
+  so you can click the one that carried the data.
 
 A typical trace: a finding flags names in the `customer` column of a report
-view. The column panel shows it is `LOWER(customers.name)`. The **Connections** tab
+view. Clicking that column on the canvas shows it is `LOWER(customers.name)`. The **Connections** tab
 of `customers` then shows every other view that reads that table, which tells
 you where else the same names have gone.
 
@@ -192,7 +260,7 @@ Most often it selects `*`, or its columns have no table prefix in a join. Both
 are left at table level on purpose, as explained above.
 
 **Why are some columns upper-case and others lower-case?**
-The panel shows names as each database stores them. Snowflake and Oracle store
+The canvas shows names as each database stores them. Snowflake and Oracle store
 unquoted names in upper case, PostgreSQL in lower case. Matching ignores case,
 so a column is followed back either way.
 
@@ -201,6 +269,16 @@ Yes, wherever the table-level link crosses systems and carries column detail: a
 Databricks table built through a foreign catalog from a PostgreSQL table, or a
 view reading a table in a schema you scan later. See
 [Lineage across systems](/sources/lineage/#lineage-across-systems).
+
+**Why are some tables still drawn as bubbles?**
+Only tables with column lineage, or columns the scan read, become cards, and
+only while **Columns** is on. A file, a page or a report keeps its bubble, and
+its lines run table to table.
+
+**How much does the canvas draw at once?**
+Columns are read for up to 80 tables on the canvas, the starting points first,
+then the nearest. Further out, lineage is drawn table to table; dive into a
+table to read its columns.
 
 **Does it read stored procedures or ETL jobs?**
 Not yet. Column lineage comes from view definitions and platform catalogs.

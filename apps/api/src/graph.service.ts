@@ -124,7 +124,7 @@ function normalizeMethod(method: string | null | undefined): string {
  * for; the platform says which system it lives in. The middle of a fully
  * qualified name is the least useful part on a crowded canvas.
  */
-function externalLabel(urn: string): string {
+export function externalLabel(urn: string): string {
   const [platform, rest] = urn.split('://');
   if (!rest) return urn;
   const segments = rest.split('/').filter(Boolean);

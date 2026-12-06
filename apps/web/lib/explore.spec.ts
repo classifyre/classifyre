@@ -1,6 +1,14 @@
-import type { ExploreEdgeDto, ExploreNeighbourhoodResponseDto } from "@workspace/api-client";
+import type { ExploreColumnsResponseDto, ExploreEdgeDto, ExploreNeighbourhoodResponseDto } from "@workspace/api-client";
+import { cardColumns, columnPath, linkedColumns } from "@workspace/case-board/explore/column-paths";
 import { layoutExplore, visibleGraph } from "@workspace/case-board/explore/layout";
+import type { ExploreGraph } from "@workspace/case-board/explore/model";
 import {
+  columnAssetIds,
+  constantOf,
+  EMPTY_VIEW,
+  indirectOf,
+  toColumnLinks,
+  withColumns,
   exploreViewQuery,
   kindsOf,
   linkReason,
@@ -68,6 +76,7 @@ describe("explore view in the address bar", () => {
       scope: "external",
       q: " water ",
       saved: null,
+      columns: "auto",
     });
     expect(query).toBe("seeds=a%2Cb&view=lineage&depth=6&direction=up&scope=external&q=water");
     expect(readExploreView(new URLSearchParams(query))).toMatchObject({
@@ -315,5 +324,187 @@ describe("how many neighbours a view has", () => {
   it("still counts only the far end for a single starting point", () => {
     const res = response([node("s", "seed", [], 0), node("b", "side", ["links"])], [edge({ id: "e1", fromId: "s", toId: "b" })]);
     expect(viewCount("connected", res)).toBe(1);
+  });
+});
+
+describe("column lineage", () => {
+  // orders(id, total, customer_id) + customers(id, name) → large_orders(id, name, total) → vip(name, spend)
+  const res: ExploreColumnsResponseDto = {
+    assets: [
+      {
+        assetId: "orders",
+        columns: [
+          { name: "id", type: "integer", isPrimaryKey: true },
+          { name: "total", type: "numeric" },
+          { name: "customer_id", type: "integer" },
+          { name: "placed_on", type: "date" },
+        ],
+      },
+      { assetId: "large", columns: [{ name: "ID" }, { name: "name" }, { name: "total" }] },
+      { assetId: "vip", columns: [{ name: "name" }, { name: "spend" }] },
+    ],
+    edges: [
+      {
+        id: "e1",
+        fromId: "orders",
+        fromType: "asset",
+        fromLabel: "sales.orders",
+        toId: "large",
+        toLabel: "sales.large_orders",
+        method: "SQL_PARSED",
+        confidence: 0.8,
+        sql: "SELECT …",
+        mappings: [
+          { downstream: "id", upstreams: ["id"], steps: [], type: "IDENTITY" },
+          { downstream: "total", upstreams: ["total"], steps: [], type: "IDENTITY" },
+          { downstream: null, upstreams: ["total", "customer_id"], steps: [], type: "INDIRECT" },
+        ],
+      },
+      {
+        id: "e2",
+        fromId: "customers",
+        fromType: "asset",
+        fromLabel: "sales.customers",
+        toId: "large",
+        toLabel: "sales.large_orders",
+        method: "SQL_PARSED",
+        confidence: 0.8,
+        mappings: [
+          { downstream: "name", upstreams: ["name"], steps: [], type: "IDENTITY" },
+          // 'gold' AS tier: set by the view itself.
+          { downstream: "tier", upstreams: [], steps: ["UPPER"], type: "TRANSFORMED" },
+          // COUNT(*) AS orders
+          { downstream: "orders", upstreams: [], steps: [], type: "AGGREGATED" },
+        ],
+      },
+      {
+        id: "e3",
+        fromId: "large",
+        fromType: "asset",
+        fromLabel: "sales.large_orders",
+        toId: "vip",
+        toLabel: "sales.vip",
+        method: "SQL_PARSED",
+        confidence: 0.8,
+        mappings: [
+          { downstream: "name", upstreams: ["name"], steps: [], type: "IDENTITY" },
+          { downstream: "spend", upstreams: ["total"], steps: ["SUM"], type: "AGGREGATED" },
+        ],
+      },
+    ],
+    truncated: false,
+  };
+  const links = toColumnLinks(res);
+
+  it("draws one line per upstream column, leaving indirect dependencies out", () => {
+    expect(links.map((l) => `${l.source}.${l.sourceColumn}>${l.target}.${l.targetColumn}:${l.type}`)).toEqual([
+      "orders.id>large.id:IDENTITY",
+      "orders.total>large.total:IDENTITY",
+      "customers.name>large.name:IDENTITY",
+      "large.name>vip.name:IDENTITY",
+      "large.total>vip.spend:AGGREGATED",
+    ]);
+    expect(indirectOf(res, "large")).toEqual([{ from: "sales.orders", columns: ["total", "customer_id"] }]);
+  });
+
+  it("says when the view sets a column itself", () => {
+    expect(constantOf(res, "large", "TIER")).toEqual({ steps: ["UPPER"], aggregated: false });
+    expect(constantOf(res, "large", "orders")).toEqual({ steps: [], aggregated: true });
+    expect(constantOf(res, "large", "name")).toBeNull();
+    expect(constantOf(res, "vip", "tier")).toBeNull();
+  });
+
+  it("walks a column's path both ways, case-folded, and stops at what is not on it", () => {
+    const path = columnPath(links, "large", "TOTAL");
+    expect(path.upstream.map((s) => [s.link.id, s.depth])).toEqual([["e1|total|total", 1]]);
+    expect(path.downstream.map((s) => [s.link.id, s.depth])).toEqual([["e3|total|spend", 1]]);
+    expect([...path.assets].sort()).toEqual(["large", "orders", "vip"]);
+    // An upstream's other outputs are not on the path.
+    expect(path.columns.has("large::name")).toBe(false);
+
+    const far = columnPath(links, "vip", "spend");
+    expect(far.upstream.map((s) => [s.link.id, s.depth])).toEqual([
+      ["e3|total|spend", 1],
+      ["e1|total|total", 2],
+    ]);
+  });
+
+  it("survives a cycle", () => {
+    const cyclic = [
+      ...links,
+      { ...links[0]!, id: "back", source: "large", sourceColumn: "id", target: "orders", targetColumn: "id" },
+    ];
+    const path = columnPath(cyclic, "orders", "id");
+    expect(path.upstream.length + path.downstream.length).toBeGreaterThan(0);
+    expect(path.links.size).toBe(2);
+  });
+
+  it("shows a card's lineage columns and keys, folding the rest until asked", () => {
+    const graph = withColumns(
+      { assets: [{ id: "orders", label: "sales.orders", side: "up", depth: 1, kinds: ["lineage"] }], terms: [], links: [] },
+      res,
+    );
+    const orders = graph.assets[0]!;
+    const linked = linkedColumns(links).get("orders");
+    expect(cardColumns(orders, linked, false)).toMatchObject({
+      shown: [{ name: "id" }, { name: "total" }],
+      folded: 2,
+    });
+    expect(cardColumns(orders, linked, true).shown.map((c) => c.name)).toEqual(["id", "total", "customer_id", "placed_on"]);
+    // A column a line names that the scan did not record still gets a row.
+    expect(cardColumns({ columns: [] }, new Set(["x"]), false, ["X"]).shown.map((c) => c.name)).toEqual(["X"]);
+  });
+
+  it("asks for the lineage band's tables, the starting points first", () => {
+    const graph: ExploreGraph = {
+      assets: [
+        { id: "far", label: "far", side: "up", depth: 2, kinds: ["lineage"] },
+        { id: "near", label: "near", side: "down", depth: 1, kinds: ["lineage"] },
+        { id: "dup", label: "dup", side: "side", depth: 1, kinds: ["duplicates"] },
+        { id: "urn:x", label: "x", side: "up", depth: 1, kinds: ["lineage"], external: true },
+        { id: "seed", label: "seed", side: "seed", depth: 0, kinds: [] },
+      ],
+      terms: [],
+      links: [],
+    };
+    expect(columnAssetIds(graph)).toEqual(["seed", "near", "far"]);
+  });
+
+  it("keeps the columns mode in the address only when it is not the default", () => {
+    expect(exploreViewQuery({ ...EMPTY_VIEW, columns: "auto" })).toBe("");
+    expect(exploreViewQuery({ ...EMPTY_VIEW, columns: "only" })).toBe("cols=only");
+    expect(readExploreView(new URLSearchParams("cols=off")).columns).toBe("off");
+    expect(readExploreView(new URLSearchParams("cols=nonsense")).columns).toBe("auto");
+  });
+
+  it("stacks table cards by their heights and widens the lineage columns to fit them", () => {
+    const graph: ExploreGraph = {
+      assets: [
+        { id: "large", label: "large", side: "seed", depth: 0, kinds: [] },
+        { id: "orders", label: "orders", side: "up", depth: 1, kinds: ["lineage"] },
+        { id: "customers", label: "customers", side: "up", depth: 1, kinds: ["lineage"] },
+        { id: "vip", label: "vip", side: "down", depth: 1, kinds: ["lineage"] },
+      ],
+      terms: [],
+      links: [
+        { id: "a", source: "orders", target: "large", kind: "lineage", label: "", directed: true },
+        { id: "b", source: "customers", target: "large", kind: "lineage", label: "", directed: true },
+        { id: "c", source: "large", target: "vip", kind: "lineage", label: "", directed: true },
+      ],
+    };
+    const heights: Record<string, number> = { large: 124, orders: 150, customers: 100, vip: 100 };
+    const layout = layoutExplore(graph, new Set(["lineage"]), (id) => ({ width: 268, height: heights[id]! }));
+    const at = (id: string) => layout.positions.get(id)!;
+    // Upstream left, downstream right, far enough apart for two cards and the lines between.
+    expect(at("orders").x + 268).toBeLessThan(at("large").x);
+    expect(at("vip").x).toBeGreaterThan(at("large").x + 268);
+    // Stacked without overlapping: one ends before the next starts.
+    const [first, second] = [at("orders"), at("customers")].sort((p, q) => p.y - q.y);
+    const firstHeight = first === at("orders") ? 150 : 100;
+    expect(first!.y + firstHeight).toBeLessThan(second!.y);
+    // Without sizes the bubbles' picture is unchanged.
+    expect([...layoutExplore(graph, new Set(["lineage"])).positions]).toEqual([
+      ...layoutExplore(graph, new Set(["lineage"]), () => null).positions,
+    ]);
   });
 });

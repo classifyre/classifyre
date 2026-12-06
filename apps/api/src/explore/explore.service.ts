@@ -6,12 +6,25 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
-import { GraphService, type GraphTraceResult } from '../graph.service';
+import {
+  externalLabel,
+  GraphService,
+  type GraphTraceResult,
+} from '../graph.service';
+import {
+  EXPLORE_COLUMN_EDGE_LIMIT,
+  EXPLORE_COLUMNS_MAX_ASSETS,
+  exploreColumnsOf,
+  toColumnEdge,
+  type FieldEdgeRow,
+} from './explore-columns';
 import { EmbeddingService } from '../embedding/embedding.service';
 import { QueryEmbeddingService } from '../embedding/query-embedding.service';
 import { SemanticBoardLayerService } from '../semantic/board/semantic-board-layer.service';
 import { InquiryMatchingService } from '../matching/inquiry-matching.service';
 import type {
+  ExploreColumnsRequestDto,
+  ExploreColumnsResponseDto,
   ExploreFindRequestDto,
   ExploreFindResponseDto,
   ExploreAssetRefDto,
@@ -88,6 +101,66 @@ export class ExploreService {
     @Optional() private readonly matching?: InquiryMatchingService,
     @Optional() private readonly queries?: QueryEmbeddingService,
   ) {}
+
+  /**
+   * The columns of the assets on a canvas and the column-level lineage into
+   * and out of them: one read of their metadata and one of the field-level
+   * data-flow edges touching them, both directions. The canvas draws column
+   * to column from this and walks a column's whole path without asking again.
+   */
+  async columns(
+    input: ExploreColumnsRequestDto,
+  ): Promise<ExploreColumnsResponseDto> {
+    const ids = [...new Set(input.assetIds.filter(Boolean))].slice(
+      0,
+      EXPLORE_COLUMNS_MAX_ASSETS,
+    );
+    if (!ids.length) return { assets: [], edges: [], truncated: false };
+    const [assets, rows] = await Promise.all([
+      this.prisma.asset.findMany({
+        where: { id: { in: ids }, status: { not: 'DELETED' } },
+        select: { id: true, metadata: true },
+      }),
+      this.prisma.$queryRaw<FieldEdgeRow[]>(Prisma.sql`
+        SELECT id::text AS id, from_type, from_id, to_id, field_mappings,
+               method::text AS method, confidence, evidence
+        FROM "edges"
+        WHERE relation_class = 'FLOW'::"EdgeClass"
+          AND granularity = 'FIELD'::"EdgeGranularity"
+          AND to_type = 'asset'
+          AND (to_id IN (${Prisma.join(ids)})
+               OR (from_type = 'asset' AND from_id IN (${Prisma.join(ids)})))
+        ORDER BY confidence DESC, id
+        LIMIT ${EXPLORE_COLUMN_EDGE_LIMIT + 1}
+      `),
+    ]);
+    const truncated = rows.length > EXPLORE_COLUMN_EDGE_LIMIT;
+    const read = rows.slice(0, EXPLORE_COLUMN_EDGE_LIMIT);
+    // Both ends are named, so a line leaving the canvas says where it goes.
+    const endpointIds = [
+      ...new Set(
+        read.flatMap((r) =>
+          r.from_type === 'asset' ? [r.from_id, r.to_id] : [r.to_id],
+        ),
+      ),
+    ];
+    const named = endpointIds.length
+      ? await this.prisma.asset.findMany({
+          where: { id: { in: endpointIds } },
+          select: { id: true, name: true },
+        })
+      : [];
+    const labels = new Map(named.map((a) => [a.id, a.name]));
+    return {
+      assets: assets
+        .map((a) => ({ assetId: a.id, columns: exploreColumnsOf(a.metadata) }))
+        .filter((a) => a.columns.length > 0),
+      edges: read
+        .map((row) => toColumnEdge(row, externalLabel, (id) => labels.get(id)))
+        .filter((edge): edge is NonNullable<typeof edge> => edge !== null),
+      truncated,
+    };
+  }
 
   /**
    * Which of the assets on a canvas answer a question: by name, by the words

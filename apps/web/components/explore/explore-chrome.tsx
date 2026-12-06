@@ -113,7 +113,10 @@ export function ExploreTopBar({
   trail,
   scope,
   onScope,
+  columns,
 }: {
+  /** The Columns switch: right after the ledger, as part of what the canvas draws. */
+  columns?: React.ReactNode;
   /** Left out where the page already names what this is (an asset's page). */
   title?: string;
   /** Where a dive has led: top right, next to the actions. */
@@ -187,6 +190,8 @@ export function ExploreTopBar({
             )}
           </div>
         )}
+
+        {columns}
 
         <div className="ml-auto flex min-w-0 items-center gap-2">
           {scope && onScope && <ScopeSelect scope={scope} onScope={onScope} />}

@@ -295,6 +295,7 @@ All URIs are relative to *http://localhost*
 *EntitiesApi* | [**entitiesControllerSaveConfig**](docs/EntitiesApi.md#entitiescontrollersaveconfig) | **PUT** /entities/config | Declare custom labels as names or identifiers; alias values are regenerated
 *EntitiesApi* | [**entitiesControllerSearch**](docs/EntitiesApi.md#entitiescontrollersearch) | **GET** /entities | Search entities by name, alias or identifier value, with mention counters
 *EntitiesApi* | [**entitiesControllerUpdate**](docs/EntitiesApi.md#entitiescontrollerupdate) | **PATCH** /entities/{idOrKey} | Set an entity\&#39;s anchor URN or attributes
+*ExploreApi* | [**exploreControllerColumns**](docs/ExploreApi.md#explorecontrollercolumns) | **POST** /explore/columns | Columns and column lineage of the assets on a canvas
 *ExploreApi* | [**exploreControllerCreateView**](docs/ExploreApi.md#explorecontrollercreateview) | **POST** /explore/views | Save an Explore view
 *ExploreApi* | [**exploreControllerDeleteView**](docs/ExploreApi.md#explorecontrollerdeleteview) | **DELETE** /explore/views/{id} | Delete a saved Explore view
 *ExploreApi* | [**exploreControllerFind**](docs/ExploreApi.md#explorecontrollerfind) | **POST** /explore/find | Which of the assets on a canvas answer a question
@@ -872,9 +873,15 @@ All URIs are relative to *http://localhost*
 - [EvidenceStance](docs/EvidenceStance.md)
 - [ExclusionRuleDto](docs/ExclusionRuleDto.md)
 - [ExpandGraphDto](docs/ExpandGraphDto.md)
+- [ExploreAssetColumnsDto](docs/ExploreAssetColumnsDto.md)
 - [ExploreAssetRefDto](docs/ExploreAssetRefDto.md)
+- [ExploreColumnDto](docs/ExploreColumnDto.md)
+- [ExploreColumnEdgeDto](docs/ExploreColumnEdgeDto.md)
+- [ExploreColumnsRequestDto](docs/ExploreColumnsRequestDto.md)
+- [ExploreColumnsResponseDto](docs/ExploreColumnsResponseDto.md)
 - [ExploreDuplicatesFilterDto](docs/ExploreDuplicatesFilterDto.md)
 - [ExploreEdgeDto](docs/ExploreEdgeDto.md)
+- [ExploreFieldMappingDto](docs/ExploreFieldMappingDto.md)
 - [ExploreFindHitDto](docs/ExploreFindHitDto.md)
 - [ExploreFindRequestDto](docs/ExploreFindRequestDto.md)
 - [ExploreFindResponseDto](docs/ExploreFindResponseDto.md)

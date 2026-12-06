@@ -4,6 +4,7 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
+| [**exploreControllerColumns**](ExploreApi.md#explorecontrollercolumns) | **POST** /explore/columns | Columns and column lineage of the assets on a canvas |
 | [**exploreControllerCreateView**](ExploreApi.md#explorecontrollercreateview) | **POST** /explore/views | Save an Explore view |
 | [**exploreControllerDeleteView**](ExploreApi.md#explorecontrollerdeleteview) | **DELETE** /explore/views/{id} | Delete a saved Explore view |
 | [**exploreControllerFind**](ExploreApi.md#explorecontrollerfind) | **POST** /explore/find | Which of the assets on a canvas answer a question |
@@ -13,6 +14,73 @@ All URIs are relative to *http://localhost*
 | [**exploreControllerStarters**](ExploreApi.md#explorecontrollerstarters) | **GET** /explore/starters | Where to start exploring |
 | [**exploreControllerUpdateView**](ExploreApi.md#explorecontrollerupdateview) | **PATCH** /explore/views/{id} | Change a saved Explore view; what is left out stays |
 
+
+
+## exploreControllerColumns
+
+> ExploreColumnsResponseDto exploreControllerColumns(exploreColumnsRequestDto)
+
+Columns and column lineage of the assets on a canvas
+
+For up to 80 assets: the columns each table has (with keys and types), and every field-level data-flow edge into or out of them, both directions, with which column feeds which, the transformation on the way, how the edge was learned and the SQL it was read from. Explore and Visual Schema draw column lineage from this.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  ExploreApi,
+} from '@workspace/api-client';
+import type { ExploreControllerColumnsRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new ExploreApi();
+
+  const body = {
+    // ExploreColumnsRequestDto
+    exploreColumnsRequestDto: ...,
+  } satisfies ExploreControllerColumnsRequest;
+
+  try {
+    const data = await api.exploreControllerColumns(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **exploreColumnsRequestDto** | [ExploreColumnsRequestDto](ExploreColumnsRequestDto.md) |  | |
+
+### Return type
+
+[**ExploreColumnsResponseDto**](ExploreColumnsResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
 ## exploreControllerCreateView

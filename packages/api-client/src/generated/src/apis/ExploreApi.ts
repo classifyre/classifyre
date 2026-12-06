@@ -15,6 +15,8 @@
 
 import * as runtime from '../runtime';
 import type {
+  ExploreColumnsRequestDto,
+  ExploreColumnsResponseDto,
   ExploreFindRequestDto,
   ExploreFindResponseDto,
   ExploreNeighbourhoodRequestDto,
@@ -24,6 +26,10 @@ import type {
   SaveExploreViewDto,
 } from '../models/index';
 import {
+    ExploreColumnsRequestDtoFromJSON,
+    ExploreColumnsRequestDtoToJSON,
+    ExploreColumnsResponseDtoFromJSON,
+    ExploreColumnsResponseDtoToJSON,
     ExploreFindRequestDtoFromJSON,
     ExploreFindRequestDtoToJSON,
     ExploreFindResponseDtoFromJSON,
@@ -39,6 +45,10 @@ import {
     SaveExploreViewDtoFromJSON,
     SaveExploreViewDtoToJSON,
 } from '../models/index';
+
+export interface ExploreControllerColumnsRequest {
+    exploreColumnsRequestDto: ExploreColumnsRequestDto;
+}
 
 export interface ExploreControllerCreateViewRequest {
     saveExploreViewDto: SaveExploreViewDto;
@@ -69,6 +79,47 @@ export interface ExploreControllerUpdateViewRequest {
  * 
  */
 export class ExploreApi extends runtime.BaseAPI {
+
+    /**
+     * For up to 80 assets: the columns each table has (with keys and types), and every field-level data-flow edge into or out of them, both directions, with which column feeds which, the transformation on the way, how the edge was learned and the SQL it was read from. Explore and Visual Schema draw column lineage from this.
+     * Columns and column lineage of the assets on a canvas
+     */
+    async exploreControllerColumnsRaw(requestParameters: ExploreControllerColumnsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ExploreColumnsResponseDto>> {
+        if (requestParameters['exploreColumnsRequestDto'] == null) {
+            throw new runtime.RequiredError(
+                'exploreColumnsRequestDto',
+                'Required parameter "exploreColumnsRequestDto" was null or undefined when calling exploreControllerColumns().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/explore/columns`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ExploreColumnsRequestDtoToJSON(requestParameters['exploreColumnsRequestDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ExploreColumnsResponseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * For up to 80 assets: the columns each table has (with keys and types), and every field-level data-flow edge into or out of them, both directions, with which column feeds which, the transformation on the way, how the edge was learned and the SQL it was read from. Explore and Visual Schema draw column lineage from this.
+     * Columns and column lineage of the assets on a canvas
+     */
+    async exploreControllerColumns(requestParameters: ExploreControllerColumnsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ExploreColumnsResponseDto> {
+        const response = await this.exploreControllerColumnsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * A name, the assets it starts from, how it is traced, and where people put things.
