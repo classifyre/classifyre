@@ -33,7 +33,7 @@ jobs:
           HAS_SKIP_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}
         run: |
           set -euo pipefail
-          git fetch origin "${BASE_REF}" --depth=1 >/dev/null 2>&1 || true
+          git fetch origin "${BASE_REF}" >/dev/null 2>&1 || true
           base="$(git merge-base "origin/${BASE_REF}" "${HEAD_SHA}")"
           changed="$(git diff --name-only --diff-filter=ACMRT "${base}" "${HEAD_SHA}" -- 'changelog.d/*.md' || true)"
           fragments="$(grep -v '^changelog.d/README\.md$' <<< "${changed}" || true)"
