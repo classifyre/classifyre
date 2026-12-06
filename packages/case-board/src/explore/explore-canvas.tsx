@@ -711,6 +711,9 @@ function ZoomControls({ words, minimap, onMinimap }: { words: ExploreWords; mini
  * its node id, so for a frame its column handles are not measured yet and
  * the column lines wait (code 008). They are drawn the next frame.
  */
+// The bundler inlines process.env.NODE_ENV; this package carries no node types.
+declare const process: { env?: { NODE_ENV?: string } } | undefined;
+
 function quietColumnHandles(code: string, message: string) {
   if (code === "008" && message.includes('handle id: "col:')) return;
   if (typeof process !== "undefined" && process.env?.NODE_ENV === "production") return;
