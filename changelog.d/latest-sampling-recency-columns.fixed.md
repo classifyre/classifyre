@@ -1,1 +1,0 @@
-Latest sampling on database tables now finds the table's own recency column, such as `opened_at`, `event_time` or Salesforce-style `LastModifiedDate`, instead of quietly reading random rows when the column was not called `updated_at` or `created_at`. Newly added rows, and anything sensitive in them, are scanned first again.

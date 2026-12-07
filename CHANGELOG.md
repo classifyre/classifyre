@@ -5,6 +5,14 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.21] - 2026-12-07
+
+### Fixed
+
+- Queries over a Delta table in an S3-compatible bucket no longer fail with "Cannot read a CA certificate bundle": the query's locked-down engine may now read the system's public CA certificates, so it can verify the bucket's HTTPS certificate.
+- Latest sampling on database tables now finds the table's own recency column, such as `opened_at`, `event_time` or Salesforce-style `LastModifiedDate`, instead of quietly reading random rows when the column was not called `updated_at` or `created_at`. Newly added rows, and anything sensitive in them, are scanned first again.
+- A Salesforce report that Salesforce itself refuses to run, such as one saved without any columns, no longer fails the scan with a warning: it is read as an empty report and the reason is logged.
+
 ## [0.9.20] - 2026-12-06
 
 ### Changed
