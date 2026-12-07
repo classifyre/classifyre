@@ -17,6 +17,7 @@ import * as runtime from '../runtime';
 import type {
   AssetListItemDto,
   AssetListResponseDto,
+  AssetSchemaOptionDto,
   AssetsOverviewDto,
   BulkIngestAssetsDto,
   FinalizeIngestRunDto,
@@ -39,6 +40,8 @@ import {
     AssetListItemDtoToJSON,
     AssetListResponseDtoFromJSON,
     AssetListResponseDtoToJSON,
+    AssetSchemaOptionDtoFromJSON,
+    AssetSchemaOptionDtoToJSON,
     AssetsOverviewDtoFromJSON,
     AssetsOverviewDtoToJSON,
     BulkIngestAssetsDtoFromJSON,
@@ -109,6 +112,10 @@ export interface SearchAssetsControllerExportFindingsRequest {
 
 export interface SearchAssetsControllerQuickSearchRequest {
     quickSearchRequestDto: QuickSearchRequestDto;
+}
+
+export interface SearchAssetsControllerSchemasRequest {
+    sourceId?: string;
 }
 
 export interface SearchAssetsControllerSearchAssetsRequest {
@@ -445,6 +452,41 @@ export class AssetsApi extends runtime.BaseAPI {
      */
     async searchAssetsControllerQuickSearch(requestParameters: SearchAssetsControllerQuickSearchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<QuickSearchResponseDto> {
         const response = await this.searchAssetsControllerQuickSearchRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Each source\'s schemas and how many scanned assets each holds (null: assets with no schema), for the asset list\'s schema filter. Read from an index.
+     * The schemas assets live in
+     */
+    async searchAssetsControllerSchemasRaw(requestParameters: SearchAssetsControllerSchemasRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AssetSchemaOptionDto>>> {
+        const queryParameters: any = {};
+
+        if (requestParameters['sourceId'] != null) {
+            queryParameters['sourceId'] = requestParameters['sourceId'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/search/assets/schemas`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(AssetSchemaOptionDtoFromJSON));
+    }
+
+    /**
+     * Each source\'s schemas and how many scanned assets each holds (null: assets with no schema), for the asset list\'s schema filter. Read from an index.
+     * The schemas assets live in
+     */
+    async searchAssetsControllerSchemas(requestParameters: SearchAssetsControllerSchemasRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<AssetSchemaOptionDto>> {
+        const response = await this.searchAssetsControllerSchemasRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

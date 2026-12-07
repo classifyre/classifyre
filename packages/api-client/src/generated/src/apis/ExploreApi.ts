@@ -21,6 +21,8 @@ import type {
   ExploreFindResponseDto,
   ExploreNeighbourhoodRequestDto,
   ExploreNeighbourhoodResponseDto,
+  ExploreOverviewRequestDto,
+  ExploreOverviewResponseDto,
   ExploreStartersResponseDto,
   ExploreViewDto,
   SaveExploreViewDto,
@@ -38,6 +40,10 @@ import {
     ExploreNeighbourhoodRequestDtoToJSON,
     ExploreNeighbourhoodResponseDtoFromJSON,
     ExploreNeighbourhoodResponseDtoToJSON,
+    ExploreOverviewRequestDtoFromJSON,
+    ExploreOverviewRequestDtoToJSON,
+    ExploreOverviewResponseDtoFromJSON,
+    ExploreOverviewResponseDtoToJSON,
     ExploreStartersResponseDtoFromJSON,
     ExploreStartersResponseDtoToJSON,
     ExploreViewDtoFromJSON,
@@ -68,6 +74,10 @@ export interface ExploreControllerGetViewRequest {
 
 export interface ExploreControllerNeighbourhoodRequest {
     exploreNeighbourhoodRequestDto: ExploreNeighbourhoodRequestDto;
+}
+
+export interface ExploreControllerOverviewRequest {
+    exploreOverviewRequestDto: ExploreOverviewRequestDto;
 }
 
 export interface ExploreControllerUpdateViewRequest {
@@ -345,6 +355,47 @@ export class ExploreApi extends runtime.BaseAPI {
      */
     async exploreControllerNeighbourhood(requestParameters: ExploreControllerNeighbourhoodRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ExploreNeighbourhoodResponseDto> {
         const response = await this.exploreControllerNeighbourhoodRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * The asset list\'s filter (the sections of POST /search/assets, without paging) as a map of nodes that open in place: sources, their schemas, name buckets of a large schema, and assets. Every match is inside exactly one node, with how many have lineage and open findings; lineage is summed between the nodes shown. Nothing is capped. Send `expand` with the nodes opened, or leave it out and the answer opens what fits and names it in `expanded`.
+     * Every asset a filter matches, as a map
+     */
+    async exploreControllerOverviewRaw(requestParameters: ExploreControllerOverviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ExploreOverviewResponseDto>> {
+        if (requestParameters['exploreOverviewRequestDto'] == null) {
+            throw new runtime.RequiredError(
+                'exploreOverviewRequestDto',
+                'Required parameter "exploreOverviewRequestDto" was null or undefined when calling exploreControllerOverview().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/explore/overview`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ExploreOverviewRequestDtoToJSON(requestParameters['exploreOverviewRequestDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ExploreOverviewResponseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * The asset list\'s filter (the sections of POST /search/assets, without paging) as a map of nodes that open in place: sources, their schemas, name buckets of a large schema, and assets. Every match is inside exactly one node, with how many have lineage and open findings; lineage is summed between the nodes shown. Nothing is capped. Send `expand` with the nodes opened, or leave it out and the answer opens what fits and names it in `expanded`.
+     * Every asset a filter matches, as a map
+     */
+    async exploreControllerOverview(requestParameters: ExploreControllerOverviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ExploreOverviewResponseDto> {
+        const response = await this.exploreControllerOverviewRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

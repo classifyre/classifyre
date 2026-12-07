@@ -105,22 +105,17 @@ function useViewState(
   mode: ExploreMode,
   assetId?: string,
   rootKey?: string,
-  embedded?: { defaultSeeds: string[] | undefined },
+  isEmbedded = false,
 ) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const isEmbedded = !!embedded;
-  const defaultSeeds = embedded?.defaultSeeds;
   const fromUrl = React.useMemo(() => {
     const read = readExploreView(new URLSearchParams(searchParams.toString()));
     if (!isEmbedded) return read;
-    // Inside the assets page the search box is the asset list's (`q`), and
-    // with nothing asked for the map starts from the most connected assets.
-    return { ...read, q: "", seeds: read.seeds.length || read.saved ? read.seeds : (defaultSeeds ?? []) };
-  }, [searchParams, isEmbedded, defaultSeeds]);
-  // Embedded on the default seeds: they stay out of the address until a start is asked for.
-  const onDefaults = isEmbedded && !searchParams.get("seeds") && !searchParams.get("saved");
+    // Inside the assets page the search box is the asset list's (`q`).
+    return { ...read, q: "" };
+  }, [searchParams, isEmbedded]);
   const root = React.useCallback((): ExploreView => ({ ...EMPTY_VIEW, seeds: assetId ? [assetId] : [] }), [assetId]);
   const [local, setLocal] = React.useState<ExploreView>(root);
   const [trail, setTrail] = React.useState<Level[]>([]);
@@ -136,7 +131,7 @@ function useViewState(
         setLocal((current) => ({ ...current, ...next }));
         return;
       }
-      const query = exploreViewQuery({ ...fromUrl, ...(onDefaults ? { seeds: [] } : {}), ...next });
+      const query = exploreViewQuery({ ...fromUrl, ...next });
       // Embedded, the view shares the address with the page's own keys (the
       // tab, the asset list's filters): only its own keys change.
       const params = new URLSearchParams(isEmbedded ? searchParams.toString() : "");
@@ -149,7 +144,7 @@ function useViewState(
       if (how === "push") router.push(url, { scroll: false });
       else router.replace(url, { scroll: false });
     },
-    [fromUrl, isEmbedded, mode, onDefaults, pathname, router, searchParams],
+    [fromUrl, isEmbedded, mode, pathname, router, searchParams],
   );
   // Diving in keeps how far, which way and which connections; the view is picked again.
   const diveIn = React.useCallback(
@@ -213,7 +208,6 @@ export function ExploreWorkspace({
   duplicates,
   rootLabel,
   embedded = false,
-  defaultSeeds,
 }: {
   mode?: ExploreMode;
   assetId?: string;
@@ -232,8 +226,6 @@ export function ExploreWorkspace({
    * and no start page of its own — the asset list below is where to start.
    */
   embedded?: boolean;
-  /** Embedded: what the map shows when nothing is asked for; undefined while loading. */
-  defaultSeeds?: string[];
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -245,10 +237,7 @@ export function ExploreWorkspace({
   useFullBleedHeight(onPage && !embedded ? rootRef : noRef);
   const duplicatesKey = duplicates ? JSON.stringify(duplicates) : "";
   const rootKey = `${sourceId ?? ""}|${termId ?? ""}|${duplicatesKey}`;
-  const { view, go, trail, diveIn, diveOut } = useViewState(mode, assetId, rootKey, embedded ? { defaultSeeds } : undefined);
-  const searchParamsNow = useSearchParams();
-  // Embedded with nothing asked for, the map shows the most connected assets.
-  const startedFromDefault = embedded && !searchParamsNow.get("seeds") && !view.saved;
+  const { view, go, trail, diveIn, diveOut } = useViewState(mode, assetId, rootKey, embedded);
   // The level a source, a term or duplicate review is explored from: no assets asked for.
   const atRoot = !view.seeds.length && ((onSource && !!sourceId) || (mode === "term" && !!termId) || mode === "duplicates");
 
@@ -420,16 +409,16 @@ export function ExploreWorkspace({
   const anchor = atRoot && mode === "term" ? (termId ?? null) : null;
   const baseGraph = React.useMemo(() => (data ? { ...toExploreGraph(data, t), anchor } : null), [anchor, data, t]);
   // Column lineage: the tables' columns and which column feeds which, read
-  // for what the canvas shows. Tables are drawn as cards with their columns
-  // wherever there is some, unless turned off.
+  // for what the canvas shows. On the lineage band a table is a card with its
+  // columns and anything else a card with its name, unless turned off.
   const columnsData = useExploreColumns(baseGraph, !!baseGraph);
   const graph = React.useMemo(
     () => (baseGraph ? withColumns(baseGraph, columnsData) : null),
     [baseGraph, columnsData],
   );
   const columnLinkCount = graph?.columnLinks?.length ?? 0;
-  const columnsOn = view.columns !== "off" && columnLinkCount > 0;
-  const columnsOnly = columnsOn && view.columns === "only";
+  const columnsOn = view.columns !== "off";
+  const columnsOnly = columnsOn && view.columns === "only" && columnLinkCount > 0;
   const [isolate, setIsolate] = React.useState(false);
   // "Only" shows lineage alone; the other kinds' lines would have nothing to join.
   const canvasKinds = React.useMemo<ReadonlySet<ExploreKind>>(
@@ -549,9 +538,7 @@ export function ExploreWorkspace({
   const seedsShown = graph?.assets.filter((a) => a.side === "seed") ?? [];
   const title = savedView
     ? savedView.name
-    : startedFromDefault && seedsShown.length
-      ? t("assets.explore.mapTitle")
-      : seedsShown.length
+    : seedsShown.length
       ? seedsShown.length > 1
         ? t("explore.titleMany", { name: seedsShown[0]!.label, count: seedsShown.length - 1 })
         : seedsShown[0]!.label
@@ -718,7 +705,7 @@ export function ExploreWorkspace({
         // case board, a screen tall, no box around it (a rule above and below
         // only). It keeps to its page's width; pages pad differently.
         embedded
-          ? "panel-card h-[min(76vh,820px)] min-h-[520px] rounded-[10px] border-2 border-foreground"
+          ? "h-[min(76vh,820px)] min-h-[520px] rounded-[4px] border-2 border-border"
           : onPage
             ? "-mx-4 -mt-2 -mb-4 min-h-[480px]"
             : "h-[calc(100dvh-7rem)] min-h-[560px] border-y-2 border-border",
@@ -767,13 +754,10 @@ export function ExploreWorkspace({
       <div className="relative flex min-h-0 flex-1">
         <div className="relative min-w-0 flex-1">
           {empty && embedded ? (
-            defaultSeeds === undefined ? (
-              <div className="flex h-full items-center justify-center">
-                <Loader2 className="size-5 animate-spin text-muted-foreground" aria-label={t("explore.loading")} />
-              </div>
-            ) : (
-              <EmptyState icon={Compass} title={t("assets.explore.emptyTitle")} description={t("assets.explore.emptyHint")} />
-            )
+            // A saved view still loading its starting points.
+            <div className="flex h-full items-center justify-center">
+              <Loader2 className="size-5 animate-spin text-muted-foreground" aria-label={t("explore.loading")} />
+            </div>
           ) : empty ? (
             <div className="h-full overflow-y-auto p-4 sm:p-6">
               <div className="mx-auto max-w-5xl">
@@ -987,7 +971,7 @@ export function ExploreWorkspace({
  * The saved views, from the top bar: inside the assets page the map has no
  * start page to list them on.
  */
-function SavedViewsMenu({ current, onOpen }: { current: string | null; onOpen: (id: string) => void }) {
+export function SavedViewsMenu({ current, onOpen }: { current: string | null; onOpen: (id: string) => void }) {
   const { t } = useTranslation();
   const [views, setViews] = React.useState<ExploreViewDto[] | null>(null);
   const load = React.useCallback(() => {

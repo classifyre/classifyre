@@ -32,8 +32,10 @@ NS = os.environ.get("NS", "lakehouse-lab")
 TOKEN = os.environ.get("API_TOKEN", "")
 OWNER_GROUP_ID = os.environ.get("OWNER_GROUP_ID", "")
 HERE = Path(__file__).parent
+# The scale lab (seed/scale_pg.py): NS=scale-lab SOURCES_DIR=sources-scale.
+SOURCES_DIR = HERE / os.environ.get("SOURCES_DIR", "sources")
 WORKSPACE = {
-    "name": "Lakehouse Lab",
+    "name": os.environ.get("WORKSPACE_NAME", "Lakehouse Lab"),
     "description": (
         "Local lakehouse test bed: Delta, Iceberg, Lance, Paimon and DuckLake tables in S3, "
         "Azure and a folder, two Iceberg REST catalogs and Trino. Every value is invented."
@@ -85,9 +87,10 @@ def workspace() -> None:
     print(f"created workspace {NS}; waiting for its migrations")
     for _ in range(60):
         try:
-            urllib.request.urlopen(f"{BASE}/{NS}/sources", timeout=10)
+            # Signed in: a workspace still migrating answers 404 like an unknown one.
+            call("GET", "/sources")
             return
-        except (urllib.error.URLError, TimeoutError):
+        except (ApiError, urllib.error.URLError, TimeoutError):
             time.sleep(3)
     sys.exit(f"workspace {NS} did not come up")
 
@@ -95,7 +98,7 @@ def workspace() -> None:
 def upsert_sources(only: list[str]) -> dict[str, str]:
     existing = {s["name"]: s["id"] for s in call("GET", "/sources")}
     ids = {}
-    for file in sorted((HERE / "sources").glob("*.json")):
+    for file in sorted(SOURCES_DIR.glob("*.json")):
         if only and not any(word in file.stem for word in only):
             continue
         body = json.loads(file.read_text())

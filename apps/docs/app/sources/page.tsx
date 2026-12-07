@@ -134,7 +134,7 @@ export default function SourcesPage() {
               <Link
                 key={concept.href}
                 href={concept.href}
-                className="group flex flex-col gap-2 rounded-[6px] border-2 border-border bg-background p-4 shadow-[4px_4px_0_var(--color-border)] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-border)]"
+                className="group flex flex-col gap-2 rounded-[6px] border-2 border-border bg-background p-4 transition-colors hover:border-foreground"
               >
                 <span className="font-serif text-lg font-black uppercase leading-tight tracking-[0.04em] text-foreground">
                   {concept.title}

@@ -355,7 +355,10 @@ export class ConnectionExposureService {
       const input = inputs.find((a) => a.id === inputId);
       return !(
         input &&
-        isOpenToConnections(open, { assetId: inputId, sourceId: input.sourceId })
+        isOpenToConnections(open, {
+          assetId: inputId,
+          sourceId: input.sourceId,
+        })
       );
     });
     if (!closedIds.length) return;

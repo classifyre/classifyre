@@ -115,14 +115,14 @@ function AssetGlyph({
       {dots && (
         <span className="absolute flex -translate-x-1/2 gap-[3px]" style={{ left: 36, top: 2 }}>
           {dots.map((color) => (
-            <span key={color} className="size-2 rounded-full ring-[1.5px] ring-background" style={{ background: color }} />
+            <span key={color} className="size-2 rounded-[1px] ring-[1.5px] ring-background" style={{ background: color }} />
           ))}
         </span>
       )}
       {badge && <Badge text={badge.text} accent={badge.accent} style={{ left: 48, top: 4 }} />}
       {add && (
         <span
-          className="absolute flex size-[16px] items-center justify-center rounded-full border-[1.5px] border-[#0a0a0a] bg-accent text-accent-foreground"
+          className="absolute flex size-[16px] items-center justify-center rounded-[3px] border-[1.5px] border-[#0a0a0a] bg-accent text-accent-foreground"
           style={{ left: 46, top: 6 }}
         >
           <Plus className="size-2.5" strokeWidth={3} aria-hidden />
@@ -168,7 +168,7 @@ function FindingGlyph({
       )}
       {badge === "check" && (
         <span
-          className="absolute flex size-3 items-center justify-center rounded-full bg-[var(--cb-supports)] text-white"
+          className="absolute flex size-3 items-center justify-center rounded-[2px] bg-[var(--cb-supports)] text-white"
           style={{ left: 26, top: 25 }}
         >
           <Check className="size-2" strokeWidth={3.5} aria-hidden />
@@ -241,7 +241,7 @@ export function SeverityScale() {
       {SEVERITIES.map((s) => (
         <span key={s.key} className="flex items-center gap-2 text-sm">
           <svg width={20} height={20} viewBox="-10 -10 20 20" aria-hidden>
-            <circle r={8} fill={SEVERITY_COLOR[s.key]} stroke="var(--foreground)" strokeWidth={1.5} />
+            <rect x={-8} y={-8} width={16} height={16} rx={1.5} fill={SEVERITY_COLOR[s.key]} stroke="var(--foreground)" strokeWidth={1.5} />
           </svg>
           {s.label}
         </span>
@@ -322,7 +322,7 @@ function LineSample({
       )}
       {Glyph && (
         <span
-          className="absolute flex size-4 items-center justify-center rounded-full text-white"
+          className="absolute flex size-4 items-center justify-center rounded-[2px] text-white"
           style={{ left: 4, top: 16, background: STANCE_STROKE[stance!].color }}
         >
           <Glyph className="size-2.5" strokeWidth={3} aria-hidden />

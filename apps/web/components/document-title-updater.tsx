@@ -9,7 +9,7 @@ import { stripLocalePrefix } from "@/lib/locale-detection";
 const ROUTE_TITLE_KEYS: Record<string, string> = {
   "/dashboard": "dashboard.title",
   "/findings": "findings.title",
-  "/assets": "assets.title",
+  "/assets": "nav.assets",
   "/sources": "sources.title",
   "/sources/new": "sources.new.title",
   "/detectors": "detectors.title",

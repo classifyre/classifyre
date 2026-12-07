@@ -63,9 +63,10 @@ export function useColumnsFor(assetIds: readonly string[], enabled: boolean) {
 }
 
 /**
- * Columns, in the top bar: on (tables drawn with their columns wherever the
- * canvas has column lineage), only (just what column lines connect), or off
- * (bubbles). On by default; greyed out, with why, where there is none.
+ * Columns, in the top bar: on (tables on the lineage band drawn as cards
+ * with their columns, other assets as cards with their name), only (just
+ * what column lines connect; off where there are none, with why), or off
+ * (square nodes). On by default.
  */
 export function ColumnsSwitch({
   mode,
@@ -92,7 +93,6 @@ export function ColumnsSwitch({
       aria-label={t("explore.columns.groupLabel")}
       className={cn(
         "flex h-9 shrink-0 items-stretch overflow-hidden rounded-[4px] border-2 border-border bg-card",
-        none && "opacity-60",
       )}
       data-testid="explore-columns-switch"
     >
@@ -127,12 +127,14 @@ export function ColumnsSwitch({
             <button
               type="button"
               aria-pressed={mode === o.value}
-              disabled={none && o.value !== "off"}
+              disabled={none && o.value === "only"}
               onClick={() => onMode(o.value)}
               className={cn(
                 "px-2.5 font-mono text-[11px] font-semibold transition-colors disabled:cursor-default",
                 "[&:not(:nth-child(2))]:border-l-2 [&:not(:nth-child(2))]:border-border",
-                mode === o.value && !none ? "bg-foreground text-background" : "enabled:hover:bg-muted",
+                (none && mode === "only" ? "auto" : mode) === o.value
+                  ? "bg-foreground text-background"
+                  : "enabled:hover:bg-muted",
               )}
               data-testid={`explore-columns-${o.value}`}
             >

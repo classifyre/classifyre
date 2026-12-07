@@ -28,7 +28,10 @@ import {
   SaveExploreViewDto,
   ExploreFindRequestDto,
   ExploreFindResponseDto,
+  ExploreOverviewRequestDto,
+  ExploreOverviewResponseDto,
 } from './explore.dto';
+import { ExploreOverviewService } from './explore-overview.service';
 import { ExploreService } from './explore.service';
 import { ExploreViewsService } from './explore-views.service';
 import { AccessArea } from '../identity/access.decorators';
@@ -41,7 +44,28 @@ export class ExploreController {
   constructor(
     private readonly explore: ExploreService,
     private readonly views: ExploreViewsService,
+    private readonly overviews: ExploreOverviewService,
   ) {}
+
+  @ReadsOnly()
+  @ReadOnlyEndpoint()
+  @Post('overview')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Every asset a filter matches, as a map',
+    description:
+      "The asset list's filter (the sections of POST /search/assets, without paging) as a map of " +
+      'nodes that open in place: sources, their schemas, name buckets of a large schema, and assets. ' +
+      'Every match is inside exactly one node, with how many have lineage and open findings; lineage ' +
+      'is summed between the nodes shown. Nothing is capped. Send `expand` with the nodes opened, or ' +
+      'leave it out and the answer opens what fits and names it in `expanded`.',
+  })
+  @ApiResponse({ status: 200, type: ExploreOverviewResponseDto })
+  overview(
+    @Body() body: ExploreOverviewRequestDto,
+  ): Promise<ExploreOverviewResponseDto> {
+    return this.overviews.overview(body ?? {});
+  }
 
   @ReadsOnly()
   @ReadOnlyEndpoint()

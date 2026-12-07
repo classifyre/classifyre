@@ -23,7 +23,10 @@ interface UsePanZoomResult {
   beginPan: (e: React.PointerEvent) => void;
 }
 
-export function usePanZoom(): UsePanZoomResult {
+/** `minK`/`maxK`: the zoom range; a large map (Discover Assets) needs to zoom out further. */
+export function usePanZoom(
+  { minK = MIN_K, maxK = MAX_K }: { minK?: number; maxK?: number } = {},
+): UsePanZoomResult {
   const elementRef = React.useRef<HTMLElement | null>(null);
   const transformRef = React.useRef<Transform>({ x: 0, y: 0, k: 1 });
   const [version, setVersion] = React.useState(0);
@@ -38,7 +41,7 @@ export function usePanZoom(): UsePanZoomResult {
       e.preventDefault();
       const t = transformRef.current;
       const factor = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
-      const k2 = Math.min(MAX_K, Math.max(MIN_K, t.k * factor));
+      const k2 = Math.min(maxK, Math.max(minK, t.k * factor));
       const rect = el.getBoundingClientRect();
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
@@ -49,7 +52,7 @@ export function usePanZoom(): UsePanZoomResult {
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [bump]);
+  }, [bump, minK, maxK]);
 
   const screenToWorld = React.useCallback((clientX: number, clientY: number) => {
     const el = elementRef.current;
@@ -66,14 +69,14 @@ export function usePanZoom(): UsePanZoomResult {
       const el = elementRef.current;
       if (!el || bbox.w <= 0 || bbox.h <= 0) return;
       const rect = el.getBoundingClientRect();
-      const k = Math.min(MAX_K, Math.max(MIN_K, Math.min(rect.width / bbox.w, rect.height / bbox.h)));
+      const k = Math.min(maxK, Math.max(minK, Math.min(rect.width / bbox.w, rect.height / bbox.h)));
       const t = transformRef.current;
       t.k = k;
       t.x = (rect.width - bbox.w * k) / 2 - bbox.x * k;
       t.y = (rect.height - bbox.h * k) / 2 - bbox.y * k;
       bump();
     },
-    [bump],
+    [bump, minK, maxK],
   );
 
   const beginPan = React.useCallback(

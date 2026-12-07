@@ -1,0 +1,26 @@
+{
+  "type": "POSTGRESQL",
+  "name": "Scale · Warehouse",
+  "config": {
+    "type": "POSTGRESQL",
+    "required": {
+      "host": "lab-shop-pg.classifyre-dev.svc",
+      "port": 5432
+    },
+    "masked": {
+      "username": "lab",
+      "password": "lab-shop-pass"
+    },
+    "optional": {
+      "scope": {
+        "database": "scale",
+        "include_views": true
+      }
+    },
+    "sampling": {
+      "strategy": "RANDOM",
+      "rows_per_page": 10
+    },
+    "detectors": []
+  }
+}

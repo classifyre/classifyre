@@ -57,8 +57,8 @@ export function StanceLine({
         }}
       />
       {labelsVisible && (
-        <EdgeLabel x={glyph.x} y={glyph.y} className="flex size-4 items-center justify-center rounded-full border-0 p-0">
-          <span className="flex size-4 items-center justify-center rounded-full text-white" style={{ background: style.color }}>
+        <EdgeLabel x={glyph.x} y={glyph.y} className="flex size-4 items-center justify-center rounded-[2px] border-0 p-0">
+          <span className="flex size-4 items-center justify-center rounded-[2px] text-white" style={{ background: style.color }}>
             <Icon className="size-2.5" strokeWidth={3} aria-hidden />
           </span>
         </EdgeLabel>

@@ -1,7 +1,8 @@
 /**
  * The case board's visual language, in numbers (PRD §5.2): the node-link
- * drawing of the old case graph. An asset is a circle with its kind icon and
- * name; each finding is its own small circle in its severity's colour. The
+ * drawing of the old case graph, in squares. An asset is a square with its
+ * kind icon and name; each finding is its own small square in its severity's
+ * colour. The
  * app's board and the documentation's demos draw from these, so both look
  * the same.
  *
@@ -25,7 +26,7 @@ export {
   type XY,
 } from "@workspace/schemas/case-board";
 
-/** Circle the edges attach to: centre relative to the node's top-left, radius. */
+/** The square edges attach to: its centre relative to the node's top-left, and half its side. */
 export interface RoundShape {
   cx: number;
   cy: number;
@@ -37,7 +38,7 @@ export type SeverityKey = "critical" | "high" | "medium" | "low" | "info";
 /** Six visible states of a finding, top-down priority (the board's finding-state.ts). */
 export type FindingVisualState = "deleted" | "gone" | "resolved" | "dismissed" | "new" | "open";
 
-/** Edges end just outside the circles, clear of the rings. */
+/** Edges end just outside the squares, clear of their frames. */
 export const EVIDENCE_ROUND: RoundShape = { cx: ASSET_NODE.cx, cy: ASSET_NODE.cy, r: ASSET_NODE.ring + 3 };
 export const ASSET_ROUND: RoundShape = { cx: ASSET_NODE.cx, cy: ASSET_NODE.cy, r: ASSET_NODE.r + 3 };
 export const FINDING_ROUND: RoundShape = { cx: FINDING_NODE.cx, cy: FINDING_NODE.cy, r: FINDING_NODE.r + 3 };
@@ -56,6 +57,30 @@ export const HYPOTHESIS_PALETTE = [
   "#06b6d4",
   "#84cc16",
 ] as const;
+
+/**
+ * Where the line from a square's centre towards `towards` leaves the square
+ * (half side `r`), with the outward normal of the side it leaves through.
+ */
+export function squareAnchor(
+  cx: number,
+  cy: number,
+  r: number,
+  towards: XY,
+): XY & { nx: number; ny: number } {
+  const dx = towards.x - cx;
+  const dy = towards.y - cy;
+  const m = Math.max(Math.abs(dx), Math.abs(dy));
+  if (m === 0) return { x: cx + r, y: cy, nx: 1, ny: 0 };
+  const s = r / m;
+  const horizontal = Math.abs(dx) >= Math.abs(dy);
+  return {
+    x: cx + dx * s,
+    y: cy + dy * s,
+    nx: horizontal ? Math.sign(dx) : 0,
+    ny: horizontal ? 0 : Math.sign(dy),
+  };
+}
 
 /** Where the line from a circle's centre towards `towards` leaves the circle. */
 export function circleAnchor(

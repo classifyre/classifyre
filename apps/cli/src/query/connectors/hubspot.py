@@ -46,7 +46,9 @@ def _hs_filter_value(value: Any) -> str | None:
     if isinstance(value, (int, float)):
         return repr(value)
     if isinstance(value, dt.datetime):
-        aware = value.astimezone(dt.UTC) if value.tzinfo is not None else value.replace(tzinfo=dt.UTC)
+        aware = (
+            value.astimezone(dt.UTC) if value.tzinfo is not None else value.replace(tzinfo=dt.UTC)
+        )
         return str(int(aware.timestamp() * 1000))
     if isinstance(value, dt.date):
         midnight = dt.datetime(value.year, value.month, value.day, tzinfo=dt.UTC)

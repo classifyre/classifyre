@@ -428,7 +428,7 @@ function ColumnPicker({
       className={cn(
         "flex min-w-0 items-center gap-1.5 rounded-[4px] border px-2 py-1 text-left text-xs transition-colors",
         selected
-          ? "border-border bg-accent text-accent-foreground shadow-[2px_2px_0_0_var(--border)]"
+          ? "border-border bg-accent text-accent-foreground"
           : "border-border/50 bg-background hover:border-border",
       )}
     >

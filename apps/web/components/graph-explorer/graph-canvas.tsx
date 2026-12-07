@@ -18,7 +18,8 @@ import {
 } from "./graph-types";
 import type { EdgeStyleOverride, NodeBadge, NodeDecorator } from "./explorer-types";
 import { drawAssetIcon, drawFindingIndicator } from "./node-icons";
-import { drawSeverityDonut, severityArcsOf } from "./node-render";
+import { squareReach } from "@/lib/square-perimeter";
+import { drawSeverityDonut, severityArcsOf, SQUARE_SCALE, squarePath } from "./node-render";
 import { isClusterNode, isMetaEdge } from "./use-clustered-graph";
 import type { useForceLayout } from "./use-force-layout";
 import type { usePanZoom } from "./use-pan-zoom";
@@ -190,7 +191,7 @@ export function GraphCanvas({
     for (let x = offX - gridSize; x < displayW + gridSize; x += gridSize) {
       for (let y = offY - gridSize; y < displayH + gridSize; y += gridSize) {
         ctx.moveTo(x + 1, y + 1);
-        ctx.arc(x + 1, y + 1, 1, 0, Math.PI * 2);
+        squarePath(ctx, x + 1, y + 1, 1);
       }
     }
     ctx.fill();
@@ -246,10 +247,10 @@ export function GraphCanvas({
       const len = Math.hypot(dx, dy) || 1;
       const ux = dx / len;
       const uy = dy / len;
-      const sx = s.x + ux * (sr + 6);
-      const sy = s.y + uy * (sr + 6);
-      const tx = tt.x - ux * (tr + 10);
-      const ty = tt.y - uy * (tr + 10);
+      const sx = s.x + ux * (squareReach(ux, uy, sr * SQUARE_SCALE) + 6);
+      const sy = s.y + uy * (squareReach(ux, uy, sr * SQUARE_SCALE) + 6);
+      const tx = tt.x - ux * (squareReach(ux, uy, tr * SQUARE_SCALE) + 10);
+      const ty = tt.y - uy * (squareReach(ux, uy, tr * SQUARE_SCALE) + 10);
 
       let stroke: string;
       let dash: number[] | undefined;
@@ -424,7 +425,7 @@ export function GraphCanvas({
       // Hover ring (sidebar or pointer hover)
       if (hoverKey === key && !selectedNode) {
         ctx.beginPath();
-        ctx.arc(x, y, ringR + 3, 0, Math.PI * 2);
+        squarePath(ctx, x, y, ringR + 3);
         ctx.strokeStyle = colors.foreground;
         ctx.globalAlpha = isDimmed ? 0.3 : 0.55;
         ctx.lineWidth = 2;
@@ -436,7 +437,7 @@ export function GraphCanvas({
       if (selectedNode || isConnectSource) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(x, y, ringR + 3, 0, Math.PI * 2);
+        squarePath(ctx, x, y, ringR + 3);
         ctx.strokeStyle = ACCENT;
         ctx.lineWidth = 3;
         ctx.shadowColor = ACCENT;
@@ -448,7 +449,7 @@ export function GraphCanvas({
       // Solid decoration ring (evidence, external, …)
       if (deco?.ringColor && !selectedNode) {
         ctx.beginPath();
-        ctx.arc(x, y, ringR, 0, Math.PI * 2);
+        squarePath(ctx, x, y, ringR);
         ctx.strokeStyle = deco.ringColor;
         ctx.lineWidth = 2.5;
         ctx.stroke();
@@ -457,7 +458,7 @@ export function GraphCanvas({
       // Dashed decoration ring (cross-hypothesis)
       if (deco?.dashedRingColor) {
         ctx.beginPath();
-        ctx.arc(x, y, ringR + (deco.ringColor ? 5 : 0), 0, Math.PI * 2);
+        squarePath(ctx, x, y, ringR + (deco.ringColor ? 5 : 0));
         ctx.strokeStyle = deco.dashedRingColor;
         ctx.lineWidth = 2;
         ctx.setLineDash([4, 3]);
@@ -471,7 +472,7 @@ export function GraphCanvas({
         const sevColor = meta.topSeverity ? SEVERITY_COLORS[meta.topSeverity] : undefined;
 
         ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
+        squarePath(ctx, x, y, r);
         ctx.fillStyle = colors.card;
         ctx.strokeStyle = colors.foreground;
         ctx.lineWidth = 2;
@@ -484,9 +485,9 @@ export function GraphCanvas({
           total: Object.values(meta.severityCounts).reduce((a, b) => a + b, 0),
         }));
 
-        // The connector's mark, when the bubble is big enough to carry one
-        // without crowding the count. Below ~30px radius the glyph would be
-        // under 10px and reads as noise, so the number keeps the whole circle.
+        // The connector's mark, when the square is big enough to carry one
+        // without crowding the count. Below ~30px the glyph would be under
+        // 10px and reads as noise, so the number keeps the whole square.
         const icon = sourceIcon?.(meta.dominantSourceType);
         const iconSize = Math.round(r * 0.42);
         const showIcon = Boolean(icon) && r >= 30;
@@ -529,7 +530,7 @@ export function GraphCanvas({
             ? (SEVERITY_COLORS[n.severity.toUpperCase()] ?? SEVERITY_COLORS.INFO!)
             : SEVERITY_COLORS.INFO!);
         ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
+        squarePath(ctx, x, y, r);
         ctx.fillStyle = fillColor;
         ctx.fill();
         ctx.strokeStyle = colors.foreground;
@@ -547,14 +548,14 @@ export function GraphCanvas({
         }
       } else {
         ctx.beginPath();
-        ctx.arc(x, y, r + 3, 0, Math.PI * 2);
+        squarePath(ctx, x, y, r + 3);
         ctx.fillStyle = colors.background;
         ctx.globalAlpha = isDimmed ? 0.12 : 0.01;
         ctx.fill();
         ctx.globalAlpha = isDimmed ? 0.12 : 1;
 
         ctx.beginPath();
-        ctx.arc(x, y, r - 3, 0, Math.PI * 2);
+        squarePath(ctx, x, y, r - 3);
         ctx.fillStyle = colors.background;
         ctx.strokeStyle = colors.foreground;
         ctx.lineWidth = 1.75;
@@ -578,7 +579,7 @@ export function GraphCanvas({
         const dotsY = y - (ringR + 8);
         for (let i = 0; i < shown.length; i++) {
           ctx.beginPath();
-          ctx.arc(dotsStartX + i * dotSpacing, dotsY, 4, 0, Math.PI * 2);
+          squarePath(ctx, dotsStartX + i * dotSpacing, dotsY, 4);
           ctx.fillStyle = shown[i]!;
           ctx.fill();
           ctx.strokeStyle = colors.background;
@@ -590,7 +591,7 @@ export function GraphCanvas({
       // Pin indicator
       if (showDetail && pinned) {
         ctx.beginPath();
-        ctx.arc(x + r - 2, y + r - 2, 3.5, 0, Math.PI * 2);
+        squarePath(ctx, x + r - 2, y + r - 2, 3.5);
         ctx.fillStyle = colors.foreground;
         ctx.fill();
         ctx.strokeStyle = colors.background;
@@ -852,10 +853,10 @@ function hitTestEdge(
     const len = Math.hypot(dx, dy) || 1;
     const ux = dx / len;
     const uy = dy / len;
-    const sx = s.x + ux * (sr + 6);
-    const sy = s.y + uy * (sr + 6);
-    const tx = t.x - ux * (tr + 10);
-    const ty = t.y - uy * (tr + 10);
+    const sx = s.x + ux * (squareReach(ux, uy, sr * SQUARE_SCALE) + 6);
+    const sy = s.y + uy * (squareReach(ux, uy, sr * SQUARE_SCALE) + 6);
+    const tx = t.x - ux * (squareReach(ux, uy, tr * SQUARE_SCALE) + 10);
+    const ty = t.y - uy * (squareReach(ux, uy, tr * SQUARE_SCALE) + 10);
 
     const edgeDimmed = path ? !path.edgeIds.has(e.id) : activeNodeKeys !== null
       && !activeNodeKeys.has(nodeKey(e.fromType, e.fromId))

@@ -166,7 +166,9 @@ def flatten_attio_record(
 ) -> dict[str, Any]:
     id_block = rec.get("id") or {}
     row: dict[str, Any] = {
-        "record_id": id_block.get("record_id") if isinstance(id_block, dict) else rec.get("record_id"),
+        "record_id": id_block.get("record_id")
+        if isinstance(id_block, dict)
+        else rec.get("record_id"),
         "created_at": rec.get("created_at"),
     }
     row.update(flatten_attio_values(rec.get("values") or {}, multiselect_attrs))
@@ -179,7 +181,9 @@ def flatten_attio_entry(
 ) -> dict[str, Any]:
     id_block = entry.get("id") or {}
     row: dict[str, Any] = {
-        "entry_id": id_block.get("entry_id") if isinstance(id_block, dict) else entry.get("entry_id"),
+        "entry_id": id_block.get("entry_id")
+        if isinstance(id_block, dict)
+        else entry.get("entry_id"),
         "parent_record_id": entry.get("parent_record_id"),
         "parent_object": entry.get("parent_object"),
         "created_at": entry.get("created_at"),
@@ -242,7 +246,11 @@ class AttioSource(BaseCrmSource):
             return self._resolved_workspace
         try:
             info = self._request_json("GET", f"{self.base_url()}/v2/self")
-            slug = info.get("workspace_slug") or info.get("workspace_id") if isinstance(info, dict) else None
+            slug = (
+                info.get("workspace_slug") or info.get("workspace_id")
+                if isinstance(info, dict)
+                else None
+            )
             if slug:
                 self._resolved_workspace = str(slug).strip()
                 return self._resolved_workspace
@@ -370,8 +378,16 @@ class AttioSource(BaseCrmSource):
 
         workspace = self._discover_workspace()
         scope = self._scope_cfg()
-        include_lists = True if scope is None or getattr(scope, "include_lists", None) is None else bool(scope.include_lists)
-        include_rels = True if scope is None or getattr(scope, "include_relationships", None) is None else bool(scope.include_relationships)
+        include_lists = (
+            True
+            if scope is None or getattr(scope, "include_lists", None) is None
+            else bool(scope.include_lists)
+        )
+        include_rels = (
+            True
+            if scope is None or getattr(scope, "include_relationships", None) is None
+            else bool(scope.include_relationships)
+        )
 
         now = datetime.now(UTC)
         objects = self._list_objects()
@@ -465,7 +481,9 @@ class AttioSource(BaseCrmSource):
 
         if include_rels:
             for slug, raw_attrs, asset_hash in obj_attrs_cache:
-                self._emit_attribute_references(asset_hash, slug, raw_attrs, scanned_objects, id_to_slug)
+                self._emit_attribute_references(
+                    asset_hash, slug, raw_attrs, scanned_objects, id_to_slug
+                )
 
         # Pass 2: Attio Lists + Parent Object → List FLOW lineage
         if include_lists and not self._aborted:
@@ -476,7 +494,11 @@ class AttioSource(BaseCrmSource):
                 if not api_slug:
                     continue
                 id_block = lst.get("id") or {}
-                list_id = str(id_block.get("list_id") or api_slug) if isinstance(id_block, dict) else api_slug
+                list_id = (
+                    str(id_block.get("list_id") or api_slug)
+                    if isinstance(id_block, dict)
+                    else api_slug
+                )
                 list_name = str(lst.get("name") or api_slug)
                 parent_raw = lst.get("parent_object")
                 if isinstance(parent_raw, list) and parent_raw:
@@ -547,7 +569,9 @@ class AttioSource(BaseCrmSource):
                     )
                 )
                 if include_rels:
-                    self._emit_attribute_references(list_hash, api_slug, raw_attrs, scanned_objects, id_to_slug)
+                    self._emit_attribute_references(
+                        list_hash, api_slug, raw_attrs, scanned_objects, id_to_slug
+                    )
 
                 batch.append(
                     SingleAssetScanResults(

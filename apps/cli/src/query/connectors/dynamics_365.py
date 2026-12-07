@@ -37,7 +37,9 @@ def _odata_literal(value: Any, sql_type: str) -> str | None:
     if isinstance(value, (int, float)):
         return repr(value)
     if isinstance(value, dt.datetime):
-        aware = value.astimezone(dt.UTC) if value.tzinfo is not None else value.replace(tzinfo=dt.UTC)
+        aware = (
+            value.astimezone(dt.UTC) if value.tzinfo is not None else value.replace(tzinfo=dt.UTC)
+        )
         return aware.strftime("%Y-%m-%dT%H:%M:%SZ")
     if isinstance(value, dt.date):
         return value.isoformat()
@@ -125,12 +127,16 @@ class Dynamics365Connector(HttpCrmConnector):
         else:
             raise ConnectorError(f"Dynamics 365 has no {kind} tables.")
 
-        response = self.http_call(session, "get", url, request, timeout, params=params, headers=headers)
+        response = self.http_call(
+            session, "get", url, request, timeout, params=params, headers=headers
+        )
         if filter_expr and response.status_code == 400 and params is not None:
             # Non-filterable Dataverse attribute: retry unfiltered so DuckDB filters locally.
             params.pop("$filter", None)
             sent = []
-            response = self.http_call(session, "get", url, request, timeout, params=params, headers=headers)
+            response = self.http_call(
+                session, "get", url, request, timeout, params=params, headers=headers
+            )
 
         self.check_response(response)
         if sent:
@@ -147,5 +153,7 @@ class Dynamics365Connector(HttpCrmConnector):
             next_link = data.get("@odata.nextLink") if isinstance(data, dict) else None
             if not next_link:
                 return
-            response = self.http_call(session, "get", str(next_link), request, timeout, headers=headers)
+            response = self.http_call(
+                session, "get", str(next_link), request, timeout, headers=headers
+            )
             self.check_response(response)

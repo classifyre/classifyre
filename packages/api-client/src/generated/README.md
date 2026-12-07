@@ -86,6 +86,7 @@ All URIs are relative to *http://localhost*
 *AssetsApi* | [**searchAssetsControllerExportFindings**](docs/AssetsApi.md#searchassetscontrollerexportfindings) | **GET** /search/findings/export | Export findings as CSV
 *AssetsApi* | [**searchAssetsControllerOverview**](docs/AssetsApi.md#searchassetscontrolleroverview) | **GET** /search/assets/overview | The assets page cards
 *AssetsApi* | [**searchAssetsControllerQuickSearch**](docs/AssetsApi.md#searchassetscontrollerquicksearch) | **POST** /search/quick | Search as you type
+*AssetsApi* | [**searchAssetsControllerSchemas**](docs/AssetsApi.md#searchassetscontrollerschemas) | **GET** /search/assets/schemas | The schemas assets live in
 *AssetsApi* | [**searchAssetsControllerSearchAssets**](docs/AssetsApi.md#searchassetscontrollersearchassets) | **POST** /search/assets | Search assets with findings
 *AssetsApi* | [**searchAssetsControllerSearchAssetsCharts**](docs/AssetsApi.md#searchassetscontrollersearchassetscharts) | **POST** /search/assets/charts | Search assets charts overview
 *AssetsApi* | [**searchAssetsControllerSearchFindings**](docs/AssetsApi.md#searchassetscontrollersearchfindings) | **POST** /search/findings | Search findings
@@ -302,6 +303,7 @@ All URIs are relative to *http://localhost*
 *ExploreApi* | [**exploreControllerGetView**](docs/ExploreApi.md#explorecontrollergetview) | **GET** /explore/views/{id} | One saved Explore view
 *ExploreApi* | [**exploreControllerListViews**](docs/ExploreApi.md#explorecontrollerlistviews) | **GET** /explore/views | Saved Explore views, the last changed first
 *ExploreApi* | [**exploreControllerNeighbourhood**](docs/ExploreApi.md#explorecontrollerneighbourhood) | **POST** /explore/neighbourhood | What these assets are connected to, and why
+*ExploreApi* | [**exploreControllerOverview**](docs/ExploreApi.md#explorecontrolleroverview) | **POST** /explore/overview | Every asset a filter matches, as a map
 *ExploreApi* | [**exploreControllerStarters**](docs/ExploreApi.md#explorecontrollerstarters) | **GET** /explore/starters | Where to start exploring
 *ExploreApi* | [**exploreControllerUpdateView**](docs/ExploreApi.md#explorecontrollerupdateview) | **PATCH** /explore/views/{id} | Change a saved Explore view; what is left out stays
 *FindingsApi* | [**findingsControllerAssetSeverityCounts**](docs/FindingsApi.md#findingscontrollerassetseveritycounts) | **POST** /findings/assets/severity-counts | Unresolved finding counts per asset, for a set of assets
@@ -650,6 +652,7 @@ All URIs are relative to *http://localhost*
 - [AssetResponseDto](docs/AssetResponseDto.md)
 - [AssetRowRuleDto](docs/AssetRowRuleDto.md)
 - [AssetRowsDto](docs/AssetRowsDto.md)
+- [AssetSchemaOptionDto](docs/AssetSchemaOptionDto.md)
 - [AssetSeverityCountsItemDto](docs/AssetSeverityCountsItemDto.md)
 - [AssetSeverityCountsRequestDto](docs/AssetSeverityCountsRequestDto.md)
 - [AssetSeverityCountsResponseDto](docs/AssetSeverityCountsResponseDto.md)
@@ -892,6 +895,10 @@ All URIs are relative to *http://localhost*
 - [ExploreNeighbourhoodRequestDto](docs/ExploreNeighbourhoodRequestDto.md)
 - [ExploreNeighbourhoodResponseDto](docs/ExploreNeighbourhoodResponseDto.md)
 - [ExploreNodeDto](docs/ExploreNodeDto.md)
+- [ExploreOverviewEdgeDto](docs/ExploreOverviewEdgeDto.md)
+- [ExploreOverviewNodeDto](docs/ExploreOverviewNodeDto.md)
+- [ExploreOverviewRequestDto](docs/ExploreOverviewRequestDto.md)
+- [ExploreOverviewResponseDto](docs/ExploreOverviewResponseDto.md)
 - [ExplorePatternStarterDto](docs/ExplorePatternStarterDto.md)
 - [ExplorePositionDto](docs/ExplorePositionDto.md)
 - [ExploreStartersResponseDto](docs/ExploreStartersResponseDto.md)

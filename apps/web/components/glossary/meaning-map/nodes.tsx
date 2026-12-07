@@ -133,7 +133,7 @@ export const ConceptNode = React.memo(function ConceptNode({
       className={cn(
         "relative flex h-full w-full flex-col justify-center gap-1 overflow-hidden rounded-[4px] border-2 bg-card pl-3.5 pr-2.5 text-card-foreground transition-[opacity,border-color,box-shadow] duration-150",
         selected || tone === "focus"
-          ? "border-foreground shadow-[3px_3px_0_0_var(--foreground)]"
+          ? "border-foreground ring-1 ring-foreground"
           : tone === "neighbor"
             ? "border-foreground/70"
             : "border-border/50",

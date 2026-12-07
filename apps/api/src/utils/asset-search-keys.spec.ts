@@ -5,7 +5,7 @@ describe('assertKnownAssetSearchKeys', () => {
   it('accepts the documented shape', () => {
     expect(() =>
       assertKnownAssetSearchKeys({
-        assets: { search: 'Oldenburg', status: ['NEW'] },
+        assets: { search: 'Oldenburg', status: ['NEW'], schema: ['sales'] },
         findings: { customDetectorKey: ['de_region_trajectory'] },
         page: { limit: 10 },
         options: { includeAssetsWithoutFindings: true },

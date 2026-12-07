@@ -36,7 +36,9 @@ def _soql_literal(value: Any, sql_type: str) -> str | None:
     if isinstance(value, (int, float)):
         return repr(value)
     if isinstance(value, dt.datetime):
-        aware = value.astimezone(dt.UTC) if value.tzinfo is not None else value.replace(tzinfo=dt.UTC)
+        aware = (
+            value.astimezone(dt.UTC) if value.tzinfo is not None else value.replace(tzinfo=dt.UTC)
+        )
         return aware.strftime("%Y-%m-%dT%H:%M:%SZ")
     if isinstance(value, dt.date):
         return value.isoformat()
@@ -121,13 +123,21 @@ class SalesforceConnector(HttpCrmConnector):
         query_url = f"{client.api_base()}/query"
 
         soql = f"{base_soql} WHERE {where_clause}" if where_clause else base_soql
-        response = self.http_call(session, "get", query_url, request, timeout, params={"q": soql}, headers=headers)
+        response = self.http_call(
+            session, "get", query_url, request, timeout, params={"q": soql}, headers=headers
+        )
         if where_clause and response.status_code == 400:
             # Non-filterable Salesforce field (e.g. textarea/long text): fall back to unfiltered scan.
             where_clause = None
             sent = []
             response = self.http_call(
-                session, "get", query_url, request, timeout, params={"q": base_soql}, headers=headers
+                session,
+                "get",
+                query_url,
+                request,
+                timeout,
+                params={"q": base_soql},
+                headers=headers,
             )
 
         self.check_response(response)
@@ -166,7 +176,9 @@ class SalesforceConnector(HttpCrmConnector):
         from ...sources.salesforce.source import parse_report_rows
 
         url = f"{client.api_base()}/analytics/reports/{report_id}"
-        response = self.http_call(session, "get", url, request, timeout, params={"includeDetails": "true"})
+        response = self.http_call(
+            session, "get", url, request, timeout, params={"includeDetails": "true"}
+        )
         self.check_response(response)
         _, rows = parse_report_rows(response.json())
         if rows:

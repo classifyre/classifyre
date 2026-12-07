@@ -2,11 +2,14 @@ import {
   ApiHideProperty,
   ApiProperty,
   ApiPropertyOptional,
+  OmitType,
 } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+import { SearchAssetsRequestDto } from '../dto/search-assets-request.dto';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsNumber,
@@ -645,4 +648,108 @@ export class ExploreColumnsResponseDto {
 
   @ApiProperty({ description: 'More edges existed than were read' })
   truncated!: boolean;
+}
+
+// ── Overview (Discover Assets) ─────────────────────────────────────────────
+
+/**
+ * Every asset a filter matches, as a map: the same filter sections as
+ * `POST /search/assets` (no paging), plus which nodes the person opened.
+ */
+export class ExploreOverviewRequestDto extends OmitType(
+  SearchAssetsRequestDto,
+  ['page'] as const,
+) {
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      'Nodes opened in place: `s:<sourceId>`, `g:<sourceId>/<schema>`, `b:<sourceId>/<schema>/<bucket>`. ' +
+      'Omitted: the server opens what fits and says so in `expanded`.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(5000)
+  @IsString({ each: true })
+  expand?: string[];
+
+  @ApiPropertyOptional({
+    description: 'Only assets with lineage; the others stay counted nowhere.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  connectedOnly?: boolean;
+}
+
+export class ExploreOverviewNodeDto {
+  @ApiProperty({
+    description: '`s:`, `g:`, `b:` or `a:` key; see the request.',
+  })
+  key!: string;
+
+  @ApiProperty({ enum: ['source', 'schema', 'bucket', 'asset'] })
+  kind!: 'source' | 'schema' | 'bucket' | 'asset';
+
+  @ApiProperty({
+    description:
+      "The source's name, the schema (empty: none), the bucket's first letter, or the asset's name.",
+  })
+  label!: string;
+
+  @ApiProperty()
+  sourceId!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  schema!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  bucket!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  assetId!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  assetType!: string | null;
+
+  @ApiProperty({ description: 'Matching assets inside (1 for an asset).' })
+  total!: number;
+
+  @ApiProperty({ description: 'Of those, how many have lineage.' })
+  connected!: number;
+
+  @ApiProperty({ description: 'Of those, how many have open findings.' })
+  findings!: number;
+}
+
+export class ExploreOverviewEdgeDto {
+  @ApiProperty()
+  from!: string;
+
+  @ApiProperty()
+  to!: string;
+
+  @ApiProperty({ description: 'Lineage edges summed between the two nodes.' })
+  count!: number;
+}
+
+export class ExploreOverviewResponseDto {
+  @ApiProperty({ description: 'How many assets the filter matches.' })
+  total!: number;
+
+  @ApiProperty({
+    description:
+      'True when a search ranks rather than filters: the map holds its best matches.',
+  })
+  ranked!: boolean;
+
+  @ApiProperty({
+    type: [String],
+    description: 'The nodes opened for this answer.',
+  })
+  expanded!: string[];
+
+  @ApiProperty({ type: [ExploreOverviewNodeDto] })
+  nodes!: ExploreOverviewNodeDto[];
+
+  @ApiProperty({ type: [ExploreOverviewEdgeDto] })
+  edges!: ExploreOverviewEdgeDto[];
 }

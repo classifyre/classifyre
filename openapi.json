@@ -1275,6 +1275,41 @@
         ]
       }
     },
+    "/search/assets/schemas": {
+      "get": {
+        "description": "Each source's schemas and how many scanned assets each holds (null: assets with no schema), for the asset list's schema filter. Read from an index.",
+        "operationId": "SearchAssetsController_schemas",
+        "parameters": [
+          {
+            "name": "sourceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssetSchemaOptionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "The schemas assets live in",
+        "tags": [
+          "Assets"
+        ]
+      }
+    },
     "/search/assets/overview": {
       "get": {
         "description": "Raw scanned assets, governed ones (and the access requests waiting for you), shared datasets — the numbers of the three tabs, in one cheap read.",
@@ -7447,6 +7482,39 @@
         "summary": "Delete an edge",
         "tags": [
           "graph"
+        ]
+      }
+    },
+    "/explore/overview": {
+      "post": {
+        "description": "The asset list's filter (the sections of POST /search/assets, without paging) as a map of nodes that open in place: sources, their schemas, name buckets of a large schema, and assets. Every match is inside exactly one node, with how many have lineage and open findings; lineage is summed between the nodes shown. Nothing is capped. Send `expand` with the nodes opened, or leave it out and the answer opens what fits and names it in `expanded`.",
+        "operationId": "ExploreController_overview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreOverviewRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreOverviewResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every asset a filter matches, as a map",
+        "tags": [
+          "explore"
         ]
       }
     },
@@ -21082,6 +21150,27 @@
           "items"
         ]
       },
+      "AssetSchemaOptionDto": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null for assets with no schema (files, pages)."
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "sourceId",
+          "schema",
+          "count"
+        ]
+      },
       "AssetsOverviewRawDto": {
         "type": "object",
         "properties": {
@@ -21603,6 +21692,13 @@
               "shared"
             ],
             "description": "`raw`: assets scanned from sources; `shared`: shared datasets (DQ §5.12). Both when omitted."
+          },
+          "schema": {
+            "description": "Only assets in these schemas (the schema a database or catalog table lives in). An empty string stands for assets with no schema (files, pages).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "ids": {
             "description": "Only these assets (ids), with the other filters. The assets page asks for the ones worth exploring from this way.",
@@ -31470,6 +31566,159 @@
         "required": [
           "x",
           "y"
+        ]
+      },
+      "ExploreOverviewRequestDto": {
+        "type": "object",
+        "properties": {
+          "assets": {
+            "$ref": "#/components/schemas/SearchAssetsFiltersDto"
+          },
+          "findings": {
+            "$ref": "#/components/schemas/SearchFindingsFiltersDto"
+          },
+          "options": {
+            "$ref": "#/components/schemas/SearchAssetsOptionsDto"
+          },
+          "semantic": {
+            "$ref": "#/components/schemas/SemanticFindingsSearchDto"
+          },
+          "expand": {
+            "description": "Nodes opened in place: `s:<sourceId>`, `g:<sourceId>/<schema>`, `b:<sourceId>/<schema>/<bucket>`. Omitted: the server opens what fits and says so in `expanded`.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "connectedOnly": {
+            "type": "boolean",
+            "description": "Only assets with lineage; the others stay counted nowhere."
+          }
+        }
+      },
+      "ExploreOverviewNodeDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "`s:`, `g:`, `b:` or `a:` key; see the request."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "source",
+              "schema",
+              "bucket",
+              "asset"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "The source's name, the schema (empty: none), the bucket's first letter, or the asset's name."
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string",
+            "nullable": true
+          },
+          "bucket": {
+            "type": "string",
+            "nullable": true
+          },
+          "assetId": {
+            "type": "string",
+            "nullable": true
+          },
+          "assetType": {
+            "type": "string",
+            "nullable": true
+          },
+          "total": {
+            "type": "number",
+            "description": "Matching assets inside (1 for an asset)."
+          },
+          "connected": {
+            "type": "number",
+            "description": "Of those, how many have lineage."
+          },
+          "findings": {
+            "type": "number",
+            "description": "Of those, how many have open findings."
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "label",
+          "sourceId",
+          "schema",
+          "bucket",
+          "assetId",
+          "assetType",
+          "total",
+          "connected",
+          "findings"
+        ]
+      },
+      "ExploreOverviewEdgeDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number",
+            "description": "Lineage edges summed between the two nodes."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "count"
+        ]
+      },
+      "ExploreOverviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "How many assets the filter matches."
+          },
+          "ranked": {
+            "type": "boolean",
+            "description": "True when a search ranks rather than filters: the map holds its best matches."
+          },
+          "expanded": {
+            "description": "The nodes opened for this answer.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreOverviewNodeDto"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreOverviewEdgeDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "ranked",
+          "expanded",
+          "nodes",
+          "edges"
         ]
       },
       "ExploreKind": {

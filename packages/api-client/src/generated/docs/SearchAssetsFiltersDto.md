@@ -20,6 +20,7 @@ Name | Type
 `stewardRef` | string
 `responsibleRef` | string
 `kind` | string
+`schema` | Array&lt;string&gt;
 `ids` | Array&lt;string&gt;
 `quality` | string
 `datasetState` | string
@@ -46,6 +47,7 @@ const example = {
   "stewardRef": null,
   "responsibleRef": null,
   "kind": null,
+  "schema": null,
   "ids": null,
   "quality": null,
   "datasetState": null,

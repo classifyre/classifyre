@@ -75,7 +75,11 @@ def parse_timestamp_utc(value: Any) -> Any:
             parsed = dt.datetime.fromisoformat(iso)
         except ValueError:
             return value
-        return parsed.astimezone(dt.UTC) if parsed.tzinfo is not None else parsed.replace(tzinfo=dt.UTC)
+        return (
+            parsed.astimezone(dt.UTC)
+            if parsed.tzinfo is not None
+            else parsed.replace(tzinfo=dt.UTC)
+        )
     return value
 
 

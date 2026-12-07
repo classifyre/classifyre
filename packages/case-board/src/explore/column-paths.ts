@@ -128,6 +128,31 @@ export function cardColumns(
     }
   }
   if (expanded) return { shown: all, folded: 0 };
+  // No column lineage picks any: the table's first columns, keys first.
+  if (!linked?.size && !fromLinks.length) {
+    const ordered = [...all.filter((c) => c.isPrimaryKey), ...all.filter((c) => !c.isPrimaryKey)];
+    const shown = ordered.slice(0, CARD_PREVIEW_COLUMNS);
+    return { shown, folded: all.length - shown.length };
+  }
   const shown = all.filter((c) => linked?.has(c.name.toLowerCase()) || c.isPrimaryKey);
   return { shown, folded: all.length - shown.length };
+}
+
+/** Columns a table card shows when no column lineage picks them. */
+export const CARD_PREVIEW_COLUMNS = 8;
+
+/**
+ * How an asset is drawn on Explore's canvas: on the lineage band (a starting
+ * point, upstream or downstream), a table is a card with its columns and
+ * anything else a card with its name; an upstream not scanned yet is a
+ * column card only when column lines name its columns. Sideways assets
+ * (duplicates, look-alikes) and the rest are square nodes (null).
+ */
+export function cardKind(
+  asset: Pick<ExploreAsset, "side" | "columns" | "external">,
+  linked: ReadonlySet<string> | undefined,
+): "columns" | "plain" | null {
+  if (asset.side !== "seed" && asset.side !== "up" && asset.side !== "down") return null;
+  if ((asset.columns?.length ?? 0) > 0 || (linked?.size ?? 0) > 0) return "columns";
+  return asset.external ? null : "plain";
 }

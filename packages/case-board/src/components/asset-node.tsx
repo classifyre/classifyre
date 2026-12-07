@@ -25,9 +25,9 @@ export interface HypothesisDot {
 }
 
 /**
- * The shell every asset on the board shares (PRD §5.2): the old graph's
- * outlined circle with the kind icon, the name under it, corner badges and
- * hypothesis dots above. Evidence wears the lime ring; a suggested neighbour
+ * The shell every asset on the board shares (PRD §5.2): an outlined square
+ * with the kind icon, the name under it, corner badges and hypothesis marks
+ * above. Evidence wears the lime ring; a suggested neighbour
  * does not, and offers "+" to add it instead.
  */
 export function AssetNode({
@@ -110,7 +110,7 @@ export function AssetNode({
             <button
               key={dot.id}
               type="button"
-              className="nodrag nopan size-2 rounded-full ring-[1.5px] ring-background"
+              className="nodrag nopan size-2 rounded-[1px] ring-[1.5px] ring-background"
               style={{ background: dot.color }}
               title={dot.title}
               aria-label={dot.title}
@@ -231,7 +231,7 @@ export function AddButton({
   return (
     <button
       type="button"
-      className="cb-add nodrag nopan absolute flex size-[18px] items-center justify-center rounded-full border-[1.5px] border-[#0a0a0a] bg-accent text-accent-foreground"
+      className="cb-add nodrag nopan absolute flex size-[18px] items-center justify-center rounded-[3px] border-[1.5px] border-[#0a0a0a] bg-accent text-accent-foreground"
       style={style}
       onClick={onClick}
       title={title}

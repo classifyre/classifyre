@@ -1267,34 +1267,55 @@ export class AssetService {
     return ids.length ? ids : null;
   }
 
-  async searchAssets(params: SearchAssetsRequestDto): Promise<{
-    items: Array<{
-      asset: NormalizedAsset;
-      findings: FindingForAssetListItem[];
-      match?: AssetMatch;
-    }>;
-    total: number;
-    skip: number;
-    limit: number;
-    ranking?: { mode: string; query: string; explained: boolean };
+  /**
+   * The schemas scanned assets live in, with how many each holds: the asset
+   * list's schema filter. Answered from `(source_id, schema_name)`.
+   */
+  async assetSchemas(
+    sourceId?: string,
+  ): Promise<
+    Array<{ sourceId: string; schema: string | null; count: number }>
+  > {
+    const rows = await this.prisma.asset.groupBy({
+      by: ['sourceId', 'schemaName'],
+      where: {
+        sourceType: { not: AssetType.SHARED_DATASET },
+        ...(sourceId ? { sourceId } : {}),
+      },
+      _count: { _all: true },
+    });
+    return rows
+      .map((row) => ({
+        sourceId: row.sourceId,
+        schema: row.schemaName,
+        count: row._count._all,
+      }))
+      .sort(
+        (a, b) =>
+          a.sourceId.localeCompare(b.sourceId) ||
+          (a.schema === null ? 1 : 0) - (b.schema === null ? 1 : 0) ||
+          (a.schema ?? '').localeCompare(b.schema ?? ''),
+      );
+  }
+
+  /**
+   * What `POST /search/assets` matches, as a Prisma where: the asset filters,
+   * meaning, kind, dataset state, governance, and — when finding filters are
+   * set or assets without findings are left out — the findings an asset must
+   * have. The ranking and paging are the caller's. The Explore overview reads
+   * the same set through it, so the map and the list never disagree.
+   */
+  async buildAssetSearchWhere(params: SearchAssetsRequestDto): Promise<{
+    where: Prisma.AssetWhereInput;
+    findingWhere?: Prisma.FindingWhereInput;
   }> {
-    // Fails closed like the findings search: an unrecognised key would widen
-    // the result instead of narrowing it, and the caller would read the whole
-    // corpus as the filtered answer.
-    assertKnownAssetSearchKeys(params);
     const assetFilters = params.assets ?? {};
     const findingFilters = params.findings ?? {};
-    const page = params.page ?? {};
     const options = params.options ?? {};
     const semantic = params.semantic;
     const semanticEnabled =
       Boolean(semantic?.query?.trim()) &&
       semantic?.mode !== SemanticSearchMode.OFF;
-
-    const skip = page.skip ?? 0;
-    const limit = page.limit ?? 50;
-    const sortBy = page.sortBy;
-    const sortOrder = page.sortOrder;
     const search = assetFilters.search;
     const sourceId = assetFilters.sourceId;
     const runnerId = assetFilters.runnerId;
@@ -1304,7 +1325,6 @@ export class AssetService {
     const includeAssetsWithoutFindings = this.normalizeBoolean(
       options.includeAssetsWithoutFindings,
     );
-
     const detectorType = findingFilters.detectorType;
     const customDetectorKey = findingFilters.customDetectorKey;
     const findingType = findingFilters.findingType;
@@ -1317,15 +1337,7 @@ export class AssetService {
     const lastDetectedBefore = findingFilters.lastDetectedBefore;
     const findingRunnerId = findingFilters.runnerId;
 
-    const rawSkip = typeof skip === 'number' ? skip : Number(skip ?? 0);
-    const rawLimit = typeof limit === 'number' ? limit : Number(limit ?? 50);
-    const safeSkip = Number.isFinite(rawSkip) ? Math.max(0, rawSkip) : 0;
-    const safeLimit = Number.isFinite(rawLimit)
-      ? Math.min(200, Math.max(1, rawLimit))
-      : 50;
-
     const where: Prisma.AssetWhereInput = {};
-    const orderBy = this.buildSearchAssetsOrderBy({ sortBy, sortOrder });
 
     if (!semanticEnabled && typeof search === 'string' && search.trim()) {
       where.name = {
@@ -1346,6 +1358,10 @@ export class AssetService {
     const ids = this.assetIdsFilter(assetFilters);
     if (ids) where.id = { in: ids };
 
+    // Schemas; "" is an asset with none.
+    const schemaWhere = assetSchemaWhere(assetFilters);
+    if (schemaWhere) where.AND = [schemaWhere];
+
     const normalizedAssetStatuses = this.normalizeEnumArray(
       assetStatus,
       Object.values(AssetStatus),
@@ -1365,7 +1381,15 @@ export class AssetService {
       { operators: ['eq', 'in'] },
     );
     if (metadataPredicates.length > 0) {
-      where.AND = metadataPredicatePrisma(metadataPredicates);
+      const predicates = metadataPredicatePrisma(metadataPredicates);
+      where.AND = [
+        ...(Array.isArray(where.AND)
+          ? where.AND
+          : where.AND
+            ? [where.AND]
+            : []),
+        ...(Array.isArray(predicates) ? predicates : [predicates]),
+      ];
     }
 
     // Meaning (SL3 R7.5): a current link of any (or the given) method.
@@ -1483,6 +1507,49 @@ export class AssetService {
     ) {
       where.findings = { some: findingWhere };
     }
+
+    return { where, findingWhere };
+  }
+
+  async searchAssets(params: SearchAssetsRequestDto): Promise<{
+    items: Array<{
+      asset: NormalizedAsset;
+      findings: FindingForAssetListItem[];
+      match?: AssetMatch;
+    }>;
+    total: number;
+    skip: number;
+    limit: number;
+    ranking?: { mode: string; query: string; explained: boolean };
+  }> {
+    // Fails closed like the findings search: an unrecognised key would widen
+    // the result instead of narrowing it, and the caller would read the whole
+    // corpus as the filtered answer.
+    assertKnownAssetSearchKeys(params);
+    const assetFilters = params.assets ?? {};
+    const page = params.page ?? {};
+    const options = params.options ?? {};
+    const semantic = params.semantic;
+    const semanticEnabled =
+      Boolean(semantic?.query?.trim()) &&
+      semantic?.mode !== SemanticSearchMode.OFF;
+
+    const skip = page.skip ?? 0;
+    const limit = page.limit ?? 50;
+    const sortBy = page.sortBy;
+    const sortOrder = page.sortOrder;
+    const sourceId = assetFilters.sourceId;
+    const excludeFindings = this.normalizeBoolean(options.excludeFindings);
+
+    const rawSkip = typeof skip === 'number' ? skip : Number(skip ?? 0);
+    const rawLimit = typeof limit === 'number' ? limit : Number(limit ?? 50);
+    const safeSkip = Number.isFinite(rawSkip) ? Math.max(0, rawSkip) : 0;
+    const safeLimit = Number.isFinite(rawLimit)
+      ? Math.min(200, Math.max(1, rawLimit))
+      : 50;
+
+    const orderBy = this.buildSearchAssetsOrderBy({ sortBy, sortOrder });
+    const { where, findingWhere } = await this.buildAssetSearchWhere(params);
 
     let assets: Asset[];
     let total: number;
@@ -4002,4 +4069,27 @@ export class AssetService {
       );
     }
   }
+}
+
+/**
+ * The schema filter: assets in any of these schemas, `""` standing for an
+ * asset with none (a file, a page). Null when nothing is asked for.
+ */
+export function assetSchemaWhere(assetFilters: {
+  schema?: unknown;
+}): Prisma.AssetWhereInput | null {
+  if (!Array.isArray(assetFilters.schema)) return null;
+  const asked = [
+    ...new Set(
+      assetFilters.schema.filter(
+        (value): value is string => typeof value === 'string',
+      ),
+    ),
+  ];
+  if (!asked.length) return null;
+  const named = asked.filter((value) => value !== '');
+  const parts: Prisma.AssetWhereInput[] = [];
+  if (named.length) parts.push({ schemaName: { in: named } });
+  if (named.length < asked.length) parts.push({ schemaName: null });
+  return { OR: parts };
 }

@@ -105,7 +105,7 @@ export async function GET(request: NextRequest) {
     background: var(--card);
     border: 2px solid var(--border-strong);
     padding: 2rem;
-    box-shadow: 6px 6px 0 0 var(--border-strong);
+    box-shadow: none;
   }
   .badge {
     display: inline-flex;

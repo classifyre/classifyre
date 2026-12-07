@@ -1,9 +1,9 @@
 import { Position, type InternalNode } from "@xyflow/react";
-import { circleAnchor, type RoundShape, type XY } from "./geometry";
+import { squareAnchor, type RoundShape, type XY } from "./geometry";
 
 /**
- * Anchored floating edges (PRD §8.6). Assets and findings are circles: an edge
- * ends where the line between the two centres crosses the circle. Cards
+ * Anchored floating edges (PRD §8.6). Assets and findings are squares: an edge
+ * ends where the line between the two centres crosses the square. Cards
  * (hypotheses, notes, frames) take the nearest point of their border facing
  * the other end. Everything is computed from React Flow's measured internals,
  * so edges follow nodes while they are dragged.
@@ -83,7 +83,7 @@ function anchorOn(n: InternalNode, towards: XY): Anchor {
   const round = roundOf(n);
   if (!round) return borderAnchor(n, towards);
   const o = n.internals.positionAbsolute;
-  const a = circleAnchor(o.x + round.cx, o.y + round.cy, round.r, towards);
+  const a = squareAnchor(o.x + round.cx, o.y + round.cy, round.r, towards);
   return { x: a.x, y: a.y, pos: positionOf(a.nx, a.ny), normal: { x: a.nx, y: a.ny } };
 }
 

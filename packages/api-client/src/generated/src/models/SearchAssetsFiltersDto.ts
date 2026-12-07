@@ -104,6 +104,12 @@ export interface SearchAssetsFiltersDto {
      */
     kind?: SearchAssetsFiltersDtoKindEnum;
     /**
+     * Only assets in these schemas (the schema a database or catalog table lives in). An empty string stands for assets with no schema (files, pages).
+     * @type {Array<string>}
+     * @memberof SearchAssetsFiltersDto
+     */
+    schema?: Array<string>;
+    /**
      * Only these assets (ids), with the other filters. The assets page asks for the ones worth exploring from this way.
      * @type {Array<string>}
      * @memberof SearchAssetsFiltersDto
@@ -283,6 +289,7 @@ export function SearchAssetsFiltersDtoFromJSONTyped(json: any, ignoreDiscriminat
         'stewardRef': json['stewardRef'] == null ? undefined : json['stewardRef'],
         'responsibleRef': json['responsibleRef'] == null ? undefined : json['responsibleRef'],
         'kind': json['kind'] == null ? undefined : json['kind'],
+        'schema': json['schema'] == null ? undefined : json['schema'],
         'ids': json['ids'] == null ? undefined : json['ids'],
         'quality': json['quality'] == null ? undefined : json['quality'],
         'datasetState': json['datasetState'] == null ? undefined : json['datasetState'],
@@ -315,6 +322,7 @@ export function SearchAssetsFiltersDtoToJSONTyped(value?: SearchAssetsFiltersDto
         'stewardRef': value['stewardRef'],
         'responsibleRef': value['responsibleRef'],
         'kind': value['kind'],
+        'schema': value['schema'],
         'ids': value['ids'],
         'quality': value['quality'],
         'datasetState': value['datasetState'],

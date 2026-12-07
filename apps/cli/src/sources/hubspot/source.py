@@ -271,7 +271,11 @@ class HubSpotSource(BaseCrmSource):
                     "GET", url, params={"dataSensitivity": level} if level else None
                 )
             except requests.exceptions.HTTPError as exc:
-                if level is None or exc.response is None or exc.response.status_code not in (400, 403):
+                if (
+                    level is None
+                    or exc.response is None
+                    or exc.response.status_code not in (400, 403)
+                ):
                     raise
                 self._sensitive_refused.add(object_name)
                 continue
@@ -316,7 +320,11 @@ class HubSpotSource(BaseCrmSource):
                     break
                 found.extend(item for item in page if isinstance(item, dict))
                 next_offset = data.get("offset")
-                if not data.get("hasMore") or not isinstance(next_offset, int) or next_offset <= offset:
+                if (
+                    not data.get("hasMore")
+                    or not isinstance(next_offset, int)
+                    or next_offset <= offset
+                ):
                     break
                 offset = next_offset
         except Exception as exc:
@@ -347,8 +355,16 @@ class HubSpotSource(BaseCrmSource):
 
         portal_id = self._discover_portal_id()
         scope = self._scope_cfg()
-        include_lists = True if scope is None or getattr(scope, "include_lists", None) is None else bool(scope.include_lists)
-        include_assocs = True if scope is None or getattr(scope, "include_associations", None) is None else bool(scope.include_associations)
+        include_lists = (
+            True
+            if scope is None or getattr(scope, "include_lists", None) is None
+            else bool(scope.include_lists)
+        )
+        include_assocs = (
+            True
+            if scope is None or getattr(scope, "include_associations", None) is None
+            else bool(scope.include_associations)
+        )
 
         now = datetime.now(UTC)
         discovered = self._discover_objects()
@@ -498,7 +514,9 @@ class HubSpotSource(BaseCrmSource):
                             downstream=pname,
                             upstreams=[src_prop],
                             transform=calc_formula or None,
-                            type=FieldTransform.AGGREGATED if p.get("calculated") else FieldTransform.TRANSFORMED,
+                            type=FieldTransform.AGGREGATED
+                            if p.get("calculated")
+                            else FieldTransform.TRANSFORMED,
                         )
                     )
                 for up_obj, mappings in flows_by_up.items():
@@ -558,7 +576,9 @@ class HubSpotSource(BaseCrmSource):
                     {"name": "createdAt", "type": "TIMESTAMP WITH TIME ZONE"},
                     {"name": "updatedAt", "type": "TIMESTAMP WITH TIME ZONE"},
                 ]
-                size_raw = (lst.get("additionalProperties") or {}).get("hs_list_size", lst.get("size"))
+                size_raw = (lst.get("additionalProperties") or {}).get(
+                    "hs_list_size", lst.get("size")
+                )
                 row_count = int(size_raw) if str(size_raw).isdigit() else None
                 list_hash = self.generate_hash_id(f"list:{list_id}")
 
@@ -704,7 +724,9 @@ class HubSpotSource(BaseCrmSource):
         )
         return page
 
-    def _batch_read_objects(self, object_name: str, ids: list[str], properties: list[str]) -> list[dict[str, Any]]:
+    def _batch_read_objects(
+        self, object_name: str, ids: list[str], properties: list[str]
+    ) -> list[dict[str, Any]]:
         if not ids:
             return []
         data = self._request_json(
@@ -780,7 +802,9 @@ class HubSpotSource(BaseCrmSource):
                 results = data.get("results") if isinstance(data, dict) else []
                 return [flatten_hubspot_record(r) for r in (results or []) if isinstance(r, dict)]
             except Exception as exc:
-                logger.debug("HubSpot search sort on %s.%s failed: %s", handle.identifier, order_by, exc)
+                logger.debug(
+                    "HubSpot search sort on %s.%s failed: %s", handle.identifier, order_by, exc
+                )
 
         rows, _ = self._object_page(
             handle.identifier, props, limit=limit, after=str(offset) if offset > 0 else None
@@ -806,7 +830,9 @@ class HubSpotSource(BaseCrmSource):
 
         props = self._property_list(handle)
         while True:
-            rows, next_after = self._object_page(handle.identifier, props, limit=page_size, after=after)
+            rows, next_after = self._object_page(
+                handle.identifier, props, limit=page_size, after=after
+            )
             if rows:
                 yield rows
             if not next_after or not rows:

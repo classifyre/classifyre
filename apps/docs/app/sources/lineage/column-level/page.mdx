@@ -53,7 +53,7 @@ wherever there is any:
 
 - an asset's **Connections** tab;
 - a source's **Connections** tab;
-- the **Explore** tab of the **Assets** page, across the whole workspace.
+- any asset opened from the **Discover Assets** map, across the whole workspace.
 
 Tables and views that have column lineage are drawn as **tables**, the same
 cards as in [Visual Schema](/visual-schema/), and each line runs from the column
@@ -73,19 +73,19 @@ links on the canvas.
 
 | Choice | Draws |
 |---|---|
-| **On** (the default) | Tables as cards, lineage column to column, and everything else as usual |
+| **On** (the default) | Tables on the lineage path as cards with their columns, lineage column to column; other assets there as cards with their names |
 | **Only** | Only the tables column lineage connects, column to column. Nothing else |
-| **Off** | Every asset as a bubble, lineage table to table, as before |
+| **Off** | Every asset as a small square with its icon, lineage table to table |
 
-The switch is greyed out when nothing on the canvas has column lineage. Your
+**Only** is greyed out when nothing on the canvas has column lineage. Your
 choice is kept in the address, so a link you share opens the same way.
 
 ### What a table shows
 
 A table shows its **lineage columns** (the ones a line starts or ends on) and its
-keys. The rest are folded away; **+N more columns** at the bottom unfolds them
+keys; a table without column lineage shows its keys and first columns. The rest are folded away; **+N more columns** at the bottom unfolds them
 all, and **Show lineage columns only** folds them back. The ring, the
-↑/↓ steps, **CASE** and **WATCH** marks are the same as on a bubble, in the
+↑/↓ steps, **CASE** and **WATCH** marks are the same as on a square, in the
 table's header.
 
 A column whose lineage goes on to a table that is **not on the canvas** is marked
@@ -270,10 +270,12 @@ Databricks table built through a foreign catalog from a PostgreSQL table, or a
 view reading a table in a schema you scan later. See
 [Lineage across systems](/sources/lineage/#lineage-across-systems).
 
-**Why are some tables still drawn as bubbles?**
-Only tables with column lineage, or columns the scan read, become cards, and
-only while **Columns** is on. A file, a page or a report keeps its bubble, and
-its lines run table to table.
+**Why are some assets drawn as small squares?**
+Cards are for the lineage path: what you started from and what is upstream and
+downstream of it, while **Columns** is on. Duplicates and look-alikes beside it
+stay small squares, and so does an upstream not scanned yet that no column
+line names. A file, a page or a report on the path is a card with its name, and
+its lines run card to card.
 
 **How much does the canvas draw at once?**
 Columns are read for up to 80 tables on the canvas, the starting points first,

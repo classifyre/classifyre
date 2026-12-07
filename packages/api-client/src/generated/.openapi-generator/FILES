@@ -65,6 +65,7 @@ docs/AssetQualityDto.md
 docs/AssetResponseDto.md
 docs/AssetRowRuleDto.md
 docs/AssetRowsDto.md
+docs/AssetSchemaOptionDto.md
 docs/AssetSeverityCountsItemDto.md
 docs/AssetSeverityCountsRequestDto.md
 docs/AssetSeverityCountsResponseDto.md
@@ -322,6 +323,10 @@ docs/ExploreMarkDto.md
 docs/ExploreNeighbourhoodRequestDto.md
 docs/ExploreNeighbourhoodResponseDto.md
 docs/ExploreNodeDto.md
+docs/ExploreOverviewEdgeDto.md
+docs/ExploreOverviewNodeDto.md
+docs/ExploreOverviewRequestDto.md
+docs/ExploreOverviewResponseDto.md
 docs/ExplorePatternStarterDto.md
 docs/ExplorePositionDto.md
 docs/ExploreStartersResponseDto.md
@@ -867,6 +872,7 @@ src/models/AssetQualityDto.ts
 src/models/AssetResponseDto.ts
 src/models/AssetRowRuleDto.ts
 src/models/AssetRowsDto.ts
+src/models/AssetSchemaOptionDto.ts
 src/models/AssetSeverityCountsItemDto.ts
 src/models/AssetSeverityCountsRequestDto.ts
 src/models/AssetSeverityCountsResponseDto.ts
@@ -1109,6 +1115,10 @@ src/models/ExploreMarkDto.ts
 src/models/ExploreNeighbourhoodRequestDto.ts
 src/models/ExploreNeighbourhoodResponseDto.ts
 src/models/ExploreNodeDto.ts
+src/models/ExploreOverviewEdgeDto.ts
+src/models/ExploreOverviewNodeDto.ts
+src/models/ExploreOverviewRequestDto.ts
+src/models/ExploreOverviewResponseDto.ts
 src/models/ExplorePatternStarterDto.ts
 src/models/ExplorePositionDto.ts
 src/models/ExploreStartersResponseDto.ts

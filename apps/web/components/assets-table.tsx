@@ -100,6 +100,20 @@ import { DatasetBadges } from "@/components/shared-datasets/dataset-cards";
 import type { ExploreViewName } from "@/lib/explore";
 import { EXPLORE_MAX_SEEDS } from "@/lib/explore";
 import type { AssetKind } from "@/lib/dashboard-links";
+import {
+  GOVERNANCE_FILTER_VALUES,
+  ASSETS_TABLE_PRESETS,
+  type AssetsTableColumn,
+  type AssetsTableControl,
+  type AssetsTablePreset,
+} from "@/lib/assets-table-presets";
+
+export {
+  ASSETS_TABLE_PRESETS,
+  type AssetsTableColumn,
+  type AssetsTableControl,
+  type AssetsTablePreset,
+};
 
 type AssetsTableScope = {
   sourceId?: string;
@@ -122,11 +136,6 @@ type AssetsTableProps = {
   defaultGovernance?: (typeof GOVERNANCE_FILTER_VALUES)[number];
   /** Which columns and filters show: the assets page's tabs each need others. */
   preset?: AssetsTablePreset;
-  /**
-   * List these assets, in this order, instead of everything (the Explore
-   * tab's starting points); each may say why it is there.
-   */
-  pinned?: PinnedAssets | null;
   /** Explore one row (or a pair it stands for), or several picked together. */
   onExplore?: (assetIds: string[], view: ExploreViewName | null) => void;
   /** Add the picked rows to what the map already shows. */
@@ -141,26 +150,26 @@ type AssetsTableProps = {
   };
   /** Assets drawn on the map right now: their rows are marked. */
   onMap?: ReadonlySet<string>;
-  /** First in the filter bar (the Explore tab's "Start from"). */
+  /** First in the filter bar. */
   toolbar?: ReactNode;
+  /**
+   * Told the list's question whenever its filters change (not its page): the
+   * Explore map draws the same set.
+   */
+  onRequestChange?: (request: SearchAssetsRequestInputDto) => void;
+  /**
+   * Narrow the list from outside (the map's "Show in list"): when `at`
+   * changes, the source filter becomes `sourceId`, and the schema filter
+   * `[schema]` ("" for none) — or is cleared when `schema` is undefined.
+   */
+  narrowTo?: { sourceId: string; schema?: string | null; at: number } | null;
 };
-
-/** Why a pinned asset is listed, and what exploring its row opens. */
-export interface PinnedReason {
-  label: ReactNode;
-  /** The row's asset alone, or the pair it belongs to. */
-  ids: string[];
-  view: ExploreViewName | null;
-}
-
-export interface PinnedAssets {
-  ids: string[];
-  reasons: Map<string, PinnedReason>;
-}
 
 type FilterDraft = {
   search: string;
   sourceId: string;
+  /** Schema names; "" is "no schema". */
+  schemas: string[];
   detectorTypes: Array<
     (typeof SearchFindingsFiltersDtoDetectorTypeEnum)[keyof typeof SearchFindingsFiltersDtoDetectorTypeEnum]
   >;
@@ -170,107 +179,6 @@ type FilterDraft = {
   /** GOV §5.7: a lifecycle, owned or not, or mine. */
   governance: string;
 };
-
-/** Governance filter values; `mine` and `stewarding` are the signed-in person's. */
-const GOVERNANCE_FILTER_VALUES = [
-  "ungoverned",
-  "governed",
-  "draft",
-  "active",
-  "deprecated",
-  "retired",
-  "failing",
-  "mine",
-  "stewarding",
-] as const;
-
-export type AssetsTableColumn =
-  | "source"
-  | "governance"
-  | "quality"
-  | "sourceType"
-  | "assetType"
-  | "status"
-  | "detectors"
-  | "topFindings"
-  | "severity"
-  | "statusMix"
-  | "lastScanned"
-  | "updated";
-
-export type AssetsTableControl =
-  | "searchMode"
-  | "source"
-  | "severity"
-  | "detectors"
-  | "assetStatus"
-  | "governance"
-  | "export";
-
-const EVERY_COLUMN: readonly AssetsTableColumn[] = [
-  "source",
-  "governance",
-  "quality",
-  "sourceType",
-  "assetType",
-  "status",
-  "detectors",
-  "topFindings",
-  "severity",
-  "statusMix",
-  "lastScanned",
-  "updated",
-];
-const EVERY_CONTROL: readonly AssetsTableControl[] = [
-  "searchMode",
-  "source",
-  "severity",
-  "detectors",
-  "assetStatus",
-  "governance",
-  "export",
-];
-
-/**
- * What each list shows. The scanned list is about findings; the governed one
- * about who answers for an asset and how good it is; a shared dataset has no
- * source, scan or findings worth a column; the explore list, what an asset
- * is and how serious it looks — enough to pick where to start.
- */
-export const ASSETS_TABLE_PRESETS = {
-  all: { columns: EVERY_COLUMN, controls: EVERY_CONTROL },
-  governed: {
-    columns: [
-      "source",
-      "governance",
-      "quality",
-      "assetType",
-      "severity",
-      "lastScanned",
-      "updated",
-    ],
-    controls: ["searchMode", "source", "governance", "export"],
-  },
-  shared: {
-    columns: ["governance", "quality", "status", "updated"],
-    controls: ["searchMode", "governance"],
-    // A shared dataset is always owned: what is left to pick is its lifecycle.
-    governance: ["draft", "active", "deprecated", "retired"],
-  },
-  explore: {
-    columns: ["source", "governance", "assetType", "severity", "lastScanned"],
-    controls: ["searchMode", "source", "governance"],
-  },
-} satisfies Record<
-  string,
-  {
-    columns: readonly AssetsTableColumn[];
-    controls: readonly AssetsTableControl[];
-    /** The governance filter's choices, when not all of them make sense. */
-    governance?: readonly (typeof GOVERNANCE_FILTER_VALUES)[number][];
-  }
->;
-export type AssetsTablePreset = keyof typeof ASSETS_TABLE_PRESETS;
 
 type SortDraft = {
   by: SearchAssetsSortBy;
@@ -355,6 +263,7 @@ const EMPTY_ASSET_STATUSES: AssetStatusFilterValue[] = [];
 const DEFAULT_DRAFT: FilterDraft = {
   search: "",
   sourceId: ALL,
+  schemas: [],
   detectorTypes: [],
   findingSeverities: [],
   governance: ALL,
@@ -405,7 +314,6 @@ function buildRequest({
   responsibleMe = false,
   qualityFailing = false,
   datasetFilters,
-  ids,
 }: {
   draft: FilterDraft;
   sort: SortDraft;
@@ -420,13 +328,12 @@ function buildRequest({
   /** Only assets with a failing quality rule (`?quality=failing`). */
   qualityFailing?: boolean;
   datasetFilters?: AssetsTableProps["datasetFilters"];
-  /** Only these assets. */
-  ids?: string[];
 }): SearchAssetsRequestInputDto {
   const assetsFilters: NonNullable<SearchAssetsRequestInputDto["assets"]> = {
     search: searchMode === "off" ? draft.search.trim() || undefined : undefined,
     sourceId:
       scope?.sourceId || (draft.sourceId !== ALL ? draft.sourceId : undefined),
+    schema: draft.schemas.length ? draft.schemas : undefined,
     runnerId: scope?.runnerId,
     status: assetStatuses.length > 0 ? assetStatuses : undefined,
     kind,
@@ -434,7 +341,6 @@ function buildRequest({
     quality: qualityFailing ? "failing" : undefined,
     datasetState: datasetFilters?.datasetState,
     promoted: datasetFilters?.promoted,
-    ids: ids?.length ? ids : undefined,
     ...(draft.governance === "mine"
       ? { ownerRef: "me" }
       : draft.governance === "stewarding"
@@ -651,12 +557,13 @@ export function AssetsTable({
   kind,
   defaultGovernance,
   preset = "all",
-  pinned = null,
   onExplore,
   onAddToMap,
   datasetFilters,
   onMap,
   toolbar,
+  onRequestChange,
+  narrowTo,
 }: AssetsTableProps) {
   const governanceDefault: string = defaultGovernance ?? ALL;
   const presetConfig: {
@@ -670,8 +577,6 @@ export function AssetsTable({
     (columns as readonly string[]).includes(column);
   const has = (control: AssetsTableControl) =>
     (controls as readonly string[]).includes(control);
-  // A stable key for the pinned list, so a new Map with the same ids refetches nothing.
-  const pinnedKey = pinned ? pinned.ids.join(",") : null;
   // A stable key for the dataset filters, so a new object refetches nothing.
   const datasetKey = JSON.stringify(datasetFilters ?? {});
   // Rows picked to explore together.
@@ -707,6 +612,7 @@ export function AssetsTable({
   const [draft, setDraft] = useState<FilterDraft>(() => ({
     search: searchParams.get("q") ?? DEFAULT_DRAFT.search,
     sourceId: searchParams.get("source") ?? DEFAULT_DRAFT.sourceId,
+    schemas: searchParams.getAll("schema"),
     detectorTypes: searchParams.getAll(
       "detector",
     ) as FilterDraft["detectorTypes"],
@@ -793,6 +699,7 @@ export function AssetsTable({
     setParams({
       q: draft.search || null,
       source: draft.sourceId !== ALL ? draft.sourceId : null,
+      schema: draft.schemas.length > 0 ? draft.schemas : null,
       detector: draft.detectorTypes.length > 0 ? draft.detectorTypes : null,
       findingSeverity:
         draft.findingSeverities.length > 0 ? draft.findingSeverities : null,
@@ -841,6 +748,86 @@ export function AssetsTable({
     };
   }, []);
 
+  // ── Schemas: the filter's choices, those of the chosen source ─────────────
+
+  const schemaSourceId =
+    scopedSourceId || (draft.sourceId !== ALL ? draft.sourceId : undefined);
+  const [schemaOptions, setSchemaOptions] = useState<
+    Array<{ value: string; count: number }>
+  >([]);
+  useEffect(() => {
+    if (!has("schema")) return;
+    let active = true;
+    api.assets
+      .searchAssetsControllerSchemas({ sourceId: schemaSourceId })
+      .then((rows) => {
+        if (!active) return;
+        // Across sources a schema name is one choice; "" is "no schema".
+        const counts = new Map<string, number>();
+        for (const row of rows) {
+          const value = row.schema ?? "";
+          counts.set(value, (counts.get(value) ?? 0) + row.count);
+        }
+        const options = [...counts.entries()]
+          .map(([value, count]) => ({ value, count }))
+          .sort((a, b) =>
+            a.value === "" ? 1 : b.value === "" ? -1 : a.value.localeCompare(b.value),
+          );
+        setSchemaOptions(options);
+        // A schema the new source does not have is no longer a choice.
+        setDraft((previous) => {
+          const kept = previous.schemas.filter((value) => counts.has(value));
+          return kept.length === previous.schemas.length
+            ? previous
+            : { ...previous, schemas: kept };
+        });
+      })
+      .catch(() => active && setSchemaOptions([]));
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [schemaSourceId]);
+
+  // ── Narrowed from outside (the map) ───────────────────────────────────────
+
+  const narrowAt = narrowTo?.at;
+  useEffect(() => {
+    if (!narrowTo) return;
+    setDraft((previous) => ({
+      ...previous,
+      sourceId: narrowTo.sourceId,
+      schemas:
+        narrowTo.schema === undefined ? [] : [narrowTo.schema ?? ""],
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [narrowAt]);
+
+  // ── The list's question, for the map ─────────────────────────────────────
+
+  const requestKey = JSON.stringify(
+    buildRequest({
+      draft,
+      sort: DEFAULT_SORT,
+      skip: 0,
+      limit: 0,
+      scope,
+      assetStatuses,
+      searchMode,
+      kind,
+      responsibleMe,
+      qualityFailing,
+      datasetFilters: JSON.parse(datasetKey) as AssetsTableProps["datasetFilters"],
+    }),
+  );
+  const onRequestChangeRef = useRef(onRequestChange);
+  onRequestChangeRef.current = onRequestChange;
+  useEffect(() => {
+    onRequestChangeRef.current?.(
+      JSON.parse(requestKey) as SearchAssetsRequestInputDto,
+    );
+  }, [requestKey]);
+
   useEffect(() => {
     setPage(1);
   }, [
@@ -852,7 +839,6 @@ export function AssetsTable({
     assetStatuses,
     responsibleMe,
     qualityFailing,
-    pinnedKey,
     datasetKey,
   ]);
 
@@ -861,19 +847,10 @@ export function AssetsTable({
 
     const run = async () => {
       try {
-        // Nothing worth starting from: nothing to ask for (an empty id list
-        // would not narrow the search at all).
-        const pinnedIds =
-          pinnedKey === null ? null : pinnedKey.split(",").filter(Boolean);
-        if (pinnedIds && pinnedIds.length === 0) {
-          setError(null);
-          setData({ items: [], total: 0, skip: 0, limit: resolvedPageSize });
-          return;
-        }
         setIsLoading(true);
         setError(null);
 
-        const skip = pinnedIds ? 0 : (page - 1) * resolvedPageSize;
+        const skip = (page - 1) * resolvedPageSize;
         const request = buildRequest({
           draft,
           sort: {
@@ -881,7 +858,7 @@ export function AssetsTable({
             order: sortOrder,
           },
           skip,
-          limit: pinnedIds ? pinnedIds.length : resolvedPageSize,
+          limit: resolvedPageSize,
           scope: {
             sourceId: scopedSourceId,
             runnerId: scopedRunnerId,
@@ -894,19 +871,11 @@ export function AssetsTable({
           datasetFilters: JSON.parse(
             datasetKey,
           ) as AssetsTableProps["datasetFilters"],
-          ids: pinnedIds ?? undefined,
         });
 
         const response = await api.searchAssets(request);
 
         if (!active) return;
-        if (pinnedIds) {
-          // In the order they are worth starting from, not the sort's.
-          const rank = new Map(pinnedIds.map((id, index) => [id, index]));
-          response.items = [...response.items].sort(
-            (a, b) => (rank.get(a.asset.id) ?? 0) - (rank.get(b.asset.id) ?? 0),
-          );
-        }
         setData(response);
       } catch (loadError) {
         if (!active) return;
@@ -947,7 +916,6 @@ export function AssetsTable({
     kind,
     responsibleMe,
     qualityFailing,
-    pinnedKey,
     datasetKey,
   ]);
 
@@ -1069,6 +1037,46 @@ export function AssetsTable({
         onSearchModeChange={setSearchMode}
       >
         {toolbar}
+        {has("schema") && schemaOptions.length > 0 && (
+          <MultiSelect
+            values={draft.schemas}
+            onValuesChange={(values) =>
+              setDraft((previous) => ({ ...previous, schemas: values }))
+            }
+          >
+            <MultiSelectTrigger
+              className="h-9 w-[190px] border-2 border-border rounded-[4px]"
+              data-testid="schema-filter"
+            >
+              <MultiSelectValue placeholder={t("assets.schema")} />
+            </MultiSelectTrigger>
+            <MultiSelectContent
+              search={{
+                placeholder: t("assets.searchSchemas"),
+                emptyMessage: t("assets.noSchemasFound"),
+              }}
+            >
+              <MultiSelectGroup>
+                {schemaOptions.map((option) => (
+                  <MultiSelectItem
+                    key={option.value || "(none)"}
+                    value={option.value}
+                    badgeLabel={option.value || t("assets.schemaNone")}
+                  >
+                    <span className="flex w-full items-center justify-between gap-3">
+                      <span className="truncate">
+                        {option.value || t("assets.schemaNone")}
+                      </span>
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {option.count.toLocaleString()}
+                      </span>
+                    </span>
+                  </MultiSelectItem>
+                ))}
+              </MultiSelectGroup>
+            </MultiSelectContent>
+          </MultiSelect>
+        )}
         {has("assetStatus") && (
           <MultiSelect
             values={assetStatuses}
@@ -1457,7 +1465,6 @@ export function AssetsTable({
                     sourceIndex.get(asset.sourceId) || "Unknown source";
                   const SourceTypeIcon = getSourceIcon(asset.sourceType);
                   const dataset = datasets?.get(asset.id);
-                  const reason = pinned?.reasons.get(asset.id);
                   const mapped = onMap?.has(asset.id) ?? false;
                   const isExpanded = expandedAssetId === asset.id;
                   const canExpand = canExpandFindings;
@@ -1515,8 +1522,8 @@ export function AssetsTable({
                                     className="h-7 w-7 rounded-[4px] border-2 p-0"
                                     onClick={() =>
                                       onExplore(
-                                        reason?.ids ?? [asset.id],
-                                        reason?.view ?? null,
+                                        [asset.id],
+                                        null,
                                       )
                                     }
                                     aria-label={t("assets.explore.one", {
@@ -1531,11 +1538,9 @@ export function AssetsTable({
                                   </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  {reason && reason.ids.length > 1
-                                    ? t("assets.explore.pair")
-                                    : t("assets.explore.one", {
-                                        name: assetName,
-                                      })}
+                                  {t("assets.explore.one", {
+                                    name: assetName,
+                                  })}
                                 </TooltipContent>
                               </Tooltip>
                             )}
@@ -1577,18 +1582,15 @@ export function AssetsTable({
                                 {asset.externalUrl}
                               </p>
                             )}
-                            {(reason || mapped) && (
+                            {mapped && (
                               <div
                                 className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
-                                data-testid="asset-explore-reason"
+                                data-testid="asset-on-map"
                               >
-                                {mapped && (
-                                  <span className="inline-flex items-center gap-1 rounded-[3px] bg-accent px-1.5 py-px font-semibold text-accent-foreground">
-                                    <Compass className="h-3 w-3" aria-hidden />
-                                    {t("assets.explore.onMap")}
-                                  </span>
-                                )}
-                                {reason?.label}
+                                <span className="inline-flex items-center gap-1 rounded-[3px] bg-accent px-1.5 py-px font-semibold text-accent-foreground">
+                                  <Compass className="h-3 w-3" aria-hidden />
+                                  {t("assets.explore.onMap")}
+                                </span>
                               </div>
                             )}
                             {dataset && (
@@ -1862,7 +1864,7 @@ export function AssetsTable({
           </Select>
         </div>
 
-        {!pinned && totalPages > 1 && (
+        {totalPages > 1 && (
           <Pagination>
             <PaginationContent>
               <PaginationItem>

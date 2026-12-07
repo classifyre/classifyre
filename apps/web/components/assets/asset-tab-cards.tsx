@@ -9,12 +9,13 @@ import { Skeleton, TabsList, TabsTrigger } from "@workspace/ui/components";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 
-export const ASSETS_TABS = ["raw", "governed", "shared", "explore"] as const;
+export const ASSETS_TABS = ["explore", "raw", "governed", "shared"] as const;
 export type AssetsTab = (typeof ASSETS_TABS)[number];
 
 /**
  * The four views of the assets page, as cards that are tabs: each shows
- * what is behind it, and the URL keeps the one picked (`?tab=`).
+ * what is behind it, and the URL keeps the one picked (`?tab=`). Explore,
+ * the map of every asset, comes first: it is the page's entrance.
  */
 export function AssetTabCards({
   overview,
@@ -43,6 +44,13 @@ export function AssetTabCards({
       className="grid h-auto w-full grid-cols-1 gap-3 bg-transparent p-0 group-data-[orientation=horizontal]/tabs:h-auto sm:grid-cols-2 xl:grid-cols-4"
       aria-label={t("assets.tabs.label")}
     >
+      <TabCard
+        value="explore"
+        icon={Waypoints}
+        label={t("assets.explore.tab")}
+        value_={n(savedViews)}
+        sub={t("assets.explore.tabSub")}
+      />
       <TabCard
         value="raw"
         icon={Database}
@@ -83,13 +91,6 @@ export function AssetTabCards({
               })
             : null
         }
-      />
-      <TabCard
-        value="explore"
-        icon={Waypoints}
-        label={t("assets.explore.tab")}
-        value_={n(savedViews)}
-        sub={t("assets.explore.tabSub")}
       />
     </TabsList>
   );

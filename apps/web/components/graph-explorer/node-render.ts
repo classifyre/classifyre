@@ -1,3 +1,4 @@
+import { squareRun } from "@/lib/square-perimeter";
 import { SEVERITY_COLORS } from "./graph-types";
 import type { AssetFindingStats, SeverityArc } from "./explorer-types";
 
@@ -18,9 +19,21 @@ export function severityArcsOf(stats: AssetFindingStats): SeverityArc[] {
 }
 
 /**
- * Severity donut around an asset node: one arc per severity, proportional to
- * its share of the asset's findings, starting at 12 o'clock. Gives a
- * collapsed asset its "how bad is it" signal at a glance.
+ * A node's square, as a path to fill or stroke: half side `r` around (x, y),
+ * a little smaller than the circle it replaces so it weighs the same.
+ */
+export function squarePath(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  const h = r * SQUARE_SCALE;
+  ctx.rect(x - h, y - h, 2 * h, 2 * h);
+}
+
+/** A square of half side 0.89 r has the area of a circle of radius r. */
+export const SQUARE_SCALE = 0.89;
+
+/**
+ * Severity mix around a square node: one run along its border per severity,
+ * proportional to its share of the findings, from the top's middle,
+ * clockwise. Gives a collapsed asset its "how bad is it" signal at a glance.
  */
 export function drawSeverityDonut(
   ctx: CanvasRenderingContext2D,
@@ -33,15 +46,17 @@ export function drawSeverityDonut(
   ctx.save();
   ctx.lineWidth = 3.5;
   ctx.lineCap = "butt";
-  let start = -Math.PI / 2;
-  const gap = arcs.length > 1 ? 0.06 : 0;
+  ctx.lineJoin = "miter";
+  const h = radius * SQUARE_SCALE;
+  let start = 0;
+  const gap = arcs.length > 1 ? 0.01 : 0;
   for (const arc of arcs) {
-    const sweep = arc.fraction * Math.PI * 2;
+    const run = squareRun(x, y, h, start + gap / 2, start + arc.fraction - gap / 2);
     ctx.beginPath();
-    ctx.arc(x, y, radius, start + gap / 2, start + sweep - gap / 2);
+    run.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
     ctx.strokeStyle = arc.color;
     ctx.stroke();
-    start += sweep;
+    start += arc.fraction;
   }
   ctx.restore();
 }

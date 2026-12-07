@@ -10,6 +10,7 @@ All URIs are relative to *http://localhost*
 | [**searchAssetsControllerExportFindings**](AssetsApi.md#searchassetscontrollerexportfindings) | **GET** /search/findings/export | Export findings as CSV |
 | [**searchAssetsControllerOverview**](AssetsApi.md#searchassetscontrolleroverview) | **GET** /search/assets/overview | The assets page cards |
 | [**searchAssetsControllerQuickSearch**](AssetsApi.md#searchassetscontrollerquicksearch) | **POST** /search/quick | Search as you type |
+| [**searchAssetsControllerSchemas**](AssetsApi.md#searchassetscontrollerschemas) | **GET** /search/assets/schemas | The schemas assets live in |
 | [**searchAssetsControllerSearchAssets**](AssetsApi.md#searchassetscontrollersearchassets) | **POST** /search/assets | Search assets with findings |
 | [**searchAssetsControllerSearchAssetsCharts**](AssetsApi.md#searchassetscontrollersearchassetscharts) | **POST** /search/assets/charts | Search assets charts overview |
 | [**searchAssetsControllerSearchFindings**](AssetsApi.md#searchassetscontrollersearchfindings) | **POST** /search/findings | Search findings |
@@ -460,6 +461,73 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## searchAssetsControllerSchemas
+
+> Array&lt;AssetSchemaOptionDto&gt; searchAssetsControllerSchemas(sourceId)
+
+The schemas assets live in
+
+Each source\&#39;s schemas and how many scanned assets each holds (null: assets with no schema), for the asset list\&#39;s schema filter. Read from an index.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AssetsApi,
+} from '@workspace/api-client';
+import type { SearchAssetsControllerSchemasRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new AssetsApi();
+
+  const body = {
+    // string (optional)
+    sourceId: sourceId_example,
+  } satisfies SearchAssetsControllerSchemasRequest;
+
+  try {
+    const data = await api.searchAssetsControllerSchemas(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **sourceId** | `string` |  | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**Array&lt;AssetSchemaOptionDto&gt;**](AssetSchemaOptionDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: `application/json`
 
 

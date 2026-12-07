@@ -62,7 +62,10 @@ function setup(options: {
           update,
         }: {
           where: {
-            scopeType_scopeId: { scopeType: 'ASSET' | 'SOURCE'; scopeId: string };
+            scopeType_scopeId: {
+              scopeType: 'ASSET' | 'SOURCE';
+              scopeId: string;
+            };
           };
           create: Exposure;
           update: Partial<Exposure>;
@@ -301,9 +304,9 @@ describe('ConnectionExposureService and shared datasets (DQ §5.12)', () => {
       canGovern: false,
       canManage: false,
     });
-    await expect(
-      service.setExposure('source', 'shop', true),
-    ).rejects.toThrow('FORBIDDEN');
+    await expect(service.setExposure('source', 'shop', true)).rejects.toThrow(
+      'FORBIDDEN',
+    );
     expect(refuse).toHaveBeenCalledWith('asset.govern');
   });
 });

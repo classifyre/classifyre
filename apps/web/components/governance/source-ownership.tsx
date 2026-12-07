@@ -40,7 +40,7 @@ export function SourceGovernanceView({
   const ungoverned = Math.max(0, assets - owned);
   const list = (filter?: string) =>
     nsPath(
-      `/assets?source=${encodeURIComponent(sourceId)}${filter ? `&governance=${filter}` : ""}`,
+      `/assets?tab=raw&source=${encodeURIComponent(sourceId)}${filter ? `&governance=${filter}` : ""}`,
     );
   const owner = governance.roles.find((role) => role.role === "OWNER");
 

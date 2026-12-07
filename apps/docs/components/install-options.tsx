@@ -56,7 +56,7 @@ export function InstallOptions() {
       {/* ── Docker ───────────────────────────────────────────────── */}
       <section
         aria-labelledby="install-docker"
-        className="flex min-w-0 flex-col border-2 border-border bg-card shadow-[4px_4px_0_0_var(--border)]"
+        className="flex min-w-0 flex-col border-2 border-border bg-card"
       >
         <p className="border-b-2 border-border bg-muted/40 px-4 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
           Option 01 · Docker
@@ -107,7 +107,7 @@ export function InstallOptions() {
       {/* ── Kubernetes ───────────────────────────────────────────── */}
       <section
         aria-labelledby="install-kubernetes"
-        className="flex min-w-0 flex-col border-2 border-border bg-card shadow-[4px_4px_0_0_var(--border)]"
+        className="flex min-w-0 flex-col border-2 border-border bg-card"
       >
         <p className="border-b-2 border-border bg-muted/40 px-4 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
           Option 02 · Kubernetes

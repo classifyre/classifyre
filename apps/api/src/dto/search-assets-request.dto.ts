@@ -1,4 +1,4 @@
-import { ApiPropertyOptional, OmitType } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -110,6 +110,18 @@ export class SearchAssetsFiltersDto extends OmitType(QueryAssetsDto, [
   @IsOptional()
   @IsIn(['raw', 'shared'])
   kind?: 'raw' | 'shared';
+
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      'Only assets in these schemas (the schema a database or catalog table lives in). ' +
+      'An empty string stands for assets with no schema (files, pages).',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @IsString({ each: true })
+  schema?: string[];
 
   @ApiPropertyOptional({
     type: [String],
@@ -367,4 +379,20 @@ export class SearchAssetsRequestDto {
   @ValidateNested()
   @Type(() => SemanticFindingsSearchDto)
   semantic?: SemanticFindingsSearchDto;
+}
+
+/** One schema of a source and how many scanned assets live in it. */
+export class AssetSchemaOptionDto {
+  @ApiProperty()
+  sourceId!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Null for assets with no schema (files, pages).',
+  })
+  schema!: string | null;
+
+  @ApiProperty()
+  count!: number;
 }

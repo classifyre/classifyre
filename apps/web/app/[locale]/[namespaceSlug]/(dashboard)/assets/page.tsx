@@ -25,11 +25,12 @@ import { EXPLORE_URL_KEYS } from "@/components/explore/explore-workspace";
  */
 const TABLE_PARAMS = [
   ...EXPLORE_URL_KEYS,
-  "start",
+  "open",
   "state",
   "promoted",
   "q",
   "source",
+  "schema",
   "detector",
   "findingSeverity",
   "governance",
@@ -40,12 +41,12 @@ const TABLE_PARAMS = [
 ] as const;
 
 /**
- * Assets, four ways (`?tab=`): Raw — everything scanned; Governed — what
- * someone owns, scanned or shared, with its usage; Shared — saved queries
- * shared as governed datasets; Explore — the map of what is connected, and
- * the assets worth starting from. Each is the same asset list; the
- * dashboard's numbers open them with the same filter (`?governance=`,
- * `?responsible=me`).
+ * Discover Assets, four ways (`?tab=`): Explore — the entrance: the map of
+ * every asset the list under it matches, clusters that open in place, with
+ * lineage between them; Raw — everything scanned; Governed — what someone
+ * owns, scanned or shared, with its usage; Shared — saved queries shared as
+ * governed datasets. Each is the same asset list; the dashboard's numbers
+ * open them with the same filter (`?governance=`, `?responsible=me`).
  *
  * The tab follows the URL rather than leading it, so the list of the tab
  * switched to mounts on the cleared filters, not on the last tab's.
@@ -62,7 +63,7 @@ export default function AssetsPage() {
     param ?? "",
   )
     ? (param as AssetsTab)
-    : "raw";
+    : "explore";
 
   const switchTab = (next: string) => {
     if (next === tab) return;
@@ -77,7 +78,7 @@ export default function AssetsPage() {
       <div className="flex flex-wrap items-center gap-3">
         <FileText className="size-7" />
         <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
-          {t("assets.title")}
+          {t("nav.assets")}
         </h1>
         <div className="ml-auto">
           <StatsFreshness

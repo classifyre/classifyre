@@ -33,7 +33,7 @@ export function MatchedContentBlock({
   return (
     <div
       className="overflow-hidden rounded-[4px] border-2"
-      style={{ borderColor: color, boxShadow: `4px 4px 0 ${color}66` }}
+      style={{ borderColor: color }}
     >
       <div
         className="border-b-2 px-6 py-4"

@@ -73,6 +73,7 @@ import { CaseHypothesisRulesService } from './cases/case-hypothesis-rules.servic
 import { CASE_BOARD_ARRIVALS } from './cases/case-board-arrivals.port';
 import { GraphService } from './graph.service';
 import { ExploreController } from './explore/explore.controller';
+import { ExploreOverviewService } from './explore/explore-overview.service';
 import { ExploreService } from './explore/explore.service';
 import { ExploreViewsService } from './explore/explore-views.service';
 import { BuiltinMcpToolsService } from './autopilot/tools/builtin-mcp-tools.service';
@@ -199,6 +200,7 @@ import {
     SourceService,
     SourceFilesService,
     AssetService,
+    ExploreOverviewService,
     FindingsService,
     FindingBulkOperationService,
     FindingBulkOperationWorker,

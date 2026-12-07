@@ -11,6 +11,7 @@ All URIs are relative to *http://localhost*
 | [**exploreControllerGetView**](ExploreApi.md#explorecontrollergetview) | **GET** /explore/views/{id} | One saved Explore view |
 | [**exploreControllerListViews**](ExploreApi.md#explorecontrollerlistviews) | **GET** /explore/views | Saved Explore views, the last changed first |
 | [**exploreControllerNeighbourhood**](ExploreApi.md#explorecontrollerneighbourhood) | **POST** /explore/neighbourhood | What these assets are connected to, and why |
+| [**exploreControllerOverview**](ExploreApi.md#explorecontrolleroverview) | **POST** /explore/overview | Every asset a filter matches, as a map |
 | [**exploreControllerStarters**](ExploreApi.md#explorecontrollerstarters) | **GET** /explore/starters | Where to start exploring |
 | [**exploreControllerUpdateView**](ExploreApi.md#explorecontrollerupdateview) | **PATCH** /explore/views/{id} | Change a saved Explore view; what is left out stays |
 
@@ -454,6 +455,73 @@ example().catch(console.error);
 ### Return type
 
 [**ExploreNeighbourhoodResponseDto**](ExploreNeighbourhoodResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## exploreControllerOverview
+
+> ExploreOverviewResponseDto exploreControllerOverview(exploreOverviewRequestDto)
+
+Every asset a filter matches, as a map
+
+The asset list\&#39;s filter (the sections of POST /search/assets, without paging) as a map of nodes that open in place: sources, their schemas, name buckets of a large schema, and assets. Every match is inside exactly one node, with how many have lineage and open findings; lineage is summed between the nodes shown. Nothing is capped. Send &#x60;expand&#x60; with the nodes opened, or leave it out and the answer opens what fits and names it in &#x60;expanded&#x60;.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  ExploreApi,
+} from '@workspace/api-client';
+import type { ExploreControllerOverviewRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new ExploreApi();
+
+  const body = {
+    // ExploreOverviewRequestDto
+    exploreOverviewRequestDto: ...,
+  } satisfies ExploreControllerOverviewRequest;
+
+  try {
+    const data = await api.exploreControllerOverview(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **exploreOverviewRequestDto** | [ExploreOverviewRequestDto](ExploreOverviewRequestDto.md) |  | |
+
+### Return type
+
+[**ExploreOverviewResponseDto**](ExploreOverviewResponseDto.md)
 
 ### Authorization
 

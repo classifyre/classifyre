@@ -291,9 +291,7 @@ class Dynamics365Source(BaseCrmSource):
         )
         default_std = set(DEFAULT_STANDARD_ENTITIES)
         valid = [
-            e
-            for e in raw
-            if isinstance(e, dict) and str(e.get("EntitySetName") or "").strip()
+            e for e in raw if isinstance(e, dict) and str(e.get("EntitySetName") or "").strip()
         ]
         return select_scoped_items(
             valid,
@@ -387,8 +385,16 @@ class Dynamics365Source(BaseCrmSource):
             return
 
         scope = self._scope_cfg()
-        include_views = True if scope is None or getattr(scope, "include_views", None) is None else bool(scope.include_views)
-        include_rels = True if scope is None or getattr(scope, "include_relationships", None) is None else bool(scope.include_relationships)
+        include_views = (
+            True
+            if scope is None or getattr(scope, "include_views", None) is None
+            else bool(scope.include_views)
+        )
+        include_rels = (
+            True
+            if scope is None or getattr(scope, "include_relationships", None) is None
+            else bool(scope.include_relationships)
+        )
 
         now = datetime.now(UTC)
         entities = self._list_entities()
@@ -513,7 +519,9 @@ class Dynamics365Source(BaseCrmSource):
                         continue
                     item = {
                         # A relationship's own attribute is always a lookup.
-                        "fromColumn": odata_column_name({"LogicalName": referencing, "AttributeType": "Lookup"}),
+                        "fromColumn": odata_column_name(
+                            {"LogicalName": referencing, "AttributeType": "Lookup"}
+                        ),
                         "toColumn": referenced,
                     }
                     if rel.get("SchemaName"):
@@ -532,7 +540,11 @@ class Dynamics365Source(BaseCrmSource):
                     source_type = attr.get("SourceType")
                     if source_type not in (1, 2):
                         continue
-                    source_entity = str(attr.get("SourceEntity") or attr.get("RollupEntity") or "").strip().lower()
+                    source_entity = (
+                        str(attr.get("SourceEntity") or attr.get("RollupEntity") or "")
+                        .strip()
+                        .lower()
+                    )
                     if not source_entity or source_entity == logical:
                         continue
                     col = odata_column_name(attr)
@@ -542,7 +554,9 @@ class Dynamics365Source(BaseCrmSource):
                             downstream=col,
                             upstreams=[src_col],
                             transform=str(attr.get("FormulaDefinition") or "") or None,
-                            type=FieldTransform.AGGREGATED if source_type == 2 else FieldTransform.TRANSFORMED,
+                            type=FieldTransform.AGGREGATED
+                            if source_type == 2
+                            else FieldTransform.TRANSFORMED,
                         )
                     )
                 for up_entity, mappings in flows_by_up.items():
@@ -596,7 +610,9 @@ class Dynamics365Source(BaseCrmSource):
                         view_cols.append(
                             {
                                 "name": actual_col,
-                                "type": etypes.get(actual_col) or etypes.get(scol.lower()) or "VARCHAR",
+                                "type": etypes.get(actual_col)
+                                or etypes.get(scol.lower())
+                                or "VARCHAR",
                             }
                         )
                 if not view_cols:
@@ -653,7 +669,9 @@ class Dynamics365Source(BaseCrmSource):
                             type=FlowType.VIEW,
                             fields=view_mappings,
                             method=Method.SYSTEM_CATALOG,
-                            evidence={"savedqueryid": view_id, "fetchxml": fetchxml} if fetchxml else {"savedqueryid": view_id},
+                            evidence={"savedqueryid": view_id, "fetchxml": fetchxml}
+                            if fetchxml
+                            else {"savedqueryid": view_id},
                         )
                     )
 
@@ -813,8 +831,7 @@ class Dynamics365Source(BaseCrmSource):
             result["status"] = "FAILURE"
             result["message"] = " ".join(
                 (
-                    f"Signed in to Dataverse (OrganizationId={org_id}), but no table can be "
-                    "read.",
+                    f"Signed in to Dataverse (OrganizationId={org_id}), but no table can be read.",
                     f"Refused: {', '.join(refused)}. {ROLE_HINT}"
                     if refused
                     else "No table matched include_entities.",

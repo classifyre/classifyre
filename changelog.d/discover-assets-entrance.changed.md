@@ -1,0 +1,1 @@
+Assets is now called Discover Assets in the sidebar and opens on its Explore tab, the map; the old "Start from" lists (most lineage, most critical, duplicates, drawn links) are gone: the map, the list's own filters and duplicate review cover them.

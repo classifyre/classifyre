@@ -74,6 +74,7 @@ describe('AssetService', () => {
     asset: {
       findMany: jest.fn(),
       count: jest.fn(),
+      groupBy: jest.fn(),
       create: jest.fn(),
       createMany: jest.fn(),
       update: jest.fn(),
@@ -664,6 +665,27 @@ describe('AssetService', () => {
       );
     });
 
+    it('narrows to schemas, "" standing for assets with none', async () => {
+      mockPrismaService.asset.findMany.mockResolvedValue([]);
+      mockPrismaService.asset.count.mockResolvedValue(0);
+
+      await service.searchAssets({
+        assets: { schema: ['sales', '', 'sales'] },
+      });
+
+      expect(mockPrismaService.asset.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            AND: expect.arrayContaining([
+              {
+                OR: [{ schemaName: { in: ['sales'] } }, { schemaName: null }],
+              },
+            ]),
+          }),
+        }),
+      );
+    });
+
     it('should skip findings query when paginated assets list is empty', async () => {
       mockPrismaService.asset.findMany.mockResolvedValue([]);
       mockPrismaService.asset.count.mockResolvedValue(0);
@@ -1057,6 +1079,33 @@ describe('AssetService', () => {
           }),
         }),
       );
+    });
+  });
+
+  describe('assetSchemas', () => {
+    it("counts the scanned assets of each schema, a source's own first", async () => {
+      mockPrismaService.asset.groupBy.mockResolvedValue([
+        { sourceId: 's2', schemaName: 'b', _count: { _all: 3 } },
+        { sourceId: 's1', schemaName: null, _count: { _all: 2 } },
+        { sourceId: 's1', schemaName: 'a', _count: { _all: 5 } },
+      ]);
+
+      const result = await service.assetSchemas('s1');
+
+      expect(mockPrismaService.asset.groupBy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          by: ['sourceId', 'schemaName'],
+          where: {
+            sourceType: { not: 'SHARED_DATASET' },
+            sourceId: 's1',
+          },
+        }),
+      );
+      expect(result).toEqual([
+        { sourceId: 's1', schema: 'a', count: 5 },
+        { sourceId: 's1', schema: null, count: 2 },
+        { sourceId: 's2', schema: 'b', count: 3 },
+      ]);
     });
   });
 

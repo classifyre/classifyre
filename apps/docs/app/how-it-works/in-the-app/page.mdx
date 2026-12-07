@@ -54,7 +54,7 @@ most; what waits on you (access requests to approve or decline in place,
 failing quality, unfinished governance, and the unowned assets read most, each
 shown only when there is something in it); and quality results per day.
 
-Every count of assets opens those assets on the Assets page, with the same
+Every count of assets opens those assets on the Discover Assets page, with the same
 filter: each part of the governance bar, the failing assets, the assets to
 govern first. The Incoming request count leads to the requests to decide, on
 the same page.
@@ -77,9 +77,10 @@ downstream or both, as far as it goes; badges show what is already in a case or
 answers a watch. Send what you found to a case, and draw the links the data does
 not know about (they survive every re-scan).
 
-The **Explore** tab of the Assets page opens the same canvas as a map of its own,
-starting from a search, your saved views, or a table of the assets worth
-starting from; a view there can be saved with a name and the layout you gave it.
+[Discover Assets](#discover-assets) opens on a map of every asset: sources,
+schemas and assets as groups that open in place, with the lineage between them
+summed, and the asset list under it. Any asset on it opens on this canvas, and a
+view there can be saved with a name and the layout you gave it.
 
 Learn more: **[Explore: Following Connections](/how-it-works/explore/)**.
 
@@ -106,12 +107,22 @@ with the scan wizard.
 Learn more: **[Scans](/flow/)** — the journey of a scan, its phases, and what
 repeat scans do.
 
-## Assets
+## Discover Assets
 
 **Everything your scans have found.** Every document, page, file, or record a
 scan registers becomes an asset with metadata — owner, location, when it last
-changed. The Assets screen has four tabs, each a card with its count, and each
-the same asset list, showing the columns and filters that matter there:
+changed. **Discover Assets** in the sidebar has four tabs, each a card with its
+count, and each the same asset list, showing the columns and filters that
+matter there. It opens on the first, **Explore**:
+
+- **Explore** — a map of every asset the list under it matches, grouped by
+  source, schema and name, the groups opening in place as you double-click or
+  zoom, with lineage summed between whatever is shown. The list under it is the
+  whole asset list, with every column and filter of **Raw assets** (findings by
+  detector, severity, status, export…) and a **Schema** filter, and its
+  filters narrow the map too. Open any asset up close, with its column lineage.
+  See
+  [Discover Assets: the map of every asset](/how-it-works/explore/#discover-assets-the-map-of-every-asset).
 
 - **Raw assets** — everything your scans registered: filter by status, source,
   detector or governance, and see which assets carry the most findings and
@@ -125,10 +136,6 @@ the same asset list, showing the columns and filters that matter there:
   read now). Each row carries its dataset labels: promoted, blocked, or locked
   for you. Filter the list by lifecycle, by whether a dataset can be read now,
   or to the promoted ones; the status card's counts set those filters too.
-- **Explore** — a map of what is connected, starting from the most connected
-  assets, and under it the assets worth starting from: most lineage, most
-  critical, duplicates, drawn links. A row's compass draws it on the map. See
-  [Explore on the Assets page](/how-it-works/explore/#explore-on-the-assets-page).
 
 The [Dashboard](#dashboard)'s numbers open these lists already filtered.
 The tab you pick stays in the address, so a link or a refresh opens it again.

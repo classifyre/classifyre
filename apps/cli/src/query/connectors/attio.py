@@ -30,12 +30,16 @@ _ATTIO_OPS = {
     ">=": "$gte",
 }
 
-_NON_FILTERABLE = frozenset({"record_id", "entry_id", "parent_record_id", "parent_object", "created_at"})
+_NON_FILTERABLE = frozenset(
+    {"record_id", "entry_id", "parent_record_id", "parent_object", "created_at"}
+)
 
 
 def _attio_literal(value: Any) -> Any:
     if isinstance(value, dt.datetime):
-        aware = value.astimezone(dt.UTC) if value.tzinfo is not None else value.replace(tzinfo=dt.UTC)
+        aware = (
+            value.astimezone(dt.UTC) if value.tzinfo is not None else value.replace(tzinfo=dt.UTC)
+        )
         return aware.isoformat()
     if isinstance(value, dt.date):
         return value.isoformat()
@@ -105,7 +109,9 @@ class AttioConnector(HttpCrmConnector):
             raise ConnectorError(f"Attio has no {kind} tables.")
 
         types = dict(location.columns)
-        multiselect = {name for name, sql_type in location.columns if sql_type.strip().upper().endswith("[]")}
+        multiselect = {
+            name for name, sql_type in location.columns if sql_type.strip().upper().endswith("[]")
+        }
         filter_payload, sent = build_attio_filter(request.predicates, types)
 
         offset = 0

@@ -17,12 +17,13 @@ list cannot:
 - *What else is this connected to, and is any of it already in a case?*
 - *Nothing links this file yet: what is it like?*
 
-Explore never draws your whole workspace. A picture of ten thousand documents is
-a cloud of dots that answers nothing. It starts from **one asset**, a few, or a
-source's most connected ones, and shows what is connected to them, one view at a
-time. You meet it where you already are: the **Connections** tab of every source
-and every asset, the overview of every glossary term, the **Explore** section of
-duplicate review, and the **Explore** tab of the Assets page.
+Explore starts from **one asset**, a few, or a source's most connected ones, and
+shows what is connected to them, one view at a time. You meet it where you
+already are: the **Connections** tab of every source and every asset, the
+overview of every glossary term, and the **Explore** section of duplicate
+review. When you want the whole workspace at once, **Discover Assets** draws
+every asset as a map whose groups open in place, and takes you from any of them
+to this canvas ([below](#discover-assets-the-map-of-every-asset)).
 
 <ExploreDemo
   scene="complaint"
@@ -101,30 +102,86 @@ between the drawn documents come along, so a copy that is explained by lineage
 shows it. Double-click a document to dive into everything it is connected to;
 the queue is still where pairs are decided.
 
-## Explore on the Assets page
+## Discover Assets: the map of every asset
 
-The **Explore** tab of the [Assets](/how-it-works/in-the-app/#assets) page is
-Explore for questions that start from nowhere in particular. On top is the map:
-with nothing asked for, it draws the workspace's most connected assets. Under it
-is the asset list, ordered by what is worth starting from (**Start from**):
+**Discover Assets** in the sidebar opens the [Assets](/how-it-works/in-the-app/#discover-assets)
+page on its **Explore** tab: a map of every asset the list under it matches,
+and the list itself. Map and list ask one question. The list is the whole asset
+list, with the columns and filters of **Raw assets**: findings by detector, top
+findings, severity, status and export among them. Its search and filters
+(source, schema, status, governance, findings and the rest) narrow the map too,
+so a search for *orders* draws exactly the assets the list finds, with their
+lineage.
 
-| Start from | Lists |
+Above the map, in a row like the list's filters, are its counts (how many
+assets, and how many have lineage), **Saved views**, **Only with lineage**,
+**Collapse all** and a button that fits the whole map in view.
+
+### Groups that open in place
+
+Ten thousand tables drawn as ten thousand marks at once answer nothing, and
+leaving any out would hide what you came for. So the map groups assets the way
+they are stored: by **source**, then by **schema** (or namespace), and a schema
+of more than 2,000 assets by the first letter of their names. Nothing is left
+out: open far enough, and every asset is drawn on its own.
+
+| On the map | Means |
 |---|---|
-| **Most lineage** | Assets with the most lineage links: the ones the map starts from |
-| **Most critical** | Assets with open critical and high findings, the most critical first |
-| **Duplicates** | The assets of the biggest [duplicate patterns](/duplicates/patterns/), each beside its copy |
-| **Drawn links** | The assets of the links people drew last |
-| **Every asset** | The whole list, with its search |
+| **Card** | A closed group in a flow, sized by how many assets it holds, with its name and that number. A red tag counts open findings |
+| **Flat cell** | A closed group that nothing flows to or from at this level, sized the same way. These cells fill a mosaic beside the flows, the biggest first |
+| **Plate** | An opened group, holding its schemas, letters or assets. A source's plate has a dark header |
+| **Chip** | An asset in a flow, with its name inside. A dark stripe means lineage, a red one open findings |
+| **Small square** | An asset with no flow at this level, in a mosaic cell with the other assets whose names share its word (*orders*, *clicks*, …). Dark: it has lineage elsewhere; grey: none; red: open findings |
+| **Ribbon** | The lineage between two groups, summed, running left to right the way it flows, wider for more links. A ribbon that skips a column goes around what stands in it |
+| **Thin line** | Lineage between two assets of one opened group, from chip to chip |
 
-Press the compass on a row to draw it (a duplicate or a drawn link, with its
-pair) on the map. Tick several (the box in the header ticks the rows shown) and
-**Explore them together** to start over from them, or **Add them to the map**
-beside what it already shows. Rows already on the map say so. The list's search finds assets by meaning *and* by the exact
-words; once something is on the map, search it in the **Find** panel, where
-**+** adds a result next to what is already there.
+Open a group by double-clicking it, with **Open here** on its card, or by
+zooming into it until it fills the view: it opens where it is. **Collapse** on
+a box's card closes it again, and **Collapse all** goes back to the start.
+With nothing opened yet, the map opens what fits: a workspace of up to 2,000
+assets down to its assets, a larger one to its schemas, and one with hundreds
+of schemas across several sources to its sources.
 
-The view lives in the address bar, so **back** and **forward** walk your
-exploration, and a copied link opens exactly what you were looking at.
+### Lineage at every level
+
+Lineage is summed between whatever is shown. Two closed schemas are joined by
+one line that says how many lineage links run between their assets; open one,
+and its assets take those lines over. Inside an opened group, the assets are
+laid out the way data flows, left to right in columns, with each column ordered
+so its ribbons cross as little as possible. Everything with no flow at that level
+goes into one mosaic beside the flows: a cell per closed group, and a cell per
+word the asset names share, so a schema of 800 tables reads as *orders, clicks,
+invoices…* before you zoom in. Zoomed out, a cell's word is written large;
+closer, the assets appear, and chips show their names. How many assets have
+lineage is in the row above the map. A loop between two groups runs back along its
+lighter way, so the heavier way sets the columns.
+
+Between two groups, hundreds of crossing lines would be a blot, so they are
+drawn as one ribbon. **Point at a ribbon** to light it and see how many links it
+carries. **Point at a chip, square or card** to light every flow it is part of, with
+its counts; click it to keep them lit. **Only with lineage** keeps
+only the assets lineage connects, which is where a large warehouse's flow
+stands out.
+
+### Up close, and back
+
+Click an asset for its card. **Explore connections** (or a double click) opens it
+on the canvas this page describes, with its column lineage; **Open asset**
+opens its page. In the list, tick rows to **Explore them together** or **Add
+them to the map** beside what is already there. **Back to the map** returns to
+the map as you left it.
+
+A group's card has **Show in list**: the list, and with it the map, narrows to
+that source or schema. The list's **Schema** filter does the same by hand: it
+lists the schemas of the source picked, or of every source, with how many
+assets each holds; *(no schema)* stands for assets stored outside one.
+
+When the list's search ranks by meaning, the map draws its best 2,000 matches
+and says so; the exact-word search has no limit.
+
+The map lives in the address bar, groups opened included, so **back** and
+**forward** walk your exploration, and a copied link opens exactly what you
+were looking at.
 
 ## Saved views
 
@@ -179,9 +236,9 @@ and links are traced:
 On the canvas, lineage reads left to right: what feeds your starting points stands
 to their left, one column per step, what they feed stands to their right. A small
 ↑2 or ↓1 says how many steps away it is. When your starting points feed one
-another, as on a source's **Connections** tab or the Assets page where every table
-is one, they are set out the same way: a column per step of the flow, so a line
-never runs through a table between its two ends. A reference, such as a foreign
+another, as on a source's **Connections** tab or with several tables explored
+together from Discover Assets, they are set out the same way: a column per step
+of the flow, so a line never runs through a table between its two ends. A reference, such as a foreign
 key, does not move data and does not decide the columns.
 
 <ExploreDemo
@@ -192,22 +249,27 @@ key, does not move data and does not decide the columns.
 
 ## Columns
 
-Tables and views with [column-level lineage](/sources/lineage/column-level/) are
-drawn as tables, with their columns, and lineage runs **from column to column**.
-It is on by default wherever there is any, at every level: an asset, a source,
-and the whole workspace.
+On the lineage path (what you started from, and what is upstream and
+downstream of it) every table and view is drawn as a card with its columns,
+and anything else (a file, a page, a report) as a card with its name. Where
+there is [column-level lineage](/sources/lineage/column-level/), it runs **from
+column to column**. This is the default, at every level: an asset, a source,
+and the whole workspace; double-clicking an asset on the Discover Assets map
+opens it this way.
 
 <ExploreDemo
   scene="columns"
   height={460}
-  caption="Columns on: the per-block count is built from complaints and flats and feeds the damp report, column by column. The spreadsheet exported from it has no columns, so it stays a bubble."
+  caption="Columns on: the per-block count is built from complaints and flats and feeds the damp report, column by column. The spreadsheet exported from it has no columns, so it is a card with its name."
 />
 
 - **Columns** in the top bar counts the column links on the canvas. **On** draws
-  tables as cards beside everything else, **Only** keeps just the tables column
-  lineage connects, **Off** goes back to bubbles.
-- A table shows the columns lineage runs through, and its keys; **+N more
-  columns** unfolds the rest.
+  tables as cards with their columns and everything else on the lineage path as
+  cards with their names, **Only** keeps just the tables column lineage
+  connects, **Off** draws every asset as a small square with its icon.
+- A table shows the columns lineage runs through, and its keys; one without
+  column lineage shows its keys and first columns. **+N more columns** unfolds
+  the rest.
 - **Click a column** to light its whole path, upstream and downstream. Details
   traces it step by step, with the functions and the SQL, and **Show path only**
   hides everything off the path.
@@ -309,7 +371,13 @@ Deleting a source removes the links of its documents with it.
 
 ## Built to stay fast
 
-Explore never reads the whole workspace. Each kind of connection is read
+The Discover Assets map is counted in the database: only the groups shown, and
+the assets of the groups opened, travel to your browser, with the lineage
+between them already summed. A workspace of 12,000 tables answers in about a
+quarter of a second, and the map is drawn in one pass, so panning and zooming
+stay smooth with thousands of assets.
+
+Explore's canvas never reads the whole workspace. Each kind of connection is read
 separately and with its own limit, so a document with a thousand look-alikes
 cannot crowd out its lineage, and a workspace of millions of documents answers as
 quickly as one of hundreds. When a limit is reached, the guide says so; add a

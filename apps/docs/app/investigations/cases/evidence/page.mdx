@@ -12,7 +12,7 @@ import { AssetKey, FindingKey, SeverityScale } from "@/components/case-board/boa
 **Evidence** is an asset you added to the case: a document, a spreadsheet, an
 email, a page, a table. **Findings** are what the detectors found in it: an
 IBAN, a name, a salary, a social security number. On the board, every piece of
-evidence is a circle, and each of its findings is a small circle of its own,
+evidence is a square, and each of its findings is a small square of its own,
 joined to it by a thin **contains** line.
 
 <CaseBoardDemo
@@ -26,7 +26,7 @@ joined to it by a thin **contains** line.
 ## Reading an asset
 
 Each asset shows its **kind** (file, email, table, page…) as an icon in the
-circle and its **name** underneath. Everything else is a ring, a colour or a
+square and its **name** underneath. Everything else is a frame, a colour or a
 small badge:
 
 <AssetKey />
@@ -41,7 +41,7 @@ A finding's **colour is its severity**:
 
 The **letters** inside name the detector that raised it: the first letters of a
 one-word detector (IBAN, SSN) or the initials of a longer name (a custom
-detector called *Austrian company ID* shows **ACI**). Under the circle, at full
+detector called *Austrian company ID* shows **ACI**). Under the square, at full
 zoom, you read the finding itself: its type and the value found.
 
 A finding's **look** tells you where it stands:

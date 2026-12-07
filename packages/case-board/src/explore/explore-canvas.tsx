@@ -21,12 +21,11 @@ import { EdgeMarkers } from "../components/markers";
 import { ASSET_NODE, ASSET_ROUND, EVIDENCE_ROUND, SOURCE_PORT, TARGET_PORT, type XY } from "../lib/geometry";
 import { colHandleId, SCHEMA_TABLE_WIDTH, tableCardHeight } from "../table/geometry";
 import { ENGLISH_WORDS, ExploreCanvasProvider, type ExploreCanvasState, type ExploreWords } from "./canvas-context";
-import { cardColumns, columnKey, columnPath, linkedColumns, type CardColumns } from "./column-paths";
+import { cardColumns, cardKind, columnKey, columnPath, linkedColumns, type CardColumns } from "./column-paths";
 import { EXPLORE_EDGE_TYPES, type ExploreColumnFlowEdge, type ExploreFlowEdge } from "./edges";
 import { layoutExplore, TERM_CHIP } from "./layout";
 import {
   termNodeId,
-  type ExploreAsset,
   type ExploreColumnLink,
   type ExploreGraph,
   type ExploreKind,
@@ -197,7 +196,7 @@ function Canvas({
       named.set(l.target, [...(named.get(l.target) ?? []), l.targetColumn]);
     }
     for (const a of shown.assets) {
-      if (!isCardCandidate(a, linked)) continue;
+      if (!cardKind(a, linked.get(a.id))) continue;
       const open = expanded.has(a.id);
       const c = cardColumns(a, linked.get(a.id), open, named.get(a.id) ?? []);
       // Lower-cased name → the name the card draws, for the lines' handle ids.
@@ -701,12 +700,6 @@ function ZoomControls({ words, minimap, onMinimap }: { words: ExploreWords; mini
 }
 
 /**
- * An asset drawn as a table card when columns are on: one that has columns
- * (or that column lines name, as an upstream not scanned yet) and sits on
- * the lineage band. Sideways assets (duplicates, look-alikes) stay bubbles:
- * their lanes are laid out for bubbles.
- */
-/**
  * React Flow's warnings, less one: a bubble turning into a table card keeps
  * its node id, so for a frame its column handles are not measured yet and
  * the column lines wait (code 008). They are drawn the next frame.
@@ -718,11 +711,6 @@ function quietColumnHandles(code: string, message: string) {
   if (code === "008" && message.includes('handle id: "col:')) return;
   if (typeof process !== "undefined" && process.env?.NODE_ENV === "production") return;
   console.warn(`[React Flow]: ${message}`);
-}
-
-function isCardCandidate(a: ExploreAsset, linked: Map<string, Set<string>>): boolean {
-  if (a.side !== "seed" && a.side !== "up" && a.side !== "down") return false;
-  return (a.columns?.length ?? 0) > 0 || (linked.get(a.id)?.size ?? 0) > 0;
 }
 
 function cardHeight(card: CardColumns & { expanded: boolean }): number {

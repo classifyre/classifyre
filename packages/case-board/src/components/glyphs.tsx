@@ -25,7 +25,23 @@ export const ESCALATION_INK = CODE_INK[ESCALATION_SEVERITY];
 /** A finding circle's look: its state, or `ghost` for one not in the case. */
 export type FindingLook = FindingVisualState | "ghost";
 
-/** Stroke arcs around a circle, one per severity, sized by share, from 12 o'clock. */
+/**
+ * A node's square: half side `r` around (cx, cy), drawn where the old graph
+ * drew a circle. Edges meet it on its sides (lib/anchor.ts).
+ */
+function Sq({
+  cx,
+  cy,
+  r,
+  ...rest
+}: { cx: number; cy: number; r: number } & Omit<React.SVGProps<SVGRectElement>, "x" | "y" | "width" | "height" | "r">) {
+  return <rect x={cx - r} y={cy - r} width={2 * r} height={2 * r} rx={Math.min(2, r * 0.12)} {...rest} />;
+}
+
+/**
+ * Runs along a square's border, one per severity, sized by share, from the
+ * top's middle, clockwise: a dash each on the same square, offset in turn.
+ */
 function DonutArcs({
   cx,
   cy,
@@ -40,27 +56,31 @@ function DonutArcs({
   const total = mix.reduce((sum, m) => sum + m.count, 0);
   if (total === 0) return null;
   if (mix.length === 1) {
-    return <circle cx={cx} cy={cy} r={r} fill="none" stroke={SEVERITY_COLOR[mix[0]!.severity]} strokeWidth={3.5} />;
+    return <Sq cx={cx} cy={cy} r={r} fill="none" stroke={SEVERITY_COLOR[mix[0]!.severity]} strokeWidth={3.5} />;
   }
-  const gap = 0.07;
-  let start = -Math.PI / 2;
+  const gap = 1;
+  // A rect's outline starts at its top-left corner: the top's middle is an eighth on.
+  let start = 12.5;
   return (
     <>
       {mix.map((m) => {
-        const sweep = (m.count / total) * Math.PI * 2;
-        const a0 = start + gap / 2;
-        const a1 = start + sweep - gap / 2;
-        start += sweep;
-        const large = a1 - a0 > Math.PI ? 1 : 0;
-        const p0 = { x: cx + r * Math.cos(a0), y: cy + r * Math.sin(a0) };
-        const p1 = { x: cx + r * Math.cos(a1), y: cy + r * Math.sin(a1) };
+        const share = (m.count / total) * 100;
+        const dash = Math.max(0, share - gap);
+        const offset = -(start + gap / 2);
+        start += share;
         return (
-          <path
+          <rect
             key={m.severity}
-            d={`M${p0.x},${p0.y} A${r},${r} 0 ${large} 1 ${p1.x},${p1.y}`}
+            x={cx - r}
+            y={cy - r}
+            width={2 * r}
+            height={2 * r}
+            pathLength={100}
             fill="none"
             stroke={SEVERITY_COLOR[m.severity]}
             strokeWidth={3.5}
+            strokeDasharray={`${dash} ${100 - dash}`}
+            strokeDashoffset={offset}
           />
         );
       })}
@@ -69,9 +89,9 @@ function DonutArcs({
 }
 
 /**
- * An asset as the old graph drew it: an outlined circle (the icon goes on top
- * in HTML), a lime ring when it is in the case, a severity donut while its
- * findings are folded away.
+ * An asset: an outlined square (the icon goes on top in HTML), a lime frame
+ * when it is in the case, its findings' severity mix along its border while
+ * they are folded away.
  */
 export function AssetCircle({
   cx = ASSET_NODE.cx,
@@ -99,15 +119,15 @@ export function AssetCircle({
   return (
     <g>
       {highlight && (
-        <circle cx={cx} cy={cy} r={ring + 7} fill="none" stroke={`var(--cb-${highlight})`} strokeWidth={5} opacity={0.8} />
+        <Sq cx={cx} cy={cy} r={ring + 7} fill="none" stroke={`var(--cb-${highlight})`} strokeWidth={5} opacity={0.8} />
       )}
-      {selected && <circle className="cb-glow" cx={cx} cy={cy} r={ring + 4} fill="none" stroke="var(--cb-select)" strokeWidth={3} />}
-      {pulse && <circle className="cb-pulse-ring" cx={cx} cy={cy} r={ring + 4} fill="none" stroke="var(--cb-select)" />}
-      {inCase && <circle cx={cx} cy={cy} r={ring} fill="none" stroke="var(--cb-evidence)" strokeWidth={2.5} />}
-      {/* A wider transparent disc: the whole circle is the place to grab. */}
-      <circle cx={cx} cy={cy} r={ASSET_NODE.r + 3} fill="var(--background)" opacity={0.01} />
+      {selected && <Sq className="cb-glow" cx={cx} cy={cy} r={ring + 4} fill="none" stroke="var(--cb-select)" strokeWidth={3} />}
+      {pulse && <Sq className="cb-pulse-ring" cx={cx} cy={cy} r={ring + 4} fill="none" stroke="var(--cb-select)" />}
+      {inCase && <Sq cx={cx} cy={cy} r={ring} fill="none" stroke="var(--cb-evidence)" strokeWidth={2.5} />}
+      {/* A wider transparent square: the whole node is the place to grab. */}
+      <Sq cx={cx} cy={cy} r={ASSET_NODE.r + 3} fill="var(--background)" opacity={0.01} />
       {donut && <DonutArcs cx={cx} cy={cy} r={ASSET_NODE.r + 2.25} mix={donut} />}
-      <circle
+      <Sq
         cx={cx}
         cy={cy}
         r={ASSET_NODE.r - 2}
@@ -121,8 +141,7 @@ export function AssetCircle({
 }
 
 /**
- * A finding as the old graph drew it: a small circle filled with its
- * severity's colour. Settled findings go hollow (resolved keeps its colour,
+ * A finding: a small square filled with its severity's colour. Settled findings go hollow (resolved keeps its colour,
  * dismissed and deleted turn grey and dashed); one gone from its source gets
  * the dashed red ring; one not in the case is a dashed grey ghost. An
  * escalated one wears a ring in HIGH's colour, static like every other state
@@ -157,7 +176,7 @@ export function FindingCircle({
   return (
     <g opacity={look === "deleted" ? 0.5 : look === "gone" ? 0.75 : 1}>
       {escalated && (
-        <circle
+        <Sq
           data-escalated="true"
           cx={cx}
           cy={cy}
@@ -168,13 +187,13 @@ export function FindingCircle({
         />
       )}
       {highlight && (
-        <circle cx={cx} cy={cy} r={r + 6} fill="none" stroke={`var(--cb-${highlight})`} strokeWidth={4} opacity={0.8} />
+        <Sq cx={cx} cy={cy} r={r + 6} fill="none" stroke={`var(--cb-${highlight})`} strokeWidth={4} opacity={0.8} />
       )}
-      {selected && <circle className="cb-glow" cx={cx} cy={cy} r={r + 4} fill="none" stroke="var(--cb-select)" strokeWidth={2.5} />}
+      {selected && <Sq className="cb-glow" cx={cx} cy={cy} r={r + 4} fill="none" stroke="var(--cb-select)" strokeWidth={2.5} />}
       {look === "gone" && (
-        <circle cx={cx} cy={cy} r={r + 4} fill="none" stroke="var(--cb-contradicts)" strokeWidth={2} strokeDasharray="4 3" />
+        <Sq cx={cx} cy={cy} r={r + 4} fill="none" stroke="var(--cb-contradicts)" strokeWidth={2} strokeDasharray="4 3" />
       )}
-      <circle
+      <Sq
         cx={cx}
         cy={cy}
         r={r}

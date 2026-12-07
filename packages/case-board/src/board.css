@@ -129,7 +129,7 @@
   min-width: 10px;
   min-height: 10px;
   border: 2px solid var(--foreground);
-  border-radius: 9999px;
+  border-radius: 2px;
   background: var(--background);
   opacity: 0;
   z-index: 4;
@@ -221,7 +221,7 @@
   top: var(--core-y);
   width: var(--core-d);
   height: var(--core-d);
-  border-radius: 9999px;
+  border-radius: 2px;
   transform: translate(-50%, -50%);
 }
 
@@ -386,7 +386,7 @@
   height: 9px;
   min-width: 9px;
   min-height: 9px;
-  border-radius: 9999px;
+  border-radius: 1.5px;
   border: 1.5px solid var(--border);
   background: var(--card);
   transition: transform 0.1s, background-color 0.1s, border-color 0.1s;

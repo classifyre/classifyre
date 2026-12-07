@@ -201,6 +201,51 @@ connections** switch, or `PUT /<ws>/assets/<id>/data-connections/exposure`
 Do not commit while a benchmark runs: the pre-commit hook regenerates files
 the dev API watches, and its restart breaks the port-forward mid-run.
 
+## Scale: Discover Assets with 12,000 assets
+
+A workspace large enough to show whether the asset map (Discover Assets)
+stays fast: 12,000 assets across two sources and 18 schemas, some with
+lineage and column lineage, many without. It reuses the shop PostgreSQL of
+the search-and-graph lab above.
+
+```bash
+docker compose -f compose.search-graph.yaml up -d shop-pg
+kubectl --context k3d-classifyre apply -f k8s-services.search-graph.yaml
+python3 seed/scale_pg.py \
+  | docker exec -i lakehouse-lab-search-graph-shop-pg-1 psql -q -v ON_ERROR_STOP=1 -U lab -d postgres
+NS=scale-lab WORKSPACE_NAME="Scale Lab" SOURCES_DIR=sources-scale python3 workspace.py --run
+```
+
+The seed takes about 1.5 minutes and is fixed (random seed 11). Its tables
+are empty: the map needs assets and lineage, not rows.
+
+| Database | Schemas | What it holds |
+| --- | --- | --- |
+| `scale` | `raw_01` … `raw_10` | 800 tables each, no lineage |
+| | `stage` | 600 tables, read by the marts |
+| | `mart_a`, `mart_b` | 600 views each, in 4 layers over `stage` and each other, with renamed and computed columns (column lineage) |
+| | `ops` | 400 tables chained by foreign keys |
+| `scale_two` | `crm`, `billing`, `events` | 400 tables each |
+| | `reports` | 600 views over the other three |
+
+The sources (`sources-scale/`) sample 10 rows per page and run no detectors,
+so a scan reads only structure and lineage.
+
+Measured on the dev stack (M-series laptop, `next dev`, API with `bun --watch`):
+
+| What | Time |
+| --- | --- |
+| `POST /scale-lab/explore/overview`, nothing asked for (sources opened, 18 schema clusters) | 0.16–0.26 s |
+| Same, `mart_a`, `mart_b` and `stage` opened: 1,800 assets, 2,068 lineage lines | 0.24 s |
+| Same, only assets with lineage | 0.22 s |
+| A name search (`orders`, 752 assets) | 0.09 s |
+| Source and schema filter (`raw_01`, 800 assets) | 0.04 s |
+| Laying out 20,000 assets in the browser (unit test, warm) | about 55 ms |
+| Zooming the map with 1,800 assets drawn | no task over 50 ms |
+
+The page's own long tasks under `next dev` (400–800 ms) are the same on the
+list tab without the map: they are the development build, not the map.
+
 ## The CLI image
 
 Scan pods take Python dependencies from the CLI image's baked

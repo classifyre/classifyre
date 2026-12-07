@@ -27,6 +27,7 @@ export const ASSET_SEARCH_SECTIONS = [
 export const ASSET_FILTER_KEYS = [
   'search',
   'sourceId',
+  'schema',
   'runnerId',
   'status',
   'sourceTypes',

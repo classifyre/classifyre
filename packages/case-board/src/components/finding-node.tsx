@@ -88,7 +88,7 @@ export function FindingNodeView({
       )}
       {resolved && (
         <span
-          className="pointer-events-none absolute flex size-3 items-center justify-center rounded-full bg-[var(--cb-supports)] text-white"
+          className="pointer-events-none absolute flex size-3 items-center justify-center rounded-[2px] bg-[var(--cb-supports)] text-white"
           style={{ left: cx + 6, top: cy + 5 }}
         >
           <Check className="size-2" strokeWidth={3.5} aria-hidden />

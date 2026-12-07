@@ -49,7 +49,10 @@ import { FinalizeIngestRunDto } from '../dto/finalize-ingest-run.dto';
 import { QueryAssetsDto } from '../dto/query-assets.dto';
 import { AssetListItemDto } from '../dto/asset-list-item.dto';
 import { AssetListResponseDto } from '../dto/asset-list-response.dto';
-import { SearchAssetsRequestDto } from '../dto/search-assets-request.dto';
+import {
+  AssetSchemaOptionDto,
+  SearchAssetsRequestDto,
+} from '../dto/search-assets-request.dto';
 import { SearchAssetsResponseDto } from '../dto/search-assets-response.dto';
 import { SearchAssetsChartsRequestDto } from '../dto/search-assets-charts-request.dto';
 import { SearchAssetsChartsResponseDto } from '../dto/search-assets-charts-response.dto';
@@ -161,6 +164,21 @@ export class SearchAssetsController {
           column.key !== 'matched_content' && column.key !== 'redacted_content',
       ),
     };
+  }
+
+  @Get('assets/schemas')
+  @ApiOperation({
+    summary: 'The schemas assets live in',
+    description:
+      "Each source's schemas and how many scanned assets each holds (null: assets with no schema), " +
+      "for the asset list's schema filter. Read from an index.",
+  })
+  @ApiQuery({ name: 'sourceId', required: false })
+  @ApiOkResponse({ type: AssetSchemaOptionDto, isArray: true })
+  async schemas(
+    @Query('sourceId') sourceId?: string,
+  ): Promise<AssetSchemaOptionDto[]> {
+    return this.assetService.assetSchemas(sourceId?.trim() || undefined);
   }
 
   @Get('assets/overview')
