@@ -5,6 +5,19 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.22] - 2026-12-07
+
+### Added
+
+- The asset list can be filtered by schema (or namespace), listing the schemas of the chosen source with how many assets each holds.
+- Discover Assets opens on a map of every asset the list under it matches, however many there are: sources, schemas and name groups are cards sized by what they hold, opened in place by double-clicking or zooming in; lineage runs left to right as ribbons summed between whatever is shown, wider for more links and routed around the groups in between; assets in a flow show their names on chips that lines never cross, and what has no flow fills a mosaic grouped by the words its names share; and any asset opens up close with its column lineage. The list under the map has every column and filter of Raw assets, and its search and filters narrow the map too, a switch keeps only assets with lineage, and the opened groups stay in the link.
+
+### Changed
+
+- Assets is now called Discover Assets in the sidebar and opens on its Explore tab, the map; the old "Start from" lists (most lineage, most critical, duplicates, drawn links) are gone: the map, the list's own filters and duplicate review cover them.
+- Explore opens an asset as a card: a table with its columns even without column lineage (its keys and first columns), and a file, page or report as a card with its name, so a double-click on the Discover Assets map lands on something readable. Everything else on the canvases, including case boards and the lineage and similar-findings graphs, is now drawn in squares instead of circles, with findings' severity running along a square's border.
+- Cards, menus, tooltips and pictures across the app and the documentation no longer cast a hard offset shadow; selection is shown by the border instead.
+
 ## [0.9.21] - 2026-12-07
 
 ### Fixed
