@@ -76,8 +76,10 @@ discoverable on the map.
   `schemaName String? @map("schema_name")` (Postgres rejects writes to it).
 - `SearchAssetsFiltersDto.schema?: string[]` (in-list) on `POST search/assets`;
   `assertKnownAssetSearchKeys` learns it.
-- `GET assets/schemas?sourceId=` → `[{ sourceId, schema, count }]` for the
-  filter's options (index-only group by).
+- `GET search/assets/schemas?sourceId=` → `[{ sourceId, schema, count }]` for
+  the filter's options (index-only group by). Beside the other list reads
+  (`search/assets/overview`, `…/export`, `…/charts`); under `assets/` it
+  would sit next to `assets/:id`.
 - `AssetsTable`: a schema multi-select in the toolbar (`?schema=` in the URL),
   options scoped to the chosen source when one is chosen.
 
@@ -103,7 +105,10 @@ person opened) and `connectedOnly?: boolean`. It returns the *visible graph*:
   workspace, sources opened to schemas for a medium one, sources only for a huge
   one. The response names what it opened (`expanded`) so the client keeps it.
 - `connectedOnly`: only assets with lineage — the quickest way to see "what
-  flows where" in a big estate; the unconnected stay counted on their clusters.
+  flows where" in a big estate; the unconnected stay counted on their clusters
+  (totals and the default expansion are unchanged), and only an asset drawn as
+  itself is left out without lineage. An opened group with no lineage at all
+  has nothing left to draw.
 
 The filter is the same `where` as `searchAssets` (one builder). The default
 entrance (no filter, or source/schema/kind/status/name only) is written in SQL
@@ -111,9 +116,14 @@ directly; other filters resolve matching ids first and join them.
 
 ### Overview canvas (web)
 - `components/discover/overview-map.tsx`: canvas 2D, pan/zoom, deterministic
-  nested packing (no physics): opened sources as regions, clusters as circles
-  sized by `sqrt(total)` with a connected-share ring and a findings mark, dots
-  inside opened schemas — lineage components together, unconnected packed after.
+  nested packing (no physics): opened sources as plates; a closed group in a
+  flow is a card sized by its total with a findings tag, and one with no flow a
+  cell of a squarified mosaic; lineage between groups as ribbons, left to right
+  in layers; an asset in a flow is a chip with its name, the others small
+  squares in mosaic cells by the words their names share (dark: lineage
+  elsewhere, grey: none, red: findings). The connected share is in the header
+  ("N assets · M with lineage"). Revised on 2026-12-07 at the person's request,
+  replacing circles and a connected-share ring, which read poorly at scale.
 - Double-click a cluster (or zoom into it past a threshold) opens it in place;
   a cluster's card offers Open, Collapse, "Show in list" (sets the table's
   source/schema filter). Dots: click → card (Open asset, Explore); double-click
@@ -137,7 +147,7 @@ directly; other filters resolve matching ids first and join them.
 - Lakehouse lab: a generated Postgres database (shop-pg container) with
   several schemas: thousands of tables, hundreds of views (chains of views over
   views → lineage + column lineage), and schemas with no views (no lineage).
-- Scan metadata-first; measure `explore/overview`, `assets/schemas`,
+- Scan metadata-first; measure `explore/overview`, `search/assets/schemas`,
   `search/assets` with schema filter, and the browser (time to first draw,
   long tasks) at ~10k+ assets.
 

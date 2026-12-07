@@ -80,10 +80,12 @@ export class ExploreOverviewService {
     const { expand, connectedOnly, ...search } = input;
     assertKnownAssetSearchKeys(search);
     const { match, ranked } = await this.matchSql(search);
-    const lineageOnly = connectedOnly
-      ? Prisma.sql`AND (
-          EXISTS (SELECT 1 FROM edges e WHERE ${LINEAGE_SQL} AND e.from_id = a.id)
-          OR EXISTS (SELECT 1 FROM edges e WHERE ${LINEAGE_SQL} AND e.to_id = a.id))`
+    // Only with lineage: an asset drawn as itself needs lineage to be drawn;
+    // groups keep every asset counted, so totals and what opens stay put.
+    const drawn = connectedOnly
+      ? Prisma.sql`WHERE q.k NOT LIKE 'a:%'
+          OR EXISTS (SELECT 1 FROM edges e WHERE ${LINEAGE_SQL} AND e.from_id = q.id)
+          OR EXISTS (SELECT 1 FROM edges e WHERE ${LINEAGE_SQL} AND e.to_id = q.id)`
       : Prisma.empty;
 
     const groups = await this.prisma.$queryRaw<
@@ -91,7 +93,7 @@ export class ExploreOverviewService {
     >(Prisma.sql`
       SELECT a.source_id, a.schema_name, count(*)::int AS total
       FROM assets a
-      WHERE ${match} ${lineageOnly}
+      WHERE ${match}
       GROUP BY a.source_id, a.schema_name
     `);
     const total = groups.reduce((sum, g) => sum + Number(g.total), 0);
@@ -124,7 +126,7 @@ export class ExploreOverviewService {
     const [row] = await this.prisma.$queryRaw<
       Array<{ nodes: OverviewNodeRow[]; edges: OverviewEdgeRow[] }>
     >(Prisma.sql`
-      WITH m AS MATERIALIZED (
+      WITH m AS MATERIALIZED (SELECT * FROM (
         SELECT a.id, a.name, a.asset_type, a.source_id, a.schema_name,
           s.name AS source_name,
           CASE
@@ -139,8 +141,8 @@ export class ExploreOverviewService {
           END AS k
         FROM assets a
         JOIN sources s ON s.id = a.source_id
-        WHERE ${match} ${lineageOnly}
-      ),
+        WHERE ${match}
+      ) q ${drawn}),
       lin AS MATERIALIZED (
         SELECT e.from_id, e.to_id FROM edges e WHERE ${LINEAGE_SQL}
       ),

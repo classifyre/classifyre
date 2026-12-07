@@ -45,6 +45,30 @@ function setup(
 }
 
 describe('ExploreOverviewService', () => {
+  it('keeps assets without lineage counted on their groups when only lineage is drawn', async () => {
+    const { service, queries } = setup([
+      { source_id: 's1', schema_name: 'a', total: 3 },
+    ]);
+
+    const result = await service.overview({ connectedOnly: true });
+
+    // Groups are counted whole: the total and what opens do not change.
+    expect(queries[0].sql).not.toMatch(/FROM edges/);
+    expect(result.total).toBe(3);
+    // Only an asset drawn as itself needs lineage to be drawn.
+    expect(queries[1].sql).toMatch(/k NOT LIKE 'a:%'\s+OR EXISTS/);
+  });
+
+  it('draws every matching asset when lineage is not asked for', async () => {
+    const { service, queries } = setup([
+      { source_id: 's1', schema_name: 'a', total: 3 },
+    ]);
+
+    await service.overview({});
+
+    expect(queries[1].sql).not.toMatch(/k NOT LIKE 'a:%'/);
+  });
+
   it('reads a plain filter in SQL, without listing the matching ids', async () => {
     const { service, prisma, assets, queries } = setup([
       { source_id: 's1', schema_name: 'a', total: 3 },

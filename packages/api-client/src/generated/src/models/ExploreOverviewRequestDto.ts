@@ -79,7 +79,7 @@ export interface ExploreOverviewRequestDto {
      */
     expand?: Array<string>;
     /**
-     * Only assets with lineage; the others stay counted nowhere.
+     * Draw only assets with lineage. The others stay counted on their groups; an asset drawn as itself is left out without it.
      * @type {boolean}
      * @memberof ExploreOverviewRequestDto
      */

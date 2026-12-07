@@ -673,7 +673,8 @@ export class ExploreOverviewRequestDto extends OmitType(
   expand?: string[];
 
   @ApiPropertyOptional({
-    description: 'Only assets with lineage; the others stay counted nowhere.',
+    description:
+      'Draw only assets with lineage. The others stay counted on their groups; an asset drawn as itself is left out without it.',
   })
   @IsOptional()
   @IsBoolean()
