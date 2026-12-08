@@ -11,7 +11,7 @@ import {
   type QueryCatalog,
 } from './query-catalog.service';
 import { groupPrincipal, type DataPrincipal } from './data-principal';
-import { parseDatasetColumns } from './dataset-floor';
+import { parseDatasetColumns, type DatasetColumn } from './dataset-floor';
 import {
   CLS_CONNECTION_SCOPE,
   openAndUnblocked,
@@ -41,6 +41,38 @@ export interface ResolvedDataset {
   /** Output columns recorded when it was saved (any other is hidden). */
   columns: string[];
   inputs: DatasetInput[];
+  /**
+   * Output columns that arrive hashed already: every input column they come
+   * from is hashed in the owning group's view. A reader's hash on top would
+   * hash the hash, and the value would no longer join with the same column
+   * read hashed anywhere else in the workspace.
+   */
+  prehashed: string[];
+}
+
+/** {@link ResolvedDataset.prehashed} from the dataset's lineage and inputs. */
+export function prehashedColumns(
+  columns: readonly DatasetColumn[],
+  inputs: readonly DatasetInput[],
+): string[] {
+  const hashed = new Set<string>();
+  for (const { table } of inputs) {
+    for (const mask of table.masks ?? []) {
+      if (mask.action === 'mask' && mask.mask === 'hash') {
+        hashed.add(`${table.assetId}\u0000${mask.column.toLowerCase()}`);
+      }
+    }
+  }
+  return columns
+    .filter(
+      (column) =>
+        column.traced &&
+        column.upstreams.length > 0 &&
+        column.upstreams.every((u) =>
+          hashed.has(`${u.assetId}\u0000${u.column.toLowerCase()}`),
+        ),
+    )
+    .map((column) => column.name);
 }
 
 /** Told when a dataset's owning group has lost an input (to notify once). */
@@ -196,11 +228,13 @@ export class SharedDatasetResolver {
           })
           .catch(() => undefined);
       }
+      const columns = parseDatasetColumns(row.columns);
       out.push({
         assetId: row.assetId,
         sql: row.sql,
-        columns: parseDatasetColumns(row.columns).map((c) => c.name),
+        columns: columns.map((c) => c.name),
         inputs,
+        prehashed: prehashedColumns(columns, inputs),
       });
     }
     return { datasets: out };

@@ -1,4 +1,9 @@
-import { SharedDatasetResolver } from './shared-dataset-resolver';
+import {
+  SharedDatasetResolver,
+  prehashedColumns,
+} from './shared-dataset-resolver';
+import type { CatalogSource, CatalogTable } from './query-catalog.service';
+import { withoutRehash } from './query-run.service';
 
 /** A catalog with one queryable input, as a group might see it. */
 function catalogWith(canQuery: boolean) {
@@ -205,5 +210,63 @@ describe('SharedDatasetResolver (DQ §5.12)', () => {
     expect(await blocked.resolver.resolve(['ds'])).toMatchObject({
       refused: { code: 'dataset_inputs_closed' },
     });
+  });
+});
+
+describe('prehashedColumns', () => {
+  const table = (assetId: string, masks: CatalogTable['masks']) =>
+    ({ assetId, masks }) as unknown as CatalogTable;
+  const input = (t: CatalogTable) => ({
+    source: {} as CatalogSource,
+    table: t,
+  });
+  const col = (
+    name: string,
+    upstreams: { assetId: string; column: string }[],
+    traced = true,
+  ) => ({ name, type: 'VARCHAR', upstreams, traced, transform: null });
+
+  it('names output columns whose every input column is hashed already', () => {
+    const inputs = [
+      input(
+        table('cust', [
+          { column: 'Email', action: 'mask', mask: 'hash' },
+          { column: 'phone', action: 'mask', mask: 'redact' },
+        ]),
+      ),
+      input(table('orders', [])),
+    ];
+    expect(
+      prehashedColumns(
+        [
+          col('customer_email', [{ assetId: 'cust', column: 'email' }]),
+          col('phone', [{ assetId: 'cust', column: 'phone' }]),
+          col('mixed', [
+            { assetId: 'cust', column: 'email' },
+            { assetId: 'orders', column: 'note' },
+          ]),
+          col('n', []),
+          col('untraced', [{ assetId: 'cust', column: 'email' }], false),
+        ],
+        inputs,
+      ),
+    ).toEqual(['customer_email']);
+  });
+});
+
+describe('withoutRehash', () => {
+  it('drops only the reader hash on prehashed columns', () => {
+    const table = {
+      assetId: 'ds',
+      masks: [
+        { column: 'customer_email', action: 'mask', mask: 'hash' },
+        { column: 'other_email', action: 'mask', mask: 'hash' },
+        { column: 'phone', action: 'mask', mask: 'redact' },
+      ],
+    } as unknown as CatalogTable;
+    expect(withoutRehash(table, ['Customer_Email', 'phone']).masks).toEqual([
+      { column: 'other_email', action: 'mask', mask: 'hash' },
+      { column: 'phone', action: 'mask', mask: 'redact' },
+    ]);
   });
 });

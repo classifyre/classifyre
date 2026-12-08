@@ -124,9 +124,10 @@ function strongerTransform(a: string | null, b: string | null) {
 export interface ColumnFloor {
   floor: Classification | null;
   /**
-   * The strictest of the input columns' own policies (a steward's mask or
-   * hide on a column nobody classified), or null when they add nothing to
-   * the classification.
+   * The strictest of the input columns' effective policies, as each input
+   * shows the column to its own readers: a steward's access and mask kind
+   * where one is set (a "hash" on an e-mail classified personal stays a
+   * hash), else the column's classification. Null when no column feeds it.
    */
   policy: ColumnPolicy | null;
   from: UpstreamColumn[];
@@ -140,7 +141,10 @@ export interface FloorInputs {
   classify: (assetId: string, column: string) => string | null | undefined;
   /** The strictest classification of all inputs. */
   strictest: Classification | null;
-  /** An input column's own policy, when a steward set one. */
+  /**
+   * An input column's effective policy when a steward set its access or mask
+   * kind (null: its classification decides).
+   */
   policyOf?: (assetId: string, column: string) => ColumnPolicy | null;
   /** The strictest steward-set policy of all inputs. */
   strictestPolicy?: ColumnPolicy | null;
@@ -169,9 +173,13 @@ export function columnFloors(
         (u) => !inputs.known || inputs.known(u.assetId, u.column),
       );
     if (!traced) {
+      // Fail closed: the strictest classification and the strictest policy.
+      const byClass = byClassification(inputs.strictest);
       out.set(column.name, {
         floor: inputs.strictest,
-        policy: inputs.strictestPolicy ?? null,
+        policy: inputs.strictestPolicy
+          ? stricterPolicy(byClass, inputs.strictestPolicy)
+          : byClass,
         from: [],
         traced: false,
       });
@@ -181,9 +189,11 @@ export function columnFloors(
     let policy: ColumnPolicy | null = null;
     let from: UpstreamColumn[] = [];
     for (const upstream of column.upstreams) {
-      const own = inputs.policyOf?.(upstream.assetId, upstream.column) ?? null;
-      if (own) policy = policy ? stricterPolicy(policy, own) : own;
       const value = inputs.classify(upstream.assetId, upstream.column) ?? null;
+      const shown =
+        inputs.policyOf?.(upstream.assetId, upstream.column) ??
+        byClassification(value);
+      policy = policy ? stricterPolicy(policy, shown) : shown;
       const rank = rankOf(value);
       if (rank < 0) continue;
       if (rank > rankOf(floor)) {
@@ -198,10 +208,19 @@ export function columnFloors(
   return out;
 }
 
+function byClassification(value: string | null | undefined): ColumnPolicy {
+  return effectiveColumnPolicy({
+    access: null,
+    maskKind: null,
+    classification: value,
+  });
+}
+
 /**
  * A dataset column's effective policy for readers: its own settings (a
  * steward's access, mask and classification, which can only add to the
- * floor), never showing more than the floor's classification would.
+ * floor), never showing more than its inputs show (`floorPolicy`; without
+ * it, what the floor's classification would).
  */
 export function datasetColumnPolicy(input: {
   floor: string | null;
@@ -211,19 +230,19 @@ export function datasetColumnPolicy(input: {
   maskKind: string | null | undefined;
   classification: string | null | undefined;
 }): ColumnPolicy {
-  const floorPolicy = effectiveColumnPolicy({
-    access: null,
-    maskKind: null,
-    classification: input.floor,
-  });
+  // The dataset's own layer: a classification counts when it raises the
+  // floor (the floor itself is already in `inherited`); a mask kind alone
+  // applies to the floor's classification.
+  const raised =
+    rankOf(input.classification) > rankOf(input.floor)
+      ? input.classification
+      : null;
   const own = effectiveColumnPolicy({
     access: input.access,
     maskKind: input.maskKind,
-    classification: stricterClassification(input.classification, input.floor),
+    classification: raised ?? (input.maskKind ? input.floor : null),
   });
-  const inherited = input.floorPolicy
-    ? stricterPolicy(floorPolicy, input.floorPolicy)
-    : floorPolicy;
+  const inherited = input.floorPolicy ?? byClassification(input.floor);
   return stricterPolicy(own, inherited);
 }
 

@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * Classifyre API
- * Open-source data governance API: scans data sources for personal data and secrets, masks classified columns, and serves governed reads. Supports S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio sources. Built-in detectors for secrets, PII, toxic content, image classification, broken links, and security threats.
+ * Open-source data governance API: scans data sources for personal data and secrets, masks classified columns, and serves governed reads. Supports S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, Delta Sharing, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio sources. Built-in detectors for secrets, PII, toxic content, image classification, broken links, and security threats.
  *
  * The version of the OpenAPI document: 1.0.0
  * Contact: support@example.com
@@ -122,6 +122,7 @@ export const SearchRunnersFiltersInputDtoSourceTypeEnum = {
     Hubspot: 'HUBSPOT',
     Dynamics365: 'DYNAMICS_365',
     Attio: 'ATTIO',
+    DeltaSharing: 'DELTA_SHARING',
     SharedDataset: 'SHARED_DATASET'
 } as const;
 export type SearchRunnersFiltersInputDtoSourceTypeEnum = typeof SearchRunnersFiltersInputDtoSourceTypeEnum[keyof typeof SearchRunnersFiltersInputDtoSourceTypeEnum];

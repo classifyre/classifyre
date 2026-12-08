@@ -1247,19 +1247,24 @@ function floorIndex(
     // A steward's classification wins over what findings derive.
     if (note.classification)
       classOf.set(key(note.assetId, note.columnName), note.classification);
+  }
+  const classify = (assetId: string, column: string) =>
+    classOf.get(key(assetId, column)) ?? null;
+  // What each input shows its readers where a steward set access or a mask
+  // kind: the same rule as on the input itself, so a "hash" on an e-mail
+  // classified personal reaches the dataset as a hash, not as redacted.
+  for (const note of notes) {
     if (note.access || note.maskKind) {
       policyOf.set(
         key(note.assetId, note.columnName),
         effectiveColumnPolicy({
           access: note.access,
           maskKind: note.maskKind,
-          classification: null,
+          classification: classify(note.assetId, note.columnName),
         }),
       );
     }
   }
-  const classify = (assetId: string, column: string) =>
-    classOf.get(key(assetId, column)) ?? null;
   return (assetIds: readonly string[]): FloorInputs => {
     let strictest: Classification | null = null;
     let strictestPolicy: ColumnPolicy | null = null;

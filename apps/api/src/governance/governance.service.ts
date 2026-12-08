@@ -75,10 +75,7 @@ import {
 } from '../data-query/column-masks';
 import { clearScopeOf, readsInClear } from '../data-query/clear-scope';
 import { QueryCatalogService } from '../data-query/query-catalog.service';
-import {
-  rankOf as rankOfClassification,
-  stricterPolicy,
-} from '../data-query/dataset-floor';
+import { rankOf as rankOfClassification } from '../data-query/dataset-floor';
 import type {
   AssetGovernanceDto,
   GovernancePrincipalDto,
@@ -1761,9 +1758,9 @@ export class GovernanceService {
         maskKind: null,
         classification: column.inherited.floor,
       });
-      const floorPolicy = column.inherited.policy
-        ? stricterPolicy(byClassification, column.inherited.policy)
-        : byClassification;
+      // What the inputs show (a steward's own mask on an input counts as
+      // set); without lineage policies, the floor's classification.
+      const floorPolicy = column.inherited.policy ?? byClassification;
       const lowered =
         nextClassification !== null &&
         nextClassification !== undefined &&

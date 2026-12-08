@@ -97,6 +97,9 @@
       "$ref": "#/definitions/DuckLakeInput"
     },
     {
+      "$ref": "#/definitions/DeltaSharingInput"
+    },
+    {
       "$ref": "#/definitions/TrinoInput"
     },
     {
@@ -209,6 +212,16 @@
         "address": "catalog",
         "extensions": [
           "ducklake"
+        ]
+      },
+      "DELTA_SHARING": {
+        "tier": "native",
+        "assetKinds": [
+          "table"
+        ],
+        "address": "databricks",
+        "extensions": [
+          "httpfs"
         ]
       },
       "S3_COMPATIBLE_STORAGE": {
@@ -760,6 +773,24 @@
             "lakehouseTable"
           ],
           "properties": {}
+        }
+      },
+      "DELTA_SHARING": {
+        "table": {
+          "use": [
+            "tabularTable",
+            "lakehouseTable"
+          ],
+          "properties": {
+            "share": {
+              "type": "string",
+              "description": "Delta Sharing share the table belongs to"
+            },
+            "sharing_endpoint": {
+              "type": "string",
+              "description": "Delta Sharing server the table was listed by"
+            }
+          }
         }
       },
       "ICEBERG_REST": {
@@ -4009,6 +4040,7 @@
         "ODBC",
         "DUCKLAKE",
         "ICEBERG_REST",
+        "DELTA_SHARING",
         "GIT",
         "CUSTOM",
         "SALESFORCE",
@@ -12181,6 +12213,175 @@
             },
             "optional": {
               "$ref": "#/definitions/DuckLakeOptional"
+            },
+            "detectors": {
+              "$ref": "#/definitions/Detectors"
+            },
+            "custom_detectors": {
+              "$ref": "#/definitions/CustomDetectorSelections"
+            },
+            "sampling": {
+              "$ref": "#/definitions/SamplingConfig"
+            },
+            "scan_cache": {
+              "$ref": "#/definitions/ScanCacheConfig"
+            },
+            "resources": {
+              "$ref": "#/definitions/ResourceOverrides"
+            },
+            "cleanup_removed_detector_findings": {
+              "type": "boolean",
+              "default": true,
+              "description": "When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set."
+            },
+            "augmentation": {
+              "$ref": "#/definitions/AugmentationConfig"
+            }
+          },
+          "required": [
+            "required",
+            "masked",
+            "sampling"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DeltaSharingRequired": {
+      "title": "DeltaSharingRequired",
+      "label": "Delta Sharing",
+      "type": "object",
+      "description": "The endpoint from the recipient's profile file (config.share). Its bearerToken goes under Credentials.",
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "description": "Sharing server URL: the endpoint in the profile file, such as https://sharing.example.com/delta-sharing",
+          "examples": [
+            "https://sharing.example.com/delta-sharing"
+          ]
+        }
+      },
+      "required": [
+        "endpoint"
+      ],
+      "additionalProperties": false
+    },
+    "DeltaSharingMasked": {
+      "title": "DeltaSharingMasked",
+      "label": "Delta Sharing Credentials",
+      "type": "object",
+      "properties": {
+        "bearer_token": {
+          "type": "string",
+          "description": "The bearerToken from the profile file"
+        }
+      },
+      "required": [
+        "bearer_token"
+      ],
+      "additionalProperties": false
+    },
+    "DeltaSharingOptionalConnection": {
+      "title": "DeltaSharingOptionalConnection",
+      "label": "Delta Sharing Connection",
+      "type": "object",
+      "properties": {
+        "timeout_seconds": {
+          "type": "integer",
+          "description": "Seconds to wait for each call to the sharing server",
+          "default": 60,
+          "minimum": 1
+        },
+        "max_files_per_table": {
+          "type": "integer",
+          "description": "Refuse a table whose current version has more Parquet files than this",
+          "default": 10000,
+          "minimum": 1
+        },
+        "verify_tls": {
+          "type": "boolean",
+          "description": "Check the sharing server's TLS certificate",
+          "default": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeltaSharingOptionalScope": {
+      "title": "DeltaSharingOptionalScope",
+      "label": "Delta Sharing Scope",
+      "type": "object",
+      "properties": {
+        "include_shares": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Only these shares"
+        },
+        "include_schemas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Only these schemas"
+        },
+        "exclude_schemas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Skip these schemas"
+        },
+        "include_objects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Only these tables (schema.table)"
+        },
+        "table_limit": {
+          "type": "integer",
+          "description": "Maximum number of tables to scan per run",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeltaSharingOptional": {
+      "title": "DeltaSharingOptional",
+      "label": "Delta Sharing Options",
+      "type": "object",
+      "properties": {
+        "connection": {
+          "$ref": "#/definitions/DeltaSharingOptionalConnection"
+        },
+        "scope": {
+          "$ref": "#/definitions/DeltaSharingOptionalScope"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeltaSharingInput": {
+      "title": "DeltaSharingInput",
+      "label": "Delta Sharing",
+      "allOf": [
+        {
+          "$ref": "#/definitions/CoreInput"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "DELTA_SHARING"
+            },
+            "required": {
+              "$ref": "#/definitions/DeltaSharingRequired"
+            },
+            "masked": {
+              "$ref": "#/definitions/DeltaSharingMasked"
+            },
+            "optional": {
+              "$ref": "#/definitions/DeltaSharingOptional"
             },
             "detectors": {
               "$ref": "#/definitions/Detectors"

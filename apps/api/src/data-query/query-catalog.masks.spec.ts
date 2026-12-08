@@ -361,6 +361,66 @@ describe('QueryCatalogService shared dataset floors (DQ §5.12)', () => {
     ]);
   });
 
+  it('passes on the mask kind an input steward chose (a hash stays a hash)', async () => {
+    const masks = await withDataset([
+      {
+        assetId: 'a-1',
+        columnName: 'email',
+        access: 'mask',
+        maskKind: 'hash',
+        classification: null,
+      },
+    ]).columnMasks();
+    // Partners joining on the hashed e-mail get the same hash the input's
+    // readers do, not a redacted value.
+    expect(masks.get('ds-1')).toContainEqual({
+      column: 'contact',
+      action: 'mask',
+      mask: 'hash',
+    });
+  });
+
+  it('a mask kind alone on an input applies to its classification', async () => {
+    const masks = await withDataset([
+      {
+        assetId: 'a-1',
+        columnName: 'email',
+        access: null,
+        maskKind: 'partial',
+        classification: null,
+      },
+    ]).columnMasks();
+    expect(masks.get('ds-1')).toContainEqual({
+      column: 'contact',
+      action: 'mask',
+      mask: 'partial',
+    });
+  });
+
+  it('a dataset steward cannot show a hashed input in clear', async () => {
+    const masks = await withDataset([
+      {
+        assetId: 'a-1',
+        columnName: 'email',
+        access: 'mask',
+        maskKind: 'hash',
+        classification: null,
+      },
+      {
+        assetId: 'ds-1',
+        columnName: 'contact',
+        access: 'clear',
+        maskKind: null,
+        classification: 'public',
+      },
+    ]).columnMasks();
+    expect(masks.get('ds-1')).toContainEqual({
+      column: 'contact',
+      action: 'mask',
+      mask: 'hash',
+    });
+  });
+
   it('a steward of the dataset cannot loosen what it inherits', async () => {
     const masks = await withDataset([
       {
