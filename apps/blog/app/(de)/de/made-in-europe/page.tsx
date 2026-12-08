@@ -86,7 +86,7 @@ const principles: readonly {
   {
     marker: "Europäische Standards",
     title: "Datenschutz und Sicherheit als Standard",
-    body: "Entwickelt in Österreich im Umfeld von DSGVO, NIS2, DORA und EU AI Act. Personenbezogene Spalten sind standardmäßig maskiert, Admins erhalten nicht automatisch Klartext, jeder Zugriff wird protokolliert und die Wahl der KI-Modelle bleibt bei Ihnen.",
+    body: "Entwickelt in Österreich im Umfeld von DSGVO, NIS2, DORA und EU AI Act. Personenbezogene Spalten sind standardmäßig maskiert, Admins erhalten nicht automatisch Klartext, jeder Tabellenlesezugriff per SQL wird protokolliert und die Wahl der KI-Modelle bleibt bei Ihnen.",
     href: docs.aiProviders,
     hrefLabel: "KI- & Modellkonfiguration",
   },

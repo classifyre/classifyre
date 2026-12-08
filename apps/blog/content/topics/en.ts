@@ -74,8 +74,8 @@ const accessGovernance: TopicCopy = {
       linkLabel: "Masked and hidden columns",
     },
     {
-      title: "Complete audit trail across tools",
-      body: "Every read records the signed-in person, table or shared dataset, timestamp, and channel: SQL workbench, export, Power BI, Excel, ODBC, or AI agent over MCP.",
+      title: "Verifiable SQL audit trail across tools",
+      body: "Every table read with SQL records the signed-in person, table or shared dataset, timestamp, and channel: SQL workbench, export, Power BI, Excel, ODBC, or AI agent over MCP.",
       href: docs.whoMayQuery,
       linkLabel: "Who may query what",
     },
@@ -84,8 +84,8 @@ const accessGovernance: TopicCopy = {
     title: "Closing the gap between policy documents and live queries",
     paragraphs: [
       "Most organisations already maintain a formal access concept defining which departments may read which datasets and for what purpose. In practice, data sits across dozens of relational databases, Iceberg and Delta lakehouses, and file shares — each with separate credentials — so access degrades into manual tickets, untracked CSV exports, and shared BI service accounts.",
-      "Classifyre closes that gap without forcing a platform migration. Directory groups remain in your existing identity provider, classification flags sensitive and business-specific columns in place, and every query runs through the same row filters, column masks, and audit log — whether consumed in Power BI, Excel, SQL, or as a published Delta data product.",
-      "This architecture directly supports GDPR principles of data minimisation, accountability (Art. 5), and data protection by design (Art. 25), as well as NIS2 and DORA governance expectations. No software makes an organisation compliant by itself, but technical enforcement and complete read logs make compliance verifiable.",
+      "Classifyre closes that gap without forcing a platform migration. Directory groups remain in your existing identity provider, classification flags sensitive and business-specific columns in place, and every query runs through the same row filters, column masks, and SQL read log — whether consumed in Power BI, Excel, SQL, or as a published Shared Dataset.",
+      "This architecture directly supports GDPR principles of data minimisation, accountability (Art. 5), and data protection by design (Art. 25), as well as NIS2 and DORA governance expectations. No software makes an organisation compliant by itself, but technical enforcement and verifiable SQL read logs make compliance provable.",
     ],
   },
   notDo: {
@@ -95,7 +95,7 @@ const accessGovernance: TopicCopy = {
   faq: [
     {
       q: "What is data access governance?",
-      a: "Data access governance is the practice of defining who may read or share specific data assets, enforcing those rules dynamically at query time (via group grants, row filters, and column masks), and retaining an auditable record of every read and approval.",
+      a: "Data access governance is the practice of defining who may read or share specific data assets, enforcing those rules dynamically at query time (via group grants, row filters, and column masks), and retaining an auditable record of every table read with SQL and every approval.",
     },
     {
       q: "Does Classifyre support RBAC and ABAC?",
@@ -107,9 +107,9 @@ const accessGovernance: TopicCopy = {
     },
   ],
   related: [
-    "crm-data-governance",
-    "immuta-alternative",
+    "delta-sharing-alternative",
     "unity-catalog-alternative",
+    "immuta-alternative",
   ],
 };
 
@@ -192,7 +192,7 @@ const immuta: TopicCopy = {
         flow: [
           { step: "01 · Connect & classify", detail: "Scans 40+ on-prem DBs, Iceberg/Delta/Parquet lakes, buckets, and custom sources in place" },
           { step: "02 · Group rules & masks", detail: "Directory groups (Entra ID, AD, Okta) control row filters, multi-level column masks, and data products" },
-          { step: "03 · Governed consumption", detail: "Users query via SQL, Power BI, Excel, ODBC, MCP, or Delta data products with every read logged" },
+          { step: "03 · Governed consumption", detail: "Users query via SQL, Power BI, Excel, ODBC, MCP, or governed Shared Datasets with every SQL table read logged" },
         ],
         takeaway: "Best when data spans heterogeneous on-prem + cloud sources, requires open source / sovereignty, or needs unified BI & data-product governance.",
       },
@@ -234,7 +234,7 @@ const immuta: TopicCopy = {
         {
           dimension: "Plain-language dataset requests & governed shared data products",
           them: { level: "supported", label: "Data marketplace / access workflows" },
-          us: { level: "native", label: "Requests + live & Delta shares" },
+          us: { level: "native", label: "Requests + live Shared Datasets" },
         },
         {
           dimension: "Air-gapped, on-prem & OpenShift / Kubernetes self-hosting",
@@ -334,7 +334,7 @@ const immuta: TopicCopy = {
       {
         aspect: "Data products & sharing",
         them: "Data marketplace access workflows over connected platforms",
-        us: "Plain-language dataset requests, owner approval workflow, and live or Delta shared data products with inherited mask floors",
+        us: "Dataset requests, approval workflow, and live Shared Datasets with inherited mask floors",
       },
       {
         aspect: "Licensing & cost",
@@ -648,7 +648,7 @@ const unity: TopicCopy = {
       a: "The open-source Unity Catalog server focuses on open catalog APIs and interoperability across engines, whereas enterprise governance UI, automated classification, and full audit features sit in commercial Databricks. Classifyre ships the complete governance platform — web UI, SSO, detectors, masking, row filters, BI gateway, shared datasets, and audit logs — under Apache-2.0.",
     },
   ],
-  related: ["data-access-governance", "immuta-alternative"],
+  related: ["delta-sharing-alternative", "data-access-governance", "immuta-alternative"],
 };
 
 const salesforce: TopicCopy = {
@@ -1198,7 +1198,314 @@ const datahubOpenmetadata: TopicCopy = {
       a: "Yes. Some organisations keep a broad metadata graph for passive cataloging across 100+ systems while running Classifyre as the 100% Apache-2.0 detection and live masked SQL, BI, and MCP access layer.",
     },
   ],
-  related: ["data-access-governance", "immuta-alternative", "unity-catalog-alternative"],
+  related: ["delta-sharing-alternative", "unity-catalog-alternative", "data-access-governance"],
+};
+
+const deltaSharing: TopicCopy = {
+  id: "delta-sharing-alternative",
+  name: "Classifyre vs Delta Sharing",
+  metaTitle: "Classifyre vs Delta Sharing & OpenSharing: Honest Comparison (Dec 2026)",
+  metaDescription:
+    "Commit-pinned comparison of Delta Sharing / OpenSharing (0.1.1) and Classifyre: raw Parquet file vending for Spark ETL vs. governed zero-copy SQL sharing with automatic PII masking, fail-closed row filters, BI tools, and MCP AI agents — 100% Apache-2.0.",
+  keywords: [
+    "Delta Sharing alternative",
+    "Classifyre vs Delta Sharing",
+    "Delta Sharing without Databricks",
+    "self hosted Delta Sharing",
+    "OpenSharing server alternative",
+    "Delta Sharing row level security",
+    "Delta Sharing column masking",
+    "governed zero-copy data sharing open source",
+    "OpenSharing 0.1.1 audit",
+  ],
+  h1: "Classifyre vs Delta Sharing: raw file vending vs. governed zero-copy SQL sharing",
+  lede: "Delta Sharing (and its Linux Foundation successor OpenSharing) is a strong open protocol for bulk, zero-copy file transfer from object storage to Spark or Python clients. Classifyre solves the other half of zero-copy sharing: governed live SQL and Shared Datasets across Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server, and CRMs — with automatic PII masking, fail-closed row filters, BI/Excel/ODBC connections, MCP AI agents, and per-table SQL read logging, 100% Apache-2.0 on your own infrastructure.",
+  demo: "share",
+  demoCaption:
+    "A business user requests a join of CRM customers with lakehouse orders without seeing raw rows; the data team publishes a governed Shared Dataset whose inherited masking floor cannot be weakened.",
+  mascot: "looking-around",
+  mascotAlt: "Classifyre vs Delta Sharing architectural comparison",
+  pointsTitle: "Where Delta Sharing and Classifyre solve different problems",
+  points: [
+    {
+      title: "Row filters & column masking built into every read",
+      body: "Delta Sharing has no row- or column-level security in its protocol; Databricks refuses to share tables with row filters or column masks directly and requires provider-paid dynamic views. Classifyre enforces automatic PII and secret masking (redacted, last four, deterministic hash, NULL, or free-text identifier scrubbing) and fail-closed row filters inside the query engine — and Shared Datasets inherit them as a strict floor that not even a tenant admin can weaken.",
+      href: docs.sharedDatasets,
+      linkLabel: "How shared datasets work",
+    },
+    {
+      title: "Self-hosted Apache-2.0 ready today — not a demo YAML server",
+      body: "Static inspection of delta-io/delta-sharing (commit e65eb45) and OpenSharing (commit f8287e3) shows the legacy reference server is deprecated (unauthenticated by default, 2010–2021 dependencies such as Jackson 2.6.7 and slf4j 1.6.1) while OpenSharing Server 0.1.1 ships only a demo YAML catalog, Delta-only serving, no TLS, and prefix-wide SAS/OAuth URLs on Azure and GCS. Classifyre ships its complete UI, directory sync, masking, SQL gateway, and Kubernetes/OpenShift Helm chart under Apache-2.0.",
+      href: "/blog/articles/delta-sharing-opensharing-source-code-audit/",
+      linkLabel: "Read the Dec 2026 code audit",
+    },
+    {
+      title: "Zero-copy across databases, lakehouses, and CRMs — not just Delta",
+      body: "Classifyre reads tables where they live without copying them first and joins up to eight sources in one live query: Delta and Iceberg tables on S3/MinIO/R2/Azure/GCS, Iceberg REST catalogs, Databricks Unity Catalog Delta tables, Parquet/CSV/JSON/Avro, PostgreSQL, MySQL, SQL Server, Salesforce, HubSpot, Dynamics 365, Attio, ODBC, and custom Python connectors.",
+      href: docs.dataQuery,
+      linkLabel: "Queryable sources & SQL",
+    },
+    {
+      title: "Selective SQL results instead of whole-file downloads",
+      body: "Delta Sharing filters are file-pruning hints only — recipients download whole Parquet files and filter locally, which drives cross-region or cross-cloud egress. Classifyre reads only the needed Parquet columns and row groups, filters and aggregates inside your infrastructure, and sends only the masked result over TLS to Power BI, Excel, Tableau, DBeaver, ODBC, or MCP AI agents.",
+      href: docs.sqlConnections,
+      linkLabel: "SQL connections for BI tools",
+    },
+  ],
+  detail: {
+    title: "Out-of-data-path file vending vs. in-data-path governed queries",
+    paragraphs: [
+      "Every strength and limitation of both tools comes from one architectural choice. Delta Sharing keeps the server out of the data path: the server checks a bearer token, reads the Delta log, and hands back pre-signed URLs or temporary storage credentials so the recipient downloads Parquet files straight from S3, ADLS, or GCS. That makes Delta Sharing ideal when an external Spark cluster needs to ingest tens of gigabytes or terabytes and pay for its own compute.",
+      "That same design creates hard governance walls for everyday analytical, BI, and cross-departmental sharing. Because the sharing server never sees the rows, it cannot mask personal columns, cannot enforce row filters without maintaining separate tables or provider-paid dynamic views, cannot join a Delta table with PostgreSQL or Salesforce, and cannot see which files a recipient actually downloaded from object storage. In open source, the legacy reference server is deprecated and OpenSharing Server 0.1.1 is still early-stage and Delta-only — so production Delta Sharing governance remains tied to commercial Databricks Unity Catalog.",
+      "Classifyre sits in the data path on purpose. Each query runs in its own short-lived DuckDB worker on your infrastructure, reading tables where they live without copying them first. Column masks and row filters apply across WHERE, JOIN, and GROUP BY, conditions on masked columns never reach the source system, and every table read with SQL is recorded with who ran it and through which tool. Underlying table owners are notified when a Shared Dataset reads their table and can block it in one click.",
+    ],
+    href: "/blog/articles/delta-sharing-opensharing-source-code-audit/",
+    linkLabel: "Read the commit-pinned Delta Sharing & OpenSharing code audit",
+  },
+  comparison: {
+    title: "Classifyre vs Delta Sharing / OpenSharing: technical comparison",
+    asOf: "Based on static inspection of delta-io/delta-sharing (1.5.0, commit e65eb45), OpenSharing Server (0.1.1, commit f8287e3), Databricks public documentation, and Classifyre v0.9.21 as of December 2026.",
+    columns: {
+      aspect: "Capability",
+      them: "Delta Sharing / OpenSharing",
+      us: "Classifyre (v0.9.21)",
+    },
+    architecture: {
+      title: "How data reaches the consumer",
+      lede: "Delta Sharing vends storage URLs to whole files; Classifyre evaluates governed SQL in place and returns only masked, filtered rows.",
+      them: {
+        name: "Delta Sharing / OpenSharing",
+        badge: "Out of data path · File vending",
+        flow: [
+          {
+            step: "1. Authenticate",
+            detail: "Recipient presents a share-wide bearer token (profile.json) or Databricks OIDC token.",
+          },
+          {
+            step: "2. List & sign files",
+            detail: "Server replays the Delta log, applies best-effort partition hints, and signs Parquet URLs or vends prefix credentials.",
+          },
+          {
+            step: "3. Direct storage download",
+            detail: "Client downloads whole Parquet files straight from S3/ADLS/GCS (invisible to sharing-server logs) and re-filters locally.",
+          },
+        ],
+        takeaway:
+          "Recipient pays compute and scales with object storage — but no protocol-level masking, no row filters, and whole-file egress.",
+      },
+      us: {
+        name: "Classifyre",
+        badge: "In data path · Governed SQL broker",
+        flow: [
+          {
+            step: "1. Sign in & authorize",
+            detail: "Personal identity (OIDC/SAML/directory groups), personal TLS SQL connection, or signed-in user's MCP token.",
+          },
+          {
+            step: "2. In-place DuckDB query",
+            detail: "Short-lived worker reads only needed Parquet columns/row groups or live source rows across up to 8 sources, applying masks & row filters.",
+          },
+          {
+            step: "3. Masked result & SQL audit",
+            detail: "Compact filtered result returns to Web SQL, Power BI, Excel, Tableau, ODBC, or AI agent; table SQL read is recorded with user and tool.",
+          },
+        ],
+        takeaway:
+          "Enforces PII masking, strict-floor Shared Datasets, cross-source joins, and SQL read logs — bounded for analytical/BI reads, not bulk ETL.",
+      },
+    },
+    visualExhibits: {
+      mark: "Code audit & measurements · Dec 2026",
+      title: "Visual breakdown: architecture, OSS readiness, and in-place Parquet speed",
+      lede: "Key findings from inspecting delta-io/delta-sharing (e65eb45) and OpenSharing (f8287e3) alongside Classifyre's measured in-place DuckDB query worker.",
+      figures: [
+        {
+          src: "/blog/assets/images/delta-sharing-two-architectures.png",
+          alt: "Two-column architecture diagram comparing Out-of-Data-Path file vending in Delta Sharing and OpenSharing against In-Data-Path governed SQL Shared Datasets in Classifyre.",
+          caption: "Where the server sits determines who pays compute — and whether row filters or masking can exist.",
+        },
+        {
+          src: "/blog/assets/images/delta-sharing-oss-audit-matrix.png",
+          alt: "Audit table comparing legacy delta-sharing-server (deprecated, unauthenticated by default, Jackson 2.6.7), OpenSharing Server 0.1.1 (Delta-only, demo YAML, no TLS, prefix-wide Azure/GCS URLs), and Classifyre v0.9.21 (100% Apache-2.0, TLS 1.3, 5 masking modes, 8-source joins).",
+          caption: "Static source-code audit of self-hosted open-source readiness as of December 2026.",
+        },
+        {
+          src: "/blog/assets/images/delta-sharing-parquet-worker-timings.png",
+          alt: "Horizontal bar chart of Classifyre dev-stack DuckDB worker query timings on a 60-million-row 2.5 GB Parquet file: SELECT * (10k cap) 3 s, GROUP BY 2M groups 5 s, full COUNT and SUM 6 s, Top 20 7 s, GROUP BY 60M groups spilled to disk 51 s, zero OOMs.",
+          caption: "In-place Parquet pruning on one 1-CPU / 2-GiB worker (dev-stack measurement, not a customer benchmark) — interactive analytical reads without whole-file client downloads.",
+          fullWidth: true,
+        },
+      ],
+      note: "Legacy and OpenSharing server findings come from read-only static inspection (not run live). Want the file paths, line numbers, and Python client audit?",
+      href: "/blog/articles/delta-sharing-opensharing-source-code-audit/",
+      linkLabel: "Read the full source code audit",
+    },
+    scorecard: {
+      title: "Capability scorecard",
+      lede: "Comparison reflects self-hosted open-source capabilities, noting where Delta Sharing relies on commercial Databricks Unity Catalog.",
+      items: [
+        {
+          dimension: "Zero-copy (no table duplication)",
+          them: { level: "native", label: "Direct object-store reads" },
+          us: { level: "native", label: "In-place SQL & live shared datasets" },
+        },
+        {
+          dimension: "Row filters & column masking",
+          them: { level: "none", label: "None in protocol (UC dynamic views)" },
+          us: { level: "native", label: "Auto-masking, strict floor & RLS" },
+        },
+        {
+          dimension: "Self-hosted open-source readiness",
+          them: { level: "partial", label: "Legacy deprecated; OS 0.1.x early" },
+          us: { level: "native", label: "100% Apache-2.0, Docker & Helm" },
+        },
+        {
+          dimension: "Multi-source joins (DBs + Lake + CRM)",
+          them: { level: "none", label: "Delta only in OSS (Iceberg in UC)" },
+          us: { level: "native", label: "Join up to 8 heterogeneous sources" },
+        },
+        {
+          dimension: "BI, Excel, Tableau & MCP AI agents",
+          them: { level: "partial", label: "PBI import; Tableau deprecated" },
+          us: { level: "native", label: "PostgreSQL TLS wire + MCP server" },
+        },
+        {
+          dimension: "Bulk multi-TB Spark ETL & CDF streaming",
+          them: { level: "native", label: "Scales with S3/ADLS + CDF" },
+          us: { level: "none", label: "Governed analytical reads only" },
+        },
+      ],
+    },
+    tradeoffs: {
+      title: "Honest strengths and trade-offs",
+      lede: "Neither tool replaces the other in every scenario — pick based on whether you need bulk file transport or governed analytical access.",
+      themPros: {
+        heading: "Where Delta Sharing / OpenSharing excels",
+        items: [
+          "Server stays out of the data path: throughput scales directly with object storage and the recipient pays compute.",
+          "Supports time travel, Change Data Feed (CDF), and pull-based Spark Structured Streaming for incremental downstream syncs.",
+          "Mature commercial ecosystem inside Databricks Unity Catalog, including D2D sharing, SAP BDC Connect, and Snowflake via Iceberg REST.",
+        ],
+      },
+      themCons: {
+        heading: "Where Delta Sharing / OpenSharing falls short",
+        items: [
+          "No row-level security or column masking in the protocol; Databricks refuses to share masked or row-filtered tables directly.",
+          "Self-hosted open source is fragmented: legacy server is deprecated (no default auth, 2010–2021 dependencies) and OpenSharing Server 0.1.1 ships only a demo YAML catalog, Delta-only scope, no TLS, and prefix-wide SAS/OAuth URLs on Azure and GCS.",
+          "Whole Parquet files are downloaded (predicates are hints only), creating cross-cloud egress risk, incomplete download audit logs, and deprecated Tableau support.",
+        ],
+      },
+      usPros: {
+        heading: "Where Classifyre excels",
+        items: [
+          "100% Apache-2.0 open source with no enterprise paywall: full UI, directory sync, automatic PII/secret detection, masking, row filters, Shared Datasets, and Kubernetes/OpenShift Helm chart.",
+          "Shared Datasets run live SQL across up to 8 sources (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) and inherit source masks as an unbreakable strict floor.",
+          "Personal, expiring, revocable PostgreSQL-compatible TLS connections for Power BI, Excel, Tableau, DBeaver, and ODBC, plus MCP AI agents that never read more than their signed-in user.",
+          "Every table read with SQL is logged with user, connection/tool, and Shared Dataset; underlying table owners are notified and can block a Shared Dataset in one click.",
+        ],
+      },
+      usCons: {
+        heading: "Honest limitations of Classifyre",
+        items: [
+          "Built for governed analytical, BI, export, and AI-agent reads — not bulk multi-TB Spark ETL. Default SQL limits are 10,000 rows / 32 MB and 120 s (configurable; exports 1M–10M rows), and provider infrastructure runs the DuckDB workers.",
+          "Does not implement the external Delta Sharing / OpenSharing REST protocol (no profile.json files, no Change Data Feed, no time travel, no Spark streaming).",
+          "On Databricks, only Unity Catalog Delta tables can be queried (views cannot). Engines such as Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka have no governed SQL.",
+        ],
+      },
+    },
+    chooseWhen: {
+      title: "How to choose between Delta Sharing and Classifyre",
+      them: {
+        heading: "Choose Delta Sharing / OpenSharing if…",
+        items: [
+          "You already run commercial Databricks Unity Catalog and need to exchange gigabytes or terabytes directly with external Spark, Databricks, Snowflake, or SAP BDC consumers.",
+          "Recipients must pay 100% of query compute and need Change Data Feed (CDF) incremental syncs or time travel.",
+          "You are comfortable curating separate unmasked/pre-filtered tables or paying for Databricks dynamic-view materialization.",
+        ],
+      },
+      us: {
+        heading: "Choose Classifyre if…",
+        items: [
+          "You need zero-copy sharing with automatic PII masking, deterministic hashed joins, and fail-closed row filters enforced on every read.",
+          "You want a production-ready, 100% Apache-2.0 self-hosted platform on Docker, Kubernetes, or OpenShift without buying Databricks.",
+          "Consumers use Power BI, Excel, Tableau, SQL, or MCP AI agents and need curated datasets joining Delta or Iceberg tables with PostgreSQL, SQL Server, MySQL, or CRMs.",
+        ],
+      },
+    },
+    rows: [
+      {
+        aspect: "Open-source self-hosting",
+        them: "Legacy server deprecated; OpenSharing Server 0.1.1 is Delta-only with demo YAML catalog and no TLS",
+        us: "100% Apache-2.0, single Docker image (4 GB min) and Kubernetes/OpenShift Helm chart with IdP sync and TLS 1.3",
+      },
+      {
+        aspect: "Row filters & column masking",
+        them: "Not in protocol; Databricks blocks sharing masked/RLS tables (workaround: provider-paid dynamic views)",
+        us: "Automatic classification-driven masks (5 modes) + fail-closed row filters; strict-floor inheritance on Shared Datasets",
+      },
+      {
+        aspect: "Supported sources for sharing",
+        them: "Delta tables in OSS 0.1.1 (Iceberg, volumes, models in commercial Databricks)",
+        us: "Delta, Iceberg, Parquet/CSV/JSON/Avro, Iceberg REST, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs, ODBC, custom Python",
+      },
+      {
+        aspect: "Cross-source joins",
+        them: "None in server (recipient joins downloaded files locally)",
+        us: "Join up to 8 heterogeneous sources in one live query or Shared Dataset",
+      },
+      {
+        aspect: "Data transfer & egress",
+        them: "Whole Parquet files downloaded straight from object storage; filters are hints only",
+        us: "Parquet column/row-group pruning + server-side filtering and aggregation; only masked result rows leave",
+      },
+      {
+        aspect: "BI, SQL & AI Agent access",
+        them: "Spark, Python, Power BI (import, 1M default); Tableau deprecated; no governed MCP",
+        us: "PostgreSQL TLS endpoint (Power BI import, Excel, Tableau, DBeaver, JDBC/ODBC) + governed MCP AI agents",
+      },
+      {
+        aspect: "Audit trail",
+        them: "Server logs query/metadata calls only; actual file downloads require joining object-storage logs",
+        us: "Every table read with SQL is recorded with signed-in user, connection/tool, and Shared Dataset",
+      },
+      {
+        aspect: "Bulk throughput & CDF",
+        them: "Scales with object storage; time travel, CDF, and Spark streaming; recipient pays compute",
+        us: "Bounded analytical reads (10k rows / 32 MB default, exports 1M–10M rows); live current state only; provider runs workers",
+      },
+    ],
+    note: "Classifyre governs queries routed through Classifyre (direct analyst and shared BI logins on underlying sources must be revoked). Classifyre stores scan findings (which can include matched values) and query results for 24 hours on your own infrastructure.",
+    sources: [
+      { label: "delta-io/delta-sharing (commit e65eb45)", href: "https://github.com/delta-io/delta-sharing" },
+      { label: "OpenSharing-IO/OpenSharing (commit f8287e3)", href: "https://github.com/OpenSharing-IO/OpenSharing" },
+      { label: "Classifyre Dec 2026 code audit", href: "/blog/articles/delta-sharing-opensharing-source-code-audit/" },
+      { label: "Classifyre Shared Datasets docs", href: docs.sharedDatasets },
+      { label: "Classifyre SQL Connections docs", href: docs.sqlConnections },
+    ],
+  },
+  notDo: {
+    title: "What Classifyre does not do",
+    body: "Classifyre is not a bulk multi-terabyte ETL transport and does not serve the external Delta Sharing REST protocol (profile.json files, Change Data Feed, time travel, or Spark Structured Streaming). On Databricks, only Unity Catalog Delta tables can be queried (views cannot). Engines such as Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka have no governed SQL. Scheduled workspace storage refresh (Parquet/Delta) and external sharing protocol support are planned under Coming next — not shipped today. Only table rows read with SQL are recorded in the read log, not every metadata view. Power BI works best in Import mode (DirectQuery takes seconds per visual), and directory-only offboarding stops SQL connections within 30 days unless the account is disabled in the identity server (which stops them within a minute).",
+  },
+  faq: [
+    {
+      q: "Can Classifyre replace Delta Sharing if we already use Databricks?",
+      a: "It depends on the workload. Keep Databricks Delta Sharing for multi-terabyte Spark-to-Spark transfers, Change Data Feed pipelines, or Marketplace sharing. Use Classifyre alongside Databricks when business teams, BI tools (Power BI, Excel, Tableau), or AI agents need masked, row-filtered datasets that join Databricks Unity Catalog Delta tables with PostgreSQL, SQL Server, or CRMs — without paying for Databricks dynamic-view materialization or copying tables.",
+    },
+    {
+      q: "Can we share a dataset with an external auditor or partner in Classifyre today?",
+      a: "Yes, for known external partners, clients, or auditors. Create an isolated group (such as /partners or /auditors) in your identity server with an expiring grant on one workspace or Shared Dataset, and issue personal, expiring SQL connections or web access. Every column mask and row filter applies automatically, and disabling the account in the identity server stops access within a minute. For high-volume public data marketplaces with thousands of anonymous consumers, use a protocol built for file vending.",
+    },
+    {
+      q: "Does Classifyre copy our tables when we create a Shared Dataset?",
+      a: "No. A Shared Dataset is a saved SQL query that runs live against your underlying tables in place whenever someone queries it — nothing is duplicated into another warehouse. Classifyre does store scan findings (which can include matched values) and query results (which expire after 24 hours) on your own infrastructure.",
+    },
+    {
+      q: "Can a tenant admin or dataset publisher remove a mask on a Shared Dataset?",
+      a: "No. Shared Datasets inherit column classifications, masks, and row filters from the underlying tables as a strict floor. Nobody — not even a tenant admin — can make a column of a shared dataset show more than it inherits. Table owners are also notified whenever a new shared dataset reads their table and can click Block at any time.",
+    },
+  ],
+  related: ["unity-catalog-alternative", "data-access-governance", "immuta-alternative"],
 };
 
 export const enTopics: Record<TopicId, TopicCopy> = {
@@ -1206,6 +1513,7 @@ export const enTopics: Record<TopicId, TopicCopy> = {
   "immuta-alternative": immuta,
   "unity-catalog-alternative": unity,
   "datahub-openmetadata-comparison": datahubOpenmetadata,
+  "delta-sharing-alternative": deltaSharing,
   "salesforce-data-governance": salesforce,
   "crm-data-governance": crm,
 };

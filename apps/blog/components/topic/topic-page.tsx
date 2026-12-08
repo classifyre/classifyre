@@ -17,6 +17,7 @@ import type {
   ScorecardLevel,
   TopicComparison,
   TopicLiveTest,
+  TopicVisualExhibits,
 } from "@/content/topics/types";
 import type { Locale } from "@/lib/locale";
 import { withLocalePrefix } from "@/lib/locale";
@@ -286,6 +287,66 @@ function LiveTest({ live }: { live: TopicLiveTest }) {
   );
 }
 
+/** Branded visual exhibits: architecture diagrams, code-audit matrices, and charts. */
+function VisualExhibits({ exhibits }: { exhibits: TopicVisualExhibits }) {
+  return (
+    <section
+      aria-labelledby="visual-exhibits-title"
+      className="cl-bleed border-b-2 border-foreground/15 bg-muted/25 py-20 lg:py-24"
+    >
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
+        <LandingHead
+          id="visual-exhibits-title"
+          mark={exhibits.mark}
+          title={exhibits.title}
+          lede={exhibits.lede}
+        />
+
+        <div className="mt-12 grid gap-8 lg:grid-cols-2">
+          {exhibits.figures.map((figure) => (
+            <figure
+              key={figure.src}
+              className={cn(
+                "flex flex-col gap-3",
+                figure.fullWidth && "lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-4xl",
+              )}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={figure.src}
+                alt={figure.alt}
+                loading="lazy"
+                decoding="async"
+                className="w-full border-2 border-foreground/85 bg-white shadow-[5px_5px_0_0_var(--color-foreground)]"
+              />
+              <figcaption className="font-mono text-[11px] leading-5 text-muted-foreground">
+                {figure.caption}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        {exhibits.note || exhibits.href ? (
+          <p className="mt-10 max-w-3xl font-mono text-[11px] leading-5 text-muted-foreground">
+            {exhibits.note}
+            {exhibits.href ? (
+              <>
+                {exhibits.note ? " " : null}
+                <a
+                  href={exhibits.href}
+                  className="font-bold text-accent-ink underline underline-offset-4 hover:text-foreground dark:text-accent"
+                >
+                  {exhibits.linkLabel} →
+                </a>
+              </>
+            ) : null}
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 /** Visual scorecard + 2x2 honest strengths & limitations + decision guide. */
 function ComparisonDeepDive({
   comparison,
@@ -309,6 +370,10 @@ function ComparisonDeepDive({
           mark={marks.architecture}
           arch={comparison.architecture}
         />
+      ) : null}
+
+      {comparison.visualExhibits ? (
+        <VisualExhibits exhibits={comparison.visualExhibits} />
       ) : null}
 
       {/* Visual Capability Scorecard */}

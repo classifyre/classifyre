@@ -123,8 +123,8 @@ export function generateSoftwareSchema(
           "Gruppenbasierte Zugriffssteuerung mit zeitlich begrenzten Freigaben und Zeilenfiltern",
           "Mehrstufige Datenmaskierung (geschwärzt, letzte vier, gehasht, leer, ausgeblendet) auf Tabellen und geteilten Datenprodukten",
           "Direkter SQL-, Power-BI-, Excel-, Tableau- und ODBC-Zugriff über persönliche Verbindungen",
-          "Self-Service-Datenanfragen und verwaltete Datenprodukte (inkl. Delta-Freigabe) mit vererbten Masken",
-          "Lückenlose Protokollierung jedes Lesezugriffs, Datenqualität und offene Datenverträge",
+          "Self-Service-Datenanfragen und gesteuerte Shared Datasets mit vererbten Masken",
+          "Protokollierung jedes Tabellenlesezugriffs per SQL, Datenqualität und offene Datenverträge",
           "100 % Open Source unter Apache-2.0 für Docker, Kubernetes und OpenShift",
         ]
       : [
@@ -133,8 +133,8 @@ export function generateSoftwareSchema(
           "Group-based access control with time-limited grants and row-level filtering",
           "Multi-level column and row masking (redacted, last four, hashed pseudonymisation, empty, hidden) on source tables and shared datasets",
           "Governed SQL, Power BI, Excel, Tableau, and ODBC access over personal expiring connections",
-          "Plain-language dataset requests and governed Delta / live shared data products with inherited masking",
-          "Complete audit trail of every read, scheduled data quality checks, and open data contracts",
+          "Self-service dataset requests and governed live Shared Datasets with inherited masking",
+          "Audit trail of every table read with SQL, scheduled data quality checks, and open data contracts",
           "100% open source under Apache-2.0 for Docker, Kubernetes, and OpenShift",
         ],
     offers: {

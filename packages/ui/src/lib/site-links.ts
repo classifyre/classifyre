@@ -64,6 +64,7 @@ export const marketingPaths = {
   support: "/support/",
   madeInEurope: "/made-in-europe/",
   blog: "/blog/",
+  security: "/security/",
   privacy: "/privacy/",
   imprint: "/impressum/",
   releaseNotes: "/release-notes/",

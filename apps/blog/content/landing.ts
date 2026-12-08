@@ -14,7 +14,7 @@ import { docs, routes } from "@/lib/site";
  * IAM, databases, lakehouses, and BI tools). Connect known or custom sources,
  * detect PII and business-specific signals, enforce group access plus row and
  * column masking, serve governed SQL/Power BI/Excel/ODBC, and let business
- * users request and share Delta / live data products with every read logged.
+ * users request and share governed Shared Datasets with every table read with SQL logged.
  */
 
 /* ── Hero ───────────────────────────────────────────────────────────────── */
@@ -105,7 +105,7 @@ const enPath = {
     },
     {
       verb: "Request & Share",
-      examples: ["Visual join canvas", "Routed to data teams", "Versioned shared datasets", "Every read logged"],
+      examples: ["Visual join canvas", "Routed to data teams", "Versioned shared datasets", "SQL reads logged"],
     },
   ],
 } as const;
@@ -139,7 +139,7 @@ const enInstall = {
 
 const enTension = {
   marker: "Why Classifyre",
-  title: "End data paralysis — without CSV leaks or US cloud lock-in.",
+  title: "End data paralysis — without CSV leaks or vendor lock-in.",
   lede: "When sensitive data sits across six or more databases and file stores, IT is forced into a bad choice: block BI and AI agents for months, or hand out untracked CSV exports and shared passwords. Classifyre travels to your data so teams query live in Power BI, Excel, SQL, and MCP AI tools under one open-source masking and audit layer.",
   diagram: {
     leftLabel: "Your existing stack",
@@ -155,7 +155,7 @@ const enTension = {
       "Data Requests & Audit Trail",
     ],
     rightLabel: "Governed consumption",
-    rightTools: ["Power BI & Tableau", "Excel & ODBC Clients", "Governed SQL Workbench", "Delta Shared Data Products"],
+    rightTools: ["Power BI & Tableau", "Excel & ODBC Clients", "Governed SQL Workbench", "Governed Shared Datasets"],
   },
   notes: [
     {
@@ -176,7 +176,7 @@ const enTension = {
     {
       label: "04 · Audit-ready",
       title: "Clear answers for compliance and security",
-      body: "Every read, export, permission grant, and dataset approval is recorded with user and tool, giving auditors and data protection officers verifiable proof on demand.",
+      body: "Every table read with SQL, export, permission grant, and dataset approval is recorded with user and tool, giving auditors and data protection officers verifiable proof on demand.",
     },
   ],
   kicker:
@@ -235,7 +235,7 @@ const enJourney = {
     {
       id: "mask",
       step: "Multi-level masking",
-      title: "Column and row masking tailored to each group",
+      title: "Row rules for each group, and column masks for everyone without clear access",
       body: [
         "Apply granular protection from individual columns down to specific rows: fully redacted, partial last-four (such as IBAN or account numbers), deterministic hashed pseudonymisation (so analysts can still join and count records without seeing identities), empty, or completely hidden columns.",
         "Masks are enforced inside the query engine so filters and joins cannot leak hidden values. The same policies work on original source tables and travel automatically onto shared datasets, letting different groups work on the same data at different clearance levels.",
@@ -268,7 +268,7 @@ const enJourney = {
       href: docs.sqlConnections,
       linkLabel: "SQL & BI connections",
       media: "bi",
-      caption: "A personal Power BI connection queries live governed tables with masking enforced and every read logged.",
+      caption: "A personal Power BI connection queries live governed tables with masking enforced and every SQL table read recorded.",
     },
     {
       id: "share",
@@ -295,13 +295,13 @@ const enJourney = {
       title: "Verifiable ownership, data quality, and live usage tracking",
       body: [
         "Every governed table and shared dataset carries named owners, stewards, and custodians, certification status (Draft to Certified), and scheduled data quality checks for missing values, invalid identifiers, duplicates, freshness, or custom SQL — where failures automatically open findings for the asset owner and export cleanly as open data contracts (ODCS).",
-        "Every read, export, permission change, and dataset approval is recorded with the person, timestamp, and tool used (Workbench, Power BI, Excel, SQL, or MCP), giving CDOs live usage and export analytics while turning GDPR, EU AI Act, NIS2, and DORA reviews into a filtered view.",
+        "Every table read with SQL, export, permission change, and dataset approval is recorded with the person, timestamp, and tool used (Workbench, Power BI, Excel, SQL, or MCP), giving CDOs live usage and export analytics while turning GDPR, EU AI Act, NIS2, and DORA reviews into a filtered view.",
       ],
       facts: [
         "Owners, stewards & certification lifecycle",
         "Scheduled quality checks & auto-findings",
         "Live usage, exports & policy change diffs",
-        "Open data contracts (ODCS) & full read log",
+        "Open data contracts (ODCS) & SQL read log",
       ],
       href: docs.governance,
       linkLabel: "Governance & audit docs",
@@ -342,7 +342,7 @@ const enReaders = {
     },
   ],
   caption:
-    "Unmasked access is always an explicit, time-limited grant — never bundled into admin rights — and every read is logged.",
+    "Admins do not see unmasked values by default. Grants of unmasked access can have an end date, and every table read with SQL is recorded.",
   link: "How masking works",
 } as const;
 
@@ -460,7 +460,7 @@ const enSectors = {
     {
       sector: "Public sector & critical infrastructure",
       data: "Municipal utilities, case registers, billing DBs (Oracle/PostgreSQL), SAP & open-data exports",
-      finds: "Each district or agency queries only its own jurisdiction via row filters; citizen identifiers and IBANs stay masked; DPOs and CISOs audit every read under NIS2 and GDPR.",
+      finds: "Each district or agency queries only its own jurisdiction via row filters; citizen identifiers and IBANs stay masked; DPOs and CISOs audit every SQL table read under NIS2 and GDPR.",
     },
     {
       sector: "Healthcare, hospitals & universities",
@@ -496,6 +496,16 @@ const enSectors = {
         featured: true,
       },
       {
+        badge: "Zero-Copy Sharing Audit · Dec 2026",
+        title: "Classifyre vs Delta Sharing & OpenSharing",
+        body: "Out-of-path Parquet file vending vs. governed zero-copy SQL sharing with auto-masking, fail-closed row filters, BI, and MCP.",
+        href: "/delta-sharing-alternative",
+        cta: "Compare with Delta Sharing",
+        secondaryHref: "/blog/articles/delta-sharing-opensharing-source-code-audit",
+        secondaryLabel: "Read code audit",
+        featured: true,
+      },
+      {
         badge: "Commercial Governance",
         title: "Classifyre vs Immuta",
         body: "Self-hosted 100% Apache-2.0 governance vs. closed-source enterprise data security.",
@@ -517,6 +527,7 @@ const enSectors = {
     { label: "Data access governance", href: "/data-access-governance" },
     { label: "Supported sources", href: routes.sources },
     { label: "vs DataHub & OpenMetadata", href: "/datahub-openmetadata-comparison" },
+    { label: "vs Delta Sharing", href: "/delta-sharing-alternative" },
     { label: "vs Immuta", href: "/immuta-alternative" },
     { label: "vs Unity Catalog", href: "/unity-catalog-alternative" },
     { label: "About Classifyre", href: routes.madeInEurope },
@@ -593,7 +604,11 @@ const enFaq = {
     },
     {
       q: "Where does Classifyre run? Does data ever leave our environment?",
-      a: "Nothing leaves your environment. Classifyre runs entirely on your own infrastructure — locally with Docker for evaluation, or in production on Kubernetes and OpenShift, whether on-premises, in a private data centre, or in your AWS, Azure, or Google Cloud account. It also supports offline and air-gapped deployments.",
+      a: "Classifyre runs entirely on your own infrastructure — locally with Docker for evaluation, or in production on Kubernetes and OpenShift, whether on-premises, in a private data centre, or in your AWS, Azure, or Google Cloud account. If you connect an optional outside AI service, what you send it leaves your environment; offline and air-gapped deployments are supported too.",
+    },
+    {
+      q: "How does Classifyre compare to Delta Sharing or OpenSharing?",
+      a: "Delta Sharing and OpenSharing vend pre-signed URLs or temporary storage credentials so external Spark or Python jobs can download Parquet files straight from object storage, with the recipient paying compute. That scales well for bulk multi-terabyte transfers, but the protocol has no row filters or column masking (Databricks refuses to share masked or row-filtered tables directly) and the self-hosted OpenSharing reference server is still early-stage and Delta-only. Classifyre sits in the query path: it reads Delta, Iceberg, Parquet, Databricks Delta tables, PostgreSQL, MySQL, SQL Server, and CRMs in place without copying them, enforces automatic PII masking and fail-closed row filters on every query and shared dataset, serves Power BI, Excel, Tableau, ODBC, and MCP AI agents over TLS, and records every table read with SQL — 100% Apache-2.0 and self-hosted.",
     },
   ],
 } as const;

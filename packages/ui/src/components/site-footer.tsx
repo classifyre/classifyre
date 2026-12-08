@@ -96,6 +96,7 @@ export interface SiteFooterCopy {
   navShowcase: string;
   navGithub: string;
   legalHeading: string;
+  security: string;
   privacy: string;
   imprint: string;
   releaseNotes: string;
@@ -107,7 +108,7 @@ export interface SiteFooterCopy {
 const DEFAULT_COPY: SiteFooterCopy = {
   tagline: "Sovereign Data Governance",
   blurb:
-    "End-to-end sovereign data governance for the systems you already run. Connect your sources, classify sensitive data, enforce row and column masking by group, publish governed data products, and give teams live SQL, Power BI, and Excel access with every read logged.",
+    "End-to-end sovereign data governance for the systems you already run. Connect your sources, classify sensitive data, enforce row and column masking by group, publish governed data products, and give teams live SQL, Power BI, and Excel access with every table read with SQL logged.",
   navHeading: "Navigate",
   navHome: "Home",
   navAbout: "About",
@@ -119,6 +120,7 @@ const DEFAULT_COPY: SiteFooterCopy = {
   navShowcase: "Live showcase",
   navGithub: "GitHub",
   legalHeading: "Legal & contact",
+  security: "Security",
   privacy: "Privacy & cookie policy",
   imprint: "Legal notice",
   releaseNotes: "Release notes",
@@ -255,6 +257,14 @@ export function SiteFooter({
         <div>
           <ColumnHead>{text.legalHeading}</ColumnHead>
           <ul className="space-y-2.5">
+            <li>
+              <a
+                href={marketing(marketingPaths.security)}
+                className="text-[13px] leading-6 text-white/70 decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent hover:underline"
+              >
+                {text.security}
+              </a>
+            </li>
             <li>
               <a
                 href={marketing(marketingPaths.privacy)}

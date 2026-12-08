@@ -20,6 +20,11 @@
     "de": "datahub-openmetadata-comparison"
   },
   {
+    "id": "delta-sharing-alternative",
+    "en": "delta-sharing-alternative",
+    "de": "delta-sharing-alternative"
+  },
+  {
     "id": "salesforce-data-governance",
     "en": "salesforce-data-governance",
     "de": "salesforce-daten-maskieren"

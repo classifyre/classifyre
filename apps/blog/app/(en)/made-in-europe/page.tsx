@@ -85,7 +85,7 @@ const principles: readonly {
   {
     marker: "European standards",
     title: "Privacy and security built into the defaults",
-    body: "Engineered in Austria under GDPR, NIS2, DORA, and EU AI Act expectations. Personal columns are masked by default, admins never inherit clear values automatically, every read is logged, and AI models remain entirely your choice.",
+    body: "Engineered in Austria under GDPR, NIS2, DORA, and EU AI Act expectations. Personal columns are masked by default, admins never inherit clear values automatically, every table read with SQL is logged, and AI models remain entirely your choice.",
     href: docs.aiProviders,
     hrefLabel: "AI & model configuration",
   },

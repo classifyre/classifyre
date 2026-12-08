@@ -235,7 +235,7 @@ const config = {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/_next/", "/api/"],
+        disallow: ["/api/"],
       },
       {
         userAgent: "OAI-SearchBot",

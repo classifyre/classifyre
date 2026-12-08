@@ -19,8 +19,8 @@ Instead of replacing an organisation's existing ETL pipelines, databases, lakeho
 2. **Directory-backed group governance** integrating Entra ID, Active Directory (LDAP), Okta, or any OIDC/SAML provider.
 3. **Multi-level column masking and row-level security** enforced inside the query engine on both original tables and shared data products.
 4. **Governed SQL, Power BI, Excel, Tableau, and ODBC access** over personal, expiring, revocable TLS connections (PostgreSQL wire protocol), plus AI agents via MCP under the signed-in user's permissions.
-5. **Self-service plain-language dataset requests and governed shared data products** (live cross-source datasets and Delta shared data assets) that automatically inherit source masking and classification rules as a strict floor.
-6. **Complete audit logging, scheduled data quality rules, and open data contracts (ODCS)**.
+5. **Self-service dataset requests and governed Shared Datasets** (live cross-source SQL datasets, never table copies) that automatically inherit source masking, classification, and row-filter rules as a strict floor (scheduled Parquet/Delta materialization and external sharing protocols are planned under Coming next).
+6. **Per-table SQL read logging (every table read with SQL recorded with user and tool), scheduled data quality rules, and open data contracts (ODCS)**.
 
 ---
 
@@ -53,7 +53,7 @@ Reference: https://docs.classifyre.com/data-query/
 - **Enforcement**: Applied inside the query engine so `WHERE`, `JOIN`, and `GROUP BY` cannot bypass or infer masked values.
 - **Production non-bypass pattern**: Revoke direct analyst database logins and restrict source read ports at the network/firewall layer to Classifyre's dedicated service principal so Power BI, Excel, SQL, and MCP AI agents flow exclusively through Classifyre's TLS gateway.
 - **Row-level filtering**: Fail-closed per group (e.g., regional analysts only see rows matching their region; no rule = no rows).
-- **Admin separation**: Workspace admins do not receive clear personal values by default; clear reading is always an explicit, auditable, time-limited grant.
+- **Admin separation**: Workspace admins do not receive clear personal values by default. Grants of unmasked access can have an end date, and table/source owners and stewards see original values.
 - **Shared dataset floor**: Masks and classifications on source tables travel automatically onto shared datasets as a strict minimum floor — downstream shares can tighten rules further, never loosen them.
 
 ---
@@ -65,7 +65,7 @@ Canonical page: https://www.classifyre.com/immuta-alternative/
 - **Architecture**: Immuta compiles and pushes policies natively down into supported cloud warehouses (Snowflake, Databricks, Redshift, BigQuery, Starburst). Classifyre enforces policies inside its own self-hosted query and governance layer across 40+ heterogeneous sources (PostgreSQL, MySQL, ODBC, Iceberg, Delta, Parquet, S3/Azure/GCS, Databricks, wikis, files).
 - **Where Immuta excels**: Native policy pushdown inside Snowflake/Databricks notebooks and warehouse compute with zero extra query hop; mature commercial ABAC and managed cloud SaaS.
 - **Where Immuta falls short**: Proprietary commercial licensing and vendor lock-in; focused narrowly on cloud data warehouses rather than on-prem databases, object-storage files, unstructured systems, or air-gapped networks.
-- **Where Classifyre excels**: 100% Apache-2.0 open source with zero per-seat fees; unifies 40+ on-prem and cloud sources; includes custom regex/Python/local-CPU-AI/LLM detectors, personal Power BI/Excel/ODBC connections, and plain-language dataset requests + Delta shared data products; runs offline on Docker, Kubernetes, and OpenShift.
+- **Where Classifyre excels**: 100% Apache-2.0 open source with zero per-seat fees; unifies 40+ on-prem and cloud sources; includes custom regex/Python/local-CPU-AI/LLM detectors, personal Power BI/Excel/ODBC connections, and dataset requests + governed Shared Datasets; runs offline on Docker, Kubernetes, and OpenShift.
 - **Honest limitations of Classifyre**: Does not push policies down into direct Snowflake or Databricks internal compute bypassing Classifyre; DuckDB query workers are built for interactive analytics (tens of millions of rows), not petabyte-scale Spark ETL; smaller partner ecosystem than a decade-old commercial vendor.
 
 ---
@@ -82,7 +82,20 @@ Canonical page: https://www.classifyre.com/unity-catalog-alternative/
 
 ---
 
-## 6. Salesforce & CRM Data
+## 6. Honest Comparison: Classifyre vs Delta Sharing & OpenSharing
+
+Canonical page: https://www.classifyre.com/delta-sharing-alternative/
+Code audit: https://www.classifyre.com/blog/articles/delta-sharing-opensharing-source-code-audit/
+
+- **Architecture**: Delta Sharing / OpenSharing keeps the server out of the data path — checking a bearer token, reading the Delta log, and returning pre-signed URLs or temporary storage credentials so recipients download whole Parquet files straight from S3/ADLS/GCS with recipient-paid compute. Classifyre sits in the data path on purpose — running short-lived DuckDB workers on your own infrastructure to read tables in place across up to 8 heterogeneous sources, enforcing automatic PII masking and fail-closed row filters, and returning only compact masked results over TLS.
+- **Where Delta Sharing / OpenSharing excels**: Multi-terabyte Spark-to-Spark file transfer scaling with object storage; recipient-paid compute; time travel, Change Data Feed (CDF), and Spark Structured Streaming; mature commercial ecosystem inside Databricks Unity Catalog (D2D sharing, SAP BDC Connect, Snowflake via Iceberg REST).
+- **Where Delta Sharing / OpenSharing falls short**: No row-level security or column masking in the protocol (Databricks refuses to share masked or row-filtered tables directly and requires provider-paid dynamic views); self-hosted open source is fragmented — legacy `delta-sharing-server` (`e65eb45`) is deprecated (unauthenticated by default, 2010–2021 dependencies such as Jackson 2.6.7 and slf4j 1.6.1) and OpenSharing Server `0.1.1` (`f8287e3`) is Delta-only with only a demo YAML catalog, no TLS, no query pagination, and prefix-wide SAS/OAuth URLs on Azure and GCS; whole Parquet files are downloaded (predicates are hints only), driving egress and incomplete server-side download logs; Tableau connector is deprecated.
+- **Where Classifyre excels**: 100% Apache-2.0 self-hosted platform (Docker + Kubernetes/OpenShift Helm chart, IdP sync, TLS 1.3); Shared Datasets run live SQL across up to 8 sources (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs, ODBC, custom Python) with strict-floor mask inheritance that not even a tenant admin can weaken; personal expiring PostgreSQL-compatible TLS connections for Power BI, Excel, Tableau, DBeaver, and ODBC plus MCP AI agents; every table read with SQL recorded with user, tool, and Shared Dataset; 1-click owner block.
+- **Honest limitations of Classifyre**: Built for governed analytical, BI, export, and AI-agent reads — not bulk multi-TB Spark ETL (default SQL caps: 10,000 rows / 32 MB / 120 s; exports 1M–10M rows; provider runs DuckDB workers). Does not serve the external Delta Sharing REST protocol (`profile.json`, CDF, time travel, Spark streaming). On Databricks, only Unity Catalog Delta tables can be queried (views cannot); Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka have no governed SQL. Only table rows read with SQL are recorded in the read log; scan findings and 24-hour query results are stored on your own infrastructure; direct database logins must be revoked.
+
+---
+
+## 7. Salesforce & CRM Data
 
 Canonical pages: https://www.classifyre.com/salesforce-data-governance/ and https://www.classifyre.com/crm-data-governance/
 
@@ -96,8 +109,9 @@ Canonical pages: https://www.classifyre.com/salesforce-data-governance/ and http
 
 ---
 
-## 7. Deployment & Tailored Collaboration
+## 8. Deployment & Tailored Collaboration
 
 - **Self-hosted Docker evaluation**: `classifyre/all-in-one` container with bundled PostgreSQL and workers (https://www.classifyre.com/get/).
 - **Production cluster**: Official OCI Helm chart (`oci://registry-1.docker.io/classifyre/classifyre-core`) for Kubernetes (>= 1.26) and OpenShift 4+, with stateless scan/query Jobs scaling to zero between runs.
+- **Security & vulnerability disclosure** (https://www.classifyre.com/security/, https://github.com/classifyre/classifyre/blob/main/SECURITY.md): Classifyre stores scan findings (which can include matched values) and query results (24-hour retention) on your own infrastructure. Disabling an account in the identity server stops SQL connections and MCP tokens within a minute; directory-only removal stops SQL connections no later than 30 days (adjustable) after last sign-in. Only table rows read with SQL are recorded in the read log; owners and stewards see original values; direct database/storage logins must be revoked; optional outside AI providers receive whatever you send them. Classifyre does not currently hold SOC 2 or ISO 27001 certification. Report vulnerabilities privately to contact@classifyre.com (subject "Security").
 - **Support & contact** (https://www.classifyre.com/support/): All software features are 100% Apache-2.0 open source and never multi-tenant SaaS. Organisations self-host with their own team or integrator, using the documentation, GitHub issues, and release notes. Questions about a specific setup are welcome at contact@classifyre.com.

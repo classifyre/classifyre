@@ -135,7 +135,7 @@ const de: LandingCopy = {
       analyst:
         "Zeilenfilter beschränkt das Ergebnis auf Graz. Personenbezogene Spalten sind in der Abfrage maskiert, die Token-Spalte ist ausgeblendet.",
       steward:
-        "Zeitlich begrenzte Klartext-Freigabe bis 30. Juni. Jeder Lesezugriff wird im Audit-Log protokolliert.",
+        "Zeitlich begrenzte Klartext-Freigabe bis 30. Juni. Jeder Tabellenlesezugriff per SQL wird protokolliert.",
       admin:
         "Voller Infrastrukturzugriff auf alle Zeilen – personenbezogene Werte bleiben standardmäßig maskiert.",
     },
@@ -181,7 +181,7 @@ const de: LandingCopy = {
       },
       {
         verb: "Teilen & Prüfen",
-        examples: ["Visueller Join-Canvas", "An Datenteams geroutet", "Versionierte Datasets", "Jeder Zugriff geloggt"],
+        examples: ["Visueller Join-Canvas", "An Datenteams geroutet", "Versionierte Datasets", "SQL-Lesezugriffe protokolliert"],
       },
     ],
   },
@@ -218,7 +218,7 @@ const de: LandingCopy = {
 
   tension: {
     marker: "Warum Classifyre",
-    title: "Datenblockade beenden – ohne CSV-Leaks oder US-Cloud-Zwang.",
+    title: "Datenblockade beenden – ohne CSV-Leaks oder Anbieter-Abhängigkeit.",
     lede: "Wenn sensible Daten über sechs oder mehr Datenbanken und Dateiablagen verteilt liegen, steht die IT vor einer schlechten Wahl: BI und KI-Agenten monatelang blockieren oder unkontrollierte CSV-Exporte und geteilte Passwörter ausgeben. Classifyre kommt zu Ihren Daten – damit Teams live in Power BI, Excel, SQL und per MCP unter einer offenen Maskierungs- und Audit-Schicht arbeiten.",
     diagram: {
       leftLabel: "Ihre bestehenden Systeme",
@@ -234,7 +234,7 @@ const de: LandingCopy = {
         "Datenanfragen & Audit-Log",
       ],
       rightLabel: "Kontrollierte Nutzung",
-      rightTools: ["Power BI & Tableau", "Excel & ODBC-Clients", "SQL-Arbeitsbereich", "Delta-Datenprodukte"],
+      rightTools: ["Power BI & Tableau", "Excel & ODBC-Clients", "SQL-Arbeitsbereich", "Gesteuerte Shared Datasets"],
     },
     notes: [
       {
@@ -255,7 +255,7 @@ const de: LandingCopy = {
       {
         label: "04 · Revisionssicher",
         title: "Belastbare Nachweise für Audit & Datenschutz",
-        body: "Jeder Lesezugriff, Export, jede Freigabe und Datenprodukt-Genehmigung wird mit Person und Werkzeug protokolliert – jederzeit abrufbar für Revision und Datenschutzbeauftragte.",
+        body: "Jeder Tabellenlesezugriff per SQL, Export, jede Freigabe und Datenprodukt-Genehmigung wird mit Person und Werkzeug protokolliert – jederzeit abrufbar für Revision und Datenschutzbeauftragte.",
       },
     ],
     kicker:
@@ -312,7 +312,7 @@ const de: LandingCopy = {
       {
         id: "mask",
         step: "Mehrstufige Maskierung",
-        title: "Spalten- und Zeilenmaskierung – abgestuft je Gruppe",
+        title: "Zeilenregeln pro Gruppe und Spaltenmasken für alle ohne Klartext-Zugriff",
         body: [
           "Schützen Sie Daten von einzelnen Spalten bis auf Zeilenebene mit flexiblen Maskierungsarten: vollständig geschwärzt, letzte vier Stellen (etwa bei IBANs), deterministisch gehasht zur DSGVO-Pseudonymisierung (damit Joins und Auswertungen weiter funktionieren), geleert oder komplett ausgeblendet.",
           "Masken greifen direkt in der Abfrage-Engine, sodass Filter und Joins geschützte Werte nicht offenlegen können. Dieselben Regeln gelten auf Originaltabellen und reisen automatisch auf geteilte Datenprodukte mit – jede Gruppe arbeitet auf der passenden Schutzstufe.",
@@ -345,7 +345,7 @@ const de: LandingCopy = {
         href: docs.sqlConnections,
         linkLabel: "SQL- & BI-Verbindungen",
         media: "bi",
-        caption: "Eine persönliche Power-BI-Verbindung liest live aus verwalteten Tabellen – maskiert und protokolliert.",
+        caption: "Eine persönliche Power-BI-Verbindung liest live aus verwalteten Tabellen – maskiert und per SQL-Leseprotokoll erfasst.",
       },
       {
         id: "share",
@@ -372,13 +372,13 @@ const de: LandingCopy = {
         title: "Klare Verantwortlichkeiten, Datenqualität und Live-Nutzungsanalyse",
         body: [
           "Jede verwaltete Tabelle und jedes Datenprodukt hat benannte Owner, Stewards und Custodians, einen Zertifizierungsstatus (Entwurf bis Zertifiziert) sowie geplante Qualitätsprüfungen für fehlende Werte, ungültige Kennungen, Duplikate, Aktualität oder eigenes SQL – Fehler eröffnen automatisch einen Befund für die Verantwortlichen, und alles lässt sich als offener Datenvertrag (ODCS) exportieren.",
-          "Jeder Lesezugriff, Export, jede Rechteänderung und Freigabe wird mit Person, Zeitpunkt und Werkzeug (Workbench, Power BI, Excel, SQL oder MCP) erfasst – inklusive Vorher/Nachher-Änderungshistorie und klarer Auswertungen für DSGVO, EU AI Act, NIS2 und DORA.",
+          "Jeder Tabellenlesezugriff per SQL, Export, jede Rechteänderung und Freigabe wird mit Person, Zeitpunkt und Werkzeug (Workbench, Power BI, Excel, SQL oder MCP) erfasst – inklusive Vorher/Nachher-Änderungshistorie und klarer Auswertungen für DSGVO, EU AI Act, NIS2 und DORA.",
         ],
         facts: [
           "Owner, Stewards & Zertifizierung",
           "Geplante Qualitätsregeln & Auto-Befunde",
           "Live-Nutzung, Exporte & Änderungshistorie",
-          "Offene Datenverträge (ODCS) & Audit-Log",
+          "Offene Datenverträge (ODCS) & SQL-Leseprotokoll",
         ],
         href: docs.governance,
         linkLabel: "Governance- & Audit-Doku",
@@ -417,7 +417,7 @@ const de: LandingCopy = {
       },
     ],
     caption:
-      "Klartext-Zugriff ist immer eine ausdrückliche, befristete Freigabe – niemals Teil von Admin-Rechten – und wird vollständig protokolliert.",
+      "Admins sehen standardmäßig keine Klartext-Werte. Klartext-Freigaben lassen sich befristen, und jeder Tabellenlesezugriff per SQL wird protokolliert.",
     link: "So funktioniert die Maskierung",
   },
 
@@ -436,7 +436,7 @@ const de: LandingCopy = {
       {
         sector: "Öffentliche Hand & kritische Infrastruktur",
         data: "Stadtwerke, Register, Fachverfahren (Oracle/PostgreSQL), SAP & Open-Data-Exporte",
-        finds: "Jeder Bezirk bzw. jede Dienststelle sieht per Zeilenfilter nur eigene Fälle; Personendaten und IBANs bleiben maskiert; DSB und CISO prüfen jeden Zugriff nach NIS2 und DSGVO.",
+        finds: "Jeder Bezirk bzw. jede Dienststelle sieht per Zeilenfilter nur eigene Fälle; Personendaten und IBANs bleiben maskiert; DSB und CISO prüfen jeden SQL-Tabellenlesezugriff nach NIS2 und DSGVO.",
       },
       {
         sector: "Gesundheitswesen, Spitäler & Universitäten",
@@ -472,6 +472,16 @@ const de: LandingCopy = {
           featured: true,
         },
         {
+          badge: "Zero-Copy-Sharing-Audit · Dez 2026",
+          title: "Classifyre vs. Delta Sharing & OpenSharing",
+          body: "Parquet-Datei-Freigabe außerhalb des Datenpfads vs. gesteuertes Zero-Copy-SQL-Sharing mit Auto-Maskierung, Zeilenfiltern, BI & MCP.",
+          href: "/delta-sharing-alternative",
+          cta: "Mit Delta Sharing vergleichen",
+          secondaryHref: "/blog/articles/delta-sharing-opensharing-source-code-audit",
+          secondaryLabel: "Zum Code-Audit",
+          featured: true,
+        },
+        {
           badge: "Enterprise-Governance",
           title: "Classifyre vs. Immuta",
           body: "Selbst betriebenes 100-%-Apache-2.0-Modell vs. proprietäre Enterprise-Suite.",
@@ -493,6 +503,7 @@ const de: LandingCopy = {
       { label: "Berechtigungskonzept umsetzen", href: "/berechtigungskonzept-umsetzen" },
       { label: "Unterstützte Quellen", href: routes.sources },
       { label: "vs. DataHub & OpenMetadata", href: "/datahub-openmetadata-comparison" },
+      { label: "vs. Delta Sharing", href: "/delta-sharing-alternative" },
       { label: "vs. Immuta", href: "/immuta-alternative" },
       { label: "vs. Unity Catalog", href: "/unity-catalog-alternative" },
       { label: "Über Classifyre", href: routes.madeInEurope },
@@ -565,7 +576,11 @@ const de: LandingCopy = {
       },
       {
         q: "Wo läuft Classifyre – verlassen Daten jemals unsere Infrastruktur?",
-        a: "Nein. Classifyre läuft vollständig auf Ihrer eigenen Infrastruktur – lokal mit Docker zur Evaluierung oder produktiv auf Kubernetes und OpenShift, On-Premises, im eigenen Rechenzentrum oder in Ihrer Cloud (AWS, Azure, Google Cloud). Auch ein komplett abgeschotteter Offline-Betrieb ist möglich.",
+        a: "Classifyre läuft vollständig auf Ihrer eigenen Infrastruktur – lokal mit Docker zur Evaluierung oder produktiv auf Kubernetes und OpenShift, On-Premises, im eigenen Rechenzentrum oder in Ihrer Cloud (AWS, Azure, Google Cloud). Wenn Sie optional einen externen KI-Dienst anbinden, verlassen die dorthin gesendeten Daten Ihre Umgebung; ein komplett abgeschotteter Offline-Betrieb ist ebenfalls möglich.",
+      },
+      {
+        q: "Wie unterscheidet sich Classifyre von Delta Sharing oder OpenSharing?",
+        a: "Delta Sharing und OpenSharing geben zeitlich begrenzte URLs oder Storage-Zugangsdaten aus, damit Spark- oder Python-Clients Parquet-Dateien direkt aus dem Object Storage laden – die Rechenleistung trägt der Empfänger. Das eignet sich für sehr große Rohdatentransfers, bietet im Protokoll jedoch weder Zeilenfilter noch Spaltenmaskierung (Databricks lehnt das direkte Teilen maskierter oder zeilengefilterter Tabellen ab), und der selbst gehostete OpenSharing-Referenzserver ist noch früh im Aufbau und auf Delta beschränkt. Classifyre arbeitet im Abfragepfad: Es liest Delta, Iceberg, Parquet, Databricks-Delta-Tabellen, PostgreSQL, MySQL, SQL Server und CRMs ohne Kopieren direkt an der Quelle, erzwingt automatische PII-Maskierung und Zeilenfilter in jeder Abfrage und jedem geteilten Datensatz, bedient Power BI, Excel, Tableau, ODBC und MCP-KI-Agenten über TLS und protokolliert jeden Tabellenlesezugriff per SQL – 100 % Apache-2.0 und selbst gehostet.",
       },
     ],
   },

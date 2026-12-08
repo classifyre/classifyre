@@ -80,7 +80,7 @@ export function Sectors({ locale }: { locale: Locale }) {
             </p>
           </div>
 
-          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
             {copy.sectors.compareBox.cards.map((card) => (
               <div
                 key={card.href}

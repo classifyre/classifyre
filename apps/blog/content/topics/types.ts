@@ -16,6 +16,7 @@ export type TopicId =
   | "immuta-alternative"
   | "unity-catalog-alternative"
   | "datahub-openmetadata-comparison"
+  | "delta-sharing-alternative"
   | "salesforce-data-governance"
   | "crm-data-governance";
 
@@ -57,12 +58,25 @@ export type TopicLiveTest = {
   linkLabel?: string;
 };
 
+/** Branded architectural diagrams, code-audit matrices, or benchmark charts. */
+export type TopicVisualExhibits = {
+  mark: string;
+  title: string;
+  lede: string;
+  figures: readonly { src: string; alt: string; caption: string; fullWidth?: boolean }[];
+  note?: string;
+  href?: string;
+  linkLabel?: string;
+};
+
 export type TopicComparison = {
   title: string;
   asOf: string;
   columns: { aspect: string; them: string; us: string };
   /** Results of a live run on the same data, shown before the static comparison. */
   liveTest?: TopicLiveTest;
+  /** Branded visual diagrams, audit matrices, and charts for fast scanning. */
+  visualExhibits?: TopicVisualExhibits;
   /** Visual side-by-side architecture flow showing how each platform enforces rules. */
   architecture?: {
     title: string;

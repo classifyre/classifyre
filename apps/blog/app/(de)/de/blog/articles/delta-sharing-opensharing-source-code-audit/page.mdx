@@ -1,0 +1,268 @@
+---
+title: "Delta Sharing & OpenSharing 0.1.1 (Dez. 2026): Quellcode-Audit und Architektur-Vergleich"
+description: "Wir haben delta-io/delta-sharing (e65eb45) und OpenSharing 0.1.1 (f8287e3) Zeile für Zeile geprüft: abgekündigte Auth, reiner Delta-Fokus, Prefix-weite Azure/GCS-URLs, Python-Lücken und wann gesteuertes SQL-Sharing besser passt."
+date: 2026-12-07T00:00:00.000Z
+tags:
+  - delta-sharing
+  - opensharing
+  - zero-copy
+  - data-governance
+  - open-source
+categories:
+  - Guides
+author: Classifyre Team
+image: /blog/assets/images/delta-sharing-opensharing-source-code-audit.webp
+keywords:
+  - Delta Sharing Alternative
+  - OpenSharing 0.1.1 Audit
+  - Delta Sharing selbst gehostet
+  - Delta Sharing ohne Databricks
+  - Delta Sharing Row Level Security
+  - Delta Sharing Spaltenmaskierung
+  - OpenSharing Server nur Delta
+  - Zero-Copy Data Sharing Open Source
+  - Classifyre vs Delta Sharing
+  - Delta Sharing Sicherheitsmodell
+alternates:
+  canonical: /de/blog/articles/delta-sharing-opensharing-source-code-audit
+  languages:
+    en: /blog/articles/delta-sharing-opensharing-source-code-audit/
+    de: /de/blog/articles/delta-sharing-opensharing-source-code-audit/
+    x-default: /blog/articles/delta-sharing-opensharing-source-code-audit/
+openGraph:
+  type: article
+  title: "Delta Sharing & OpenSharing 0.1.1 (Dez. 2026): Quellcode-Audit und Architektur-Vergleich"
+  description: "Commit-basiertes Code-Audit von delta-io/delta-sharing (e65eb45) und OpenSharing Server 0.1.1 (f8287e3): Was produktionsreif ist, was fehlt und wo gesteuertes Zero-Copy-SQL-Sharing ansetzt."
+  url: /de/blog/articles/delta-sharing-opensharing-source-code-audit
+  siteName: Classifyre
+  publishedTime: 2026-12-07T00:00:00.000Z
+  modifiedTime: 2026-12-07T00:00:00.000Z
+  authors:
+    - Classifyre Team
+  section: Guides
+  tags:
+    - Delta Sharing
+    - OpenSharing
+    - Zero-Copy
+    - Data Governance
+    - Open Source
+  images:
+    - /blog/assets/images/delta-sharing-opensharing-source-code-audit.webp
+twitter:
+  card: summary_large_image
+  title: "Delta Sharing & OpenSharing 0.1.1: Quellcode-Audit (Dez. 2026)"
+  description: "Code-Audit von delta-io/delta-sharing und OpenSharing 0.1.1: abgekündigte Auth, reiner Delta-Server, kein TLS, Azure/GCS-URLs und Datei-Freigabe vs. gesteuertes SQL."
+  images:
+    - /blog/assets/images/delta-sharing-opensharing-source-code-audit.webp
+---
+
+<ArticleHero
+  image="/blog/assets/images/delta-sharing-opensharing-source-code-audit.webp"
+  eyebrow="Anleitung"
+  title="Delta Sharing & OpenSharing 0.1.1 (Dez. 2026): Quellcode-Audit und Architektur-Vergleich"
+  description="Delta Sharing ist ein sauberes Protokoll für kopierfreie Spark-Transfers, doch der Eigenbetrieb außerhalb von Databricks sieht anders aus. Wir haben delta-io/delta-sharing (e65eb45) und OpenSharing Server 0.1.1 (f8287e3) Zeile für Zeile geprüft — was heute funktioniert, was kommerzielles Unity Catalog voraussetzt und wann ein gesteuerter SQL-Broker die bessere Wahl ist."
+/>
+
+<ArticleJsonLd
+  headline="Delta Sharing & OpenSharing 0.1.1 (Dez. 2026): Quellcode-Audit und Architektur-Vergleich"
+  description="Commit-basiertes statisches Code-Audit von delta-io/delta-sharing (e65eb45, v1.5.0) und OpenSharing-IO/OpenSharing (f8287e3, Server 0.1.1): Abkündigung des alten Servers, Lücken in OpenSharing 0.1.1, Azure-/GCS-URL-Signierung, Python-Client-Befunde und die Architekturwahl zwischen Datei-Auslieferung und gesteuertem SQL-Sharing."
+  path="/de/blog/articles/delta-sharing-opensharing-source-code-audit"
+  datePublished="2026-12-07T00:00:00.000Z"
+  dateModified="2026-12-07T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/delta-sharing-opensharing-source-code-audit.webp"
+  about={[
+    "Delta Sharing Protokoll-Architektur",
+    "OpenSharing Server 0.1.1 Quellcode-Audit",
+    "Zero-Copy Data Sharing Governance",
+    "Zeilenfilter und Spaltenmaskierung",
+    "Selbst gehostetes Open-Source Data Sharing",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Delta Sharing",
+      url: "https://github.com/delta-io/delta-sharing",
+      applicationCategory: "Data sharing protocol",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenSharing",
+      url: "https://github.com/OpenSharing-IO/OpenSharing",
+      applicationCategory: "Data sharing server",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Delta Sharing & OpenSharing 0.1.1 (Dez. 2026): Quellcode-Audit und Architektur-Vergleich"
+  path="/de/blog/articles/delta-sharing-opensharing-source-code-audit/"
+  tags={["delta-sharing", "opensharing", "zero-copy", "data-governance", "open-source"]}
+  backHref="/de/blog/articles"
+  backLabel="Alle Artikel"
+/>
+
+Wer **Delta Sharing** außerhalb von Databricks evaluieren will, stößt meist schon am zweiten Tag auf dieselbe Überraschung: Das Protokoll steht unter Apache-2.0, aber die selbst gehosteten Open-Source-Server bringen entweder Abhängigkeiten von 2016 ohne erzwungene Authentifizierung mit oder liefern nur einen Demo-YAML-Katalog für Delta-Tabellen ohne TLS. Gleichzeitig kennt das Protokoll weder Zeilenfilter noch Spaltenmaskierung – Databricks lehnt das direkte Teilen maskierter oder zeilengefilterter Tabellen ab.
+
+Wir haben [delta-io/delta-sharing](https://github.com/delta-io/delta-sharing) auf Commit `e65eb45` (Release-Linie 1.5.0, November 2026) und den Linux-Foundation-Nachfolger [OpenSharing-IO/OpenSharing](https://github.com/OpenSharing-IO/OpenSharing) auf Commit `f8287e3` (Server `0.1.1`, erschienen am 16. November 2026) geklont und Server, URL-Signer, Katalog-Konnektoren sowie den Python-Client Zeile für Zeile geprüft. Hier sind die verifizierten Befunde, die Stärken von Delta Sharing, eine Fünf-Punkte-Prüfliste vor dem Eigenbetrieb von OpenSharing und wann ein SQL-Broker im Datenpfad die passendere Hälfte von Zero-Copy-Sharing abdeckt.
+
+<Alert>
+  <AlertTitle>Methode &amp; Abgrenzung (7. Dezember 2026)</AlertTitle>
+  <AlertDescription>
+    Alle Befunde zu Delta Sharing und OpenSharing stammen aus statischer Code-Prüfung der Commits <code>e65eb45</code> und <code>f8287e3</code> sowie der offiziellen Dokumentation von Databricks und der Linux Foundation. Keiner der beiden Sharing-Server wurde live gestartet oder gebenchmarkt. OpenSharing hat im November 2026 zwei Releases in zehn Tagen veröffentlicht – prüfen Sie vor einer Entscheidung die neuesten Tags. Angaben zu Classifyre beziehen sich auf Release <code>v0.9.21</code>.
+  </AlertDescription>
+</Alert>
+
+## Zuerst die echten Stärken von Delta Sharing
+
+Delta Sharing ist ein bewusst schlankes REST-Protokoll. Der Server steht nie im Datenpfad: Der Empfänger sendet ein Bearer-Token (aus einer `profile.json`-Datei) oder ein Databricks-OIDC-Token, der Server liest das Delta-Log für einen Snapshot, wendet unverbindliches Partitions-Pruning an und gibt **signierte HTTPS-URLs** (meist 1 Stunde gültig) oder **temporäre Storage-Zugangsdaten** (`dir`-Modus) direkt auf die Parquet-Dateien in S3, ADLS, GCS oder Cloudflare R2 zurück.
+
+Diese einzige Entscheidung bringt handfeste Vorteile:
+
+- **Object-Storage-Durchsatz.** Ein kleiner Metadaten-Server koordiniert Multi-Terabyte-Abrufe, weil die Nutzdaten direkt vom Object Storage zum Empfänger fließen.
+- **Empfänger bezahlt Compute.** Parsen, Filtern und Joins laufen vollständig auf dem Spark-Cluster oder Python-Host des Empfängers.
+- **Konsistente Snapshots und Inkremente.** Empfänger nutzen `versionAsOf` / `timestampAsOf`, Change Data Feed (CDF) oder Spark Structured Streaming per Polling (mindestens 10 s Intervall, Standard 30 s).
+- **Reifes kommerzielles Ökosystem in Databricks.** Databricks nennt 28.000+ Empfänger in Unity Catalog, inklusive bidirektionalem SAP Business Data Cloud (BDC Connect) und Snowflake-Anbindung über Iceberg REST.
+
+Wenn ein externer Spark-Cluster Gigabyte oder Terabyte an Rohdaten aus Delta-Tabellen übernehmen und selbst berechnen soll, ist Datei-Auslieferung kaum zu schlagen. Schwierig wird es, sobald Teams den Server ohne Databricks selbst betreiben – oder darüber gesteuertes BI, Excel und abteilungsübergreifende Analysen abbilden wollen.
+
+## Eine Architekturentscheidung erklärt jede Governance-Grenze
+
+Weil ein Delta-Sharing-Server niemals Zeilen sieht, kann er Zeilen unterwegs weder maskieren noch filtern. Jede Governance-Lücke folgt direkt daraus, außerhalb des Datenpfads zu bleiben:
+
+![Zweispaltiges Architekturdiagramm: Datei-Auslieferung außerhalb des Datenpfads (Delta Sharing / OpenSharing) im Vergleich zu gesteuerten SQL-Shared-Datasets im Datenpfad (Classifyre).](/blog/assets/images/delta-sharing-two-architectures.png)
+
+1. **Keine Zeilen- oder Spaltensicherheit im Protokoll.** Ein Bearer-Token berechtigt auf den gesamten Share. Im kommerziellen Databricks lassen sich Tabellen mit Zeilenfiltern oder Spaltenmasken nicht direkt teilen (beim Teilen eines Schemas werden sie stillschweigend übersprungen); ABAC-geschützte Tabellen geben Empfängern vollen Zugriff. Der offizielle Workaround sind dynamische Views mit `CURRENT_RECIPIENT()` – diese materialisiert Databricks für Nicht-Databricks-Empfänger auf **Serverless-Compute zu Kosten des Anbieters** (Empfehlung unter 10 GB; sichtbar in `system.sharing.materialization_history`).
+2. **Filter und Limits sind nur Hinweise.** Der Server überspringt höchstens ganze Dateien anhand von Partitions- oder Min/Max-Statistiken und liefert komplette Parquet-Dateien aus. Ungünstig partitionierte Tabellen machen kleine Analysefragen zu großen Downloads mit Cross-Region- oder Cross-Cloud-Egress auf Rechnung des Anbieters.
+3. **Unvollständiges Audit-Protokoll.** Der Sharing-Server loggt nur, welche Datei-URLs er signiert hat (`deltaSharingQueriedTable` in Databricks), nicht welche Dateien der Empfänger tatsächlich aus S3, ADLS oder GCS geladen hat. Ein belastbarer Nachweis erfordert die Verknüpfung mit den Object-Storage-Access-Logs.
+4. **Harte Tabellen- und BI-Grenzen.** Databricks setzt ein hartes Limit von **400.000 aktiven Dateien** und **100.000 `remove`-Aktionen** pro geteilter Tabelle (`RESOURCE_LIMIT_EXCEEDED`). Power BI läuft nur im Import-Modus (Standardlimit 1 Mio. Zeilen), und der Tableau-Connector wird auf Tableau Exchange abgekündigt (ohne Unterstützung für Deletion Vectors oder Column Mapping).
+5. **Kein nativer Katalog-Konnektor.** Weder DataHub noch OpenMetadata bringt eine eigenständige Delta-Sharing-Ingestion mit – beide erkennen lediglich den Tabellentyp `DELTASHARING` beim Einlesen von Databricks Unity Catalog oder Microsoft Fabric.
+
+## Was im Open-Source-Servercode wirklich steht
+
+Teams, die nach *„Delta Sharing selbst gehostet“* oder *„Delta Sharing ohne Databricks“* suchen, treffen heute auf zwei getrennte Repositories. Die statische Code-Prüfung zeigt, warum keines davon ein schlüsselfertiger Governance-Server ist.
+
+![Audit-Matrix zum Vergleich von altem delta-sharing-server (abgekündigt, ohne Standard-Auth, Jackson 2.6.7), OpenSharing Server 0.1.1 (nur Delta, Demo-YAML, kein TLS, Prefix-weite Azure/GCS-URLs) und Classifyre v0.9.21 (100 % Apache-2.0, TLS 1.3, 5 Maskierungsarten, 8-Quellen-Joins).](/blog/assets/images/delta-sharing-oss-audit-matrix.png)
+
+### 1. Alter `delta-sharing-server` (`delta-io/delta-sharing@e65eb45`): abgekündigt, nicht produktiv einsetzen
+
+Der ursprüngliche Scala-/Armeria-Referenzserver in `delta-io/delta-sharing` ist offiziell abgekündigt (letzte Linie `1.5.x`), und der Code zeigt warum:
+
+- **Standardmäßig ohne Authentifizierung.** `DeltaSharingService.scala:855-866` prüft genau ein optionales statisches Bearer-Token für alle Aufrufer. Bleibt `authorization.bearerToken` leer, akzeptiert der Server sämtliche Anfragen ohne Autorisierung. Es gibt keine Empfänger, keine Share-ACLs, keine Token-Rotation und kein HMAC für Base64-Protobuf-Page- oder Refresh-Tokens.
+- **Abhängigkeiten aus 2010–2021.** `build.sbt:187-300` pinnt `jackson-core` / `databind` / `yaml` **2.6.7** (von 2016, mit zahlreichen bekannten Deserialisierungs-CVEs), `slf4j` **1.6.1** (2010), `spark-sql` **2.4.7** (samt log4j 1.x) und `armeria-scalapb` **1.6.0** (2021).
+- **Async-Query ist ein Test-Stub.** Er meldet nach fünf Polls Erfolg und hält seinen Zustand in einer unbegrenzten In-Memory-Map.
+
+### 2. OpenSharing Server `0.1.1` (`OpenSharing-IO/OpenSharing@f8287e3`): saubere Basis, früher Umfang
+
+OpenSharing Server (Java 17, Maven, Armeria 1.41.1, Jackson 2.19.1, Delta Kernel 4.4.1, AWS SDK v2) löst das Empfängermodell des alten Servers sauber ab: Aktivierungslinks, 32+ Byte `SecureRandom`-Tokens als **SHA-256-Hashes** gespeichert, Ablaufdatum, Rotation und Übergangsfrist. Alle vier eingetragenen Maintainer arbeiten bei Databricks.
+
+Ein Blick in die Java-Enums und Signer zeigt jedoch den Abstand zwischen Projekt-README und Stand `0.1.1`:
+
+- **Ausschließlich Delta-Tabellen.** `DataSourceFormat.java` kennt nur `DELTA` (kein Iceberg REST, kein plain Parquet). `AssetType.java` kennt nur `TABLE` und `SCHEMA` – noch keine Volumes, ML-Modelle oder Agent-Skills.
+- **Keine Pagination, kein Async, kein OIDC, kein TLS.** `QueryTableRequest` enthält weder `maxFiles` noch `pageToken`; `AuthenticationType` bietet nur `TOKEN`; der Server startet reines `.http(port)` ohne TLS; und das Repository enthält kein Dockerfile.
+- **Demo-YAML-Katalog und `ENV`-Risiko.** Ausgeliefert wird nur ein lokaler YAML-Katalog (Standard-Datenbank ist In-Memory-H2; Migrationen für PostgreSQL und MySQL existieren). In `LocalCatalogConnector.java:278-291` gibt der `ENV`-Modus die eigenen `AWS_ACCESS_KEY_ID` und `AWS_SECRET_ACCESS_KEY` des Servers als „temporäre“ Zugangsdaten an Empfänger heraus – langlebige Schlüssel, sofern kein Session-Token gesetzt ist. Für den Produktivbetrieb ist ein eigener `CatalogConnector` nötig.
+- **Prefix-weite URLs auf Azure und GCS.** S3 und R2 erzeugen echte objektspezifische Pre-Signed URLs über `S3Presigner`. Auf Azure (`AzureSasUrlSigner.java`) hängt der Server das Verzeichnis-SAS-Token aus dem Katalog an jede Datei-URL an; auf GCS (`GcsUrlSigner.java`) bettet jede URL `?access_token=<OAuth-Token>` ein. Eine einzige geleakte Datei-URL öffnet damit den gesamten Tabellen-Prefix (Azure) bzw. den Scope des OAuth-Tokens (GCS) bis zum Ablauf.
+
+### 3. Python-Connector (`delta-sharing` 1.5.0): zwei Defaults vor Produktiveinsatz prüfen
+
+Der Python-Client (`delta-io/delta-sharing/python/delta_sharing`) wird aktiv gepflegt und unterstützt Deletion Vectors sowie Column Mapping über `delta-kernel-rust-sharing-wrapper`. Die Code-Prüfung zeigte vier betriebliche Fallstricke:
+
+- **Keine HTTP-Timeouts.** `rest_client.py:620-650` ruft `requests` ohne `timeout=` auf – ein hängender Proxy blockiert Jobs unbegrenzt.
+- **TLS-Prüfung auf `localhost` deaktiviert.** `rest_client.py:196-197` schaltet Zertifikatsprüfungen ab, sobald der Host `localhost` heißt – riskant hinter SSH-Tunneln oder lokalen Proxys zu entfernten Servern.
+- **Vollständige Materialisierung im RAM.** `load_as_pandas` lädt die ganze Tabelle in den Arbeitsspeicher (rund 2× Peak-RAM), und anders als Spark erneuert Python abgelaufene Pre-Signed URLs nicht während eines laufenden Lesevorgangs.
+- **Linux-Wheel-Grenzen.** Der Rust-Wrapper liefert Linux-Wheels nur für `x86_64` mit `glibc >= 2.31` (kein Alpine `musl`, keine Linux-ARM64-Wheels).
+
+## Wann ein SQL-Broker im Datenpfad die andere Hälfte löst
+
+Wenn Ihr eigentliches Problem **gesteuertes Sharing für Analysen, BI, Excel oder KI-Agenten** über heterogene Systeme hinweg ist – und nicht Multi-Terabyte-Spark-ETL –, dreht eine schlanke Abfrage-Engine im Datenpfad die Kompromisse zu Ihren Gunsten um.
+
+In [Classifyre](/de/delta-sharing-alternative/) läuft jede Abfrage in einem kurzlebigen DuckDB-Worker auf Ihrer eigenen Infrastruktur und liest Tabellen direkt an der Quelle ohne Kopieren. Eine Live-Abfrage – oder ein gespeichertes **Shared Dataset** – verknüpft bis zu acht Quellen (Delta, Iceberg, Parquet, Databricks-Unity-Catalog-Delta-Tabellen, PostgreSQL, MySQL, SQL Server, Salesforce, HubSpot, Dynamics 365, Attio, ODBC oder eigene Python-Konnektoren):
+
+```sql
+-- Gespeichert als shared.finance.eu_customer_orders (Live-SQL, keine Kopien)
+-- Vererbte E-Mail-Maske (deterministischer Hash) und Zeilenfilter (region = 'EU')
+-- greifen als verbindliche Untergrenze vor WHERE, JOIN und GROUP BY.
+SELECT
+  c.customer_id,
+  c.email,              -- vererbter 16-Hex-Hash; Joins funktionieren weiter
+  c.region,
+  COUNT(o.order_id)     AS order_count,
+  SUM(o.amount_eur)     AS total_eur
+FROM crm.public.customers AS c
+JOIN lake.sales.orders    AS o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.email, c.region
+```
+
+Genau die Bausteine, die im Delta-Sharing-Protokoll fehlen, sitzen direkt im Abfragepfad:
+
+1. **Automatische klassifikationsbasierte Maskierung und Fail-Closed-Zeilenfilter.** Als personenbezogen oder sensibel erkannte Spalten werden maskiert (`geschwärzt`, `letzte vier`, deterministischer `Hash`, `NULL` oder Freitext-`Bereinigung`), Secrets werden ausgeblendet, und Zeilenfilter sperren standardmäßig, wenn eine Gruppe keine Regel hat. Masken wirken auf die gesamte Abfrage (`WHERE`, `JOIN` und `GROUP BY`), und Bedingungen auf maskierte Spalten verlassen Classifyre nie Richtung Quelle.
+2. **Verbindliche Untergrenzen für Shared Datasets.** Ein [Shared Dataset](https://docs.classifyre.com/data-query/#shared-datasets) führt Live-SQL ohne Tabellenkopien aus und erbt Klassifizierungen, Masken und Zeilenfilter aller Quelltabellen als unabschwächbare Untergrenze. Niemand – nicht einmal ein Mandanten-Admin – kann eine Spalte weniger streng anzeigen als geerbt. Tabelleneigentümer werden benachrichtigt, sobald ein neues Shared Dataset ihre Tabelle liest, und können es jederzeit mit einem Klick sperren.
+3. **Parquet-Pruning statt Voll-Datei-Egress.** DuckDB liest innerhalb Ihres Netzes nur die benötigten Parquet-Spalten und Row-Groups und sendet nur das maskierte Ergebnis über TLS 1.3 an [PostgreSQL-kompatible SQL-Verbindungen](https://docs.classifyre.com/sql-connections/) (Power BI, Excel, Tableau, DBeaver, ODBC) oder MCP-KI-Agenten mit dem Token einer angemeldeten Person.
+
+![Balkendiagramm der gemessenen DuckDB-Worker-Abfragezeiten von Classifyre auf einer 60-Mio.-Zeilen-Parquet-Datei (2,5 GB) mit 1 CPU und 2 GiB RAM: SELECT * (10k-Limit) 3 s, GROUP BY 2 Mio. Gruppen 5 s, COUNT/SUM 6 s, Top 20 7 s, GROUP BY 60 Mio. Gruppen mit Disk-Spill 51 s, kein OOM.](/blog/assets/images/delta-sharing-parquet-worker-timings.png)
+
+Auf dem Entwicklungsstack von Classifyre las ein einzelner Query-Worker mit 1 CPU, 2 GiB RAM und 10 GiB Spill-Limit eine Parquet-Datei mit 60 Millionen Zeilen (2,5 GB) ohne Kopie und ohne Out-of-Memory: 3 s für eine 10.000-Zeilen-Vorschau, 5 s für ein `GROUP BY` über 2 Mio. Gruppen, 6 s für `COUNT` und `SUM`, 7 s für Top 20 und 51 s für ein `GROUP BY` über 60 Mio. Gruppen mit Disk-Spill. Das sind Entwicklungsstack-Messwerte, kein Kunden-Benchmark – und sie markieren die Grenze klar: schnell für gesteuerte Analysen und BI, kein Ersatz für Multi-Terabyte-Spark-ETL.
+
+### Ehrliche Grenzen von Classifyre
+
+Legen Sie an einen gesteuerten SQL-Broker denselben strengen Maßstab an:
+
+- **Begrenzte Analyse-Abfragen, eigene Rechenleistung.** Standard-SQL-Limits sind **10.000 Zeilen / 32 MB / 120 s** (durch Admins anpassbar; Exporte unterstützen **1–10 Mio. Zeilen**, Excel endet bei 1.048.575), und die DuckDB-Worker laufen auf Ihrer Infrastruktur.
+- **Kein externes Delta-Sharing-REST-Protokoll.** Classifyre liefert keine `profile.json`-Dateien, keinen Change Data Feed, kein Time Travel und kein Spark Structured Streaming. Geplante Workspace-Speicherung (Parquet/Delta) und externe Sharing-Protokolle stehen unter *Coming next* und sind heute nicht ausgeliefert.
+- **Quellen- und Audit-Grenzen.** Bei Databricks sind nur Unity-Catalog-Delta-Tabellen abfragbar (keine Views). Engines wie Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch und Kafka bieten kein gesteuertes SQL. Im Leseprotokoll werden ausschließlich **per SQL gelesene Tabellenzeilen** erfasst (nicht jeder Metadaten-Aufruf), Scan-Befunde und 24-Stunden-Abfrageergebnisse werden auf Ihrer Infrastruktur gespeichert, Power BI läuft am besten im Import-Modus, und direkte DB-Logins müssen entzogen werden. Das Entfernen im Firmenverzeichnis stoppt SQL-Verbindungen nach spätestens 30 Tagen; das Deaktivieren im Identity-Server beendet sie innerhalb einer Minute.
+
+## Direktvergleich (Dezember 2026)
+
+| Dimension | Alter `delta-sharing-server` (1.5.x) | OpenSharing Server (`0.1.1`, `f8287e3`) | Classifyre (`v0.9.21`) |
+| --- | --- | --- | --- |
+| **Status &amp; Lizenz** | Abgekündigt; Apache-2.0 | Früh `0.1.x` (Nov. 2026); Apache-2.0; 4 Databricks-Maintainer | Produktionsreif; 100 % Apache-2.0 durchgehend; keine Bezahlstufe |
+| **Auth &amp; Identität** | Optionales statisches Token (Standard: ohne Auth) | SHA-256-gehashte rotierende Tokens (nur `TOKEN`, kein OIDC) | Entra ID, AD, Okta, OIDC/SAML-Gruppen; befristete persönliche TLS-SQL-Verbindungen |
+| **Formate &amp; Quellen** | Nur Delta | Nur Delta (`DataSourceFormat`); kein Iceberg, keine Volumes, keine Pagination | Delta, Iceberg, Parquet/CSV/JSON, Databricks Delta, Postgres, MySQL, MSSQL, CRMs (8-Quellen-Joins) |
+| **Zeilenfilter &amp; Maskierung** | Nicht im Protokoll | Nicht im Protokoll (Databricks verlangt dynamische Views auf Anbieterkosten) | Auto-PII-/Secret-Masken (5 Modi) + Fail-Closed-RLS; strikte Vererbung in Shared Datasets |
+| **TLS &amp; Datentransfer** | Optionales SSL; ganze Parquet-Dateien | Reines `.http` (kein TLS); Prefix-weite Azure-/GCS-URLs | TLS-1.3-Gateway; Parquet-Pruning; keine rohen Storage-URLs nach außen |
+| **Audit-Protokoll** | Nur Metadaten-Aufrufe | Nur `created_at` / `updated_at`; Downloads nur über Storage-Logs | Jeder Tabellenlesezugriff per SQL mit Nutzer, Tool und Shared Dataset protokolliert |
+| **Beste Passung** | Nicht einsetzen | Baustein für eigenes Bulk-Delta-/Spark-Sharing | Gesteuertes Zero-Copy-Sharing für BI, Excel, SQL &amp; MCP-KI |
+
+## Fünf Prüfungen vor dem Eigenbetrieb von OpenSharing – oder vor dem Wechsel
+
+Wenn Sie OpenSharing `0.1.x` für große Spark- oder Python-Transfers selbst hosten wollen, klären Sie diese fünf Punkte vor dem ersten produktiven Bucket:
+
+1. **Eigenen `CatalogConnector` einplanen.** Betreiben Sie weder `local-catalog.yml` noch den `ENV`-Modus (der Ihre Server-AWS-Keys herausgibt). Planen Sie Entwicklungszeit für die Anbindung an Unity Catalog OSS, AWS Glue, Polaris oder eine eigene Datenbank ein.
+2. **TLS und persistente Datenbank ergänzen.** Setzen Sie einen TLS-Reverse-Proxy vor den unverschlüsselten HTTP-Port und wechseln Sie von der Standard-In-Memory-H2-Datenbank auf PostgreSQL oder MySQL.
+3. **Azure- und GCS-URL-Scope prüfen.** Stellen Sie sicher, dass jedes SAS- oder OAuth-Token für `AzureSasUrlSigner` bzw. `GcsUrlSigner` strikt auf den jeweiligen Tabellen-Prefix begrenzt ist – und aktivieren Sie Object-Storage-Access-Logs für das Audit.
+4. **Python-Client absichern.** Wenn Empfänger `delta-sharing` 1.5.0 in Python einsetzen, erzwingen Sie eigene Netzwerk-Timeouts, vermeiden Sie `localhost`-Tunnel (dort ist die TLS-Prüfung aus) und prüfen Sie Container-Kompatibilität (`x86_64`, `glibc >= 2.31`).
+5. **Früh klären, ob Zeilenfilter, Maskierung oder BI gefragt sind.** Lautet die erste Fachanforderung *„dieselbe Tabelle, E-Mails maskiert, nur EU-Zeilen, live in Power BI“*, ist Datei-Auslieferung das falsche Werkzeug. Kombinieren Sie Delta Sharing (für Bulk-Spark) mit einer gesteuerten SQL-Schicht – oder starten Sie direkt mit einem SQL-Broker.
+
+## Häufige Fragen
+
+### Ist OpenSharing Server 0.1.1 schon produktionsreif für selbst gehostetes Iceberg- und Delta-Sharing?
+Stand Commit `f8287e3` (Dezember 2026) nicht schlüsselfertig. OpenSharing Server `0.1.1` bedient ausschließlich `DELTA`-Tabellen (`DataSourceFormat.java`), liefert nur einen Demo-YAML-Katalog mit In-Memory-H2, kein TLS, keine Query-Pagination und Prefix-weite SAS-/OAuth-URLs auf Azure und GCS. Produktive Nutzung erfordert einen eigenen `CatalogConnector`, einen TLS-Proxy und PostgreSQL oder MySQL.
+
+### Kann Delta Sharing Zeilenfilter oder Spaltenmaskierung durchsetzen?
+Nicht im offenen Protokoll. Da der Server nur Storage-URLs signiert und keine Zeilen sieht, kann er weder Spalten maskieren noch Zeilen je Empfänger filtern. Im kommerziellen Databricks lassen sich Tabellen mit Zeilenfiltern oder Spaltenmasken nicht direkt teilen; der Workaround sind dynamische Views (`CURRENT_RECIPIENT()`) auf anbieterfinanziertem Serverless-Compute.
+
+### Lassen sich Classifyre und Databricks Delta Sharing parallel betreiben?
+Ja. Behalten Sie Databricks Delta Sharing für Multi-TB-Spark-Transfers, Change-Data-Feed-Pipelines und Marketplace-Sharing. Nutzen Sie Classifyre daneben, wenn BI-Tools (Power BI, Excel, Tableau), SQL-Analysten oder MCP-KI-Agenten maskierte, zeilengefilterte Datensätze aus Databricks-Delta-Tabellen kombiniert mit PostgreSQL, SQL Server oder CRMs brauchen – ohne Kopien oder Kosten für materialisierte dynamische Views.
+
+### Kopiert Classifyre Tabellen beim Veröffentlichen eines Shared Datasets?
+Nein. Ein Shared Dataset ist eine gespeicherte SQL-Abfrage, die bei jedem Lesezugriff live auf den Quelltabellen läuft. Classifyre speichert jedoch Scan-Befunde (die gefundene Werte enthalten können) sowie Abfrageergebnisse (24 Stunden Aufbewahrung) auf Ihrer eigenen Infrastruktur.
+
+## Gesteuertes Zero-Copy-Sharing auf einem Docker-Host oder Kubernetes testen
+
+Wenn Sie Delta-, Iceberg-, Parquet-, Datenbank- und CRM-Tabellen mit automatischer PII-Maskierung, verbindlichen Shared-Dataset-Untergrenzen und persönlichen Power-BI-, Excel- oder MCP-Verbindungen teilen möchten – ohne eigenen Katalog-Konnektor oder Databricks-View-Kosten –, installieren Sie Classifyre unter Apache-2.0 auf Ihrem eigenen Cluster:
+
+```bash
+helm install classifyre \
+  oci://registry-1.docker.io/classifyre/classifyre-core \
+  --namespace classifyre --create-namespace \
+  --version 0.9.21
+```
+
+Für einen Fünf-Minuten-Test auf einem Rechner (mindestens 4 GB RAM, 8 GB empfohlen) starten Sie das [Docker-All-in-One-Image](https://docs.classifyre.com/deployment/docker/), verbinden einen S3-/MinIO-Delta-Bucket und eine PostgreSQL-Tabelle, veröffentlichen ein maskiertes [Shared Dataset](https://docs.classifyre.com/data-query/#shared-datasets) und öffnen es über TLS in Power BI oder `psql`. Lieber zuerst die kompakte Übersicht lesen? Dann direkt zum [Vergleich Classifyre vs. Delta Sharing](/de/delta-sharing-alternative/), in die [Live-Demo](https://showcase.classifyre.com/de/) oder zur [Kubernetes- & OpenShift-Anleitung](https://docs.classifyre.com/deployment/kubernetes/).

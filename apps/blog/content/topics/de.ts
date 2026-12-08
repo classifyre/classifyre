@@ -74,8 +74,8 @@ const accessGovernance: TopicCopy = {
       linkLabel: "Maskierte und ausgeblendete Spalten",
     },
     {
-      title: "Lückenloses Audit-Protokoll",
-      body: "Jeder Lesezugriff protokolliert Person, Tabelle oder Datenprodukt, Zeitpunkt und Kanal: SQL-Editor, Export, Power BI, Excel, ODBC oder KI-Agent über MCP.",
+      title: "Nachvollziehbares SQL-Audit-Protokoll",
+      body: "Jeder Tabellenlesezugriff per SQL protokolliert angemeldete Person, Tabelle oder Shared Dataset, Zeitpunkt und Kanal: SQL-Editor, Export, Power BI, Excel, ODBC oder KI-Agent über MCP.",
       href: docs.whoMayQuery,
       linkLabel: "Wer was abfragen darf",
     },
@@ -84,7 +84,7 @@ const accessGovernance: TopicCopy = {
     title: "Die Lücke zwischen Dokument und produktiver Datenbank schließen",
     paragraphs: [
       "Fast jede Organisation besitzt ein dokumentiertes Rollen- und Rechtekonzept. In der Praxis liegen die Daten jedoch verteilt über relationale Datenbanken, Iceberg- und Delta-Lakehouses sowie Dateiablagen – jedes System mit eigenen Logins. Zugriff wird per Ticket und CSV-Export gelöst, und im Audit lässt sich kaum belegen, wer welche Daten gelesen hat.",
-      "Classifyre schließt diese Lücke ohne Systemwechsel. Gruppen bleiben in Ihrem Verzeichnisdienst, Detektoren klassifizieren sensible und fachspezifische Spalten direkt an der Quelle, und jede Abfrage in Power BI, Excel, SQL oder über ein geteiltes Delta-Datenprodukt durchläuft dieselben Zeilenfilter, Masken und Protokolle.",
+      "Classifyre schließt diese Lücke ohne Systemwechsel. Gruppen bleiben in Ihrem Verzeichnisdienst, Detektoren klassifizieren sensible und fachspezifische Spalten direkt an der Quelle, und jede Abfrage in Power BI, Excel, SQL oder über ein geteiltes Shared Dataset durchläuft dieselben Zeilenfilter, Masken und SQL-Leseprotokolle.",
       "Das unterstützt die DSGVO-Grundsätze Datenminimierung, Rechenschaftspflicht (Art. 5) und Datenschutz durch Technikgestaltung (Art. 25) sowie NIS2 und DORA. Keine Software ersetzt organisatorische Verantwortung – aber technische Durchsetzung und vollständige Protokolle machen Compliance belegbar.",
     ],
   },
@@ -107,9 +107,9 @@ const accessGovernance: TopicCopy = {
     },
   ],
   related: [
-    "crm-data-governance",
-    "immuta-alternative",
+    "delta-sharing-alternative",
     "unity-catalog-alternative",
+    "immuta-alternative",
   ],
 };
 
@@ -191,7 +191,7 @@ const immuta: TopicCopy = {
         flow: [
           { step: "01 · Verbinden & klassifizieren", detail: "Liest 40+ On-Prem-DBs, Iceberg/Delta/Parquet-Lakes, Buckets und eigene Quellen direkt an der Quelle" },
           { step: "02 · Gruppenrechte & Masken", detail: "Verzeichnisgruppen (Entra ID, AD, Okta) steuern Zeilenfilter, Spaltenmasken und Datenprodukte" },
-          { step: "03 · Kontrollierte Nutzung", detail: "Abfragen über SQL, Power BI, Excel, ODBC, MCP oder Delta-Datenprodukte – jeder Zugriff protokolliert" },
+          { step: "03 · Kontrollierte Nutzung", detail: "Abfragen über SQL, Power BI, Excel, ODBC, MCP oder Shared Datasets – jeder SQL-Tabellenlesezugriff protokolliert" },
         ],
         takeaway: "Optimal bei heterogenen On-Prem- und Cloud-Quellen, Open-Source-/Souveränitätsanforderungen sowie einheitlicher BI- und Datenprodukt-Governance.",
       },
@@ -233,7 +233,7 @@ const immuta: TopicCopy = {
         {
           dimension: "Datenanfragen in Alltagssprache & geteilte Datenprodukte",
           them: { level: "supported", label: "Marketplace / Zugriffs-Workflows" },
-          us: { level: "native", label: "Anfragen + Live- & Delta-Shares" },
+          us: { level: "native", label: "Anfragen + Live-Shared-Datasets" },
         },
         {
           dimension: "Air-Gapped, On-Premises & OpenShift / Kubernetes Eigenbetrieb",
@@ -333,7 +333,7 @@ const immuta: TopicCopy = {
       {
         aspect: "Datenprodukte & Teilen",
         them: "Marketplace-Zugriffsprozesse auf angebundenen Plattformen",
-        us: "Datenanfragen in Alltagssprache, Owner-Freigabe und Live- oder Delta-Datenprodukte mit vererbter Masken-Untergrenze",
+        us: "Datenanfragen, Freigabeprozess und Live-Shared-Datasets mit vererbter Masken-Untergrenze",
       },
       {
         aspect: "Lizenz & Kosten",
@@ -646,7 +646,7 @@ const unity: TopicCopy = {
       a: "Der Open-Source Unity-Catalog-Server konzentriert sich auf offene Katalog-APIs für verschiedene Engines, während Management-UI, automatische Klassifizierung und Audit-Funktionen in der kommerziellen Databricks-Plattform liegen. Classifyre liefert die vollständige Governance-Plattform unter Apache-2.0.",
     },
   ],
-  related: ["data-access-governance", "immuta-alternative"],
+  related: ["delta-sharing-alternative", "data-access-governance", "immuta-alternative"],
 };
 
 const salesforce: TopicCopy = {
@@ -1195,7 +1195,314 @@ const datahubOpenmetadata: TopicCopy = {
       a: "Ja. Manche Organisationen behalten einen breiten Metadatengraphen für passives Katalogisieren über 100+ Systeme und setzen Classifyre als 100-%-Apache-2.0-Schicht für Erkennung und live maskierten SQL-, BI- und MCP-Zugriff ein.",
     },
   ],
-  related: ["data-access-governance", "immuta-alternative", "unity-catalog-alternative"],
+  related: ["delta-sharing-alternative", "unity-catalog-alternative", "data-access-governance"],
+};
+
+const deltaSharing: TopicCopy = {
+  id: "delta-sharing-alternative",
+  name: "Classifyre vs. Delta Sharing",
+  metaTitle: "Classifyre vs. Delta Sharing & OpenSharing: Ehrlicher Vergleich (Dez 2026)",
+  metaDescription:
+    "Commit-basierter Vergleich von Delta Sharing / OpenSharing (0.1.1) und Classifyre: Parquet-Datei-Auslieferung für Spark-ETL vs. gesteuertes Zero-Copy-SQL-Sharing mit automatischer PII-Maskierung, Zeilenfiltern, BI-Tools und MCP-KI-Agenten – 100 % Apache-2.0.",
+  keywords: [
+    "Delta Sharing Alternative",
+    "Classifyre vs Delta Sharing",
+    "Delta Sharing ohne Databricks",
+    "Delta Sharing selbst gehostet",
+    "OpenSharing Server Alternative",
+    "Delta Sharing Row Level Security",
+    "Delta Sharing Spaltenmaskierung",
+    "Zero-Copy Data Sharing Open Source",
+    "OpenSharing 0.1.1 Audit",
+  ],
+  h1: "Classifyre vs. Delta Sharing: Datei-Freigabe vs. gesteuertes Zero-Copy-SQL-Sharing",
+  lede: "Delta Sharing (und der Linux-Foundation-Nachfolger OpenSharing) ist ein starkes offenes Protokoll für das kopierfreie Übertragen großer Datenmengen aus dem Object Storage an Spark oder Python. Classifyre löst die andere Hälfte von Zero-Copy-Sharing: gesteuerte Live-SQL-Abfragen und Shared Datasets über Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server und CRMs – mit automatischer PII-Maskierung, Fail-Closed-Zeilenfiltern, BI-/Excel-/ODBC-Verbindungen, MCP-KI-Agenten und SQL-Leseprotokoll, 100 % Apache-2.0 auf Ihrer eigenen Infrastruktur.",
+  demo: "share",
+  demoCaption:
+    "Fachabteilungen fordern eine Verknüpfung aus CRM-Kunden und Lakehouse-Bestellungen ohne Rohdatenzugriff an; das Datenteam veröffentlicht ein gesteuertes Shared Dataset, dessen vererbte Maskierungsgrenze niemand abschwächen kann.",
+  mascot: "looking-around",
+  mascotAlt: "Architekturvergleich Classifyre vs. Delta Sharing",
+  pointsTitle: "Wo Delta Sharing und Classifyre unterschiedliche Probleme lösen",
+  points: [
+    {
+      title: "Zeilenfilter und Spaltenmaskierung bei jedem Lesezugriff",
+      body: "Delta Sharing kennt im Protokoll weder Zeilen- noch Spaltensicherheit; Databricks lehnt das direkte Teilen von Tabellen mit Zeilenfiltern oder Spaltenmasken ab und verlangt dynamische Views auf Anbieterkosten. Classifyre erzwingt automatische PII- und Secret-Maskierung (geschwärzt, letzte vier Stellen, deterministischer Hash, NULL oder Freitext-Bereinigung) sowie Fail-Closed-Zeilenfilter direkt in der Abfrage-Engine – und Shared Datasets erben diese als verbindliche Untergrenze, die nicht einmal ein Mandanten-Admin abschwächen kann.",
+      href: docs.sharedDatasets,
+      linkLabel: "Wie Shared Datasets funktionieren",
+    },
+    {
+      title: "Heute selbst gehostet produktionsreif – kein Demo-YAML-Server",
+      body: "Unsere statische Prüfung von delta-io/delta-sharing (Commit e65eb45) und OpenSharing (Commit f8287e3) zeigt: Der alte Referenzserver ist abgekündigt (standardmäßig ohne Authentifizierung, Abhängigkeiten von 2010–2021 wie Jackson 2.6.7 und slf4j 1.6.1), und OpenSharing Server 0.1.1 liefert nur einen Demo-YAML-Katalog, ausschließlich Delta, kein TLS sowie Prefix-weite SAS-/OAuth-URLs auf Azure und GCS. Classifyre liefert UI, Verzeichnis-Sync, Maskierung, SQL-Gateway und Kubernetes-/OpenShift-Helm-Chart vollständig unter Apache-2.0.",
+      href: "/de/blog/articles/delta-sharing-opensharing-source-code-audit/",
+      linkLabel: "Zum Code-Audit (Dez 2026)",
+    },
+    {
+      title: "Zero-Copy über Datenbanken, Lakehouses und CRMs – nicht nur Delta",
+      body: "Classifyre liest Tabellen direkt an der Quelle ohne Kopieren und verknüpft bis zu acht Quellen in einer Live-Abfrage: Delta- und Iceberg-Tabellen in S3/MinIO/R2/Azure/GCS, Iceberg-REST-Kataloge, Databricks-Unity-Catalog-Delta-Tabellen, Parquet/CSV/JSON/Avro, PostgreSQL, MySQL, SQL Server, Salesforce, HubSpot, Dynamics 365, Attio, ODBC sowie eigene Python-Konnektoren.",
+      href: docs.dataQuery,
+      linkLabel: "Abfragbare Quellen & SQL",
+    },
+    {
+      title: "Gezielte SQL-Ergebnisse statt kompletter Datei-Downloads",
+      body: "Filter in Delta Sharing sind nur unverbindliche Hinweise zum Datei-Pruning – Empfänger laden ganze Parquet-Dateien herunter und filtern lokal, was Cross-Cloud-Egress-Kosten erzeugt. Classifyre liest nur benötigte Parquet-Spalten und Row-Groups, filtert und aggregiert in Ihrer Infrastruktur und liefert nur das maskierte Ergebnis über TLS an Power BI, Excel, Tableau, DBeaver, ODBC oder MCP-KI-Agenten.",
+      href: docs.sqlConnections,
+      linkLabel: "SQL-Verbindungen für BI-Tools",
+    },
+  ],
+  detail: {
+    title: "Datei-Auslieferung außerhalb des Datenpfads vs. gesteuerter SQL-Broker",
+    paragraphs: [
+      "Jede Stärke und jede Grenze beider Systeme folgt aus einer einzigen Architekturentscheidung. Delta Sharing hält den Server außerhalb des Datenpfads: Der Server prüft ein Bearer-Token, liest das Delta-Log und liefert zeitlich begrenzte URLs oder temporäre Storage-Zugangsdaten zurück, sodass der Empfänger Parquet-Dateien direkt aus S3, ADLS oder GCS lädt. Das ist ideal, wenn ein externer Spark-Cluster viele Gigabyte oder Terabyte einlesen und die Rechenleistung selbst bezahlen soll.",
+      "Genau diese Architektur schafft jedoch harte Governance-Lücken für alltägliche Analysen, BI und abteilungsübergreifendes Teilen. Weil der Sharing-Server keine Zeilen sieht, kann er personenbezogene Spalten nicht maskieren, Zeilenfilter nicht ohne separate Tabellen oder materialisierte Views auf Anbieterkosten durchsetzen, keine Delta-Tabelle mit PostgreSQL oder Salesforce verknüpfen und nicht protokollieren, welche Dateien ein Empfänger tatsächlich aus dem Object Storage geladen hat. Im Open-Source-Bereich ist der alte Referenzserver abgekündigt und der neue OpenSharing Server 0.1.1 noch früh im Aufbau und auf Delta beschränkt.",
+      "Classifyre steht bewusst im Datenpfad. Jede Abfrage läuft in einem kurzlebigen DuckDB-Worker auf Ihrer Infrastruktur und liest Tabellen direkt an der Quelle ohne Kopieren. Spaltenmasken und Zeilenfilter gelten für die gesamte Abfrage (WHERE, JOIN und GROUP BY), Bedingungen auf maskierte Spalten verlassen Classifyre nie in Richtung Quelle, und jeder Tabellenlesezugriff per SQL wird mit Person und Tool protokolliert. Eigentümer der zugrunde liegenden Tabellen werden bei neuen Shared Datasets benachrichtigt und können den Zugriff mit einem Klick sperren.",
+    ],
+    href: "/de/blog/articles/delta-sharing-opensharing-source-code-audit/",
+    linkLabel: "Zum Commit-basierten Code-Audit (Delta Sharing & OpenSharing)",
+  },
+  comparison: {
+    title: "Classifyre vs. Delta Sharing / OpenSharing: Technischer Vergleich",
+    asOf: "Stand Dezember 2026 auf Basis statischer Code-Prüfung von delta-io/delta-sharing (1.5.0, Commit e65eb45), OpenSharing Server (0.1.1, Commit f8287e3), öffentlicher Databricks-Dokumentation und Classifyre v0.9.21.",
+    columns: {
+      aspect: "Fähigkeit",
+      them: "Delta Sharing / OpenSharing",
+      us: "Classifyre (v0.9.21)",
+    },
+    architecture: {
+      title: "Wie Daten zum Empfänger gelangen",
+      lede: "Delta Sharing gibt Storage-URLs auf ganze Dateien aus; Classifyre wertet gesteuertes SQL an der Quelle aus und liefert nur maskierte, gefilterte Zeilen.",
+      them: {
+        name: "Delta Sharing / OpenSharing",
+        badge: "Außerhalb des Datenpfads · Datei-Auslieferung",
+        flow: [
+          {
+            step: "1. Authentifizieren",
+            detail: "Empfänger sendet ein Share-weites Bearer-Token (profile.json) oder ein Databricks-OIDC-Token.",
+          },
+          {
+            step: "2. Dateien listen & signieren",
+            detail: "Server liest das Delta-Log, wendet unverbindliche Partitions-Hinweise an und signiert Parquet-URLs oder Prefix-Credentials.",
+          },
+          {
+            step: "3. Direkter Storage-Download",
+            detail: "Client lädt ganze Parquet-Dateien direkt aus S3/ADLS/GCS (für den Sharing-Server unsichtbar) und filtert lokal.",
+          },
+        ],
+        takeaway:
+          "Empfänger zahlt Compute und skaliert mit Object Storage – jedoch ohne Maskierung, ohne Zeilenfilter und mit Voll-Datei-Egress.",
+      },
+      us: {
+        name: "Classifyre",
+        badge: "Im Datenpfad · Gesteuerter SQL-Broker",
+        flow: [
+          {
+            step: "1. Anmelden & autorisieren",
+            detail: "Persönliche Identität (OIDC/SAML/Verzeichnisgruppen), persönliche TLS-SQL-Verbindung oder MCP-Token eines angemeldeten Nutzers.",
+          },
+          {
+            step: "2. In-Place-DuckDB-Abfrage",
+            detail: "Kurzlebiger Worker liest nur benötigte Parquet-Spalten/Row-Groups oder Live-Quellen (bis zu 8 Quellen) samt Masken & Zeilenfiltern.",
+          },
+          {
+            step: "3. Maskiertes Ergebnis & SQL-Audit",
+            detail: "Kompaktes Ergebnis geht an Web-SQL, Power BI, Excel, Tableau, ODBC oder KI-Agent; der SQL-Tabellenlesezugriff wird protokolliert.",
+          },
+        ],
+        takeaway:
+          "Erzwingt PII-Maskierung, verbindliche Shared-Dataset-Untergrenzen, Cross-Source-Joins und SQL-Protokolle – für Analyse/BI statt Bulk-ETL.",
+      },
+    },
+    visualExhibits: {
+      mark: "Code-Audit & Messwerte · Dez 2026",
+      title: "Visueller Überblick: Architektur, OSS-Reife und In-Place-Parquet-Tempo",
+      lede: "Zentrale Ergebnisse aus der Code-Prüfung von delta-io/delta-sharing (e65eb45) und OpenSharing (f8287e3) neben Messwerten des In-Place-DuckDB-Workers von Classifyre.",
+      figures: [
+        {
+          src: "/blog/assets/images/delta-sharing-two-architectures.png",
+          alt: "Zweispaltiges Architekturdiagramm: Datei-Auslieferung außerhalb des Datenpfads (Delta Sharing / OpenSharing) im Vergleich zu gesteuerten SQL-Shared-Datasets im Datenpfad (Classifyre).",
+          caption: "Die Position des Servers entscheidet, wer Compute bezahlt – und ob Maskierung und Zeilenfilter überhaupt möglich sind.",
+        },
+        {
+          src: "/blog/assets/images/delta-sharing-oss-audit-matrix.png",
+          alt: "Audit-Matrix zum Vergleich von altem delta-sharing-server (abgekündigt, ohne Standard-Auth, Jackson 2.6.7), OpenSharing Server 0.1.1 (nur Delta, Demo-YAML, kein TLS, Prefix-weite Azure/GCS-URLs) und Classifyre v0.9.21 (100 % Apache-2.0, TLS 1.3, 5 Maskierungsarten, 8-Quellen-Joins).",
+          caption: "Statisches Code-Audit der selbst gehosteten Open-Source-Reife (Stand Dezember 2026).",
+        },
+        {
+          src: "/blog/assets/images/delta-sharing-parquet-worker-timings.png",
+          alt: "Balkendiagramm der gemessenen DuckDB-Worker-Abfragezeiten von Classifyre auf einer 60-Mio.-Zeilen-Parquet-Datei (2,5 GB) mit 1 CPU und 2 GiB RAM: SELECT * (10k-Limit) 3 s, GROUP BY 2 Mio. Gruppen 5 s, COUNT/SUM 6 s, Top 20 7 s, GROUP BY 60 Mio. Gruppen mit Disk-Spill 51 s, kein OOM.",
+          caption: "In-Place-Parquet-Pruning auf einem 1-CPU-/2-GiB-Worker (Entwicklungsstack-Messung, kein Kunden-Benchmark) – interaktive Analysen ohne Voll-Datei-Download.",
+          fullWidth: true,
+        },
+      ],
+      note: "Die Befunde zum alten Server und zu OpenSharing stammen aus statischer Code-Prüfung (nicht live betrieben). Alle Dateipfade, Zeilennummern und Python-Client-Befunde finden Sie im vollständigen Audit.",
+      href: "/de/blog/articles/delta-sharing-opensharing-source-code-audit/",
+      linkLabel: "Zum vollständigen Code-Audit",
+    },
+    scorecard: {
+      title: "Fähigkeiten im Überblick",
+      lede: "Der Vergleich bildet den selbst gehosteten Open-Source-Stand ab und kennzeichnet kommerzielle Databricks-Funktionen.",
+      items: [
+        {
+          dimension: "Zero-Copy (keine Tabellenkopien)",
+          them: { level: "native", label: "Direkter Object-Storage-Lesezugriff" },
+          us: { level: "native", label: "In-Place-SQL & Live-Shared-Datasets" },
+        },
+        {
+          dimension: "Zeilenfilter & Spaltenmaskierung",
+          them: { level: "none", label: "Nicht im Protokoll (UC-Views)" },
+          us: { level: "native", label: "Auto-Maskierung, Floor & RLS" },
+        },
+        {
+          dimension: "Selbst gehostete OSS-Reife",
+          them: { level: "partial", label: "Alt abgekündigt; OS 0.1.x früh" },
+          us: { level: "native", label: "100 % Apache-2.0, Docker & Helm" },
+        },
+        {
+          dimension: "Quellenübergreifende Joins (DB + Lake + CRM)",
+          them: { level: "none", label: "In OSS nur Delta (Iceberg in UC)" },
+          us: { level: "native", label: "Bis zu 8 heterogene Quellen" },
+        },
+        {
+          dimension: "BI, Excel, Tableau & MCP-KI-Agenten",
+          them: { level: "partial", label: "PBI Import; Tableau abgekündigt" },
+          us: { level: "native", label: "PostgreSQL-TLS & MCP-Server" },
+        },
+        {
+          dimension: "Multi-TB-Spark-ETL & CDF-Streaming",
+          them: { level: "native", label: "Skaliert mit S3/ADLS + CDF" },
+          us: { level: "none", label: "Nur gesteuerte Analyse-Abfragen" },
+        },
+      ],
+    },
+    tradeoffs: {
+      title: "Ehrliche Stärken und Grenzen",
+      lede: "Beide Werkzeuge ersetzen einander nicht überall – entscheidend ist, ob Sie Massendatentransfer oder gesteuerten Analysezugriff brauchen.",
+      themPros: {
+        heading: "Wo Delta Sharing / OpenSharing überzeugt",
+        items: [
+          "Der Server bleibt außerhalb des Datenpfads: Durchsatz skaliert mit Object Storage, Rechenkosten trägt der Empfänger.",
+          "Unterstützt Time Travel, Change Data Feed (CDF) und Spark Structured Streaming für inkrementelle Synchronisation.",
+          "Ausgereiftes kommerzielles Ökosystem in Databricks Unity Catalog inkl. D2D-Sharing, SAP BDC Connect und Snowflake über Iceberg REST.",
+        ],
+      },
+      themCons: {
+        heading: "Wo Delta Sharing / OpenSharing Grenzen hat",
+        items: [
+          "Keine Zeilen- oder Spaltensicherheit im Protokoll; Databricks lehnt das direkte Teilen maskierter oder zeilengefilterter Tabellen ab.",
+          "Selbst gehostetes Open Source ist unreif: der alte Referenzserver ist abgekündigt (2010–2021-Abhängigkeiten), und OpenSharing Server 0.1.1 bietet nur Demo-YAML, ausschließlich Delta, kein TLS und Prefix-weite SAS-/OAuth-URLs auf Azure und GCS.",
+          "Es werden ganze Parquet-Dateien geladen (Filter sind nur Hinweise), was Cross-Cloud-Egress, unvollständige Download-Audits und eingeschränkten BI-Support verursacht.",
+        ],
+      },
+      usPros: {
+        heading: "Wo Classifyre überzeugt",
+        items: [
+          "100 % Apache-2.0 ohne Enterprise-Paywall: vollständige UI, Verzeichnis-Sync, automatische PII-/Secret-Erkennung, Maskierung, Zeilenfilter, Shared Datasets und Kubernetes-/OpenShift-Helm-Chart.",
+          "Shared Datasets führen Live-SQL über bis zu 8 Quellen (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) aus und vererben Quellmasken als unabschwächbare Untergrenze.",
+          "Persönliche, befristete und widerrufbare PostgreSQL-TLS-Verbindungen für Power BI, Excel, Tableau, DBeaver und ODBC sowie MCP-KI-Agenten im Berechtigungsrahmen der angemeldeten Person.",
+          "Jeder Tabellenlesezugriff per SQL wird mit Person, Verbindung/Tool und Shared Dataset protokolliert; Tabelleneigentümer werden benachrichtigt und können mit einem Klick sperren.",
+        ],
+      },
+      usCons: {
+        heading: "Ehrliche Grenzen von Classifyre",
+        items: [
+          "Für gesteuerte Analyse-, BI-, Export- und KI-Abfragen gebaut – nicht für Multi-TB-Spark-ETL. Standard-SQL-Limits sind 10.000 Zeilen / 32 MB und 120 s (anpassbar; Exporte 1–10 Mio. Zeilen), und Ihre Infrastruktur stellt die DuckDB-Worker.",
+          "Implementiert kein externes Delta-Sharing-/OpenSharing-REST-Protokoll (keine profile.json-Dateien, kein CDF, kein Time Travel, kein Spark-Streaming).",
+          "Bei Databricks sind nur Unity-Catalog-Delta-Tabellen abfragbar (keine Views). Engines wie Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch und Kafka bieten kein gesteuertes SQL.",
+        ],
+      },
+    },
+    chooseWhen: {
+      title: "Wann Delta Sharing – und wann Classifyre",
+      them: {
+        heading: "Wählen Sie Delta Sharing / OpenSharing, wenn …",
+        items: [
+          "Sie bereits Databricks Unity Catalog betreiben und Gigabyte oder Terabyte direkt an externe Spark-, Databricks-, Snowflake- oder SAP-BDC-Systeme liefern müssen.",
+          "Empfänger die gesamte Rechenleistung übernehmen und Change Data Feed (CDF) oder Time Travel benötigen.",
+          "Eigene kuratierte Tabellen oder Databricks-Kosten für materialisierte dynamische Views für Sie akzeptabel sind.",
+        ],
+      },
+      us: {
+        heading: "Wählen Sie Classifyre, wenn …",
+        items: [
+          "Sie Zero-Copy-Sharing mit automatischer PII-Maskierung, deterministischen Hash-Joins und Fail-Closed-Zeilenfiltern bei jedem Zugriff brauchen.",
+          "Sie eine produktionsreife, 100 % offene Apache-2.0-Plattform auf Docker, Kubernetes oder OpenShift ohne Databricks-Bindung betreiben wollen.",
+          "Fachbereiche Power BI, Excel, Tableau, SQL oder MCP-KI-Agenten nutzen und Delta- oder Iceberg-Tabellen live mit PostgreSQL, SQL Server, MySQL oder CRMs verbinden möchten.",
+        ],
+      },
+    },
+    rows: [
+      {
+        aspect: "Open-Source-Eigenbetrieb",
+        them: "Alter Server abgekündigt; OpenSharing Server 0.1.1 nur Delta, Demo-YAML, kein TLS",
+        us: "100 % Apache-2.0, ein Docker-Image (ab 4 GB) und Kubernetes-/OpenShift-Helm-Chart mit IdP-Sync und TLS 1.3",
+      },
+      {
+        aspect: "Zeilenfilter & Spaltenmaskierung",
+        them: "Nicht im Protokoll; Databricks sperrt das Teilen maskierter/RLS-Tabellen (Workaround: dynamische Views auf Anbieterkosten)",
+        us: "Automatische klassifikationsbasierte Masken (5 Modi) + Fail-Closed-Zeilenfilter; strikte Vererbung in Shared Datasets",
+      },
+      {
+        aspect: "Unterstützte Quellen",
+        them: "Nur Delta-Tabellen in OSS 0.1.1 (Iceberg, Volumes, Modelle im kommerziellen Databricks)",
+        us: "Delta, Iceberg, Parquet/CSV/JSON/Avro, Iceberg REST, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs, ODBC, eigenes Python",
+      },
+      {
+        aspect: "Quellenübergreifende Joins",
+        them: "Keine im Server (Empfänger verknüpft geladene Dateien lokal)",
+        us: "Bis zu 8 heterogene Quellen in einer Live-Abfrage oder einem Shared Dataset",
+      },
+      {
+        aspect: "Datentransfer & Egress",
+        them: "Ganze Parquet-Dateien direkt aus dem Object Storage; Filter nur unverbindliche Hinweise",
+        us: "Parquet-Spalten-/Row-Group-Pruning plus Filterung und Aggregation auf dem Server; nur maskierte Ergebniszeilen verlassen die Infrastruktur",
+      },
+      {
+        aspect: "BI-, SQL- & KI-Agenten-Zugriff",
+        them: "Spark, Python, Power BI (Import, 1 Mio. Standard); Tableau abgekündigt; kein gesteuertes MCP",
+        us: "PostgreSQL-TLS-Endpunkt (Power BI Import, Excel, Tableau, DBeaver, JDBC/ODBC) + gesteuerte MCP-KI-Agenten",
+      },
+      {
+        aspect: "Audit-Protokoll",
+        them: "Server loggt nur Metadaten-/Query-Aufrufe; echte Datei-Downloads erfordern Storage-Access-Logs",
+        us: "Jeder Tabellenlesezugriff per SQL wird mit angemeldetem Nutzer, Verbindung/Tool und Shared Dataset protokolliert",
+      },
+      {
+        aspect: "Massendurchsatz & CDF",
+        them: "Skaliert mit Object Storage; Time Travel, CDF und Spark-Streaming; Empfänger zahlt Compute",
+        us: "Begrenzte Analyse-Abfragen (10.000 Zeilen / 32 MB Standard, Exporte 1–10 Mio. Zeilen); aktueller Stand; eigene Worker",
+      },
+    ],
+    note: "Governance gilt für Abfragen über Classifyre (direkte Analysten- und Sammel-BI-Logins auf den Quellsystemen müssen entzogen werden). Classifyre speichert Scan-Funde (die gefundene Werte enthalten können) sowie Abfrageergebnisse für 24 Stunden auf Ihrer eigenen Infrastruktur.",
+    sources: [
+      { label: "delta-io/delta-sharing (Commit e65eb45)", href: "https://github.com/delta-io/delta-sharing" },
+      { label: "OpenSharing-IO/OpenSharing (Commit f8287e3)", href: "https://github.com/OpenSharing-IO/OpenSharing" },
+      { label: "Classifyre Code-Audit (Dez 2026)", href: "/de/blog/articles/delta-sharing-opensharing-source-code-audit/" },
+      { label: "Classifyre-Doku: Shared Datasets", href: docs.sharedDatasets },
+      { label: "Classifyre-Doku: SQL-Verbindungen", href: docs.sqlConnections },
+    ],
+  },
+  notDo: {
+    title: "Was Classifyre nicht tut",
+    body: "Classifyre ist kein Multi-Terabyte-ETL-Transport und bietet keinen externen Delta-Sharing-REST-Endpunkt (keine profile.json-Dateien, kein Change Data Feed, kein Time Travel und kein Spark Structured Streaming). Bei Databricks sind nur Unity-Catalog-Delta-Tabellen abfragbar (keine Views). Engines wie Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch oder Kafka bieten kein gesteuertes SQL. Geplante Aktualisierungen in den Workspace-Storage (Parquet/Delta) sowie externe Sharing-Protokolle sind unter „Coming next“ geplant und heute nicht ausgeliefert. Im Leseprotokoll werden ausschließlich per SQL gelesene Tabellenzeilen erfasst, nicht jeder Metadaten-Aufruf. Power BI funktioniert am besten im Import-Modus (DirectQuery dauert pro Visual Sekunden), und das Entfernen im Firmenverzeichnis stoppt SQL-Verbindungen nach spätestens 30 Tagen – das Deaktivieren im Identity-Server beendet sie innerhalb einer Minute.",
+  },
+  faq: [
+    {
+      q: "Kann Classifyre Delta Sharing ersetzen, wenn wir bereits Databricks nutzen?",
+      a: "Es kommt auf den Anwendungsfall an. Behalten Sie Databricks Delta Sharing für Multi-TB-Spark-Transfers, Change-Data-Feed-Pipelines oder Marketplace-Sharing. Nutzen Sie Classifyre neben Databricks, wenn Fachabteilungen, BI-Tools (Power BI, Excel, Tableau) oder KI-Agenten maskierte, zeilengefilterte Datensätze benötigen, die Databricks-Delta-Tabellen live mit PostgreSQL, SQL Server oder CRMs verbinden – ohne Kosten für materialisierte dynamische Views oder Tabellenkopien.",
+    },
+    {
+      q: "Können wir einen Datensatz heute schon mit externen Prüfern oder Partnern teilen?",
+      a: "Ja, für bekannte externe Partner, Kunden oder Prüfer. Legen Sie im Identity-Server eine isolierte Gruppe (z. B. /partner oder /pruefer) mit befristeter Berechtigung für einen Workspace oder ein Shared Dataset an und geben Sie persönliche, ablaufende SQL-Verbindungen oder Web-Zugang aus. Alle Spaltenmasken und Zeilenfilter greifen automatisch; das Deaktivieren im Identity-Server stoppt den Zugriff innerhalb einer Minute. Für öffentliche Datenmarktplätze mit tausenden anonymen Empfängern ist ein Datei-Auslieferungsprotokoll die bessere Wahl.",
+    },
+    {
+      q: "Kopiert Classifyre unsere Tabellen, wenn wir ein Shared Dataset erstellen?",
+      a: "Nein. Ein Shared Dataset ist eine gespeicherte SQL-Abfrage, die bei jedem Lesezugriff live auf den Quelltabellen läuft – es entstehen keine Kopien in einem weiteren Warehouse. Classifyre speichert jedoch Scan-Funde (die gefundene Werte enthalten können) sowie Abfrageergebnisse (24 Stunden Aufbewahrung) auf Ihrer eigenen Infrastruktur.",
+    },
+    {
+      q: "Kann ein Mandanten-Admin oder Publisher eine Maske in einem Shared Dataset entfernen?",
+      a: "Nein. Shared Datasets erben Spaltenklassifikationen, Masken und Zeilenfilter der zugrunde liegenden Tabellen als verbindliche Untergrenze. Niemand – nicht einmal ein Mandanten-Admin – kann eine Spalte weniger streng anzeigen als geerbt. Tabelleneigentümer werden zudem benachrichtigt und können ein Shared Dataset jederzeit sperren.",
+    },
+  ],
+  related: ["unity-catalog-alternative", "data-access-governance", "immuta-alternative"],
 };
 
 export const deTopics: Record<TopicId, TopicCopy> = {
@@ -1203,6 +1510,7 @@ export const deTopics: Record<TopicId, TopicCopy> = {
   "immuta-alternative": immuta,
   "unity-catalog-alternative": unity,
   "datahub-openmetadata-comparison": datahubOpenmetadata,
+  "delta-sharing-alternative": deltaSharing,
   "salesforce-data-governance": salesforce,
   "crm-data-governance": crm,
 };

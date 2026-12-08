@@ -99,6 +99,7 @@ export const routes = {
   sources: "/sources",
   support: "/support",
   madeInEurope: "/made-in-europe",
+  security: "/security",
   blog: "/blog",
   privacy: "/privacy",
   imprint: "/impressum",

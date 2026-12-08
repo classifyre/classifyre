@@ -34,6 +34,10 @@ export default {
         title: "Deploy & Self-Host",
         href: "/get",
       },
+      security: {
+        title: "Security",
+        href: "/security",
+      },
       incident: {
         title: "Incident Response (Add-on)",
         href: "/use-cases/incident-response",
@@ -47,6 +51,10 @@ export default {
       datahubOpenmetadata: {
         title: "vs DataHub & OpenMetadata",
         href: "/datahub-openmetadata-comparison",
+      },
+      deltaSharing: {
+        title: "vs Delta Sharing",
+        href: "/delta-sharing-alternative",
       },
       immuta: {
         title: "vs Immuta",
@@ -144,6 +152,16 @@ export default {
   "datahub-openmetadata-comparison": {
     type: "page",
     title: "DataHub vs OpenMetadata vs Classifyre",
+    display: "hidden",
+  },
+  "delta-sharing-alternative": {
+    type: "page",
+    title: "Classifyre vs Delta Sharing",
+    display: "hidden",
+  },
+  security: {
+    type: "page",
+    title: "Security",
     display: "hidden",
   },
   privacy: {

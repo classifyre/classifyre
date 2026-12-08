@@ -35,6 +35,10 @@ export default {
         title: "Installation & Betrieb",
         href: "/de/get",
       },
+      security: {
+        title: "Sicherheit",
+        href: "/de/security",
+      },
       incident: {
         title: "Vorfallbearbeitung (Add-on)",
         href: "/de/use-cases/incident-response",
@@ -48,6 +52,10 @@ export default {
       datahubOpenmetadata: {
         title: "vs. DataHub & OpenMetadata",
         href: "/de/datahub-openmetadata-comparison",
+      },
+      deltaSharing: {
+        title: "vs. Delta Sharing",
+        href: "/de/delta-sharing-alternative",
       },
       immuta: {
         title: "vs. Immuta",
@@ -145,6 +153,16 @@ export default {
   "datahub-openmetadata-comparison": {
     type: "page",
     title: "DataHub vs. OpenMetadata vs. Classifyre",
+    display: "hidden",
+  },
+  "delta-sharing-alternative": {
+    type: "page",
+    title: "Classifyre vs. Delta Sharing",
+    display: "hidden",
+  },
+  security: {
+    type: "page",
+    title: "Sicherheit",
     display: "hidden",
   },
   privacy: {

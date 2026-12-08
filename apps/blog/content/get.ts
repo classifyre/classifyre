@@ -199,7 +199,7 @@ const enFirstRun = {
     {
       step: "04",
       title: "Assign group access & query",
-      body: "Grant a group access with row filters and column masks, then query live from the SQL workbench, Power BI, Excel, or ODBC — with every read logged.",
+      body: "Grant a group access with row filters and column masks, then query live from the SQL workbench, Power BI, Excel, or ODBC — with every table read with SQL logged.",
       href: docs.whoMayQuery,
       hrefLabel: "Access & masking guide",
     },

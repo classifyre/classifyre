@@ -92,7 +92,7 @@ const deFirstRun = {
     {
       step: "04",
       title: "Gruppenrechte setzen & abfragen",
-      body: "Vergeben Sie Gruppenrechte mit Zeilenfiltern und Spaltenmasken und fragen Sie live über den SQL-Editor, Power BI, Excel oder ODBC ab – jeder Zugriff wird protokolliert.",
+      body: "Vergeben Sie Gruppenrechte mit Zeilenfiltern und Spaltenmasken und fragen Sie live über den SQL-Editor, Power BI, Excel oder ODBC ab – jeder Tabellenlesezugriff per SQL wird protokolliert.",
       href: docs.whoMayQuery,
       hrefLabel: "Zugriff & Maskierung",
     },
