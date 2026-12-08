@@ -4349,15 +4349,27 @@ class DeltaSharingOptionalConnection(BaseModel):
         extra='forbid',
     )
     timeout_seconds: int | None = Field(
-        60, description='Seconds to wait for each call to the sharing server', ge=1
+        60,
+        description='Seconds to wait for each call to the sharing server',
+        ge=1,
+        le=600,
     )
     max_files_per_table: int | None = Field(
         10000,
         description='Refuse a table whose current version has more Parquet files than this',
         ge=1,
+        le=100000,
     )
     verify_tls: bool | None = Field(
         True, description="Check the sharing server's TLS certificate"
+    )
+    allow_http: bool | None = Field(
+        False,
+        description='Allow a sharing server and file links over plain http://. The bearer token then travels unencrypted: only for a lab, or a server behind your own TLS proxy on a private network.',
+    )
+    allow_private_network: bool | None = Field(
+        False,
+        description='Allow a sharing server or file links on loopback, link-local or private addresses (10.x, 172.16-31.x, 192.168.x, fc00::/7). Off by default, so a sharing server cannot point a scan or a query at internal services.',
     )
 
 

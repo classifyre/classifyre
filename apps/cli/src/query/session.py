@@ -26,6 +26,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from ..utils.duckdb_engine import connect, load_extension, quote_identifier, require_duckdb
 from ..utils.local_roots import LocalRootRefusedError, refuse_local_root
@@ -95,6 +96,20 @@ def check_local_root(path: str) -> None:
         refuse_local_root(path, "queries")
     except LocalRootRefusedError as exc:
         raise BindingError(str(exc)) from None
+
+
+def _remote_directory(prefix: str) -> str | None:
+    """A binding's HTTP(S) directory, if it is one: ``http(s)://host/…/`` with
+    no user info and no ``..``. Anything else (``file://``, a bucket URL, a
+    bare path) is not opened on a binding's say-so."""
+    parts = urlsplit(prefix)
+    if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
+        return None
+    if parts.username or parts.password or parts.query or parts.fragment:
+        return None
+    if not parts.path.endswith("/") or ".." in parts.path.split("/"):
+        return None
+    return prefix
 
 
 def _as_directory(path: str) -> str:
@@ -552,7 +567,11 @@ class QuerySession:
         allowed = [*REMOTE_PREFIXES, _as_directory(self._spill_path)]
         for binding in self._bindings.values():
             allowed += recipe_endpoints(binding.recipe)
-            allowed += binding.remote_prefixes()
+            allowed += [
+                directory
+                for directory in map(_remote_directory, binding.remote_prefixes())
+                if directory
+            ]
         # Not the allowlist itself: only the folders the query's sources read.
         for binding in self._bindings.values():
             for path in binding.local_paths():

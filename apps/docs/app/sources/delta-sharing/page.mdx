@@ -33,6 +33,23 @@ Nothing else: the server signs every file link, so no storage keys are needed.
 The scanning environment must reach both the sharing server and the storage
 host its links point to.
 
+### What the source refuses
+
+The sharing server is trusted only as far as the protocol goes. By default the
+source refuses:
+
+- an endpoint or file link that is not `https://`: the bearer token and the
+  files would travel unencrypted;
+- a link with a user name or password in it, or `..` in its path;
+- a server or file link on a loopback, link-local or private address (such as
+  `127.0.0.1`, `169.254.169.254` or `10.x`), so a server cannot point a scan at
+  your internal services;
+- redirects, answers larger than 64 MB, and tables with more files than
+  **Max files per table**.
+
+For a server on your own network, turn on **Allow private network**; for one
+that speaks plain HTTP behind your own TLS proxy (or a lab), **Allow HTTP**.
+
 ## What Classifyre reads
 
 One asset per shared table, across every share the token sees, or only the
@@ -41,6 +58,20 @@ as the server sends it; partition values are added back as columns, since a
 Delta table does not store them in its files.
 
 <SqlSourceNotes foreignKeys={false} viewLineage={false} />
+
+## Lineage back to the table it comes from
+
+Some servers (OpenSharing among them) say where a shared table is stored: its
+**Location**, such as `s3://tarnwick-share/sales/customers/`. Classifyre then
+links the shared table to that Delta table, named the way the
+[S3-compatible](/sources/s3-compatible-storage), [Azure Blob](/sources/azure-blob-storage)
+and [Google Cloud Storage](/sources/google-cloud-storage) sources name it.
+
+The link shows in the graph as soon as the bucket is scanned in the same
+workspace too. That is the provider's view: scan your own share as a recipient
+would, and see which of your tables each shared table exposes, with the
+findings of both. A recipient usually has no access to the provider's bucket,
+so the edge stays unbound there, naming where the data lives.
 
 ## Metadata on every asset
 
@@ -67,6 +98,9 @@ Delta table does not store them in its files.
 - **Deletion vectors** are not read yet: such a table is refused with a clear
   message rather than read with deleted rows in it.
 - **Read-only.** Nothing is written back to the provider.
+- **Serving a table the other way**, to a tool that only speaks Delta Sharing,
+  is not built in. See [Serve governed tables over Delta Sharing](/sql-connections/delta-sharing-bridge)
+  for a small bridge you can run yourself.
 
 ## Configuration
 

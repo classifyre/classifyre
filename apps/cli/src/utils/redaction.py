@@ -320,3 +320,12 @@ class RedactingStream:
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._stream, name)
+
+
+_URL_QUERY = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://[^\s'\"?]+)\?[^\s'\"]*")
+
+
+def without_signatures(text: str) -> str:
+    """``text`` with the query string of every URL in it dropped: a pre-signed
+    link (S3, Azure SAS, a Delta Sharing file) is a key to the file."""
+    return _URL_QUERY.sub(r"\1?…", text)

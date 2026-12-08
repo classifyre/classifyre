@@ -789,6 +789,10 @@
             "sharing_endpoint": {
               "type": "string",
               "description": "Delta Sharing server the table was listed by"
+            },
+            "location": {
+              "type": "string",
+              "description": "Where the shared table is stored, as the sharing server reports it (not every server does)"
             }
           }
         }
@@ -12290,18 +12294,30 @@
           "type": "integer",
           "description": "Seconds to wait for each call to the sharing server",
           "default": 60,
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 600
         },
         "max_files_per_table": {
           "type": "integer",
           "description": "Refuse a table whose current version has more Parquet files than this",
           "default": 10000,
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 100000
         },
         "verify_tls": {
           "type": "boolean",
           "description": "Check the sharing server's TLS certificate",
           "default": true
+        },
+        "allow_http": {
+          "type": "boolean",
+          "description": "Allow a sharing server and file links over plain http://. The bearer token then travels unencrypted: only for a lab, or a server behind your own TLS proxy on a private network.",
+          "default": false
+        },
+        "allow_private_network": {
+          "type": "boolean",
+          "description": "Allow a sharing server or file links on loopback, link-local or private addresses (10.x, 172.16-31.x, 192.168.x, fc00::/7). Off by default, so a sharing server cannot point a scan or a query at internal services.",
+          "default": false
         }
       },
       "additionalProperties": false

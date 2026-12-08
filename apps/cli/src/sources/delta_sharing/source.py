@@ -14,22 +14,36 @@ since a Delta table does not store them in its files). The whole
 sampling, detectors, column classification, and in a SQL query the same masks
 and row filters as any other table (``src/query/connectors/delta_sharing.py``).
 The URLs expire, so a view is rebuilt before its first URL does.
+
+When the server says where a table is stored (``metaData.location``, as
+OpenSharing does), the table gets a lineage edge from that Delta table, named
+the way the object-storage sources name it: scan the provider's bucket too, and
+the share links back to the table it comes from.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import time
 from typing import Any
 from urllib.parse import urlsplit
 
+from ...graph.edges import FlowType, Method, Ref, flow
 from ...models.generated_input import DeltaSharingInput, SamplingConfig
 from ...utils.duckdb_engine import load_extension, quote_identifier, sql_literal
+from ...utils.urn import Urn, UrnError
 from ..dependencies import require_module
 from ..duckdb_attached_base import CATALOG_ALIAS, DuckDBAttachedSource
-from ..tabular_utils import TableRef
-from .client import DeltaSharingClient, DeltaSharingError, SharedTable, TableSnapshot
+from ..tabular_utils import ForeignKeyDetail, TableRef
+from .client import (
+    DeltaSharingClient,
+    DeltaSharingError,
+    SharedTable,
+    TableSnapshot,
+    UrlPolicy,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -54,11 +68,22 @@ _SIMPLE_TYPES = {
 }
 
 
+_DECIMAL = re.compile(r"decimal\(\s*(\d{1,2})\s*,\s*(\d{1,2})\s*\)", re.IGNORECASE)
+
+
 def duckdb_type(spark_type: Any) -> str:
-    """The DuckDB type of a Delta (Spark JSON) column type."""
+    """The DuckDB type of a Delta (Spark JSON) column type.
+
+    The type comes from the sharing server and ends up in SQL, so only names
+    from a fixed list come back; anything else reads as text.
+    """
     if isinstance(spark_type, str):
-        if spark_type.startswith("decimal"):
-            return spark_type.upper()
+        decimal = _DECIMAL.fullmatch(spark_type.strip())
+        if decimal:
+            precision, scale = int(decimal.group(1)), int(decimal.group(2))
+            if 1 <= precision <= 38 and 0 <= scale <= precision:
+                return f"DECIMAL({precision}, {scale})"
+            return "VARCHAR"
         return _SIMPLE_TYPES.get(spark_type, "VARCHAR")
     if isinstance(spark_type, dict):
         kind = spark_type.get("type")
@@ -76,6 +101,30 @@ def duckdb_type(spark_type: Any) -> str:
             )
             return f"STRUCT({members})"
     return "VARCHAR"
+
+
+_BUCKET_SCHEMES = {"s3", "s3a", "s3n", "r2", "gs", "gcs"}
+_AZURE_SCHEMES = {"abfss", "abfs", "wasbs", "wasb"}
+
+
+def location_urn(location: str | None) -> str | None:
+    """The URN of the Delta table at ``location``, as the object-storage source
+    for that bucket names it (``delta://bucket/path``; Azure account-first, the
+    container in the path), or ``None`` for a location it cannot name."""
+    if not location:
+        return None
+    parts = urlsplit(location.strip())
+    scheme = parts.scheme.lower()
+    path = [p for p in parts.path.split("/") if p]
+    try:
+        if scheme in _BUCKET_SCHEMES and parts.hostname:
+            return str(Urn.of("delta", parts.hostname, *path))
+        if scheme in _AZURE_SCHEMES and parts.hostname and parts.username:
+            account = parts.hostname.split(".")[0]
+            return str(Urn.of("delta", account, parts.username, *path))
+    except UrnError:
+        return None
+    return None
 
 
 def view_sql(snapshot: TableSnapshot, max_files: int) -> str:
@@ -126,10 +175,12 @@ class DeltaSharingSource(DuckDBAttachedSource):
         super().__init__(recipe, source_id, runner_id)
         self.config = DeltaSharingInput.model_validate(recipe)
         self._client: DeltaSharingClient | None = None
-        self._snapshots: dict[tuple[str, str, str], TableSnapshot] = {}
-        #: (alias, share, schema, table) → monotonic time the view must be rebuilt by.
-        self._views: dict[tuple[str, str, str, str], float] = {}
+        self._snapshots: dict[SharedTable, TableSnapshot] = {}
+        #: (alias, table) → monotonic time the view must be rebuilt by.
+        self._views: dict[tuple[str, SharedTable], float] = {}
         self._views_lock = threading.Lock()
+        #: Tables listed so far this run, across shares (scope.table_limit).
+        self._listed = 0
 
     # ── Settings ─────────────────────────────────────────────────────────
 
@@ -152,11 +203,13 @@ class DeltaSharingSource(DuckDBAttachedSource):
         value = getattr(connection, name, None) if connection is not None else None
         return default if value is None else value
 
-    def _scope_setting(self, name: str) -> list[str]:
-        optional = self.config.optional
-        scope = getattr(optional, "scope", None) if optional else None
-        raw = getattr(scope, name, None) if scope is not None else None
-        return [str(v).strip() for v in raw or [] if str(v).strip()]
+    def _include_shares(self) -> set[str]:
+        scope = getattr(self.config.optional, "scope", None) if self.config.optional else None
+        raw = getattr(scope, "include_shares", None) if scope is not None else None
+        return {str(v).strip().lower() for v in raw or [] if str(v).strip()}
+
+    def _max_files(self) -> int:
+        return int(self._connection_setting("max_files_per_table", 10000))
 
     def client(self) -> DeltaSharingClient:
         if self._client is None:
@@ -165,6 +218,12 @@ class DeltaSharingSource(DuckDBAttachedSource):
                 str(self.config.masked.bearer_token),
                 timeout=float(self._connection_setting("timeout_seconds", 60)),
                 verify_tls=bool(self._connection_setting("verify_tls", True)),
+                policy=UrlPolicy(
+                    allow_http=bool(self._connection_setting("allow_http", False)),
+                    allow_private_network=bool(
+                        self._connection_setting("allow_private_network", False)
+                    ),
+                ),
             )
         return self._client
 
@@ -189,17 +248,17 @@ class DeltaSharingSource(DuckDBAttachedSource):
     # ── Discovery ────────────────────────────────────────────────────────
 
     def _resolve_databases(self) -> list[str]:
-        include = {s.lower() for s in self._scope_setting("include_shares")}
+        include = self._include_shares()
         shares = self.client().list_shares()
         return [s for s in shares if not include or s.lower() in include]
 
     def _list_tables_for_database(self, database: str) -> list[TableRef]:
-        include = {s.lower() for s in self._scope_setting("include_schemas")}
-        exclude = {s.lower() for s in self._scope_setting("exclude_schemas")}
-        objects = {s.lower() for s in self._scope_setting("include_objects")}
+        include, exclude, objects = self._scope_lists()
         limit = self._table_limit()
         tables: list[TableRef] = []
         for shared in self.client().list_all_tables(database):
+            if limit is not None and self._listed >= limit:
+                break
             schema_key = shared.schema.lower()
             if include and schema_key not in include:
                 continue
@@ -212,19 +271,19 @@ class DeltaSharingSource(DuckDBAttachedSource):
                     database=database, schema=shared.schema, table=shared.name, object_type="TABLE"
                 )
             )
-            if limit is not None and len(tables) >= limit:
-                break
+            self._listed += 1
         return tables
 
     # ── Views over the shared files ──────────────────────────────────────
 
     def snapshot(
-        self, share: str, schema: str, table: str, *, refresh: bool = False
+        self, table: SharedTable, *, refresh: bool = False, deadline: float | None = None
     ) -> TableSnapshot:
-        key = (share, schema, table)
-        if refresh or key not in self._snapshots:
-            self._snapshots[key] = self.client().query(SharedTable(share, schema, table))
-        return self._snapshots[key]
+        if refresh or table not in self._snapshots:
+            self._snapshots[table] = self.client().query(
+                table, max_files=self._max_files(), deadline=deadline
+            )
+        return self._snapshots[table]
 
     @staticmethod
     def _valid_until(snapshot: TableSnapshot) -> float:
@@ -235,17 +294,19 @@ class DeltaSharingSource(DuckDBAttachedSource):
         seconds_left = min(expiries) / 1000.0 - time.time()
         return now + max(0.0, seconds_left - URL_MARGIN_SECONDS)
 
-    def view_for(self, conn: Any, alias: str, share: str, schema: str, table: str) -> str:
+    def view_for(
+        self, conn: Any, alias: str, table: SharedTable, *, deadline: float | None = None
+    ) -> str:
         """``alias."share.schema".table``: a view over the table's files, (re)built
         on first use and before its URLs expire."""
-        view_schema = f"{share}.{schema}"
-        fqn = ".".join(quote_identifier(p) for p in (alias, view_schema, table))
-        key = (alias, share, schema, table)
+        view_schema = f"{table.share}.{table.schema}"
+        fqn = ".".join(quote_identifier(p) for p in (alias, view_schema, table.name))
+        key = (alias, table)
         with self._views_lock:
             if self._views.get(key, 0.0) > time.monotonic():
                 return fqn
-            snapshot = self.snapshot(share, schema, table, refresh=key in self._views)
-            sql = view_sql(snapshot, int(self._connection_setting("max_files_per_table", 10000)))
+            snapshot = self.snapshot(table, refresh=key in self._views, deadline=deadline)
+            sql = view_sql(snapshot, self._max_files())
             conn.execute(
                 f"CREATE SCHEMA IF NOT EXISTS {quote_identifier(alias)}.{quote_identifier(view_schema)}"
             )
@@ -253,14 +314,12 @@ class DeltaSharingSource(DuckDBAttachedSource):
             self._views[key] = self._valid_until(snapshot)
         return fqn
 
+    @staticmethod
+    def _shared(table_ref: TableRef) -> SharedTable:
+        return SharedTable(str(table_ref.database), str(table_ref.schema), table_ref.table)
+
     def _table_select_fqn(self, table_ref: TableRef) -> str:
-        return self.view_for(
-            self._duck_connection(),
-            CATALOG_ALIAS,
-            str(table_ref.database),
-            str(table_ref.schema),
-            table_ref.table,
-        )
+        return self.view_for(self._duck_connection(), CATALOG_ALIAS, self._shared(table_ref))
 
     # ── Identity and metadata ────────────────────────────────────────────
 
@@ -275,9 +334,7 @@ class DeltaSharingSource(DuckDBAttachedSource):
 
     def _estimate_row_count(self, table_ref: TableRef) -> int | None:
         try:
-            return self.snapshot(
-                str(table_ref.database), str(table_ref.schema), table_ref.table
-            ).num_records
+            return self.snapshot(self._shared(table_ref)).num_records
         except DeltaSharingError:
             return None
 
@@ -287,10 +344,10 @@ class DeltaSharingSource(DuckDBAttachedSource):
             "share": table_ref.database,
             "sharing_endpoint": self._endpoint(),
         }
-        snapshot = self._snapshots.get(
-            (str(table_ref.database), str(table_ref.schema), table_ref.table)
-        )
+        snapshot = self._snapshots.get(self._shared(table_ref))
         if snapshot is not None:
+            if snapshot.location:
+                extra["location"] = snapshot.location
             extra["num_files"] = len(snapshot.files)
             if snapshot.version is not None:
                 extra["table_version"] = str(snapshot.version)
@@ -299,6 +356,37 @@ class DeltaSharingSource(DuckDBAttachedSource):
             if snapshot.min_reader_version is not None:
                 extra["format_version"] = int(snapshot.min_reader_version)
         return extra
+
+    # ── Lineage ──────────────────────────────────────────────────────────
+
+    def _emit_relationship_edges(
+        self,
+        tables: list[TableRef],
+        table_hash_by_key: dict[tuple[str, ...], str],
+        fk_links: dict[tuple[str, ...], set[tuple[str, ...]]],
+        fk_details: list[ForeignKeyDetail] | None = None,
+    ) -> None:
+        """Each shared table reads the Delta table at its ``location``: an edge
+        from that table's URN, which binds once its bucket is scanned too."""
+        super()._emit_relationship_edges(tables, table_hash_by_key, fk_links, fk_details=fk_details)
+        for table_ref in tables:
+            asset_hash = table_hash_by_key.get(table_ref.table_key)
+            try:
+                snapshot: TableSnapshot | None = self.snapshot(self._shared(table_ref))
+            except DeltaSharingError:
+                snapshot = None
+            upstream = location_urn(snapshot.location if snapshot else None)
+            if not (asset_hash and upstream):
+                continue
+            self.add_edge(
+                flow(
+                    upstream=Ref.urn(upstream),
+                    downstream=Ref.asset(asset_hash),
+                    # Served in place, not copied: what a view is to its table.
+                    type=FlowType.VIEW,
+                    method=Method.SYSTEM_CATALOG,
+                )
+            )
 
     # ── Test connection ──────────────────────────────────────────────────
 
