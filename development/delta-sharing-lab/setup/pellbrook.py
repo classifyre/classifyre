@@ -22,15 +22,17 @@ WS = os.environ["WORKSPACE"]
 PROFILE = Path(__file__).resolve().parent.parent / "work" / "profile.json"
 
 
-def source_body() -> dict:
-    profile = json.loads(PROFILE.read_text())
+def source_body(profile_path: Path = PROFILE, name: str = "Tarnwick partner share (Delta Sharing)") -> dict:
+    profile = json.loads(profile_path.read_text())
     return {
         "type": "DELTA_SHARING",
-        "name": "Tarnwick partner share (Delta Sharing)",
+        "name": name,
         "config": {
             "type": "DELTA_SHARING",
             "required": {"endpoint": profile["endpoint"]},
             "masked": {"bearer_token": profile["bearerToken"]},
+            # The lab's OpenSharing speaks plain HTTP on the k3d network.
+            "optional": {"connection": {"allow_http": True, "allow_private_network": True}},
             "sampling": {"strategy": "RANDOM", "rows_per_page": 500},
             "detectors": [{"type": "PII", "enabled": True}, {"type": "SECRETS", "enabled": True}],
         },
@@ -41,7 +43,7 @@ def workspace(admin: Api) -> None:
     root = Api(admin.username, workspace=None)
     body = {
         "name": "Pellbrook Logistics",
-        "description": "Pellbrook Logistics, an invented delivery partner: data other companies share with us.",
+        "description": "Pellbrook Logistics: the data other companies share with us.",
     }
     found = next((n for n in root.call("GET", "namespaces") if n["slug"] == WS), None)
     if found:

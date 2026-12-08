@@ -18,6 +18,10 @@ Logistics (recipient).
 | `setup/govern.py` | Owners, masks, the partner's expiring grant, `shared.partners.eu_deliveries` with its EU row rule |
 | `setup/classifyre_checks.py`, `connection.py` | The same questions as the partner over Classifyre → `work/classifyre-transcript.json`; Ben's TLS SQL connection |
 | `setup/pellbrook.py` | Workspace `pellbrook`: the share as a `DELTA_SHARING` source, scanned |
+| `recipient/self_check.sh`, `setup/self_check.py` | Tarnwick scans its own share as a source: lineage from each shared table to its lake table |
+| `setup/psql.sh` | psql in a workspace's schema (`WS=tarnwick setup/psql.sh -c '…'`) |
+| `bridge/` | The other way round: a Delta Sharing server answering from Ben's SQL connection (see `bridge/README.md`) |
+| `recipient/bridge_read.py` | The official client reads through the bridge → `work/bridge/transcript.json` |
 
 ## Run
 
@@ -36,6 +40,11 @@ uv run --with httpx --with pyarrow python workspace.py --scan
 uv run --with httpx --with pyarrow python govern.py
 uv run --with httpx --with pyarrow python classifyre_checks.py
 uv run --with httpx --with pyarrow python pellbrook.py --scan
+docker compose exec recipient sh /work/self_check.sh
+uv run --with httpx --with pyarrow python self_check.py --scan
 ```
+
+Copy `recipient/*.sh` and `*.py` into `work/` first: the recipient container
+mounts only `work/`.
 
 The activation link in `provider.sh` is single-use: fetch it once.

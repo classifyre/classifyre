@@ -75,7 +75,7 @@ def workspace(admin: Api) -> None:
     body = {
         "name": "Tarnwick Outdoor",
         "description": (
-            "Tarnwick Outdoor, an invented outdoor-gear retailer: Delta tables on S3, "
+            "Tarnwick Outdoor, outdoor-gear retailer: Delta tables on S3, "
             "support tickets in Iceberg and a loyalty database in PostgreSQL, shared with "
             "a logistics partner."
         ),
