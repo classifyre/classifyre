@@ -1,6 +1,6 @@
 {
   "name": "@workspace/schemas",
-  "version": "0.9.23-SNAPSHOT",
+  "version": "0.9.23",
   "private": true,
   "type": "module",
   "exports": {
