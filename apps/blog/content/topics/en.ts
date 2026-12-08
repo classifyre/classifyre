@@ -1203,10 +1203,11 @@ const datahubOpenmetadata: TopicCopy = {
 
 const deltaSharing: TopicCopy = {
   id: "delta-sharing-alternative",
-  name: "Classifyre vs Delta Sharing",
-  metaTitle: "Classifyre vs Delta Sharing & OpenSharing: Honest Comparison (Dec 2026)",
+  updated: "2026-12-08",
+  name: "Delta Sharing vs Classifyre — or both",
+  metaTitle: "Delta Sharing vs Classifyre — or Both? Tested Comparison (2026)",
   metaDescription:
-    "Commit-pinned comparison of Delta Sharing / OpenSharing (0.1.1) and Classifyre: raw Parquet file vending for Spark ETL vs. governed zero-copy SQL sharing with automatic PII masking, fail-closed row filters, BI tools, and MCP AI agents — 100% Apache-2.0.",
+    "Delta Sharing sends files; Classifyre sends governed answers. Tested side by side on the same Delta tables — and from v0.9.23 Classifyre also reads Delta Shares as a source, with PII scans, masking and lineage. 100% Apache-2.0.",
   keywords: [
     "Delta Sharing alternative",
     "Classifyre vs Delta Sharing",
@@ -1217,9 +1218,15 @@ const deltaSharing: TopicCopy = {
     "Delta Sharing column masking",
     "governed zero-copy data sharing open source",
     "OpenSharing 0.1.1 audit",
+    "Delta Sharing source",
+    "query Delta Sharing tables with SQL",
+    "mask Delta Sharing data",
+    "scan Delta Sharing for PII",
+    "Delta Sharing lineage",
+    "Delta Sharing and Classifyre together",
   ],
-  h1: "Classifyre vs Delta Sharing: raw file vending vs. governed zero-copy SQL sharing",
-  lede: "Delta Sharing (and its open-source successor OpenSharing, being submitted to LF AI & Data) is a strong open protocol for bulk, zero-copy file transfer from object storage to Spark or Python clients. Classifyre solves the other half of zero-copy sharing: governed live SQL and Shared Datasets across Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server, and CRMs — with automatic PII masking, fail-closed row filters, BI/Excel/ODBC connections, MCP AI agents, and per-table SQL read logging, 100% Apache-2.0 on your own infrastructure.",
+  h1: "Delta Sharing vs Classifyre — or both? Files, governed answers, and how they work together",
+  lede: "Delta Sharing (and its open-source successor OpenSharing, being submitted to LF AI & Data) is a strong open protocol for bulk, zero-copy file transfer from object storage to Spark or Python clients. Classifyre solves the other half of zero-copy sharing: governed live SQL and Shared Datasets across Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server, and CRMs — with automatic PII masking, fail-closed row filters, BI/Excel/ODBC connections, MCP AI agents, and per-table SQL read logging, 100% Apache-2.0 on your own infrastructure. It is not only versus: from v0.9.23 Classifyre reads Delta Shares as a source too, so a recipient can scan, mask, query and trace what a partner shares.",
   demo: "share",
   demoCaption:
     "A business user requests a join of CRM customers with lakehouse orders without seeing raw rows; the data team publishes a governed Shared Dataset whose inherited masking floor cannot be weakened.",
@@ -1227,6 +1234,12 @@ const deltaSharing: TopicCopy = {
   mascotAlt: "Classifyre vs Delta Sharing architectural comparison",
   pointsTitle: "Where Delta Sharing and Classifyre solve different problems",
   points: [
+    {
+      title: "Use both: read a Delta Share as a Classifyre source",
+      body: "From v0.9.23, paste the endpoint and bearer token from a profile file and Classifyre lists the shared tables, scans them for personal data and secrets, masks the columns it finds, and lets your people query the share live with SQL under your own row filters, shared datasets and SQL connections. When the sharing server reports where a table is stored (OpenSharing does), the shared table is linked in lineage to the Delta table in your bucket. Tested end to end with OpenSharing and the official delta-sharing client.",
+      href: docs.deltaSharingSource,
+      linkLabel: "Delta Sharing as a source",
+    },
     {
       title: "Row filters & column masking built into every read",
       body: "Delta Sharing has no row- or column-level security in its protocol; Databricks refuses to share tables with row filters or column masks directly and requires provider-paid dynamic views. Classifyre enforces automatic PII and secret masking (redacted, last four, deterministic hash, NULL, or free-text identifier scrubbing) and fail-closed row filters inside the query engine — and Shared Datasets inherit them as a strict floor that not even a tenant admin can weaken.",
@@ -1269,6 +1282,49 @@ const deltaSharing: TopicCopy = {
       aspect: "Capability",
       them: "Delta Sharing / OpenSharing",
       us: "Classifyre (v0.9.21)",
+    },
+    liveTest: {
+      mark: "Live test · 8 Dec 2026",
+      title: "We ran OpenSharing and Classifyre on the same Delta tables",
+      lede: "A very common setup: a retailer shares orders and customers with its delivery partner. The same Delta tables on S3, served once by the open-source OpenSharing server and once by Classifyre, with default settings. The partner read both with the tools each one expects. One run on one laptop: a rough guide, not a benchmark.",
+      columns: ["What we checked", "OpenSharing (Delta Sharing)", "Classifyre"],
+      rows: [
+        { aspect: "Who the partner is", cells: ["Whoever holds the bearer token in the profile file", "A named person, signed in through the identity server"] },
+        { aspect: "What one login reads", cells: ["The whole share: 2,400 customers, 8 columns, 2,400 e-mails and 2,027 IBANs in clear", "One shared dataset; the tables behind it answer table_not_available"] },
+        { aspect: "EU rows only", cells: ["Not in the protocol. A JSON hint on the partition column pruned to one file; the SQL hint sent all three", "Row filter in the engine: EU 248,763 orders, UK and US never visible"] },
+        { aspect: "Customer e-mail", cells: ["In clear", "Deterministic hash, still joinable; WHERE email LIKE '%@%' returns 0"] },
+        { aspect: "Bytes to answer a 24-row EU monthly total", cells: ["2,901,179 to 4,436,497 bytes of Parquet", "760 bytes"] },
+        { aspect: "Transport", cells: ["Plain HTTP; TLS is yours to add in front", "TLS 1.3; plain connections refused"] },
+        { aspect: "After access is revoked", cells: ["Protocol answers 404, but a file link already handed out still downloads (links last about an hour)", "The next query is refused"] },
+        { aspect: "Record of reads", cells: ["No request log; files are downloaded from S3, past the server", "Every table read with SQL, with the person and the dataset it went through"] },
+        { aspect: "Bulk, time travel, change data feed", cells: ["Yes: scales with object storage, the recipient pays compute", "No: 10,000 rows / 32 MB / 120 s per query by default"] },
+        { aspect: "Used together", cells: ["Serves the share", "Reads it as a source: 1,496 findings, masks set on the first scan, live SQL in about 2 s"] },
+      ],
+      figures: [
+        {
+          src: "/blog/assets/images/delta-sharing-live-egress.webp",
+          alt: "Same question, monthly EU revenue: Delta Sharing downloaded 2,901,179 bytes of Parquet in the best case; Classifyre sent the partner 760 bytes, the 24 result rows.",
+          caption: "Files vs answers: the same 24-row question, measured on the wire.",
+        },
+        {
+          src: "/blog/assets/images/delta-sharing-live-tradeoffs.webp",
+          alt: "Different jobs. Delta Sharing gives the partner whole tables, the partner computes at any scale, with a bearer token and no rows or masks in the protocol. Classifyre gives answers, computed on your side within default limits, to a person in a group until a date, with masks inside the query engine.",
+          caption: "Files for bulk, answers for control.",
+        },
+        {
+          src: "/blog/assets/images/delta-sharing-live-source-findings.webp",
+          alt: "Classifyre findings page for the partner's workspace: 1,496 findings from the first scan of a Delta Share, 421 critical, 771 high, 304 medium.",
+          caption: "Using both: the share read as a Classifyre source, 1,496 findings on the first scan.",
+        },
+        {
+          src: "/blog/assets/images/delta-sharing-live-lineage.webp",
+          alt: "Classifyre lineage view: partner_share.sales.customers, the shared table, linked by a VIEW OF edge to the customers Delta table in the retailer's S3 lake.",
+          caption: "Where a shared table comes from: lineage from the share back to the Delta table in the bucket.",
+        },
+      ],
+      note: "Every cell is a result of the live run (OpenSharing 0.1.1, delta-sharing Python client 1.5.0, Classifyre on this release's code). The partner and retailer follow a typical setup; servers, queries and screens are real.",
+      href: "/blog/articles/delta-sharing-opensharing-source-code-audit/",
+      linkLabel: "The code audit behind the static findings",
     },
     architecture: {
       title: "How data reaches the consumer",
@@ -1336,7 +1392,7 @@ const deltaSharing: TopicCopy = {
           fullWidth: true,
         },
       ],
-      note: "Legacy and OpenSharing server findings come from read-only static inspection (not run live). Want the file paths, line numbers, and Python client audit?",
+      note: "Legacy server findings come from read-only static inspection. In December 2026 we also ran OpenSharing live next to Classifyre on the same Delta tables: plain HTTP without TLS, Delta-only serving, no read log, and signed file links that keep working after a revoke were all confirmed. Want the file paths, line numbers, and Python client audit?",
       href: "/blog/articles/delta-sharing-opensharing-source-code-audit/",
       linkLabel: "Read the full source code audit",
     },
@@ -1408,7 +1464,7 @@ const deltaSharing: TopicCopy = {
         heading: "Honest limitations of Classifyre",
         items: [
           "Built for governed analytical, BI, export, and AI-agent reads — not bulk multi-TB Spark ETL. Default SQL limits are 10,000 rows / 32 MB and 120 s (configurable; exports 1M–10M rows), and provider infrastructure runs the DuckDB workers.",
-          "Does not implement the external Delta Sharing / OpenSharing REST protocol (no profile.json files, no Change Data Feed, no time travel, no Spark streaming).",
+          "Reads Delta Shares as a recipient (from v0.9.23) but does not serve the Delta Sharing protocol itself: no profile.json for your own recipients, no Change Data Feed, no time travel, no Spark streaming. A do-it-yourself bridge recipe can serve small governed answers over the protocol; it is not part of the product.",
           "On Databricks, only Unity Catalog Delta tables can be queried (views cannot). Engines such as Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka have no governed SQL.",
         ],
       },
@@ -1421,6 +1477,7 @@ const deltaSharing: TopicCopy = {
           "You already run commercial Databricks Unity Catalog and need to exchange gigabytes or terabytes directly with external Spark, Databricks, Snowflake, or SAP BDC consumers.",
           "Recipients must pay 100% of query compute and need Change Data Feed (CDF) incremental syncs or time travel.",
           "You are comfortable curating separate unmasked/pre-filtered tables or paying for Databricks dynamic-view materialization.",
+          "A partner sends you a Delta Share — and then add Classifyre on your side to scan, mask, and govern what you received.",
         ],
       },
       us: {
@@ -1474,20 +1531,38 @@ const deltaSharing: TopicCopy = {
         us: "Bounded analytical reads (10k rows / 32 MB default, exports 1M–10M rows); live current state only; provider runs workers",
       },
     ],
-    note: "Classifyre governs queries routed through Classifyre (direct analyst and shared BI logins on underlying sources must be revoked). Classifyre stores scan findings (which can include matched values) and query results for 24 hours on your own infrastructure.",
+    note: "Using both: from v0.9.23, Classifyre reads Delta Shares as a source (recipient side). Classifyre governs queries routed through Classifyre (direct analyst and shared BI logins on underlying sources must be revoked). Classifyre stores scan findings (which can include matched values) and query results for 24 hours on your own infrastructure.",
     sources: [
       { label: "delta-io/delta-sharing (commit e65eb45)", href: "https://github.com/delta-io/delta-sharing" },
       { label: "OpenSharing-IO/OpenSharing (commit f8287e3)", href: "https://github.com/OpenSharing-IO/OpenSharing" },
       { label: "Classifyre Dec 2026 code audit", href: "/blog/articles/delta-sharing-opensharing-source-code-audit/" },
       { label: "Classifyre Shared Datasets docs", href: docs.sharedDatasets },
       { label: "Classifyre SQL Connections docs", href: docs.sqlConnections },
+      { label: "Classifyre Delta Sharing source docs", href: docs.deltaSharingSource },
+      { label: "Delta Sharing bridge recipe (not part of the product)", href: docs.deltaSharingBridge },
     ],
   },
   notDo: {
     title: "What Classifyre does not do",
-    body: "Classifyre is not a bulk multi-terabyte ETL transport and does not serve the external Delta Sharing REST protocol (profile.json files, Change Data Feed, time travel, or Spark Structured Streaming). On Databricks, only Unity Catalog Delta tables can be queried (views cannot). Engines such as Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka have no governed SQL. Scheduled workspace storage refresh (Parquet/Delta) and external sharing protocol support are planned under Coming next — not shipped today. Only table rows read with SQL are recorded in the read log, not every metadata view. Power BI works best in Import mode (DirectQuery takes seconds per visual), and directory-only offboarding stops SQL connections within 30 days unless the account is disabled in the identity server (which stops them within a minute).",
+    body: "Classifyre is not a bulk multi-terabyte ETL transport and does not serve the external Delta Sharing REST protocol (profile.json files, Change Data Feed, time travel, or Spark Structured Streaming); from v0.9.23 it reads Delta Shares as a recipient, and a bridge you run yourself can serve small governed answers over the protocol. On Databricks, only Unity Catalog Delta tables can be queried (views cannot). Engines such as Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka have no governed SQL. Scheduled workspace storage refresh (Parquet/Delta) and external sharing protocol support are planned under Coming next — not shipped today. Only table rows read with SQL are recorded in the read log, not every metadata view. Power BI works best in Import mode (DirectQuery takes seconds per visual), and directory-only offboarding stops SQL connections within 30 days unless the account is disabled in the identity server (which stops them within a minute).",
   },
   faq: [
+    {
+      q: "Is it Delta Sharing vs Classifyre, or can I use both?",
+      a: "Both. Delta Sharing is the right tool to send whole tables in bulk; Classifyre is the right tool to send governed answers with masks and row filters. From v0.9.23 Classifyre also reads Delta Shares as a source, so the recipient of a share can scan it for personal data, mask it, and give their own people only what they need.",
+    },
+    {
+      q: "Can Classifyre read a Delta Share?",
+      a: "Yes, from v0.9.23. Add a Delta Sharing source with the endpoint and bearer token from the profile file you received. Classifyre lists every shared table the token sees, scans them for personal data and secrets, and queries them live with SQL; each query asks the sharing server for the table's current files and reads only the columns and row groups it needs. By default the source refuses plain-HTTP servers and file links, links to private or internal addresses, and redirects. It works with Databricks, OpenSharing and other Delta Sharing servers, and was tested end to end with OpenSharing.",
+    },
+    {
+      q: "Can I see which of my tables a Delta Share exposes?",
+      a: "Yes, when the sharing server reports where each shared table is stored, as OpenSharing does. Add your own share as a Delta Sharing source in the workspace that already scans your bucket, and Classifyre links each shared table in lineage to the Delta table it is served from, with the findings of both. A recipient without access to your bucket sees only where the data lives.",
+    },
+    {
+      q: "Can a tool that only speaks Delta Sharing read masked Classifyre data?",
+      a: "Yes, with a small bridge you run yourself; it is not built into Classifyre. The bridge answers the Delta Sharing protocol from one person's Classifyre SQL connection, so the official delta-sharing client (for example pandas load_as_pandas) receives only masked, row-filtered rows, and every table read is recorded under that connection. Each table is a query answer bounded by the connection's limits (10,000 rows by default), with no time travel or change data feed. For bulk, use Delta Sharing itself.",
+    },
     {
       q: "Can Classifyre replace Delta Sharing if we already use Databricks?",
       a: "It depends on the workload. Keep Databricks Delta Sharing for multi-terabyte Spark-to-Spark transfers, Change Data Feed pipelines, or Marketplace sharing. Use Classifyre alongside Databricks when business teams, BI tools (Power BI, Excel, Tableau), or AI agents need masked, row-filtered datasets that join Databricks Unity Catalog Delta tables with PostgreSQL, SQL Server, or CRMs — without paying for Databricks dynamic-view materialization or copying tables.",

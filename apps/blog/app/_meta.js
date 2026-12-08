@@ -156,7 +156,7 @@ export default {
   },
   "delta-sharing-alternative": {
     type: "page",
-    title: "Classifyre vs Delta Sharing",
+    title: "Delta Sharing vs Classifyre — or both",
     display: "hidden",
   },
   security: {

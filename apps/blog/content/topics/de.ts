@@ -1200,10 +1200,11 @@ const datahubOpenmetadata: TopicCopy = {
 
 const deltaSharing: TopicCopy = {
   id: "delta-sharing-alternative",
-  name: "Classifyre vs. Delta Sharing",
-  metaTitle: "Classifyre vs. Delta Sharing & OpenSharing: Ehrlicher Vergleich (Dez 2026)",
+  updated: "2026-12-08",
+  name: "Delta Sharing vs. Classifyre – oder beides",
+  metaTitle: "Delta Sharing vs. Classifyre – oder beides? Getesteter Vergleich (2026)",
   metaDescription:
-    "Commit-basierter Vergleich von Delta Sharing / OpenSharing (0.1.1) und Classifyre: Parquet-Datei-Auslieferung für Spark-ETL vs. gesteuertes Zero-Copy-SQL-Sharing mit automatischer PII-Maskierung, Zeilenfiltern, BI-Tools und MCP-KI-Agenten – 100 % Apache-2.0.",
+    "Delta Sharing liefert Dateien, Classifyre liefert gesteuerte Antworten. Nebeneinander auf denselben Delta-Tabellen getestet – und ab v0.9.23 liest Classifyre Delta Shares auch als Quelle, mit PII-Scan, Maskierung und Lineage. 100 % Apache-2.0.",
   keywords: [
     "Delta Sharing Alternative",
     "Classifyre vs Delta Sharing",
@@ -1214,9 +1215,15 @@ const deltaSharing: TopicCopy = {
     "Delta Sharing Spaltenmaskierung",
     "Zero-Copy Data Sharing Open Source",
     "OpenSharing 0.1.1 Audit",
+    "Delta Sharing als Quelle",
+    "Delta Sharing Tabellen mit SQL abfragen",
+    "Delta Sharing Daten maskieren",
+    "Delta Sharing auf personenbezogene Daten scannen",
+    "Delta Sharing Lineage",
+    "Delta Sharing und Classifyre zusammen",
   ],
-  h1: "Classifyre vs. Delta Sharing: Datei-Freigabe vs. gesteuertes Zero-Copy-SQL-Sharing",
-  lede: "Delta Sharing (und sein Open-Source-Nachfolger OpenSharing, der gerade bei LF AI & Data eingereicht wird) ist ein starkes offenes Protokoll für das kopierfreie Übertragen großer Datenmengen aus dem Object Storage an Spark oder Python. Classifyre löst die andere Hälfte von Zero-Copy-Sharing: gesteuerte Live-SQL-Abfragen und Shared Datasets über Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server und CRMs – mit automatischer PII-Maskierung, Fail-Closed-Zeilenfiltern, BI-/Excel-/ODBC-Verbindungen, MCP-KI-Agenten und SQL-Leseprotokoll, 100 % Apache-2.0 auf Ihrer eigenen Infrastruktur.",
+  h1: "Delta Sharing vs. Classifyre – oder beides? Dateien, gesteuerte Antworten und wie beide zusammenarbeiten",
+  lede: "Delta Sharing (und sein Open-Source-Nachfolger OpenSharing, der gerade bei LF AI & Data eingereicht wird) ist ein starkes offenes Protokoll für das kopierfreie Übertragen großer Datenmengen aus dem Object Storage an Spark oder Python. Classifyre löst die andere Hälfte von Zero-Copy-Sharing: gesteuerte Live-SQL-Abfragen und Shared Datasets über Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server und CRMs – mit automatischer PII-Maskierung, Fail-Closed-Zeilenfiltern, BI-/Excel-/ODBC-Verbindungen, MCP-KI-Agenten und SQL-Leseprotokoll, 100 % Apache-2.0 auf Ihrer eigenen Infrastruktur. Und es ist nicht nur ein Gegeneinander: Ab v0.9.23 liest Classifyre Delta Shares auch als Quelle, damit Empfänger prüfen, maskieren, abfragen und zurückverfolgen können, was ein Partner teilt.",
   demo: "share",
   demoCaption:
     "Fachabteilungen fordern eine Verknüpfung aus CRM-Kunden und Lakehouse-Bestellungen ohne Rohdatenzugriff an; das Datenteam veröffentlicht ein gesteuertes Shared Dataset, dessen vererbte Maskierungsgrenze niemand abschwächen kann.",
@@ -1224,6 +1231,12 @@ const deltaSharing: TopicCopy = {
   mascotAlt: "Architekturvergleich Classifyre vs. Delta Sharing",
   pointsTitle: "Wo Delta Sharing und Classifyre unterschiedliche Probleme lösen",
   points: [
+    {
+      title: "Beides nutzen: einen Delta Share als Classifyre-Quelle lesen",
+      body: "Ab v0.9.23 tragen Sie Endpunkt und Bearer-Token aus der Profildatei ein, und Classifyre listet die geteilten Tabellen, scannt sie auf personenbezogene Daten und Secrets, maskiert die gefundenen Spalten und lässt Ihre Leute den Share live mit SQL abfragen – unter Ihren eigenen Zeilenfiltern, Shared Datasets und SQL-Verbindungen. Meldet der Sharing-Server, wo eine Tabelle liegt (OpenSharing tut das), verknüpft Classifyre die geteilte Tabelle in der Lineage mit der Delta-Tabelle in Ihrem Bucket. Durchgängig getestet mit OpenSharing und dem offiziellen delta-sharing-Client.",
+      href: docs.deltaSharingSource,
+      linkLabel: "Delta Sharing als Quelle",
+    },
     {
       title: "Zeilenfilter und Spaltenmaskierung bei jedem Lesezugriff",
       body: "Delta Sharing kennt im Protokoll weder Zeilen- noch Spaltensicherheit; Databricks lehnt das direkte Teilen von Tabellen mit Zeilenfiltern oder Spaltenmasken ab und verlangt dynamische Views auf Anbieterkosten. Classifyre erzwingt automatische PII- und Secret-Maskierung (geschwärzt, letzte vier Stellen, deterministischer Hash, NULL oder Freitext-Bereinigung) sowie Fail-Closed-Zeilenfilter direkt in der Abfrage-Engine – und Shared Datasets erben diese als verbindliche Untergrenze, die nicht einmal ein Mandanten-Admin abschwächen kann.",
@@ -1266,6 +1279,49 @@ const deltaSharing: TopicCopy = {
       aspect: "Fähigkeit",
       them: "Delta Sharing / OpenSharing",
       us: "Classifyre (v0.9.21)",
+    },
+    liveTest: {
+      mark: "Live-Test · 8. Dez. 2026",
+      title: "OpenSharing und Classifyre auf denselben Delta-Tabellen",
+      lede: "Ein sehr häufiges Szenario: Ein Händler teilt Bestellungen und Kunden mit seinem Lieferpartner. Dieselben Delta-Tabellen auf S3, einmal über den Open-Source-Server OpenSharing und einmal über Classifyre ausgeliefert, mit Standardeinstellungen. Der Partner hat beide mit den jeweils vorgesehenen Werkzeugen gelesen. Ein Durchlauf auf einem Laptop: eine grobe Orientierung, kein Benchmark.",
+      columns: ["Was wir geprüft haben", "OpenSharing (Delta Sharing)", "Classifyre"],
+      rows: [
+        { aspect: "Wer der Partner ist", cells: ["Wer das Bearer-Token aus der Profildatei hat", "Eine namentlich bekannte Person, angemeldet über den Identity-Server"] },
+        { aspect: "Was ein Login liest", cells: ["Den ganzen Share: 2.400 Kunden, 8 Spalten, 2.400 E-Mail-Adressen und 2.027 IBANs im Klartext", "Ein Shared Dataset; die Tabellen dahinter antworten mit table_not_available"] },
+        { aspect: "Nur EU-Zeilen", cells: ["Nicht im Protokoll. Ein JSON-Hinweis auf die Partitionsspalte reduzierte auf eine Datei; der SQL-Hinweis lieferte alle drei", "Zeilenfilter in der Engine: EU 248.763 Bestellungen, UK und US nie sichtbar"] },
+        { aspect: "E-Mail der Kunden", cells: ["Im Klartext", "Deterministischer Hash, weiter verknüpfbar; WHERE email LIKE '%@%' liefert 0"] },
+        { aspect: "Bytes für eine EU-Monatssumme mit 24 Zeilen", cells: ["2.901.179 bis 4.436.497 Bytes Parquet", "760 Bytes"] },
+        { aspect: "Transport", cells: ["Reines HTTP; TLS müssen Sie selbst davorsetzen", "TLS 1.3; unverschlüsselte Verbindungen abgelehnt"] },
+        { aspect: "Nach dem Entzug", cells: ["Das Protokoll antwortet 404, aber ein bereits ausgegebener Dateilink lädt weiter (Links gelten etwa eine Stunde)", "Die nächste Abfrage wird abgelehnt"] },
+        { aspect: "Protokoll der Zugriffe", cells: ["Kein Request-Log; Dateien werden am Server vorbei von S3 geladen", "Jeder Tabellenzugriff per SQL, mit Person und Dataset"] },
+        { aspect: "Massendaten, Time Travel, Change Data Feed", cells: ["Ja: skaliert mit dem Object Storage, der Empfänger zahlt die Rechenleistung", "Nein: standardmäßig 10.000 Zeilen / 32 MB / 120 s pro Abfrage"] },
+        { aspect: "Zusammen genutzt", cells: ["Stellt den Share bereit", "Liest ihn als Quelle: 1.496 Funde, Masken beim ersten Scan gesetzt, Live-SQL in etwa 2 s"] },
+      ],
+      figures: [
+        {
+          src: "/blog/assets/images/delta-sharing-live-egress.webp",
+          alt: "Dieselbe Frage, EU-Umsatz pro Monat: Delta Sharing lud im besten Fall 2.901.179 Bytes Parquet herunter; Classifyre schickte dem Partner 760 Bytes, die 24 Ergebniszeilen.",
+          caption: "Dateien gegen Antworten: dieselbe Frage mit 24 Zeilen, auf der Leitung gemessen.",
+        },
+        {
+          src: "/blog/assets/images/delta-sharing-live-tradeoffs.webp",
+          alt: "Unterschiedliche Aufgaben. Delta Sharing gibt dem Partner ganze Tabellen, der Partner rechnet in jeder Größenordnung, mit einem Bearer-Token und ohne Zeilen oder Masken im Protokoll. Classifyre gibt Antworten, berechnet auf Ihrer Seite innerhalb von Standardlimits, an eine Person in einer Gruppe bis zu einem Datum, mit Masken in der Query-Engine.",
+          caption: "Dateien für große Mengen, Antworten für Kontrolle.",
+        },
+        {
+          src: "/blog/assets/images/delta-sharing-live-source-findings.webp",
+          alt: "Classifyre-Fundseite im Workspace des Partners: 1.496 Funde aus dem ersten Scan eines Delta Shares, 421 kritisch, 771 hoch, 304 mittel.",
+          caption: "Beides zusammen: der Share als Classifyre-Quelle, 1.496 Funde beim ersten Scan.",
+        },
+        {
+          src: "/blog/assets/images/delta-sharing-live-lineage.webp",
+          alt: "Classifyre-Lineage-Ansicht: partner_share.sales.customers, die geteilte Tabelle, über eine VIEW-OF-Kante mit der Delta-Tabelle customers im S3-Lake des Händlers verknüpft.",
+          caption: "Woher eine geteilte Tabelle kommt: Lineage vom Share zurück zur Delta-Tabelle im Bucket.",
+        },
+      ],
+      note: "Jede Zelle ist ein Ergebnis des Live-Durchlaufs (OpenSharing 0.1.1, delta-sharing-Python-Client 1.5.0, Classifyre mit dem Code dieses Releases). Händler und Partner folgen einem typischen Szenario; Server, Abfragen und Bildschirme sind echt.",
+      href: "/de/blog/articles/delta-sharing-opensharing-source-code-audit/",
+      linkLabel: "Das Code-Audit hinter den statischen Befunden",
     },
     architecture: {
       title: "Wie Daten zum Empfänger gelangen",
@@ -1333,7 +1389,7 @@ const deltaSharing: TopicCopy = {
           fullWidth: true,
         },
       ],
-      note: "Die Befunde zum alten Server und zu OpenSharing stammen aus statischer Code-Prüfung (nicht live betrieben). Alle Dateipfade, Zeilennummern und Python-Client-Befunde finden Sie im vollständigen Audit.",
+      note: "Die Befunde zum alten Server stammen aus statischer Code-Prüfung. Im Dezember 2026 haben wir OpenSharing zusätzlich live neben Classifyre auf denselben Delta-Tabellen betrieben: reines HTTP ohne TLS, nur Delta-Tabellen, kein Leseprotokoll und signierte Dateilinks, die nach einem Entzug weiter funktionieren, wurden bestätigt. Alle Dateipfade, Zeilennummern und Python-Client-Befunde finden Sie im vollständigen Audit.",
       href: "/de/blog/articles/delta-sharing-opensharing-source-code-audit/",
       linkLabel: "Zum vollständigen Code-Audit",
     },
@@ -1405,7 +1461,7 @@ const deltaSharing: TopicCopy = {
         heading: "Ehrliche Grenzen von Classifyre",
         items: [
           "Für gesteuerte Analyse-, BI-, Export- und KI-Abfragen gebaut – nicht für Multi-TB-Spark-ETL. Standard-SQL-Limits sind 10.000 Zeilen / 32 MB und 120 s (anpassbar; Exporte 1–10 Mio. Zeilen), und Ihre Infrastruktur stellt die DuckDB-Worker.",
-          "Implementiert kein externes Delta-Sharing-/OpenSharing-REST-Protokoll (keine profile.json-Dateien, kein CDF, kein Time Travel, kein Spark-Streaming).",
+          "Liest Delta Shares als Empfänger (ab v0.9.23), stellt das Delta-Sharing-Protokoll aber nicht selbst bereit: keine profile.json für eigene Empfänger, kein CDF, kein Time Travel, kein Spark-Streaming. Ein Bridge-Rezept zum Selbstbetrieb kann kleine gesteuerte Antworten über das Protokoll ausliefern; es ist nicht Teil des Produkts.",
           "Bei Databricks sind nur Unity-Catalog-Delta-Tabellen abfragbar (keine Views). Engines wie Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch und Kafka bieten kein gesteuertes SQL.",
         ],
       },
@@ -1418,6 +1474,7 @@ const deltaSharing: TopicCopy = {
           "Sie bereits Databricks Unity Catalog betreiben und Gigabyte oder Terabyte direkt an externe Spark-, Databricks-, Snowflake- oder SAP-BDC-Systeme liefern müssen.",
           "Empfänger die gesamte Rechenleistung übernehmen und Change Data Feed (CDF) oder Time Travel benötigen.",
           "Eigene kuratierte Tabellen oder Databricks-Kosten für materialisierte dynamische Views für Sie akzeptabel sind.",
+          "Ein Partner Ihnen einen Delta Share schickt – und Sie auf Ihrer Seite Classifyre ergänzen, um das Erhaltene zu prüfen, zu maskieren und zu steuern.",
         ],
       },
       us: {
@@ -1471,20 +1528,38 @@ const deltaSharing: TopicCopy = {
         us: "Begrenzte Analyse-Abfragen (10.000 Zeilen / 32 MB Standard, Exporte 1–10 Mio. Zeilen); aktueller Stand; eigene Worker",
       },
     ],
-    note: "Governance gilt für Abfragen über Classifyre (direkte Analysten- und Sammel-BI-Logins auf den Quellsystemen müssen entzogen werden). Classifyre speichert Scan-Funde (die gefundene Werte enthalten können) sowie Abfrageergebnisse für 24 Stunden auf Ihrer eigenen Infrastruktur.",
+    note: "Beides zusammen: Ab v0.9.23 liest Classifyre Delta Shares als Quelle (Empfängerseite). Governance gilt für Abfragen über Classifyre (direkte Analysten- und Sammel-BI-Logins auf den Quellsystemen müssen entzogen werden). Classifyre speichert Scan-Funde (die gefundene Werte enthalten können) sowie Abfrageergebnisse für 24 Stunden auf Ihrer eigenen Infrastruktur.",
     sources: [
       { label: "delta-io/delta-sharing (Commit e65eb45)", href: "https://github.com/delta-io/delta-sharing" },
       { label: "OpenSharing-IO/OpenSharing (Commit f8287e3)", href: "https://github.com/OpenSharing-IO/OpenSharing" },
       { label: "Classifyre Code-Audit (Dez 2026)", href: "/de/blog/articles/delta-sharing-opensharing-source-code-audit/" },
       { label: "Classifyre-Doku: Shared Datasets", href: docs.sharedDatasets },
       { label: "Classifyre-Doku: SQL-Verbindungen", href: docs.sqlConnections },
+      { label: "Classifyre-Doku: Delta Sharing als Quelle", href: docs.deltaSharingSource },
+      { label: "Delta-Sharing-Bridge-Rezept (nicht Teil des Produkts)", href: docs.deltaSharingBridge },
     ],
   },
   notDo: {
     title: "Was Classifyre nicht tut",
-    body: "Classifyre ist kein Multi-Terabyte-ETL-Transport und bietet keinen externen Delta-Sharing-REST-Endpunkt (keine profile.json-Dateien, kein Change Data Feed, kein Time Travel und kein Spark Structured Streaming). Bei Databricks sind nur Unity-Catalog-Delta-Tabellen abfragbar (keine Views). Engines wie Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch oder Kafka bieten kein gesteuertes SQL. Geplante Aktualisierungen in den Workspace-Storage (Parquet/Delta) sowie externe Sharing-Protokolle sind unter „Coming next“ geplant und heute nicht ausgeliefert. Im Leseprotokoll werden ausschließlich per SQL gelesene Tabellenzeilen erfasst, nicht jeder Metadaten-Aufruf. Power BI funktioniert am besten im Import-Modus (DirectQuery dauert pro Visual Sekunden), und das Entfernen im Firmenverzeichnis stoppt SQL-Verbindungen nach spätestens 30 Tagen – das Deaktivieren im Identity-Server beendet sie innerhalb einer Minute.",
+    body: "Classifyre ist kein Multi-Terabyte-ETL-Transport und bietet keinen externen Delta-Sharing-REST-Endpunkt (keine profile.json-Dateien, kein Change Data Feed, kein Time Travel und kein Spark Structured Streaming); ab v0.9.23 liest es Delta Shares als Empfänger, und eine selbst betriebene Bridge kann kleine gesteuerte Antworten über das Protokoll ausliefern. Bei Databricks sind nur Unity-Catalog-Delta-Tabellen abfragbar (keine Views). Engines wie Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch oder Kafka bieten kein gesteuertes SQL. Geplante Aktualisierungen in den Workspace-Storage (Parquet/Delta) sowie externe Sharing-Protokolle sind unter „Coming next“ geplant und heute nicht ausgeliefert. Im Leseprotokoll werden ausschließlich per SQL gelesene Tabellenzeilen erfasst, nicht jeder Metadaten-Aufruf. Power BI funktioniert am besten im Import-Modus (DirectQuery dauert pro Visual Sekunden), und das Entfernen im Firmenverzeichnis stoppt SQL-Verbindungen nach spätestens 30 Tagen – das Deaktivieren im Identity-Server beendet sie innerhalb einer Minute.",
   },
   faq: [
+    {
+      q: "Delta Sharing oder Classifyre – oder beides?",
+      a: "Beides. Delta Sharing ist das richtige Werkzeug, um ganze Tabellen in großen Mengen zu übertragen; Classifyre ist das richtige Werkzeug, um gesteuerte Antworten mit Masken und Zeilenfiltern zu liefern. Ab v0.9.23 liest Classifyre Delta Shares auch als Quelle: Der Empfänger eines Shares kann ihn auf personenbezogene Daten prüfen, maskieren und seinen eigenen Leuten nur das geben, was sie brauchen.",
+    },
+    {
+      q: "Kann Classifyre einen Delta Share lesen?",
+      a: "Ja, ab v0.9.23. Legen Sie eine Delta-Sharing-Quelle mit Endpunkt und Bearer-Token aus der erhaltenen Profildatei an. Classifyre listet jede geteilte Tabelle, die das Token sieht, scannt sie auf personenbezogene Daten und Secrets und fragt sie live mit SQL ab; jede Abfrage holt beim Sharing-Server die aktuellen Dateien der Tabelle und liest nur die benötigten Spalten und Row Groups. Standardmäßig lehnt die Quelle Server und Dateilinks ohne HTTPS, Links auf private oder interne Adressen und Weiterleitungen ab. Sie funktioniert mit Databricks, OpenSharing und anderen Delta-Sharing-Servern und wurde durchgängig mit OpenSharing getestet.",
+    },
+    {
+      q: "Kann ich sehen, welche meiner Tabellen ein Delta Share offenlegt?",
+      a: "Ja, wenn der Sharing-Server meldet, wo jede geteilte Tabelle liegt, wie es OpenSharing tut. Fügen Sie Ihren eigenen Share als Delta-Sharing-Quelle in dem Workspace hinzu, der Ihren Bucket bereits scannt, und Classifyre verknüpft jede geteilte Tabelle in der Lineage mit der Delta-Tabelle, aus der sie stammt – samt den Funden beider. Ein Empfänger ohne Zugriff auf Ihren Bucket sieht nur, wo die Daten liegen.",
+    },
+    {
+      q: "Kann ein Werkzeug, das nur Delta Sharing spricht, maskierte Classifyre-Daten lesen?",
+      a: "Ja, mit einer kleinen Bridge, die Sie selbst betreiben; sie ist nicht in Classifyre eingebaut. Die Bridge beantwortet das Delta-Sharing-Protokoll über die Classifyre-SQL-Verbindung einer Person, sodass der offizielle delta-sharing-Client (zum Beispiel pandas load_as_pandas) nur maskierte, zeilengefilterte Zeilen erhält und jeder Tabellenzugriff unter dieser Verbindung protokolliert wird. Jede Tabelle ist eine Abfrageantwort innerhalb der Limits der Verbindung (standardmäßig 10.000 Zeilen), ohne Time Travel oder Change Data Feed. Für große Mengen nutzen Sie Delta Sharing selbst.",
+    },
     {
       q: "Kann Classifyre Delta Sharing ersetzen, wenn wir bereits Databricks nutzen?",
       a: "Es kommt auf den Anwendungsfall an. Behalten Sie Databricks Delta Sharing für Multi-TB-Spark-Transfers, Change-Data-Feed-Pipelines oder Marketplace-Sharing. Nutzen Sie Classifyre neben Databricks, wenn Fachabteilungen, BI-Tools (Power BI, Excel, Tableau) oder KI-Agenten maskierte, zeilengefilterte Datensätze benötigen, die Databricks-Delta-Tabellen live mit PostgreSQL, SQL Server oder CRMs verbinden – ohne Kosten für materialisierte dynamische Views oder Tabellenkopien.",

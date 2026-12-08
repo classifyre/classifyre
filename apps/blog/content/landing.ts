@@ -497,8 +497,8 @@ const enSectors = {
       },
       {
         badge: "Zero-Copy Sharing Audit · Dec 2026",
-        title: "Classifyre vs Delta Sharing & OpenSharing",
-        body: "Out-of-path Parquet file vending vs. governed zero-copy SQL sharing with auto-masking, fail-closed row filters, BI, and MCP.",
+        title: "Delta Sharing vs Classifyre — or both?",
+        body: "Files for bulk, governed answers for control: tested live on the same Delta tables. And Classifyre reads Delta Shares as a source, with PII scans, masking and lineage.",
         href: "/delta-sharing-alternative",
         cta: "Compare with Delta Sharing",
         secondaryHref: "/blog/articles/delta-sharing-opensharing-source-code-audit",
@@ -608,7 +608,7 @@ const enFaq = {
     },
     {
       q: "How does Classifyre compare to Delta Sharing or OpenSharing?",
-      a: "Delta Sharing and OpenSharing vend pre-signed URLs or temporary storage credentials so external Spark or Python jobs can download Parquet files straight from object storage, with the recipient paying compute. That scales well for bulk multi-terabyte transfers, but the protocol has no row filters or column masking (Databricks refuses to share masked or row-filtered tables directly) and the self-hosted OpenSharing reference server is still early-stage and Delta-only. Classifyre sits in the query path: it reads Delta, Iceberg, Parquet, Databricks Delta tables, PostgreSQL, MySQL, SQL Server, and CRMs in place without copying them, enforces automatic PII masking and fail-closed row filters on every query and shared dataset, serves Power BI, Excel, Tableau, ODBC, and MCP AI agents over TLS, and records every table read with SQL — 100% Apache-2.0 and self-hosted.",
+      a: "Delta Sharing and OpenSharing vend pre-signed URLs or temporary storage credentials so external Spark or Python jobs can download Parquet files straight from object storage, with the recipient paying compute. That scales well for bulk multi-terabyte transfers, but the protocol has no row filters or column masking (Databricks refuses to share masked or row-filtered tables directly) and the self-hosted OpenSharing reference server is still early-stage and Delta-only. Classifyre sits in the query path: it reads Delta, Iceberg, Parquet, Databricks Delta tables, PostgreSQL, MySQL, SQL Server, and CRMs in place without copying them, enforces automatic PII masking and fail-closed row filters on every query and shared dataset, serves Power BI, Excel, Tableau, ODBC, and MCP AI agents over TLS, and records every table read with SQL — 100% Apache-2.0 and self-hosted. The two also work together: from v0.9.23 Classifyre reads Delta Shares as a source, so the recipient of a share can scan it for personal data, mask it, and query it under their own rules.",
     },
   ],
 } as const;

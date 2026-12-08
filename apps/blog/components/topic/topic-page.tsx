@@ -210,7 +210,7 @@ function LiveTest({ live }: { live: TopicLiveTest }) {
                   <th key={column} scope="col" className="px-4 py-3 align-bottom">
                     <Micro
                       className={
-                        index === 3
+                        index === live.columns.length - 1
                           ? "text-accent-ink dark:text-accent"
                           : "text-muted-foreground"
                       }
@@ -235,12 +235,12 @@ function LiveTest({ live }: { live: TopicLiveTest }) {
                       key={`${row.aspect}-${index}`}
                       className={cn(
                         "px-4 py-3 font-mono text-[12px] leading-5",
-                        index === 2
+                        index === row.cells.length - 1
                           ? "font-semibold text-foreground"
                           : "text-muted-foreground",
                       )}
                     >
-                      {index === 2 ? (
+                      {index === row.cells.length - 1 ? (
                         <span className="bg-accent px-1 text-black">{cell}</span>
                       ) : (
                         cell
@@ -614,6 +614,7 @@ export function TopicPage({ locale, id }: { locale: Locale; id: TopicId }) {
             description: topic.metaDescription,
             locale,
             keywords: topic.keywords,
+            ...(topic.updated ? { dateModified: topic.updated } : {}),
           }),
           generateFaqSchema(topic.faq),
         ]}
