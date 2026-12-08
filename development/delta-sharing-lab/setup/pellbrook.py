@@ -58,6 +58,20 @@ def workspace(admin: Api) -> None:
     sys.exit("workspace did not come up")
 
 
+def analysts(admin: Api) -> None:
+    """Lena (route analyst) may read the share's rows, masked: the protocol has
+    no masks, so Pellbrook adds its own for its own people."""
+    gid = {g["path"]: g["id"] for g in Api(admin.username, None).call("GET", "namespaces/owning-groups")}
+    source_id = next(s["id"] for s in admin.call("GET", "sources") if s["type"] == "DELTA_SHARING")
+    have = {(g.get("subjectId"), g.get("roleKey")) for g in admin.call("GET", "access/grants")}
+    for body in ({"subjectType": "group", "subjectId": gid["/route-analysts"], "roleKey": "viewer"},
+                 {"subjectType": "group", "subjectId": gid["/route-analysts"], "roleKey": "data-reader",
+                  "scopeType": "source", "resourceId": source_id}):
+        if (body["subjectId"], body["roleKey"]) not in have:
+            admin.call("POST", "access/grants", json=body)
+            print("grant", body["roleKey"])
+
+
 if __name__ == "__main__":
     admin = Api("ben.okafor")
     workspace(admin)
@@ -71,3 +85,4 @@ if __name__ == "__main__":
     print("source", source_id)
     if "--scan" in sys.argv:
         scan(admin, body["name"], source_id)
+    analysts(admin)

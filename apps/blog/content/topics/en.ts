@@ -1219,7 +1219,7 @@ const deltaSharing: TopicCopy = {
     "OpenSharing 0.1.1 audit",
   ],
   h1: "Classifyre vs Delta Sharing: raw file vending vs. governed zero-copy SQL sharing",
-  lede: "Delta Sharing (and its Linux Foundation successor OpenSharing) is a strong open protocol for bulk, zero-copy file transfer from object storage to Spark or Python clients. Classifyre solves the other half of zero-copy sharing: governed live SQL and Shared Datasets across Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server, and CRMs — with automatic PII masking, fail-closed row filters, BI/Excel/ODBC connections, MCP AI agents, and per-table SQL read logging, 100% Apache-2.0 on your own infrastructure.",
+  lede: "Delta Sharing (and its open-source successor OpenSharing, being submitted to LF AI & Data) is a strong open protocol for bulk, zero-copy file transfer from object storage to Spark or Python clients. Classifyre solves the other half of zero-copy sharing: governed live SQL and Shared Datasets across Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server, and CRMs — with automatic PII masking, fail-closed row filters, BI/Excel/ODBC connections, MCP AI agents, and per-table SQL read logging, 100% Apache-2.0 on your own infrastructure.",
   demo: "share",
   demoCaption:
     "A business user requests a join of CRM customers with lakehouse orders without seeing raw rows; the data team publishes a governed Shared Dataset whose inherited masking floor cannot be weakened.",
