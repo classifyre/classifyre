@@ -1842,7 +1842,10 @@
           "list_name": "List Name",
           "view_id": "View ID",
           "view_name": "View Name",
-          "processing_type": "Processing Type"
+          "processing_type": "Processing Type",
+          "share": "Share",
+          "sharing_endpoint": "Sharing server",
+          "location": "Location"
         }
       },
       "unknownSource": "Unknown source",

@@ -242,8 +242,19 @@ export function datasetColumnPolicy(input: {
     maskKind: input.maskKind,
     classification: raised ?? (input.maskKind ? input.floor : null),
   });
-  const inherited = input.floorPolicy ?? byClassification(input.floor);
-  return stricterPolicy(own, inherited);
+  return stricterPolicy(own, inheritedPolicy(input.floor, input.floorPolicy));
+}
+
+/**
+ * What a dataset column's inputs show: the inputs' own policies when lineage
+ * gave them (a steward's mask on an input counts), else what the floor's
+ * classification would show.
+ */
+export function inheritedPolicy(
+  floor: string | null,
+  floorPolicy?: ColumnPolicy | null,
+): ColumnPolicy {
+  return floorPolicy ?? byClassification(floor);
 }
 
 /** Parse the `columns` JSON of a stored dataset (defensive: it is JSONB). */

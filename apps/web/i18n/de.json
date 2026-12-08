@@ -1842,7 +1842,10 @@
           "list_name": "Listenname",
           "view_id": "Ansichts-ID",
           "view_name": "Ansichtsname",
-          "processing_type": "Verarbeitungstyp"
+          "processing_type": "Verarbeitungstyp",
+          "share": "Freigabe",
+          "sharing_endpoint": "Sharing-Server",
+          "location": "Ort"
         }
       },
       "unknownSource": "Unbekannte Quelle",
