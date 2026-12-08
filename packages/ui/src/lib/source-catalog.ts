@@ -232,6 +232,13 @@ export const SOURCE_TYPE_CATALOG_META: Record<string, SourceCatalogMetaBase> = {
     category: "WAREHOUSE_LAKEHOUSE",
     keywords: ["lakehouse", "ducklake", "duckdb", "parquet", "tables"],
   },
+  DELTA_SHARING: {
+    description:
+      "Read the tables someone shares with you over Delta Sharing — Databricks, OpenSharing or any sharing server — with a profile file's endpoint and token.",
+    icon: CreateSourceDtoTypeEnum.DeltaSharing,
+    category: "WAREHOUSE_LAKEHOUSE",
+    keywords: ["delta sharing", "opensharing", "delta", "databricks", "share", "recipient", "profile", "lakehouse"],
+  },
   TRINO: {
     description:
       "Scan every catalog of a Trino or Starburst cluster — Iceberg, Delta Lake, Hudi, Hive and more.",

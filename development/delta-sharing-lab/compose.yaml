@@ -1,0 +1,47 @@
+# Delta Sharing lab: OpenSharing Server 0.1.1 (built from source) next to the
+# Classifyre dev stack, on the k3d network, sharing the lab S3's Delta tables.
+#
+#   OPENSHARING_JAR=~/development/ds-lab/opensharing/server/opensharing-server/target/opensharing-server-0.1.1-exec.jar \
+#     docker compose up -d
+#
+# Every credential is a local test value.
+name: delta-sharing-lab
+
+networks:
+  k3d:
+    name: k3d-classifyre
+    external: true
+
+x-hosts: &hosts
+  - "lab-s3.classifyre-dev.svc:172.18.10.10"
+  - "lab-opensharing.classifyre-dev.svc:172.18.10.80"
+
+services:
+  opensharing:
+    image: eclipse-temurin:17-jre
+    command: ["java", "-cp", "/conf:/app/opensharing.jar", "io.opensharing.OpenSharingServer"]
+    volumes:
+      - ${OPENSHARING_JAR:?set OPENSHARING_JAR}:/app/opensharing.jar:ro
+      - ./opensharing/catalog.yml:/conf/catalog.yml:ro
+      - ./opensharing/core-site.xml:/conf/core-site.xml:ro
+    environment:
+      SERVER_PORT: "8080"
+      SERVER_PUBLIC_URL: http://lab-opensharing.classifyre-dev.svc:8080
+      CATALOG_LOCAL_FILE: /conf/catalog.yml
+      AWS_ACCESS_KEY_ID: lab-access-key
+      AWS_SECRET_ACCESS_KEY: lab-secret-key-0123456789
+      AWS_REGION: us-east-1
+      AWS_ENDPOINT_URL_S3: http://172.18.10.10:9000
+    extra_hosts: *hosts
+    ports: ["18088:8080"]
+    networks:
+      k3d:
+        ipv4_address: 172.18.10.80
+
+  recipient:
+    build: ./recipient
+    image: delta-sharing-lab-recipient:local
+    command: ["sleep", "infinity"]
+    volumes: ["./work:/work"]
+    extra_hosts: *hosts
+    networks: [k3d]

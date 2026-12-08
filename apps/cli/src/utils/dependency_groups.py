@@ -51,6 +51,7 @@ SOURCE_TYPE_GROUPS: dict[str, set[str]] = {
     "BIGQUERY": {"bigquery"},
     "REDSHIFT": {"redshift"},
     "DUCKLAKE": {"file-processing"},
+    "DELTA_SHARING": {"file-processing"},
     "MICROSOFT_365": {"microsoft-graph"},
     "GOOGLE_WORKSPACE": {"google-workspace"},
     "DROPBOX": {"dropbox"},

@@ -157,6 +157,13 @@ class QueryBinding(ABC):
         remote URLs stay open, scoped by the source's own credentials."""
         return []
 
+    def remote_prefixes(self) -> list[str]:
+        """HTTP(S) directories DuckDB reads this source's tables from that its
+        recipe does not name (``scheme://host/path/``): files a server signed
+        links to, on a host of the data provider's. Asked once the views exist;
+        the query may open nothing else over HTTP(S)."""
+        return []
+
     def stats(self, relation: str) -> ScanStats | None:
         """What reading ``relation`` cost (``ScanStats``); None for tables
         DuckDB reads itself."""

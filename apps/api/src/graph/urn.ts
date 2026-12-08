@@ -43,6 +43,7 @@ const PLATFORMS: Record<string, PlatformRules> = {
   paimon: { authorityCase: 'lower', pathCase: 'lower' },
   lance: { authorityCase: 'lower', pathCase: 'lower' },
   ducklake: { authorityCase: 'lower', pathCase: 'lower' },
+  delta_sharing: { authorityCase: 'lower', pathCase: 'lower' },
   trino: { authorityCase: 'lower', pathCase: 'lower', defaultPort: 8080 },
   glue: { authorityCase: 'lower', pathCase: 'lower' },
   redshift: { authorityCase: 'lower', pathCase: 'lower', defaultPort: 5439 },

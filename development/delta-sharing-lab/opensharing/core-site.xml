@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!-- Hadoop S3A settings for the lab's S3-compatible store (SeaweedFS). -->
+<configuration>
+  <property><name>fs.s3a.endpoint</name><value>http://lab-s3.classifyre-dev.svc:9000</value></property>
+  <property><name>fs.s3a.path.style.access</name><value>true</value></property>
+  <property><name>fs.s3a.connection.ssl.enabled</name><value>false</value></property>
+  <property><name>fs.s3a.endpoint.region</name><value>us-east-1</value></property>
+</configuration>

@@ -552,6 +552,7 @@ class QuerySession:
         allowed = [*REMOTE_PREFIXES, _as_directory(self._spill_path)]
         for binding in self._bindings.values():
             allowed += recipe_endpoints(binding.recipe)
+            allowed += binding.remote_prefixes()
         # Not the allowlist itself: only the folders the query's sources read.
         for binding in self._bindings.values():
             for path in binding.local_paths():

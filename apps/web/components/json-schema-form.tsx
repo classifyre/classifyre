@@ -2539,6 +2539,7 @@ export const JsonSchemaForm = React.forwardRef<
     SERVICEDESK: false,
     ICEBERG_REST: true,
     DUCKLAKE: true,
+    DELTA_SHARING: true,
     TRINO: true,
     ODBC: true,
     ATHENA: true,

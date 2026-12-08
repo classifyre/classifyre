@@ -1,0 +1,1 @@
+New Delta Sharing source: paste the endpoint and bearer token from a profile file a partner sent you, and Classifyre lists the shared tables, scans them for personal data and secrets, and lets you query them with SQL under your own masks, row filters, shared datasets and SQL connections. Works with Databricks, OpenSharing and other Delta Sharing servers.

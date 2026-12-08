@@ -6099,6 +6099,7 @@
     "DREMIO": "Dremio",
     "DROPBOX": "Dropbox",
     "DUCKLAKE": "DuckLake",
+    "DELTA_SHARING": "Delta Sharing",
     "DYNAMICS_365": "Microsoft Dynamics 365",
     "ELASTICSEARCH": "Elasticsearch",
     "GIT": "Git-Repository",
