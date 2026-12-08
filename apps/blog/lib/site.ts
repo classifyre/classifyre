@@ -83,6 +83,8 @@ export const docs = {
   whoMayQuery: "https://docs.classifyre.com/data-query/#who-may-query-what",
   sharedDatasets: "https://docs.classifyre.com/data-query/#shared-datasets",
   sqlConnections: "https://docs.classifyre.com/sql-connections/",
+  deltaSharingSource: "https://docs.classifyre.com/sources/delta-sharing/",
+  deltaSharingBridge: "https://docs.classifyre.com/sql-connections/delta-sharing-bridge/",
   roles: "https://docs.classifyre.com/access/roles/",
   access: "https://docs.classifyre.com/access/",
   organizing: "https://docs.classifyre.com/access/organizing/",

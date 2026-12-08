@@ -49,9 +49,9 @@ export type TopicLiveTest = {
   mark: string;
   title: string;
   lede: string;
-  /** Aspect, then the three tools (Classifyre last, highlighted). */
-  columns: readonly [string, string, string, string];
-  rows: readonly { aspect: string; cells: readonly [string, string, string] }[];
+  /** Aspect, then the tools compared (Classifyre last, highlighted). */
+  columns: readonly string[];
+  rows: readonly { aspect: string; cells: readonly string[] }[];
   figures: readonly { src: string; alt: string; caption: string }[];
   note: string;
   href?: string;
@@ -137,6 +137,8 @@ export type TopicCopy = {
   comparison?: TopicComparison;
   notDo: { title: string; body: string };
   faq: readonly { q: string; a: string }[];
+  /** Last substantive change (ISO date), shown to search engines as dateModified. */
+  updated?: string;
   related: readonly TopicId[];
 };
 

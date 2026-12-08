@@ -473,8 +473,8 @@ const de: LandingCopy = {
         },
         {
           badge: "Zero-Copy-Sharing-Audit · Dez 2026",
-          title: "Classifyre vs. Delta Sharing & OpenSharing",
-          body: "Parquet-Datei-Freigabe außerhalb des Datenpfads vs. gesteuertes Zero-Copy-SQL-Sharing mit Auto-Maskierung, Zeilenfiltern, BI & MCP.",
+          title: "Delta Sharing vs. Classifyre – oder beides?",
+          body: "Dateien für große Mengen, gesteuerte Antworten für Kontrolle: live auf denselben Delta-Tabellen getestet. Und Classifyre liest Delta Shares als Quelle, mit PII-Scan, Maskierung und Lineage.",
           href: "/delta-sharing-alternative",
           cta: "Mit Delta Sharing vergleichen",
           secondaryHref: "/blog/articles/delta-sharing-opensharing-source-code-audit",
@@ -580,7 +580,7 @@ const de: LandingCopy = {
       },
       {
         q: "Wie unterscheidet sich Classifyre von Delta Sharing oder OpenSharing?",
-        a: "Delta Sharing und OpenSharing geben zeitlich begrenzte URLs oder Storage-Zugangsdaten aus, damit Spark- oder Python-Clients Parquet-Dateien direkt aus dem Object Storage laden – die Rechenleistung trägt der Empfänger. Das eignet sich für sehr große Rohdatentransfers, bietet im Protokoll jedoch weder Zeilenfilter noch Spaltenmaskierung (Databricks lehnt das direkte Teilen maskierter oder zeilengefilterter Tabellen ab), und der selbst gehostete OpenSharing-Referenzserver ist noch früh im Aufbau und auf Delta beschränkt. Classifyre arbeitet im Abfragepfad: Es liest Delta, Iceberg, Parquet, Databricks-Delta-Tabellen, PostgreSQL, MySQL, SQL Server und CRMs ohne Kopieren direkt an der Quelle, erzwingt automatische PII-Maskierung und Zeilenfilter in jeder Abfrage und jedem geteilten Datensatz, bedient Power BI, Excel, Tableau, ODBC und MCP-KI-Agenten über TLS und protokolliert jeden Tabellenlesezugriff per SQL – 100 % Apache-2.0 und selbst gehostet.",
+        a: "Delta Sharing und OpenSharing geben zeitlich begrenzte URLs oder Storage-Zugangsdaten aus, damit Spark- oder Python-Clients Parquet-Dateien direkt aus dem Object Storage laden – die Rechenleistung trägt der Empfänger. Das eignet sich für sehr große Rohdatentransfers, bietet im Protokoll jedoch weder Zeilenfilter noch Spaltenmaskierung (Databricks lehnt das direkte Teilen maskierter oder zeilengefilterter Tabellen ab), und der selbst gehostete OpenSharing-Referenzserver ist noch früh im Aufbau und auf Delta beschränkt. Classifyre arbeitet im Abfragepfad: Es liest Delta, Iceberg, Parquet, Databricks-Delta-Tabellen, PostgreSQL, MySQL, SQL Server und CRMs ohne Kopieren direkt an der Quelle, erzwingt automatische PII-Maskierung und Zeilenfilter in jeder Abfrage und jedem geteilten Datensatz, bedient Power BI, Excel, Tableau, ODBC und MCP-KI-Agenten über TLS und protokolliert jeden Tabellenlesezugriff per SQL – 100 % Apache-2.0 und selbst gehostet. Beide arbeiten auch zusammen: Ab v0.9.23 liest Classifyre Delta Shares als Quelle, sodass der Empfänger eines Shares ihn auf personenbezogene Daten prüfen, maskieren und unter eigenen Regeln abfragen kann.",
       },
     ],
   },

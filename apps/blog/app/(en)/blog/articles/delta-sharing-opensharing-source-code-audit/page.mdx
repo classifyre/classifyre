@@ -116,7 +116,7 @@ We cloned [delta-io/delta-sharing](https://github.com/delta-io/delta-sharing) at
 <Alert>
   <AlertTitle>Method &amp; scope (7 December 2026)</AlertTitle>
   <AlertDescription>
-    All Delta Sharing and OpenSharing findings come from read-only static inspection of commits <code>e65eb45</code> and <code>f8287e3</code> plus official Databricks and Linux Foundation documentation. Neither sharing server was executed or benchmarked live. OpenSharing shipped two releases in ten days in November 2026 — check its latest release tags before adopting. Classifyre facts match release <code>v0.9.21</code>.
+    All Delta Sharing and OpenSharing findings come from read-only static inspection of commits <code>e65eb45</code> and <code>f8287e3</code> plus official Databricks and Linux Foundation documentation. Neither sharing server was executed or benchmarked live for this audit. <strong>Update, 8 December 2026:</strong> we have since run OpenSharing live next to Classifyre on the same Delta tables, and the static findings held: plain HTTP without TLS, Delta-only serving, no read log, and signed file links that keep working after a revoke. See the <a href="/delta-sharing-alternative/">tested comparison</a>. OpenSharing shipped two releases in ten days in November 2026 — check its latest release tags before adopting. Classifyre facts match release <code>v0.9.21</code>.
   </AlertDescription>
 </Alert>
 

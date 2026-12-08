@@ -116,7 +116,7 @@ Wir haben [delta-io/delta-sharing](https://github.com/delta-io/delta-sharing) au
 <Alert>
   <AlertTitle>Methode &amp; Abgrenzung (7. Dezember 2026)</AlertTitle>
   <AlertDescription>
-    Alle Befunde zu Delta Sharing und OpenSharing stammen aus statischer Code-Prüfung der Commits <code>e65eb45</code> und <code>f8287e3</code> sowie der offiziellen Dokumentation von Databricks und der Linux Foundation. Keiner der beiden Sharing-Server wurde live gestartet oder gebenchmarkt. OpenSharing hat im November 2026 zwei Releases in zehn Tagen veröffentlicht – prüfen Sie vor einer Entscheidung die neuesten Tags. Angaben zu Classifyre beziehen sich auf Release <code>v0.9.21</code>.
+    Alle Befunde zu Delta Sharing und OpenSharing stammen aus statischer Code-Prüfung der Commits <code>e65eb45</code> und <code>f8287e3</code> sowie der offiziellen Dokumentation von Databricks und der Linux Foundation. Für dieses Audit wurde keiner der beiden Sharing-Server live gestartet oder gebenchmarkt. <strong>Nachtrag, 8. Dezember 2026:</strong> Inzwischen haben wir OpenSharing live neben Classifyre auf denselben Delta-Tabellen betrieben, und die statischen Befunde haben sich bestätigt: reines HTTP ohne TLS, nur Delta-Tabellen, kein Leseprotokoll und signierte Dateilinks, die nach einem Entzug weiter funktionieren. Siehe den <a href="/de/delta-sharing-alternative/">getesteten Vergleich</a>. OpenSharing hat im November 2026 zwei Releases in zehn Tagen veröffentlicht – prüfen Sie vor einer Entscheidung die neuesten Tags. Angaben zu Classifyre beziehen sich auf Release <code>v0.9.21</code>.
   </AlertDescription>
 </Alert>
 
