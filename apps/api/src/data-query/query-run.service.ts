@@ -293,6 +293,30 @@ export function readArrowRows(
  * whoever reads it (DQ §5.8, §5.10). `known` overrides the recorded columns
  * (a shared dataset's output, which is always projected to them).
  */
+/**
+ * A shared dataset's table without the reader's hash on columns its inputs
+ * hashed already (§5.12): hashing twice would give a value that no longer
+ * joins with the same column read hashed elsewhere. Any other mask stays.
+ */
+export function withoutRehash(
+  table: CatalogTable,
+  prehashed: readonly string[],
+): CatalogTable {
+  if (!table.masks?.length || !prehashed.length) return table;
+  const skip = new Set(prehashed.map((name) => name.toLowerCase()));
+  return {
+    ...table,
+    masks: table.masks.filter(
+      (mask) =>
+        !(
+          mask.action === 'mask' &&
+          mask.mask === 'hash' &&
+          skip.has(mask.column.toLowerCase())
+        ),
+    ),
+  };
+}
+
 function tableEntry(
   sourceSqlName: string,
   table: CatalogTable,
@@ -977,7 +1001,11 @@ export class QueryRunService {
           const dataset = resolved.find((d) => d.assetId === table.assetId);
           if (dataset) {
             return {
-              ...tableEntry(entrySourceSqlName, table, dataset.columns),
+              ...tableEntry(
+                entrySourceSqlName,
+                withoutRehash(table, dataset.prehashed),
+                dataset.columns,
+              ),
               dataset: {
                 sql: dataset.sql,
                 inputs: dataset.inputs.map((i) =>

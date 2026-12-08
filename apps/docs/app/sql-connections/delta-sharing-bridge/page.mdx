@@ -1,0 +1,191 @@
+---
+title: Serve governed tables over Delta Sharing
+sidebarTitle: Delta Sharing bridge
+description: A small bridge you run yourself that answers the Delta Sharing protocol from a Classifyre SQL connection, so a tool that only speaks Delta Sharing reads masked, filtered and recorded tables.
+---
+
+import { Callout, Steps } from "nextra/components"
+
+# Serve governed tables over Delta Sharing
+
+Some tools only take data as a **Delta Share**: pandas' `delta_sharing`, Spark,
+a partner's pipeline that expects a profile file. Classifyre does not serve
+Delta Sharing itself. It does serve [SQL connections](/sql-connections), and a
+small bridge can turn one into a Delta Sharing server.
+
+<Callout type="info">
+  **This is a recipe, not a Classifyre feature.** The bridge is one Python file
+  in the Classifyre repository
+  ([`development/delta-sharing-lab/bridge`](https://github.com/classifyre/classifyre/tree/main/development/delta-sharing-lab/bridge)).
+  You run it, you own it, and nothing in Classifyre changes when you do. Read it
+  before you run it: it is about 550 lines.
+</Callout>
+
+## How it works
+
+```text
+pandas / Spark ──Delta Sharing──▶ bridge ──SQL connection (TLS)──▶ Classifyre ──▶ your sources
+   bearer token                    one table = one SQL query        masks, row filters, record
+```
+
+1. The tool asks for a table with the bridge's bearer token.
+2. The bridge runs that table's SQL over **one person's SQL connection**, with
+   the server certificate verified.
+3. It writes the answer to a Parquet file and answers with the protocol's
+   schema and one signed link to that file. The link works for a set time
+   (15 minutes by default) and needs no token.
+
+Everything Classifyre applies to the connection's person applies to the share:
+
+- **Masked columns stay masked.** The bridge only ever sees what the person
+  sees: a hashed e-mail stays hashed in the Parquet file.
+- **Row filters apply.** If the person may read only EU rows, the share has only
+  EU rows.
+- **Grants apply.** A table the person may not query cannot be served. When a
+  grant is removed, or the connection expires or is revoked, the bridge's next
+  query fails.
+- **Every table read is recorded.** Each query shows in the table's **Activity**
+  with the person and the connection's name.
+
+## Before you start
+
+- A **SQL connection** for the tables you will share, made by or for the person
+  whose view of the data the recipient should get. Give it a name that says so,
+  such as `Delta Sharing bridge`. Note its user, password and CA certificate
+  (**Connect a tool** shows them).
+- Python 3.12 and [`uv`](https://docs.astral.sh/uv/), on a host that reaches
+  the SQL endpoint and that the recipient can reach.
+- A TLS certificate for the name the recipient will use, or a reverse proxy
+  that ends TLS in front of the bridge.
+
+<Callout type="warning">
+  **Use one SQL connection per recipient.** Everyone who holds the bridge's
+  token reads as the connection's person, and the read record names that
+  person and the connection, not who is behind the token. One bridge and one
+  connection per recipient keeps the record honest and lets you cut one
+  recipient off by revoking one connection.
+</Callout>
+
+## Set it up
+
+<Steps>
+### Get the bridge
+
+```bash
+git clone --depth 1 https://github.com/classifyre/classifyre
+cd classifyre/development/delta-sharing-lab/bridge
+```
+
+### Make a token for the recipient
+
+```bash
+uv run --with pyarrow python classifyre_delta_bridge.py --new-token
+```
+
+It prints the token, once, and its SHA-256. The bridge keeps only the SHA-256;
+the token goes into the recipient's profile file.
+
+### Write `bridge.json`
+
+Start from `bridge.example.json`. Each table is a query over the connection;
+name tables as SQL connections do, `"<source>.<schema>".<table>`.
+
+```json
+{
+  "listen": "0.0.0.0:18443",
+  "public_url": "https://share.example.com:18443",
+  "tls": { "cert": "server.pem", "key": "server.key" },
+  "classifyre": {
+    "host": "sql.example.com",
+    "port": 5432,
+    "database": "tarnwick",
+    "user": "ben_okafor_delta_sharing_bridge",
+    "password_env": "CLASSIFYRE_SQL_PASSWORD",
+    "ca": "gateway-ca.pem"
+  },
+  "recipient_token_sha256": ["<sha256 from --new-token>"],
+  "link_seconds": 900,
+  "cache_seconds": 60,
+  "shares": {
+    "pellbrook": {
+      "deliveries": {
+        "recent_orders": "SELECT order_id, order_date, customer_email, country FROM \"shared.partners\".eu_deliveries ORDER BY order_date DESC LIMIT 1000",
+        "monthly_eu_revenue": "SELECT CAST(date_trunc('month', order_date) AS DATE) AS month, round(sum(amount_eur)) AS revenue_eur FROM \"shared.partners\".eu_deliveries GROUP BY 1 ORDER BY 1"
+      }
+    }
+  }
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `public_url` | The address the recipient uses. File links are built from it. |
+| `tls` | Certificate and key, relative to `bridge.json`. Leave it out only behind a TLS proxy. |
+| `classifyre` | The SQL connection. The password is read from the variable `password_env` names, never from the file. |
+| `recipient_token_sha256` | SHA-256 of each token allowed in. |
+| `link_seconds` | How long a file link works. |
+| `cache_seconds` | How long an answer is reused before the query runs again. |
+| `shares` | Share → schema → table → SQL. |
+
+### Run it
+
+```bash
+export CLASSIFYRE_SQL_PASSWORD='…'
+uv run --with "psycopg[binary]" --with pyarrow \
+  python classifyre_delta_bridge.py --config bridge.json
+```
+
+### Give the recipient a profile file
+
+```json
+{
+  "shareCredentialsVersion": 1,
+  "endpoint": "https://share.example.com:18443/delta-sharing",
+  "bearerToken": "<the token>"
+}
+```
+
+Send it the way you send any credential: not in the same e-mail as the address.
+</Steps>
+
+## Check it
+
+From the recipient's side, with the official client:
+
+```python
+import delta_sharing
+
+profile = "pellbrook.share"
+print(delta_sharing.SharingClient(profile).list_all_tables())
+df = delta_sharing.load_as_pandas(f"{profile}#pellbrook.deliveries.recent_orders")
+print(df.head())
+```
+
+Then open the table in Classifyre: its **Activity** shows the read, with the
+connection's name. Columns that are masked for the connection's person are
+masked in `df` too.
+
+We checked this with `delta-sharing` 1.5 for Python (`load_as_pandas`). Other
+clients (Spark, Power BI) follow the same protocol but were not tested.
+
+## What a bridged table is, and is not
+
+A bridged table is **the answer to a query**, not a Delta table:
+
+- **It is bounded by the connection's limits**, by default 10,000 rows, 32 MB
+  and 120 seconds per query. Share aggregates and recent slices, not whole
+  tables. For more, raise the limits for that connection's tables or use a
+  [data export](/data-export).
+- **It is computed again** when its answer is older than `cache_seconds`. Its
+  version is the time it was computed.
+- **No time travel, no change data feed, no partitions.** Every answer is one
+  file. Filter hints a client sends are ignored, which the protocol allows: the
+  client filters after reading.
+- **The bridge holds the answers on its disk** while their links work. Run it on
+  a host you would trust with that data, and delete its temporary folder when
+  you stop it.
+
+## Reading a share the other way
+
+To read a table someone shares with **you** over Delta Sharing, you do not need
+a bridge: add it as a [Delta Sharing source](/sources/delta-sharing).

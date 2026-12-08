@@ -76,8 +76,8 @@ import {
 import { clearScopeOf, readsInClear } from '../data-query/clear-scope';
 import { QueryCatalogService } from '../data-query/query-catalog.service';
 import {
+  inheritedPolicy,
   rankOf as rankOfClassification,
-  stricterPolicy,
 } from '../data-query/dataset-floor';
 import type {
   AssetGovernanceDto,
@@ -1756,14 +1756,10 @@ export class GovernanceService {
     // inputs give it (its floor), whoever asks: removing an inherited mask is
     // the input owner's call, not the dataset's.
     if (column.inherited) {
-      const byClassification = effectiveColumnPolicy({
-        access: null,
-        maskKind: null,
-        classification: column.inherited.floor,
-      });
-      const floorPolicy = column.inherited.policy
-        ? stricterPolicy(byClassification, column.inherited.policy)
-        : byClassification;
+      const floorPolicy = inheritedPolicy(
+        column.inherited.floor,
+        column.inherited.policy,
+      );
       const lowered =
         nextClassification !== null &&
         nextClassification !== undefined &&

@@ -125,6 +125,11 @@ class DuckDBAttachedSource(BaseTabularSource):
             values("include_objects"),
         )
 
+    def _scope_options(self) -> Any:
+        """The recipe's scope: a ``table_limit`` there makes a listing partial
+        (``BaseTabularSource._listing_is_limited``)."""
+        return getattr(getattr(self.config, "optional", None), "scope", None)
+
     def _table_limit(self) -> int | None:
         scope = getattr(getattr(self.config, "optional", None), "scope", None)
         limit = getattr(scope, "table_limit", None) if scope is not None else None

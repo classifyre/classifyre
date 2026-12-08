@@ -67,6 +67,9 @@ const METADATA_KEY_TO_I18N: Record<string, TranslationKey> = {
   view_id: "assets.detail.assetMetadata.keys.view_id",
   view_name: "assets.detail.assetMetadata.keys.view_name",
   processing_type: "assets.detail.assetMetadata.keys.processing_type",
+  share: "assets.detail.assetMetadata.keys.share",
+  sharing_endpoint: "assets.detail.assetMetadata.keys.sharing_endpoint",
+  location: "assets.detail.assetMetadata.keys.location",
 };
 
 // Keys that carry a human-readable byte size and should be formatted as such.

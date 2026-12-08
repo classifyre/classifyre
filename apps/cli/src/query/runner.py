@@ -14,10 +14,16 @@ import json
 import logging
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from ..utils.redaction import ENCRYPTED_CONFIG_PATHS, Redactor, _leaves_at_path
+from ..utils.redaction import (
+    ENCRYPTED_CONFIG_PATHS,
+    Redactor,
+    _leaves_at_path,
+    without_signatures,
+)
 
 if TYPE_CHECKING:
     from .session import QueryRequest, QueryResult, StickyDuckDbState
@@ -30,7 +36,10 @@ META_HEADER = "X-Query-Run-Meta"
 ARROW_STREAM = "application/vnd.apache.arrow.stream"
 
 
-def _redactor(request_data: dict[str, Any]) -> Redactor:
+def _redactor(request_data: dict[str, Any]) -> Callable[[str], str]:
+    """The source secrets and the callback token out of an error message, and
+    every URL's query string: a pre-signed file link (Delta Sharing, S3) is a
+    key to the file, and the person may not be allowed the file's raw rows."""
     secrets: list[str] = []
     for source in request_data.get("sources") or []:
         recipe = source.get("recipe") if isinstance(source, dict) else None
@@ -40,7 +49,8 @@ def _redactor(request_data: dict[str, Any]) -> Redactor:
     token = request_data.get("callbackToken")
     if isinstance(token, str) and token:
         secrets.append(token)
-    return Redactor(secrets)
+    redactor = Redactor(secrets)
+    return lambda text: without_signatures(redactor(text))
 
 
 def error_payload(code: str, message: str) -> dict[str, Any]:

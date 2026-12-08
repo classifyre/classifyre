@@ -3547,6 +3547,61 @@
       }
     }
   ],
+  "DELTA_SHARING": [
+    {
+      "name": "Partner share from a profile file",
+      "description": "Read the tables a data provider shares with you over Delta Sharing (endpoint and bearerToken from config.share)",
+      "config": {
+        "type": "DELTA_SHARING",
+        "required": {
+          "endpoint": "https://sharing.example.com/delta-sharing"
+        },
+        "masked": {
+          "bearer_token": "your-recipient-bearer-token"
+        },
+        "optional": {
+          "scope": {
+            "include_shares": ["partner_share"]
+          }
+        },
+        "sampling": {
+          "strategy": "LATEST",
+          "rows_per_page": 100
+        },
+        "detectors": [
+          {
+            "type": "PII",
+            "enabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Databricks share, one schema",
+      "description": "Scan only the sales schema of a share opened from Databricks",
+      "config": {
+        "type": "DELTA_SHARING",
+        "required": {
+          "endpoint": "https://westeurope.azuredatabricks.net/api/2.0/delta-sharing/metastores/your-metastore-id"
+        },
+        "masked": {
+          "bearer_token": "your-recipient-bearer-token"
+        },
+        "optional": {
+          "connection": {
+            "timeout_seconds": 120
+          },
+          "scope": {
+            "include_schemas": ["sales"],
+            "table_limit": 20
+          }
+        },
+        "sampling": {
+          "strategy": "ALL"
+        }
+      }
+    }
+  ],
   "TRINO": [
     {
       "name": "Starburst Galaxy cluster",

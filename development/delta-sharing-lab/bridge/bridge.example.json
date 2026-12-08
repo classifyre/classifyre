@@ -1,0 +1,29 @@
+{
+  "listen": "0.0.0.0:18443",
+  "public_url": "https://host.docker.internal:18443",
+  "tls": {
+    "cert": "server.pem",
+    "key": "server.key"
+  },
+  "classifyre": {
+    "host": "localhost",
+    "port": 25432,
+    "database": "tarnwick",
+    "user": "ben_okafor_delta_sharing_bridge",
+    "password_env": "CLASSIFYRE_SQL_PASSWORD",
+    "ca": "gateway-ca.pem"
+  },
+  "recipient_token_sha256": [
+    "<sha256 from --new-token>"
+  ],
+  "link_seconds": 900,
+  "cache_seconds": 60,
+  "shares": {
+    "pellbrook": {
+      "deliveries": {
+        "monthly_eu_revenue": "SELECT CAST(date_trunc('month', order_date) AS DATE) AS month, round(sum(amount_eur)) AS revenue_eur, count(*) AS orders FROM \"shared.partners\".eu_deliveries GROUP BY 1 ORDER BY 1",
+        "recent_orders": "SELECT order_id, order_date, customer_email, country, region, loyalty_tier FROM \"shared.partners\".eu_deliveries ORDER BY order_date DESC, order_id LIMIT 1000"
+      }
+    }
+  }
+}

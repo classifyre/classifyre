@@ -19,7 +19,7 @@ Classifyre is a **sovereign data governance platform** (Apache-2.0, self-hosted)
 - **Access by organisation:** syncing Entra ID / AD / Keycloak groups, setting roles, row filters, and expiring grants (admins do not get clear data by default).
 - **Dynamic column masking:** masking PII inside the query engine (redacted, last four, deterministic hash, empty, hidden) so `WHERE` and `JOIN` cannot leak hidden values.
 - **Governed BI, SQL, and AI access:** personal, expiring TLS connections for Power BI, Excel, Tableau, DBeaver, browser SQL workbench, and MCP AI agents — replacing shared passwords and emailed CSVs.
-- **Governed data assets, quality, and data products:** owners, stewards, Draft → Certified lifecycle, scheduled quality checks, ODCS v3.2 contracts, live/Delta shared datasets, and usage analytics.
+- **Governed data assets, quality, and data products:** owners, stewards, Draft → Certified lifecycle, scheduled quality checks, ODCS v3.2 contracts, live shared datasets (run as views, not materialised), and usage analytics.
 - **Cross-source queries in place:** joining databases, lakehouses, files, search/graph, and custom legacy connectors without migration.
 - **Closed-loop leak cases (optional):** used when a topic is specifically about exposed PII, leaked secrets, shadow duplicates, or failing quality rules — not as the default framing for every video.
 

@@ -38,6 +38,7 @@ SQL runs on DuckDB. A source is queryable when DuckDB has a built-in way to reac
 | Amazon Redshift | Every scanned table and view, read live — see [Redshift](#redshift) |
 | ODBC | Every scanned table and view of any database that has an ODBC driver — see [ODBC](#odbc) |
 | Iceberg REST catalogs, DuckLake | Every scanned table |
+| Delta Sharing | Every scanned shared table, as `<source>."<share>.<schema>".<table>` — read live from the files the sharing server signs, see [Delta Sharing](/sources/delta-sharing) |
 | S3-compatible storage, Azure Blob, Google Cloud Storage, Local folder | Delta and Iceberg tables, and the [files](#files-in-a-bucket-or-folder) below |
 | Meilisearch | Every scanned index, as `<source>.indexes.<index>` — read live, see [Live sources](#live-sources) |
 | Neo4j | Every node label, as `<source>.nodes.<label>`, and every relationship type, as `<source>.relationships.<type>` — read live |

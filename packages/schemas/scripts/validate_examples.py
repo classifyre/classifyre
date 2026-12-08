@@ -12,6 +12,7 @@ TYPE_TO_DEFINITION = {
     "SANDBOX": "SandboxInput",
     "ICEBERG_REST": "IcebergRestInput",
     "DUCKLAKE": "DuckLakeInput",
+    "DELTA_SHARING": "DeltaSharingInput",
     "TRINO": "TrinoInput",
     "ODBC": "OdbcInput",
     "ATHENA": "AthenaInput",

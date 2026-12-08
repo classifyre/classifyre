@@ -111,7 +111,7 @@ twitter:
 
 Engineers evaluating **Delta Sharing** outside Databricks run into the same surprise on day two: the protocol is Apache-2.0, yet the self-hosted open-source servers either carry 2016 dependencies with optional auth or ship only a demo YAML catalog for Delta tables with no TLS. Meanwhile, the protocol itself has no row filters and no column masking — Databricks refuses to share tables with row filters or column masks directly.
 
-We cloned [delta-io/delta-sharing](https://github.com/delta-io/delta-sharing) at commit `e65eb45` (v1.5.0 release line, November 2026) and its Linux Foundation successor [OpenSharing-IO/OpenSharing](https://github.com/OpenSharing-IO/OpenSharing) at commit `f8287e3` (Server `0.1.1`, released 16 November 2026), and inspected the server code, URL signers, catalog connectors, and Python client line by line. Below is what the code actually does today, where Delta Sharing genuinely excels, a five-point checklist before self-hosting OpenSharing, and when an in-data-path SQL broker solves a different half of zero-copy sharing.
+We cloned [delta-io/delta-sharing](https://github.com/delta-io/delta-sharing) at commit `e65eb45` (v1.5.0 release line, November 2026) and its open-source successor [OpenSharing-IO/OpenSharing](https://github.com/OpenSharing-IO/OpenSharing) at commit `f8287e3` (Server `0.1.1`, released 16 November 2026), and inspected the server code, URL signers, catalog connectors, and Python client line by line. Below is what the code actually does today, where Delta Sharing genuinely excels, a five-point checklist before self-hosting OpenSharing, and when an in-data-path SQL broker solves a different half of zero-copy sharing.
 
 <Alert>
   <AlertTitle>Method &amp; scope (7 December 2026)</AlertTitle>

@@ -1,4 +1,4 @@
-// Concept guides are listed; the 41 per-source reference pages are reachable
+// Concept guides are listed; the 42 per-source reference pages are reachable
 // from the catalog on the overview page and from search. Listing all of them
 // here would bury the concepts under an alphabetical wall of vendor names.
 const sourcePages = [
@@ -9,6 +9,7 @@ const sourcePages = [
   "confluence",
   "custom",
   "databricks",
+  "delta-sharing",
   "dremio",
   "dropbox",
   "ducklake",

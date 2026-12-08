@@ -1,0 +1,28 @@
+# OpenSharing local catalog for the Tarnwick Outdoor demo (invented company).
+# Every token here is a local test value. ENV mode reads the lab S3 keys from
+# the server's environment and vends them as "temporary" credentials.
+credentials:
+  provider: AWS
+  mode: ENV
+  ttlSeconds: 3600
+
+adminUserIds:
+  - tarnwick-data-team
+
+principals:
+  - bearerToken: tarnwick-provider-local-token
+    userId: tarnwick-data-team
+    userName: data-team
+    privileges: [CREATE_SHARE, CREATE_RECIPIENT, USE_SHARE, USE_RECIPIENT]
+
+assets:
+  - identifier: tarnwick.sales
+    type: SCHEMA
+  - identifier: tarnwick.sales.customers
+    type: TABLE
+    storageLocation: s3://tarnwick-share/sales/customers/
+    format: delta
+  - identifier: tarnwick.sales.orders
+    type: TABLE
+    storageLocation: s3://tarnwick-share/sales/orders/
+    format: delta

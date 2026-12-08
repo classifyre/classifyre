@@ -184,6 +184,31 @@ describe('SQL names for data query', () => {
     expect(view.reason).toMatch(/views/i);
   });
 
+  it('addresses Delta Sharing tables by share, schema and table', () => {
+    const meta = {
+      database: 'partner_share',
+      schema: 'sales',
+      table_name: 'customers',
+      table_type: 'TABLE',
+      share: 'partner_share',
+    };
+    expect(tableAddress('DELTA_SHARING', 'table', 'x', meta)).toEqual({
+      schema: 'sales',
+      table: 'customers',
+      location: {
+        kind: 'catalog',
+        database: 'partner_share',
+        schema: 'sales',
+        table: 'customers',
+      },
+      reason: undefined,
+    });
+    // Several shares in one profile: the share joins the schema name.
+    expect(tableAddress('DELTA_SHARING', 'table', 'x', meta, true).schema).toBe(
+      'partner_share_sales',
+    );
+  });
+
   it('gives colliding tables stable suffixes by asset id', () => {
     const names = assignTableNames([
       { id: 'b', schema: 'Shop', table: 'Orders' },

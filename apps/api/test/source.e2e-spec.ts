@@ -258,6 +258,9 @@ describe('Source (e2e)', () => {
       'HUBSPOT',
       'DYNAMICS_365',
       'ATTIO',
+      'ICEBERG_REST',
+      'DUCKLAKE',
+      'DELTA_SHARING',
     ] as const;
 
     for (const sourceType of sourceTypes) {

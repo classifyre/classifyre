@@ -1,0 +1,109 @@
+---
+title: Delta Sharing
+description: Read the tables a partner shares with you over the Delta Sharing protocol — Databricks, OpenSharing or any other server — scan them for personal data and govern them like your own.
+---
+
+import { SourceFacts, SourceParameters, SourceMetadata } from "@/components/source-reference";
+import { SqlSourceNotes, QueryNote, SharedSettingsNote } from "@/components/source-notes";
+
+# Delta Sharing
+
+<SourceFacts
+  type="DELTA_SHARING"
+  vendor={{ label: "Delta Sharing", href: "https://delta.io/sharing/" }}
+/>
+
+Delta Sharing is an open protocol for handing tables to another company. The
+provider's server gives a recipient a **profile file**: an endpoint and a bearer
+token. With it the recipient lists the shares, schemas and tables it may read,
+and asks for a table's current files, which the server answers with short-lived
+pre-signed links. This source is the **recipient** side: it reads what someone
+shares with you.
+
+## What you need to connect
+
+The two values from the profile file you received (`config.share` or similar):
+
+- **Endpoint**: the `endpoint` value, for example
+  `https://sharing.example.com/api/2.0/delta-sharing`.
+- **Bearer token**: the `bearerToken` value. It is stored encrypted, like every
+  masked field.
+
+Nothing else: the server signs every file link, so no storage keys are needed.
+The scanning environment must reach both the sharing server and the storage
+host its links point to.
+
+### What the source refuses
+
+The sharing server is trusted only as far as the protocol goes. By default the
+source refuses:
+
+- an endpoint or file link that is not `https://`: the bearer token and the
+  files would travel unencrypted;
+- a link with a user name or password in it, or `..` in its path;
+- a server or file link on a loopback, link-local or private address (such as
+  `127.0.0.1`, `169.254.169.254` or `10.x`), so a server cannot point a scan at
+  your internal services;
+- redirects, answers larger than 64 MB, and tables with more files than
+  **Max files per table**.
+
+For a server on your own network, turn on **Allow private network**; for one
+that speaks plain HTTP behind your own TLS proxy (or a lab), **Allow HTTP**.
+
+## What Classifyre reads
+
+One asset per shared table, across every share the token sees, or only the
+shares, schemas and tables you list. Rows come from the table's current version
+as the server sends it; partition values are added back as columns, since a
+Delta table does not store them in its files.
+
+<SqlSourceNotes foreignKeys={false} viewLineage={false} />
+
+## Lineage back to the table it comes from
+
+Some servers (OpenSharing among them) say where a shared table is stored: its
+**Location**, such as `s3://tarnwick-share/sales/customers/`. Classifyre then
+links the shared table to that Delta table, named the way the
+[S3-compatible](/sources/s3-compatible-storage), [Azure Blob](/sources/azure-blob-storage)
+and [Google Cloud Storage](/sources/google-cloud-storage) sources name it.
+
+The link shows in the graph as soon as the bucket is scanned in the same
+workspace too. That is the provider's view: scan your own share as a recipient
+would, and see which of your tables each shared table exposes, with the
+findings of both. A recipient usually has no access to the provider's bucket,
+so the edge stays unbound there, naming where the data lives.
+
+## Metadata on every asset
+
+<SourceMetadata type="DELTA_SHARING" />
+
+## Query data & SQL connections
+
+<QueryNote support="catalog">
+  <p>
+    Each query asks the sharing server for the table&apos;s current files and
+    reads only the columns and row groups it needs. A query reaches only the
+    storage folders the server signed links to. Masks, row filters, shared
+    datasets and SQL connections apply exactly as on your own tables.
+  </p>
+</QueryNote>
+
+## Worth knowing
+
+- **The protocol has no row filters or column masks.** Whoever holds the token
+  reads every row and column of the share. Classifyre adds both on your side,
+  for the people in your organisation who read the share.
+- **Links expire** (often after an hour). Views are rebuilt before their links
+  do; a query that still meets an expired link says so: run it again.
+- **Deletion vectors** are not read yet: such a table is refused with a clear
+  message rather than read with deleted rows in it.
+- **Read-only.** Nothing is written back to the provider.
+- **Serving a table the other way**, to a tool that only speaks Delta Sharing,
+  is not built in. See [Serve governed tables over Delta Sharing](/sql-connections/delta-sharing-bridge)
+  for a small bridge you can run yourself.
+
+## Configuration
+
+<SharedSettingsNote />
+
+<SourceParameters type="DELTA_SHARING" />

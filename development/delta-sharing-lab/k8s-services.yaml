@@ -1,0 +1,14 @@
+# Cluster name for the OpenSharing server, so Classifyre's scan and query pods
+# reach it as lab-opensharing.classifyre-dev.svc:8080.
+apiVersion: v1
+kind: Service
+metadata: {name: lab-opensharing, namespace: classifyre-dev}
+spec:
+  ports: [{name: http, port: 8080, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Endpoints
+metadata: {name: lab-opensharing, namespace: classifyre-dev}
+subsets:
+  - addresses: [{ip: 172.18.10.80}]
+    ports: [{name: http, port: 8080}]

@@ -58,6 +58,7 @@ class AssetType(StrEnum):
     ODBC = 'ODBC'
     DUCKLAKE = 'DUCKLAKE'
     ICEBERG_REST = 'ICEBERG_REST'
+    DELTA_SHARING = 'DELTA_SHARING'
     GIT = 'GIT'
     CUSTOM = 'CUSTOM'
     SALESFORCE = 'SALESFORCE'
@@ -2070,6 +2071,7 @@ class Type(StrEnum):
     ODBC = 'ODBC'
     DUCKLAKE = 'DUCKLAKE'
     ICEBERG_REST = 'ICEBERG_REST'
+    DELTA_SHARING = 'DELTA_SHARING'
     GIT = 'GIT'
     CUSTOM = 'CUSTOM'
     SALESFORCE = 'SALESFORCE'
@@ -2572,6 +2574,7 @@ class Type18(StrEnum):
     ODBC = 'ODBC'
     DUCKLAKE = 'DUCKLAKE'
     ICEBERG_REST = 'ICEBERG_REST'
+    DELTA_SHARING = 'DELTA_SHARING'
     GIT = 'GIT'
     CUSTOM = 'CUSTOM'
     SALESFORCE = 'SALESFORCE'
@@ -4317,6 +4320,80 @@ class DuckLakeOptional(BaseModel):
     )
     connection: DuckLakeOptionalConnection | None = None
     scope: DuckLakeOptionalScope | None = None
+
+
+class DeltaSharingRequired(BaseModel):
+    """
+    The endpoint from the recipient's profile file (config.share). Its bearerToken goes under Credentials.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    endpoint: str = Field(
+        ...,
+        description='Sharing server URL: the endpoint in the profile file, such as https://sharing.example.com/delta-sharing',
+        examples=['https://sharing.example.com/delta-sharing'],
+    )
+
+
+class DeltaSharingMasked(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    bearer_token: str = Field(..., description='The bearerToken from the profile file')
+
+
+class DeltaSharingOptionalConnection(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    timeout_seconds: int | None = Field(
+        60,
+        description='Seconds to wait for each call to the sharing server',
+        ge=1,
+        le=600,
+    )
+    max_files_per_table: int | None = Field(
+        10000,
+        description='Refuse a table whose current version has more Parquet files than this',
+        ge=1,
+        le=100000,
+    )
+    verify_tls: bool | None = Field(
+        True, description="Check the sharing server's TLS certificate"
+    )
+    allow_http: bool | None = Field(
+        False,
+        description='Allow a sharing server and file links over plain http://. The bearer token then travels unencrypted: only for a lab, or a server behind your own TLS proxy on a private network.',
+    )
+    allow_private_network: bool | None = Field(
+        False,
+        description='Allow a sharing server or file links on loopback, link-local or private addresses (10.x, 172.16-31.x, 192.168.x, fc00::/7). Off by default, so a sharing server cannot point a scan or a query at internal services.',
+    )
+
+
+class DeltaSharingOptionalScope(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    include_shares: list[str] | None = Field(None, description='Only these shares')
+    include_schemas: list[str] | None = Field(None, description='Only these schemas')
+    exclude_schemas: list[str] | None = Field(None, description='Skip these schemas')
+    include_objects: list[str] | None = Field(
+        None, description='Only these tables (schema.table)'
+    )
+    table_limit: int | None = Field(
+        None, description='Maximum number of tables to scan per run', ge=1
+    )
+
+
+class DeltaSharingOptional(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    connection: DeltaSharingOptionalConnection | None = None
+    scope: DeltaSharingOptionalScope | None = None
 
 
 class OdbcRequiredServer(BaseModel):
@@ -6070,6 +6147,33 @@ class DuckLakeInput(CoreInput):
     augmentation: AugmentationConfig | None = None
 
 
+class DeltaSharingInput(CoreInput):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['DELTA_SHARING'] = Field(
+        ..., description='Type of the asset or source'
+    )
+    required: DeltaSharingRequired
+    masked: DeltaSharingMasked
+    optional: DeltaSharingOptional | None = None
+    detectors: list[Detector] | None = Field(
+        None, description='Detectors to run on ingested content'
+    )
+    custom_detectors: list[CustomDetectorSelection] | None = Field(
+        None,
+        description='Reusable custom detector IDs selected from the custom detector catalog.',
+    )
+    sampling: SamplingConfig
+    scan_cache: ScanCacheConfig | None = None
+    resources: ResourceOverrides | None = None
+    cleanup_removed_detector_findings: bool | None = Field(
+        True,
+        description='When enabled (default), findings produced by detectors that are no longer configured on this source (removed or disabled) are automatically resolved at the start of the next run, keeping the findings list in step with the current detector set.',
+    )
+    augmentation: AugmentationConfig | None = None
+
+
 class OdbcInput(CoreInput):
     model_config = ConfigDict(
         extra='forbid',
@@ -6387,6 +6491,7 @@ class SourceInput(
         | GitInput
         | IcebergRestInput
         | DuckLakeInput
+        | DeltaSharingInput
         | TrinoInput
         | OdbcInput
         | AthenaInput
@@ -6431,6 +6536,7 @@ class SourceInput(
         | GitInput
         | IcebergRestInput
         | DuckLakeInput
+        | DeltaSharingInput
         | TrinoInput
         | OdbcInput
         | AthenaInput

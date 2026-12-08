@@ -1842,7 +1842,10 @@
           "list_name": "Listenname",
           "view_id": "Ansichts-ID",
           "view_name": "Ansichtsname",
-          "processing_type": "Verarbeitungstyp"
+          "processing_type": "Verarbeitungstyp",
+          "share": "Freigabe",
+          "sharing_endpoint": "Sharing-Server",
+          "location": "Ort"
         }
       },
       "unknownSource": "Unbekannte Quelle",
@@ -6099,6 +6102,7 @@
     "DREMIO": "Dremio",
     "DROPBOX": "Dropbox",
     "DUCKLAKE": "DuckLake",
+    "DELTA_SHARING": "Delta Sharing",
     "DYNAMICS_365": "Microsoft Dynamics 365",
     "ELASTICSEARCH": "Elasticsearch",
     "GIT": "Git-Repository",

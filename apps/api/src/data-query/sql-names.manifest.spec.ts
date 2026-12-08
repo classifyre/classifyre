@@ -56,6 +56,7 @@ describe('x-query declaration', () => {
         'BIGQUERY',
         'CUSTOM',
         'DATABRICKS',
+        'DELTA_SHARING',
         'DUCKLAKE',
         'DYNAMICS_365',
         'GOOGLE_CLOUD_STORAGE',

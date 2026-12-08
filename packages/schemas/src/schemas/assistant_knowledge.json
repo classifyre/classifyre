@@ -1183,6 +1183,48 @@
           ]
         }
       }
+    },
+    "DELTA_SHARING": {
+      "sections": {
+        "name": {
+          "title": "Source name",
+          "summary": "Name the source after the provider and the share (example: Tarnwick partner share).",
+          "suggestions": [
+            "Keep the name concise since it forms the SQL source prefix."
+          ]
+        },
+        "required": {
+          "title": "Required",
+          "summary": "The endpoint from the profile file (config.share) the data provider sent.",
+          "suggestions": [
+            "Copy the endpoint value exactly, such as https://sharing.example.com/delta-sharing.",
+            "The server must speak https://; allow_http is only for a lab or a server behind your own TLS proxy."
+          ]
+        },
+        "masked": {
+          "title": "Authentication",
+          "summary": "The bearerToken from the same profile file. It is stored encrypted.",
+          "suggestions": [
+            "Profile tokens expire (often after 30 days): ask the provider for a new profile before then.",
+            "Whoever holds the token reads every row and column of the share, so keep the profile file itself out of shared drives."
+          ]
+        },
+        "optional": {
+          "title": "Optional",
+          "summary": "Limit shares, schemas and tables, cap files per table, and allow a server on a private network.",
+          "suggestions": [
+            "Use include_shares when the token opens more than one share.",
+            "Leave allow_private_network off unless the sharing server or its storage is on your own network."
+          ]
+        },
+        "sampling": {
+          "title": "Sampling",
+          "summary": "How many rows per shared table detectors read; SQL queries read the shared Parquet files live.",
+          "suggestions": [
+            "RANDOM with a few hundred rows per table finds personal data in a share quickly."
+          ]
+        }
+      }
     }
   },
   "schedule": {

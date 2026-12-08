@@ -81,17 +81,25 @@ describe('shared dataset floors (DQ §5.12)', () => {
     const floors = columnFloors(columns, { classify, strictest: 'sensitive' });
     expect(floors.get('id')).toEqual({
       floor: null,
-      policy: null,
+      policy: { action: 'clear', fromClassification: true },
       from: [],
       traced: true,
     });
     expect(floors.get('email')?.floor).toBe('personal');
-    expect(floors.get('contact')).toEqual({
+    expect(floors.get('contact')).toMatchObject({
       floor: 'sensitive',
-      policy: null,
       from: [{ assetId: 'cust', column: 'phone' }],
       traced: true,
     });
+    // The policy is what the strictest input shows: sensitive's default.
+    expect(floors.get('contact')?.policy).toEqual(
+      datasetColumnPolicy({
+        floor: 'sensitive',
+        access: null,
+        maskKind: null,
+        classification: null,
+      }),
+    );
     expect(floors.get('total')?.floor).toBe('confidential');
   });
 
@@ -160,6 +168,43 @@ describe('shared dataset floors (DQ §5.12)', () => {
       }),
     ).toMatchObject({ action: 'mask', mask: 'redact' });
     expect(floors.get('label')?.policy).toEqual(masked);
+  });
+
+  it('keeps a weaker mask an input steward chose on a classified column', () => {
+    const hash = {
+      action: 'mask' as const,
+      mask: 'hash' as const,
+      fromClassification: false,
+    };
+    const floors = columnFloors(columns, {
+      classify,
+      strictest: 'sensitive',
+      policyOf: (_a, column) => (column === 'email' ? hash : null),
+    });
+    // email is personal (redact by default), but its steward set a hash.
+    expect(floors.get('email')).toMatchObject({
+      floor: 'personal',
+      policy: hash,
+    });
+    expect(
+      datasetColumnPolicy({
+        floor: 'personal',
+        floorPolicy: hash,
+        access: null,
+        maskKind: null,
+        classification: null,
+      }),
+    ).toEqual(hash);
+    // Never looser than the hash, whatever the dataset says.
+    expect(
+      datasetColumnPolicy({
+        floor: 'personal',
+        floorPolicy: hash,
+        access: 'clear',
+        maskKind: null,
+        classification: 'public',
+      }),
+    ).toEqual(hash);
   });
 
   it('lets the dataset be stricter, never looser', () => {
