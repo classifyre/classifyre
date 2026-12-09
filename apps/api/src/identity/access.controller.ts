@@ -273,7 +273,7 @@ export class TenantAccessController {
   @ApiOperation({
     summary: 'Display names for actor references, outside any workspace',
     description:
-      'People and agents resolve as in a workspace; MCP tokens belong to workspaces, so here they show as tokens.',
+      'People and agents resolve as in a workspace; MCP tokens are named only within your own tenant.',
   })
   @ApiQuery({ name: 'refs', required: true, type: [String] })
   @ApiOkResponse({ type: [ResolvedActorDto] })
@@ -281,9 +281,10 @@ export class TenantAccessController {
     @Req() request: FastifyRequest,
     @Query('refs') refs: string | string[] = [],
   ): Promise<ResolvedActorDto[]> {
-    await this.principal(request);
+    const principal = await this.principal(request);
     return this.actors.resolve(Array.isArray(refs) ? refs : [refs], {
       inWorkspace: false,
+      ...(principal.visitor ? {} : { tenantId: principal.tenant.id }),
     });
   }
 

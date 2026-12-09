@@ -145,7 +145,7 @@ Notes:
 
 ### 6.1 Capabilities
 
-Every REST route declares one with `@Requires('<capability>')`. Every MCP tool declares one in `mcp-catalog.ts`. A completeness spec, in the style of `mcp-catalog.completeness.spec.ts`, fails when a route or tool has none. The existing MCP capability groups (`sources`, `cases`, `glossary`, …) stay as they are: they narrow what a token may use, and they are not permissions.
+Every REST route declares one with `@Requires('<capability>')`. Every MCP tool declares one in `mcp-catalog.ts`. A completeness spec, in the style of `mcp-catalog.completeness.spec.ts`, fails when a route or tool has none. The MCP capability groups (`sources`, `cases`, `glossary`, …) give each tool its capability and organise the docs catalog; tokens no longer pick groups (§8.3).
 
 | Area                | Capabilities                                                                                                                      |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -159,7 +159,6 @@ Every REST route declares one with `@Requires('<capability>')`. Every MCP tool d
 | Meaning             | `glossary.view`, `glossary.edit`, `glossary.approve`, `entity.view`, `entity.manage`, `correlation.review`                        |
 | Agents              | `agent.view`, `agent.configure` (harness, autopilot, AI providers), `agent.use` (assistant, AI completion)             |
 | Data out            | `data.export` (CSV, case export, live queries), `data.query` (rows of tables with SQL, [DQ](DQ-data-query.md))                     |
-| Tokens              | `mcp.token.own` (create and revoke your own), `mcp.token.admin` (see and revoke everyone's in the workspace)                      |
 | Tenant              | `tenant.workspace.create` (scoped to an owning group), `tenant.access.manage`, `tenant.categories.manage`, `tenant.audit.view` |
 | Platform            | `platform.tenants.manage`                                                                                                         |
 
@@ -167,10 +166,10 @@ Every REST route declares one with `@Requires('<capability>')`. Every MCP tool d
 
 | Role                     | Scope              | Adds to the role on its left                                                                                                                   |
 | ------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Viewer**               | workspace or group | every `*.view`, `mcp.token.own`                                                                                                                |
+| **Viewer**               | workspace or group | every `*.view`                                                                                                                                 |
 | **Investigator**         | workspace or group | Viewer + `agent.use` (assistant and completion), `finding.triage`, `case.edit`, `inquiry.edit`, `lead.review`, `asset.tag`                      |
 | **Curator**              | workspace or group | Viewer + `agent.use` (assistant and completion), `glossary.edit`, `glossary.approve`, `entity.manage`, `correlation.review`                     |
-| **Source manager**       | workspace or group | Not built on Viewer: `workspace.view`, `source.*`, `detector.*`, `finding.view`, `asset.view`, `mcp.token.own`. No case or inquiry access (U3) |
+| **Source manager**       | workspace or group | Not built on Viewer: `workspace.view`, `source.*`, `detector.*`, `finding.view`, `asset.view`. No case or inquiry access (U3) |
 | **Workspace admin**      | workspace or group | everything workspace-scoped except `code.author`                                                                                               |
 | **Code author** (add-on) | workspace or group | `code.author` only. Combined with another role                                                                                                 |
 | **Data reader** (add-on) | workspace, group, **one source or one table** | `data.query` only. Combined with Viewer. The first role grantable on a single resource ([DQ §4](DQ-data-query.md#4-who-may-query-what)) |
@@ -259,7 +258,7 @@ flowchart TD
   B -- no --> L[actor from X-Actor-Name<br/>LocalAccessPolicy allows all] --> Z[controller]
   B -- yes --> C{credential}
   C -- "session cookie / Bearer JWT" --> D[verify JWT: iss, aud, exp, JWKS]
-  C -- "Bearer inmcp_..." --> E[MCP token → owner principal]
+  C -- "Bearer cfmcp_..." --> E[MCP token → owner principal]
   C -- "internal key (CLI jobs)" --> S[system principal] --> Z
   D --> F[principal + active tenant]
   E --> F
@@ -299,25 +298,33 @@ The rule "can only create a workspace for a group they belong to" is an invarian
 
 ### 8.3 MCP tokens and agents
 
+One endpoint per tenant, one token per person and client (since tenant MCP;
+the per-workspace `/<slug>/mcp`, its `inmcp_` tokens and their tool groups
+are gone).
+
 ```mermaid
 sequenceDiagram
   actor V as Viewer
   participant Ag as Agent (Claude, etc.)
-  participant A as API /slug/mcp
+  participant A as API /mcp
   participant K as iam
-  V->>A: create MCP token (needs mcp.token.own)
-  A-->>V: inmcp_... (owner = user:sub, workspace = slug)
+  V->>A: POST /tenant/mcp/tokens {workspaceIds: null | [...]}
+  A-->>V: cfmcp_... (owner = user:sub, tenant)
   Ag->>A: tools/list with token
-  A->>K: owner still enabled? groups? (cached)
-  A-->>Ag: only tools whose capability the owner holds<br/>∩ token's tool groups
-  Ag->>A: tools/call update_source
-  A-->>Ag: refused: needs source.manage
+  A->>K: owner still in the tenant? groups? (cached)
+  A-->>Ag: list_workspaces + every tool the owner may use<br/>in at least one reachable workspace
+  Ag->>A: tools/call update_source {workspace: "fin-ledger", ...}
+  A-->>Ag: refused: needs source.manage in workspace fin-ledger
 ```
 
-- `McpAccessToken` gains `owner_sub`. With IAM on, a token without an owner is refused (`MCP_TOKEN_WITHOUT_OWNER`).
-- Effective rights are computed on **every call** from the owner's current grants. They are never copied into the token. So a viewer's agent is read-only, a mover's agent follows the move, a leaver's agent stops (someone who left only in a company directory: §9.4).
-- `tools/list` hides tools the owner cannot use, so agents do not plan with tools they will be refused.
+- Tokens live in `public.iam_mcp_tokens` (`tenant_id`, `owner_sub`, `workspace_ids`; NULL means every workspace the owner can see, including ones created later). Anyone signed in to the tenant may make their own; holders of `tenant.access.manage` see everyone's and may revoke or delete them, but only the owner renames, restores or re-scopes a token (else `403`): an admin must not make a token act for its owner unasked. Creating, changing and deleting tokens is recorded in `iam_audit_events` (`mcp.token.created|updated|deleted`). Deleting keeps a tombstone (`deleted_at`, hash cleared) so the token's name still resolves in the activity it left; names resolve only within the caller's tenant. `mcp.token.own` and `mcp.token.admin` are retired.
+- **Reachable workspaces** are computed on every request: the owner's visible workspaces (§8.1), narrowed to the token's list, minus workspaces whose admins switched MCP off (`mcpEnabled`). Lists may use a value a few seconds old; every `tools/call` reads the MCP switch and the pause fresh, so the next call is refused on every replica.
+- **Routing.** Every tool takes an optional `workspace` (slug, id or name). With none named, the only reachable workspace is used; with several, the call is refused with the list and the client is told to ask the user (also in the server's instructions). Cross-workspace questions are answered by calling once per workspace.
+- **Rights** are the owner's in the routed workspace, computed per call and never copied into the token: the call runs with the same principal context as REST (capabilities, resource grants, row filters, masks, owner/steward and data-request participant checks in the services). A viewer's agent is read-only, a mover's agent follows the move, a leaver's agent stops (someone who left only in a company directory: §9.4). A paused workspace refuses change tools.
+- `tools/list` hides tools the owner can use in none of the reachable workspaces.
+- **Protocol eras.** One URL serves both: `2026-07-28` (`server/discover`, per-request envelope, no session) through the SDK's modern entry (`@modelcontextprotocol/server` 2.x), and the 2025 era (`initialize`, up to `2025-11-25`) statelessly with JSON answers. `GET`/`DELETE` answer `405`. The workspace tools themselves still run on the in-process 1.x server; moving them to 2.x is separate work.
 - Attribution reads "Anna Berg via _claude-desktop_" (actor reference `user:<sub>@mcp:<tokenId>`).
+- The gateway lives in `tenant-integrations/`, where tenant-wide webhooks and registered agents are meant to follow.
 - Later (step 9): MCP clients can sign in with OAuth against the `iam` realm instead of pasting a token.
 
 ## 9. Deployment
@@ -546,7 +553,7 @@ No fallback to realm groups is needed.
 - **Declaring access.** `@AccessArea({ view, change })` on each of the 49 controller classes gives the default: `view` for GET/HEAD and for POSTs already marked `@AllowInDemoMode()` (searches, charts, previews), `change` for the rest. `@Requires(capability)` on a route overrides it (run, purge, approve, export, close, …). `@InternalOnly()` routes stay with the internal-key guard. Health and sitemap are `@PublicRoute()`. 428 routes resolve; `route-access.completeness.spec.ts` fails on any route without one. `PRINT_ROUTE_ACCESS=<file> npx jest src/identity/route-access.completeness.spec.ts` writes the whole table for review.
 - **Guard.** `AccessGuard` is the last `APP_GUARD` (after internal key, demo mode, paused). It resolves the actor, leaves it in CLS and on the request, and asks `ACCESS_POLICY`. A route that declares nothing is refused (`ACCESS_UNDECLARED`), so a forgotten decorator fails closed.
 - **Attribution.** `@ActorName()` is gone. Its ~60 call sites use `@ActorRef()`, which returns `actor.ref`: today the self-declared name, as before. Step 2 changes what `ref` holds in one place.
-- **MCP.** Each tool's capability comes from its capability group and its `readOnlyHint` (every tool already declares one), with overrides in `mcp-tool-capabilities.ts`. `createServer({ capabilities })` disables tools the caller lacks, the same way token tool groups are enforced. The MCP handler acts as an `integration` actor named after the token.
+- **MCP.** Each tool's capability comes from its capability group and its `readOnlyHint` (every tool already declares one), with overrides in `mcp-tool-capabilities.ts`. `createServer({ capabilities })` disables tools the caller lacks. The MCP handler acts as an `integration` actor named after the token.
 - **`GET /<ws>/me`** returns the actor, `iamEnabled` and the capability list.
 - **Capability catalogue** grew against §6.1: `agent.use` (assistant and AI completion, separate from configuring agents) and `entity.view`.
 - **Verified** on the dev stack: `/me`, reads, POST searches and MCP `tools/list` (185 tools) unchanged under `LocalAccessPolicy`.

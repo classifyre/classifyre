@@ -1,6 +1,6 @@
 ---
 title: AI agents & MCP
-description: Let an AI client read a case board, arrange it, keep the case clean and trace its connections over MCP. Which scopes its token needs, which tool does what, and how to use them safely.
+description: Let an AI client read a case board, arrange it, keep the case clean and trace its connections over MCP. Which roles its person needs, which tool does what, and how to use them safely.
 ---
 
 import { Callout } from "nextra/components"
@@ -10,7 +10,7 @@ import { McpToolCatalog } from "@/components/mcp/mcp-catalog"
 
 Everything you do on a case — arranging its board, cleaning it up, following
 watches, weighing hypotheses — an AI client can do as well, over the
-[MCP server](/settings/mcp-server/): Claude, Cursor, Codex or your own agent.
+[MCP connection](/settings/mcp-server/): Claude, Cursor, Codex or your own agent.
 The assistant in the app uses the very same tools, and asks you before every
 change it makes.
 
@@ -22,23 +22,12 @@ boards update, and a closed case stays read-only.
 
 ## Give the client a token
 
-`Settings → MCP Server → Create token`. Switch **All tools** off and tick what
-the client needs:
-
-| Scope | For |
-| --- | --- |
-| **Cases** | Finding cases, putting evidence in, watches, clean-up and finding rules, hypotheses, the timeline |
-| **Case Board** | Reading the board, notes, frames, links and stances, placing and tidying, connections, snapshots |
-| **Findings**, **Assets** | Searching for the evidence to put on the board |
-
-A client that should only read and arrange boards still needs **Cases** to find
-a case by name (`search_cases`); without it, give it the case id.
-
-<Callout type="info">
-**Case Board is its own scope.** Its tools used to be part of **Cases**, and
-tokens that had **Cases** were given **Case Board** automatically on upgrade. A
-token created since needs **Case Board** ticked.
-</Callout>
+Account menu → **MCP connections** → **Create token**, and point the client at
+`https://<your-host>/mcp/` ([MCP Connections](/settings/mcp-server/)). Every tool is
+available; what the client may do in a case follows your permissions in its
+workspace: reading boards needs the case view, arranging them needs case
+editing. Each call names its workspace (`workspace`, the slug), and the
+assistant asks which one you mean when you have several and did not say.
 
 ---
 

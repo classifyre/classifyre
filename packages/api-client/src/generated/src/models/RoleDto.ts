@@ -107,8 +107,6 @@ export const RoleDtoCapabilitiesEnum = {
     DataConnect: 'data.connect',
     DatasetPublish: 'dataset.publish',
     DataConnectionManage: 'data.connection.manage',
-    McpTokenOwn: 'mcp.token.own',
-    McpTokenAdmin: 'mcp.token.admin',
     TenantWorkspaceCreate: 'tenant.workspace.create',
     TenantAccessManage: 'tenant.access.manage',
     TenantCategoriesManage: 'tenant.categories.manage',

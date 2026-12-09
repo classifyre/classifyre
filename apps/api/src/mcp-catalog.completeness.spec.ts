@@ -2,11 +2,9 @@ import { McpServerFactoryService } from './mcp-server.factory';
 import { MCP_CAPABILITY_GROUPS } from './mcp-catalog';
 
 /**
- * Every tool must carry a capability group, or it silently escapes per-token
- * scoping: `restrictToGroups` fails closed (disables anything not in an
- * allowed group), so an ungrouped tool would simply never be reachable by any
- * scoped token, and the settings UI would render it under an unselectable
- * "Other" bucket. Building a real server (all dependencies stubbed -- tool
+ * Every tool must carry a capability group: the group gives the capability a
+ * tool needs (identity/mcp-tool-capabilities.ts), and a tool without one is
+ * disabled for every caller (fail closed). Building a real server (all dependencies stubbed -- tool
  * registration only closes over them, it never calls them) is the only way to
  * get the exact live tool list rather than a second hand-maintained copy of it.
  */

@@ -55,7 +55,7 @@ export const BUILT_IN_ROLES = [
     key: 'viewer',
     title: 'Viewer',
     scope: 'workspace',
-    capabilities: [...VIEWS, 'mcp.token.own'],
+    capabilities: [...VIEWS],
   },
   {
     key: 'investigator',
@@ -63,7 +63,6 @@ export const BUILT_IN_ROLES = [
     scope: 'workspace',
     capabilities: [
       ...VIEWS,
-      'mcp.token.own',
       // Triage needs the value.
       'finding.content',
       'agent.use',
@@ -80,7 +79,6 @@ export const BUILT_IN_ROLES = [
     scope: 'workspace',
     capabilities: [
       ...VIEWS,
-      'mcp.token.own',
       // Entities and duplicates are decided on values.
       'finding.content',
       'agent.use',
@@ -99,7 +97,6 @@ export const BUILT_IN_ROLES = [
     capabilities: [
       'workspace.view',
       'notification.view',
-      'mcp.token.own',
       'source.view',
       'source.manage',
       'source.run',

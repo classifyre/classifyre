@@ -12,8 +12,9 @@ import catalog from "@/src/_generated/mcp-catalog.json";
 /**
  * The MCP tool catalog as the server registers it. The JSON is written by the
  * API's `bun run codegen` (scripts/generate-openapi-spec.ts), which reads the
- * tools back from the live MCP server — the same source the Settings page
- * uses — so these tables cannot drift from what clients actually see.
+ * tools back from the MCP server itself, so these tables cannot drift from
+ * what clients actually see. Groups only sort the tools here: what a token
+ * may call follows its person's roles in each workspace.
  */
 
 type Parameter = {
@@ -50,40 +51,6 @@ function pick(ids?: string[]): Group[] {
   return ids
     .map((id) => groups.find((group) => group.id === id))
     .filter((group): group is Group => group !== undefined);
-}
-
-/** Every token scope: its id (for `toolGroupIds`), what it enables, how many tools. */
-export function McpScopeTable() {
-  return (
-    <div className="overflow-x-auto rounded-[4px] border-2 border-border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Scope</TableHead>
-            <TableHead>
-              <code>toolGroupIds</code> id
-            </TableHead>
-            <TableHead>What it enables</TableHead>
-            <TableHead>Tools</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {groups.map((group) => (
-            <TableRow key={group.id}>
-              <TableCell className="whitespace-nowrap text-sm font-medium">
-                <a href={`#scope-${group.id}`}>{group.title}</a>
-              </TableCell>
-              <TableCell className="font-mono text-xs">{group.id}</TableCell>
-              <TableCell className="max-w-[32rem] whitespace-normal text-xs text-muted-foreground">
-                {group.description}
-              </TableCell>
-              <TableCell className="text-xs">{group.tools.length}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
 }
 
 function Hints({ tool }: { tool: Tool }) {

@@ -64,7 +64,7 @@ curl -s -d client_id=lab-cli -d username=ines.kovac -d password=… -d grant_typ
 | `GET runners` | `{ "runners": [...] }` |
 | `POST search/findings` `{filters, page:{limit}}` | `{ "findings": [...], "total": n }` |
 | `GET data-connections` | `{ "items": [...] }` |
-| `POST instance-settings/mcp/tokens` | secret in `plainTextToken` |
+| `POST /tenant/mcp/tokens` (no slug) | secret in `plainTextToken`; MCP is `POST /mcp` for the whole tenant, every tool takes `workspace` (slug) |
 | `GET data-query/catalog` | `sources[].tables[]` with `sqlName`, `assetId`, `canQuery`, `columns[].access/mask` |
 | `POST query-runs {sql}` → poll `GET query-runs/:id` → `GET query-runs/:id/result` | Arrow IPC stream |
 | Anonymous or no-access request to a workspace | **404 "Unknown namespace"**, not 401 |

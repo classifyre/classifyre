@@ -283,17 +283,6 @@ export const CAPABILITIES = [
     description:
       'See, give and revoke the SQL connections of everyone in the workspace.',
   },
-  // Tokens
-  {
-    id: 'mcp.token.own',
-    scope: 'workspace',
-    description: 'Create and revoke your own MCP tokens.',
-  },
-  {
-    id: 'mcp.token.admin',
-    scope: 'workspace',
-    description: 'See and revoke every MCP token of the workspace.',
-  },
   // Tenant
   {
     id: 'tenant.workspace.create',

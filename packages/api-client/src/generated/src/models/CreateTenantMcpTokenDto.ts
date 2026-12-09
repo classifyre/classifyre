@@ -16,51 +16,51 @@ import { mapValues } from '../runtime';
 /**
  * 
  * @export
- * @interface CreateMcpTokenDto
+ * @interface CreateTenantMcpTokenDto
  */
-export interface CreateMcpTokenDto {
+export interface CreateTenantMcpTokenDto {
     /**
-     * Human-readable label for this MCP access token.
+     * Human-readable label for this MCP token.
      * @type {string}
-     * @memberof CreateMcpTokenDto
+     * @memberof CreateTenantMcpTokenDto
      */
     name: string;
     /**
-     * MCP capability group ids this token may call (see GET .../mcp/tools for the group list). Omit or send null for unrestricted access to every current and future group.
+     * Workspace ids the token is limited to. Omit, send null or an empty list for every workspace its person can see, including workspaces created later.
      * @type {Array<string>}
-     * @memberof CreateMcpTokenDto
+     * @memberof CreateTenantMcpTokenDto
      */
-    toolGroupIds?: Array<string> | null;
+    workspaceIds?: Array<string> | null;
 }
 
 /**
- * Check if a given object implements the CreateMcpTokenDto interface.
+ * Check if a given object implements the CreateTenantMcpTokenDto interface.
  */
-export function instanceOfCreateMcpTokenDto(value: object): value is CreateMcpTokenDto {
+export function instanceOfCreateTenantMcpTokenDto(value: object): value is CreateTenantMcpTokenDto {
     if (!('name' in value) || value['name'] === undefined) return false;
     return true;
 }
 
-export function CreateMcpTokenDtoFromJSON(json: any): CreateMcpTokenDto {
-    return CreateMcpTokenDtoFromJSONTyped(json, false);
+export function CreateTenantMcpTokenDtoFromJSON(json: any): CreateTenantMcpTokenDto {
+    return CreateTenantMcpTokenDtoFromJSONTyped(json, false);
 }
 
-export function CreateMcpTokenDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean): CreateMcpTokenDto {
+export function CreateTenantMcpTokenDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean): CreateTenantMcpTokenDto {
     if (json == null) {
         return json;
     }
     return {
         
         'name': json['name'],
-        'toolGroupIds': json['toolGroupIds'] == null ? undefined : json['toolGroupIds'],
+        'workspaceIds': json['workspaceIds'] == null ? undefined : json['workspaceIds'],
     };
 }
 
-export function CreateMcpTokenDtoToJSON(json: any): CreateMcpTokenDto {
-    return CreateMcpTokenDtoToJSONTyped(json, false);
+export function CreateTenantMcpTokenDtoToJSON(json: any): CreateTenantMcpTokenDto {
+    return CreateTenantMcpTokenDtoToJSONTyped(json, false);
 }
 
-export function CreateMcpTokenDtoToJSONTyped(value?: CreateMcpTokenDto | null, ignoreDiscriminator: boolean = false): any {
+export function CreateTenantMcpTokenDtoToJSONTyped(value?: CreateTenantMcpTokenDto | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
@@ -68,7 +68,7 @@ export function CreateMcpTokenDtoToJSONTyped(value?: CreateMcpTokenDto | null, i
     return {
         
         'name': value['name'],
-        'toolGroupIds': value['toolGroupIds'],
+        'workspaceIds': value['workspaceIds'],
     };
 }
 

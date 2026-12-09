@@ -62,7 +62,7 @@ describe('McpServerFactoryService case board tools', () => {
 
   let tools: Record<string, RegisteredTool>;
 
-  function build(toolGroupIds?: string[] | null) {
+  function build() {
     const factory = Object.create(
       McpServerFactoryService.prototype,
     ) as McpServerFactoryService & Record<string, unknown>;
@@ -81,7 +81,7 @@ describe('McpServerFactoryService case board tools', () => {
       caseThreadsService,
       mcpToolExecutor,
     });
-    const server = factory.createServer({ toolGroupIds });
+    const server = factory.createServer();
     return (
       server as unknown as { _registeredTools: Record<string, RegisteredTool> }
     )._registeredTools;
@@ -275,7 +275,7 @@ describe('McpServerFactoryService case board tools', () => {
     });
   });
 
-  it('turns exactly the board tools on for a Case Board token', () => {
+  it('files the board tools under case_board', () => {
     const board = MCP_CAPABILITY_GROUPS.find((g) => g.id === 'case_board')!;
     const cases = MCP_CAPABILITY_GROUPS.find((g) => g.id === 'cases')!;
     expect(board.toolNames).toEqual(
@@ -290,15 +290,6 @@ describe('McpServerFactoryService case board tools', () => {
         'take_case_board_snapshot',
       ]),
     );
-    const enabled = (registered: Record<string, RegisteredTool>) =>
-      Object.entries(registered)
-        .filter(([, t]) => t.enabled)
-        .map(([name]) => name)
-        .sort();
-
-    expect(enabled(build(['case_board']))).toEqual([...board.toolNames].sort());
-    const casesOnly = enabled(build(['cases']));
-    expect(casesOnly).toEqual([...cases.toolNames].sort());
-    expect(casesOnly).not.toContain('get_case_board');
+    expect(cases.toolNames).not.toContain('get_case_board');
   });
 });

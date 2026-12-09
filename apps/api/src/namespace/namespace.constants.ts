@@ -31,6 +31,7 @@
 export const RESERVED_PREFIXES = new Set<string>([
   '', // bare `/`
   'api', // `/api/health/pressure` + `/api/mcp`
+  'mcp', // the tenant MCP endpoint, `POST /mcp` (tenant-integrations/mcp)
   'ping', // health probe
   'health', // health endpoints
   'namespaces', // namespace registry CRUD
@@ -77,6 +78,8 @@ export const RESERVED_WEB_PREFIXES = new Set<string>([
   // The identity server is served under `/iam` on the same host as the web
   // app (helm `iam.path`), so a workspace named `iam` could never be opened.
   'iam',
+  // The signed-in person's own pages (`/account/mcp`), outside any workspace.
+  'account',
 ]);
 
 /** True when `slug` collides with a reserved API or web route segment. */

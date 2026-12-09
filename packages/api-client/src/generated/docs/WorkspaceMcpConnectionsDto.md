@@ -1,26 +1,28 @@
 
-# UpdateMcpTokenDto
+# WorkspaceMcpConnectionsDto
 
 
 ## Properties
 
 Name | Type
 ------------ | -------------
-`name` | string
-`isActive` | boolean
-`toolGroupIds` | Array&lt;string&gt;
+`mcpEnabled` | boolean
+`showsEveryone` | boolean
+`totalTools` | number
+`connections` | [Array&lt;WorkspaceMcpConnectionDto&gt;](WorkspaceMcpConnectionDto.md)
 
 ## Example
 
 ```typescript
-import type { UpdateMcpTokenDto } from '@workspace/api-client'
+import type { WorkspaceMcpConnectionsDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "name": Cursor staging workspace,
-  "isActive": false,
-  "toolGroupIds": ["sources","custom_detectors"],
-} satisfies UpdateMcpTokenDto
+  "mcpEnabled": null,
+  "showsEveryone": null,
+  "totalTools": 185,
+  "connections": null,
+} satisfies WorkspaceMcpConnectionsDto
 
 console.log(example)
 
@@ -29,7 +31,7 @@ const exampleJSON: string = JSON.stringify(example)
 console.log(exampleJSON)
 
 // Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as UpdateMcpTokenDto
+const exampleParsed = JSON.parse(exampleJSON) as WorkspaceMcpConnectionsDto
 console.log(exampleParsed)
 ```
 

@@ -6,8 +6,6 @@ import { SEMANTIC_MCP_TOOL_NAMES } from './semantic/semantic-mcp-tools';
 import { ENTITY_MCP_TOOL_NAMES } from './entities/entities-mcp-tools';
 import { DATA_REQUEST_MCP_TOOL_NAMES } from './data-requests/data-requests-mcp-tools';
 
-export const MCP_TOKEN_PREFIX = 'inmcp';
-
 export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
   {
     id: 'sources',
@@ -36,7 +34,7 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
     id: 'custom_detectors',
     title: 'Custom Detectors',
     description:
-      'Manage regex, classifier, entity, AI, decision and code detectors and train them on feedback. Writing a code detector (CODE_DETECTOR) also needs custom_source_code.',
+      'Manage regex, classifier, entity, AI, decision and code detectors and train them on feedback. Writing a code detector (CODE_DETECTOR) also needs the code.author capability (Code author role).',
     toolNames: [
       'list_custom_detectors',
       'get_custom_detector',
@@ -395,11 +393,6 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
     ],
   },
 ];
-
-/** Every selectable MCP token scope id, for validating `toolGroupIds`. */
-export const MCP_CAPABILITY_GROUP_IDS: string[] = MCP_CAPABILITY_GROUPS.map(
-  (group) => group.id,
-);
 
 export const MCP_PROMPTS: McpPromptSummaryDto[] = [
   {

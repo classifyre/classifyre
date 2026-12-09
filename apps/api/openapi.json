@@ -4065,29 +4065,6 @@
         ]
       }
     },
-    "/instance-settings/mcp/overview": {
-      "get": {
-        "description": "Returns MCP endpoint details, authentication guidance, prompts, and capability groups for the settings UI.",
-        "operationId": "McpSettingsController_getOverview",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/McpOverviewResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Get MCP server overview",
-        "tags": [
-          "Instance Settings"
-        ]
-      }
-    },
     "/instance-settings/mcp/tools": {
       "get": {
         "description": "Returns every tool exposed by the MCP server — name, description, input parameters, and annotations — introspected directly from the registered tool definitions.",
@@ -4114,10 +4091,31 @@
         ]
       }
     },
-    "/instance-settings/mcp/tokens": {
+    "/tenant/mcp/overview": {
       "get": {
-        "description": "Lists stored MCP tokens as masked previews. Raw token values are never returned.",
-        "operationId": "McpSettingsController_listTokens",
+        "operationId": "TenantMcpController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpOverviewResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "How MCP clients connect to this tenant",
+        "tags": [
+          "MCP"
+        ]
+      }
+    },
+    "/tenant/mcp/workspaces": {
+      "get": {
+        "operationId": "TenantMcpController_workspaces",
         "parameters": [],
         "responses": {
           "200": {
@@ -4127,54 +4125,77 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/McpTokenResponseDto"
+                    "$ref": "#/components/schemas/TenantMcpWorkspaceDto"
                   }
                 }
               }
             }
           }
         },
-        "summary": "List MCP access tokens",
+        "summary": "Workspaces the caller can see, to limit a token to",
         "tags": [
-          "Instance Settings"
+          "MCP"
+        ]
+      }
+    },
+    "/tenant/mcp/tokens": {
+      "get": {
+        "operationId": "TenantMcpController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TenantMcpTokenDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "MCP tokens: your own, or the whole tenant’s for its access managers",
+        "tags": [
+          "MCP"
         ]
       },
       "post": {
-        "description": "Generates a new MCP bearer token, stores only its hash, and returns the plaintext token once.",
-        "operationId": "McpSettingsController_createToken",
+        "operationId": "TenantMcpController_create",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateMcpTokenDto"
+                "$ref": "#/components/schemas/CreateTenantMcpTokenDto"
               }
             }
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/McpTokenCreatedResponseDto"
+                  "$ref": "#/components/schemas/TenantMcpTokenCreatedDto"
                 }
               }
             }
           }
         },
-        "summary": "Create MCP access token",
+        "summary": "Create an MCP token; the token is returned once",
         "tags": [
-          "Instance Settings"
+          "MCP"
         ]
       }
     },
-    "/instance-settings/mcp/tokens/{id}": {
+    "/tenant/mcp/tokens/{id}": {
       "patch": {
-        "description": "Rename a token or toggle whether it can authorize MCP requests.",
-        "operationId": "McpSettingsController_updateToken",
+        "operationId": "TenantMcpController_update",
         "parameters": [
           {
             "name": "id",
@@ -4190,7 +4211,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateMcpTokenDto"
+                "$ref": "#/components/schemas/UpdateTenantMcpTokenDto"
               }
             }
           }
@@ -4201,20 +4222,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/McpTokenResponseDto"
+                  "$ref": "#/components/schemas/TenantMcpTokenDto"
                 }
               }
             }
           }
         },
-        "summary": "Update MCP access token",
+        "summary": "Rename, revoke, restore or re-limit an MCP token",
         "tags": [
-          "Instance Settings"
+          "MCP"
         ]
       },
       "delete": {
-        "description": "Deletes the stored token metadata and hash. This permanently invalidates the token.",
-        "operationId": "McpSettingsController_deleteToken",
+        "operationId": "TenantMcpController_remove",
         "parameters": [
           {
             "name": "id",
@@ -4239,9 +4259,32 @@
             }
           }
         },
-        "summary": "Delete MCP access token",
+        "summary": "Delete an MCP token; it stops working at once",
         "tags": [
-          "Instance Settings"
+          "MCP"
+        ]
+      }
+    },
+    "/mcp-connections": {
+      "get": {
+        "description": "Tokens whose person can open this workspace and that reach it, with the roles that person holds here and how many MCP tools they may use to read and to change.",
+        "operationId": "WorkspaceMcpConnectionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceMcpConnectionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "MCP connections that reach this workspace",
+        "tags": [
+          "MCP"
         ]
       }
     },
@@ -9076,7 +9119,7 @@
     },
     "/tenant/actors/resolve": {
       "get": {
-        "description": "People and agents resolve as in a workspace; MCP tokens belong to workspaces, so here they show as tokens.",
+        "description": "People and agents resolve as in a workspace; MCP tokens are named only within your own tenant.",
         "operationId": "TenantAccessController_resolve",
         "parameters": [
           {
@@ -25709,140 +25752,6 @@
           }
         }
       },
-      "McpCapabilityGroupDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "sources"
-          },
-          "title": {
-            "type": "string",
-            "example": "Sources"
-          },
-          "description": {
-            "type": "string",
-            "example": "Create, validate, update, delete, and run ingestion sources from MCP."
-          },
-          "toolNames": {
-            "example": [
-              "search_sources",
-              "get_source",
-              "create_source",
-              "update_source",
-              "delete_source"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "operations": {
-            "example": [
-              "Search and filter sources",
-              "Validate source configs against JSON Schema",
-              "Trigger connection tests and runs"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "description",
-          "toolNames",
-          "operations"
-        ]
-      },
-      "McpPromptSummaryDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "brainstorm_custom_detector"
-          },
-          "title": {
-            "type": "string",
-            "example": "Brainstorm Custom Detector"
-          },
-          "description": {
-            "type": "string",
-            "example": "Guide an MCP client to propose regex, classifier, or entity detector configs before training."
-          }
-        },
-        "required": [
-          "name",
-          "title",
-          "description"
-        ]
-      },
-      "McpOverviewResponseDto": {
-        "type": "object",
-        "properties": {
-          "endpointPath": {
-            "type": "string",
-            "description": "Relative MCP endpoint path exposed by the API server.",
-            "example": "/mcp"
-          },
-          "transport": {
-            "type": "string",
-            "description": "Transport mode exposed by the endpoint.",
-            "example": "Streamable HTTP (JSON response mode)"
-          },
-          "authScheme": {
-            "type": "string",
-            "description": "Authorization scheme expected by the MCP endpoint.",
-            "example": "Bearer token"
-          },
-          "tokenPrefix": {
-            "type": "string",
-            "description": "Static token prefix generated by the API.",
-            "example": "inmcp"
-          },
-          "authHeaderExample": {
-            "type": "string",
-            "description": "Authorization header example for MCP clients.",
-            "example": "Authorization: Bearer inmcp_6c0ae0a4-2740-4c37-aa29-c9c69522e053.qxMSu7K1aK0pgr1Z4vPqIYFJ3ijS2n2OQq8v3hVC-TM"
-          },
-          "bestPractices": {
-            "example": [
-              "Generate one token per MCP client or workspace.",
-              "Store tokens in a secret manager, not in plain text config files.",
-              "Rotate by creating a replacement token, then revoke the old one.",
-              "Tokens are hashed at rest and shown only once after creation."
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "capabilityGroups": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/McpCapabilityGroupDto"
-            }
-          },
-          "prompts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/McpPromptSummaryDto"
-            }
-          }
-        },
-        "required": [
-          "endpointPath",
-          "transport",
-          "authScheme",
-          "tokenPrefix",
-          "authHeaderExample",
-          "bestPractices",
-          "capabilityGroups",
-          "prompts"
-        ]
-      },
       "McpToolParameterDto": {
         "type": "object",
         "properties": {
@@ -25956,88 +25865,250 @@
           "returnsJson"
         ]
       },
-      "McpTokenResponseDto": {
+      "McpCapabilityGroupDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "description": "Stable public token identifier embedded in the token value.",
-            "example": "6c0ae0a4-2740-4c37-aa29-c9c69522e053"
+            "example": "sources"
           },
-          "name": {
+          "title": {
             "type": "string",
-            "example": "Cursor local agent"
+            "example": "Sources"
           },
-          "owner": {
+          "description": {
             "type": "string",
-            "description": "The person the token acts for (actor reference `user:<sub>`)."
+            "example": "Create, validate, update, delete, and run ingestion sources from MCP."
           },
-          "tokenPreview": {
-            "type": "string",
-            "description": "Masked token preview shown in settings after creation.",
-            "example": "inmcp_6c0ae0a4...VC-TM"
-          },
-          "isActive": {
-            "type": "boolean",
-            "description": "Whether the token can currently authorize MCP requests.",
-            "example": true
-          },
-          "toolGroupIds": {
-            "description": "MCP capability group ids this token is restricted to. Null means unrestricted (every group).",
-            "nullable": true,
+          "toolNames": {
             "example": [
-              "sources",
-              "custom_detectors"
+              "search_sources",
+              "get_source",
+              "create_source",
+              "update_source",
+              "delete_source"
             ],
             "type": "array",
             "items": {
               "type": "string"
             }
           },
-          "lastUsedAt": {
-            "format": "date-time",
+          "operations": {
+            "example": [
+              "Search and filter sources",
+              "Validate source configs against JSON Schema",
+              "Trigger connection tests and runs"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "toolNames",
+          "operations"
+        ]
+      },
+      "McpPromptSummaryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
             "type": "string",
-            "description": "Most recent successful authorization timestamp."
+            "example": "brainstorm_custom_detector"
+          },
+          "title": {
+            "type": "string",
+            "example": "Brainstorm Custom Detector"
+          },
+          "description": {
+            "type": "string",
+            "example": "Guide an MCP client to propose regex, classifier, or entity detector configs before training."
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "description"
+        ]
+      },
+      "McpOverviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "endpointPath": {
+            "type": "string",
+            "description": "MCP endpoint path for the whole tenant, relative to the web host.",
+            "example": "/mcp/"
+          },
+          "transport": {
+            "type": "string",
+            "description": "Transport mode exposed by the endpoint.",
+            "example": "Streamable HTTP · protocol 2026-07-28 and 2025-era clients"
+          },
+          "authScheme": {
+            "type": "string",
+            "description": "Authorization scheme expected by the MCP endpoint.",
+            "example": "Bearer token"
+          },
+          "tokenPrefix": {
+            "type": "string",
+            "description": "Static token prefix generated by the API.",
+            "example": "cfmcp"
+          },
+          "authHeaderExample": {
+            "type": "string",
+            "description": "Authorization header example for MCP clients.",
+            "example": "Authorization: Bearer cfmcp_6c0ae0a4-2740-4c37-aa29-c9c69522e053.<secret>"
+          },
+          "bestPractices": {
+            "example": [
+              "Generate one token per MCP client.",
+              "Store tokens in a secret manager, not in plain text config files."
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "capabilityGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpCapabilityGroupDto"
+            }
+          },
+          "prompts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpPromptSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "endpointPath",
+          "transport",
+          "authScheme",
+          "tokenPrefix",
+          "authHeaderExample",
+          "bestPractices",
+          "capabilityGroups",
+          "prompts"
+        ]
+      },
+      "TenantMcpWorkspaceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "example": "finance"
+          },
+          "name": {
+            "type": "string",
+            "example": "Finance"
+          },
+          "mcpEnabled": {
+            "type": "boolean",
+            "description": "Whether the workspace allows MCP (its admins switch it in workspace settings)."
+          },
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "mcpEnabled",
+          "paused"
+        ]
+      },
+      "TenantMcpTokenDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "6c0ae0a4-2740-4c37-aa29-c9c69522e053"
+          },
+          "name": {
+            "type": "string",
+            "example": "Claude Desktop on my laptop"
+          },
+          "owner": {
+            "type": "string",
+            "description": "Actor reference of the person the token acts for.",
+            "example": "user:9a1d…"
+          },
+          "ownerName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Dana Example"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Whether the token belongs to the caller."
+          },
+          "tokenPreview": {
+            "type": "string",
+            "example": "cfmcp_6c0ae0a4...a1b2c"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "workspaceIds": {
+            "nullable": true,
+            "description": "Workspaces the token is limited to; null for every workspace its person can see.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           },
           "revokedAt": {
-            "format": "date-time",
             "type": "string",
-            "description": "Revocation timestamp, if the token has been disabled."
+            "format": "date-time",
+            "nullable": true
           },
           "createdAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           "updatedAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": [
           "id",
           "name",
           "owner",
+          "mine",
           "tokenPreview",
           "isActive",
+          "workspaceIds",
           "createdAt",
           "updatedAt"
         ]
       },
-      "CreateMcpTokenDto": {
+      "CreateTenantMcpTokenDto": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "description": "Human-readable label for this MCP access token.",
-            "example": "Cursor local agent"
+            "description": "Human-readable label for this MCP token.",
+            "example": "Claude Desktop on my laptop"
           },
-          "toolGroupIds": {
-            "description": "MCP capability group ids this token may call (see GET .../mcp/tools for the group list). Omit or send null for unrestricted access to every current and future group.",
+          "workspaceIds": {
+            "description": "Workspace ids the token is limited to. Omit, send null or an empty list for every workspace its person can see, including workspaces created later.",
             "nullable": true,
-            "example": [
-              "sources",
-              "custom_detectors"
-            ],
             "type": "array",
             "items": {
               "type": "string"
@@ -26048,105 +26119,224 @@
           "name"
         ]
       },
-      "McpTokenCreatedResponseDto": {
+      "TenantMcpTokenCreatedDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "description": "Stable public token identifier embedded in the token value.",
             "example": "6c0ae0a4-2740-4c37-aa29-c9c69522e053"
           },
           "name": {
             "type": "string",
-            "example": "Cursor local agent"
+            "example": "Claude Desktop on my laptop"
           },
           "owner": {
             "type": "string",
-            "description": "The person the token acts for (actor reference `user:<sub>`)."
+            "description": "Actor reference of the person the token acts for.",
+            "example": "user:9a1d…"
+          },
+          "ownerName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Dana Example"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Whether the token belongs to the caller."
           },
           "tokenPreview": {
             "type": "string",
-            "description": "Masked token preview shown in settings after creation.",
-            "example": "inmcp_6c0ae0a4...VC-TM"
+            "example": "cfmcp_6c0ae0a4...a1b2c"
           },
           "isActive": {
-            "type": "boolean",
-            "description": "Whether the token can currently authorize MCP requests.",
-            "example": true
+            "type": "boolean"
           },
-          "toolGroupIds": {
-            "description": "MCP capability group ids this token is restricted to. Null means unrestricted (every group).",
+          "workspaceIds": {
             "nullable": true,
-            "example": [
-              "sources",
-              "custom_detectors"
-            ],
+            "description": "Workspaces the token is limited to; null for every workspace its person can see.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "lastUsedAt": {
-            "format": "date-time",
             "type": "string",
-            "description": "Most recent successful authorization timestamp."
+            "format": "date-time",
+            "nullable": true
           },
           "revokedAt": {
-            "format": "date-time",
             "type": "string",
-            "description": "Revocation timestamp, if the token has been disabled."
+            "format": "date-time",
+            "nullable": true
           },
           "createdAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           "updatedAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           "plainTextToken": {
             "type": "string",
-            "description": "Full plaintext bearer token returned once at creation time. It is never returned again.",
-            "example": "inmcp_6c0ae0a4-2740-4c37-aa29-c9c69522e053.qxMSu7K1aK0pgr1Z4vPqIYFJ3ijS2n2OQq8v3hVC-TM"
+            "description": "The token itself. Returned only once, at creation.",
+            "example": "cfmcp_6c0ae0a4-2740-4c37-aa29-c9c69522e053.<secret>"
           }
         },
         "required": [
           "id",
           "name",
           "owner",
+          "mine",
           "tokenPreview",
           "isActive",
+          "workspaceIds",
           "createdAt",
           "updatedAt",
           "plainTextToken"
         ]
       },
-      "UpdateMcpTokenDto": {
+      "UpdateTenantMcpTokenDto": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "description": "Updated display name for the token.",
-            "example": "Cursor staging workspace"
+            "example": "Claude Desktop (work)"
           },
           "isActive": {
             "type": "boolean",
-            "description": "When false, the token is revoked and can no longer authorize MCP requests.",
-            "example": false
+            "description": "False revokes the token: it stops authorizing MCP requests. True restores it."
           },
-          "toolGroupIds": {
-            "description": "MCP capability group ids this token may call (see GET .../mcp/tools for the group list). Omit or send null for unrestricted access to every current and future group.",
+          "workspaceIds": {
+            "description": "Workspace ids the token is limited to. Omit, send null or an empty list for every workspace its person can see, including workspaces created later.",
             "nullable": true,
-            "example": [
-              "sources",
-              "custom_detectors"
-            ],
             "type": "array",
             "items": {
               "type": "string"
             }
           }
         }
+      },
+      "McpConnectionRoleDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "viewer"
+          },
+          "title": {
+            "type": "string",
+            "example": "Viewer"
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ]
+      },
+      "WorkspaceMcpConnectionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "6c0ae0a4-2740-4c37-aa29-c9c69522e053"
+          },
+          "name": {
+            "type": "string",
+            "example": "Claude Desktop on my laptop"
+          },
+          "owner": {
+            "type": "string",
+            "description": "Actor reference of the person the token acts for.",
+            "example": "user:9a1d…"
+          },
+          "ownerName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Dana Example"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Whether the token belongs to the caller."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "False once revoked."
+          },
+          "allWorkspaces": {
+            "type": "boolean",
+            "description": "True when the token reaches every workspace its person can see; false when it was limited to some, this one among them."
+          },
+          "roles": {
+            "description": "The roles the person holds in this workspace (through their groups). Grants on single sources or tables come on top.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpConnectionRoleDto"
+            }
+          },
+          "readTools": {
+            "type": "number",
+            "description": "MCP tools the person may use here that only read.",
+            "example": 61
+          },
+          "changeTools": {
+            "type": "number",
+            "description": "MCP tools the person may use here that change something.",
+            "example": 0
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "mine",
+          "isActive",
+          "allWorkspaces",
+          "roles",
+          "readTools",
+          "changeTools",
+          "createdAt"
+        ]
+      },
+      "WorkspaceMcpConnectionsDto": {
+        "type": "object",
+        "properties": {
+          "mcpEnabled": {
+            "type": "boolean",
+            "description": "Whether MCP is allowed in this workspace at all."
+          },
+          "showsEveryone": {
+            "type": "boolean",
+            "description": "Whether the caller sees other people's connections (they can see this workspace's access), or only their own."
+          },
+          "totalTools": {
+            "type": "number",
+            "description": "MCP tools there are in all.",
+            "example": 185
+          },
+          "connections": {
+            "description": "The caller's own connections first, then other people's; only of people who can still open this workspace.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceMcpConnectionDto"
+            }
+          }
+        },
+        "required": [
+          "mcpEnabled",
+          "showsEveryone",
+          "totalTools",
+          "connections"
+        ]
       },
       "AiProviderConfigResponseDto": {
         "type": "object",
@@ -33593,8 +33783,6 @@
                 "data.connect",
                 "dataset.publish",
                 "data.connection.manage",
-                "mcp.token.own",
-                "mcp.token.admin",
                 "tenant.workspace.create",
                 "tenant.access.manage",
                 "tenant.categories.manage",
@@ -33860,8 +34048,6 @@
                 "data.connect",
                 "dataset.publish",
                 "data.connection.manage",
-                "mcp.token.own",
-                "mcp.token.admin",
                 "tenant.workspace.create",
                 "tenant.access.manage",
                 "tenant.categories.manage",
@@ -34090,8 +34276,6 @@
                 "data.connect",
                 "dataset.publish",
                 "data.connection.manage",
-                "mcp.token.own",
-                "mcp.token.admin",
                 "tenant.workspace.create",
                 "tenant.access.manage",
                 "tenant.categories.manage",

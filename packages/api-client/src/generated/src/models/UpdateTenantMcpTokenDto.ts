@@ -16,41 +16,41 @@ import { mapValues } from '../runtime';
 /**
  * 
  * @export
- * @interface UpdateMcpTokenDto
+ * @interface UpdateTenantMcpTokenDto
  */
-export interface UpdateMcpTokenDto {
+export interface UpdateTenantMcpTokenDto {
     /**
-     * Updated display name for the token.
+     * 
      * @type {string}
-     * @memberof UpdateMcpTokenDto
+     * @memberof UpdateTenantMcpTokenDto
      */
     name?: string;
     /**
-     * When false, the token is revoked and can no longer authorize MCP requests.
+     * False revokes the token: it stops authorizing MCP requests. True restores it.
      * @type {boolean}
-     * @memberof UpdateMcpTokenDto
+     * @memberof UpdateTenantMcpTokenDto
      */
     isActive?: boolean;
     /**
-     * MCP capability group ids this token may call (see GET .../mcp/tools for the group list). Omit or send null for unrestricted access to every current and future group.
+     * Workspace ids the token is limited to. Omit, send null or an empty list for every workspace its person can see, including workspaces created later.
      * @type {Array<string>}
-     * @memberof UpdateMcpTokenDto
+     * @memberof UpdateTenantMcpTokenDto
      */
-    toolGroupIds?: Array<string> | null;
+    workspaceIds?: Array<string> | null;
 }
 
 /**
- * Check if a given object implements the UpdateMcpTokenDto interface.
+ * Check if a given object implements the UpdateTenantMcpTokenDto interface.
  */
-export function instanceOfUpdateMcpTokenDto(value: object): value is UpdateMcpTokenDto {
+export function instanceOfUpdateTenantMcpTokenDto(value: object): value is UpdateTenantMcpTokenDto {
     return true;
 }
 
-export function UpdateMcpTokenDtoFromJSON(json: any): UpdateMcpTokenDto {
-    return UpdateMcpTokenDtoFromJSONTyped(json, false);
+export function UpdateTenantMcpTokenDtoFromJSON(json: any): UpdateTenantMcpTokenDto {
+    return UpdateTenantMcpTokenDtoFromJSONTyped(json, false);
 }
 
-export function UpdateMcpTokenDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean): UpdateMcpTokenDto {
+export function UpdateTenantMcpTokenDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean): UpdateTenantMcpTokenDto {
     if (json == null) {
         return json;
     }
@@ -58,15 +58,15 @@ export function UpdateMcpTokenDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         
         'name': json['name'] == null ? undefined : json['name'],
         'isActive': json['isActive'] == null ? undefined : json['isActive'],
-        'toolGroupIds': json['toolGroupIds'] == null ? undefined : json['toolGroupIds'],
+        'workspaceIds': json['workspaceIds'] == null ? undefined : json['workspaceIds'],
     };
 }
 
-export function UpdateMcpTokenDtoToJSON(json: any): UpdateMcpTokenDto {
-    return UpdateMcpTokenDtoToJSONTyped(json, false);
+export function UpdateTenantMcpTokenDtoToJSON(json: any): UpdateTenantMcpTokenDto {
+    return UpdateTenantMcpTokenDtoToJSONTyped(json, false);
 }
 
-export function UpdateMcpTokenDtoToJSONTyped(value?: UpdateMcpTokenDto | null, ignoreDiscriminator: boolean = false): any {
+export function UpdateTenantMcpTokenDtoToJSONTyped(value?: UpdateTenantMcpTokenDto | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
@@ -75,7 +75,7 @@ export function UpdateMcpTokenDtoToJSONTyped(value?: UpdateMcpTokenDto | null, i
         
         'name': value['name'],
         'isActive': value['isActive'],
-        'toolGroupIds': value['toolGroupIds'],
+        'workspaceIds': value['workspaceIds'],
     };
 }
 

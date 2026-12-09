@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Building2, CircleUserRound, LogIn, LogOut, Server, UserRound, UsersRound } from "lucide-react";
+import { Building2, CircleUserRound, Bot, LogIn, LogOut, Server, UserRound, UsersRound } from "lucide-react";
 import { api, type TenantMembershipDto } from "@workspace/api-client";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -16,6 +16,7 @@ import { useIamConsole } from "@/components/iam-session";
 import { useTenant } from "@/hooks/use-tenant";
 import { signOut } from "@/lib/iam/sign-out";
 import { useTranslation } from "@/hooks/use-translation";
+import { ACCOUNT_MCP_PATH, currentPath, withReturnPath } from "@/lib/return-path";
 
 function initials(name: string | null | undefined): string {
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
@@ -107,6 +108,19 @@ export function AccountMenu() {
           <a href="/auth/account/" target="_blank" rel="noreferrer" data-testid="your-account">
             <CircleUserRound className="size-4" />
             {t("account.yourAccount")}
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a
+            href={ACCOUNT_MCP_PATH}
+            // Open from here, come back here.
+            onClick={(event) => {
+              event.currentTarget.href = withReturnPath(ACCOUNT_MCP_PATH, currentPath());
+            }}
+            data-testid="account-mcp"
+          >
+            <Bot className="size-4" />
+            {t("account.mcp")}
           </a>
         </DropdownMenuItem>
         {tenant?.capabilities.includes("tenant.access.manage") && (

@@ -411,12 +411,14 @@ All URIs are relative to *http://localhost*
 *InstanceSettingsApi* | [**instanceSettingsControllerGetDisplaySettings**](docs/InstanceSettingsApi.md#instancesettingscontrollergetdisplaysettings) | **GET** /instance-settings/display | How dates and language are shown
 *InstanceSettingsApi* | [**instanceSettingsControllerGetSettings**](docs/InstanceSettingsApi.md#instancesettingscontrollergetsettings) | **GET** /instance-settings | Get instance settings
 *InstanceSettingsApi* | [**instanceSettingsControllerUpdateSettings**](docs/InstanceSettingsApi.md#instancesettingscontrollerupdatesettings) | **PUT** /instance-settings | Update instance settings
-*InstanceSettingsApi* | [**mcpSettingsControllerCreateToken**](docs/InstanceSettingsApi.md#mcpsettingscontrollercreatetoken) | **POST** /instance-settings/mcp/tokens | Create MCP access token
-*InstanceSettingsApi* | [**mcpSettingsControllerDeleteToken**](docs/InstanceSettingsApi.md#mcpsettingscontrollerdeletetoken) | **DELETE** /instance-settings/mcp/tokens/{id} | Delete MCP access token
-*InstanceSettingsApi* | [**mcpSettingsControllerGetOverview**](docs/InstanceSettingsApi.md#mcpsettingscontrollergetoverview) | **GET** /instance-settings/mcp/overview | Get MCP server overview
 *InstanceSettingsApi* | [**mcpSettingsControllerGetTools**](docs/InstanceSettingsApi.md#mcpsettingscontrollergettools) | **GET** /instance-settings/mcp/tools | List MCP tools
-*InstanceSettingsApi* | [**mcpSettingsControllerListTokens**](docs/InstanceSettingsApi.md#mcpsettingscontrollerlisttokens) | **GET** /instance-settings/mcp/tokens | List MCP access tokens
-*InstanceSettingsApi* | [**mcpSettingsControllerUpdateToken**](docs/InstanceSettingsApi.md#mcpsettingscontrollerupdatetoken) | **PATCH** /instance-settings/mcp/tokens/{id} | Update MCP access token
+*MCPApi* | [**tenantMcpControllerCreate**](docs/MCPApi.md#tenantmcpcontrollercreate) | **POST** /tenant/mcp/tokens | Create an MCP token; the token is returned once
+*MCPApi* | [**tenantMcpControllerList**](docs/MCPApi.md#tenantmcpcontrollerlist) | **GET** /tenant/mcp/tokens | MCP tokens: your own, or the whole tenant’s for its access managers
+*MCPApi* | [**tenantMcpControllerOverview**](docs/MCPApi.md#tenantmcpcontrolleroverview) | **GET** /tenant/mcp/overview | How MCP clients connect to this tenant
+*MCPApi* | [**tenantMcpControllerRemove**](docs/MCPApi.md#tenantmcpcontrollerremove) | **DELETE** /tenant/mcp/tokens/{id} | Delete an MCP token; it stops working at once
+*MCPApi* | [**tenantMcpControllerUpdate**](docs/MCPApi.md#tenantmcpcontrollerupdate) | **PATCH** /tenant/mcp/tokens/{id} | Rename, revoke, restore or re-limit an MCP token
+*MCPApi* | [**tenantMcpControllerWorkspaces**](docs/MCPApi.md#tenantmcpcontrollerworkspaces) | **GET** /tenant/mcp/workspaces | Workspaces the caller can see, to limit a token to
+*MCPApi* | [**workspaceMcpConnectionsControllerList**](docs/MCPApi.md#workspacemcpconnectionscontrollerlist) | **GET** /mcp-connections | MCP connections that reach this workspace
 *MaintenanceApi* | [**maintenanceControllerCleanupRun**](docs/MaintenanceApi.md#maintenancecontrollercleanuprun) | **GET** /maintenance/cleanup/runs/{runId} | Poll one cleanup run: rows removed so far, current table, and the final result once done
 *MaintenanceApi* | [**maintenanceControllerListFeatures**](docs/MaintenanceApi.md#maintenancecontrollerlistfeatures) | **GET** /maintenance/features | Workspace feature switches (embeddings, duplicate detection): state, how each was turned off, the data each owns and the queues held while off
 *MaintenanceApi* | [**maintenanceControllerOverview**](docs/MaintenanceApi.md#maintenancecontrolleroverview) | **GET** /maintenance/overview | Workspace storage overview: per-table row estimates and byte sizes, grouped into protected and cleanable datasets
@@ -797,12 +799,12 @@ All URIs are relative to *http://localhost*
 - [CreateInquiryDto](docs/CreateInquiryDto.md)
 - [CreateManualEdgeDto](docs/CreateManualEdgeDto.md)
 - [CreateMcpServerDto](docs/CreateMcpServerDto.md)
-- [CreateMcpTokenDto](docs/CreateMcpTokenDto.md)
 - [CreateNotebookExecutionDto](docs/CreateNotebookExecutionDto.md)
 - [CreateQueryRunDto](docs/CreateQueryRunDto.md)
 - [CreateSharedDatasetDto](docs/CreateSharedDatasetDto.md)
 - [CreateSourceDto](docs/CreateSourceDto.md)
 - [CreateSupervisorGoalDto](docs/CreateSupervisorGoalDto.md)
+- [CreateTenantMcpTokenDto](docs/CreateTenantMcpTokenDto.md)
 - [CreateThreadDto](docs/CreateThreadDto.md)
 - [CustomDetectorExampleDto](docs/CustomDetectorExampleDto.md)
 - [CustomDetectorFileDto](docs/CustomDetectorFileDto.md)
@@ -980,12 +982,11 @@ All URIs are relative to *http://localhost*
 - [MatchOptionSourceDto](docs/MatchOptionSourceDto.md)
 - [MatchOptionsResponseDto](docs/MatchOptionsResponseDto.md)
 - [McpCapabilityGroupDto](docs/McpCapabilityGroupDto.md)
+- [McpConnectionRoleDto](docs/McpConnectionRoleDto.md)
 - [McpOverviewResponseDto](docs/McpOverviewResponseDto.md)
 - [McpPromptSummaryDto](docs/McpPromptSummaryDto.md)
 - [McpServerResponseDto](docs/McpServerResponseDto.md)
 - [McpServerTestResultDto](docs/McpServerTestResultDto.md)
-- [McpTokenCreatedResponseDto](docs/McpTokenCreatedResponseDto.md)
-- [McpTokenResponseDto](docs/McpTokenResponseDto.md)
 - [McpToolParameterDto](docs/McpToolParameterDto.md)
 - [McpToolSummaryDto](docs/McpToolSummaryDto.md)
 - [MeActorDto](docs/MeActorDto.md)
@@ -1245,6 +1246,9 @@ All URIs are relative to *http://localhost*
 - [TenantEventDto](docs/TenantEventDto.md)
 - [TenantEventsResponseDto](docs/TenantEventsResponseDto.md)
 - [TenantGroupDto](docs/TenantGroupDto.md)
+- [TenantMcpTokenCreatedDto](docs/TenantMcpTokenCreatedDto.md)
+- [TenantMcpTokenDto](docs/TenantMcpTokenDto.md)
+- [TenantMcpWorkspaceDto](docs/TenantMcpWorkspaceDto.md)
 - [TenantMembershipDto](docs/TenantMembershipDto.md)
 - [TestConnectionResponseDto](docs/TestConnectionResponseDto.md)
 - [TextCoverageDto](docs/TextCoverageDto.md)
@@ -1290,7 +1294,6 @@ All URIs are relative to *http://localhost*
 - [UpdateInquiryDto](docs/UpdateInquiryDto.md)
 - [UpdateInstanceSettingsDto](docs/UpdateInstanceSettingsDto.md)
 - [UpdateMcpServerDto](docs/UpdateMcpServerDto.md)
-- [UpdateMcpTokenDto](docs/UpdateMcpTokenDto.md)
 - [UpdateNotebookDto](docs/UpdateNotebookDto.md)
 - [UpdateNotebookResponseDto](docs/UpdateNotebookResponseDto.md)
 - [UpdateNotificationAudienceDto](docs/UpdateNotificationAudienceDto.md)
@@ -1302,6 +1305,7 @@ All URIs are relative to *http://localhost*
 - [UpdateSupervisorDto](docs/UpdateSupervisorDto.md)
 - [UpdateSupervisorGoalDto](docs/UpdateSupervisorGoalDto.md)
 - [UpdateSystemBriefDto](docs/UpdateSystemBriefDto.md)
+- [UpdateTenantMcpTokenDto](docs/UpdateTenantMcpTokenDto.md)
 - [UpdateThreadDto](docs/UpdateThreadDto.md)
 - [UploadedSourceFileDto](docs/UploadedSourceFileDto.md)
 - [UpsertGlossarySchemeDto](docs/UpsertGlossarySchemeDto.md)
@@ -1318,6 +1322,8 @@ All URIs are relative to *http://localhost*
 - [WorkerOverviewDto](docs/WorkerOverviewDto.md)
 - [WorkerQueueDto](docs/WorkerQueueDto.md)
 - [WorkerQueueInstanceDto](docs/WorkerQueueInstanceDto.md)
+- [WorkspaceMcpConnectionDto](docs/WorkspaceMcpConnectionDto.md)
+- [WorkspaceMcpConnectionsDto](docs/WorkspaceMcpConnectionsDto.md)
 
 ### Authorization
 

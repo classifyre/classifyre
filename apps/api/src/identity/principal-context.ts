@@ -3,6 +3,7 @@ import { CLS_ACTOR } from './actor-context.service';
 import {
   CLS_CAPABILITIES,
   CLS_ORG_ID,
+  CLS_TENANT_ID,
   CLS_PERSON,
   CLS_RESOURCE_GRANTS,
   type ClsPerson,
@@ -29,6 +30,7 @@ export async function applyPrincipalContext(
   cls.set(CLS_ACTOR, principal.actor);
   cls.set(CLS_CAPABILITIES, capabilities);
   if (principal.orgId) cls.set(CLS_ORG_ID, principal.orgId);
+  if (!principal.visitor) cls.set(CLS_TENANT_ID, principal.tenant.id);
   if (principal.actor.id?.startsWith('user:')) {
     cls.set<ClsPerson>(CLS_PERSON, {
       actorRef: principal.actor.id,

@@ -228,9 +228,9 @@ the rule then always runs.
   A code detector is **not a sandbox**. It runs in a separate process with a
   scrubbed environment — it never sees the scan's credentials or the key that
   writes results — but it runs whatever Python you write, with network access.
-  Treat writing one like deploying code. Over MCP it needs the
-  `custom_source_code` capability group, and the autopilot can only propose one
-  to a person, never create it.
+  Treat writing one like deploying code. Writing one, over MCP too, needs the
+  **Code author** role, and the autopilot can only propose one to a person,
+  never create it.
 </Callout>
 
 <Separator className="my-6" />
@@ -277,7 +277,8 @@ description says when a code detector is the right one. The workflow:
    and an `assetId`, then `get_notebook_execution` for the findings.
 5. `create_detector_test_scenario` with an `input_asset`, then `run_detector_tests`.
 
-Writing a code detector needs the `custom_source_code` group on the token.
+Writing a code detector needs the **Code author** role in the workspace: an
+MCP token can do what its person can do, nothing more.
 
 <Separator className="my-6" />
 

@@ -60,7 +60,7 @@ describe('MCP tool capabilities', () => {
     expect(Object.values(tools).every((tool) => tool.enabled)).toBe(true);
   });
 
-  it('leaves a viewer only read-only tools plus data-request submission', () => {
+  it('leaves a viewer only read-only tools, data-request submission and owner naming', () => {
     const viewer = BUILT_IN_ROLES.find((role) => role.key === 'viewer');
     const restricted = buildServer(new Set(viewer?.capabilities));
     const enabledWrites = Object.entries(restricted)
@@ -69,8 +69,11 @@ describe('MCP tool capabilities', () => {
       )
       .map(([name]) => name)
       .sort();
+    // set_asset_owner is listed, like its REST route; GovernanceService
+    // refuses it without asset.govern.
     expect(enabledWrites).toEqual([
       'create_data_request',
+      'set_asset_owner',
       'submit_data_request',
     ]);
     expect(restricted.search_findings?.enabled).toBe(true);

@@ -272,7 +272,7 @@ export class AccessApi extends runtime.BaseAPI {
     }
 
     /**
-     * People and agents resolve as in a workspace; MCP tokens belong to workspaces, so here they show as tokens.
+     * People and agents resolve as in a workspace; MCP tokens are named only within your own tenant.
      * Display names for actor references, outside any workspace
      */
     async tenantAccessControllerResolveRaw(requestParameters: TenantAccessControllerResolveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ResolvedActorDto>>> {
@@ -305,7 +305,7 @@ export class AccessApi extends runtime.BaseAPI {
     }
 
     /**
-     * People and agents resolve as in a workspace; MCP tokens belong to workspaces, so here they show as tokens.
+     * People and agents resolve as in a workspace; MCP tokens are named only within your own tenant.
      * Display names for actor references, outside any workspace
      */
     async tenantAccessControllerResolve(requestParameters: TenantAccessControllerResolveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ResolvedActorDto>> {

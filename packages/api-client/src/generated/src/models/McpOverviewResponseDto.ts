@@ -35,7 +35,7 @@ import {
  */
 export interface McpOverviewResponseDto {
     /**
-     * Relative MCP endpoint path exposed by the API server.
+     * MCP endpoint path for the whole tenant, relative to the web host.
      * @type {string}
      * @memberof McpOverviewResponseDto
      */

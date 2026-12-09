@@ -27,6 +27,7 @@ export { HealthApi } from './HealthApi';
 export { IdentityApi } from './IdentityApi';
 export { InquiriesApi } from './InquiriesApi';
 export { InstanceSettingsApi } from './InstanceSettingsApi';
+export { MCPApi } from './MCPApi';
 export { MaintenanceApi } from './MaintenanceApi';
 export { NamespacesApi } from './NamespacesApi';
 export { NotebooksApi } from './NotebooksApi';

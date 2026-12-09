@@ -1,24 +1,24 @@
 
-# CreateMcpTokenDto
+# McpConnectionRoleDto
 
 
 ## Properties
 
 Name | Type
 ------------ | -------------
-`name` | string
-`toolGroupIds` | Array&lt;string&gt;
+`key` | string
+`title` | string
 
 ## Example
 
 ```typescript
-import type { CreateMcpTokenDto } from '@workspace/api-client'
+import type { McpConnectionRoleDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "name": Cursor local agent,
-  "toolGroupIds": ["sources","custom_detectors"],
-} satisfies CreateMcpTokenDto
+  "key": viewer,
+  "title": Viewer,
+} satisfies McpConnectionRoleDto
 
 console.log(example)
 
@@ -27,7 +27,7 @@ const exampleJSON: string = JSON.stringify(example)
 console.log(exampleJSON)
 
 // Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as CreateMcpTokenDto
+const exampleParsed = JSON.parse(exampleJSON) as McpConnectionRoleDto
 console.log(exampleParsed)
 ```
 

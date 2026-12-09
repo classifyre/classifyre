@@ -226,16 +226,6 @@
       "description": "See, give and revoke the SQL connections of everyone in the workspace."
     },
     {
-      "id": "mcp.token.own",
-      "scope": "workspace",
-      "description": "Create and revoke your own MCP tokens."
-    },
-    {
-      "id": "mcp.token.admin",
-      "scope": "workspace",
-      "description": "See and revoke every MCP token of the workspace."
-    },
-    {
       "id": "tenant.workspace.create",
       "scope": "tenant",
       "description": "Create workspaces for a group you belong to."
@@ -280,8 +270,7 @@
         "inquiry.view",
         "glossary.view",
         "entity.view",
-        "agent.view",
-        "mcp.token.own"
+        "agent.view"
       ]
     },
     {
@@ -303,7 +292,6 @@
         "glossary.view",
         "entity.view",
         "agent.view",
-        "mcp.token.own",
         "finding.content",
         "agent.use",
         "finding.triage",
@@ -332,7 +320,6 @@
         "glossary.view",
         "entity.view",
         "agent.view",
-        "mcp.token.own",
         "finding.content",
         "agent.use",
         "glossary.edit",
@@ -349,7 +336,6 @@
       "capabilities": [
         "workspace.view",
         "notification.view",
-        "mcp.token.own",
         "source.view",
         "source.manage",
         "source.run",
@@ -409,9 +395,7 @@
         "data.query",
         "data.connect",
         "dataset.publish",
-        "data.connection.manage",
-        "mcp.token.own",
-        "mcp.token.admin"
+        "data.connection.manage"
       ]
     },
     {
@@ -510,9 +494,7 @@
         "data.query",
         "data.connect",
         "dataset.publish",
-        "data.connection.manage",
-        "mcp.token.own",
-        "mcp.token.admin"
+        "data.connection.manage"
       ]
     },
     {
@@ -577,8 +559,6 @@
         "data.connect",
         "dataset.publish",
         "data.connection.manage",
-        "mcp.token.own",
-        "mcp.token.admin",
         "tenant.workspace.create",
         "tenant.access.manage",
         "tenant.categories.manage",

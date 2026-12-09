@@ -16,90 +16,104 @@ import { mapValues } from '../runtime';
 /**
  * 
  * @export
- * @interface McpTokenResponseDto
+ * @interface TenantMcpTokenDto
  */
-export interface McpTokenResponseDto {
+export interface TenantMcpTokenDto {
     /**
-     * Stable public token identifier embedded in the token value.
+     * 
      * @type {string}
-     * @memberof McpTokenResponseDto
+     * @memberof TenantMcpTokenDto
      */
     id: string;
     /**
      * 
      * @type {string}
-     * @memberof McpTokenResponseDto
+     * @memberof TenantMcpTokenDto
      */
     name: string;
     /**
-     * The person the token acts for (actor reference `user:<sub>`).
+     * Actor reference of the person the token acts for.
      * @type {string}
-     * @memberof McpTokenResponseDto
+     * @memberof TenantMcpTokenDto
      */
     owner: string;
     /**
-     * Masked token preview shown in settings after creation.
+     * 
      * @type {string}
-     * @memberof McpTokenResponseDto
+     * @memberof TenantMcpTokenDto
+     */
+    ownerName?: string | null;
+    /**
+     * Whether the token belongs to the caller.
+     * @type {boolean}
+     * @memberof TenantMcpTokenDto
+     */
+    mine: boolean;
+    /**
+     * 
+     * @type {string}
+     * @memberof TenantMcpTokenDto
      */
     tokenPreview: string;
     /**
-     * Whether the token can currently authorize MCP requests.
+     * 
      * @type {boolean}
-     * @memberof McpTokenResponseDto
+     * @memberof TenantMcpTokenDto
      */
     isActive: boolean;
     /**
-     * MCP capability group ids this token is restricted to. Null means unrestricted (every group).
+     * Workspaces the token is limited to; null for every workspace its person can see.
      * @type {Array<string>}
-     * @memberof McpTokenResponseDto
+     * @memberof TenantMcpTokenDto
      */
-    toolGroupIds?: Array<string> | null;
-    /**
-     * Most recent successful authorization timestamp.
-     * @type {Date}
-     * @memberof McpTokenResponseDto
-     */
-    lastUsedAt?: Date;
-    /**
-     * Revocation timestamp, if the token has been disabled.
-     * @type {Date}
-     * @memberof McpTokenResponseDto
-     */
-    revokedAt?: Date;
+    workspaceIds: Array<string> | null;
     /**
      * 
      * @type {Date}
-     * @memberof McpTokenResponseDto
+     * @memberof TenantMcpTokenDto
+     */
+    lastUsedAt?: Date | null;
+    /**
+     * 
+     * @type {Date}
+     * @memberof TenantMcpTokenDto
+     */
+    revokedAt?: Date | null;
+    /**
+     * 
+     * @type {Date}
+     * @memberof TenantMcpTokenDto
      */
     createdAt: Date;
     /**
      * 
      * @type {Date}
-     * @memberof McpTokenResponseDto
+     * @memberof TenantMcpTokenDto
      */
     updatedAt: Date;
 }
 
 /**
- * Check if a given object implements the McpTokenResponseDto interface.
+ * Check if a given object implements the TenantMcpTokenDto interface.
  */
-export function instanceOfMcpTokenResponseDto(value: object): value is McpTokenResponseDto {
+export function instanceOfTenantMcpTokenDto(value: object): value is TenantMcpTokenDto {
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('owner' in value) || value['owner'] === undefined) return false;
+    if (!('mine' in value) || value['mine'] === undefined) return false;
     if (!('tokenPreview' in value) || value['tokenPreview'] === undefined) return false;
     if (!('isActive' in value) || value['isActive'] === undefined) return false;
+    if (!('workspaceIds' in value) || value['workspaceIds'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     return true;
 }
 
-export function McpTokenResponseDtoFromJSON(json: any): McpTokenResponseDto {
-    return McpTokenResponseDtoFromJSONTyped(json, false);
+export function TenantMcpTokenDtoFromJSON(json: any): TenantMcpTokenDto {
+    return TenantMcpTokenDtoFromJSONTyped(json, false);
 }
 
-export function McpTokenResponseDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean): McpTokenResponseDto {
+export function TenantMcpTokenDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean): TenantMcpTokenDto {
     if (json == null) {
         return json;
     }
@@ -108,9 +122,11 @@ export function McpTokenResponseDtoFromJSONTyped(json: any, ignoreDiscriminator:
         'id': json['id'],
         'name': json['name'],
         'owner': json['owner'],
+        'ownerName': json['ownerName'] == null ? undefined : json['ownerName'],
+        'mine': json['mine'],
         'tokenPreview': json['tokenPreview'],
         'isActive': json['isActive'],
-        'toolGroupIds': json['toolGroupIds'] == null ? undefined : json['toolGroupIds'],
+        'workspaceIds': json['workspaceIds'] == null ? null : json['workspaceIds'],
         'lastUsedAt': json['lastUsedAt'] == null ? undefined : (new Date(json['lastUsedAt'])),
         'revokedAt': json['revokedAt'] == null ? undefined : (new Date(json['revokedAt'])),
         'createdAt': (new Date(json['createdAt'])),
@@ -118,11 +134,11 @@ export function McpTokenResponseDtoFromJSONTyped(json: any, ignoreDiscriminator:
     };
 }
 
-export function McpTokenResponseDtoToJSON(json: any): McpTokenResponseDto {
-    return McpTokenResponseDtoToJSONTyped(json, false);
+export function TenantMcpTokenDtoToJSON(json: any): TenantMcpTokenDto {
+    return TenantMcpTokenDtoToJSONTyped(json, false);
 }
 
-export function McpTokenResponseDtoToJSONTyped(value?: McpTokenResponseDto | null, ignoreDiscriminator: boolean = false): any {
+export function TenantMcpTokenDtoToJSONTyped(value?: TenantMcpTokenDto | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
@@ -132,9 +148,11 @@ export function McpTokenResponseDtoToJSONTyped(value?: McpTokenResponseDto | nul
         'id': value['id'],
         'name': value['name'],
         'owner': value['owner'],
+        'ownerName': value['ownerName'],
+        'mine': value['mine'],
         'tokenPreview': value['tokenPreview'],
         'isActive': value['isActive'],
-        'toolGroupIds': value['toolGroupIds'],
+        'workspaceIds': value['workspaceIds'],
         'lastUsedAt': value['lastUsedAt'] == null ? value['lastUsedAt'] : value['lastUsedAt'].toISOString(),
         'revokedAt': value['revokedAt'] == null ? value['revokedAt'] : value['revokedAt'].toISOString(),
         'createdAt': value['createdAt'].toISOString(),

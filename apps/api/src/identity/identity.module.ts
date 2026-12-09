@@ -23,6 +23,7 @@ import { PlatformController } from './platform.controller';
 import { PlatformService } from './platform.service';
 import { TenancyService } from './tenancy.service';
 import { SocketAccessService } from './socket-access.service';
+import { TenantMcpTokensService } from './tenant-mcp-tokens.service';
 
 /**
  * Who is acting, what they may do, and what they changed
@@ -46,6 +47,7 @@ import { SocketAccessService } from './socket-access.service';
     AuditTrailService,
     SourceConfigAccess,
     TenancyService,
+    TenantMcpTokensService,
     { provide: IAM_CONFIG, useFactory: () => readIamConfig() },
     {
       provide: IDENTITY,
@@ -71,6 +73,7 @@ import { SocketAccessService } from './socket-access.service';
     AuditTrailService,
     SourceConfigAccess,
     TenancyService,
+    TenantMcpTokensService,
     ACCESS_POLICY,
     IDENTITY,
     IAM_CONFIG,

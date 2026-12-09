@@ -217,12 +217,12 @@ docs/CreateGrantDto.md
 docs/CreateInquiryDto.md
 docs/CreateManualEdgeDto.md
 docs/CreateMcpServerDto.md
-docs/CreateMcpTokenDto.md
 docs/CreateNotebookExecutionDto.md
 docs/CreateQueryRunDto.md
 docs/CreateSharedDatasetDto.md
 docs/CreateSourceDto.md
 docs/CreateSupervisorGoalDto.md
+docs/CreateTenantMcpTokenDto.md
 docs/CreateThreadDto.md
 docs/CustomDetectorExampleDto.md
 docs/CustomDetectorExtractionsApi.md
@@ -410,6 +410,7 @@ docs/LinkInquiriesDto.md
 docs/LinkThreadSupportDto.md
 docs/ListRunnersResponseDto.md
 docs/LocationDto.md
+docs/MCPApi.md
 docs/MaintenanceApi.md
 docs/MarkAllReadDto.md
 docs/MatchOptionCustomDetectorDto.md
@@ -417,12 +418,11 @@ docs/MatchOptionFindingTypeDto.md
 docs/MatchOptionSourceDto.md
 docs/MatchOptionsResponseDto.md
 docs/McpCapabilityGroupDto.md
+docs/McpConnectionRoleDto.md
 docs/McpOverviewResponseDto.md
 docs/McpPromptSummaryDto.md
 docs/McpServerResponseDto.md
 docs/McpServerTestResultDto.md
-docs/McpTokenCreatedResponseDto.md
-docs/McpTokenResponseDto.md
 docs/McpToolParameterDto.md
 docs/McpToolSummaryDto.md
 docs/MeActorDto.md
@@ -693,6 +693,9 @@ docs/TenantDto.md
 docs/TenantEventDto.md
 docs/TenantEventsResponseDto.md
 docs/TenantGroupDto.md
+docs/TenantMcpTokenCreatedDto.md
+docs/TenantMcpTokenDto.md
+docs/TenantMcpWorkspaceDto.md
 docs/TenantMembershipDto.md
 docs/TestConnectionResponseDto.md
 docs/TextCoverageDto.md
@@ -739,7 +742,6 @@ docs/UpdateFindingDto.md
 docs/UpdateInquiryDto.md
 docs/UpdateInstanceSettingsDto.md
 docs/UpdateMcpServerDto.md
-docs/UpdateMcpTokenDto.md
 docs/UpdateNotebookDto.md
 docs/UpdateNotebookResponseDto.md
 docs/UpdateNotificationAudienceDto.md
@@ -751,6 +753,7 @@ docs/UpdateSourceDto.md
 docs/UpdateSupervisorDto.md
 docs/UpdateSupervisorGoalDto.md
 docs/UpdateSystemBriefDto.md
+docs/UpdateTenantMcpTokenDto.md
 docs/UpdateThreadDto.md
 docs/UploadedSourceFileDto.md
 docs/UpsertGlossarySchemeDto.md
@@ -768,6 +771,8 @@ docs/WorkerOverviewDto.md
 docs/WorkerQueueDto.md
 docs/WorkerQueueInstanceDto.md
 docs/WorkerQueuesApi.md
+docs/WorkspaceMcpConnectionDto.md
+docs/WorkspaceMcpConnectionsDto.md
 package.json
 src/apis/AIApi.ts
 src/apis/AIProviderConfigsApi.ts
@@ -796,6 +801,7 @@ src/apis/HealthApi.ts
 src/apis/IdentityApi.ts
 src/apis/InquiriesApi.ts
 src/apis/InstanceSettingsApi.ts
+src/apis/MCPApi.ts
 src/apis/MaintenanceApi.ts
 src/apis/NamespacesApi.ts
 src/apis/NotebooksApi.ts
@@ -1017,12 +1023,12 @@ src/models/CreateGrantDto.ts
 src/models/CreateInquiryDto.ts
 src/models/CreateManualEdgeDto.ts
 src/models/CreateMcpServerDto.ts
-src/models/CreateMcpTokenDto.ts
 src/models/CreateNotebookExecutionDto.ts
 src/models/CreateQueryRunDto.ts
 src/models/CreateSharedDatasetDto.ts
 src/models/CreateSourceDto.ts
 src/models/CreateSupervisorGoalDto.ts
+src/models/CreateTenantMcpTokenDto.ts
 src/models/CreateThreadDto.ts
 src/models/CustomDetectorExampleDto.ts
 src/models/CustomDetectorFileDto.ts
@@ -1200,12 +1206,11 @@ src/models/MatchOptionFindingTypeDto.ts
 src/models/MatchOptionSourceDto.ts
 src/models/MatchOptionsResponseDto.ts
 src/models/McpCapabilityGroupDto.ts
+src/models/McpConnectionRoleDto.ts
 src/models/McpOverviewResponseDto.ts
 src/models/McpPromptSummaryDto.ts
 src/models/McpServerResponseDto.ts
 src/models/McpServerTestResultDto.ts
-src/models/McpTokenCreatedResponseDto.ts
-src/models/McpTokenResponseDto.ts
 src/models/McpToolParameterDto.ts
 src/models/McpToolSummaryDto.ts
 src/models/MeActorDto.ts
@@ -1465,6 +1470,9 @@ src/models/TenantDto.ts
 src/models/TenantEventDto.ts
 src/models/TenantEventsResponseDto.ts
 src/models/TenantGroupDto.ts
+src/models/TenantMcpTokenCreatedDto.ts
+src/models/TenantMcpTokenDto.ts
+src/models/TenantMcpWorkspaceDto.ts
 src/models/TenantMembershipDto.ts
 src/models/TestConnectionResponseDto.ts
 src/models/TextCoverageDto.ts
@@ -1510,7 +1518,6 @@ src/models/UpdateFindingDto.ts
 src/models/UpdateInquiryDto.ts
 src/models/UpdateInstanceSettingsDto.ts
 src/models/UpdateMcpServerDto.ts
-src/models/UpdateMcpTokenDto.ts
 src/models/UpdateNotebookDto.ts
 src/models/UpdateNotebookResponseDto.ts
 src/models/UpdateNotificationAudienceDto.ts
@@ -1522,6 +1529,7 @@ src/models/UpdateSourceDto.ts
 src/models/UpdateSupervisorDto.ts
 src/models/UpdateSupervisorGoalDto.ts
 src/models/UpdateSystemBriefDto.ts
+src/models/UpdateTenantMcpTokenDto.ts
 src/models/UpdateThreadDto.ts
 src/models/UploadedSourceFileDto.ts
 src/models/UpsertGlossarySchemeDto.ts
@@ -1538,6 +1546,8 @@ src/models/WakeSupervisorDto.ts
 src/models/WorkerOverviewDto.ts
 src/models/WorkerQueueDto.ts
 src/models/WorkerQueueInstanceDto.ts
+src/models/WorkspaceMcpConnectionDto.ts
+src/models/WorkspaceMcpConnectionsDto.ts
 src/models/index.ts
 src/runtime.ts
 tsconfig.esm.json

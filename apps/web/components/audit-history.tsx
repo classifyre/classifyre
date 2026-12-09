@@ -38,6 +38,7 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table";
+import { Badge } from "@workspace/ui/components/badge";
 import { ActorChip } from "@/components/actor-chip";
 import { asAuditChannel } from "@/lib/audit-channel";
 import { useCan } from "@/hooks/use-me";
@@ -276,6 +277,11 @@ export function AuditEventTable({
                 column="who"
                 sort={sort}
               />
+              <TableHead>
+                <span className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                  {t("audit.table.channel")}
+                </span>
+              </TableHead>
               <SortableHead
                 label={t("audit.table.what")}
                 column="what"
@@ -298,11 +304,6 @@ export function AuditEventTable({
                   {t("audit.table.changes")}
                 </span>
               </TableHead>
-              <TableHead>
-                <span className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                  {t("audit.table.channel")}
-                </span>
-              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -318,6 +319,18 @@ export function AuditEventTable({
                 </TableCell>
                 <TableCell>
                   <ActorChip actorRef={event.actor} />
+                </TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {/* How it came, next to who: an agent over MCP or a SQL
+                      connection stands out from the app and the API. */}
+                  <Badge
+                    variant={asAuditChannel(event.channel) === "rest" ? "outline" : "secondary"}
+                    className="text-[10px]"
+                    data-testid="audit-channel"
+                    data-channel={asAuditChannel(event.channel)}
+                  >
+                    {t(`audit.table.${asAuditChannel(event.channel)}`)}
+                  </Badge>
                 </TableCell>
                 <TableCell className="text-xs">
                   {event.channel === "mcp" ? (
@@ -345,9 +358,6 @@ export function AuditEventTable({
                     changes={event.changes ?? null}
                     fields={event.fields}
                   />
-                </TableCell>
-                <TableCell className="text-[11px] text-muted-foreground">
-                  {t(`audit.table.${asAuditChannel(event.channel)}`)}
                 </TableCell>
               </TableRow>
             ))}

@@ -44,8 +44,6 @@ import { CustomDetectorFilesService } from './custom-detector-files.service';
 import { InstanceSettingsService } from './instance-settings.service';
 import { AiProviderConfigService } from './ai-provider-config.service';
 import { AiClientService } from './ai';
-import { McpOverviewService } from './mcp-overview.service';
-import { McpTokenService } from './mcp-token.service';
 import { McpServerFactoryService } from './mcp-server.factory';
 import { McpToolsCatalogService } from './mcp-tools-catalog.service';
 import { McpToolExecutorService } from './mcp-tool-executor.service';
@@ -123,6 +121,10 @@ import {
   WorkerQueuesController,
 } from './controllers';
 
+import { TenantMcpController } from './tenant-integrations/mcp/tenant-mcp.controller';
+import { WorkspaceMcpConnectionsController } from './tenant-integrations/mcp/workspace-mcp-connections.controller';
+import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-gateway.service';
+
 @Module({
   imports: [
     // The CLS context is entered and populated by the Fastify onRequest hook
@@ -169,6 +171,8 @@ import {
     NotificationsController,
     InstanceSettingsController,
     McpSettingsController,
+    TenantMcpController,
+    WorkspaceMcpConnectionsController,
     AiProviderConfigController,
     AiController,
     AssistantController,
@@ -215,11 +219,10 @@ import {
     InstanceSettingsService,
     AiProviderConfigService,
     AiClientService,
-    McpOverviewService,
-    McpTokenService,
     McpToolExecutorService,
     McpServerFactoryService,
     McpToolsCatalogService,
+    TenantMcpGatewayService,
     AssistantService,
     AssistantMcpService,
     CaseActivityService,

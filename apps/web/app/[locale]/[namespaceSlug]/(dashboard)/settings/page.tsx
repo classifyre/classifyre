@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useInstanceSettings } from "@/components/instance-settings-provider";
-import { McpSettingsCard } from "@/components/mcp-settings-card";
+import { WorkspaceMcpConnections } from "@/components/mcp/workspace-mcp-connections";
 import { SqlConnectionsCard } from "@/components/sql-connections/sql-connections-card";
 import { HuggingFaceSettingsCard } from "@/components/huggingface-settings-card";
 import { VersionSettingsSection } from "@/components/version-update-notifier";
@@ -443,7 +443,7 @@ function WorkspaceSettings() {
           value="mcp"
           className="duration-300 animate-in fade-in-50 slide-in-from-bottom-1"
         >
-          <McpSettingsCard />
+          <WorkspaceMcpConnections />
         </TabsContent>
 
         <TabsContent
