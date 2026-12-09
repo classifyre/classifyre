@@ -1,1 +1,0 @@
-Shared datasets now keep the mask an input's steward chose: an e-mail set to a deterministic hash reaches the dataset as the same hash, instead of being redacted or hashed a second time, so partners can join on it again.

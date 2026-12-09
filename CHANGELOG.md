@@ -5,6 +5,30 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.24] - 2026-12-09
+
+### Added
+
+- New Delta Sharing source: paste the endpoint and bearer token from a profile file a partner sent you, and Classifyre lists the shared tables, scans them for personal data and secrets, and lets you query them with SQL under your own masks, row filters, shared datasets and SQL connections. Works with Databricks, OpenSharing and other Delta Sharing servers. When the server says where a shared table is stored, the table is linked in lineage to that Delta table in your bucket scan. By default the source refuses plain-HTTP servers and file links, links to private or internal addresses, and redirects.
+- The MCP connection now speaks the `2026-07-28` revision of the Model Context Protocol, so clients that use the new protocol connect directly, while older clients keep working at the same address.
+- One MCP connection now covers your whole tenant. Open the account menu, choose **MCP connections**, and create a single token for each AI client. The token reaches every workspace you can see, including workspaces created later, unless you limit it to the workspaces you choose. Every tool is available, and what the assistant may do in each workspace follows your own roles and access there. If you don't name a workspace in your question, the assistant uses the only one available or asks which one you mean.
+- Webhooks send what happens in your workspaces to your SIEM, ticket system or automation tool. Each webhook belongs to the tenant, covers the workspaces you choose, and takes the events you tick: source and scan changes, findings, cases, inquiries, Autopilot runs, governance, data and access requests, grants and data reads. Deliveries are signed per Standard Webhooks, retried for about a day and a half, and logged try by try, and you can send a test, resend a delivery or replay everything that failed after an outage. Only people with the new right to send a workspace's events (Workspace admin by default) can create webhooks, only for events they can see themselves, and every change is recorded in the tenant activity. You set a webhook up on its own page, step by step, and it can point at an http or https address.
+- Webhooks can now post to Slack, Microsoft Teams, Telegram and Discord as well as to a URL of yours. Each event arrives as a readable message with a coloured title, what happened, the workspace and its key facts, and a link back into Classifyre. Pick the app when you create the webhook, then give its webhook URL or bot token and, where the app allows, the channel, chat, topic or thread. Slack works with an incoming webhook or with a Slack app's bot token, Teams with a Workflows webhook. Messages can be in English or German. Tokens and webhook URLs are stored encrypted and never shown again, only their last characters.
+
+### Changed
+
+- The workspace activity now shows how each change was made right next to who made it, so changes from an AI agent over MCP stand out from those made in the web app or through the API.
+- After upgrading, reconnect your MCP clients. Workspace MCP tokens (`inmcp_…`) and per-workspace addresses (`https://<your-host>/<workspace>/mcp`) stop working. Create a new token under **MCP connections** in the account menu and point each client at `https://<your-host>/mcp/`. Tokens no longer select tool groups, and the **MCP Server** tab in workspace settings is now **MCP Connections**: it lists who connects to that workspace and what they may do there, next to the switch that allows MCP in it.
+
+### Fixed
+
+- Shared datasets now keep the mask an input's steward chose: an e-mail set to a deterministic hash reaches the dataset as the same hash, instead of being redacted or hashed a second time, so partners can join on it again.
+- Iceberg REST Catalog and DuckLake scans with a table limit no longer mark the tables beyond the limit as removed.
+
+### Security
+
+- People who manage a tenant's access can still revoke or delete anyone's MCP token, but can no longer rename, restore or widen it. Creating, changing and deleting MCP tokens now shows up in the tenant's activity, and a deleted token keeps its name in the activity it left. An MCP token's name is no longer shown outside its own tenant.
+
 ## [0.9.22] - 2026-12-07
 
 ### Added
