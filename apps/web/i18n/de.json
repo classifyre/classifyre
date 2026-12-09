@@ -3334,8 +3334,8 @@
       "createTitle": "Webhook anlegen",
       "editTitle": "Webhook bearbeiten",
       "desc": "Wählen Sie, wohin Ereignisse gehen, aus welchen Arbeitsbereichen und welche. Wählbar sind nur Arbeitsbereiche, in denen Sie Ereignisse senden dürfen, und Ereignisse, die Sie dort sehen.",
-      "stepEndpoint": "Endpunkt",
-      "stepEndpointDesc": "Wohin Ereignisse gesendet werden",
+      "stepEndpoint": "Ziel",
+      "stepEndpointDesc": "Wohin Ereignisse gesendet werden: ein Endpunkt oder eine Chat-App",
       "name": "Name",
       "namePlaceholder": "SOC-Alarme",
       "url": "URL",
@@ -3440,6 +3440,110 @@
       "emptyTitle": "Noch keine Zustellungen",
       "copyBody": "Body kopieren",
       "bodyCopied": "Body kopiert"
+    },
+    "destinations": {
+      "choose": "Senden an",
+      "chooseVariant": "Wie Slack verbunden wird",
+      "optional": "(optional)",
+      "keepStored": "Gespeichert: leer lassen, um es zu behalten",
+      "stored": "Gespeichert ({{preview}}). Leer lassen, um es zu behalten, oder einen neuen Wert einfügen, um es zu ersetzen.",
+      "secretsNote": "Tokens und Webhook-URLs werden verschlüsselt gespeichert und nie wieder angezeigt, nur ihre letzten Zeichen.",
+      "fieldRequired": "{{field}} ist erforderlich",
+      "fixedKind": "Sendet an {{kind}}. Um anderswohin zu senden, legen Sie einen weiteren Webhook an.",
+      "noPublicUrl": "Für diese Installation ist keine öffentliche Adresse gesetzt, daher enthalten Chat-Nachrichten keinen Link „In Classifyre öffnen“. Ein Betreiber setzt sie mit api.webhooks.publicUrl.",
+      "cardDesc": "Jedes Ereignis kommt als formatierte Nachricht an. Nachrichten an Chat-Apps werden nicht signiert.",
+      "manageOnly": "Nur wer diesen Webhook verwaltet, sieht seine Einstellungen.",
+      "yes": "Ja",
+      "no": "Nein",
+      "providers": {
+        "custom": "Eigener Endpunkt",
+        "slack": "Slack",
+        "microsoft_teams": "Microsoft Teams",
+        "telegram": "Telegram",
+        "discord": "Discord"
+      },
+      "kinds": {
+        "custom": "Eigener Endpunkt",
+        "slack": "Slack (Incoming Webhook)",
+        "slack_bot": "Slack-App (Bot-Token)",
+        "teams": "Microsoft Teams",
+        "telegram": "Telegram",
+        "discord": "Discord"
+      },
+      "setup": {
+        "slack": "In Slack: eine App unter api.slack.com/apps anlegen (oder Ihre öffnen) → Incoming Webhooks → einschalten → Add New Webhook, und den Kanal wählen. Die Webhook-URL hier einfügen.\nSlack legt den Kanal beim Anlegen des Webhooks fest. Um den Kanal hier zu wählen, nutzen Sie eine Slack-App mit Bot-Token.",
+        "slack_bot": "In Slack: eine App unter api.slack.com/apps anlegen → OAuth & Permissions → den Bot-Scope chat:write hinzufügen → in Ihrem Workspace installieren und das Bot User OAuth Token (xoxb-…) kopieren.\nLaden Sie die App vor dem Senden in den Kanal ein (/invite @ihre-app).",
+        "teams": "In Teams: den Kanal oder Chat öffnen → ⋯ → Workflows → „Send webhook alerts to a channel“ (oder „… to a chat“). Auslösen durch alle erlauben und die Workflow-URL hier einfügen.\nURLs von Office-365-Connectors (….webhook.office.com) wurden 2026 abgeschaltet und funktionieren nicht mehr.",
+        "telegram": "In Telegram: mit @BotFather einen Bot anlegen und sein Token kopieren. Den Bot zur Gruppe hinzufügen, in einem Kanal als Administrator.\nDie Chat-ID einer Gruppe ist eine negative Zahl wie -1001234567890; ein öffentlicher Kanal kann auch als @name angegeben werden.",
+        "discord": "In Discord: Servereinstellungen → Integrationen → Webhooks → Neuer Webhook, den Kanal wählen und seine URL kopieren.\nUm in einen Thread oder Forenbeitrag dieses Kanals zu posten, auch dessen ID angeben (Entwicklermodus → Rechtsklick → ID kopieren)."
+      },
+      "fields": {
+        "slack": {
+          "webhookUrl": {
+            "label": "Webhook-URL",
+            "placeholder": "https://hooks.slack.com/services/T…/B…/…",
+            "hint": "Enthält das Token von Slack: wie ein Passwort behandeln."
+          }
+        },
+        "slack_bot": {
+          "botToken": {
+            "label": "Bot-Token",
+            "placeholder": "xoxb-…",
+            "hint": "Braucht den Scope chat:write."
+          },
+          "channel": {
+            "label": "Kanal",
+            "placeholder": "#data-alerts oder C0123ABCD",
+            "hint": "Ein Kanalname oder eine Kanal-ID. Die App muss Mitglied sein."
+          }
+        },
+        "teams": {
+          "workflowUrl": {
+            "label": "Workflow-URL",
+            "placeholder": "https://….logic.azure.com/workflows/…",
+            "hint": "Ihr Teil sig= erlaubt das Posten: wie ein Passwort behandeln."
+          }
+        },
+        "telegram": {
+          "botToken": {
+            "label": "Bot-Token",
+            "placeholder": "123456789:AA…",
+            "hint": "Von @BotFather."
+          },
+          "chatId": {
+            "label": "Chat-ID",
+            "placeholder": "-1001234567890 oder @kanal",
+            "hint": "Eine Gruppen- oder Kanal-ID, oder der @name eines öffentlichen Kanals."
+          },
+          "messageThreadId": {
+            "label": "Themen-ID",
+            "placeholder": "42",
+            "hint": "In einer Gruppe mit Themen: das Thema, in das gepostet wird."
+          },
+          "silent": {
+            "label": "Lautlos senden",
+            "placeholder": "",
+            "hint": "Mitglieder bekommen die Nachricht ohne Ton."
+          }
+        },
+        "discord": {
+          "webhookUrl": {
+            "label": "Webhook-URL",
+            "placeholder": "https://discord.com/api/webhooks/…/…",
+            "hint": "Enthält das Token von Discord: wie ein Passwort behandeln."
+          },
+          "threadId": {
+            "label": "Thread-ID",
+            "placeholder": "1234567890123456789",
+            "hint": "In diesen Thread oder Forenbeitrag des Kanals posten."
+          },
+          "username": {
+            "label": "Anzeigename",
+            "placeholder": "Classifyre",
+            "hint": "Der Name, unter dem Nachrichten erscheinen."
+          }
+        }
+      }
     }
   },
   "schedule": {

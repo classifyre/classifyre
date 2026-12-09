@@ -3334,8 +3334,8 @@
       "createTitle": "Create webhook",
       "editTitle": "Edit webhook",
       "desc": "Choose where events go, from which workspaces, and which events. You can only choose workspaces where you may send events, and events you can see there.",
-      "stepEndpoint": "Endpoint",
-      "stepEndpointDesc": "Where events are sent",
+      "stepEndpoint": "Destination",
+      "stepEndpointDesc": "Where events are sent: an endpoint or a chat app",
       "name": "Name",
       "namePlaceholder": "SOC alerts",
       "url": "URL",
@@ -3440,6 +3440,110 @@
       "emptyTitle": "No deliveries yet",
       "copyBody": "Copy body",
       "bodyCopied": "Body copied"
+    },
+    "destinations": {
+      "choose": "Send to",
+      "chooseVariant": "How to connect Slack",
+      "optional": "(optional)",
+      "keepStored": "Stored: leave empty to keep it",
+      "stored": "Stored ({{preview}}). Leave empty to keep it, or paste a new value to replace it.",
+      "secretsNote": "Tokens and webhook URLs are stored encrypted and never shown again, only their last characters.",
+      "fieldRequired": "{{field}} is required",
+      "fixedKind": "Sends to {{kind}}. To send somewhere else, create another webhook.",
+      "noPublicUrl": "No public address is set for this installation, so chat messages carry no \"Open in Classifyre\" link. An operator sets it with api.webhooks.publicUrl.",
+      "cardDesc": "Each event arrives as a formatted message. Messages to chat apps are not signed.",
+      "manageOnly": "Only people who manage this webhook can see its settings.",
+      "yes": "Yes",
+      "no": "No",
+      "providers": {
+        "custom": "Custom endpoint",
+        "slack": "Slack",
+        "microsoft_teams": "Microsoft Teams",
+        "telegram": "Telegram",
+        "discord": "Discord"
+      },
+      "kinds": {
+        "custom": "Custom endpoint",
+        "slack": "Slack (incoming webhook)",
+        "slack_bot": "Slack app (bot token)",
+        "teams": "Microsoft Teams",
+        "telegram": "Telegram",
+        "discord": "Discord"
+      },
+      "setup": {
+        "slack": "In Slack: create an app at api.slack.com/apps (or open yours) → Incoming Webhooks → turn them on → Add New Webhook, and pick the channel. Paste the webhook URL here.\nSlack fixes the channel when the webhook is made. To choose the channel here, use a Slack app with a bot token.",
+        "slack_bot": "In Slack: create an app at api.slack.com/apps → OAuth & Permissions → add the chat:write bot scope → install it to your workspace and copy the Bot User OAuth Token (xoxb-…).\nInvite the app to the channel (/invite @your-app) before you send.",
+        "teams": "In Teams: open the channel or chat → ⋯ → Workflows → \"Send webhook alerts to a channel\" (or \"… to a chat\"). Let anyone trigger it, and paste the workflow URL here.\nOffice 365 connector URLs (….webhook.office.com) were retired in 2026 and no longer work.",
+        "telegram": "In Telegram: create a bot with @BotFather and copy its token. Add the bot to the group, or to the channel as an admin.\nA group's chat id is a negative number such as -1001234567890; a public channel can also be given as @name.",
+        "discord": "In Discord: Server Settings → Integrations → Webhooks → New Webhook, pick the channel, and copy its URL.\nTo post into a thread or forum post of that channel, also give its id (Developer Mode → right-click → Copy ID)."
+      },
+      "fields": {
+        "slack": {
+          "webhookUrl": {
+            "label": "Webhook URL",
+            "placeholder": "https://hooks.slack.com/services/T…/B…/…",
+            "hint": "Holds Slack's token: treat it like a password."
+          }
+        },
+        "slack_bot": {
+          "botToken": {
+            "label": "Bot token",
+            "placeholder": "xoxb-…",
+            "hint": "Needs the chat:write scope."
+          },
+          "channel": {
+            "label": "Channel",
+            "placeholder": "#data-alerts or C0123ABCD",
+            "hint": "A channel name or id. The app must be a member."
+          }
+        },
+        "teams": {
+          "workflowUrl": {
+            "label": "Workflow URL",
+            "placeholder": "https://….logic.azure.com/workflows/…",
+            "hint": "Its sig= part allows posting: treat it like a password."
+          }
+        },
+        "telegram": {
+          "botToken": {
+            "label": "Bot token",
+            "placeholder": "123456789:AA…",
+            "hint": "From @BotFather."
+          },
+          "chatId": {
+            "label": "Chat id",
+            "placeholder": "-1001234567890 or @channel",
+            "hint": "A group or channel id, or a public channel's @name."
+          },
+          "messageThreadId": {
+            "label": "Topic id",
+            "placeholder": "42",
+            "hint": "In a group with topics: the topic to post in."
+          },
+          "silent": {
+            "label": "Send silently",
+            "placeholder": "",
+            "hint": "Members get the message without a sound."
+          }
+        },
+        "discord": {
+          "webhookUrl": {
+            "label": "Webhook URL",
+            "placeholder": "https://discord.com/api/webhooks/…/…",
+            "hint": "Holds Discord's token: treat it like a password."
+          },
+          "threadId": {
+            "label": "Thread id",
+            "placeholder": "1234567890123456789",
+            "hint": "Post into this thread or forum post of the channel."
+          },
+          "username": {
+            "label": "Display name",
+            "placeholder": "Classifyre",
+            "hint": "The name messages appear under."
+          }
+        }
+      }
     }
   },
   "schedule": {

@@ -7,6 +7,7 @@ import {
   api,
   type TenantWebhookCreatedDto,
   type TenantWebhookDto,
+  type TenantWebhookKind,
   type TenantWebhookOptionsDto,
 } from "@workspace/api-client";
 import {
@@ -42,6 +43,16 @@ import {
   webhookPath,
   workspaceCountLabel,
 } from "@/components/webhooks/webhook-parts";
+import {
+  DestinationFields,
+  DestinationPicker,
+  destinationBody,
+  EMPTY_DRAFT,
+  missingField,
+  useDestinationLabel,
+  useFieldLabel,
+  type DestinationDraft,
+} from "@/components/webhooks/webhook-destinations";
 import { SecretReveal } from "@/components/webhooks/webhook-secret";
 import { useWebhookBack } from "@/components/webhooks/use-webhook-back";
 import { useTranslation } from "@/hooks/use-translation";
@@ -55,7 +66,8 @@ const STEP_IDS: StepId[] = ["endpoint", "workspaces", "events"];
 /**
  * `/tenant/webhooks/new` and `/tenant/webhooks/<id>/edit`: a webhook on one
  * page, its parts as steps in a vertical stepper (as a source is edited):
- * where it sends, from which workspaces, which events. Only workspaces where
+ * where it sends (a custom endpoint or a chat app), from which workspaces,
+ * which events. Only workspaces where
  * the person may send events are offered, and only events they can see in
  * every chosen one; the API checks the same.
  */
@@ -130,7 +142,7 @@ export function WebhookEditorPage({ mode }: { mode: "create" | "edit" }) {
     </>
   );
 
-  if (created) {
+  if (created?.secret) {
     return (
       <div
         className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-8"
@@ -184,7 +196,8 @@ export function WebhookEditorPage({ mode }: { mode: "create" | "edit" }) {
           fromWorkspaceSlug={back.workspaceSlug}
           onCancel={() => router.push(back.href)}
           onSaved={(saved) => {
-            if ("secret" in saved) {
+            // Only a custom webhook has a signing secret to copy now.
+            if ("secret" in saved && saved.secret) {
               setCreated(saved);
               window.scrollTo({ top: 0 });
             } else {
@@ -222,7 +235,27 @@ function WebhookForm({
   const [description, setDescription] = React.useState(
     webhook?.description ?? "",
   );
-  const [url, setUrl] = React.useState(webhook?.url ?? "");
+  const destinationLabel = useDestinationLabel();
+  const fieldLabel = useFieldLabel();
+  const [kind, setKind] = React.useState<TenantWebhookKind>(
+    webhook?.kind ?? "custom",
+  );
+  const [url, setUrl] = React.useState(
+    webhook?.kind === "custom" ? webhook.url : "",
+  );
+  // Settings come back as saved; secrets never do: their fields start empty
+  // and keep what is stored unless something is typed in.
+  const [draft, setDraft] = React.useState<DestinationDraft>(() =>
+    webhook
+      ? { settings: { ...webhook.settings }, credentials: {} }
+      : EMPTY_DRAFT,
+  );
+  const destination = options.destinations.find((d) => d.kind === kind);
+  const isCustom = kind === "custom";
+  const stored = webhook?.credentials ?? [];
+  const missing =
+    destination && !isCustom ? missingField(destination, draft, stored) : null;
+  const targetComplete = isCustom ? Boolean(url.trim()) : !missing;
   // Nothing chosen: all workspaces, later ones too (needs the tenant right).
   const [workspaceIds, setWorkspaceIds] = React.useState<string[]>(() => {
     if (webhook) return webhook.workspaceIds ?? [];
@@ -279,7 +312,7 @@ function WebhookForm({
       id: "endpoint",
       title: t("webhooks.form.stepEndpoint"),
       description: t("webhooks.form.stepEndpointDesc"),
-      complete: Boolean(name.trim() && url.trim()),
+      complete: Boolean(name.trim()) && targetComplete,
     },
     {
       id: "workspaces",
@@ -352,8 +385,17 @@ function WebhookForm({
       scrollTo("endpoint");
       return;
     }
-    if (!url.trim()) {
+    if (isCustom && !url.trim()) {
       toast.error(t("webhooks.form.urlRequired"));
+      scrollTo("endpoint");
+      return;
+    }
+    if (missing) {
+      toast.error(
+        t("webhooks.destinations.fieldRequired", {
+          field: fieldLabel(kind, missing.key),
+        }),
+      );
       scrollTo("endpoint");
       return;
     }
@@ -372,7 +414,7 @@ function WebhookForm({
       const body = {
         name: name.trim(),
         description: description.trim() || null,
-        url: url.trim(),
+        ...(isCustom ? { url: url.trim() } : destinationBody(draft)),
         workspaceIds: allWorkspaces ? null : workspaceIds,
         eventTypes: [...selectors],
       };
@@ -382,7 +424,7 @@ function WebhookForm({
             updateTenantWebhookDto: body,
           })
         : await api.webhooks.tenantWebhooksControllerCreate({
-            createTenantWebhookDto: { ...body, enabled },
+            createTenantWebhookDto: { ...body, kind, enabled },
           });
       onSaved(saved);
     } catch (saveError) {
@@ -418,20 +460,37 @@ function WebhookForm({
               title={t("webhooks.form.stepEndpoint")}
               description={t("webhooks.form.stepEndpointDesc")}
             >
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="webhook-name">
-                    {t("webhooks.form.name")}
-                  </Label>
-                  <Input
-                    id="webhook-name"
-                    value={name}
-                    maxLength={120}
-                    placeholder={t("webhooks.form.namePlaceholder")}
-                    onChange={(event) => setName(event.target.value)}
-                    data-testid="webhook-name"
-                  />
-                </div>
+              <div className="space-y-1.5">
+                <Label>{t("webhooks.destinations.choose")}</Label>
+                <DestinationPicker
+                  destinations={options.destinations}
+                  value={kind}
+                  disabled={Boolean(webhook)}
+                  onChange={(next) => {
+                    setKind(next);
+                    setDraft(EMPTY_DRAFT);
+                  }}
+                />
+                {webhook ? (
+                  <p className="text-xs text-muted-foreground">
+                    {t("webhooks.destinations.fixedKind", {
+                      kind: destinationLabel(kind),
+                    })}
+                  </p>
+                ) : null}
+              </div>
+              <div className="space-y-1.5 sm:max-w-md">
+                <Label htmlFor="webhook-name">{t("webhooks.form.name")}</Label>
+                <Input
+                  id="webhook-name"
+                  value={name}
+                  maxLength={120}
+                  placeholder={t("webhooks.form.namePlaceholder")}
+                  onChange={(event) => setName(event.target.value)}
+                  data-testid="webhook-name"
+                />
+              </div>
+              {isCustom ? (
                 <div className="space-y-1.5">
                   <Label htmlFor="webhook-url">{t("webhooks.form.url")}</Label>
                   <Input
@@ -443,13 +502,20 @@ function WebhookForm({
                     className="font-mono text-xs"
                     data-testid="webhook-url"
                   />
+                  <p className="text-xs text-muted-foreground">
+                    {options.targetPolicy === "public-only"
+                      ? t("webhooks.form.policyPublic")
+                      : t("webhooks.form.policyPrivate")}
+                  </p>
                 </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {options.targetPolicy === "public-only"
-                  ? t("webhooks.form.policyPublic")
-                  : t("webhooks.form.policyPrivate")}
-              </p>
+              ) : destination ? (
+                <DestinationFields
+                  destination={destination}
+                  draft={draft}
+                  onChange={setDraft}
+                  stored={stored}
+                />
+              ) : null}
               <div className="space-y-1.5">
                 <Label htmlFor="webhook-description">
                   {t("webhooks.form.description")}
@@ -476,7 +542,9 @@ function WebhookForm({
                 <Alert className="border-border">
                   <Info className="h-4 w-4" />
                   <AlertDescription>
-                    {t("webhooks.form.noPublicUrl")}
+                    {isCustom
+                      ? t("webhooks.form.noPublicUrl")
+                      : t("webhooks.destinations.noPublicUrl")}
                   </AlertDescription>
                 </Alert>
               ) : null}

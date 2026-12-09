@@ -34,6 +34,7 @@ import {
   webhookPath,
   workspaceCountLabel,
 } from "@/components/webhooks/webhook-parts";
+import { DestinationIcon } from "@/components/webhooks/webhook-destinations";
 import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
 import { useLocalePath } from "@/lib/app-path";
@@ -154,8 +155,12 @@ export function WorkspaceWebhooks() {
                       <TableCell>
                         <Link
                           href={link(webhookPath(webhook.id))}
-                          className="text-sm font-semibold underline-offset-2 hover:underline"
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-2 hover:underline"
                         >
+                          <DestinationIcon
+                            kind={webhook.kind}
+                            className="h-3.5 w-3.5"
+                          />
                           {webhook.name}
                         </Link>
                         <p className="font-mono text-[11px] text-muted-foreground">

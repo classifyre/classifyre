@@ -9,6 +9,8 @@ Name | Type
 `name` | string
 `description` | string
 `url` | string
+`settings` | { [key: string]: any; }
+`credentials` | { [key: string]: string; }
 `workspaceIds` | Array&lt;string&gt;
 `eventTypes` | Array&lt;string&gt;
 
@@ -22,6 +24,8 @@ const example = {
   "name": SOAR intake,
   "description": null,
   "url": https://hooks.example.com/classifyre,
+  "settings": null,
+  "credentials": null,
   "workspaceIds": null,
   "eventTypes": null,
 } satisfies UpdateTenantWebhookDto

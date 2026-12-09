@@ -20,6 +20,13 @@ import {
     TenantWebhookHealthDtoToJSON,
     TenantWebhookHealthDtoToJSONTyped,
 } from './TenantWebhookHealthDto';
+import type { TenantWebhookCredentialDto } from './TenantWebhookCredentialDto';
+import {
+    TenantWebhookCredentialDtoFromJSON,
+    TenantWebhookCredentialDtoFromJSONTyped,
+    TenantWebhookCredentialDtoToJSON,
+    TenantWebhookCredentialDtoToJSONTyped,
+} from './TenantWebhookCredentialDto';
 import type { TenantWebhookWorkspaceDto } from './TenantWebhookWorkspaceDto';
 import {
     TenantWebhookWorkspaceDtoFromJSON,
@@ -27,6 +34,13 @@ import {
     TenantWebhookWorkspaceDtoToJSON,
     TenantWebhookWorkspaceDtoToJSONTyped,
 } from './TenantWebhookWorkspaceDto';
+import type { TenantWebhookKind } from './TenantWebhookKind';
+import {
+    TenantWebhookKindFromJSON,
+    TenantWebhookKindFromJSONTyped,
+    TenantWebhookKindToJSON,
+    TenantWebhookKindToJSONTyped,
+} from './TenantWebhookKind';
 
 /**
  * 
@@ -53,11 +67,29 @@ export interface TenantWebhookDto {
      */
     description?: string | null;
     /**
-     * The URL. For people who cannot manage the webhook only its origin, since URLs often carry tokens.
+     * Where it sends. custom: the signed JSON envelope to `url`. slack (incoming webhook), slack_bot (bot token and channel), teams (Workflows webhook), telegram (bot and chat), discord (channel webhook): a formatted message, configured with `settings` and `credentials` (see GET /tenant/webhooks/options).
+     * @type {TenantWebhookKind}
+     * @memberof TenantWebhookDto
+     */
+    kind: TenantWebhookKind;
+    /**
+     * custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, never with its token.
      * @type {string}
      * @memberof TenantWebhookDto
      */
     url: string;
+    /**
+     * A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username. Empty for people who cannot manage the webhook.
+     * @type {{ [key: string]: any; }}
+     * @memberof TenantWebhookDto
+     */
+    settings: { [key: string]: any; };
+    /**
+     * The stored secrets of a chat destination, as previews; empty for people who cannot manage the webhook.
+     * @type {Array<TenantWebhookCredentialDto>}
+     * @memberof TenantWebhookDto
+     */
+    credentials: Array<TenantWebhookCredentialDto>;
     /**
      * Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).
      * @type {Array<string>}
@@ -89,11 +121,11 @@ export interface TenantWebhookDto {
      */
     disabledReason?: string | null;
     /**
-     * 
+     * Null for chat destinations: they are not signed.
      * @type {string}
      * @memberof TenantWebhookDto
      */
-    secretPreview: string;
+    secretPreview?: string | null;
     /**
      * Until when the secret before the last rotation still signs.
      * @type {Date}
@@ -186,12 +218,14 @@ export type TenantWebhookDtoStatusEnum = typeof TenantWebhookDtoStatusEnum[keyof
 export function instanceOfTenantWebhookDto(value: object): value is TenantWebhookDto {
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
+    if (!('kind' in value) || value['kind'] === undefined) return false;
     if (!('url' in value) || value['url'] === undefined) return false;
+    if (!('settings' in value) || value['settings'] === undefined) return false;
+    if (!('credentials' in value) || value['credentials'] === undefined) return false;
     if (!('workspaceIds' in value) || value['workspaceIds'] === undefined) return false;
     if (!('workspaces' in value) || value['workspaces'] === undefined) return false;
     if (!('eventTypes' in value) || value['eventTypes'] === undefined) return false;
     if (!('status' in value) || value['status'] === undefined) return false;
-    if (!('secretPreview' in value) || value['secretPreview'] === undefined) return false;
     if (!('payloadVersion' in value) || value['payloadVersion'] === undefined) return false;
     if (!('health' in value) || value['health'] === undefined) return false;
     if (!('consecutiveFailures' in value) || value['consecutiveFailures'] === undefined) return false;
@@ -214,13 +248,16 @@ export function TenantWebhookDtoFromJSONTyped(json: any, ignoreDiscriminator: bo
         'id': json['id'],
         'name': json['name'],
         'description': json['description'] == null ? undefined : json['description'],
+        'kind': TenantWebhookKindFromJSON(json['kind']),
         'url': json['url'],
+        'settings': json['settings'],
+        'credentials': ((json['credentials'] as Array<any>).map(TenantWebhookCredentialDtoFromJSON)),
         'workspaceIds': json['workspaceIds'] == null ? null : json['workspaceIds'],
         'workspaces': ((json['workspaces'] as Array<any>).map(TenantWebhookWorkspaceDtoFromJSON)),
         'eventTypes': json['eventTypes'],
         'status': json['status'],
         'disabledReason': json['disabledReason'] == null ? undefined : json['disabledReason'],
-        'secretPreview': json['secretPreview'],
+        'secretPreview': json['secretPreview'] == null ? undefined : json['secretPreview'],
         'previousSecretExpiresAt': json['previousSecretExpiresAt'] == null ? undefined : (new Date(json['previousSecretExpiresAt'])),
         'payloadVersion': json['payloadVersion'],
         'health': TenantWebhookHealthDtoFromJSON(json['health']),
@@ -250,7 +287,10 @@ export function TenantWebhookDtoToJSONTyped(value?: TenantWebhookDto | null, ign
         'id': value['id'],
         'name': value['name'],
         'description': value['description'],
+        'kind': TenantWebhookKindToJSON(value['kind']),
         'url': value['url'],
+        'settings': value['settings'],
+        'credentials': ((value['credentials'] as Array<any>).map(TenantWebhookCredentialDtoToJSON)),
         'workspaceIds': value['workspaceIds'],
         'workspaces': ((value['workspaces'] as Array<any>).map(TenantWebhookWorkspaceDtoToJSON)),
         'eventTypes': value['eventTypes'],

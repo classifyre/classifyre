@@ -32,11 +32,23 @@ export interface UpdateTenantWebhookDto {
      */
     description?: string | null;
     /**
-     * 
+     * custom only. The kind of a webhook cannot change.
      * @type {string}
      * @memberof UpdateTenantWebhookDto
      */
     url?: string;
+    /**
+     * A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username. Sent whole: replaces the stored settings.
+     * @type {{ [key: string]: any; }}
+     * @memberof UpdateTenantWebhookDto
+     */
+    settings?: { [key: string]: any; };
+    /**
+     * A chat destination's secrets, by field key (webhookUrl, workflowUrl, botToken). Stored encrypted and never returned; on update, a secret left out keeps its stored value.
+     * @type {{ [key: string]: string; }}
+     * @memberof UpdateTenantWebhookDto
+     */
+    credentials?: { [key: string]: string; };
     /**
      * Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).
      * @type {Array<string>}
@@ -71,6 +83,8 @@ export function UpdateTenantWebhookDtoFromJSONTyped(json: any, ignoreDiscriminat
         'name': json['name'] == null ? undefined : json['name'],
         'description': json['description'] == null ? undefined : json['description'],
         'url': json['url'] == null ? undefined : json['url'],
+        'settings': json['settings'] == null ? undefined : json['settings'],
+        'credentials': json['credentials'] == null ? undefined : json['credentials'],
         'workspaceIds': json['workspaceIds'] == null ? undefined : json['workspaceIds'],
         'eventTypes': json['eventTypes'] == null ? undefined : json['eventTypes'],
     };
@@ -90,6 +104,8 @@ export function UpdateTenantWebhookDtoToJSONTyped(value?: UpdateTenantWebhookDto
         'name': value['name'],
         'description': value['description'],
         'url': value['url'],
+        'settings': value['settings'],
+        'credentials': value['credentials'],
         'workspaceIds': value['workspaceIds'],
         'eventTypes': value['eventTypes'],
     };

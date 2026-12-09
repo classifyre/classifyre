@@ -16,6 +16,10 @@ import type {
   TenantWebhooksStore,
   WebhookEndpoint,
 } from './tenant-webhooks.store';
+import {
+  SLACK_BOT_TOKEN,
+  TELEGRAM_BOT_TOKEN,
+} from './destinations/destination.fixtures';
 
 jest.mock('node:dns/promises', () => ({
   ...jest.requireActual('node:dns/promises'),
@@ -53,6 +57,9 @@ function endpointRow(change: Partial<WebhookEndpoint> = {}): WebhookEndpoint {
     name: 'Ops',
     description: null,
     url: 'https://hooks.example.com/T0KEN/path',
+    kind: 'custom',
+    settings: {},
+    credentialsEnc: null,
     workspaceIds: [WS_A],
     eventTypes: ['scans.*'],
     payloadVersion: 'v1',
@@ -88,8 +95,14 @@ function setup(
     getEndpoint: jest.fn().mockResolvedValue(endpoint),
     listEndpoints: jest.fn().mockResolvedValue([endpoint]),
     health: jest.fn().mockResolvedValue(new Map()),
+    // Like the store: what a change leaves undefined stays as it was.
     updateEndpoint: jest.fn((_t: string, _id: string, change: object) =>
-      Promise.resolve({ ...endpoint, ...change }),
+      Promise.resolve({
+        ...endpoint,
+        ...Object.fromEntries(
+          Object.entries(change).filter(([, value]) => value !== undefined),
+        ),
+      }),
     ),
     createEndpoint: jest.fn((input: object) =>
       Promise.resolve({ ...endpointRow(), ...input }),
@@ -300,6 +313,172 @@ describe('TenantWebhooksService', () => {
       expect(store.getDelivery).toHaveBeenCalledWith('t1', 'ep-1', 'd1', null);
       expect(detail.attemptLog[0].url).toBe(
         'https://hooks.example.com/T0KEN/path',
+      );
+    });
+  });
+
+  describe('chat destinations', () => {
+    const MANAGER = caps(
+      'tenant.webhooks.manage',
+      'webhook.manage',
+      'source.view',
+    );
+    const telegramRow = () =>
+      endpointRow({
+        kind: 'telegram',
+        url: 'https://api.telegram.org · -1001',
+        settings: { chatId: '-1001' },
+        credentialsEnc: `enc:${JSON.stringify({ botToken: TELEGRAM_BOT_TOKEN })}`,
+        secretEnc: '',
+      });
+
+    it('creates one with its secrets encrypted and no signing secret', async () => {
+      const { service, ctx, store, tenancy } = setup(new Map(), MANAGER);
+      const created = await service.create(await ctx(), {
+        name: 'Alerts',
+        kind: 'telegram',
+        settings: { chatId: '-1001', silent: true },
+        credentials: { botToken: TELEGRAM_BOT_TOKEN },
+        workspaceIds: [WS_A],
+        eventTypes: ['scans.*'],
+      });
+      const input = store.createEndpoint.mock
+        .calls[0][0] as Partial<WebhookEndpoint>;
+      expect(input).toMatchObject({
+        kind: 'telegram',
+        url: 'https://api.telegram.org · -1001',
+        settings: { chatId: '-1001', silent: true },
+        secretEnc: '',
+      });
+      expect(input.credentialsEnc).toBe(
+        `enc:${JSON.stringify({ botToken: TELEGRAM_BOT_TOKEN })}`,
+      );
+      // No lookup: the host is the app's own.
+      expect(mockedLookup).not.toHaveBeenCalled();
+      expect(created.secret).toBeNull();
+      expect(created.secretPreview).toBeNull();
+      expect(created.credentials).toEqual([
+        { key: 'botToken', preview: '…saw0' },
+      ]);
+      expect(JSON.stringify(created)).not.toContain(TELEGRAM_BOT_TOKEN);
+      const activity = tenancy.recordTenantEvent.mock.calls[0][3];
+      expect(activity.kind).toBe('telegram');
+      expect(JSON.stringify(activity)).not.toContain(TELEGRAM_BOT_TOKEN);
+    });
+
+    it('answers 400 for a configuration that is wrong, or a URL', async () => {
+      const { service, ctx } = setup(new Map(), MANAGER);
+      const base = { name: 'A', workspaceIds: [WS_A], eventTypes: ['scans.*'] };
+      await expect(
+        service.create(await ctx(), {
+          ...base,
+          kind: 'slack_bot',
+          settings: { channel: '#a' },
+          credentials: { botToken: 'xoxp-user-token' },
+        }),
+      ).rejects.toThrow(BadRequestException);
+      await expect(
+        service.create(await ctx(), {
+          ...base,
+          kind: 'discord',
+          url: 'https://discord.com/api/webhooks/1/x',
+        }),
+      ).rejects.toThrow(/settings and credentials, not a URL/);
+      await expect(
+        service.create(await ctx(), {
+          ...base,
+          kind: 'pager' as never,
+        }),
+      ).rejects.toThrow(/kind must be one of/);
+    });
+
+    it('keeps a stored secret an edit leaves out, and takes a new one', async () => {
+      const { service, ctx, store } = setup(new Map(), MANAGER, telegramRow());
+      await service.update(await ctx(), 'ep-1', {
+        settings: { chatId: '@data_alerts' },
+      });
+      expect(store.updateEndpoint.mock.calls[0][2]).toMatchObject({
+        url: 'https://api.telegram.org · @data_alerts',
+        settings: { chatId: '@data_alerts' },
+        credentialsEnc: `enc:${JSON.stringify({ botToken: TELEGRAM_BOT_TOKEN })}`,
+      });
+      const replacement = '987654321:BBHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw9';
+      await service.update(await ctx(), 'ep-1', {
+        credentials: { botToken: replacement },
+      });
+      expect(
+        (store.updateEndpoint.mock.calls[1][2] as Partial<WebhookEndpoint>)
+          .credentialsEnc,
+      ).toBe(`enc:${JSON.stringify({ botToken: replacement })}`);
+    });
+
+    it('leaves the target alone when an edit does not touch it', async () => {
+      const { service, ctx, store } = setup(new Map(), MANAGER, telegramRow());
+      await service.update(await ctx(), 'ep-1', { name: 'Renamed' });
+      const change = store.updateEndpoint.mock
+        .calls[0][2] as Partial<WebhookEndpoint>;
+      expect(change.url).toBeUndefined();
+      expect(change.credentialsEnc).toBeUndefined();
+    });
+
+    it('refuses a URL for a chat webhook and settings for a custom one', async () => {
+      const chat = setup(new Map(), MANAGER, telegramRow());
+      await expect(
+        chat.service.update(await chat.ctx(), 'ep-1', {
+          url: 'https://example.com',
+        }),
+      ).rejects.toThrow(BadRequestException);
+      const custom = setup(new Map(), MANAGER);
+      await expect(
+        custom.service.update(await custom.ctx(), 'ep-1', {
+          credentials: { botToken: SLACK_BOT_TOKEN },
+        }),
+      ).rejects.toThrow(/no settings or credentials/);
+    });
+
+    it('has no signing secret to reveal or rotate', async () => {
+      const { service, ctx } = setup(new Map(), MANAGER, telegramRow());
+      await expect(service.revealSecret(await ctx(), 'ep-1')).rejects.toThrow(
+        /not signed/,
+      );
+      await expect(
+        service.rotateSecret(await ctx(), 'ep-1', undefined),
+      ).rejects.toThrow(/not signed/);
+    });
+
+    it('shows settings and secret previews to managers only', async () => {
+      const auditor = setup(AUDITOR_A, caps(), telegramRow());
+      const [seen] = await auditor.service.list(await auditor.ctx(), {});
+      expect(seen.kind).toBe('telegram');
+      expect(seen.settings).toEqual({});
+      expect(seen.credentials).toEqual([]);
+      const manager = setup(new Map(), MANAGER, telegramRow());
+      const [managed] = await manager.service.list(await manager.ctx(), {});
+      expect(managed.settings).toEqual({ chatId: '-1001' });
+      expect(managed.credentials).toEqual([
+        { key: 'botToken', preview: '…saw0' },
+      ]);
+    });
+
+    it('offers every destination with its fields', async () => {
+      const { service, ctx } = setup(new Map(), MANAGER);
+      const options = service.options(await ctx());
+      expect(options.destinations.map((d) => d.kind)).toEqual([
+        'custom',
+        'slack',
+        'slack_bot',
+        'teams',
+        'telegram',
+        'discord',
+      ]);
+      expect(
+        options.destinations.find((d) => d.kind === 'telegram')?.fields,
+      ).toContainEqual(
+        expect.objectContaining({
+          key: 'botToken',
+          secret: true,
+          required: true,
+        }),
       );
     });
   });

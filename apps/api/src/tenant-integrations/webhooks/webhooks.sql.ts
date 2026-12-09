@@ -15,13 +15,24 @@ CREATE TABLE IF NOT EXISTS public.iam_webhook_endpoints (
   tenant_id                  uuid NOT NULL REFERENCES public.iam_tenants (id) ON DELETE CASCADE,
   name                       text NOT NULL,
   description                text,
+  -- custom: the URL events are POSTed to. A chat kind: where it sends,
+  -- without its token (destinations/*.ts describe()).
   url                        text NOT NULL,
+  -- custom | slack | slack_bot | teams | telegram | discord (destinations/).
+  kind                       text NOT NULL DEFAULT 'custom',
+  -- A chat kind's settings that are not secret: chat id, channel, thread.
+  settings                   jsonb NOT NULL DEFAULT '{}'::jsonb,
+  -- A chat kind's secrets (bot token, webhook URL with its token) as one
+  -- AES-GCM encrypted JSON object (MaskedConfigCryptoService): needed in
+  -- clear to send, so encrypted rather than hashed; never returned by the API.
+  credentials_enc            text,
   -- NULL: every workspace of the tenant, later ones included.
   workspace_ids              uuid[],
   -- Event types (source.updated) or whole categories (cases.*).
   event_types                text[] NOT NULL,
   payload_version            text NOT NULL DEFAULT 'v1',
-  -- AES-GCM (MaskedConfigCryptoService): needed in clear to sign.
+  -- AES-GCM (MaskedConfigCryptoService): needed in clear to sign. Empty for
+  -- chat kinds, which are not signed.
   secret_enc                 text NOT NULL,
   -- The secret before the last rotation, still signed with until it expires.
   previous_secret_enc        text,
@@ -44,6 +55,11 @@ CREATE TABLE IF NOT EXISTS public.iam_webhook_endpoints (
   -- the activity it left still names it.
   deleted_at                 timestamptz
 );
+-- Databases made before chat destinations.
+ALTER TABLE public.iam_webhook_endpoints
+  ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'custom',
+  ADD COLUMN IF NOT EXISTS settings jsonb NOT NULL DEFAULT '{}'::jsonb,
+  ADD COLUMN IF NOT EXISTS credentials_enc text;
 CREATE INDEX IF NOT EXISTS iam_webhook_endpoints_tenant_idx
   ON public.iam_webhook_endpoints (tenant_id) WHERE deleted_at IS NULL;
 

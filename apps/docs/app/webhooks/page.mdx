@@ -14,7 +14,9 @@ import { WebhookEventCount } from "@/components/webhooks/webhook-events"
 A webhook sends what happens in your workspaces to a URL of yours: a scan that
 failed, a case that was escalated, a grant that was added, a table that was
 read. Your SIEM, ticket system or automation tool (n8n, Zapier, a Lambda, a
-script) takes it from there.
+script) takes it from there. Or it posts a formatted message to Slack,
+Microsoft Teams, Telegram or Discord: see
+[Slack, Teams, Telegram, Discord](/webhooks/chat/).
 
 <Separator className="my-8" />
 
@@ -71,14 +73,17 @@ see [Roles and rights](/access/roles/).
    **Settings → Webhooks** lists the webhooks sending its events and has its
    own **Create webhook**, which starts with that workspace chosen.
 2. The webhook is set up on one page, in three steps shown on the right:
-   - **Endpoint**: a name and the URL your receiver listens on.
+   - **Destination**: where it sends, a custom endpoint or a chat app, and a
+     name. A custom endpoint needs the URL your receiver listens on; a chat
+     app what [its page](/webhooks/chat/) lists.
    - **Workspaces**: the workspaces whose events it sends. Leave it empty for
      **all workspaces, including future ones**, which needs the tenant right;
      without it, choose at least one.
    - **Events**: a whole category, or single types. Types you cannot see in
      every chosen workspace are struck through.
-3. **Create**. The signing secret (`whsec_…`) is shown: copy it into your
-   receiver's secret store, then open the webhook.
+3. **Create**. For a custom endpoint the signing secret (`whsec_…`) is shown:
+   copy it into your receiver's secret store, then open the webhook. A chat
+   app has no signing secret; the webhook opens directly.
 4. **Send test** sends an example of an event, marked `"test": true`, so you
    can check your receiver before real events arrive.
 

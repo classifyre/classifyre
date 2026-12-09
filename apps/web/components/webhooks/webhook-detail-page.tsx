@@ -60,6 +60,10 @@ import {
   WebhookStatusBadge,
   webhookEditPath,
 } from "@/components/webhooks/webhook-parts";
+import {
+  DestinationLine,
+  WebhookDestinationCard,
+} from "@/components/webhooks/webhook-destinations";
 import { SecretReveal } from "@/components/webhooks/webhook-secret";
 import { useWebhookBack } from "@/components/webhooks/use-webhook-back";
 import { useTranslation } from "@/hooks/use-translation";
@@ -200,12 +204,11 @@ export function WebhookDetailPage() {
               </h1>
               <WebhookStatusBadge status={webhook.status} />
             </div>
-            <code
-              className="block break-all font-mono text-xs text-muted-foreground"
-              data-testid="webhook-url-shown"
-            >
-              POST {webhook.url}
-            </code>
+            <DestinationLine
+              kind={webhook.kind}
+              url={webhook.url}
+              className="text-xs text-muted-foreground"
+            />
             {webhook.description ? (
               <p className="text-sm text-muted-foreground">
                 {webhook.description}
@@ -328,20 +331,24 @@ export function WebhookDetailPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <WebhookScope webhook={webhook} summary={summary(webhook.eventTypes)} />
-        <WebhookSecretCard
-          webhook={webhook}
-          busy={busy}
-          onReveal={() =>
-            void run(
-              () =>
-                api.webhooks.tenantWebhooksControllerRevealSecret({
-                  id: webhook.id,
-                }),
-              setSecret,
-            )
-          }
-          onRotate={() => setDialog("rotate")}
-        />
+        {webhook.kind === "custom" ? (
+          <WebhookSecretCard
+            webhook={webhook}
+            busy={busy}
+            onReveal={() =>
+              void run(
+                () =>
+                  api.webhooks.tenantWebhooksControllerRevealSecret({
+                    id: webhook.id,
+                  }),
+                setSecret,
+              )
+            }
+            onRotate={() => setDialog("rotate")}
+          />
+        ) : (
+          <WebhookDestinationCard webhook={webhook} />
+        )}
       </div>
 
       {secret ? (

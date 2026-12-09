@@ -9,7 +9,10 @@ Name | Type
 `id` | string
 `name` | string
 `description` | string
+`kind` | [TenantWebhookKind](TenantWebhookKind.md)
 `url` | string
+`settings` | { [key: string]: any; }
+`credentials` | [Array&lt;TenantWebhookCredentialDto&gt;](TenantWebhookCredentialDto.md)
 `workspaceIds` | Array&lt;string&gt;
 `workspaces` | [Array&lt;TenantWebhookWorkspaceDto&gt;](TenantWebhookWorkspaceDto.md)
 `eventTypes` | Array&lt;string&gt;
@@ -40,7 +43,10 @@ const example = {
   "id": null,
   "name": null,
   "description": null,
+  "kind": null,
   "url": null,
+  "settings": null,
+  "credentials": null,
   "workspaceIds": null,
   "workspaces": null,
   "eventTypes": null,

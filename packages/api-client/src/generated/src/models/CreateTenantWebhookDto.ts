@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { TenantWebhookKind } from './TenantWebhookKind';
+import {
+    TenantWebhookKindFromJSON,
+    TenantWebhookKindFromJSONTyped,
+    TenantWebhookKindToJSON,
+    TenantWebhookKindToJSONTyped,
+} from './TenantWebhookKind';
+
 /**
  * 
  * @export
@@ -32,11 +40,29 @@ export interface CreateTenantWebhookDto {
      */
     description?: string | null;
     /**
-     * Where events are POSTed. https, on a public address unless the operator allows private targets.
+     * Where it sends. custom: the signed JSON envelope to `url`. slack (incoming webhook), slack_bot (bot token and channel), teams (Workflows webhook), telegram (bot and chat), discord (channel webhook): a formatted message, configured with `settings` and `credentials` (see GET /tenant/webhooks/options).
+     * @type {TenantWebhookKind}
+     * @memberof CreateTenantWebhookDto
+     */
+    kind?: TenantWebhookKind;
+    /**
+     * custom only: where events are POSTed. https, on a public address unless the operator allows private targets.
      * @type {string}
      * @memberof CreateTenantWebhookDto
      */
-    url: string;
+    url?: string;
+    /**
+     * A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username.
+     * @type {{ [key: string]: any; }}
+     * @memberof CreateTenantWebhookDto
+     */
+    settings?: { [key: string]: any; };
+    /**
+     * A chat destination's secrets, by field key (webhookUrl, workflowUrl, botToken). Stored encrypted and never returned; on update, a secret left out keeps its stored value.
+     * @type {{ [key: string]: string; }}
+     * @memberof CreateTenantWebhookDto
+     */
+    credentials?: { [key: string]: string; };
     /**
      * Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).
      * @type {Array<string>}
@@ -57,12 +83,13 @@ export interface CreateTenantWebhookDto {
     enabled?: boolean;
 }
 
+
+
 /**
  * Check if a given object implements the CreateTenantWebhookDto interface.
  */
 export function instanceOfCreateTenantWebhookDto(value: object): value is CreateTenantWebhookDto {
     if (!('name' in value) || value['name'] === undefined) return false;
-    if (!('url' in value) || value['url'] === undefined) return false;
     if (!('eventTypes' in value) || value['eventTypes'] === undefined) return false;
     return true;
 }
@@ -79,7 +106,10 @@ export function CreateTenantWebhookDtoFromJSONTyped(json: any, ignoreDiscriminat
         
         'name': json['name'],
         'description': json['description'] == null ? undefined : json['description'],
-        'url': json['url'],
+        'kind': json['kind'] == null ? undefined : TenantWebhookKindFromJSON(json['kind']),
+        'url': json['url'] == null ? undefined : json['url'],
+        'settings': json['settings'] == null ? undefined : json['settings'],
+        'credentials': json['credentials'] == null ? undefined : json['credentials'],
         'workspaceIds': json['workspaceIds'] == null ? undefined : json['workspaceIds'],
         'eventTypes': json['eventTypes'],
         'enabled': json['enabled'] == null ? undefined : json['enabled'],
@@ -99,7 +129,10 @@ export function CreateTenantWebhookDtoToJSONTyped(value?: CreateTenantWebhookDto
         
         'name': value['name'],
         'description': value['description'],
+        'kind': TenantWebhookKindToJSON(value['kind']),
         'url': value['url'],
+        'settings': value['settings'],
+        'credentials': value['credentials'],
         'workspaceIds': value['workspaceIds'],
         'eventTypes': value['eventTypes'],
         'enabled': value['enabled'],

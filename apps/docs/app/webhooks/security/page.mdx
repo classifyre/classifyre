@@ -47,6 +47,10 @@ address; with a NAT gateway or egress proxy that is one fixed address.
   than hashed.
 - People who can see a webhook but not manage it never see its secret.
 - Showing and rotating a secret are recorded in the tenant activity.
+- A chat app's bot token or webhook URL is stored encrypted the same way,
+  never returned, and shown only as its last characters; lists, activity and
+  the delivery log name where it sends without the token. See
+  [Slack, Teams, Telegram, Discord](/webhooks/chat/#secrets).
 
 ## What leaves Classifyre
 

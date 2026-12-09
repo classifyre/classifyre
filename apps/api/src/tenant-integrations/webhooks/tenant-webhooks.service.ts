@@ -34,6 +34,21 @@ import {
   type WebhookCaller,
 } from './webhook-access';
 import { publicAppUrl, webhookTargetPolicy } from './webhook-config';
+import {
+  DestinationConfigError,
+  EMPTY_CONFIG,
+  type DestinationConfig,
+  type WebhookDestination,
+} from './destinations/destination';
+import {
+  credentialPreview,
+  DESTINATIONS,
+  destinationFor,
+  destinationKind,
+  initialConfig,
+  mergeConfig,
+} from './destinations/registry';
+import { sealCredentials, storedConfig } from './destinations/stored-config';
 import { buildEnvelope } from './webhook-envelope';
 import { coversWorkspace } from './webhook-matching';
 import {
@@ -150,6 +165,12 @@ export class TenantWebhooksService {
       .filter((row) => row !== null)
       .sort((a, b) => a.name.localeCompare(b.name));
     return {
+      destinations: Object.values(DESTINATIONS).map((destination) => ({
+        kind: destination.kind,
+        provider: destination.provider,
+        signed: destination.signed,
+        fields: destination.fields.map((field) => ({ ...field })),
+      })),
       categories: DOMAIN_EVENT_CATEGORIES.map((category) => ({ ...category })),
       eventTypes: DOMAIN_EVENTS.map((event) => ({
         type: event.type,
@@ -272,16 +293,33 @@ export class TenantWebhooksService {
     if (body?.enabled !== undefined && typeof body.enabled !== 'boolean') {
       throw new BadRequestException('enabled must be true or false.');
     }
-    const url = await this.url(body?.url);
-    const secret = newSigningSecret();
+    const destination = destinationFor(
+      checked(() => destinationKind(body?.kind)),
+    );
+    // A custom endpoint is signed and sends to its URL; a chat app is not
+    // signed and sends where its (encrypted) configuration says.
+    if (!destination.signed && body?.url !== undefined) {
+      throw new BadRequestException(
+        `A ${destination.kind} webhook is configured with settings and credentials, not a URL.`,
+      );
+    }
+    const secret = destination.signed ? newSigningSecret() : null;
+    const config = destination.signed
+      ? EMPTY_CONFIG
+      : checked(() => destination.parse(initialConfig(body ?? {})));
     const endpoint = await this.store.createEndpoint({
       tenantId: ctx.principal.tenant.id,
       name,
       description,
-      url,
+      url: destination.signed
+        ? await this.url(body?.url)
+        : destination.describe(config),
+      kind: destination.kind,
+      settings: config.settings,
+      credentialsEnc: sealCredentials(config.credentials, this.crypto),
       workspaceIds,
       eventTypes,
-      secretEnc: this.crypto.encryptString(secret),
+      secretEnc: secret ? this.crypto.encryptString(secret) : '',
       status: body?.enabled === false ? 'paused' : 'active',
       createdBy: ctx.principal.actor.ref ?? null,
     });
@@ -308,6 +346,7 @@ export class TenantWebhooksService {
     // send now: rights change, and a webhook must not keep carrying events
     // its editor could no longer subscribe to.
     this.assertMaySubscribe(ctx, workspaceIds, eventTypes);
+    const target = await this.target(current, body);
     const updated = await this.store.updateEndpoint(
       ctx.principal.tenant.id,
       current.id,
@@ -317,7 +356,7 @@ export class TenantWebhooksService {
           body?.description === undefined
             ? undefined
             : this.description(body.description),
-        url: body?.url === undefined ? undefined : await this.url(body.url),
+        ...target,
         workspaceIds:
           body?.workspaceIds === undefined ? undefined : workspaceIds,
         eventTypes: body?.eventTypes === undefined ? undefined : eventTypes,
@@ -325,13 +364,62 @@ export class TenantWebhooksService {
       },
     );
     await this.record(ctx, 'webhook.updated', updated, {
+      // Which parts changed, never their values: credentials are secrets.
       changed: Object.keys(body ?? {}).filter((key) =>
-        ['name', 'description', 'url', 'workspaceIds', 'eventTypes'].includes(
-          key,
-        ),
+        [
+          'name',
+          'description',
+          'url',
+          'settings',
+          'credentials',
+          'workspaceIds',
+          'eventTypes',
+        ].includes(key),
       ),
     });
     return (await this.present(ctx, [updated]))[0];
+  }
+
+  /**
+   * Where an edited webhook sends. A custom one changes its URL; a chat one
+   * its settings and secrets, merged into what is stored (a secret left out
+   * stays). The kind itself never changes.
+   */
+  private async target(
+    current: WebhookEndpoint,
+    body: UpdateTenantWebhookDto | undefined,
+  ): Promise<{
+    url?: string;
+    settings?: DestinationConfig['settings'];
+    credentialsEnc?: string | null;
+  }> {
+    const destination = destinationFor(current.kind);
+    if (destination.signed) {
+      if (body?.settings !== undefined || body?.credentials !== undefined) {
+        throw new BadRequestException(
+          'A custom webhook has a URL, no settings or credentials.',
+        );
+      }
+      return {
+        url: body?.url === undefined ? undefined : await this.url(body.url),
+      };
+    }
+    if (body?.url !== undefined) {
+      throw new BadRequestException(
+        `A ${destination.kind} webhook is configured with settings and credentials, not a URL.`,
+      );
+    }
+    if (body?.settings === undefined && body?.credentials === undefined) {
+      return {};
+    }
+    const config = checked(() =>
+      destination.parse(mergeConfig(this.configOf(current), body ?? {})),
+    );
+    return {
+      url: destination.describe(config),
+      settings: config.settings,
+      credentialsEnc: sealCredentials(config.credentials, this.crypto),
+    };
   }
 
   async pause(ctx: WebhookCallContext, id: string): Promise<TenantWebhookDto> {
@@ -371,6 +459,7 @@ export class TenantWebhooksService {
     id: string,
   ): Promise<TenantWebhookSecretDto> {
     const endpoint = await this.manageable(ctx, id);
+    assertSigned(endpoint);
     await this.record(ctx, 'webhook.secret_revealed', endpoint);
     return this.secretOf(endpoint);
   }
@@ -381,6 +470,7 @@ export class TenantWebhooksService {
     body: RotateTenantWebhookSecretDto | undefined,
   ): Promise<TenantWebhookSecretDto> {
     const endpoint = await this.manageable(ctx, id);
+    assertSigned(endpoint);
     const graceHours = body?.graceHours ?? 24;
     if (
       typeof graceHours !== 'number' ||
@@ -653,6 +743,30 @@ export class TenantWebhooksService {
     return url;
   }
 
+  /** A chat destination's stored configuration, secrets decrypted. */
+  private configOf(endpoint: WebhookEndpoint): DestinationConfig {
+    try {
+      return storedConfig(endpoint, this.crypto);
+    } catch {
+      // Unreadable (the key changed): every secret has to be entered again.
+      return { settings: endpoint.settings, credentials: {} };
+    }
+  }
+
+  /** The stored secrets as previews, for people who manage the webhook. */
+  private credentialPreviews(
+    endpoint: WebhookEndpoint,
+    destination: WebhookDestination,
+  ): { key: string; preview: string }[] {
+    const { credentials } = this.configOf(endpoint);
+    return destination.fields
+      .filter((field) => field.secret && credentials[field.key])
+      .map((field) => ({
+        key: field.key,
+        preview: credentialPreview(credentials[field.key]),
+      }));
+  }
+
   private secretOf(endpoint: WebhookEndpoint): TenantWebhookSecretDto {
     const { current, previous } = signingSecrets(endpoint);
     return {
@@ -678,6 +792,7 @@ export class TenantWebhooksService {
       {
         webhookId: endpoint.id,
         name: endpoint.name,
+        kind: endpoint.kind,
         // The origin only: URLs often carry a token in their path.
         target: originOf(endpoint.url),
         workspaceIds: endpoint.workspaceIds,
@@ -715,18 +830,29 @@ export class TenantWebhooksService {
       const covered = (endpoint.workspaceIds ?? [...ctx.live.keys()]).filter(
         seen,
       );
-      let preview = 'whsec_…';
-      try {
-        preview = secretPreview(this.crypto.decryptString(endpoint.secretEnc));
-      } catch {
-        // An unreadable secret (key changed) shows as unknown.
+      const destination = destinationFor(endpoint.kind);
+      let preview: string | null = null;
+      if (destination.signed) {
+        preview = 'whsec_…';
+        try {
+          preview = secretPreview(
+            this.crypto.decryptString(endpoint.secretEnc),
+          );
+        } catch {
+          // An unreadable secret (key changed) shows as unknown.
+        }
       }
       const { previous } = signingSecrets(endpoint);
       return {
         id: endpoint.id,
         name: endpoint.name,
         description: endpoint.description,
+        kind: destination.kind,
         url: manage ? endpoint.url : redactedUrl(endpoint.url),
+        settings: manage ? endpoint.settings : {},
+        credentials: manage
+          ? this.credentialPreviews(endpoint, destination)
+          : [],
         workspaceIds:
           endpoint.workspaceIds === null
             ? null
@@ -784,6 +910,27 @@ export class TenantWebhooksService {
       createdAt: delivery.createdAt,
       finishedAt: delivery.finishedAt,
     };
+  }
+}
+
+/** Runs a destination check; what a person must fix becomes a 400. */
+function checked<T>(run: () => T): T {
+  try {
+    return run();
+  } catch (error) {
+    if (error instanceof DestinationConfigError) {
+      throw new BadRequestException(error.message);
+    }
+    throw error;
+  }
+}
+
+/** Only custom webhooks are signed: chat apps get no secret to verify. */
+function assertSigned(endpoint: WebhookEndpoint): void {
+  if (!destinationFor(endpoint.kind).signed) {
+    throw new BadRequestException(
+      `A ${endpoint.kind} webhook is not signed: it has no signing secret.`,
+    );
   }
 }
 

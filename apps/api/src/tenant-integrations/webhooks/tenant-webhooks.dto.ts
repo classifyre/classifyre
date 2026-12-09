@@ -3,6 +3,25 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 const WORKSPACE_IDS_DESCRIPTION =
   'Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).';
 
+const KINDS = [
+  'custom',
+  'slack',
+  'slack_bot',
+  'teams',
+  'telegram',
+  'discord',
+] as const;
+type Kind = (typeof KINDS)[number];
+
+const KIND_DESCRIPTION =
+  'Where it sends. custom: the signed JSON envelope to `url`. slack (incoming webhook), slack_bot (bot token and channel), teams (Workflows webhook), telegram (bot and chat), discord (channel webhook): a formatted message, configured with `settings` and `credentials` (see GET /tenant/webhooks/options).';
+
+const SETTINGS_DESCRIPTION =
+  "A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username.";
+
+const CREDENTIALS_DESCRIPTION =
+  "A chat destination's secrets, by field key (webhookUrl, workflowUrl, botToken). Stored encrypted and never returned; on update, a secret left out keeps its stored value.";
+
 const EVENT_TYPES_DESCRIPTION =
   'Event types (`source.updated`) or whole categories (`cases.*`, which also takes events added to the category later). See GET /tenant/webhooks/options.';
 
@@ -13,12 +32,36 @@ export class CreateTenantWebhookDto {
   @ApiPropertyOptional({ nullable: true, example: 'Escalations to the SOC' })
   description?: string | null;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
+    enum: KINDS,
+    enumName: 'TenantWebhookKind',
+    default: 'custom',
+    description: KIND_DESCRIPTION,
+  })
+  kind?: Kind;
+
+  @ApiPropertyOptional({
     description:
-      'Where events are POSTed. https, on a public address unless the operator allows private targets.',
+      'custom only: where events are POSTed. https, on a public address unless the operator allows private targets.',
     example: 'https://hooks.example.com/classifyre',
   })
-  url: string;
+  url?: string;
+
+  @ApiPropertyOptional({
+    description: SETTINGS_DESCRIPTION,
+    type: 'object',
+    additionalProperties: true,
+    example: { chatId: '-1001234567890' },
+  })
+  settings?: Record<string, string | boolean>;
+
+  @ApiPropertyOptional({
+    description: CREDENTIALS_DESCRIPTION,
+    type: 'object',
+    additionalProperties: { type: 'string' },
+    example: { botToken: '123456789:AA…' },
+  })
+  credentials?: Record<string, string>;
 
   @ApiPropertyOptional({
     description: WORKSPACE_IDS_DESCRIPTION,
@@ -48,8 +91,25 @@ export class UpdateTenantWebhookDto {
   @ApiPropertyOptional({ nullable: true })
   description?: string | null;
 
-  @ApiPropertyOptional({ example: 'https://hooks.example.com/classifyre' })
+  @ApiPropertyOptional({
+    description: 'custom only. The kind of a webhook cannot change.',
+    example: 'https://hooks.example.com/classifyre',
+  })
   url?: string;
+
+  @ApiPropertyOptional({
+    description: `${SETTINGS_DESCRIPTION} Sent whole: replaces the stored settings.`,
+    type: 'object',
+    additionalProperties: true,
+  })
+  settings?: Record<string, string | boolean>;
+
+  @ApiPropertyOptional({
+    description: CREDENTIALS_DESCRIPTION,
+    type: 'object',
+    additionalProperties: { type: 'string' },
+  })
+  credentials?: Record<string, string>;
 
   @ApiPropertyOptional({
     description: WORKSPACE_IDS_DESCRIPTION,
@@ -112,16 +172,46 @@ export class TenantWebhookHealthDto {
   lastDeliveryAt: Date | null;
 }
 
+export class TenantWebhookCredentialDto {
+  @ApiProperty({ example: 'botToken' }) key: string;
+  @ApiProperty({
+    example: '…x9Qa',
+    description: 'The last characters of the stored secret.',
+  })
+  preview: string;
+}
+
 export class TenantWebhookDto {
   @ApiProperty() id: string;
   @ApiProperty() name: string;
   @ApiPropertyOptional({ nullable: true }) description: string | null;
 
   @ApiProperty({
+    enum: KINDS,
+    enumName: 'TenantWebhookKind',
+    description: KIND_DESCRIPTION,
+  })
+  kind: Kind;
+
+  @ApiProperty({
     description:
-      'The URL. For people who cannot manage the webhook only its origin, since URLs often carry tokens.',
+      'custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, never with its token.',
   })
   url: string;
+
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: true,
+    description: `${SETTINGS_DESCRIPTION} Empty for people who cannot manage the webhook.`,
+  })
+  settings: Record<string, string | boolean>;
+
+  @ApiProperty({
+    type: [TenantWebhookCredentialDto],
+    description:
+      'The stored secrets of a chat destination, as previews; empty for people who cannot manage the webhook.',
+  })
+  credentials: TenantWebhookCredentialDto[];
 
   @ApiProperty({
     type: [String],
@@ -147,7 +237,12 @@ export class TenantWebhookDto {
   })
   disabledReason: string | null;
 
-  @ApiProperty({ example: 'whsec_…k3Q=' }) secretPreview: string;
+  @ApiPropertyOptional({
+    example: 'whsec_…k3Q=',
+    nullable: true,
+    description: 'Null for chat destinations: they are not signed.',
+  })
+  secretPreview: string | null;
 
   @ApiPropertyOptional({
     nullable: true,
@@ -192,11 +287,40 @@ export class TenantWebhookSecretDto {
 }
 
 export class TenantWebhookCreatedDto extends TenantWebhookDto {
+  @ApiPropertyOptional({
+    nullable: true,
+    description:
+      'The signing secret of a custom webhook. It can be revealed again later by people who manage the webhook. Null for chat destinations.',
+  })
+  secret: string | null;
+}
+
+export class TenantWebhookDestinationFieldDto {
+  @ApiProperty({ example: 'chatId' }) key: string;
+  @ApiProperty({ enum: ['url', 'token', 'text', 'boolean'] })
+  type: 'url' | 'token' | 'text' | 'boolean';
   @ApiProperty({
     description:
-      'The signing secret. It can be revealed again later by people who manage the webhook.',
+      'Sent in `credentials`, stored encrypted, never shown again; else in `settings`.',
   })
-  secret: string;
+  secret: boolean;
+  @ApiProperty() required: boolean;
+  @ApiProperty() maxLength: number;
+}
+
+export class TenantWebhookDestinationDto {
+  @ApiProperty({ enum: KINDS, enumName: 'TenantWebhookKind' })
+  kind: Kind;
+  @ApiProperty({
+    enum: ['custom', 'slack', 'microsoft_teams', 'telegram', 'discord'],
+  })
+  provider: 'custom' | 'slack' | 'microsoft_teams' | 'telegram' | 'discord';
+  @ApiProperty({
+    description: 'Signed with a whsec_ secret (custom webhooks only).',
+  })
+  signed: boolean;
+  @ApiProperty({ type: [TenantWebhookDestinationFieldDto] })
+  fields: TenantWebhookDestinationFieldDto[];
 }
 
 export class TenantWebhookEventTypeDto {
@@ -228,6 +352,12 @@ export class TenantWebhookWorkspaceOptionDto extends TenantWebhookWorkspaceDto {
 }
 
 export class TenantWebhookOptionsDto {
+  @ApiProperty({
+    type: [TenantWebhookDestinationDto],
+    description: 'Where a webhook can send, and what each kind needs.',
+  })
+  destinations: TenantWebhookDestinationDto[];
+
   @ApiProperty({ type: [TenantWebhookCategoryDto] })
   categories: TenantWebhookCategoryDto[];
 

@@ -21,7 +21,14 @@ export interface WebhookEndpoint {
   tenantId: string;
   name: string;
   description: string | null;
+  /** custom: the target. A chat kind: where it sends, without its token. */
   url: string;
+  /** destinations/destination.ts DESTINATION_KINDS; `custom` before them. */
+  kind: string;
+  /** A chat kind's settings that are not secret. */
+  settings: Record<string, string | boolean>;
+  /** A chat kind's secrets, one encrypted JSON object; null for custom. */
+  credentialsEnc: string | null;
   /** Null: every workspace of the tenant, later ones too. */
   workspaceIds: string[] | null;
   eventTypes: string[];
@@ -134,7 +141,8 @@ const SCOPE_SQL = (ws: string, types: string) =>
   `(${ws}::uuid[] IS NULL OR (namespace_id, event_type) IN (
      SELECT * FROM unnest(${ws}::uuid[], ${types}::text[])))`;
 
-const ENDPOINT_COLUMNS = `id, tenant_id, name, description, url, workspace_ids, event_types,
+const ENDPOINT_COLUMNS = `id, tenant_id, name, description, url, kind, settings, credentials_enc,
+  workspace_ids, event_types,
   payload_version, secret_enc, previous_secret_enc, previous_secret_expires_at, status,
   disabled_reason, consecutive_failures, failing_since, last_success_at, last_failure_at,
   created_by, updated_by, created_at, updated_at`;
@@ -155,6 +163,9 @@ function toEndpoint(row: Row): WebhookEndpoint {
     name: row.name,
     description: row.description,
     url: row.url,
+    kind: row.kind ?? 'custom',
+    settings: row.settings ?? {},
+    credentialsEnc: row.credentials_enc ?? null,
     workspaceIds: row.workspace_ids,
     eventTypes: row.event_types ?? [],
     payloadVersion: row.payload_version,
@@ -282,6 +293,9 @@ export class TenantWebhooksStore implements OnModuleDestroy {
     name: string;
     description: string | null;
     url: string;
+    kind: string;
+    settings: Record<string, string | boolean>;
+    credentialsEnc: string | null;
     workspaceIds: string[] | null;
     eventTypes: string[];
     secretEnc: string;
@@ -290,9 +304,10 @@ export class TenantWebhooksStore implements OnModuleDestroy {
   }): Promise<WebhookEndpoint> {
     const { rows } = await this.pool.query(
       `INSERT INTO iam_webhook_endpoints
-         (id, tenant_id, name, description, url, workspace_ids, event_types,
-          secret_enc, status, created_by, updated_by)
-       VALUES ($1, $2, $3, $4, $5, $6::uuid[], $7::text[], $8, $9, $10, $10)
+         (id, tenant_id, name, description, url, kind, settings, credentials_enc,
+          workspace_ids, event_types, secret_enc, status, created_by, updated_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9::uuid[], $10::text[], $11, $12,
+               $13, $13)
        RETURNING ${ENDPOINT_COLUMNS}`,
       [
         crypto.randomUUID(),
@@ -300,6 +315,9 @@ export class TenantWebhooksStore implements OnModuleDestroy {
         input.name,
         input.description,
         input.url,
+        input.kind,
+        JSON.stringify(input.settings),
+        input.credentialsEnc,
         input.workspaceIds,
         input.eventTypes,
         input.secretEnc,
@@ -317,6 +335,8 @@ export class TenantWebhooksStore implements OnModuleDestroy {
       name?: string;
       description?: string | null;
       url?: string;
+      settings?: Record<string, string | boolean>;
+      credentialsEnc?: string | null;
       workspaceIds?: string[] | null;
       eventTypes?: string[];
       updatedBy: string | null;
@@ -326,7 +346,8 @@ export class TenantWebhooksStore implements OnModuleDestroy {
     const { rows } = await this.pool.query(
       `UPDATE iam_webhook_endpoints
           SET name = $2, description = $3, url = $4, workspace_ids = $5::uuid[],
-              event_types = $6::text[], updated_by = $7, updated_at = now()
+              event_types = $6::text[], updated_by = $7, settings = $8::jsonb,
+              credentials_enc = $9, updated_at = now()
         WHERE id = $1
         RETURNING ${ENDPOINT_COLUMNS}`,
       [
@@ -341,6 +362,10 @@ export class TenantWebhooksStore implements OnModuleDestroy {
           : change.workspaceIds,
         change.eventTypes ?? current.eventTypes,
         change.updatedBy,
+        JSON.stringify(change.settings ?? current.settings),
+        change.credentialsEnc === undefined
+          ? current.credentialsEnc
+          : change.credentialsEnc,
       ],
     );
     return toEndpoint(rows[0]);
@@ -415,14 +440,15 @@ export class TenantWebhooksStore implements OnModuleDestroy {
 
   /**
    * Deletes an endpoint: nothing more is sent to it, what was waiting gives
-   * up, and the row stays (without its secrets) so its activity still names it.
+   * up, and the row stays (without its secrets, a chat kind's token too) so
+   * its activity still names it.
    */
   async deleteEndpoint(tenantId: string, id: string): Promise<WebhookEndpoint> {
     const current = await this.getEndpoint(tenantId, id);
     await this.pool.query(
       `UPDATE iam_webhook_endpoints
           SET deleted_at = now(), secret_enc = '', previous_secret_enc = NULL,
-              updated_at = now()
+              credentials_enc = NULL, updated_at = now()
         WHERE id = $1 AND tenant_id = $2`,
       [current.id, tenantId],
     );

@@ -35101,6 +35101,90 @@
           "problem"
         ]
       },
+      "TenantWebhookKind": {
+        "type": "string",
+        "enum": [
+          "custom",
+          "slack",
+          "slack_bot",
+          "teams",
+          "telegram",
+          "discord"
+        ]
+      },
+      "TenantWebhookDestinationFieldDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "chatId"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "url",
+              "token",
+              "text",
+              "boolean"
+            ]
+          },
+          "secret": {
+            "type": "boolean",
+            "description": "Sent in `credentials`, stored encrypted, never shown again; else in `settings`."
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "maxLength": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "secret",
+          "required",
+          "maxLength"
+        ]
+      },
+      "TenantWebhookDestinationDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookKind"
+              }
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "custom",
+              "slack",
+              "microsoft_teams",
+              "telegram",
+              "discord"
+            ]
+          },
+          "signed": {
+            "type": "boolean",
+            "description": "Signed with a whsec_ secret (custom webhooks only)."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookDestinationFieldDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "provider",
+          "signed",
+          "fields"
+        ]
+      },
       "TenantWebhookCategoryDto": {
         "type": "object",
         "properties": {
@@ -35191,6 +35275,13 @@
       "TenantWebhookOptionsDto": {
         "type": "object",
         "properties": {
+          "destinations": {
+            "description": "Where a webhook can send, and what each kind needs.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookDestinationDto"
+            }
+          },
           "categories": {
             "type": "array",
             "items": {
@@ -35232,12 +35323,31 @@
           }
         },
         "required": [
+          "destinations",
           "categories",
           "eventTypes",
           "workspaces",
           "canManageAll",
           "canCreate",
           "targetPolicy"
+        ]
+      },
+      "TenantWebhookCredentialDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "botToken"
+          },
+          "preview": {
+            "type": "string",
+            "example": "…x9Qa",
+            "description": "The last characters of the stored secret."
+          }
+        },
+        "required": [
+          "key",
+          "preview"
         ]
       },
       "TenantWebhookWorkspaceDto": {
@@ -35305,9 +35415,29 @@
             "type": "string",
             "nullable": true
           },
+          "kind": {
+            "description": "Where it sends. custom: the signed JSON envelope to `url`. slack (incoming webhook), slack_bot (bot token and channel), teams (Workflows webhook), telegram (bot and chat), discord (channel webhook): a formatted message, configured with `settings` and `credentials` (see GET /tenant/webhooks/options).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookKind"
+              }
+            ]
+          },
           "url": {
             "type": "string",
-            "description": "The URL. For people who cannot manage the webhook only its origin, since URLs often carry tokens."
+            "description": "custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, never with its token."
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username. Empty for people who cannot manage the webhook."
+          },
+          "credentials": {
+            "description": "The stored secrets of a chat destination, as previews; empty for people who cannot manage the webhook.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookCredentialDto"
+            }
           },
           "workspaceIds": {
             "nullable": true,
@@ -35345,7 +35475,9 @@
           },
           "secretPreview": {
             "type": "string",
-            "example": "whsec_…k3Q="
+            "example": "whsec_…k3Q=",
+            "nullable": true,
+            "description": "Null for chat destinations: they are not signed."
           },
           "previousSecretExpiresAt": {
             "format": "date-time",
@@ -35401,12 +35533,14 @@
         "required": [
           "id",
           "name",
+          "kind",
           "url",
+          "settings",
+          "credentials",
           "workspaceIds",
           "workspaces",
           "eventTypes",
           "status",
-          "secretPreview",
           "payloadVersion",
           "health",
           "consecutiveFailures",
@@ -35662,10 +35796,37 @@
             "nullable": true,
             "example": "Escalations to the SOC"
           },
+          "kind": {
+            "default": "custom",
+            "description": "Where it sends. custom: the signed JSON envelope to `url`. slack (incoming webhook), slack_bot (bot token and channel), teams (Workflows webhook), telegram (bot and chat), discord (channel webhook): a formatted message, configured with `settings` and `credentials` (see GET /tenant/webhooks/options).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookKind"
+              }
+            ]
+          },
           "url": {
             "type": "string",
-            "description": "Where events are POSTed. https, on a public address unless the operator allows private targets.",
+            "description": "custom only: where events are POSTed. https, on a public address unless the operator allows private targets.",
             "example": "https://hooks.example.com/classifyre"
+          },
+          "settings": {
+            "type": "object",
+            "description": "A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username.",
+            "additionalProperties": true,
+            "example": {
+              "chatId": "-1001234567890"
+            }
+          },
+          "credentials": {
+            "type": "object",
+            "description": "A chat destination's secrets, by field key (webhookUrl, workflowUrl, botToken). Stored encrypted and never returned; on update, a secret left out keeps its stored value.",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "botToken": "123456789:AA…"
+            }
           },
           "workspaceIds": {
             "description": "Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).",
@@ -35694,7 +35855,6 @@
         },
         "required": [
           "name",
-          "url",
           "eventTypes"
         ]
       },
@@ -35711,9 +35871,29 @@
             "type": "string",
             "nullable": true
           },
+          "kind": {
+            "description": "Where it sends. custom: the signed JSON envelope to `url`. slack (incoming webhook), slack_bot (bot token and channel), teams (Workflows webhook), telegram (bot and chat), discord (channel webhook): a formatted message, configured with `settings` and `credentials` (see GET /tenant/webhooks/options).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookKind"
+              }
+            ]
+          },
           "url": {
             "type": "string",
-            "description": "The URL. For people who cannot manage the webhook only its origin, since URLs often carry tokens."
+            "description": "custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, never with its token."
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username. Empty for people who cannot manage the webhook."
+          },
+          "credentials": {
+            "description": "The stored secrets of a chat destination, as previews; empty for people who cannot manage the webhook.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookCredentialDto"
+            }
           },
           "workspaceIds": {
             "nullable": true,
@@ -35751,7 +35931,9 @@
           },
           "secretPreview": {
             "type": "string",
-            "example": "whsec_…k3Q="
+            "example": "whsec_…k3Q=",
+            "nullable": true,
+            "description": "Null for chat destinations: they are not signed."
           },
           "previousSecretExpiresAt": {
             "format": "date-time",
@@ -35805,25 +35987,27 @@
           },
           "secret": {
             "type": "string",
-            "description": "The signing secret. It can be revealed again later by people who manage the webhook."
+            "nullable": true,
+            "description": "The signing secret of a custom webhook. It can be revealed again later by people who manage the webhook. Null for chat destinations."
           }
         },
         "required": [
           "id",
           "name",
+          "kind",
           "url",
+          "settings",
+          "credentials",
           "workspaceIds",
           "workspaces",
           "eventTypes",
           "status",
-          "secretPreview",
           "payloadVersion",
           "health",
           "consecutiveFailures",
           "canManage",
           "createdAt",
-          "updatedAt",
-          "secret"
+          "updatedAt"
         ]
       },
       "UpdateTenantWebhookDto": {
@@ -35839,7 +36023,20 @@
           },
           "url": {
             "type": "string",
+            "description": "custom only. The kind of a webhook cannot change.",
             "example": "https://hooks.example.com/classifyre"
+          },
+          "settings": {
+            "type": "object",
+            "description": "A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username. Sent whole: replaces the stored settings.",
+            "additionalProperties": true
+          },
+          "credentials": {
+            "type": "object",
+            "description": "A chat destination's secrets, by field key (webhookUrl, workflowUrl, botToken). Stored encrypted and never returned; on update, a secret left out keeps its stored value.",
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "workspaceIds": {
             "description": "Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).",

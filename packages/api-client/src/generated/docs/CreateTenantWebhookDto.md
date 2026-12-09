@@ -8,7 +8,10 @@ Name | Type
 ------------ | -------------
 `name` | string
 `description` | string
+`kind` | [TenantWebhookKind](TenantWebhookKind.md)
 `url` | string
+`settings` | { [key: string]: any; }
+`credentials` | { [key: string]: string; }
 `workspaceIds` | Array&lt;string&gt;
 `eventTypes` | Array&lt;string&gt;
 `enabled` | boolean
@@ -22,7 +25,10 @@ import type { CreateTenantWebhookDto } from '@workspace/api-client'
 const example = {
   "name": SOAR intake,
   "description": Escalations to the SOC,
+  "kind": null,
   "url": https://hooks.example.com/classifyre,
+  "settings": {"chatId":"-1001234567890"},
+  "credentials": {"botToken":"123456789:AA…"},
   "workspaceIds": null,
   "eventTypes": ["scan.failed","cases.*"],
   "enabled": null,

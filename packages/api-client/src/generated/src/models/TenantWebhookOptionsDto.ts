@@ -27,6 +27,13 @@ import {
     TenantWebhookWorkspaceOptionDtoToJSON,
     TenantWebhookWorkspaceOptionDtoToJSONTyped,
 } from './TenantWebhookWorkspaceOptionDto';
+import type { TenantWebhookDestinationDto } from './TenantWebhookDestinationDto';
+import {
+    TenantWebhookDestinationDtoFromJSON,
+    TenantWebhookDestinationDtoFromJSONTyped,
+    TenantWebhookDestinationDtoToJSON,
+    TenantWebhookDestinationDtoToJSONTyped,
+} from './TenantWebhookDestinationDto';
 import type { TenantWebhookEventTypeDto } from './TenantWebhookEventTypeDto';
 import {
     TenantWebhookEventTypeDtoFromJSON,
@@ -41,6 +48,12 @@ import {
  * @interface TenantWebhookOptionsDto
  */
 export interface TenantWebhookOptionsDto {
+    /**
+     * Where a webhook can send, and what each kind needs.
+     * @type {Array<TenantWebhookDestinationDto>}
+     * @memberof TenantWebhookOptionsDto
+     */
+    destinations: Array<TenantWebhookDestinationDto>;
     /**
      * 
      * @type {Array<TenantWebhookCategoryDto>}
@@ -100,6 +113,7 @@ export type TenantWebhookOptionsDtoTargetPolicyEnum = typeof TenantWebhookOption
  * Check if a given object implements the TenantWebhookOptionsDto interface.
  */
 export function instanceOfTenantWebhookOptionsDto(value: object): value is TenantWebhookOptionsDto {
+    if (!('destinations' in value) || value['destinations'] === undefined) return false;
     if (!('categories' in value) || value['categories'] === undefined) return false;
     if (!('eventTypes' in value) || value['eventTypes'] === undefined) return false;
     if (!('workspaces' in value) || value['workspaces'] === undefined) return false;
@@ -119,6 +133,7 @@ export function TenantWebhookOptionsDtoFromJSONTyped(json: any, ignoreDiscrimina
     }
     return {
         
+        'destinations': ((json['destinations'] as Array<any>).map(TenantWebhookDestinationDtoFromJSON)),
         'categories': ((json['categories'] as Array<any>).map(TenantWebhookCategoryDtoFromJSON)),
         'eventTypes': ((json['eventTypes'] as Array<any>).map(TenantWebhookEventTypeDtoFromJSON)),
         'workspaces': ((json['workspaces'] as Array<any>).map(TenantWebhookWorkspaceOptionDtoFromJSON)),
@@ -140,6 +155,7 @@ export function TenantWebhookOptionsDtoToJSONTyped(value?: TenantWebhookOptionsD
 
     return {
         
+        'destinations': ((value['destinations'] as Array<any>).map(TenantWebhookDestinationDtoToJSON)),
         'categories': ((value['categories'] as Array<any>).map(TenantWebhookCategoryDtoToJSON)),
         'eventTypes': ((value['eventTypes'] as Array<any>).map(TenantWebhookEventTypeDtoToJSON)),
         'workspaces': ((value['workspaces'] as Array<any>).map(TenantWebhookWorkspaceOptionDtoToJSON)),

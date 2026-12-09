@@ -9,6 +9,11 @@ import type {
 import { WebhookDeliveryWorker } from './webhook-delivery.worker';
 import type { WebhookHttpClient, WebhookHttpResult } from './webhook-http';
 import { newSigningSecret } from './webhook-signer';
+import {
+  DISCORD_WEBHOOK_URL,
+  envelope,
+  TELEGRAM_BOT_TOKEN,
+} from './destinations/destination.fixtures';
 
 const SECRET = newSigningSecret();
 
@@ -190,5 +195,114 @@ describe('WebhookDeliveryWorker.deliver', () => {
     expect(() =>
       new Webhook(SECRET).verify(sent.body, sent.headers),
     ).not.toThrow();
+  });
+
+  describe('to a chat app', () => {
+    const telegram = endpoint({
+      kind: 'telegram',
+      url: 'https://api.telegram.org · -1001234567890',
+      settings: { chatId: '-1001234567890' },
+      credentialsEnc: `enc:${JSON.stringify({ botToken: TELEGRAM_BOT_TOKEN })}`,
+      secretEnc: '',
+    });
+
+    it('sends a formatted message, unsigned, keeping the token out of the log', async () => {
+      store.endpointById.mockResolvedValue(telegram);
+      http.post.mockResolvedValue(
+        response({ status: 200, body: '{"ok":true,"result":{}}' }),
+      );
+      await worker.deliver(delivery({ payload: envelope() }));
+      const sent = http.post.mock.calls[0][0];
+      expect(sent.url).toBe(
+        `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
+      );
+      expect(sent.policy).toBe('public-only');
+      expect(sent.headers['webhook-signature']).toBeUndefined();
+      expect(JSON.parse(sent.body)).toMatchObject({
+        chat_id: '-1001234567890',
+        parse_mode: 'HTML',
+      });
+      const attempt = store.addAttempt.mock.calls[0][0];
+      expect(attempt.url).not.toContain(TELEGRAM_BOT_TOKEN);
+      expect(JSON.stringify(attempt)).not.toContain(TELEGRAM_BOT_TOKEN);
+      expect(store.recordSuccess).toHaveBeenCalledWith('ep-1');
+    });
+
+    it("waits as long as the app asks, and logs the app's reason", async () => {
+      store.endpointById.mockResolvedValue(telegram);
+      http.post.mockResolvedValue(
+        response({
+          status: 429,
+          body: '{"ok":false,"error_code":429,"description":"Too Many Requests: retry after 3600","parameters":{"retry_after":3600}}',
+        }),
+      );
+      await worker.deliver(delivery({ payload: envelope() }));
+      const [, outcome] = store.finishDelivery.mock.calls[0];
+      expect(outcome.status).toBe('pending');
+      expect(outcome.lastError).toBe(
+        'Telegram: Too Many Requests: retry after 3600',
+      );
+      expect(outcome.nextAttemptAt.getTime()).toBeGreaterThanOrEqual(
+        Date.now() + 3_500_000,
+      );
+    });
+
+    it('scrubs the token from an error that quotes the URL', async () => {
+      store.endpointById.mockResolvedValue(telegram);
+      http.post.mockResolvedValue(
+        response({
+          status: null,
+          body: null,
+          error: `connect ETIMEDOUT for /bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
+        }),
+      );
+      await worker.deliver(delivery({ payload: envelope() }));
+      expect(store.addAttempt.mock.calls[0][0].error).toBe(
+        'connect ETIMEDOUT for /bot…/sendMessage',
+      );
+      expect(store.finishDelivery.mock.calls[0][1].lastError).not.toContain(
+        TELEGRAM_BOT_TOKEN,
+      );
+    });
+
+    it('disables a Discord webhook that was deleted (404)', async () => {
+      store.endpointById.mockResolvedValue(
+        endpoint({
+          kind: 'discord',
+          settings: {},
+          credentialsEnc: `enc:${JSON.stringify({ webhookUrl: DISCORD_WEBHOOK_URL })}`,
+          secretEnc: '',
+        }),
+      );
+      http.post.mockResolvedValue(
+        response({
+          status: 404,
+          body: '{"message":"Unknown Webhook","code":10015}',
+        }),
+      );
+      await worker.deliver(delivery({ payload: envelope() }));
+      expect(store.setStatus).toHaveBeenCalledWith(
+        't1',
+        'ep-1',
+        'disabled',
+        expect.objectContaining({
+          reason: expect.stringMatching(/404 .*Discord: Unknown Webhook/),
+        }),
+      );
+    });
+
+    it('records an unreadable configuration as a failed try, not a crash', async () => {
+      store.endpointById.mockResolvedValue(
+        endpoint({
+          kind: 'telegram',
+          settings: {},
+          credentialsEnc: 'enc:{nope',
+        }),
+      );
+      await worker.deliver(delivery({ payload: envelope() }));
+      expect(http.post).not.toHaveBeenCalled();
+      expect(store.addAttempt.mock.calls[0][0].error).toMatch(/^Not sent:/);
+      expect(store.finishDelivery.mock.calls[0][1].status).toBe('failed');
+    });
   });
 });

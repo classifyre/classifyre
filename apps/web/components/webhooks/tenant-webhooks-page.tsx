@@ -36,6 +36,7 @@ import {
   workspaceCountLabel,
 } from "@/components/webhooks/webhook-parts";
 import { useWebhookBack } from "@/components/webhooks/use-webhook-back";
+import { DestinationLine } from "@/components/webhooks/webhook-destinations";
 import { useTenant } from "@/hooks/use-tenant";
 import { useTranslation } from "@/hooks/use-translation";
 import { useLocalePath } from "@/lib/app-path";
@@ -202,9 +203,11 @@ export function TenantWebhooksPage() {
                           >
                             {webhook.name}
                           </Link>
-                          <p className="truncate font-mono text-[11px] text-muted-foreground">
-                            {webhook.url}
-                          </p>
+                          <DestinationLine
+                            kind={webhook.kind}
+                            url={webhook.url}
+                            className="text-[11px] text-muted-foreground"
+                          />
                         </TableCell>
                         <TableCell className="text-xs">
                           {workspacesLabel(webhook)}

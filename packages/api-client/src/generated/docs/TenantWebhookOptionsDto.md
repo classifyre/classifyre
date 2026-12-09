@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`destinations` | [Array&lt;TenantWebhookDestinationDto&gt;](TenantWebhookDestinationDto.md)
 `categories` | [Array&lt;TenantWebhookCategoryDto&gt;](TenantWebhookCategoryDto.md)
 `eventTypes` | [Array&lt;TenantWebhookEventTypeDto&gt;](TenantWebhookEventTypeDto.md)
 `workspaces` | [Array&lt;TenantWebhookWorkspaceOptionDto&gt;](TenantWebhookWorkspaceOptionDto.md)
@@ -21,6 +22,7 @@ import type { TenantWebhookOptionsDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
+  "destinations": null,
   "categories": null,
   "eventTypes": null,
   "workspaces": null,
