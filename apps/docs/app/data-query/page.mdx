@@ -357,7 +357,7 @@ Like masks, the filter is part of the table itself for the reader: it applies in
 
 ## AI agents (MCP)
 
-An AI client connected to Classifyre's [MCP server](/settings/mcp-server) with your token can read tables for you, through the **Data** tool group:
+An AI client connected to Classifyre's [MCP connection](/settings/mcp-server) with your token can read tables for you, in the workspace it names (`workspace`), with what you may read there:
 
 - **`list_queryable_tables`** lists the tables you may query, named for SQL, with their columns as you see them — masked ones say how, hidden ones are counted, and a filtered table says which rows you read.
 - **`query_data`** runs one `SELECT` and returns up to 500 rows (100 by default). It waits for the result, usually 10–30 seconds.

@@ -23,6 +23,8 @@ export const CLS_PERSON = 'classifyre:person';
 
 /** The Keycloak organization of the request's tenant (set by the namespace hook), to name groups. */
 export const CLS_ORG_ID = 'classifyre:orgId';
+/** The signed-in person's tenant (`iam_tenants.id`); unset for visitors. */
+export const CLS_TENANT_ID = 'classifyre:tenantId';
 
 export interface ClsPerson {
   actorRef: string;

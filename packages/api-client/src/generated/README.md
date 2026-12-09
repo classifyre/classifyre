@@ -411,12 +411,14 @@ All URIs are relative to *http://localhost*
 *InstanceSettingsApi* | [**instanceSettingsControllerGetDisplaySettings**](docs/InstanceSettingsApi.md#instancesettingscontrollergetdisplaysettings) | **GET** /instance-settings/display | How dates and language are shown
 *InstanceSettingsApi* | [**instanceSettingsControllerGetSettings**](docs/InstanceSettingsApi.md#instancesettingscontrollergetsettings) | **GET** /instance-settings | Get instance settings
 *InstanceSettingsApi* | [**instanceSettingsControllerUpdateSettings**](docs/InstanceSettingsApi.md#instancesettingscontrollerupdatesettings) | **PUT** /instance-settings | Update instance settings
-*InstanceSettingsApi* | [**mcpSettingsControllerCreateToken**](docs/InstanceSettingsApi.md#mcpsettingscontrollercreatetoken) | **POST** /instance-settings/mcp/tokens | Create MCP access token
-*InstanceSettingsApi* | [**mcpSettingsControllerDeleteToken**](docs/InstanceSettingsApi.md#mcpsettingscontrollerdeletetoken) | **DELETE** /instance-settings/mcp/tokens/{id} | Delete MCP access token
-*InstanceSettingsApi* | [**mcpSettingsControllerGetOverview**](docs/InstanceSettingsApi.md#mcpsettingscontrollergetoverview) | **GET** /instance-settings/mcp/overview | Get MCP server overview
 *InstanceSettingsApi* | [**mcpSettingsControllerGetTools**](docs/InstanceSettingsApi.md#mcpsettingscontrollergettools) | **GET** /instance-settings/mcp/tools | List MCP tools
-*InstanceSettingsApi* | [**mcpSettingsControllerListTokens**](docs/InstanceSettingsApi.md#mcpsettingscontrollerlisttokens) | **GET** /instance-settings/mcp/tokens | List MCP access tokens
-*InstanceSettingsApi* | [**mcpSettingsControllerUpdateToken**](docs/InstanceSettingsApi.md#mcpsettingscontrollerupdatetoken) | **PATCH** /instance-settings/mcp/tokens/{id} | Update MCP access token
+*MCPApi* | [**tenantMcpControllerCreate**](docs/MCPApi.md#tenantmcpcontrollercreate) | **POST** /tenant/mcp/tokens | Create an MCP token; the token is returned once
+*MCPApi* | [**tenantMcpControllerList**](docs/MCPApi.md#tenantmcpcontrollerlist) | **GET** /tenant/mcp/tokens | MCP tokens: your own, or the whole tenant’s for its access managers
+*MCPApi* | [**tenantMcpControllerOverview**](docs/MCPApi.md#tenantmcpcontrolleroverview) | **GET** /tenant/mcp/overview | How MCP clients connect to this tenant
+*MCPApi* | [**tenantMcpControllerRemove**](docs/MCPApi.md#tenantmcpcontrollerremove) | **DELETE** /tenant/mcp/tokens/{id} | Delete an MCP token; it stops working at once
+*MCPApi* | [**tenantMcpControllerUpdate**](docs/MCPApi.md#tenantmcpcontrollerupdate) | **PATCH** /tenant/mcp/tokens/{id} | Rename, revoke, restore or re-limit an MCP token
+*MCPApi* | [**tenantMcpControllerWorkspaces**](docs/MCPApi.md#tenantmcpcontrollerworkspaces) | **GET** /tenant/mcp/workspaces | Workspaces the caller can see, to limit a token to
+*MCPApi* | [**workspaceMcpConnectionsControllerList**](docs/MCPApi.md#workspacemcpconnectionscontrollerlist) | **GET** /mcp-connections | MCP connections that reach this workspace
 *MaintenanceApi* | [**maintenanceControllerCleanupRun**](docs/MaintenanceApi.md#maintenancecontrollercleanuprun) | **GET** /maintenance/cleanup/runs/{runId} | Poll one cleanup run: rows removed so far, current table, and the final result once done
 *MaintenanceApi* | [**maintenanceControllerListFeatures**](docs/MaintenanceApi.md#maintenancecontrollerlistfeatures) | **GET** /maintenance/features | Workspace feature switches (embeddings, duplicate detection): state, how each was turned off, the data each owns and the queues held while off
 *MaintenanceApi* | [**maintenanceControllerOverview**](docs/MaintenanceApi.md#maintenancecontrolleroverview) | **GET** /maintenance/overview | Workspace storage overview: per-table row estimates and byte sizes, grouped into protected and cleanable datasets
@@ -585,6 +587,21 @@ All URIs are relative to *http://localhost*
 *ThreadsApi* | [**caseThreadsControllerRemove**](docs/ThreadsApi.md#casethreadscontrollerremove) | **DELETE** /threads/{id} | Delete a thread. With evidence&#x3D;remove, the findings and assets linked to a hypothesis leave the case with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the case and on the board.
 *ThreadsApi* | [**caseThreadsControllerUnlinkSupport**](docs/ThreadsApi.md#casethreadscontrollerunlinksupport) | **DELETE** /threads/{id}/support/{linkId} | Unlink evidence or finding from a thread
 *ThreadsApi* | [**caseThreadsControllerUpdate**](docs/ThreadsApi.md#casethreadscontrollerupdate) | **PATCH** /threads/{id} | Update thread title / status / confidence / color
+*WebhooksApi* | [**tenantWebhooksControllerCreate**](docs/WebhooksApi.md#tenantwebhookscontrollercreate) | **POST** /tenant/webhooks | Create a webhook; its signing secret is in the answer
+*WebhooksApi* | [**tenantWebhooksControllerDeliveries**](docs/WebhooksApi.md#tenantwebhookscontrollerdeliveries) | **GET** /tenant/webhooks/{id}/deliveries | The delivery log of a webhook, newest first: the deliveries of workspaces and event types the caller may see
+*WebhooksApi* | [**tenantWebhooksControllerDelivery**](docs/WebhooksApi.md#tenantwebhookscontrollerdelivery) | **GET** /tenant/webhooks/{id}/deliveries/{deliveryId} | One delivery: its body and every try, with what came back
+*WebhooksApi* | [**tenantWebhooksControllerGet**](docs/WebhooksApi.md#tenantwebhookscontrollerget) | **GET** /tenant/webhooks/{id} | One webhook
+*WebhooksApi* | [**tenantWebhooksControllerList**](docs/WebhooksApi.md#tenantwebhookscontrollerlist) | **GET** /tenant/webhooks | The webhooks the caller can see
+*WebhooksApi* | [**tenantWebhooksControllerOptions**](docs/WebhooksApi.md#tenantwebhookscontrolleroptions) | **GET** /tenant/webhooks/options | Event types, and the workspaces and events the caller may send to a webhook
+*WebhooksApi* | [**tenantWebhooksControllerPause**](docs/WebhooksApi.md#tenantwebhookscontrollerpause) | **POST** /tenant/webhooks/{id}/pause | Pause a webhook: events are kept for it and sent when it is resumed
+*WebhooksApi* | [**tenantWebhooksControllerRemove**](docs/WebhooksApi.md#tenantwebhookscontrollerremove) | **DELETE** /tenant/webhooks/{id} | Delete a webhook; nothing more is sent to it
+*WebhooksApi* | [**tenantWebhooksControllerReplay**](docs/WebhooksApi.md#tenantwebhookscontrollerreplay) | **POST** /tenant/webhooks/{id}/replay | Resend, once each, the events not received since a moment (after an outage); only to an active webhook
+*WebhooksApi* | [**tenantWebhooksControllerResend**](docs/WebhooksApi.md#tenantwebhookscontrollerresend) | **POST** /tenant/webhooks/{id}/deliveries/{deliveryId}/resend | Send a delivery again, as a new delivery with the same body and webhook-id
+*WebhooksApi* | [**tenantWebhooksControllerResume**](docs/WebhooksApi.md#tenantwebhookscontrollerresume) | **POST** /tenant/webhooks/{id}/resume | Resume a paused webhook, or re-enable a disabled one (its failure count starts over)
+*WebhooksApi* | [**tenantWebhooksControllerRevealSecret**](docs/WebhooksApi.md#tenantwebhookscontrollerrevealsecret) | **POST** /tenant/webhooks/{id}/secret/reveal | Show the signing secret (recorded in the tenant activity)
+*WebhooksApi* | [**tenantWebhooksControllerRotateSecret**](docs/WebhooksApi.md#tenantwebhookscontrollerrotatesecret) | **POST** /tenant/webhooks/{id}/secret/rotate | Replace the signing secret; the old one keeps signing during the grace period
+*WebhooksApi* | [**tenantWebhooksControllerTest**](docs/WebhooksApi.md#tenantwebhookscontrollertest) | **POST** /tenant/webhooks/{id}/test | Send an example event, marked \&quot;test\&quot;: true; it is tried once and shows in the delivery log
+*WebhooksApi* | [**tenantWebhooksControllerUpdate**](docs/WebhooksApi.md#tenantwebhookscontrollerupdate) | **PATCH** /tenant/webhooks/{id} | Rename a webhook, or change its URL, workspaces or events
 *WorkerQueuesApi* | [**workerQueuesControllerOverview**](docs/WorkerQueuesApi.md#workerqueuescontrolleroverview) | **GET** /worker-queues | List background queues with live worker state and backlog
 *WorkerQueuesApi* | [**workerQueuesControllerPurgeQueued**](docs/WorkerQueuesApi.md#workerqueuescontrollerpurgequeued) | **POST** /worker-queues/{queue}/purge | Drop a queue’s waiting backlog
 *WorkerQueuesApi* | [**workerQueuesControllerSetPaused**](docs/WorkerQueuesApi.md#workerqueuescontrollersetpaused) | **PUT** /worker-queues/{queue}/paused | Pause or resume a background queue
@@ -797,12 +814,13 @@ All URIs are relative to *http://localhost*
 - [CreateInquiryDto](docs/CreateInquiryDto.md)
 - [CreateManualEdgeDto](docs/CreateManualEdgeDto.md)
 - [CreateMcpServerDto](docs/CreateMcpServerDto.md)
-- [CreateMcpTokenDto](docs/CreateMcpTokenDto.md)
 - [CreateNotebookExecutionDto](docs/CreateNotebookExecutionDto.md)
 - [CreateQueryRunDto](docs/CreateQueryRunDto.md)
 - [CreateSharedDatasetDto](docs/CreateSharedDatasetDto.md)
 - [CreateSourceDto](docs/CreateSourceDto.md)
 - [CreateSupervisorGoalDto](docs/CreateSupervisorGoalDto.md)
+- [CreateTenantMcpTokenDto](docs/CreateTenantMcpTokenDto.md)
+- [CreateTenantWebhookDto](docs/CreateTenantWebhookDto.md)
 - [CreateThreadDto](docs/CreateThreadDto.md)
 - [CustomDetectorExampleDto](docs/CustomDetectorExampleDto.md)
 - [CustomDetectorFileDto](docs/CustomDetectorFileDto.md)
@@ -980,12 +998,11 @@ All URIs are relative to *http://localhost*
 - [MatchOptionSourceDto](docs/MatchOptionSourceDto.md)
 - [MatchOptionsResponseDto](docs/MatchOptionsResponseDto.md)
 - [McpCapabilityGroupDto](docs/McpCapabilityGroupDto.md)
+- [McpConnectionRoleDto](docs/McpConnectionRoleDto.md)
 - [McpOverviewResponseDto](docs/McpOverviewResponseDto.md)
 - [McpPromptSummaryDto](docs/McpPromptSummaryDto.md)
 - [McpServerResponseDto](docs/McpServerResponseDto.md)
 - [McpServerTestResultDto](docs/McpServerTestResultDto.md)
-- [McpTokenCreatedResponseDto](docs/McpTokenCreatedResponseDto.md)
-- [McpTokenResponseDto](docs/McpTokenResponseDto.md)
 - [McpToolParameterDto](docs/McpToolParameterDto.md)
 - [McpToolSummaryDto](docs/McpToolSummaryDto.md)
 - [MeActorDto](docs/MeActorDto.md)
@@ -1073,6 +1090,7 @@ All URIs are relative to *http://localhost*
 - [RematchResponseDto](docs/RematchResponseDto.md)
 - [ReopenDecisionsDto](docs/ReopenDecisionsDto.md)
 - [ReopenDecisionsResponseDto](docs/ReopenDecisionsResponseDto.md)
+- [ReplayTenantWebhookDto](docs/ReplayTenantWebhookDto.md)
 - [RequestChangesDto](docs/RequestChangesDto.md)
 - [RerouteDataRequestDto](docs/RerouteDataRequestDto.md)
 - [ResolveDataRequestCommentDto](docs/ResolveDataRequestCommentDto.md)
@@ -1107,6 +1125,7 @@ All URIs are relative to *http://localhost*
 - [ReviewWaterfallRowDto](docs/ReviewWaterfallRowDto.md)
 - [RevokeDataConnectionDto](docs/RevokeDataConnectionDto.md)
 - [RoleDto](docs/RoleDto.md)
+- [RotateTenantWebhookSecretDto](docs/RotateTenantWebhookSecretDto.md)
 - [RowConditionDto](docs/RowConditionDto.md)
 - [RowConditionDtoValuesInner](docs/RowConditionDtoValuesInner.md)
 - [RowFilterDto](docs/RowFilterDto.md)
@@ -1196,6 +1215,7 @@ All URIs are relative to *http://localhost*
 - [SearchSourcesResponseDto](docs/SearchSourcesResponseDto.md)
 - [SearchSourcesTotalsDto](docs/SearchSourcesTotalsDto.md)
 - [SemanticFindingsSearchDto](docs/SemanticFindingsSearchDto.md)
+- [SendTenantWebhookTestDto](docs/SendTenantWebhookTestDto.md)
 - [SetDataConnectionExposureDto](docs/SetDataConnectionExposureDto.md)
 - [SetInquiryAutoPullDto](docs/SetInquiryAutoPullDto.md)
 - [SetWorkerQueuePausedDto](docs/SetWorkerQueuePausedDto.md)
@@ -1245,7 +1265,30 @@ All URIs are relative to *http://localhost*
 - [TenantEventDto](docs/TenantEventDto.md)
 - [TenantEventsResponseDto](docs/TenantEventsResponseDto.md)
 - [TenantGroupDto](docs/TenantGroupDto.md)
+- [TenantMcpTokenCreatedDto](docs/TenantMcpTokenCreatedDto.md)
+- [TenantMcpTokenDto](docs/TenantMcpTokenDto.md)
+- [TenantMcpWorkspaceDto](docs/TenantMcpWorkspaceDto.md)
 - [TenantMembershipDto](docs/TenantMembershipDto.md)
+- [TenantWebhookAttemptDto](docs/TenantWebhookAttemptDto.md)
+- [TenantWebhookCategoryDto](docs/TenantWebhookCategoryDto.md)
+- [TenantWebhookCreatedDto](docs/TenantWebhookCreatedDto.md)
+- [TenantWebhookCredentialDto](docs/TenantWebhookCredentialDto.md)
+- [TenantWebhookDeliveriesDto](docs/TenantWebhookDeliveriesDto.md)
+- [TenantWebhookDeliveryDetailDto](docs/TenantWebhookDeliveryDetailDto.md)
+- [TenantWebhookDeliveryDto](docs/TenantWebhookDeliveryDto.md)
+- [TenantWebhookDestinationDto](docs/TenantWebhookDestinationDto.md)
+- [TenantWebhookDestinationFieldDto](docs/TenantWebhookDestinationFieldDto.md)
+- [TenantWebhookDto](docs/TenantWebhookDto.md)
+- [TenantWebhookEventTypeDto](docs/TenantWebhookEventTypeDto.md)
+- [TenantWebhookFieldType](docs/TenantWebhookFieldType.md)
+- [TenantWebhookHealthDto](docs/TenantWebhookHealthDto.md)
+- [TenantWebhookKind](docs/TenantWebhookKind.md)
+- [TenantWebhookOptionsDto](docs/TenantWebhookOptionsDto.md)
+- [TenantWebhookProvider](docs/TenantWebhookProvider.md)
+- [TenantWebhookReplayResultDto](docs/TenantWebhookReplayResultDto.md)
+- [TenantWebhookSecretDto](docs/TenantWebhookSecretDto.md)
+- [TenantWebhookWorkspaceDto](docs/TenantWebhookWorkspaceDto.md)
+- [TenantWebhookWorkspaceOptionDto](docs/TenantWebhookWorkspaceOptionDto.md)
 - [TestConnectionResponseDto](docs/TestConnectionResponseDto.md)
 - [TextCoverageDto](docs/TextCoverageDto.md)
 - [ThreadEntriesResponseDto](docs/ThreadEntriesResponseDto.md)
@@ -1290,7 +1333,6 @@ All URIs are relative to *http://localhost*
 - [UpdateInquiryDto](docs/UpdateInquiryDto.md)
 - [UpdateInstanceSettingsDto](docs/UpdateInstanceSettingsDto.md)
 - [UpdateMcpServerDto](docs/UpdateMcpServerDto.md)
-- [UpdateMcpTokenDto](docs/UpdateMcpTokenDto.md)
 - [UpdateNotebookDto](docs/UpdateNotebookDto.md)
 - [UpdateNotebookResponseDto](docs/UpdateNotebookResponseDto.md)
 - [UpdateNotificationAudienceDto](docs/UpdateNotificationAudienceDto.md)
@@ -1302,6 +1344,8 @@ All URIs are relative to *http://localhost*
 - [UpdateSupervisorDto](docs/UpdateSupervisorDto.md)
 - [UpdateSupervisorGoalDto](docs/UpdateSupervisorGoalDto.md)
 - [UpdateSystemBriefDto](docs/UpdateSystemBriefDto.md)
+- [UpdateTenantMcpTokenDto](docs/UpdateTenantMcpTokenDto.md)
+- [UpdateTenantWebhookDto](docs/UpdateTenantWebhookDto.md)
 - [UpdateThreadDto](docs/UpdateThreadDto.md)
 - [UploadedSourceFileDto](docs/UploadedSourceFileDto.md)
 - [UpsertGlossarySchemeDto](docs/UpsertGlossarySchemeDto.md)
@@ -1318,6 +1362,8 @@ All URIs are relative to *http://localhost*
 - [WorkerOverviewDto](docs/WorkerOverviewDto.md)
 - [WorkerQueueDto](docs/WorkerQueueDto.md)
 - [WorkerQueueInstanceDto](docs/WorkerQueueInstanceDto.md)
+- [WorkspaceMcpConnectionDto](docs/WorkspaceMcpConnectionDto.md)
+- [WorkspaceMcpConnectionsDto](docs/WorkspaceMcpConnectionsDto.md)
 
 ### Authorization
 

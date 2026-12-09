@@ -5,6 +5,7 @@ import {
   CLS_ORG_ID,
   CLS_PERSON,
   CLS_RESOURCE_GRANTS,
+  CLS_TENANT_ID,
 } from './iam-access-policy';
 import type { Principal } from './identity.service';
 
@@ -22,6 +23,7 @@ describe('applyPrincipalContext', () => {
         displayName: null,
       },
       orgId: 'org-1',
+      tenant: { id: 'tenant-1' },
       groupIds: new Set(['g1']),
       grants: [
         {
@@ -48,6 +50,8 @@ describe('applyPrincipalContext', () => {
     expect(store.get(CLS_ACTOR)).toBe(principal.actor);
     expect(store.get(CLS_CAPABILITIES)).toEqual(new Set(['workspace.view']));
     expect(store.get(CLS_ORG_ID)).toBe('org-1');
+    // Names of MCP tokens resolve only within this tenant.
+    expect(store.get(CLS_TENANT_ID)).toBe('tenant-1');
     expect(store.get(CLS_PERSON)).toEqual({
       actorRef: 'user:s',
       groupIds: ['g1', 'parent'],
@@ -59,5 +63,24 @@ describe('applyPrincipalContext', () => {
     expect(grants['data.query'].assetIds).toEqual(['a1']);
     expect(grants['data.query'].sourceIds).toEqual([]);
     expect(grants['data.connect'].assetIds).toEqual(['a1']);
+  });
+
+  it('leaves the tenant unset for a visitor', async () => {
+    const store = new Map<string, unknown>();
+    await applyPrincipalContext(
+      { set: (k: string, v: unknown) => store.set(k, v) } as never,
+      { groupLineage: () => Promise.resolve([]) },
+      {
+        sub: '',
+        visitor: true,
+        tenant: { id: 'tenant-1' },
+        actor: { id: undefined },
+        groupIds: new Set(),
+        grants: [],
+      } as unknown as Principal,
+      new Set(['workspace.view']),
+      'ns-1',
+    );
+    expect(store.has(CLS_TENANT_ID)).toBe(false);
   });
 });

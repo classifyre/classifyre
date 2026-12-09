@@ -1,0 +1,115 @@
+---
+title: Slack, Teams, Telegram and Discord
+description: Send Classifyre events as formatted messages to a Slack channel, a Microsoft Teams channel or chat, a Telegram group or channel, or a Discord channel.
+---
+
+import { Callout } from "nextra/components";
+
+# Slack, Teams, Telegram and Discord
+
+Instead of a URL of yours, a webhook can send to a chat app. Each event then
+arrives as a short, formatted message rather than the JSON envelope: a coloured
+title (red for failures and high severity, orange for warnings, green for
+successes, blue otherwise), what happened, the workspace and the facts of the
+event, a link **Open in Classifyre**, and when it happened.
+
+Messages are in English or German (**Message language**, per webhook). The
+language covers what Classifyre writes: the event's name, the labels, the
+link and the test note. Names from the workspace stay as they were typed, and
+so do sentences an event carries, such as a scan's error.
+
+Everything else is the same as for any webhook: workspaces, events, retries,
+the delivery log, **Send test**, pause and replay. Each event is sent as it
+happens; there are no hourly or daily digests.
+
+## Choose where it sends
+
+In **Create webhook**, **Send to** offers:
+
+| Destination                  | You give                                                                                              | Where the channel is chosen          |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| **Slack (incoming webhook)** | the webhook URL `https://hooks.slack.com/services/…`                                                  | in Slack, when the webhook is added  |
+| **Slack app (bot token)**    | a bot token `xoxb-…` and a channel (`#data-alerts` or `C0123ABCD`)                                    | here; the app must be in the channel |
+| **Microsoft Teams**          | a Workflows webhook URL (`….logic.azure.com` or `….api.powerplatform.com`)                            | in the workflow                      |
+| **Telegram**                 | a bot token and a chat id (`-1001234567890` or `@channel`); optionally a topic and silent sending     | here; the bot must be in the chat    |
+| **Discord**                  | a channel webhook URL `https://discord.com/api/webhooks/…`; optionally a thread id and a display name | in Discord, plus the thread here     |
+
+The kind of a webhook is fixed when it is created. To send somewhere else,
+create another webhook.
+
+### Slack
+
+- **Incoming webhook**: at [api.slack.com/apps](https://api.slack.com/apps),
+  create an app (or open yours) → **Incoming Webhooks** → turn them on → **Add
+  New Webhook**, and pick the channel. Paste the URL.
+- **Slack app**: create an app → **OAuth & Permissions** → add the bot scope
+  `chat:write` → install it and copy the **Bot User OAuth Token**. Invite the
+  app to the channel (`/invite @your-app`), then give the channel name or id.
+  Slack answers errors such as `not_in_channel` or `invalid_auth` in the
+  delivery log.
+
+### Microsoft Teams
+
+Office 365 connectors (`….webhook.office.com`) were retired in 2026. Use a
+**Workflows** webhook: in the channel or chat, **⋯ → Workflows → Send webhook
+alerts to a channel** (or **to a chat**). Let **anyone** trigger it, since
+Classifyre sends no Microsoft token, and paste the workflow URL. Its `sig=` part
+authorises posting, so it is stored like a password. Messages are Adaptive
+Cards.
+
+### Telegram
+
+Create a bot with [@BotFather](https://t.me/BotFather) and copy its token. Add
+the bot to the group, or to the channel as an admin. A group's chat id is a
+negative number such as `-1001234567890`; a public channel can also be given as
+`@name`. In a group with topics, give the topic id. **Send silently** delivers
+without a sound. When a group becomes a supergroup, Telegram gives it a new id:
+the delivery log names it.
+
+### Discord
+
+**Server Settings → Integrations → Webhooks → New Webhook**, pick the channel,
+**Copy Webhook URL**. To post into a thread or forum post of that channel, give
+its id (Developer Mode, then right-click → **Copy ID**). Mentions in messages
+are switched off: a name someone typed never pings anyone. If the webhook is
+deleted in Discord, its next delivery gets a 404 and the Classifyre webhook is
+disabled.
+
+## Secrets
+
+- Bot tokens and webhook URLs (which carry the app's token) are **write-only**:
+  stored encrypted with the same key as source credentials, never returned by
+  the API, and shown only as their last characters (`…saw0`). Leave the field
+  empty when editing to keep what is stored; paste a new value to replace it.
+- They are encrypted rather than hashed because they are sent to the app.
+- Lists, the tenant activity and the delivery log show where a webhook sends
+  without the token: `https://hooks.slack.com/services/T…/B…/…`,
+  `https://api.telegram.org/bot123456789:…/sendMessage?chat_id=-1001234567890`.
+  People who cannot manage the webhook see only the app's address
+  (`https://api.telegram.org/…`).
+- If an app's answer quotes the token, or part of it (a webhook URL's path,
+  a Teams `sig`), that part is removed before the answer is logged, in its
+  headers too.
+- People who can see a webhook but not manage it see neither its settings nor
+  the previews.
+
+## Limits and formatting
+
+- Each message lists up to ten facts and a title of at most 250 characters.
+  Text is cut to what each app accepts (Telegram 4096 characters, Discord
+  embeds 6000, Teams cards 28 KB, Slack blocks); Telegram, Discord and Teams
+  drop facts before cutting the summary.
+- What someone typed into a workspace (a source name, a case title) is escaped
+  for each app, so it never becomes a link, a mention or markup.
+- Chat apps are reached on the internet only, whatever `WEBHOOK_TARGET_POLICY`
+  allows for custom endpoints; each kind only sends to its app's own hosts.
+
+<Callout type="info">
+  The **Open in Classifyre** link needs the installation's public address
+  (`api.webhooks.publicUrl`). Without it, messages carry no link: a chat app
+  cannot open a path relative to Classifyre.
+</Callout>
+
+Messages to chat apps are not signed: the apps do not check signatures. For a
+receiver of your own, use a custom endpoint and
+[verify its deliveries](/webhooks/verify/).

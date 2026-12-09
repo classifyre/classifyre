@@ -1,14 +1,14 @@
 ---
 sidebarTitle: MCP Server
-title: MCP Server
+title: MCP Connections
 description: Connect Classifyre MCP to Claude, Cursor, Codex CLI, Gemini CLI, and custom clients with bearer token authentication.
 ---
 
 import { Badge, Separator } from "@workspace/ui/components"
 import { Callout } from "nextra/components"
-import { McpScopeTable, McpToolCatalog } from "@/components/mcp/mcp-catalog"
+import { McpToolCatalog } from "@/components/mcp/mcp-catalog"
 
-# MCP Server Integration Guide
+# MCP Connections
 
 <Badge variant="secondary">Streamable HTTP · Bearer Token</Badge>
 
@@ -20,139 +20,144 @@ Connect Classifyre MCP to Claude, Cursor, Codex CLI, Gemini CLI, Windsurf, VS Co
 
 | Property | Value |
 | --- | --- |
-| Transport | Streamable HTTP (JSON response mode) |
+| Transport | Streamable HTTP, stateless: `GET` answers `405` |
+| Protocol | `2026-07-28` (modern era, `server/discover`), and `2025-11-25` back to `2024-11-05` (`initialize`) |
 | Authorization | Bearer token |
 | Method | `POST` |
-| Endpoint | `https://<your-host>/<workspace>/mcp` |
+| Endpoint | `https://<your-host>/mcp/` |
 
-Every endpoint is scoped to one workspace (namespace): `<workspace>` is a
-workspace slug or its immutable UUID, and a client connected to it sees only
-that workspace's data. A bare `POST /mcp` with no workspace returns `404` —
-connect one client per workspace.
+One endpoint serves your whole tenant. A token reaches every workspace you can
+see (or the ones you limited it to), and every tool takes a `workspace`
+argument naming the workspace it acts in. Keep the trailing slash when you go
+through the web app.
+
+Clients of either protocol era connect to the same URL. A client that speaks
+the `2026-07-28` revision negotiates it (no `initialize`, no session); an older
+client keeps the `initialize` handshake. Classifyre sends no log messages over
+MCP in either era: what an agent changed is in the workspace's
+**Settings → Activity**, marked **MCP**.
 
 ### Request Pattern
 
 ```http
-POST https://<your-host>/<workspace>/mcp
-Authorization: Bearer inmcp_<id>.<secret>
+POST https://<your-host>/mcp/
+Authorization: Bearer cfmcp_<id>.<secret>
 Content-Type: application/json
 ```
 
 ## Before You Connect
 
-1. Enable MCP in the dashboard: `Settings -> MCP Server -> Enable MCP`.
-2. Create a token in the same settings page, and choose its tool access: all
-   tools, or only the [scopes](#choose-what-a-token-can-do-scopes) the client needs.
-3. Copy the token immediately. Classifyre returns plaintext only once.
-
-If MCP is disabled, `POST /<workspace>/mcp` returns `503`.
+1. Open the account menu (your initials, top right) and choose **MCP
+   connections** (`/account/mcp`). In a workspace, `Settings -> MCP
+   Connections -> Manage my MCP tokens` opens the same page, and its back link
+   returns you to where you were.
+2. **Create token**. Leave **Workspaces** empty to reach every workspace you can
+   see, including workspaces created later, or pick the ones the client should
+   reach from the drop-down.
+3. Copy the token immediately. Classifyre returns it only once.
 
 <Callout type="warning">
-  A token acts as the person who made it. If they come from a company directory, it pauses once they have not signed in through it for 30 days (your administrator can change this), and works again after they do. If they never sign in again, removing them in the directory does not stop it sooner: see [When someone leaves the directory](/access/operations/#when-someone-leaves-the-directory).
+  A token acts as the person who made it, as they are at each call. If they come from a company directory, it pauses once they have not signed in through it for 30 days (your administrator can change this), and works again after they do. If they never sign in again, removing them in the directory does not stop it sooner: see [When someone leaves the directory](/access/operations/#when-someone-leaves-the-directory).
 </Callout>
 
-## How Tokens Are Created
+## Choosing a Workspace
 
-Classifyre exposes MCP token lifecycle endpoints under `<workspace>/instance-settings/mcp/tokens`.
+The assistant names a workspace in each call, by its slug:
 
-### Create Token
+- `list_workspaces` returns the workspaces the token reaches, with what you may
+  do in each.
+- If you name a workspace in your question, the assistant uses it.
+- If you name none and only one workspace is available, it is used by default.
+- If you name none and several are available, the assistant asks which one you
+  mean. Ask about "all workspaces" and it calls the tool once per workspace and
+  says which answer came from where.
+
+## What a Token Can Do
+
+Every tool is listed; what a call may do follows **your permissions in its
+workspace**, exactly as in the app:
+
+- Your roles (through your groups) decide which tools work in each workspace.
+  A tool you may not use there is refused with the permission it needs, for
+  example `Not allowed: create_source needs the source.manage permission`.
+- `tools/list` leaves out tools you may use in none of the token's workspaces.
+- **Data** reads table rows as you: `query_data` goes through your Data reader
+  grants on single sources and tables, masked columns, row filters and limits,
+  and every table it reads is recorded in **Activity** as yours, via the token
+  (see [AI agents](/data-query#ai-agents-mcp)).
+- Owner and steward rights on governed assets, and taking part in a data
+  request, apply as they do in the app.
+- A paused workspace can be read, not changed.
+- Workspace admins can switch MCP off for their workspace
+  (`Settings -> MCP Connections -> Allow MCP in this workspace`): no token
+  reaches it then.
+
+## Who Connects to a Workspace
+
+`Settings -> MCP Connections` in a workspace lists the MCP tokens that reach
+it, yours first: whose they are, the roles that person holds in the workspace,
+whether they may only read or also change things there (with the number of
+tools of each kind), and when the token was last used. Nothing is managed
+there: each person changes their own tokens on their MCP connections page.
+People who can see the workspace's access see everyone's connections; others
+see their own.
+
+Change someone's groups and their token follows on its next call. Remove them
+from the tenant and it stops.
+
+## Managing Tokens over the API
+
+Tokens belong to the tenant, under `/api/tenant/mcp`. Calls run as the
+signed-in person.
 
 ```bash
-curl -X POST https://<your-host>/<workspace>/instance-settings/mcp/tokens \
+# Create (workspaceIds: omit or null for all workspaces)
+curl -X POST https://<your-host>/api/tenant/mcp/tokens \
   -H "Content-Type: application/json" \
-  -d '{"name":"Cursor local workspace"}'
-```
+  -d '{"name":"Claude Desktop","workspaceIds":["<workspace-id>"]}'
 
-Response includes:
-- `plainTextToken`: full bearer token (one-time only)
-- `tokenPreview`: masked preview stored for later display
-- token metadata (`id`, `name`, `toolGroupIds`, timestamps, active status)
+# List: your own tokens; people who manage the tenant's access see everyone's
+curl https://<your-host>/api/tenant/mcp/tokens
 
-### List Tokens
-
-```bash
-curl https://<your-host>/<workspace>/instance-settings/mcp/tokens
-```
-
-Only masked previews are returned. Raw token values are never returned again.
-
-### Revoke / Reactivate Token
-
-```bash
-curl -X PATCH https://<your-host>/<workspace>/instance-settings/mcp/tokens/<token-id> \
+# Rename, revoke (isActive: false), restore, or change workspaces
+curl -X PATCH https://<your-host>/api/tenant/mcp/tokens/<token-id> \
   -H "Content-Type: application/json" \
   -d '{"isActive":false}'
+
+# Delete
+curl -X DELETE https://<your-host>/api/tenant/mcp/tokens/<token-id>
+
+# Workspaces you can limit a token to
+curl https://<your-host>/api/tenant/mcp/workspaces
 ```
 
-### Delete Token
-
-```bash
-curl -X DELETE https://<your-host>/<workspace>/instance-settings/mcp/tokens/<token-id>
-```
-
-## Choose What a Token Can Do (scopes)
-
-Every token has **tool access**: either *all tools*, or a list of capability
-groups (scopes). A client connected with a scoped token sees and can call only
-the tools of those groups — the rest are left out of `tools/list` and refused.
-
-**In the app:** `Settings -> MCP Server -> Create token`, switch **All tools**
-off and tick the groups the client needs. Each group shows how many tools it
-turns on; hover it to see their names. **Edit** changes the scope of an
-existing token; the client picks it up on its next request.
-
-**Over the API:** send `toolGroupIds` with the ids from the table below (an
-unknown id is refused with `400`). `null` or no `toolGroupIds` means all tools,
-including groups added in later versions.
-
-```bash
-curl -X POST https://<your-host>/<workspace>/instance-settings/mcp/tokens \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Claude, case work","toolGroupIds":["cases","case_board","findings","assets"]}'
-
-curl -X PATCH https://<your-host>/<workspace>/instance-settings/mcp/tokens/<token-id> \
-  -H "Content-Type: application/json" \
-  -d '{"toolGroupIds":["cases","case_board"]}'
-```
-
-<McpScopeTable />
+The create response holds `plainTextToken` once; afterwards only
+`tokenPreview` is returned. Someone else's token, seen by people who manage
+the tenant's access, can only be revoked (`{"isActive":false}`) or deleted:
+renaming, restoring or pointing it at other workspaces is its owner's alone
+(`403`). Creating, changing and deleting tokens shows up in the tenant's
+activity; a deleted token keeps its name in the activity it left.
 
 <Callout type="info">
-**Scopes that work together.** Most scopes read better with a neighbour: the
-**Case Board** tools need a case id, which **Cases** finds (`search_cases`);
-putting findings on a board goes better with **Findings** and **Assets** to
-search for them. A scope never grants anything outside its own tools.
-</Callout>
-
-<Callout type="info">
-**Data** reads table rows as you: `query_data` goes through your Data reader
-grants, masked columns, row filters and limits, and every table it reads is
-recorded in **Activity** as yours, via the token (see
-[AI agents](/data-query#ai-agents-mcp)). Leave it out of a token that has no
-business reading rows.
-</Callout>
-
-<Callout type="warning">
-**Case Board is its own scope since v0.6.3.** Its tools used to belong to
-**Cases**. Tokens that had **Cases** were given **Case Board** as well when
-they upgraded, so nothing they could do before went away; a token created
-afterwards needs **Case Board** ticked to arrange boards.
+**Upgrading from workspace tokens.** Earlier versions served MCP per workspace
+(`/<workspace>/mcp`, `inmcp_…` tokens, tool scopes). Those tokens no longer
+work and the old URL answers `404`. Create one token under **MCP connections** and
+point your client at `/mcp/`.
 </Callout>
 
 ## Token Format and Validation
 
-- Prefix: `inmcp`
-- Format: `inmcp_<uuid>.<secret>`
-- Secret is generated by the API (`crypto.randomBytes(32)` in current implementation).
+- Prefix: `cfmcp`
+- Format: `cfmcp_<uuid>.<secret>`
+- The secret is generated by the API (`crypto.randomBytes(32)`).
 - Tokens are stored hashed (HMAC-SHA256) and verified with constant-time comparison.
 
 ## Client Configuration
 
 Replace:
-- `<your-host>` with your API host
-- `<workspace>` with the workspace (namespace) slug you want the client to see —
-  the exact URL is shown in `Settings -> MCP Server`
-- `inmcp_<id>.<secret>` with your token
+- `<your-host>` with your Classifyre host (the exact URL is shown under
+  **MCP connections**)
+- `cfmcp_<id>.<secret>` with your token
 
 ### Claude Desktop
 
@@ -168,9 +173,9 @@ Config file:
   "mcpServers": {
     "classifyre-mcp": {
       "type": "http",
-      "url": "https://<your-host>/<workspace>/mcp",
+      "url": "https://<your-host>/mcp/",
       "headers": {
-        "Authorization": "Bearer inmcp_<id>.<secret>"
+        "Authorization": "Bearer cfmcp_<id>.<secret>"
       }
     }
   }
@@ -183,8 +188,8 @@ Config file:
 
 ```bash
 claude mcp add --transport http classifyre-mcp \
-  --url https://<your-host>/<workspace>/mcp \
-  --header "Authorization: Bearer inmcp_<id>.<secret>"
+  --url https://<your-host>/mcp/ \
+  --header "Authorization: Bearer cfmcp_<id>.<secret>"
 ```
 
 ### Cursor
@@ -196,9 +201,9 @@ claude mcp add --transport http classifyre-mcp \
   "mcpServers": {
     "classifyre-mcp": {
       "type": "http",
-      "url": "https://<your-host>/<workspace>/mcp",
+      "url": "https://<your-host>/mcp/",
       "headers": {
-        "Authorization": "Bearer inmcp_<id>.<secret>"
+        "Authorization": "Bearer cfmcp_<id>.<secret>"
       }
     }
   }
@@ -216,9 +221,9 @@ claude mcp add --transport http classifyre-mcp \
   "mcpServers": {
     "classifyre-mcp": {
       "type": "http",
-      "url": "https://<your-host>/<workspace>/mcp",
+      "url": "https://<your-host>/mcp/",
       "headers": {
-        "Authorization": "Bearer inmcp_<id>.<secret>"
+        "Authorization": "Bearer cfmcp_<id>.<secret>"
       }
     }
   }
@@ -241,9 +246,9 @@ codex --mcp-server classifyre-mcp
 {
   "mcpServers": {
     "classifyre-mcp": {
-      "httpUrl": "https://<your-host>/<workspace>/mcp",
+      "httpUrl": "https://<your-host>/mcp/",
       "headers": {
-        "Authorization": "Bearer inmcp_<id>.<secret>"
+        "Authorization": "Bearer cfmcp_<id>.<secret>"
       }
     }
   }
@@ -260,9 +265,9 @@ codex --mcp-server classifyre-mcp
 {
   "mcpServers": {
     "classifyre-mcp": {
-      "serverUrl": "https://<your-host>/<workspace>/mcp",
+      "serverUrl": "https://<your-host>/mcp/",
       "headers": {
-        "Authorization": "Bearer inmcp_<id>.<secret>"
+        "Authorization": "Bearer cfmcp_<id>.<secret>"
       }
     }
   }
@@ -280,9 +285,9 @@ codex --mcp-server classifyre-mcp
   "servers": {
     "classifyre-mcp": {
       "type": "http",
-      "url": "https://<your-host>/<workspace>/mcp",
+      "url": "https://<your-host>/mcp/",
       "headers": {
-        "Authorization": "Bearer inmcp_<id>.<secret>"
+        "Authorization": "Bearer cfmcp_<id>.<secret>"
       }
     }
   }
@@ -302,9 +307,9 @@ codex --mcp-server classifyre-mcp
       {
         "transport": {
           "type": "http",
-          "url": "https://<your-host>/<workspace>/mcp",
+          "url": "https://<your-host>/mcp/",
           "headers": {
-            "Authorization": "Bearer inmcp_<id>.<secret>"
+            "Authorization": "Bearer cfmcp_<id>.<secret>"
           }
         }
       }
@@ -316,9 +321,10 @@ codex --mcp-server classifyre-mcp
 ## Direct API Usage
 
 ```bash
-curl -X POST https://<your-host>/<workspace>/mcp \
-  -H "Authorization: Bearer inmcp_<id>.<secret>" \
+curl -X POST https://<your-host>/mcp/ \
+  -H "Authorization: Bearer cfmcp_<id>.<secret>" \
   -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
   -d '{
     "jsonrpc": "2.0",
     "id": 1,
@@ -329,9 +335,8 @@ curl -X POST https://<your-host>/<workspace>/mcp \
 
 ## Classifyre MCP Capability Map
 
-Generated from the tools the server registers (the same source as the tool
-catalog under `Settings -> MCP Server`), so it always matches what a client
-sees. **read-only** tools never change anything; **destructive** tools can take
+Generated from the tools the server registers, so it always matches what a
+client sees. On the endpoint each tool also takes `workspace`. **read-only** tools never change anything; **destructive** tools can take
 things away (clients usually ask before calling them); **idempotent** tools can
 be repeated safely. Open a tool for its parameters (`*` = required).
 
@@ -357,18 +362,19 @@ When adding MCP functionality in API code:
    schema — `z.strictObject` for anything destructive — and honest annotations
    (`readOnlyHint`, `destructiveHint`, `idempotentHint`).
 2. Put its name in one capability group in `apps/api/src/mcp-catalog.ts` (or
-   add a group). `mcp-catalog.completeness.spec.ts` fails on a tool without a
-   group, since a scoped token could never reach it.
+   add a group). The group gives the permission the tool needs
+   (`identity/mcp-tool-capabilities.ts`); `mcp-catalog.completeness.spec.ts`
+   fails on a tool without a group, since no one could ever call it.
 3. Destructive tools go in `mcp-server.factory.destructive-tools.spec.ts`.
 4. Run `bun run codegen`: it regenerates this page's catalog
    (`apps/docs/src/_generated/mcp-catalog.json`); commit it with the change.
-5. Validate with `tools/list` and a `tools/call` through `POST /<workspace>/mcp`.
+5. Validate with `tools/list` and a `tools/call` through `POST /mcp/` (with a `workspace` argument).
 
 ## Security Notes
 
 - Never commit tokens.
 - Use HTTPS in production.
-- Generate one token per client/workspace.
+- Generate one token per client.
 - Rotate by creating a replacement token, then revoke old token.
 
 ## Troubleshooting
@@ -376,10 +382,14 @@ When adding MCP functionality in API code:
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | `401 Unauthorized` | Invalid/missing token | Verify `Authorization: Bearer ...` |
-| A tool is missing from `tools/list` | The token's scope does not include its group | Edit the token under `Settings -> MCP Server` and tick the group (see the capability map) |
-| `CAPABILITY_REQUIRED` from a write tool | The token's owner may not do that in this workspace | Give their group a role that allows it, or use a token of someone who may |
-| `404 Not Found` | Wrong URL | Confirm host and `/mcp` path |
-| `503 Service Unavailable` | MCP disabled | Enable MCP in Settings |
+| A tool is missing from `tools/list` | You may use it in none of the token's workspaces | Give your group a role that allows it in a workspace the token reaches |
+| `Not allowed: … needs the … permission` | You may not do that in this workspace | Give your group a role that allows it, or use a token of someone who may |
+| `Several workspaces are available` | No `workspace` was named | Name the workspace in your question |
+| A workspace is missing from `list_workspaces` | The token is limited to others, you cannot see it, or MCP is off there | Edit the token under **MCP connections**, or ask a workspace admin |
+| `404 Not Found` | Old per-workspace URL | Use `https://<your-host>/mcp/` |
+| `401` with `error="invalid_token"` | The token is unknown, revoked or deleted | Create a new token under **MCP connections** |
+| A client starts an OAuth sign-in or asks for `/.well-known/oauth-protected-resource` | It got a `401` and looks for OAuth; Classifyre MCP uses the bearer token instead | Fix the token; pass it as an `Authorization` header |
+| MCP Inspector: "Refusing to fetch from a link-local or metadata address" | The host name resolves to a link-local IPv6 address (a `.local` name) | Use `localhost` or the host's IPv4 address |
 | Connection refused | Host not reachable | Check port, firewall, reverse proxy |
 
 ## Further Reading

@@ -122,6 +122,8 @@ export { WorkerQueuesApi } from "./generated/src/apis/WorkerQueuesApi";
 export { IdentityApi } from "./generated/src/apis/IdentityApi";
 export { AccessApi } from "./generated/src/apis/AccessApi";
 export { PlatformApi } from "./generated/src/apis/PlatformApi";
+export { MCPApi } from "./generated/src/apis/MCPApi";
+export { WebhooksApi } from "./generated/src/apis/WebhooksApi";
 // Notebook DTOs must be listed by name: this file re-exports selectively,
 // so a generated model that is not named here is not importable from the
 // package root however cleanly codegen produced it.
@@ -540,7 +542,6 @@ export {
 // Re-export types from generated models
 export type {
   CreateSourceDto,
-  CreateMcpTokenDto,
   UpdateSourceDto,
   BulkUpdateSourcesDto,
   BulkUpdateSourcesResponseDto,
@@ -549,7 +550,6 @@ export type {
   BulkRunSourcesSkippedDto,
   BulkUpdateSourcesSamplingDto,
   BulkUpdateSourcesScheduleDto,
-  UpdateMcpTokenDto,
   SourceResponseDto as CreateSourceResponse,
   SourceResponseDto as UpdateSourceResponse,
   SourceResponseDto as SourceListItem,
@@ -650,10 +650,44 @@ export type {
   McpCapabilityGroupDto,
   McpOverviewResponseDto,
   McpPromptSummaryDto,
-  McpTokenCreatedResponseDto,
-  McpTokenResponseDto,
+  CreateTenantMcpTokenDto,
+  UpdateTenantMcpTokenDto,
+  TenantMcpTokenDto,
+  TenantMcpTokenCreatedDto,
+  TenantMcpWorkspaceDto,
+  WorkspaceMcpConnectionDto,
+  WorkspaceMcpConnectionsDto,
+  McpConnectionRoleDto,
   McpToolParameterDto,
   McpToolSummaryDto,
+  // Tenant webhooks (docs: Webhooks)
+  CreateTenantWebhookDto,
+  UpdateTenantWebhookDto,
+  RotateTenantWebhookSecretDto,
+  SendTenantWebhookTestDto,
+  ReplayTenantWebhookDto,
+  TenantWebhookDto,
+  TenantWebhookDtoStatusEnum,
+  TenantWebhookCreatedDto,
+  TenantWebhookSecretDto,
+  TenantWebhookHealthDto,
+  TenantWebhookWorkspaceDto,
+  TenantWebhookOptionsDto,
+  TenantWebhookCategoryDto,
+  TenantWebhookEventTypeDto,
+  TenantWebhookWorkspaceOptionDto,
+  TenantWebhookDeliveryDto,
+  TenantWebhookDeliveryDtoStatusEnum,
+  TenantWebhookDeliveriesDto,
+  TenantWebhookDeliveryDetailDto,
+  TenantWebhookAttemptDto,
+  TenantWebhookReplayResultDto,
+  TenantWebhookKind,
+  TenantWebhookCredentialDto,
+  TenantWebhookDestinationDto,
+  TenantWebhookProvider,
+  TenantWebhookDestinationFieldDto,
+  TenantWebhookFieldType,
   UpdateInstanceSettingsDto,
   UpdateNotificationImportanceDto,
   // Asset list types used by web app directly
@@ -887,7 +921,8 @@ export type AuditControllerListSortByEnum =
 export const AuditControllerListSortOrderEnum = {
   Asc: "ASC",
   Desc: "DESC",
-} as const;export type AuditControllerListSortOrderEnum =
+} as const;
+export type AuditControllerListSortOrderEnum =
   (typeof AuditControllerListSortOrderEnum)[keyof typeof AuditControllerListSortOrderEnum];
 
 export const TenantAccessControllerEventsSortByEnum = {
@@ -1565,6 +1600,8 @@ import { WorkerQueuesApi } from "./generated/src/apis/WorkerQueuesApi";
 import { IdentityApi } from "./generated/src/apis/IdentityApi";
 import { AccessApi } from "./generated/src/apis/AccessApi";
 import { PlatformApi } from "./generated/src/apis/PlatformApi";
+import { MCPApi } from "./generated/src/apis/MCPApi";
+import { WebhooksApi } from "./generated/src/apis/WebhooksApi";
 
 // Determine the correct base URL
 // In browser: use relative path /api which is proxied by Next.js
@@ -1613,6 +1650,8 @@ const RESERVED_ROUTE_PREFIXES = new Set([
   "iam", // identity server, on the same host (helm iam.path)
   "tenant", // the caller's tenant (API, not workspace-scoped)
   "platform", // operators' tenants (API) and the /platform page
+  "account", // the signed-in person's own pages (/account/mcp)
+  "mcp", // the tenant MCP endpoint
 ]);
 
 /**
@@ -1901,7 +1940,8 @@ class NamespacesApi {
   /** Groups you may create workspaces for. */
   async owningGroups(): Promise<OwningGroup[]> {
     const res = await resilientFetch(this.url("/owning-groups"));
-    if (!res.ok) throw new Error(`Failed to load owning groups (${res.status})`);
+    if (!res.ok)
+      throw new Error(`Failed to load owning groups (${res.status})`);
     return (await res.json()) as OwningGroup[];
   }
 
@@ -2217,6 +2257,9 @@ class ApiClient {
   public identity: IdentityApi;
   public access: AccessApi;
   public platform: PlatformApi;
+  /** Tenant MCP: tokens and connection details for the whole tenant. */
+  public mcp: MCPApi;
+  public webhooks: WebhooksApi;
 
   constructor(baseUrl?: string) {
     this.config = createConfiguration(baseUrl);
@@ -2256,6 +2299,8 @@ class ApiClient {
     this.identity = new IdentityApi(this.config);
     this.access = new AccessApi(this.config);
     this.platform = new PlatformApi(this.config);
+    this.mcp = new MCPApi(this.config);
+    this.webhooks = new WebhooksApi(this.config);
   }
 
   /**

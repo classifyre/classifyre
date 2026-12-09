@@ -19,8 +19,13 @@ export interface RoleDefinition {
   capabilities: readonly Capability[];
 }
 
-const VIEWS: readonly Capability[] = WORKSPACE_CAPABILITIES.filter((id) =>
-  id.endsWith('.view'),
+/**
+ * Reads every reading role gets. Not `webhook.view`: where a workspace's
+ * events are sent (endpoint URLs, delivery logs) is for its admins and
+ * auditors, not for everyone who can open it.
+ */
+const VIEWS: readonly Capability[] = WORKSPACE_CAPABILITIES.filter(
+  (id) => id.endsWith('.view') && id !== 'webhook.view',
 );
 
 /**
@@ -55,7 +60,7 @@ export const BUILT_IN_ROLES = [
     key: 'viewer',
     title: 'Viewer',
     scope: 'workspace',
-    capabilities: [...VIEWS, 'mcp.token.own'],
+    capabilities: [...VIEWS],
   },
   {
     key: 'investigator',
@@ -63,7 +68,6 @@ export const BUILT_IN_ROLES = [
     scope: 'workspace',
     capabilities: [
       ...VIEWS,
-      'mcp.token.own',
       // Triage needs the value.
       'finding.content',
       'agent.use',
@@ -80,7 +84,6 @@ export const BUILT_IN_ROLES = [
     scope: 'workspace',
     capabilities: [
       ...VIEWS,
-      'mcp.token.own',
       // Entities and duplicates are decided on values.
       'finding.content',
       'agent.use',
@@ -99,7 +102,6 @@ export const BUILT_IN_ROLES = [
     capabilities: [
       'workspace.view',
       'notification.view',
-      'mcp.token.own',
       'source.view',
       'source.manage',
       'source.run',
@@ -183,6 +185,7 @@ export const BUILT_IN_ROLES = [
     capabilities: [
       'tenant.audit.view',
       'access.view',
+      'webhook.view',
       'workspace.view',
       'activity.view',
       'notification.view',

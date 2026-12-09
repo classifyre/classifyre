@@ -278,7 +278,7 @@ def gateway(admin: Api, reader: Api, customers: dict[str, Any], c: str) -> None:
 def mcp(admin: Api, reader: Api, c: str) -> None:
     if not admin.call("GET", "instance-settings").get("mcpEnabled"):
         admin.call("PUT", "instance-settings", json={"mcpEnabled": True})
-    made = reader.call("POST", "instance-settings/mcp/tokens", json={"name": "qc5-smoke"})
+    made = reader.call("POST", "tenant/mcp/tokens", ns=False, json={"name": "qc5-smoke"})
     headers = {
         "Authorization": f"Bearer {made['plainTextToken']}",
         "Accept": "application/json, text/event-stream",
@@ -286,7 +286,7 @@ def mcp(admin: Api, reader: Api, c: str) -> None:
 
     def rpc(method: str, params: dict[str, Any], number: int) -> dict[str, Any]:
         body = {"jsonrpc": "2.0", "id": number, "method": method, "params": params}
-        text = httpx.post(f"{API}/{WS}/mcp", headers=headers, json=body, timeout=120).text
+        text = httpx.post(f"{API}/mcp", headers=headers, json=body, timeout=120).text
         if not text.lstrip().startswith("{"):
             text = next(line[5:] for line in text.splitlines() if line.startswith("data:"))
         return json.loads(text)
@@ -295,7 +295,9 @@ def mcp(admin: Api, reader: Api, c: str) -> None:
         client = {"name": "qc5-smoke", "version": "1"}
         rpc("initialize", {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": client}, 1)
         sql = f"SELECT id, region, email FROM {c} WHERE id IN (2, 3)"
-        answer = json.dumps(rpc("tools/call", {"name": "query_data", "arguments": {"sql": sql}}, 2))
+        answer = json.dumps(
+            rpc("tools/call", {"name": "query_data", "arguments": {"workspace": WS, "sql": sql}}, 2)
+        )
         check(
             "MCP: same mask and row rule",
             "****" in answer and "customer" not in answer.replace("customers", "")
@@ -303,7 +305,7 @@ def mcp(admin: Api, reader: Api, c: str) -> None:
             answer,
         )
     finally:
-        reader.call("DELETE", f"instance-settings/mcp/tokens/{made['id']}")
+        reader.call("DELETE", f"tenant/mcp/tokens/{made['id']}", ns=False)
 
 
 def main() -> None:

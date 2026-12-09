@@ -1,0 +1,121 @@
+---
+title: Verifying webhook deliveries
+description: Check the Standard Webhooks signature of a Classifyre delivery in Node, Python or Go, deduplicate on webhook-id and answer fast.
+---
+
+import { Callout } from "nextra/components"
+
+# Verifying deliveries
+
+Every delivery is signed per [Standard Webhooks](https://www.standardwebhooks.com/).
+Check the signature before you trust a body: anyone who knows your URL can
+post to it.
+
+Three headers come with each delivery:
+
+| Header | Value |
+| --- | --- |
+| `webhook-id` | The event's id: the same on every try and resend. |
+| `webhook-timestamp` | When this try was sent, in Unix seconds. |
+| `webhook-signature` | `v1,<base64 signature>`; during a [secret rotation](#rotating-the-secret) two of them, separated by a space. |
+
+## With a library
+
+Use the raw body, exactly as it arrived: parsing and re-serialising JSON
+changes it, and the signature no longer matches.
+
+**Node** (`npm install standardwebhooks`):
+
+```ts
+import express from "express";
+import { Webhook } from "standardwebhooks";
+
+const webhook = new Webhook(process.env.CLASSIFYRE_WEBHOOK_SECRET!); // whsec_…
+const app = express();
+
+app.post("/classifyre", express.raw({ type: "application/json" }), (req, res) => {
+  let event;
+  try {
+    event = webhook.verify(req.body.toString("utf8"), req.headers as Record<string, string>);
+  } catch {
+    return res.sendStatus(400);
+  }
+  res.sendStatus(204); // answer first, work afterwards
+  void handle(event);
+});
+```
+
+**Python** (`pip install standardwebhooks`):
+
+```python
+from flask import Flask, request
+from standardwebhooks.webhooks import Webhook, WebhookVerificationError
+
+webhook = Webhook(os.environ["CLASSIFYRE_WEBHOOK_SECRET"])  # whsec_…
+app = Flask(__name__)
+
+@app.post("/classifyre")
+def receive():
+    try:
+        event = webhook.verify(request.get_data(), dict(request.headers))
+    except WebhookVerificationError:
+        return "", 400
+    queue.put(event)  # answer first, work afterwards
+    return "", 204
+```
+
+**Go** (`go get github.com/standard-webhooks/standard-webhooks/libraries/go`):
+
+```go
+wh, err := standardwebhooks.NewWebhook(os.Getenv("CLASSIFYRE_WEBHOOK_SECRET"))
+if err != nil { log.Fatal(err) }
+
+http.HandleFunc("/classifyre", func(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(r.Body)
+	if err := wh.Verify(body, r.Header); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+	go handle(body)
+})
+```
+
+The libraries also refuse a `webhook-timestamp` more than five minutes away
+from your clock, so a captured delivery cannot be replayed later. Keep your
+receiver's clock in sync (NTP).
+
+## Without a library
+
+1. Take the secret after `whsec_` and base64-decode it: that is the key.
+2. Build `<webhook-id>.<webhook-timestamp>.<raw body>`.
+3. HMAC-SHA256 it with the key, and base64-encode the result.
+4. Compare it, in constant time, with each `v1,` value in `webhook-signature`.
+   One match is enough.
+5. Refuse a `webhook-timestamp` more than five minutes from now.
+
+## Handling events well
+
+- **Answer `2xx` within 10 seconds**, then do the work. A slow answer counts
+  as a failure and the delivery is tried again.
+- **Deduplicate on `webhook-id`.** Delivery is at-least-once: after a timeout
+  that your receiver did handle, or after a resend, the same event comes again.
+- **Do not rely on order.** Sort on `timestamp` if order matters.
+- **Answer `410 Gone`** to stop a webhook for good: Classifyre disables it.
+- **Test events** carry `"test": true`. Handle them like real ones, or drop
+  them after verifying.
+
+## Rotating the secret
+
+On the webhook's page, **Rotate** makes a new secret and keeps signing with
+the old one for a grace period you choose (up to a week; 24 hours by default).
+During it each delivery carries two signatures, one per secret, so:
+
+1. Rotate, and copy the new secret.
+2. Put the new secret in your receiver. Deliveries keep verifying throughout.
+3. After the grace period only the new secret signs.
+
+<Callout type="warning">
+  If a secret may have leaked, rotate with **No grace** so the old one stops
+  at once.
+</Callout>

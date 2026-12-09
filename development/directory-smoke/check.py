@@ -304,7 +304,7 @@ class Person:
             "sslrootcert": str(self.ca_file),
             "connect_timeout": 60,
         }
-        made = call(self.access, "POST", "instance-settings/mcp/tokens", {"name": "Trust smoke"})
+        made = call(self.access, "POST", "tenant/mcp/tokens", {"name": "Trust smoke"}, ns=False)
         self.mcp = made["plainTextToken"]
 
     def use(self, sql_name: str) -> dict[str, str]:
@@ -326,7 +326,7 @@ class Person:
             "clientInfo": {"name": NAME, "version": "1"},
         }
         mcp = httpx.post(
-            f"{API}/{NAME}/mcp",
+            f"{API}/mcp",
             headers={
                 "Authorization": f"Bearer {self.mcp}",
                 "Accept": "application/json, text/event-stream",

@@ -22,12 +22,12 @@ import type { McpOverviewResponseDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "endpointPath": /mcp,
-  "transport": Streamable HTTP (JSON response mode),
+  "endpointPath": /mcp/,
+  "transport": Streamable HTTP · protocol 2026-07-28 and 2025-era clients,
   "authScheme": Bearer token,
-  "tokenPrefix": inmcp,
-  "authHeaderExample": Authorization: Bearer inmcp_6c0ae0a4-2740-4c37-aa29-c9c69522e053.qxMSu7K1aK0pgr1Z4vPqIYFJ3ijS2n2OQq8v3hVC-TM,
-  "bestPractices": ["Generate one token per MCP client or workspace.","Store tokens in a secret manager, not in plain text config files.","Rotate by creating a replacement token, then revoke the old one.","Tokens are hashed at rest and shown only once after creation."],
+  "tokenPrefix": cfmcp,
+  "authHeaderExample": Authorization: Bearer cfmcp_6c0ae0a4-2740-4c37-aa29-c9c69522e053.<secret>,
+  "bestPractices": ["Generate one token per MCP client.","Store tokens in a secret manager, not in plain text config files."],
   "capabilityGroups": null,
   "prompts": null,
 } satisfies McpOverviewResponseDto

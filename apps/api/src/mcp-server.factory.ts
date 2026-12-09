@@ -9,7 +9,10 @@ import {
   type DataRequestsMcpServer,
 } from './data-requests/data-requests-mcp-tools';
 import { describeCondition, rowFilterAsSeen } from './data-query/row-filters';
-import { CLS_PERSON as CLS_PERSON_KEY } from './identity/iam-access-policy';
+import {
+  CLS_CAPABILITIES,
+  CLS_PERSON as CLS_PERSON_KEY,
+} from './identity/iam-access-policy';
 import { ClsServiceManager } from 'nestjs-cls';
 import {
   BadRequestException,
@@ -68,7 +71,7 @@ import {
   searchSourcesFilters,
   searchSourcesPage,
 } from './mcp-tool-schemas';
-import { McpOverviewService } from './mcp-overview.service';
+import { mcpOverview } from './mcp-overview';
 import { McpToolExecutorService } from './mcp-tool-executor.service';
 import { SchedulerService } from './scheduler/scheduler.service';
 import { SourceService } from './source.service';
@@ -249,7 +252,7 @@ const CODE_DETECTOR_GUIDANCE =
   'Prefer REGEX for a token pattern, GLINER2/LLM for meaning in prose, and TAG only when a CUSTOM connector already knows the fact. ' +
   'Rules: severity is a ceiling; give every finding a stable identity (row id, list entry) so re-runs update it instead of churning; set normalized_value only when the value should link assets in the value index; declare every key of fields; set deterministic: false if the verdict depends on anything outside the asset. ' +
   'Workflow: list_custom_detector_examples (copy a CODE_DETECTOR template and its testScenarios) -> create_custom_detector -> upload_custom_detector_file if the rule reads one -> run_custom_detector_notebook mode "preview_detect" on a real asset -> create_detector_test_scenario (input_asset fixtures) and run_detector_tests -> attach it to a source. ' +
-  'Writing one needs the custom_source_code capability group.';
+  'Writing one needs the code.author capability (the Code author role).';
 
 /**
  * When a decision detector is the right tool, and its whole shape. Repeated in
@@ -431,7 +434,6 @@ export class McpServerFactoryService {
     private readonly schedulerService: SchedulerService,
     private readonly findingsService: FindingsService,
     private readonly assetService: AssetService,
-    private readonly mcpOverviewService: McpOverviewService,
     private readonly mcpToolExecutor: McpToolExecutorService,
     private readonly validationService: ValidationService,
     private readonly inquiriesService: InquiriesService,
@@ -484,18 +486,17 @@ export class McpServerFactoryService {
   ) {}
 
   /**
-   * Build the MCP server. `toolGroupIds` restricts which tools an authorized
-   * token can see/call: null (the default) is unrestricted, an array is an
-   * explicit allowlist of {@link MCP_CAPABILITY_GROUPS} ids.
+   * Build the MCP server for one workspace (the one in CLS). `capabilities`
+   * limits it to what the caller may do there: tools needing anything else
+   * are disabled.
    *
-   * Every tool is still registered either way -- restricting is a post-pass
-   * that disables the disallowed ones -- so {@link McpToolsCatalogService},
-   * which introspects an unrestricted server for the settings UI, and this
-   * enforcement path read the exact same name<->group mapping and can never
-   * drift apart.
+   * Every tool is registered either way -- restricting is a post-pass that
+   * disables the disallowed ones -- so {@link McpToolsCatalogService}, which
+   * introspects an unrestricted server, and the tenant MCP gateway, which
+   * lists tools from that catalog, read the same tools and can never drift
+   * apart.
    */
   createServer(options?: {
-    toolGroupIds?: string[] | null;
     /** What the caller may do; tools needing anything else are disabled. Omit for no limit. */
     capabilities?: ReadonlySet<Capability>;
   }): McpServer {
@@ -510,7 +511,7 @@ export class McpServerFactoryService {
     this.registerSourceTools(srv);
     this.registerNotebookTools(srv);
     this.registerLineageTools(srv);
-    this.registerCustomDetectorTools(srv, options?.toolGroupIds ?? null);
+    this.registerCustomDetectorTools(srv);
     this.registerExtractionTools(srv);
     this.registerRunTools(srv);
     this.registerFindingTools(srv);
@@ -525,9 +526,6 @@ export class McpServerFactoryService {
     this.registerAutopilotTools(srv);
     this.registerDataTools(srv);
 
-    if (options?.toolGroupIds) {
-      this.restrictToGroups(server, options.toolGroupIds);
-    }
     if (options?.capabilities) {
       this.restrictToCapabilities(server, options.capabilities);
       if (!options.capabilities.has('source.manage')) {
@@ -695,8 +693,7 @@ export class McpServerFactoryService {
   }
 
   /** Disable every tool whose capability the caller does not hold. Fails
-   * closed like {@link restrictToGroups}: a tool without a resolvable
-   * capability is disabled. */
+   * closed: a tool without a resolvable capability is disabled. */
   private restrictToCapabilities(
     server: McpServer,
     capabilities: ReadonlySet<Capability>,
@@ -716,35 +713,6 @@ export class McpServerFactoryService {
         tool.annotations?.readOnlyHint,
       );
       if (!capability || !capabilities.has(capability)) {
-        tool.disable();
-      }
-    }
-  }
-
-  /** Disable every registered tool that is not in an allowed group. Fails
-   * closed: a tool with no group is disabled like any other disallowed tool,
-   * not left always-visible, because every tool is expected to carry a group
-   * (enforced by a spec that diffs MCP_CAPABILITY_GROUPS against the live
-   * registry) -- a scoped token must never see a tool that slipped through
-   * ungrouped. */
-  private restrictToGroups(server: McpServer, allowedGroupIds: string[]): void {
-    const allowed = new Set<string>();
-    for (const group of MCP_CAPABILITY_GROUPS) {
-      if (allowedGroupIds.includes(group.id)) {
-        for (const toolName of group.toolNames) {
-          allowed.add(toolName);
-        }
-      }
-    }
-
-    const registered = (
-      server as unknown as {
-        _registeredTools: Record<string, { disable(): void }>;
-      }
-    )._registeredTools;
-
-    for (const [name, tool] of Object.entries(registered)) {
-      if (!allowed.has(name)) {
         tool.disable();
       }
     }
@@ -1424,11 +1392,7 @@ export class McpServerFactoryService {
         contents: [
           {
             uri: 'classifyre://overview',
-            text: JSON.stringify(
-              this.mcpOverviewService.getOverview(),
-              null,
-              2,
-            ),
+            text: JSON.stringify(mcpOverview(), null, 2),
           },
         ],
       }),
@@ -2524,26 +2488,25 @@ export class McpServerFactoryService {
     return this.exploreService;
   }
 
-  private registerCustomDetectorTools(
-    server: McpServerCompat,
-    toolGroupIds: string[] | null = null,
-  ) {
+  private registerCustomDetectorTools(server: McpServerCompat) {
     /**
      * A code detector carries Python that runs inside every scan it is
      * attached to, so writing one is authoring code, not configuration: a
-     * token scoped to custom_detectors alone may create a regex, not a
-     * program. Unscoped tokens (null) keep full access.
+     * person who may change detectors may write a regex, but a program only
+     * with code.author, like notebooks. A caller without a capability set
+     * (in-process callers acting for nobody) is not limited here.
      */
     const assertMayWriteCode = (schema: unknown) => {
-      if (
-        isCodeDetectorSchema(schema) &&
-        toolGroupIds !== null &&
-        !toolGroupIds.includes('custom_source_code')
-      ) {
+      if (!isCodeDetectorSchema(schema)) return;
+      const cls = ClsServiceManager.getClsService();
+      const capabilities = cls.isActive()
+        ? cls.get<ReadonlySet<Capability> | undefined>(CLS_CAPABILITIES)
+        : undefined;
+      if (capabilities && !capabilities.has('code.author')) {
         throw new Error(
-          'Writing a CODE_DETECTOR (code) detector needs the custom_source_code ' +
-            'capability group on this MCP token, because the notebook runs in every ' +
-            'scan the detector is attached to.',
+          'Writing a CODE_DETECTOR (code) detector needs the code.author ' +
+            'capability (the Code author role) in this workspace, because the ' +
+            'notebook runs in every scan the detector is attached to.',
         );
       }
     };

@@ -10,6 +10,7 @@ import {
 } from './registry/namespace-registry.sql';
 import { WORKER_QUEUE_STATE_DDL } from './scheduler/worker-queue-state.sql';
 import { IAM_TABLES_DDL, OPEN_DATABASE_DDL } from './identity/tenancy.sql';
+import { WEBHOOK_TABLES_DDL } from './tenant-integrations/webhooks/webhooks.sql';
 import {
   assertDatabaseKind,
   checkDatabaseKind,
@@ -68,6 +69,7 @@ async function prepareRegistry(client: PoolClient): Promise<void> {
   await client.query(databaseKindDdl('control'));
   await client.query(REGISTRY_TABLE_DDL);
   await client.query(IAM_TABLES_DDL);
+  await client.query(WEBHOOK_TABLES_DDL);
   await client.query(WORKER_QUEUE_STATE_DDL);
   // Installation-wide scan limits lived here for one commit (0f2ac2df)
   // before they moved to each workspace's settings; nothing reads it now.
@@ -88,6 +90,7 @@ export async function prepareOpenDatabase(
   await db.query(REGISTRY_TABLE_DDL);
   await db.query(OPEN_DATABASE_DDL);
   await db.query(IAM_TABLES_DDL);
+  await db.query(WEBHOOK_TABLES_DDL);
   await db.query(WORKER_QUEUE_STATE_DDL);
 }
 

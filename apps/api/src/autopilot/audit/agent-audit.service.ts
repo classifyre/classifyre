@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import {
   AgentDecisionAction,
   AgentDecisionOutcome,
@@ -10,6 +10,8 @@ import {
 import { PrismaService } from '../../prisma.service';
 import { AgentLoggerService } from './agent-logger.service';
 import { AUTOPILOT_MAX_ATTEMPTS } from '../autopilot.constants';
+// Value import: the @Optional() injection resolves from emitted metadata.
+import { DomainEventsService } from '../../events/domain-events.service';
 
 export interface RecordDecisionInput {
   action: AgentDecisionAction;
@@ -41,6 +43,7 @@ export class AgentAuditService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly log: AgentLoggerService,
+    @Optional() private readonly events?: DomainEventsService,
   ) {}
 
   /**
@@ -221,7 +224,7 @@ export class AgentAuditService {
   ];
 
   async complete(runId: string, summary: string): Promise<void> {
-    await this.prisma.agentRun.updateMany({
+    const result = await this.prisma.agentRun.updateMany({
       where: { id: runId, status: { in: AgentAuditService.OVERWRITABLE } },
       data: {
         status: AgentRunStatus.COMPLETED,
@@ -230,6 +233,7 @@ export class AgentAuditService {
         currentStep: null,
       },
     });
+    if (result.count > 0) await this.recordRunEvent(runId, 'completed');
   }
 
   async skip(runId: string, summary: string): Promise<void> {
@@ -240,7 +244,7 @@ export class AgentAuditService {
   }
 
   async fail(runId: string, error: unknown): Promise<void> {
-    await this.prisma.agentRun.updateMany({
+    const result = await this.prisma.agentRun.updateMany({
       where: { id: runId, status: { in: AgentAuditService.OVERWRITABLE } },
       data: {
         status: AgentRunStatus.FAILED,
@@ -248,6 +252,56 @@ export class AgentAuditService {
         finishedAt: new Date(),
       },
     });
+    if (result.count > 0) await this.recordRunEvent(runId, 'failed');
+  }
+
+  /** A finished run, as a domain event (webhooks, other consumers). */
+  private async recordRunEvent(
+    runId: string,
+    outcome: 'completed' | 'failed',
+  ): Promise<void> {
+    if (!this.events) return;
+    try {
+      const run = await this.prisma.agentRun.findUnique({
+        where: { id: runId },
+        select: {
+          agentKind: true,
+          status: true,
+          trigger: true,
+          sourceId: true,
+          caseId: true,
+          startedAt: true,
+          finishedAt: true,
+          error: true,
+        },
+      });
+      if (!run) return;
+      await this.events.record({
+        type:
+          outcome === 'completed'
+            ? 'autopilot.run_completed'
+            : 'autopilot.run_failed',
+        actor: { ref: 'agent:autopilot', kind: 'agent' },
+        channel: 'system',
+        subject: { id: runId },
+        data: {
+          agent: run.agentKind,
+          status: run.status,
+          trigger: run.trigger,
+          sourceId: run.sourceId,
+          caseId: run.caseId,
+          durationMs:
+            run.startedAt && run.finishedAt
+              ? run.finishedAt.getTime() - run.startedAt.getTime()
+              : null,
+          ...(outcome === 'failed' && run.error
+            ? { error: run.error.slice(0, 500) }
+            : {}),
+        },
+      });
+    } catch {
+      // The run is recorded; a lost event must not fail it.
+    }
   }
 
   /** Operator stop request: flips a PENDING/RUNNING/FAILED run to CANCELLED. */

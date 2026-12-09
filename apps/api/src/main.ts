@@ -10,15 +10,10 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { Logger } from '@nestjs/common';
 import multipart from '@fastify/multipart';
 import underPressure from '@fastify/under-pressure';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { McpServerFactoryService } from './mcp-server.factory';
-import { McpTokenService } from './mcp-token.service';
-import { mcpOwnerRefusal } from './mcp-owner-refusal';
+import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-gateway.service';
 import { assertIamAllowed } from './identity/iam-config';
 import type { IdentityService } from './identity/identity.service';
 import { IDENTITY } from './identity/identity.tokens';
-import { applyPrincipalContext } from './identity/principal-context';
-import { InstanceSettingsService } from './instance-settings.service';
 import { PrismaExceptionFilter } from './filters/prisma-exception.filter';
 import { DbRetryInterceptor } from './interceptors/db-retry.interceptor';
 import { applyAllPendingMigrations } from './database-migrations';
@@ -28,14 +23,7 @@ import { NamespaceRegistryService } from './registry/namespace-registry.service'
 import {
   namespaceRewriteUrl,
   registerNamespaceHook,
-  type NamespaceRawRequest,
 } from './namespace/namespace-request.hook';
-import {
-  CLS_DATABASE_LANE,
-  CLS_NAMESPACE_ID,
-  CLS_SCHEMA,
-  CLS_SLUG,
-} from './namespace/namespace.constants';
 import { PrismaClientManager } from './prisma/prisma-client-manager';
 import { InternalApiKeyService } from './internal-api-key.service';
 import compress from '@fastify/compress';
@@ -267,16 +255,13 @@ async function bootstrap() {
   SwaggerModule.setup('docs', app, documentFactory);
 
   const fastify = app.getHttpAdapter().getInstance();
-  const mcpServerFactory = app.get(McpServerFactoryService);
-  const mcpTokenService = app.get(McpTokenService);
-  const instanceSettingsService = app.get(InstanceSettingsService);
   const cls = app.get(ClsService);
   const namespaceRegistry = app.get(NamespaceRegistryService);
   const prismaClientManager = app.get(PrismaClientManager);
   const internalApiKey = app.get(InternalApiKeyService);
 
   // Resolve the leading `/<slug>` into a tenant context (404 on unknown slug)
-  // before any route runs. `/<slug>/mcp` was already rewritten to `/mcp`.
+  // before any route runs.
   const identity = app.get<IdentityService>(IDENTITY);
   registerNamespaceHook(
     fastify,
@@ -287,116 +272,54 @@ async function bootstrap() {
     identity,
   );
 
+  // The tenant MCP endpoint (tenant-integrations/mcp): one for every
+  // workspace of a tenant, chosen per tool call. `mcp` is a reserved first
+  // segment, so `/mcp` never resolves as a workspace; `/<ws>/mcp` does, and
+  // the gateway answers it with a pointer to `/mcp`.
+  const mcpGateway = app.get(TenantMcpGatewayService);
   const mcpHandler = async (request: any, reply: any) => {
-    // MCP requires a namespace: `/<slug>/mcp` (rewritten to `/mcp` with the
-    // context set). A bare `/mcp` (no slug) has no tenant to serve.
-    const ns = (request.raw as NamespaceRawRequest).classifyreNs;
-    if (!ns) {
-      reply.code(404).send({
-        error: 'Not Found',
-        message: 'MCP requires a namespace: POST /<namespace>/mcp',
-      });
-      return;
-    }
-
-    // Everything below (settings, token auth, tool callbacks) resolves
-    // per-namespace services off CLS, so run it inside the tenant context.
-    await cls.run(async () => {
-      cls.set(CLS_SCHEMA, ns.schemaName);
-      cls.set(CLS_NAMESPACE_ID, ns.namespaceId);
-      cls.set(CLS_SLUG, ns.slug);
-      // A fresh CLS store loses the lane the namespace hook resolved; re-apply
-      // it so this handler uses the same pool the hook pinned and warmed.
-      cls.set(
-        CLS_DATABASE_LANE,
-        (request.raw as NamespaceRawRequest).classifyreDatabaseLane ??
-          'interactive',
-      );
-
-      const settings = await instanceSettingsService.getSettings();
-      if (!settings.mcpEnabled) {
-        reply.code(503).send({
-          error: 'Service Unavailable',
-          message: 'MCP is disabled. Enable it in Settings.',
-        });
-        return;
+    reply.hijack();
+    try {
+      await mcpGateway.handle(request.raw, reply.raw, request.body);
+    } catch (error) {
+      logger.error(`MCP request failed: ${String(error)}`);
+      if (!reply.raw.headersSent) {
+        reply.raw.statusCode = 500;
+        reply.raw.setHeader('content-type', 'application/json');
       }
-
-      let authorizedToken: {
-        id: string;
-        name: string;
-        toolGroupIds: string[] | null;
-        ownerSub: string;
-      };
-      try {
-        authorizedToken = await mcpTokenService.authorizeBearerToken(
-          request.headers.authorization,
+      if (!reply.raw.writableEnded) {
+        reply.raw.end(
+          JSON.stringify({
+            error: 'Internal Server Error',
+            message: 'Failed to process MCP request.',
+          }),
         );
-      } catch {
-        reply
-          .code(401)
-          .header('WWW-Authenticate', 'Bearer realm="classifyre-mcp"')
-          .send({
-            error: 'Unauthorized',
-            message: 'Provide a valid MCP bearer token from Settings.',
-          });
-        return;
       }
-
-      // A token acts for its owner, as they are right now.
-      const owner = await identity.principalFor(
-        authorizedToken.ownerSub,
-        ns.namespaceId,
-        { kind: 'mcp', id: authorizedToken.id },
-      );
-      if ('refused' in owner) {
-        reply.code(401).send(mcpOwnerRefusal(owner.refused));
-        return;
-      }
-      const capabilities = owner.capabilities;
-      // The same context a signed-in request gets, grants on single sources
-      // and tables included (they were missing here before).
-      await applyPrincipalContext(
-        cls,
-        identity,
-        owner.principal,
-        capabilities,
-        ns.namespaceId,
-      );
-
-      reply.hijack();
-
-      try {
-        const server = mcpServerFactory.createServer({
-          toolGroupIds: authorizedToken.toolGroupIds,
-          capabilities,
-        });
-        const transport = new StreamableHTTPServerTransport({
-          sessionIdGenerator: undefined,
-          enableJsonResponse: true,
-        });
-        await server.connect(transport);
-        await transport.handleRequest(request.raw, reply.raw, request.body);
-      } catch (error) {
-        logger.error(`MCP request failed: ${String(error)}`);
-        if (!reply.raw.headersSent) {
-          reply.raw.statusCode = 500;
-          reply.raw.setHeader('content-type', 'application/json');
-        }
-        if (!reply.raw.writableEnded) {
-          reply.raw.end(
-            JSON.stringify({
-              error: 'Internal Server Error',
-              message: 'Failed to process MCP request.',
-            }),
-          );
-        }
-      }
-    });
+    }
   };
 
-  fastify.post('/mcp', mcpHandler);
-  fastify.post('/api/mcp', mcpHandler);
+  // With and without the trailing slash: clients going through the web app
+  // must use `/mcp/` (its trailingSlash redirect), the ingress passes either.
+  // Stateless, JSON responses only: no SSE stream to open (GET) and no
+  // session to end (DELETE). The transport spec asks for 405 then, which
+  // also tells clients probing for the legacy SSE transport to stop.
+  const mcpMethodNotAllowed = (_request: unknown, reply: any) =>
+    reply
+      .code(405)
+      .header('Allow', 'POST')
+      .send({
+        jsonrpc: '2.0',
+        error: {
+          code: -32000,
+          message: 'Method not allowed: send MCP requests with POST.',
+        },
+        id: null,
+      });
+  for (const path of ['/mcp', '/mcp/', '/api/mcp', '/api/mcp/']) {
+    fastify.post(path, mcpHandler);
+    fastify.get(path, mcpMethodNotAllowed);
+    fastify.delete(path, mcpMethodNotAllowed);
+  }
 
   await app.listen(port, '0.0.0.0');
   logger.log(`Application is running on: http://localhost:${port}`);

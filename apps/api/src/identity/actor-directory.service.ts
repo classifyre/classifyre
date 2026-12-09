@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { PrismaService } from '../prisma.service';
-import { CLS_ORG_ID } from './iam-access-policy';
+import { CLS_ORG_ID, CLS_TENANT_ID } from './iam-access-policy';
 import type { IdentityService } from './identity.service';
 import { IDENTITY } from './identity.tokens';
 import {
@@ -10,6 +10,7 @@ import {
   type DelegationKind,
 } from './actor-ref';
 import { TenancyService } from './tenancy.service';
+import { TenantMcpTokensService } from './tenant-mcp-tokens.service';
 
 export interface ResolvedActor {
   ref: string;
@@ -40,6 +41,7 @@ export class ActorDirectoryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tenancy: TenancyService,
+    private readonly mcpTokens: TenantMcpTokensService,
     private readonly cls: ClsService,
     @Inject(IDENTITY) private readonly identity: IdentityService,
   ) {}
@@ -68,13 +70,18 @@ export class ActorDirectoryService {
   }
 
   /**
-   * `inWorkspace: false` outside a workspace: there are no MCP tokens or SQL
-   * connections to name there, so delegated names are not looked up.
+   * `inWorkspace: false` outside a workspace: there are no SQL connections to
+   * name there, so they are not looked up. MCP tokens belong to the tenant.
    */
   async resolve(
     refs: string[],
-    options: { inWorkspace?: boolean } = {},
+    options: { inWorkspace?: boolean; tenantId?: string } = {},
   ): Promise<ResolvedActor[]> {
+    // MCP tokens are named only within the caller's own tenant, and never
+    // for visitors: a token id alone must not reveal another tenant's names.
+    const tenantId =
+      options.tenantId ??
+      (this.cls.isActive() ? this.cls.get<string>(CLS_TENANT_ID) : undefined);
     const unique = [...new Set(refs.filter(Boolean))].slice(0, MAX_REFS);
     const parsed = unique.map((ref) => ({ ref, ...parseActorRef(ref) }));
 
@@ -95,11 +102,10 @@ export class ActorDirectoryService {
     ];
     const inWorkspace = options.inWorkspace !== false;
     const named: Promise<{ id: string; name: string }[]>[] = [
-      tokenIds.length && inWorkspace
-        ? this.prisma.mcpAccessToken.findMany({
-            where: { id: { in: tokenIds } },
-            select: { id: true, name: true },
-          })
+      tokenIds.length && tenantId
+        ? this.mcpTokens
+            .names(tokenIds, tenantId)
+            .then((names) => [...names].map(([id, name]) => ({ id, name })))
         : Promise.resolve([]),
       connectionIds.length && inWorkspace
         ? this.prisma.dataConnection.findMany({

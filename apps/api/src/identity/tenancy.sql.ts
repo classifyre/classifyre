@@ -152,6 +152,30 @@ CREATE TABLE IF NOT EXISTS public.iam_audit_events (
 CREATE INDEX IF NOT EXISTS iam_audit_events_tenant_idx
   ON public.iam_audit_events (tenant_id, occurred_at DESC);
 
+-- Tenant MCP tokens (docs/prd/IAM-access-management.md §8.3): one endpoint,
+-- POST /mcp, for every workspace of a tenant. A token acts for its person as
+-- they are now, in the workspaces they can see; workspace_ids narrows that to
+-- a chosen few (NULL: all of them, workspaces made later included). Only a
+-- keyed hash of the secret is kept.
+CREATE TABLE IF NOT EXISTS public.iam_mcp_tokens (
+  id            uuid PRIMARY KEY,
+  tenant_id     uuid NOT NULL REFERENCES public.iam_tenants (id) ON DELETE CASCADE,
+  owner_sub     text NOT NULL,
+  name          text NOT NULL,
+  token_hash    text NOT NULL UNIQUE,
+  token_preview text NOT NULL,
+  workspace_ids uuid[],
+  last_used_at  timestamptz,
+  revoked_at    timestamptz,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS iam_mcp_tokens_owner_idx
+  ON public.iam_mcp_tokens (tenant_id, owner_sub);
+-- A deleted token stays as a tombstone (no hash, no access) so its name
+-- still resolves in the activity it left (docs/prd/IAM §11.2).
+ALTER TABLE public.iam_mcp_tokens ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+
 -- People and groups are managed in the identity server; Classifyre no longer
 -- makes accounts, so it keeps no list of them.
 DROP TABLE IF EXISTS public.iam_people;

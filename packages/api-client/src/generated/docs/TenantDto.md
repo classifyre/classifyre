@@ -13,6 +13,7 @@ Name | Type
 `capabilities` | Array&lt;string&gt;
 `operator` | boolean
 `visitor` | boolean
+`webhooks` | boolean
 `organizationId` | string
 
 ## Example
@@ -29,6 +30,7 @@ const example = {
   "capabilities": null,
   "operator": null,
   "visitor": null,
+  "webhooks": null,
   "organizationId": null,
 } satisfies TenantDto
 

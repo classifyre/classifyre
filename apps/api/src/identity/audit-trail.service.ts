@@ -1,7 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { CLS_NAMESPACE_ID, CLS_SCHEMA } from '../namespace/namespace.constants';
 import { PrismaService } from '../prisma.service';
+import { AUDIT_EVENT_RULES } from '../events/domain-event-catalog';
+// Value import: the @Optional() injection resolves from emitted metadata.
+import { DomainEventsService } from '../events/domain-events.service';
 import type { Actor, ActorVia } from './actor';
 import { parseActorRef } from './actor-ref';
 import type { Capability } from './capabilities';
@@ -109,6 +112,8 @@ export class AuditTrailService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cls: ClsService,
+    // Last and optional: specs construct this class positionally.
+    @Optional() private readonly events?: DomainEventsService,
   ) {}
 
   /** Only workspace requests have an audit trail; registry routes do not (yet). */
@@ -154,6 +159,37 @@ export class AuditTrailService {
         `Audit event for ${event.operation} not recorded: ${String(error)}`,
       );
     }
+    await this.recordDomainEvent(event);
+  }
+
+  /**
+   * Changes that are domain events (events/domain-event-catalog.ts) become
+   * one, for webhooks and other consumers: the trail is where every change
+   * over REST and MCP already passes, once.
+   */
+  private async recordDomainEvent(event: AuditEventInput): Promise<void> {
+    const type = AUDIT_EVENT_RULES[event.operation];
+    if (!type || !this.events) return;
+    if (event.status !== undefined && event.status >= 400) return;
+    await this.events.record({
+      type,
+      actor: event.actor,
+      channel: event.channel,
+      subject: { id: event.entityId, name: event.entityName ?? null },
+      data: {
+        operation: event.operation,
+        fields: event.fields,
+        ...(event.changes?.length
+          ? {
+              changes: event.changes.map((change) => ({
+                field: change.field,
+                from: cut(change.from),
+                to: cut(change.to),
+              })),
+            }
+          : {}),
+      },
+    });
   }
 
   async list(query: AuditEventQuery): Promise<AuditEventsPage> {

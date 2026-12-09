@@ -1,0 +1,93 @@
+---
+title: Webhook security and operations
+description: Which URLs webhooks may reach, egress addresses, secrets, thin payloads, and the Helm and Docker settings for webhooks.
+---
+
+import { Callout } from "nextra/components"
+
+# Security & operations
+
+## Which URLs a webhook may reach
+
+A webhook URL may use `http` or `https`. It is checked when it is saved, and
+every address it resolves to is checked again each time Classifyre connects,
+so a name that later resolves to an inside address (DNS rebinding) still gets
+nowhere.
+
+| Setting | Allows |
+| --- | --- |
+| `public-only` (default) | Public addresses only. |
+| `private-allowed` | Also private addresses (`10.0.0.0/8`, `192.168.0.0/16`, `localhost`…): a self-hosted n8n or SIEM in your network. |
+
+A host name that cannot be looked up when the webhook is saved is accepted:
+it may exist only on the network the worker sends from, or its DNS record may
+not be there yet. It is looked up, and checked against the setting, on every
+delivery; until it resolves, deliveries fail and are retried.
+
+<Callout type="warning">
+  Pointing webhooks at services inside your network needs `private-allowed`.
+  Leave it off when people who manage webhooks should not reach internal
+  services: the delivery log shows what a target answered.
+</Callout>
+
+Link-local and cloud metadata addresses (`169.254.169.254`, `fd00:ec2::254`,
+`100.100.100.200`) are refused under both. URLs may not carry a user name or
+password: put a token in the path or a query parameter instead.
+
+## Where requests come from
+
+Webhooks are sent by the **worker** pods (in the all-in-one image, by the
+container). To let them through a firewall, allow your cluster's egress
+address; with a NAT gateway or egress proxy that is one fixed address.
+
+## Secrets
+
+- A signing secret is 32 random bytes, stored encrypted with the same key as
+  source credentials. It has to be readable to sign, so it is encrypted rather
+  than hashed.
+- People who can see a webhook but not manage it never see its secret.
+- Showing and rotating a secret are recorded in the tenant activity.
+- A chat app's bot token or webhook URL is stored encrypted the same way,
+  never returned, and shown only as its last characters; lists, activity and
+  the delivery log name where it sends without the token. See
+  [Slack, Teams, Telegram, Discord](/webhooks/chat/#secrets).
+
+## What leaves Classifyre
+
+Bodies hold ids, names, counts, field names and links: never the value a
+detector matched, a secret, or the rows of a table. `data.read` says which
+tables were read and how many rows came back, not what was in them. A webhook
+cannot subscribe to events its creator could not see.
+
+## Links in payloads
+
+`subject.url` links back into Classifyre. It is absolute when Classifyre knows
+its public address (`api.webhooks.publicUrl`, otherwise the sign-in app URL;
+the all-in-one image uses `CLASSIFYRE_URL`), and a path otherwise.
+
+## Operator settings
+
+Helm values under `api.webhooks`:
+
+| Value | Default | Meaning |
+| --- | --- | --- |
+| `targetPolicy` | `public-only` | Which URLs webhooks may reach (above). |
+| `deliveryConcurrency` | `8` | Requests in flight per worker pod (one per webhook at most). |
+| `logRetentionDays` | `30` | Days the delivery log is kept. |
+| `eventRetentionDays` | `30` | Days workspace events are kept once sent. |
+| `publicUrl` | empty | Base of the links in payloads. |
+
+The all-in-one image reads the same settings as environment variables:
+`WEBHOOK_TARGET_POLICY`, `WEBHOOK_DELIVERY_CONCURRENCY`,
+`WEBHOOK_LOG_RETENTION_DAYS`, `DOMAIN_EVENT_RETENTION_DAYS` and
+`CLASSIFYRE_PUBLIC_URL`.
+
+```bash
+docker run -d --name classifyre … -e WEBHOOK_TARGET_POLICY=private-allowed classifyre/all-in-one:latest
+```
+
+<Callout type="info">
+  Events are recorded in each workspace whether or not a webhook takes them;
+  they are the workspace's event log, and other consumers can read them in
+  future releases.
+</Callout>

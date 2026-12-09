@@ -70,3 +70,6 @@ blender/renders/mr-fyre/moves/
 
 # Warehouse smoke test reports (development/warehouse-smoke)
 development/warehouse-smoke/.reports/
+
+# Playwright MCP session output (console logs, page snapshots)
+.playwright-mcp/

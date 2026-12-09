@@ -18,7 +18,7 @@ the same sense: listing them needs **settings.view**.
 | Tab                 | What it controls                                                                                        |
 | ------------------- | ------------------------------------------------------------------------------------------------------- |
 | **General**         | The workspace itself (name, address, description, categories, links, picture), software version, SQL limits, scan limits, language, timezone, time format, and the Hugging Face token |
-| **MCP Servers**     | The Classifyre MCP endpoint, bearer tokens, and client connection guides                                |
+| **MCP Connections** | Who connects AI assistants to this workspace over MCP, and what they may do here                       |
 
 ---
 
@@ -93,13 +93,15 @@ security details.
 
 ---
 
-## MCP Servers
+## MCP Connections
 
-The Classifyre Model Context Protocol (MCP) server exposes workspace data and
-operations to clients such as Claude, Cursor, and Codex CLI over a standard
-HTTP API. The tab controls the endpoint and its individual bearer tokens.
+The Classifyre Model Context Protocol (MCP) endpoint serves the whole tenant to
+clients such as Claude, Cursor, and Codex CLI. This tab lists the MCP tokens
+that reach the workspace, with each person's roles and what they may do here,
+and holds the workspace's own switch to allow MCP. Tokens are personal:
+**Manage my MCP tokens** opens your MCP connections page.
 
-See [MCP Server](/settings/mcp-server/) for client setup and troubleshooting.
+See [MCP Connections](/settings/mcp-server/) for client setup and troubleshooting.
 
 ---
 

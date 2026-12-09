@@ -16,6 +16,7 @@ import {
 import { PrismaClientManager } from '../prisma/prisma-client-manager';
 import { transientDbErrorCode } from '../db/transient-db-error';
 import { InternalApiKeyService } from '../internal-api-key.service';
+import { LEGACY_MCP_PATH_MESSAGE } from '../mcp-overview';
 import type { IdentityService } from '../identity/identity.service';
 import { applyPrincipalContext } from '../identity/principal-context';
 import {
@@ -101,6 +102,15 @@ export function registerNamespaceHook(
       await reply
         .code(404)
         .send({ error: 'Not Found', message: `Unknown namespace '${slug}'` });
+      return;
+    }
+
+    // The retired per-workspace MCP endpoint: tell old clients where it went,
+    // before any sign-in check (their tokens are not sign-ins).
+    if (/^\/mcp(?:\/|\?|$)/.test(request.url)) {
+      await reply
+        .code(404)
+        .send({ error: 'Not Found', message: LEGACY_MCP_PATH_MESSAGE });
       return;
     }
 
@@ -203,7 +213,6 @@ export async function authorizeWorkspaceRequest(
   internalApiKey: InternalApiKeyService,
 ): Promise<boolean> {
   if (internalApiKey.isInternalRequest(request.headers)) return true;
-  if (request.url.split('?')[0] === '/mcp') return true;
   // A query job posting its result: it holds no key and no sign-in, only the
   // run's own token, which the route checks (data-query/query-run-token.ts).
   if (isQueryRunCallback(request)) return true;

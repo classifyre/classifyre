@@ -205,11 +205,11 @@ Data-request events are delivered as **Governance** notifications in the [notifi
 
 ## AI agents (MCP)
 
-AI assistants connected to Classifyre's [MCP server](/settings/mcp-server/) with a personal sign-in token can read, draft, and submit data requests through the **Data** tool group:
+AI assistants connected to Classifyre's [MCP connection](/settings/mcp-server/) with your personal token can read, draft, and submit data requests for you. Each tool takes the `workspace` it works in; with only one workspace reachable it can be left out.
 
 | Tool | What it does |
 | --- | --- |
-| `list_data_requests` | Lists requests in the current workspace by `scope`: `mine` (created by you, default), `team` (routed to your data-team groups), or `all` (requires `case.view`). |
+| `list_data_requests` | Lists requests in the chosen workspace by `scope`: `mine` (created by you, default), `team` (routed to your data-team groups), or `all` (requires `case.view`). |
 | `get_data_request` | Reads one data request by case ID, including its visual join spec, generated or hand-edited SQL, delivery history, and live dataset status. |
 | `create_data_request` | Creates a new draft data request with `title`, optional `description` and `priority`, `routeGroupId`, `audienceGroupId`, and an optional canvas `spec` (tables, joins, filters). |
 | `submit_data_request` | Submits a draft data request to its routed data-team group so the team is notified and can claim and deliver a shared dataset. |

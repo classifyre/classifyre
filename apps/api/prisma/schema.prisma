@@ -1664,31 +1664,6 @@ enum AiProviderType {
   GEMINI
 }
 
-model McpAccessToken {
-  id           String    @id
-  name         String
-  tokenHash    String    @unique @map("token_hash")
-  tokenPreview String    @map("token_preview")
-  // JSON string[], not a native array: Prisma has no nullable-list type, and
-  // NULL vs. an array is the whole point here. NULL = unrestricted (every
-  // tool group). A non-null array is an explicit allowlist of
-  // MCP_CAPABILITY_GROUPS ids. Existing tokens stay NULL on migration so
-  // nothing that already worked starts failing.
-  toolGroupIds Json?     @map("tool_group_ids")
-  /// The person the token acts for (identity server subject id). The token can
-  /// do what its owner can do in this workspace, checked on every call.
-  ownerSub     String    @map("owner_sub")
-  lastUsedAt   DateTime? @map("last_used_at")
-  revokedAt    DateTime? @map("revoked_at")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
-
-  @@index([revokedAt])
-  @@index([lastUsedAt])
-  @@index([ownerSub])
-  @@map("mcp_access_tokens")
-}
-
 enum AssetType {
   JIRA
   CONFLUENCE
@@ -4664,4 +4639,36 @@ model AuditEvent {
   @@index([actor, occurredAt(sort: Desc)])
   @@index([resources], type: Gin)
   @@map("audit_events")
+}
+
+/// What happened in the workspace, for whatever reacts to it (docs/prd/G3 F1):
+/// tenant webhooks now, custom agents later. Aggregate-level: one per run,
+/// per change, per query, never one per finding. Thin: ids, names, counts and
+/// links, never a matched value. Written next to the change it describes and
+/// handed to every consumer by the dispatcher (events/), which sets
+/// `dispatchedAt` once all of them took it. Pruned after
+/// DOMAIN_EVENT_RETENTION_DAYS (30).
+model DomainEvent {
+  id             String    @id @default(uuid())
+  /// `resource.action` from events/domain-event-catalog.ts, e.g. `source.updated`.
+  type           String    @db.VarChar(80)
+  occurredAt     DateTime  @default(now()) @map("occurred_at")
+  /// Actor reference (identity/actor-ref.ts); null when nobody can be named.
+  actorRef       String?   @map("actor_ref")
+  /// person | agent | integration | system
+  actorKind      String    @default("system") @map("actor_kind")
+  /// rest | mcp | sql | system
+  channel        String    @default("system")
+  subjectType    String?   @map("subject_type")
+  subjectId      String?   @map("subject_id")
+  subjectName    String?   @map("subject_name")
+  /// Workspace-relative link to the subject (`/sources/<id>`), if it has a page.
+  subjectPath    String?   @map("subject_path")
+  data           Json      @default("{}") @db.JsonB
+  dispatchedAt   DateTime? @map("dispatched_at")
+
+  @@index([dispatchedAt, occurredAt])
+  @@index([type, occurredAt(sort: Desc)])
+  @@index([occurredAt(sort: Desc)])
+  @@map("domain_events")
 }

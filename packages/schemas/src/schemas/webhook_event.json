@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://classifyre.dev/schemas/webhook_event.json",
+  "title": "Classifyre webhook event (v1)",
+  "description": "The body of every webhook delivery (docs: Webhooks \u2192 Events). Signed per Standard Webhooks; the webhook-id header equals `id`. `data` depends on `type` and only ever gains fields within v1.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "timestamp",
+    "version",
+    "workspace",
+    "actor",
+    "subject",
+    "data"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "The event's id: the same on every try and resend. Deduplicate on it."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "source.created",
+        "source.updated",
+        "source.deleted",
+        "source.purged",
+        "scan.started",
+        "scan.completed",
+        "scan.failed",
+        "scan.recovered",
+        "scan.stopped",
+        "source.first_scan",
+        "findings.spike",
+        "findings.mass_resolved",
+        "findings.triaged",
+        "detector.created",
+        "detector.updated",
+        "detector.deleted",
+        "detector.trained",
+        "case.created",
+        "case.updated",
+        "case.evidence_added",
+        "case.closed",
+        "case.reopened",
+        "case.deleted",
+        "case.escalated",
+        "inquiry.created",
+        "inquiry.updated",
+        "inquiry.deleted",
+        "inquiry.new_matches",
+        "autopilot.run_completed",
+        "autopilot.run_failed",
+        "governance.role_assigned",
+        "governance.status_changed",
+        "governance.quality_failing",
+        "governance.rows_changed",
+        "access_request.created",
+        "access_request.approved",
+        "access_request.denied",
+        "access_request.withdrawn",
+        "data_request.created",
+        "data_request.submitted",
+        "data_request.claimed",
+        "data_request.rerouted",
+        "data_request.delivered",
+        "data_request.changes_requested",
+        "data_request.declined",
+        "data_request.withdrawn",
+        "grant.added",
+        "grant.removed",
+        "connection.created",
+        "connection.revoked",
+        "dataset.published",
+        "dataset.blocked",
+        "data.read",
+        "workspace.settings_changed"
+      ],
+      "description": "resource.action"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it happened. Deliveries are not ordered: sort on this."
+    },
+    "version": {
+      "const": "v1"
+    },
+    "workspace": {
+      "type": "object",
+      "required": [
+        "id",
+        "slug",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "actor": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "person",
+            "agent",
+            "system"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "user:<id>, agent:<name>, system:<what>, or null."
+        }
+      },
+      "additionalProperties": false
+    },
+    "subject": {
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "name",
+        "url"
+      ],
+      "properties": {
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Link into Classifyre: absolute when the public URL is configured, else a path."
+        }
+      },
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "description": "Ids, names, counts and changed field names. Never matched values or row contents."
+    },
+    "test": {
+      "const": true,
+      "description": "Present only on test sends."
+    }
+  },
+  "additionalProperties": false
+}

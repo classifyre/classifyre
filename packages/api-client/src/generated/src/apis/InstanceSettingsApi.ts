@@ -15,52 +15,24 @@
 
 import * as runtime from '../runtime';
 import type {
-  CreateMcpTokenDto,
   DisplaySettingsDto,
   InstanceSettingsResponseDto,
-  McpOverviewResponseDto,
-  McpTokenCreatedResponseDto,
-  McpTokenResponseDto,
   McpToolSummaryDto,
   UpdateInstanceSettingsDto,
-  UpdateMcpTokenDto,
 } from '../models/index';
 import {
-    CreateMcpTokenDtoFromJSON,
-    CreateMcpTokenDtoToJSON,
     DisplaySettingsDtoFromJSON,
     DisplaySettingsDtoToJSON,
     InstanceSettingsResponseDtoFromJSON,
     InstanceSettingsResponseDtoToJSON,
-    McpOverviewResponseDtoFromJSON,
-    McpOverviewResponseDtoToJSON,
-    McpTokenCreatedResponseDtoFromJSON,
-    McpTokenCreatedResponseDtoToJSON,
-    McpTokenResponseDtoFromJSON,
-    McpTokenResponseDtoToJSON,
     McpToolSummaryDtoFromJSON,
     McpToolSummaryDtoToJSON,
     UpdateInstanceSettingsDtoFromJSON,
     UpdateInstanceSettingsDtoToJSON,
-    UpdateMcpTokenDtoFromJSON,
-    UpdateMcpTokenDtoToJSON,
 } from '../models/index';
 
 export interface InstanceSettingsControllerUpdateSettingsRequest {
     updateInstanceSettingsDto: UpdateInstanceSettingsDto;
-}
-
-export interface McpSettingsControllerCreateTokenRequest {
-    createMcpTokenDto: CreateMcpTokenDto;
-}
-
-export interface McpSettingsControllerDeleteTokenRequest {
-    id: string;
-}
-
-export interface McpSettingsControllerUpdateTokenRequest {
-    id: string;
-    updateMcpTokenDto: UpdateMcpTokenDto;
 }
 
 /**
@@ -172,121 +144,6 @@ export class InstanceSettingsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Generates a new MCP bearer token, stores only its hash, and returns the plaintext token once.
-     * Create MCP access token
-     */
-    async mcpSettingsControllerCreateTokenRaw(requestParameters: McpSettingsControllerCreateTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<McpTokenCreatedResponseDto>> {
-        if (requestParameters['createMcpTokenDto'] == null) {
-            throw new runtime.RequiredError(
-                'createMcpTokenDto',
-                'Required parameter "createMcpTokenDto" was null or undefined when calling mcpSettingsControllerCreateToken().'
-            );
-        }
-
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-        headerParameters['Content-Type'] = 'application/json';
-
-
-        let urlPath = `/instance-settings/mcp/tokens`;
-
-        const response = await this.request({
-            path: urlPath,
-            method: 'POST',
-            headers: headerParameters,
-            query: queryParameters,
-            body: CreateMcpTokenDtoToJSON(requestParameters['createMcpTokenDto']),
-        }, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => McpTokenCreatedResponseDtoFromJSON(jsonValue));
-    }
-
-    /**
-     * Generates a new MCP bearer token, stores only its hash, and returns the plaintext token once.
-     * Create MCP access token
-     */
-    async mcpSettingsControllerCreateToken(requestParameters: McpSettingsControllerCreateTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<McpTokenCreatedResponseDto> {
-        const response = await this.mcpSettingsControllerCreateTokenRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-
-    /**
-     * Deletes the stored token metadata and hash. This permanently invalidates the token.
-     * Delete MCP access token
-     */
-    async mcpSettingsControllerDeleteTokenRaw(requestParameters: McpSettingsControllerDeleteTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<any>> {
-        if (requestParameters['id'] == null) {
-            throw new runtime.RequiredError(
-                'id',
-                'Required parameter "id" was null or undefined when calling mcpSettingsControllerDeleteToken().'
-            );
-        }
-
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-
-        let urlPath = `/instance-settings/mcp/tokens/{id}`;
-        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
-
-        const response = await this.request({
-            path: urlPath,
-            method: 'DELETE',
-            headers: headerParameters,
-            query: queryParameters,
-        }, initOverrides);
-
-        if (this.isJsonMime(response.headers.get('content-type'))) {
-            return new runtime.JSONApiResponse<any>(response);
-        } else {
-            return new runtime.TextApiResponse(response) as any;
-        }
-    }
-
-    /**
-     * Deletes the stored token metadata and hash. This permanently invalidates the token.
-     * Delete MCP access token
-     */
-    async mcpSettingsControllerDeleteToken(requestParameters: McpSettingsControllerDeleteTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<any> {
-        const response = await this.mcpSettingsControllerDeleteTokenRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-
-    /**
-     * Returns MCP endpoint details, authentication guidance, prompts, and capability groups for the settings UI.
-     * Get MCP server overview
-     */
-    async mcpSettingsControllerGetOverviewRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<McpOverviewResponseDto>> {
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-
-        let urlPath = `/instance-settings/mcp/overview`;
-
-        const response = await this.request({
-            path: urlPath,
-            method: 'GET',
-            headers: headerParameters,
-            query: queryParameters,
-        }, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => McpOverviewResponseDtoFromJSON(jsonValue));
-    }
-
-    /**
-     * Returns MCP endpoint details, authentication guidance, prompts, and capability groups for the settings UI.
-     * Get MCP server overview
-     */
-    async mcpSettingsControllerGetOverview(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<McpOverviewResponseDto> {
-        const response = await this.mcpSettingsControllerGetOverviewRaw(initOverrides);
-        return await response.value();
-    }
-
-    /**
      * Returns every tool exposed by the MCP server — name, description, input parameters, and annotations — introspected directly from the registered tool definitions.
      * List MCP tools
      */
@@ -314,86 +171,6 @@ export class InstanceSettingsApi extends runtime.BaseAPI {
      */
     async mcpSettingsControllerGetTools(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<McpToolSummaryDto>> {
         const response = await this.mcpSettingsControllerGetToolsRaw(initOverrides);
-        return await response.value();
-    }
-
-    /**
-     * Lists stored MCP tokens as masked previews. Raw token values are never returned.
-     * List MCP access tokens
-     */
-    async mcpSettingsControllerListTokensRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<McpTokenResponseDto>>> {
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-
-        let urlPath = `/instance-settings/mcp/tokens`;
-
-        const response = await this.request({
-            path: urlPath,
-            method: 'GET',
-            headers: headerParameters,
-            query: queryParameters,
-        }, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(McpTokenResponseDtoFromJSON));
-    }
-
-    /**
-     * Lists stored MCP tokens as masked previews. Raw token values are never returned.
-     * List MCP access tokens
-     */
-    async mcpSettingsControllerListTokens(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<McpTokenResponseDto>> {
-        const response = await this.mcpSettingsControllerListTokensRaw(initOverrides);
-        return await response.value();
-    }
-
-    /**
-     * Rename a token or toggle whether it can authorize MCP requests.
-     * Update MCP access token
-     */
-    async mcpSettingsControllerUpdateTokenRaw(requestParameters: McpSettingsControllerUpdateTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<McpTokenResponseDto>> {
-        if (requestParameters['id'] == null) {
-            throw new runtime.RequiredError(
-                'id',
-                'Required parameter "id" was null or undefined when calling mcpSettingsControllerUpdateToken().'
-            );
-        }
-
-        if (requestParameters['updateMcpTokenDto'] == null) {
-            throw new runtime.RequiredError(
-                'updateMcpTokenDto',
-                'Required parameter "updateMcpTokenDto" was null or undefined when calling mcpSettingsControllerUpdateToken().'
-            );
-        }
-
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-        headerParameters['Content-Type'] = 'application/json';
-
-
-        let urlPath = `/instance-settings/mcp/tokens/{id}`;
-        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
-
-        const response = await this.request({
-            path: urlPath,
-            method: 'PATCH',
-            headers: headerParameters,
-            query: queryParameters,
-            body: UpdateMcpTokenDtoToJSON(requestParameters['updateMcpTokenDto']),
-        }, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => McpTokenResponseDtoFromJSON(jsonValue));
-    }
-
-    /**
-     * Rename a token or toggle whether it can authorize MCP requests.
-     * Update MCP access token
-     */
-    async mcpSettingsControllerUpdateToken(requestParameters: McpSettingsControllerUpdateTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<McpTokenResponseDto> {
-        const response = await this.mcpSettingsControllerUpdateTokenRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

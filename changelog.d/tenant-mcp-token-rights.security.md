@@ -1,0 +1,1 @@
+People who manage a tenant's access can still revoke or delete anyone's MCP token, but can no longer rename, restore or widen it. Creating, changing and deleting MCP tokens now shows up in the tenant's activity, and a deleted token keeps its name in the activity it left. An MCP token's name is no longer shown outside its own tenant.

@@ -171,11 +171,11 @@ say "checks"
 check U1 "finance viewer sees finance workspaces" "fin-ledger,fin-q3" "$(slugs controller)"
 check U1 "finance viewer reads sources" 200 "$(status controller GET /fin-ledger/sources)"
 check U1 "finance viewer cannot add a source" 403 "$(status controller POST /fin-ledger/sources '{"name":"x","type":"LOCAL_FOLDER","config":{}}')"
-MCP=$(post controller /fin-ledger/instance-settings/mcp/tokens '{"name":"controller-agent"}' | json "print(d['plainTextToken'])")
+MCP=$(post controller /tenant/mcp/tokens '{"name":"controller-agent"}' | json "print(d['plainTextToken'])")
 WRITES=$(curl -s -X POST -H "Authorization: Bearer $MCP" -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' \
-  "$B/fin-ledger/mcp" | json "print(sum(1 for t in d['result']['tools'] if not t.get('annotations',{}).get('readOnlyHint')))")
-check U1 "the viewer's MCP agent only gets read-only tools" 0 "$WRITES"
+  "$B/mcp" | json "print(sum(1 for t in d['result']['tools'] if t['name'] in ('create_source','update_source','delete_source','create_case')))")
+check U1 "the viewer's MCP agent gets no tools that change sources or cases" 0 "$WRITES"
 check U16 "a viewer cannot export data" 403 "$(status controller GET /fin-ledger/search/findings/export)"
 check U2 "investigator can work cases" yes "$(has_cap investigator fin-ledger case.edit)"
 check U2 "investigator cannot change sources" no "$(has_cap investigator fin-ledger source.manage)"

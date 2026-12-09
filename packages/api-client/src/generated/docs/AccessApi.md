@@ -355,7 +355,7 @@ No authorization required
 
 Display names for actor references, outside any workspace
 
-People and agents resolve as in a workspace; MCP tokens belong to workspaces, so here they show as tokens.
+People and agents resolve as in a workspace; MCP tokens are named only within your own tenant.
 
 ### Example
 

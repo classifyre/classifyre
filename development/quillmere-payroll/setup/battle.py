@@ -419,13 +419,13 @@ def _() -> str:
     settings = admin.call("GET", "instance-settings")
     if not settings.get("mcpEnabled"):
         admin.call("PUT", "instance-settings", json={"mcpEnabled": True})
-    made = nora.call("POST", "instance-settings/mcp/tokens", json={"name": "quillmere-check"})
+    made = nora.call("POST", "tenant/mcp/tokens", ns=False, json={"name": "quillmere-check"})
     try:
         headers = {"Authorization": f"Bearer {made['plainTextToken']}",
                    "Accept": "application/json, text/event-stream", "content-type": "application/json"}
 
         def rpc(i: int, method: str, params: dict[str, Any]) -> dict[str, Any]:
-            text = httpx.post(f"{API}/{WS}/mcp", headers=headers, timeout=240, json={
+            text = httpx.post(f"{API}/mcp", headers=headers, timeout=240, json={
                 "jsonrpc": "2.0", "id": i, "method": method, "params": params}).text
             if "data:" in text[:40]:
                 text = next(line[5:] for line in text.splitlines() if line.startswith("data:"))
@@ -435,7 +435,7 @@ def _() -> str:
                               "clientInfo": {"name": "quillmere", "version": "1"}})
 
         def ask(i: int, sql: str) -> str:
-            return json.dumps(rpc(i, "tools/call", {"name": "query_data", "arguments": {"sql": sql}}))
+            return json.dumps(rpc(i, "tools/call", {"name": "query_data", "arguments": {"workspace": WS, "sql": sql}}))
 
         out = ask(2, SQL)
         assert all(w[0] in out for w in WANT), out[:300]
@@ -444,7 +444,7 @@ def _() -> str:
         code = ask(4, f"SELECT Bank_Change_Code__c FROM {SF}.account")
         assert not any(c in code for c in real("Bank_Change_Code__c")), "a code shows"
     finally:
-        nora.call("DELETE", f"instance-settings/mcp/tokens/{made['id']}")
+        nora.call("DELETE", f"tenant/mcp/tokens/{made['id']}", ns=False)
     return f"{len(WANT)} renewals, no real e-mail, no code"
 
 

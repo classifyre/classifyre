@@ -53,21 +53,21 @@ every URL, right after the host:
 ```
 https://<your-host>/<workspace>/findings
 https://<your-host>/<workspace>/sources/<source-id>
-https://<your-host>/<workspace>/mcp
 ```
 
-This is the same contract at every layer — the app, the REST API, the MCP
-endpoint, WebSocket subscriptions, and the callbacks a running scan makes back
-into the API. A request without a workspace segment is rejected; a request with
+This is the same contract at every layer — the app, the REST API, WebSocket
+subscriptions, and the callbacks a running scan makes back into the API. A request without a workspace segment is rejected; a request with
 an unknown one returns `404 Unknown namespace '<value>'`.
 
 Because the address carries the workspace, an integration is scoped by
-construction: point an MCP client or an API token at `/<workspace>/…` and that
-workspace is the only estate it can ever read.
+construction: point an API client at `/<workspace>/…` and that workspace is
+the only estate it can ever read. MCP is the exception: one endpoint,
+`/mcp/`, serves the whole tenant, and each tool call names its workspace
+([MCP Connections](/settings/mcp-server/)).
 
 The slug is **editable** — renaming a workspace changes its URLs but not its
 data, because the underlying schema is derived from the UUID, not the name. A
-handful of names are reserved (`api`, `namespaces`, `docs`, `health`, `ping`)
+handful of names are reserved (`api`, `mcp`, `account`, `namespaces`, `docs`, `health`, `ping`)
 and cannot be used as slugs.
 
 ---
@@ -248,6 +248,6 @@ or write to `contact@classifyre.com`.
 ## Where to go next
 
 - **[A Tour of the App](/how-it-works/in-the-app/)** — every screen inside a workspace
-- **[MCP Server](/settings/mcp-server/)** — connecting a client to one workspace
+- **[MCP Connections](/settings/mcp-server/)** — one connection for every workspace you can see
 - **[Database](/deployment/database/)** — how schemas and migrations are laid out
 - **[Kubernetes](/deployment/kubernetes/)** — running one instance for many workspaces

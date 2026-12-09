@@ -48,7 +48,15 @@ function principalOf(
   return access.identity.authenticate(request.raw);
 }
 
+/** Any of these, anywhere, opens the Webhooks page. */
+const WEBHOOK_PAGE_CAPS = [
+  'tenant.webhooks.manage',
+  'webhook.view',
+  'webhook.manage',
+] as const;
+
 /** Who has access to this workspace, and why (docs/prd §12.4). */
+
 @ApiTags('Access')
 @Controller('access')
 export class WorkspaceAccessController {
@@ -193,14 +201,22 @@ export class TenantAccessController {
     const operator = principal.visitor
       ? false
       : await this.identity.isOperator(principal.sub);
+    const tenantCaps = this.identity.tenantCapabilities(principal);
+    const webhooks =
+      !principal.visitor &&
+      (WEBHOOK_PAGE_CAPS.some((cap) => tenantCaps.has(cap)) ||
+        [...(await this.identity.visibleWorkspaces(principal)).values()].some(
+          (caps) => WEBHOOK_PAGE_CAPS.some((cap) => caps.has(cap)),
+        ));
     return {
       id: principal.tenant.id,
       alias: principal.tenant.alias,
       name: principal.tenant.name,
       displayName: principal.actor.displayName,
-      capabilities: [...this.identity.tenantCapabilities(principal)].sort(),
+      capabilities: [...tenantCaps].sort(),
       operator,
       visitor: principal.visitor ?? false,
+      webhooks,
       organizationId: operator ? principal.orgId : null,
     };
   }
@@ -273,7 +289,7 @@ export class TenantAccessController {
   @ApiOperation({
     summary: 'Display names for actor references, outside any workspace',
     description:
-      'People and agents resolve as in a workspace; MCP tokens belong to workspaces, so here they show as tokens.',
+      'People and agents resolve as in a workspace; MCP tokens are named only within your own tenant.',
   })
   @ApiQuery({ name: 'refs', required: true, type: [String] })
   @ApiOkResponse({ type: [ResolvedActorDto] })
@@ -281,9 +297,10 @@ export class TenantAccessController {
     @Req() request: FastifyRequest,
     @Query('refs') refs: string | string[] = [],
   ): Promise<ResolvedActorDto[]> {
-    await this.principal(request);
+    const principal = await this.principal(request);
     return this.actors.resolve(Array.isArray(refs) ? refs : [refs], {
       inWorkspace: false,
+      ...(principal.visitor ? {} : { tenantId: principal.tenant.id }),
     });
   }
 

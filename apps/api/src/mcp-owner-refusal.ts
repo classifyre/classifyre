@@ -13,6 +13,6 @@ export function mcpOwnerRefusal(refused: AccessRefusal) {
         error: 'Unauthorized',
         code: 'MCP_OWNER_NO_ACCESS',
         message:
-          'The person this token belongs to no longer has access to this workspace.',
+          'The person this token belongs to no longer has access to this tenant.',
       };
 }

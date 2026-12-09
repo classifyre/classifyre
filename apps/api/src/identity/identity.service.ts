@@ -24,6 +24,7 @@ import {
   type Membership,
   type OrgGroup,
 } from './membership.service';
+import { grantApplies } from './grant-evaluation';
 import { TenancyService, type Grant, type Tenant } from './tenancy.service';
 
 /** The browser's session cookie (set by the web app in step 6). */
@@ -112,11 +113,11 @@ export function tokenOf(
   const authorization = header(headers, 'authorization');
   if (typeof authorization === 'string') {
     const [scheme, token] = authorization.trim().split(/\s+/, 2);
-    // MCP tokens are not identity-server tokens; the MCP handler owns them.
+    // MCP tokens are not identity-server tokens; the MCP endpoint owns them.
     if (
       scheme?.toLowerCase() === 'bearer' &&
       token &&
-      !token.startsWith('inmcp_')
+      !/^(?:cfmcp|inmcp)_/.test(token)
     ) {
       return { token, via: 'bearer' };
     }
@@ -544,21 +545,8 @@ export class IdentityService {
   > {
     const access = await this.accessOf(sub, namespaceId);
     if ('refused' in access) return access;
-    const { displayName, capabilities, ...person } = access;
-    return {
-      principal: {
-        ...person,
-        actor: {
-          id: `user:${sub}`,
-          displayName,
-          kind: 'person',
-          via: via.kind === 'mcp' ? 'mcp-token' : 'sql-connection',
-          ref: `user:${sub}@${via.kind}:${via.id}`,
-        },
-        via: 'bearer',
-      },
-      capabilities,
-    };
+    const { capabilities, ...person } = access;
+    return { principal: delegatedPrincipal(person, via), capabilities };
   }
 
   /**
@@ -572,9 +560,67 @@ export class IdentityService {
     namespaceId: string,
   ): Promise<{ refused: AccessRefusal } | PersonAccess> {
     const tenancy = await this.tenancy.workspaceTenancy(namespaceId);
-    const tenant = tenancy
-      ? await this.tenancy.tenantById(tenancy.tenantId)
-      : null;
+    const person = await this.personIn(sub, tenancy?.tenantId ?? null);
+    if ('refused' in person) return person;
+    const capabilities = await this.capabilitiesIn(person, namespaceId);
+    if (!capabilities?.has('workspace.view')) return { refused: 'no-access' };
+    return { ...person, capabilities };
+  }
+
+  /**
+   * The principal a tenant-wide delegated credential acts as (a tenant MCP
+   * token): its person in their tenant as they are now, without a workspace.
+   * Workspaces are chosen per call; {@link visibleWorkspaces} and
+   * {@link capabilitiesIn} say what the person may do in each. Rebuilt on
+   * every use, like {@link principalFor}.
+   */
+  async tenantPrincipalFor(
+    sub: string,
+    tenantId: string,
+    via: { kind: DelegationKind; id: string },
+  ): Promise<{ refused: AccessRefusal } | { principal: Principal }> {
+    const person = await this.personIn(sub, tenantId);
+    if ('refused' in person) return person;
+    return { principal: delegatedPrincipal(person, via) };
+  }
+
+  /**
+   * Someone's access in one workspace, without acting for them: what they
+   * may do there and through which roles (the grants that apply there,
+   * directly or through the owning group). Null when they cannot open it
+   * now. For showing others what a person's agents can do.
+   */
+  async rolesIn(
+    sub: string,
+    tenantId: string,
+    namespaceId: string,
+  ): Promise<{
+    capabilities: Set<Capability>;
+    roleKeys: Grant['roleKey'][];
+  } | null> {
+    const person = await this.personIn(sub, tenantId);
+    if ('refused' in person) return null;
+    const capabilities = await this.capabilitiesIn(person, namespaceId);
+    if (!capabilities?.has('workspace.view')) return null;
+    const ownerLineage = await this.ownerLineage(person, namespaceId);
+    const roleKeys = new Set(
+      person.grants
+        .filter((grant) => grantApplies(grant, { namespaceId, ownerLineage }))
+        .map((grant) => grant.roleKey),
+    );
+    return { capabilities, roleKeys: [...roleKeys] };
+  }
+
+  /**
+   * A person in one tenant as they are now: the tenant is active, the person
+   * enabled and still in its organization, their directory sign-in not due;
+   * with their groups and the grants those give.
+   */
+  private async personIn(
+    sub: string,
+    tenantId: string | null,
+  ): Promise<{ refused: AccessRefusal } | Omit<PersonAccess, 'capabilities'>> {
+    const tenant = tenantId ? await this.tenancy.tenantById(tenantId) : null;
     if (!tenant?.orgId || tenant.status !== 'active') {
       return { refused: 'no-access' };
     }
@@ -591,11 +637,6 @@ export class IdentityService {
     }
     const groupIds = await this.membership.groupIds(sub, orgId);
     const grants = await this.tenancy.grantsFor(tenant.id, groupIds);
-    const capabilities = await this.capabilitiesIn(
-      { tenant, orgId, grants },
-      namespaceId,
-    );
-    if (!capabilities?.has('workspace.view')) return { refused: 'no-access' };
     return {
       sub,
       tenant,
@@ -603,7 +644,6 @@ export class IdentityService {
       groupIds,
       grants,
       displayName: member.displayName,
-      capabilities,
     };
   }
 
@@ -750,7 +790,7 @@ export class IdentityService {
 
   /** The owner group of a workspace and the groups above it; empty without an owner. */
   async ownerLineage(
-    principal: Principal,
+    principal: Pick<Principal, 'tenant' | 'orgId' | 'groupIds'>,
     namespaceId: string,
   ): Promise<string[]> {
     const tenancy = await this.tenancy.workspaceTenancy(namespaceId);
@@ -881,4 +921,23 @@ export class IdentityService {
     // while the identity server was still starting up.
     this.visitorCache = null;
   }
+}
+
+/** The principal a delegated credential (MCP token, SQL connection) acts as. */
+function delegatedPrincipal(
+  person: Omit<PersonAccess, 'capabilities'>,
+  via: { kind: DelegationKind; id: string },
+): Principal {
+  const { displayName, ...rest } = person;
+  return {
+    ...rest,
+    actor: {
+      id: `user:${person.sub}`,
+      displayName,
+      kind: 'person',
+      via: via.kind === 'mcp' ? 'mcp-token' : 'sql-connection',
+      ref: `user:${person.sub}@${via.kind}:${via.id}`,
+    },
+    via: 'bearer',
+  };
 }

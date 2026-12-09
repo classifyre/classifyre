@@ -29,6 +29,8 @@ resume path — a manual start fails fast instead of queueing work nobody runs:
 - Finding-statistics rebuilds, correlation recomputes
 - Autopilot triggers, dreams and reruns; the supervisor wake
 - Case-lead generation and assistant replies (agentic/AI activity)
+- MCP tools that change something: an agent gets an error saying the
+  workspace is paused; its read tools keep working
 
 Everything behind those calls is frozen out-of-band as well, so automation
 cannot sneak around the API:
@@ -61,8 +63,8 @@ config change waits the same way.
 - **Winding down.** Stopping or deleting a run, cancelling an agent run or a
   transfer, reverting an agent action, and storage cleanup stay available, so
   in-flight work can be finished off deliberately.
-- **Diagnostics.** Provider and detector tests, capability checks, MCP
-  refreshes, dry-run previews.
+- **Diagnostics.** Provider and detector tests, capability checks, dry-run
+  previews.
 - **CLI result callbacks.** Runs that were in flight when the pause landed
   can still report their terminal state instead of wedging as running.
 - **Resume.** `PATCH /namespaces/:id` with `{"paused": false}` — the registry

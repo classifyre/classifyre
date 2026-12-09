@@ -21,11 +21,11 @@
 		reverse_proxy 127.0.0.1:{$API_PORT:8000}
 	}
 
-	# MCP is namespaced: POST /<workspace>/mcp, never a bare /mcp
-	# (apps/api/src/main.ts, and the namespace URL contract). A regexp rather
-	# than a path glob so it cannot swallow a deeper path that merely contains
-	# the segment.
-	@mcp path_regexp mcp ^/[^/]+/mcp(/.*)?$
+	# MCP is served for the whole tenant: POST /mcp (tools take a workspace
+	# argument; apps/api/src/tenant-integrations/mcp). A regexp rather than a
+	# path glob so it cannot swallow a deeper path that merely contains the
+	# segment.
+	@mcp path_regexp mcp ^/mcp(/.*)?$
 	handle @mcp {
 		reverse_proxy 127.0.0.1:{$API_PORT:8000}
 	}
@@ -52,7 +52,7 @@
 		@ui_boot {
 			expression {err.status_code} in [502, 503, 504]
 			not path /api /api/* /socket.io /socket.io/*
-			not path_regexp mcp ^/[^/]+/mcp(/.*)?$
+			not path_regexp mcp ^/mcp(/.*)?$
 		}
 		handle @ui_boot {
 			header Content-Type "text/html; charset=utf-8"

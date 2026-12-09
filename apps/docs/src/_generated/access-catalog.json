@@ -226,14 +226,14 @@
       "description": "See, give and revoke the SQL connections of everyone in the workspace."
     },
     {
-      "id": "mcp.token.own",
+      "id": "webhook.view",
       "scope": "workspace",
-      "description": "Create and revoke your own MCP tokens."
+      "description": "See the webhooks that send this workspace's events, and their delivery log. Never their signing secrets."
     },
     {
-      "id": "mcp.token.admin",
+      "id": "webhook.manage",
       "scope": "workspace",
-      "description": "See and revoke every MCP token of the workspace."
+      "description": "Send this workspace's events to a webhook: create, change, pause and delete webhooks covering it, reveal and rotate their secrets, resend deliveries. Only events you can see yourself."
     },
     {
       "id": "tenant.workspace.create",
@@ -254,6 +254,11 @@
       "id": "tenant.audit.view",
       "scope": "tenant",
       "description": "Read the tenant audit trail."
+    },
+    {
+      "id": "tenant.webhooks.manage",
+      "scope": "tenant",
+      "description": "Manage every webhook of the tenant, including webhooks for all workspaces (those made later too)."
     },
     {
       "id": "platform.tenants.manage",
@@ -280,8 +285,7 @@
         "inquiry.view",
         "glossary.view",
         "entity.view",
-        "agent.view",
-        "mcp.token.own"
+        "agent.view"
       ]
     },
     {
@@ -303,7 +307,6 @@
         "glossary.view",
         "entity.view",
         "agent.view",
-        "mcp.token.own",
         "finding.content",
         "agent.use",
         "finding.triage",
@@ -332,7 +335,6 @@
         "glossary.view",
         "entity.view",
         "agent.view",
-        "mcp.token.own",
         "finding.content",
         "agent.use",
         "glossary.edit",
@@ -349,7 +351,6 @@
       "capabilities": [
         "workspace.view",
         "notification.view",
-        "mcp.token.own",
         "source.view",
         "source.manage",
         "source.run",
@@ -410,8 +411,8 @@
         "data.connect",
         "dataset.publish",
         "data.connection.manage",
-        "mcp.token.own",
-        "mcp.token.admin"
+        "webhook.view",
+        "webhook.manage"
       ]
     },
     {
@@ -511,8 +512,8 @@
         "data.connect",
         "dataset.publish",
         "data.connection.manage",
-        "mcp.token.own",
-        "mcp.token.admin"
+        "webhook.view",
+        "webhook.manage"
       ]
     },
     {
@@ -522,6 +523,7 @@
       "capabilities": [
         "tenant.audit.view",
         "access.view",
+        "webhook.view",
         "workspace.view",
         "activity.view",
         "notification.view"
@@ -577,12 +579,13 @@
         "data.connect",
         "dataset.publish",
         "data.connection.manage",
-        "mcp.token.own",
-        "mcp.token.admin",
+        "webhook.view",
+        "webhook.manage",
         "tenant.workspace.create",
         "tenant.access.manage",
         "tenant.categories.manage",
-        "tenant.audit.view"
+        "tenant.audit.view",
+        "tenant.webhooks.manage"
       ]
     },
     {

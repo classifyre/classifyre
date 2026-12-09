@@ -4065,29 +4065,6 @@
         ]
       }
     },
-    "/instance-settings/mcp/overview": {
-      "get": {
-        "description": "Returns MCP endpoint details, authentication guidance, prompts, and capability groups for the settings UI.",
-        "operationId": "McpSettingsController_getOverview",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/McpOverviewResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Get MCP server overview",
-        "tags": [
-          "Instance Settings"
-        ]
-      }
-    },
     "/instance-settings/mcp/tools": {
       "get": {
         "description": "Returns every tool exposed by the MCP server — name, description, input parameters, and annotations — introspected directly from the registered tool definitions.",
@@ -4114,10 +4091,31 @@
         ]
       }
     },
-    "/instance-settings/mcp/tokens": {
+    "/tenant/mcp/overview": {
       "get": {
-        "description": "Lists stored MCP tokens as masked previews. Raw token values are never returned.",
-        "operationId": "McpSettingsController_listTokens",
+        "operationId": "TenantMcpController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpOverviewResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "How MCP clients connect to this tenant",
+        "tags": [
+          "MCP"
+        ]
+      }
+    },
+    "/tenant/mcp/workspaces": {
+      "get": {
+        "operationId": "TenantMcpController_workspaces",
         "parameters": [],
         "responses": {
           "200": {
@@ -4127,54 +4125,77 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/McpTokenResponseDto"
+                    "$ref": "#/components/schemas/TenantMcpWorkspaceDto"
                   }
                 }
               }
             }
           }
         },
-        "summary": "List MCP access tokens",
+        "summary": "Workspaces the caller can see, to limit a token to",
         "tags": [
-          "Instance Settings"
+          "MCP"
+        ]
+      }
+    },
+    "/tenant/mcp/tokens": {
+      "get": {
+        "operationId": "TenantMcpController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TenantMcpTokenDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "MCP tokens: your own, or the whole tenant’s for its access managers",
+        "tags": [
+          "MCP"
         ]
       },
       "post": {
-        "description": "Generates a new MCP bearer token, stores only its hash, and returns the plaintext token once.",
-        "operationId": "McpSettingsController_createToken",
+        "operationId": "TenantMcpController_create",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateMcpTokenDto"
+                "$ref": "#/components/schemas/CreateTenantMcpTokenDto"
               }
             }
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/McpTokenCreatedResponseDto"
+                  "$ref": "#/components/schemas/TenantMcpTokenCreatedDto"
                 }
               }
             }
           }
         },
-        "summary": "Create MCP access token",
+        "summary": "Create an MCP token; the token is returned once",
         "tags": [
-          "Instance Settings"
+          "MCP"
         ]
       }
     },
-    "/instance-settings/mcp/tokens/{id}": {
+    "/tenant/mcp/tokens/{id}": {
       "patch": {
-        "description": "Rename a token or toggle whether it can authorize MCP requests.",
-        "operationId": "McpSettingsController_updateToken",
+        "operationId": "TenantMcpController_update",
         "parameters": [
           {
             "name": "id",
@@ -4190,7 +4211,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateMcpTokenDto"
+                "$ref": "#/components/schemas/UpdateTenantMcpTokenDto"
               }
             }
           }
@@ -4201,20 +4222,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/McpTokenResponseDto"
+                  "$ref": "#/components/schemas/TenantMcpTokenDto"
                 }
               }
             }
           }
         },
-        "summary": "Update MCP access token",
+        "summary": "Rename, revoke, restore or re-limit an MCP token",
         "tags": [
-          "Instance Settings"
+          "MCP"
         ]
       },
       "delete": {
-        "description": "Deletes the stored token metadata and hash. This permanently invalidates the token.",
-        "operationId": "McpSettingsController_deleteToken",
+        "operationId": "TenantMcpController_remove",
         "parameters": [
           {
             "name": "id",
@@ -4239,9 +4259,32 @@
             }
           }
         },
-        "summary": "Delete MCP access token",
+        "summary": "Delete an MCP token; it stops working at once",
         "tags": [
-          "Instance Settings"
+          "MCP"
+        ]
+      }
+    },
+    "/mcp-connections": {
+      "get": {
+        "description": "Tokens whose person can open this workspace and that reach it, with the roles that person holds here and how many MCP tools they may use to read and to change.",
+        "operationId": "WorkspaceMcpConnectionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceMcpConnectionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "MCP connections that reach this workspace",
+        "tags": [
+          "MCP"
         ]
       }
     },
@@ -9076,7 +9119,7 @@
     },
     "/tenant/actors/resolve": {
       "get": {
-        "description": "People and agents resolve as in a workspace; MCP tokens belong to workspaces, so here they show as tokens.",
+        "description": "People and agents resolve as in a workspace; MCP tokens are named only within your own tenant.",
         "operationId": "TenantAccessController_resolve",
         "parameters": [
           {
@@ -9364,6 +9407,576 @@
         "summary": "Remove a tenant whose organization was deleted",
         "tags": [
           "Platform"
+        ]
+      }
+    },
+    "/tenant/webhooks/options": {
+      "get": {
+        "operationId": "TenantWebhooksController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Event types, and the workspaces and events the caller may send to a webhook",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks": {
+      "get": {
+        "operationId": "TenantWebhooksController_list",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": false,
+            "in": "query",
+            "description": "Only webhooks covering this workspace.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceSlug",
+            "required": false,
+            "in": "query",
+            "description": "Only webhooks covering the workspace with this slug.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TenantWebhookDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "The webhooks the caller can see",
+        "tags": [
+          "Webhooks"
+        ]
+      },
+      "post": {
+        "operationId": "TenantWebhooksController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTenantWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookCreatedDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a webhook; its signing secret is in the answer",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}": {
+      "get": {
+        "operationId": "TenantWebhooksController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One webhook",
+        "tags": [
+          "Webhooks"
+        ]
+      },
+      "patch": {
+        "operationId": "TenantWebhooksController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rename a webhook, or change its URL, workspaces or events",
+        "tags": [
+          "Webhooks"
+        ]
+      },
+      "delete": {
+        "operationId": "TenantWebhooksController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "deleted": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete a webhook; nothing more is sent to it",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/deliveries": {
+      "get": {
+        "operationId": "TenantWebhooksController_deliveries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pending",
+                "sending",
+                "succeeded",
+                "failed",
+                "gave_up"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Cursor: the nextCursor of the page before.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDeliveriesDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The delivery log of a webhook, newest first: the deliveries of workspaces and event types the caller may see",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/deliveries/{deliveryId}": {
+      "get": {
+        "operationId": "TenantWebhooksController_delivery",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deliveryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDeliveryDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One delivery: its body and every try, with what came back",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/pause": {
+      "post": {
+        "operationId": "TenantWebhooksController_pause",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pause a webhook: events are kept for it and sent when it is resumed",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/resume": {
+      "post": {
+        "operationId": "TenantWebhooksController_resume",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resume a paused webhook, or re-enable a disabled one (its failure count starts over)",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/secret/reveal": {
+      "post": {
+        "operationId": "TenantWebhooksController_revealSecret",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookSecretDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Show the signing secret (recorded in the tenant activity)",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/secret/rotate": {
+      "post": {
+        "operationId": "TenantWebhooksController_rotateSecret",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotateTenantWebhookSecretDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookSecretDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Replace the signing secret; the old one keeps signing during the grace period",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/test": {
+      "post": {
+        "operationId": "TenantWebhooksController_test",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendTenantWebhookTestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDeliveryDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Send an example event, marked \"test\": true; it is tried once and shows in the delivery log",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/deliveries/{deliveryId}/resend": {
+      "post": {
+        "operationId": "TenantWebhooksController_resend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deliveryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDeliveryDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Send a delivery again, as a new delivery with the same body and webhook-id",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/replay": {
+      "post": {
+        "operationId": "TenantWebhooksController_replay",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayTenantWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookReplayResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resend, once each, the events not received since a moment (after an outage); only to an active webhook",
+        "tags": [
+          "Webhooks"
         ]
       }
     },
@@ -25709,140 +26322,6 @@
           }
         }
       },
-      "McpCapabilityGroupDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "sources"
-          },
-          "title": {
-            "type": "string",
-            "example": "Sources"
-          },
-          "description": {
-            "type": "string",
-            "example": "Create, validate, update, delete, and run ingestion sources from MCP."
-          },
-          "toolNames": {
-            "example": [
-              "search_sources",
-              "get_source",
-              "create_source",
-              "update_source",
-              "delete_source"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "operations": {
-            "example": [
-              "Search and filter sources",
-              "Validate source configs against JSON Schema",
-              "Trigger connection tests and runs"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "description",
-          "toolNames",
-          "operations"
-        ]
-      },
-      "McpPromptSummaryDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "brainstorm_custom_detector"
-          },
-          "title": {
-            "type": "string",
-            "example": "Brainstorm Custom Detector"
-          },
-          "description": {
-            "type": "string",
-            "example": "Guide an MCP client to propose regex, classifier, or entity detector configs before training."
-          }
-        },
-        "required": [
-          "name",
-          "title",
-          "description"
-        ]
-      },
-      "McpOverviewResponseDto": {
-        "type": "object",
-        "properties": {
-          "endpointPath": {
-            "type": "string",
-            "description": "Relative MCP endpoint path exposed by the API server.",
-            "example": "/mcp"
-          },
-          "transport": {
-            "type": "string",
-            "description": "Transport mode exposed by the endpoint.",
-            "example": "Streamable HTTP (JSON response mode)"
-          },
-          "authScheme": {
-            "type": "string",
-            "description": "Authorization scheme expected by the MCP endpoint.",
-            "example": "Bearer token"
-          },
-          "tokenPrefix": {
-            "type": "string",
-            "description": "Static token prefix generated by the API.",
-            "example": "inmcp"
-          },
-          "authHeaderExample": {
-            "type": "string",
-            "description": "Authorization header example for MCP clients.",
-            "example": "Authorization: Bearer inmcp_6c0ae0a4-2740-4c37-aa29-c9c69522e053.qxMSu7K1aK0pgr1Z4vPqIYFJ3ijS2n2OQq8v3hVC-TM"
-          },
-          "bestPractices": {
-            "example": [
-              "Generate one token per MCP client or workspace.",
-              "Store tokens in a secret manager, not in plain text config files.",
-              "Rotate by creating a replacement token, then revoke the old one.",
-              "Tokens are hashed at rest and shown only once after creation."
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "capabilityGroups": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/McpCapabilityGroupDto"
-            }
-          },
-          "prompts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/McpPromptSummaryDto"
-            }
-          }
-        },
-        "required": [
-          "endpointPath",
-          "transport",
-          "authScheme",
-          "tokenPrefix",
-          "authHeaderExample",
-          "bestPractices",
-          "capabilityGroups",
-          "prompts"
-        ]
-      },
       "McpToolParameterDto": {
         "type": "object",
         "properties": {
@@ -25956,88 +26435,250 @@
           "returnsJson"
         ]
       },
-      "McpTokenResponseDto": {
+      "McpCapabilityGroupDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "description": "Stable public token identifier embedded in the token value.",
-            "example": "6c0ae0a4-2740-4c37-aa29-c9c69522e053"
+            "example": "sources"
           },
-          "name": {
+          "title": {
             "type": "string",
-            "example": "Cursor local agent"
+            "example": "Sources"
           },
-          "owner": {
+          "description": {
             "type": "string",
-            "description": "The person the token acts for (actor reference `user:<sub>`)."
+            "example": "Create, validate, update, delete, and run ingestion sources from MCP."
           },
-          "tokenPreview": {
-            "type": "string",
-            "description": "Masked token preview shown in settings after creation.",
-            "example": "inmcp_6c0ae0a4...VC-TM"
-          },
-          "isActive": {
-            "type": "boolean",
-            "description": "Whether the token can currently authorize MCP requests.",
-            "example": true
-          },
-          "toolGroupIds": {
-            "description": "MCP capability group ids this token is restricted to. Null means unrestricted (every group).",
-            "nullable": true,
+          "toolNames": {
             "example": [
-              "sources",
-              "custom_detectors"
+              "search_sources",
+              "get_source",
+              "create_source",
+              "update_source",
+              "delete_source"
             ],
             "type": "array",
             "items": {
               "type": "string"
             }
           },
-          "lastUsedAt": {
-            "format": "date-time",
+          "operations": {
+            "example": [
+              "Search and filter sources",
+              "Validate source configs against JSON Schema",
+              "Trigger connection tests and runs"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "toolNames",
+          "operations"
+        ]
+      },
+      "McpPromptSummaryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
             "type": "string",
-            "description": "Most recent successful authorization timestamp."
+            "example": "brainstorm_custom_detector"
+          },
+          "title": {
+            "type": "string",
+            "example": "Brainstorm Custom Detector"
+          },
+          "description": {
+            "type": "string",
+            "example": "Guide an MCP client to propose regex, classifier, or entity detector configs before training."
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "description"
+        ]
+      },
+      "McpOverviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "endpointPath": {
+            "type": "string",
+            "description": "MCP endpoint path for the whole tenant, relative to the web host.",
+            "example": "/mcp/"
+          },
+          "transport": {
+            "type": "string",
+            "description": "Transport mode exposed by the endpoint.",
+            "example": "Streamable HTTP · protocol 2026-07-28 and 2025-era clients"
+          },
+          "authScheme": {
+            "type": "string",
+            "description": "Authorization scheme expected by the MCP endpoint.",
+            "example": "Bearer token"
+          },
+          "tokenPrefix": {
+            "type": "string",
+            "description": "Static token prefix generated by the API.",
+            "example": "cfmcp"
+          },
+          "authHeaderExample": {
+            "type": "string",
+            "description": "Authorization header example for MCP clients.",
+            "example": "Authorization: Bearer cfmcp_6c0ae0a4-2740-4c37-aa29-c9c69522e053.<secret>"
+          },
+          "bestPractices": {
+            "example": [
+              "Generate one token per MCP client.",
+              "Store tokens in a secret manager, not in plain text config files."
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "capabilityGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpCapabilityGroupDto"
+            }
+          },
+          "prompts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpPromptSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "endpointPath",
+          "transport",
+          "authScheme",
+          "tokenPrefix",
+          "authHeaderExample",
+          "bestPractices",
+          "capabilityGroups",
+          "prompts"
+        ]
+      },
+      "TenantMcpWorkspaceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "example": "finance"
+          },
+          "name": {
+            "type": "string",
+            "example": "Finance"
+          },
+          "mcpEnabled": {
+            "type": "boolean",
+            "description": "Whether the workspace allows MCP (its admins switch it in workspace settings)."
+          },
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "mcpEnabled",
+          "paused"
+        ]
+      },
+      "TenantMcpTokenDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "6c0ae0a4-2740-4c37-aa29-c9c69522e053"
+          },
+          "name": {
+            "type": "string",
+            "example": "Claude Desktop on my laptop"
+          },
+          "owner": {
+            "type": "string",
+            "description": "Actor reference of the person the token acts for.",
+            "example": "user:9a1d…"
+          },
+          "ownerName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Dana Example"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Whether the token belongs to the caller."
+          },
+          "tokenPreview": {
+            "type": "string",
+            "example": "cfmcp_6c0ae0a4...a1b2c"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "workspaceIds": {
+            "nullable": true,
+            "description": "Workspaces the token is limited to; null for every workspace its person can see.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           },
           "revokedAt": {
-            "format": "date-time",
             "type": "string",
-            "description": "Revocation timestamp, if the token has been disabled."
+            "format": "date-time",
+            "nullable": true
           },
           "createdAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           "updatedAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": [
           "id",
           "name",
           "owner",
+          "mine",
           "tokenPreview",
           "isActive",
+          "workspaceIds",
           "createdAt",
           "updatedAt"
         ]
       },
-      "CreateMcpTokenDto": {
+      "CreateTenantMcpTokenDto": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "description": "Human-readable label for this MCP access token.",
-            "example": "Cursor local agent"
+            "description": "Human-readable label for this MCP token.",
+            "example": "Claude Desktop on my laptop"
           },
-          "toolGroupIds": {
-            "description": "MCP capability group ids this token may call (see GET .../mcp/tools for the group list). Omit or send null for unrestricted access to every current and future group.",
+          "workspaceIds": {
+            "description": "Workspace ids the token is limited to. Omit, send null or an empty list for every workspace its person can see, including workspaces created later.",
             "nullable": true,
-            "example": [
-              "sources",
-              "custom_detectors"
-            ],
             "type": "array",
             "items": {
               "type": "string"
@@ -26048,105 +26689,224 @@
           "name"
         ]
       },
-      "McpTokenCreatedResponseDto": {
+      "TenantMcpTokenCreatedDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "description": "Stable public token identifier embedded in the token value.",
             "example": "6c0ae0a4-2740-4c37-aa29-c9c69522e053"
           },
           "name": {
             "type": "string",
-            "example": "Cursor local agent"
+            "example": "Claude Desktop on my laptop"
           },
           "owner": {
             "type": "string",
-            "description": "The person the token acts for (actor reference `user:<sub>`)."
+            "description": "Actor reference of the person the token acts for.",
+            "example": "user:9a1d…"
+          },
+          "ownerName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Dana Example"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Whether the token belongs to the caller."
           },
           "tokenPreview": {
             "type": "string",
-            "description": "Masked token preview shown in settings after creation.",
-            "example": "inmcp_6c0ae0a4...VC-TM"
+            "example": "cfmcp_6c0ae0a4...a1b2c"
           },
           "isActive": {
-            "type": "boolean",
-            "description": "Whether the token can currently authorize MCP requests.",
-            "example": true
+            "type": "boolean"
           },
-          "toolGroupIds": {
-            "description": "MCP capability group ids this token is restricted to. Null means unrestricted (every group).",
+          "workspaceIds": {
             "nullable": true,
-            "example": [
-              "sources",
-              "custom_detectors"
-            ],
+            "description": "Workspaces the token is limited to; null for every workspace its person can see.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "lastUsedAt": {
-            "format": "date-time",
             "type": "string",
-            "description": "Most recent successful authorization timestamp."
+            "format": "date-time",
+            "nullable": true
           },
           "revokedAt": {
-            "format": "date-time",
             "type": "string",
-            "description": "Revocation timestamp, if the token has been disabled."
+            "format": "date-time",
+            "nullable": true
           },
           "createdAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           "updatedAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           "plainTextToken": {
             "type": "string",
-            "description": "Full plaintext bearer token returned once at creation time. It is never returned again.",
-            "example": "inmcp_6c0ae0a4-2740-4c37-aa29-c9c69522e053.qxMSu7K1aK0pgr1Z4vPqIYFJ3ijS2n2OQq8v3hVC-TM"
+            "description": "The token itself. Returned only once, at creation.",
+            "example": "cfmcp_6c0ae0a4-2740-4c37-aa29-c9c69522e053.<secret>"
           }
         },
         "required": [
           "id",
           "name",
           "owner",
+          "mine",
           "tokenPreview",
           "isActive",
+          "workspaceIds",
           "createdAt",
           "updatedAt",
           "plainTextToken"
         ]
       },
-      "UpdateMcpTokenDto": {
+      "UpdateTenantMcpTokenDto": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "description": "Updated display name for the token.",
-            "example": "Cursor staging workspace"
+            "example": "Claude Desktop (work)"
           },
           "isActive": {
             "type": "boolean",
-            "description": "When false, the token is revoked and can no longer authorize MCP requests.",
-            "example": false
+            "description": "False revokes the token: it stops authorizing MCP requests. True restores it."
           },
-          "toolGroupIds": {
-            "description": "MCP capability group ids this token may call (see GET .../mcp/tools for the group list). Omit or send null for unrestricted access to every current and future group.",
+          "workspaceIds": {
+            "description": "Workspace ids the token is limited to. Omit, send null or an empty list for every workspace its person can see, including workspaces created later.",
             "nullable": true,
-            "example": [
-              "sources",
-              "custom_detectors"
-            ],
             "type": "array",
             "items": {
               "type": "string"
             }
           }
         }
+      },
+      "McpConnectionRoleDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "viewer"
+          },
+          "title": {
+            "type": "string",
+            "example": "Viewer"
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ]
+      },
+      "WorkspaceMcpConnectionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "6c0ae0a4-2740-4c37-aa29-c9c69522e053"
+          },
+          "name": {
+            "type": "string",
+            "example": "Claude Desktop on my laptop"
+          },
+          "owner": {
+            "type": "string",
+            "description": "Actor reference of the person the token acts for.",
+            "example": "user:9a1d…"
+          },
+          "ownerName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Dana Example"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Whether the token belongs to the caller."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "False once revoked."
+          },
+          "allWorkspaces": {
+            "type": "boolean",
+            "description": "True when the token reaches every workspace its person can see; false when it was limited to some, this one among them."
+          },
+          "roles": {
+            "description": "The roles the person holds in this workspace (through their groups). Grants on single sources or tables come on top.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpConnectionRoleDto"
+            }
+          },
+          "readTools": {
+            "type": "number",
+            "description": "MCP tools the person may use here that only read.",
+            "example": 61
+          },
+          "changeTools": {
+            "type": "number",
+            "description": "MCP tools the person may use here that change something.",
+            "example": 0
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "mine",
+          "isActive",
+          "allWorkspaces",
+          "roles",
+          "readTools",
+          "changeTools",
+          "createdAt"
+        ]
+      },
+      "WorkspaceMcpConnectionsDto": {
+        "type": "object",
+        "properties": {
+          "mcpEnabled": {
+            "type": "boolean",
+            "description": "Whether MCP is allowed in this workspace at all."
+          },
+          "showsEveryone": {
+            "type": "boolean",
+            "description": "Whether the caller sees other people's connections (they can see this workspace's access), or only their own."
+          },
+          "totalTools": {
+            "type": "number",
+            "description": "MCP tools there are in all.",
+            "example": 185
+          },
+          "connections": {
+            "description": "The caller's own connections first, then other people's; only of people who can still open this workspace.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceMcpConnectionDto"
+            }
+          }
+        },
+        "required": [
+          "mcpEnabled",
+          "showsEveryone",
+          "totalTools",
+          "connections"
+        ]
       },
       "AiProviderConfigResponseDto": {
         "type": "object",
@@ -33593,12 +34353,13 @@
                 "data.connect",
                 "dataset.publish",
                 "data.connection.manage",
-                "mcp.token.own",
-                "mcp.token.admin",
+                "webhook.view",
+                "webhook.manage",
                 "tenant.workspace.create",
                 "tenant.access.manage",
                 "tenant.categories.manage",
                 "tenant.audit.view",
+                "tenant.webhooks.manage",
                 "platform.tenants.manage"
               ]
             }
@@ -33860,12 +34621,13 @@
                 "data.connect",
                 "dataset.publish",
                 "data.connection.manage",
-                "mcp.token.own",
-                "mcp.token.admin",
+                "webhook.view",
+                "webhook.manage",
                 "tenant.workspace.create",
                 "tenant.access.manage",
                 "tenant.categories.manage",
                 "tenant.audit.view",
+                "tenant.webhooks.manage",
                 "platform.tenants.manage"
               ]
             }
@@ -34090,12 +34852,13 @@
                 "data.connect",
                 "dataset.publish",
                 "data.connection.manage",
-                "mcp.token.own",
-                "mcp.token.admin",
+                "webhook.view",
+                "webhook.manage",
                 "tenant.workspace.create",
                 "tenant.access.manage",
                 "tenant.categories.manage",
                 "tenant.audit.view",
+                "tenant.webhooks.manage",
                 "platform.tenants.manage"
               ]
             }
@@ -34107,6 +34870,10 @@
           "visitor": {
             "type": "boolean",
             "description": "The caller has not signed in and is browsing the public tenant, read-only."
+          },
+          "webhooks": {
+            "type": "boolean",
+            "description": "The caller may see webhooks: tenant-wide, or in at least one workspace (the Webhooks page)."
           },
           "organizationId": {
             "type": "string",
@@ -34122,6 +34889,7 @@
           "capabilities",
           "operator",
           "visitor",
+          "webhooks",
           "organizationId"
         ]
       },
@@ -34331,6 +35099,1076 @@
           "database",
           "upgradeError",
           "problem"
+        ]
+      },
+      "TenantWebhookKind": {
+        "type": "string",
+        "enum": [
+          "custom",
+          "slack",
+          "slack_bot",
+          "teams",
+          "telegram",
+          "discord"
+        ]
+      },
+      "TenantWebhookProvider": {
+        "type": "string",
+        "enum": [
+          "custom",
+          "slack",
+          "microsoft_teams",
+          "telegram",
+          "discord"
+        ]
+      },
+      "TenantWebhookFieldType": {
+        "type": "string",
+        "enum": [
+          "url",
+          "token",
+          "text",
+          "boolean",
+          "choice"
+        ]
+      },
+      "TenantWebhookDestinationFieldDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "chatId"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookFieldType"
+              }
+            ]
+          },
+          "secret": {
+            "type": "boolean",
+            "description": "Sent in `credentials`, stored encrypted, never shown again; else in `settings`."
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "maxLength": {
+            "type": "number"
+          },
+          "options": {
+            "description": "A `choice` field: its values, the first the default.",
+            "example": [
+              "en",
+              "de"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "secret",
+          "required",
+          "maxLength",
+          "options"
+        ]
+      },
+      "TenantWebhookDestinationDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookKind"
+              }
+            ]
+          },
+          "provider": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookProvider"
+              }
+            ]
+          },
+          "signed": {
+            "type": "boolean",
+            "description": "Signed with a whsec_ secret (custom webhooks only)."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookDestinationFieldDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "provider",
+          "signed",
+          "fields"
+        ]
+      },
+      "TenantWebhookCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "sources"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description"
+        ]
+      },
+      "TenantWebhookEventTypeDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "source.updated"
+          },
+          "category": {
+            "type": "string",
+            "example": "sources"
+          },
+          "description": {
+            "type": "string"
+          },
+          "viewCapability": {
+            "type": "string",
+            "example": "source.view"
+          },
+          "subjectType": {
+            "type": "string",
+            "example": "source"
+          },
+          "example": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "category",
+          "description",
+          "viewCapability",
+          "subjectType",
+          "example"
+        ]
+      },
+      "TenantWebhookWorkspaceOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "canManage": {
+            "type": "boolean",
+            "description": "Whether the caller may send its events (webhook.manage)."
+          },
+          "eventTypes": {
+            "description": "Event types the caller may send from it: those they can see.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "canManage",
+          "eventTypes"
+        ]
+      },
+      "TenantWebhookOptionsDto": {
+        "type": "object",
+        "properties": {
+          "destinations": {
+            "description": "Where a webhook can send, and what each kind needs.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookDestinationDto"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookCategoryDto"
+            }
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookEventTypeDto"
+            }
+          },
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookWorkspaceOptionDto"
+            }
+          },
+          "canManageAll": {
+            "type": "boolean",
+            "description": "Whether the caller may make webhooks for all workspaces and manage every webhook (tenant.webhooks.manage)."
+          },
+          "canCreate": {
+            "type": "boolean",
+            "description": "Whether the caller may create a webhook at all."
+          },
+          "targetPolicy": {
+            "type": "string",
+            "enum": [
+              "public-only",
+              "private-allowed"
+            ],
+            "description": "Where webhooks may point (WEBHOOK_TARGET_POLICY): https on public addresses, or also http and private ones."
+          },
+          "publicUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Base of absolute links in payloads; null: links are relative."
+          }
+        },
+        "required": [
+          "destinations",
+          "categories",
+          "eventTypes",
+          "workspaces",
+          "canManageAll",
+          "canCreate",
+          "targetPolicy"
+        ]
+      },
+      "TenantWebhookCredentialDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "botToken"
+          },
+          "preview": {
+            "type": "string",
+            "example": "…x9Qa",
+            "description": "The last characters of the stored secret."
+          }
+        },
+        "required": [
+          "key",
+          "preview"
+        ]
+      },
+      "TenantWebhookWorkspaceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ]
+      },
+      "TenantWebhookHealthDto": {
+        "type": "object",
+        "properties": {
+          "succeeded24h": {
+            "type": "number"
+          },
+          "failed24h": {
+            "type": "number"
+          },
+          "succeeded7d": {
+            "type": "number"
+          },
+          "failed7d": {
+            "type": "number"
+          },
+          "pending": {
+            "type": "number",
+            "description": "Deliveries waiting to be sent or retried."
+          },
+          "lastDeliveryAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "succeeded24h",
+          "failed24h",
+          "succeeded7d",
+          "failed7d",
+          "pending"
+        ]
+      },
+      "TenantWebhookDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "kind": {
+            "description": "Where it sends. custom: the signed JSON envelope to `url`. slack (incoming webhook), slack_bot (bot token and channel), teams (Workflows webhook), telegram (bot and chat), discord (channel webhook): a formatted message, configured with `settings` and `credentials` (see GET /tenant/webhooks/options).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookKind"
+              }
+            ]
+          },
+          "provider": {
+            "description": "The app it sends to (both Slack kinds are slack).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookProvider"
+              }
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, as a URL without its token."
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username. Empty for people who cannot manage the webhook."
+          },
+          "credentials": {
+            "description": "The stored secrets of a chat destination, as previews; empty for people who cannot manage the webhook.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookCredentialDto"
+            }
+          },
+          "workspaceIds": {
+            "nullable": true,
+            "description": "Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "workspaces": {
+            "description": "The covered workspaces the caller can see.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookWorkspaceDto"
+            }
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused",
+              "disabled"
+            ]
+          },
+          "disabledReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it was disabled (a 410, or days of failures)."
+          },
+          "secretPreview": {
+            "type": "string",
+            "example": "whsec_…k3Q=",
+            "nullable": true,
+            "description": "Null for chat destinations: they are not signed."
+          },
+          "previousSecretExpiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Until when the secret before the last rotation still signs."
+          },
+          "payloadVersion": {
+            "type": "string"
+          },
+          "health": {
+            "$ref": "#/components/schemas/TenantWebhookHealthDto"
+          },
+          "consecutiveFailures": {
+            "type": "number"
+          },
+          "failingSince": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastSuccessAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastFailureAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "canManage": {
+            "type": "boolean",
+            "description": "Whether the caller may change it, see its secret and resend."
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "provider",
+          "url",
+          "settings",
+          "credentials",
+          "workspaceIds",
+          "workspaces",
+          "eventTypes",
+          "status",
+          "payloadVersion",
+          "health",
+          "consecutiveFailures",
+          "canManage",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "TenantWebhookDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "endpointId": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "workspaceSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The event id, also the webhook-id header."
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sending",
+              "succeeded",
+              "failed",
+              "gave_up"
+            ]
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "nextAttemptAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "manual": {
+            "type": "boolean",
+            "description": "A test or a resend someone asked for."
+          },
+          "requestedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastStatus": {
+            "type": "number",
+            "nullable": true
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "endpointId",
+          "eventType",
+          "status",
+          "attempts",
+          "nextAttemptAt",
+          "manual",
+          "createdAt"
+        ]
+      },
+      "TenantWebhookDeliveriesDto": {
+        "type": "object",
+        "properties": {
+          "deliveries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookDeliveryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `before` for the next page."
+          }
+        },
+        "required": [
+          "deliveries"
+        ]
+      },
+      "TenantWebhookAttemptDto": {
+        "type": "object",
+        "properties": {
+          "attempt": {
+            "type": "number"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "number",
+            "nullable": true
+          },
+          "url": {
+            "type": "string"
+          },
+          "requestHeaders": {
+            "type": "object",
+            "description": "What was sent, without the signature."
+          },
+          "responseStatus": {
+            "type": "number",
+            "nullable": true
+          },
+          "responseHeaders": {
+            "type": "object",
+            "nullable": true
+          },
+          "responseBody": {
+            "type": "string",
+            "nullable": true,
+            "description": "The first 4 KB of the answer."
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "attempt",
+          "startedAt",
+          "url",
+          "requestHeaders"
+        ]
+      },
+      "TenantWebhookDeliveryDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "endpointId": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "workspaceSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The event id, also the webhook-id header."
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sending",
+              "succeeded",
+              "failed",
+              "gave_up"
+            ]
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "nextAttemptAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "manual": {
+            "type": "boolean",
+            "description": "A test or a resend someone asked for."
+          },
+          "requestedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastStatus": {
+            "type": "number",
+            "nullable": true
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "payload": {
+            "type": "object",
+            "description": "The body sent with every try."
+          },
+          "attemptLog": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookAttemptDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "endpointId",
+          "eventType",
+          "status",
+          "attempts",
+          "nextAttemptAt",
+          "manual",
+          "createdAt",
+          "payload",
+          "attemptLog"
+        ]
+      },
+      "CreateTenantWebhookDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "SOAR intake"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "Escalations to the SOC"
+          },
+          "kind": {
+            "default": "custom",
+            "description": "Where it sends. custom: the signed JSON envelope to `url`. slack (incoming webhook), slack_bot (bot token and channel), teams (Workflows webhook), telegram (bot and chat), discord (channel webhook): a formatted message, configured with `settings` and `credentials` (see GET /tenant/webhooks/options).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookKind"
+              }
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "custom only: where events are POSTed. https, on a public address unless the operator allows private targets.",
+            "example": "https://hooks.example.com/classifyre"
+          },
+          "settings": {
+            "type": "object",
+            "description": "A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username.",
+            "additionalProperties": true,
+            "example": {
+              "chatId": "-1001234567890"
+            }
+          },
+          "credentials": {
+            "type": "object",
+            "description": "A chat destination's secrets, by field key (webhookUrl, workflowUrl, botToken). Stored encrypted and never returned; on update, a secret left out keeps its stored value.",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "botToken": "123456789:AA…"
+            }
+          },
+          "workspaceIds": {
+            "description": "Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).",
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "eventTypes": {
+            "description": "Event types (`source.updated`) or whole categories (`cases.*`, which also takes events added to the category later). See GET /tenant/webhooks/options.",
+            "example": [
+              "scan.failed",
+              "cases.*"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "False creates it paused: nothing is sent until resumed.",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "eventTypes"
+        ]
+      },
+      "TenantWebhookCreatedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "kind": {
+            "description": "Where it sends. custom: the signed JSON envelope to `url`. slack (incoming webhook), slack_bot (bot token and channel), teams (Workflows webhook), telegram (bot and chat), discord (channel webhook): a formatted message, configured with `settings` and `credentials` (see GET /tenant/webhooks/options).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookKind"
+              }
+            ]
+          },
+          "provider": {
+            "description": "The app it sends to (both Slack kinds are slack).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookProvider"
+              }
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, as a URL without its token."
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username. Empty for people who cannot manage the webhook."
+          },
+          "credentials": {
+            "description": "The stored secrets of a chat destination, as previews; empty for people who cannot manage the webhook.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookCredentialDto"
+            }
+          },
+          "workspaceIds": {
+            "nullable": true,
+            "description": "Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "workspaces": {
+            "description": "The covered workspaces the caller can see.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookWorkspaceDto"
+            }
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused",
+              "disabled"
+            ]
+          },
+          "disabledReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it was disabled (a 410, or days of failures)."
+          },
+          "secretPreview": {
+            "type": "string",
+            "example": "whsec_…k3Q=",
+            "nullable": true,
+            "description": "Null for chat destinations: they are not signed."
+          },
+          "previousSecretExpiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Until when the secret before the last rotation still signs."
+          },
+          "payloadVersion": {
+            "type": "string"
+          },
+          "health": {
+            "$ref": "#/components/schemas/TenantWebhookHealthDto"
+          },
+          "consecutiveFailures": {
+            "type": "number"
+          },
+          "failingSince": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastSuccessAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastFailureAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "canManage": {
+            "type": "boolean",
+            "description": "Whether the caller may change it, see its secret and resend."
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "secret": {
+            "type": "string",
+            "nullable": true,
+            "description": "The signing secret of a custom webhook. It can be revealed again later by people who manage the webhook. Null for chat destinations."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "provider",
+          "url",
+          "settings",
+          "credentials",
+          "workspaceIds",
+          "workspaces",
+          "eventTypes",
+          "status",
+          "payloadVersion",
+          "health",
+          "consecutiveFailures",
+          "canManage",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateTenantWebhookDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "SOAR intake"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "description": "custom only. The kind of a webhook cannot change.",
+            "example": "https://hooks.example.com/classifyre"
+          },
+          "settings": {
+            "type": "object",
+            "description": "A chat destination's settings that are not secret, by field key: chatId, channel, threadId, messageThreadId, silent, username. Sent whole: replaces the stored settings.",
+            "additionalProperties": true
+          },
+          "credentials": {
+            "type": "object",
+            "description": "A chat destination's secrets, by field key (webhookUrl, workflowUrl, botToken). Stored encrypted and never returned; on update, a secret left out keeps its stored value.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "workspaceIds": {
+            "description": "Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).",
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "eventTypes": {
+            "description": "Event types (`source.updated`) or whole categories (`cases.*`, which also takes events added to the category later). See GET /tenant/webhooks/options.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TenantWebhookSecretDto": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string",
+            "example": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+          },
+          "previousSecret": {
+            "type": "string",
+            "nullable": true,
+            "description": "The secret before the last rotation, while it still signs."
+          },
+          "previousSecretExpiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "secret"
+        ]
+      },
+      "RotateTenantWebhookSecretDto": {
+        "type": "object",
+        "properties": {
+          "graceHours": {
+            "type": "number",
+            "description": "Hours the old secret keeps signing next to the new one (0 to 168), so receivers can switch without missing a delivery.",
+            "default": 24
+          }
+        }
+      },
+      "SendTenantWebhookTestDto": {
+        "type": "object",
+        "properties": {
+          "eventType": {
+            "type": "string",
+            "description": "Event type to send an example of; the first one the webhook takes when left out.",
+            "example": "scan.failed"
+          },
+          "workspaceId": {
+            "type": "string",
+            "description": "Workspace the example claims to come from; the first one the webhook covers when left out."
+          }
+        }
+      },
+      "ReplayTenantWebhookDto": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "Resend every delivery that failed or gave up since this moment (ISO 8601).",
+            "example": "2026-12-08T00:00:00Z"
+          }
+        },
+        "required": [
+          "since"
+        ]
+      },
+      "TenantWebhookReplayResultDto": {
+        "type": "object",
+        "properties": {
+          "queued": {
+            "type": "number",
+            "description": "How many deliveries were queued again."
+          }
+        },
+        "required": [
+          "queued"
         ]
       },
       "StartRunnerDto": {

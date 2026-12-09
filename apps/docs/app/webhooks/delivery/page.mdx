@@ -1,0 +1,95 @@
+---
+title: Webhook delivery and retries
+description: At-least-once delivery, the retry schedule, automatic disabling, the delivery log, resending and replaying after an outage.
+---
+
+import { Callout } from "nextra/components"
+
+# Delivery & retries
+
+## At least once
+
+An event is written in its workspace as soon as the change has succeeded. A
+worker then hands it to every webhook that takes it, and each delivery is sent until it succeeds or runs out of tries.
+Nothing is lost when an API or worker pod restarts in between; a receiver
+may get the same event twice, so [deduplicate on `webhook-id`](/webhooks/verify/#handling-events-well).
+
+Events normally leave within a few seconds of happening.
+
+## What counts as success
+
+| Your endpoint answers | Classifyre |
+| --- | --- |
+| `2xx` | Done. |
+| `408`, `429`, `5xx`, a timeout (10 s) or no connection | Tries again later. |
+| `410 Gone` | Disables the webhook. |
+| Any other status, including redirects (`3xx`) | Marks the delivery failed, no retry: fix the endpoint and resend. |
+
+Redirects are not followed. Give the final URL.
+
+## Retry schedule
+
+A delivery is tried up to **8 times over about 28 hours**:
+
+| Try | After the one before |
+| --- | --- |
+| 1 | at once |
+| 2 | 5 seconds |
+| 3 | 5 minutes |
+| 4 | 30 minutes |
+| 5 | 2 hours |
+| 6 | 5 hours |
+| 7 | 10 hours |
+| 8 | 10 hours |
+
+Each wait moves by up to 20 % either way, so many receivers recovering at once
+are not hit together. A `Retry-After` header that asks for longer is honoured,
+up to 10 hours. After the last try the delivery **gave up**.
+
+Each webhook gets one delivery at a time: a slow or failing endpoint never
+holds up the others.
+
+## Automatic disabling
+
+A webhook is disabled when:
+
+- its endpoint answers `410 Gone`, or
+- no delivery to it has succeeded for **five days**.
+
+The webhook's page shows why, the tenant activity records `webhook.disabled`,
+deliveries still waiting give up, and no new events are kept for it. **Re-enable** it on its page once the
+endpoint works; its failure count starts over.
+
+## The delivery log
+
+Each webhook's page lists its deliveries, newest first, filterable by status
+and event type: those from workspaces where you may see webhooks, of event
+types you may see there. Open one to see:
+
+- the body that was sent,
+- every try: when, how long it took, the request headers (never the
+  signature), and what came back — status, headers and the first 4 KB of the
+  body — or the error.
+
+People who cannot change the webhook see the URL tried as its origin only,
+since URLs often carry a token.
+
+The log is kept for 30 days by default; deliveries still waiting for a webhook
+paused longer than that are dropped with it (an operator setting, see
+[Security & operations](/webhooks/security/#operator-settings)).
+
+## Resend and replay
+
+- **Send again** on a delivery sends it as a new delivery with the same body
+  and the same `webhook-id`, so a receiver that already has it can skip it.
+- **Replay failed** sends again, once each, every event your receiver has not
+  received since a moment you choose — those whose latest delivery failed or
+  gave up: after an outage of your receiver, one click instead of hundreds.
+  Tests are not replayed, an event already resent successfully is not sent
+  again, and replaying twice queues nothing new. The webhook must be active;
+  one replay queues at most 5,000 deliveries.
+
+<Callout type="info">
+  A **test** is tried once and does not count toward the webhook's health or
+  its automatic disabling.
+</Callout>

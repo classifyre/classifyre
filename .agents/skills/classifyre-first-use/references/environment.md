@@ -24,10 +24,10 @@ Record the resolved base URL in the ledger. If a later action behaves oddly, the
 
 ## MCP: connecting
 
-- Endpoint: `POST /<namespace>/mcp` — it is namespaced, and a bare `POST /mcp` 404s. Through the all-in-one image that is `http://127.0.0.1:3000/api/default/mcp`.
-- Auth: `Authorization: Bearer inmcp_<uuid>.<secret>` — the `inmcp` prefix is the token format.
-- Tokens are managed through instance settings / MCP administration, which is a **REST-only surface** (see below). Create one there, or in the web UI's MCP settings.
-- MCP must be enabled on the instance (`mcpEnabled`).
+- Endpoint: `POST /mcp/` — one endpoint for the whole tenant. Through the all-in-one image that is `http://127.0.0.1:3000/mcp/`. Every tool takes a `workspace` argument (the slug, e.g. `default`); `list_workspaces` lists them. Leave it out only when the token reaches a single workspace.
+- Auth: `Authorization: Bearer cfmcp_<uuid>.<secret>` — the `cfmcp` prefix is the token format.
+- Tokens are managed under the account menu → **MCP connections** (`/account/mcp`), or over REST at `/api/tenant/mcp/tokens` (a **REST-only surface**, see below).
+- MCP must be allowed in the workspace (`mcpEnabled`, on by default).
 
 Sanity-check the connection by listing tools and reading a trivial state query before doing anything that mutates.
 

@@ -17,6 +17,10 @@ import { McpToolsCatalogService } from '../src/mcp-tools-catalog.service';
 import { MCP_CAPABILITY_GROUPS, MCP_PROMPTS } from '../src/mcp-catalog';
 import { CAPABILITIES } from '../src/identity/capabilities';
 import { BUILT_IN_ROLES } from '../src/identity/roles';
+import {
+  webhookEventsDocument,
+  DOMAIN_EVENTS,
+} from '../src/events/domain-event-catalog';
 import { mkdirSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 
@@ -159,6 +163,18 @@ async function generateSpec() {
   writeFileSync(accessPath, `${JSON.stringify(access, null, 2)}\n`);
   console.log(
     `🔑 Access catalog: ${access.roles.length} roles, ${access.capabilities.length} capabilities → ${accessPath}`,
+  );
+
+  // The webhook event catalogue for the docs site (Webhooks → Events), from
+  // the catalogue the API validates subscriptions against.
+  const eventsPath = join(
+    __dirname,
+    '../../docs/src/_generated/webhook-events.json',
+  );
+  const events = webhookEventsDocument();
+  writeFileSync(eventsPath, `${JSON.stringify(events, null, 2)}\n`);
+  console.log(
+    `🪝 Webhook events: ${DOMAIN_EVENTS.length} in ${events.categories.length} categories → ${eventsPath}`,
   );
 
   await app.close();
