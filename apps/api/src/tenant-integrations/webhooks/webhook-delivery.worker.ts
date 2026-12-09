@@ -2,7 +2,7 @@ import {
   Injectable,
   Logger,
   OnApplicationBootstrap,
-  OnApplicationShutdown,
+  OnModuleDestroy,
 } from '@nestjs/common';
 import type { PoolClient } from 'pg';
 import { TenancyService } from '../../identity/tenancy.service';
@@ -65,7 +65,7 @@ export const WEBHOOK_USER_AGENT = process.env.npm_package_version
  */
 @Injectable()
 export class WebhookDeliveryWorker
-  implements OnApplicationBootstrap, OnApplicationShutdown
+  implements OnApplicationBootstrap, OnModuleDestroy
 {
   private readonly logger = new Logger(WebhookDeliveryWorker.name);
   private readonly concurrency = webhookConcurrency();
@@ -94,7 +94,12 @@ export class WebhookDeliveryWorker
     this.kick();
   }
 
-  async onApplicationShutdown(): Promise<void> {
+  /**
+   * Stops before the store closes its pool (the store waits for
+   * onApplicationShutdown): the pool's end waits for every client, the
+   * LISTEN one included, so that one must be back first.
+   */
+  async onModuleDestroy(): Promise<void> {
     this.stopping = true;
     if (this.pollTimer) clearInterval(this.pollTimer);
     if (this.relistenTimer) clearTimeout(this.relistenTimer);
@@ -108,6 +113,11 @@ export class WebhookDeliveryWorker
     if (this.stopping) return;
     try {
       const client = await this.store.connect();
+      if (this.stopping) {
+        // Shut down while connecting: nobody would release it later.
+        client.release(true);
+        return;
+      }
       client.on('notification', () => this.kick());
       client.on('error', (error) => {
         this.logger.warn(`Webhook listener lost: ${error.message}`);
@@ -116,6 +126,10 @@ export class WebhookDeliveryWorker
         this.scheduleRelisten();
       });
       await client.query(`LISTEN ${WEBHOOK_NOTIFY_CHANNEL}`);
+      if (this.stopping) {
+        client.release(true);
+        return;
+      }
       this.listener = client;
     } catch (error) {
       this.logger.warn(`Webhook listener not started: ${String(error)}`);

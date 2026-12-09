@@ -1,5 +1,9 @@
 import * as crypto from 'node:crypto';
-import { Injectable, NotFoundException, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  OnApplicationShutdown,
+} from '@nestjs/common';
 import { Pool, type PoolClient } from 'pg';
 import {
   PUBLIC_SEARCH_PATH_OPTION,
@@ -229,14 +233,18 @@ function toAttempt(row: Row): WebhookAttempt {
  * the caller; this stores, claims and reports.
  */
 @Injectable()
-export class TenantWebhooksStore implements OnModuleDestroy {
+export class TenantWebhooksStore implements OnApplicationShutdown {
   private readonly pool = new Pool({
     connectionString: publicConnectionString(),
     options: PUBLIC_SEARCH_PATH_OPTION,
     max: 4,
   });
 
-  async onModuleDestroy(): Promise<void> {
+  /**
+   * After every onModuleDestroy, so the delivery worker has given back its
+   * LISTEN connection: ending the pool waits for all of its clients.
+   */
+  async onApplicationShutdown(): Promise<void> {
     await this.pool.end();
   }
 

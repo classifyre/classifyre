@@ -336,3 +336,54 @@ describe('WebhookDeliveryWorker.deliver', () => {
     });
   });
 });
+
+describe('WebhookDeliveryWorker lifecycle', () => {
+  // The store ends its pool after every onModuleDestroy, and ending a pool
+  // waits for all of its clients: the LISTEN one must be back by then.
+  const listener = () => ({
+    on: jest.fn(),
+    query: jest.fn().mockResolvedValue(undefined),
+    release: jest.fn(),
+  });
+  const setup = (connect: () => Promise<unknown>) => {
+    const store = {
+      connect: jest.fn(connect),
+      claimDue: jest.fn().mockResolvedValue([]),
+      prune: jest.fn().mockResolvedValue(0),
+    };
+    const worker = new WebhookDeliveryWorker(
+      store as unknown as TenantWebhooksStore,
+      { post: jest.fn() } as unknown as WebhookHttpClient,
+      {} as MaskedConfigCryptoService,
+      {} as TenancyService,
+    );
+    return { store, worker };
+  };
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+  it('gives its LISTEN connection back when the module is destroyed', async () => {
+    const client = listener();
+    const { worker } = setup(() => Promise.resolve(client));
+    worker.onApplicationBootstrap();
+    await settle();
+    expect(client.query).toHaveBeenCalledWith(
+      expect.stringMatching(/^LISTEN /),
+    );
+    await worker.onModuleDestroy();
+    expect(client.release).toHaveBeenCalledWith(true);
+  });
+
+  it('gives back a connection that arrives after it stopped', async () => {
+    const client = listener();
+    let arrive: (value: unknown) => void = () => undefined;
+    const { worker } = setup(
+      () => new Promise((resolve) => (arrive = resolve)),
+    );
+    worker.onApplicationBootstrap();
+    await worker.onModuleDestroy();
+    arrive(client);
+    await settle();
+    expect(client.release).toHaveBeenCalledWith(true);
+    expect(client.query).not.toHaveBeenCalled();
+  });
+});
