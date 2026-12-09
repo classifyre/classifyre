@@ -1,0 +1,202 @@
+---
+title: Webhooks
+description: Send scan, finding, case, governance, access and read events from Classifyre to a SIEM, a ticket system or an automation tool, signed per Standard Webhooks.
+---
+
+import { Badge, Separator } from "@workspace/ui/components"
+import { Callout } from "nextra/components"
+import { WebhookEventCount } from "@/components/webhooks/webhook-events"
+
+# Webhooks
+
+<Badge variant="secondary">Standard Webhooks · at-least-once · per tenant</Badge>
+
+A webhook sends what happens in your workspaces to a URL of yours: a scan that
+failed, a case that was escalated, a grant that was added, a table that was
+read. Your SIEM, ticket system or automation tool (n8n, Zapier, a Lambda, a
+script) takes it from there.
+
+<Separator className="my-8" />
+
+## How it fits
+
+- **Webhooks belong to the tenant.** One webhook can cover one workspace,
+  several, or every workspace (later ones included).
+- **Each webhook chooses its events**: single types such as `scan.failed`, or
+  whole categories such as `cases.*`, which also bring events added to that
+  category later. There are <WebhookEventCount /> event types in 12 categories:
+  see [Events](/webhooks/events/).
+- **Every delivery is signed** per [Standard Webhooks](https://www.standardwebhooks.com/),
+  so any of its libraries verifies it: see [Verifying deliveries](/webhooks/verify/).
+- **Deliveries are retried** for about a day and a half, and every try is in the
+  webhook's delivery log, with what your endpoint answered: see
+  [Delivery & retries](/webhooks/delivery/).
+- **Bodies are thin**: ids, names, counts, the names of changed fields and a
+  link back into Classifyre. Never a matched value, a secret or a row. Fetch
+  more over the API or [MCP](/settings/mcp-server/) if you need it.
+
+## Who can create webhooks
+
+Sending a workspace's events to another system is a right of its own, so not
+everyone who can read a workspace can make a webhook for it.
+
+| Right | Scope | Lets you | Who has it |
+| --- | --- | --- | --- |
+| `webhook.view` | workspace | See the webhooks covering the workspace and the deliveries of its events you may see. Never their secrets, and URLs only as their origin. | Workspace admin, Workspace manager, Auditor, Tenant admin |
+| `webhook.manage` | workspace | Create and change webhooks that cover this workspace. | Workspace admin, Workspace manager, Tenant admin |
+| `tenant.webhooks.manage` | tenant | Webhooks for **all workspaces**, and changing any webhook. | Tenant admin |
+
+Two more checks, made whenever a webhook is created or changed:
+
+- **Every event must be one you can see** in every workspace the webhook covers.
+  `data.read` needs `activity.view`, case events need `case.view`, and so on
+  (the **Needs** column in [Events](/webhooks/events/)). A webhook cannot send
+  what its creator could not read.
+- **Changing, pausing, deleting a webhook, or showing its secret** needs
+  `webhook.manage` in every workspace it covers, or the tenant right.
+
+Every change is checked against your rights as they are now, a new URL too: a
+webhook never keeps sending events its editor could no longer choose.
+
+A webhook's delivery log shows each person only the deliveries from
+workspaces where they may see webhooks, and of event types they may see there.
+
+Give `webhook.manage` without the rest of Workspace admin with a custom grant;
+see [Roles and rights](/access/roles/).
+
+## Set one up
+
+1. Open the account menu (your initials, top right) and choose **Webhooks**
+   (`/tenant/webhooks`), then **Create webhook**. In a workspace,
+   **Settings → Webhooks** lists the webhooks sending its events and has its
+   own **Create webhook**, which starts with that workspace chosen.
+2. The webhook is set up on one page, in three steps shown on the right:
+   - **Endpoint**: a name and the URL your receiver listens on.
+   - **Workspaces**: the workspaces whose events it sends. Leave it empty for
+     **all workspaces, including future ones**, which needs the tenant right;
+     without it, choose at least one.
+   - **Events**: a whole category, or single types. Types you cannot see in
+     every chosen workspace are struck through.
+3. **Create**. The signing secret (`whsec_…`) is shown: copy it into your
+   receiver's secret store, then open the webhook.
+4. **Send test** sends an example of an event, marked `"test": true`, so you
+   can check your receiver before real events arrive.
+
+**Back**, at the top of every webhook page, returns to where you came from: to
+the workspace if you came from its settings, else to the list of webhooks.
+
+<Callout type="info">
+  A new webhook gets the events that happen after it was created. Events from
+  before are not sent.
+</Callout>
+
+## What a delivery looks like
+
+```http
+POST /classifyre HTTP/1.1
+Host: hooks.example.com
+Content-Type: application/json
+User-Agent: Classifyre-Webhooks
+webhook-id: 0c6f3a0e-6b53-4f69-8f6b-9a7a2c0d4e11
+webhook-timestamp: 1765274400
+webhook-signature: v1,Hn2+XNh0hPq5Tb2c6r5Qe7kq0Nq8m0o4c2b3s9y0Zx8=
+```
+
+```json
+{
+  "id": "0c6f3a0e-6b53-4f69-8f6b-9a7a2c0d4e11",
+  "type": "scan.failed",
+  "timestamp": "2026-12-09T10:00:00.000Z",
+  "version": "v1",
+  "workspace": { "id": "8e1f…", "slug": "finance", "name": "Finance" },
+  "actor": { "kind": "system", "id": "system:scheduler" },
+  "subject": {
+    "type": "scan",
+    "id": "5a2c…",
+    "name": "Finance share",
+    "url": "https://classifyre.example.com/finance/scans/5a2c…"
+  },
+  "data": {
+    "sourceId": "4b1d…",
+    "sourceName": "Finance share",
+    "severity": "HIGH",
+    "title": "Scan failed: Finance share",
+    "message": "Connection refused by the server."
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `id` | The event's id. The same on every try and every resend, and equal to the `webhook-id` header: deduplicate on it. |
+| `type` | `resource.action`, from the [catalogue](/webhooks/events/). |
+| `timestamp` | When it happened. Deliveries can arrive out of order: sort on this. |
+| `version` | The payload version, `v1`. Within `v1` fields are only ever added. |
+| `workspace` | Where it happened. |
+| `actor` | Who did it: `person` (`user:<id>`), `agent` (`agent:autopilot`) or `system`. |
+| `subject` | What it happened to, with a link into Classifyre. The link is absolute when the [public URL](/webhooks/security/#links-in-payloads) is configured. |
+| `data` | The details of this type. |
+| `test` | `true` on test sends only. |
+
+The JSON schema of the body is in the repository at
+`packages/schemas/src/schemas/webhook_event.json`.
+
+## Pause, disable, delete
+
+- **Pause** a webhook while its receiver is down for maintenance. Events are
+  kept for it and sent when you **Resume** it.
+- A webhook is **disabled** by Classifyre when its endpoint answers `410 Gone`,
+  or when no delivery has succeeded for five days. The page says why. Events
+  that happen while it is disabled are not kept, and deliveries still waiting
+  when it was disabled give up. **Re-enable** it once the endpoint works (send
+  a test first).
+- **Delete** stops it for good; deliveries still waiting are dropped.
+
+Every change (created, changed, paused, resumed, disabled, deleted, secret
+shown or rotated, test sent, resent, replayed) is in the tenant's activity
+(**Tenant access → Activity**), with who did it. The URL is recorded as its
+origin only, because URLs often carry a token.
+
+## Over the API
+
+Webhooks are under `/api/tenant/webhooks`. Calls run as the signed-in person,
+with the same rights as the page.
+
+```bash
+# What you may subscribe to: event types, and per workspace whether you may
+curl https://<your-host>/api/tenant/webhooks/options
+
+# Create (workspaceIds: null for all workspaces, with the tenant right)
+curl -X POST https://<your-host>/api/tenant/webhooks \
+  -H "Content-Type: application/json" \
+  -d '{"name":"SOC","url":"https://siem.example.com/hooks/classifyre",
+       "workspaceIds":["<workspace-id>"],"eventTypes":["scans.*","grant.added"]}'
+
+# List (optionally only those covering one workspace)
+curl "https://<your-host>/api/tenant/webhooks?workspaceSlug=finance"
+
+# Change name, URL, workspaces or events
+curl -X PATCH https://<your-host>/api/tenant/webhooks/<id> \
+  -H "Content-Type: application/json" -d '{"eventTypes":["scans.*","cases.*"]}'
+
+# Pause, resume, test, rotate the secret
+curl -X POST https://<your-host>/api/tenant/webhooks/<id>/pause
+curl -X POST https://<your-host>/api/tenant/webhooks/<id>/resume
+curl -X POST https://<your-host>/api/tenant/webhooks/<id>/test \
+  -H "Content-Type: application/json" -d '{"eventType":"scan.failed"}'
+curl -X POST https://<your-host>/api/tenant/webhooks/<id>/secret/rotate \
+  -H "Content-Type: application/json" -d '{"graceHours":24}'
+
+# Delivery log, one delivery with its tries, resend, replay after an outage
+curl "https://<your-host>/api/tenant/webhooks/<id>/deliveries?status=gave_up"
+curl https://<your-host>/api/tenant/webhooks/<id>/deliveries/<delivery-id>
+curl -X POST https://<your-host>/api/tenant/webhooks/<id>/deliveries/<delivery-id>/resend
+curl -X POST https://<your-host>/api/tenant/webhooks/<id>/replay \
+  -H "Content-Type: application/json" -d '{"since":"2026-12-09T08:00:00Z"}'
+```
+
+The create response holds the `secret` once; later, `POST …/secret/reveal`
+shows it again to people who manage the webhook, and records that it did.
+
+Webhooks cannot be made over MCP: an AI agent can never open a new route for
+your data to leave.

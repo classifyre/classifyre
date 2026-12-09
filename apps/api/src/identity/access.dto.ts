@@ -156,6 +156,12 @@ export class TenantDto {
   visitor: boolean;
 
   @ApiProperty({
+    description:
+      'The caller may see webhooks: tenant-wide, or in at least one workspace (the Webhooks page).',
+  })
+  webhooks: boolean;
+
+  @ApiProperty({
     type: String,
     nullable: true,
     description:

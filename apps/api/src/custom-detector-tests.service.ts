@@ -10,7 +10,7 @@ import * as os from 'os';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { lookup } from 'dns/promises';
-import { isIP } from 'net';
+import { isPrivateAddress } from './utils/network-guard';
 import { PrismaService } from './prisma.service';
 import { CustomDetectorsService } from './custom-detectors.service';
 import { KubernetesCliJobService } from './cli-runner/kubernetes-cli-job.service';
@@ -1142,38 +1142,4 @@ function parseCliBatchOutput(stdout: string): {
     }
   }
   return { evaluations: [], detectorErrors: [] };
-}
-
-function isPrivateAddress(address: string): boolean {
-  const version = isIP(address);
-  if (version === 4) {
-    const [a, b, c] = address.split('.').map(Number);
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 0 && (c === 0 || c === 2)) ||
-      (a === 192 && b === 168) ||
-      (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
-      (a === 203 && b === 0 && c === 113) ||
-      a >= 224
-    );
-  }
-  if (version === 6) {
-    const normalized = address.toLowerCase();
-    if (normalized === '::' || normalized === '::1') return true;
-    if (
-      /^f[cd]/.test(normalized) ||
-      /^fe[89a-f]/.test(normalized) ||
-      /^ff/.test(normalized) ||
-      /^2001:db8/.test(normalized)
-    )
-      return true;
-    const mapped = normalized.match(/::ffff:(\d+\.\d+\.\d+\.\d+)$/)?.[1];
-    return mapped ? isPrivateAddress(mapped) : false;
-  }
-  return true;
 }

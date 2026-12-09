@@ -58,7 +58,9 @@ import {
   stripLiteralsAndComments,
 } from './sql-precheck';
 import { ACCESS_POLICY, type AccessPolicy } from '../identity/access-policy';
-import { Inject } from '@nestjs/common';
+import { Inject, Optional } from '@nestjs/common';
+// Value import: the @Optional() injection resolves from emitted metadata.
+import { DomainEventsService } from '../events/domain-events.service';
 
 /** Sources one query may attach: each is a connection the job opens. */
 export const MAX_SOURCES_PER_QUERY = 8;
@@ -376,6 +378,8 @@ export class QueryRunService {
     private readonly audit: AuditTrailService,
     @Inject(ACCESS_POLICY) private readonly policy: AccessPolicy,
     private readonly datasets: SharedDatasetResolver,
+    // Last and optional: specs construct this class positionally.
+    @Optional() private readonly events?: DomainEventsService,
   ) {}
 
   async create(sql: string, format?: string): Promise<QueryRunView> {
@@ -1483,6 +1487,23 @@ export class QueryRunService {
             isExport,
             format: run.resultFormat,
             connectionId: run.connectionId,
+          });
+          // One domain event per read, naming the tables, never the rows.
+          await this.events?.record({
+            type: 'data.read',
+            actor,
+            channel,
+            subject: { id: runId },
+            data: {
+              tables: assetIds.map((assetId) => ({
+                id: assetId,
+                sqlName: tables.get(assetId)?.sqlName ?? null,
+              })),
+              rowCount: meta.rowCount ?? null,
+              truncated: Boolean(meta.truncated),
+              export: isExport ? run.resultFormat : null,
+              connectionId: run.connectionId,
+            },
           });
         }
       }

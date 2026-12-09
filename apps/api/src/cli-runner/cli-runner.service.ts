@@ -31,6 +31,7 @@ import {
   valuesIndexJobOptions,
 } from '../correlation/correlation.constants';
 import { ClsService } from 'nestjs-cls';
+import { DomainEventsService } from '../events/domain-events.service';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
 import { workspaceDatabaseUrl } from '../tenant-databases';
 import { NamespacePauseService } from '../namespace/namespace-pause.service';
@@ -275,6 +276,9 @@ export class CliRunnerService {
     private deploymentSettings?: DeploymentSettingsService,
     @Optional()
     private queryWorker?: QueryWorkerClient,
+    // Value import (see above): the event log for webhooks and other consumers.
+    @Optional()
+    private events?: DomainEventsService,
   ) {}
 
   /** Current namespace UUID from CLS, if running within a namespace context. */
@@ -1332,6 +1336,24 @@ export class CliRunnerService {
       });
       throw error;
     }
+
+    await this.events?.record({
+      type: 'scan.started',
+      // Scheduled scans are nobody's; a person's start keeps its actor.
+      ...(triggerType === TriggerType.SCHEDULED
+        ? {
+            actor: { ref: undefined, kind: 'system' as const },
+            channel: 'system' as const,
+          }
+        : {}),
+      subject: { id: runner.id, name: source.name },
+      data: {
+        sourceId,
+        sourceName: source.name,
+        triggerType,
+        fullRescan: forceFullRescan,
+      },
+    });
 
     const canStart = await this.canStartNewRunner();
     if (!canStart) {
@@ -3734,6 +3756,28 @@ export class CliRunnerService {
     if (runnerDto && this.runnerEventsGateway) {
       this.runnerEventsGateway.emitRunnerUpdate(runnerDto as any);
     }
+
+    await this.events?.record({
+      type: 'scan.completed',
+      actor: { ref: undefined, kind: 'system' },
+      channel: 'system',
+      subject: { id: runnerId, name: runner.source?.name ?? null },
+      data: {
+        sourceId: runner.sourceId,
+        sourceName: runner.source?.name ?? null,
+        triggerType: runner.triggerType,
+        status: finalStatus,
+        // COMPLETED, or WARNING when assets, detectors or lineage fell short.
+        warning: finalStatus === RunnerStatus.WARNING,
+        durationMs,
+        assetsCreated,
+        assetsUpdated,
+        assetsUnchanged,
+        assetsDeleted,
+        totalFindings,
+        findingsResolved,
+      },
+    });
 
     // Kick the question-matching engine for this source (fire-and-forget).
     await this.enqueueQuestionMatching(runner.sourceId, runnerId);

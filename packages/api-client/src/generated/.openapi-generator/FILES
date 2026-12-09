@@ -223,6 +223,7 @@ docs/CreateSharedDatasetDto.md
 docs/CreateSourceDto.md
 docs/CreateSupervisorGoalDto.md
 docs/CreateTenantMcpTokenDto.md
+docs/CreateTenantWebhookDto.md
 docs/CreateThreadDto.md
 docs/CustomDetectorExampleDto.md
 docs/CustomDetectorExtractionsApi.md
@@ -514,6 +515,7 @@ docs/RelationTypesResponseDto.md
 docs/RematchResponseDto.md
 docs/ReopenDecisionsDto.md
 docs/ReopenDecisionsResponseDto.md
+docs/ReplayTenantWebhookDto.md
 docs/RequestChangesDto.md
 docs/RerouteDataRequestDto.md
 docs/ResolveDataRequestCommentDto.md
@@ -548,6 +550,7 @@ docs/ReviewWaterfallDto.md
 docs/ReviewWaterfallRowDto.md
 docs/RevokeDataConnectionDto.md
 docs/RoleDto.md
+docs/RotateTenantWebhookSecretDto.md
 docs/RowConditionDto.md
 docs/RowConditionDtoValuesInner.md
 docs/RowFilterDto.md
@@ -640,6 +643,7 @@ docs/SearchSourcesResponseDto.md
 docs/SearchSourcesTotalsDto.md
 docs/SemanticApi.md
 docs/SemanticFindingsSearchDto.md
+docs/SendTenantWebhookTestDto.md
 docs/SetDataConnectionExposureDto.md
 docs/SetInquiryAutoPullDto.md
 docs/SetWorkerQueuePausedDto.md
@@ -697,6 +701,20 @@ docs/TenantMcpTokenCreatedDto.md
 docs/TenantMcpTokenDto.md
 docs/TenantMcpWorkspaceDto.md
 docs/TenantMembershipDto.md
+docs/TenantWebhookAttemptDto.md
+docs/TenantWebhookCategoryDto.md
+docs/TenantWebhookCreatedDto.md
+docs/TenantWebhookDeliveriesDto.md
+docs/TenantWebhookDeliveryDetailDto.md
+docs/TenantWebhookDeliveryDto.md
+docs/TenantWebhookDto.md
+docs/TenantWebhookEventTypeDto.md
+docs/TenantWebhookHealthDto.md
+docs/TenantWebhookOptionsDto.md
+docs/TenantWebhookReplayResultDto.md
+docs/TenantWebhookSecretDto.md
+docs/TenantWebhookWorkspaceDto.md
+docs/TenantWebhookWorkspaceOptionDto.md
 docs/TestConnectionResponseDto.md
 docs/TextCoverageDto.md
 docs/ThreadEntriesResponseDto.md
@@ -754,6 +772,7 @@ docs/UpdateSupervisorDto.md
 docs/UpdateSupervisorGoalDto.md
 docs/UpdateSystemBriefDto.md
 docs/UpdateTenantMcpTokenDto.md
+docs/UpdateTenantWebhookDto.md
 docs/UpdateThreadDto.md
 docs/UploadedSourceFileDto.md
 docs/UpsertGlossarySchemeDto.md
@@ -767,6 +786,7 @@ docs/UsageTopAssetDto.md
 docs/ValueOccurrenceAssetDto.md
 docs/ValueOccurrencesResponseDto.md
 docs/WakeSupervisorDto.md
+docs/WebhooksApi.md
 docs/WorkerOverviewDto.md
 docs/WorkerQueueDto.md
 docs/WorkerQueueInstanceDto.md
@@ -815,6 +835,7 @@ src/apis/SharedDatasetsApi.ts
 src/apis/SitemapApi.ts
 src/apis/SourcesApi.ts
 src/apis/ThreadsApi.ts
+src/apis/WebhooksApi.ts
 src/apis/WorkerQueuesApi.ts
 src/apis/index.ts
 src/index.ts
@@ -1029,6 +1050,7 @@ src/models/CreateSharedDatasetDto.ts
 src/models/CreateSourceDto.ts
 src/models/CreateSupervisorGoalDto.ts
 src/models/CreateTenantMcpTokenDto.ts
+src/models/CreateTenantWebhookDto.ts
 src/models/CreateThreadDto.ts
 src/models/CustomDetectorExampleDto.ts
 src/models/CustomDetectorFileDto.ts
@@ -1298,6 +1320,7 @@ src/models/RelationTypesResponseDto.ts
 src/models/RematchResponseDto.ts
 src/models/ReopenDecisionsDto.ts
 src/models/ReopenDecisionsResponseDto.ts
+src/models/ReplayTenantWebhookDto.ts
 src/models/RequestChangesDto.ts
 src/models/RerouteDataRequestDto.ts
 src/models/ResolveDataRequestCommentDto.ts
@@ -1332,6 +1355,7 @@ src/models/ReviewWaterfallDto.ts
 src/models/ReviewWaterfallRowDto.ts
 src/models/RevokeDataConnectionDto.ts
 src/models/RoleDto.ts
+src/models/RotateTenantWebhookSecretDto.ts
 src/models/RowConditionDto.ts
 src/models/RowConditionDtoValuesInner.ts
 src/models/RowFilterDto.ts
@@ -1421,6 +1445,7 @@ src/models/SearchSourcesRequestDto.ts
 src/models/SearchSourcesResponseDto.ts
 src/models/SearchSourcesTotalsDto.ts
 src/models/SemanticFindingsSearchDto.ts
+src/models/SendTenantWebhookTestDto.ts
 src/models/SetDataConnectionExposureDto.ts
 src/models/SetInquiryAutoPullDto.ts
 src/models/SetWorkerQueuePausedDto.ts
@@ -1474,6 +1499,20 @@ src/models/TenantMcpTokenCreatedDto.ts
 src/models/TenantMcpTokenDto.ts
 src/models/TenantMcpWorkspaceDto.ts
 src/models/TenantMembershipDto.ts
+src/models/TenantWebhookAttemptDto.ts
+src/models/TenantWebhookCategoryDto.ts
+src/models/TenantWebhookCreatedDto.ts
+src/models/TenantWebhookDeliveriesDto.ts
+src/models/TenantWebhookDeliveryDetailDto.ts
+src/models/TenantWebhookDeliveryDto.ts
+src/models/TenantWebhookDto.ts
+src/models/TenantWebhookEventTypeDto.ts
+src/models/TenantWebhookHealthDto.ts
+src/models/TenantWebhookOptionsDto.ts
+src/models/TenantWebhookReplayResultDto.ts
+src/models/TenantWebhookSecretDto.ts
+src/models/TenantWebhookWorkspaceDto.ts
+src/models/TenantWebhookWorkspaceOptionDto.ts
 src/models/TestConnectionResponseDto.ts
 src/models/TextCoverageDto.ts
 src/models/ThreadEntriesResponseDto.ts
@@ -1530,6 +1569,7 @@ src/models/UpdateSupervisorDto.ts
 src/models/UpdateSupervisorGoalDto.ts
 src/models/UpdateSystemBriefDto.ts
 src/models/UpdateTenantMcpTokenDto.ts
+src/models/UpdateTenantWebhookDto.ts
 src/models/UpdateThreadDto.ts
 src/models/UploadedSourceFileDto.ts
 src/models/UpsertGlossarySchemeDto.ts

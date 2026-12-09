@@ -384,3 +384,56 @@ describe('admission under concurrency (review of 383fd5c4, P6, P7)', () => {
     expect(audits).toEqual([]);
   });
 });
+
+describe('data.read domain event (webhooks)', () => {
+  async function receive(purpose: string | null) {
+    const { createHash } = await import('crypto');
+    const events: any[] = [];
+    const { service, prisma } = setup({});
+    (service as any).events = { record: (e: unknown) => events.push(e) };
+    (service as any).auditDatasetInputs = () => Promise.resolve();
+    (service as any).assetIdsFor = () => Promise.resolve(['a1']);
+    (service as any).tablesFor = () =>
+      Promise.resolve(
+        new Map([['a1', { sqlName: 'shop.public.orders', sourceId: 's1' }]]),
+      );
+    prisma.queryRun.findUnique = () =>
+      Promise.resolve({
+        callbackTokenHash: createHash('sha256')
+          .update('tok', 'utf8')
+          .digest('hex'),
+        status: QueryRunStatus.RUNNING,
+        error: null,
+        actorRef: 'user:ana',
+        channel: 'sql',
+        purpose,
+        resultFormat: null,
+        connectionId: 'c1',
+      } as never);
+    const meta = Buffer.from(
+      JSON.stringify({ tables: ['shop.public.orders'], rowCount: 3 }),
+    ).toString('base64');
+    await service.receiveResult('run-1', 'tok', Buffer.from('arrow'), meta);
+    return events;
+  }
+
+  it('records one data.read per read, naming the tables and not the rows', async () => {
+    expect(await receive(null)).toEqual([
+      expect.objectContaining({
+        type: 'data.read',
+        subject: { id: 'run-1' },
+        data: {
+          tables: [{ id: 'a1', sqlName: 'shop.public.orders' }],
+          rowCount: 3,
+          truncated: false,
+          export: null,
+          connectionId: 'c1',
+        },
+      }),
+    ]);
+  });
+
+  it('records nothing for a system measurement', async () => {
+    expect(await receive('quality')).toEqual([]);
+  });
+});

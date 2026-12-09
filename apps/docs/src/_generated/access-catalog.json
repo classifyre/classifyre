@@ -226,6 +226,16 @@
       "description": "See, give and revoke the SQL connections of everyone in the workspace."
     },
     {
+      "id": "webhook.view",
+      "scope": "workspace",
+      "description": "See the webhooks that send this workspace's events, and their delivery log. Never their signing secrets."
+    },
+    {
+      "id": "webhook.manage",
+      "scope": "workspace",
+      "description": "Send this workspace's events to a webhook: create, change, pause and delete webhooks covering it, reveal and rotate their secrets, resend deliveries. Only events you can see yourself."
+    },
+    {
       "id": "tenant.workspace.create",
       "scope": "tenant",
       "description": "Create workspaces for a group you belong to."
@@ -244,6 +254,11 @@
       "id": "tenant.audit.view",
       "scope": "tenant",
       "description": "Read the tenant audit trail."
+    },
+    {
+      "id": "tenant.webhooks.manage",
+      "scope": "tenant",
+      "description": "Manage every webhook of the tenant, including webhooks for all workspaces (those made later too)."
     },
     {
       "id": "platform.tenants.manage",
@@ -395,7 +410,9 @@
         "data.query",
         "data.connect",
         "dataset.publish",
-        "data.connection.manage"
+        "data.connection.manage",
+        "webhook.view",
+        "webhook.manage"
       ]
     },
     {
@@ -494,7 +511,9 @@
         "data.query",
         "data.connect",
         "dataset.publish",
-        "data.connection.manage"
+        "data.connection.manage",
+        "webhook.view",
+        "webhook.manage"
       ]
     },
     {
@@ -504,6 +523,7 @@
       "capabilities": [
         "tenant.audit.view",
         "access.view",
+        "webhook.view",
         "workspace.view",
         "activity.view",
         "notification.view"
@@ -559,10 +579,13 @@
         "data.connect",
         "dataset.publish",
         "data.connection.manage",
+        "webhook.view",
+        "webhook.manage",
         "tenant.workspace.create",
         "tenant.access.manage",
         "tenant.categories.manage",
-        "tenant.audit.view"
+        "tenant.audit.view",
+        "tenant.webhooks.manage"
       ]
     },
     {

@@ -27,6 +27,7 @@ import { FindingBulkOperationWorker } from '../findings-bulk/finding-bulk-operat
 import { FindingStatsWorker } from '../stats/finding-stats.worker';
 import { SemanticWorker } from '../semantic/semantic.worker';
 import { CaseLeadsWorker } from '../cases/case-leads.worker';
+import { DomainEventsWorker } from '../events/domain-events.worker';
 import { RunnerEventsGateway } from '../websocket/runner-events.gateway';
 import { NotificationEventsGateway } from '../websocket/notification-events.gateway';
 import { RunnerStatus } from '@prisma/client';
@@ -112,6 +113,7 @@ export class NamespaceWorkerManager
     // Last and optional: specs construct this class positionally.
     @Optional() private readonly caseLeads?: CaseLeadsWorker,
     @Optional() private readonly quality?: QualityWorker,
+    @Optional() private readonly domainEvents?: DomainEventsWorker,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -279,6 +281,7 @@ export class NamespaceWorkerManager
         await this.semantic.registerForNamespace();
         await this.quality?.registerForNamespace();
         await this.caseLeads?.registerForNamespace();
+        await this.domainEvents?.registerForNamespace();
         await this.mcpClient
           .refresh()
           .catch((error) =>

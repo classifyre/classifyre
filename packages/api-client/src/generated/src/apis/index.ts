@@ -41,4 +41,5 @@ export { SharedDatasetsApi } from './SharedDatasetsApi';
 export { SitemapApi } from './SitemapApi';
 export { SourcesApi } from './SourcesApi';
 export { ThreadsApi } from './ThreadsApi';
+export { WebhooksApi } from './WebhooksApi';
 export { WorkerQueuesApi } from './WorkerQueuesApi';

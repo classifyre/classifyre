@@ -122,6 +122,8 @@ import {
 } from './controllers';
 
 import { TenantMcpController } from './tenant-integrations/mcp/tenant-mcp.controller';
+import { TenantWebhooksModule } from './tenant-integrations/webhooks/tenant-webhooks.module';
+import { EventsModule } from './events/events.module';
 import { WorkspaceMcpConnectionsController } from './tenant-integrations/mcp/workspace-mcp-connections.controller';
 import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-gateway.service';
 
@@ -133,6 +135,9 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     ClsModule.forRoot({ global: true }),
     PrismaCoreModule,
     IdentityModule,
+    // The workspace event log; global, so producers anywhere can record.
+    EventsModule,
+    TenantWebhooksModule,
     NamespacePauseModule,
     CliRunnerModule,
     NotebookModule,

@@ -159,14 +159,15 @@ Every REST route declares one with `@Requires('<capability>')`. Every MCP tool d
 | Meaning             | `glossary.view`, `glossary.edit`, `glossary.approve`, `entity.view`, `entity.manage`, `correlation.review`                        |
 | Agents              | `agent.view`, `agent.configure` (harness, autopilot, AI providers), `agent.use` (assistant, AI completion)             |
 | Data out            | `data.export` (CSV, case export, live queries), `data.query` (rows of tables with SQL, [DQ](DQ-data-query.md))                     |
-| Tenant              | `tenant.workspace.create` (scoped to an owning group), `tenant.access.manage`, `tenant.categories.manage`, `tenant.audit.view` |
+| Webhooks            | `webhook.view` (the webhooks covering this workspace and their delivery log, never secrets), `webhook.manage` (create and change webhooks covering this workspace; [G3](G3-outbound-webhooks-notifications-export.md)) |
+| Tenant              | `tenant.workspace.create` (scoped to an owning group), `tenant.access.manage`, `tenant.categories.manage`, `tenant.audit.view`, `tenant.webhooks.manage` (webhooks for all workspaces, and changing any webhook) |
 | Platform            | `platform.tenants.manage`                                                                                                         |
 
 ### 6.2 Built-in roles
 
 | Role                     | Scope              | Adds to the role on its left                                                                                                                   |
 | ------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Viewer**               | workspace or group | every `*.view`                                                                                                                                 |
+| **Viewer**               | workspace or group | every `*.view` except `webhook.view` (where a workspace's events go is an admin's and auditor's concern)                                     |
 | **Investigator**         | workspace or group | Viewer + `agent.use` (assistant and completion), `finding.triage`, `case.edit`, `inquiry.edit`, `lead.review`, `asset.tag`                      |
 | **Curator**              | workspace or group | Viewer + `agent.use` (assistant and completion), `glossary.edit`, `glossary.approve`, `entity.manage`, `correlation.review`                     |
 | **Source manager**       | workspace or group | Not built on Viewer: `workspace.view`, `source.*`, `detector.*`, `finding.view`, `asset.view`. No case or inquiry access (U3) |
@@ -174,7 +175,7 @@ Every REST route declares one with `@Requires('<capability>')`. Every MCP tool d
 | **Code author** (add-on) | workspace or group | `code.author` only. Combined with another role                                                                                                 |
 | **Data reader** (add-on) | workspace, group, **one source or one table** | `data.query` only. Combined with Viewer. The first role grantable on a single resource ([DQ §4](DQ-data-query.md#4-who-may-query-what)) |
 | **Workspace manager**    | tenant             | `tenant.workspace.create` for that group, and Workspace admin on every workspace the group owns. Tenant scope only: an access group (`/finance/workspace-managers`), never one workspace |
-| **Auditor**              | tenant             | `tenant.audit.view`, `access.view` and `workspace.view` (metadata only, no findings content; redaction by S1's content presenter is step 9)    |
+| **Auditor**              | tenant             | `tenant.audit.view`, `access.view`, `webhook.view` and `workspace.view` (metadata only, no findings content; redaction by S1's content presenter is step 9)    |
 | **Tenant admin**         | tenant             | everything in the tenant, including `code.author`                                                                                              |
 | **Platform operator**    | instance           | `platform.tenants.manage`. Sees no workspace content unless also granted. The one Keycloak realm role (`classifyre-operator`)                  |
 

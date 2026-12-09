@@ -9,3 +9,5 @@ src/_generated/*
 !src/_generated/mcp-catalog.json
 # roles and capabilities, written by the same codegen from the API's definitions
 !src/_generated/access-catalog.json
+# the webhook event catalogue, written by the same codegen from the API's catalogue
+!src/_generated/webhook-events.json

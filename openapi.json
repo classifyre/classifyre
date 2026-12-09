@@ -9410,6 +9410,576 @@
         ]
       }
     },
+    "/tenant/webhooks/options": {
+      "get": {
+        "operationId": "TenantWebhooksController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Event types, and the workspaces and events the caller may send to a webhook",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks": {
+      "get": {
+        "operationId": "TenantWebhooksController_list",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": false,
+            "in": "query",
+            "description": "Only webhooks covering this workspace.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceSlug",
+            "required": false,
+            "in": "query",
+            "description": "Only webhooks covering the workspace with this slug.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TenantWebhookDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "The webhooks the caller can see",
+        "tags": [
+          "Webhooks"
+        ]
+      },
+      "post": {
+        "operationId": "TenantWebhooksController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTenantWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookCreatedDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a webhook; its signing secret is in the answer",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}": {
+      "get": {
+        "operationId": "TenantWebhooksController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One webhook",
+        "tags": [
+          "Webhooks"
+        ]
+      },
+      "patch": {
+        "operationId": "TenantWebhooksController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rename a webhook, or change its URL, workspaces or events",
+        "tags": [
+          "Webhooks"
+        ]
+      },
+      "delete": {
+        "operationId": "TenantWebhooksController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "deleted": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete a webhook; nothing more is sent to it",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/deliveries": {
+      "get": {
+        "operationId": "TenantWebhooksController_deliveries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pending",
+                "sending",
+                "succeeded",
+                "failed",
+                "gave_up"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Cursor: the nextCursor of the page before.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDeliveriesDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The delivery log of a webhook, newest first: the deliveries of workspaces and event types the caller may see",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/deliveries/{deliveryId}": {
+      "get": {
+        "operationId": "TenantWebhooksController_delivery",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deliveryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDeliveryDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One delivery: its body and every try, with what came back",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/pause": {
+      "post": {
+        "operationId": "TenantWebhooksController_pause",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pause a webhook: events are kept for it and sent when it is resumed",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/resume": {
+      "post": {
+        "operationId": "TenantWebhooksController_resume",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resume a paused webhook, or re-enable a disabled one (its failure count starts over)",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/secret/reveal": {
+      "post": {
+        "operationId": "TenantWebhooksController_revealSecret",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookSecretDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Show the signing secret (recorded in the tenant activity)",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/secret/rotate": {
+      "post": {
+        "operationId": "TenantWebhooksController_rotateSecret",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotateTenantWebhookSecretDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookSecretDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Replace the signing secret; the old one keeps signing during the grace period",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/test": {
+      "post": {
+        "operationId": "TenantWebhooksController_test",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendTenantWebhookTestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDeliveryDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Send an example event, marked \"test\": true; it is tried once and shows in the delivery log",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/deliveries/{deliveryId}/resend": {
+      "post": {
+        "operationId": "TenantWebhooksController_resend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deliveryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookDeliveryDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Send a delivery again, as a new delivery with the same body and webhook-id",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/tenant/webhooks/{id}/replay": {
+      "post": {
+        "operationId": "TenantWebhooksController_replay",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayTenantWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantWebhookReplayResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resend, once each, the events not received since a moment (after an outage); only to an active webhook",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
     "/sources/{sourceId}/run": {
       "post": {
         "operationId": "CliRunnerController_startRunner",
@@ -33783,10 +34353,13 @@
                 "data.connect",
                 "dataset.publish",
                 "data.connection.manage",
+                "webhook.view",
+                "webhook.manage",
                 "tenant.workspace.create",
                 "tenant.access.manage",
                 "tenant.categories.manage",
                 "tenant.audit.view",
+                "tenant.webhooks.manage",
                 "platform.tenants.manage"
               ]
             }
@@ -34048,10 +34621,13 @@
                 "data.connect",
                 "dataset.publish",
                 "data.connection.manage",
+                "webhook.view",
+                "webhook.manage",
                 "tenant.workspace.create",
                 "tenant.access.manage",
                 "tenant.categories.manage",
                 "tenant.audit.view",
+                "tenant.webhooks.manage",
                 "platform.tenants.manage"
               ]
             }
@@ -34276,10 +34852,13 @@
                 "data.connect",
                 "dataset.publish",
                 "data.connection.manage",
+                "webhook.view",
+                "webhook.manage",
                 "tenant.workspace.create",
                 "tenant.access.manage",
                 "tenant.categories.manage",
                 "tenant.audit.view",
+                "tenant.webhooks.manage",
                 "platform.tenants.manage"
               ]
             }
@@ -34291,6 +34870,10 @@
           "visitor": {
             "type": "boolean",
             "description": "The caller has not signed in and is browsing the public tenant, read-only."
+          },
+          "webhooks": {
+            "type": "boolean",
+            "description": "The caller may see webhooks: tenant-wide, or in at least one workspace (the Webhooks page)."
           },
           "organizationId": {
             "type": "string",
@@ -34306,6 +34889,7 @@
           "capabilities",
           "operator",
           "visitor",
+          "webhooks",
           "organizationId"
         ]
       },
@@ -34515,6 +35099,834 @@
           "database",
           "upgradeError",
           "problem"
+        ]
+      },
+      "TenantWebhookCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "sources"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description"
+        ]
+      },
+      "TenantWebhookEventTypeDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "source.updated"
+          },
+          "category": {
+            "type": "string",
+            "example": "sources"
+          },
+          "description": {
+            "type": "string"
+          },
+          "viewCapability": {
+            "type": "string",
+            "example": "source.view"
+          },
+          "subjectType": {
+            "type": "string",
+            "example": "source"
+          },
+          "example": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "category",
+          "description",
+          "viewCapability",
+          "subjectType",
+          "example"
+        ]
+      },
+      "TenantWebhookWorkspaceOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "canManage": {
+            "type": "boolean",
+            "description": "Whether the caller may send its events (webhook.manage)."
+          },
+          "eventTypes": {
+            "description": "Event types the caller may send from it: those they can see.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "canManage",
+          "eventTypes"
+        ]
+      },
+      "TenantWebhookOptionsDto": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookCategoryDto"
+            }
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookEventTypeDto"
+            }
+          },
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookWorkspaceOptionDto"
+            }
+          },
+          "canManageAll": {
+            "type": "boolean",
+            "description": "Whether the caller may make webhooks for all workspaces and manage every webhook (tenant.webhooks.manage)."
+          },
+          "canCreate": {
+            "type": "boolean",
+            "description": "Whether the caller may create a webhook at all."
+          },
+          "targetPolicy": {
+            "type": "string",
+            "enum": [
+              "public-only",
+              "private-allowed"
+            ],
+            "description": "Where webhooks may point (WEBHOOK_TARGET_POLICY): https on public addresses, or also http and private ones."
+          },
+          "publicUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Base of absolute links in payloads; null: links are relative."
+          }
+        },
+        "required": [
+          "categories",
+          "eventTypes",
+          "workspaces",
+          "canManageAll",
+          "canCreate",
+          "targetPolicy"
+        ]
+      },
+      "TenantWebhookWorkspaceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ]
+      },
+      "TenantWebhookHealthDto": {
+        "type": "object",
+        "properties": {
+          "succeeded24h": {
+            "type": "number"
+          },
+          "failed24h": {
+            "type": "number"
+          },
+          "succeeded7d": {
+            "type": "number"
+          },
+          "failed7d": {
+            "type": "number"
+          },
+          "pending": {
+            "type": "number",
+            "description": "Deliveries waiting to be sent or retried."
+          },
+          "lastDeliveryAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "succeeded24h",
+          "failed24h",
+          "succeeded7d",
+          "failed7d",
+          "pending"
+        ]
+      },
+      "TenantWebhookDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL. For people who cannot manage the webhook only its origin, since URLs often carry tokens."
+          },
+          "workspaceIds": {
+            "nullable": true,
+            "description": "Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "workspaces": {
+            "description": "The covered workspaces the caller can see.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookWorkspaceDto"
+            }
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused",
+              "disabled"
+            ]
+          },
+          "disabledReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it was disabled (a 410, or days of failures)."
+          },
+          "secretPreview": {
+            "type": "string",
+            "example": "whsec_…k3Q="
+          },
+          "previousSecretExpiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Until when the secret before the last rotation still signs."
+          },
+          "payloadVersion": {
+            "type": "string"
+          },
+          "health": {
+            "$ref": "#/components/schemas/TenantWebhookHealthDto"
+          },
+          "consecutiveFailures": {
+            "type": "number"
+          },
+          "failingSince": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastSuccessAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastFailureAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "canManage": {
+            "type": "boolean",
+            "description": "Whether the caller may change it, see its secret and resend."
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "url",
+          "workspaceIds",
+          "workspaces",
+          "eventTypes",
+          "status",
+          "secretPreview",
+          "payloadVersion",
+          "health",
+          "consecutiveFailures",
+          "canManage",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "TenantWebhookDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "endpointId": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "workspaceSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The event id, also the webhook-id header."
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sending",
+              "succeeded",
+              "failed",
+              "gave_up"
+            ]
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "nextAttemptAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "manual": {
+            "type": "boolean",
+            "description": "A test or a resend someone asked for."
+          },
+          "requestedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastStatus": {
+            "type": "number",
+            "nullable": true
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "endpointId",
+          "eventType",
+          "status",
+          "attempts",
+          "nextAttemptAt",
+          "manual",
+          "createdAt"
+        ]
+      },
+      "TenantWebhookDeliveriesDto": {
+        "type": "object",
+        "properties": {
+          "deliveries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookDeliveryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `before` for the next page."
+          }
+        },
+        "required": [
+          "deliveries"
+        ]
+      },
+      "TenantWebhookAttemptDto": {
+        "type": "object",
+        "properties": {
+          "attempt": {
+            "type": "number"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "number",
+            "nullable": true
+          },
+          "url": {
+            "type": "string"
+          },
+          "requestHeaders": {
+            "type": "object",
+            "description": "What was sent, without the signature."
+          },
+          "responseStatus": {
+            "type": "number",
+            "nullable": true
+          },
+          "responseHeaders": {
+            "type": "object",
+            "nullable": true
+          },
+          "responseBody": {
+            "type": "string",
+            "nullable": true,
+            "description": "The first 4 KB of the answer."
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "attempt",
+          "startedAt",
+          "url",
+          "requestHeaders"
+        ]
+      },
+      "TenantWebhookDeliveryDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "endpointId": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "workspaceSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The event id, also the webhook-id header."
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sending",
+              "succeeded",
+              "failed",
+              "gave_up"
+            ]
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "nextAttemptAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "manual": {
+            "type": "boolean",
+            "description": "A test or a resend someone asked for."
+          },
+          "requestedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastStatus": {
+            "type": "number",
+            "nullable": true
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "payload": {
+            "type": "object",
+            "description": "The body sent with every try."
+          },
+          "attemptLog": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookAttemptDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "endpointId",
+          "eventType",
+          "status",
+          "attempts",
+          "nextAttemptAt",
+          "manual",
+          "createdAt",
+          "payload",
+          "attemptLog"
+        ]
+      },
+      "CreateTenantWebhookDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "SOAR intake"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "Escalations to the SOC"
+          },
+          "url": {
+            "type": "string",
+            "description": "Where events are POSTed. https, on a public address unless the operator allows private targets.",
+            "example": "https://hooks.example.com/classifyre"
+          },
+          "workspaceIds": {
+            "description": "Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).",
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "eventTypes": {
+            "description": "Event types (`source.updated`) or whole categories (`cases.*`, which also takes events added to the category later). See GET /tenant/webhooks/options.",
+            "example": [
+              "scan.failed",
+              "cases.*"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "False creates it paused: nothing is sent until resumed.",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "eventTypes"
+        ]
+      },
+      "TenantWebhookCreatedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL. For people who cannot manage the webhook only its origin, since URLs often carry tokens."
+          },
+          "workspaceIds": {
+            "nullable": true,
+            "description": "Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "workspaces": {
+            "description": "The covered workspaces the caller can see.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantWebhookWorkspaceDto"
+            }
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused",
+              "disabled"
+            ]
+          },
+          "disabledReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it was disabled (a 410, or days of failures)."
+          },
+          "secretPreview": {
+            "type": "string",
+            "example": "whsec_…k3Q="
+          },
+          "previousSecretExpiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Until when the secret before the last rotation still signs."
+          },
+          "payloadVersion": {
+            "type": "string"
+          },
+          "health": {
+            "$ref": "#/components/schemas/TenantWebhookHealthDto"
+          },
+          "consecutiveFailures": {
+            "type": "number"
+          },
+          "failingSince": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastSuccessAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastFailureAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "canManage": {
+            "type": "boolean",
+            "description": "Whether the caller may change it, see its secret and resend."
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "secret": {
+            "type": "string",
+            "description": "The signing secret. It can be revealed again later by people who manage the webhook."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "url",
+          "workspaceIds",
+          "workspaces",
+          "eventTypes",
+          "status",
+          "secretPreview",
+          "payloadVersion",
+          "health",
+          "consecutiveFailures",
+          "canManage",
+          "createdAt",
+          "updatedAt",
+          "secret"
+        ]
+      },
+      "UpdateTenantWebhookDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "SOAR intake"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "example": "https://hooks.example.com/classifyre"
+          },
+          "workspaceIds": {
+            "description": "Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).",
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "eventTypes": {
+            "description": "Event types (`source.updated`) or whole categories (`cases.*`, which also takes events added to the category later). See GET /tenant/webhooks/options.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TenantWebhookSecretDto": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string",
+            "example": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+          },
+          "previousSecret": {
+            "type": "string",
+            "nullable": true,
+            "description": "The secret before the last rotation, while it still signs."
+          },
+          "previousSecretExpiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "secret"
+        ]
+      },
+      "RotateTenantWebhookSecretDto": {
+        "type": "object",
+        "properties": {
+          "graceHours": {
+            "type": "number",
+            "description": "Hours the old secret keeps signing next to the new one (0 to 168), so receivers can switch without missing a delivery.",
+            "default": 24
+          }
+        }
+      },
+      "SendTenantWebhookTestDto": {
+        "type": "object",
+        "properties": {
+          "eventType": {
+            "type": "string",
+            "description": "Event type to send an example of; the first one the webhook takes when left out.",
+            "example": "scan.failed"
+          },
+          "workspaceId": {
+            "type": "string",
+            "description": "Workspace the example claims to come from; the first one the webhook covers when left out."
+          }
+        }
+      },
+      "ReplayTenantWebhookDto": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "Resend every delivery that failed or gave up since this moment (ISO 8601).",
+            "example": "2026-12-08T00:00:00Z"
+          }
+        },
+        "required": [
+          "since"
+        ]
+      },
+      "TenantWebhookReplayResultDto": {
+        "type": "object",
+        "properties": {
+          "queued": {
+            "type": "number",
+            "description": "How many deliveries were queued again."
+          }
+        },
+        "required": [
+          "queued"
         ]
       },
       "StartRunnerDto": {

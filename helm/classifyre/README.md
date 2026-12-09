@@ -367,6 +367,11 @@ helm upgrade --install classifyre ./helm/classifyre \
 | api.terminationGracePeriodSeconds | string | `nil` | API pod termination grace period (seconds). Set to null to use Kubernetes default. |
 | api.tolerations | list | `[]` | API scheduling: tolerations. |
 | api.topologySpreadConstraints | list | `[]` | API topology spread constraints. When empty, a default hostname spread is applied. |
+| api.webhooks.deliveryConcurrency | int | `8` | Webhook requests in flight per worker pod (one per webhook at most). |
+| api.webhooks.eventRetentionDays | int | `30` | Days workspace events are kept after they were sent. |
+| api.webhooks.logRetentionDays | int | `30` | Days the delivery log (every try, with its answer) is kept. |
+| api.webhooks.publicUrl | string | `""` | Base of absolute links in webhook payloads, e.g. https://classifyre.example.com. Empty: the sign-in app URL, if any. |
+| api.webhooks.targetPolicy | string | `"public-only"` | Where webhooks may point. `public-only`: https on public addresses. `private-allowed`: also http and private addresses (a self-hosted n8n in your network). Link-local and cloud metadata addresses are always refused. |
 | api.workingDir | string | `""` | Working directory used by default shell command. |
 | commonAnnotations | object | `{}` | Additional annotations added to supported chart resources. |
 | commonLabels | object | `{}` | Additional labels added to all chart resources. |

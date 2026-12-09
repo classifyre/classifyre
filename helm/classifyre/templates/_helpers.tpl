@@ -437,6 +437,18 @@ which each deployment sets on its own after including this block.
   value: {{ mul (int .Values.worker.namespaceJobSlotTimeoutSeconds) 1000 | quote }}
 - name: NAMESPACE_RETENTION_DAYS
   value: {{ .Values.api.namespaceRetentionDays | quote }}
+- name: WEBHOOK_TARGET_POLICY
+  value: {{ .Values.api.webhooks.targetPolicy | quote }}
+- name: WEBHOOK_DELIVERY_CONCURRENCY
+  value: {{ .Values.api.webhooks.deliveryConcurrency | quote }}
+- name: WEBHOOK_LOG_RETENTION_DAYS
+  value: {{ .Values.api.webhooks.logRetentionDays | quote }}
+- name: DOMAIN_EVENT_RETENTION_DAYS
+  value: {{ .Values.api.webhooks.eventRetentionDays | quote }}
+{{- with .Values.api.webhooks.publicUrl }}
+- name: CLASSIFYRE_PUBLIC_URL
+  value: {{ . | quote }}
+{{- end }}
 {{- if not (hasKey .Values.api.env "CLASSIFYRE_INTERNAL_API_URL") }}
 - name: CLASSIFYRE_INTERNAL_API_URL
   value: "http://{{ include "classifyre.api.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.api.service.port }}"

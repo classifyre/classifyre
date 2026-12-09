@@ -48,7 +48,15 @@ function principalOf(
   return access.identity.authenticate(request.raw);
 }
 
+/** Any of these, anywhere, opens the Webhooks page. */
+const WEBHOOK_PAGE_CAPS = [
+  'tenant.webhooks.manage',
+  'webhook.view',
+  'webhook.manage',
+] as const;
+
 /** Who has access to this workspace, and why (docs/prd §12.4). */
+
 @ApiTags('Access')
 @Controller('access')
 export class WorkspaceAccessController {
@@ -193,14 +201,22 @@ export class TenantAccessController {
     const operator = principal.visitor
       ? false
       : await this.identity.isOperator(principal.sub);
+    const tenantCaps = this.identity.tenantCapabilities(principal);
+    const webhooks =
+      !principal.visitor &&
+      (WEBHOOK_PAGE_CAPS.some((cap) => tenantCaps.has(cap)) ||
+        [...(await this.identity.visibleWorkspaces(principal)).values()].some(
+          (caps) => WEBHOOK_PAGE_CAPS.some((cap) => caps.has(cap)),
+        ));
     return {
       id: principal.tenant.id,
       alias: principal.tenant.alias,
       name: principal.tenant.name,
       displayName: principal.actor.displayName,
-      capabilities: [...this.identity.tenantCapabilities(principal)].sort(),
+      capabilities: [...tenantCaps].sort(),
       operator,
       visitor: principal.visitor ?? false,
+      webhooks,
       organizationId: operator ? principal.orgId : null,
     };
   }

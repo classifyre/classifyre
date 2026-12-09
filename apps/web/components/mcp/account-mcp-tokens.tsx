@@ -35,12 +35,6 @@ import {
   DialogTitle,
   Input,
   Label,
-  MultiSelect,
-  MultiSelectContent,
-  MultiSelectGroup,
-  MultiSelectItem,
-  MultiSelectTrigger,
-  MultiSelectValue,
   Spinner,
   Switch,
   Table,
@@ -63,7 +57,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { ActorChip } from "@/components/actor-chip";
-import { ColumnHead, TokenStatusBadge } from "@/components/mcp/mcp-table-parts";
+import { ColumnHead } from "@/components/column-head";
+import { OneTimeSecret } from "@/components/one-time-secret";
+import { WorkspaceMultiSelect } from "@/components/workspace-multi-select";
+import { TokenStatusBadge } from "@/components/mcp/mcp-table-parts";
 import { useTranslation } from "@/hooks/use-translation";
 import { copyText } from "@/lib/data-query";
 import { formatDate, formatRelative } from "@/lib/date";
@@ -89,7 +86,7 @@ function stored(created: TenantMcpTokenCreatedDto): TenantMcpTokenDto {
  * The workspaces a token reaches, as a drop-down. Nothing chosen means every
  * workspace the person can see, later ones included: the default.
  */
-function WorkspaceMultiSelect({
+function TokenWorkspaces({
   workspaces,
   value,
   onChange,
@@ -102,48 +99,28 @@ function WorkspaceMultiSelect({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="space-y-1.5">
-      <MultiSelect values={value} onValuesChange={onChange}>
-        <MultiSelectTrigger
-          className="h-auto min-h-9 w-full rounded-[4px] border-2 border-border"
-          disabled={disabled || workspaces.length === 0}
-          data-testid="mcp-workspace-picker"
-        >
-          <MultiSelectValue placeholder={t("mcp.allWorkspaces")} overflowBehavior="wrap" />
-        </MultiSelectTrigger>
-        <MultiSelectContent
-          search={{
-            placeholder: t("mcp.searchWorkspaces"),
-            emptyMessage: t("mcp.noWorkspaceMatch"),
-          }}
-        >
-          <MultiSelectGroup>
-            {workspaces.map((workspace) => (
-              <MultiSelectItem
-                key={workspace.id}
-                value={workspace.id}
-                badgeLabel={workspace.name}
-                data-testid={`mcp-workspace-option-${workspace.slug}`}
-              >
-                <span className="truncate">{workspace.name}</span>
-                {!workspace.mcpEnabled ? (
-                  <Badge variant="outline" className="ml-auto">
-                    {t("mcp.mcpOff")}
-                  </Badge>
-                ) : workspace.paused ? (
-                  <Badge variant="outline" className="ml-auto">
-                    {t("mcp.paused")}
-                  </Badge>
-                ) : null}
-              </MultiSelectItem>
-            ))}
-          </MultiSelectGroup>
-        </MultiSelectContent>
-      </MultiSelect>
-      <p className="text-xs text-muted-foreground">
-        {workspaces.length === 0 ? t("mcp.noWorkspaces") : t("mcp.allWorkspacesHint")}
-      </p>
-    </div>
+    <WorkspaceMultiSelect
+      workspaces={workspaces}
+      value={value}
+      onChange={onChange}
+      disabled={disabled}
+      placeholder={t("mcp.allWorkspaces")}
+      searchPlaceholder={t("mcp.searchWorkspaces")}
+      noMatch={t("mcp.noWorkspaceMatch")}
+      hint={workspaces.length === 0 ? t("mcp.noWorkspaces") : t("mcp.allWorkspacesHint")}
+      testIdPrefix="mcp"
+      trailing={(workspace) =>
+        !workspace.mcpEnabled ? (
+          <Badge variant="outline" className="ml-auto">
+            {t("mcp.mcpOff")}
+          </Badge>
+        ) : workspace.paused ? (
+          <Badge variant="outline" className="ml-auto">
+            {t("mcp.paused")}
+          </Badge>
+        ) : null
+      }
+    />
   );
 }
 
@@ -381,43 +358,18 @@ export function AccountMcpTokens({
           ) : null}
 
           {!loading && reveal ? (
-            <Alert
-              className="border-emerald-500/40 bg-emerald-500/10"
-              data-testid="mcp-token-reveal"
-            >
-              <ShieldCheck className="h-4 w-4 text-emerald-700" />
-              <AlertDescription className="space-y-3">
-                <div className="space-y-1">
-                  <p className="text-sm font-semibold">
-                    {t("mcp.tokenReady", { name: reveal.name })}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {t("mcp.tokenReadyDesc")}
-                  </p>
-                </div>
-                <div
-                  className="rounded-[4px] border border-border bg-background p-3 font-mono text-xs break-all"
-                  data-testid="mcp-token-value"
-                >
-                  {reveal.token}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    size="sm"
-                    onClick={() => void handleCopy(reveal.token, t("mcp.token"))}
-                  >
-                    <Copy className="h-3.5 w-3.5" />
-                    {t("mcp.copyToken")}
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setReveal(null)}>
-                    {t("mcp.dismiss")}
-                  </Button>
-                  <span className="text-xs text-muted-foreground">
-                    {t("mcp.storedPreview", { preview: reveal.preview })}
-                  </span>
-                </div>
-              </AlertDescription>
-            </Alert>
+            <OneTimeSecret
+              title={t("mcp.tokenReady", { name: reveal.name })}
+              description={t("mcp.tokenReadyDesc")}
+              value={reveal.token}
+              copyLabel={t("mcp.copyToken")}
+              dismissLabel={t("mcp.dismiss")}
+              onCopy={(value) => void handleCopy(value, t("mcp.token"))}
+              onDismiss={() => setReveal(null)}
+              footnote={t("mcp.storedPreview", { preview: reveal.preview })}
+              testId="mcp-token-reveal"
+              valueTestId="mcp-token-value"
+            />
           ) : null}
 
           {!loading && overview ? (
@@ -622,7 +574,7 @@ export function AccountMcpTokens({
             </div>
             <div className="space-y-2">
               <Label>{t("mcp.workspaces")}</Label>
-              <WorkspaceMultiSelect
+              <TokenWorkspaces
                 workspaces={workspaces}
                 value={createWorkspaceIds}
                 onChange={setCreateWorkspaceIds}
@@ -676,7 +628,7 @@ export function AccountMcpTokens({
               </div>
               <div className="space-y-2">
                 <Label>{t("mcp.workspaces")}</Label>
-                <WorkspaceMultiSelect
+                <TokenWorkspaces
                   workspaces={workspaces}
                   value={editing.workspaceIds}
                   onChange={(next) =>

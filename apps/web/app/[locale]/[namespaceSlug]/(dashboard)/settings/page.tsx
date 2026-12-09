@@ -31,10 +31,12 @@ import {
   History,
   ShieldCheck,
   PlugZap,
+  Webhook,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useInstanceSettings } from "@/components/instance-settings-provider";
 import { WorkspaceMcpConnections } from "@/components/mcp/workspace-mcp-connections";
+import { WorkspaceWebhooks } from "@/components/webhooks/workspace-webhooks";
 import { SqlConnectionsCard } from "@/components/sql-connections/sql-connections-card";
 import { HuggingFaceSettingsCard } from "@/components/huggingface-settings-card";
 import { VersionSettingsSection } from "@/components/version-update-notifier";
@@ -107,9 +109,7 @@ function getTimezoneLabel(timezone: string, autoLabel: string) {
 function getTimezoneOptions(currentTimezone: string) {
   const zones = Array.from(
     new Set(
-      [...COMMON_TIMEZONES, currentTimezone].filter(
-        (tz) => tz !== "AUTOMATIC",
-      ),
+      [...COMMON_TIMEZONES, currentTimezone].filter((tz) => tz !== "AUTOMATIC"),
     ),
   ).sort((a, b) => a.localeCompare(b));
   return ["AUTOMATIC", ...zones];
@@ -156,6 +156,8 @@ function WorkspaceSettings() {
   const { slug } = useNamespace();
   const canSeeAccess = useCan("access.view");
   const canSeeActivity = useCan("activity.view");
+  const canSeeWebhooks = useCan("webhook.view");
+  const canManageWebhooks = useCan("webhook.manage");
   const { settings, loading, saving, error, updateSettings } =
     useInstanceSettings();
   const [draft, setDraft] = React.useState<SettingsDraft>(() =>
@@ -262,6 +264,12 @@ function WorkspaceSettings() {
             <Server className="h-3.5 w-3.5" />
             {t("settings.tabs.mcp")}
           </TabsTrigger>
+          {(canSeeWebhooks || canManageWebhooks) && (
+            <TabsTrigger value="webhooks" className={TAB_TRIGGER_CLASS}>
+              <Webhook className="h-3.5 w-3.5" />
+              {t("settings.tabs.webhooks")}
+            </TabsTrigger>
+          )}
           <TabsTrigger value="sql-connections" className={TAB_TRIGGER_CLASS}>
             <PlugZap className="h-3.5 w-3.5" />
             {t("settings.tabs.sqlConnections")}
@@ -336,7 +344,9 @@ function WorkspaceSettings() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem
-                        value={InstanceSettingsResponseDtoLanguageEnum.Automatic}
+                        value={
+                          InstanceSettingsResponseDtoLanguageEnum.Automatic
+                        }
                       >
                         {t("settings.languages.AUTOMATIC")}
                       </SelectItem>
@@ -446,6 +456,15 @@ function WorkspaceSettings() {
           <WorkspaceMcpConnections />
         </TabsContent>
 
+        {(canSeeWebhooks || canManageWebhooks) && (
+          <TabsContent
+            value="webhooks"
+            className="duration-300 animate-in fade-in-50 slide-in-from-bottom-1"
+          >
+            <WorkspaceWebhooks />
+          </TabsContent>
+        )}
+
         <TabsContent
           value="sql-connections"
           className="duration-300 animate-in fade-in-50 slide-in-from-bottom-1"
@@ -478,26 +497,26 @@ function WorkspaceSettings() {
             <NotificationAudiencesCard />
           </TabsContent>
         )}
-{canSeeActivity && (
-        <TabsContent
-          value="activity"
-          className="space-y-6 duration-300 animate-in fade-in-50 slide-in-from-bottom-1"
-        >
-          <Card className="panel-card rounded-[6px]">
-            <CardContent className="space-y-3 p-5">
-              <div className="flex items-center gap-2">
-                <History className="h-4 w-4" />
-                <p className="text-xs font-mono uppercase tracking-[0.14em]">
-                  {t("audit.activityTitle")}
+        {canSeeActivity && (
+          <TabsContent
+            value="activity"
+            className="space-y-6 duration-300 animate-in fade-in-50 slide-in-from-bottom-1"
+          >
+            <Card className="panel-card rounded-[6px]">
+              <CardContent className="space-y-3 p-5">
+                <div className="flex items-center gap-2">
+                  <History className="h-4 w-4" />
+                  <p className="text-xs font-mono uppercase tracking-[0.14em]">
+                    {t("audit.activityTitle")}
+                  </p>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {t("audit.activityDescription")}
                 </p>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t("audit.activityDescription")}
-              </p>
-              <AuditEventList filter={{}} showEntity workspaceSlug={slug} />
-            </CardContent>
-          </Card>
-        </TabsContent>
+                <AuditEventList filter={{}} showEntity workspaceSlug={slug} />
+              </CardContent>
+            </Card>
+          </TabsContent>
         )}
       </Tabs>
     </div>

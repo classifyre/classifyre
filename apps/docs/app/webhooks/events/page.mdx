@@ -1,0 +1,38 @@
+---
+title: Webhook events
+description: Every event type a Classifyre webhook can send, by category, with the right needed to subscribe and an example of its data.
+---
+
+import { Callout } from "nextra/components"
+import { WebhookEventCatalog } from "@/components/webhooks/webhook-events"
+
+# Events
+
+Events are named `resource.action`. Subscribe to a single type, or to a whole
+category with `category.*`: a category also brings events added to it later.
+
+Events are about **changes**, never one per row: a bulk triage of 400 findings
+is one `findings.triaged`, and a scan is one `scan.completed` with its totals. The **Needs** column is the right you must hold in every workspace
+the webhook covers to subscribe.
+
+<Callout type="info">
+  `data` only ever gains fields within payload version `v1`. Ignore fields you
+  do not know, so a new one does not break your receiver.
+</Callout>
+
+## Where events come from
+
+- **Changes made in the app, over the API or over MCP** — sources, detectors,
+  cases, inquiries, findings, grants, settings — once they succeeded. The
+  `actor` is the person, and an MCP change is marked by its channel.
+- **Scans and Autopilot**: `scan.started`, `scan.completed`, `autopilot.run_*`.
+  Scheduled scans have a `system` actor.
+- **What Classifyre notices**: `scan.failed`, `scan.recovered`,
+  `findings.spike`, `case.escalated`, `inquiry.new_matches`, the governance
+  events — the same moments that raise a notification in the app.
+- **Reads**: `data.read` for each query or export, with the tables read and
+  the row count. Never the rows.
+
+## Catalogue
+
+<WebhookEventCatalog />

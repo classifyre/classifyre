@@ -1,0 +1,741 @@
+{
+  "categories": [
+    {
+      "id": "sources",
+      "title": "Sources",
+      "description": "Sources added, changed, deleted or cleared.",
+      "events": [
+        {
+          "type": "source.created",
+          "description": "A source was added.",
+          "viewCapability": "source.view",
+          "subjectType": "source",
+          "example": {
+            "operation": "POST /sources",
+            "fields": [
+              "name",
+              "type"
+            ]
+          }
+        },
+        {
+          "type": "source.updated",
+          "description": "A source was changed: its configuration, schedule or status, by a person, an agent or Autopilot.",
+          "viewCapability": "source.view",
+          "subjectType": "source",
+          "example": {
+            "operation": "PUT /sources/:id",
+            "fields": [
+              "config",
+              "schedule"
+            ],
+            "changes": []
+          }
+        },
+        {
+          "type": "source.deleted",
+          "description": "A source was deleted.",
+          "viewCapability": "source.view",
+          "subjectType": "source",
+          "example": {
+            "operation": "DELETE /sources/:id",
+            "fields": []
+          }
+        },
+        {
+          "type": "source.purged",
+          "description": "The assets or findings of a source were removed.",
+          "viewCapability": "source.view",
+          "subjectType": "source",
+          "example": {
+            "operation": "DELETE /sources/:id/findings",
+            "fields": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "scans",
+      "title": "Scans",
+      "description": "Scans started, finished, failed, recovered or stopped.",
+      "events": [
+        {
+          "type": "scan.started",
+          "description": "A scan started: on its schedule, by hand, or asked by Autopilot.",
+          "viewCapability": "source.view",
+          "subjectType": "scan",
+          "example": {
+            "sourceId": "4b1d7c55-0a7e-4c3a-9a50-1f0c2b7e9d11",
+            "sourceName": "Finance share",
+            "triggerType": "SCHEDULED"
+          }
+        },
+        {
+          "type": "scan.completed",
+          "description": "A scan finished successfully.",
+          "viewCapability": "source.view",
+          "subjectType": "scan",
+          "example": {
+            "sourceId": "4b1d7c55-0a7e-4c3a-9a50-1f0c2b7e9d11",
+            "sourceName": "Finance share",
+            "status": "COMPLETED",
+            "durationMs": 184220,
+            "assetsCreated": 12,
+            "assetsUpdated": 340,
+            "assetsDeleted": 2,
+            "totalFindings": 57
+          }
+        },
+        {
+          "type": "scan.failed",
+          "description": "A scan failed.",
+          "viewCapability": "source.view",
+          "subjectType": "scan",
+          "example": {
+            "sourceId": "4b1d7c55-0a7e-4c3a-9a50-1f0c2b7e9d11",
+            "sourceName": "Finance share",
+            "severity": "HIGH",
+            "title": "Scan failed: Finance share",
+            "message": "Connection refused by the server."
+          }
+        },
+        {
+          "type": "scan.recovered",
+          "description": "A source scanned successfully again after failing.",
+          "viewCapability": "source.view",
+          "subjectType": "scan",
+          "example": {
+            "sourceId": "4b1d7c55-0a7e-4c3a-9a50-1f0c2b7e9d11",
+            "sourceName": "Finance share",
+            "severity": "INFO",
+            "title": "Scan recovered: Finance share"
+          }
+        },
+        {
+          "type": "scan.stopped",
+          "description": "Someone stopped a running scan.",
+          "viewCapability": "source.view",
+          "subjectType": "scan",
+          "example": {
+            "operation": "PATCH /runners/:runnerId/stop",
+            "fields": []
+          }
+        },
+        {
+          "type": "source.first_scan",
+          "description": "A new source finished its first scan.",
+          "viewCapability": "source.view",
+          "subjectType": "source",
+          "example": {
+            "sourceName": "Finance share",
+            "severity": "INFO",
+            "title": "First scan finished: Finance share"
+          }
+        }
+      ]
+    },
+    {
+      "id": "findings",
+      "title": "Findings",
+      "description": "Unusual finding volumes and triage changes.",
+      "events": [
+        {
+          "type": "findings.spike",
+          "description": "A scan found far more findings than the scans before it. Counts only, never values.",
+          "viewCapability": "finding.view",
+          "subjectType": "source",
+          "example": {
+            "sourceName": "Finance share",
+            "severity": "HIGH",
+            "title": "Findings spike: Finance share",
+            "message": "412 new findings, usually about 20."
+          }
+        },
+        {
+          "type": "findings.mass_resolved",
+          "description": "A scan resolved an unusually large number of findings.",
+          "viewCapability": "finding.view",
+          "subjectType": "source",
+          "example": {
+            "sourceName": "Finance share",
+            "severity": "MEDIUM",
+            "title": "Many findings resolved: Finance share"
+          }
+        },
+        {
+          "type": "findings.triaged",
+          "description": "Findings changed status or severity, one or in bulk (one event per change, not per finding).",
+          "viewCapability": "finding.view",
+          "subjectType": "finding",
+          "example": {
+            "operation": "POST /findings/bulk-update",
+            "fields": [
+              "status",
+              "filters"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "detectors",
+      "title": "Detectors",
+      "description": "Custom detectors added, changed, deleted or trained.",
+      "events": [
+        {
+          "type": "detector.created",
+          "description": "A custom detector was added.",
+          "viewCapability": "detector.view",
+          "subjectType": "detector",
+          "example": {
+            "operation": "POST /custom-detectors",
+            "fields": [
+              "name"
+            ]
+          }
+        },
+        {
+          "type": "detector.updated",
+          "description": "A custom detector was changed.",
+          "viewCapability": "detector.view",
+          "subjectType": "detector",
+          "example": {
+            "operation": "PATCH /custom-detectors/:id",
+            "fields": [
+              "config"
+            ]
+          }
+        },
+        {
+          "type": "detector.deleted",
+          "description": "A custom detector was deleted.",
+          "viewCapability": "detector.view",
+          "subjectType": "detector",
+          "example": {
+            "operation": "DELETE /custom-detectors/:id",
+            "fields": []
+          }
+        },
+        {
+          "type": "detector.trained",
+          "description": "Training of a custom detector was started.",
+          "viewCapability": "detector.view",
+          "subjectType": "detector",
+          "example": {
+            "operation": "POST /custom-detectors/:id/train",
+            "fields": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cases",
+      "title": "Cases",
+      "description": "Cases opened, changed, closed, reopened or escalated.",
+      "events": [
+        {
+          "type": "case.created",
+          "description": "A case was opened.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "POST /cases",
+            "fields": [
+              "title",
+              "priority"
+            ]
+          }
+        },
+        {
+          "type": "case.updated",
+          "description": "A case was changed: title, priority, assignee or status.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "PATCH /cases/:id",
+            "fields": [
+              "priority"
+            ]
+          }
+        },
+        {
+          "type": "case.evidence_added",
+          "description": "Evidence or findings were added to a case.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "POST /cases/:id/findings",
+            "fields": [
+              "findingIds"
+            ]
+          }
+        },
+        {
+          "type": "case.closed",
+          "description": "A case was closed.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "POST /cases/:id/close",
+            "fields": [
+              "resolution"
+            ]
+          }
+        },
+        {
+          "type": "case.reopened",
+          "description": "A closed case was reopened.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "reopen_case",
+            "fields": [
+              "caseId"
+            ]
+          }
+        },
+        {
+          "type": "case.deleted",
+          "description": "A case was deleted.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "DELETE /cases/:id",
+            "fields": []
+          }
+        },
+        {
+          "type": "case.escalated",
+          "description": "A case was escalated: by Autopilot's escalation agent or by the case's own escalation rules.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "severity": "HIGH",
+            "title": "Case escalated: Vendor payments",
+            "message": "3 findings matched an escalation rule."
+          }
+        }
+      ]
+    },
+    {
+      "id": "inquiries",
+      "title": "Inquiries",
+      "description": "Saved questions changed, and new matches they found.",
+      "events": [
+        {
+          "type": "inquiry.created",
+          "description": "A saved question (inquiry) was added.",
+          "viewCapability": "inquiry.view",
+          "subjectType": "inquiry",
+          "example": {
+            "operation": "POST /inquiries",
+            "fields": [
+              "name",
+              "query"
+            ]
+          }
+        },
+        {
+          "type": "inquiry.updated",
+          "description": "A saved question was changed.",
+          "viewCapability": "inquiry.view",
+          "subjectType": "inquiry",
+          "example": {
+            "operation": "PATCH /inquiries/:id",
+            "fields": [
+              "query"
+            ]
+          }
+        },
+        {
+          "type": "inquiry.deleted",
+          "description": "A saved question was deleted.",
+          "viewCapability": "inquiry.view",
+          "subjectType": "inquiry",
+          "example": {
+            "operation": "DELETE /inquiries/:id",
+            "fields": []
+          }
+        },
+        {
+          "type": "inquiry.new_matches",
+          "description": "A standing saved question found new matches after a scan.",
+          "viewCapability": "inquiry.view",
+          "subjectType": "inquiry",
+          "example": {
+            "severity": "MEDIUM",
+            "title": "New matches: Insolvency signals",
+            "message": "12 new matches.",
+            "newCount": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "autopilot",
+      "title": "Autopilot",
+      "description": "Autopilot agent runs that finished or failed.",
+      "events": [
+        {
+          "type": "autopilot.run_completed",
+          "description": "An Autopilot agent run finished.",
+          "viewCapability": "agent.view",
+          "subjectType": "autopilot_run",
+          "example": {
+            "agent": "ESCALATION",
+            "status": "COMPLETED",
+            "durationMs": 41200
+          }
+        },
+        {
+          "type": "autopilot.run_failed",
+          "description": "An Autopilot agent run failed.",
+          "viewCapability": "agent.view",
+          "subjectType": "autopilot_run",
+          "example": {
+            "agent": "HYGIENE",
+            "status": "FAILED",
+            "error": "The AI provider answered 429."
+          }
+        }
+      ]
+    },
+    {
+      "id": "governance",
+      "title": "Governance",
+      "description": "Owners and stewards named, status changes, failing checks.",
+      "events": [
+        {
+          "type": "governance.role_assigned",
+          "description": "Someone was named owner, steward or custodian of data.",
+          "viewCapability": "asset.view",
+          "subjectType": "asset",
+          "example": {
+            "severity": "INFO",
+            "title": "You are now steward of finance.payments"
+          }
+        },
+        {
+          "type": "governance.status_changed",
+          "description": "The lifecycle status of a table or source changed.",
+          "viewCapability": "asset.view",
+          "subjectType": "asset",
+          "example": {
+            "severity": "INFO",
+            "title": "finance.payments is now Certified"
+          }
+        },
+        {
+          "type": "governance.quality_failing",
+          "description": "A data quality rule started failing.",
+          "viewCapability": "asset.view",
+          "subjectType": "asset",
+          "example": {
+            "severity": "HIGH",
+            "title": "Quality failing: finance.payments",
+            "message": "Rule \"iban not null\" failed on 2.1% of rows."
+          }
+        },
+        {
+          "type": "governance.rows_changed",
+          "description": "The row policy of a table was changed.",
+          "viewCapability": "asset.view",
+          "subjectType": "asset",
+          "example": {
+            "operation": "governance.rows.update",
+            "fields": [
+              "rows"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "requests",
+      "title": "Requests",
+      "description": "Access requests and data requests as they progress.",
+      "events": [
+        {
+          "type": "access_request.created",
+          "description": "Someone asked for access to a table or source.",
+          "viewCapability": "access.view",
+          "subjectType": "access_request",
+          "example": {
+            "operation": "data-access-requests.create",
+            "changes": [
+              {
+                "field": "status",
+                "from": null,
+                "to": "PENDING"
+              }
+            ]
+          }
+        },
+        {
+          "type": "access_request.approved",
+          "description": "An access request was approved and access given.",
+          "viewCapability": "access.view",
+          "subjectType": "access_request",
+          "example": {
+            "operation": "data-access-requests.approve",
+            "changes": [
+              {
+                "field": "status",
+                "from": "PENDING",
+                "to": "APPROVED"
+              }
+            ]
+          }
+        },
+        {
+          "type": "access_request.denied",
+          "description": "An access request was denied.",
+          "viewCapability": "access.view",
+          "subjectType": "access_request",
+          "example": {
+            "operation": "data-access-requests.deny",
+            "changes": [
+              {
+                "field": "status",
+                "from": "PENDING",
+                "to": "DENIED"
+              }
+            ]
+          }
+        },
+        {
+          "type": "access_request.withdrawn",
+          "description": "An access request was withdrawn by the requester.",
+          "viewCapability": "access.view",
+          "subjectType": "access_request",
+          "example": {
+            "operation": "data-access-requests.withdraw",
+            "changes": [
+              {
+                "field": "status",
+                "from": "PENDING",
+                "to": "WITHDRAWN"
+              }
+            ]
+          }
+        },
+        {
+          "type": "data_request.created",
+          "description": "A data request was drafted.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "data-requests.create",
+            "fields": [
+              "spec"
+            ]
+          }
+        },
+        {
+          "type": "data_request.submitted",
+          "description": "A data request was submitted to the data team.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "data-requests.submit",
+            "fields": [
+              "state"
+            ]
+          }
+        },
+        {
+          "type": "data_request.claimed",
+          "description": "Someone of the data team took a data request.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "data-requests.claim",
+            "fields": [
+              "assigneeRef"
+            ]
+          }
+        },
+        {
+          "type": "data_request.rerouted",
+          "description": "A data request was sent to another group.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "data-requests.reroute",
+            "fields": [
+              "groupId"
+            ]
+          }
+        },
+        {
+          "type": "data_request.delivered",
+          "description": "A data request was delivered.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "data-requests.deliver",
+            "fields": [
+              "state"
+            ]
+          }
+        },
+        {
+          "type": "data_request.changes_requested",
+          "description": "The data team asked for changes to a data request.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "data-requests.request-changes",
+            "fields": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "type": "data_request.declined",
+          "description": "A data request was declined.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "data-requests.decline",
+            "fields": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "type": "data_request.withdrawn",
+          "description": "A data request was withdrawn by the requester.",
+          "viewCapability": "case.view",
+          "subjectType": "case",
+          "example": {
+            "operation": "data-requests.withdraw",
+            "fields": [
+              "state"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Access",
+      "description": "Grants, SQL connections and shared datasets.",
+      "events": [
+        {
+          "type": "grant.added",
+          "description": "A group was given a role on the workspace, a source or a table.",
+          "viewCapability": "access.view",
+          "subjectType": "grant",
+          "example": {
+            "operation": "POST /access/grants",
+            "fields": [
+              "roleKey",
+              "subjectId"
+            ]
+          }
+        },
+        {
+          "type": "grant.removed",
+          "description": "A grant was removed.",
+          "viewCapability": "access.view",
+          "subjectType": "grant",
+          "example": {
+            "operation": "DELETE /access/grants/:id",
+            "fields": []
+          }
+        },
+        {
+          "type": "connection.created",
+          "description": "A SQL connection was made or issued to someone.",
+          "viewCapability": "access.view",
+          "subjectType": "data_connection",
+          "example": {
+            "operation": "data-connections.create",
+            "fields": [
+              "name"
+            ]
+          }
+        },
+        {
+          "type": "connection.revoked",
+          "description": "A SQL connection was revoked or blocked.",
+          "viewCapability": "access.view",
+          "subjectType": "data_connection",
+          "example": {
+            "operation": "data-connections.revoke",
+            "fields": []
+          }
+        },
+        {
+          "type": "dataset.published",
+          "description": "A query was shared as a dataset, or its definition changed.",
+          "viewCapability": "access.view",
+          "subjectType": "asset",
+          "example": {
+            "operation": "shared-datasets.create",
+            "fields": [
+              "name",
+              "sql"
+            ]
+          }
+        },
+        {
+          "type": "dataset.blocked",
+          "description": "A shared dataset was blocked or unblocked.",
+          "viewCapability": "access.view",
+          "subjectType": "asset",
+          "example": {
+            "operation": "shared-datasets.block",
+            "fields": [
+              "blocked"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads",
+      "title": "Data reads",
+      "description": "Every governed read of table rows: SQL, exports, the gateway and MCP.",
+      "events": [
+        {
+          "type": "data.read",
+          "description": "Someone read table rows: one event per query or export, naming the tables read. Never the rows.",
+          "viewCapability": "activity.view",
+          "subjectType": "query_run",
+          "example": {
+            "tables": [
+              {
+                "id": "7f2a3c1e-5b8d-4e60-a1f2-93c4d5e6f708",
+                "sqlName": "finance.public.payments"
+              }
+            ],
+            "rowCount": 250,
+            "export": null,
+            "connectionId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "title": "Workspace",
+      "description": "Workspace settings changed.",
+      "events": [
+        {
+          "type": "workspace.settings_changed",
+          "description": "The workspace settings were changed.",
+          "viewCapability": "settings.view",
+          "subjectType": "workspace",
+          "example": {
+            "operation": "PUT /instance-settings",
+            "fields": [
+              "language"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

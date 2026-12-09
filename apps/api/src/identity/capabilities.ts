@@ -283,6 +283,23 @@ export const CAPABILITIES = [
     description:
       'See, give and revoke the SQL connections of everyone in the workspace.',
   },
+  // Webhooks (docs/prd/G3): endpoints are the tenant's, each covering the
+  // workspaces chosen for it. Who may point one at a workspace is decided
+  // here, per workspace.
+  {
+    // Not part of the Viewer bundle (roles.ts): where a workspace's events go
+    // is an admin's business, not every reader's.
+    id: 'webhook.view',
+    scope: 'workspace',
+    description:
+      "See the webhooks that send this workspace's events, and their delivery log. Never their signing secrets.",
+  },
+  {
+    id: 'webhook.manage',
+    scope: 'workspace',
+    description:
+      "Send this workspace's events to a webhook: create, change, pause and delete webhooks covering it, reveal and rotate their secrets, resend deliveries. Only events you can see yourself.",
+  },
   // Tenant
   {
     id: 'tenant.workspace.create',
@@ -303,6 +320,12 @@ export const CAPABILITIES = [
     id: 'tenant.audit.view',
     scope: 'tenant',
     description: 'Read the tenant audit trail.',
+  },
+  {
+    id: 'tenant.webhooks.manage',
+    scope: 'tenant',
+    description:
+      'Manage every webhook of the tenant, including webhooks for all workspaces (those made later too).',
   },
   // Platform
   {

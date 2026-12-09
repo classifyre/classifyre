@@ -587,6 +587,21 @@ All URIs are relative to *http://localhost*
 *ThreadsApi* | [**caseThreadsControllerRemove**](docs/ThreadsApi.md#casethreadscontrollerremove) | **DELETE** /threads/{id} | Delete a thread. With evidence&#x3D;remove, the findings and assets linked to a hypothesis leave the case with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the case and on the board.
 *ThreadsApi* | [**caseThreadsControllerUnlinkSupport**](docs/ThreadsApi.md#casethreadscontrollerunlinksupport) | **DELETE** /threads/{id}/support/{linkId} | Unlink evidence or finding from a thread
 *ThreadsApi* | [**caseThreadsControllerUpdate**](docs/ThreadsApi.md#casethreadscontrollerupdate) | **PATCH** /threads/{id} | Update thread title / status / confidence / color
+*WebhooksApi* | [**tenantWebhooksControllerCreate**](docs/WebhooksApi.md#tenantwebhookscontrollercreate) | **POST** /tenant/webhooks | Create a webhook; its signing secret is in the answer
+*WebhooksApi* | [**tenantWebhooksControllerDeliveries**](docs/WebhooksApi.md#tenantwebhookscontrollerdeliveries) | **GET** /tenant/webhooks/{id}/deliveries | The delivery log of a webhook, newest first: the deliveries of workspaces and event types the caller may see
+*WebhooksApi* | [**tenantWebhooksControllerDelivery**](docs/WebhooksApi.md#tenantwebhookscontrollerdelivery) | **GET** /tenant/webhooks/{id}/deliveries/{deliveryId} | One delivery: its body and every try, with what came back
+*WebhooksApi* | [**tenantWebhooksControllerGet**](docs/WebhooksApi.md#tenantwebhookscontrollerget) | **GET** /tenant/webhooks/{id} | One webhook
+*WebhooksApi* | [**tenantWebhooksControllerList**](docs/WebhooksApi.md#tenantwebhookscontrollerlist) | **GET** /tenant/webhooks | The webhooks the caller can see
+*WebhooksApi* | [**tenantWebhooksControllerOptions**](docs/WebhooksApi.md#tenantwebhookscontrolleroptions) | **GET** /tenant/webhooks/options | Event types, and the workspaces and events the caller may send to a webhook
+*WebhooksApi* | [**tenantWebhooksControllerPause**](docs/WebhooksApi.md#tenantwebhookscontrollerpause) | **POST** /tenant/webhooks/{id}/pause | Pause a webhook: events are kept for it and sent when it is resumed
+*WebhooksApi* | [**tenantWebhooksControllerRemove**](docs/WebhooksApi.md#tenantwebhookscontrollerremove) | **DELETE** /tenant/webhooks/{id} | Delete a webhook; nothing more is sent to it
+*WebhooksApi* | [**tenantWebhooksControllerReplay**](docs/WebhooksApi.md#tenantwebhookscontrollerreplay) | **POST** /tenant/webhooks/{id}/replay | Resend, once each, the events not received since a moment (after an outage); only to an active webhook
+*WebhooksApi* | [**tenantWebhooksControllerResend**](docs/WebhooksApi.md#tenantwebhookscontrollerresend) | **POST** /tenant/webhooks/{id}/deliveries/{deliveryId}/resend | Send a delivery again, as a new delivery with the same body and webhook-id
+*WebhooksApi* | [**tenantWebhooksControllerResume**](docs/WebhooksApi.md#tenantwebhookscontrollerresume) | **POST** /tenant/webhooks/{id}/resume | Resume a paused webhook, or re-enable a disabled one (its failure count starts over)
+*WebhooksApi* | [**tenantWebhooksControllerRevealSecret**](docs/WebhooksApi.md#tenantwebhookscontrollerrevealsecret) | **POST** /tenant/webhooks/{id}/secret/reveal | Show the signing secret (recorded in the tenant activity)
+*WebhooksApi* | [**tenantWebhooksControllerRotateSecret**](docs/WebhooksApi.md#tenantwebhookscontrollerrotatesecret) | **POST** /tenant/webhooks/{id}/secret/rotate | Replace the signing secret; the old one keeps signing during the grace period
+*WebhooksApi* | [**tenantWebhooksControllerTest**](docs/WebhooksApi.md#tenantwebhookscontrollertest) | **POST** /tenant/webhooks/{id}/test | Send an example event, marked \&quot;test\&quot;: true; it is tried once and shows in the delivery log
+*WebhooksApi* | [**tenantWebhooksControllerUpdate**](docs/WebhooksApi.md#tenantwebhookscontrollerupdate) | **PATCH** /tenant/webhooks/{id} | Rename a webhook, or change its URL, workspaces or events
 *WorkerQueuesApi* | [**workerQueuesControllerOverview**](docs/WorkerQueuesApi.md#workerqueuescontrolleroverview) | **GET** /worker-queues | List background queues with live worker state and backlog
 *WorkerQueuesApi* | [**workerQueuesControllerPurgeQueued**](docs/WorkerQueuesApi.md#workerqueuescontrollerpurgequeued) | **POST** /worker-queues/{queue}/purge | Drop a queue’s waiting backlog
 *WorkerQueuesApi* | [**workerQueuesControllerSetPaused**](docs/WorkerQueuesApi.md#workerqueuescontrollersetpaused) | **PUT** /worker-queues/{queue}/paused | Pause or resume a background queue
@@ -805,6 +820,7 @@ All URIs are relative to *http://localhost*
 - [CreateSourceDto](docs/CreateSourceDto.md)
 - [CreateSupervisorGoalDto](docs/CreateSupervisorGoalDto.md)
 - [CreateTenantMcpTokenDto](docs/CreateTenantMcpTokenDto.md)
+- [CreateTenantWebhookDto](docs/CreateTenantWebhookDto.md)
 - [CreateThreadDto](docs/CreateThreadDto.md)
 - [CustomDetectorExampleDto](docs/CustomDetectorExampleDto.md)
 - [CustomDetectorFileDto](docs/CustomDetectorFileDto.md)
@@ -1074,6 +1090,7 @@ All URIs are relative to *http://localhost*
 - [RematchResponseDto](docs/RematchResponseDto.md)
 - [ReopenDecisionsDto](docs/ReopenDecisionsDto.md)
 - [ReopenDecisionsResponseDto](docs/ReopenDecisionsResponseDto.md)
+- [ReplayTenantWebhookDto](docs/ReplayTenantWebhookDto.md)
 - [RequestChangesDto](docs/RequestChangesDto.md)
 - [RerouteDataRequestDto](docs/RerouteDataRequestDto.md)
 - [ResolveDataRequestCommentDto](docs/ResolveDataRequestCommentDto.md)
@@ -1108,6 +1125,7 @@ All URIs are relative to *http://localhost*
 - [ReviewWaterfallRowDto](docs/ReviewWaterfallRowDto.md)
 - [RevokeDataConnectionDto](docs/RevokeDataConnectionDto.md)
 - [RoleDto](docs/RoleDto.md)
+- [RotateTenantWebhookSecretDto](docs/RotateTenantWebhookSecretDto.md)
 - [RowConditionDto](docs/RowConditionDto.md)
 - [RowConditionDtoValuesInner](docs/RowConditionDtoValuesInner.md)
 - [RowFilterDto](docs/RowFilterDto.md)
@@ -1197,6 +1215,7 @@ All URIs are relative to *http://localhost*
 - [SearchSourcesResponseDto](docs/SearchSourcesResponseDto.md)
 - [SearchSourcesTotalsDto](docs/SearchSourcesTotalsDto.md)
 - [SemanticFindingsSearchDto](docs/SemanticFindingsSearchDto.md)
+- [SendTenantWebhookTestDto](docs/SendTenantWebhookTestDto.md)
 - [SetDataConnectionExposureDto](docs/SetDataConnectionExposureDto.md)
 - [SetInquiryAutoPullDto](docs/SetInquiryAutoPullDto.md)
 - [SetWorkerQueuePausedDto](docs/SetWorkerQueuePausedDto.md)
@@ -1250,6 +1269,20 @@ All URIs are relative to *http://localhost*
 - [TenantMcpTokenDto](docs/TenantMcpTokenDto.md)
 - [TenantMcpWorkspaceDto](docs/TenantMcpWorkspaceDto.md)
 - [TenantMembershipDto](docs/TenantMembershipDto.md)
+- [TenantWebhookAttemptDto](docs/TenantWebhookAttemptDto.md)
+- [TenantWebhookCategoryDto](docs/TenantWebhookCategoryDto.md)
+- [TenantWebhookCreatedDto](docs/TenantWebhookCreatedDto.md)
+- [TenantWebhookDeliveriesDto](docs/TenantWebhookDeliveriesDto.md)
+- [TenantWebhookDeliveryDetailDto](docs/TenantWebhookDeliveryDetailDto.md)
+- [TenantWebhookDeliveryDto](docs/TenantWebhookDeliveryDto.md)
+- [TenantWebhookDto](docs/TenantWebhookDto.md)
+- [TenantWebhookEventTypeDto](docs/TenantWebhookEventTypeDto.md)
+- [TenantWebhookHealthDto](docs/TenantWebhookHealthDto.md)
+- [TenantWebhookOptionsDto](docs/TenantWebhookOptionsDto.md)
+- [TenantWebhookReplayResultDto](docs/TenantWebhookReplayResultDto.md)
+- [TenantWebhookSecretDto](docs/TenantWebhookSecretDto.md)
+- [TenantWebhookWorkspaceDto](docs/TenantWebhookWorkspaceDto.md)
+- [TenantWebhookWorkspaceOptionDto](docs/TenantWebhookWorkspaceOptionDto.md)
 - [TestConnectionResponseDto](docs/TestConnectionResponseDto.md)
 - [TextCoverageDto](docs/TextCoverageDto.md)
 - [ThreadEntriesResponseDto](docs/ThreadEntriesResponseDto.md)
@@ -1306,6 +1339,7 @@ All URIs are relative to *http://localhost*
 - [UpdateSupervisorGoalDto](docs/UpdateSupervisorGoalDto.md)
 - [UpdateSystemBriefDto](docs/UpdateSystemBriefDto.md)
 - [UpdateTenantMcpTokenDto](docs/UpdateTenantMcpTokenDto.md)
+- [UpdateTenantWebhookDto](docs/UpdateTenantWebhookDto.md)
 - [UpdateThreadDto](docs/UpdateThreadDto.md)
 - [UploadedSourceFileDto](docs/UploadedSourceFileDto.md)
 - [UpsertGlossarySchemeDto](docs/UpsertGlossarySchemeDto.md)

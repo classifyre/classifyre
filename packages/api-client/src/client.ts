@@ -123,6 +123,7 @@ export { IdentityApi } from "./generated/src/apis/IdentityApi";
 export { AccessApi } from "./generated/src/apis/AccessApi";
 export { PlatformApi } from "./generated/src/apis/PlatformApi";
 export { MCPApi } from "./generated/src/apis/MCPApi";
+export { WebhooksApi } from "./generated/src/apis/WebhooksApi";
 // Notebook DTOs must be listed by name: this file re-exports selectively,
 // so a generated model that is not named here is not importable from the
 // package root however cleanly codegen produced it.
@@ -659,6 +660,28 @@ export type {
   McpConnectionRoleDto,
   McpToolParameterDto,
   McpToolSummaryDto,
+  // Tenant webhooks (docs: Webhooks)
+  CreateTenantWebhookDto,
+  UpdateTenantWebhookDto,
+  RotateTenantWebhookSecretDto,
+  SendTenantWebhookTestDto,
+  ReplayTenantWebhookDto,
+  TenantWebhookDto,
+  TenantWebhookDtoStatusEnum,
+  TenantWebhookCreatedDto,
+  TenantWebhookSecretDto,
+  TenantWebhookHealthDto,
+  TenantWebhookWorkspaceDto,
+  TenantWebhookOptionsDto,
+  TenantWebhookCategoryDto,
+  TenantWebhookEventTypeDto,
+  TenantWebhookWorkspaceOptionDto,
+  TenantWebhookDeliveryDto,
+  TenantWebhookDeliveryDtoStatusEnum,
+  TenantWebhookDeliveriesDto,
+  TenantWebhookDeliveryDetailDto,
+  TenantWebhookAttemptDto,
+  TenantWebhookReplayResultDto,
   UpdateInstanceSettingsDto,
   UpdateNotificationImportanceDto,
   // Asset list types used by web app directly
@@ -892,7 +915,8 @@ export type AuditControllerListSortByEnum =
 export const AuditControllerListSortOrderEnum = {
   Asc: "ASC",
   Desc: "DESC",
-} as const;export type AuditControllerListSortOrderEnum =
+} as const;
+export type AuditControllerListSortOrderEnum =
   (typeof AuditControllerListSortOrderEnum)[keyof typeof AuditControllerListSortOrderEnum];
 
 export const TenantAccessControllerEventsSortByEnum = {
@@ -1571,6 +1595,7 @@ import { IdentityApi } from "./generated/src/apis/IdentityApi";
 import { AccessApi } from "./generated/src/apis/AccessApi";
 import { PlatformApi } from "./generated/src/apis/PlatformApi";
 import { MCPApi } from "./generated/src/apis/MCPApi";
+import { WebhooksApi } from "./generated/src/apis/WebhooksApi";
 
 // Determine the correct base URL
 // In browser: use relative path /api which is proxied by Next.js
@@ -1909,7 +1934,8 @@ class NamespacesApi {
   /** Groups you may create workspaces for. */
   async owningGroups(): Promise<OwningGroup[]> {
     const res = await resilientFetch(this.url("/owning-groups"));
-    if (!res.ok) throw new Error(`Failed to load owning groups (${res.status})`);
+    if (!res.ok)
+      throw new Error(`Failed to load owning groups (${res.status})`);
     return (await res.json()) as OwningGroup[];
   }
 
@@ -2227,6 +2253,7 @@ class ApiClient {
   public platform: PlatformApi;
   /** Tenant MCP: tokens and connection details for the whole tenant. */
   public mcp: MCPApi;
+  public webhooks: WebhooksApi;
 
   constructor(baseUrl?: string) {
     this.config = createConfiguration(baseUrl);
@@ -2267,6 +2294,7 @@ class ApiClient {
     this.access = new AccessApi(this.config);
     this.platform = new PlatformApi(this.config);
     this.mcp = new MCPApi(this.config);
+    this.webhooks = new WebhooksApi(this.config);
   }
 
   /**

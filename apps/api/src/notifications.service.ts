@@ -20,6 +20,12 @@ import { ClsService } from 'nestjs-cls';
 import { CLS_NAMESPACE_ID, CLS_SLUG } from './namespace/namespace.constants';
 import { CLS_PERSON, type ClsPerson } from './identity/iam-access-policy';
 import { TenancyService } from './identity/tenancy.service';
+import {
+  domainEvent,
+  NOTIFICATION_EVENT_TYPES,
+} from './events/domain-event-catalog';
+// Value import: the @Optional() injection resolves from emitted metadata.
+import { DomainEventsService } from './events/domain-events.service';
 
 type NotificationRow = Prisma.NotificationGetPayload<{
   include: {
@@ -66,6 +72,7 @@ export class NotificationsService {
     @Optional()
     @Inject(NotificationEventsGateway)
     private readonly notificationEventsGateway?: NotificationEventsGateway,
+    @Optional() private readonly events?: DomainEventsService,
   ) {}
 
   private toPrismaType(type: NotificationType): PrismaNotificationType {
@@ -297,7 +304,47 @@ export class NotificationsService {
       groups,
       personRefs,
     );
+    await this.recordDomainEvent(createDto);
     return response;
+  }
+
+  /**
+   * Notifications that are domain events (events/domain-event-catalog.ts)
+   * become one, for webhooks and other consumers: the dozen places that
+   * notify about scans, spikes, escalations, matches and governance are the
+   * sources of those events, with one change here.
+   */
+  private async recordDomainEvent(dto: CreateNotificationDto): Promise<void> {
+    const type = dto.event ? NOTIFICATION_EVENT_TYPES[dto.event] : undefined;
+    const definition = type ? domainEvent(type) : undefined;
+    if (!type || !definition || !this.events) return;
+    const metadata = primitiveMetadata(dto.metadata);
+    const subjectId =
+      definition.subjectType === 'scan'
+        ? (dto.runnerId ?? null)
+        : definition.subjectType === 'source'
+          ? (dto.sourceId ?? null)
+          : definition.subjectType === 'case'
+            ? asString(metadata.caseId)
+            : definition.subjectType === 'inquiry'
+              ? asString(metadata.inquiryId)
+              : asString(metadata.assetId);
+    await this.events.record({
+      type,
+      subject: {
+        id: subjectId,
+        name: asString(metadata.caseTitle),
+      },
+      data: {
+        notificationEvent: dto.event,
+        severity: dto.severity ?? 'INFO',
+        title: dto.title,
+        message: dto.message,
+        ...(dto.sourceId ? { sourceId: dto.sourceId } : {}),
+        ...(dto.runnerId ? { runnerId: dto.runnerId } : {}),
+        ...metadata,
+      },
+    });
   }
 
   async findAll(query: QueryNotificationsDto) {
@@ -499,4 +546,33 @@ export class NotificationsService {
       updatedAt: row.updatedAt,
     };
   }
+}
+
+function asString(value: unknown): string | null {
+  return typeof value === 'string' && value ? value : null;
+}
+
+/**
+ * The plain values of a notification's metadata (ids, counts, short texts),
+ * for its domain event. Nested objects and long texts (error details) stay
+ * in the app.
+ */
+function primitiveMetadata(
+  metadata: Record<string, unknown> | undefined,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(metadata ?? {})) {
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      out[key] = value;
+    } else if (typeof value === 'string' && value.length <= 500) {
+      out[key] = value;
+    } else if (
+      Array.isArray(value) &&
+      value.length <= 50 &&
+      value.every((item) => typeof item === 'string' && item.length <= 200)
+    ) {
+      out[key] = value;
+    }
+  }
+  return out;
 }

@@ -91,10 +91,13 @@ export const MeResponseDtoCapabilitiesEnum = {
     DataConnect: 'data.connect',
     DatasetPublish: 'dataset.publish',
     DataConnectionManage: 'data.connection.manage',
+    WebhookView: 'webhook.view',
+    WebhookManage: 'webhook.manage',
     TenantWorkspaceCreate: 'tenant.workspace.create',
     TenantAccessManage: 'tenant.access.manage',
     TenantCategoriesManage: 'tenant.categories.manage',
     TenantAuditView: 'tenant.audit.view',
+    TenantWebhooksManage: 'tenant.webhooks.manage',
     PlatformTenantsManage: 'platform.tenants.manage'
 } as const;
 export type MeResponseDtoCapabilitiesEnum = typeof MeResponseDtoCapabilitiesEnum[keyof typeof MeResponseDtoCapabilitiesEnum];

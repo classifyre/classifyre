@@ -14,6 +14,7 @@ export default {
   "data-export": "Data Export",
   "data-requests": "Data Requests",
   notifications: "Notifications",
+  webhooks: "Webhooks",
   investigations: "Cases & Investigations",
   duplicates: "Duplicate Review",
   settings: "Settings",

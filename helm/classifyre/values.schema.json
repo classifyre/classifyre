@@ -6,6 +6,31 @@
     "api": {
       "type": "object",
       "properties": {
+        "webhooks": {
+          "type": "object",
+          "properties": {
+            "targetPolicy": {
+              "type": "string",
+              "enum": ["public-only", "private-allowed"]
+            },
+            "deliveryConcurrency": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            "logRetentionDays": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "eventRetentionDays": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "publicUrl": {
+              "type": "string"
+            }
+          }
+        },
         "service": {
           "type": "object",
           "properties": {

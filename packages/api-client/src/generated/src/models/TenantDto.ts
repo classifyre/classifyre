@@ -62,6 +62,12 @@ export interface TenantDto {
      */
     visitor: boolean;
     /**
+     * The caller may see webhooks: tenant-wide, or in at least one workspace (the Webhooks page).
+     * @type {boolean}
+     * @memberof TenantDto
+     */
+    webhooks: boolean;
+    /**
      * The tenant's organization in the identity server, for operators' links to its identity console; null for everyone else.
      * @type {string}
      * @memberof TenantDto
@@ -119,10 +125,13 @@ export const TenantDtoCapabilitiesEnum = {
     DataConnect: 'data.connect',
     DatasetPublish: 'dataset.publish',
     DataConnectionManage: 'data.connection.manage',
+    WebhookView: 'webhook.view',
+    WebhookManage: 'webhook.manage',
     TenantWorkspaceCreate: 'tenant.workspace.create',
     TenantAccessManage: 'tenant.access.manage',
     TenantCategoriesManage: 'tenant.categories.manage',
     TenantAuditView: 'tenant.audit.view',
+    TenantWebhooksManage: 'tenant.webhooks.manage',
     PlatformTenantsManage: 'platform.tenants.manage'
 } as const;
 export type TenantDtoCapabilitiesEnum = typeof TenantDtoCapabilitiesEnum[keyof typeof TenantDtoCapabilitiesEnum];
@@ -139,6 +148,7 @@ export function instanceOfTenantDto(value: object): value is TenantDto {
     if (!('capabilities' in value) || value['capabilities'] === undefined) return false;
     if (!('operator' in value) || value['operator'] === undefined) return false;
     if (!('visitor' in value) || value['visitor'] === undefined) return false;
+    if (!('webhooks' in value) || value['webhooks'] === undefined) return false;
     if (!('organizationId' in value) || value['organizationId'] === undefined) return false;
     return true;
 }
@@ -160,6 +170,7 @@ export function TenantDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         'capabilities': json['capabilities'],
         'operator': json['operator'],
         'visitor': json['visitor'],
+        'webhooks': json['webhooks'],
         'organizationId': json['organizationId'],
     };
 }
@@ -182,6 +193,7 @@ export function TenantDtoToJSONTyped(value?: TenantDto | null, ignoreDiscriminat
         'capabilities': value['capabilities'],
         'operator': value['operator'],
         'visitor': value['visitor'],
+        'webhooks': value['webhooks'],
         'organizationId': value['organizationId'],
     };
 }
