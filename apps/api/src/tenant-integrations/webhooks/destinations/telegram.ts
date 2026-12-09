@@ -1,12 +1,14 @@
 import {
   chatMessageOf,
-  OPEN_LABEL,
-  TEST_NOTE,
+  testPrefix,
+  wordsOf,
   TONE_MARKS,
   type ChatMessage,
 } from './chat-message';
 import {
   DestinationConfigError,
+  LANGUAGE_FIELD,
+  languageOf,
   field,
   jsonBody,
   jsonHeaders,
@@ -44,7 +46,7 @@ export const TELEGRAM_TEXT_MAX = 4096;
 export function telegramText(message: ChatMessage): string {
   const render = (facts: ChatMessage['facts'], summary: string | null) => {
     const lines = [
-      `${TONE_MARKS[message.tone]} <b>${message.test ? '[Test] ' : ''}${escapeHtml(message.title)}</b>`,
+      `${TONE_MARKS[message.tone]} <b>${testPrefix(message)}${escapeHtml(message.title)}</b>`,
     ];
     if (summary) lines.push(escapeHtml(summary));
     if (facts.length) {
@@ -58,12 +60,14 @@ export function telegramText(message: ChatMessage): string {
     }
     lines.push('');
     if (message.link) {
-      lines.push(`<a href="${escapeHtml(message.link)}">${OPEN_LABEL}</a>`);
+      lines.push(
+        `<a href="${escapeHtml(message.link)}">${wordsOf(message).open}</a>`,
+      );
     }
     lines.push(
       `<i>${escapeHtml(message.workspace)} · ${escapeHtml(message.eventType)} · ${formatUtc(message.occurredAt)}</i>`,
     );
-    if (message.test) lines.push(`<i>${TEST_NOTE}</i>`);
+    if (message.test) lines.push(`<i>${wordsOf(message).testNote}</i>`);
     return lines.join('\n');
   };
 
@@ -97,12 +101,9 @@ function loggedMethodUrl(token: string): string {
  */
 export function telegramOutcome(result: WebhookHttpResult): DestinationOutcome {
   const body = jsonBody(result);
-  if (
-    result.status !== null &&
-    result.status >= 200 &&
-    result.status < 300 &&
-    body.ok !== false
-  ) {
+  const delivered =
+    result.status !== null && result.status >= 200 && result.status < 300;
+  if (delivered && body.ok !== false) {
     return { verdict: 'success', retryAfterMs: null, error: null };
   }
   const parameters =
@@ -116,11 +117,19 @@ export function telegramOutcome(result: WebhookHttpResult): DestinationOutcome {
     typeof migrated === 'number' || typeof migrated === 'string'
       ? `${description ?? 'the group was upgraded'}; set the chat id to ${migrated}`
       : description;
-  const outcome = statusOutcome(result, providerError('Telegram', reason));
+  const error = providerError('Telegram', reason) ?? 'Telegram: not sent';
   const retryAfter = Number(parameters.retry_after);
-  return Number.isFinite(retryAfter) && retryAfter > 0
-    ? { ...outcome, retryAfterMs: retryAfter * 1000 }
-    : outcome;
+  const waitMs =
+    Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : null;
+  // A 2xx that says ok: false was not sent: only flood control is worth retrying.
+  const outcome: DestinationOutcome = delivered
+    ? {
+        verdict: waitMs === null ? 'permanent' : 'retry',
+        retryAfterMs: null,
+        error,
+      }
+    : statusOutcome(result, error);
+  return waitMs === null ? outcome : { ...outcome, retryAfterMs: waitMs };
 }
 
 export const telegramDestination: WebhookDestination = {
@@ -135,8 +144,10 @@ export const telegramDestination: WebhookDestination = {
     field('chatId', 'text', { required: true, maxLength: 33 }),
     field('messageThreadId', 'text', { maxLength: 12 }),
     field('silent', 'boolean'),
+    LANGUAGE_FIELD,
   ],
   signed: false,
+  ownUrl: false,
   parse(config) {
     const parsed = parseFields(this.fields, config);
     if (!BOT_TOKEN.test(parsed.credentials.botToken)) {
@@ -158,15 +169,17 @@ export const telegramDestination: WebhookDestination = {
     return parsed;
   },
   describe(config) {
+    // Chat ids (-100…, @name) and topic ids are safe in a query as they are.
     const thread = setting(config, 'messageThreadId');
-    return `${TELEGRAM_API} · ${setting(config, 'chatId') ?? ''}${thread ? ` · topic ${thread}` : ''}`;
+    const query = `chat_id=${setting(config, 'chatId') ?? ''}${thread ? `&message_thread_id=${thread}` : ''}`;
+    return `${loggedMethodUrl(config.credentials.botToken)}?${query}`;
   },
   prepare({ payload, config, userAgent }) {
     const headers = jsonHeaders(userAgent);
     const thread = setting(config, 'messageThreadId');
     const body: Record<string, unknown> = {
       chat_id: setting(config, 'chatId'),
-      text: telegramText(chatMessageOf(payload)),
+      text: telegramText(chatMessageOf(payload, languageOf(config))),
       parse_mode: 'HTML',
       link_preview_options: { is_disabled: true },
     };

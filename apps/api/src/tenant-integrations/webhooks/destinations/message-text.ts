@@ -84,16 +84,3 @@ export function formatUtc(iso: string): string {
   if (Number.isNaN(at.getTime())) return iso;
   return `${at.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
-
-/** Replaces every secret value found in a text by an ellipsis. */
-export function redactSecrets(
-  text: string | null,
-  secrets: readonly string[],
-): string | null {
-  if (text === null) return null;
-  let out = text;
-  for (const secret of secrets) {
-    if (secret.length >= 8) out = out.replaceAll(secret, ELLIPSIS);
-  }
-  return out;
-}

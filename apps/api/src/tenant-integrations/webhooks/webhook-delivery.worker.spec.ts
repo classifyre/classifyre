@@ -11,6 +11,7 @@ import type { WebhookHttpClient, WebhookHttpResult } from './webhook-http';
 import { newSigningSecret } from './webhook-signer';
 import {
   DISCORD_WEBHOOK_URL,
+  TEAMS_WORKFLOW_URL,
   envelope,
   TELEGRAM_BOT_TOKEN,
 } from './destinations/destination.fixtures';
@@ -200,7 +201,7 @@ describe('WebhookDeliveryWorker.deliver', () => {
   describe('to a chat app', () => {
     const telegram = endpoint({
       kind: 'telegram',
-      url: 'https://api.telegram.org · -1001234567890',
+      url: 'https://api.telegram.org/bot123456789:…/sendMessage?chat_id=-1001234567890',
       settings: { chatId: '-1001234567890' },
       credentialsEnc: `enc:${JSON.stringify({ botToken: TELEGRAM_BOT_TOKEN })}`,
       secretEnc: '',
@@ -262,6 +263,35 @@ describe('WebhookDeliveryWorker.deliver', () => {
       );
       expect(store.finishDelivery.mock.calls[0][1].lastError).not.toContain(
         TELEGRAM_BOT_TOKEN,
+      );
+    });
+
+    it("scrubs a Teams workflow's sig from the answer, its headers and the error", async () => {
+      const sig = new URL(TEAMS_WORKFLOW_URL).searchParams.get('sig')!;
+      store.endpointById.mockResolvedValue(
+        endpoint({
+          kind: 'teams',
+          settings: {},
+          credentialsEnc: `enc:${JSON.stringify({ workflowUrl: TEAMS_WORKFLOW_URL })}`,
+          secretEnc: '',
+        }),
+      );
+      http.post.mockResolvedValue(
+        response({
+          status: 401,
+          headers: { location: TEAMS_WORKFLOW_URL, 'x-ms-sig': sig },
+          body: `{"error":{"code":"DirectApiInvalidAuthorizationSignature","message":"The provided sig '${sig}' is not valid."}}`,
+        }),
+      );
+      await worker.deliver(delivery({ payload: envelope() }));
+      const attempt = store.addAttempt.mock.calls[0][0];
+      expect(JSON.stringify(attempt)).not.toContain(sig);
+      expect(attempt.responseHeaders).toEqual({
+        location: '…',
+        'x-ms-sig': '…',
+      });
+      expect(store.finishDelivery.mock.calls[0][1].lastError).toBe(
+        "Teams: The provided sig '…' is not valid.",
       );
     });
 

@@ -1,12 +1,14 @@
 import {
   chatMessageOf,
-  OPEN_LABEL,
-  TEST_NOTE,
+  testPrefix,
+  wordsOf,
   TONE_MARKS,
   type ChatMessage,
 } from './chat-message';
 import {
   DestinationConfigError,
+  LANGUAGE_FIELD,
+  languageOf,
   field,
   jsonBody,
   jsonHeaders,
@@ -39,7 +41,7 @@ const FIELDS_MAX = 10;
 
 /** The Block Kit message, and `text` as the notification and screen-reader fallback. */
 export function slackMessage(message: ChatMessage): Record<string, unknown> {
-  const heading = `${TONE_MARKS[message.tone]} ${message.test ? '[Test] ' : ''}${message.title}`;
+  const heading = `${TONE_MARKS[message.tone]} ${testPrefix(message)}${message.title}`;
   const blocks: Record<string, unknown>[] = [
     {
       type: 'header',
@@ -76,13 +78,13 @@ export function slackMessage(message: ChatMessage): Record<string, unknown> {
       type: 'section',
       text: {
         type: 'mrkdwn',
-        text: `<${slackLinkUrl(message.link)}|${OPEN_LABEL}>`,
+        text: `<${slackLinkUrl(message.link)}|${wordsOf(message).open}>`,
       },
     });
   }
   const seconds = Math.floor(Date.parse(message.occurredAt) / 1000);
   const when = Number.isFinite(seconds)
-    ? `<!date^${seconds}^{date_short_pretty} at {time}|${formatUtc(message.occurredAt)}>`
+    ? `<!date^${seconds}^{date_short_pretty} ${wordsOf(message).at} {time}|${formatUtc(message.occurredAt)}>`
     : formatUtc(message.occurredAt);
   blocks.push({
     type: 'context',
@@ -96,12 +98,12 @@ export function slackMessage(message: ChatMessage): Record<string, unknown> {
   if (message.test) {
     blocks.push({
       type: 'context',
-      elements: [{ type: 'mrkdwn', text: `_${TEST_NOTE}_` }],
+      elements: [{ type: 'mrkdwn', text: `_${wordsOf(message).testNote}_` }],
     });
   }
   return {
     text: clip(
-      `${message.test ? '[Test] ' : ''}${message.title} (${message.workspace})`,
+      `${testPrefix(message)}${message.title} (${message.workspace})`,
       SECTION_MAX,
     ),
     blocks,
@@ -130,8 +132,12 @@ function webhookUrl(raw: string): URL {
 export const slackWebhookDestination: WebhookDestination = {
   kind: 'slack',
   provider: 'slack',
-  fields: [field('webhookUrl', 'url', { secret: true, required: true })],
+  fields: [
+    field('webhookUrl', 'url', { secret: true, required: true }),
+    LANGUAGE_FIELD,
+  ],
   signed: false,
+  ownUrl: false,
   parse(config) {
     const parsed = parseFields(this.fields, config);
     parsed.credentials.webhookUrl = webhookUrl(
@@ -150,7 +156,9 @@ export const slackWebhookDestination: WebhookDestination = {
     return {
       url: config.credentials.webhookUrl,
       headers,
-      body: JSON.stringify(slackMessage(chatMessageOf(payload))),
+      body: JSON.stringify(
+        slackMessage(chatMessageOf(payload, languageOf(config))),
+      ),
       logUrl: this.describe(config),
       logHeaders: headers,
     };
@@ -213,8 +221,10 @@ export const slackBotDestination: WebhookDestination = {
       maxLength: 255,
     }),
     field('channel', 'text', { required: true, maxLength: 81 }),
+    LANGUAGE_FIELD,
   ],
   signed: false,
+  ownUrl: false,
   parse(config) {
     const parsed = parseFields(this.fields, config);
     if (!BOT_TOKEN.test(parsed.credentials.botToken)) {
@@ -232,7 +242,7 @@ export const slackBotDestination: WebhookDestination = {
     return parsed;
   },
   describe(config) {
-    return `${SLACK_POST_MESSAGE_URL} · ${setting(config, 'channel') ?? ''}`;
+    return `${SLACK_POST_MESSAGE_URL}?channel=${encodeURIComponent(setting(config, 'channel') ?? '')}`;
   },
   prepare({ payload, config, userAgent }) {
     const headers = jsonHeaders(userAgent);
@@ -244,7 +254,7 @@ export const slackBotDestination: WebhookDestination = {
       },
       body: JSON.stringify({
         channel: setting(config, 'channel'),
-        ...slackMessage(chatMessageOf(payload)),
+        ...slackMessage(chatMessageOf(payload, languageOf(config))),
       }),
       logUrl: SLACK_POST_MESSAGE_URL,
       logHeaders: headers,

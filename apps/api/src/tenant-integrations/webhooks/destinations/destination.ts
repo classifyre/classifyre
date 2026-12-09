@@ -1,5 +1,11 @@
 import type { WebhookHttpResult } from '../webhook-http';
 import {
+  CHAT_LANGUAGES,
+  DEFAULT_CHAT_LANGUAGE,
+  isChatLanguage,
+  type ChatLanguage,
+} from './chat-text';
+import {
   retryAfterMs,
   verdictOf,
   type ResponseVerdict,
@@ -22,14 +28,23 @@ export const DESTINATION_KINDS = [
 export type DestinationKind = (typeof DESTINATION_KINDS)[number];
 
 /** The app a kind sends to; Slack has two ways in. */
-export type DestinationProvider =
-  | 'custom'
-  | 'slack'
-  | 'microsoft_teams'
-  | 'telegram'
-  | 'discord';
+export const DESTINATION_PROVIDERS = [
+  'custom',
+  'slack',
+  'microsoft_teams',
+  'telegram',
+  'discord',
+] as const;
+export type DestinationProvider = (typeof DESTINATION_PROVIDERS)[number];
 
-export type DestinationFieldType = 'url' | 'token' | 'text' | 'boolean';
+export const DESTINATION_FIELD_TYPES = [
+  'url',
+  'token',
+  'text',
+  'boolean',
+  'choice',
+] as const;
+export type DestinationFieldType = (typeof DESTINATION_FIELD_TYPES)[number];
 
 /** One thing a person fills in; the web app labels it by `<kind>.<key>`. */
 export interface DestinationField {
@@ -39,6 +54,8 @@ export interface DestinationField {
   secret: boolean;
   required: boolean;
   maxLength: number;
+  /** A `choice` field's values, the first the default; empty otherwise. */
+  options: readonly string[];
 }
 
 /** Non-secret settings (a chat id, a thread), stored and shown as they are. */
@@ -96,6 +113,12 @@ export interface WebhookDestination {
   /** Signed with the endpoint's `whsec_` secret (custom endpoints only). */
   readonly signed: boolean;
   /**
+   * Sends to a URL the person gives (`url`), checked against the operator's
+   * target policy, so possibly a private address. Otherwise it sends to its
+   * app's own hosts, on the internet, as its settings and credentials say.
+   */
+  readonly ownUrl: boolean;
+  /**
    * Checks what a person filled in and returns it normalised; throws
    * {@link DestinationConfigError} with a message for them.
    */
@@ -117,14 +140,32 @@ export class DestinationConfigError extends Error {
 export const field = (
   key: string,
   type: DestinationFieldType,
-  options: { secret?: boolean; required?: boolean; maxLength?: number } = {},
+  options: {
+    secret?: boolean;
+    required?: boolean;
+    maxLength?: number;
+    options?: readonly string[];
+  } = {},
 ): DestinationField => ({
   key,
   type,
   secret: options.secret ?? false,
   required: options.required ?? false,
   maxLength: options.maxLength ?? (type === 'url' ? 2048 : 256),
+  options: options.options ?? [],
 });
+
+/** The language a chat message is written in; every chat kind has it. */
+export const LANGUAGE_FIELD = field('language', 'choice', {
+  options: CHAT_LANGUAGES,
+  maxLength: 8,
+});
+
+/** A configuration's language, or the default when none is set. */
+export function languageOf(config: DestinationConfig): ChatLanguage {
+  const value = config.settings.language;
+  return isChatLanguage(value) ? value : DEFAULT_CHAT_LANGUAGE;
+}
 
 /**
  * The fields of a configuration, checked against their declarations: text
@@ -160,6 +201,11 @@ export function parseFields(
     if (value.length > spec.maxLength) {
       throw new DestinationConfigError(
         `${spec.key} must be at most ${spec.maxLength} characters.`,
+      );
+    }
+    if (spec.type === 'choice' && !spec.options.includes(value)) {
+      throw new DestinationConfigError(
+        `${spec.key} must be one of ${spec.options.join(', ')}.`,
       );
     }
     if (spec.secret) out.credentials[spec.key] = value;

@@ -3,10 +3,11 @@ import { buildEnvelope } from '../webhook-envelope';
 import {
   chatMessageOf,
   dataFacts,
-  eventTitle,
+  isFactKey,
   MAX_FACTS,
   toneOf,
 } from './chat-message';
+import { CHAT_TEXT, eventTitle } from './chat-text';
 import { envelope } from './destination.fixtures';
 
 describe('chatMessageOf', () => {
@@ -116,6 +117,77 @@ describe('chatMessageOf', () => {
       expect(message.link).toBe('https://app.example.com/ws/x');
       expect(message.facts.length).toBeLessThanOrEqual(MAX_FACTS);
     }
+  });
+
+  it('caps a long title', () => {
+    const message = chatMessageOf(
+      envelope({ data: { title: 't'.repeat(1000) } }),
+    );
+    expect([...message.title]).toHaveLength(250);
+    expect(message.title.endsWith('…')).toBe(true);
+  });
+});
+
+describe('chat messages in German', () => {
+  it.each(['en', 'de'] as const)(
+    'names every event, subject and fact of the catalogue in %s',
+    (language) => {
+      const de = CHAT_TEXT[language];
+      for (const event of DOMAIN_EVENTS) {
+        expect([event.type, de.events[event.type]]).toEqual([
+          event.type,
+          expect.any(String),
+        ]);
+        expect([event.subjectType, de.subjects[event.subjectType]]).toEqual([
+          event.subjectType,
+          expect.any(String),
+        ]);
+        for (const key of Object.keys(event.example).filter(isFactKey)) {
+          expect([key, de.facts[key]]).toEqual([key, expect.any(String)]);
+        }
+      }
+    },
+  );
+
+  it('writes what Classifyre says in German, and names as typed', () => {
+    const message = chatMessageOf(
+      envelope({
+        type: 'source.updated',
+        actor: { kind: 'agent', id: 'agent:1' },
+        subject: { type: 'source', id: 's1', name: 'CRM', url: null },
+        data: {
+          severity: 'MEDIUM',
+          rowCount: 1204,
+          fields: ['config'],
+          paused: true,
+        },
+      }),
+      'de',
+    );
+    expect(message.title).toBe('Quelle geändert: CRM');
+    expect(message.language).toBe('de');
+    expect(message.facts).toEqual([
+      { label: 'Arbeitsbereich', value: 'Finance' },
+      { label: 'Schweregrad', value: 'Mittel' },
+      { label: 'Von', value: 'Ein KI-Agent' },
+      { label: 'Zeilen', value: '1.204' },
+      { label: 'Geändert', value: 'config' },
+      { label: 'Paused', value: 'Ja' },
+    ]);
+  });
+
+  it("names the event itself rather than using a notification's English title", () => {
+    const message = chatMessageOf(envelope(), 'de');
+    expect(message.title).toBe('Scan fehlgeschlagen: Finance share');
+    // The event's own sentence is kept as it was recorded.
+    expect(message.summary).toBe('Connection refused by the server.');
+    expect(eventTitle('scan.failed', 'de')).toBe('Scan fehlgeschlagen');
+  });
+
+  it('counts unnamed items in German', () => {
+    expect(dataFacts({ items: [{ a: 1 }] }, 'de')).toEqual([
+      { label: 'Items', value: '1 Eintrag' },
+    ]);
   });
 });
 

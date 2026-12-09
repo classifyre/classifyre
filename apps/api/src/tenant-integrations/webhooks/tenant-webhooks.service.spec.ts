@@ -326,7 +326,7 @@ describe('TenantWebhooksService', () => {
     const telegramRow = () =>
       endpointRow({
         kind: 'telegram',
-        url: 'https://api.telegram.org · -1001',
+        url: 'https://api.telegram.org/bot123456789:…/sendMessage?chat_id=-1001',
         settings: { chatId: '-1001' },
         credentialsEnc: `enc:${JSON.stringify({ botToken: TELEGRAM_BOT_TOKEN })}`,
         secretEnc: '',
@@ -346,7 +346,7 @@ describe('TenantWebhooksService', () => {
         .calls[0][0] as Partial<WebhookEndpoint>;
       expect(input).toMatchObject({
         kind: 'telegram',
-        url: 'https://api.telegram.org · -1001',
+        url: 'https://api.telegram.org/bot123456789:…/sendMessage?chat_id=-1001',
         settings: { chatId: '-1001', silent: true },
         secretEnc: '',
       });
@@ -356,6 +356,7 @@ describe('TenantWebhooksService', () => {
       // No lookup: the host is the app's own.
       expect(mockedLookup).not.toHaveBeenCalled();
       expect(created.secret).toBeNull();
+      expect(created.provider).toBe('telegram');
       expect(created.secretPreview).toBeNull();
       expect(created.credentials).toEqual([
         { key: 'botToken', preview: '…saw0' },
@@ -387,6 +388,13 @@ describe('TenantWebhooksService', () => {
       await expect(
         service.create(await ctx(), {
           ...base,
+          url: 'https://hooks.example.com/in',
+          settings: { chatId: '-1001' },
+        }),
+      ).rejects.toThrow(/no settings or credentials/);
+      await expect(
+        service.create(await ctx(), {
+          ...base,
           kind: 'pager' as never,
         }),
       ).rejects.toThrow(/kind must be one of/);
@@ -398,7 +406,7 @@ describe('TenantWebhooksService', () => {
         settings: { chatId: '@data_alerts' },
       });
       expect(store.updateEndpoint.mock.calls[0][2]).toMatchObject({
-        url: 'https://api.telegram.org · @data_alerts',
+        url: 'https://api.telegram.org/bot123456789:…/sendMessage?chat_id=@data_alerts',
         settings: { chatId: '@data_alerts' },
         credentialsEnc: `enc:${JSON.stringify({ botToken: TELEGRAM_BOT_TOKEN })}`,
       });
@@ -450,6 +458,8 @@ describe('TenantWebhooksService', () => {
       const auditor = setup(AUDITOR_A, caps(), telegramRow());
       const [seen] = await auditor.service.list(await auditor.ctx(), {});
       expect(seen.kind).toBe('telegram');
+      // Only where it sends: the app's address, with no chat or bot in it.
+      expect(seen.url).toBe('https://api.telegram.org/…');
       expect(seen.settings).toEqual({});
       expect(seen.credentials).toEqual([]);
       const manager = setup(new Map(), MANAGER, telegramRow());

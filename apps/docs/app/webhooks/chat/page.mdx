@@ -13,8 +13,14 @@ title (red for failures and high severity, orange for warnings, green for
 successes, blue otherwise), what happened, the workspace and the facts of the
 event, a link **Open in Classifyre**, and when it happened.
 
+Messages are in English or German (**Message language**, per webhook). The
+language covers what Classifyre writes: the event's name, the labels, the
+link and the test note. Names from the workspace stay as they were typed, and
+so do sentences an event carries, such as a scan's error.
+
 Everything else is the same as for any webhook: workspaces, events, retries,
-the delivery log, **Send test**, pause and replay.
+the delivery log, **Send test**, pause and replay. Each event is sent as it
+happens; there are no hourly or daily digests.
 
 ## Choose where it sends
 
@@ -78,15 +84,21 @@ disabled.
 - They are encrypted rather than hashed because they are sent to the app.
 - Lists, the tenant activity and the delivery log show where a webhook sends
   without the token: `https://hooks.slack.com/services/T…/B…/…`,
-  `https://api.telegram.org/bot123456789:…/sendMessage`.
+  `https://api.telegram.org/bot123456789:…/sendMessage?chat_id=-1001234567890`.
+  People who cannot manage the webhook see only the app's address
+  (`https://api.telegram.org/…`).
+- If an app's answer quotes the token, or part of it (a webhook URL's path,
+  a Teams `sig`), that part is removed before the answer is logged, in its
+  headers too.
 - People who can see a webhook but not manage it see neither its settings nor
   the previews.
 
 ## Limits and formatting
 
-- Each message lists up to ten facts. Text is cut to what each app accepts
-  (Telegram 4096 characters, Discord embeds 6000, Teams cards 28 KB, Slack
-  blocks), dropping facts before cutting the summary.
+- Each message lists up to ten facts and a title of at most 250 characters.
+  Text is cut to what each app accepts (Telegram 4096 characters, Discord
+  embeds 6000, Teams cards 28 KB, Slack blocks); Telegram, Discord and Teams
+  drop facts before cutting the summary.
 - What someone typed into a workspace (a source name, a case title) is escaped
   for each app, so it never becomes a link, a mention or markup.
 - Chat apps are reached on the internet only, whatever `WEBHOOK_TARGET_POLICY`

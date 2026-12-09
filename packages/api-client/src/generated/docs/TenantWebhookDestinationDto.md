@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `kind` | [TenantWebhookKind](TenantWebhookKind.md)
-`provider` | string
+`provider` | [TenantWebhookProvider](TenantWebhookProvider.md)
 `signed` | boolean
 `fields` | [Array&lt;TenantWebhookDestinationFieldDto&gt;](TenantWebhookDestinationFieldDto.md)
 

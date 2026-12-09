@@ -3543,6 +3543,18 @@
             "hint": "Der Name, unter dem Nachrichten erscheinen."
           }
         }
+      },
+      "shared": {
+        "language": {
+          "label": "Sprache der Nachrichten",
+          "hint": "Was Classifyre in Nachrichten schreibt: Ereignisnamen, Beschriftungen, den Link. Namen bleiben wie eingegeben."
+        }
+      },
+      "choices": {
+        "language": {
+          "en": "English",
+          "de": "Deutsch"
+        }
       }
     }
   },

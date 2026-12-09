@@ -120,7 +120,7 @@ describe('Discord destination', () => {
       `${DISCORD_WEBHOOK_URL}?thread_id=987654321098765432`,
     );
     expect(prepared.logUrl).toBe(
-      'https://discord.com/api/webhooks/123456789012345678/… · thread 987654321098765432',
+      'https://discord.com/api/webhooks/123456789012345678/…?thread_id=987654321098765432',
     );
     expect(JSON.parse(prepared.body)).toMatchObject({
       username: 'Data alerts',

@@ -6,7 +6,6 @@ import {
   formatDuration,
   formatUtc,
   humanize,
-  redactSecrets,
   slackLinkUrl,
 } from './message-text';
 
@@ -79,15 +78,5 @@ describe('message text', () => {
   it('formats a time in UTC, and passes through what is not one', () => {
     expect(formatUtc('2026-12-09T14:03:27.512Z')).toBe('2026-12-09 14:03 UTC');
     expect(formatUtc('soon')).toBe('soon');
-  });
-
-  it('redacts secrets from a text, leaving short values alone', () => {
-    expect(
-      redactSecrets('POST /bot123:SECRETTOKEN/sendMessage failed', [
-        '123:SECRETTOKEN',
-        'abc',
-      ]),
-    ).toBe('POST /bot…/sendMessage failed');
-    expect(redactSecrets(null, ['x'])).toBeNull();
   });
 });

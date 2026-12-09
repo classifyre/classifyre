@@ -10,7 +10,7 @@ import {
   providerUrl,
   field,
 } from './destination';
-import { prepareInput, VALID_CONFIGS } from './destination.fixtures';
+import { envelope, prepareInput, VALID_CONFIGS } from './destination.fixtures';
 import {
   credentialPreview,
   DESTINATIONS,
@@ -36,6 +36,7 @@ describe('destination registry', () => {
   it('signs custom endpoints only, and keeps every chat secret a secret field', () => {
     for (const destination of Object.values(DESTINATIONS)) {
       expect(destination.signed).toBe(destination.kind === 'custom');
+      expect(destination.ownUrl).toBe(destination.kind === 'custom');
       for (const spec of destination.fields) {
         if (spec.type === 'token' || /url/i.test(spec.key)) {
           expect(spec.secret).toBe(true);
@@ -57,6 +58,40 @@ describe('destination registry', () => {
       const destination = DESTINATIONS[kind];
       const config = destination.parse(VALID_CONFIGS[kind]);
       const secrets = Object.values(config.credentials);
+
+      it('describes where it sends as a URL on the host it sends to', () => {
+        // Lists show who cannot manage a webhook only this URL's origin.
+        const described = new URL(destination.describe(config));
+        const sent = new URL(destination.prepare(prepareInput(config)).url);
+        expect(described.origin).toBe(sent.origin);
+      });
+
+      it('writes in English unless German is chosen, and nothing else', () => {
+        expect(destination.fields.map((spec) => spec.key)).toContain(
+          'language',
+        );
+        const body = (language?: string) =>
+          destination.prepare(
+            prepareInput(
+              destination.parse({
+                ...config,
+                settings: language
+                  ? { ...config.settings, language }
+                  : config.settings,
+              }),
+              { payload: envelope({ data: { severity: 'HIGH' } }) },
+            ),
+          ).body;
+        expect(body()).toContain('Scan failed');
+        expect(body('de')).toContain('Scan fehlgeschlagen');
+        expect(body('de')).not.toContain('Scan failed');
+        expect(() =>
+          destination.parse({
+            ...config,
+            settings: { ...config.settings, language: 'fr' },
+          }),
+        ).toThrow('language must be one of en, de.');
+      });
 
       it('never describes or logs a secret', () => {
         const prepared = destination.prepare(prepareInput(config));

@@ -205,8 +205,7 @@ export function WebhookDetailPage() {
               <WebhookStatusBadge status={webhook.status} />
             </div>
             <DestinationLine
-              kind={webhook.kind}
-              url={webhook.url}
+              webhook={webhook}
               className="text-xs text-muted-foreground"
             />
             {webhook.description ? (

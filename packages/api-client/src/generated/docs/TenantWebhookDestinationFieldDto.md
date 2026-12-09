@@ -7,10 +7,11 @@
 Name | Type
 ------------ | -------------
 `key` | string
-`type` | string
+`type` | [TenantWebhookFieldType](TenantWebhookFieldType.md)
 `secret` | boolean
 `required` | boolean
 `maxLength` | number
+`options` | Array&lt;string&gt;
 
 ## Example
 
@@ -24,6 +25,7 @@ const example = {
   "secret": null,
   "required": null,
   "maxLength": null,
+  "options": ["en","de"],
 } satisfies TenantWebhookDestinationFieldDto
 
 console.log(example)

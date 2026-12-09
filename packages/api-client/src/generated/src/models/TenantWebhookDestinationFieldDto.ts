@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { TenantWebhookFieldType } from './TenantWebhookFieldType';
+import {
+    TenantWebhookFieldTypeFromJSON,
+    TenantWebhookFieldTypeFromJSONTyped,
+    TenantWebhookFieldTypeToJSON,
+    TenantWebhookFieldTypeToJSONTyped,
+} from './TenantWebhookFieldType';
+
 /**
  * 
  * @export
@@ -27,10 +35,10 @@ export interface TenantWebhookDestinationFieldDto {
     key: string;
     /**
      * 
-     * @type {string}
+     * @type {TenantWebhookFieldType}
      * @memberof TenantWebhookDestinationFieldDto
      */
-    type: TenantWebhookDestinationFieldDtoTypeEnum;
+    type: TenantWebhookFieldType;
     /**
      * Sent in `credentials`, stored encrypted, never shown again; else in `settings`.
      * @type {boolean}
@@ -49,19 +57,14 @@ export interface TenantWebhookDestinationFieldDto {
      * @memberof TenantWebhookDestinationFieldDto
      */
     maxLength: number;
+    /**
+     * A `choice` field: its values, the first the default.
+     * @type {Array<string>}
+     * @memberof TenantWebhookDestinationFieldDto
+     */
+    options: Array<string>;
 }
 
-
-/**
- * @export
- */
-export const TenantWebhookDestinationFieldDtoTypeEnum = {
-    Url: 'url',
-    Token: 'token',
-    Text: 'text',
-    Boolean: 'boolean'
-} as const;
-export type TenantWebhookDestinationFieldDtoTypeEnum = typeof TenantWebhookDestinationFieldDtoTypeEnum[keyof typeof TenantWebhookDestinationFieldDtoTypeEnum];
 
 
 /**
@@ -73,6 +76,7 @@ export function instanceOfTenantWebhookDestinationFieldDto(value: object): value
     if (!('secret' in value) || value['secret'] === undefined) return false;
     if (!('required' in value) || value['required'] === undefined) return false;
     if (!('maxLength' in value) || value['maxLength'] === undefined) return false;
+    if (!('options' in value) || value['options'] === undefined) return false;
     return true;
 }
 
@@ -87,10 +91,11 @@ export function TenantWebhookDestinationFieldDtoFromJSONTyped(json: any, ignoreD
     return {
         
         'key': json['key'],
-        'type': json['type'],
+        'type': TenantWebhookFieldTypeFromJSON(json['type']),
         'secret': json['secret'],
         'required': json['required'],
         'maxLength': json['maxLength'],
+        'options': json['options'],
     };
 }
 
@@ -106,10 +111,11 @@ export function TenantWebhookDestinationFieldDtoToJSONTyped(value?: TenantWebhoo
     return {
         
         'key': value['key'],
-        'type': value['type'],
+        'type': TenantWebhookFieldTypeToJSON(value['type']),
         'secret': value['secret'],
         'required': value['required'],
         'maxLength': value['maxLength'],
+        'options': value['options'],
     };
 }
 

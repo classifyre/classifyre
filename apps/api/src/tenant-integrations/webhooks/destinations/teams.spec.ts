@@ -1,4 +1,4 @@
-import { chatMessageOf } from './chat-message';
+import { chatMessageOf, type ChatMessage } from './chat-message';
 import {
   envelope,
   httpResult,
@@ -6,7 +6,7 @@ import {
   TEAMS_WORKFLOW_URL,
   VALID_CONFIGS,
 } from './destination.fixtures';
-import { teamsCard, teamsDestination } from './teams';
+import { TEAMS_MAX_BYTES, teamsCard, teamsDestination } from './teams';
 
 type Card = {
   version: string;
@@ -86,6 +86,40 @@ describe('teamsCard', () => {
       ),
     );
     expect(size).toBeLessThan(28 * 1024);
+  });
+
+  const heavy = (patch: Partial<ChatMessage>): ChatMessage => ({
+    ...chatMessageOf(envelope()),
+    ...patch,
+  });
+  const weight = (message: ChatMessage) =>
+    Buffer.byteLength(JSON.stringify(teamsCard(message)));
+
+  it('fits a heavier message by dropping facts first', () => {
+    const facts = Array.from({ length: 10 }, (_, i) => ({
+      label: `${i}`.repeat(4000),
+      value: 'v',
+    }));
+    const card = cardOf(teamsCard(heavy({ facts, summary: 'Short.' })));
+    expect(weight(heavy({ facts, summary: 'Short.' }))).toBeLessThanOrEqual(
+      TEAMS_MAX_BYTES,
+    );
+    const factSet = card.body.find((block) => block.type === 'FactSet');
+    expect(factSet?.facts?.length ?? 0).toBeLessThan(10);
+    expect(factSet?.facts?.length ?? 0).toBeGreaterThan(0);
+    expect(card.body.some((block) => block.text === 'Short.')).toBe(true);
+  });
+
+  it('then cuts the summary, multi-byte text included', () => {
+    for (const summary of ['s'.repeat(60_000), '🔥'.repeat(20_000)]) {
+      const message = heavy({ summary });
+      expect(weight(message)).toBeLessThanOrEqual(TEAMS_MAX_BYTES);
+      const texts = cardOf(teamsCard(message)).body.map((b) => b.text ?? '');
+      expect(texts.some((text) => text.endsWith('…'))).toBe(true);
+      expect(JSON.stringify(cardOf(teamsCard(message)))).toContain(
+        message.title,
+      );
+    }
   });
 });
 

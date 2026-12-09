@@ -685,9 +685,9 @@ export type {
   TenantWebhookKind,
   TenantWebhookCredentialDto,
   TenantWebhookDestinationDto,
-  TenantWebhookDestinationDtoProviderEnum,
+  TenantWebhookProvider,
   TenantWebhookDestinationFieldDto,
-  TenantWebhookDestinationFieldDtoTypeEnum,
+  TenantWebhookFieldType,
   UpdateInstanceSettingsDto,
   UpdateNotificationImportanceDto,
   // Asset list types used by web app directly

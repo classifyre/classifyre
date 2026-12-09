@@ -169,7 +169,10 @@ export class TenantWebhooksService {
         kind: destination.kind,
         provider: destination.provider,
         signed: destination.signed,
-        fields: destination.fields.map((field) => ({ ...field })),
+        fields: destination.fields.map((field) => ({
+          ...field,
+          options: [...field.options],
+        })),
       })),
       categories: DOMAIN_EVENT_CATEGORIES.map((category) => ({ ...category })),
       eventTypes: DOMAIN_EVENTS.map((event) => ({
@@ -296,22 +299,16 @@ export class TenantWebhooksService {
     const destination = destinationFor(
       checked(() => destinationKind(body?.kind)),
     );
-    // A custom endpoint is signed and sends to its URL; a chat app is not
-    // signed and sends where its (encrypted) configuration says.
-    if (!destination.signed && body?.url !== undefined) {
-      throw new BadRequestException(
-        `A ${destination.kind} webhook is configured with settings and credentials, not a URL.`,
-      );
-    }
+    assertTargetShape(destination, body);
     const secret = destination.signed ? newSigningSecret() : null;
-    const config = destination.signed
+    const config = destination.ownUrl
       ? EMPTY_CONFIG
       : checked(() => destination.parse(initialConfig(body ?? {})));
     const endpoint = await this.store.createEndpoint({
       tenantId: ctx.principal.tenant.id,
       name,
       description,
-      url: destination.signed
+      url: destination.ownUrl
         ? await this.url(body?.url)
         : destination.describe(config),
       kind: destination.kind,
@@ -394,20 +391,11 @@ export class TenantWebhooksService {
     credentialsEnc?: string | null;
   }> {
     const destination = destinationFor(current.kind);
-    if (destination.signed) {
-      if (body?.settings !== undefined || body?.credentials !== undefined) {
-        throw new BadRequestException(
-          'A custom webhook has a URL, no settings or credentials.',
-        );
-      }
+    assertTargetShape(destination, body);
+    if (destination.ownUrl) {
       return {
         url: body?.url === undefined ? undefined : await this.url(body.url),
       };
-    }
-    if (body?.url !== undefined) {
-      throw new BadRequestException(
-        `A ${destination.kind} webhook is configured with settings and credentials, not a URL.`,
-      );
     }
     if (body?.settings === undefined && body?.credentials === undefined) {
       return {};
@@ -848,6 +836,7 @@ export class TenantWebhooksService {
         name: endpoint.name,
         description: endpoint.description,
         kind: destination.kind,
+        provider: destination.provider,
         url: manage ? endpoint.url : redactedUrl(endpoint.url),
         settings: manage ? endpoint.settings : {},
         credentials: manage
@@ -922,6 +911,30 @@ function checked<T>(run: () => T): T {
       throw new BadRequestException(error.message);
     }
     throw error;
+  }
+}
+
+/**
+ * What a create or an update may say about where it sends: a custom webhook
+ * has a URL and nothing else; a chat app has settings and credentials, never
+ * a URL (its target is its app's, from its configuration).
+ */
+function assertTargetShape(
+  destination: WebhookDestination,
+  body:
+    | { url?: unknown; settings?: unknown; credentials?: unknown }
+    | undefined,
+): void {
+  if (destination.ownUrl) {
+    if (body?.settings !== undefined || body?.credentials !== undefined) {
+      throw new BadRequestException(
+        'A custom webhook has a URL, no settings or credentials.',
+      );
+    }
+  } else if (body?.url !== undefined) {
+    throw new BadRequestException(
+      `A ${destination.kind} webhook is configured with settings and credentials, not a URL.`,
+    );
   }
 }
 

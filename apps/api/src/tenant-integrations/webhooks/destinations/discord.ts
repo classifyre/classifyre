@@ -1,11 +1,14 @@
 import {
   chatMessageOf,
-  TEST_NOTE,
+  testPrefix,
+  wordsOf,
   type ChatMessage,
   type ChatTone,
 } from './chat-message';
 import {
   DestinationConfigError,
+  LANGUAGE_FIELD,
+  languageOf,
   field,
   jsonBody,
   jsonHeaders,
@@ -77,16 +80,13 @@ const embedSize = (embed: Embed) =>
 export function discordEmbed(message: ChatMessage): Embed {
   const description = [
     message.summary ? escapeDiscord(message.summary) : null,
-    message.test ? `*${TEST_NOTE}*` : null,
+    message.test ? `*${wordsOf(message).testNote}*` : null,
   ]
     .filter(Boolean)
     .join('\n\n');
   const at = new Date(message.occurredAt);
   const embed: Embed = {
-    title: clip(
-      `${message.test ? '[Test] ' : ''}${message.title}`,
-      LIMITS.title,
-    ),
+    title: clip(`${testPrefix(message)}${message.title}`, LIMITS.title),
     color: TONE_COLORS[message.tone],
     fields: message.facts.slice(0, LIMITS.fields).map((fact) => ({
       name: clip(fact.label, LIMITS.fieldName),
@@ -113,8 +113,10 @@ export const discordDestination: WebhookDestination = {
     field('webhookUrl', 'url', { secret: true, required: true }),
     field('threadId', 'text', { maxLength: 20 }),
     field('username', 'text', { maxLength: 80 }),
+    LANGUAGE_FIELD,
   ],
   signed: false,
+  ownUrl: false,
   parse(config) {
     const parsed = parseFields(this.fields, config);
     const url = providerUrl(
@@ -149,7 +151,7 @@ export const discordDestination: WebhookDestination = {
     const url = new URL(config.credentials.webhookUrl);
     const id = WEBHOOK_PATH.exec(url.pathname)?.[1] ?? '';
     const thread = setting(config, 'threadId');
-    return `${url.origin}/api/webhooks/${id}/…${thread ? ` · thread ${thread}` : ''}`;
+    return `${url.origin}/api/webhooks/${id}/…${thread ? `?thread_id=${thread}` : ''}`;
   },
   prepare({ payload, config, userAgent }) {
     const headers = jsonHeaders(userAgent);
@@ -162,7 +164,7 @@ export const discordDestination: WebhookDestination = {
       body: JSON.stringify({
         username: setting(config, 'username') ?? 'Classifyre',
         allowed_mentions: { parse: [] },
-        embeds: [discordEmbed(chatMessageOf(payload))],
+        embeds: [discordEmbed(chatMessageOf(payload, languageOf(config)))],
       }),
       logUrl: this.describe(config),
       logHeaders: headers,

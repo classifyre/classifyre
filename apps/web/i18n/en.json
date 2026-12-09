@@ -3543,6 +3543,18 @@
             "hint": "The name messages appear under."
           }
         }
+      },
+      "shared": {
+        "language": {
+          "label": "Message language",
+          "hint": "What Classifyre writes in messages: event names, labels, the link. Names stay as typed."
+        }
+      },
+      "choices": {
+        "language": {
+          "en": "English",
+          "de": "Deutsch"
+        }
       }
     }
   },

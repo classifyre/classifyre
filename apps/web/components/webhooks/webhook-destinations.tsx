@@ -7,6 +7,7 @@ import type {
   TenantWebhookDestinationFieldDto,
   TenantWebhookDto,
   TenantWebhookKind,
+  TenantWebhookProvider,
 } from "@workspace/api-client";
 import {
   Alert,
@@ -18,6 +19,11 @@ import {
   CardTitle,
   Input,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Switch,
 } from "@workspace/ui/components";
 import {
@@ -39,19 +45,8 @@ import type { TranslationKey } from "@/i18n";
  * field is left empty.
  */
 
-type Provider = TenantWebhookDestinationDto["provider"];
-
-const PROVIDER_OF: Record<TenantWebhookKind, Provider> = {
-  custom: "custom",
-  slack: "slack",
-  slack_bot: "slack",
-  teams: "microsoft_teams",
-  telegram: "telegram",
-  discord: "discord",
-};
-
 /** Slack and Teams no longer ship a mark in simple-icons. */
-const PROVIDER_ICONS: Record<Provider, SimpleIconComponent> = {
+const PROVIDER_ICONS: Record<TenantWebhookProvider, SimpleIconComponent> = {
   custom: Webhook,
   slack: Hash,
   microsoft_teams: MessagesSquare,
@@ -60,13 +55,13 @@ const PROVIDER_ICONS: Record<Provider, SimpleIconComponent> = {
 };
 
 export function DestinationIcon({
-  kind,
+  provider,
   className,
 }: {
-  kind: TenantWebhookKind;
+  provider: TenantWebhookProvider;
   className?: string;
 }) {
-  const Icon = PROVIDER_ICONS[PROVIDER_OF[kind] ?? "custom"];
+  const Icon = PROVIDER_ICONS[provider] ?? PROVIDER_ICONS.custom;
   // Decorative: the label next to it names the app.
   return (
     <span aria-hidden className="inline-flex shrink-0">
@@ -87,12 +82,10 @@ export function useDestinationLabel() {
 
 /** Where a saved webhook sends, as one line: label and target. */
 export function DestinationLine({
-  kind,
-  url,
+  webhook: { kind, provider, url },
   className,
 }: {
-  kind: TenantWebhookKind;
-  url: string;
+  webhook: Pick<TenantWebhookDto, "kind" | "provider" | "url">;
   className?: string;
 }) {
   const label = useDestinationLabel();
@@ -101,7 +94,7 @@ export function DestinationLine({
       className={cn("flex min-w-0 items-center gap-1.5", className)}
       data-testid="webhook-destination"
     >
-      <DestinationIcon kind={kind} className="h-3.5 w-3.5" />
+      <DestinationIcon provider={provider} className="h-3.5 w-3.5" />
       <span className="shrink-0">{label(kind)}</span>
       <span className="truncate font-mono">
         {kind === "custom" ? `POST ${url}` : url}
@@ -171,11 +164,33 @@ export function destinationBody(draft: DestinationDraft): {
     : { settings };
 }
 
+/** Fields every chat kind has, labelled once rather than per kind. */
+const SHARED_FIELDS = new Set(["language"]);
+
+const fieldTextKey = (
+  kind: TenantWebhookKind,
+  key: string,
+  part: "label" | "placeholder" | "hint",
+) =>
+  (SHARED_FIELDS.has(key)
+    ? `webhooks.destinations.shared.${key}.${part}`
+    : `webhooks.destinations.fields.${kind}.${key}.${part}`) as TranslationKey;
+
 export function useFieldLabel() {
   const { t } = useTranslation();
   return React.useCallback(
     (kind: TenantWebhookKind, key: string) =>
-      t(`webhooks.destinations.fields.${kind}.${key}.label` as TranslationKey),
+      t(fieldTextKey(kind, key, "label")),
+    [t],
+  );
+}
+
+/** A `choice` field's value as people read it: `de` → `Deutsch`. */
+function useChoiceLabel() {
+  const { t } = useTranslation();
+  return React.useCallback(
+    (key: string, value: string) =>
+      t(`webhooks.destinations.choices.${key}.${value}` as TranslationKey),
     [t],
   );
 }
@@ -198,7 +213,10 @@ export function DestinationPicker({
   const { t } = useTranslation();
   const label = useDestinationLabel();
   const providers = React.useMemo(() => {
-    const seen = new Map<Provider, TenantWebhookDestinationDto[]>();
+    const seen = new Map<
+      TenantWebhookProvider,
+      TenantWebhookDestinationDto[]
+    >();
     for (const destination of destinations) {
       seen.set(destination.provider, [
         ...(seen.get(destination.provider) ?? []),
@@ -207,7 +225,9 @@ export function DestinationPicker({
     }
     return [...seen.entries()];
   }, [destinations]);
-  const provider = PROVIDER_OF[value];
+  const provider = destinations.find(
+    (destination) => destination.kind === value,
+  )?.provider;
   const variants = providers.find(([id]) => id === provider)?.[1] ?? [];
 
   return (
@@ -299,9 +319,10 @@ export function DestinationFields({
 }) {
   const { t } = useTranslation();
   const fieldLabel = useFieldLabel();
+  const choiceLabel = useChoiceLabel();
   const kind = destination.kind;
   const text = (key: string, part: "placeholder" | "hint") =>
-    t(`webhooks.destinations.fields.${kind}.${key}.${part}` as TranslationKey);
+    t(fieldTextKey(kind, key, part));
 
   const set = (
     field: TenantWebhookDestinationFieldDto,
@@ -349,6 +370,36 @@ export function DestinationFields({
                   </span>
                 </span>
               </label>
+            );
+          }
+          if (field.type === "choice") {
+            const current = draft.settings[field.key];
+            return (
+              <div key={field.key} className="space-y-1.5">
+                <Label htmlFor={id}>{fieldLabel(kind, field.key)}</Label>
+                <Select
+                  value={
+                    typeof current === "string" && current
+                      ? current
+                      : field.options[0]
+                  }
+                  onValueChange={(value) => set(field, value)}
+                >
+                  <SelectTrigger id={id} data-testid={id}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {field.options.map((option) => (
+                      <SelectItem key={option} value={option}>
+                        {choiceLabel(field.key, option)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  {text(field.key, "hint")}
+                </p>
+              </div>
             );
           }
           const wide = field.type === "url" || field.type === "token";
@@ -412,6 +463,7 @@ export function WebhookDestinationCard({
   const { t } = useTranslation();
   const label = useDestinationLabel();
   const fieldLabel = useFieldLabel();
+  const choiceLabel = useChoiceLabel();
   const settings = Object.entries(webhook.settings ?? {});
   return (
     <Card
@@ -420,7 +472,7 @@ export function WebhookDestinationCard({
     >
       <CardHeader>
         <div className="flex items-center gap-2">
-          <DestinationIcon kind={webhook.kind} />
+          <DestinationIcon provider={webhook.provider} />
           <CardTitle>{label(webhook.kind)}</CardTitle>
         </div>
         <CardDescription>{t("webhooks.destinations.cardDesc")}</CardDescription>
@@ -441,7 +493,9 @@ export function WebhookDestinationCard({
                     ? value
                       ? t("webhooks.destinations.yes")
                       : t("webhooks.destinations.no")
-                    : String(value)}
+                    : SHARED_FIELDS.has(key)
+                      ? choiceLabel(key, String(value))
+                      : String(value)}
                 </dd>
               </React.Fragment>
             ))}

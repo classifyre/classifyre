@@ -1,3 +1,10 @@
+import {
+  CHAT_TEXT,
+  DEFAULT_CHAT_LANGUAGE,
+  eventTitle,
+  type ChatLanguage,
+  type ChatText,
+} from './chat-text';
 import { clip, formatDuration, humanize } from './message-text';
 
 /**
@@ -31,30 +38,15 @@ export interface ChatMessage {
   occurredAt: string;
   /** "Send test event": example data, nothing happened. */
   test: boolean;
+  /** The words Classifyre adds (labels, the link, the test note). */
+  language: ChatLanguage;
 }
 
 /** Most facts one message lists: enough to act on, short enough to read. */
 export const MAX_FACTS = 10;
+const MAX_TITLE = 250;
 const MAX_FACT_VALUE = 300;
 const MAX_SUMMARY = 1000;
-
-/** Event names that read badly when spelled out from their type. */
-const EVENT_TITLES: Readonly<Record<string, string>> = {
-  'source.first_scan': 'First scan finished',
-  'findings.spike': 'Findings spike',
-  'findings.mass_resolved': 'Many findings resolved',
-  'inquiry.new_matches': 'New inquiry matches',
-  'governance.role_assigned': 'Data role assigned',
-  'governance.status_changed': 'Data status changed',
-  'governance.quality_failing': 'Data quality failing',
-  'governance.rows_changed': 'Row policy changed',
-  'data.read': 'Data read',
-};
-
-/** `scan.failed` → `Scan failed`; `access_request.created` → `Access request created`. */
-export function eventTitle(type: string): string {
-  return EVENT_TITLES[type] ?? humanize(type);
-}
 
 const SEVERITY_TONES: Readonly<Record<string, ChatTone>> = {
   CRITICAL: 'critical',
@@ -82,12 +74,6 @@ export function toneOf(type: string, severity: unknown): ChatTone {
   return 'info';
 }
 
-const ACTOR_LABELS: Readonly<Record<string, string>> = {
-  person: 'A person',
-  agent: 'An AI agent',
-  integration: 'An integration',
-};
-
 /** Data keys shown elsewhere in the message, or of no use to a reader. */
 const SKIPPED_KEYS = new Set([
   'title',
@@ -97,16 +83,10 @@ const SKIPPED_KEYS = new Set([
   'operation',
 ]);
 
-/** Labels that say more than the key spelled out. */
-const FACT_LABELS: Readonly<Record<string, string>> = {
-  fields: 'Changed',
-  changes: 'Changes',
-  rowCount: 'Rows',
-  newCount: 'New matches',
-  totalFindings: 'Findings',
-  triggerType: 'Trigger',
-  sourceName: 'Source',
-};
+/** Whether `dataFacts` lists a data key at all (ids and the above are left out). */
+export function isFactKey(key: string): boolean {
+  return !SKIPPED_KEYS.has(key) && key !== 'id' && !/Ids?$/.test(key);
+}
 
 type Json = Record<string, unknown>;
 
@@ -117,7 +97,7 @@ const text = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() ? value.trim() : null;
 
 /** A scalar for people: numbers grouped, `…Ms` as a duration, codes as words. */
-function scalar(key: string, value: unknown): string | null {
+function scalar(key: string, value: unknown, words: ChatText): string | null {
   if (typeof value === 'string') {
     const trimmed = value.trim();
     if (!trimmed) return null;
@@ -127,18 +107,18 @@ function scalar(key: string, value: unknown): string | null {
   if (typeof value === 'number' && Number.isFinite(value)) {
     return /Ms$/.test(key)
       ? formatDuration(value)
-      : value.toLocaleString('en-US');
+      : value.toLocaleString(words.locale);
   }
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'boolean') return value ? words.yes : words.no;
   return null;
 }
 
 /** `{ field, from, to }` → `status: Pending → Approved`. */
-function change(entry: Json): string | null {
+function change(entry: Json, words: ChatText): string | null {
   const field = text(entry.field);
   if (!field) return null;
-  const from = scalar('', entry.from) ?? '–';
-  const to = scalar('', entry.to) ?? '–';
+  const from = scalar('', entry.from, words) ?? '–';
+  const to = scalar('', entry.to, words) ?? '–';
   return `${field}: ${from} → ${to}`;
 }
 
@@ -147,39 +127,62 @@ function nameOf(entry: Json): string | null {
   return text(entry.sqlName) ?? text(entry.name) ?? text(entry.title);
 }
 
-function listValue(key: string, items: unknown[]): string | null {
+function listValue(
+  key: string,
+  items: unknown[],
+  words: ChatText,
+): string | null {
   if (!items.length) return null;
   const parts = items
     .map((item) => {
       if (isObject(item))
-        return key === 'changes' ? change(item) : nameOf(item);
-      return scalar(key, item);
+        return key === 'changes' ? change(item, words) : nameOf(item);
+      return scalar(key, item, words);
     })
     .filter((part): part is string => part !== null);
-  if (!parts.length) return `${items.length} items`;
+  if (!parts.length) return words.items(items.length);
   return parts.join(key === 'changes' ? '; ' : ', ');
 }
 
+/** A data key as a label: `durationMs` reads as a duration, its unit in the value. */
+export function factLabel(
+  key: string,
+  language: ChatLanguage = DEFAULT_CHAT_LANGUAGE,
+): string {
+  return CHAT_TEXT[language].facts[key] ?? humanize(key.replace(/Ms$/, ''));
+}
+
 /** The event's `data` as facts; ids, nested objects and empty values left out. */
-export function dataFacts(data: Json): ChatFact[] {
+export function dataFacts(
+  data: Json,
+  language: ChatLanguage = DEFAULT_CHAT_LANGUAGE,
+): ChatFact[] {
+  const words = CHAT_TEXT[language];
   const facts: ChatFact[] = [];
   for (const [key, value] of Object.entries(data)) {
-    if (SKIPPED_KEYS.has(key) || key === 'id' || /Ids?$/.test(key)) continue;
+    if (!isFactKey(key)) continue;
     const shown = Array.isArray(value)
-      ? listValue(key, value)
-      : scalar(key, value);
+      ? listValue(key, value, words)
+      : scalar(key, value, words);
     if (shown === null) continue;
     facts.push({
-      // `durationMs` reads as a duration: its unit is in the value.
-      label: FACT_LABELS[key] ?? humanize(key.replace(/Ms$/, '')),
+      label: factLabel(key, language),
       value: clip(shown, MAX_FACT_VALUE),
     });
   }
   return facts;
 }
 
-/** The chat message for a delivery's payload (a v1 envelope). */
-export function chatMessageOf(payload: Json): ChatMessage {
+/**
+ * The chat message for a delivery's payload (a v1 envelope), in a language.
+ * An event's own title (a notification's) is English: in another language
+ * the message is named by its event type and subject instead.
+ */
+export function chatMessageOf(
+  payload: Json,
+  language: ChatLanguage = DEFAULT_CHAT_LANGUAGE,
+): ChatMessage {
+  const words = CHAT_TEXT[language];
   const type = text(payload.type) ?? 'event';
   const data = isObject(payload.data) ? payload.data : {};
   const workspace = isObject(payload.workspace) ? payload.workspace : {};
@@ -187,25 +190,38 @@ export function chatMessageOf(payload: Json): ChatMessage {
   const actor = isObject(payload.actor) ? payload.actor : {};
 
   const workspaceName =
-    text(workspace.name) ?? text(workspace.slug) ?? 'Workspace';
+    text(workspace.name) ?? text(workspace.slug) ?? words.workspace;
   const subjectName = text(subject.name);
-  const title =
-    text(data.title) ??
-    (subjectName ? `${eventTitle(type)}: ${subjectName}` : eventTitle(type));
+  const named = subjectName
+    ? `${eventTitle(type, language)}: ${subjectName}`
+    : eventTitle(type, language);
+  const title = clip(
+    (language === 'en' ? text(data.title) : null) ?? named,
+    MAX_TITLE,
+  );
 
-  const facts: ChatFact[] = [{ label: 'Workspace', value: workspaceName }];
+  const facts: ChatFact[] = [{ label: words.workspace, value: workspaceName }];
   const subjectType = text(subject.type);
   if (subjectName && !title.includes(subjectName) && subjectType) {
-    facts.push({ label: humanize(subjectType), value: subjectName });
+    facts.push({
+      label: words.subjects[subjectType] ?? humanize(subjectType),
+      value: subjectName,
+    });
   }
   const severity = text(data.severity);
-  if (severity) facts.push({ label: 'Severity', value: humanize(severity) });
-  const actorLabel = ACTOR_LABELS[text(actor.kind) ?? ''];
-  if (actorLabel) facts.push({ label: 'By', value: actorLabel });
+  if (severity) {
+    facts.push({
+      label: words.severity,
+      value: words.severities[severity.toUpperCase()] ?? humanize(severity),
+    });
+  }
+  const actorLabel = words.actors[text(actor.kind) ?? ''];
+  if (actorLabel) facts.push({ label: words.by, value: actorLabel });
+  const sourceLabel = factLabel('sourceName', language);
   facts.push(
-    ...dataFacts(data).filter(
+    ...dataFacts(data, language).filter(
       // A source name the title already carries says nothing new.
-      (fact) => !(fact.label === 'Source' && title.includes(fact.value)),
+      (fact) => !(fact.label === sourceLabel && title.includes(fact.value)),
     ),
   );
 
@@ -221,6 +237,7 @@ export function chatMessageOf(payload: Json): ChatMessage {
     workspace: workspaceName,
     occurredAt: text(payload.timestamp) ?? new Date().toISOString(),
     test: payload.test === true,
+    language,
   };
 }
 
@@ -232,5 +249,12 @@ export const TONE_MARKS: Readonly<Record<ChatTone, string>> = {
   info: '🔵',
 };
 
-export const TEST_NOTE = 'Test event: example data, nothing happened.';
-export const OPEN_LABEL = 'Open in Classifyre';
+/** The words Classifyre adds to a message, in its language. */
+export function wordsOf(message: ChatMessage): ChatText {
+  return CHAT_TEXT[message.language];
+}
+
+/** `[Test] ` before a test message's title, else nothing. */
+export function testPrefix(message: ChatMessage): string {
+  return message.test ? `[${wordsOf(message).test}] ` : '';
+}

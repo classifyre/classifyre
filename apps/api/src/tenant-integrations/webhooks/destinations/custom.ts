@@ -15,6 +15,9 @@ export const customDestination: WebhookDestination = {
   provider: 'custom',
   fields: [],
   signed: true,
+  ownUrl: true,
+  // Its only setting is the URL, checked by the service (an async lookup
+  // against the target policy), so it has no fields of its own.
   parse: () => EMPTY_CONFIG,
   describe: () => '',
   prepare({ payload, endpointUrl, messageId, secrets, at, userAgent }) {

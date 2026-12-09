@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { TenantWebhookProvider } from './TenantWebhookProvider';
+import {
+    TenantWebhookProviderFromJSON,
+    TenantWebhookProviderFromJSONTyped,
+    TenantWebhookProviderToJSON,
+    TenantWebhookProviderToJSONTyped,
+} from './TenantWebhookProvider';
 import type { TenantWebhookKind } from './TenantWebhookKind';
 import {
     TenantWebhookKindFromJSON,
@@ -42,10 +49,10 @@ export interface TenantWebhookDestinationDto {
     kind: TenantWebhookKind;
     /**
      * 
-     * @type {string}
+     * @type {TenantWebhookProvider}
      * @memberof TenantWebhookDestinationDto
      */
-    provider: TenantWebhookDestinationDtoProviderEnum;
+    provider: TenantWebhookProvider;
     /**
      * Signed with a whsec_ secret (custom webhooks only).
      * @type {boolean}
@@ -60,18 +67,6 @@ export interface TenantWebhookDestinationDto {
     fields: Array<TenantWebhookDestinationFieldDto>;
 }
 
-
-/**
- * @export
- */
-export const TenantWebhookDestinationDtoProviderEnum = {
-    Custom: 'custom',
-    Slack: 'slack',
-    MicrosoftTeams: 'microsoft_teams',
-    Telegram: 'telegram',
-    Discord: 'discord'
-} as const;
-export type TenantWebhookDestinationDtoProviderEnum = typeof TenantWebhookDestinationDtoProviderEnum[keyof typeof TenantWebhookDestinationDtoProviderEnum];
 
 
 /**
@@ -96,7 +91,7 @@ export function TenantWebhookDestinationDtoFromJSONTyped(json: any, ignoreDiscri
     return {
         
         'kind': TenantWebhookKindFromJSON(json['kind']),
-        'provider': json['provider'],
+        'provider': TenantWebhookProviderFromJSON(json['provider']),
         'signed': json['signed'],
         'fields': ((json['fields'] as Array<any>).map(TenantWebhookDestinationFieldDtoFromJSON)),
     };
@@ -114,7 +109,7 @@ export function TenantWebhookDestinationDtoToJSONTyped(value?: TenantWebhookDest
     return {
         
         'kind': TenantWebhookKindToJSON(value['kind']),
-        'provider': value['provider'],
+        'provider': TenantWebhookProviderToJSON(value['provider']),
         'signed': value['signed'],
         'fields': ((value['fields'] as Array<any>).map(TenantWebhookDestinationFieldDtoToJSON)),
     };

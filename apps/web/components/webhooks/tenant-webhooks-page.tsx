@@ -204,8 +204,7 @@ export function TenantWebhooksPage() {
                             {webhook.name}
                           </Link>
                           <DestinationLine
-                            kind={webhook.kind}
-                            url={webhook.url}
+                            webhook={webhook}
                             className="text-[11px] text-muted-foreground"
                           />
                         </TableCell>

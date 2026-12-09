@@ -1,17 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  DESTINATION_FIELD_TYPES,
+  DESTINATION_KINDS,
+  DESTINATION_PROVIDERS,
+  type DestinationFieldType,
+  type DestinationKind,
+  type DestinationProvider,
+} from './destinations/destination';
 
 const WORKSPACE_IDS_DESCRIPTION =
   'Workspaces whose events the webhook sends. Null for every workspace of the tenant, including ones created later (needs tenant.webhooks.manage).';
 
-const KINDS = [
-  'custom',
-  'slack',
-  'slack_bot',
-  'teams',
-  'telegram',
-  'discord',
-] as const;
-type Kind = (typeof KINDS)[number];
+const KINDS = DESTINATION_KINDS;
+type Kind = DestinationKind;
 
 const KIND_DESCRIPTION =
   'Where it sends. custom: the signed JSON envelope to `url`. slack (incoming webhook), slack_bot (bot token and channel), teams (Workflows webhook), telegram (bot and chat), discord (channel webhook): a formatted message, configured with `settings` and `credentials` (see GET /tenant/webhooks/options).';
@@ -194,8 +195,15 @@ export class TenantWebhookDto {
   kind: Kind;
 
   @ApiProperty({
+    enum: DESTINATION_PROVIDERS,
+    enumName: 'TenantWebhookProvider',
+    description: 'The app it sends to (both Slack kinds are slack).',
+  })
+  provider: DestinationProvider;
+
+  @ApiProperty({
     description:
-      'custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, never with its token.',
+      'custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, as a URL without its token.',
   })
   url: string;
 
@@ -297,8 +305,11 @@ export class TenantWebhookCreatedDto extends TenantWebhookDto {
 
 export class TenantWebhookDestinationFieldDto {
   @ApiProperty({ example: 'chatId' }) key: string;
-  @ApiProperty({ enum: ['url', 'token', 'text', 'boolean'] })
-  type: 'url' | 'token' | 'text' | 'boolean';
+  @ApiProperty({
+    enum: DESTINATION_FIELD_TYPES,
+    enumName: 'TenantWebhookFieldType',
+  })
+  type: DestinationFieldType;
   @ApiProperty({
     description:
       'Sent in `credentials`, stored encrypted, never shown again; else in `settings`.',
@@ -306,15 +317,22 @@ export class TenantWebhookDestinationFieldDto {
   secret: boolean;
   @ApiProperty() required: boolean;
   @ApiProperty() maxLength: number;
+  @ApiProperty({
+    type: [String],
+    description: 'A `choice` field: its values, the first the default.',
+    example: ['en', 'de'],
+  })
+  options: string[];
 }
 
 export class TenantWebhookDestinationDto {
   @ApiProperty({ enum: KINDS, enumName: 'TenantWebhookKind' })
   kind: Kind;
   @ApiProperty({
-    enum: ['custom', 'slack', 'microsoft_teams', 'telegram', 'discord'],
+    enum: DESTINATION_PROVIDERS,
+    enumName: 'TenantWebhookProvider',
   })
-  provider: 'custom' | 'slack' | 'microsoft_teams' | 'telegram' | 'discord';
+  provider: DestinationProvider;
   @ApiProperty({
     description: 'Signed with a whsec_ secret (custom webhooks only).',
   })

@@ -158,7 +158,7 @@ export function WorkspaceWebhooks() {
                           className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-2 hover:underline"
                         >
                           <DestinationIcon
-                            kind={webhook.kind}
+                            provider={webhook.provider}
                             className="h-3.5 w-3.5"
                           />
                           {webhook.name}

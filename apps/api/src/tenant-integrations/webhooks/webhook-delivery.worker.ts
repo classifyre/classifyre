@@ -21,7 +21,11 @@ import type {
   DestinationOutcome,
   PreparedRequest,
 } from './destinations/destination';
-import { redactSecrets } from './destinations/message-text';
+import {
+  redactHeaders,
+  redactSecrets,
+  secretFragments,
+} from './destinations/redaction';
 import { destinationFor } from './destinations/registry';
 import { storedConfig } from './destinations/stored-config';
 import {
@@ -198,10 +202,10 @@ export class WebhookDeliveryWorker
       logUrl: endpoint.url,
       logHeaders: {},
     };
-    let secretValues: string[] = [];
+    let fragments: string[] = [];
     try {
       const config = storedConfig(endpoint, this.crypto);
-      secretValues = Object.values(config.credentials);
+      fragments = secretFragments(config.credentials);
       const prepared = destination.prepare({
         payload: delivery.payload,
         config,
@@ -216,8 +220,9 @@ export class WebhookDeliveryWorker
         url: prepared.url,
         headers: prepared.headers,
         body: prepared.body,
-        // Chat apps are on the internet; only custom targets may be private.
-        policy: destination.signed ? webhookTargetPolicy() : 'public-only',
+        // Chat apps are on the internet; only a URL of the person's own may
+        // be private, as the operator's target policy allows.
+        policy: destination.ownUrl ? webhookTargetPolicy() : 'public-only',
       });
     } catch (error) {
       result = {
@@ -229,11 +234,13 @@ export class WebhookDeliveryWorker
         blocked: true,
       };
     }
-    // Nothing secret reaches the log, not even inside an error or an answer.
+    // Nothing secret reaches the log, not even a piece of it inside an
+    // error, an answer or an answer's headers.
     result = {
       ...result,
-      error: redactSecrets(result.error, secretValues),
-      body: redactSecrets(result.body, secretValues),
+      error: redactSecrets(result.error, fragments),
+      body: redactSecrets(result.body, fragments),
+      headers: redactHeaders(result.headers, fragments),
     };
 
     await this.store.addAttempt({

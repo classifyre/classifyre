@@ -10,6 +10,7 @@ Name | Type
 `name` | string
 `description` | string
 `kind` | [TenantWebhookKind](TenantWebhookKind.md)
+`provider` | [TenantWebhookProvider](TenantWebhookProvider.md)
 `url` | string
 `settings` | { [key: string]: any; }
 `credentials` | [Array&lt;TenantWebhookCredentialDto&gt;](TenantWebhookCredentialDto.md)
@@ -43,6 +44,7 @@ const example = {
   "name": null,
   "description": null,
   "kind": null,
+  "provider": null,
   "url": null,
   "settings": null,
   "credentials": null,

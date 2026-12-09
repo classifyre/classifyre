@@ -121,7 +121,7 @@ describe('Telegram destination', () => {
       'https://api.telegram.org/bot123456789:…/sendMessage',
     );
     expect(destination.describe(config)).toBe(
-      'https://api.telegram.org · -1001234567890 · topic 42',
+      'https://api.telegram.org/bot123456789:…/sendMessage?chat_id=-1001234567890&message_thread_id=42',
     );
     expect(JSON.parse(prepared.body)).toMatchObject({
       chat_id: '-1001234567890',
@@ -174,5 +174,28 @@ describe('Telegram destination', () => {
         }),
       ).verdict,
     ).toBe('permanent');
+  });
+
+  it('reads a 200 that says ok: false as not sent', () => {
+    expect(
+      destination.outcome(
+        httpResult({
+          body: '{"ok":false,"description":"Bad Request: chat not found"}',
+        }),
+      ),
+    ).toEqual({
+      verdict: 'permanent',
+      retryAfterMs: null,
+      error: 'Telegram: Bad Request: chat not found',
+    });
+    expect(
+      destination.outcome(
+        httpResult({ body: '{"ok":false,"parameters":{"retry_after":3}}' }),
+      ),
+    ).toEqual({
+      verdict: 'retry',
+      retryAfterMs: 3000,
+      error: 'Telegram: not sent',
+    });
   });
 });

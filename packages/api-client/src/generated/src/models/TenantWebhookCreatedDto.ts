@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { TenantWebhookProvider } from './TenantWebhookProvider';
+import {
+    TenantWebhookProviderFromJSON,
+    TenantWebhookProviderFromJSONTyped,
+    TenantWebhookProviderToJSON,
+    TenantWebhookProviderToJSONTyped,
+} from './TenantWebhookProvider';
 import type { TenantWebhookHealthDto } from './TenantWebhookHealthDto';
 import {
     TenantWebhookHealthDtoFromJSON,
@@ -73,7 +80,13 @@ export interface TenantWebhookCreatedDto {
      */
     kind: TenantWebhookKind;
     /**
-     * custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, never with its token.
+     * The app it sends to (both Slack kinds are slack).
+     * @type {TenantWebhookProvider}
+     * @memberof TenantWebhookCreatedDto
+     */
+    provider: TenantWebhookProvider;
+    /**
+     * custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, as a URL without its token.
      * @type {string}
      * @memberof TenantWebhookCreatedDto
      */
@@ -225,6 +238,7 @@ export function instanceOfTenantWebhookCreatedDto(value: object): value is Tenan
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('kind' in value) || value['kind'] === undefined) return false;
+    if (!('provider' in value) || value['provider'] === undefined) return false;
     if (!('url' in value) || value['url'] === undefined) return false;
     if (!('settings' in value) || value['settings'] === undefined) return false;
     if (!('credentials' in value) || value['credentials'] === undefined) return false;
@@ -255,6 +269,7 @@ export function TenantWebhookCreatedDtoFromJSONTyped(json: any, ignoreDiscrimina
         'name': json['name'],
         'description': json['description'] == null ? undefined : json['description'],
         'kind': TenantWebhookKindFromJSON(json['kind']),
+        'provider': TenantWebhookProviderFromJSON(json['provider']),
         'url': json['url'],
         'settings': json['settings'],
         'credentials': ((json['credentials'] as Array<any>).map(TenantWebhookCredentialDtoFromJSON)),
@@ -295,6 +310,7 @@ export function TenantWebhookCreatedDtoToJSONTyped(value?: TenantWebhookCreatedD
         'name': value['name'],
         'description': value['description'],
         'kind': TenantWebhookKindToJSON(value['kind']),
+        'provider': TenantWebhookProviderToJSON(value['provider']),
         'url': value['url'],
         'settings': value['settings'],
         'credentials': ((value['credentials'] as Array<any>).map(TenantWebhookCredentialDtoToJSON)),

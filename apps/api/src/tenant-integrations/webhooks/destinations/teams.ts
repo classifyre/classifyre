@@ -1,12 +1,14 @@
 import {
   chatMessageOf,
-  OPEN_LABEL,
-  TEST_NOTE,
+  testPrefix,
+  wordsOf,
   type ChatMessage,
   type ChatTone,
 } from './chat-message';
 import {
   field,
+  LANGUAGE_FIELD,
+  languageOf,
   jsonBody,
   jsonHeaders,
   parseFields,
@@ -53,7 +55,42 @@ function cardTime(iso: string): string | null {
     : at.toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
+/**
+ * The most a Teams message may weigh (the Workflows trigger takes 28 KB);
+ * a margin is left for what Teams adds around the card.
+ */
+export const TEAMS_MAX_BYTES = 27 * 1024;
+
+const weight = (card: Record<string, unknown>): number =>
+  Buffer.byteLength(JSON.stringify(card), 'utf8');
+
+/**
+ * The card for a message, within {@link TEAMS_MAX_BYTES}: facts are dropped
+ * from the end first, then the summary is cut.
+ */
 export function teamsCard(message: ChatMessage): Record<string, unknown> {
+  let fitted = message;
+  let card = renderCard(fitted);
+  while (weight(card) > TEAMS_MAX_BYTES && fitted.facts.length) {
+    fitted = { ...fitted, facts: fitted.facts.slice(0, -1) };
+    card = renderCard(fitted);
+  }
+  const summary = fitted.summary;
+  if (weight(card) <= TEAMS_MAX_BYTES || !summary) return card;
+  // The longest summary that fits, in characters (some weigh several bytes).
+  const withSummary = (chars: number) =>
+    renderCard({ ...fitted, summary: chars ? clip(summary, chars) : null });
+  let low = 0;
+  let high = [...summary].length - 1;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (weight(withSummary(middle)) <= TEAMS_MAX_BYTES) low = middle;
+    else high = middle - 1;
+  }
+  return withSummary(low);
+}
+
+function renderCard(message: ChatMessage): Record<string, unknown> {
   const time = cardTime(message.occurredAt);
   const body: Record<string, unknown>[] = [
     {
@@ -63,7 +100,7 @@ export function teamsCard(message: ChatMessage): Record<string, unknown> {
       items: [
         {
           type: 'TextBlock',
-          text: `${message.test ? '[Test] ' : ''}${message.title}`,
+          text: `${testPrefix(message)}${message.title}`,
           weight: 'Bolder',
           size: 'Medium',
           wrap: true,
@@ -99,7 +136,7 @@ export function teamsCard(message: ChatMessage): Record<string, unknown> {
   if (message.test) {
     body.push({
       type: 'TextBlock',
-      text: TEST_NOTE,
+      text: wordsOf(message).testNote,
       isSubtle: true,
       size: 'Small',
       wrap: true,
@@ -118,7 +155,13 @@ export function teamsCard(message: ChatMessage): Record<string, unknown> {
           msteams: { width: 'Full' },
           body,
           actions: message.link
-            ? [{ type: 'Action.OpenUrl', title: OPEN_LABEL, url: message.link }]
+            ? [
+                {
+                  type: 'Action.OpenUrl',
+                  title: wordsOf(message).open,
+                  url: message.link,
+                },
+              ]
             : [],
         },
       },
@@ -129,8 +172,12 @@ export function teamsCard(message: ChatMessage): Record<string, unknown> {
 export const teamsDestination: WebhookDestination = {
   kind: 'teams',
   provider: 'microsoft_teams',
-  fields: [field('workflowUrl', 'url', { secret: true, required: true })],
+  fields: [
+    field('workflowUrl', 'url', { secret: true, required: true }),
+    LANGUAGE_FIELD,
+  ],
   signed: false,
+  ownUrl: false,
   parse(config) {
     const parsed = parseFields(this.fields, config);
     const url = providerUrl(
@@ -151,7 +198,9 @@ export const teamsDestination: WebhookDestination = {
     return {
       url: config.credentials.workflowUrl,
       headers,
-      body: JSON.stringify(teamsCard(chatMessageOf(payload))),
+      body: JSON.stringify(
+        teamsCard(chatMessageOf(payload, languageOf(config))),
+      ),
       logUrl: this.describe(config),
       logHeaders: headers,
     };

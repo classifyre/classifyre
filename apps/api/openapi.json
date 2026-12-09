@@ -35112,6 +35112,26 @@
           "discord"
         ]
       },
+      "TenantWebhookProvider": {
+        "type": "string",
+        "enum": [
+          "custom",
+          "slack",
+          "microsoft_teams",
+          "telegram",
+          "discord"
+        ]
+      },
+      "TenantWebhookFieldType": {
+        "type": "string",
+        "enum": [
+          "url",
+          "token",
+          "text",
+          "boolean",
+          "choice"
+        ]
+      },
       "TenantWebhookDestinationFieldDto": {
         "type": "object",
         "properties": {
@@ -35120,12 +35140,10 @@
             "example": "chatId"
           },
           "type": {
-            "type": "string",
-            "enum": [
-              "url",
-              "token",
-              "text",
-              "boolean"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookFieldType"
+              }
             ]
           },
           "secret": {
@@ -35137,6 +35155,17 @@
           },
           "maxLength": {
             "type": "number"
+          },
+          "options": {
+            "description": "A `choice` field: its values, the first the default.",
+            "example": [
+              "en",
+              "de"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -35144,7 +35173,8 @@
           "type",
           "secret",
           "required",
-          "maxLength"
+          "maxLength",
+          "options"
         ]
       },
       "TenantWebhookDestinationDto": {
@@ -35158,13 +35188,10 @@
             ]
           },
           "provider": {
-            "type": "string",
-            "enum": [
-              "custom",
-              "slack",
-              "microsoft_teams",
-              "telegram",
-              "discord"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookProvider"
+              }
             ]
           },
           "signed": {
@@ -35423,9 +35450,17 @@
               }
             ]
           },
+          "provider": {
+            "description": "The app it sends to (both Slack kinds are slack).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookProvider"
+              }
+            ]
+          },
           "url": {
             "type": "string",
-            "description": "custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, never with its token."
+            "description": "custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, as a URL without its token."
           },
           "settings": {
             "type": "object",
@@ -35534,6 +35569,7 @@
           "id",
           "name",
           "kind",
+          "provider",
           "url",
           "settings",
           "credentials",
@@ -35879,9 +35915,17 @@
               }
             ]
           },
+          "provider": {
+            "description": "The app it sends to (both Slack kinds are slack).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantWebhookProvider"
+              }
+            ]
+          },
           "url": {
             "type": "string",
-            "description": "custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, never with its token."
+            "description": "custom: the URL; for people who cannot manage the webhook only its origin, since URLs often carry tokens. A chat destination: where it sends, as a URL without its token."
           },
           "settings": {
             "type": "object",
@@ -35995,6 +36039,7 @@
           "id",
           "name",
           "kind",
+          "provider",
           "url",
           "settings",
           "credentials",
