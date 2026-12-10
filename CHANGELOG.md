@@ -5,6 +5,12 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.9.25] - 2026-12-10
+
+### Fixed
+
+- Long webhook names in the tenant webhooks table now truncate cleanly instead of overlapping the Workspaces column.
+
 ## [0.9.24] - 2026-12-09
 
 ### Added
