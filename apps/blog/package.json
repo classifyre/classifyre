@@ -1,6 +1,6 @@
 {
   "name": "@classifyre/blog",
-  "version": "0.10.0",
+  "version": "0.10.1-SNAPSHOT",
   "type": "module",
   "private": true,
   "scripts": {
