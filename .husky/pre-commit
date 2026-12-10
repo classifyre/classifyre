@@ -24,7 +24,7 @@ echo "Docs generated artifacts OK"
 
 echo "Regenerating CLI notebook runtime packages..."
 cd "$CLASSIFYRE/apps/cli"
-uv run python scripts/generate_runtime_packages.py
+uv run --frozen python scripts/generate_runtime_packages.py
 RUNTIME_PACKAGES_FILE="$REPO_ROOT/packages/schemas/src/schemas/notebook_runtime_packages.json"
 if ! git diff --quiet -- "$RUNTIME_PACKAGES_FILE"; then
   git add "$RUNTIME_PACKAGES_FILE"

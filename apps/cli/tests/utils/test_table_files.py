@@ -58,10 +58,10 @@ def _need_extension(name: str) -> None:
 
 
 def _duckdb_export(path: Path, select: str, options: str, extension: str | None = None) -> bytes:
-    conn = duckdb.connect()
+    conn = connect()
     try:
         if extension:
-            conn.execute(f"LOAD {extension}")
+            load_extension(conn, extension)
         conn.execute(f"COPY ({select}) TO '{path.as_posix()}' ({options})")
     finally:
         conn.close()
