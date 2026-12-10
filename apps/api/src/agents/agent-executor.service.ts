@@ -142,7 +142,10 @@ function computeCostUsd(
     pricing.cachedInputCostPerMTok != null
       ? Number(pricing.cachedInputCostPerMTok)
       : (inputRate ?? 0);
-  const uncachedInput = Math.max(0, usage.inputTokens - usage.cachedInputTokens);
+  const uncachedInput = Math.max(
+    0,
+    usage.inputTokens - usage.cachedInputTokens,
+  );
   const cost =
     (uncachedInput / 1_000_000) * (inputRate ?? 0) +
     (usage.cachedInputTokens / 1_000_000) * cachedRate +
@@ -389,11 +392,10 @@ export class AgentExecutorService {
           exposedTools.push({
             name: tool.name,
             description: tool.description ?? tool.title ?? tool.name,
-            parameters:
-              (tool.inputSchema as Record<string, unknown> | undefined) ?? {
-                type: 'object',
-                properties: {},
-              },
+            parameters: tool.inputSchema ?? {
+              type: 'object',
+              properties: {},
+            },
           });
         }
         exposedTools.push(FLAG_FOR_REVIEW_SCHEMA);
@@ -630,19 +632,15 @@ export class AgentExecutorService {
     args: Record<string, unknown>,
     dryRun: boolean,
   ): Promise<Record<string, unknown>> {
-    const title = String(args.title ?? '').trim().slice(0, 140);
-    const summary = String(args.summary ?? '').trim().slice(0, 2000);
+    const title = asText(args.title, '').trim().slice(0, 140);
+    const summary = asText(args.summary, '').trim().slice(0, 2000);
     const recommendation =
       typeof args.recommendation === 'string' && args.recommendation.trim()
         ? args.recommendation.trim().slice(0, 1000)
         : null;
-    const rawUrgency = String(args.urgency ?? 'MEDIUM').toUpperCase();
+    const rawUrgency = asText(args.urgency, 'MEDIUM').toUpperCase();
     const urgency: AgentReviewUrgency =
-      rawUrgency === 'HIGH'
-        ? 'HIGH'
-        : rawUrgency === 'LOW'
-          ? 'LOW'
-          : 'MEDIUM';
+      rawUrgency === 'HIGH' ? 'HIGH' : rawUrgency === 'LOW' ? 'LOW' : 'MEDIUM';
     const actionUrl =
       typeof args.actionUrl === 'string' && args.actionUrl.startsWith('/')
         ? args.actionUrl.slice(0, 300)
@@ -655,7 +653,13 @@ export class AgentExecutorService {
     if (dryRun) {
       return {
         dryRun: true,
-        wouldCreateReview: { title, summary, recommendation, urgency, actionUrl },
+        wouldCreateReview: {
+          title,
+          summary,
+          recommendation,
+          urgency,
+          actionUrl,
+        },
       };
     }
 
@@ -787,7 +791,10 @@ export class AgentExecutorService {
         .catch(() => {});
 
       const agentRow = await this.prisma.agent
-        .findUnique({ where: { id: agentId }, select: { name: true, ownerSub: true } })
+        .findUnique({
+          where: { id: agentId },
+          select: { name: true, ownerSub: true },
+        })
         .catch(() => null);
       if (agentRow && this.domainEvents) {
         await this.domainEvents.record({
@@ -850,4 +857,12 @@ function buildUserPrompt(
   ]
     .filter((line): line is string => line !== null)
     .join('\n');
+}
+
+function asText(value: unknown, fallback: string): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+  return fallback;
 }

@@ -67,8 +67,9 @@ export class DuplicatesFinderAgentService {
         this.correlation.recomputeForRunner(
           input.sourceId,
           input.runnerId,
-          async (msg) => {
+          (msg) => {
             this.logger.debug(msg);
+            return Promise.resolve();
           },
         ),
       );
@@ -110,8 +111,9 @@ export class DuplicatesFinderAgentService {
     await this.pause?.assertNotPaused();
     if (await this.switchedOff('full recompute')) return;
     try {
-      const summary = await this.correlation.recomputeAll(async (msg) => {
+      const summary = await this.correlation.recomputeAll((msg) => {
         this.logger.debug(msg);
+        return Promise.resolve();
       });
       this.logger.log(
         `Correlation full recompute completed: ${formatSummary(summary)}`,

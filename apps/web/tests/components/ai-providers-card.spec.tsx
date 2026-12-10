@@ -273,7 +273,7 @@ test("provider assignments enable and disable Assistant and Automated agents ind
   });
   await assistant.click();
   await component
-    .getByRole("switch", { name: "Use for Automated agents — Shared Claude" })
+    .getByRole("switch", { name: "Default for automated agents — Shared Claude" })
     .click();
 
   await expect.poll(() => mock.getAssistantId()).toBe("cfg-1");

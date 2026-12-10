@@ -67,12 +67,18 @@ describe('ClaudeProvider.completeWithTools', () => {
         {
           role: 'assistant',
           content: '',
-          toolCalls: [{ id: 'tu-0', name: 'get_access_request', arguments: { id: 'req-1' } }],
+          toolCalls: [
+            {
+              id: 'tu-0',
+              name: 'get_access_request',
+              arguments: { id: 'req-1' },
+            },
+          ],
         },
         {
           role: 'tool',
           toolCallId: 'tu-0',
-          toolName: 'get_access_request',
+          name: 'get_access_request',
           content: '{"status":"PENDING"}',
         },
       ],
@@ -80,7 +86,10 @@ describe('ClaudeProvider.completeWithTools', () => {
         {
           name: 'approve_access_request',
           description: 'Approve a request',
-          parameters: { type: 'object', properties: { id: { type: 'string' } } },
+          parameters: {
+            type: 'object',
+            properties: { id: { type: 'string' } },
+          },
         },
       ],
       config,

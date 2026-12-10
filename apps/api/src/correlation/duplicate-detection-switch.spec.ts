@@ -1,4 +1,3 @@
-import { RunnerStatus } from '@prisma/client';
 import { ConflictException } from '@nestjs/common';
 import { CorrelationWorker } from './correlation.worker';
 import { CorrelationJobScheduler } from './correlation-job-scheduler.service';
@@ -296,9 +295,7 @@ describe('duplicate detection switch', () => {
               : jest.fn().mockResolvedValue({ enabled }),
         },
         entityConfig: {
-          findUnique: jest
-            .fn()
-            .mockResolvedValue({ enabled: entitiesEnabled }),
+          findUnique: jest.fn().mockResolvedValue({ enabled: entitiesEnabled }),
         },
       };
       const service = new CliRunnerService(
@@ -309,7 +306,9 @@ describe('duplicate detection switch', () => {
         {} as any,
         undefined,
         undefined,
-        { getBossAsync: jest.fn().mockResolvedValue({ send, createQueue }) } as any,
+        {
+          getBossAsync: jest.fn().mockResolvedValue({ send, createQueue }),
+        } as any,
         undefined,
       );
       await (service as any).enqueueQuestionMatching('source-1', 'runner-1');

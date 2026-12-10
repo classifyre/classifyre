@@ -148,9 +148,8 @@ describe('AgentExecutorService', () => {
   });
 
   it('intersects allowed tools with owner capabilities and attributes flag_for_human_review to channel=agent', async () => {
-    const { McpServer } = await import(
-      '@modelcontextprotocol/sdk/server/mcp.js'
-    );
+    const { McpServer } =
+      await import('@modelcontextprotocol/sdk/server/mcp.js');
     const { z } = await import('zod');
 
     const auditRecord = jest.fn().mockResolvedValue(undefined);
@@ -200,8 +199,10 @@ describe('AgentExecutorService', () => {
           'List requests',
           {},
           { readOnlyHint: true },
-          async () => ({
-            content: [{ type: 'text', text: JSON.stringify([{ id: 'req-1' }]) }],
+          () => ({
+            content: [
+              { type: 'text', text: JSON.stringify([{ id: 'req-1' }]) },
+            ],
           }),
         );
         srv.tool(
@@ -209,7 +210,7 @@ describe('AgentExecutorService', () => {
           'Update source',
           { id: z.string() },
           { readOnlyHint: false },
-          async () => ({
+          () => ({
             content: [{ type: 'text', text: '{}' }],
           }),
         );
@@ -220,9 +221,9 @@ describe('AgentExecutorService', () => {
     let seenToolNames: string[] = [];
     const completeWithTools = jest
       .fn()
-      .mockImplementationOnce(async (_msgs, tools: Array<{ name: string }>) => {
+      .mockImplementationOnce((_msgs, tools: Array<{ name: string }>) => {
         seenToolNames = tools.map((t) => t.name);
-        return {
+        return Promise.resolve({
           text: '',
           toolCalls: [
             {
@@ -236,7 +237,7 @@ describe('AgentExecutorService', () => {
             },
           ],
           usage: { inputTokens: 500, outputTokens: 80 },
-        };
+        });
       })
       .mockResolvedValueOnce({
         text: 'Flagged for Hannah to review.',
