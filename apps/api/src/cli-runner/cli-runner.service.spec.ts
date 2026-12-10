@@ -341,6 +341,11 @@ describe('CliRunnerService', () => {
       'source-2',
       plainConfig,
       'http://api.internal:8000/prefix/namespace-id',
+      expect.objectContaining({
+        trackingKey: 'test:source-2',
+        onLogChunk: expect.any(Function),
+        onStatusUpdate: expect.any(Function),
+      }),
     );
   });
 
