@@ -5,6 +5,12 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.10.2] - 2026-12-10
+
+### Changed
+
+- The all-in-one Docker `upgrade` command now updates in place by default without copying the database directory first, avoiding long downtime and extra disk usage on large instances. Pass `--backup` to keep the previous automatic pre-upgrade database copy and rollback behavior on smaller instances (`--no-backup` remains accepted for compatibility), and back up externally or snapshot the volume before upgrading large installations.
+
 ## [0.10.1] - 2026-12-10
 
 ### Added
