@@ -17,7 +17,6 @@ dependencies = [
     "pydantic>=2.13.4",
     "email-validator>=2.3.0",
     "requests>=2.34.2",
-    "en-core-web-sm",
     "beautifulsoup4>=4.12.0",
     "lxml>=6.1.1",
 ]
@@ -72,6 +71,10 @@ dev = [
 privacy = [
     "presidio-analyzer>=2.2.362",
     "spacy>=3.8.14",
+    # Only used by the PII detector alongside spaCy; keeping it here prevents
+    # lint, typecheck, unit tests, and base image builds from fetching it from
+    # Hugging Face (where shared CI runners hit HTTP 429 rate limits).
+    "en-core-web-sm",
     # phonenumbers 9.x introduced lazy region loading via __import__ which fails
     # mid-run in frozen/venv contexts. 8.x eagerly loads all data at import time,
     # avoiding ModuleNotFoundError during Presidio phone number analysis.

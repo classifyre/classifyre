@@ -33,7 +33,7 @@
     "zod": "4.5.4"
   },
   "scripts": {
-    "validate-examples": "uv run python scripts/validate_examples.py",
+    "validate-examples": "uv run --frozen python scripts/validate_examples.py",
     "codegen": "bun run validate-examples"
   }
 }

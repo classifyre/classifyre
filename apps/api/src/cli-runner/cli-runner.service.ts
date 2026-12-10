@@ -2147,7 +2147,7 @@ export class CliRunnerService {
       `cd ${escapedCliPath} && ` +
       `CLASSIFYRE_SOURCE_HAS_SUCCESSFUL_RUN=${hasSuccessfulRuns ? '1' : '0'} ` +
       samplingCursorEnv +
-      `uv run --locked --no-dev --python ${escapedVenvPython} ` +
+      `uv run --frozen --no-dev --python ${escapedVenvPython} ` +
       `python -m src.main extract ${this.shellEscape(recipeFile)} ` +
       `--output-type rest ` +
       `--output-rest-url ${this.shellEscape(outputRestUrl)} ` +
@@ -2344,7 +2344,7 @@ export class CliRunnerService {
     const escapedVenvPython = this.shellEscape(this.getVenvPython(venvPath));
     return (
       `cd ${escapedCliPath} && ` +
-      `uv run --locked --no-dev --python ${escapedVenvPython} ` +
+      `uv run --frozen --no-dev --python ${escapedVenvPython} ` +
       `python -m src.main test ${this.shellEscape(recipeFile)} ` +
       `--source-id ${this.shellEscape(sourceId)}` +
       (outputRestUrl
@@ -2438,7 +2438,7 @@ export class CliRunnerService {
     try {
       const command =
         `cd ${this.shellEscape(cliPath)} && ` +
-        `uv run --locked --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
+        `uv run --frozen --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
         `python -m src.main notebook ${this.shellEscape(requestFile)}`;
 
       const { stdout, stderr, exitCode } = await this.executeCli(
@@ -2540,7 +2540,7 @@ export class CliRunnerService {
     try {
       const command =
         `cd ${this.shellEscape(cliPath)} && ` +
-        `uv run --locked --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
+        `uv run --frozen --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
         `python -m src.main query ${this.shellEscape(requestFile)}`;
       const { stdout, stderr, exitCode } = await this.executeCli(
         command,
@@ -2715,7 +2715,7 @@ export class CliRunnerService {
     try {
       const command =
         `cd ${this.shellEscape(cliPath)} && ` +
-        `uv run --locked --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
+        `uv run --frozen --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
         `python -m src.main notebook ${this.shellEscape(requestFile)}`;
       const { stdout, stderr, exitCode } = await this.executeCli(
         command,

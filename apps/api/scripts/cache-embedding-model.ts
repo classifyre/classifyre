@@ -5,8 +5,14 @@ const revision =
   process.env.EMBEDDING_MODEL_REVISION ??
   '751bff37182d3f1213fa05d7196b954e230abad9';
 
-async function main() {
-  env.cacheDir = process.env.EMBEDDING_CACHE_DIR ?? '.cache/transformers';
+const MAX_ATTEMPTS = Number(process.env.EMBEDDING_CACHE_RETRIES ?? '5');
+const INITIAL_DELAY_MS = 3_000;
+
+async function sleep(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function warmup(): Promise<void> {
   const extractor = await pipeline('feature-extraction', model, {
     revision,
     dtype: 'q8',
@@ -16,6 +22,30 @@ async function main() {
     pooling: 'mean',
     normalize: true,
   });
+}
+
+async function main() {
+  env.cacheDir = process.env.EMBEDDING_CACHE_DIR ?? '.cache/transformers';
+  const allowRemote = process.env.EMBEDDING_ALLOW_REMOTE_MODELS !== 'false';
+  env.allowRemoteModels = allowRemote;
+
+  const attempts = allowRemote ? Math.max(1, MAX_ATTEMPTS) : 1;
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      await warmup();
+      return;
+    } catch (error) {
+      lastError = error;
+      if (attempt >= attempts) break;
+      const delayMs = INITIAL_DELAY_MS * 2 ** (attempt - 1);
+      console.warn(
+        `Embedding cache warmup attempt ${attempt}/${attempts} failed (${String(error)}); retrying in ${delayMs}ms...`,
+      );
+      await sleep(delayMs);
+    }
+  }
+  throw lastError;
 }
 
 main().catch((error) => {

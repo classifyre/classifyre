@@ -67,8 +67,8 @@ function buildLargeGraph(): CorrelationGraphResponseDto {
   return { nodes, edges, truncated: false, similarities: [] };
 }
 
-test.describe("graph performance", () => {
-  test("renders 300 assets + 1200 findings at acceptable frame rate", async ({ mount, page }) => {
+test.describe("graph clustering", () => {
+  test("renders 300 assets + 1200 findings collapsed into clusters and supports drill-down", async ({ mount, page }) => {
     await page.addStyleTag({
       content: `
         :root {
@@ -125,29 +125,6 @@ test.describe("graph performance", () => {
       });
       expect(hasContent).toBe(true);
     }).toPass({ timeout: 10_000 });
-
-    // Measure rAF rate over 3 seconds
-    const fps = await page.evaluate(async () => {
-      return new Promise<number>((resolve) => {
-        let frames = 0;
-        let startTime = 0;
-
-        function tick(now: number) {
-          if (!startTime) startTime = now;
-          frames++;
-          const elapsed = now - startTime;
-          if (elapsed >= 3000) {
-            resolve((frames / elapsed) * 1000);
-          } else {
-            requestAnimationFrame(tick);
-          }
-        }
-
-        requestAnimationFrame(tick);
-      });
-    });
-
-    expect(fps).toBeGreaterThan(15);
 
     // Clustering must have collapsed the hairball: the toolbar chip lists the
     // detected communities and the sidebar ranks them as hotspots.

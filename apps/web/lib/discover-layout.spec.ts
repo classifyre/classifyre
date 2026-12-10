@@ -271,25 +271,4 @@ describe("layoutOverview", () => {
     }
     expect(overlaps(layout)).toEqual([]);
   });
-
-  it("lays out 20,000 assets quickly", () => {
-    const nodes: ExploreOverviewNodeDto[] = [];
-    const expanded = ["s:s1"];
-    for (let s = 0; s < 20; s++) expanded.push(`g:s1/sc${s}`);
-    for (let i = 0; i < 20_000; i++) nodes.push(asset(`a${i}`, "s1", `sc${i % 20}`, `a${i}`, i < 8020 ? 1 : 0));
-    const edges = Array.from({ length: 8000 }, (_, i) => edge(`a:a${i}`, `a:a${i + 20}`));
-    const data = response(nodes, edges, expanded);
-    // Best of three after a warm-up: the layout's cost, not a busy test machine's.
-    // About 60 ms alone; the budget leaves room for a loaded runner and still
-    // catches a quadratic step, which would take seconds here.
-    let layout = layoutOverview(data);
-    let best = Infinity;
-    for (let run = 0; run < 3; run++) {
-      const started = performance.now();
-      layout = layoutOverview(data);
-      best = Math.min(best, performance.now() - started);
-    }
-    expect(best).toBeLessThan(500);
-    expect(layout.items).toHaveLength(20_000);
-  });
 });

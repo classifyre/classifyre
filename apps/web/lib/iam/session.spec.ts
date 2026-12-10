@@ -49,7 +49,8 @@ describe("web sign-in session", () => {
     expect(sealed).not.toContain("refresh-token");
     expect(unseal(config, sealed)).toBe("refresh-token");
     expect(unseal({ ...config, clientSecret: "other" }, sealed)).toBeNull();
-    expect(unseal(config, `${sealed.slice(0, -2)}xx`)).toBeNull();
+    const tampered = `${sealed[0] === "A" ? "B" : "A"}${sealed.slice(1)}`;
+    expect(unseal(config, tampered)).toBeNull();
   });
 
   it("makes a fresh PKCE verifier and state each time", () => {

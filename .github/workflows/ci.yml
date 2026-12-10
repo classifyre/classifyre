@@ -23,30 +23,8 @@ env:
 jobs:
   validate:
     name: Validate
-    # Pinned: Playwright has no Chromium for ubuntu-latest (26.04) yet.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-
-    # The API integration tests make workspaces, and with sign-in always on
-    # each tenant gets its own database and login role (docs/prd/TEN §4.1).
-    # That needs a Postgres where the test user may create both and connect to
-    # any database: a throwaway superuser, as the chart's own Postgres has. A
-    # shared pooler such as Supabase's routes logins to the project's one
-    # database only, so it cannot reach a tenant database.
-    services:
-      postgres:
-        image: pgvector/pgvector:pg17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: classifyre
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -110,72 +88,7 @@ jobs:
       - name: Generate docs artifacts
         run: bun run docs:generate
 
-      - name: Typecheck
-        run: bun run typecheck
-
-      - name: Build
-        run: bun run build
-        env:
-          NEXT_TELEMETRY_DISABLED: 1
-
-      - name: Stage CI artifacts
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
-        run: |
-          # Ensure static docs are exported and synced into web public assets.
-          bun run docs:bundle
-          bash ./scripts/stage-docker-artifacts.sh /tmp/classifyre-ci-artifacts
-
-      - name: Upload api build
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
-        uses: actions/upload-artifact@v7
-        with:
-          name: api-build
-          path: /tmp/classifyre-ci-artifacts/api-dist
-          if-no-files-found: error
-          retention-days: 1
-
-      - name: Upload codegen
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
-        uses: actions/upload-artifact@v7
-        with:
-          name: codegen
-          path: /tmp/classifyre-ci-artifacts/codegen
-          if-no-files-found: error
-          retention-days: 1
-
-      - name: Upload web dist
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
-        uses: actions/upload-artifact@v7
-        with:
-          name: web-dist
-          path: /tmp/classifyre-ci-artifacts/web-dist
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
-
-      # The all-in-one image ships this model so a first scan embeds offline
-      # instead of blocking on a Hugging Face download. Fetched here, where the
-      # dependencies already exist, and injected into that build as a context —
-      # docker/Dockerfile deliberately builds nothing itself.
-      - name: Cache the embedding model
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
-        working-directory: apps/api
-        env:
-          EMBEDDING_CACHE_DIR: /tmp/classifyre-ci-artifacts/models
-        run: bun run embedding:cache
-
-      - name: Upload embedding model
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
-        uses: actions/upload-artifact@v7
-        with:
-          name: embedding-model
-          path: /tmp/classifyre-ci-artifacts/models
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
-
       - name: Verify generated files are committed
-        if: success() || failure()
         run: |
           if ! git diff --quiet -- \
             apps/docs/src/_generated/helm-values.mdx \
@@ -208,39 +121,272 @@ jobs:
       - name: The identity server is the same version in Docker and Helm
         run: bash scripts/check-keycloak-version.sh
 
-      - name: Lint
-        if: success() || failure()
-        run: bun run lint
-
       - name: Updater tests (all-in-one `upgrade`)
-        if: success() || failure()
         run: python3 -m unittest discover -s docker/tests
 
-      - name: Install Playwright browsers
-        if: success() || failure()
-        run: cd apps/web && bunx playwright install --with-deps chromium
+      - name: Typecheck
+        run: bun run typecheck
 
-      - name: Unit tests
-        if: success() || failure()
+      - name: Build
+        run: bun run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Stage CI artifacts
+        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
+        run: |
+          # Static docs were already built by `bun run build`; sync them into web public assets.
+          bun run docs:sync
+          bash ./scripts/stage-docker-artifacts.sh /tmp/classifyre-ci-artifacts
+
+      - name: Upload api build
+        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-build
+          path: /tmp/classifyre-ci-artifacts/api-dist
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload codegen
+        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
+        uses: actions/upload-artifact@v7
+        with:
+          name: codegen
+          path: /tmp/classifyre-ci-artifacts/codegen
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload web dist
+        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-dist
+          path: /tmp/classifyre-ci-artifacts/web-dist
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+      # The all-in-one image ships this model so a first scan embeds offline
+      # instead of blocking on a Hugging Face download. Cache it across runs so
+      # shared GitHub runner IPs do not hit Hugging Face HTTP 429 rate limits.
+      - name: Restore cached embedding model
+        id: embedding-model-cache
+        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/classifyre-ci-artifacts/models
+          key: embedding-model-${{ hashFiles('apps/api/scripts/cache-embedding-model.ts') }}
+
+      - name: Cache the embedding model
+        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
+        working-directory: apps/api
+        env:
+          EMBEDDING_CACHE_DIR: /tmp/classifyre-ci-artifacts/models
+          EMBEDDING_ALLOW_REMOTE_MODELS: ${{ steps.embedding-model-cache.outputs.cache-hit == 'true' && 'false' || 'true' }}
+        run: bun run embedding:cache
+
+      - name: Save cached embedding model
+        if: github.event_name != 'workflow_call' && github.event.action != 'closed' && steps.embedding-model-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/classifyre-ci-artifacts/models
+          key: ${{ steps.embedding-model-cache.outputs.cache-primary-key }}
+
+      - name: Upload embedding model
+        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
+        uses: actions/upload-artifact@v7
+        with:
+          name: embedding-model
+          path: /tmp/classifyre-ci-artifacts/models
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Remove local Python virtualenvs
+        run: rm -rf apps/cli/.venv packages/schemas/.venv
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            apps/cli/pyproject.toml
+            apps/cli/uv.lock
+            packages/schemas/pyproject.toml
+            packages/schemas/uv.lock
+
+      - name: Install dependencies
+        run: |
+          if [[ "${{ github.actor }}" == "dependabot[bot]" ]]; then
+            bun install
+          else
+            bun install --frozen-lockfile
+          fi
+
+      - name: Lint
+        run: bun run lint
+
+  test-cli:
+    name: CLI unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Remove local Python virtualenvs
+        run: rm -rf apps/cli/.venv packages/schemas/.venv
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            apps/cli/pyproject.toml
+            apps/cli/uv.lock
+            packages/schemas/pyproject.toml
+            packages/schemas/uv.lock
+
+      - name: CLI unit tests
+        working-directory: apps/cli
+        run: uv sync --frozen --group dev --group file-processing --group security --group postgresql && uv run --frozen --no-sync pytest
+
+  test-api:
+    name: API unit & integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # The API integration tests make workspaces, and with sign-in always on
+    # each tenant gets its own database and login role (docs/prd/TEN §4.1).
+    # That needs a Postgres where the test user may create both and connect to
+    # any database: a throwaway superuser, as the chart's own Postgres has. A
+    # shared pooler such as Supabase's routes logins to the project's one
+    # database only, so it cannot reach a tenant database.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: classifyre
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: |
+          if [[ "${{ github.actor }}" == "dependabot[bot]" ]]; then
+            bun install
+          else
+            bun install --frozen-lockfile
+          fi
+
+      - name: Generate Prisma client
+        run: bun run --cwd apps/api prisma:generate
+
+      - name: API & client unit tests
         env:
           SQL_GATEWAY_CATALOG_PG_HOST: 127.0.0.1
           SQL_GATEWAY_CATALOG_PG_PORT: "5432"
           SQL_GATEWAY_CATALOG_PG_USER: postgres
           SQL_GATEWAY_CATALOG_PG_PASSWORD: postgres
-        run: bun run test
+        run: bunx turbo test --filter=@classifyre/api --filter=@workspace/api-client
 
       - name: API integration tests
-        if: success() || failure()
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/classifyre
           INTEGRATION_TEST_RESET_DB: "1"
           INTEGRATION_TEST_SCHEMA_KEY: ${{ github.head_ref || github.ref_name }}
         run: cd apps/api && bun run test:integration:run
 
+  test-web:
+    name: Web unit & component tests
+    # Pinned: Playwright has no Chromium for ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: |
+          if [[ "${{ github.actor }}" == "dependabot[bot]" ]]; then
+            bun install
+          else
+            bun install --frozen-lockfile
+          fi
+
+      - name: Resolve Playwright version
+        id: pw-version
+        working-directory: apps/web
+        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Playwright browsers
+        id: playwright-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
+
+      - name: Install Playwright browsers
+        working-directory: apps/web
+        run: |
+          if [[ "${{ steps.playwright-cache.outputs.cache-hit }}" == "true" ]]; then
+            bunx playwright install-deps chromium
+          else
+            bunx playwright install --with-deps chromium
+          fi
+
+      - name: Save Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
+
+      - name: Web unit & component tests
+        working-directory: apps/web
+        run: bun run test
+
   docker:
     name: Build ${{ matrix.name }} (linux/amd64,linux/arm64)
     needs: [validate]
-    if: always() && !cancelled() && needs.validate.result != 'skipped' && github.event_name != 'workflow_call' && github.event.action != 'closed'
+    if: needs.validate.result == 'success' && github.event_name != 'workflow_call' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 90
 

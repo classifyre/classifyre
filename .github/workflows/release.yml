@@ -237,6 +237,13 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            apps/cli/pyproject.toml
+            apps/cli/uv.lock
+            packages/schemas/pyproject.toml
+            packages/schemas/uv.lock
 
       - name: Setup Java
         uses: actions/setup-java@v6
@@ -309,6 +316,13 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Restore the OpenAPI generator jar
+        id: openapi-jar
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions
+          key: openapi-generator-jar-${{ runner.os }}-${{ hashFiles('packages/api-client/openapitools.json') }}
+
       - name: Generate code
         run: bun run codegen
 
@@ -322,17 +336,32 @@ jobs:
 
       - name: Stage release Docker artifacts
         run: |
-          bun run docs:bundle
+          bun run docs:sync
           bash ./scripts/stage-docker-artifacts.sh "${RUNNER_TEMP}/release-artifacts"
 
       # Baked into the all-in-one image so a first scan embeds offline rather
-      # than blocking on a Hugging Face download. Fetched here, where the
-      # dependencies exist; docker/Dockerfile deliberately builds nothing.
+      # than blocking on a Hugging Face download. Reuse the Actions cache first
+      # so shared runners do not hit Hugging Face HTTP 429 rate limits.
+      - name: Restore cached embedding model
+        id: embedding-model-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/release-artifacts/models
+          key: embedding-model-${{ hashFiles('apps/api/scripts/cache-embedding-model.ts') }}
+
       - name: Cache the embedding model
         working-directory: apps/api
         env:
           EMBEDDING_CACHE_DIR: ${{ runner.temp }}/release-artifacts/models
+          EMBEDDING_ALLOW_REMOTE_MODELS: ${{ steps.embedding-model-cache.outputs.cache-hit == 'true' && 'false' || 'true' }}
         run: bun run embedding:cache
+
+      - name: Save cached embedding model
+        if: steps.embedding-model-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/release-artifacts/models
+          key: ${{ steps.embedding-model-cache.outputs.cache-primary-key }}
 
       - name: Free disk space for release image builds
         run: |
@@ -500,6 +529,13 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            apps/cli/pyproject.toml
+            apps/cli/uv.lock
+            packages/schemas/pyproject.toml
+            packages/schemas/uv.lock
 
       - name: Merge the release into develop and set the next SNAPSHOT
         env:

@@ -151,7 +151,7 @@ ENV UV_LINK_MODE=copy \
 # uninstall one of these from under a running job.
 ARG CLI_BAKED_GROUPS="file-processing lineage odbc postgresql mysql databricks iceberg-rest s3-compatible-storage azure-blob-storage google-cloud-storage neo4j snowflake bigquery redshift"
 RUN uv venv --python /usr/local/bin/python3 .venv \
-    && UV_COMPILE_BYTECODE=1 uv sync --locked --no-dev $(printf -- '--group %s ' ${CLI_BAKED_GROUPS}) \
+    && UV_COMPILE_BYTECODE=1 uv sync --frozen --no-dev $(printf -- '--group %s ' ${CLI_BAKED_GROUPS}) \
     && printf '%s\n' ${CLI_BAKED_GROUPS} | .venv/bin/python -c "import json, sys; json.dump(sorted(sys.stdin.read().split()), open('.venv/.classifyre-uv-sync-groups.json', 'w'))" \
     && .venv/bin/python -m compileall -q -j 0 src \
     && .venv/bin/python scripts/bake_duckdb_extensions.py /opt/duckdb-extensions

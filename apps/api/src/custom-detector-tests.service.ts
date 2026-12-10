@@ -438,7 +438,7 @@ export class CustomDetectorTestsService {
             : path.join(venvPath, 'bin', 'python');
         const command =
           `cd ${shellEscape(cliPath)} && ` +
-          `uv run --locked --no-dev --python ${shellEscape(venvPython)} ` +
+          `uv run --frozen --no-dev --python ${shellEscape(venvPython)} ` +
           `python -m src.main evaluate-file ${shellEscape(textFile)} --detectors-file ${shellEscape(detectorsFile)}`;
 
         // Allow up to 3 min: first run installs optional dep groups + loads
@@ -697,7 +697,7 @@ export class CustomDetectorTestsService {
             : path.join(venvPath, 'bin', 'python');
         const command =
           `cd ${shellEscape(cliPath)} && ` +
-          `uv run --locked --no-dev --python ${shellEscape(venvPython)} ` +
+          `uv run --frozen --no-dev --python ${shellEscape(venvPython)} ` +
           `python -m src.main evaluate-file ${shellEscape(sampleDir)} --detectors-file ${shellEscape(detectorsFile)}`;
         const result = await execAsync(command, { timeout: 180_000 });
         stdout = result.stdout;
