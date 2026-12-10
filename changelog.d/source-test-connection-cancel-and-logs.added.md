@@ -1,1 +1,0 @@
-Source connection tests now stream live progress logs in the test dialog, support hard-stopping in-flight tests with a Cancel button that unlocks the action bar immediately, and no longer create duplicate sources when retried during source creation.

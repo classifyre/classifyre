@@ -1,1 +1,0 @@
-Database connectors (PostgreSQL, MySQL, MSSQL, Hive, Snowflake, and Redshift) now scan all accessible databases by default when no single database is specified and no longer pre-fill hardcoded localhost or default database names during source setup.

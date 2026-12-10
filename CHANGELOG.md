@@ -5,6 +5,16 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.10.1] - 2026-12-10
+
+### Added
+
+- Source connection tests now stream live progress logs in the test dialog, support hard-stopping in-flight tests with a Cancel button that unlocks the action bar immediately, and no longer create duplicate sources when retried during source creation.
+
+### Changed
+
+- Database connectors (PostgreSQL, MySQL, MSSQL, Hive, Snowflake, and Redshift) now scan all accessible databases by default when no single database is specified and no longer pre-fill hardcoded localhost or default database names during source setup.
+
 ## [0.10.0] - 2026-12-10
 
 ### Changed
