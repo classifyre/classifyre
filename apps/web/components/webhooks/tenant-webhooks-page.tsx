@@ -199,7 +199,8 @@ export function TenantWebhooksPage() {
                             href={back.link(
                               localePath(webhookPath(webhook.id)),
                             )}
-                            className="text-sm font-semibold underline-offset-2 hover:underline"
+                            title={webhook.name}
+                            className="block truncate text-sm font-semibold underline-offset-2 hover:underline"
                           >
                             {webhook.name}
                           </Link>

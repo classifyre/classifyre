@@ -13,5 +13,6 @@ export default {
   "delta-sharing-opensharing-source-code-audit": "Delta Sharing & OpenSharing 0.1.1 (2026): code audit",
   "sample-values-are-not-data-access": "Sample values are not data access",
   "custom-python-connectors-source-augmentation": "Runtime Python connectors & source augmentation",
-  "column-level-lineage-sql-views-crms": "Column-level lineage: SQL views & CRMs"
+  "column-level-lineage-sql-views-crms": "Column-level lineage: SQL views & CRMs",
+  "governed-mcp-across-claude-chatgpt-copilot": "Governed MCP: Claude Code, ChatGPT & Copilot"
 };
