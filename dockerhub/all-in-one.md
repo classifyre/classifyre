@@ -149,12 +149,15 @@ One command, whatever you started the container with:
 docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock classifyre/all-in-one:latest upgrade
 ```
 
-It keeps your ports, volumes, `-e` variables and other settings, copies the
-database first, and goes back by itself if the new version does not start.
-`upgrade --dry-run` shows what it would keep. Docker Compose users: change the
-image tag, then `docker compose pull && docker compose up -d`. Never remove the
-volumes: they are your data. Going back later, updating by hand and rootless
-Docker: <https://docs.classifyre.com/deployment/docker/#update>.
+It keeps your ports, volumes, `-e` variables and other settings, and updates in
+place without copying the database first (fast and needs no extra disk space on
+large instances). Back up first if you need to roll back, or add `--backup` on
+small instances to copy the database and revert automatically if the new
+version does not start. `upgrade --dry-run` shows what it would keep. Docker
+Compose users: change the image tag, then `docker compose pull && docker compose up -d`.
+Never remove the volumes: they are your data. Large instances, going back later,
+updating by hand and rootless Docker:
+<https://docs.classifyre.com/deployment/docker/#update>.
 
 ## Backup
 

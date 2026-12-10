@@ -296,9 +296,24 @@ class Upgrade(unittest.TestCase):
             upgrader.run(old, current)
         return out.getvalue()
 
-    def test_stops_copies_then_replaces(self) -> None:
+    def test_updates_in_place_by_default_without_copying(self) -> None:
         engine = FakeEngine(container())
         out = self.run_upgrade(engine)
+        self.assertEqual(
+            engine.calls,
+            [
+                "stop classifyre",
+                "rename classifyre classifyre-previous",
+                "create classifyre",
+                "start classifyre",
+                "remove classifyre-previous",
+            ],
+        )
+        self.assertIn("0.9.10 is ready at http://localhost:3000", out)
+
+    def test_with_backup_stops_copies_then_replaces(self) -> None:
+        engine = FakeEngine(container())
+        out = self.run_upgrade(engine, backup=True)
         self.assertEqual(
             engine.calls,
             [
@@ -315,11 +330,11 @@ class Upgrade(unittest.TestCase):
         )
         self.assertIn("0.9.10 is ready at http://localhost:3000", out)
 
-    def test_a_version_that_does_not_start_is_undone_with_the_database(self) -> None:
+    def test_with_backup_a_version_that_does_not_start_is_undone_with_the_database(self) -> None:
         engine = FakeEngine(container(host={"RestartPolicy": {"Name": "always"}}))
         engine.new_version_starts = False
         with self.assertRaisesRegex(upgrade.UpgradeError, "Nothing changed"):
-            self.run_upgrade(engine)
+            self.run_upgrade(engine, backup=True)
         after = engine.calls[engine.calls.index("start classifyre") + 1 :]
         self.assertEqual(
             after,
@@ -357,22 +372,87 @@ class Upgrade(unittest.TestCase):
         engine = FakeEngine(container())
         engine.fail["run backup"] = "Not enough free disk space"
         with self.assertRaisesRegex(upgrade.UpgradeError, "Nothing changed"):
-            self.run_upgrade(engine)
+            self.run_upgrade(engine, backup=True)
         self.assertNotIn("rename classifyre classifyre-previous", engine.calls)
         self.assertEqual(engine.calls[-1], "start classifyre")
 
     def test_without_a_backup_a_failed_new_version_is_left_in_place(self) -> None:
-        engine = FakeEngine(container(env=["DATABASE_URL=postgresql://db/x"]))
+        engine = FakeEngine(container())
         engine.new_version_starts = False
-        with self.assertRaisesRegex(upgrade.UpgradeError, "no copy of the database"):
-            self.run_upgrade(engine, backup=False)
+        with self.assertRaisesRegex(upgrade.UpgradeError, "No database copy was made"):
+            self.run_upgrade(engine)
         self.assertIn("classifyre-previous", [upgrade.name_of(c) for c in engine.by_id.values()])
 
-    def test_an_external_database_is_not_changed_unasked(self) -> None:
-        engine = FakeEngine(container(env=["DATABASE_URL=postgresql://db/x"]))
-        with self.assertRaisesRegex(upgrade.UpgradeError, "--no-backup"):
+    def test_without_a_backup_a_timeout_leaves_running_container_alone(self) -> None:
+        engine = FakeEngine(container())
+        engine.exec_ok = lambda _ident, _script: False  # type: ignore[method-assign]
+        with self.assertRaisesRegex(upgrade.UpgradeError, "left running so database migrations"):
             self.run_upgrade(engine)
+        self.assertNotIn("stop classifyre-previous", engine.calls)
+        current = next(c for c in engine.by_id.values() if upgrade.name_of(c) == "classifyre")
+        self.assertTrue(current["State"]["Running"])
+        self.assertIn("classifyre-previous", [upgrade.name_of(c) for c in engine.by_id.values()])
+
+    def test_an_external_database_updates_in_place_by_default(self) -> None:
+        engine = FakeEngine(container(env=["DATABASE_URL=postgresql://db/x"]))
+        out = self.run_upgrade(engine)
+        self.assertEqual(
+            engine.calls,
+            [
+                "stop classifyre",
+                "rename classifyre classifyre-previous",
+                "create classifyre",
+                "start classifyre",
+                "remove classifyre-previous",
+            ],
+        )
+        self.assertIn("0.9.10 is ready at http://localhost:3000", out)
+
+    def test_an_external_database_refuses_explicit_backup(self) -> None:
+        engine = FakeEngine(container(env=["DATABASE_URL=postgresql://db/x"]))
+        with self.assertRaisesRegex(upgrade.UpgradeError, "without --backup"):
+            self.run_upgrade(engine, backup=True)
         self.assertEqual(engine.calls, [])
+
+    def test_recover_explains_how_to_proceed_when_replacement_is_not_ready(self) -> None:
+        old = container("classifyre-previous", running=False)
+        broken = container("classifyre", ident="b" * 64, image="sha256:new", running=False)
+        engine = FakeEngine(old, broken)
+        with self.assertRaisesRegex(upgrade.UpgradeError, "docker rm classifyre-previous"):
+            self.run_upgrade(engine)
+
+    def test_cli_backup_flags(self) -> None:
+        def run_main(argv: list[str]) -> tuple[int, str, list[str]]:
+            engine = FakeEngine(container(), {**OWN, "Name": "/upgrader"})
+            out = io.StringIO()
+            with (
+                mock.patch.object(upgrade.os.path, "exists", return_value=True),
+                mock.patch.object(upgrade, "Engine", return_value=engine),
+                mock.patch.object(upgrade.socket, "gethostname", return_value=OWN["Id"]),
+                mock.patch.object(
+                    upgrade,
+                    "open",
+                    mock.mock_open(read_data='{"version": "0.9.10"}'),
+                ),
+                contextlib.redirect_stdout(out),
+            ):
+                code = upgrade.main(argv)
+            return code, out.getvalue(), engine.calls
+
+        code, out, calls = run_main(["--dry-run"])
+        self.assertEqual(code, 0)
+        self.assertIn("Database backup: off", out)
+        self.assertEqual(calls, [])
+
+        code, out, calls = run_main(["--dry-run", "--no-backup"])
+        self.assertEqual(code, 0)
+        self.assertIn("Database backup: off", out)
+        self.assertEqual(calls, [])
+
+        code, out, calls = run_main(["--dry-run", "--backup"])
+        self.assertEqual(code, 0)
+        self.assertIn("Database backup: on", out)
+        self.assertEqual(calls, [])
 
     def test_never_goes_backwards(self) -> None:
         engine = FakeEngine(container())

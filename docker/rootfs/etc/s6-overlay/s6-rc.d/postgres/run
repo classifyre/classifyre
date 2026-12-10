@@ -21,7 +21,14 @@ PGPORT="${PGPORT:-5432}"
 PGBIN="/usr/lib/postgresql/${PG_MAJOR}/bin"
 
 mkdir -p "${PGDATA}" /var/run/postgresql
-chown -R postgres:postgres "${PGDATA}" /var/run/postgresql
+# Only walk PGDATA when ownership is actually wrong (fresh bind mount or UID
+# change): walking a large database cluster on every restart/upgrade slows boot.
+pg_owner="$(id -u postgres):$(id -g postgres)"
+if [ "$(stat -c '%u:%g' "${PGDATA}")" != "${pg_owner}" ] \
+   || { [ -e "${PGDATA}/PG_VERSION" ] && [ "$(stat -c '%u:%g' "${PGDATA}/PG_VERSION")" != "${pg_owner}" ]; }; then
+  chown -R postgres:postgres "${PGDATA}"
+fi
+chown -R postgres:postgres /var/run/postgresql
 chmod 700 "${PGDATA}"
 
 if [ ! -s "${PGDATA}/PG_VERSION" ]; then

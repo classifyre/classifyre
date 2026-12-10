@@ -884,7 +884,7 @@
         "loading": "Looking at how Classifyre was installed…",
         "dockerIntro": "Run this in a terminal on the computer that runs Classifyre. It is the same command for every installation.",
         "dockerKeeps": "Your data and your settings stay: ports, volumes, folders, -e variables, restart policy, networks and limits are read from the running container.",
-        "dockerUndo": "The database is copied first. If the new version does not start, the update undoes itself.",
+        "dockerUndo": "Updates in place without copying the database (fast, no extra disk space). Back up first if you need to go back, or add --backup for an automatic copy on small instances.",
         "dockerAway": "Classifyre is unavailable for a few minutes, and running scans are interrupted.",
         "dockerSocket": "The command uses Docker's socket, which gives it control of Docker on that computer while it runs.",
         "dockerCompose": "Started with Docker Compose? Change the image tag in your compose file and run: docker compose pull && docker compose up -d",

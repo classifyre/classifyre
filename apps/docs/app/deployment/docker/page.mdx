@@ -348,23 +348,46 @@ filled in.
 1. Reads from Docker how your container was started: published ports, volumes
    and mounted folders, every `-e` and `--env-file` variable, restart policy,
    networks, memory and CPU limits, shared memory.
-2. Stops it and copies the database to
-   `/var/lib/classifyre/backups/` (on your `classifyre-data` volume). The two
-   newest copies are kept.
-3. Starts the new version with the same settings and waits until it is ready.
-   Database migrations run during this start.
-4. If it does not become ready, puts the database copy back and starts your old
-   version again.
+2. Stops the container cleanly (running scans are interrupted) and starts the
+   new version **in place** on the same volumes — without copying the database
+   directory first, so updates stay fast and need no extra disk space even on
+   large instances.
+3. Waits until the new version is ready (database migrations run during this
+   start), then removes the old container.
+4. If the new container fails *before* starting (for example, a port conflict),
+   it puts the old container back automatically. If it times out while still
+   running a large migration, it leaves the new container running so migrations
+   are not interrupted.
 
-Classifyre is unavailable for a few minutes and running scans are interrupted.
-Run the next scan to pick up anything the release notes ask you to re-read.
+Because database migrations only move forward, [back up](#back-up) before
+upgrading if you need the option to roll back — or pass `--backup` on small
+instances to have the updater copy `PGDATA` first.
+
+Classifyre is unavailable while the container restarts and applies pending
+migrations, and running scans are interrupted. Run the next scan to pick up
+anything the release notes ask you to re-read.
 
 | You want | Add after `upgrade` |
 | --- | --- |
 | See what would be kept, without changing anything | `--dry-run` |
 | To name the container (needed when you have several) | its name, for example `upgrade classifyre` |
 | Longer than 30 minutes for a very large database to migrate | `--timeout 120` |
-| No database copy (not enough disk, or you have your own backup) | `--no-backup`: a failed update then cannot be undone |
+| An automatic database copy before starting, with automatic rollback if startup fails | `--backup`: copies `PGDATA` to `/var/lib/classifyre/backups/` (keeping the 2 newest copies). Best for small instances; slow and needs free disk space on large ones. (`--no-backup` is still accepted for backwards compatibility.) |
+
+<Callout type="info">
+  **Large instances:** Keep the default in-place upgrade (without `--backup`)
+  and use one of these before running `upgrade` if you want rollback safety:
+  - **Storage or volume snapshot** (ZFS, Btrfs, LVM, or cloud disk snapshot) of
+    the `classifyre-pgdata` volume while the container is stopped — near-instant
+    and copy-on-write, without duplicating the database.
+  - **Logical dump** with [`pg_dumpall`](#back-up) written to external storage
+    or another disk while Classifyre is still running — adds no extra downtime
+    and uses no space on `classifyre-data`.
+
+  If you upgraded with an earlier release that copied the database
+  automatically, you can check `/var/lib/classifyre/backups` and delete old
+  `pgdata-*.tar.gz` archives once you no longer need them to reclaim disk space.
+</Callout>
 
 <Callout type="info">
   The command mounts Docker's socket, which lets that one-off container control
@@ -378,8 +401,9 @@ It stops and explains instead of guessing when:
 
 - **Docker Compose or Swarm** manages the container: change the image tag there
   (`docker compose pull && docker compose up -d`).
-- **You use your own PostgreSQL** (`DATABASE_URL`): it cannot copy that
-  database. Back it up, then add `--no-backup`.
+- **You passed `--backup` with an external PostgreSQL** (`DATABASE_URL`): the
+  updater cannot copy an external server. Back it up with your own PostgreSQL
+  tools, then run `upgrade` without `--backup`.
 - **The container was started with `--rm`**, or keeps data outside a volume:
   replacing it would delete data. [Back up](#back-up) first.
 - **The new image is older** than the running one: the database only moves
@@ -448,9 +472,11 @@ docker run -d --name classifyre \
 
 ### Go back to the previous version
 
-A failed update goes back by itself. To go back later, you need the copy made
-before the update, and you **lose everything done since**: an older version
-cannot read a database a newer one has migrated.
+An older version cannot read a database a newer one has migrated, so going back
+requires a pre-upgrade backup and **loses everything done since**.
+
+If you updated with `--backup`, a failed startup goes back by itself, and the
+archive stays in `/var/lib/classifyre/backups/` if you want to go back later:
 
 ```bash
 docker stop -t 120 classifyre
@@ -468,8 +494,13 @@ Put one back (replace the file name):
 docker run --rm --volumes-from classifyre --entrypoint sh classifyre/all-in-one:latest -c 'f=/var/lib/classifyre/backups/pgdata-0.9.9-YYYYMMDD-HHMMSS.tar.gz; gzip -t "$f" && find /var/lib/postgresql/data -mindepth 1 -delete && tar -C /var/lib/postgresql/data -xzf "$f"'
 ```
 
-Then start the version named in the copy, as in [Update by hand](#update-by-hand)
-(`docker rm classifyre`, then `docker run … classifyre/all-in-one:<that version>`).
+If you updated in place (the default) with your own volume snapshot or
+[`pg_dumpall`](#back-up) dump, stop the container, restore that snapshot (or
+re-initialise `PGDATA` and load the SQL dump), then start the previous version
+as in [Update by hand](#update-by-hand) (`docker rm classifyre`, then
+`docker run … classifyre/all-in-one:<that version>`). If a failed update left
+`classifyre-previous` behind and you want to move forward to a fixed release
+instead, remove it (`docker rm classifyre-previous`) and run `upgrade` again.
 
 ## Back up
 
@@ -488,8 +519,8 @@ docker exec classifyre cat /var/lib/classifyre/iam.secrets
 ```
 
 `pg_dumpall` takes every database: the control database, each tenant's and
-the identity server's. The copies an update makes are for undoing that update;
-they sit on the same disk as the data, so they are not a backup.
+the identity server's. Copies made with `upgrade --backup` are for undoing that
+update; they sit on the same disk as the data, so they are not a backup.
 
 <Callout type="warning">
   Without the key, a restored dump still holds every stored source credential —

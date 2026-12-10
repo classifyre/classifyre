@@ -2,14 +2,18 @@
 """Updates a Classifyre all-in-one container to the version of this image.
 
     docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock \\
-        classifyre/all-in-one:<version> upgrade [container] [--dry-run]
+        classifyre/all-in-one:<version> upgrade [container] [--dry-run] [--backup]
 
 It runs from the *new* image, so every older install can use it. Through the
 Docker socket it reads how the existing container was started (ports, volumes,
-`-e` settings, restart policy, limits, networks), stops it, copies the
-database, and starts the new version with the same settings. When the new
-version does not come up, the copy is put back and the old container is
-started again.
+`-e` settings, restart policy, limits, networks), stops it cleanly, and starts
+the new version in place on the same volumes.
+
+By default it does not copy the database first, so large instances update
+quickly without needing extra disk space for a full archive. Pass `--backup`
+on small instances to copy `PGDATA` first and restore it automatically if the
+new version does not come up. When the new version fails before starting, the
+old container is always restored automatically.
 
 Settings are read from Docker rather than asked for: nobody remembers the
 flags of a `docker run` from months ago, and a forgotten `-v` is how data
@@ -417,7 +421,7 @@ class Upgrader:
         own: dict[str, Any],
         version: str,
         *,
-        backup: bool = True,
+        backup: bool = False,
         timeout_minutes: float = 30,
         poll_seconds: float = 3,
     ) -> None:
@@ -486,8 +490,10 @@ class Upgrader:
             else:
                 raise UpgradeError(
                     f"An earlier update left both {original} (not ready) and {name} (the old "
-                    f"container). Either start {original} and wait until it is ready, or "
-                    "restore the backup: "
+                    f"container). If {original} is still starting, wait until it is ready "
+                    f"(`docker logs -f {original}`). To retry or move to a newer version, "
+                    f"remove {name} (`docker rm {name}`) and run `upgrade` again. To go back, "
+                    "restore a backup first: "
                     "https://docs.classifyre.com/deployment/docker/#go-back-to-the-previous-version"
                 )
 
@@ -512,8 +518,8 @@ class Upgrader:
         if external and self.backup:
             raise UpgradeError(
                 "This install uses your own PostgreSQL (DATABASE_URL), which cannot be copied "
-                "from here, and a new version changes it for good. Back it up, then run the "
-                "same command with --no-backup."
+                "from here. Back it up with your own PostgreSQL tools, then run the same "
+                "command without --backup."
             )
         if not external:
             marker = (env.get("PGDATA") or DEFAULT_PGDATA) + "/PG_VERSION"
@@ -658,10 +664,17 @@ tar -C "$PGDATA" -xzf {path}""",
                 say("Last lines of the new version's log:")
                 say(self.engine.logs(new_id).rstrip())
                 if not backup_path:
+                    if state and state.get("Running"):
+                        raise UpgradeError(
+                            f"{name} is still starting {self.version} and was left running so "
+                            f"database migrations are not interrupted. Watch progress with "
+                            f"`docker logs -f {name}`; once it is ready, remove {previous} "
+                            f"(`docker rm {previous}`)."
+                        ) from error
                     raise UpgradeError(
-                        f"{name} now runs {self.version} and is not ready. There is no copy of "
-                        f"the database to go back to, so it was left as it is; the old "
-                        f"container is kept, stopped, as {previous}. See `docker logs {name}`."
+                        f"{name} now runs {self.version} and did not become ready. No database "
+                        f"copy was made, so it was left in place; the old container is kept, "
+                        f"stopped, as {previous}. See `docker logs {name}`."
                     ) from error
             self.roll_back(old, new_id, backup_path if started else None, was_running, policy)
             report = (
@@ -723,9 +736,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("container", nargs="?", help="its name; needed only when there are several")
     parser.add_argument("--dry-run", action="store_true", help="show what would happen and stop")
     parser.add_argument(
-        "--no-backup",
-        action="store_true",
-        help="do not copy the database first (then a failed update cannot be undone)",
+        "--backup",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="copy the database before starting the new version so a failed update can be "
+        "undone automatically (slow and needs free disk space on large instances; off by default)",
     )
     parser.add_argument(
         "--timeout",
@@ -758,9 +773,7 @@ def main(argv: list[str] | None = None) -> int:
         with open(OWN_PACKAGE_JSON, encoding="utf-8") as handle:
             version = json.load(handle)["version"]
 
-        upgrader = Upgrader(
-            engine, own, version, backup=not args.no_backup, timeout_minutes=args.timeout
-        )
+        upgrader = Upgrader(engine, own, version, backup=args.backup, timeout_minutes=args.timeout)
         old = upgrader.find(args.container, dry_run=args.dry_run)
         current = upgrader.check(old)
         if current is None:
@@ -772,6 +785,10 @@ def main(argv: list[str] | None = None) -> int:
         say("Kept as they are:")
         for line in describe(old, body):
             say(f"  {line}")
+        if args.backup:
+            say("Database backup: on (--backup; will copy before starting).")
+        else:
+            say("Database backup: off (in-place update; pass --backup to copy first).")
         if args.dry_run:
             say("Dry run: nothing was changed.")
             return 0

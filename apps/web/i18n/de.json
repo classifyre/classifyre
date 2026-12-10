@@ -884,7 +884,7 @@
         "loading": "Es wird ermittelt, wie Classifyre installiert wurde …",
         "dockerIntro": "Führen Sie dies in einem Terminal auf dem Rechner aus, auf dem Classifyre läuft. Der Befehl ist für jede Installation derselbe.",
         "dockerKeeps": "Daten und Einstellungen bleiben erhalten: Ports, Volumes, Ordner, -e-Variablen, Neustartregel, Netzwerke und Limits werden aus dem laufenden Container gelesen.",
-        "dockerUndo": "Die Datenbank wird vorher kopiert. Startet die neue Version nicht, macht sich die Aktualisierung selbst rückgängig.",
+        "dockerUndo": "Aktualisiert direkt ohne Datenbankkopie (schnell, ohne zusätzlichen Speicherplatz). Erstellen Sie vorher ein Backup, falls Sie zurückgehen möchten, oder nutzen Sie --backup für eine automatische Kopie bei kleinen Instanzen.",
         "dockerAway": "Classifyre ist einige Minuten nicht erreichbar, und laufende Scans werden abgebrochen.",
         "dockerSocket": "Der Befehl nutzt den Docker-Socket und hat damit während der Ausführung die Kontrolle über Docker auf diesem Rechner.",
         "dockerCompose": "Mit Docker Compose gestartet? Ändern Sie den Image-Tag in der Compose-Datei und führen Sie aus: docker compose pull && docker compose up -d",

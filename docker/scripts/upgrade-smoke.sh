@@ -80,17 +80,19 @@ query "CREATE TABLE upgrade_smoke(v text); INSERT INTO upgrade_smoke VALUES ('be
 before="$(settings)"
 ok "old install is ready, started without -v for its database"
 
-step "Updating to ${IMAGE}"
+step "Updating to ${IMAGE} (in place, no database copy by default)"
 upgrade "${IMAGE}"
 wait_ready
 [ "$(query 'SELECT v FROM upgrade_smoke')" = "before the update" ] || fail "data was lost"
 [ "$(settings)" = "${before}" ] || { diff <(echo "${before}") <(settings) || true; fail "settings changed"; }
 [ "$(docker inspect "${NAME}" --format '{{.Config.Image}}')" = "${IMAGE}" ] || fail "not running ${IMAGE}"
 docker inspect "${NAME}-previous" >/dev/null 2>&1 && fail "the old container was left behind"
-docker exec "${NAME}" sh -c 'ls /var/lib/classifyre/backups/pgdata-*.tar.gz' >/dev/null || fail "no database copy"
-ok "new version runs with the same data and settings"
+if docker exec "${NAME}" sh -c 'ls /var/lib/classifyre/backups/pgdata-*.tar.gz' >/dev/null 2>&1; then
+  fail "default upgrade unexpectedly created a database copy"
+fi
+ok "new version runs in place with the same data and settings"
 
-step "An update that wrecks the database is undone"
+step "An update with --backup that wrecks the database is undone"
 # A "new version" that damages the database and dies, as a bad migration would.
 cat > "${TMP_DIR}/entrypoint.sh" <<'EOF'
 #!/bin/sh
@@ -101,11 +103,12 @@ EOF
 chmod 755 "${TMP_DIR}/entrypoint.sh"
 printf 'FROM %s\nCOPY entrypoint.sh /entrypoint.sh\n' "${IMAGE}" > "${TMP_DIR}/Dockerfile"
 docker build -q -t "${BROKEN}" "${TMP_DIR}" >/dev/null
-if upgrade "${BROKEN}"; then fail "a broken update reported success"; fi
+if upgrade "${BROKEN}" --backup; then fail "a broken update reported success"; fi
 wait_ready
 [ "$(query 'SELECT v FROM upgrade_smoke')" = "before the update" ] || fail "data was not restored"
 [ "$(settings)" = "${before}" ] || fail "settings changed on the way back"
 [ "$(docker inspect "${NAME}" --format '{{.Config.Image}}')" = "${IMAGE}" ] || fail "not back on ${IMAGE}"
+docker exec "${NAME}" sh -c 'ls /var/lib/classifyre/backups/pgdata-*.tar.gz' >/dev/null || fail "no database copy created with --backup"
 ok "back on the previous version with the data as it was"
 
 printf '\n\033[32mUpgrade smoke test passed\033[0m: %s -> %s\n' "${FROM}" "${IMAGE}"

@@ -49,7 +49,7 @@ failure.
 
 | Installed with | Do this |
 | --- | --- |
-| Docker (all-in-one) | [One command](/deployment/docker/#update) that keeps your settings and data, and undoes itself if the new version does not start |
+| Docker (all-in-one) | [One command](/deployment/docker/#update) that updates in place while keeping your settings and data (pass `--backup` for an automatic pre-upgrade copy on small instances) |
 | Docker Compose | Change the image tag, then `docker compose pull && docker compose up -d` |
 | Helm | [`helm upgrade`](/deployment/kubernetes/#upgrading), after a database backup |
 
