@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { env, pipeline } from '@huggingface/transformers';
 
 const model = process.env.EMBEDDING_MODEL ?? 'Xenova/all-MiniLM-L6-v2';
@@ -12,11 +13,20 @@ async function sleep(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function warmup(): Promise<void> {
-  const extractor = await pipeline('feature-extraction', model, {
-    revision,
+async function warmup(cacheDir: string, allowRemote: boolean): Promise<void> {
+  // Match transformers-embedding.worker.ts: in offline mode, point directly at
+  // the cached revision directory so Transformers.js v4 loads the tokenizer
+  // without remote discovery.
+  const modelSource = allowRemote
+    ? model
+    : path.resolve(cacheDir, model, revision);
+  const effectiveRevision = allowRemote ? revision : 'main';
+
+  const extractor = await pipeline('feature-extraction', modelSource, {
+    revision: effectiveRevision,
     dtype: 'q8',
     device: 'cpu',
+    local_files_only: !allowRemote,
   });
   await extractor(['classifyre embedding cache warmup'], {
     pooling: 'mean',
@@ -25,15 +35,16 @@ async function warmup(): Promise<void> {
 }
 
 async function main() {
-  env.cacheDir = process.env.EMBEDDING_CACHE_DIR ?? '.cache/transformers';
+  const cacheDir = process.env.EMBEDDING_CACHE_DIR ?? '.cache/transformers';
   const allowRemote = process.env.EMBEDDING_ALLOW_REMOTE_MODELS !== 'false';
+  env.cacheDir = cacheDir;
   env.allowRemoteModels = allowRemote;
 
   const attempts = allowRemote ? Math.max(1, MAX_ATTEMPTS) : 1;
   let lastError: unknown;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
-      await warmup();
+      await warmup(cacheDir, allowRemote);
       return;
     } catch (error) {
       lastError = error;
