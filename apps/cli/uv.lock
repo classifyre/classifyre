@@ -853,7 +853,7 @@ wheels = [
 
 [[package]]
 name = "classifyre-cli"
-version = "0.9.26.dev0"
+version = "0.10.0"
 source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -1386,7 +1386,7 @@ video = [
 
 [[package]]
 name = "classifyre-schemas"
-version = "0.9.26.dev0"
+version = "0.10.0"
 source = { editable = "../../packages/schemas" }
 dependencies = [
     { name = "fastjsonschema" },

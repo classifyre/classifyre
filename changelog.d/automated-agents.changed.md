@@ -1,1 +1,0 @@
-Replaced the legacy Harness AI / Autopilot pipeline with simplified, event-driven Automated Agents under Settings → Agents that act strictly on their creator's live permissions, support starter templates, governance quick-attach, human-in-the-loop dashboard reviews, and unified Activity logging.

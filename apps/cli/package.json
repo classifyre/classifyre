@@ -1,6 +1,6 @@
 {
   "name": "@classifyre/cli",
-  "version": "0.9.26-SNAPSHOT",
+  "version": "0.10.0",
   "private": true,
   "scripts": {
     "build": "uv sync --frozen",

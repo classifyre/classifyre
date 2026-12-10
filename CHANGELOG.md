@@ -5,6 +5,12 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.10.0] - 2026-12-10
+
+### Changed
+
+- Replaced the legacy Harness AI / Autopilot pipeline with simplified, event-driven Automated Agents under Settings → Agents that act strictly on their creator's live permissions, support starter templates, governance quick-attach, human-in-the-loop dashboard reviews, and unified Activity logging.
+
 ## [0.9.25] - 2026-12-10
 
 ### Fixed
