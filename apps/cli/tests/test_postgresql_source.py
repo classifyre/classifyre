@@ -204,6 +204,87 @@ def test_postgresql_include_all_defaults_maintenance_database_to_postgres(
     assert connected_databases == ["postgres"]
 
 
+def test_postgresql_include_all_falls_back_when_postgres_database_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source = PostgreSQLSource(
+        _recipe(
+            masked={"username": "app_user", "password": "secret"},
+            optional={"scope": {}},
+        )
+    )
+
+    attempted: list[str] = []
+
+    class _ListCursor:
+        def execute(self, _query: str, _params: Any = None) -> None:
+            return None
+
+        def fetchall(self) -> list[tuple[Any, ...]]:
+            return [("app_db",), ("analytics",)]
+
+        def __enter__(self) -> _ListCursor:
+            return self
+
+        def __exit__(self, exc_type, exc, tb) -> None:
+            return None
+
+    class _ListConnection:
+        autocommit = True
+
+        def cursor(self) -> _ListCursor:
+            return _ListCursor()
+
+    def _connect(database: str) -> _ListConnection:
+        attempted.append(database)
+        if database == "postgres":
+            raise RuntimeError('FATAL: database "postgres" does not exist')
+        return _ListConnection()
+
+    monkeypatch.setattr(source, "_connect", _connect)
+
+    assert source._resolve_databases() == ["app_db", "analytics"]
+    assert attempted == ["postgres", "app_user"]
+
+
+def test_postgresql_include_all_respects_exclude_databases(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source = PostgreSQLSource(
+        _recipe(
+            optional={
+                "scope": {
+                    "include_all_databases": True,
+                    "exclude_databases": ["staging"],
+                }
+            }
+        )
+    )
+
+    class _ListCursor:
+        def execute(self, _query: str, _params: Any = None) -> None:
+            return None
+
+        def fetchall(self) -> list[tuple[Any, ...]]:
+            return [("app_db",), ("staging",)]
+
+        def __enter__(self) -> _ListCursor:
+            return self
+
+        def __exit__(self, exc_type, exc, tb) -> None:
+            return None
+
+    class _ListConnection:
+        autocommit = True
+
+        def cursor(self) -> _ListCursor:
+            return _ListCursor()
+
+    monkeypatch.setattr(source, "_connect", lambda _db: _ListConnection())
+
+    assert source._resolve_databases() == ["app_db"]
+
+
 @pytest.mark.asyncio
 async def test_postgresql_extract_streams_assets_in_batches(
     monkeypatch: pytest.MonkeyPatch,

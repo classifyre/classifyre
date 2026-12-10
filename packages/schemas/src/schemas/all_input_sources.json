@@ -4754,7 +4754,6 @@
       "properties": {
         "host": {
           "type": "string",
-          "default": "localhost",
           "description": "PostgreSQL host"
         },
         "port": {
@@ -4822,17 +4821,23 @@
       "properties": {
         "database": {
           "type": "string",
-          "description": "Single database to scan (optional when include_all_databases is true)"
+          "description": "Single database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled."
         },
         "include_all_databases": {
           "type": "boolean",
-          "default": false,
-          "description": "Scan all non-template databases visible to this user"
+          "default": true,
+          "description": "Scan all non-template databases visible to this user (when no single database is specified)."
         },
         "maintenance_database": {
           "type": "string",
-          "default": "postgres",
-          "description": "Database used for database enumeration when include_all_databases is true"
+          "description": "Optional database used to list databases when scanning all databases. Leave empty to auto-detect."
+        },
+        "exclude_databases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Database denylist (exact database names to skip when scanning all databases)"
         },
         "include_schemas": {
           "type": "array",
@@ -4906,7 +4911,6 @@
       "properties": {
         "host": {
           "type": "string",
-          "default": "localhost",
           "description": "MySQL host"
         },
         "port": {
@@ -4979,11 +4983,11 @@
       "properties": {
         "database": {
           "type": "string",
-          "description": "Single database to scan (optional when include_all_databases is true)"
+          "description": "Single database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled."
         },
         "include_all_databases": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "description": "Scan all visible databases except excluded system databases"
         },
         "exclude_databases": {
@@ -5040,7 +5044,6 @@
       "properties": {
         "host": {
           "type": "string",
-          "default": "localhost",
           "description": "SQL Server host endpoint"
         },
         "port": {
@@ -5193,11 +5196,11 @@
       "properties": {
         "database": {
           "type": "string",
-          "description": "Single database to scan (optional when include_all_databases is true)"
+          "description": "Single database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled."
         },
         "include_all_databases": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "description": "Scan all visible databases except excluded system databases"
         },
         "exclude_databases": {
@@ -5279,7 +5282,6 @@
       "properties": {
         "host": {
           "type": "string",
-          "default": "localhost",
           "description": "Oracle host endpoint"
         },
         "port": {
@@ -5438,7 +5440,6 @@
       "properties": {
         "host": {
           "type": "string",
-          "default": "localhost",
           "description": "Hive host endpoint"
         },
         "port": {
@@ -5501,11 +5502,11 @@
       "properties": {
         "database": {
           "type": "string",
-          "description": "Single Hive database to scan (optional when include_all_databases is true)"
+          "description": "Single Hive database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled."
         },
         "include_all_databases": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "description": "Scan all visible Hive databases except excluded system databases"
         },
         "exclude_databases": {
@@ -6108,11 +6109,11 @@
       "properties": {
         "database": {
           "type": "string",
-          "description": "Single database to scan (optional when include_all_databases is true)"
+          "description": "Single database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled."
         },
         "include_all_databases": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "description": "Scan all visible databases except excluded system databases"
         },
         "exclude_databases": {
@@ -6466,7 +6467,6 @@
         },
         "host": {
           "type": "string",
-          "default": "localhost",
           "description": "On-prem MongoDB host endpoint"
         },
         "port": {
@@ -13394,13 +13394,12 @@
         },
         "database": {
           "type": "string",
-          "description": "Database to connect to"
+          "description": "Optional initial database to connect to (leave empty to scan all accessible databases)"
         }
       },
       "required": [
         "host",
-        "port",
-        "database"
+        "port"
       ],
       "additionalProperties": false
     },
@@ -13472,6 +13471,22 @@
       "label": "Redshift Scope",
       "type": "object",
       "properties": {
+        "database": {
+          "type": "string",
+          "description": "Single database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled."
+        },
+        "include_all_databases": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scan all accessible non-template databases on the cluster"
+        },
+        "exclude_databases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Database denylist (exact database names to skip when scanning all databases)"
+        },
         "include_schemas": {
           "type": "array",
           "items": {

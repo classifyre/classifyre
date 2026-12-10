@@ -141,12 +141,13 @@ class MySQLSource(BaseTabularSource):
 
     def _resolve_databases(self) -> list[str]:
         scope = self._scope_options()
-        include_all = bool(scope.include_all_databases)
-        configured_database = scope.database
+        configured_database = (scope.database or "").strip() or None
+        include_all = scope.include_all_databases is not False
+
+        if configured_database:
+            return [configured_database]
 
         if not include_all:
-            if configured_database:
-                return [configured_database]
             raise ValueError(
                 "MySQL source requires optional.scope.database when include_all_databases is false. "
                 "Set optional.scope.database (e.g. 'app_db') or enable include_all_databases."
@@ -162,8 +163,6 @@ class MySQLSource(BaseTabularSource):
                 if isinstance(name, str) and name and name not in excluded:
                     databases.append(name)
 
-        if configured_database and configured_database not in databases:
-            databases.insert(0, configured_database)
         return databases
 
     def _excluded_databases(self) -> set[str]:

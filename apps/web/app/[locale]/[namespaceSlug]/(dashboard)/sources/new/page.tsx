@@ -41,10 +41,8 @@ import {
   type SourceStepId,
 } from "@/components/source-stepper";
 import { StickyActionToolbar } from "@/components/sticky-action-toolbar";
-import {
-  TestConnectionDialog,
-  type TestConnectionStatus,
-} from "@/components/test-connection-dialog";
+import { TestConnectionDialog } from "@/components/test-connection-dialog";
+import { useSourceConnectionTest } from "@/hooks/use-source-connection-test";
 import {
   createDefaultNightlySchedule,
   scheduleFieldsFor,
@@ -112,6 +110,9 @@ export default function NewSourcePage() {
     DetectorConfigInput[]
   >([]);
   const [sourceId, setSourceId] = useState<string | null>(null);
+  const sourceIdRef = useRef<string | null>(null);
+  const inFlightSaveRef = useRef<Promise<string | null> | null>(null);
+  const lastSaveErrorRef = useRef<string | null>(null);
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFileMetadata[]>(
     [],
   );
@@ -120,19 +121,25 @@ export default function NewSourcePage() {
     new Set(),
   );
   const [isSavingConfig, setIsSavingConfig] = useState(false);
-  const [isTestingConfig, setIsTestingConfig] = useState(false);
   const [schedule, setSchedule] = useState<ScheduleValue>(
     createDefaultNightlySchedule,
   );
-  const [testConnectionDialog, setTestConnectionDialog] = useState<{
-    open: boolean;
-    status: TestConnectionStatus;
-    message: string;
-  }>({
-    open: false,
-    status: "loading",
-    message: "Testing connection...",
-  });
+  const {
+    isTesting: isTestingConfig,
+    dialog: testConnectionDialog,
+    runTest: runConnectionTest,
+    cancelTest: cancelConnectionTest,
+    handleOpenChange: handleTestDialogOpenChange,
+  } = useSourceConnectionTest();
+
+  const updateSourceId = (nextId: string | null) => {
+    const previousId = sourceIdRef.current;
+    sourceIdRef.current = nextId;
+    setSourceId(nextId);
+    if (nextId && nextId !== previousId && typeof window !== "undefined") {
+      window.history.replaceState(null, "", nsPath(`/sources/${nextId}/edit`));
+    }
+  };
 
   /**
    * Create the source now and hand the author its edit page.
@@ -232,7 +239,7 @@ export default function NewSourcePage() {
     setDetectors(templateDetectors);
     setDetectorDefaults(templateDetectors);
     setSchedule(createDefaultNightlySchedule());
-    setSourceId(null);
+    updateSourceId(null);
     setUploadedFiles([]);
     setPendingFiles([]);
     setPendingRemovalIds(new Set());
@@ -250,7 +257,7 @@ export default function NewSourcePage() {
     setSelectedCustomDetectorIds([]);
     setDetectorDefaults([]);
     setSchedule(createDefaultNightlySchedule());
-    setSourceId(null);
+    updateSourceId(null);
     setUploadedFiles([]);
     setPendingFiles([]);
     setPendingRemovalIds(new Set());
@@ -263,7 +270,7 @@ export default function NewSourcePage() {
     setSelectedCustomDetectorIds([]);
     setDetectorDefaults([]);
     setSchedule(createDefaultNightlySchedule());
-    setSourceId(null);
+    updateSourceId(null);
     setUploadedFiles([]);
     setPendingFiles([]);
     setPendingRemovalIds(new Set());
@@ -390,9 +397,10 @@ export default function NewSourcePage() {
       return null;
     }
 
-    if (sourceId) {
+    const existingSourceId = sourceIdRef.current;
+    if (existingSourceId) {
       const updated = await api.sources.sourcesControllerUpdateSource({
-        id: sourceId,
+        id: existingSourceId,
         updateSourceDto: {
           name: String(name),
           description: descriptionValue ?? "",
@@ -400,7 +408,7 @@ export default function NewSourcePage() {
           ...scheduleFields,
         },
       });
-      const savedId = updated?.id || sourceId;
+      const savedId = updated?.id || existingSourceId;
       return (await persistUploadedFiles(savedId, false)) ? savedId : null;
     }
 
@@ -417,78 +425,52 @@ export default function NewSourcePage() {
     });
     const savedId = created?.id || null;
     if (!savedId) return null;
-    return (await persistUploadedFiles(savedId, true)) ? savedId : null;
+    // Record immediately before optional file uploads so retries never double-create.
+    updateSourceId(savedId);
+    const filesOk = await persistUploadedFiles(savedId, true);
+    if (!filesOk) {
+      updateSourceId(null);
+      return null;
+    }
+    return savedId;
   };
 
   const persistSource = async (data: Record<string, unknown>) => {
-    try {
-      setIsSavingConfig(true);
-      const savedId = await saveSourceConfig(data);
-      if (!savedId) return null;
-
-      setSourceId(savedId);
-      return savedId;
-    } catch (error) {
-      console.error("Failed to save source:", error);
-      const errorMessage = await extractApiErrorMessage(
-        error,
-        "Failed to save source. Please try again.",
-      );
-      toast.error(errorMessage);
-      return null;
-    } finally {
-      setIsSavingConfig(false);
+    if (inFlightSaveRef.current) {
+      return inFlightSaveRef.current;
     }
+    const run = (async () => {
+      try {
+        setIsSavingConfig(true);
+        lastSaveErrorRef.current = null;
+        const savedId = await saveSourceConfig(data);
+        if (!savedId) return null;
+
+        updateSourceId(savedId);
+        return savedId;
+      } catch (error) {
+        console.error("Failed to save source:", error);
+        const errorMessage = await extractApiErrorMessage(
+          error,
+          "Failed to save source. Please try again.",
+        );
+        lastSaveErrorRef.current = errorMessage;
+        toast.error(errorMessage);
+        return null;
+      } finally {
+        setIsSavingConfig(false);
+        inFlightSaveRef.current = null;
+      }
+    })();
+    inFlightSaveRef.current = run;
+    return run;
   };
 
   const handleTestConfig = async (data: Record<string, unknown>) => {
-    try {
-      setTestConnectionDialog({
-        open: true,
-        status: "loading",
-        message: t("sources.new.testingConnection"),
-      });
-      setIsTestingConfig(true);
-      const savedId = await persistSource(data);
-      if (!savedId) {
-        setTestConnectionDialog({
-          open: true,
-          status: "error",
-          message: t("sources.new.incompleteSettings"),
-        });
-        return;
-      }
-
-      const result = await api.sources.sourcesControllerTestConnection({
-        id: savedId,
-      });
-      if (result?.status === "SUCCESS") {
-        setTestConnectionDialog({
-          open: true,
-          status: "success",
-          message: result?.message || t("sources.new.connectionOk"),
-        });
-      } else {
-        setTestConnectionDialog({
-          open: true,
-          status: "error",
-          message: result?.message || t("sources.new.connectionFailed"),
-        });
-      }
-    } catch (error) {
-      console.error("Failed to test connection:", error);
-      const errorMessage = await extractApiErrorMessage(
-        error,
-        "Failed to test connection. Please try again.",
-      );
-      setTestConnectionDialog({
-        open: true,
-        status: "error",
-        message: errorMessage,
-      });
-    } finally {
-      setIsTestingConfig(false);
-    }
+    await runConnectionTest(() => persistSource(data), {
+      getSaveFailureMessage: () =>
+        lastSaveErrorRef.current ?? t("sources.new.incompleteSettings"),
+    });
   };
 
   const handleSaveAndRun = async (data: Record<string, unknown>) => {
@@ -695,7 +677,7 @@ export default function NewSourcePage() {
           await sourceFormRef.current?.applyPatches(
             flattenObjectToPatches(action.values),
           );
-          setSourceId(action.sourceId);
+          updateSourceId(action.sourceId);
           if (action.schedule) {
             setSchedule((current) => ({
               ...current,
@@ -756,6 +738,7 @@ export default function NewSourcePage() {
       ) : (
         <SourceStepperContent
           selectedSourceType={selectedSourceType}
+          sourceId={sourceId ?? undefined}
           formDefaultValues={formDefaultValues}
           detectorDefaults={detectorDefaults}
           schedule={schedule}
@@ -785,12 +768,10 @@ export default function NewSourcePage() {
         open={testConnectionDialog.open}
         status={testConnectionDialog.status}
         message={testConnectionDialog.message}
-        onOpenChange={(open) => {
-          setTestConnectionDialog((current) => ({
-            ...current,
-            open,
-          }));
-        }}
+        logs={testConnectionDialog.logs}
+        startedAt={testConnectionDialog.startedAt}
+        onCancel={cancelConnectionTest}
+        onOpenChange={handleTestDialogOpenChange}
       />
     </div>
   );
@@ -798,6 +779,7 @@ export default function NewSourcePage() {
 
 function SourceStepperContent({
   selectedSourceType,
+  sourceId,
   formDefaultValues,
   detectorDefaults,
   schedule,
@@ -818,6 +800,7 @@ function SourceStepperContent({
   onPendingRemovalIdsChange,
 }: {
   selectedSourceType: SourceType;
+  sourceId?: string;
   formDefaultValues: Record<string, unknown> | undefined;
   detectorDefaults: DetectorConfigInput[];
   schedule: ScheduleValue;
@@ -931,6 +914,7 @@ function SourceStepperContent({
             <SourceForm
               ref={sourceFormRef}
               sourceType={selectedSourceType}
+              sourceId={sourceId}
               defaultValues={formDefaultValues}
               onSubmit={() => undefined}
               onTest={onTestConfig}

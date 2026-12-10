@@ -1227,20 +1227,36 @@ class BaseTabularSource(BaseSource):
             "source_type": self.recipe.get("type"),
         }
         try:
+            logger.info("Resolving target databases for %s...", self._source_label)
             databases = self._resolve_databases()
+            if not databases:
+                raise ValueError(
+                    f"No accessible databases found for {self._source_label}. "
+                    "Check database permissions or optional.scope settings."
+                )
+            preview = ", ".join(databases[:5]) + ("..." if len(databases) > 5 else "")
+            logger.info(
+                "Resolved %d database(s) (%s). Verifying connection to '%s'...",
+                len(databases),
+                preview,
+                databases[0],
+            )
             conn = self._connect(databases[0])
             try:
                 with conn.cursor() as cursor:
+                    logger.info("Running health check query (SELECT 1)...")
                     cursor.execute("SELECT 1")
                     cursor.fetchone()
             finally:
                 conn.close()
+            logger.info("Connection to %s verified successfully.", self._source_label)
             result["status"] = "SUCCESS"
             result["message"] = (
                 f"Successfully connected to {self._source_label}. "
                 f"Reachable databases: {len(databases)}."
             )
         except Exception as exc:
+            logger.error("Connection test for %s failed: %s", self._source_label, exc)
             result["status"] = "FAILURE"
             result["message"] = f"Failed to connect to {self._source_label}: {exc}"
         return result

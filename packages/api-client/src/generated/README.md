@@ -539,6 +539,7 @@ All URIs are relative to *http://localhost*
 *SourcesApi* | [**sourceFilesControllerUpload**](docs/SourcesApi.md#sourcefilescontrollerupload) | **POST** /sources/{sourceId}/files | Upload one file to a source
 *SourcesApi* | [**sourcesControllerBulkRunSources**](docs/SourcesApi.md#sourcescontrollerbulkrunsources) | **POST** /sources/bulk-run | Start a scan for many data sources at once
 *SourcesApi* | [**sourcesControllerBulkUpdateSources**](docs/SourcesApi.md#sourcescontrollerbulkupdatesources) | **POST** /sources/bulk-update | Bulk update data sources
+*SourcesApi* | [**sourcesControllerCancelConnectionTest**](docs/SourcesApi.md#sourcescontrollercancelconnectiontest) | **POST** /sources/{id}/test/cancel | Hard-stop a running source connection test
 *SourcesApi* | [**sourcesControllerCreateSource**](docs/SourcesApi.md#sourcescontrollercreatesource) | **POST** /sources | Create a new data source
 *SourcesApi* | [**sourcesControllerDeleteSource**](docs/SourcesApi.md#sourcescontrollerdeletesource) | **DELETE** /sources/{id} | Delete a data source
 *SourcesApi* | [**sourcesControllerGetConnectionTest**](docs/SourcesApi.md#sourcescontrollergetconnectiontest) | **GET** /sources/{id}/test | The result of the last connection test

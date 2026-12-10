@@ -110,6 +110,7 @@ import {
   boundLongDetailStrings,
   redactDeepStrings,
   redactDeepWithSecrets,
+  redactSecretsForStorage,
   sanitizeStoredErrorMessage,
   sanitizeWithSecrets,
 } from './runner-error-safety';
@@ -178,13 +179,37 @@ const STOP_GRACE_MS = 60_000;
 
 /** The stored outcome of a connection test, as `Source.connectionTest` holds it. */
 export interface ConnectionTestRecord {
-  status: 'RUNNING' | 'SUCCESS' | 'FAILURE';
+  status: 'RUNNING' | 'SUCCESS' | 'FAILURE' | 'CANCELLED';
   startedAt: string | null;
   finishedAt: string | null;
   message: string | null;
   result: Record<string, unknown> | null;
   triggeredBy: string | null;
+  logs: string[];
+  jobName?: string | null;
+  jobNamespace?: string | null;
 }
+
+interface ConnectionTestHooks {
+  onLog?: (chunk: string) => void;
+  onSpawn?: (child: ChildProcess) => void;
+  onJobCreated?: (job: { jobName: string; namespace: string }) => void;
+}
+
+interface ActiveConnectionTestState {
+  testId: string;
+  cancelled: boolean;
+  child?: ChildProcess;
+  jobName?: string | null;
+  jobNamespace?: string | null;
+  logs: string[];
+  flushTimer?: NodeJS.Timeout;
+  record: ConnectionTestRecord;
+}
+
+const CONNECTION_TEST_MAX_LOG_LINES = 400;
+const CONNECTION_TEST_MAX_LOG_LINE_CHARS = 2000;
+const CONNECTION_TEST_LOG_FLUSH_MS = 400;
 
 /**
  * How long a RUNNING runner may have no execution before it counts as orphaned.
@@ -245,6 +270,14 @@ export class CliRunnerService {
    * same replica that launched the run watches it.
    */
   private readonly stoppingRunners = new Set<string>();
+  private _activeConnectionTests?: Map<string, ActiveConnectionTestState>;
+
+  private getActiveConnectionTests(): Map<string, ActiveConnectionTestState> {
+    if (!this._activeConnectionTests) {
+      this._activeConnectionTests = new Map();
+    }
+    return this._activeConnectionTests;
+  }
 
   constructor(
     private prisma: PrismaService,
@@ -2907,6 +2940,7 @@ export class CliRunnerService {
       return existing;
     }
 
+    const testId = randomUUID();
     const record: ConnectionTestRecord = {
       status: 'RUNNING',
       startedAt: new Date().toISOString(),
@@ -2914,34 +2948,268 @@ export class CliRunnerService {
       message: null,
       result: null,
       triggeredBy: triggeredBy ?? null,
+      logs: ['[api] Starting connection test...'],
+      jobName: null,
+      jobNamespace: null,
     };
+    const state: ActiveConnectionTestState = {
+      testId,
+      cancelled: false,
+      logs: [...record.logs],
+      record,
+    };
+    const activeMap = this.getActiveConnectionTests();
+    activeMap.set(sourceId, state);
     await this.writeConnectionTest(sourceId, record);
+
+    const secretValues = await this.safeSourceSecretValues(sourceId);
+    const appendLogs = (chunk: string) => {
+      if (state.cancelled || activeMap.get(sourceId)?.testId !== testId) {
+        return;
+      }
+      const lines = this.normalizeConnectionTestLogLines(chunk, secretValues);
+      if (lines.length === 0) return;
+      state.logs.push(...lines);
+      if (state.logs.length > CONNECTION_TEST_MAX_LOG_LINES) {
+        state.logs.splice(0, state.logs.length - CONNECTION_TEST_MAX_LOG_LINES);
+      }
+      state.record = {
+        ...state.record,
+        logs: [...state.logs],
+      };
+      if (!state.flushTimer) {
+        state.flushTimer = setTimeout(() => {
+          state.flushTimer = undefined;
+          if (state.cancelled || activeMap.get(sourceId)?.testId !== testId) {
+            return;
+          }
+          void this.writeConnectionTest(sourceId, state.record).catch(
+            () => undefined,
+          );
+        }, CONNECTION_TEST_LOG_FLUSH_MS);
+        state.flushTimer.unref?.();
+      }
+    };
 
     // Deliberately not awaited: the point of this endpoint is to return now.
     // Every failure path below ends in a stored FAILURE, so a poll always
     // reaches a terminal state rather than hanging on RUNNING forever.
     void (async () => {
       try {
-        const result = await this.testConnection(sourceId);
+        const result = await this.testConnection(sourceId, {
+          onLog: appendLogs,
+          onSpawn: (child) => {
+            state.child = child;
+            if (state.cancelled) {
+              this.terminateConnectionTestChild(child);
+            }
+          },
+          onJobCreated: (job) => {
+            state.jobName = job.jobName;
+            state.jobNamespace = job.namespace;
+            state.record = {
+              ...state.record,
+              jobName: job.jobName,
+              jobNamespace: job.namespace,
+            };
+            appendLogs(
+              `[k8s] Created test job ${job.namespace}/${job.jobName}`,
+            );
+            if (!state.cancelled) {
+              void this.writeConnectionTest(sourceId, state.record).catch(
+                () => undefined,
+              );
+            }
+            if (state.cancelled) {
+              void this.kubernetesCliJobService
+                ?.cancelTestJob(`test:${sourceId}`, job)
+                .catch(() => undefined);
+            }
+          },
+        });
+        if (state.flushTimer) {
+          clearTimeout(state.flushTimer);
+          state.flushTimer = undefined;
+        }
+        if (state.cancelled || activeMap.get(sourceId)?.testId !== testId) {
+          return;
+        }
+        const finalStatus =
+          result?.status === 'SUCCESS' ? 'SUCCESS' : 'FAILURE';
+        const finalMessage =
+          typeof result?.message === 'string'
+            ? this.sanitizeConnectionTestText(result.message, secretValues)
+            : null;
+        if (finalMessage) {
+          appendLogs(`[result] ${finalStatus}: ${finalMessage}`);
+          if (state.flushTimer) {
+            clearTimeout(state.flushTimer);
+            state.flushTimer = undefined;
+          }
+        }
         await this.writeConnectionTest(sourceId, {
-          ...record,
-          status: result?.status === 'SUCCESS' ? 'SUCCESS' : 'FAILURE',
+          ...state.record,
+          status: finalStatus,
           finishedAt: new Date().toISOString(),
-          message: typeof result?.message === 'string' ? result.message : null,
+          message: finalMessage,
           result,
+          logs: [...state.logs],
         });
       } catch (error) {
+        if (state.flushTimer) {
+          clearTimeout(state.flushTimer);
+          state.flushTimer = undefined;
+        }
+        if (state.cancelled || activeMap.get(sourceId)?.testId !== testId) {
+          return;
+        }
+        const errorMessage = this.sanitizeConnectionTestText(
+          String((error as Error)?.message ?? error),
+          secretValues,
+        );
+        state.logs.push(`[error] ${errorMessage}`);
+        if (state.logs.length > CONNECTION_TEST_MAX_LOG_LINES) {
+          state.logs.splice(
+            0,
+            state.logs.length - CONNECTION_TEST_MAX_LOG_LINES,
+          );
+        }
         await this.writeConnectionTest(sourceId, {
-          ...record,
+          ...state.record,
           status: 'FAILURE',
           finishedAt: new Date().toISOString(),
-          message: String((error as Error)?.message ?? error),
+          message: errorMessage,
           result: null,
+          logs: [...state.logs],
         }).catch(() => undefined);
+      } finally {
+        if (state.flushTimer) {
+          clearTimeout(state.flushTimer);
+          state.flushTimer = undefined;
+        }
+        if (activeMap.get(sourceId)?.testId === testId) {
+          activeMap.delete(sourceId);
+        }
       }
     })();
 
     return record;
+  }
+
+  /**
+   * Hard-stop an in-flight connection test (kills the local CLI process tree or
+   * deletes the Kubernetes test Job) and marks the stored record CANCELLED.
+   */
+  async cancelConnectionTest(sourceId: string): Promise<ConnectionTestRecord> {
+    const source = await this.prisma.source.findUnique({
+      where: { id: sourceId },
+      select: { id: true, connectionTest: true },
+    });
+    if (!source) throw new NotFoundException(`Source ${sourceId} not found`);
+
+    const activeMap = this.getActiveConnectionTests();
+    const state = activeMap.get(sourceId);
+    const existing = this.readConnectionTest(source.connectionTest);
+
+    if (state) {
+      state.cancelled = true;
+      if (state.flushTimer) {
+        clearTimeout(state.flushTimer);
+        state.flushTimer = undefined;
+      }
+      activeMap.delete(sourceId);
+      if (state.child) {
+        this.terminateConnectionTestChild(state.child);
+      }
+    }
+
+    const jobName = state?.jobName ?? existing?.jobName ?? undefined;
+    const jobNamespace =
+      state?.jobNamespace ?? existing?.jobNamespace ?? undefined;
+    if (this.kubernetesCliJobService) {
+      await this.kubernetesCliJobService
+        .cancelTestJob(`test:${sourceId}`, {
+          jobName,
+          namespace: jobNamespace,
+        })
+        .catch((error: unknown) => {
+          this.logger?.warn?.(
+            `Failed to cancel Kubernetes test job for source ${sourceId}: ${String(error)}`,
+          );
+        });
+    }
+
+    if (!state && existing && existing.status !== 'RUNNING') {
+      return existing;
+    }
+
+    const baseLogs = state?.logs ?? existing?.logs ?? [];
+    const logs = [
+      ...baseLogs,
+      '[api] Connection test cancelled by user.',
+    ].slice(-CONNECTION_TEST_MAX_LOG_LINES);
+    const cancelledRecord: ConnectionTestRecord = {
+      status: 'CANCELLED',
+      startedAt: state?.record.startedAt ?? existing?.startedAt ?? null,
+      finishedAt: new Date().toISOString(),
+      message: 'Connection test cancelled.',
+      result: null,
+      triggeredBy: state?.record.triggeredBy ?? existing?.triggeredBy ?? null,
+      logs,
+      jobName: jobName ?? null,
+      jobNamespace: jobNamespace ?? null,
+    };
+    await this.writeConnectionTest(sourceId, cancelledRecord);
+    return cancelledRecord;
+  }
+
+  private terminateConnectionTestChild(child: ChildProcess): void {
+    const terminated = this.terminateProcessTree(child, 'SIGTERM');
+    if (!terminated) return;
+    const killTimer = setTimeout(() => {
+      if (child.exitCode === null && child.signalCode === null) {
+        this.terminateProcessTree(child, 'SIGKILL');
+      }
+    }, 2_000);
+    killTimer.unref?.();
+  }
+
+  private async safeSourceSecretValues(sourceId: string): Promise<string[]> {
+    if (
+      typeof this.sourceSecretValues !== 'function' ||
+      !this.maskedConfigCryptoService
+    ) {
+      return [];
+    }
+    try {
+      return await this.sourceSecretValues(sourceId);
+    } catch {
+      return [];
+    }
+  }
+
+  private sanitizeConnectionTestText(text: string, secrets: string[]): string {
+    const cleaned =
+      secrets.length > 0
+        ? sanitizeWithSecrets(text, secrets)
+        : redactSecretsForStorage(text);
+    return cleaned.length > CONNECTION_TEST_MAX_LOG_LINE_CHARS
+      ? `${cleaned.slice(0, CONNECTION_TEST_MAX_LOG_LINE_CHARS)}…`
+      : cleaned;
+  }
+
+  private normalizeConnectionTestLogLines(
+    chunk: string,
+    secrets: string[],
+  ): string[] {
+    if (!chunk) return [];
+    const out: string[] = [];
+    for (const rawLine of chunk.split(/\r?\n/)) {
+      const trimmed = rawLine.trimEnd();
+      if (!trimmed.trim()) continue;
+      out.push(this.sanitizeConnectionTestText(trimmed, secrets));
+    }
+    return out;
   }
 
   /** The stored result of the last connection test, or null when never tested. */
@@ -2975,9 +3243,17 @@ export class CliRunnerService {
     }
     const raw = value as Record<string, unknown>;
     const status = raw.status;
-    if (status !== 'RUNNING' && status !== 'SUCCESS' && status !== 'FAILURE') {
+    if (
+      status !== 'RUNNING' &&
+      status !== 'SUCCESS' &&
+      status !== 'FAILURE' &&
+      status !== 'CANCELLED'
+    ) {
       return null;
     }
+    const logs = Array.isArray(raw.logs)
+      ? raw.logs.filter((line): line is string => typeof line === 'string')
+      : [];
     return {
       status,
       startedAt: typeof raw.startedAt === 'string' ? raw.startedAt : null,
@@ -2990,6 +3266,10 @@ export class CliRunnerService {
           ? (raw.result as Record<string, unknown>)
           : null,
       triggeredBy: typeof raw.triggeredBy === 'string' ? raw.triggeredBy : null,
+      logs,
+      jobName: typeof raw.jobName === 'string' ? raw.jobName : null,
+      jobNamespace:
+        typeof raw.jobNamespace === 'string' ? raw.jobNamespace : null,
     };
   }
 
@@ -3009,7 +3289,10 @@ export class CliRunnerService {
     });
   }
 
-  async testConnection(sourceId: string): Promise<Record<string, any>> {
+  async testConnection(
+    sourceId: string,
+    hooks?: ConnectionTestHooks,
+  ): Promise<Record<string, any>> {
     const source = await this.prisma.source.findUnique({
       where: { id: sourceId },
     });
@@ -3031,9 +3314,11 @@ export class CliRunnerService {
 
     const environment = process.env.ENVIRONMENT || 'development';
     if (this.isKubernetesExecutionEnabled(environment)) {
-      return this.testConnectionInKubernetes(decryptedConfig, sourceId);
+      hooks?.onLog?.('[api] Scheduling Kubernetes connection test job...');
+      return this.testConnectionInKubernetes(decryptedConfig, sourceId, hooks);
     }
 
+    hooks?.onLog?.('[api] Launching local CLI connection test...');
     const cliPath = this.getCliPath(environment);
     const venvPath = this.getVenvPath(environment);
     const recipeFile = await this.createTempRecipeFile(decryptedConfig);
@@ -3052,6 +3337,7 @@ export class CliRunnerService {
           const trimmed = chunk.trim();
           if (trimmed) {
             this.logger.log(`[CLI test] ${trimmed}`);
+            hooks?.onLog?.(chunk);
           }
         },
         undefined,
@@ -3060,6 +3346,8 @@ export class CliRunnerService {
         // does need the front of the stream — bounded so that a source which
         // streams instead of answering cannot fill the heap.
         { mode: 'head', maxBytes: 4 * 1024 * 1024, maxLines: 20_000 },
+        undefined,
+        hooks?.onSpawn,
       );
 
       if (stderr?.trim()) {
@@ -3108,6 +3396,7 @@ export class CliRunnerService {
   private async testConnectionInKubernetes(
     config: Record<string, any>,
     sourceId: string,
+    hooks?: ConnectionTestHooks,
   ): Promise<Record<string, any>> {
     if (!this.kubernetesCliJobService) {
       throw new Error('Kubernetes CLI Job service is not available');
@@ -3117,6 +3406,12 @@ export class CliRunnerService {
       sourceId,
       config,
       this.resolveOutputRestUrl('kubernetes'),
+      {
+        trackingKey: `test:${sourceId}`,
+        onJobCreated: hooks?.onJobCreated,
+        onLogChunk: (chunk) => hooks?.onLog?.(chunk),
+        onStatusUpdate: (line) => hooks?.onLog?.(`[k8s] ${line}`),
+      },
     );
     // The result is a multi-line JSON document among log lines; see
     // parseCliTestOutput for why line-by-line parsing never found it.
@@ -3174,6 +3469,7 @@ export class CliRunnerService {
     // callback key -- see notebook-env.ts. A scan does need those to write its
     // results back, so it keeps the default.
     envOverride?: NodeJS.ProcessEnv,
+    onSpawn?: (child: ChildProcess) => void,
   ): Promise<{ stdout: string; stderr: string; exitCode: number }> {
     return new Promise((resolve, reject) => {
       const namespacedDbUrl = this.namespacedDatabaseUrl();
@@ -3186,6 +3482,7 @@ export class CliRunnerService {
           ...(namespacedDbUrl ? { DATABASE_URL: namespacedDbUrl } : {}),
         },
       });
+      onSpawn?.(child);
 
       const stdout = new BoundedOutput(capture);
       const stderr = new BoundedOutput(capture);
@@ -3215,7 +3512,7 @@ export class CliRunnerService {
         onStderr(chunk);
       });
 
-      child.on('close', (code) => {
+      child.on('close', (code, signal) => {
         if (runnerId) {
           this.runningProcessesByRunnerId.delete(runnerId);
         }
@@ -3226,7 +3523,7 @@ export class CliRunnerService {
         resolve({
           stdout: stdout.toString(),
           stderr: stderr.toString(),
-          exitCode: code || 0,
+          exitCode: code !== null ? code : signal ? 1 : 0,
         });
       });
 

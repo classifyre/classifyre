@@ -3830,12 +3830,16 @@
         "type": "REDSHIFT",
         "required": {
           "host": "analytics.abc123.eu-west-1.redshift.amazonaws.com",
-          "port": 5439,
-          "database": "dev"
+          "port": 5439
         },
         "masked": {
           "username": "classifyre_reader",
           "password": "your-password"
+        },
+        "optional": {
+          "scope": {
+            "include_all_databases": true
+          }
         },
         "sampling": {
           "strategy": "LATEST",

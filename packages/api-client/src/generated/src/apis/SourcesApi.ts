@@ -134,6 +134,10 @@ export interface SourcesControllerBulkUpdateSourcesRequest {
     bulkUpdateSourcesDto: BulkUpdateSourcesDto;
 }
 
+export interface SourcesControllerCancelConnectionTestRequest {
+    id: string;
+}
+
 export interface SourcesControllerCreateSourceRequest {
     createSourceDto: CreateSourceDto;
 }
@@ -709,6 +713,45 @@ export class SourcesApi extends runtime.BaseAPI {
     }
 
     /**
+     * Kills the local CLI process or deletes the Kubernetes test Job for an in-flight connection test and records status CANCELLED.
+     * Hard-stop a running source connection test
+     */
+    async sourcesControllerCancelConnectionTestRaw(requestParameters: SourcesControllerCancelConnectionTestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ConnectionTestStatusDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling sourcesControllerCancelConnectionTest().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/sources/{id}/test/cancel`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ConnectionTestStatusDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Kills the local CLI process or deletes the Kubernetes test Job for an in-flight connection test and records status CANCELLED.
+     * Hard-stop a running source connection test
+     */
+    async sourcesControllerCancelConnectionTest(requestParameters: SourcesControllerCancelConnectionTestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ConnectionTestStatusDto> {
+        const response = await this.sourcesControllerCancelConnectionTestRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Register a new data source for metadata ingestion (S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, Delta Sharing, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Salesforce, HubSpot, Microsoft Dynamics 365, Attio).
      * Create a new data source
      */
@@ -788,7 +831,7 @@ export class SourcesApi extends runtime.BaseAPI {
     }
 
     /**
-     * RUNNING while a test started by POST /sources/{id}/test/async is still going. Null when the source has never been tested.
+     * RUNNING while a test started by POST /sources/{id}/test/async is still going. Includes live log lines while running. Null when the source has never been tested.
      * The result of the last connection test
      */
     async sourcesControllerGetConnectionTestRaw(requestParameters: SourcesControllerGetConnectionTestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ConnectionTestStatusDto>> {
@@ -818,7 +861,7 @@ export class SourcesApi extends runtime.BaseAPI {
     }
 
     /**
-     * RUNNING while a test started by POST /sources/{id}/test/async is still going. Null when the source has never been tested.
+     * RUNNING while a test started by POST /sources/{id}/test/async is still going. Includes live log lines while running. Null when the source has never been tested.
      * The result of the last connection test
      */
     async sourcesControllerGetConnectionTest(requestParameters: SourcesControllerGetConnectionTestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ConnectionTestStatusDto> {

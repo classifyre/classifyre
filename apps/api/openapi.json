@@ -664,7 +664,7 @@
         ]
       },
       "get": {
-        "description": "RUNNING while a test started by POST /sources/{id}/test/async is still going. Null when the source has never been tested.",
+        "description": "RUNNING while a test started by POST /sources/{id}/test/async is still going. Includes live log lines while running. Null when the source has never been tested.",
         "operationId": "SourcesController_getConnectionTest",
         "parameters": [
           {
@@ -729,6 +729,42 @@
           }
         },
         "summary": "Start a source connection test without waiting for it",
+        "tags": [
+          "Sources"
+        ]
+      }
+    },
+    "/sources/{id}/test/cancel": {
+      "post": {
+        "description": "Kills the local CLI process or deletes the Kubernetes test Job for an in-flight connection test and records status CANCELLED.",
+        "operationId": "SourcesController_cancelConnectionTest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Source unique identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Connection test cancelled (or already finished)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionTestStatusDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Source not found"
+          }
+        },
+        "summary": "Hard-stop a running source connection test",
         "tags": [
           "Sources"
         ]
@@ -20184,9 +20220,10 @@
             "enum": [
               "RUNNING",
               "SUCCESS",
-              "FAILURE"
+              "FAILURE",
+              "CANCELLED"
             ],
-            "description": "RUNNING until the test answers. A test with no result after 15 minutes is reported FAILURE rather than left spinning."
+            "description": "RUNNING until the test answers or is cancelled. A test with no result after 15 minutes is reported FAILURE rather than left spinning."
           },
           "startedAt": {
             "type": "string",
@@ -20209,6 +20246,13 @@
           "triggeredBy": {
             "type": "string",
             "nullable": true
+          },
+          "logs": {
+            "description": "Live and final log lines emitted while running the connection test (secrets redacted).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [

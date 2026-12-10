@@ -12,6 +12,7 @@ Name | Type
 `message` | string
 `result` | object
 `triggeredBy` | string
+`logs` | Array&lt;string&gt;
 
 ## Example
 
@@ -26,6 +27,7 @@ const example = {
   "message": null,
   "result": null,
   "triggeredBy": null,
+  "logs": null,
 } satisfies ConnectionTestStatusDto
 
 console.log(example)

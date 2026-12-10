@@ -908,7 +908,7 @@ export class SourcesController {
   @ApiOperation({
     summary: 'The result of the last connection test',
     description:
-      'RUNNING while a test started by POST /sources/{id}/test/async is still going. Null when the source has never been tested.',
+      'RUNNING while a test started by POST /sources/{id}/test/async is still going. Includes live log lines while running. Null when the source has never been tested.',
   })
   @ApiParam({ name: 'id', description: 'Source unique identifier' })
   @ApiResponse({
@@ -921,6 +921,27 @@ export class SourcesController {
     @Param('id') id: string,
   ): Promise<ConnectionTestStatusDto | null> {
     return this.cliRunnerService.getConnectionTest(id);
+  }
+
+  @BlockWhenPaused()
+  @Post(':id/test/cancel')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Hard-stop a running source connection test',
+    description:
+      'Kills the local CLI process or deletes the Kubernetes test Job for an in-flight connection test and records status CANCELLED.',
+  })
+  @ApiParam({ name: 'id', description: 'Source unique identifier' })
+  @ApiResponse({
+    status: 200,
+    description: 'Connection test cancelled (or already finished)',
+    type: ConnectionTestStatusDto,
+  })
+  @ApiResponse({ status: 404, description: 'Source not found' })
+  async cancelConnectionTest(
+    @Param('id') id: string,
+  ): Promise<ConnectionTestStatusDto> {
+    return this.cliRunnerService.cancelConnectionTest(id);
   }
 
   @BlockWhenPaused()

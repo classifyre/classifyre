@@ -106,13 +106,37 @@ export class KubernetesCliJobService {
     sourceId: string,
     recipe: Record<string, unknown>,
     outputRestUrl: string,
+    options?: {
+      trackingKey?: string;
+      onLogChunk?: CliJobLogHandler;
+      onJobCreated?: CliJobCreatedHandler;
+      onStatusUpdate?: (line: string) => Promise<void> | void;
+    },
   ): Promise<CliJobResult> {
     return this.runJob({
       sourceId,
       recipe,
       mode: 'test',
       outputRestUrl,
+      jobTrackingKey: options?.trackingKey,
+      onLogChunk: options?.onLogChunk,
+      onJobCreated: options?.onJobCreated,
+      onStatusUpdate: options?.onStatusUpdate,
+      pollIntervalMs: 1000,
     });
+  }
+
+  /** Cancel a running connection test by deleting its Job (works across replicas when persistedRef is supplied). */
+  async cancelTestJob(
+    trackingKey: string,
+    persistedRef?: Partial<JobRef>,
+  ): Promise<boolean> {
+    const tracked = this.runningJobsByRunnerId.get(trackingKey);
+    if (!tracked && !persistedRef?.jobName) {
+      return false;
+    }
+    await this.stopTrackedJob(trackingKey, persistedRef);
+    return true;
   }
 
   /**
@@ -357,6 +381,8 @@ export class KubernetesCliJobService {
     jobTrackingKey?: string;
     onLogChunk?: CliJobLogHandler;
     onJobCreated?: CliJobCreatedHandler;
+    onStatusUpdate?: (line: string) => Promise<void> | void;
+    pollIntervalMs?: number;
   }): Promise<CliJobResult> {
     await this.ensureKubernetesClients();
     if (!this.batchApi) {
@@ -386,6 +412,10 @@ export class KubernetesCliJobService {
         namespace,
         jobName,
         params.onLogChunk,
+        {
+          onStatusUpdate: params.onStatusUpdate,
+          pollIntervalMs: params.pollIntervalMs,
+        },
       );
       const output = completion.output;
 
@@ -1236,6 +1266,10 @@ export class KubernetesCliJobService {
     namespace: string,
     jobName: string,
     onLogChunk?: CliJobLogHandler,
+    options?: {
+      onStatusUpdate?: (line: string) => Promise<void> | void;
+      pollIntervalMs?: number;
+    },
   ): Promise<{
     succeeded: boolean;
     exitCode?: number;
@@ -1248,8 +1282,11 @@ export class KubernetesCliJobService {
 
     const deadlineMs =
       Date.now() + this.intEnv('K8S_CLI_JOB_WAIT_TIMEOUT_SECONDS', 3600) * 1000;
-    const pollMs = this.intEnv('K8S_CLI_JOB_POLL_INTERVAL_MS', 2000);
+    const pollMs =
+      options?.pollIntervalMs ??
+      this.intEnv('K8S_CLI_JOB_POLL_INTERVAL_MS', 2000);
     let latestOutput = '';
+    let lastStatusLine = '';
 
     while (Date.now() <= deadlineMs) {
       latestOutput = await this.syncJobLogs(
@@ -1258,6 +1295,14 @@ export class KubernetesCliJobService {
         latestOutput,
         onLogChunk,
       );
+      if (options?.onStatusUpdate && !latestOutput) {
+        const pod = await this.findJobPod(namespace, jobName);
+        const statusLine = this.describePodWaitStatus(pod);
+        if (statusLine && statusLine !== lastStatusLine) {
+          lastStatusLine = statusLine;
+          await options.onStatusUpdate(statusLine);
+        }
+      }
       let job: V1Job;
       try {
         const response = await (this.batchApi as any).readNamespacedJob({
@@ -1446,6 +1491,27 @@ export class KubernetesCliJobService {
       }
       throw error;
     }
+  }
+
+  private describePodWaitStatus(pod?: V1Pod): string | null {
+    if (!pod?.metadata?.name) {
+      return 'Waiting for Kubernetes to create test pod...';
+    }
+    const phase = pod.status?.phase || 'Pending';
+    const waiting = pod.status?.containerStatuses
+      ?.map((cs) => cs.state?.waiting)
+      .find((w) => Boolean(w?.reason));
+    if (waiting?.reason) {
+      const detail = waiting.message ? ` — ${waiting.message}` : '';
+      return `Pod ${pod.metadata.name}: ${waiting.reason}${detail}`;
+    }
+    const unschedulable = pod.status?.conditions?.find(
+      (c) => c.type === 'PodScheduled' && c.status === 'False' && c.message,
+    );
+    if (unschedulable) {
+      return `Pod ${pod.metadata.name} queued: ${unschedulable.message}`;
+    }
+    return `Pod ${pod.metadata.name} phase: ${phase}`;
   }
 
   private extractExitCodeFromPod(pod?: V1Pod): number | undefined {

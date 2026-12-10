@@ -157,4 +157,68 @@ describe('CliRunnerService connection test (async)', () => {
     const h = harness();
     expect(await h.service.getConnectionTest('src-1')).toBeNull();
   });
+
+  it('streams redacted live logs and records them on completion', async () => {
+    const h = harness();
+    jest.spyOn(h.service, 'testConnection').mockImplementation((_id, hooks) => {
+      hooks?.onLog?.(
+        'Connecting to postgres://alice:supersecret@db.internal:5432/app\nTesting query...',
+      );
+      return Promise.resolve({ status: 'SUCCESS', message: 'Connected OK' });
+    });
+
+    await h.service.startConnectionTest('src-1', 'api');
+    await settle();
+
+    const record = await h.service.getConnectionTest('src-1');
+    expect(record?.status).toBe('SUCCESS');
+    expect(record?.logs?.some((l) => l.includes('supersecret'))).toBe(false);
+    expect(
+      record?.logs?.some((l) =>
+        l.includes('postgres://alice:••••@db.internal'),
+      ),
+    ).toBe(true);
+    expect(record?.logs?.some((l) => l.includes('Testing query...'))).toBe(
+      true,
+    );
+  });
+
+  it('hard-stops an in-flight test on cancel and ignores its late result', async () => {
+    const h = harness();
+    const cancelTestJob = jest.fn().mockResolvedValue(true);
+    Object.assign(h.service, {
+      kubernetesCliJobService: { cancelTestJob },
+    });
+
+    let finish: (value: unknown) => void = () => {};
+    jest.spyOn(h.service, 'testConnection').mockImplementation((_id, hooks) => {
+      hooks?.onJobCreated?.({
+        jobName: 'classifyre-test-src-1-abc',
+        namespace: 'classifyre-dev',
+      });
+      return new Promise((resolve) => (finish = resolve)) as any;
+    });
+
+    await h.service.startConnectionTest('src-1', 'api');
+    await settle();
+
+    const cancelled = await h.service.cancelConnectionTest('src-1');
+    expect(cancelled.status).toBe('CANCELLED');
+    expect(cancelTestJob).toHaveBeenCalledWith('test:src-1', {
+      jobName: 'classifyre-test-src-1-abc',
+      namespace: 'classifyre-dev',
+    });
+
+    // A late result from the aborted run must never overwrite CANCELLED.
+    finish({ status: 'FAILURE', message: 'job deleted' });
+    await settle();
+
+    const after = await h.service.getConnectionTest('src-1');
+    expect(after?.status).toBe('CANCELLED');
+    expect(
+      after?.logs?.some((l) =>
+        l.includes('Connection test cancelled by user.'),
+      ),
+    ).toBe(true);
+  });
 });

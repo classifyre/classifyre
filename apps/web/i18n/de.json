@@ -1350,7 +1350,14 @@
       "descOk": "Die Quelle ist erreichbar und einsatzbereit.",
       "descError": "Der Verbindungstest ist fehlgeschlagen. Details unten prüfen.",
       "wait": "Bitte warten...",
-      "close": "Schließen"
+      "close": "Schließen",
+      "cancel": "Abbrechen",
+      "cancelled": "Verbindungstest abgebrochen.",
+      "logsTitle": "Protokoll des Verbindungstests",
+      "logsEmpty": "Warte auf Ausgabe des Verbindungstests...",
+      "copyLogs": "Protokoll kopieren",
+      "logsCopied": "Kopiert",
+      "logSaving": "Quellenkonfiguration wird vor dem Test gespeichert..."
     },
     "stepper": {
       "sourceDetails": "Quellendetails",

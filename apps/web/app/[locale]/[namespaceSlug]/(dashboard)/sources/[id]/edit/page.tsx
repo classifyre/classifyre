@@ -48,10 +48,8 @@ import {
 } from "@/components/source-stepper";
 import { StickyActionToolbar } from "@/components/sticky-action-toolbar";
 import { DetailBackButton } from "@/components/detail-back-button";
-import {
-  TestConnectionDialog,
-  type TestConnectionStatus,
-} from "@/components/test-connection-dialog";
+import { TestConnectionDialog } from "@/components/test-connection-dialog";
+import { useSourceConnectionTest } from "@/hooks/use-source-connection-test";
 import {
   defaultScheduleValue,
   scheduleFieldsFor,
@@ -161,7 +159,6 @@ function EditSourceForm() {
   );
   const [isLoading, setIsLoading] = useState(true);
   const [isSavingConfig, setIsSavingConfig] = useState(false);
-  const [isTestingConfig, setIsTestingConfig] = useState(false);
   const [isStoppingAndRestarting, setIsStoppingAndRestarting] = useState(false);
   const [runningScanConflict, setRunningScanConflict] = useState<{
     data: Record<string, unknown>;
@@ -174,15 +171,13 @@ function EditSourceForm() {
   const [pendingRemovalIds, setPendingRemovalIds] = useState<Set<string>>(
     new Set(),
   );
-  const [testConnectionDialog, setTestConnectionDialog] = useState<{
-    open: boolean;
-    status: TestConnectionStatus;
-    message: string;
-  }>({
-    open: false,
-    status: "loading",
-    message: "Testing connection...",
-  });
+  const {
+    isTesting: isTestingConfig,
+    dialog: testConnectionDialog,
+    runTest: runConnectionTest,
+    cancelTest: cancelConnectionTest,
+    handleOpenChange: handleTestDialogOpenChange,
+  } = useSourceConnectionTest();
 
   useEffect(() => {
     const fetchSource = async () => {
@@ -633,58 +628,16 @@ function EditSourceForm() {
 
   const handleTestConfig = async (data: Record<string, unknown>) => {
     if (!source) return;
-
-    try {
-      setTestConnectionDialog({
-        open: true,
-        status: "loading",
-        message: t("sources.new.testingConnection"),
-      });
-      setIsTestingConfig(true);
-
-      const didPersist = await persistSource(data);
-      if (!didPersist) {
-        // Saving the config failed (e.g. the update request was rejected). Move
-        // the dialog out of the locked "loading" state and show why, instead of
-        // leaving it stuck on the spinner with no way to close.
-        setTestConnectionDialog({
-          open: true,
-          status: "error",
-          message: lastSaveError.current ?? t("sources.new.connectionFailed"),
-        });
-        return;
-      }
-
-      const result = await api.sources.sourcesControllerTestConnection({
-        id: sourceId,
-      });
-      if (result?.status === "SUCCESS") {
-        setTestConnectionDialog({
-          open: true,
-          status: "success",
-          message: result?.message || t("sources.new.connectionOk"),
-        });
-      } else {
-        setTestConnectionDialog({
-          open: true,
-          status: "error",
-          message: result?.message || t("sources.new.connectionFailed"),
-        });
-      }
-    } catch (error) {
-      console.error("Failed to test connection:", error);
-      const errorMessage = await extractApiErrorMessage(
-        error,
-        "Failed to test connection",
-      );
-      setTestConnectionDialog({
-        open: true,
-        status: "error",
-        message: errorMessage,
-      });
-    } finally {
-      setIsTestingConfig(false);
-    }
+    await runConnectionTest(
+      async () => {
+        const didPersist = await persistSource(data);
+        return didPersist ? sourceId : null;
+      },
+      {
+        getSaveFailureMessage: () =>
+          lastSaveError.current ?? t("sources.new.connectionFailed"),
+      },
+    );
   };
 
   const startNewScan = async (sourceName: string) => {
@@ -896,12 +849,10 @@ function EditSourceForm() {
         open={testConnectionDialog.open}
         status={testConnectionDialog.status}
         message={testConnectionDialog.message}
-        onOpenChange={(open) => {
-          setTestConnectionDialog((current) => ({
-            ...current,
-            open,
-          }));
-        }}
+        logs={testConnectionDialog.logs}
+        startedAt={testConnectionDialog.startedAt}
+        onCancel={cancelConnectionTest}
+        onOpenChange={handleTestDialogOpenChange}
       />
     </div>
   );

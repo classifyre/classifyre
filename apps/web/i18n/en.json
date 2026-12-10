@@ -1350,7 +1350,14 @@
       "descOk": "The source is reachable and ready to use.",
       "descError": "The source test failed. Review the returned error details below.",
       "wait": "Please wait...",
-      "close": "Close"
+      "close": "Close",
+      "cancel": "Cancel",
+      "cancelled": "Connection test cancelled.",
+      "logsTitle": "Connection test logs",
+      "logsEmpty": "Waiting for connection test output...",
+      "copyLogs": "Copy logs",
+      "logsCopied": "Copied",
+      "logSaving": "Saving source configuration before testing..."
     },
     "stepper": {
       "sourceDetails": "Source details",

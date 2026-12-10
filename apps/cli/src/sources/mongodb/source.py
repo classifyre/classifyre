@@ -179,12 +179,13 @@ class MongoDBSource(BaseSource):
 
     def _resolve_databases(self) -> list[str]:
         scope_options = self._scope_options()
+        configured_database = (scope_options.database or "").strip() or None
         include_all = scope_options.include_all_databases is not False
-        configured_database = scope_options.database
+
+        if configured_database:
+            return [configured_database]
 
         if not include_all:
-            if configured_database:
-                return [configured_database]
             raise ValueError(
                 "MongoDB source requires optional.scope.database when include_all_databases is false. "
                 "Set optional.scope.database (e.g. 'app_db') or enable include_all_databases."
@@ -197,9 +198,6 @@ class MongoDBSource(BaseSource):
             if isinstance(database, str) and database and database not in excluded
         ]
         discovered.sort()
-
-        if configured_database and configured_database not in discovered:
-            discovered.insert(0, configured_database)
         return discovered
 
     def _collection_allowed(self, database: str, collection: str) -> bool:

@@ -20,7 +20,7 @@ import { mapValues } from '../runtime';
  */
 export interface ConnectionTestStatusDto {
     /**
-     * RUNNING until the test answers. A test with no result after 15 minutes is reported FAILURE rather than left spinning.
+     * RUNNING until the test answers or is cancelled. A test with no result after 15 minutes is reported FAILURE rather than left spinning.
      * @type {string}
      * @memberof ConnectionTestStatusDto
      */
@@ -55,6 +55,12 @@ export interface ConnectionTestStatusDto {
      * @memberof ConnectionTestStatusDto
      */
     triggeredBy?: string | null;
+    /**
+     * Live and final log lines emitted while running the connection test (secrets redacted).
+     * @type {Array<string>}
+     * @memberof ConnectionTestStatusDto
+     */
+    logs?: Array<string>;
 }
 
 
@@ -64,7 +70,8 @@ export interface ConnectionTestStatusDto {
 export const ConnectionTestStatusDtoStatusEnum = {
     Running: 'RUNNING',
     Success: 'SUCCESS',
-    Failure: 'FAILURE'
+    Failure: 'FAILURE',
+    Cancelled: 'CANCELLED'
 } as const;
 export type ConnectionTestStatusDtoStatusEnum = typeof ConnectionTestStatusDtoStatusEnum[keyof typeof ConnectionTestStatusDtoStatusEnum];
 
@@ -93,6 +100,7 @@ export function ConnectionTestStatusDtoFromJSONTyped(json: any, ignoreDiscrimina
         'message': json['message'] == null ? undefined : json['message'],
         'result': json['result'] == null ? undefined : json['result'],
         'triggeredBy': json['triggeredBy'] == null ? undefined : json['triggeredBy'],
+        'logs': json['logs'] == null ? undefined : json['logs'],
     };
 }
 
@@ -113,6 +121,7 @@ export function ConnectionTestStatusDtoToJSONTyped(value?: ConnectionTestStatusD
         'message': value['message'],
         'result': value['result'],
         'triggeredBy': value['triggeredBy'],
+        'logs': value['logs'],
     };
 }
 

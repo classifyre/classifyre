@@ -39,11 +39,11 @@ export class TestConnectionResponseDto {
  */
 export class ConnectionTestStatusDto {
   @ApiProperty({
-    enum: ['RUNNING', 'SUCCESS', 'FAILURE'],
+    enum: ['RUNNING', 'SUCCESS', 'FAILURE', 'CANCELLED'],
     description:
-      'RUNNING until the test answers. A test with no result after 15 minutes is reported FAILURE rather than left spinning.',
+      'RUNNING until the test answers or is cancelled. A test with no result after 15 minutes is reported FAILURE rather than left spinning.',
   })
-  status!: 'RUNNING' | 'SUCCESS' | 'FAILURE';
+  status!: 'RUNNING' | 'SUCCESS' | 'FAILURE' | 'CANCELLED';
 
   @ApiPropertyOptional({ type: String, nullable: true })
   startedAt?: string | null;
@@ -68,4 +68,11 @@ export class ConnectionTestStatusDto {
 
   @ApiPropertyOptional({ type: String, nullable: true })
   triggeredBy?: string | null;
+
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      'Live and final log lines emitted while running the connection test (secrets redacted).',
+  })
+  logs?: string[];
 }

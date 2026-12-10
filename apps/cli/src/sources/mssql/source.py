@@ -259,12 +259,13 @@ class MSSQLSource(BaseTabularSource):
 
     def _resolve_databases(self) -> list[str]:
         scope_options = self._scope_options()
-        include_all = bool(scope_options.include_all_databases)
-        configured_database = scope_options.database
+        configured_database = (scope_options.database or "").strip() or None
+        include_all = scope_options.include_all_databases is not False
+
+        if configured_database:
+            return [configured_database]
 
         if not include_all:
-            if configured_database:
-                return [configured_database]
             raise ValueError(
                 "MSSQL source requires optional.scope.database when include_all_databases is false. "
                 "Set optional.scope.database (e.g. 'msdb') or enable include_all_databases."
@@ -290,8 +291,6 @@ class MSSQLSource(BaseTabularSource):
                     continue
                 databases.append(database_name)
 
-        if configured_database and configured_database not in databases:
-            databases.insert(0, configured_database)
         return databases
 
     def _excluded_databases(self) -> set[str]:

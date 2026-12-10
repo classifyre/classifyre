@@ -658,14 +658,19 @@ class PostgreSQLOptionalScope(BaseModel):
     )
     database: str | None = Field(
         None,
-        description='Single database to scan (optional when include_all_databases is true)',
+        description='Single database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled.',
     )
     include_all_databases: bool | None = Field(
-        False, description='Scan all non-template databases visible to this user'
+        True,
+        description='Scan all non-template databases visible to this user (when no single database is specified).',
     )
     maintenance_database: str | None = Field(
-        'postgres',
-        description='Database used for database enumeration when include_all_databases is true',
+        None,
+        description='Optional database used to list databases when scanning all databases. Leave empty to auto-detect.',
+    )
+    exclude_databases: list[str] | None = Field(
+        None,
+        description='Database denylist (exact database names to skip when scanning all databases)',
     )
     include_schemas: list[str] | None = Field(
         None, description='Optional schema allowlist (exact schema names)'
@@ -755,10 +760,10 @@ class MySQLOptionalScope(BaseModel):
     )
     database: str | None = Field(
         None,
-        description='Single database to scan (optional when include_all_databases is true)',
+        description='Single database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled.',
     )
     include_all_databases: bool | None = Field(
-        False, description='Scan all visible databases except excluded system databases'
+        True, description='Scan all visible databases except excluded system databases'
     )
     exclude_databases: list[str] | None = Field(
         ['information_schema', 'mysql', 'performance_schema', 'sys'],
@@ -905,10 +910,10 @@ class MSSQLOptionalScope(BaseModel):
     )
     database: str | None = Field(
         None,
-        description='Single database to scan (optional when include_all_databases is true)',
+        description='Single database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled.',
     )
     include_all_databases: bool | None = Field(
-        False, description='Scan all visible databases except excluded system databases'
+        True, description='Scan all visible databases except excluded system databases'
     )
     exclude_databases: list[str] | None = Field(
         ['master', 'tempdb', 'model'],
@@ -1087,10 +1092,10 @@ class HiveOptionalScope(BaseModel):
     )
     database: str | None = Field(
         None,
-        description='Single Hive database to scan (optional when include_all_databases is true)',
+        description='Single Hive database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled.',
     )
     include_all_databases: bool | None = Field(
-        False,
+        True,
         description='Scan all visible Hive databases except excluded system databases',
     )
     exclude_databases: list[str] | None = Field(
@@ -1427,10 +1432,10 @@ class SnowflakeOptionalScope(BaseModel):
     )
     database: str | None = Field(
         None,
-        description='Single database to scan (optional when include_all_databases is true)',
+        description='Single database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled.',
     )
     include_all_databases: bool | None = Field(
-        False, description='Scan all visible databases except excluded system databases'
+        True, description='Scan all visible databases except excluded system databases'
     )
     exclude_databases: list[str] | None = Field(
         ['SNOWFLAKE', 'SNOWFLAKE_SAMPLE_DATA'],
@@ -4836,7 +4841,10 @@ class RedshiftRequired(BaseModel):
     )
     host: str = Field(..., description='Cluster or workgroup endpoint host')
     port: int = Field(..., description='Port', ge=1, le=65535)
-    database: str = Field(..., description='Database to connect to')
+    database: str | None = Field(
+        None,
+        description='Optional initial database to connect to (leave empty to scan all accessible databases)',
+    )
 
 
 class RedshiftMasked(BaseModel):
@@ -4880,6 +4888,17 @@ class RedshiftOptionalConnection(BaseModel):
 class RedshiftOptionalScope(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
+    )
+    database: str | None = Field(
+        None,
+        description='Single database to scan. Leave empty to scan all accessible databases when include_all_databases is enabled.',
+    )
+    include_all_databases: bool | None = Field(
+        True, description='Scan all accessible non-template databases on the cluster'
+    )
+    exclude_databases: list[str] | None = Field(
+        None,
+        description='Database denylist (exact database names to skip when scanning all databases)',
     )
     include_schemas: list[str] | None = Field(None, description='Only these schemas')
     exclude_schemas: list[str] | None = Field(

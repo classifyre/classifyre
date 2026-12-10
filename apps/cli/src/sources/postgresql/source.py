@@ -147,17 +147,76 @@ class PostgreSQLSource(BaseTabularSource):
         limit = self._scope_options().table_limit
         return int(limit) if limit else None
 
+    def _excluded_databases(self) -> set[str]:
+        configured = getattr(self._scope_options(), "exclude_databases", None) or []
+        return {db.strip() for db in configured if isinstance(db, str) and db.strip()}
+
+    def _is_database_missing_error(self, exc: Exception) -> bool:
+        pgcode = getattr(exc, "pgcode", None)
+        if pgcode == "3D000":
+            return True
+        msg = str(exc).lower()
+        return "does not exist" in msg and "database" in msg
+
+    def _connect_maintenance_database(
+        self,
+        configured_database: str | None,
+    ) -> tuple[Any, str]:
+        scope = self._scope_options()
+        explicit_maintenance = (scope.maintenance_database or "").strip() or None
+        if explicit_maintenance:
+            logger.info(
+                "Connecting to configured maintenance database '%s' to list databases...",
+                explicit_maintenance,
+            )
+            return self._get_cached_connection(explicit_maintenance), explicit_maintenance
+
+        candidates: list[str] = []
+        for candidate in (
+            configured_database,
+            "postgres",
+            self.config.masked.username,
+            "template1",
+        ):
+            cleaned = candidate.strip() if isinstance(candidate, str) else ""
+            if cleaned and cleaned not in candidates:
+                candidates.append(cleaned)
+
+        last_error: Exception | None = None
+        for idx, candidate in enumerate(candidates):
+            try:
+                logger.info(
+                    "Connecting to maintenance database '%s' to enumerate databases...",
+                    candidate,
+                )
+                return self._get_cached_connection(candidate), candidate
+            except Exception as exc:
+                last_error = exc
+                if idx < len(candidates) - 1 and self._is_database_missing_error(exc):
+                    logger.info(
+                        "Maintenance database '%s' does not exist; trying next candidate...",
+                        candidate,
+                    )
+                    continue
+                raise
+
+        assert last_error is not None
+        raise last_error
+
     def _resolve_databases(self) -> list[str]:
         scope = self._scope_options()
-        include_all = bool(scope.include_all_databases)
-        configured_database = scope.database
+        configured_database = (scope.database or "").strip() or None
+        include_all = scope.include_all_databases is not False
+
+        if configured_database:
+            return [configured_database]
 
         if not include_all:
-            return [configured_database or "postgres"]
+            return ["postgres"]
 
-        maintenance_database = scope.maintenance_database or "postgres"
+        excluded = self._excluded_databases()
         databases: list[str] = []
-        conn = self._get_cached_connection(maintenance_database)
+        conn, maintenance_database = self._connect_maintenance_database(configured_database)
         with conn.cursor() as cursor:
             cursor.execute(
                 """
@@ -170,11 +229,13 @@ class PostgreSQLSource(BaseTabularSource):
                 """
             )
             for (database_name,) in cursor.fetchall():
-                if isinstance(database_name, str) and database_name:
+                if (
+                    isinstance(database_name, str)
+                    and database_name
+                    and database_name not in excluded
+                ):
                     databases.append(database_name)
 
-        if configured_database and configured_database not in databases:
-            databases.insert(0, configured_database)
         return databases if databases else [maintenance_database]
 
     # ── Foreign key links (PostgreSQL uses pg_constraint) ────────────────

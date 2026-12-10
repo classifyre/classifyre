@@ -24,6 +24,7 @@ from ..tabular_utils import TableRef, ViewLineage
 logger = logging.getLogger(__name__)
 
 _SKIPPED_SCHEMAS = {"pg_catalog", "information_schema", "pg_internal", "pg_automv"}
+_DEFAULT_EXCLUDED_DATABASES = {"padb_harvest", "template0", "template1", "awsdatacatalog"}
 
 
 def _quote(identifier: str) -> str:
@@ -76,8 +77,15 @@ class RedshiftSource(BaseTabularSource):
             str(v).strip().lower() for v in (self._option("scope", name) or []) if str(v).strip()
         }
 
+    def _configured_database(self) -> str | None:
+        raw = self._option("scope", "database") or self.config.required.database
+        if not isinstance(raw, str):
+            return None
+        cleaned = raw.strip()
+        return cleaned if cleaned else None
+
     def _database(self) -> str:
-        return str(self.config.required.database)
+        return self._configured_database() or "dev"
 
     # ── Connection ───────────────────────────────────────────────────────
 
@@ -115,8 +123,14 @@ class RedshiftSource(BaseTabularSource):
         conn.autocommit = True
         return conn
 
-    def _rows(self, query: str, params: tuple[Any, ...] = ()) -> list[tuple[Any, ...]]:
-        conn = self._get_cached_connection(self._database())
+    def _rows(
+        self,
+        query: str,
+        params: tuple[Any, ...] = (),
+        *,
+        database: str | None = None,
+    ) -> list[tuple[Any, ...]]:
+        conn = self._get_cached_connection(database or self._database())
         cursor = conn.cursor()
         try:
             cursor.execute(query, params or None)
@@ -126,8 +140,67 @@ class RedshiftSource(BaseTabularSource):
 
     # ── Discovery ────────────────────────────────────────────────────────
 
+    def _is_database_missing_error(self, exc: Exception) -> bool:
+        msg = str(exc).lower()
+        return "does not exist" in msg and "database" in msg
+
     def _resolve_databases(self) -> list[str]:
-        return [self._database()]
+        configured = self._configured_database()
+        include_all = self._option("scope", "include_all_databases", True) is not False
+
+        if configured:
+            return [configured]
+
+        if not include_all:
+            raise ValueError(
+                "Amazon Redshift source requires a database when include_all_databases is false. "
+                "Set optional.scope.database or enable include_all_databases."
+            )
+
+        excluded = _DEFAULT_EXCLUDED_DATABASES | self._names("exclude_databases")
+        candidates: list[str] = []
+        for candidate in ("dev", self.config.masked.username, "postgres"):
+            cleaned = candidate.strip() if isinstance(candidate, str) else ""
+            if cleaned and cleaned not in candidates:
+                candidates.append(cleaned)
+
+        conn: Any = None
+        connected_seed = candidates[0] if candidates else "dev"
+        last_error: Exception | None = None
+        for idx, candidate in enumerate(candidates):
+            try:
+                logger.info(
+                    "Connecting to Redshift seed database '%s' to list databases...",
+                    candidate,
+                )
+                conn = self._get_cached_connection(candidate)
+                connected_seed = candidate
+                break
+            except Exception as exc:
+                last_error = exc
+                if idx < len(candidates) - 1 and self._is_database_missing_error(exc):
+                    continue
+                raise
+
+        if conn is None:
+            assert last_error is not None
+            raise last_error
+
+        databases: list[str] = []
+        cursor = conn.cursor()
+        try:
+            cursor.execute(
+                "SELECT datname FROM pg_database "
+                "WHERE datistemplate = false AND datallowconn = true "
+                "ORDER BY datname"
+            )
+            for (name,) in cursor.fetchall():
+                if isinstance(name, str) and name and name.lower() not in excluded:
+                    databases.append(name)
+        finally:
+            cursor.close()
+
+        return databases if databases else [connected_seed]
 
     def _list_tables_for_database(self, database: str) -> list[TableRef]:
         include, exclude = self._names("include_schemas"), self._names("exclude_schemas")
@@ -139,7 +212,8 @@ class RedshiftSource(BaseTabularSource):
         if include_external:
             for schema, table, location, input_format, parameters in self._rows(
                 "SELECT schemaname, tablename, location, input_format, parameters "
-                "FROM svv_external_tables"
+                "FROM svv_external_tables",
+                database=database,
             ):
                 self._external[(str(schema), str(table))] = (
                     str(location or ""),
@@ -151,6 +225,7 @@ class RedshiftSource(BaseTabularSource):
             "SELECT schema_name, table_name, table_type FROM svv_all_tables "
             "WHERE database_name = %s ORDER BY schema_name, table_name",
             (database,),
+            database=database,
         ):
             schema_key, kind = str(schema).lower(), str(table_type).upper()
             if schema_key in _SKIPPED_SCHEMAS or schema_key in exclude:
@@ -182,6 +257,7 @@ class RedshiftSource(BaseTabularSource):
             "WHERE database_name = %s AND schema_name = %s AND table_name = %s "
             "ORDER BY ordinal_position",
             (table_ref.database, table_ref.schema, table_ref.table),
+            database=table_ref.database,
         )
         return {str(name): str(data_type) for name, data_type in rows}
 
@@ -210,29 +286,34 @@ class RedshiftSource(BaseTabularSource):
         if not views:
             return []
         scoped = {t.table_key for t in tables}
-        definitions = {
-            (str(schema), str(name)): str(definition or "")
-            for schema, name, definition in self._rows(
-                "SELECT schemaname, viewname, definition FROM pg_views"
-            )
-        }
-        results: list[ViewLineage] = []
+        by_db: dict[str, list[TableRef]] = {}
         for view in views:
-            sql = definitions.get((view.schema or "", view.table))
-            if not sql:
-                continue
-            upstreams = [
-                key
-                for key in upstream_tables_from_sql(
-                    sql,
-                    dialect="redshift",
-                    default_database=view.database,
-                    default_schema=view.schema,
+            by_db.setdefault(view.database, []).append(view)
+        results: list[ViewLineage] = []
+        for database, db_views in by_db.items():
+            definitions = {
+                (str(schema), str(name)): str(definition or "")
+                for schema, name, definition in self._rows(
+                    "SELECT schemaname, viewname, definition FROM pg_views",
+                    database=database,
                 )
-                if key != view.table_key and key in scoped
-            ]
-            if upstreams:
-                results.append(ViewLineage(view.table_key, tuple(upstreams), sql))
+            }
+            for view in db_views:
+                sql = definitions.get((view.schema or "", view.table))
+                if not sql:
+                    continue
+                upstreams = [
+                    key
+                    for key in upstream_tables_from_sql(
+                        sql,
+                        dialect="redshift",
+                        default_database=view.database,
+                        default_schema=view.schema,
+                    )
+                    if key != view.table_key and key in scoped
+                ]
+                if upstreams:
+                    results.append(ViewLineage(view.table_key, tuple(upstreams), sql))
         return results
 
     # ── Identity ─────────────────────────────────────────────────────────

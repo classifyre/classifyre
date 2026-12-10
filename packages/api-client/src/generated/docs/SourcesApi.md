@@ -15,6 +15,7 @@ All URIs are relative to *http://localhost*
 | [**sourceFilesControllerUpload**](SourcesApi.md#sourcefilescontrollerupload) | **POST** /sources/{sourceId}/files | Upload one file to a source |
 | [**sourcesControllerBulkRunSources**](SourcesApi.md#sourcescontrollerbulkrunsources) | **POST** /sources/bulk-run | Start a scan for many data sources at once |
 | [**sourcesControllerBulkUpdateSources**](SourcesApi.md#sourcescontrollerbulkupdatesources) | **POST** /sources/bulk-update | Bulk update data sources |
+| [**sourcesControllerCancelConnectionTest**](SourcesApi.md#sourcescontrollercancelconnectiontest) | **POST** /sources/{id}/test/cancel | Hard-stop a running source connection test |
 | [**sourcesControllerCreateSource**](SourcesApi.md#sourcescontrollercreatesource) | **POST** /sources | Create a new data source |
 | [**sourcesControllerDeleteSource**](SourcesApi.md#sourcescontrollerdeletesource) | **DELETE** /sources/{id} | Delete a data source |
 | [**sourcesControllerGetConnectionTest**](SourcesApi.md#sourcescontrollergetconnectiontest) | **GET** /sources/{id}/test | The result of the last connection test |
@@ -796,6 +797,74 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## sourcesControllerCancelConnectionTest
+
+> ConnectionTestStatusDto sourcesControllerCancelConnectionTest(id)
+
+Hard-stop a running source connection test
+
+Kills the local CLI process or deletes the Kubernetes test Job for an in-flight connection test and records status CANCELLED.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SourcesApi,
+} from '@workspace/api-client';
+import type { SourcesControllerCancelConnectionTestRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new SourcesApi();
+
+  const body = {
+    // string | Source unique identifier
+    id: id_example,
+  } satisfies SourcesControllerCancelConnectionTestRequest;
+
+  try {
+    const data = await api.sourcesControllerCancelConnectionTest(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` | Source unique identifier | [Defaults to `undefined`] |
+
+### Return type
+
+[**ConnectionTestStatusDto**](ConnectionTestStatusDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Connection test cancelled (or already finished) |  -  |
+| **404** | Source not found |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## sourcesControllerCreateSource
 
 > SourceResponseDto sourcesControllerCreateSource(createSourceDto)
@@ -939,7 +1008,7 @@ No authorization required
 
 The result of the last connection test
 
-RUNNING while a test started by POST /sources/{id}/test/async is still going. Null when the source has never been tested.
+RUNNING while a test started by POST /sources/{id}/test/async is still going. Includes live log lines while running. Null when the source has never been tested.
 
 ### Example
 
