@@ -31,7 +31,6 @@ import {
 } from './case-activity.service';
 import { InquiryActivityService } from './inquiry-activity.service';
 import { AUTO_PULL_ACTOR } from './cases/case-pull.port';
-import { AgentMemoryService } from './autopilot/memory/agent-memory.service';
 // Value import, not `import type`: Nest resolves @Optional() injections from
 // emitted metadata, and a type-only import silently injects undefined.
 import { CaseBoardReadService } from './case-board/case-board-read.service';
@@ -149,7 +148,6 @@ type CaseEditable = {
   severity: string;
   assignee: string | null;
   conclusion: string | null;
-  aiMode: string | null;
 };
 
 /** The case's description of itself: edits to these fold into one entry. */
@@ -158,14 +156,6 @@ const DETAIL_FIELDS = [
   'description',
   'severity',
   'assignee',
-] as const satisfies ReadonlyArray<keyof CaseEditable>;
-
-/** What the autopilot's entity map of a case says (AgentMemoryService.syncEntityMap). */
-const ENTITY_MAP_FIELDS = [
-  'title',
-  'description',
-  'status',
-  'severity',
 ] as const satisfies ReadonlyArray<keyof CaseEditable>;
 
 // Hypotheses are CaseThreads of kind HYPOTHESIS; count those for the DTO.
@@ -204,7 +194,6 @@ export class CasesService {
     private readonly matching: InquiryMatchingService,
     private readonly activity: CaseActivityService,
     private readonly inquiryActivity: InquiryActivityService,
-    private readonly agentMemory: AgentMemoryService,
     @Optional() private readonly boardRead?: CaseBoardReadService,
     @Optional() private readonly cleanup?: CaseCleanupService,
     @Optional() private readonly escalation?: CaseEscalationService,
@@ -284,10 +273,8 @@ export class CasesService {
           dto.createdBy,
         );
       }
-      await this.syncEntityMaps(created.id, inquiryIds);
       return (await this.findOne(created.id))!;
     }
-    await this.syncEntityMaps(created.id);
     return this.mapCase(created);
   }
 
@@ -338,7 +325,6 @@ export class CasesService {
         autoPull: autoPullIds.has(q.id),
       });
     }
-    await this.syncEntityMaps(caseId, inquiryIds);
     return (await this.findOne(caseId))!;
   }
 
@@ -421,7 +407,6 @@ export class CasesService {
     await this.inquiryActivity.tryRecord(inquiryId, 'CASE_UNLINKED', {
       caseId,
     });
-    await this.syncEntityMaps(caseId, [inquiryId]);
     return (await this.findOne(caseId))!;
   }
 
@@ -473,19 +458,11 @@ export class CasesService {
             data: { status: 'ARCHIVED' },
           })
         : { count: 0 };
-    const linkedInquiryIds = await this.prisma.caseInquiry.findMany({
-      where: { caseId: id },
-      select: { inquiryId: true },
-    });
     await this.activity.record(
       id,
       CaseActivityType.CONCLUSION_UPDATED,
       { closed: true, archivedInquiries: archived.count },
       dto.closedBy,
-    );
-    await this.syncEntityMaps(
-      id,
-      linkedInquiryIds.map((link) => link.inquiryId),
     );
     await this.snapshotBoardOnClose(id, dto.closedBy);
     return {
@@ -532,10 +509,6 @@ export class CasesService {
       where: { status: 'ARCHIVED', caseLinks: { some: { caseId: id } } },
       data: { status: 'ACTIVE' },
     });
-    const linkedInquiryIds = await this.prisma.caseInquiry.findMany({
-      where: { caseId: id },
-      select: { inquiryId: true },
-    });
     await this.activity.record(
       id,
       CaseActivityType.CASE_UPDATED,
@@ -545,10 +518,6 @@ export class CasesService {
         note: dto.note,
       },
       dto.reopenedBy,
-    );
-    await this.syncEntityMaps(
-      id,
-      linkedInquiryIds.map((link) => link.inquiryId),
     );
     return {
       case: (await this.findOne(id))!,
@@ -759,7 +728,6 @@ export class CasesService {
         severity: true,
         assignee: true,
         conclusion: true,
-        aiMode: true,
         removeGoneFindings: true,
         removeResolvedFindings: true,
         removeGoneAssets: true,
@@ -798,7 +766,6 @@ export class CasesService {
         severity: dto.severity,
         assignee: dto.assignee,
         conclusion: dto.conclusion,
-        aiMode: dto.aiMode,
         ...rules,
       },
       include: countSelect,
@@ -814,15 +781,6 @@ export class CasesService {
         { changes, rules },
         actor,
       );
-    }
-    // The autopilot's map of the case names its title, description, status
-    // and severity; an autosaved assignee or conclusion leaves it as it is.
-    if (
-      ENTITY_MAP_FIELDS.some(
-        (key) => (before[key] ?? '') !== (updated[key] ?? ''),
-      )
-    ) {
-      await this.syncEntityMaps(id);
     }
     // A switch turned on applies at once — what "remove resolved findings"
     // promises includes the ones resolved last week.
@@ -900,14 +858,6 @@ export class CasesService {
         actor,
       );
     }
-    if (changed('aiMode')) {
-      await this.activity.record(
-        id,
-        CaseActivityType.CASE_UPDATED,
-        { aiMode: after.aiMode, previousAiMode: before.aiMode },
-        actor,
-      );
-    }
     if (changed('conclusion')) {
       await this.activity.recordEdit(
         id,
@@ -927,22 +877,6 @@ export class CasesService {
     });
     if (!existing) throw new NotFoundException(`Case with ID ${id} not found`);
     await this.prisma.case.delete({ where: { id } });
-    // Keep the autopilot's memory consistent: drop memories referencing the
-    // dead case and remember that the operator deleted it on purpose.
-    await this.agentMemory.recordEntityDeletion('case', id, existing.title);
-  }
-
-  /** Keep case and linked-inquiry maps coherent after a relationship change. */
-  private async syncEntityMaps(
-    caseId: string,
-    inquiryIds: string[] = [],
-  ): Promise<void> {
-    await this.agentMemory.syncEntityMap('case', caseId);
-    await Promise.all(
-      [...new Set(inquiryIds)].map((inquiryId) =>
-        this.agentMemory.syncEntityMap('inquiry', inquiryId),
-      ),
-    );
   }
 
   /**
@@ -1780,7 +1714,6 @@ export class CasesService {
       description: row.description,
       status: row.status,
       severity: row.severity,
-      aiMode: row.aiMode,
       assignee: row.assignee,
       createdBy: row.createdBy,
       conclusion: row.conclusion,

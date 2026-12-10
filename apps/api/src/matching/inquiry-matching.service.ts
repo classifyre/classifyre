@@ -30,7 +30,6 @@ import {
 import { INQUIRY_MATCH_QUEUE } from './matching.constants';
 import { storedEventProbe } from '../types/finding-history';
 import { HistoryEventType } from '../types/finding-history.types';
-import { AI_ACTOR, OPERATOR_CREATED } from '../autopilot/autopilot.constants';
 import {
   AUTO_PULL_ACTOR,
   CASE_PULL,
@@ -436,9 +435,7 @@ export class InquiryMatchingService {
         });
       }
 
-      // Only questions a person asked: the autopilot's own inquiries are its
-      // working set and would turn every run into a notification.
-      if (created.length > 0 && q.createdBy !== AI_ACTOR) {
+      if (created.length > 0 && !q.createdBy?.startsWith('agent:')) {
         await ensureTermSnapshotFor(this.prisma, [q]);
         const matcher = new CompiledMatcher(q);
         const added = created.filter((f) => matcher.matches(f)).length;
@@ -773,7 +770,12 @@ export class InquiryMatchingService {
       where: {
         status: 'ACTIVE',
         AND: [
-          { OR: [...OPERATOR_CREATED.OR] },
+          {
+            OR: [
+              { createdBy: null },
+              { createdBy: { not: args.createdByNot } },
+            ],
+          },
           {
             OR: [
               { matchAllSources: true },

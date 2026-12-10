@@ -42,11 +42,7 @@ export class SourceConfigAccess {
     capability: Capability,
     actor: Actor = this.actors.current(),
   ): Promise<boolean> {
-    if (
-      actor.kind === 'system' ||
-      actor.via === 'internal-key' ||
-      actor.via === 'autopilot'
-    ) {
+    if (actor.kind === 'system' || actor.via === 'internal-key') {
       return true;
     }
     return (await this.policy.check(actor, capability)).allow;

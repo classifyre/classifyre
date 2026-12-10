@@ -23,7 +23,7 @@ type StoredProvider = {
 
 function baseSettings(
   aiProviderConfigId: string | null,
-  harnessAiProviderConfigId: string | null,
+  agentAiProviderConfigId: string | null,
 ) {
   return {
     id: 1,
@@ -32,7 +32,7 @@ function baseSettings(
     timezone: "UTC",
     timeFormat: "TWELVE_HOUR",
     aiProviderConfigId,
-    harnessAiProviderConfigId,
+    agentAiProviderConfigId,
     createdAt: "2026-03-10T00:00:00.000Z",
     updatedAt: "2026-03-10T00:00:00.000Z",
   };
@@ -41,29 +41,28 @@ function baseSettings(
 async function mockApi(page: CtPage, initial: StoredProvider[]) {
   const providers = [...initial];
   let assistantId: string | null = null;
-  let harnessId: string | null = null;
+  let agentsId: string | null = null;
   const createPayloads: Array<Record<string, unknown>> = [];
   let testCalls = 0;
-  let capabilityTestCalls = 0;
 
   await page.route("**/instance-settings", async (route) => {
     if (route.request().method() === "PUT") {
       const payload = (route.request().postDataJSON() ?? {}) as {
         aiProviderConfigId?: string | null;
-        harnessAiProviderConfigId?: string | null;
+        agentAiProviderConfigId?: string | null;
       };
       if ("aiProviderConfigId" in payload) {
         assistantId = payload.aiProviderConfigId ?? null;
       }
-      if ("harnessAiProviderConfigId" in payload) {
-        harnessId = payload.harnessAiProviderConfigId ?? null;
+      if ("agentAiProviderConfigId" in payload) {
+        agentsId = payload.agentAiProviderConfigId ?? null;
       }
     }
     await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify(
-        baseSettings(assistantId, harnessId),
+        baseSettings(assistantId, agentsId),
       ),
     });
   });
@@ -198,94 +197,15 @@ async function mockApi(page: CtPage, initial: StoredProvider[]) {
     });
   });
 
-  await page.route(
-    "**/ai-provider-configs/*/capability-test-stream",
-    async (route) => {
-      capabilityTestCalls += 1;
-      await route.fulfill({
-        status: 200,
-        contentType: "application/x-ndjson",
-        body:
-          [
-            JSON.stringify({
-              type: "started",
-              configId: "cfg-1",
-              configName: "Prod Claude",
-              provider: "CLAUDE",
-              model: "claude-sonnet-4-5",
-              totalProbes: 1,
-            }),
-            JSON.stringify({
-              type: "probe_started",
-              index: 1,
-              totalProbes: 1,
-              probe: {
-                id: "json.strict",
-                tier: "PROTOCOL",
-                title: "Strict JSON",
-                whatItProves: "Returns machine-readable turns",
-              },
-            }),
-            JSON.stringify({
-              type: "probe_completed",
-              index: 1,
-              totalProbes: 1,
-              probe: {
-                id: "json.strict",
-                tier: "PROTOCOL",
-                title: "Strict JSON",
-                whatItProves: "Returns machine-readable turns",
-                status: "PASS",
-                reason: "Valid Harness turn returned.",
-                prompt: null,
-                rawOutput: null,
-                latencyMs: 42,
-                inputTokens: 10,
-                outputTokens: 5,
-              },
-            }),
-            JSON.stringify({ type: "capacity_started" }),
-            JSON.stringify({ type: "capacity_completed", agents: [] }),
-            JSON.stringify({
-              type: "complete",
-              report: {
-                configId: "cfg-1",
-                configName: "Prod Claude",
-                provider: "CLAUDE",
-                model: "claude-sonnet-4-5",
-                verdict: "READY",
-                headline: "Ready for all Harness agents",
-                abortedEarly: false,
-                probes: [],
-                agents: [],
-                cost: {
-                  avgInputTokensPerTurn: null,
-                  avgOutputTokensPerTurn: null,
-                  estimatedCostPerRunUsd: null,
-                  basedOnAgent: null,
-                },
-                totalInputTokens: 10,
-                totalOutputTokens: 5,
-                totalDurationMs: 100,
-                ranAt: "2026-08-10T00:00:00.000Z",
-                assumptions: [],
-              },
-            }),
-          ].join("\n") + "\n",
-      });
-    },
-  );
-
   return {
     getCreatePayloads: () => createPayloads,
     getAssistantId: () => assistantId,
-    getHarnessId: () => harnessId,
+    getAgentsId: () => agentsId,
     getTestCalls: () => testCalls,
-    getCapabilityTestCalls: () => capabilityTestCalls,
   };
 }
 
-test("provider creation uses a dedicated Harness page", async ({
+test("provider creation uses a dedicated Settings AI page", async ({
   mount,
   page,
 }) => {
@@ -294,7 +214,7 @@ test("provider creation uses a dedicated Harness page", async ({
   await expect(component.getByText("No AI providers yet.")).toBeVisible();
   await expect(
     component.getByRole("link", { name: "Add provider" }),
-  ).toHaveAttribute("href", "/harness/providers/new");
+  ).toHaveAttribute("href", "/settings/ai/providers/new");
 });
 
 test("provider editing uses its dedicated page", async ({ mount, page }) => {
@@ -316,11 +236,11 @@ test("provider editing uses its dedicated page", async ({ mount, page }) => {
   const component = await mount(<AiProvidersCard />);
   await expect(component.getByTitle("Edit")).toHaveAttribute(
     "href",
-    "/harness/providers/cfg-1/edit",
+    "/settings/ai/providers/cfg-1/edit",
   );
 });
 
-test("provider assignments enable and disable Assistant and Harness independently", async ({
+test("provider assignments enable and disable Assistant and Automated agents independently", async ({
   mount,
   page,
 }) => {
@@ -345,7 +265,7 @@ test("provider assignments enable and disable Assistant and Harness independentl
     component.getByRole("switch", { name: "AI Assistant", exact: true }),
   ).toHaveCount(0);
   await expect(
-    component.getByRole("switch", { name: "AI Harness", exact: true }),
+    component.getByRole("switch", { name: "Automated agents", exact: true }),
   ).toHaveCount(0);
 
   const assistant = component.getByRole("switch", {
@@ -353,15 +273,15 @@ test("provider assignments enable and disable Assistant and Harness independentl
   });
   await assistant.click();
   await component
-    .getByRole("switch", { name: "Use for AI Harness — Shared Claude" })
+    .getByRole("switch", { name: "Use for Automated agents — Shared Claude" })
     .click();
 
   await expect.poll(() => mock.getAssistantId()).toBe("cfg-1");
-  await expect.poll(() => mock.getHarnessId()).toBe("cfg-1");
+  await expect.poll(() => mock.getAgentsId()).toBe("cfg-1");
 
   await assistant.click();
   await expect.poll(() => mock.getAssistantId()).toBeNull();
-  expect(mock.getHarnessId()).toBe("cfg-1");
+  expect(mock.getAgentsId()).toBe("cfg-1");
 });
 
 test("assigning another provider replaces the previous role assignment", async ({
@@ -464,53 +384,4 @@ test("connection diagnostics explain a successful provider test", async ({
     page.getByText("The provider accepted a real completion request."),
   ).toBeVisible();
   await expect(page.getByText('{"status":"ok"}')).toBeVisible();
-});
-
-test("Harness capability streams stages and renders the final report", async ({
-  mount,
-  page,
-}) => {
-  const mock = await mockApi(page, [
-    {
-      id: "cfg-1",
-      name: "Prod Claude",
-      provider: "CLAUDE",
-      model: "claude-sonnet-4-5",
-      hasApiKey: true,
-      apiKeyPreview: "sk-c...9999",
-      baseUrl: null,
-      contextSize: 200000,
-      createdAt: "2026-03-10T00:00:00.000Z",
-      updatedAt: "2026-03-10T00:00:00.000Z",
-    },
-  ]);
-  const provider = {
-    id: "cfg-1",
-    name: "Prod Claude",
-    provider: "CLAUDE",
-    model: "claude-sonnet-4-5",
-    hasApiKey: true,
-    apiKeyPreview: "sk-c...9999",
-    baseUrl: null,
-    contextSize: 200000,
-    supportsVision: false,
-    inputCostPerMTok: null,
-    outputCostPerMTok: null,
-    createdAt: new Date("2026-03-10T00:00:00.000Z"),
-    updatedAt: new Date("2026-03-10T00:00:00.000Z"),
-  } as AiProviderConfigResponseDto;
-  await mount(
-    <AiProviderForm
-      config={provider}
-      onSaved={() => undefined}
-      onCancel={() => undefined}
-    />,
-  );
-  await page.getByRole("combobox", { name: "Test type" }).click();
-  await page.getByRole("option", { name: "Harness capability" }).click();
-  await page.getByRole("button", { name: "Test Harness" }).click();
-
-  await expect.poll(() => mock.getCapabilityTestCalls()).toBe(1);
-  expect(mock.getTestCalls()).toBe(0);
-  await expect(page.getByTestId("capability-report")).toBeVisible();
 });

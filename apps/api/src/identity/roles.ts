@@ -170,6 +170,19 @@ export const BUILT_IN_ROLES = [
     capabilities: ['code.author', 'notification.view'],
   },
   {
+    // Add-on: allows creating and running personal automated agents that act
+    // on the user's behalf (controls LLM token spend without giving admin).
+    key: 'agent-author',
+    title: 'Agent author',
+    scope: 'workspace',
+    capabilities: [
+      'agent.automate',
+      'agent.view',
+      'settings.view',
+      'notification.view',
+    ],
+  },
+  {
     // Access group, not a business unit: its members create workspaces for
     // the group and get Workspace admin on each one (U5). Tenant scope only,
     // so it can never be granted on a single workspace.

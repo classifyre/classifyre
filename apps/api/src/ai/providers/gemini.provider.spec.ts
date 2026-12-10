@@ -101,3 +101,73 @@ describe('GeminiProvider error mapping', () => {
     ).rejects.toBeInstanceOf(AiQuotaExhaustedError);
   });
 });
+
+describe('GeminiProvider.completeWithTools', () => {
+  beforeEach(() => {
+    MockGoogleGenAI.mockReset();
+  });
+
+  it('maps functionDeclarations and parses functionCalls + usageMetadata', async () => {
+    const generateContent = jest.fn().mockResolvedValueOnce({
+      text: 'Looking up table.',
+      functionCalls: [
+        {
+          id: 'fc-1',
+          name: 'get_asset_governance',
+          args: { assetId: 'asset-9' },
+        },
+      ],
+      usageMetadata: {
+        promptTokenCount: 200,
+        candidatesTokenCount: 45,
+      },
+    });
+    MockGoogleGenAI.mockImplementation(() => ({
+      models: { generateContent },
+    }));
+
+    const result = await new GeminiProvider().completeWithTools(
+      [
+        { role: 'system', content: 'System instruction' },
+        { role: 'user', content: 'Check governance' },
+      ],
+      [
+        {
+          name: 'get_asset_governance',
+          description: 'Read governance metadata',
+          parameters: {
+            type: 'object',
+            properties: { assetId: { type: 'string' } },
+          },
+        },
+      ],
+      config,
+      {},
+    );
+
+    expect(generateContent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: 'gemini-2.0-flash',
+        config: expect.objectContaining({
+          systemInstruction: 'System instruction',
+          tools: [
+            {
+              functionDeclarations: [
+                expect.objectContaining({ name: 'get_asset_governance' }),
+              ],
+            },
+          ],
+        }),
+      }),
+    );
+    expect(result.text).toBe('Looking up table.');
+    expect(result.toolCalls).toEqual([
+      {
+        id: 'fc-1',
+        name: 'get_asset_governance',
+        arguments: { assetId: 'asset-9' },
+      },
+    ]);
+    expect(result.usage).toEqual({ inputTokens: 200, outputTokens: 45 });
+  });
+});

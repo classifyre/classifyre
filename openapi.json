@@ -4470,75 +4470,6 @@
         ]
       }
     },
-    "/ai-provider-configs/{id}/capability-test-stream": {
-      "post": {
-        "operationId": "AiProviderConfigController_capabilityTestStream",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Progress events followed by a complete event containing the capability report.",
-            "content": {
-              "application/x-ndjson": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Stream Harness capability-test progress as newline-delimited JSON",
-        "tags": [
-          "AI Provider Configs"
-        ]
-      }
-    },
-    "/ai-provider-configs/{id}/capability-test": {
-      "post": {
-        "description": "Runs a graded probe suite against the model using the real harness turn contract, the real tool catalog and the real mission prompts, then reports per-agent readiness and context headroom. Unlike /test (which proves the key and model id work), this measures whether the model can actually drive the agent loop: strict JSON, tool selection, schema-valid arguments, and chaining a tool observation into a dependent call.\n\nNo tool handler is invoked — every observation fed to the model is a fixture, so the run has no side effects. Selection is never gated on the result.",
-        "operationId": "AiProviderConfigController_capabilityTest",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssistantCapabilityReportDto"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "AI provider returned an error"
-          },
-          "503": {
-            "description": "AI provider not configured or rate limit hit"
-          }
-        },
-        "summary": "Grade a credential against what the agent harness requires",
-        "tags": [
-          "AI Provider Configs"
-        ]
-      }
-    },
     "/ai/complete": {
       "post": {
         "description": "Sends messages to the configured AI provider and returns a plain-text response.",
@@ -4712,6 +4643,477 @@
         "summary": "Parse assistant chat upload",
         "tags": [
           "Assistant"
+        ]
+      }
+    },
+    "/agents": {
+      "get": {
+        "description": "Visible to everyone in the workspace so teams can see which agents already exist and avoid duplicates. Optional sourceId/assetId filters return agents covering that resource.",
+        "operationId": "AgentsController_list",
+        "parameters": [
+          {
+            "name": "mine",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sourceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assetId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgentDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List automated agents in this workspace",
+        "tags": [
+          "Agents"
+        ]
+      },
+      "post": {
+        "operationId": "AgentsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAgentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create an automated agent that acts on your behalf",
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/agents/templates": {
+      "get": {
+        "operationId": "AgentsController_templates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTemplatesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List starter templates, action areas, and subscribable events",
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/agents/usage": {
+      "get": {
+        "operationId": "AgentsController_usage",
+        "parameters": [
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentUsageResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aggregated automated agent token usage and estimated cost",
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/agents/reviews": {
+      "get": {
+        "operationId": "AgentsController_listReviews",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "OPEN",
+                "HANDLED",
+                "DISMISSED"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgentReviewItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List human-in-the-loop review items raised by your agents",
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/agents/reviews/{id}/handle": {
+      "post": {
+        "operationId": "AgentsController_handleReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentReviewItemDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark an agent review item as handled",
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/agents/reviews/{id}/dismiss": {
+      "post": {
+        "operationId": "AgentsController_dismissReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentReviewItemDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dismiss an agent review item",
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/agents/{id}": {
+      "get": {
+        "operationId": "AgentsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get one automated agent with recent runs",
+        "tags": [
+          "Agents"
+        ]
+      },
+      "patch": {
+        "operationId": "AgentsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAgentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update your own automated agent",
+        "tags": [
+          "Agents"
+        ]
+      },
+      "delete": {
+        "operationId": "AgentsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          }
+        },
+        "summary": "Delete an automated agent (owner or Workspace admin)",
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/agents/{id}/scope": {
+      "patch": {
+        "operationId": "AgentsController_updateScope",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAgentScopeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Attach or detach a source or asset on your own agent",
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/agents/{id}/pause": {
+      "post": {
+        "operationId": "AgentsController_pause",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pause an automated agent (owner or Workspace admin)",
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/agents/{id}/resume": {
+      "post": {
+        "operationId": "AgentsController_resume",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resume a paused automated agent (owner or Workspace admin)",
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/agents/{id}/test": {
+      "post": {
+        "operationId": "AgentsController_test",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestAgentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestAgentResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Run a test execution of your own agent (dry-run by default)",
+        "tags": [
+          "Agents"
         ]
       }
     },
@@ -8645,6 +9047,20 @@
             "required": false,
             "in": "query",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "rest",
+                "mcp",
+                "sql",
+                "agent"
+              ],
               "type": "string"
             }
           },
@@ -18034,1457 +18450,6 @@
         ]
       }
     },
-    "/autopilot/trigger": {
-      "post": {
-        "operationId": "AutopilotController_trigger",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TriggerAutopilotDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TriggerAutopilotResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Manually trigger an autopilot cycle over existing data, with an optional steering instruction",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/dream": {
-      "post": {
-        "operationId": "AutopilotController_triggerDream",
-        "parameters": [],
-        "responses": {
-          "202": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TriggerAutopilotResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Trigger a dream cycle now (memory consolidation — dedupe, prune noise, distill notes)",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/stats": {
-      "get": {
-        "operationId": "AutopilotController_getStats",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AutopilotStatsDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Mission-control counters (runs, decisions, memory, brief version)",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/usage": {
-      "get": {
-        "operationId": "AutopilotController_getUsage",
-        "parameters": [
-          {
-            "name": "agentKind",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "INQUIRY",
-                "CASE",
-                "DREAM",
-                "DUPLICATES",
-                "CONFIG",
-                "DETECTOR_AUTHOR",
-                "ESCALATION",
-                "SUPERVISOR"
-              ]
-            }
-          },
-          {
-            "name": "since",
-            "required": false,
-            "in": "query",
-            "description": "ISO lower bound for run creation (default: 30 days ago)",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "until",
-            "required": false,
-            "in": "query",
-            "description": "ISO upper bound for run creation",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentUsageResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "LLM token/cost usage per day and agent (for the harness usage charts) — filter by agent kind and time range",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/activity": {
-      "get": {
-        "operationId": "AutopilotController_listActivity",
-        "parameters": [
-          {
-            "name": "agentKind",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "INQUIRY",
-                "CASE",
-                "DREAM",
-                "DUPLICATES",
-                "CONFIG",
-                "DETECTOR_AUTHOR",
-                "ESCALATION",
-                "SUPERVISOR"
-              ]
-            }
-          },
-          {
-            "name": "action",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "CREATE_INQUIRY",
-                "UPDATE_INQUIRY",
-                "ENRICH_INQUIRY_MATCHERS",
-                "SIGNAL_CASE_READY",
-                "CREATE_CASE",
-                "UPDATE_CASE",
-                "ADD_HYPOTHESIS",
-                "UPDATE_HYPOTHESIS",
-                "ADD_EVIDENCE",
-                "ATTACH_FINDINGS",
-                "ADD_NOTE",
-                "ADD_THREAD_ENTRY",
-                "CREATE_EDGE",
-                "REMOVE_EDGE",
-                "LINK_SUPPORT",
-                "CHANGE_STATUS",
-                "LINK_INQUIRY",
-                "CONSOLIDATE_MEMORY",
-                "LINK_DUPLICATE",
-                "UPDATE_CLUSTER",
-                "TOOL_CALL",
-                "TUNE_SOURCE",
-                "CREATE_DETECTOR",
-                "TRAIN_DETECTOR",
-                "UPDATE_DETECTOR",
-                "DELETE_DETECTOR",
-                "TRIGGER_SCAN",
-                "UPDATE_SYSTEM_BRIEF",
-                "RECOMPUTE_CORRELATION",
-                "TUNE_CORRELATION",
-                "NOTIFY_OPERATOR",
-                "SET_GOAL",
-                "COMMAND_AGENT",
-                "CONFIGURE_AGENT",
-                "PURGE_FINDINGS",
-                "PURGE_ASSETS",
-                "SCHEDULE_WAKE",
-                "WRITE_JOURNAL",
-                "REVERT_ACTION",
-                "NO_ACTION",
-                "APPROVE_RELATION",
-                "APPROVE_BINDING"
-              ]
-            }
-          },
-          {
-            "name": "outcome",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "APPLIED",
-                "SKIPPED_OBSERVE_ONLY",
-                "FAILED"
-              ]
-            }
-          },
-          {
-            "name": "entityType",
-            "required": false,
-            "in": "query",
-            "description": "inquiry | case | source | detector | memory | system | asset",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "description": "Substring search over the rationale",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "since",
-            "required": false,
-            "in": "query",
-            "description": "ISO time lower bound",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "until",
-            "required": false,
-            "in": "query",
-            "description": "ISO time upper bound",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "skip",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": 0,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": 50,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentActivityListResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Cross-run activity feed (the business timeline) — server-side filter by kind, action, outcome, entity, text and time",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/tools": {
-      "get": {
-        "operationId": "AutopilotController_getTools",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HarnessToolsResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "The harness capability map — every registered tool (read/mutate, domain) and the missions that use them",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/agents": {
-      "get": {
-        "operationId": "AutopilotController_getAgents",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentConfigListResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Per-agent configuration: enable flag, goal, iteration budget and assigned built-in/MCP tools",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/agents/{kind}": {
-      "patch": {
-        "operationId": "AutopilotController_updateAgent",
-        "parameters": [
-          {
-            "name": "kind",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "INQUIRY",
-                "CASE",
-                "DREAM",
-                "DUPLICATES",
-                "CONFIG",
-                "DETECTOR_AUTHOR",
-                "ESCALATION",
-                "SUPERVISOR"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateAgentConfigDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentConfigDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Retune one agent — toggle it, edit its goal/iterations, or reassign its built-in tools",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/system-brief": {
-      "get": {
-        "operationId": "AutopilotController_getSystemBrief",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentSystemBriefDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "The living system brief the autopilot maintains and injects",
-        "tags": [
-          "autopilot"
-        ]
-      },
-      "put": {
-        "operationId": "AutopilotController_updateSystemBrief",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSystemBriefDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentSystemBriefDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Create or rewrite the system-brief narrative",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/runs": {
-      "get": {
-        "operationId": "AutopilotController_listRuns",
-        "parameters": [
-          {
-            "name": "agentKind",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "INQUIRY",
-                "CASE",
-                "DREAM",
-                "DUPLICATES",
-                "CONFIG",
-                "DETECTOR_AUTHOR",
-                "ESCALATION",
-                "SUPERVISOR"
-              ]
-            }
-          },
-          {
-            "name": "caseId",
-            "required": false,
-            "in": "query",
-            "description": "Only runs focused on this case",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "sourceId",
-            "required": false,
-            "in": "query",
-            "description": "Only runs for this source",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "PENDING",
-                "RUNNING",
-                "COMPLETED",
-                "FAILED",
-                "SKIPPED",
-                "CANCELLED"
-              ]
-            }
-          },
-          {
-            "name": "trigger",
-            "required": false,
-            "in": "query",
-            "description": "Trigger origin: scan_completed | manual | schedule",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "description": "Substring search over summary, instruction and error",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "since",
-            "required": false,
-            "in": "query",
-            "description": "Only runs created at/after this ISO time",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "until",
-            "required": false,
-            "in": "query",
-            "description": "Only runs created at/before this ISO time",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "skip",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": 0,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": 50,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentRunListResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "List autopilot agent runs (newest first)",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/runs/{id}": {
-      "get": {
-        "operationId": "AutopilotController_getRun",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentRunDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Get one autopilot run with all decisions and rationales",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/runs/{id}/cancel": {
-      "post": {
-        "operationId": "AutopilotController_cancelRun",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentRunDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Stop a pending/running agent run (it aborts before its next step)",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/runs/{id}/rerun": {
-      "post": {
-        "operationId": "AutopilotController_rerunRun",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "202": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TriggerAutopilotResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Re-execute one specific agent run from scratch under its original cycle identity",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/runs/{id}/logs": {
-      "get": {
-        "operationId": "AutopilotController_listLogs",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "channel",
-            "required": false,
-            "in": "query",
-            "description": "BUSINESS = analyst narrative, TECHNICAL = mechanics/raw model I/O",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "TECHNICAL",
-                "BUSINESS"
-              ]
-            }
-          },
-          {
-            "name": "level",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "DEBUG",
-                "INFO",
-                "WARN",
-                "ERROR"
-              ]
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "description": "Substring search over the message",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentLogListResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Execution log of a run — filter by channel (BUSINESS narrative vs TECHNICAL mechanics/raw model output)",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/memory": {
-      "get": {
-        "operationId": "AutopilotController_listMemory",
-        "parameters": [
-          {
-            "name": "kind",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "DECISION_PRECEDENT",
-                "ENTITY_MAP",
-                "SOURCE_PROFILE",
-                "DETECTOR_INSIGHT",
-                "OPERATOR_DIRECTIVE"
-              ]
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "description": "Substring search over key and content",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "skip",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": 0,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": 50,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentMemoryListResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "List long-lived agent memory (precedents, entity maps, source profiles, detector insights and directives)",
-        "tags": [
-          "autopilot"
-        ]
-      },
-      "post": {
-        "operationId": "AutopilotController_createMemory",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateAgentMemoryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentMemoryDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Add (or overwrite) a memory entry to steer the agent",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/memory/{id}": {
-      "patch": {
-        "operationId": "AutopilotController_updateMemory",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateAgentMemoryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentMemoryDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Edit a memory entry (content, tags, weight)",
-        "tags": [
-          "autopilot"
-        ]
-      },
-      "delete": {
-        "operationId": "AutopilotController_deleteMemory",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "summary": "Delete a memory entry the agent learned",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/mcp-servers": {
-      "get": {
-        "operationId": "McpServersController_list",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/McpServerResponseDto"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "List configured external MCP servers",
-        "tags": [
-          "autopilot"
-        ]
-      },
-      "post": {
-        "operationId": "McpServersController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateMcpServerDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/McpServerResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Add an external MCP server",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/mcp-servers/refresh": {
-      "post": {
-        "operationId": "McpServersController_refresh",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/McpServerResponseDto"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Reconnect all enabled servers and rediscover tools",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/mcp-servers/{id}/test": {
-      "post": {
-        "operationId": "McpServersController_test",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/McpServerTestResultDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Probe a server: connect and list its tools",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/mcp-servers/{id}": {
-      "patch": {
-        "operationId": "McpServersController_update",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateMcpServerDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/McpServerResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Update an MCP server",
-        "tags": [
-          "autopilot"
-        ]
-      },
-      "delete": {
-        "operationId": "McpServersController_remove",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "summary": "Remove an MCP server",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/supervisor": {
-      "get": {
-        "operationId": "SupervisorController_state",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupervisorStateDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Supervisor state, budget and pacing",
-        "tags": [
-          "autopilot"
-        ]
-      },
-      "patch": {
-        "operationId": "SupervisorController_update",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSupervisorDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupervisorStateDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Enable, pause, or re-budget the supervisor",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/supervisor/wake": {
-      "post": {
-        "operationId": "SupervisorController_wake",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WakeSupervisorDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": ""
-          }
-        },
-        "summary": "Wake the supervisor now",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/supervisor/goals": {
-      "get": {
-        "operationId": "SupervisorController_goals",
-        "parameters": [
-          {
-            "name": "includeFinished",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupervisorGoalListDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Goals and tasks, including the charter",
-        "tags": [
-          "autopilot"
-        ]
-      },
-      "post": {
-        "operationId": "SupervisorController_createGoal",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateSupervisorGoalDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupervisorGoalDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Set a goal",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/supervisor/goals/{id}": {
-      "patch": {
-        "operationId": "SupervisorController_updateGoal",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSupervisorGoalDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupervisorGoalDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Edit a goal",
-        "tags": [
-          "autopilot"
-        ]
-      },
-      "delete": {
-        "operationId": "SupervisorController_deleteGoal",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "summary": "Delete a goal",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/supervisor/journal": {
-      "get": {
-        "operationId": "SupervisorController_journal",
-        "parameters": [
-          {
-            "name": "limit",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "before",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupervisorJournalListDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "What it did, wake by wake",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/supervisor/journal/{id}/note": {
-      "post": {
-        "operationId": "SupervisorController_annotate",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AnnotateJournalDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "summary": "Correct an entry. Read back on the next wake as authoritative.",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/supervisor/capabilities": {
-      "get": {
-        "operationId": "SupervisorController_capabilities",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupervisorCapabilityListDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "What the supervisor is allowed to do",
-        "tags": [
-          "autopilot"
-        ]
-      },
-      "put": {
-        "operationId": "SupervisorController_setCapabilities",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateCapabilitiesDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupervisorCapabilityListDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Switch capability groups off",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/supervisor/undo": {
-      "get": {
-        "operationId": "SupervisorController_undoLog",
-        "parameters": [
-          {
-            "name": "limit",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentUndoListDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Agent actions that can still be taken back",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
-    "/autopilot/supervisor/undo/{id}": {
-      "post": {
-        "operationId": "SupervisorController_revert",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RevertResultDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Revert one agent action",
-        "tags": [
-          "autopilot"
-        ]
-      }
-    },
     "/correlation/graph": {
       "get": {
         "description": "Always scoped. The unscoped whole-corpus graph was removed along with the canvas it fed: it assembled every cluster in the namespace on every request, which is what made the fingerprints page slow. Corpus-wide duplicate work is served by /correlation/review/* instead, from pre-aggregated rollups.",
@@ -25566,7 +24531,7 @@
               "SCHEDULED",
               "WEBHOOK",
               "API",
-              "AUTOPILOT"
+              "AGENT"
             ]
           },
           "triggeredAt": {
@@ -25968,105 +24933,10 @@
             "description": "Id of the AI provider credential used by the interactive AI assistant. Assigning a provider enables the Assistant; null disables it.",
             "nullable": true
           },
-          "harnessAiProviderConfigId": {
+          "agentAiProviderConfigId": {
             "type": "string",
-            "description": "Id of the AI provider credential used by the autonomous AI harness. Assigning a provider enables the Harness; null disables it.",
+            "description": "Default AI provider credential used by Automated Agents when an agent does not pick its own model.",
             "nullable": true
-          },
-          "autopilotInquiryEnabled": {
-            "type": "boolean",
-            "description": "When true, the autopilot inquiry agent manages inquiries automatically after scans.",
-            "example": true
-          },
-          "autopilotCaseEnabled": {
-            "type": "boolean",
-            "description": "When true, the autopilot case agent manages investigation cases automatically after scans.",
-            "example": true
-          },
-          "autopilotConfigEnabled": {
-            "type": "boolean",
-            "description": "When true, the config-tuning agent may change editable source config.",
-            "example": true
-          },
-          "autopilotDetectorEnabled": {
-            "type": "boolean",
-            "description": "When true, the detector-authoring agent may create/train detectors.",
-            "example": true
-          },
-          "autopilotEscalationEnabled": {
-            "type": "boolean",
-            "description": "When true, the escalation agent may raise operator notifications for high-severity cases.",
-            "example": true
-          },
-          "autopilotMcpEnabled": {
-            "type": "boolean",
-            "description": "When true, the harness may call tools from connected external MCP servers.",
-            "example": true
-          },
-          "harnessRunBudgetMinutes": {
-            "type": "number",
-            "description": "How long one agent run may take before it is stopped. A run holds a namespace job slot, so a wedged one stalls every queue behind it.",
-            "example": 20
-          },
-          "harnessRunStaleAfterMinutes": {
-            "type": "number",
-            "description": "When a run still marked RUNNING is presumed dead and reaped. Must exceed the run budget: past this, a run is not slow, it is gone.",
-            "example": 60
-          },
-          "harnessCycleBudgetMinutes": {
-            "type": "number",
-            "description": "Wall-clock budget for one cycle. Checked before each agent starts, so a chain can overshoot by at most one run budget.",
-            "example": 30
-          },
-          "harnessEvidenceUsableFindings": {
-            "type": "number",
-            "description": "Scored findings above which the evidence gate opens regardless of coverage. The absolute floor is the honest test; the ratio below is the fallback for small corpora.",
-            "example": 2000
-          },
-          "harnessEvidenceUsableCoverage": {
-            "type": "number",
-            "description": "Fraction of open findings that must be scored for the evidence gate to open, when the absolute floor is not met.",
-            "example": 0.25
-          },
-          "harnessEvidenceWarnCoverage": {
-            "type": "number",
-            "description": "Below this coverage the agents are told their triage order is partial. Shapes the prompt; does not block a run.",
-            "example": 0.8
-          },
-          "harnessExpressImportance": {
-            "type": "number",
-            "description": "Importance at or above which a single new finding earns an immediate cycle instead of waiting for the batch.",
-            "example": 0.85
-          },
-          "harnessObservationChars": {
-            "type": "number",
-            "description": "Character cap on one tool result before it is truncated.",
-            "example": 8000
-          },
-          "harnessTurnObservationChars": {
-            "type": "number",
-            "description": "Character cap on all tool results in one turn. The transcript is resent every iteration, so this bounds the quadratic growth.",
-            "example": 24000
-          },
-          "harnessMaxRankedFindings": {
-            "type": "number",
-            "description": "How many ranked findings a run may see at once.",
-            "example": 25
-          },
-          "harnessMaxGlossaryEntries": {
-            "type": "number",
-            "description": "How many glossary entries are injected into each run.",
-            "example": 20
-          },
-          "harnessMaxRecalledMemories": {
-            "type": "number",
-            "description": "How many recalled memories are injected into each run.",
-            "example": 30
-          },
-          "harnessDreamIntervalDays": {
-            "type": "number",
-            "description": "How often the memory-consolidation agent runs, in days.",
-            "example": 2
           },
           "hfTokenSet": {
             "type": "boolean",
@@ -26094,26 +24964,7 @@
           "timezone",
           "timeFormat",
           "aiProviderConfigId",
-          "harnessAiProviderConfigId",
-          "autopilotInquiryEnabled",
-          "autopilotCaseEnabled",
-          "autopilotConfigEnabled",
-          "autopilotDetectorEnabled",
-          "autopilotEscalationEnabled",
-          "autopilotMcpEnabled",
-          "harnessRunBudgetMinutes",
-          "harnessRunStaleAfterMinutes",
-          "harnessCycleBudgetMinutes",
-          "harnessEvidenceUsableFindings",
-          "harnessEvidenceUsableCoverage",
-          "harnessEvidenceWarnCoverage",
-          "harnessExpressImportance",
-          "harnessObservationChars",
-          "harnessTurnObservationChars",
-          "harnessMaxRankedFindings",
-          "harnessMaxGlossaryEntries",
-          "harnessMaxRecalledMemories",
-          "harnessDreamIntervalDays",
+          "agentAiProviderConfigId",
           "hfTokenSet",
           "hfTokenInstanceSet",
           "createdAt",
@@ -26189,136 +25040,15 @@
             "description": "Id of the AI provider credential to use for and enable the interactive AI assistant. Pass null or an empty string to clear the selection and disable it.",
             "nullable": true
           },
-          "harnessAiProviderConfigId": {
+          "agentAiProviderConfigId": {
             "type": "string",
-            "description": "Id of the AI provider credential to use for and enable the autonomous AI harness. Pass null or an empty string to clear the selection and disable it.",
+            "description": "Default AI provider credential for Automated Agents. Pass null or an empty string to clear.",
             "nullable": true
-          },
-          "autopilotInquiryEnabled": {
-            "type": "boolean",
-            "description": "When true, the autopilot inquiry agent manages inquiries automatically after scans.",
-            "example": true
-          },
-          "autopilotCaseEnabled": {
-            "type": "boolean",
-            "description": "When true, the autopilot case agent manages investigation cases automatically after scans.",
-            "example": true
-          },
-          "autopilotConfigEnabled": {
-            "type": "boolean",
-            "description": "When true, the config-tuning agent may change editable source config (detectors, sampling, optional, resources) — never the base connection.",
-            "example": true
-          },
-          "autopilotDetectorEnabled": {
-            "type": "boolean",
-            "description": "When true, the detector-authoring agent may create and train custom detectors.",
-            "example": true
-          },
-          "autopilotEscalationEnabled": {
-            "type": "boolean",
-            "description": "When true, the escalation agent may raise operator notifications for high-severity cases.",
-            "example": true
-          },
-          "autopilotMcpEnabled": {
-            "type": "boolean",
-            "description": "When true, the harness may call tools from connected external MCP servers.",
-            "example": true
           },
           "hfToken": {
             "type": "string",
             "description": "Hugging Face token to set. Pass a token value to store (encrypted at rest). Pass null or an empty string to clear the stored token. Ignored when an instance-level HF_TOKEN is configured.",
             "nullable": true
-          },
-          "harnessRunBudgetMinutes": {
-            "type": "number",
-            "description": "How long one agent run may take before it is stopped. A run holds a namespace job slot, so a wedged one stalls every queue behind it.",
-            "example": 20,
-            "minimum": 1,
-            "maximum": 480
-          },
-          "harnessRunStaleAfterMinutes": {
-            "type": "number",
-            "description": "When a run still marked RUNNING is presumed dead and reaped. Keep it above the run budget: past this a run is not slow, it is gone.",
-            "example": 60,
-            "minimum": 1,
-            "maximum": 1440
-          },
-          "harnessCycleBudgetMinutes": {
-            "type": "number",
-            "description": "Wall-clock budget for one cycle. Checked before each agent starts, so a chain can overshoot by at most one run budget.",
-            "example": 30,
-            "minimum": 1,
-            "maximum": 720
-          },
-          "harnessEvidenceUsableFindings": {
-            "type": "number",
-            "description": "Scored findings above which the evidence gate opens regardless of coverage.",
-            "example": 2000,
-            "minimum": 0,
-            "maximum": 10000000
-          },
-          "harnessObservationChars": {
-            "type": "number",
-            "description": "Character cap on one tool result before it is truncated.",
-            "example": 8000,
-            "minimum": 1000,
-            "maximum": 100000
-          },
-          "harnessTurnObservationChars": {
-            "type": "number",
-            "description": "Character cap on all tool results in one turn. The transcript is resent every iteration, so this bounds its quadratic growth.",
-            "example": 24000,
-            "minimum": 1000,
-            "maximum": 500000
-          },
-          "harnessMaxRankedFindings": {
-            "type": "number",
-            "description": "How many ranked findings a run may see at once.",
-            "example": 25,
-            "minimum": 1,
-            "maximum": 200
-          },
-          "harnessMaxGlossaryEntries": {
-            "type": "number",
-            "description": "How many glossary entries are injected into each run.",
-            "example": 20,
-            "minimum": 0,
-            "maximum": 200
-          },
-          "harnessMaxRecalledMemories": {
-            "type": "number",
-            "description": "How many recalled memories are injected into each run.",
-            "example": 30,
-            "minimum": 0,
-            "maximum": 200
-          },
-          "harnessDreamIntervalDays": {
-            "type": "number",
-            "description": "How often the memory-consolidation agent runs, in days.",
-            "example": 2,
-            "minimum": 1,
-            "maximum": 90
-          },
-          "harnessEvidenceUsableCoverage": {
-            "type": "number",
-            "description": "Fraction of open findings that must be scored for the evidence gate to open, when the absolute floor is not met.",
-            "example": 0.25,
-            "minimum": 0,
-            "maximum": 1
-          },
-          "harnessEvidenceWarnCoverage": {
-            "type": "number",
-            "description": "Below this coverage the agents are told their triage order is partial. Shapes the prompt; does not block a run.",
-            "example": 0.8,
-            "minimum": 0,
-            "maximum": 1
-          },
-          "harnessExpressImportance": {
-            "type": "number",
-            "description": "Importance at or above which a single new finding earns an immediate cycle instead of waiting for the batch.",
-            "example": 0.85,
-            "minimum": 0,
-            "maximum": 1
           }
         }
       },
@@ -27374,263 +26104,6 @@
           "responsePreview"
         ]
       },
-      "CapabilityProbeResultDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Stable probe identifier.",
-            "example": "chain.two_step"
-          },
-          "tier": {
-            "type": "string",
-            "enum": [
-              "PROTOCOL",
-              "TOOL_USE",
-              "CHAINING",
-              "JUDGMENT",
-              "CAPACITY"
-            ],
-            "example": "CHAINING"
-          },
-          "title": {
-            "type": "string",
-            "example": "Carries an id from an observation into the next call"
-          },
-          "whatItProves": {
-            "type": "string",
-            "description": "Which harness requirement this probe stands in for."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "PASS",
-              "FAIL",
-              "SKIPPED",
-              "ERROR"
-            ],
-            "example": "PASS"
-          },
-          "reason": {
-            "type": "string",
-            "description": "The grader’s explanation — always populated, pass or fail."
-          },
-          "prompt": {
-            "type": "string",
-            "description": "Final user-turn text sent to the model. Null for probes with no LLM call.",
-            "nullable": true
-          },
-          "rawOutput": {
-            "type": "string",
-            "description": "Verbatim model output, so the grade can be audited.",
-            "nullable": true
-          },
-          "latencyMs": {
-            "type": "number",
-            "example": 1840
-          },
-          "inputTokens": {
-            "type": "number",
-            "nullable": true,
-            "example": 2310
-          },
-          "outputTokens": {
-            "type": "number",
-            "nullable": true,
-            "example": 96
-          }
-        },
-        "required": [
-          "id",
-          "tier",
-          "title",
-          "whatItProves",
-          "status",
-          "reason",
-          "prompt",
-          "rawOutput",
-          "latencyMs",
-          "inputTokens",
-          "outputTokens"
-        ]
-      },
-      "AgentCapacityReportDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "example": "DETECTOR_AUTHOR"
-          },
-          "readiness": {
-            "type": "string",
-            "enum": [
-              "READY",
-              "DEGRADED",
-              "WILL_FAIL",
-              "UNKNOWN"
-            ],
-            "example": "READY"
-          },
-          "reason": {
-            "type": "string",
-            "description": "Operator-facing explanation of the verdict."
-          },
-          "maxIterations": {
-            "type": "number",
-            "example": 16
-          },
-          "toolCount": {
-            "type": "number",
-            "description": "Tools this agent may call, including scoped MCP tools."
-          },
-          "systemPromptTokens": {
-            "type": "number",
-            "description": "Estimated tokens in the rendered system prompt."
-          },
-          "projectedPeakTokens": {
-            "type": "number",
-            "description": "Estimated tokens at the final iteration."
-          },
-          "contextSize": {
-            "type": "number",
-            "nullable": true,
-            "description": "Configured context window."
-          },
-          "headroomPct": {
-            "type": "number",
-            "nullable": true,
-            "description": "Fraction of the window still free at peak (0–1)."
-          }
-        },
-        "required": [
-          "kind",
-          "readiness",
-          "reason",
-          "maxIterations",
-          "toolCount",
-          "systemPromptTokens",
-          "projectedPeakTokens",
-          "contextSize",
-          "headroomPct"
-        ]
-      },
-      "CapabilityCostProjectionDto": {
-        "type": "object",
-        "properties": {
-          "avgInputTokensPerTurn": {
-            "type": "number",
-            "nullable": true
-          },
-          "avgOutputTokensPerTurn": {
-            "type": "number",
-            "nullable": true
-          },
-          "estimatedCostPerRunUsd": {
-            "type": "number",
-            "nullable": true,
-            "description": "Projected USD for one full run of the heaviest agent."
-          },
-          "basedOnAgent": {
-            "type": "string",
-            "nullable": true,
-            "description": "Agent the projection is based on."
-          }
-        },
-        "required": [
-          "avgInputTokensPerTurn",
-          "avgOutputTokensPerTurn",
-          "estimatedCostPerRunUsd",
-          "basedOnAgent"
-        ]
-      },
-      "AssistantCapabilityReportDto": {
-        "type": "object",
-        "properties": {
-          "configId": {
-            "type": "string"
-          },
-          "configName": {
-            "type": "string"
-          },
-          "provider": {
-            "type": "string",
-            "example": "CLAUDE"
-          },
-          "model": {
-            "type": "string",
-            "example": "claude-sonnet-4-5"
-          },
-          "verdict": {
-            "type": "string",
-            "enum": [
-              "READY",
-              "DEGRADED",
-              "UNUSABLE"
-            ],
-            "example": "READY"
-          },
-          "headline": {
-            "type": "string",
-            "description": "Plain-language summary of the verdict."
-          },
-          "abortedEarly": {
-            "type": "boolean",
-            "description": "True when the turn-contract probes failed and later tiers were skipped."
-          },
-          "probes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CapabilityProbeResultDto"
-            }
-          },
-          "agents": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentCapacityReportDto"
-            }
-          },
-          "cost": {
-            "$ref": "#/components/schemas/CapabilityCostProjectionDto"
-          },
-          "totalInputTokens": {
-            "type": "number"
-          },
-          "totalOutputTokens": {
-            "type": "number"
-          },
-          "totalDurationMs": {
-            "type": "number"
-          },
-          "ranAt": {
-            "type": "string",
-            "example": "2026-07-28T10:15:00.000Z"
-          },
-          "assumptions": {
-            "description": "Assumptions the capacity arithmetic rests on, surfaced so the numbers can be argued with.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "configId",
-          "configName",
-          "provider",
-          "model",
-          "verdict",
-          "headline",
-          "abortedEarly",
-          "probes",
-          "agents",
-          "cost",
-          "totalInputTokens",
-          "totalOutputTokens",
-          "totalDurationMs",
-          "ranAt",
-          "assumptions"
-        ]
-      },
       "AiMessageDto": {
         "type": "object",
         "properties": {
@@ -27682,6 +26155,1033 @@
           "content",
           "model",
           "provider"
+        ]
+      },
+      "AgentOwnerDto": {
+        "type": "object",
+        "properties": {
+          "sub": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "True when the owner still holds workspace access and agent.automate."
+          },
+          "inactiveReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "sub",
+          "ref",
+          "displayName",
+          "active"
+        ]
+      },
+      "AgentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "GOVERNANCE",
+              "OPERATIONS",
+              "SECURITY",
+              "CUSTOM"
+            ]
+          },
+          "templateId": {
+            "type": "string",
+            "nullable": true
+          },
+          "owner": {
+            "$ref": "#/components/schemas/AgentOwnerDto"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "PAUSED"
+            ]
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopeType": {
+            "type": "string",
+            "enum": [
+              "WORKSPACE",
+              "GOVERNED",
+              "SELECTED"
+            ]
+          },
+          "scopeSourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopeAssetIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "toolGroups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "extraToolNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aiProviderConfigId": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxRunsPerHour": {
+            "type": "number"
+          },
+          "lastTriggeredAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastRunStatus": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "FAILED",
+              "BLOCKED",
+              "RATE_LIMITED"
+            ],
+            "nullable": true
+          },
+          "lastRunSummary": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true
+          },
+          "isMine": {
+            "type": "boolean",
+            "description": "Whether the current signed-in user owns this agent."
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "Whether the current signed-in user may edit/test this agent."
+          },
+          "canControl": {
+            "type": "boolean",
+            "description": "Whether the current signed-in user may pause or delete this agent."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "owner",
+          "status",
+          "instructions",
+          "eventTypes",
+          "scopeType",
+          "scopeSourceIds",
+          "scopeAssetIds",
+          "toolGroups",
+          "extraToolNames",
+          "maxRunsPerHour",
+          "isMine",
+          "canEdit",
+          "canControl",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AgentTemplateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "GOVERNANCE",
+              "OPERATIONS",
+              "SECURITY",
+              "CUSTOM"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "defaultScopeType": {
+            "type": "string",
+            "enum": [
+              "WORKSPACE",
+              "GOVERNED",
+              "SELECTED"
+            ]
+          },
+          "defaultToolGroups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "summary",
+          "description",
+          "eventTypes",
+          "defaultScopeType",
+          "defaultToolGroups",
+          "instructions"
+        ]
+      },
+      "AgentActionGroupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "canRead": {
+            "type": "boolean"
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "hasWriteTools": {
+            "type": "boolean"
+          },
+          "readTools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "writeTools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "canRead",
+          "canWrite",
+          "hasWriteTools",
+          "readTools",
+          "writeTools"
+        ]
+      },
+      "AgentTriggerEventDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "categoryTitle": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "allowed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "category",
+          "categoryTitle",
+          "description",
+          "allowed"
+        ]
+      },
+      "AgentTemplatesResponseDto": {
+        "type": "object",
+        "properties": {
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentTemplateDto"
+            }
+          },
+          "actionGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentActionGroupDto"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentTriggerEventDto"
+            }
+          }
+        },
+        "required": [
+          "templates",
+          "actionGroups",
+          "events"
+        ]
+      },
+      "AgentUsageByDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-10"
+          },
+          "runs": {
+            "type": "number"
+          },
+          "inputTokens": {
+            "type": "number"
+          },
+          "outputTokens": {
+            "type": "number"
+          },
+          "costUsd": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "runs",
+          "inputTokens",
+          "outputTokens",
+          "costUsd"
+        ]
+      },
+      "AgentUsageByAgentDto": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "agentName": {
+            "type": "string"
+          },
+          "runs": {
+            "type": "number"
+          },
+          "failedRuns": {
+            "type": "number"
+          },
+          "blockedRuns": {
+            "type": "number"
+          },
+          "inputTokens": {
+            "type": "number"
+          },
+          "outputTokens": {
+            "type": "number"
+          },
+          "costUsd": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "agentId",
+          "agentName",
+          "runs",
+          "failedRuns",
+          "blockedRuns",
+          "inputTokens",
+          "outputTokens",
+          "costUsd"
+        ]
+      },
+      "AgentUsageResponseDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number"
+          },
+          "totalRuns": {
+            "type": "number"
+          },
+          "totalInputTokens": {
+            "type": "number"
+          },
+          "totalOutputTokens": {
+            "type": "number"
+          },
+          "totalCostUsd": {
+            "type": "number"
+          },
+          "byDay": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentUsageByDayDto"
+            }
+          },
+          "byAgent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentUsageByAgentDto"
+            }
+          }
+        },
+        "required": [
+          "days",
+          "totalRuns",
+          "totalInputTokens",
+          "totalOutputTokens",
+          "totalCostUsd",
+          "byDay",
+          "byAgent"
+        ]
+      },
+      "AgentReviewItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "agentName": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string",
+            "nullable": true
+          },
+          "urgency": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          },
+          "entityType": {
+            "type": "string",
+            "nullable": true
+          },
+          "entityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "actionUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "HANDLED",
+              "DISMISSED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "handledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "agentId",
+          "agentName",
+          "title",
+          "summary",
+          "urgency",
+          "status",
+          "createdAt"
+        ]
+      },
+      "AgentUsageRecordDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "FAILED",
+              "BLOCKED",
+              "RATE_LIMITED"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "model": {
+            "type": "string",
+            "nullable": true
+          },
+          "inputTokens": {
+            "type": "number"
+          },
+          "outputTokens": {
+            "type": "number"
+          },
+          "cachedInputTokens": {
+            "type": "number"
+          },
+          "costUsd": {
+            "type": "number",
+            "nullable": true
+          },
+          "toolCalls": {
+            "type": "number"
+          },
+          "durationMs": {
+            "type": "number"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "agentId",
+          "eventType",
+          "status",
+          "inputTokens",
+          "outputTokens",
+          "cachedInputTokens",
+          "toolCalls",
+          "durationMs",
+          "startedAt"
+        ]
+      },
+      "AgentDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "GOVERNANCE",
+              "OPERATIONS",
+              "SECURITY",
+              "CUSTOM"
+            ]
+          },
+          "templateId": {
+            "type": "string",
+            "nullable": true
+          },
+          "owner": {
+            "$ref": "#/components/schemas/AgentOwnerDto"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "PAUSED"
+            ]
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopeType": {
+            "type": "string",
+            "enum": [
+              "WORKSPACE",
+              "GOVERNED",
+              "SELECTED"
+            ]
+          },
+          "scopeSourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopeAssetIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "toolGroups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "extraToolNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aiProviderConfigId": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxRunsPerHour": {
+            "type": "number"
+          },
+          "lastTriggeredAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastRunStatus": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "FAILED",
+              "BLOCKED",
+              "RATE_LIMITED"
+            ],
+            "nullable": true
+          },
+          "lastRunSummary": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true
+          },
+          "isMine": {
+            "type": "boolean",
+            "description": "Whether the current signed-in user owns this agent."
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "Whether the current signed-in user may edit/test this agent."
+          },
+          "canControl": {
+            "type": "boolean",
+            "description": "Whether the current signed-in user may pause or delete this agent."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recentRuns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentUsageRecordDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "owner",
+          "status",
+          "instructions",
+          "eventTypes",
+          "scopeType",
+          "scopeSourceIds",
+          "scopeAssetIds",
+          "toolGroups",
+          "extraToolNames",
+          "maxRunsPerHour",
+          "isMine",
+          "canEdit",
+          "canControl",
+          "createdAt",
+          "updatedAt",
+          "recentRuns"
+        ]
+      },
+      "CreateAgentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Access Request Reviewer"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "GOVERNANCE",
+              "OPERATIONS",
+              "SECURITY",
+              "CUSTOM"
+            ],
+            "default": "CUSTOM"
+          },
+          "templateId": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Plain-language instructions telling the agent what to do."
+          },
+          "eventTypes": {
+            "example": [
+              "access_request.created"
+            ],
+            "description": "Domain event types (or <category>.* wildcards) that trigger this agent.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopeType": {
+            "type": "string",
+            "enum": [
+              "WORKSPACE",
+              "GOVERNED",
+              "SELECTED"
+            ],
+            "default": "WORKSPACE"
+          },
+          "scopeSourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopeAssetIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "toolGroups": {
+            "example": [
+              "access_requests:write",
+              "assets_governance:read"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "extraToolNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aiProviderConfigId": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxRunsPerHour": {
+            "type": "number",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "name",
+          "instructions",
+          "eventTypes"
+        ]
+      },
+      "UpdateAgentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "GOVERNANCE",
+              "OPERATIONS",
+              "SECURITY",
+              "CUSTOM"
+            ]
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopeType": {
+            "type": "string",
+            "enum": [
+              "WORKSPACE",
+              "GOVERNED",
+              "SELECTED"
+            ]
+          },
+          "scopeSourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopeAssetIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "toolGroups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "extraToolNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aiProviderConfigId": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxRunsPerHour": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 200
+          }
+        }
+      },
+      "UpdateAgentScopeDto": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "description": "Attach or detach a source id."
+          },
+          "assetId": {
+            "type": "string",
+            "description": "Attach or detach an asset id."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "True to allow this agent on the target, false to remove it."
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "TestAgentDto": {
+        "type": "object",
+        "properties": {
+          "eventType": {
+            "type": "string",
+            "description": "Event type to simulate; defaults to the agent’s first trigger event."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "When true (default), only read tools and flag_for_human_review are exposed so no workspace data is mutated.",
+            "default": true
+          },
+          "sampleData": {
+            "type": "object",
+            "description": "Optional custom event payload data for the test run."
+          }
+        }
+      },
+      "TestAgentToolCallDto": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "object"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "preview": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool",
+          "arguments",
+          "ok",
+          "preview"
+        ]
+      },
+      "TestAgentResultDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "FAILED",
+              "BLOCKED",
+              "RATE_LIMITED"
+            ]
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "toolCalls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestAgentToolCallDto"
+            }
+          },
+          "inputTokens": {
+            "type": "number"
+          },
+          "outputTokens": {
+            "type": "number"
+          },
+          "costUsd": {
+            "type": "number",
+            "nullable": true
+          },
+          "durationMs": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "dryRun",
+          "toolCalls",
+          "inputTokens",
+          "outputTokens",
+          "durationMs"
         ]
       },
       "CreateCaseDto": {
@@ -28186,14 +27686,6 @@
               "INFO"
             ]
           },
-          "aiMode": {
-            "type": "string",
-            "enum": [
-              "INHERIT",
-              "MANAGED",
-              "OBSERVE_ONLY"
-            ]
-          },
           "assignee": {
             "type": "string"
           },
@@ -28311,7 +27803,6 @@
           "title",
           "status",
           "severity",
-          "aiMode",
           "evidenceCount",
           "hypothesisCount",
           "inquiryCount",
@@ -28382,15 +27873,6 @@
           },
           "conclusion": {
             "type": "string"
-          },
-          "aiMode": {
-            "type": "string",
-            "enum": [
-              "INHERIT",
-              "MANAGED",
-              "OBSERVE_ONLY"
-            ],
-            "description": "AI autopilot mode for this case. INHERIT follows the instance setting; OBSERVE_ONLY blocks autopilot mutations."
           },
           "removeGoneFindings": {
             "type": "boolean",
@@ -30573,14 +30055,6 @@
               "ARCHIVED"
             ]
           },
-          "aiMode": {
-            "type": "string",
-            "enum": [
-              "INHERIT",
-              "MANAGED",
-              "OBSERVE_ONLY"
-            ]
-          },
           "createdBy": {
             "type": "string"
           },
@@ -30673,7 +30147,6 @@
           "cases",
           "title",
           "status",
-          "aiMode",
           "matchAllSources",
           "sourceIds",
           "detectorTypes",
@@ -31122,15 +30595,6 @@
               "ACTIVE",
               "ARCHIVED"
             ]
-          },
-          "aiMode": {
-            "type": "string",
-            "enum": [
-              "INHERIT",
-              "MANAGED",
-              "OBSERVE_ONLY"
-            ],
-            "description": "AI autopilot mode for this inquiry. INHERIT follows the instance setting; OBSERVE_ONLY blocks autopilot mutations."
           }
         }
       },
@@ -33466,7 +32930,7 @@
             "enum": [
               "SEMANTIC_NEIGHBOR",
               "INQUIRY",
-              "AUTOPILOT",
+              "AGENT",
               "MANUAL",
               "DUPLICATE",
               "ENTITY"
@@ -34283,7 +33747,7 @@
               "mcp-token",
               "sql-connection",
               "internal-key",
-              "autopilot",
+              "agent",
               "none"
             ],
             "description": "How the actor was identified."
@@ -34345,6 +33809,7 @@
                 "entity.manage",
                 "correlation.review",
                 "agent.view",
+                "agent.automate",
                 "agent.configure",
                 "agent.use",
                 "data.export",
@@ -34415,7 +33880,8 @@
             "enum": [
               "rest",
               "mcp",
-              "sql"
+              "sql",
+              "agent"
             ]
           },
           "capability": {
@@ -34524,15 +33990,16 @@
           },
           "viaDisplayName": {
             "type": "string",
-            "description": "For an action delegated through an MCP token or a SQL connection: its name."
+            "description": "For an action delegated through an MCP token, a SQL connection, or an automated agent: its name."
           },
           "viaKind": {
             "type": "string",
             "enum": [
               "mcp",
-              "sql"
+              "sql",
+              "agent"
             ],
-            "description": "What `viaDisplayName` names: an MCP token or a SQL connection."
+            "description": "What `viaDisplayName` names: an MCP token, a SQL connection, or an automated agent."
           },
           "path": {
             "type": "string",
@@ -34613,6 +34080,7 @@
                 "entity.manage",
                 "correlation.review",
                 "agent.view",
+                "agent.automate",
                 "agent.configure",
                 "agent.use",
                 "data.export",
@@ -34844,6 +34312,7 @@
                 "entity.manage",
                 "correlation.review",
                 "agent.view",
+                "agent.automate",
                 "agent.configure",
                 "agent.use",
                 "data.export",
@@ -36184,7 +35653,7 @@
               "SCHEDULED",
               "WEBHOOK",
               "API",
-              "AUTOPILOT"
+              "AGENT"
             ],
             "default": "MANUAL"
           },
@@ -36283,7 +35752,7 @@
               "SCHEDULED",
               "WEBHOOK",
               "API",
-              "AUTOPILOT"
+              "AGENT"
             ]
           },
           "status": {
@@ -36592,7 +36061,7 @@
                 "SCHEDULED",
                 "WEBHOOK",
                 "API",
-                "AUTOPILOT"
+                "AGENT"
               ]
             }
           },
@@ -37929,7 +37398,7 @@
               "SCHEDULED",
               "WEBHOOK",
               "API",
-              "AUTOPILOT"
+              "AGENT"
             ]
           },
           "status": {
@@ -46734,2196 +46203,6 @@
             "minimum": 0
           }
         }
-      },
-      "TriggerAutopilotDto": {
-        "type": "object",
-        "properties": {
-          "instruction": {
-            "type": "string",
-            "description": "What the agents should pay attention to in this cycle (highest-priority prompt section)."
-          },
-          "sourceId": {
-            "type": "string",
-            "description": "Limit the review to one source. Omit to review all sources."
-          },
-          "agentKinds": {
-            "type": "array",
-            "description": "Which agents to run. Pipeline agents (INQUIRY, CASE, CONFIG, DETECTOR_AUTHOR, ESCALATION) run in canonical order as one chained cycle; DREAM (memory consolidation, steered by instruction) and DUPLICATES (fingerprint consolidation, deterministic — instruction ignored) run as their own jobs. Omit to run the full pipeline. Forced to [CASE] when caseId is set.",
-            "items": {
-              "type": "string",
-              "enum": [
-                "INQUIRY",
-                "CASE",
-                "DREAM",
-                "DUPLICATES",
-                "CONFIG",
-                "DETECTOR_AUTHOR",
-                "ESCALATION",
-                "SUPERVISOR"
-              ]
-            }
-          },
-          "caseId": {
-            "type": "string",
-            "description": "Focus the case agent on ONE case: it receives the full case detail (hypotheses, evidence, findings, edges) and can connect/disconnect edges, build evidence paths and create/update hypotheses with supporting evidence — steered by the instruction."
-          }
-        }
-      },
-      "TriggerAutopilotResponseDto": {
-        "type": "object",
-        "properties": {
-          "cycleKey": {
-            "type": "string",
-            "description": "Cycle identity — runs will carry this cycleKey"
-          },
-          "enqueued": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "cycleKey",
-          "enqueued"
-        ]
-      },
-      "AutopilotStatsDto": {
-        "type": "object",
-        "properties": {
-          "totalRuns": {
-            "type": "number",
-            "description": "Total agent runs ever recorded"
-          },
-          "runsLast24h": {
-            "type": "number",
-            "description": "Runs created in the last 24h"
-          },
-          "activeRuns": {
-            "type": "number",
-            "description": "Runs currently RUNNING or PENDING"
-          },
-          "decisionsApplied": {
-            "type": "number",
-            "description": "Decisions APPLIED (mutations made)"
-          },
-          "decisionsSkipped": {
-            "type": "number",
-            "description": "Decisions SKIPPED due to observe-only"
-          },
-          "decisionsFailed": {
-            "type": "number",
-            "description": "Decisions FAILED"
-          },
-          "memoryCount": {
-            "type": "number",
-            "description": "Long-lived memory entries the agent has learned"
-          },
-          "briefVersion": {
-            "type": "number",
-            "description": "Current system brief version (0 = none yet)"
-          },
-          "lastActivityAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "description": "When the autopilot last did anything"
-          },
-          "runsByKind": {
-            "type": "object",
-            "description": "Run counts grouped by agent kind",
-            "additionalProperties": {
-              "type": "number"
-            }
-          },
-          "tokensLast24h": {
-            "type": "number",
-            "description": "LLM tokens (in + out) consumed by autopilot runs in the last 24h. Scoped to the harness — assistant chat and LLM detectors are not metered here."
-          },
-          "costLast24h": {
-            "type": "number",
-            "nullable": true,
-            "description": "Estimated autopilot LLM cost (USD) of the last 24h. Null when no run carries pricing."
-          }
-        },
-        "required": [
-          "totalRuns",
-          "runsLast24h",
-          "activeRuns",
-          "decisionsApplied",
-          "decisionsSkipped",
-          "decisionsFailed",
-          "memoryCount",
-          "briefVersion",
-          "runsByKind",
-          "tokensLast24h"
-        ]
-      },
-      "AgentUsageBucketDto": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "description": "UTC day, formatted YYYY-MM-DD"
-          },
-          "agentKind": {
-            "type": "string",
-            "enum": [
-              "INQUIRY",
-              "CASE",
-              "DREAM",
-              "DUPLICATES",
-              "CONFIG",
-              "DETECTOR_AUTHOR",
-              "ESCALATION",
-              "SUPERVISOR"
-            ]
-          },
-          "runs": {
-            "type": "number",
-            "description": "Runs created that day"
-          },
-          "inputTokens": {
-            "type": "number"
-          },
-          "outputTokens": {
-            "type": "number"
-          },
-          "cachedInputTokens": {
-            "type": "number",
-            "description": "Subset of inputTokens served from the provider prompt cache (0 on providers/runs that report no cache usage)."
-          },
-          "costUsd": {
-            "type": "number",
-            "nullable": true,
-            "description": "Estimated cost (USD); null when no run that day was priced"
-          }
-        },
-        "required": [
-          "date",
-          "agentKind",
-          "runs",
-          "inputTokens",
-          "outputTokens",
-          "cachedInputTokens"
-        ]
-      },
-      "AgentUsageTotalsDto": {
-        "type": "object",
-        "properties": {
-          "runs": {
-            "type": "number"
-          },
-          "inputTokens": {
-            "type": "number"
-          },
-          "outputTokens": {
-            "type": "number"
-          },
-          "cachedInputTokens": {
-            "type": "number",
-            "description": "Subset of inputTokens served from cache."
-          },
-          "costUsd": {
-            "type": "number",
-            "nullable": true
-          },
-          "avgDurationMs": {
-            "type": "number",
-            "nullable": true,
-            "description": "Mean wall-clock duration (ms) of finished runs in range"
-          }
-        },
-        "required": [
-          "runs",
-          "inputTokens",
-          "outputTokens",
-          "cachedInputTokens"
-        ]
-      },
-      "AgentUsageResponseDto": {
-        "type": "object",
-        "properties": {
-          "buckets": {
-            "description": "Per-day, per-agent token/cost buckets (UTC days, ascending)",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentUsageBucketDto"
-            }
-          },
-          "totals": {
-            "$ref": "#/components/schemas/AgentUsageTotalsDto"
-          },
-          "pricingConfigured": {
-            "type": "boolean",
-            "description": "True when the Harness AI provider has per-MTok prices configured (cost charts are meaningful)"
-          }
-        },
-        "required": [
-          "buckets",
-          "totals",
-          "pricingConfigured"
-        ]
-      },
-      "AgentActivityItemDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "runId": {
-            "type": "string"
-          },
-          "agentKind": {
-            "type": "string",
-            "enum": [
-              "INQUIRY",
-              "CASE",
-              "DREAM",
-              "DUPLICATES",
-              "CONFIG",
-              "DETECTOR_AUTHOR",
-              "ESCALATION",
-              "SUPERVISOR"
-            ]
-          },
-          "runStatus": {
-            "type": "string",
-            "enum": [
-              "PENDING",
-              "RUNNING",
-              "COMPLETED",
-              "FAILED",
-              "SKIPPED",
-              "CANCELLED"
-            ]
-          },
-          "action": {
-            "type": "string",
-            "enum": [
-              "CREATE_INQUIRY",
-              "UPDATE_INQUIRY",
-              "ENRICH_INQUIRY_MATCHERS",
-              "SIGNAL_CASE_READY",
-              "CREATE_CASE",
-              "UPDATE_CASE",
-              "ADD_HYPOTHESIS",
-              "UPDATE_HYPOTHESIS",
-              "ADD_EVIDENCE",
-              "ATTACH_FINDINGS",
-              "ADD_NOTE",
-              "ADD_THREAD_ENTRY",
-              "CREATE_EDGE",
-              "REMOVE_EDGE",
-              "LINK_SUPPORT",
-              "CHANGE_STATUS",
-              "LINK_INQUIRY",
-              "CONSOLIDATE_MEMORY",
-              "LINK_DUPLICATE",
-              "UPDATE_CLUSTER",
-              "TOOL_CALL",
-              "TUNE_SOURCE",
-              "CREATE_DETECTOR",
-              "TRAIN_DETECTOR",
-              "UPDATE_DETECTOR",
-              "DELETE_DETECTOR",
-              "TRIGGER_SCAN",
-              "UPDATE_SYSTEM_BRIEF",
-              "RECOMPUTE_CORRELATION",
-              "TUNE_CORRELATION",
-              "NOTIFY_OPERATOR",
-              "SET_GOAL",
-              "COMMAND_AGENT",
-              "CONFIGURE_AGENT",
-              "PURGE_FINDINGS",
-              "PURGE_ASSETS",
-              "SCHEDULE_WAKE",
-              "WRITE_JOURNAL",
-              "REVERT_ACTION",
-              "NO_ACTION",
-              "APPROVE_RELATION",
-              "APPROVE_BINDING"
-            ]
-          },
-          "outcome": {
-            "type": "string",
-            "enum": [
-              "APPLIED",
-              "SKIPPED_OBSERVE_ONLY",
-              "FAILED"
-            ]
-          },
-          "entityType": {
-            "type": "string",
-            "nullable": true
-          },
-          "entityId": {
-            "type": "string",
-            "nullable": true
-          },
-          "rationale": {
-            "type": "string"
-          },
-          "payload": {
-            "type": "object",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "runId",
-          "agentKind",
-          "runStatus",
-          "action",
-          "outcome",
-          "rationale",
-          "createdAt"
-        ]
-      },
-      "AgentActivityListResponseDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentActivityItemDto"
-            }
-          },
-          "total": {
-            "type": "number"
-          },
-          "skip": {
-            "type": "number"
-          },
-          "limit": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "items",
-          "total",
-          "skip",
-          "limit"
-        ]
-      },
-      "HarnessToolDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Namespaced tool name, e.g. \"config.tune_source\""
-          },
-          "description": {
-            "type": "string"
-          },
-          "sideEffect": {
-            "type": "string",
-            "description": "read | mutate"
-          },
-          "domain": {
-            "type": "string",
-            "nullable": true,
-            "description": "Domain gated for OBSERVE_ONLY (inquiry/case/source/…)"
-          },
-          "source": {
-            "type": "string",
-            "description": "Origin of the tool: \"builtin\" (native toolset) or \"mcp\" (external server)"
-          }
-        },
-        "required": [
-          "name",
-          "description",
-          "sideEffect",
-          "source"
-        ]
-      },
-      "HarnessMissionDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "INQUIRY",
-              "CASE",
-              "DREAM",
-              "DUPLICATES",
-              "CONFIG",
-              "DETECTOR_AUTHOR",
-              "ESCALATION",
-              "SUPERVISOR"
-            ]
-          },
-          "goal": {
-            "type": "string",
-            "description": "The goal/system-prompt that frames the mission"
-          },
-          "allowedTools": {
-            "description": "Tool names this mission may call",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "maxIterations": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "kind",
-          "goal",
-          "allowedTools",
-          "maxIterations"
-        ]
-      },
-      "HarnessToolsResponseDto": {
-        "type": "object",
-        "properties": {
-          "tools": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HarnessToolDto"
-            }
-          },
-          "missions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HarnessMissionDto"
-            }
-          }
-        },
-        "required": [
-          "tools",
-          "missions"
-        ]
-      },
-      "AgentConfigDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "INQUIRY",
-              "CASE",
-              "DREAM",
-              "DUPLICATES",
-              "CONFIG",
-              "DETECTOR_AUTHOR",
-              "ESCALATION",
-              "SUPERVISOR"
-            ]
-          },
-          "enabled": {
-            "type": "boolean",
-            "description": "Whether the agent runs on scan cycles"
-          },
-          "enableable": {
-            "type": "boolean",
-            "description": "False when the agent has no enable toggle (DREAM)"
-          },
-          "goal": {
-            "type": "string",
-            "description": "Effective goal / system prompt"
-          },
-          "defaultGoal": {
-            "type": "string",
-            "description": "Factory-default goal (for reset)"
-          },
-          "maxIterations": {
-            "type": "number"
-          },
-          "defaultMaxIterations": {
-            "type": "number"
-          },
-          "toolNames": {
-            "description": "Assigned built-in tool names",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "defaultToolNames": {
-            "description": "Factory-default tool names",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "mcpToolNames": {
-            "description": "MCP tools this agent receives via server scoping (read-only)",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "triggerMode": {
-            "type": "string",
-            "enum": [
-              "EAGER",
-              "BATCH",
-              "SETTLED",
-              "SCHEDULED",
-              "MANUAL"
-            ],
-            "description": "When this agent is allowed to start. EAGER acts on any qualifying event; BATCH joins the coalesced batch; SETTLED waits for a quiet corpus; SCHEDULED runs on its own interval; MANUAL never starts on its own."
-          },
-          "defaultTriggerMode": {
-            "type": "string",
-            "enum": [
-              "EAGER",
-              "BATCH",
-              "SETTLED",
-              "SCHEDULED",
-              "MANUAL"
-            ],
-            "description": "Factory default"
-          },
-          "waitForMatching": {
-            "type": "boolean",
-            "description": "Wait for the inquiry-matching queue to drain before running"
-          },
-          "defaultWaitForMatching": {
-            "type": "boolean",
-            "description": "Factory default"
-          },
-          "waitForEvidence": {
-            "type": "boolean",
-            "description": "Wait until enough findings carry an importance score"
-          },
-          "defaultWaitForEvidence": {
-            "type": "boolean",
-            "description": "Factory default"
-          },
-          "waitForScans": {
-            "type": "boolean",
-            "description": "Wait until no source is mid-scan"
-          },
-          "defaultWaitForScans": {
-            "type": "boolean",
-            "description": "Factory default"
-          },
-          "minIntervalMinutes": {
-            "type": "number",
-            "description": "Minimum minutes between runs. Stops a burst of scans spawning a run apiece. 0 disables the floor."
-          },
-          "defaultMinIntervalMinutes": {
-            "type": "number",
-            "description": "Factory default"
-          },
-          "maxStalenessHours": {
-            "type": "number",
-            "description": "Force a run once gates have blocked the agent this long. This is the liveness guarantee for a gated agent. 0 disables the backstop."
-          },
-          "defaultMaxStalenessHours": {
-            "type": "number",
-            "description": "Factory default"
-          },
-          "chain": {
-            "type": "string",
-            "nullable": true,
-            "enum": [
-              "INVESTIGATION",
-              "DETECTION"
-            ],
-            "description": "Which chain this agent runs in. Agents in a chain run in order because each consumes what the one before it produced; the two chains run concurrently. null for agents with no chain (DREAM)."
-          },
-          "chainPosition": {
-            "type": "number",
-            "description": "1-based position within the chain; 0 when it has none"
-          },
-          "runsAfter": {
-            "type": "string",
-            "enum": [
-              "INQUIRY",
-              "CASE",
-              "DREAM",
-              "DUPLICATES",
-              "CONFIG",
-              "DETECTOR_AUTHOR",
-              "ESCALATION",
-              "SUPERVISOR"
-            ],
-            "nullable": true,
-            "description": "The agent immediately before this one, whose output it uses"
-          },
-          "runBudgetMinutes": {
-            "type": "number",
-            "nullable": true,
-            "description": "Per-agent run budget override; null uses the instance value"
-          },
-          "lastTriggeredAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "description": "When this agent last started"
-          },
-          "customized": {
-            "type": "boolean",
-            "description": "True when config differs from factory defaults"
-          }
-        },
-        "required": [
-          "kind",
-          "enabled",
-          "enableable",
-          "goal",
-          "defaultGoal",
-          "maxIterations",
-          "defaultMaxIterations",
-          "toolNames",
-          "defaultToolNames",
-          "mcpToolNames",
-          "triggerMode",
-          "defaultTriggerMode",
-          "waitForMatching",
-          "defaultWaitForMatching",
-          "waitForEvidence",
-          "defaultWaitForEvidence",
-          "waitForScans",
-          "defaultWaitForScans",
-          "minIntervalMinutes",
-          "defaultMinIntervalMinutes",
-          "maxStalenessHours",
-          "defaultMaxStalenessHours",
-          "chain",
-          "chainPosition",
-          "runsAfter",
-          "runBudgetMinutes",
-          "lastTriggeredAt",
-          "customized"
-        ]
-      },
-      "AgentConfigListResponseDto": {
-        "type": "object",
-        "properties": {
-          "agents": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentConfigDto"
-            }
-          }
-        },
-        "required": [
-          "agents"
-        ]
-      },
-      "UpdateAgentConfigDto": {
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean",
-            "description": "Enable/disable the agent on scan cycles"
-          },
-          "goal": {
-            "type": "string",
-            "nullable": true,
-            "description": "Goal override; empty/null resets to factory default"
-          },
-          "maxIterations": {
-            "type": "number",
-            "nullable": true,
-            "description": "Iteration budget override (1–50); null resets to default"
-          },
-          "toolNames": {
-            "nullable": true,
-            "description": "Assigned built-in tool names; null resets to the factory toolset",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "triggerMode": {
-            "type": "string",
-            "enum": [
-              "EAGER",
-              "BATCH",
-              "SETTLED",
-              "SCHEDULED",
-              "MANUAL"
-            ],
-            "nullable": true,
-            "description": "Trigger mode override; null resets to the factory default"
-          },
-          "waitForMatching": {
-            "type": "boolean",
-            "nullable": true,
-            "description": "Wait for inquiry matching to drain; null resets to factory default"
-          },
-          "waitForEvidence": {
-            "type": "boolean",
-            "nullable": true,
-            "description": "Wait for evidence coverage; null resets to factory default"
-          },
-          "waitForScans": {
-            "type": "boolean",
-            "nullable": true,
-            "description": "Wait for scans to finish; null resets to factory default"
-          },
-          "minIntervalMinutes": {
-            "type": "number",
-            "nullable": true,
-            "description": "Minimum minutes between runs (0 disables); null resets to default"
-          },
-          "maxStalenessHours": {
-            "type": "number",
-            "nullable": true,
-            "description": "Force a run after this many hours of being gated (0 disables); null resets to default"
-          },
-          "runBudgetMinutes": {
-            "type": "number",
-            "nullable": true,
-            "description": "Per-agent run budget in minutes; null uses the instance value"
-          }
-        }
-      },
-      "BriefMemoryEntryDto": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string"
-          },
-          "content": {
-            "type": "string"
-          },
-          "weight": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "key",
-          "content",
-          "weight"
-        ]
-      },
-      "BriefSetupItemDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "ok",
-              "todo",
-              "info"
-            ],
-            "description": "ok = satisfied, todo = action recommended, info = neutral"
-          },
-          "label": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "status",
-          "label",
-          "detail"
-        ]
-      },
-      "AgentSystemBriefDto": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "string",
-            "description": "Model-authored overview narrative (the only free-form, editable slot)."
-          },
-          "facts": {
-            "type": "object",
-            "description": "Structured snapshot (source/detector counts, finding landscape, …)"
-          },
-          "glossary": {
-            "description": "Glossary terms, composed from agent memory (read-only).",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BriefMemoryEntryDto"
-            }
-          },
-          "topics": {
-            "description": "Topic → entity/inquiry maps, composed from memory (read-only).",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BriefMemoryEntryDto"
-            }
-          },
-          "gaps": {
-            "description": "What's been tried / known gaps (detector insights, precedents).",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BriefMemoryEntryDto"
-            }
-          },
-          "setup": {
-            "description": "Server-derived setup checklist for standing up the instance.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BriefSetupItemDto"
-            }
-          },
-          "version": {
-            "type": "number"
-          },
-          "updatedBy": {
-            "type": "string",
-            "nullable": true
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "content",
-          "facts",
-          "glossary",
-          "topics",
-          "gaps",
-          "setup",
-          "version"
-        ]
-      },
-      "UpdateSystemBriefDto": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "string",
-            "description": "Full replacement narrative for the system brief"
-          }
-        },
-        "required": [
-          "content"
-        ]
-      },
-      "AgentRunDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "agentKind": {
-            "type": "string",
-            "enum": [
-              "INQUIRY",
-              "CASE",
-              "DREAM",
-              "DUPLICATES",
-              "CONFIG",
-              "DETECTOR_AUTHOR",
-              "ESCALATION",
-              "SUPERVISOR"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "PENDING",
-              "RUNNING",
-              "COMPLETED",
-              "FAILED",
-              "SKIPPED",
-              "CANCELLED"
-            ]
-          },
-          "sourceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "runnerId": {
-            "type": "string",
-            "nullable": true
-          },
-          "caseId": {
-            "type": "string",
-            "description": "Case this run is focused on (case-targeted manual runs)",
-            "nullable": true
-          },
-          "trigger": {
-            "type": "string",
-            "description": "\"scan_completed\", \"manual\" or \"schedule\""
-          },
-          "instruction": {
-            "type": "string",
-            "description": "Operator instruction for manual cycles",
-            "nullable": true
-          },
-          "attempts": {
-            "type": "number"
-          },
-          "error": {
-            "type": "string",
-            "nullable": true
-          },
-          "summary": {
-            "type": "string",
-            "nullable": true
-          },
-          "decisionCount": {
-            "type": "number"
-          },
-          "inputTokens": {
-            "type": "number",
-            "description": "LLM input (prompt) tokens consumed by the run"
-          },
-          "outputTokens": {
-            "type": "number",
-            "description": "LLM output (completion) tokens produced"
-          },
-          "costUsd": {
-            "type": "number",
-            "nullable": true,
-            "description": "Estimated cost in USD (provider per-MTok prices at recording time). Null when no pricing is configured."
-          },
-          "durationMs": {
-            "type": "number",
-            "nullable": true,
-            "description": "Wall-clock duration in ms (running runs measure up to now). Null before the run starts."
-          },
-          "startedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "finishedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "agentKind",
-          "status",
-          "trigger",
-          "attempts",
-          "decisionCount",
-          "inputTokens",
-          "outputTokens",
-          "createdAt"
-        ]
-      },
-      "AgentRunListResponseDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentRunDto"
-            }
-          },
-          "total": {
-            "type": "number"
-          },
-          "skip": {
-            "type": "number"
-          },
-          "limit": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "items",
-          "total",
-          "skip",
-          "limit"
-        ]
-      },
-      "AgentDecisionDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "action": {
-            "type": "string",
-            "enum": [
-              "CREATE_INQUIRY",
-              "UPDATE_INQUIRY",
-              "ENRICH_INQUIRY_MATCHERS",
-              "SIGNAL_CASE_READY",
-              "CREATE_CASE",
-              "UPDATE_CASE",
-              "ADD_HYPOTHESIS",
-              "UPDATE_HYPOTHESIS",
-              "ADD_EVIDENCE",
-              "ATTACH_FINDINGS",
-              "ADD_NOTE",
-              "ADD_THREAD_ENTRY",
-              "CREATE_EDGE",
-              "REMOVE_EDGE",
-              "LINK_SUPPORT",
-              "CHANGE_STATUS",
-              "LINK_INQUIRY",
-              "CONSOLIDATE_MEMORY",
-              "LINK_DUPLICATE",
-              "UPDATE_CLUSTER",
-              "TOOL_CALL",
-              "TUNE_SOURCE",
-              "CREATE_DETECTOR",
-              "TRAIN_DETECTOR",
-              "UPDATE_DETECTOR",
-              "DELETE_DETECTOR",
-              "TRIGGER_SCAN",
-              "UPDATE_SYSTEM_BRIEF",
-              "RECOMPUTE_CORRELATION",
-              "TUNE_CORRELATION",
-              "NOTIFY_OPERATOR",
-              "SET_GOAL",
-              "COMMAND_AGENT",
-              "CONFIGURE_AGENT",
-              "PURGE_FINDINGS",
-              "PURGE_ASSETS",
-              "SCHEDULE_WAKE",
-              "WRITE_JOURNAL",
-              "REVERT_ACTION",
-              "NO_ACTION",
-              "APPROVE_RELATION",
-              "APPROVE_BINDING"
-            ]
-          },
-          "outcome": {
-            "type": "string",
-            "enum": [
-              "APPLIED",
-              "SKIPPED_OBSERVE_ONLY",
-              "FAILED"
-            ]
-          },
-          "entityType": {
-            "type": "string",
-            "nullable": true,
-            "description": "\"inquiry\" | \"case\""
-          },
-          "entityId": {
-            "type": "string",
-            "nullable": true
-          },
-          "rationale": {
-            "type": "string",
-            "description": "Why the agent made (or skipped) this change"
-          },
-          "payload": {
-            "type": "object",
-            "description": "Exact mutation input / rejection detail",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "action",
-          "outcome",
-          "rationale",
-          "createdAt"
-        ]
-      },
-      "AgentRunDetailDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "agentKind": {
-            "type": "string",
-            "enum": [
-              "INQUIRY",
-              "CASE",
-              "DREAM",
-              "DUPLICATES",
-              "CONFIG",
-              "DETECTOR_AUTHOR",
-              "ESCALATION",
-              "SUPERVISOR"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "PENDING",
-              "RUNNING",
-              "COMPLETED",
-              "FAILED",
-              "SKIPPED",
-              "CANCELLED"
-            ]
-          },
-          "sourceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "runnerId": {
-            "type": "string",
-            "nullable": true
-          },
-          "caseId": {
-            "type": "string",
-            "description": "Case this run is focused on (case-targeted manual runs)",
-            "nullable": true
-          },
-          "trigger": {
-            "type": "string",
-            "description": "\"scan_completed\", \"manual\" or \"schedule\""
-          },
-          "instruction": {
-            "type": "string",
-            "description": "Operator instruction for manual cycles",
-            "nullable": true
-          },
-          "attempts": {
-            "type": "number"
-          },
-          "error": {
-            "type": "string",
-            "nullable": true
-          },
-          "summary": {
-            "type": "string",
-            "nullable": true
-          },
-          "decisionCount": {
-            "type": "number"
-          },
-          "inputTokens": {
-            "type": "number",
-            "description": "LLM input (prompt) tokens consumed by the run"
-          },
-          "outputTokens": {
-            "type": "number",
-            "description": "LLM output (completion) tokens produced"
-          },
-          "costUsd": {
-            "type": "number",
-            "nullable": true,
-            "description": "Estimated cost in USD (provider per-MTok prices at recording time). Null when no pricing is configured."
-          },
-          "durationMs": {
-            "type": "number",
-            "nullable": true,
-            "description": "Wall-clock duration in ms (running runs measure up to now). Null before the run starts."
-          },
-          "startedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "finishedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "decisions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentDecisionDto"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "agentKind",
-          "status",
-          "trigger",
-          "attempts",
-          "decisionCount",
-          "inputTokens",
-          "outputTokens",
-          "createdAt",
-          "decisions"
-        ]
-      },
-      "AgentLogDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "channel": {
-            "type": "string",
-            "enum": [
-              "TECHNICAL",
-              "BUSINESS"
-            ]
-          },
-          "level": {
-            "type": "string",
-            "enum": [
-              "DEBUG",
-              "INFO",
-              "WARN",
-              "ERROR"
-            ]
-          },
-          "message": {
-            "type": "string"
-          },
-          "payload": {
-            "type": "object",
-            "description": "Structured detail — raw model output, prompt sizes, errors",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "channel",
-          "level",
-          "message",
-          "createdAt"
-        ]
-      },
-      "AgentLogListResponseDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentLogDto"
-            }
-          }
-        },
-        "required": [
-          "items"
-        ]
-      },
-      "AgentMemoryDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "DECISION_PRECEDENT",
-              "ENTITY_MAP",
-              "SOURCE_PROFILE",
-              "DETECTOR_INSIGHT",
-              "OPERATOR_DIRECTIVE"
-            ]
-          },
-          "key": {
-            "type": "string"
-          },
-          "content": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "refType": {
-            "type": "string",
-            "nullable": true
-          },
-          "refId": {
-            "type": "string",
-            "nullable": true
-          },
-          "weight": {
-            "type": "number",
-            "description": "Reinforcement counter — higher = recalled first"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "key",
-          "content",
-          "tags",
-          "weight",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "AgentMemoryListResponseDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentMemoryDto"
-            }
-          },
-          "total": {
-            "type": "number"
-          },
-          "skip": {
-            "type": "number"
-          },
-          "limit": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "items",
-          "total",
-          "skip",
-          "limit"
-        ]
-      },
-      "CreateAgentMemoryDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "DECISION_PRECEDENT",
-              "ENTITY_MAP",
-              "SOURCE_PROFILE",
-              "DETECTOR_INSIGHT",
-              "OPERATOR_DIRECTIVE"
-            ]
-          },
-          "key": {
-            "type": "string",
-            "description": "Normalized lookup key (topic or entity slug)"
-          },
-          "content": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "key",
-          "content"
-        ]
-      },
-      "UpdateAgentMemoryDto": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "weight": {
-            "type": "number",
-            "description": "Set the reinforcement weight directly"
-          }
-        }
-      },
-      "McpServerResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          },
-          "transport": {
-            "type": "string"
-          },
-          "command": {
-            "type": "string",
-            "nullable": true
-          },
-          "args": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "url": {
-            "type": "string",
-            "nullable": true
-          },
-          "hasHeaders": {
-            "type": "boolean",
-            "description": "Whether auth headers are stored (values hidden)"
-          },
-          "enabled": {
-            "type": "boolean"
-          },
-          "trusted": {
-            "type": "boolean"
-          },
-          "agentKinds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "toolAllowlist": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "discoveredTools": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "lastError": {
-            "type": "string",
-            "nullable": true
-          },
-          "lastConnectedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "slug",
-          "transport",
-          "args",
-          "hasHeaders",
-          "enabled",
-          "trusted",
-          "agentKinds",
-          "toolAllowlist",
-          "discoveredTools",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "CreateMcpServerDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string",
-            "description": "Stable slug; generated from name if omitted"
-          },
-          "transport": {
-            "type": "string",
-            "enum": [
-              "stdio",
-              "http"
-            ]
-          },
-          "command": {
-            "type": "string",
-            "description": "stdio: executable"
-          },
-          "args": {
-            "description": "stdio: arguments",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "url": {
-            "type": "string",
-            "description": "http: server URL"
-          },
-          "headers": {
-            "type": "object",
-            "description": "http: auth headers (stored encrypted, never returned)"
-          },
-          "enabled": {
-            "type": "boolean",
-            "default": false
-          },
-          "trusted": {
-            "type": "boolean",
-            "default": false,
-            "description": "Trusted servers may run mutating tools; untrusted are observe-only"
-          },
-          "agentKinds": {
-            "type": "array",
-            "description": "Missions allowed to use these tools. Empty = all missions.",
-            "items": {
-              "type": "string",
-              "enum": [
-                "INQUIRY",
-                "CASE",
-                "DREAM",
-                "DUPLICATES",
-                "CONFIG",
-                "DETECTOR_AUTHOR",
-                "ESCALATION",
-                "SUPERVISOR"
-              ]
-            }
-          },
-          "toolAllowlist": {
-            "description": "Discovered tool names to expose. Empty = all.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "name",
-          "transport"
-        ]
-      },
-      "McpServerTestResultDto": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "tools": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "error": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "ok",
-          "tools"
-        ]
-      },
-      "UpdateMcpServerDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "transport": {
-            "type": "string",
-            "enum": [
-              "stdio",
-              "http"
-            ]
-          },
-          "command": {
-            "type": "string"
-          },
-          "args": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "url": {
-            "type": "string"
-          },
-          "headers": {
-            "type": "object",
-            "nullable": true,
-            "description": "Replace auth headers; pass null/empty to clear"
-          },
-          "enabled": {
-            "type": "boolean"
-          },
-          "trusted": {
-            "type": "boolean"
-          },
-          "agentKinds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "INQUIRY",
-                "CASE",
-                "DREAM",
-                "DUPLICATES",
-                "CONFIG",
-                "DETECTOR_AUTHOR",
-                "ESCALATION",
-                "SUPERVISOR"
-              ]
-            }
-          },
-          "toolAllowlist": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "SupervisorBudgetDto": {
-        "type": "object",
-        "properties": {
-          "spentTodayUsd": {
-            "type": "number",
-            "nullable": true,
-            "description": "Spent today. Null when the provider has no pricing configured, which is not the same as free."
-          },
-          "limitUsd": {
-            "type": "number",
-            "nullable": true
-          },
-          "remainingUsd": {
-            "type": "number",
-            "nullable": true
-          },
-          "exhausted": {
-            "type": "boolean"
-          },
-          "wakesToday": {
-            "type": "number"
-          },
-          "purgesToday": {
-            "type": "number"
-          },
-          "purgeBudgetPerDay": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "exhausted",
-          "wakesToday",
-          "purgesToday",
-          "purgeBudgetPerDay"
-        ]
-      },
-      "SupervisorStateDto": {
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean",
-            "description": "InstanceSettings.supervisorEnabled."
-          },
-          "nextWakeAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "wakeOnEvents": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "wakeReason": {
-            "type": "string",
-            "nullable": true
-          },
-          "lastWakeAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "pausedUntil": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "consecutiveNoops": {
-            "type": "number",
-            "description": "Wakes in a row that changed nothing. A few are healthy; a run of them means the pacing or the goals are wrong."
-          },
-          "pendingEvents": {
-            "type": "number",
-            "description": "Inbox events not yet read by a wake."
-          },
-          "activeGoals": {
-            "type": "number",
-            "description": "Active goals and tasks, charter excluded."
-          },
-          "budget": {
-            "$ref": "#/components/schemas/SupervisorBudgetDto"
-          },
-          "providerConfigured": {
-            "type": "boolean",
-            "description": "False when no AI provider is assigned to the harness — nothing runs without one."
-          }
-        },
-        "required": [
-          "enabled",
-          "wakeOnEvents",
-          "consecutiveNoops",
-          "pendingEvents",
-          "activeGoals",
-          "budget",
-          "providerConfigured"
-        ]
-      },
-      "UpdateSupervisorDto": {
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean"
-          },
-          "pausedUntil": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "Pause without switching off. Null clears the pause."
-          },
-          "dailyCostLimitUsd": {
-            "type": "number",
-            "nullable": true
-          },
-          "maxSleepHours": {
-            "type": "number"
-          },
-          "purgeBudgetPerDay": {
-            "type": "number"
-          },
-          "undoRetentionDays": {
-            "type": "number"
-          }
-        }
-      },
-      "WakeSupervisorDto": {
-        "type": "object",
-        "properties": {
-          "instruction": {
-            "type": "string",
-            "description": "Steering for this wake only. Not stored as a goal."
-          }
-        }
-      },
-      "SupervisorGoalDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "CHARTER",
-              "GOAL",
-              "TASK"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "ACTIVE",
-              "PAUSED",
-              "DONE",
-              "ABANDONED"
-            ]
-          },
-          "origin": {
-            "type": "string",
-            "enum": [
-              "AGENT",
-              "OPERATOR"
-            ],
-            "description": "OPERATOR goals are authoritative: the agent may record progress on one but never rewrite it."
-          },
-          "title": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string",
-            "nullable": true
-          },
-          "priority": {
-            "type": "number"
-          },
-          "parentId": {
-            "type": "string",
-            "nullable": true
-          },
-          "dueAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "progress": {
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "status",
-          "origin",
-          "title",
-          "priority",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "SupervisorGoalListDto": {
-        "type": "object",
-        "properties": {
-          "goals": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SupervisorGoalDto"
-            }
-          }
-        },
-        "required": [
-          "goals"
-        ]
-      },
-      "CreateSupervisorGoalDto": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string",
-            "nullable": true
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "CHARTER",
-              "GOAL",
-              "TASK"
-            ]
-          },
-          "priority": {
-            "type": "number"
-          },
-          "parentId": {
-            "type": "string",
-            "nullable": true
-          },
-          "dueAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        },
-        "required": [
-          "title"
-        ]
-      },
-      "UpdateSupervisorGoalDto": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "ACTIVE",
-              "PAUSED",
-              "DONE",
-              "ABANDONED"
-            ]
-          },
-          "priority": {
-            "type": "number"
-          },
-          "progress": {
-            "type": "string",
-            "nullable": true
-          },
-          "dueAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        }
-      },
-      "SupervisorJournalEntryDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "runId": {
-            "type": "string",
-            "nullable": true
-          },
-          "wakeReason": {
-            "type": "string"
-          },
-          "situation": {
-            "type": "string",
-            "description": "What it found."
-          },
-          "did": {
-            "type": "string",
-            "description": "What it changed, and why."
-          },
-          "next": {
-            "type": "string",
-            "description": "The concrete next step it left itself."
-          },
-          "goalIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "nextWakeAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "costUsd": {
-            "type": "number",
-            "nullable": true
-          },
-          "operatorNote": {
-            "type": "string",
-            "nullable": true,
-            "description": "An operator correction. Read back on the next wake and treated as authoritative over what the agent wrote."
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "wakeReason",
-          "situation",
-          "did",
-          "next",
-          "goalIds",
-          "createdAt"
-        ]
-      },
-      "SupervisorJournalListDto": {
-        "type": "object",
-        "properties": {
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SupervisorJournalEntryDto"
-            }
-          }
-        },
-        "required": [
-          "entries"
-        ]
-      },
-      "AnnotateJournalDto": {
-        "type": "object",
-        "properties": {
-          "note": {
-            "type": "string",
-            "description": "What the agent got wrong, or should do instead."
-          }
-        },
-        "required": [
-          "note"
-        ]
-      },
-      "SupervisorCapabilityDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "labelKey": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "enabled": {
-            "type": "boolean"
-          },
-          "alwaysOn": {
-            "type": "boolean",
-            "description": "Cannot be switched off."
-          },
-          "defaultOn": {
-            "type": "boolean",
-            "description": "Ships switched on."
-          },
-          "destructive": {
-            "type": "boolean",
-            "description": "Deletes data in a way a re-scan cannot fully rebuild."
-          },
-          "toolCount": {
-            "type": "number",
-            "description": "Mutating tools this group currently grants."
-          }
-        },
-        "required": [
-          "id",
-          "labelKey",
-          "description",
-          "enabled",
-          "alwaysOn",
-          "defaultOn",
-          "destructive",
-          "toolCount"
-        ]
-      },
-      "SupervisorCapabilityListDto": {
-        "type": "object",
-        "properties": {
-          "capabilities": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SupervisorCapabilityDto"
-            }
-          }
-        },
-        "required": [
-          "capabilities"
-        ]
-      },
-      "UpdateCapabilitiesDto": {
-        "type": "object",
-        "properties": {
-          "disabled": {
-            "description": "Group ids to switch OFF. Anything not listed is on.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "disabled"
-        ]
-      },
-      "AgentUndoEntryDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "action": {
-            "type": "string"
-          },
-          "label": {
-            "type": "string"
-          },
-          "entityType": {
-            "type": "string",
-            "nullable": true
-          },
-          "entityId": {
-            "type": "string",
-            "nullable": true
-          },
-          "revertKind": {
-            "type": "string",
-            "description": "\"restore_value\" replays a snapshot; \"rescan\" re-derives from the source instead."
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "expiresAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "revertedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "revertedBy": {
-            "type": "string",
-            "nullable": true
-          },
-          "undoable": {
-            "type": "boolean",
-            "description": "Whether reverting it now would still mean what it says."
-          },
-          "blockedReason": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "action",
-          "label",
-          "revertKind",
-          "createdAt",
-          "expiresAt",
-          "undoable"
-        ]
-      },
-      "AgentUndoListDto": {
-        "type": "object",
-        "properties": {
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentUndoEntryDto"
-            }
-          }
-        },
-        "required": [
-          "entries"
-        ]
-      },
-      "RevertResultDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "revertKind": {
-            "type": "string"
-          },
-          "outcome": {
-            "type": "string",
-            "description": "What the revert actually did."
-          }
-        },
-        "required": [
-          "id",
-          "revertKind",
-          "outcome"
-        ]
       },
       "AssetSimilarityDto": {
         "type": "object",

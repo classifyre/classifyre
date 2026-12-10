@@ -49,7 +49,6 @@ describe('CaseLeadsService', () => {
   const activity = { record: jest.fn(), recordCoalesced: jest.fn() };
   const embeddings = { similarFindings: jest.fn() };
   const matching = { getLiveMatches: jest.fn() };
-  const agentMemory = { writeMany: jest.fn() };
   const graph = { inferEdgesForAsset: jest.fn() };
   const escalation = { escalateArrivals: jest.fn() };
   const duplicates = { isEnabled: jest.fn() };
@@ -58,7 +57,6 @@ describe('CaseLeadsService', () => {
     activity as never,
     embeddings as never,
     matching as never,
-    agentMemory as never,
     graph as never,
     undefined,
     escalation as never,

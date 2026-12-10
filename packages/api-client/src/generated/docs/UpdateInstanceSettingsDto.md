@@ -11,27 +11,8 @@ Name | Type
 `timezone` | string
 `timeFormat` | string
 `aiProviderConfigId` | string
-`harnessAiProviderConfigId` | string
-`autopilotInquiryEnabled` | boolean
-`autopilotCaseEnabled` | boolean
-`autopilotConfigEnabled` | boolean
-`autopilotDetectorEnabled` | boolean
-`autopilotEscalationEnabled` | boolean
-`autopilotMcpEnabled` | boolean
+`agentAiProviderConfigId` | string
 `hfToken` | string
-`harnessRunBudgetMinutes` | number
-`harnessRunStaleAfterMinutes` | number
-`harnessCycleBudgetMinutes` | number
-`harnessEvidenceUsableFindings` | number
-`harnessObservationChars` | number
-`harnessTurnObservationChars` | number
-`harnessMaxRankedFindings` | number
-`harnessMaxGlossaryEntries` | number
-`harnessMaxRecalledMemories` | number
-`harnessDreamIntervalDays` | number
-`harnessEvidenceUsableCoverage` | number
-`harnessEvidenceWarnCoverage` | number
-`harnessExpressImportance` | number
 
 ## Example
 
@@ -45,27 +26,8 @@ const example = {
   "timezone": America/New_York,
   "timeFormat": TWELVE_HOUR,
   "aiProviderConfigId": null,
-  "harnessAiProviderConfigId": null,
-  "autopilotInquiryEnabled": true,
-  "autopilotCaseEnabled": true,
-  "autopilotConfigEnabled": true,
-  "autopilotDetectorEnabled": true,
-  "autopilotEscalationEnabled": true,
-  "autopilotMcpEnabled": true,
+  "agentAiProviderConfigId": null,
   "hfToken": null,
-  "harnessRunBudgetMinutes": 20,
-  "harnessRunStaleAfterMinutes": 60,
-  "harnessCycleBudgetMinutes": 30,
-  "harnessEvidenceUsableFindings": 2000,
-  "harnessObservationChars": 8000,
-  "harnessTurnObservationChars": 24000,
-  "harnessMaxRankedFindings": 25,
-  "harnessMaxGlossaryEntries": 20,
-  "harnessMaxRecalledMemories": 30,
-  "harnessDreamIntervalDays": 2,
-  "harnessEvidenceUsableCoverage": 0.25,
-  "harnessEvidenceWarnCoverage": 0.8,
-  "harnessExpressImportance": 0.85,
 } satisfies UpdateInstanceSettingsDto
 
 console.log(example)

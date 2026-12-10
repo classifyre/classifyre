@@ -8,7 +8,6 @@ export default {
   explore: "Explore: Following Connections",
   investigating: "Leads, Evidence & Events",
   glossary: "Glossary & Shared Vocabulary",
-  autopilot: "Autopilot & AI Assistance",
   // Redirect stub for the old URL; not a nav entry.
   "connections-and-fingerprints": { display: "hidden" },
 };

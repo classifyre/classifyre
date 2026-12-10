@@ -5,6 +5,7 @@ import {
   CLS_ORG_ID,
   CLS_TENANT_ID,
   CLS_PERSON,
+  CLS_PRINCIPAL,
   CLS_RESOURCE_GRANTS,
   type ClsPerson,
 } from './iam-access-policy';
@@ -29,6 +30,7 @@ export async function applyPrincipalContext(
 ): Promise<void> {
   cls.set(CLS_ACTOR, principal.actor);
   cls.set(CLS_CAPABILITIES, capabilities);
+  cls.set(CLS_PRINCIPAL, principal);
   if (principal.orgId) cls.set(CLS_ORG_ID, principal.orgId);
   if (!principal.visitor) cls.set(CLS_TENANT_ID, principal.tenant.id);
   if (principal.actor.id?.startsWith('user:')) {

@@ -53,13 +53,6 @@ describe('InstanceSettingsService', () => {
       expect.objectContaining({
         create: expect.objectContaining({
           mcpEnabled: true,
-          autopilotInquiryEnabled: true,
-          autopilotCaseEnabled: true,
-          autopilotConfigEnabled: true,
-          autopilotDetectorEnabled: true,
-          autopilotEscalationEnabled: true,
-          autopilotMcpEnabled: true,
-          supervisorEnabled: true,
         }),
       }),
     );
@@ -113,7 +106,7 @@ describe('InstanceSettingsService', () => {
     expect(result.timeFormat).toBe(InstanceTimeFormat.TWENTY_FOUR_HOUR);
   });
 
-  it('updates Assistant and Harness provider assignments independently', async () => {
+  it('updates Assistant and Automated Agents provider assignments independently', async () => {
     const now = new Date('2026-03-05T12:00:00.000Z');
     mockPrismaService.instanceSettings.upsert.mockResolvedValue({
       id: 1,
@@ -122,7 +115,7 @@ describe('InstanceSettingsService', () => {
       timezone: 'UTC',
       timeFormat: InstanceTimeFormat.TWELVE_HOUR,
       aiProviderConfigId: null,
-      harnessAiProviderConfigId: null,
+      agentAiProviderConfigId: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -136,14 +129,14 @@ describe('InstanceSettingsService', () => {
       timezone: 'UTC',
       timeFormat: InstanceTimeFormat.TWELVE_HOUR,
       aiProviderConfigId: 'shared-provider',
-      harnessAiProviderConfigId: 'shared-provider',
+      agentAiProviderConfigId: 'shared-provider',
       createdAt: now,
       updatedAt: now,
     });
 
     const result = await service.updateSettings({
       aiProviderConfigId: 'shared-provider',
-      harnessAiProviderConfigId: 'shared-provider',
+      agentAiProviderConfigId: 'shared-provider',
     });
 
     expect(mockPrismaService.aiProviderConfig.findUnique).toHaveBeenCalledTimes(
@@ -153,12 +146,12 @@ describe('InstanceSettingsService', () => {
       where: { id: 1 },
       data: expect.objectContaining({
         aiProviderConfig: { connect: { id: 'shared-provider' } },
-        harnessAiProviderConfig: { connect: { id: 'shared-provider' } },
+        agentAiProviderConfig: { connect: { id: 'shared-provider' } },
       }),
     });
     expect(result).toMatchObject({
       aiProviderConfigId: 'shared-provider',
-      harnessAiProviderConfigId: 'shared-provider',
+      agentAiProviderConfigId: 'shared-provider',
     });
   });
 

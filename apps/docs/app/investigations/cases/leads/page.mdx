@@ -11,7 +11,7 @@ import { LeadCards, LeadFilters } from "@/components/case-board/board-key"
 A **lead** is something the case suggests it may be missing: a document that
 looks like a piece of your evidence, an important new answer of one of its
 watches, a finding similar to one already in the case, or something
-[Autopilot](/investigations/autopilot/) wants a person to check.
+[Autopilot](/agents/) wants a person to check.
 
 Nothing joins the case by itself. You **accept** a lead, or drag it onto the
 board, and it becomes evidence. Or you **dismiss** it, and it is never suggested
@@ -35,7 +35,7 @@ filter by it.
 | **Watch answer** | An important answer of a watch linked to the case (importance 85 or more) that is not in the case yet | The case's [watches](/investigations/inquiry/) |
 | **Similar** | A finding whose content is close to a finding in the case | [Embeddings](/settings/embeddings/) |
 | **Same value** | A similar finding that carries *the very same value* as one in the case, in another document. The same IBAN turning up elsewhere is a thread to pull, not just a resemblance, so it is named apart | Embeddings |
-| **Autopilot** | Something the case agent found and wants a person to check, with its reasoning | [Autopilot](/investigations/autopilot/) |
+| **Autopilot** | Something the case agent found and wants a person to check, with its reasoning | [Autopilot](/agents/) |
 | **Bookmarked** | A finding someone put on the list by hand, through MCP or the API | People |
 
 Similar and same-value leads need embeddings. While

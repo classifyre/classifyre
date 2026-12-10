@@ -67,7 +67,7 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     notifications: t("breadcrumb.notifications"),
     settings: t("breadcrumb.settings"),
     detectors: t("breadcrumb.detectors"),
-    harness: t("nav.harness"),
+    agents: t("nav.agents"),
     providers: t("breadcrumb.aiProviders"),
     edit: t("breadcrumb.edit"),
     investigations: t("nav.investigations"),

@@ -29,8 +29,6 @@ export interface NamespaceActivitySnapshot {
   inFlightRunners: number;
   /** Sources with runnerStatus PENDING/RUNNING. */
   inFlightSources: number;
-  /** Sources with autopilotDirtyAt set. */
-  dirtySources: number;
   /** Sources with recurring scheduling enabled. */
   plannedSources: number;
   /** Newest runner triggeredAt, or null when the namespace never scanned. */
@@ -52,9 +50,6 @@ export function decideNamespaceIdle(
 ): NamespaceIdleDecision {
   if (snapshot.inFlightRunners > 0 || snapshot.inFlightSources > 0) {
     return { idle: false, reason: 'scans in flight' };
-  }
-  if (snapshot.dirtySources > 0) {
-    return { idle: false, reason: 'autopilot work pending' };
   }
   if (snapshot.plannedSources > 0) {
     return { idle: false, reason: 'scheduled scans planned' };

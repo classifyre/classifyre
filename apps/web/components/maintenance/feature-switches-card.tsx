@@ -43,7 +43,7 @@ import { STATUS_TONE, statusBadgeClass } from "@/lib/status-tone";
 
 /** Where each feature is configured (as opposed to switched). */
 const CONFIGURE_PATH: Record<WorkspaceFeatureKey, string> = {
-  embeddings: "/harness?tab=embedding",
+  embeddings: "/settings?tab=ai",
   duplicates: "/duplicates/tune",
   entities: "/glossary?tab=entities",
 };

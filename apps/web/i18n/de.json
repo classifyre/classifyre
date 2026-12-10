@@ -197,7 +197,8 @@
       "intelligence": "Erkenntnisse",
       "casework": "Fallarbeit",
       "pipeline": "Pipeline"
-    }
+    },
+    "agents": "Agenten"
   },
   "glossary": {
     "title": "Entitäten & Glossar",
@@ -747,7 +748,9 @@
       "cleanup": "Bereinigung",
       "activity": "Aktivität",
       "access": "Zugriff",
-      "sqlConnections": "SQL-Verbindungen"
+      "sqlConnections": "SQL-Verbindungen",
+      "agents": "Agenten",
+      "ai": "KI & Modelle"
     },
     "cleanup": {
       "title": "Speicher & Bereinigung",
@@ -857,6 +860,11 @@
         "entities": {
           "name": "Entitätskandidaten und Erwähnungen",
           "desc": "Offene Entitätskandidaten, Erwähnungsverknüpfungen und Zähler. Werden automatisch neu aufgebaut, solange Entitäten eingeschaltet sind. Entitäten und entschiedene Werte bleiben erhalten."
+        },
+        "agents": {
+          "label": "Agenten-Verlauf",
+          "description": "Vergangene Nutzungs- und Prüfeinträge automatisierter Agenten. Ihre Agenten bleiben erhalten.",
+          "destructive": "Löscht vergangene Nutzungs- und Prüfeinträge. Konfigurierte Agenten bleiben aktiv."
         }
       }
     },
@@ -2226,7 +2234,7 @@
       "activeLabel": "Aktiv — für die Quellenkonfiguration verfügbar",
       "providerTitle": "KI-Anbieter",
       "providerLabel": "Anbieter-Zugangsdaten",
-      "providerHint": "Zugangsdaten unter Harness AI → Konfiguration verwalten.",
+      "providerHint": "Zugangsdaten unter Einstellungen → KI & Modelle verwalten.",
       "providerPlaceholder": "Anbieter-Zugangsdaten auswählen",
       "providerLoading": "Anbieter werden geladen…",
       "providerEmpty": "Keine KI-Anbieter konfiguriert",
@@ -2858,7 +2866,8 @@
     "SCHEDULED": "Geplant",
     "WEBHOOK": "Webhook",
     "API": "API",
-    "AUTOPILOT": "Autopilot"
+    "AUTOPILOT": "Autopilot",
+    "AGENT": "Agent"
   },
   "runners": {
     "search": "Ausführungen, Quellen, Auslöser, Status suchen",
@@ -3657,12 +3666,12 @@
     "assignmentSaved": "KI-Anbieterzuweisung gespeichert",
     "useForAssistant": "Für KI-Assistent verwenden",
     "useForAssistantDesc": "Diesen Anbieter für interaktive Assistentenanfragen zuweisen und aktivieren.",
-    "useForHarness": "Für KI-Harness verwenden",
-    "useForHarnessDesc": "Diesen Anbieter für autonome Harness-Agenten zuweisen und aktivieren.",
+    "useForHarness": "Standard für automatisierte Agenten",
+    "useForHarnessDesc": "Wird von automatisierten Agenten verwendet, sofern kein eigenes Modell gewählt ist.",
     "assistantRole": "Assistent",
-    "harnessRole": "Harness",
+    "harnessRole": "Agenten",
     "assistantBadge": "Assistent",
-    "harnessBadge": "Harness",
+    "harnessBadge": "Agenten-Standard",
     "detectorBadgeOne": "1 Detektor",
     "detectorsBadge": "{{count}} Detektoren",
     "usedByDetectors": "Von Detektoren verwendet",
@@ -3704,7 +3713,7 @@
     "cachedInputCost": "USD pro 1 Mio. gecachte Input-Tokens",
     "cachedInputCostPlaceholder": "z. B. 0.30",
     "cachedInputCostDesc": "Vergünstigter Preis, den der Endpunkt für Input-Tokens aus seinem Prompt-Cache berechnet. Leer lassen, um gecachte Tokens zum vollen Input-Preis zu berechnen.",
-    "tokenCostsDesc": "Wird zur Kostenschätzung von Autopilot-Läufen und für die Verbrauchs-Diagramme genutzt."
+    "tokenCostsDesc": "Wird zur Kostenschätzung automatisierter Agenten und für die Verbrauchsübersicht genutzt."
   },
   "csvExport": {
     "title": "Nach CSV exportieren",
@@ -3799,7 +3808,8 @@
       "unfinished": "Unvollständige Governance",
       "governFirst": "Zuerst verwalten",
       "reads": "{{reads}} Lesezugriffe · {{readers}} Leser",
-      "seeAll": "Alle anzeigen"
+      "seeAll": "Alle anzeigen",
+      "agentReviews": "Von Ihren Agenten markiert"
     },
     "missing": {
       "owner": "Kein Owner",
@@ -7110,10 +7120,10 @@
       "ogDescription": "Label-Gewichte, Schwellen und Indexzustand für die fingerabdruckbasierte Duplikaterkennung."
     },
     "settings": {
-      "title": "Einstellungen — Arbeitsbereich, Region & Harness-Konfiguration",
-      "description": "Konfigurieren Sie diesen Arbeitsbereich: Sprache und Zeitvorgaben, Instanzversion, KI-Anbieter, Harness-Autopilot, Embedding, MCP-Server sowie Export und Import. Alle Einstellungen gelten je Arbeitsbereich.",
+      "title": "Einstellungen — Arbeitsbereich, Agenten & KI-Konfiguration",
+      "description": "Konfigurieren Sie diesen Arbeitsbereich: Sprache und Zeitvorgaben, Instanzversion, KI-Anbieter, automatisierte Agenten, Embedding, MCP-Server sowie Export und Import. Alle Einstellungen gelten je Arbeitsbereich.",
       "ogTitle": "Einstellungen — Konfiguration des Arbeitsbereichs | Classifyre",
-      "ogDescription": "Region, KI-Anbieter, Harness, Embedding und Scan-Limits — die Einstellungen des Arbeitsbereichs an einem Ort."
+      "ogDescription": "Region, KI-Anbieter, automatisierte Agenten, Embedding und Scan-Limits — die Einstellungen des Arbeitsbereichs an einem Ort."
     },
     "notifications": {
       "title": "Benachrichtigungen — Warnungen & Systemsignale",
@@ -7556,7 +7566,8 @@
       "system": "System",
       "group": "Gruppe"
     },
-    "group": "Eine Gruppe"
+    "group": "Eine Gruppe",
+    "viaAgent": "über Agent {{token}}"
   },
   "audit": {
     "createdBy": "Erstellt von",
@@ -7589,7 +7600,8 @@
       "thisWorkspace": "Dieser Arbeitsbereich",
       "changes": "Änderungen",
       "emptyValue": "(leer)",
-      "sql": "SQL-Verbindung"
+      "sql": "SQL-Verbindung",
+      "agent": "Agent"
     },
     "ops": {
       "governance": {
@@ -7669,7 +7681,8 @@
         "block": "Datensatz von einer gelesenen Tabelle gesperrt",
         "unblock": "Sperre des Datensatzes aufgehoben"
       }
-    }
+    },
+    "agentAction": "Agent: {{action}}"
   },
   "account": {
     "menu": "Konto",
@@ -8287,7 +8300,8 @@
         "rest": "die App",
         "mcp": "MCP",
         "sql": "SQL-Verbindungen",
-        "dataset": "geteilte Datensätze"
+        "dataset": "geteilte Datensätze",
+        "agent": "Agent"
       }
     },
     "totals": {
@@ -9293,6 +9307,162 @@
     "lineage": {
       "openInExplore": "In Erkunden öffnen",
       "close": "Schließen"
+    }
+  },
+  "agents": {
+    "eyebrow": "AUTOMATISIERTE AGENTEN",
+    "title": "Automatisierte Agenten",
+    "description": "Persönliche Agenten, die auf Workspace-Ereignisse reagieren und strikt im Namen ihrer Ersteller handeln. Alle Mitglieder sehen vorhandene Agenten, um Duplikate zu vermeiden.",
+    "createButton": "Agent erstellen",
+    "createFirstButton": "Ersten Agenten erstellen",
+    "roleRequiredHint": "Für das Erstellen von Agenten ist die Rolle „Agent author“ erforderlich",
+    "emptyTitle": "Noch keine automatisierten Agenten",
+    "emptyDescription": "Starten Sie mit einer Vorlage, um Zugriffsanfragen zu prüfen, fehlgeschlagene Scans zu beheben oder die Datenqualität zu überwachen.",
+    "failedToLoad": "Automatisierte Agenten konnten nicht geladen werden.",
+    "actionFailed": "Aktion fehlgeschlagen.",
+    "pausedToast": "„{{name}}“ wurde pausiert.",
+    "resumedToast": "„{{name}}“ wurde fortgesetzt.",
+    "deletedToast": "„{{name}}“ wurde gelöscht.",
+    "mineBadge": "Eigener",
+    "actsFor": "Handelt für",
+    "lastActive": "Zuletzt aktiv",
+    "lastSummary": "Letzte Zusammenfassung",
+    "inspect": "Details",
+    "testButton": "Testen",
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "deleteTitle": "Automatisierten Agenten löschen?",
+    "deleteConfirm": "„{{name}}“ löschen? Der Agent reagiert sofort nicht mehr auf Ereignisse. Bisherige Aktionen bleiben unter Einstellungen → Aktivität sichtbar.",
+    "filters": {
+      "all": "Alle",
+      "mine": "Meine Agenten",
+      "active": "Aktiv",
+      "paused": "Pausiert"
+    },
+    "status": {
+      "active": "Aktiv",
+      "paused": "Pausiert",
+      "ownerBlocked": "Gestoppt — Rechte geändert"
+    },
+    "categories": {
+      "GOVERNANCE": "Governance",
+      "OPERATIONS": "Betrieb",
+      "SECURITY": "Sicherheit & Triage",
+      "CUSTOM": "Benutzerdefiniert"
+    },
+    "scope": {
+      "WORKSPACE": {
+        "title": "Gesamter Workspace",
+        "desc": "Reagiert auf passende Ereignisse im gesamten Workspace (im Rahmen Ihrer Rechte)."
+      },
+      "GOVERNED": {
+        "title": "Alles, was ich verwalte",
+        "desc": "Deckt automatisch alle Assets und Quellen ab, bei denen Sie aktuell Owner oder Steward sind."
+      },
+      "SELECTED": {
+        "title": "Bestimmte Quellen oder Assets",
+        "desc": "Reagiert nur auf Ereignisse der hier oder unter Governance ausgewählten Elemente."
+      }
+    },
+    "templates": {
+      "heading": "Wie möchten Sie starten?",
+      "subtitle": "Wählen Sie eine fertige Vorlage und passen Sie die Anweisungen an, oder starten Sie leer.",
+      "blankBadge": "Start",
+      "blankTitle": "Leer starten",
+      "blankDesc": "Wählen Sie Auslöser, Geltungsbereich, Anweisungen und erlaubte Aktionen selbst.",
+      "blankHint": "Ideal für eigene Team-Workflows."
+    },
+    "editor": {
+      "newTitle": "Automatisierten Agenten erstellen",
+      "editTitle": "Automatisierten Agenten bearbeiten",
+      "subtitle": "Dieser Agent handelt strikt in Ihrem Namen mit Ihren aktuellen Rechten. Ändern sich Ihre Rechte, gilt das sofort auch für den Agenten.",
+      "backToAgents": "Zurück zu Agenten",
+      "backToTemplates": "Zurück zu Vorlagen",
+      "stepperLabel": "Schritte zur Agenten-Einrichtung",
+      "saveChanges": "Änderungen speichern",
+      "createAgent": "Agent erstellen",
+      "createdToast": "Automatisierter Agent erstellt.",
+      "updatedToast": "Automatisierter Agent aktualisiert.",
+      "saveFailed": "Agent konnte nicht gespeichert werden.",
+      "steps": {
+        "basics": "Grundlagen",
+        "triggers": "Auslöser",
+        "scope": "Geltungsbereich",
+        "instructions": "Anweisungen",
+        "actions": "Erlaubte Aktionen"
+      },
+      "basicsDesc": "Geben Sie dem Agenten einen klaren Namen, damit Ihr Team sofort weiß, wofür er zuständig ist.",
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. Zugriffsanfragen-Prüfer",
+      "descLabel": "Kurzbeschreibung (optional)",
+      "descPlaceholder": "Ein Satz, was dieser Agent übernimmt",
+      "categoryLabel": "Gruppe",
+      "modelLabel": "KI-Modell",
+      "modelDefault": "Workspace-Standard (Einstellungen → KI)",
+      "triggersDesc": "Wählen Sie, welche Ereignisse diesen Agenten auslösen. Es stehen nur Ereignisse zur Auswahl, die Sie selbst sehen dürfen.",
+      "scopeDesc": "Legen Sie fest, für welche Quellen oder Assets der Agent zuständig ist.",
+      "scopeSearchPlaceholder": "Quellen und Assets filtern...",
+      "sourcesList": "Quellen",
+      "assetsList": "Assets",
+      "instructionsDesc": "Beschreiben Sie in normaler Sprache, was der Agent prüfen soll, wann er handeln darf und wann er Sie um Prüfung bitten soll.",
+      "instructionsPlaceholder": "Beschreiben Sie die Regeln für diesen Agenten...",
+      "instructionsTip": "Tipp: Legen Sie klar fest, wann der Agent lieber eine menschliche Prüfung anfordert statt zu raten.",
+      "actionsDesc": "Wählen Sie, welche Bereiche der Agent lesen (Lesen) oder ändern (Handeln) darf. Zur Laufzeit hat er nie mehr Rechte als Sie selbst.",
+      "humanReviewAlwaysOn": "Menschliche Prüfung ist immer aktiv: Ihr Agent kann jederzeit eine kurze Zusammenfassung im Dashboard („Wartet auf Sie“) hinterlegen.",
+      "noPermission": "Nicht in Ihren Rollen",
+      "readToggle": "Lesen",
+      "actToggle": "Handeln",
+      "rateLimitLabel": "Max. Läufe pro Stunde",
+      "rateLimitHint": "Schutzgrenze gegen Ereignisspitzen oder Schleifen (1–200).",
+      "advancedToolsToggle": "Erweitert: einzelne Tools hinzufügen",
+      "advancedToolsHint": "Optionale Feinsteuerung für einzelne zusätzliche Tools."
+    },
+    "detail": {
+      "recentRunsTitle": "Letzte Läufe",
+      "recentRunsDesc": "Letzte Reaktionen und Token-Verbrauch. Alle Änderungen erscheinen zudem unter Einstellungen → Aktivität.",
+      "viewInActivity": "In Aktivität anzeigen",
+      "noRuns": "Dieser Agent wurde noch nicht ausgeführt."
+    },
+    "test": {
+      "title": "„{{name}}“ testen",
+      "desc": "Testen Sie Ihren Agenten mit einem Beispielereignis und Ihren aktuellen Rechten.",
+      "eventLabel": "Auslösendes Ereignis",
+      "dryRunLabel": "Testlauf (nur lesen)",
+      "dryRunHint": "Empfohlen: Der Agent prüft Daten und zeigt, was er tun würde, ohne Änderungen vorzunehmen.",
+      "dryRunBadge": "Testlauf",
+      "run": "Test starten",
+      "running": "Läuft...",
+      "failed": "Testlauf fehlgeschlagen.",
+      "stepsLabel": "Ausgeführte Schritte ({{count}})"
+    },
+    "aiProviderMissing": {
+      "title": "Zuerst einen KI-Anbieter einrichten",
+      "description": "Automatisierte Agenten benötigen einen zugewiesenen KI-Anbieter in diesem Arbeitsbereich, bevor sie auf Ereignisse reagieren oder getestet werden können.",
+      "action": "KI-Anbieter einrichten"
+    },
+    "usage": {
+      "title": "Token-Verbrauch & geschätzte Kosten (letzte 30 Tage)",
+      "description": "Basierend auf den konfigurierten Modellpreisen unter Einstellungen → KI.",
+      "runs": "Läufe",
+      "tokens": "Tokens gesamt",
+      "estimatedCost": "Geschätzte Kosten",
+      "dailyRuns": "Läufe pro Tag"
+    },
+    "governance": {
+      "title": "Automatisierte Agenten",
+      "description": "Agenten, die {{target}} beobachten und im Namen ihrer Eigentümer reagieren.",
+      "createForTarget": "Agent erstellen",
+      "noneCovering": "Derzeit überwachen keine automatisierten Agenten dieses Element.",
+      "allowMyAgents": "Eigene Agenten mit Auswahl-Geltungsbereich hier zulassen",
+      "attached": "„{{name}}“ darf hier nun handeln.",
+      "detached": "„{{name}}“ wurde hier entfernt.",
+      "viaSource": "Über Quelle abgedeckt"
+    },
+    "reviews": {
+      "recommendation": "Empfehlung",
+      "open": "Öffnen",
+      "markHandled": "Als erledigt markieren",
+      "dismiss": "Verwerfen"
     }
   }
 }

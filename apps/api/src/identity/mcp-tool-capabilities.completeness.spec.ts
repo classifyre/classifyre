@@ -69,12 +69,16 @@ describe('MCP tool capabilities', () => {
       )
       .map(([name]) => name)
       .sort();
-    // set_asset_owner is listed, like its REST route; GovernanceService
-    // refuses it without asset.govern.
+    // set_asset_owner, update_asset_governance, and access-request decisions
+    // are listed like their REST routes; GovernanceService and
+    // AccessRequestsService enforce owner/steward/access.manage live per resource.
     expect(enabledWrites).toEqual([
+      'approve_access_request',
       'create_data_request',
+      'deny_access_request',
       'set_asset_owner',
       'submit_data_request',
+      'update_asset_governance',
     ]);
     expect(restricted.search_findings?.enabled).toBe(true);
     expect(restricted.update_source?.enabled).toBe(false);

@@ -30,8 +30,6 @@ import {
   resilientFetch,
 } from "@workspace/api-client";
 import { Button } from "@workspace/ui/components/button";
-import { Bot } from "lucide-react";
-import { RunAutopilotDialog } from "@/components/autopilot/run-autopilot-dialog";
 import {
   Card,
   CardContent,
@@ -167,7 +165,6 @@ export default function SourceViewPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isStartingScan, setIsStartingScan] = useState(false);
-  const [autopilotOpen, setAutopilotOpen] = useState(false);
   const [purgeFindingsOpen, setPurgeFindingsOpen] = useState(false);
   const [purgeAssetsOpen, setPurgeAssetsOpen] = useState(false);
   const [deleteSourceOpen, setDeleteSourceOpen] = useState(false);
@@ -562,12 +559,6 @@ export default function SourceViewPage() {
                       {t("sources.editSource")}
                     </DropdownMenuItem>
                   )}
-                  {canUseAgent && (
-                    <DropdownMenuItem onClick={() => setAutopilotOpen(true)}>
-                      <Bot className="h-4 w-4 text-[#d97706]" />
-                      AI autopilot
-                    </DropdownMenuItem>
-                  )}
                   {canPurge && <DropdownMenuSeparator />}
                   {canPurge && (
                     <DropdownMenuItem
@@ -620,13 +611,6 @@ export default function SourceViewPage() {
           )}
         </div>
       </div>
-
-      <RunAutopilotDialog
-        open={autopilotOpen}
-        onOpenChange={setAutopilotOpen}
-        defaultSourceId={sourceId}
-        onTriggered={() => router.push(nsPath("/harness?tab=runs"))}
-      />
 
       <PurgeFindingsAction
         sourceId={sourceId}

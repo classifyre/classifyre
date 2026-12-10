@@ -50,131 +50,17 @@ export interface UpdateInstanceSettingsDto {
      */
     aiProviderConfigId?: string | null;
     /**
-     * Id of the AI provider credential to use for and enable the autonomous AI harness. Pass null or an empty string to clear the selection and disable it.
+     * Default AI provider credential for Automated Agents. Pass null or an empty string to clear.
      * @type {string}
      * @memberof UpdateInstanceSettingsDto
      */
-    harnessAiProviderConfigId?: string | null;
-    /**
-     * When true, the autopilot inquiry agent manages inquiries automatically after scans.
-     * @type {boolean}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    autopilotInquiryEnabled?: boolean;
-    /**
-     * When true, the autopilot case agent manages investigation cases automatically after scans.
-     * @type {boolean}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    autopilotCaseEnabled?: boolean;
-    /**
-     * When true, the config-tuning agent may change editable source config (detectors, sampling, optional, resources) — never the base connection.
-     * @type {boolean}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    autopilotConfigEnabled?: boolean;
-    /**
-     * When true, the detector-authoring agent may create and train custom detectors.
-     * @type {boolean}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    autopilotDetectorEnabled?: boolean;
-    /**
-     * When true, the escalation agent may raise operator notifications for high-severity cases.
-     * @type {boolean}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    autopilotEscalationEnabled?: boolean;
-    /**
-     * When true, the harness may call tools from connected external MCP servers.
-     * @type {boolean}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    autopilotMcpEnabled?: boolean;
+    agentAiProviderConfigId?: string | null;
     /**
      * Hugging Face token to set. Pass a token value to store (encrypted at rest). Pass null or an empty string to clear the stored token. Ignored when an instance-level HF_TOKEN is configured.
      * @type {string}
      * @memberof UpdateInstanceSettingsDto
      */
     hfToken?: string | null;
-    /**
-     * How long one agent run may take before it is stopped. A run holds a namespace job slot, so a wedged one stalls every queue behind it.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessRunBudgetMinutes?: number;
-    /**
-     * When a run still marked RUNNING is presumed dead and reaped. Keep it above the run budget: past this a run is not slow, it is gone.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessRunStaleAfterMinutes?: number;
-    /**
-     * Wall-clock budget for one cycle. Checked before each agent starts, so a chain can overshoot by at most one run budget.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessCycleBudgetMinutes?: number;
-    /**
-     * Scored findings above which the evidence gate opens regardless of coverage.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessEvidenceUsableFindings?: number;
-    /**
-     * Character cap on one tool result before it is truncated.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessObservationChars?: number;
-    /**
-     * Character cap on all tool results in one turn. The transcript is resent every iteration, so this bounds its quadratic growth.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessTurnObservationChars?: number;
-    /**
-     * How many ranked findings a run may see at once.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessMaxRankedFindings?: number;
-    /**
-     * How many glossary entries are injected into each run.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessMaxGlossaryEntries?: number;
-    /**
-     * How many recalled memories are injected into each run.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessMaxRecalledMemories?: number;
-    /**
-     * How often the memory-consolidation agent runs, in days.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessDreamIntervalDays?: number;
-    /**
-     * Fraction of open findings that must be scored for the evidence gate to open, when the absolute floor is not met.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessEvidenceUsableCoverage?: number;
-    /**
-     * Below this coverage the agents are told their triage order is partial. Shapes the prompt; does not block a run.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessEvidenceWarnCoverage?: number;
-    /**
-     * Importance at or above which a single new finding earns an immediate cycle instead of waiting for the batch.
-     * @type {number}
-     * @memberof UpdateInstanceSettingsDto
-     */
-    harnessExpressImportance?: number;
 }
 
 
@@ -221,27 +107,8 @@ export function UpdateInstanceSettingsDtoFromJSONTyped(json: any, ignoreDiscrimi
         'timezone': json['timezone'] == null ? undefined : json['timezone'],
         'timeFormat': json['timeFormat'] == null ? undefined : json['timeFormat'],
         'aiProviderConfigId': json['aiProviderConfigId'] == null ? undefined : json['aiProviderConfigId'],
-        'harnessAiProviderConfigId': json['harnessAiProviderConfigId'] == null ? undefined : json['harnessAiProviderConfigId'],
-        'autopilotInquiryEnabled': json['autopilotInquiryEnabled'] == null ? undefined : json['autopilotInquiryEnabled'],
-        'autopilotCaseEnabled': json['autopilotCaseEnabled'] == null ? undefined : json['autopilotCaseEnabled'],
-        'autopilotConfigEnabled': json['autopilotConfigEnabled'] == null ? undefined : json['autopilotConfigEnabled'],
-        'autopilotDetectorEnabled': json['autopilotDetectorEnabled'] == null ? undefined : json['autopilotDetectorEnabled'],
-        'autopilotEscalationEnabled': json['autopilotEscalationEnabled'] == null ? undefined : json['autopilotEscalationEnabled'],
-        'autopilotMcpEnabled': json['autopilotMcpEnabled'] == null ? undefined : json['autopilotMcpEnabled'],
+        'agentAiProviderConfigId': json['agentAiProviderConfigId'] == null ? undefined : json['agentAiProviderConfigId'],
         'hfToken': json['hfToken'] == null ? undefined : json['hfToken'],
-        'harnessRunBudgetMinutes': json['harnessRunBudgetMinutes'] == null ? undefined : json['harnessRunBudgetMinutes'],
-        'harnessRunStaleAfterMinutes': json['harnessRunStaleAfterMinutes'] == null ? undefined : json['harnessRunStaleAfterMinutes'],
-        'harnessCycleBudgetMinutes': json['harnessCycleBudgetMinutes'] == null ? undefined : json['harnessCycleBudgetMinutes'],
-        'harnessEvidenceUsableFindings': json['harnessEvidenceUsableFindings'] == null ? undefined : json['harnessEvidenceUsableFindings'],
-        'harnessObservationChars': json['harnessObservationChars'] == null ? undefined : json['harnessObservationChars'],
-        'harnessTurnObservationChars': json['harnessTurnObservationChars'] == null ? undefined : json['harnessTurnObservationChars'],
-        'harnessMaxRankedFindings': json['harnessMaxRankedFindings'] == null ? undefined : json['harnessMaxRankedFindings'],
-        'harnessMaxGlossaryEntries': json['harnessMaxGlossaryEntries'] == null ? undefined : json['harnessMaxGlossaryEntries'],
-        'harnessMaxRecalledMemories': json['harnessMaxRecalledMemories'] == null ? undefined : json['harnessMaxRecalledMemories'],
-        'harnessDreamIntervalDays': json['harnessDreamIntervalDays'] == null ? undefined : json['harnessDreamIntervalDays'],
-        'harnessEvidenceUsableCoverage': json['harnessEvidenceUsableCoverage'] == null ? undefined : json['harnessEvidenceUsableCoverage'],
-        'harnessEvidenceWarnCoverage': json['harnessEvidenceWarnCoverage'] == null ? undefined : json['harnessEvidenceWarnCoverage'],
-        'harnessExpressImportance': json['harnessExpressImportance'] == null ? undefined : json['harnessExpressImportance'],
     };
 }
 
@@ -261,27 +128,8 @@ export function UpdateInstanceSettingsDtoToJSONTyped(value?: UpdateInstanceSetti
         'timezone': value['timezone'],
         'timeFormat': value['timeFormat'],
         'aiProviderConfigId': value['aiProviderConfigId'],
-        'harnessAiProviderConfigId': value['harnessAiProviderConfigId'],
-        'autopilotInquiryEnabled': value['autopilotInquiryEnabled'],
-        'autopilotCaseEnabled': value['autopilotCaseEnabled'],
-        'autopilotConfigEnabled': value['autopilotConfigEnabled'],
-        'autopilotDetectorEnabled': value['autopilotDetectorEnabled'],
-        'autopilotEscalationEnabled': value['autopilotEscalationEnabled'],
-        'autopilotMcpEnabled': value['autopilotMcpEnabled'],
+        'agentAiProviderConfigId': value['agentAiProviderConfigId'],
         'hfToken': value['hfToken'],
-        'harnessRunBudgetMinutes': value['harnessRunBudgetMinutes'],
-        'harnessRunStaleAfterMinutes': value['harnessRunStaleAfterMinutes'],
-        'harnessCycleBudgetMinutes': value['harnessCycleBudgetMinutes'],
-        'harnessEvidenceUsableFindings': value['harnessEvidenceUsableFindings'],
-        'harnessObservationChars': value['harnessObservationChars'],
-        'harnessTurnObservationChars': value['harnessTurnObservationChars'],
-        'harnessMaxRankedFindings': value['harnessMaxRankedFindings'],
-        'harnessMaxGlossaryEntries': value['harnessMaxGlossaryEntries'],
-        'harnessMaxRecalledMemories': value['harnessMaxRecalledMemories'],
-        'harnessDreamIntervalDays': value['harnessDreamIntervalDays'],
-        'harnessEvidenceUsableCoverage': value['harnessEvidenceUsableCoverage'],
-        'harnessEvidenceWarnCoverage': value['harnessEvidenceWarnCoverage'],
-        'harnessExpressImportance': value['harnessExpressImportance'],
     };
 }
 

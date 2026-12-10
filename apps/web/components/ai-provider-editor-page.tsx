@@ -64,13 +64,13 @@ export function AiProviderEditorPage({ mode }: { mode: "new" | "edit" }) {
   const initialAssignments = React.useMemo<ProviderAssignments>(
     () => ({
       assistant: config !== null && settings.aiProviderConfigId === config.id,
-      harness:
-        config !== null && settings.harnessAiProviderConfigId === config.id,
+      agents:
+        config !== null && settings.agentAiProviderConfigId === config.id,
     }),
-    [config, settings.aiProviderConfigId, settings.harnessAiProviderConfigId],
+    [config, settings.aiProviderConfigId, settings.agentAiProviderConfigId],
   );
 
-  const returnHref = nsPath("/harness?tab=config");
+  const returnHref = nsPath("/settings?tab=ai");
 
   const handleSaved = React.useCallback(
     async (
@@ -85,10 +85,10 @@ export function AiProviderEditorPage({ mode }: { mode: "new" | "edit" }) {
           : settings.aiProviderConfigId === saved.id
             ? { aiProviderConfigId: null }
             : {}),
-        ...(assignments.harness
-          ? { harnessAiProviderConfigId: saved.id }
-          : settings.harnessAiProviderConfigId === saved.id
-            ? { harnessAiProviderConfigId: null }
+        ...(assignments.agents
+          ? { agentAiProviderConfigId: saved.id }
+          : settings.agentAiProviderConfigId === saved.id
+            ? { agentAiProviderConfigId: null }
             : {}),
       };
       if (Object.keys(assignmentUpdate).length > 0) {

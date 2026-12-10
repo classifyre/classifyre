@@ -12,8 +12,8 @@ Only people with a role in the workspace see it (**settings.view**, part of
 every role). Visitors of a [public workspace](/access#public-workspaces), and
 members reading one without a grant, see neither the page nor the settings
 behind it; the gear on the workspace card and in the header is not shown to
-them. The AI providers and the tool servers the autopilot uses are settings in
-the same sense: listing them needs **settings.view**.
+them. AI providers are settings in the same sense: listing them needs
+**settings.view**.
 
 | Tab                 | What it controls                                                                                        |
 | ------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -105,22 +105,21 @@ See [MCP Connections](/settings/mcp-server/) for client setup and troubleshootin
 
 ---
 
-## AI configuration
+## AI & Models
 
-AI providers are configured in **Harness AI → Configuration**, not on the
-Settings page. That is where you assign providers independently to the
-interactive Assistant and the autonomous Harness, create or edit provider
-credentials, and run provider tests.
+AI providers and embedding settings live in **Settings → AI & Models**. That
+is where you assign providers independently to the interactive Assistant and
+Automated Agents, create or edit provider credentials, and configure
+embeddings.
 
 See [AI Providers](/settings/ai-providers/) for the complete setup guide.
 
-## Harness agents
+## Automated Agents
 
-When each autonomous agent runs — immediately on new data, batched, or only
-once the corpus has settled — is configured per agent in **Harness → Agents**,
-alongside its system prompt and tools. Instance-wide harness limits (run
-budgets, evidence thresholds, and how much context each run sees) are under
-**Harness → Config**.
+Event-driven automated agents live in **Settings → Agents**. Everyone in the
+workspace can see which agents exist, who owns them, and which events they
+watch, while members with the **Agent author** role can create and manage
+their own agents.
 
-See [Harness Agents](/settings/harness-agents/) for what each mode and gate
-means, and for what to check when an agent is not running.
+See [Automated Agents](/agents/) for how agents work, starter templates, and
+safety rules.

@@ -12,7 +12,7 @@ All URIs are relative to *http://localhost*
 
 ## auditControllerList
 
-> AuditEventsResponseDto auditControllerList(entityType, entityId, actor, capability, operation, resource, search, before, limit, skip, sortBy, sortOrder)
+> AuditEventsResponseDto auditControllerList(entityType, entityId, actor, channel, capability, operation, resource, search, before, limit, skip, sortBy, sortOrder)
 
 Changes made in this workspace, newest first
 
@@ -38,6 +38,8 @@ async function example() {
     entityId: entityId_example,
     // string (optional)
     actor: actor_example,
+    // 'rest' | 'mcp' | 'sql' | 'agent' (optional)
+    channel: channel_example,
     // string (optional)
     capability: capability_example,
     // string (optional)
@@ -78,6 +80,7 @@ example().catch(console.error);
 | **entityType** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **entityId** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **actor** | `string` |  | [Optional] [Defaults to `undefined`] |
+| **channel** | `rest`, `mcp`, `sql`, `agent` |  | [Optional] [Defaults to `undefined`] [Enum: rest, mcp, sql, agent] |
 | **capability** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **operation** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **resource** | `string` | Only events that touched this: &#x60;data&#x60; (SQL reads and data-reader grants), &#x60;source:&lt;id&gt;&#x60; or &#x60;asset:&lt;id&gt;&#x60;. | [Optional] [Defaults to `undefined`] |

@@ -11,6 +11,10 @@ import type {
   AiMessage,
   AiProviderResult,
   AiProviderRuntimeConfig,
+  AiToolCall,
+  AiToolDefinition,
+  AiToolMessage,
+  AiToolProviderResult,
   IAiProvider,
 } from '../types';
 
@@ -57,6 +61,122 @@ export class GeminiProvider implements IAiProvider {
           ? {
               inputTokens: meta.promptTokenCount ?? 0,
               // Include thinking tokens — they are billed as output.
+              outputTokens:
+                (meta.candidatesTokenCount ?? 0) +
+                (meta.thoughtsTokenCount ?? 0),
+            }
+          : null,
+      };
+    } catch (err) {
+      throw mapGeminiError(err);
+    }
+  }
+
+  async completeWithTools(
+    messages: AiToolMessage[],
+    tools: AiToolDefinition[],
+    config: AiProviderRuntimeConfig,
+    options: AiCompletionOptions,
+  ): Promise<AiToolProviderResult> {
+    const client = new GoogleGenAI({
+      apiKey: config.apiKey,
+      httpOptions: { timeout: 30 * 60 * 1000 },
+    });
+
+    const systemInstruction =
+      messages
+        .filter((m) => m.role === 'system')
+        .map((m) => m.content)
+        .join('\n\n') || undefined;
+
+    const contents: Array<{ role: string; parts: Array<Record<string, unknown>> }> = [];
+    for (const m of messages) {
+      if (m.role === 'system') continue;
+      if (m.role === 'tool') {
+        let responseObj: Record<string, unknown>;
+        try {
+          const parsed = JSON.parse(m.content);
+          responseObj =
+            parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+              ? (parsed as Record<string, unknown>)
+              : { result: parsed };
+        } catch {
+          responseObj = { result: m.content };
+        }
+        contents.push({
+          role: 'user',
+          parts: [
+            {
+              functionResponse: {
+                name: m.name,
+                response: responseObj,
+              },
+            },
+          ],
+        });
+        continue;
+      }
+      if (m.role === 'assistant' && m.toolCalls?.length) {
+        const parts: Array<Record<string, unknown>> = [];
+        if (m.content) parts.push({ text: m.content });
+        for (const tc of m.toolCalls) {
+          parts.push({
+            functionCall: { name: tc.name, args: tc.arguments ?? {} },
+          });
+        }
+        contents.push({ role: 'model', parts });
+        continue;
+      }
+      contents.push({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.content }],
+      });
+    }
+
+    try {
+      const response = await client.models.generateContent({
+        model: config.model,
+        contents: contents as never,
+        config: {
+          temperature: options.temperature ?? 0.2,
+          ...(options.maxTokens !== undefined
+            ? { maxOutputTokens: options.maxTokens }
+            : {}),
+          ...(systemInstruction !== undefined ? { systemInstruction } : {}),
+          ...(tools.length > 0
+            ? {
+                tools: [
+                  {
+                    functionDeclarations: tools.map((t) => ({
+                      name: t.name,
+                      description: t.description,
+                      parametersJsonSchema: t.parameters,
+                    })),
+                  },
+                ] as never,
+              }
+            : {}),
+        },
+      });
+
+      const toolCalls: AiToolCall[] = (response.functionCalls ?? []).map(
+        (fc, idx) => ({
+          id: fc.id ?? `call_${Date.now()}_${idx}`,
+          name: fc.name ?? '',
+          arguments:
+            fc.args && typeof fc.args === 'object' && !Array.isArray(fc.args)
+              ? (fc.args as Record<string, unknown>)
+              : {},
+        }),
+      );
+
+      const meta = response.usageMetadata;
+      return {
+        text: response.text ?? '',
+        toolCalls,
+        usage: meta
+          ? {
+              inputTokens: meta.promptTokenCount ?? 0,
               outputTokens:
                 (meta.candidatesTokenCount ?? 0) +
                 (meta.thoughtsTokenCount ?? 0),

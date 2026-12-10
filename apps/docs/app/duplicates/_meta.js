@@ -6,6 +6,5 @@ export default {
   decisions: "Decisions",
   "how-matching-works": "How Matching Works",
   tuning: "Tuning",
-  "ai-agents": "AI Agents & Duplicates",
   glossary: "Every Number Explained",
 };

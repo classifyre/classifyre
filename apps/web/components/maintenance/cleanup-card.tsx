@@ -67,8 +67,8 @@ const DIALOG_NOTES: Partial<
   Record<string, { key: TranslationKey; warn: boolean }>
 > = {
   scans: { key: "settings.cleanup.datasets.scans.destructive", warn: true },
-  harness: {
-    key: "settings.cleanup.datasets.harness.destructive",
+  agents: {
+    key: "settings.cleanup.datasets.agents.destructive",
     warn: true,
   },
   duplicates: { key: "settings.cleanup.datasets.duplicates.impact", warn: false },

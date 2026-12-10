@@ -60,7 +60,7 @@ export type CleanupKey =
   | 'scans'
   | 'duplicates'
   | 'embeddings'
-  | 'harness'
+  | 'agents'
   | 'scheduler'
   | 'stats'
   | 'vocabulary'
@@ -73,7 +73,7 @@ export const CLEANUP_KEYS: readonly CleanupKey[] = [
   'scans',
   'duplicates',
   'embeddings',
-  'harness',
+  'agents',
   'scheduler',
   'stats',
   'vocabulary',
@@ -209,19 +209,10 @@ export const CLEANABLE_DATASETS: readonly CleanableDataset[] = [
       'embedding_spaces',
     ],
   },
-  // AI harness runs incl. dreams, with their logs and decisions, plus the
-  // supervisor's journal and inbox (operational chatter). Learned agent
-  // memory, briefs, configs, goals, live state and undo entries stay —
-  // history goes, knowledge and safety stay.
+  // Automated agent usage history and closed review items. Configured agents stay.
   {
-    key: 'harness',
-    tables: [
-      'agent_runs',
-      'agent_logs',
-      'agent_decisions',
-      'supervisor_journal_entries',
-      'supervisor_inbox_events',
-    ],
+    key: 'agents',
+    tables: ['agent_usage_records', 'agent_review_items'],
   },
   // Finished queue jobs. Pending, scheduled and running jobs are never
   // touched, and neither are the cron schedules themselves.

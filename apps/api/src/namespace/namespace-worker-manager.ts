@@ -15,19 +15,17 @@ import { SchedulerService } from '../scheduler/scheduler.service';
 import { RunnerCleanupService } from '../scheduler/runner-cleanup.service';
 import { InquiryMatchingService } from '../matching/inquiry-matching.service';
 import { CorrelationWorker } from '../correlation/correlation.worker';
-import { AutopilotWorker } from '../autopilot/autopilot.worker';
-import { SupervisorWorker } from '../autopilot/supervisor/supervisor.worker';
 import { EmbeddingQueueService } from '../embedding/embedding-queue.service';
 import { EmbeddingService } from '../embedding/embedding.service';
 import { EmbeddingCapabilityService } from '../embedding/embedding-capability.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
-import { McpClientService } from '../autopilot/mcp-client/mcp-client.service';
 import { PgStreamService } from '../export/pg-stream.service';
 import { FindingBulkOperationWorker } from '../findings-bulk/finding-bulk-operation.worker';
 import { FindingStatsWorker } from '../stats/finding-stats.worker';
 import { SemanticWorker } from '../semantic/semantic.worker';
 import { CaseLeadsWorker } from '../cases/case-leads.worker';
 import { DomainEventsWorker } from '../events/domain-events.worker';
+import { AgentsWorker } from '../agents/agents.worker';
 import { RunnerEventsGateway } from '../websocket/runner-events.gateway';
 import { NotificationEventsGateway } from '../websocket/notification-events.gateway';
 import { RunnerStatus } from '@prisma/client';
@@ -96,13 +94,10 @@ export class NamespaceWorkerManager
     private readonly cleanup: RunnerCleanupService,
     private readonly matching: InquiryMatchingService,
     private readonly correlation: CorrelationWorker,
-    private readonly autopilot: AutopilotWorker,
-    private readonly supervisor: SupervisorWorker,
     private readonly embedding: EmbeddingQueueService,
     private readonly embeddingService: EmbeddingService,
     private readonly embeddingCapability: EmbeddingCapabilityService,
     private readonly cliRunner: CliRunnerService,
-    private readonly mcpClient: McpClientService,
     private readonly pgStream: PgStreamService,
     private readonly findingBulkOperations: FindingBulkOperationWorker,
     private readonly findingStats: FindingStatsWorker,
@@ -114,6 +109,7 @@ export class NamespaceWorkerManager
     @Optional() private readonly caseLeads?: CaseLeadsWorker,
     @Optional() private readonly quality?: QualityWorker,
     @Optional() private readonly domainEvents?: DomainEventsWorker,
+    @Optional() private readonly agents?: AgentsWorker,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -273,8 +269,6 @@ export class NamespaceWorkerManager
         await this.cleanup.registerForNamespace();
         await this.matching.registerForNamespace();
         await this.correlation.registerForNamespace();
-        await this.autopilot.registerForNamespace();
-        await this.supervisor.registerForNamespace();
         await this.embedding.registerForNamespace();
         await this.findingBulkOperations.registerForNamespace();
         await this.findingStats.registerForNamespace();
@@ -282,13 +276,7 @@ export class NamespaceWorkerManager
         await this.quality?.registerForNamespace();
         await this.caseLeads?.registerForNamespace();
         await this.domainEvents?.registerForNamespace();
-        await this.mcpClient
-          .refresh()
-          .catch((error) =>
-            this.logger.warn(
-              `MCP client refresh failed for '${e.slug}': ${String(error)}`,
-            ),
-          );
+        await this.agents?.registerForNamespace();
         // Orphaned-runner recovery (non-pg-boss).
         if (typeof this.cliRunner.reconcileOnStartup === 'function') {
           await this.cliRunner
@@ -347,7 +335,6 @@ export class NamespaceWorkerManager
         Promise.all([
           settle('cliRunner', () => this.cliRunner.stopForSchema(e.schemaName)),
           settle('embedding', () => this.embedding.stopForSchema(e.schemaName)),
-          settle('mcpClient', () => this.mcpClient.stopForSchema(e.schemaName)),
         ]),
       ),
       settle('pgBoss', () => this.pgBoss.stopForNamespace(e.schemaName)),
@@ -477,7 +464,6 @@ export class NamespaceWorkerManager
     const [
       inFlightRunners,
       inFlightSources,
-      dirtySources,
       plannedSources,
       latestRunner,
     ] = await Promise.all([
@@ -485,9 +471,6 @@ export class NamespaceWorkerManager
         where: { status: { in: [RunnerStatus.PENDING, RunnerStatus.RUNNING] } },
       }),
       this.prisma.source.count({ where: SOURCES_IN_FLIGHT }),
-      this.prisma.source.count({
-        where: { autopilotDirtyAt: { not: null } },
-      }),
       // A namespace with scheduled sources must never sleep: sleeping would
       // silently cancel its cron schedules.
       this.prisma.source.count({
@@ -501,7 +484,6 @@ export class NamespaceWorkerManager
     return {
       inFlightRunners,
       inFlightSources,
-      dirtySources,
       plannedSources,
       latestRunnerAt: latestRunner?.triggeredAt ?? null,
     };

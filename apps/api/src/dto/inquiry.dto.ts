@@ -18,7 +18,6 @@ import {
 import {
   DetectorType,
   InquiryStatus,
-  AiManagementMode,
   Severity,
 } from '@prisma/client';
 import { FindingSearchRankingDto } from './finding-response.dto';
@@ -139,15 +138,6 @@ export class UpdateInquiryDto extends InquiryMatchersDto {
   @IsOptional()
   @IsEnum(InquiryStatus)
   status?: InquiryStatus;
-
-  @ApiPropertyOptional({
-    enum: AiManagementMode,
-    description:
-      'AI autopilot mode for this inquiry. INHERIT follows the instance setting; OBSERVE_ONLY blocks autopilot mutations.',
-  })
-  @IsOptional()
-  @IsEnum(AiManagementMode)
-  aiMode?: AiManagementMode;
 }
 
 export class QueryInquiriesDto {
@@ -216,9 +206,6 @@ export class InquiryResponseDto {
 
   @ApiProperty({ enum: InquiryStatus })
   status!: InquiryStatus;
-
-  @ApiProperty({ enum: AiManagementMode })
-  aiMode!: AiManagementMode;
 
   @ApiPropertyOptional()
   createdBy?: string | null;

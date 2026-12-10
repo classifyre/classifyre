@@ -12,7 +12,10 @@ import { describeCondition, rowFilterAsSeen } from './data-query/row-filters';
 import {
   CLS_CAPABILITIES,
   CLS_PERSON as CLS_PERSON_KEY,
+  CLS_PRINCIPAL,
 } from './identity/iam-access-policy';
+import type { Principal } from './identity/identity.service';
+import { AccessRequestsService } from './access-requests/access-requests.service';
 import { ClsServiceManager } from 'nestjs-cls';
 import {
   BadRequestException,
@@ -81,7 +84,7 @@ import { CasesService } from './cases.service';
 import { CaseThreadsService } from './case-threads.service';
 import { CaseActivityService } from './case-activity.service';
 import { CorrelationService } from './correlation/correlation.service';
-import { AgentKind, CaseActivityType, CaseThreadKind } from '@prisma/client';
+import { CaseActivityType, CaseThreadKind } from '@prisma/client';
 import { EmbeddingService } from './embedding/embedding.service';
 import { GlossaryService } from './glossary/glossary.service';
 import { GlossaryRelationsService } from './glossary/glossary-relations.service';
@@ -109,7 +112,6 @@ import {
 } from './entities/entities-mcp-tools';
 import { CaseLeadsService } from './case-leads.service';
 import { CaseEventsService } from './case-events.service';
-import { AutopilotService } from './autopilot/autopilot.service';
 import { GraphService } from './graph.service';
 import { ExploreService } from './explore/explore.service';
 import { CaseBoardService } from './case-board/case-board.service';
@@ -445,7 +447,6 @@ export class McpServerFactoryService {
     private readonly glossaryService: GlossaryService,
     private readonly caseLeadsService: CaseLeadsService,
     private readonly caseEventsService: CaseEventsService,
-    private readonly autopilotService: AutopilotService,
     private readonly notebookService: NotebookService,
     private readonly notebookExecutionService: NotebookExecutionService,
     private readonly sourceFilesService: SourceFilesService,
@@ -483,6 +484,7 @@ export class McpServerFactoryService {
     @Optional() private readonly queryRuns?: QueryRunService,
     @Optional() private readonly findingContent?: FindingContentService,
     @Optional() private readonly dataRequests?: DataRequestsService,
+    @Optional() private readonly accessRequests?: AccessRequestsService,
   ) {}
 
   /**
@@ -523,7 +525,7 @@ export class McpServerFactoryService {
     this.registerGlossaryTools(srv);
     this.registerEntityTools(srv);
     this.registerCaseLeadTools(srv);
-    this.registerAutopilotTools(srv);
+    this.registerAccessRequestTools(srv);
     this.registerDataTools(srv);
 
     if (options?.capabilities) {
@@ -577,9 +579,10 @@ export class McpServerFactoryService {
           // Tools with an input schema get (args, extra); others only (extra).
           const args = params.length > 1 ? params[0] : undefined;
           const entity = mcpToolEntity(name, args);
+          const actor = currentActor();
           await audit.record({
-            actor: currentActor(),
-            channel: 'mcp',
+            actor,
+            channel: actor.via === 'agent' ? 'agent' : 'mcp',
             capability,
             operation: name,
             entityType: entity.entityType,
@@ -871,321 +874,121 @@ export class McpServerFactoryService {
     );
   }
 
-  private registerAutopilotTools(server: McpServerCompat) {
-    const agentKinds = Object.values(AgentKind) as [string, ...string[]];
-    const toggleableKinds = [
-      'INQUIRY',
-      'CASE',
-      'CONFIG',
-      'DETECTOR_AUTHOR',
-      'ESCALATION',
-    ] as [string, ...string[]];
-
+  private registerAccessRequestTools(server: McpServerCompat) {
     server.registerTool(
-      'list_autopilot_agents',
+      'list_access_requests',
       {
-        title: 'List Autopilot Agents',
+        title: 'List Access Requests',
         description:
-          'List every AI-autopilot agent with its configuration: kind, whether it is ' +
-          'enabled for scan cycles, its goal (default + any override), iteration budget, ' +
-          'and assigned tools. INQUIRY/CASE/CONFIG/DETECTOR_AUTHOR/ESCALATION are ' +
-          'toggleable; DUPLICATES (deterministic fingerprinting) and DREAM (scheduled ' +
-          'memory consolidation) always run and cannot be toggled.',
-        inputSchema: {},
+          'List data access requests waiting for you to decide (`view: "decide"`), requests you submitted (`view: "mine"`), or all requests on a specific asset or source you govern.',
+        inputSchema: {
+          view: z.enum(['decide', 'mine']).optional(),
+          status: z
+            .enum(['PENDING', 'APPROVED', 'DENIED', 'WITHDRAWN'])
+            .optional(),
+          scopeType: z.enum(['asset', 'source']).optional(),
+          scopeId: z.string().uuid().optional(),
+        },
         annotations: { readOnlyHint: true, idempotentHint: true },
       },
-      async () => jsonResult(await this.autopilotService.getAgents()),
+      async (args) => {
+        if (!this.accessRequests) {
+          throw new NotFoundException('Access requests are unavailable.');
+        }
+        return jsonResult(await this.accessRequests.list(args));
+      },
     );
 
     server.registerTool(
-      'update_autopilot_agent',
+      'get_access_request',
       {
-        title: 'Update Autopilot Agent',
+        title: 'Get Access Request',
         description:
-          'Enable/disable an autopilot agent for scan cycles, or override its goal or ' +
-          'iteration budget. Only INQUIRY, CASE, CONFIG, DETECTOR_AUTHOR and ESCALATION ' +
-          'accept enable/disable. Pass goal: null or max_iterations: null to reset to ' +
-          'the factory default.',
+          'Inspect a single data access request: target table or source, requester, group, requested role (data-reader or data-reader-unmasked), duration in days, written reason, and status.',
         inputSchema: {
-          kind: z.enum(toggleableKinds).describe('Agent kind to update'),
-          enabled: z
-            .boolean()
+          id: z.string().uuid().describe('Access request ID'),
+        },
+        annotations: { readOnlyHint: true, idempotentHint: true },
+      },
+      async ({ id }) => {
+        if (!this.accessRequests) {
+          throw new NotFoundException('Access requests are unavailable.');
+        }
+        return jsonResult(await this.accessRequests.get(id));
+      },
+    );
+
+    server.registerTool(
+      'approve_access_request',
+      {
+        title: 'Approve Access Request',
+        description:
+          'Approve a pending data access request on a table or source you govern (owner, steward, or access manager). Grants expiring access to the requester’s group. You may optionally downgrade data-reader-unmasked to masked data-reader or shorten durationDays.',
+        inputSchema: {
+          id: z.string().uuid().describe('Access request ID'),
+          roleKey: z
+            .enum(['data-reader', 'data-reader-unmasked'])
             .optional()
-            .describe('Enable or disable the agent on scan cycles'),
-          goal: z
-            .string()
-            .nullable()
-            .optional()
-            .describe('Goal override; null resets to the factory default'),
-          max_iterations: z
+            .describe('Optional override (may downgrade unmasked to data-reader, never upgrade)'),
+          durationDays: z
             .number()
             .int()
             .min(1)
-            .max(50)
-            .nullable()
+            .max(365)
             .optional()
-            .describe(
-              'Iteration budget override (1-50); null resets to default',
-            ),
+            .describe('Grant duration in days (1-365); defaults to the requested duration'),
+          note: z
+            .string()
+            .max(1000)
+            .optional()
+            .describe('Short explanation recorded with the approval'),
         },
         annotations: { readOnlyHint: false, destructiveHint: false },
       },
-      async ({ kind, enabled, goal, max_iterations }) => {
+      async ({ id, roleKey, durationDays, note }) => {
+        if (!this.accessRequests) {
+          throw new NotFoundException('Access requests are unavailable.');
+        }
+        const cls = ClsServiceManager.getClsService();
+        const principal = cls.isActive()
+          ? cls.get<Principal | undefined>(CLS_PRINCIPAL)
+          : undefined;
+        if (!principal) {
+          throw new ForbiddenException(
+            'Approving access requests requires a signed-in person principal.',
+          );
+        }
         return jsonResult(
-          await this.autopilotService.updateAgent(kind as AgentKind, {
-            ...(enabled !== undefined ? { enabled } : {}),
-            ...(goal !== undefined ? { goal } : {}),
-            ...(max_iterations !== undefined
-              ? { maxIterations: max_iterations }
-              : {}),
+          await this.accessRequests.approve(principal, id, {
+            ...(roleKey !== undefined ? { roleKey } : {}),
+            ...(durationDays !== undefined ? { durationDays } : {}),
+            ...(note !== undefined ? { note } : {}),
           }),
         );
       },
     );
 
     server.registerTool(
-      'list_autopilot_runs',
+      'deny_access_request',
       {
-        title: 'List Autopilot Runs',
+        title: 'Deny Access Request',
         description:
-          'List AI-autopilot agent runs (newest first) with status, trigger, summary ' +
-          'and error. Filter by agent kind, source, case, status, trigger origin ' +
-          '(scan_completed | manual | schedule), free-text search, or time window.',
+          'Deny a pending data access request on a table or source you govern, with a clear written note explaining why.',
         inputSchema: {
-          agent_kind: z.enum(agentKinds).optional(),
-          source_id: z
+          id: z.string().uuid().describe('Access request ID'),
+          note: z
             .string()
-            .optional()
-            .describe('Only runs for this source'),
-          case_id: z
-            .string()
-            .optional()
-            .describe('Only runs focused on this case'),
-          status: z
-            .enum([
-              'PENDING',
-              'RUNNING',
-              'COMPLETED',
-              'FAILED',
-              'SKIPPED',
-              'CANCELLED',
-            ])
-            .optional(),
-          trigger: z
-            .string()
-            .optional()
-            .describe('scan_completed | manual | schedule'),
-          search: z
-            .string()
-            .optional()
-            .describe('Substring search over summary, instruction and error'),
-          since: z.string().optional().describe('ISO time lower bound'),
-          until: z.string().optional().describe('ISO time upper bound'),
-          skip: z.number().int().min(0).optional(),
-          limit: z.number().int().min(1).max(200).optional(),
-        },
-        annotations: { readOnlyHint: true, idempotentHint: true },
-      },
-      async (args) =>
-        jsonResult(
-          await this.autopilotService.listRuns({
-            agentKind: args.agent_kind as AgentKind | undefined,
-            sourceId: args.source_id,
-            caseId: args.case_id,
-            status: args.status as any,
-            trigger: args.trigger,
-            search: args.search,
-            since: args.since,
-            until: args.until,
-            skip: args.skip ?? 0,
-            limit: args.limit ?? 50,
-          }),
-        ),
-    );
-
-    server.registerTool(
-      'get_autopilot_run',
-      {
-        title: 'Get Autopilot Run',
-        description:
-          'Full detail of one autopilot agent run, including every decision it made ' +
-          '(action, outcome, target entity, rationale, payload).',
-        inputSchema: {
-          id: z.string().describe('Agent run ID'),
-        },
-        annotations: { readOnlyHint: true, idempotentHint: true },
-      },
-      async ({ id }) => jsonResult(await this.autopilotService.getRun(id)),
-    );
-
-    server.registerTool(
-      'get_autopilot_run_logs',
-      {
-        title: 'Get Autopilot Run Logs',
-        description:
-          'Step-by-step logs of one autopilot run. channel BUSINESS is the analyst ' +
-          'narrative; TECHNICAL includes mechanics and raw model I/O.',
-        inputSchema: {
-          run_id: z.string().describe('Agent run ID'),
-          channel: z.enum(['BUSINESS', 'TECHNICAL']).optional(),
-          level: z.enum(['DEBUG', 'INFO', 'WARN', 'ERROR']).optional(),
-          search: z
-            .string()
-            .optional()
-            .describe('Substring search over the message'),
-        },
-        annotations: { readOnlyHint: true, idempotentHint: true },
-      },
-      async ({ run_id, channel, level, search }) =>
-        jsonResult(
-          await this.autopilotService.listLogs(run_id, {
-            channel: channel as any,
-            level: level as any,
-            search,
-          }),
-        ),
-    );
-
-    server.registerTool(
-      'list_autopilot_activity',
-      {
-        title: 'List Autopilot Activity',
-        description:
-          'Cross-run timeline of autopilot decisions (what each agent did, to which ' +
-          'entity, with what outcome and rationale). This is the audit surface for ' +
-          '"what did the AI change?" — filter by agent kind, action, outcome, entity ' +
-          'type (inquiry | case | source | detector | memory | system | asset), ' +
-          'rationale search, or time window.',
-        inputSchema: {
-          agent_kind: z.enum(agentKinds).optional(),
-          entity_type: z
-            .string()
-            .optional()
-            .describe(
-              'inquiry | case | source | detector | memory | system | asset',
-            ),
-          search: z
-            .string()
-            .optional()
-            .describe('Substring search over the rationale'),
-          since: z.string().optional().describe('ISO time lower bound'),
-          until: z.string().optional().describe('ISO time upper bound'),
-          skip: z.number().int().min(0).optional(),
-          limit: z.number().int().min(1).max(200).optional(),
-        },
-        annotations: { readOnlyHint: true, idempotentHint: true },
-      },
-      async (args) =>
-        jsonResult(
-          await this.autopilotService.listActivity({
-            agentKind: args.agent_kind as AgentKind | undefined,
-            entityType: args.entity_type,
-            search: args.search,
-            since: args.since,
-            until: args.until,
-            skip: args.skip ?? 0,
-            limit: args.limit ?? 50,
-          }),
-        ),
-    );
-
-    server.registerTool(
-      'list_autopilot_memory',
-      {
-        title: 'List Autopilot Memory',
-        description:
-          "List the autopilot agents' persistent memory entries (glossary terms, " +
-          'decision precedents, source profiles, detector lessons). Higher weight = ' +
-          'recalled first.',
-        inputSchema: {
-          search: z
-            .string()
-            .optional()
-            .describe('Substring search over key and content'),
-          skip: z.number().int().min(0).optional(),
-          limit: z.number().int().min(1).max(200).optional(),
-        },
-        annotations: { readOnlyHint: true, idempotentHint: true },
-      },
-      async (args) =>
-        jsonResult(
-          await this.autopilotService.listMemory({
-            search: args.search,
-            skip: args.skip ?? 0,
-            limit: args.limit ?? 50,
-          }),
-        ),
-    );
-
-    server.registerTool(
-      'get_autopilot_stats',
-      {
-        title: 'Get Autopilot Stats',
-        description:
-          'Aggregate autopilot health: runs by status and agent kind, recent ' +
-          'failures, decision counts.',
-        inputSchema: {},
-        annotations: { readOnlyHint: true, idempotentHint: true },
-      },
-      async () => jsonResult(await this.autopilotService.getStats()),
-    );
-
-    server.registerTool(
-      'trigger_autopilot',
-      {
-        title: 'Trigger Autopilot',
-        description:
-          'Manually enqueue an autopilot cycle. Pipeline agents (INQUIRY, CASE, ' +
-          'CONFIG, DETECTOR_AUTHOR, ESCALATION) run in canonical order; pass ' +
-          'agent_kinds to run a subset, source_id to focus on one source, case_id to ' +
-          'focus the CASE agent on one case, and instruction to steer the cycle.',
-        inputSchema: {
-          instruction: z
-            .string()
-            .max(4000)
-            .optional()
-            .describe('Highest-priority steering prompt for this cycle'),
-          source_id: z
-            .string()
-            .optional()
-            .describe('Limit the review to one source; omit for all sources'),
-          agent_kinds: z
-            .array(z.enum(agentKinds))
-            .optional()
-            .describe('Which agents to run; omit for the full pipeline'),
-          case_id: z
-            .string()
-            .optional()
-            .describe('Focus the CASE agent on one case'),
+            .min(1)
+            .max(1000)
+            .describe('Clear explanation for denying the request'),
         },
         annotations: { readOnlyHint: false, destructiveHint: false },
       },
-      async ({ instruction, source_id, agent_kinds, case_id }) => {
-        return jsonResult(
-          await this.autopilotService.trigger({
-            instruction,
-            sourceId: source_id,
-            agentKinds: agent_kinds as AgentKind[] | undefined,
-            caseId: case_id,
-          }),
-        );
-      },
-    );
-
-    server.registerTool(
-      'cancel_autopilot_run',
-      {
-        title: 'Cancel Autopilot Run',
-        description:
-          'Cancel a pending or running autopilot agent run. The runtime aborts ' +
-          'before its next step.',
-        inputSchema: {
-          id: z.string().describe('Agent run ID to cancel'),
-        },
-        annotations: { readOnlyHint: false, destructiveHint: false },
-      },
-      async ({ id }) => {
-        return jsonResult(await this.autopilotService.cancelRun(id));
+      async ({ id, note }) => {
+        if (!this.accessRequests) {
+          throw new NotFoundException('Access requests are unavailable.');
+        }
+        return jsonResult(await this.accessRequests.deny(id, { note }));
       },
     );
   }
@@ -1196,7 +999,7 @@ export class McpServerFactoryService {
       {
         title: 'List Case Leads',
         description:
-          "List a case's lead queue: ranked candidates awaiting accept/dismiss review, plus reviewed history. Origins: SEMANTIC_NEIGHBOR (similar to evidence; details.sameValue when it is the very same value), INQUIRY (important answer of a linked watch), DUPLICATE (a look-alike document from the duplicates engine — an ASSET lead with findingId null), AUTOPILOT, MANUAL. Each lead names what it hangs off (viaFindingId / viaAssetId / viaInquiryId, viaLabel) and where it is (assetName, sourceName). For PROPOSED leads, state OPEN waits for review; IN_CASE and GONE are settled by the next refresh.",
+          "List a case's lead queue: ranked candidates awaiting accept/dismiss review, plus reviewed history. Origins: SEMANTIC_NEIGHBOR (similar to evidence; details.sameValue when it is the very same value), INQUIRY (important answer of a linked watch), DUPLICATE (a look-alike document from the duplicates engine — an ASSET lead with findingId null), AGENT, MANUAL. Each lead names what it hangs off (viaFindingId / viaAssetId / viaInquiryId, viaLabel) and where it is (assetName, sourceName). For PROPOSED leads, state OPEN waits for review; IN_CASE and GONE are settled by the next refresh.",
         inputSchema: {
           caseId: z.string().uuid(),
           status: z.enum(['PROPOSED', 'ACCEPTED', 'DISMISSED']).optional(),
@@ -3925,6 +3728,45 @@ export class McpServerFactoryService {
     );
 
     server.registerTool(
+      'get_asset_quality',
+      {
+        title: 'Get Asset Quality',
+        description:
+          'Inspect data-quality rules and recent check results (passing, failing, or not yet run) on a governed table asset.',
+        inputSchema: z.strictObject({ assetId: z.string().uuid() }),
+        annotations: { readOnlyHint: true, idempotentHint: true },
+      },
+      async ({ assetId }) => {
+        if (!this.governance) throw new NotFoundException('Governance is off');
+        return jsonResult(await this.governance.assetQuality(assetId));
+      },
+    );
+
+    server.registerTool(
+      'update_asset_governance',
+      {
+        title: 'Update Asset Governance',
+        description:
+          'Update a governed asset’s business description or lifecycle status (DRAFT, ACTIVE, DEPRECATED, RETIRED). Requires asset.govern or being an owner/steward of the asset.',
+        inputSchema: z.strictObject({
+          assetId: z.string().uuid(),
+          description: z.string().max(4000).nullable().optional(),
+          status: z.enum(['DRAFT', 'ACTIVE', 'DEPRECATED', 'RETIRED']).optional(),
+        }),
+        annotations: { readOnlyHint: false, destructiveHint: false },
+      },
+      async ({ assetId, description, status }) => {
+        if (!this.governance) throw new NotFoundException('Governance is off');
+        return jsonResult(
+          await this.governance.updateAssetGovernance(assetId, {
+            ...(description !== undefined ? { description } : {}),
+            ...(status !== undefined ? { status } : {}),
+          }),
+        );
+      },
+    );
+
+    server.registerTool(
       'list_source_assets',
       {
         title: 'List Source Assets',
@@ -4111,7 +3953,6 @@ export class McpServerFactoryService {
           title: z.string().max(500).optional(),
           description: z.string().optional(),
           status: z.enum(['ACTIVE', 'ARCHIVED']).optional(),
-          aiMode: z.enum(['INHERIT', 'MANAGED', 'OBSERVE_ONLY']).optional(),
           ...matcherShape,
         },
         annotations: {
@@ -4370,7 +4211,6 @@ export class McpServerFactoryService {
             .optional(),
           assignee: z.string().optional(),
           conclusion: z.string().optional(),
-          aiMode: z.enum(['INHERIT', 'MANAGED', 'OBSERVE_ONLY']).optional(),
           ...cleanupSwitches,
         }),
         annotations: {

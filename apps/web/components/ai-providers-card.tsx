@@ -56,7 +56,7 @@ export function AiProvidersCard() {
   const [roleSaving, setRoleSaving] = React.useState<string | null>(null);
 
   const assistantId = settings.aiProviderConfigId ?? null;
-  const harnessId = settings.harnessAiProviderConfigId ?? null;
+  const agentDefaultId = settings.agentAiProviderConfigId ?? null;
 
   const loadDetectorUsage = React.useCallback(async () => {
     try {
@@ -105,14 +105,14 @@ export function AiProvidersCard() {
 
   const updateAssignment = React.useCallback(
     async (
-      role: "assistant" | "harness",
+      role: "assistant" | "agents",
       providerId: string,
       checked: boolean,
     ) => {
       const payload =
         role === "assistant"
           ? { aiProviderConfigId: checked ? providerId : null }
-          : { harnessAiProviderConfigId: checked ? providerId : null };
+          : { agentAiProviderConfigId: checked ? providerId : null };
       await updateFeature(
         payload,
         `${role}:${providerId}`,
@@ -164,7 +164,7 @@ export function AiProvidersCard() {
             <CardDescription>{t("aiProvider.manageDesc")}</CardDescription>
           </div>
           <Button size="sm" asChild>
-            <Link href={nsPath("/harness/providers/new")}>
+            <Link href={nsPath("/settings/ai/providers/new")}>
               <Plus className="mr-2 h-3.5 w-3.5" />
               {t("aiProvider.addProvider")}
             </Link>
@@ -195,12 +195,12 @@ export function AiProvidersCard() {
             <ul className="grid gap-3">
               {providers.map((p) => {
                 const isAssistant = p.id === assistantId;
-                const isHarness = p.id === harnessId;
+                const isAgentDefault = p.id === agentDefaultId;
                 const detectors = detectorUsage[p.id] ?? [];
                 const inUse = detectors.length > 0;
-                const lockDelete = isAssistant || isHarness || inUse;
+                const lockDelete = isAssistant || isAgentDefault || inUse;
                 const deleteHint =
-                  isAssistant || isHarness
+                  isAssistant || isAgentDefault
                     ? t("aiProvider.deleteRoleHint")
                     : inUse
                       ? t("aiProvider.deleteInUseHint")
@@ -210,8 +210,8 @@ export function AiProvidersCard() {
                   <li
                     key={p.id}
                     className={`flex items-center justify-between gap-3 rounded-[4px] border-2 bg-muted/20 px-4 py-3 transition-colors ${
-                      isAssistant || isHarness
-                        ? "border-[#d97706]/50 bg-[#d97706]/[0.06]"
+                      isAssistant || isAgentDefault
+                        ? "border-primary/50 bg-primary/[0.06]"
                         : "border-border"
                     }`}
                   >
@@ -221,13 +221,13 @@ export function AiProvidersCard() {
                           {p.name}
                         </span>
                         {isAssistant ? (
-                          <Badge className="gap-1 border-[#d97706]/40 bg-[#d97706]/10 text-[#b45309] dark:text-[#fbbf24]">
+                          <Badge className="gap-1 border-primary/35 bg-primary/10 text-primary">
                             <Sparkles className="h-3 w-3" />
                             {t("aiProvider.assistantBadge")}
                           </Badge>
                         ) : null}
-                        {isHarness ? (
-                          <Badge className="gap-1 border-sky-600/40 bg-sky-600/10 text-sky-700 dark:text-sky-300">
+                        {isAgentDefault ? (
+                          <Badge className="gap-1 border-accent/50 bg-foreground text-accent dark:bg-accent/15 dark:text-accent">
                             <BrainCircuit className="h-3 w-3" />
                             {t("aiProvider.harnessBadge")}
                           </Badge>
@@ -268,17 +268,17 @@ export function AiProvidersCard() {
                       <label className="flex items-center gap-2 text-xs text-muted-foreground">
                         {t("aiProvider.harnessRole")}
                         <Switch
-                          checked={isHarness}
+                          checked={isAgentDefault}
                           disabled={saving || roleSaving !== null}
                           onCheckedChange={(checked) =>
-                            void updateAssignment("harness", p.id, checked)
+                            void updateAssignment("agents", p.id, checked)
                           }
                           aria-label={`${t("aiProvider.useForHarness")} — ${p.name}`}
                         />
                       </label>
                       <Button variant="ghost" size="icon" asChild>
                         <Link
-                          href={nsPath(`/harness/providers/${p.id}/edit`)}
+                          href={nsPath(`/settings/ai/providers/${p.id}/edit`)}
                           title={t("aiProvider.edit")}
                         >
                           <Pencil className="h-3.5 w-3.5" />

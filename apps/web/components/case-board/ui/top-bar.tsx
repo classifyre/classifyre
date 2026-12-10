@@ -287,10 +287,6 @@ export function TopBar({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem disabled={readOnly} onSelect={() => ui.getState().set({ autopilotOpen: true })}>
-              <Bot className="size-4" /> {t("investigations.caseDetail.runAI")}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
             <DropdownMenuItem disabled={readOnly} onSelect={onTidyUp}>
               <Wand2 className="size-4" /> {t("caseBoard.topBar.tidyUp")}
             </DropdownMenuItem>

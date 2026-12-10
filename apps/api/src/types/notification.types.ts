@@ -21,8 +21,8 @@ export enum NotificationEvent {
   SOURCE_CONFIG_CHANGED = 'source.config_changed',
   // A standing inquiry gained unseen matches after a run.
   INQUIRY_NEW_MATCHES = 'inquiry.new_matches',
-  // Autopilot triggered a re-scan of a source (e.g. to apply a config change).
-  SOURCE_AUTOPILOT_RESCAN = 'source.autopilot_rescan',
+  // Automated agent flagged something for its owner to review.
+  AGENT_REVIEW_REQUESTED = 'agent.review_requested',
   // Governance (GOV G-5): to the person or group named, or to an asset's
   // owner and stewards.
   GOVERNANCE_ROLE_ASSIGNED = 'governance.role_assigned',

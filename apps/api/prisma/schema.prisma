@@ -51,16 +51,6 @@ model Source {
   // completes with none of these degraded drops the cursor once, and the next
   // run restarts the sweep while the scan cache retries the skipped work.
   degradedDetectors          Json?                       @map("degraded_detectors") @db.JsonB
-  // Per-source autopilot management mode; overrides the instance config flag
-  // unless INHERIT. OBSERVE_ONLY blocks the config-tuning agent from changing
-  // this source's config.
-  aiMode                     AiManagementMode            @default(INHERIT) @map("ai_mode")
-  // Set when a scan of this source completes, cleared after a corpus-wide
-  // autopilot cycle successfully processes that exact timestamp. The set of
-  // non-null rows IS the pending batch, so the coalescing window needs no
-  // separate cycle-state table: many scans finishing inside one window fold
-  // into a single cycle that sees them all.
-  autopilotDirtyAt           DateTime?                   @map("autopilot_dirty_at")
   assets                     Asset[]
   findings                   Finding[]
   assertedFindings           Finding[]                   @relation("FindingAssertedBy")
@@ -75,7 +65,6 @@ model Source {
 
   @@index([currentRunnerId])
   @@index([scheduleEnabled])
-  @@index([autopilotDirtyAt])
   @@index([lastRunAt])
   @@map("sources")
 }
@@ -1149,9 +1138,6 @@ model CustomDetector {
   // The columns that protects when a finding is about the whole table (an AI
   // detector's answer, a tag). Empty: every column.
   classifiedColumns   String[]         @default([]) @map("classified_columns")
-  // Per-detector autopilot management mode (overrides the instance detector
-  // flag unless INHERIT). OBSERVE_ONLY blocks the detector-authoring agent.
-  aiMode              AiManagementMode @default(INHERIT) @map("ai_mode")
   lastTrainedAt       DateTime?        @map("last_trained_at")
   lastTrainingSummary Json?            @map("last_training_summary") @db.JsonB
   aiProviderConfigId  String?          @map("ai_provider_config_id")
@@ -1487,104 +1473,22 @@ model NotificationAudience {
 }
 
 model InstanceSettings {
-  id                        Int                @id @default(1)
-  mcpEnabled                Boolean            @default(true) @map("mcp_enabled")
-  language                  InstanceLanguage   @default(AUTOMATIC)
-  timezone                  String             @default("AUTOMATIC")
-  timeFormat                InstanceTimeFormat @default(AUTOMATIC) @map("time_format")
-  aiProviderConfigId        String?            @map("ai_provider_config_id")
-  harnessAiProviderConfigId String?            @map("harness_ai_provider_config_id")
+  id                     Int                @id @default(1)
+  mcpEnabled             Boolean            @default(true) @map("mcp_enabled")
+  language               InstanceLanguage   @default(AUTOMATIC)
+  timezone               String             @default("AUTOMATIC")
+  timeFormat             InstanceTimeFormat @default(AUTOMATIC) @map("time_format")
+  aiProviderConfigId     String?            @map("ai_provider_config_id")
+  agentAiProviderConfigId String?           @map("agent_ai_provider_config_id")
 
   hfTokenEnc String? @map("hf_token_enc")
 
   // Scan limits of this workspace. Null follows the Helm chart / all-in-one
   // image (MAX_CONCURRENT_RUNNERS, MAX_RUNNERS_PER_SOURCE); a number replaces
   // it for this workspace.
-  maxConcurrentRunners      Int? @map("max_concurrent_runners")
-  maxRunnersPerSource       Int? @map("max_runners_per_source")
+  maxConcurrentRunners Int? @map("max_concurrent_runners")
+  maxRunnersPerSource  Int? @map("max_runners_per_source")
 
-  // Investigation autopilot — instance-wide defaults. Per-entity aiMode on
-  // Inquiry/Case overrides these when not INHERIT.
-  // Per-agent prompt steering lives on AgentConfig.goal, not here: the
-  // *Guidance/*Desired/*Searchable columns that used to sit alongside these
-  // flags were written by the settings API and read by nothing, so they were
-  // dropped rather than left to look configurable.
-  autopilotInquiryEnabled    Boolean @default(true) @map("autopilot_inquiry_enabled")
-  autopilotCaseEnabled       Boolean @default(true) @map("autopilot_case_enabled")
-  // Config-tuning agent: may change editable source config (detectors,
-  // sampling, optional, resources) — never base connection.
-  autopilotConfigEnabled     Boolean @default(true) @map("autopilot_config_enabled")
-  // Detector-authoring agent: may create/train custom detectors.
-  autopilotDetectorEnabled   Boolean @default(true) @map("autopilot_detector_enabled")
-  // Escalation agent: reviews open cases and raises operator notifications for
-  // high-severity ones so the harness can run unattended.
-  autopilotEscalationEnabled Boolean @default(true) @map("autopilot_escalation_enabled")
-  // Allow the harness to call tools from connected external MCP servers.
-  autopilotMcpEnabled        Boolean @default(true) @map("autopilot_mcp_enabled")
-  // The self-directed supervisor. Ships ON: it sets its own pace, commands the
-  // other agents and — once its hygiene capability is granted — deletes data.
-  // An operator that does not want it turns it off per workspace.
-  supervisorEnabled          Boolean @default(true) @map("supervisor_enabled")
-
-  // ── Supervisor budgets ─────────────────────────────────────────────────────
-  // A self-paced agent decides how often it costs money, so the ceiling has to
-  // live outside its own reasoning. Spend is summed from AgentRun.costUsd, which
-  // already records cached and uncached input separately.
-  //
-  // 0 disables the cap. Null pricing on the provider means cost cannot be
-  // computed at all, in which case the cap cannot bind and the supervisor is
-  // told so rather than silently running unbounded.
-  supervisorDailyCostLimitUsd Decimal? @map("supervisor_daily_cost_limit_usd") @db.Decimal(10, 4)
-  // Longest it may sleep. The backstop against an agent that schedules itself
-  // into next year, and the reason a lost wake cannot strand it forever.
-  supervisorMaxSleepHours     Int      @default(24) @map("supervisor_max_sleep_hours")
-  // Destructive calls allowed per day, counted across purge tools. Separate
-  // from the cost cap because the expensive mistake here is not the tokens.
-  supervisorPurgeBudgetPerDay Int      @default(2) @map("supervisor_purge_budget_per_day")
-  // How long an undo entry stays actionable.
-  supervisorUndoRetentionDays Int      @default(30) @map("supervisor_undo_retention_days")
-
-  // Harness limits, promoted from hardcoded constants so an operator can size
-  // them to their corpus. Defaults are the values those constants held, so an
-  // upgraded instance behaves exactly as before.
-  //
-  // A run holds one of the instance's namespace job slots, so a wedged run
-  // does not fail alone — it stalls every queue behind it. The budget is the
-  // per-run ceiling; stale-after is when a RUNNING row is presumed dead and
-  // reaped ("Run exceeded its maximum lifetime").
-  harnessRunBudgetMinutes       Int   @default(20) @map("harness_run_budget_minutes")
-  harnessRunStaleAfterMinutes   Int   @default(60) @map("harness_run_stale_after_minutes")
-  harnessCycleBudgetMinutes     Int   @default(30) @map("harness_cycle_budget_minutes")
-  // Below BOTH of these, findings.ranked is mostly zeros and the triage
-  // doctrine has nothing to stand on, so gated agents wait. The absolute floor
-  // is the honest question; the ratio is the fallback for small corpora.
-  harnessEvidenceUsableFindings Int   @default(2000) @map("harness_evidence_usable_findings")
-  harnessEvidenceUsableCoverage Float @default(0.25) @map("harness_evidence_usable_coverage")
-  // Above this coverage the missions are no longer warned that scores are
-  // partial. Distinct from the gate above: this shapes the prompt, not the run.
-  harnessEvidenceWarnCoverage   Float @default(0.8) @map("harness_evidence_warn_coverage")
-  // Importance at or above which a single finding earns an express cycle.
-  harnessExpressImportance      Float @default(0.85) @map("harness_express_importance")
-  // Transcript guards. The ReAct transcript is quadratic by construction —
-  // every iteration appends its tool results and resends the whole thing — so
-  // these bound one observation and one turn's worth of them. Characters, not
-  // tokens: the ratio is stable enough and a tokenizer per provider would be
-  // a lot of machinery for a budget that only has to be approximately right.
-  harnessObservationChars       Int   @default(8000) @map("harness_observation_chars")
-  harnessTurnObservationChars   Int   @default(24000) @map("harness_turn_observation_chars")
-  // How much of the corpus each run is shown.
-  harnessMaxRankedFindings      Int   @default(25) @map("harness_max_ranked_findings")
-  harnessMaxGlossaryEntries     Int   @default(20) @map("harness_max_glossary_entries")
-  harnessMaxRecalledMemories    Int   @default(30) @map("harness_max_recalled_memories")
-  // How often the DREAM agent consolidates memory, in days.
-  harnessDreamIntervalDays      Int   @default(2) @map("harness_dream_interval_days")
-
-  // ── Semantic layer guardrails (docs/prd/SL0 §8, D7) ───────────────────────
-  // Agents may approve their own glossary bindings and relations in MANAGED
-  // mode, within a daily budget and an impact limit. 0 = no impact limit.
-  autopilotGlossaryApproveEnabled  Boolean @default(true) @map("autopilot_glossary_approve_enabled")
-  autopilotGlossaryApprovalsPerDay Int     @default(20) @map("autopilot_glossary_approvals_per_day")
-  autopilotBindingImpactLimit      Int     @default(5000) @map("autopilot_binding_impact_limit")
   // Suggestion generators (SL4 §9): on/off map and minimum score per kind.
   suggestionGenerators             Json?   @map("suggestion_generators") @db.JsonB
   suggestionMinScore               Json?   @map("suggestion_min_score") @db.JsonB
@@ -1597,8 +1501,8 @@ model InstanceSettings {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  aiProviderConfig        AiProviderConfig? @relation("AssistantAiProvider", fields: [aiProviderConfigId], references: [id], onDelete: SetNull)
-  harnessAiProviderConfig AiProviderConfig? @relation("HarnessAiProvider", fields: [harnessAiProviderConfigId], references: [id], onDelete: SetNull)
+  aiProviderConfig      AiProviderConfig? @relation("AssistantAiProvider", fields: [aiProviderConfigId], references: [id], onDelete: SetNull)
+  agentAiProviderConfig AiProviderConfig? @relation("AgentAiProvider", fields: [agentAiProviderConfigId], references: [id], onDelete: SetNull)
 
   @@map("instance_settings")
 }
@@ -1651,7 +1555,8 @@ model AiProviderConfig {
   updatedAt               DateTime       @updatedAt @map("updated_at")
 
   assistantInstanceSettings InstanceSettings[]  @relation("AssistantAiProvider")
-  harnessInstanceSettings   InstanceSettings[]  @relation("HarnessAiProvider")
+  agentInstanceSettings     InstanceSettings[]  @relation("AgentAiProvider")
+  agents                    Agent[]             @relation("AgentAiProviderOverride")
   customDetectors           CustomDetector[]
   embeddingSettings         EmbeddingSettings[] @relation("EmbeddingAiProvider")
 
@@ -1744,9 +1649,7 @@ enum TriggerType {
   SCHEDULED
   WEBHOOK
   API
-  // The investigation autopilot re-scanned a source to verify a detection
-  // change it just made. Tagged so the resulting cycle never re-scans again.
-  AUTOPILOT
+  AGENT
 }
 
 enum NotificationType {
@@ -2528,7 +2431,6 @@ model Case {
   severity    Severity         @default(MEDIUM)
   assignee    String?
   createdBy   String?          @map("created_by")
-  aiMode      AiManagementMode @default(INHERIT) @map("ai_mode")
   conclusion  String?          @db.Text
   createdAt   DateTime         @default(now()) @map("created_at")
   updatedAt   DateTime         @updatedAt @map("updated_at")
@@ -2639,7 +2541,7 @@ model DataRequestDelivery {
 enum CaseLeadOrigin {
   SEMANTIC_NEIGHBOR
   INQUIRY
-  AUTOPILOT
+  AGENT
   MANUAL
   // A document the duplicates engine pairs with evidence: a byte-identical copy
   // or one sharing most of its weighted values. Always an asset lead.
@@ -2709,6 +2611,11 @@ enum CaseEventPrecision {
   YEAR
 }
 
+enum AgentMemoryOrigin {
+  AGENT
+  OPERATOR
+}
+
 model CaseEvent {
   id          String             @id @default(uuid())
   caseId      String             @map("case_id")
@@ -2753,7 +2660,6 @@ model Inquiry {
   description String?          @db.Text
   status      InquiryStatus    @default(ACTIVE)
   createdBy   String?          @map("created_by")
-  aiMode      AiManagementMode @default(INHERIT) @map("ai_mode")
 
   matchAllSources      Boolean        @default(false) @map("match_all_sources")
   sourceIds            String[]       @map("source_ids")
@@ -3234,566 +3140,135 @@ model CaseBoardThumbnail {
   @@map("case_board_thumbnails")
 }
 
-// ── Investigation autopilot ──────────────────────────────────────────────────
-// Autonomous background agents that manage inquiries and cases after scans.
-// Every cycle is an AgentRun; every (non-)action is an AgentDecision with a
-// mandatory rationale; learned domain knowledge lives in AgentMemory.
+// ── Automated agents ─────────────────────────────────────────────────────────
+// Event-driven agents that act strictly on behalf of the user who created them.
+// Triggered by the workspace domain_events pipeline (shared with webhooks) and
+// executed inside the owner's live IAM principal context.
 
-// Per-entity override of the instance-wide autopilot flags. OBSERVE_ONLY means
-// the agent may read the entity but never mutate it.
-enum AiManagementMode {
-  INHERIT
-  MANAGED
-  OBSERVE_ONLY
+enum AgentCategory {
+  GOVERNANCE
+  OPERATIONS
+  SECURITY
+  CUSTOM
 }
 
-enum AgentKind {
-  INQUIRY
-  CASE
-  // Periodic "dreaming": memory consolidation — dedupe, prune noise, distill
-  // important lessons. No inquiry/case mutations.
-  DREAM
-  // Deterministic asset-correlation step (no LLM). Runs after a scan, before
-  // the inquiry/case agents, and records its work in the autopilot log so the
-  // results are visible and the AI agents can take them into account.
-  DUPLICATES
-  // Config-tuning agent: investigates sources by changing editable config
-  // (detectors, sampling, optional, resources) — never base connection.
-  CONFIG
-  // Detector-authoring agent: creates/trains custom detectors when needed.
-  DETECTOR_AUTHOR
-  // Alerting/escalation agent: reviews open cases and notifies an operator when
-  // a high-severity case appears, so the harness can run unattended. Mutates
-  // nothing in the investigation graph — it only raises operator notifications.
-  ESCALATION
-  // The self-directed control loop above the other missions. Owns durable
-  // goals, wakes itself, keeps a journal, and commands the workers. Unlike
-  // every kind above it, one run is one WAKE rather than one cycle step: its
-  // continuity comes from the journal, not from a carried transcript.
-  SUPERVISOR
-}
-
-enum AgentRunStatus {
-  PENDING
-  RUNNING
-  COMPLETED
-  FAILED
-  SKIPPED
-  // Stopped by the operator; the runtime aborts before the next step.
-  CANCELLED
-}
-
-enum AgentDecisionAction {
-  CREATE_INQUIRY
-  UPDATE_INQUIRY
-  ENRICH_INQUIRY_MATCHERS
-  SIGNAL_CASE_READY
-  CREATE_CASE
-  UPDATE_CASE
-  ADD_HYPOTHESIS
-  UPDATE_HYPOTHESIS
-  ADD_EVIDENCE
-  ATTACH_FINDINGS
-  ADD_NOTE
-  ADD_THREAD_ENTRY
-  CREATE_EDGE
-  // Disconnect a manual edge the data no longer supports (focused case runs).
-  REMOVE_EDGE
-  // Link evidence/findings to a hypothesis thread (supports/contradicts).
-  LINK_SUPPORT
-  CHANGE_STATUS
-  LINK_INQUIRY
-  // Dream-mode memory maintenance (prune / rewrite / merge).
-  CONSOLIDATE_MEMORY
-  // Duplicates finder: a pairwise asset-correlation link was created/updated.
-  LINK_DUPLICATE
-  // Duplicates finder: an identity cluster was created/grown/merged.
-  UPDATE_CLUSTER
-  // Harness: a generic tool was invoked by the agent loop (read or mutate).
-  TOOL_CALL
-  // Config-tuning agent: a source's editable config was changed.
-  TUNE_SOURCE
-  // Detector-authoring agent: a custom detector was created.
-  CREATE_DETECTOR
-  // Detector-authoring agent: a custom detector was trained.
-  TRAIN_DETECTOR
-  // Detector-authoring agent: a custom detector was updated (config/active flag).
-  UPDATE_DETECTOR
-  // Detector-authoring agent: a custom detector was deleted.
-  DELETE_DETECTOR
-  // Config-tuning agent: a source scan was triggered.
-  TRIGGER_SCAN
-  // Harness: the living system brief was updated.
-  UPDATE_SYSTEM_BRIEF
-  // Fingerprints: recomputed asset correlation/similarity on demand.
-  RECOMPUTE_CORRELATION
-  // Fingerprints: tuned correlation config (weights/exclusions/thresholds).
-  TUNE_CORRELATION
-  // Escalation agent: raised an operator notification about a high-severity case.
-  NOTIFY_OPERATOR
-  // Supervisor: created or revised one of its own goals/tasks.
-  SET_GOAL
-  // Supervisor: woke a worker, or left an instruction for its next run.
-  COMMAND_AGENT
-  // Supervisor: changed a worker's trigger mode, gates or guardrails.
-  CONFIGURE_AGENT
-  // Supervisor: deleted findings to remove noise from the evidence base.
-  PURGE_FINDINGS
-  // Supervisor: deleted assets to remove noise from the corpus.
-  PURGE_ASSETS
-  // Supervisor: declared when it next wakes, and on what.
-  SCHEDULE_WAKE
-  // Supervisor: recorded what it did and what it intends to do next.
-  WRITE_JOURNAL
-  // An earlier agent action was reverted from the undo log.
-  REVERT_ACTION
-  NO_ACTION
-  // Semantic layer (D7): an agent approved its own glossary relation/binding.
-  APPROVE_RELATION
-  APPROVE_BINDING
-}
-
-enum AgentDecisionOutcome {
-  APPLIED
-  SKIPPED_OBSERVE_ONLY
-  FAILED
-}
-
-enum AgentMemoryKind {
-  DECISION_PRECEDENT
-  // Topic → any entity (inquiry/case/source/detector) mapping for dedupe.
-  ENTITY_MAP
-  // Per-source learned facts: typical finding mix, false-positive patterns,
-  // detector/sampling settings that worked well.
-  SOURCE_PROFILE
-  // What a detector catches/misses and tuning lessons.
-  DETECTOR_INSIGHT
-  // Sacred operator corrections/opt-outs — never pruned by the dream agent.
-  OPERATOR_DIRECTIVE
-}
-
-// An external MCP server the harness can connect to and call tools from.
-// Credentials (headers) are encrypted at rest. agentKinds scopes which missions
-// may use the server's tools (empty = all). Untrusted servers expose their tools
-// observe-only (the dispatcher refuses to run their mutating handlers).
-model McpServerConfig {
-  id              String    @id @default(uuid())
-  name            String
-  slug            String    @unique
-  transport       String // "stdio" | "http"
-  command         String?
-  args            String[]  @default([])
-  url             String?
-  headersEnc      String?   @map("headers_enc")
-  enabled         Boolean   @default(false)
-  trusted         Boolean   @default(false)
-  // Mission kinds allowed to use these tools (AgentKind strings). Empty = all.
-  agentKinds      String[]  @default([]) @map("agent_kinds")
-  // Discovered tool names to expose. Empty = all discovered.
-  toolAllowlist   String[]  @default([]) @map("tool_allowlist")
-  // Last connection result for the UI.
-  discoveredTools String[]  @default([]) @map("discovered_tools")
-  lastError       String?   @map("last_error") @db.Text
-  lastConnectedAt DateTime? @map("last_connected_at")
-  createdAt       DateTime  @default(now()) @map("created_at")
-  updatedAt       DateTime  @updatedAt @map("updated_at")
-
-  @@map("mcp_server_configs")
-}
-
-// Per-agent harness configuration. One optional row per AgentKind that has a
-// factory mission (see harness/missions.ts). Absent columns fall back to the
-// hardcoded factory default, so an absent row means "fully default". The
-// operator edits these via the Harness → Agents UI to retune an agent's goal,
-// iteration budget and assigned built-in tools without a code change.
-/// When an agent is allowed to start. One global cadence could not serve both
-/// halves of the job: an escalation that takes three minutes was paced by the
-/// same gate as a config pass that takes two hours, so nothing urgent ever ran
-/// promptly and nothing deliberative ever saw a settled corpus.
-enum AgentTriggerMode {
-  /// Runs on any qualifying event, as soon as it happens.
-  EAGER
-  /// Joins the coalesced batch — one cycle per window rather than per scan.
-  BATCH
-  /// Runs only when the corpus is quiescent, for decisions that need the whole
-  /// picture rather than whatever the last scan happened to produce.
-  SETTLED
-  /// Runs on its own interval only.
-  SCHEDULED
-  /// Never starts on its own; only an operator trigger runs it.
-  MANUAL
-}
-
-model AgentConfig {
-  kind               AgentKind         @id
-  // Override for the mission goal (system prompt). null = factory default.
-  goal               String?           @db.Text
-  // Override for the iteration budget. null = factory default.
-  maxIterations      Int?              @map("max_iterations")
-  // Assigned built-in tool names (used only when toolsOverride is true).
-  toolNames          String[]          @default([]) @map("tool_names")
-  // false = follow the factory toolset; true = use toolNames verbatim. Lets an
-  // empty assignment ("no tools") differ from "never customised".
-  toolsOverride      Boolean           @default(false) @map("tools_override")
-  // Scheduling policy. Every column below is null = factory default, matching
-  // the convention above, so an agent the operator has never touched keeps
-  // tracking the shipped defaults instead of freezing at whatever they were on
-  // the day the row was created.
-  triggerMode        AgentTriggerMode? @map("trigger_mode")
-  // Which readiness gates this agent waits for. Independent booleans rather
-  // than one "readiness" flag because the whole point is that an agent can
-  // need a settled corpus without needing inquiry matching to be idle.
-  waitForMatching    Boolean?          @map("wait_for_matching")
-  waitForEvidence    Boolean?          @map("wait_for_evidence")
-  waitForScans       Boolean?          @map("wait_for_scans")
-  // Guardrails, not triggers. The floor stops a burst of source completions
-  // spawning a run apiece; the backstop forces a run when gates have held the
-  // agent back for too long, and is the liveness guarantee for a gated agent.
-  minIntervalMinutes Int?              @map("min_interval_minutes")
-  maxStalenessHours  Int?              @map("max_staleness_hours")
-  // Per-agent override of the instance run budget, for one agent that is
-  // legitimately slower than the rest.
-  runBudgetMinutes   Int?              @map("run_budget_minutes")
-  // Per-agent override of the harness AI provider. null = the instance's
-  // harnessAiProviderConfigId. Agents are not alike in what they need from a
-  // model — escalation triages one case in three minutes, the supervisor
-  // decides what the whole instance does next — and paying the same rate for
-  // both is the easiest cost mistake to make here.
-  aiProviderConfigId String?           @map("ai_provider_config_id")
-  // Last time this agent actually started, which is what the two guardrails
-  // above compare against. Not derived from agent_runs: a run that never
-  // started leaves no row, and the floor has to hold regardless.
-  lastTriggeredAt    DateTime?         @map("last_triggered_at")
-  createdAt          DateTime          @default(now()) @map("created_at")
-  updatedAt          DateTime          @updatedAt @map("updated_at")
-
-  @@map("agent_configs")
-}
-
-// Living, always-injected summary of the whole system the autopilot maintains:
-// source/detector counts, finding landscape, what's been tried, known gaps.
-// Singleton (id = 1), like InstanceSettings. The narrative is model-authored;
-// `facts` holds structured aggregates refreshed from the search service.
-model AgentSystemBrief {
-  id        Int      @id @default(1)
-  content   String   @default("") @db.Text
-  facts     Json     @default("{}") @db.JsonB
-  version   Int      @default(1)
-  updatedBy String?  @map("updated_by")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  @@map("agent_system_brief")
-}
-
-// One autonomous agent cycle (triggered by a scan completion). currentStep +
-// stepState make the pipeline resumable across pg-boss redeliveries without
-// repeating LLM calls whose validated output is already stored.
-model AgentRun {
-  id                String         @id @default(uuid())
-  agentKind         AgentKind      @map("agent_kind")
-  status            AgentRunStatus @default(PENDING)
-  sourceId          String?        @map("source_id")
-  runnerId          String?        @map("runner_id")
-  // Case this run is focused on (case-targeted manual runs) — lets the case
-  // workspace show "AI is working here" and surface the results.
-  caseId            String?        @map("case_id")
-  trigger           String         @default("scan_completed")
-  // Operator instruction for manually triggered cycles ("steer" runs).
-  instruction       String?        @db.Text
-  // Stable identity of the cycle that produced this run — used to resume the
-  // right run on pg-boss redelivery (scan: source:runner, manual: uuid).
-  cycleKey          String?        @map("cycle_key")
-  currentStep       String?        @map("current_step")
-  stepState         Json?          @map("step_state") @db.JsonB
-  attempts          Int            @default(0)
-  error             String?        @db.Text
-  summary           String?        @db.Text
-  // LLM token consumption of this run (all iterations/attempts summed) and the
-  // estimated cost derived from the provider's configured per-MTok prices at
-  // the time the tokens were recorded. costUsd stays null when no pricing set.
-  inputTokens       Int            @default(0) @map("input_tokens")
-  outputTokens      Int            @default(0) @map("output_tokens")
-  // Subset of inputTokens the provider served from its prompt cache (billed,
-  // when known, at AiProviderConfig.cachedInputCostPerMTok instead of the
-  // full input rate). 0 on a provider/run that reported no cache usage.
-  cachedInputTokens Int            @default(0) @map("cached_input_tokens")
-  costUsd           Decimal?       @map("cost_usd") @db.Decimal(14, 6)
-  startedAt         DateTime?      @map("started_at")
-  finishedAt        DateTime?      @map("finished_at")
-  createdAt         DateTime       @default(now()) @map("created_at")
-
-  decisions AgentDecision[]
-  logs      AgentLog[]
-
-  @@index([agentKind, createdAt(sort: Desc)])
-  @@index([status])
-  @@index([cycleKey])
-  @@index([caseId, createdAt(sort: Desc)])
-  @@map("agent_runs")
-}
-
-enum AgentLogChannel {
-  // Internal mechanics: step transitions, prompts/raw model output, retries.
-  TECHNICAL
-  // Human-readable narrative of what the agent observed and did.
-  BUSINESS
-}
-
-enum AgentLogLevel {
-  DEBUG
-  INFO
-  WARN
-  ERROR
-}
-
-// Append-only execution log of a run. BUSINESS entries tell the analyst the
-// story; TECHNICAL entries carry raw model I/O and step mechanics (including
-// the raw responses behind schema failures).
-model AgentLog {
-  id        String          @id @default(uuid())
-  runId     String          @map("run_id")
-  channel   AgentLogChannel
-  level     AgentLogLevel   @default(INFO)
-  message   String          @db.Text
-  payload   Json?           @db.JsonB
-  createdAt DateTime        @default(now()) @map("created_at")
-
-  run AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
-
-  @@index([runId, createdAt])
-  @@index([runId, channel])
-  @@map("agent_logs")
-}
-
-// A single agent decision — including the decision to do nothing. Rationale is
-// always required; payload holds the exact mutation input for auditability.
-model AgentDecision {
-  id         String               @id @default(uuid())
-  runId      String               @map("run_id")
-  action     AgentDecisionAction
-  outcome    AgentDecisionOutcome @default(APPLIED)
-  entityType String?              @map("entity_type")
-  entityId   String?              @map("entity_id")
-  rationale  String               @db.Text
-  payload    Json?                @db.JsonB
-  createdAt  DateTime             @default(now()) @map("created_at")
-
-  run AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
-
-  @@index([runId])
-  @@index([entityType, entityId])
-  @@index([action, createdAt(sort: Desc)])
-  @@map("agent_decisions")
-}
-
-// Long-lived agent knowledge: generalized decision precedents, entity maps,
-// source profiles, detector lessons and operator directives. Shared vocabulary
-// lives exclusively in GlossaryTerm. weight is a reinforcement counter.
-model AgentMemory {
-  id         String            @id @default(uuid())
-  kind       AgentMemoryKind
-  key        String
-  content    String            @db.Text
-  tags       String[]          @default([])
-  refType    String?           @map("ref_type")
-  refId      String?           @map("ref_id")
-  weight     Int               @default(1)
-  // Provenance: agent-authored memory is a hypothesis until verified against
-  // real system state; operator-authored memory is authoritative. Refreshing
-  // content clears verification — the new claim has not been checked yet.
-  origin     AgentMemoryOrigin @default(AGENT)
-  // Which mission this memory belongs to. NULL means shared — the historical
-  // behaviour and still the default, because a source profile or a decision
-  // precedent is worth the same to every agent that meets that source.
-  //
-  // The supervisor is the exception that motivated the column: its lessons are
-  // about pacing, delegation and its own past plans, and recalling those into
-  // an INQUIRY run would spend context on advice that agent cannot act on.
-  scope      AgentKind?
-  verifiedAt DateTime?         @map("verified_at")
-  verifiedBy String?           @map("verified_by")
-  createdAt  DateTime          @default(now()) @map("created_at")
-  updatedAt  DateTime          @updatedAt @map("updated_at")
-
-  @@unique([kind, key])
-  @@index([kind])
-  @@index([scope])
-  @@index([tags], type: Gin)
-  @@map("agent_memories")
-}
-
-enum AgentMemoryOrigin {
-  AGENT
-  OPERATOR
-}
-
-// ── Supervisor ───────────────────────────────────────────────────────────────
-// The self-directed control loop. Everything below exists so that one agent can
-// hold an intention across days without holding a conversation across days: its
-// continuity is these rows, not a transcript, which is what keeps it affordable
-// and what makes every step of it reviewable.
-
-enum SupervisorGoalKind {
-  // The standing charter — what this instance is for. Exactly one is expected.
-  CHARTER
-  // A durable objective pursued across many wakes.
-  GOAL
-  // A concrete piece of work that finishes.
-  TASK
-}
-
-enum SupervisorGoalStatus {
+enum AgentStatus {
   ACTIVE
   PAUSED
-  DONE
-  ABANDONED
 }
 
-// Singleton (id = 1) holding when the supervisor next intends to wake.
-//
-// Deliberately NOT the enable switch: that is InstanceSettings.supervisorEnabled,
-// so the existing per-agent toggle keeps working and there is exactly one place
-// to turn the supervisor off.
-model SupervisorState {
-  id                   Int       @id @default(1)
-  // When it asked to be woken. Null means it has never run.
-  nextWakeAt           DateTime? @map("next_wake_at")
-  // Event types that should wake it sooner than nextWakeAt.
-  wakeOnEvents         String[]  @default([]) @map("wake_on_events")
-  // Its own words for why it chose this wake — shown to the operator, and read
-  // back to the agent so a wake it planned does not arrive as a surprise.
-  wakeReason           String?   @map("wake_reason") @db.Text
-  lastWakeAt           DateTime? @map("last_wake_at")
-  // Operator "not for a while" without switching the agent off entirely.
-  pausedUntil          DateTime? @map("paused_until")
-  // Capability groups the operator has switched OFF (see capabilities.ts).
-  //
-  // Stored as the exception list rather than the allow list on purpose: a group
-  // added in a later release should arrive switched on for an instance that
-  // never expressed an opinion about it, and an allow list would silently
-  // withhold it forever.
-  //
-  // Deliberately NOT AgentConfig.toolNames. That column is the RESIDENT
-  // toolset — what gets described in the prompt — and it means the same thing
-  // for every agent. What the supervisor may call is a different and much
-  // longer list, and conflating them would put two hundred schemas back into
-  // the context this whole design exists to keep small.
-  disabledCapabilities String[]  @default([]) @map("disabled_capabilities")
-  // Consecutive wakes that changed nothing. A deliberate no-op is a valid
-  // outcome, but a long run of them means the pacing is wrong, so it is counted
-  // rather than merely permitted.
-  consecutiveNoops     Int       @default(0) @map("consecutive_noops")
-  updatedAt            DateTime  @updatedAt @map("updated_at")
-
-  @@map("supervisor_state")
+enum AgentScopeType {
+  WORKSPACE
+  GOVERNED
+  SELECTED
 }
 
-// What the supervisor is trying to achieve. Operator-authored goals are
-// authoritative; the agent may propose its own and may always record progress,
-// but it can never rewrite what a person asked for.
-model SupervisorGoal {
-  id        String               @id @default(uuid())
-  kind      SupervisorGoalKind   @default(GOAL)
-  status    SupervisorGoalStatus @default(ACTIVE)
-  origin    AgentMemoryOrigin    @default(OPERATOR)
-  title     String
-  body      String?              @db.Text
-  // Higher runs first when the supervisor has to choose.
-  priority  Int                  @default(0)
-  parentId  String?              @map("parent_id")
-  dueAt     DateTime?            @map("due_at")
-  // Agent-maintained "where this stands", rewritten as it learns.
-  progress  String?              @db.Text
-  createdAt DateTime             @default(now()) @map("created_at")
-  updatedAt DateTime             @updatedAt @map("updated_at")
-
-  parent   SupervisorGoal?  @relation("SupervisorGoalTree", fields: [parentId], references: [id], onDelete: SetNull)
-  children SupervisorGoal[] @relation("SupervisorGoalTree")
-
-  @@index([status, priority(sort: Desc)])
-  @@index([parentId])
-  @@map("supervisor_goals")
+enum AgentRunOutcome {
+  COMPLETED
+  FAILED
+  BLOCKED
+  RATE_LIMITED
 }
 
-// One entry per wake: what it found, what it changed, what it will do next.
-//
-// Append-only, and the supervisor's actual memory of itself. The projection fed
-// into each wake is built from these rows, which is why `next` is a column
-// rather than prose buried in a summary — the next run reads it as its own
-// standing intention.
-model SupervisorJournalEntry {
-  id           String    @id @default(uuid())
-  // The AgentRun for this wake. Nullable so a refusal that opens no run (out of
-  // budget, paused) can still leave a trace of why nothing happened.
-  runId        String?   @map("run_id")
-  wakeReason   String    @map("wake_reason")
-  situation    String    @db.Text
-  did          String    @db.Text
-  next         String    @db.Text
-  goalIds      String[]  @default([]) @map("goal_ids")
-  nextWakeAt   DateTime? @map("next_wake_at")
-  costUsd      Decimal?  @map("cost_usd") @db.Decimal(14, 6)
-  // The operator's correction channel. Read back prominently on the next wake:
-  // this is how a person steers without editing the agent's own record of what
-  // it did.
-  operatorNote String?   @map("operator_note") @db.Text
-  createdAt    DateTime  @default(now()) @map("created_at")
-
-  @@index([createdAt(sort: Desc)])
-  @@index([runId])
-  @@map("supervisor_journal_entries")
+enum AgentReviewUrgency {
+  LOW
+  MEDIUM
+  HIGH
 }
 
-// The observation filter's output: the few facts worth waking for.
-//
-// The supervisor is an LLM loop, so it only "sees" what enters its context.
-// Piping every session event through it would exhaust its window in a handful
-// of worker turns, so significant facts are written here and everything else
-// stays in agent_runs/agent_decisions, retrievable on demand.
-model SupervisorInboxEvent {
-  id         String    @id @default(uuid())
-  type       String
-  severity   String    @default("info")
-  summary    String    @db.Text
-  payload    Json?     @db.JsonB
-  // Set when a wake has read it. Rows are drained, not deleted, so the journal
-  // can be reconciled against what the agent was actually told.
-  consumedAt DateTime? @map("consumed_at")
-  createdAt  DateTime  @default(now()) @map("created_at")
-
-  @@index([consumedAt, createdAt])
-  @@index([type, createdAt(sort: Desc)])
-  @@map("supervisor_inbox_events")
+enum AgentReviewStatus {
+  OPEN
+  HANDLED
+  DISMISSED
 }
 
-// How an agent action gets taken back.
-//
-// Modelled on CorrelationDecisionBatch, which is the undo log in this codebase
-// that already works — including its honesty: undo is not time travel. A
-// restore_value entry replays a snapshot; a rescan entry only names the source
-// whose derived rows a re-scan would rebuild. Whether either still applies is a
-// freshness question answered when the log is read, never a flag stored here.
-model AgentUndoEntry {
-  id            String              @id @default(uuid())
-  runId         String              @map("run_id")
-  decisionId    String?             @map("decision_id")
-  action        AgentDecisionAction
-  // Operator-readable: "disabled 3 detectors on Payroll S3".
-  label         String              @db.Text
-  entityType    String?             @map("entity_type")
-  entityId      String?             @map("entity_id")
-  // "restore_value" replays revertPayload; "rescan" re-derives from the source.
-  revertKind    String              @map("revert_kind")
-  revertPayload Json                @map("revert_payload") @db.JsonB
-  revertedAt    DateTime?           @map("reverted_at")
-  revertedBy    String?             @map("reverted_by")
-  expiresAt     DateTime            @map("expires_at")
-  createdAt     DateTime            @default(now()) @map("created_at")
+model Agent {
+  id                 String         @id @default(uuid())
+  name               String
+  description        String?        @db.Text
+  category           AgentCategory  @default(CUSTOM)
+  templateId         String?        @map("template_id")
+  // Keycloak subject of the creator. Immutable; agents always run as their owner.
+  ownerSub           String         @map("owner_sub")
+  status             AgentStatus    @default(ACTIVE)
+  instructions       String         @db.Text
+  // Domain event selectors (same format as webhooks, e.g. "access_request.created", "scan.*").
+  eventTypes         String[]       @default([]) @map("event_types")
+  scopeType          AgentScopeType @default(WORKSPACE) @map("scope_type")
+  scopeSourceIds     String[]       @default([]) @map("scope_source_ids")
+  scopeAssetIds      String[]       @default([]) @map("scope_asset_ids")
+  // Selected simple action groups ("access_requests:write", "assets:read", ...).
+  toolGroups         String[]       @default([]) @map("tool_groups")
+  // Optional individual MCP tool names beyond the selected groups.
+  extraToolNames     String[]       @default([]) @map("extra_tool_names")
+  aiProviderConfigId String?        @map("ai_provider_config_id")
+  maxRunsPerHour     Int            @default(20) @map("max_runs_per_hour")
+  lastTriggeredAt    DateTime?      @map("last_triggered_at")
+  lastRunStatus      AgentRunOutcome? @map("last_run_status")
+  lastRunSummary     String?        @map("last_run_summary") @db.Text
+  lastError          String?        @map("last_error") @db.Text
+  // Soft delete keeps agent names resolvable in Settings -> Activity history.
+  deletedAt          DateTime?      @map("deleted_at")
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
 
-  @@index([revertedAt, createdAt(sort: Desc)])
-  @@index([runId])
-  @@map("agent_undo_entries")
+  aiProviderConfig AiProviderConfig?  @relation("AgentAiProviderOverride", fields: [aiProviderConfigId], references: [id], onDelete: SetNull)
+  usageRecords     AgentUsageRecord[]
+  reviewItems      AgentReviewItem[]
+
+  @@index([status, deletedAt])
+  @@index([ownerSub, deletedAt])
+  @@map("agents")
+}
+
+// Lightweight per-run usage & outcome ledger for Settings -> Agents usage charts.
+model AgentUsageRecord {
+  id                String          @id @default(uuid())
+  agentId           String          @map("agent_id")
+  eventId           String?         @map("event_id")
+  eventType         String          @map("event_type")
+  status            AgentRunOutcome
+  summary           String?         @db.Text
+  error             String?         @db.Text
+  model             String?
+  inputTokens       Int             @default(0) @map("input_tokens")
+  outputTokens      Int             @default(0) @map("output_tokens")
+  cachedInputTokens Int             @default(0) @map("cached_input_tokens")
+  costUsd           Decimal?        @map("cost_usd") @db.Decimal(14, 6)
+  toolCalls         Int             @default(0) @map("tool_calls")
+  durationMs        Int             @default(0) @map("duration_ms")
+  startedAt         DateTime        @default(now()) @map("started_at")
+  finishedAt        DateTime?       @map("finished_at")
+
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([agentId, startedAt(sort: Desc)])
+  @@index([startedAt(sort: Desc)])
+  @@map("agent_usage_records")
+}
+
+// Human-in-the-loop items raised by an agent when a person should review or decide.
+model AgentReviewItem {
+  id             String             @id @default(uuid())
+  agentId        String             @map("agent_id")
+  ownerSub       String             @map("owner_sub")
+  title          String
+  summary        String             @db.Text
+  recommendation String?            @db.Text
+  urgency        AgentReviewUrgency @default(MEDIUM)
+  entityType     String?            @map("entity_type")
+  entityId       String?            @map("entity_id")
+  actionUrl      String?            @map("action_url")
+  status         AgentReviewStatus  @default(OPEN)
+  handledBy      String?            @map("handled_by")
+  handledAt      DateTime?          @map("handled_at")
+  createdAt      DateTime           @default(now()) @map("created_at")
+
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([ownerSub, status, createdAt(sort: Desc)])
+  @@index([agentId, createdAt(sort: Desc)])
+  @@map("agent_review_items")
 }
 
 // ── Glossary and the semantic layer ──────────────────────────────────────────

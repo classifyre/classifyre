@@ -19,6 +19,8 @@ import {
   InstanceSettingsResponseDtoTimeFormatEnum,
 } from "@workspace/api-client";
 import {
+  Bot,
+  BrainCircuit,
   Clock3,
   Cpu,
   Database,
@@ -37,6 +39,9 @@ import { toast } from "sonner";
 import { useInstanceSettings } from "@/components/instance-settings-provider";
 import { WorkspaceMcpConnections } from "@/components/mcp/workspace-mcp-connections";
 import { WorkspaceWebhooks } from "@/components/webhooks/workspace-webhooks";
+import { WorkspaceAgentsTab } from "@/components/agents/workspace-agents-tab";
+import { AiProvidersCard } from "@/components/ai-providers-card";
+import { EmbeddingSettingsCard } from "@/components/embedding-settings-card";
 import { SqlConnectionsCard } from "@/components/sql-connections/sql-connections-card";
 import { HuggingFaceSettingsCard } from "@/components/huggingface-settings-card";
 import { VersionSettingsSection } from "@/components/version-update-notifier";
@@ -158,6 +163,7 @@ function WorkspaceSettings() {
   const canSeeActivity = useCan("activity.view");
   const canSeeWebhooks = useCan("webhook.view");
   const canManageWebhooks = useCan("webhook.manage");
+  const canSeeAgents = useCan("agent.view");
   const { settings, loading, saving, error, updateSettings } =
     useInstanceSettings();
   const [draft, setDraft] = React.useState<SettingsDraft>(() =>
@@ -260,6 +266,18 @@ function WorkspaceSettings() {
             <SlidersHorizontal className="h-3.5 w-3.5" />
             {t("settings.tabs.global")}
           </TabsTrigger>
+          {canSeeAgents && (
+            <TabsTrigger value="agents" className={TAB_TRIGGER_CLASS}>
+              <Bot className="h-3.5 w-3.5 text-[#d97706]" />
+              {t("settings.tabs.agents")}
+            </TabsTrigger>
+          )}
+          {canSeeAgents && (
+            <TabsTrigger value="ai" className={TAB_TRIGGER_CLASS}>
+              <BrainCircuit className="h-3.5 w-3.5" />
+              {t("settings.tabs.ai")}
+            </TabsTrigger>
+          )}
           <TabsTrigger value="mcp" className={TAB_TRIGGER_CLASS}>
             <Server className="h-3.5 w-3.5" />
             {t("settings.tabs.mcp")}
@@ -471,6 +489,25 @@ function WorkspaceSettings() {
         >
           <SqlConnectionsCard />
         </TabsContent>
+
+        {canSeeAgents && (
+          <TabsContent
+            value="agents"
+            className="space-y-6 duration-300 animate-in fade-in-50 slide-in-from-bottom-1"
+          >
+            <WorkspaceAgentsTab />
+          </TabsContent>
+        )}
+
+        {canSeeAgents && (
+          <TabsContent
+            value="ai"
+            className="space-y-6 duration-300 animate-in fade-in-50 slide-in-from-bottom-1"
+          >
+            <AiProvidersCard />
+            <EmbeddingSettingsCard />
+          </TabsContent>
+        )}
 
         <TabsContent
           value="workers"

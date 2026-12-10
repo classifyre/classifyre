@@ -12,7 +12,6 @@ Name | Type
 `severity` | string
 `assignee` | string
 `conclusion` | string
-`aiMode` | string
 `removeGoneFindings` | boolean
 `removeResolvedFindings` | boolean
 `removeGoneAssets` | boolean
@@ -30,7 +29,6 @@ const example = {
   "severity": null,
   "assignee": null,
   "conclusion": null,
-  "aiMode": null,
   "removeGoneFindings": null,
   "removeResolvedFindings": null,
   "removeGoneAssets": null,

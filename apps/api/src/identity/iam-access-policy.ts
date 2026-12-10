@@ -25,6 +25,8 @@ export const CLS_PERSON = 'classifyre:person';
 export const CLS_ORG_ID = 'classifyre:orgId';
 /** The signed-in person's tenant (`iam_tenants.id`); unset for visitors. */
 export const CLS_TENANT_ID = 'classifyre:tenantId';
+/** The resolved Principal for the current request, MCP call, or agent run. */
+export const CLS_PRINCIPAL = 'classifyre:principal';
 
 export interface ClsPerson {
   actorRef: string;

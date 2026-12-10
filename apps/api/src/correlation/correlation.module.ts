@@ -10,9 +10,6 @@ import { CaseEscalationService } from '../cases/case-escalation.service';
 import { CaseLeadsScheduler } from '../cases/case-leads.scheduler';
 import { CaseBoardReadService } from '../case-board/case-board-read.service';
 import { InquiriesService } from '../inquiries.service';
-import { AgentMemoryService } from '../autopilot/memory/agent-memory.service';
-import { AgentAuditService } from '../autopilot/audit/agent-audit.service';
-import { AgentLoggerService } from '../autopilot/audit/agent-logger.service';
 import { CorrelationService } from './correlation.service';
 import { DuplicatesFinderAgentService } from './duplicates-finder-agent.service';
 import { CorrelationWorker } from './correlation.worker';
@@ -43,7 +40,6 @@ import { GlossaryModule } from '../glossary/glossary.module';
     // changes; without it here, cases changed from this module would not.
     CaseLeadsScheduler,
     InquiryActivityService,
-    AgentMemoryService,
     // A case closed by an agent is snapshotted like one closed by a person.
     CaseBoardReadService,
     // CasesService's clean-up and filter gate; without it here pulls
@@ -52,8 +48,6 @@ import { GlossaryModule } from '../glossary/glossary.module';
     CaseEscalationService,
     CasesService,
     InquiriesService,
-    AgentAuditService,
-    AgentLoggerService,
     CorrelationLockService,
     CorrelationSwitchService,
     CorrelationJobScheduler,

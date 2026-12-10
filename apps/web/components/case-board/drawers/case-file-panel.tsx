@@ -31,8 +31,6 @@ import {
 } from "@/components/case-cleanup/case-cleanup-settings";
 import { CLEANUP_KEYS, cleanupOf, type CleanupKey } from "@/components/case-cleanup/cleanup-rules";
 import { AiActorBadge, isAiActor } from "@/components/ai-actor-badge";
-import { AiModeSelect, type AiMode } from "@/components/ai-mode-select";
-import { CaseAutopilotStatus } from "@/components/autopilot/case-autopilot-status";
 import { useAutosave, type AutosaveStatus } from "@/hooks/use-autosave";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useTranslation } from "@/hooks/use-translation";
@@ -84,7 +82,6 @@ export function CaseFilePanel({
     <div className="space-y-6" data-testid="case-file-panel">
       <DetailsSection caseId={caseId} caseData={caseData} readOnly={readOnly} onSaved={onCaseChanged} onStatusChanged={onChanged} />
       <MeaningSection caseId={caseId} readOnly={readOnly} />
-      <AutopilotSection caseId={caseId} caseData={caseData} readOnly={readOnly} onChanged={onChanged} />
       <CleanupSection caseId={caseId} caseData={caseData} readOnly={readOnly} onChanged={onChanged} />
       <ConclusionSection caseId={caseId} caseData={caseData} readOnly={readOnly} onSaved={onCaseChanged} onClosed={onChanged} />
     </div>
@@ -339,55 +336,6 @@ function DetailsSection({
 }
 
 // ─── Autopilot ────────────────────────────────────────────────────────────────
-
-function AutopilotSection({
-  caseId,
-  caseData,
-  readOnly,
-  onChanged,
-}: {
-  caseId: string;
-  caseData: CaseResponseDto;
-  readOnly: boolean;
-  onChanged: () => void;
-}) {
-  const { t } = useTranslation();
-  const ui = useUiStore();
-  const autopilotRefresh = useUi((s) => s.autopilotRefresh);
-  const [saving, setSaving] = React.useState(false);
-  const setMode = async (aiMode: AiMode) => {
-    setSaving(true);
-    try {
-      await api.cases.casesControllerUpdate({ id: caseId, updateCaseDto: { aiMode: aiMode as UpdateCaseDto["aiMode"] } });
-      onChanged();
-    } catch (error) {
-      toast.error(await extractApiErrorMessage(error, t("caseBoard.caseFile.saveError")));
-    } finally {
-      setSaving(false);
-    }
-  };
-  return (
-    <section className="space-y-2" data-testid="case-file-autopilot">
-      <SectionHeading
-        aside={
-          <AiModeSelect
-            value={(caseData.aiMode ?? "INHERIT") as AiMode}
-            disabled={saving || readOnly}
-            onChange={(aiMode) => void setMode(aiMode)}
-          />
-        }
-      >
-        {t("caseBoard.caseFile.autopilot")}
-      </SectionHeading>
-      <CaseAutopilotStatus caseId={caseId} refreshKey={autopilotRefresh} onFinished={onChanged} />
-      {!readOnly && (
-        <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" onClick={() => ui.getState().set({ autopilotOpen: true })}>
-          <Bot className="size-3.5" /> {t("investigations.caseDetail.runAI")}
-        </Button>
-      )}
-    </section>
-  );
-}
 
 // ─── Clean-up, filters and escalation ─────────────────────────────────────────
 

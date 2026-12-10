@@ -62,10 +62,6 @@ back on releases the hold. A queue you had also paused by hand before stays
 paused after that; one you tried to resume while it was held resumes with the
 feature.
 
-`autopilot.handoff` carries a finished scan to the AI harness while duplicate
-detection is off (normally that hand-off rides on `correlation.scan`, after the
-duplicate check). It is never held.
-
 Purging a held queue's backlog is allowed, and rarely useful: while a feature
 is off nothing new is queued for it.
 
@@ -92,5 +88,5 @@ of that one queue:
 Queue jobs carry queue-specific payloads (which assets, which inquiry, which
 source), so a generic trigger would fire handlers with empty input. Manual
 starts live where the work is defined instead: scan now on a source,
-autopilot trigger, embedding reindex, correlation recompute. The queues tab
+agent test run, embedding reindex, correlation recompute. The queues tab
 stays a visibility and wind-down surface: watch, pause, purge.

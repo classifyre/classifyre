@@ -12,9 +12,6 @@ import type {
   AiMessageDto,
   AiCompleteRequestDto,
   AiCompleteResponseDto,
-  AgentCapacityReportDto,
-  AssistantCapabilityReportDto,
-  CapabilityProbeResultDto,
   FindingResponseDto as GeneratedFindingResponseDto,
   SearchAssetsChartsRequestDto as GeneratedSearchAssetsChartsRequestDto,
   SearchAssetsChartsResponseDto as GeneratedSearchAssetsChartsResponseDto,
@@ -27,35 +24,6 @@ import type {
   SearchSourcesResponseDto as GeneratedSearchSourcesResponseDto,
   RunnersChartsTimelineBucketDto,
 } from "./generated/src/models";
-
-export type AiCapabilityProgressEvent =
-  | {
-      type: "started";
-      configId: string;
-      configName: string;
-      provider: string;
-      model: string;
-      totalProbes: number;
-    }
-  | {
-      type: "probe_started";
-      index: number;
-      totalProbes: number;
-      probe: Pick<
-        CapabilityProbeResultDto,
-        "id" | "tier" | "title" | "whatItProves"
-      >;
-    }
-  | {
-      type: "probe_completed";
-      index: number;
-      totalProbes: number;
-      probe: CapabilityProbeResultDto;
-    }
-  | { type: "capacity_started" }
-  | { type: "capacity_completed"; agents: AgentCapacityReportDto[] }
-  | { type: "complete"; report: AssistantCapabilityReportDto }
-  | { type: "error"; message: string };
 
 // Import APIs individually to avoid naming conflicts
 export { SourcesApi } from "./generated/src/apis/SourcesApi";
@@ -73,7 +41,7 @@ export { CaseBoardApi } from "./generated/src/apis/CaseBoardApi";
 export { InquiriesApi } from "./generated/src/apis/InquiriesApi";
 export { GraphApi } from "./generated/src/apis/GraphApi";
 export { ThreadsApi } from "./generated/src/apis/ThreadsApi";
-export { AutopilotApi } from "./generated/src/apis/AutopilotApi";
+export { AgentsApi } from "./generated/src/apis/AgentsApi";
 export { CorrelationApi } from "./generated/src/apis/CorrelationApi";
 export { CorrelationReviewApi } from "./generated/src/apis/CorrelationReviewApi";
 export { EmbeddingsApi } from "./generated/src/apis/EmbeddingsApi";
@@ -239,56 +207,24 @@ export {
   FindingBulkOperationDtoStatusEnum,
 } from "./generated/src/models";
 export type {
-  AgentRunDto,
-  AgentRunDetailDto,
-  AgentRunListResponseDto,
-  AgentDecisionDto,
-  AgentLogDto,
-  AgentLogListResponseDto,
-  AgentMemoryDto,
-  AgentMemoryListResponseDto,
-  CreateAgentMemoryDto,
-  UpdateAgentMemoryDto,
-  TriggerAutopilotDto,
-  TriggerAutopilotResponseDto,
-  AgentActivityItemDto,
-  AgentActivityListResponseDto,
-  AgentSystemBriefDto,
-  BriefMemoryEntryDto,
-  BriefSetupItemDto,
-  AutopilotStatsDto,
-  HarnessToolDto,
-  HarnessMissionDto,
-  HarnessToolsResponseDto,
-  AgentConfigDto,
-  AgentConfigListResponseDto,
-  AgentUsageBucketDto,
+  AgentDto,
+  AgentDetailDto,
+  AgentOwnerDto,
+  AgentUsageRecordDto,
+  CreateAgentDto,
+  UpdateAgentDto,
+  UpdateAgentScopeDto,
+  TestAgentDto,
+  TestAgentToolCallDto,
+  TestAgentResultDto,
+  AgentActionGroupDto,
+  AgentTemplateDto,
+  AgentTriggerEventDto,
+  AgentTemplatesResponseDto,
+  AgentUsageByDayDto,
+  AgentUsageByAgentDto,
   AgentUsageResponseDto,
-  AgentUsageTotalsDto,
-  UpdateAgentConfigDto,
-  UpdateSystemBriefDto,
-  McpServerResponseDto,
-  CreateMcpServerDto,
-  UpdateMcpServerDto,
-  McpServerTestResultDto,
-  // Supervisor: goals, journal, capabilities and the undo log.
-  SupervisorStateDto,
-  SupervisorBudgetDto,
-  UpdateSupervisorDto,
-  SupervisorGoalDto,
-  SupervisorGoalListDto,
-  CreateSupervisorGoalDto,
-  UpdateSupervisorGoalDto,
-  SupervisorJournalEntryDto,
-  SupervisorJournalListDto,
-  AnnotateJournalDto,
-  WakeSupervisorDto,
-  SupervisorCapabilityDto,
-  SupervisorCapabilityListDto,
-  UpdateCapabilitiesDto,
-  AgentUndoEntryDto,
-  AgentUndoListDto,
-  RevertResultDto,
+  AgentReviewItemDto,
 } from "./generated/src/models";
 
 // Investigation (cases / inquiries / graph / hypotheses) model types
@@ -527,17 +463,6 @@ export {
 } from "./generated/src/apis/InquiriesApi";
 export { InquiryMatchDtoStateEnum } from "./generated/src/models/InquiryMatchDto";
 export { InquiryActivityDtoActivityTypeEnum } from "./generated/src/models/InquiryActivityDto";
-export { TriggerAutopilotDtoAgentKindsEnum } from "./generated/src/models/TriggerAutopilotDto";
-export {
-  AutopilotControllerListActivityAgentKindEnum,
-  AutopilotControllerListActivityActionEnum,
-  AutopilotControllerListActivityOutcomeEnum,
-  AutopilotControllerGetUsageAgentKindEnum,
-} from "./generated/src/apis/AutopilotApi";
-export {
-  CreateMcpServerDtoTransportEnum,
-  CreateMcpServerDtoAgentKindsEnum,
-} from "./generated/src/models/CreateMcpServerDto";
 
 // Re-export types from generated models
 export type {
@@ -640,10 +565,6 @@ export type {
   CreateAiProviderConfigDto,
   UpdateAiProviderConfigDto,
   AiProviderConfigTestResultDto,
-  AssistantCapabilityReportDto,
-  CapabilityProbeResultDto,
-  AgentCapacityReportDto,
-  CapabilityCostProjectionDto,
   AiCompleteRequestDto,
   AiCompleteResponseDto,
   AiMessageDto,
@@ -944,6 +865,7 @@ export const AuditEventDtoChannelEnum = {
   Rest: "rest",
   Mcp: "mcp",
   Sql: "sql",
+  Agent: "agent",
 } as const;
 export type AuditEventDtoChannelEnum =
   (typeof AuditEventDtoChannelEnum)[keyof typeof AuditEventDtoChannelEnum];
@@ -1591,7 +1513,7 @@ import { InquiriesApi } from "./generated/src/apis/InquiriesApi";
 import { GraphApi } from "./generated/src/apis/GraphApi";
 import { ExploreApi } from "./generated/src/apis/ExploreApi";
 import { ThreadsApi } from "./generated/src/apis/ThreadsApi";
-import { AutopilotApi } from "./generated/src/apis/AutopilotApi";
+import { AgentsApi } from "./generated/src/apis/AgentsApi";
 import { CorrelationApi } from "./generated/src/apis/CorrelationApi";
 import { CorrelationReviewApi } from "./generated/src/apis/CorrelationReviewApi";
 import { EmbeddingsApi } from "./generated/src/apis/EmbeddingsApi";
@@ -2246,7 +2168,7 @@ class ApiClient {
   public graph: GraphApi;
   public explore: ExploreApi;
   public threads: ThreadsApi;
-  public autopilot: AutopilotApi;
+  public agents: AgentsApi;
   public correlation: CorrelationApi;
   public correlationReview: CorrelationReviewApi;
   public embeddings: EmbeddingsApi;
@@ -2289,7 +2211,7 @@ class ApiClient {
     this.graph = new GraphApi(this.config);
     this.explore = new ExploreApi(this.config);
     this.threads = new ThreadsApi(this.config);
-    this.autopilot = new AutopilotApi(this.config);
+    this.agents = new AgentsApi(this.config);
     this.correlation = new CorrelationApi(this.config);
     this.correlationReview = new CorrelationReviewApi(this.config);
     this.embeddings = new EmbeddingsApi(this.config);
@@ -2726,54 +2648,6 @@ class ApiClient {
     }
 
     return (await response.json()) as AiCompleteResponseDto;
-  }
-
-  async streamAiProviderCapabilityTest(
-    id: string,
-    onEvent: (event: AiCapabilityProgressEvent) => void,
-    signal?: AbortSignal,
-  ): Promise<AssistantCapabilityReportDto> {
-    const basePath = this.searchBase();
-    const response = await resilientFetch(
-      `${basePath}/ai-provider-configs/${encodeURIComponent(id)}/capability-test-stream`,
-      { method: "POST", signal },
-      { attempts: 1 },
-    );
-
-    if (!response.ok || !response.body) {
-      const message = await response.text();
-      throw new Error(
-        `Harness capability test failed (${response.status}): ${message || "No response body"}`,
-      );
-    }
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    let report: AssistantCapabilityReportDto | null = null;
-
-    const consumeLine = (line: string) => {
-      if (!line.trim()) return;
-      const event = JSON.parse(line) as AiCapabilityProgressEvent;
-      onEvent(event);
-      if (event.type === "complete") report = event.report;
-      if (event.type === "error") throw new Error(event.message);
-    };
-
-    while (true) {
-      const { done, value } = await reader.read();
-      buffer += decoder.decode(value, { stream: !done });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) consumeLine(line);
-      if (done) break;
-    }
-    consumeLine(buffer);
-
-    if (!report) {
-      throw new Error("Harness capability test ended without a final report.");
-    }
-    return report;
   }
 
   async assistantRespond(

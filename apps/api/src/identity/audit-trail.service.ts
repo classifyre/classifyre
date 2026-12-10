@@ -9,8 +9,8 @@ import type { Actor, ActorVia } from './actor';
 import { parseActorRef } from './actor-ref';
 import type { Capability } from './capabilities';
 
-/** How an audited action came: the app or API, an MCP token, a SQL connection. */
-export const AUDIT_CHANNELS = ['rest', 'mcp', 'sql'] as const;
+/** How an audited action came: the app or API, an MCP token, a SQL connection, or an automated agent. */
+export const AUDIT_CHANNELS = ['rest', 'mcp', 'sql', 'agent'] as const;
 export type AuditChannel = (typeof AUDIT_CHANNELS)[number];
 
 /** A stored channel value as a known channel (`rest` for anything else). */
@@ -18,7 +18,7 @@ export function asAuditChannel(value: string | null | undefined): AuditChannel {
   return AUDIT_CHANNELS.find((channel) => channel === value) ?? 'rest';
 }
 
-/** The channel an actor reference acted through (`user:x@sql:c` → `sql`). */
+/** The channel an actor reference acted through (`user:x@sql:c` → `sql`, `user:x@agent:a` → `agent`). */
 export function channelOfRef(ref: string | null | undefined): AuditChannel {
   return ref ? (parseActorRef(ref).via?.kind ?? 'rest') : 'rest';
 }
@@ -29,7 +29,9 @@ export function viaOfChannel(channel: AuditChannel): ActorVia {
     ? 'sql-connection'
     : channel === 'mcp'
       ? 'mcp-token'
-      : 'oidc';
+      : channel === 'agent'
+        ? 'agent'
+        : 'oidc';
 }
 
 export interface AuditEventInput {
@@ -71,6 +73,7 @@ export interface AuditEventQuery {
   entityType?: string;
   entityId?: string;
   actor?: string;
+  channel?: AuditChannel;
   capability?: string;
   operation?: string;
   /** One `audit_events.resources` entry: `data`, `source:<id>`, `asset:<id>`. */
@@ -179,6 +182,7 @@ export class AuditTrailService {
       data: {
         operation: event.operation,
         fields: event.fields,
+        ...(event.resources?.length ? { resources: event.resources } : {}),
         ...(event.changes?.length
           ? {
               changes: event.changes.map((change) => ({
@@ -206,6 +210,7 @@ export class AuditTrailService {
       ...(query.entityType ? { entityType: query.entityType } : {}),
       ...(query.entityId ? { entityId: query.entityId } : {}),
       ...(query.actor ? { actor: query.actor } : {}),
+      ...(query.channel ? { channel: query.channel } : {}),
       ...(query.capability ? { capability: query.capability } : {}),
       ...(query.operation ? { operation: query.operation } : {}),
       ...(query.resource ? { resources: { has: query.resource } } : {}),

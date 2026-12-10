@@ -227,7 +227,7 @@ export type CaseLeadDtoStateEnum = typeof CaseLeadDtoStateEnum[keyof typeof Case
 export const CaseLeadDtoOriginEnum = {
     SemanticNeighbor: 'SEMANTIC_NEIGHBOR',
     Inquiry: 'INQUIRY',
-    Autopilot: 'AUTOPILOT',
+    Agent: 'AGENT',
     Manual: 'MANUAL',
     Duplicate: 'DUPLICATE',
     Entity: 'ENTITY'

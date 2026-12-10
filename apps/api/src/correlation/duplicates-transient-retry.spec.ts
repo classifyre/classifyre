@@ -23,13 +23,6 @@ describe('DuplicatesFinderAgentService transient retry', () => {
   };
 
   let recomputeForRunner: jest.Mock;
-  let audit: {
-    openRun: jest.Mock;
-    complete: jest.Mock;
-    fail: jest.Mock;
-    recordDecision: jest.Mock;
-  };
-  let log: { business: jest.Mock; technical: jest.Mock; error: jest.Mock };
   let service: DuplicatesFinderAgentService;
 
   const run = () =>
@@ -52,22 +45,9 @@ describe('DuplicatesFinderAgentService transient retry', () => {
       return 0 as unknown as NodeJS.Timeout;
     }) as never);
     recomputeForRunner = jest.fn().mockResolvedValue(SUMMARY);
-    audit = {
-      openRun: jest.fn().mockResolvedValue({ id: 'run-1', status: 'RUNNING' }),
-      complete: jest.fn().mockResolvedValue(undefined),
-      fail: jest.fn().mockResolvedValue(undefined),
-      recordDecision: jest.fn().mockResolvedValue(true),
-    };
-    log = {
-      business: jest.fn().mockResolvedValue(undefined),
-      technical: jest.fn().mockResolvedValue(undefined),
-      error: jest.fn().mockResolvedValue(undefined),
-    };
     service = new DuplicatesFinderAgentService(
       { recomputeForRunner } as unknown as CorrelationService,
       {} as never,
-      audit as never,
-      log as never,
     );
   });
   afterEach(() => sleep.mockRestore());
@@ -84,11 +64,9 @@ describe('DuplicatesFinderAgentService transient retry', () => {
     await settle();
 
     expect(recomputeForRunner).toHaveBeenCalledTimes(2);
-    expect(audit.complete).toHaveBeenCalled();
-    expect(audit.fail).not.toHaveBeenCalled();
   });
 
-  it('gives up after the bounded attempts and fails the run', async () => {
+  it('gives up after the bounded attempts and rethrows', async () => {
     recomputeForRunner.mockRejectedValue(
       new Error('timeout exceeded when trying to connect'),
     );
@@ -97,7 +75,6 @@ describe('DuplicatesFinderAgentService transient retry', () => {
 
     // Initial attempt plus two retries.
     expect(recomputeForRunner).toHaveBeenCalledTimes(3);
-    expect(audit.fail).toHaveBeenCalled();
   });
 
   // A genuine bug must surface immediately, not be retried into a slow failure.
@@ -107,17 +84,11 @@ describe('DuplicatesFinderAgentService transient retry', () => {
     await expect(settle()).rejects.toThrow(/column does not exist/);
 
     expect(recomputeForRunner).toHaveBeenCalledTimes(1);
-    expect(audit.fail).toHaveBeenCalled();
   });
 
   it('does not retry when the pass succeeds', async () => {
     await settle();
 
     expect(recomputeForRunner).toHaveBeenCalledTimes(1);
-    expect(log.technical).not.toHaveBeenCalledWith(
-      'run-1',
-      expect.stringContaining('transient'),
-      expect.anything(),
-    );
   });
 });

@@ -16,6 +16,7 @@ import { parseActorRef } from '../identity/actor-ref';
 import { governanceResources } from '../identity/audit-resources';
 import {
   AuditTrailService,
+  channelOfRef,
   type AuditChange,
 } from '../identity/audit-trail.service';
 import {
@@ -641,9 +642,10 @@ export class GovernanceService {
     status = 200,
     changes?: AuditChange[],
   ): void {
+    const actor = this.actors.current();
     void this.audit.record({
-      actor: this.actors.current(),
-      channel: 'rest',
+      actor,
+      channel: channelOfRef(actor.ref),
       capability: 'asset.govern',
       operation,
       entityType: target.scopeType === 'ASSET' ? 'asset' : 'source',

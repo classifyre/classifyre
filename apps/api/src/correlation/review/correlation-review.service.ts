@@ -12,7 +12,12 @@ import { UnionFind } from '../../utils/union-find';
 import { CorrelationService } from '../correlation.service';
 import { DuplicatesFinderAgentService } from '../duplicates-finder-agent.service';
 import { InquiriesService } from '../../inquiries.service';
-import { AI_ACTOR, originOf } from '../../autopilot/autopilot.constants';
+
+const AI_ACTOR = 'agent:correlation';
+const originOf = (actor: string | null | undefined): 'AGENT' | 'OPERATOR' =>
+  actor && (actor.startsWith('agent:') || actor.includes('@agent:'))
+    ? 'AGENT'
+    : 'OPERATOR';
 import {
   AGENT_SAFE_BAND_MIN,
   SCORE_BUCKET_COUNT,

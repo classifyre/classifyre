@@ -224,12 +224,20 @@ export const CAPABILITIES = [
   {
     id: 'agent.view',
     scope: 'workspace',
-    description: 'Read agent configuration, runs, memory and AI providers.',
+    description:
+      'See automated agents, what they watch, their usage, and AI providers.',
+  },
+  {
+    id: 'agent.automate',
+    scope: 'workspace',
+    description:
+      'Create, edit, test, and run your own automated agents that act on your behalf.',
   },
   {
     id: 'agent.configure',
     scope: 'workspace',
-    description: 'Configure agents, AI providers and MCP servers.',
+    description:
+      'Manage AI providers and pause or delete any automated agent in the workspace.',
   },
   {
     id: 'agent.use',

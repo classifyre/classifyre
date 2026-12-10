@@ -1,0 +1,50 @@
+---
+title: Automated Agents
+description: Personal, event-driven agents that react to workspace events and act strictly on your behalf.
+---
+
+import { Callout } from "nextra/components";
+
+# Automated Agents
+
+An **Automated Agent** is a helper you create inside a workspace that watches for specific events — such as a new data access request, a failed scan, or a failing data quality check — and reacts according to instructions you write in plain language.
+
+Every agent acts **strictly on behalf of the person who created it**, using their live permissions in that workspace.
+
+## What you can use agents for
+
+- **Review access requests automatically**: Check who asked for a table, why they need it, and what sensitive data is inside. Automatically approve low-risk masked requests with an expiry, deny clear policy violations, or leave uncertain cases for you to decide.
+- **Diagnose and fix failed scans**: When a scheduled scan fails, inspect the error logs and source configuration, repair simple configuration issues, test the connection, and re-run the scan — or highlight infrastructure problems that need a person.
+- **Watch data quality**: When a quality check fails on a table you govern, gather recent scan and finding context and place a short action summary on your dashboard.
+- **Triage incoming data requests**: Audit the tables in a new shared-dataset request for sensitive data and column masks, then hand you a short minimisation checklist before you publish.
+- **Triage finding spikes**: When a scan suddenly produces a surge of findings, check whether it is repetitive boilerplate noise or genuine sensitive exposure and flag anything urgent.
+
+## Automated Agents vs. Webhooks
+
+Webhooks and Automated Agents listen to the **same workspace events**, but solve different needs:
+
+| | Webhooks | Automated Agents |
+| --- | --- | --- |
+| **Purpose** | Notify external tools (Slack, Teams, ticketing, CI) | Inspect context and take action inside Classifyre |
+| **Setup** | Endpoint URL & signing secret | Plain-language instructions & allowed action areas |
+| **Human in the loop** | Sends an alert to a channel | Can act automatically **or** leave a summary in your Dashboard (**Waiting on you**) |
+
+You do not need to register a webhook to trigger an agent — agents listen to workspace events directly in **Settings → Agents**.
+
+## Where to find them
+
+- **Settings → Agents**: See every agent in the workspace (grouped by Governance, Operations, Security & triage, and Custom), create your own agents, test them, and review 30-day token usage and estimated cost.
+- **Asset & Source Governance tabs**: See which agents currently watch that specific table or source, allow one of your existing agents to act on it in one click, or create a new agent pre-scoped to it.
+- **Dashboard → Waiting on you**: See short review summaries whenever one of your agents decides a human should step in.
+- **Settings → Activity**: See every change an agent made alongside normal web, API, and MCP activity, clearly marked with the **Agent** badge and **Owner · via Agent name**.
+
+<Callout type="info">
+  AI models used by agents and the interactive assistant are configured in **Settings → AI & Models**.
+</Callout>
+
+## Related
+
+- [Creating an Agent](/agents/creating)
+- [Permissions, Safety & Activity](/agents/permissions-and-safety)
+- [Webhooks](/webhooks)
+- [AI Providers](/settings/ai-providers)

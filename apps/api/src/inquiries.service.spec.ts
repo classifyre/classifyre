@@ -3,7 +3,6 @@ import { BadRequestException } from '@nestjs/common';
 import { InquiriesService } from './inquiries.service';
 import { PrismaService } from './prisma.service';
 import { InquiryMatchingService } from './matching/inquiry-matching.service';
-import { AgentMemoryService } from './autopilot/memory/agent-memory.service';
 import { InquiryActivityService } from './inquiry-activity.service';
 
 describe('InquiriesService', () => {
@@ -29,10 +28,6 @@ describe('InquiriesService', () => {
     getLiveMatches: jest.fn(),
     preview: jest.fn(),
     latestRunAt: jest.fn().mockResolvedValue(null),
-  };
-  const mockAgentMemory = {
-    recordEntityDeletion: jest.fn(),
-    syncEntityMap: jest.fn(),
   };
   const mockInquiryActivity = { record: jest.fn(), tryRecord: jest.fn() };
 
@@ -64,7 +59,6 @@ describe('InquiriesService', () => {
         InquiriesService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: InquiryMatchingService, useValue: mockMatching },
-        { provide: AgentMemoryService, useValue: mockAgentMemory },
         { provide: InquiryActivityService, useValue: mockInquiryActivity },
       ],
     }).compile();
@@ -84,7 +78,6 @@ describe('InquiriesService', () => {
     });
 
     expect(mockMatching.rematchInquiry).toHaveBeenCalledWith('q1');
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('inquiry', 'q1');
     expect(result.matchCount).toBe(3);
   });
 
@@ -103,7 +96,6 @@ describe('InquiriesService', () => {
     await service.update('q1', { findingTypes: ['email'] });
 
     expect(mockMatching.rematchInquiry).toHaveBeenCalledWith('q1');
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('inquiry', 'q1');
   });
 
   it('does NOT recompute when only metadata changes', async () => {

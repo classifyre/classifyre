@@ -8,14 +8,14 @@ import { Callout } from "nextra/components"
 
 # Embeddings
 
-Open **Harness AI → Embedding** to see and change how this workspace turns
+Open **Settings → AI & Models → Embeddings** to see and change how this workspace turns
 evidence into meaning. Whether embeddings run at all is a switch in
 [Settings → Cleanup › Features](/settings/cleanup/#feature-switches), next to
 duplicate detection; this page shows its state and links there.
 
-Embeddings live beside the Harness rather than in general settings because
+Embeddings live beside your AI providers because
 they are the retrieval half of the same AI stack: the model chosen here is what
-the agents' evidence lookups, the Assistant's answers and every semantic search
+automated agents' evidence lookups, the Assistant's answers and every semantic search
 actually run against.
 
 Detectors find *matches*. Embeddings are what let Classifyre reason about
@@ -76,7 +76,7 @@ embeddings are off or still building:
 - **Near-duplicate clusters** — the grouping that collapses one boilerplate
   template repeated 4,000 times into a single item.
 - **Semantic search and AI answers** — searching by meaning, and the evidence
-  the Assistant and the Harness retrieve to answer questions.
+  the Assistant and automated agents retrieve to answer questions.
 
 Detectors, scans, findings, assets and cases all keep working normally. What
 you lose is the layer that tells you *which* findings to open first.
@@ -439,8 +439,7 @@ workspace in the instance.
 
 The gap between **Embeddable findings** and **Ranked findings** is the honest
 measure of how far along the semantic layer is. While that gap is wide, treat
-importance-sorted views as partial — the Harness does the same, and stands down
-from conclusions that need ranked evidence until coverage is sufficient.
+importance-sorted views as partial until coverage is sufficient.
 
 **Vector spaces** lists every coordinate system this workspace holds vectors
 in. After a normal rebuild there is exactly one, marked active.
@@ -485,7 +484,7 @@ pictures always go through the same model as the text.
 
 ### Turning it on
 
-Under **Harness AI → Embedding → What is embedded**:
+Under **Settings → AI & Models → Embeddings → What is embedded**:
 
 | Switch | What it embeds | Default |
 | --- | --- | --- |
@@ -599,7 +598,7 @@ name what matters in them:
   baby crying and a rooster, and both were in the same drive. Distinct sounds
   are found; sounds that resemble others in the corpus are ranked among them.
 
-Pictures appear in **Assets** search and wherever the Assistant and the Harness
+Pictures appear in **Assets** search and wherever the Assistant and automated agents
 look for assets by meaning. Findings are still text: a picture gets a finding
 when a detector reads or classifies it, not from its embedding, so a
 photograph with no writing typically has none. The Assets page lists assets

@@ -47,7 +47,7 @@ const overview = {
         lastDurationMs: null,
       })),
     }),
-    queueEntry("autopilot.cycle"),
+    queueEntry("agent.react"),
     queueEntry("correlation.scan", { paused: true, heldBy: "duplicates" }),
   ],
 };
@@ -59,7 +59,7 @@ const settings = {
   timezone: "UTC",
   timeFormat: "TWELVE_HOUR",
   aiProviderConfigId: null,
-  harnessAiProviderConfigId: null,
+  agentAiProviderConfigId: null,
   createdAt: "2026-03-10T00:00:00.000Z",
   updatedAt: "2026-03-10T00:00:00.000Z",
 };
@@ -125,7 +125,7 @@ test("purge is offered on backlogged queues and confirms side effects", async ({
 
   const tables = component.getByRole("table");
   const backlogged = tables.getByRole("row", { name: /cron-catchup/ });
-  const idle = tables.getByRole("row", { name: /autopilot\.cycle/ });
+  const idle = tables.getByRole("row", { name: /agent\.react/ });
   await expect(
     backlogged.getByRole("button", { name: "Purge", exact: true }),
   ).toBeVisible();

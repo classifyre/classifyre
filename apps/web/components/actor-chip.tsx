@@ -33,8 +33,8 @@ export function ActorChip({
   const actor = useActor(actorRef);
   if (!actor) return null;
 
-  const isAutopilot = actorRef === "agent:autopilot";
-  const Icon = isAutopilot ? Sparkles : ICONS[actor.kind];
+  const isAgent = actor.kind === "agent" || actor.viaKind === "agent";
+  const Icon = actor.viaKind === "agent" ? Bot : ICONS[actor.kind];
   const title =
     actor.kind === "name"
       ? t("actors.selfDeclared")
@@ -42,7 +42,9 @@ export function ActorChip({
         ? t(
             actor.viaKind === "sql"
               ? "actors.viaConnection"
-              : "actors.viaToken",
+              : actor.viaKind === "agent"
+                ? "actors.viaAgent"
+                : "actors.viaToken",
             { token: actor.via },
           )
         : t(`actors.kinds.${actor.kind}`);
@@ -52,7 +54,9 @@ export function ActorChip({
       title={title}
       className={cn(
         "inline-flex max-w-full items-center gap-1 align-middle text-xs",
-        isAutopilot ? "text-[#d97706]" : "text-muted-foreground",
+        isAgent
+          ? "text-accent-ink dark:text-accent"
+          : "text-muted-foreground",
         className,
       )}
     >

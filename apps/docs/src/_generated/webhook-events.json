@@ -20,7 +20,7 @@
         },
         {
           "type": "source.updated",
-          "description": "A source was changed: its configuration, schedule or status, by a person, an agent or Autopilot.",
+          "description": "A source was changed: its configuration, schedule or status.",
           "viewCapability": "source.view",
           "subjectType": "source",
           "example": {
@@ -61,7 +61,7 @@
       "events": [
         {
           "type": "scan.started",
-          "description": "A scan started: on its schedule, by hand, or asked by Autopilot.",
+          "description": "A scan started: on its schedule, by hand, or by an agent.",
           "viewCapability": "source.view",
           "subjectType": "scan",
           "example": {
@@ -306,7 +306,7 @@
         },
         {
           "type": "case.escalated",
-          "description": "A case was escalated: by Autopilot's escalation agent or by the case's own escalation rules.",
+          "description": "A case was escalated by the case's escalation rules.",
           "viewCapability": "case.view",
           "subjectType": "case",
           "example": {
@@ -372,28 +372,44 @@
       ]
     },
     {
-      "id": "autopilot",
-      "title": "Autopilot",
-      "description": "Autopilot agent runs that finished or failed.",
+      "id": "agents",
+      "title": "Agents",
+      "description": "Automated agents requesting human review, finishing, or failing.",
       "events": [
         {
-          "type": "autopilot.run_completed",
-          "description": "An Autopilot agent run finished.",
+          "type": "agent.review_requested",
+          "description": "An automated agent flagged something for its owner to review.",
           "viewCapability": "agent.view",
-          "subjectType": "autopilot_run",
+          "subjectType": "agent",
           "example": {
-            "agent": "ESCALATION",
-            "status": "COMPLETED",
-            "durationMs": 41200
+            "agentId": "0d8e4a61-4b23-4d28-92d7-6f28a3f90c10",
+            "agentName": "Access Request Reviewer",
+            "title": "Unmasked access requested for commerce.customers",
+            "urgency": "HIGH"
           }
         },
         {
-          "type": "autopilot.run_failed",
-          "description": "An Autopilot agent run failed.",
+          "type": "agent.run_completed",
+          "description": "An automated agent finished reacting to an event.",
           "viewCapability": "agent.view",
-          "subjectType": "autopilot_run",
+          "subjectType": "agent",
           "example": {
-            "agent": "HYGIENE",
+            "agentId": "0d8e4a61-4b23-4d28-92d7-6f28a3f90c10",
+            "agentName": "Access Request Reviewer",
+            "eventType": "access_request.created",
+            "status": "COMPLETED",
+            "durationMs": 4200
+          }
+        },
+        {
+          "type": "agent.run_failed",
+          "description": "An automated agent failed while reacting to an event.",
+          "viewCapability": "agent.view",
+          "subjectType": "agent",
+          "example": {
+            "agentId": "0d8e4a61-4b23-4d28-92d7-6f28a3f90c10",
+            "agentName": "Failed Scan Auto-Fixer",
+            "eventType": "scan.failed",
             "status": "FAILED",
             "error": "The AI provider answered 429."
           }

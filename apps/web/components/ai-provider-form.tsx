@@ -4,10 +4,7 @@ import * as React from "react";
 import {
   api,
   AiProviderConfigResponseDtoProviderEnum,
-  type AiCapabilityProgressEvent,
   type AiProviderConfigTestResultDto,
-  type AssistantCapabilityReportDto,
-  type CapabilityProbeResultDto,
   type AiProviderConfigResponseDto,
   type CreateAiProviderConfigDto,
   type UpdateAiProviderConfigDto,
@@ -42,7 +39,6 @@ import {
 } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
-import { AssistantCapabilityReport } from "@/components/assistant-capability-report";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import {
   aiProviderEndpointKey,
@@ -51,12 +47,12 @@ import {
 
 export type ProviderAssignments = {
   assistant: boolean;
-  harness: boolean;
+  agents: boolean;
 };
 
 const NO_ASSIGNMENTS: ProviderAssignments = {
   assistant: false,
-  harness: false,
+  agents: false,
 };
 
 export const DEFAULT_MODELS: Record<
@@ -89,61 +85,6 @@ type Draft = {
   outputCostPerMTok: string;
   cachedInputCostPerMTok: string;
 };
-
-type CapabilityProgressState = {
-  total: number;
-  current: { title: string; tier: string } | null;
-  probes: CapabilityProbeResultDto[];
-  capacityRunning: boolean;
-};
-
-function updateCapabilityProgress(
-  event: AiCapabilityProgressEvent,
-  setProgress: React.Dispatch<React.SetStateAction<CapabilityProgressState>>,
-) {
-  switch (event.type) {
-    case "started":
-      setProgress({
-        total: event.totalProbes,
-        current: null,
-        probes: [],
-        capacityRunning: false,
-      });
-      break;
-    case "probe_started":
-      setProgress((current) => ({
-        ...current,
-        total: event.totalProbes,
-        current: { title: event.probe.title, tier: event.probe.tier },
-        capacityRunning: false,
-      }));
-      break;
-    case "probe_completed":
-      setProgress((current) => ({
-        ...current,
-        total: event.totalProbes,
-        current: null,
-        probes: [...current.probes, event.probe],
-      }));
-      break;
-    case "capacity_started":
-      setProgress((current) => ({
-        ...current,
-        current: null,
-        capacityRunning: true,
-      }));
-      break;
-    case "capacity_completed":
-    case "complete":
-    case "error":
-      setProgress((current) => ({
-        ...current,
-        current: null,
-        capacityRunning: false,
-      }));
-      break;
-  }
-}
 
 function buildDraft(config: AiProviderConfigResponseDto | null): Draft {
   if (!config) {
@@ -387,9 +328,6 @@ export function AiProviderForm({
   const [draft, setDraft] = React.useState<Draft>(() => buildDraft(config));
   const [saving, setSaving] = React.useState(false);
   const [testing, setTesting] = React.useState(false);
-  const [testType, setTestType] = React.useState<"connection" | "harness">(
-    "connection",
-  );
   const [assignments, setAssignments] =
     React.useState<ProviderAssignments>(initialAssignments);
   const [editingKey, setEditingKey] = React.useState(!config?.hasApiKey);
@@ -397,18 +335,6 @@ export function AiProviderForm({
   const [testResult, setTestResult] = React.useState<
     AiProviderConfigTestResultDto | { error: string } | null
   >(null);
-  const [capabilityReport, setCapabilityReport] =
-    React.useState<AssistantCapabilityReportDto | null>(null);
-  const [capabilityProgress, setCapabilityProgress] =
-    React.useState<CapabilityProgressState>({
-      total: 0,
-      current: null,
-      probes: [],
-      capacityRunning: false,
-    });
-  // Tracks the id once the credential has been persisted, so that a test
-  // connection (which persists first) followed by a save updates the same
-  // record instead of creating a duplicate.
   const [persistedId, setPersistedId] = React.useState<string | null>(
     config?.id ?? null,
   );
@@ -417,14 +343,6 @@ export function AiProviderForm({
     setDraft(buildDraft(config));
     setEditingKey(!config?.hasApiKey);
     setTestResult(null);
-    setCapabilityReport(null);
-    setCapabilityProgress({
-      total: 0,
-      current: null,
-      probes: [],
-      capacityRunning: false,
-    });
-    setTestType("connection");
     setAssignments(initialAssignments);
     setPersistedId(config?.id ?? null);
   }, [config, initialAssignments]);
@@ -526,28 +444,13 @@ export function AiProviderForm({
       setTesting(true);
       setError(null);
       setTestResult(null);
-      setCapabilityReport(null);
-      setCapabilityProgress({
-        total: 0,
-        current: null,
-        probes: [],
-        capacityRunning: false,
-      });
       const saved = await persist();
       await onSaved(saved, false, assignments);
-      if (testType === "harness") {
-        const report = await api.streamAiProviderCapabilityTest(
-          saved.id,
-          (event) => updateCapabilityProgress(event, setCapabilityProgress),
-        );
-        setCapabilityReport(report);
-      } else {
-        const result =
-          await api.aiProviderConfigs.aiProviderConfigControllerTest({
-            id: saved.id,
-          });
-        setTestResult(result);
-      }
+      const result =
+        await api.aiProviderConfigs.aiProviderConfigControllerTest({
+          id: saved.id,
+        });
+      setTestResult(result);
     } catch (testError) {
       setTestResult({
         error: await extractApiErrorMessage(
@@ -566,7 +469,6 @@ export function AiProviderForm({
     persist,
     onSaved,
     t,
-    testType,
   ]);
 
   const canTest = keyWillExist || keyOptional;
@@ -574,10 +476,6 @@ export function AiProviderForm({
   const connectionFailed =
     testResult !== null &&
     ("error" in testResult || testResult.status === "FAIL");
-  const completedProbeCount = capabilityProgress.probes.length;
-  const progressPercent = capabilityProgress.total
-    ? Math.round((completedProbeCount / capabilityProgress.total) * 100)
-    : 0;
 
   return (
     <div className="space-y-6">
@@ -991,7 +889,7 @@ export function AiProviderForm({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {(["assistant", "harness"] as const).map((role) => (
+              {(["assistant", "agents"] as const).map((role) => (
                 <div
                   key={role}
                   className="flex items-start justify-between gap-4 rounded-[4px] border-2 border-border bg-muted/20 p-4"
@@ -1089,28 +987,7 @@ export function AiProviderForm({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_auto]">
-                <Select
-                  value={testType}
-                  onValueChange={(value) =>
-                    setTestType(value as "connection" | "harness")
-                  }
-                >
-                  <SelectTrigger
-                    className="h-10 rounded-[4px] border-2"
-                    aria-label={t("aiProvider.testType")}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="connection">
-                      {t("aiProvider.testConnectionOption")}
-                    </SelectItem>
-                    <SelectItem value="harness">
-                      {t("aiProvider.testHarnessOption")}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
+              <div>
                 <Button
                   variant="outline"
                   onClick={() => void handleTest()}
@@ -1126,9 +1003,7 @@ export function AiProviderForm({
                   ) : (
                     <Zap className="mr-2 h-4 w-4" />
                   )}
-                  {testType === "harness"
-                    ? t("aiProvider.testHarness")
-                    : t("aiProvider.testConnection")}
+                  {t("aiProvider.testConnection")}
                 </Button>
               </div>
 
@@ -1192,81 +1067,10 @@ export function AiProviderForm({
                   ) : null}
                 </div>
               ) : null}
-
-              {testType === "harness" &&
-              !capabilityReport &&
-              (testing || capabilityProgress.total > 0) ? (
-                <div className="space-y-4 rounded-[4px] border-2 border-border bg-muted/20 p-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-3 text-xs">
-                      <span className="font-semibold">
-                        {t("aiProvider.testProgress")}
-                      </span>
-                      <span className="text-muted-foreground">
-                        {t("aiProvider.probesComplete", {
-                          complete: completedProbeCount,
-                          total: capabilityProgress.total || "…",
-                        })}
-                      </span>
-                    </div>
-                    <Progress value={progressPercent} className="h-2" />
-                  </div>
-                  {capabilityProgress.current ? (
-                    <div className="flex items-start gap-2 text-sm">
-                      <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
-                      <div>
-                        <p className="font-medium">
-                          {capabilityProgress.current.title}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {capabilityProgress.current.tier}
-                        </p>
-                      </div>
-                    </div>
-                  ) : null}
-                  <div className="space-y-2">
-                    {capabilityProgress.probes.map((probe) => (
-                      <div
-                        key={probe.id}
-                        className="flex items-start justify-between gap-3 rounded-[4px] border bg-background p-2.5"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-xs font-medium">{probe.title}</p>
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">
-                            {probe.reason}
-                          </p>
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className={
-                            probe.status === "PASS"
-                              ? "border-emerald-600/40 text-emerald-700 dark:text-emerald-400"
-                              : probe.status === "SKIPPED"
-                                ? "text-muted-foreground"
-                                : "border-destructive/40 text-destructive"
-                          }
-                        >
-                          {probe.status}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
-                  {capabilityProgress.capacityRunning ? (
-                    <div className="flex items-center gap-2 text-sm">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      {t("aiProvider.capacityAnalysis")}
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
             </CardContent>
           </Card>
         </div>
       </div>
-
-      {capabilityReport ? (
-        <AssistantCapabilityReport report={capabilityReport} />
-      ) : null}
 
       <div className="sticky bottom-2 z-10 flex flex-col-reverse gap-2 rounded-[6px] border-2 border-border bg-background/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-end">
         <Button

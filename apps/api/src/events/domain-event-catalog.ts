@@ -48,9 +48,10 @@ export const DOMAIN_EVENT_CATEGORIES = [
     description: 'Saved questions changed, and new matches they found.',
   },
   {
-    id: 'autopilot',
-    title: 'Autopilot',
-    description: 'Autopilot agent runs that finished or failed.',
+    id: 'agents',
+    title: 'Agents',
+    description:
+      'Automated agents requesting human review, finishing, or failing.',
   },
   {
     id: 'governance',
@@ -121,7 +122,7 @@ export const DOMAIN_EVENTS = [
     viewCapability: 'source.view',
     subjectType: 'source',
     description:
-      'A source was changed: its configuration, schedule or status, by a person, an agent or Autopilot.',
+      'A source was changed: its configuration, schedule or status.',
     example: CHANGE_EXAMPLE,
   },
   {
@@ -147,7 +148,7 @@ export const DOMAIN_EVENTS = [
     viewCapability: 'source.view',
     subjectType: 'scan',
     description:
-      'A scan started: on its schedule, by hand, or asked by Autopilot.',
+      'A scan started: on its schedule, by hand, or by an agent.',
     example: {
       sourceId: '4b1d7c55-0a7e-4c3a-9a50-1f0c2b7e9d11',
       sourceName: 'Finance share',
@@ -344,8 +345,7 @@ export const DOMAIN_EVENTS = [
     category: 'cases',
     viewCapability: 'case.view',
     subjectType: 'case',
-    description:
-      "A case was escalated: by Autopilot's escalation agent or by the case's own escalation rules.",
+    description: "A case was escalated by the case's escalation rules.",
     example: {
       severity: 'HIGH',
       title: 'Case escalated: Vendor payments',
@@ -390,27 +390,45 @@ export const DOMAIN_EVENTS = [
       newCount: 12,
     },
   },
-  // ── Autopilot ──────────────────────────────────────────────────────────
+  // ── Agents ─────────────────────────────────────────────────────────────
   {
-    type: 'autopilot.run_completed',
-    category: 'autopilot',
+    type: 'agent.review_requested',
+    category: 'agents',
     viewCapability: 'agent.view',
-    subjectType: 'autopilot_run',
-    description: 'An Autopilot agent run finished.',
+    subjectType: 'agent',
+    description:
+      'An automated agent flagged something for its owner to review.',
     example: {
-      agent: 'ESCALATION',
-      status: 'COMPLETED',
-      durationMs: 41_200,
+      agentId: '0d8e4a61-4b23-4d28-92d7-6f28a3f90c10',
+      agentName: 'Access Request Reviewer',
+      title: 'Unmasked access requested for commerce.customers',
+      urgency: 'HIGH',
     },
   },
   {
-    type: 'autopilot.run_failed',
-    category: 'autopilot',
+    type: 'agent.run_completed',
+    category: 'agents',
     viewCapability: 'agent.view',
-    subjectType: 'autopilot_run',
-    description: 'An Autopilot agent run failed.',
+    subjectType: 'agent',
+    description: 'An automated agent finished reacting to an event.',
     example: {
-      agent: 'HYGIENE',
+      agentId: '0d8e4a61-4b23-4d28-92d7-6f28a3f90c10',
+      agentName: 'Access Request Reviewer',
+      eventType: 'access_request.created',
+      status: 'COMPLETED',
+      durationMs: 4_200,
+    },
+  },
+  {
+    type: 'agent.run_failed',
+    category: 'agents',
+    viewCapability: 'agent.view',
+    subjectType: 'agent',
+    description: 'An automated agent failed while reacting to an event.',
+    example: {
+      agentId: '0d8e4a61-4b23-4d28-92d7-6f28a3f90c10',
+      agentName: 'Failed Scan Auto-Fixer',
+      eventType: 'scan.failed',
       status: 'FAILED',
       error: 'The AI provider answered 429.',
     },

@@ -35,9 +35,12 @@ import { SqlGatewayModule } from './sql-gateway/sql-gateway.module';
 import { WebSocketModule } from './websocket/websocket.module';
 import { SchedulerModule } from './scheduler/scheduler.module';
 import { MatchingModule } from './matching/matching.module';
-import { AutopilotModule } from './autopilot/autopilot.module';
 import { CorrelationModule } from './correlation/correlation.module';
-import { AgentMemoryService } from './autopilot/memory/agent-memory.service';
+import { AgentsController } from './agents/agents.controller';
+import { AgentsService } from './agents/agents.service';
+import { AgentExecutorService } from './agents/agent-executor.service';
+import { AgentTriggerConsumer } from './agents/agent-trigger.consumer';
+import { AgentsWorker } from './agents/agents.worker';
 import { ExportModule } from './export/export.module';
 import { MaskedConfigCryptoService } from './masked-config-crypto.service';
 import { CustomDetectorFilesService } from './custom-detector-files.service';
@@ -74,7 +77,6 @@ import { ExploreController } from './explore/explore.controller';
 import { ExploreOverviewService } from './explore/explore-overview.service';
 import { ExploreService } from './explore/explore.service';
 import { ExploreViewsService } from './explore/explore-views.service';
-import { BuiltinMcpToolsService } from './autopilot/tools/builtin-mcp-tools.service';
 import { EmbeddingModule } from './embedding/embedding.module';
 import { FindingStatsModule } from './stats/finding-stats.module';
 import { GlossaryModule } from './glossary/glossary.module';
@@ -153,7 +155,6 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     WebSocketModule,
     SchedulerModule,
     MatchingModule,
-    AutopilotModule,
     CorrelationModule,
     ExportModule,
     EmbeddingModule,
@@ -181,6 +182,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     AiProviderConfigController,
     AiController,
     AssistantController,
+    AgentsController,
     CasesController,
     CaseBoardController,
     CaseCleanupController,
@@ -230,6 +232,10 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     TenantMcpGatewayService,
     AssistantService,
     AssistantMcpService,
+    AgentTriggerConsumer,
+    AgentExecutorService,
+    AgentsWorker,
+    AgentsService,
     CaseActivityService,
     InquiryActivityService,
     CasesService,
@@ -256,10 +262,6 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     GraphService,
     ExploreService,
     ExploreViewsService,
-    AgentMemoryService,
-    // Bridges the built-in MCP server into the harness tool registry for the
-    // supervisor. The registry comes from AutopilotModule's exports.
-    BuiltinMcpToolsService,
     CaseLeadsService,
     // Keeps each case's leads current: asked for by CaseActivityService (so it
     // is provided wherever that is), run by the worker below.

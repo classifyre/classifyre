@@ -26,26 +26,7 @@ export class InstanceSettingsService {
       timezone: settings.timezone,
       timeFormat: settings.timeFormat,
       aiProviderConfigId: settings.aiProviderConfigId,
-      harnessAiProviderConfigId: settings.harnessAiProviderConfigId,
-      autopilotInquiryEnabled: settings.autopilotInquiryEnabled,
-      autopilotCaseEnabled: settings.autopilotCaseEnabled,
-      autopilotConfigEnabled: settings.autopilotConfigEnabled,
-      autopilotDetectorEnabled: settings.autopilotDetectorEnabled,
-      autopilotEscalationEnabled: settings.autopilotEscalationEnabled,
-      autopilotMcpEnabled: settings.autopilotMcpEnabled,
-      harnessRunBudgetMinutes: settings.harnessRunBudgetMinutes,
-      harnessRunStaleAfterMinutes: settings.harnessRunStaleAfterMinutes,
-      harnessCycleBudgetMinutes: settings.harnessCycleBudgetMinutes,
-      harnessEvidenceUsableFindings: settings.harnessEvidenceUsableFindings,
-      harnessEvidenceUsableCoverage: settings.harnessEvidenceUsableCoverage,
-      harnessEvidenceWarnCoverage: settings.harnessEvidenceWarnCoverage,
-      harnessExpressImportance: settings.harnessExpressImportance,
-      harnessObservationChars: settings.harnessObservationChars,
-      harnessTurnObservationChars: settings.harnessTurnObservationChars,
-      harnessMaxRankedFindings: settings.harnessMaxRankedFindings,
-      harnessMaxGlossaryEntries: settings.harnessMaxGlossaryEntries,
-      harnessMaxRecalledMemories: settings.harnessMaxRecalledMemories,
-      harnessDreamIntervalDays: settings.harnessDreamIntervalDays,
+      agentAiProviderConfigId: settings.agentAiProviderConfigId,
       hfTokenSet: !!settings.hfTokenEnc,
       hfTokenInstanceSet: isInstanceTokenSet,
       createdAt: settings.createdAt,
@@ -59,13 +40,6 @@ export class InstanceSettingsService {
       create: {
         id: INSTANCE_SETTINGS_ID,
         mcpEnabled: true,
-        autopilotInquiryEnabled: true,
-        autopilotCaseEnabled: true,
-        autopilotConfigEnabled: true,
-        autopilotDetectorEnabled: true,
-        autopilotEscalationEnabled: true,
-        autopilotMcpEnabled: true,
-        supervisorEnabled: true,
         language: 'AUTOMATIC',
         timezone: 'AUTOMATIC',
         timeFormat: 'AUTOMATIC',
@@ -88,7 +62,6 @@ export class InstanceSettingsService {
     if (updateDto.timezone !== undefined && !rawTimezone) {
       throw new BadRequestException('timezone cannot be empty');
     }
-    // Allow "AUTOMATIC" as a special value (resolved client-side)
     const timezone = rawTimezone;
 
     let aiProviderConfigUpdate: Prisma.InstanceSettingsUpdateInput | null =
@@ -115,10 +88,10 @@ export class InstanceSettingsService {
       }
     }
 
-    let harnessAiProviderConfigUpdate: Prisma.InstanceSettingsUpdateInput | null =
+    let agentAiProviderConfigUpdate: Prisma.InstanceSettingsUpdateInput | null =
       null;
-    if (updateDto.harnessAiProviderConfigId !== undefined) {
-      const targetId = updateDto.harnessAiProviderConfigId?.trim() || null;
+    if (updateDto.agentAiProviderConfigId !== undefined) {
+      const targetId = updateDto.agentAiProviderConfigId?.trim() || null;
       if (targetId) {
         const exists = await this.prisma.aiProviderConfig.findUnique({
           where: { id: targetId },
@@ -129,12 +102,12 @@ export class InstanceSettingsService {
             `AI provider config "${targetId}" does not exist`,
           );
         }
-        harnessAiProviderConfigUpdate = {
-          harnessAiProviderConfig: { connect: { id: targetId } },
+        agentAiProviderConfigUpdate = {
+          agentAiProviderConfig: { connect: { id: targetId } },
         };
       } else {
-        harnessAiProviderConfigUpdate = {
-          harnessAiProviderConfig: { disconnect: true },
+        agentAiProviderConfigUpdate = {
+          agentAiProviderConfig: { disconnect: true },
         };
       }
     }
@@ -150,71 +123,8 @@ export class InstanceSettingsService {
       ...(updateDto.timeFormat !== undefined
         ? { timeFormat: updateDto.timeFormat }
         : {}),
-      ...(updateDto.autopilotInquiryEnabled !== undefined
-        ? { autopilotInquiryEnabled: updateDto.autopilotInquiryEnabled }
-        : {}),
-      ...(updateDto.autopilotCaseEnabled !== undefined
-        ? { autopilotCaseEnabled: updateDto.autopilotCaseEnabled }
-        : {}),
-      ...(updateDto.autopilotConfigEnabled !== undefined
-        ? { autopilotConfigEnabled: updateDto.autopilotConfigEnabled }
-        : {}),
-      ...(updateDto.autopilotDetectorEnabled !== undefined
-        ? { autopilotDetectorEnabled: updateDto.autopilotDetectorEnabled }
-        : {}),
-      ...(updateDto.autopilotEscalationEnabled !== undefined
-        ? { autopilotEscalationEnabled: updateDto.autopilotEscalationEnabled }
-        : {}),
-      ...(updateDto.autopilotMcpEnabled !== undefined
-        ? { autopilotMcpEnabled: updateDto.autopilotMcpEnabled }
-        : {}),
-      ...(updateDto.harnessRunBudgetMinutes !== undefined
-        ? { harnessRunBudgetMinutes: updateDto.harnessRunBudgetMinutes }
-        : {}),
-      ...(updateDto.harnessRunStaleAfterMinutes !== undefined
-        ? { harnessRunStaleAfterMinutes: updateDto.harnessRunStaleAfterMinutes }
-        : {}),
-      ...(updateDto.harnessCycleBudgetMinutes !== undefined
-        ? { harnessCycleBudgetMinutes: updateDto.harnessCycleBudgetMinutes }
-        : {}),
-      ...(updateDto.harnessEvidenceUsableFindings !== undefined
-        ? {
-            harnessEvidenceUsableFindings:
-              updateDto.harnessEvidenceUsableFindings,
-          }
-        : {}),
-      ...(updateDto.harnessEvidenceUsableCoverage !== undefined
-        ? {
-            harnessEvidenceUsableCoverage:
-              updateDto.harnessEvidenceUsableCoverage,
-          }
-        : {}),
-      ...(updateDto.harnessEvidenceWarnCoverage !== undefined
-        ? { harnessEvidenceWarnCoverage: updateDto.harnessEvidenceWarnCoverage }
-        : {}),
-      ...(updateDto.harnessExpressImportance !== undefined
-        ? { harnessExpressImportance: updateDto.harnessExpressImportance }
-        : {}),
-      ...(updateDto.harnessObservationChars !== undefined
-        ? { harnessObservationChars: updateDto.harnessObservationChars }
-        : {}),
-      ...(updateDto.harnessTurnObservationChars !== undefined
-        ? { harnessTurnObservationChars: updateDto.harnessTurnObservationChars }
-        : {}),
-      ...(updateDto.harnessMaxRankedFindings !== undefined
-        ? { harnessMaxRankedFindings: updateDto.harnessMaxRankedFindings }
-        : {}),
-      ...(updateDto.harnessMaxGlossaryEntries !== undefined
-        ? { harnessMaxGlossaryEntries: updateDto.harnessMaxGlossaryEntries }
-        : {}),
-      ...(updateDto.harnessMaxRecalledMemories !== undefined
-        ? { harnessMaxRecalledMemories: updateDto.harnessMaxRecalledMemories }
-        : {}),
-      ...(updateDto.harnessDreamIntervalDays !== undefined
-        ? { harnessDreamIntervalDays: updateDto.harnessDreamIntervalDays }
-        : {}),
       ...(aiProviderConfigUpdate ?? {}),
-      ...(harnessAiProviderConfigUpdate ?? {}),
+      ...(agentAiProviderConfigUpdate ?? {}),
       ...(updateDto.hfToken !== undefined
         ? {
             hfTokenEnc:
@@ -233,7 +143,6 @@ export class InstanceSettingsService {
     return this.toResponse(settings);
   }
 
-  /** Returns the decrypted user-configured HF token, or null if not set. */
   async getUserHfToken(): Promise<string | null> {
     if (isInstanceTokenSet) {
       return null;

@@ -21,7 +21,8 @@ export const MCP_GROUP_ACCESS: Record<string, AccessAreaOptions> = {
   inquiries: { view: 'inquiry.view', change: 'inquiry.edit' },
   cases: { view: 'case.view', change: 'case.edit' },
   case_board: { view: 'case.view', change: 'case.edit' },
-  autopilot: { view: 'agent.view', change: 'agent.configure' },
+  // AccessRequestsService enforces owner/steward/access.manage and no-self-approval live per request.
+  access_requests: { view: 'workspace.view', change: 'workspace.view' },
   correlation: { view: 'asset.view', change: 'correlation.review' },
   // Notebook code is how a source is configured: reading it needs
   // source.manage, like the REST notebook routes.
@@ -53,6 +54,7 @@ export const MCP_TOOL_CAPABILITY_OVERRIDES: Record<string, Capability> = {
   // Curator role. GovernanceService.authorize decides per asset; the tool
   // only needs to see assets.
   set_asset_owner: 'asset.view',
+  update_asset_governance: 'asset.view',
 };
 
 const GROUP_OF_TOOL = new Map<string, string>(
@@ -101,7 +103,7 @@ const MCP_GROUP_ENTITY: Record<string, { type: string; idKeys: string[] }> = {
   glossary: { type: 'glossary', idKeys: ['termId', 'idOrKey', 'id'] },
   entities: { type: 'entities', idKeys: ['entityId', 'idOrKey', 'id'] },
   correlation: { type: 'correlation', idKeys: ['assetId', 'id'] },
-  autopilot: { type: 'autopilot', idKeys: ['id'] },
+  access_requests: { type: 'data-access-request', idKeys: ['id', 'requestId'] },
 };
 
 export function mcpToolEntity(

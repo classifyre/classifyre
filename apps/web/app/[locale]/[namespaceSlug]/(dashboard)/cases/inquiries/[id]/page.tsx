@@ -16,7 +16,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { AiActorBadge, isAiActor } from "@/components/ai-actor-badge";
-import { AiModeSelect, type AiMode } from "@/components/ai-mode-select";
 import { toast } from "sonner";
 import {
   api,
@@ -245,15 +244,6 @@ function InquiryDetailInner() {
     }
   };
 
-  const setAiMode = async (mode: AiMode) => {
-    await api.inquiries.inquiriesControllerUpdate({
-      id: inquiryId,
-      updateInquiryDto: { aiMode: mode as never },
-    });
-    toast.success(t("investigations.inquiryDetail.aiModeUpdated"));
-    await load();
-  };
-
   const archive = async () => {
     await api.inquiries.inquiriesControllerUpdate({
       id: inquiryId,
@@ -323,10 +313,6 @@ function InquiryDetailInner() {
             </Badge>
           )}
           <div className="ml-auto flex items-center gap-2">
-            <AiModeSelect
-              value={(inquiry.aiMode ?? "INHERIT") as AiMode}
-              onChange={(mode) => void setAiMode(mode)}
-            />
             {!isArchived && (
               <Button
                 variant="outline"

@@ -1,0 +1,57 @@
+---
+title: Permissions, Safety & Activity
+description: How Automated Agents enforce live user permissions, prevent loops, control token costs, and record every action in Activity.
+---
+
+import { Callout } from "nextra/components";
+
+# Permissions, Safety & Activity
+
+Automated Agents are built so that teams can automate routine work without ever weakening access control or losing visibility over what changed.
+
+## Who can see vs. create agents
+
+| Role / Capability | What they can do |
+| --- | --- |
+| Any workspace member (`agent.view`) | See every agent in the workspace, who it acts for, what triggers it, its instructions, and token usage — so teams avoid creating duplicates. |
+| **Agent author** (`agent.automate`) | Create, edit, test, pause, resume, and delete **their own** agents. |
+| **Workspace admin** (`agent.automate` + `agent.configure`) | Create and edit **their own** agents, and **pause or delete** any agent in the workspace (for cost or incident control). |
+
+<Callout type="warning">
+  Nobody — not even a Workspace admin — can create or edit an agent that acts on another person’s behalf. An agent always belongs to the signed-in user who created it.
+</Callout>
+
+## Live permission checks on every run
+
+Every time an agent wakes up, Classifyre evaluates its owner’s access **live**:
+
+1. Is the owner’s account still enabled and in the workspace?
+2. Does the owner still hold **Agent author** (`agent.automate`)?
+3. Can the owner still view the triggering event?
+4. For **Everything I govern** agents, is the owner still an Owner or Steward of that table or source?
+5. Every tool call runs inside the owner’s live permissions — including row filters, column masks, and governance ownership rules.
+
+If the owner loses a role, leaves a group, or loses ownership of an asset, their agent **stops acting immediately** — no manual cleanup required. Blocked runs are shown clearly on the agent card and in recent runs without calling the AI model.
+
+## Built-in safety & cost controls
+
+- **No self-trigger loops**: An agent never triggers on an event it caused itself, and agent lifecycle events never trigger other agents.
+- **No destructive purges or privilege escalation**: Automated agents cannot delete sources, purge findings or assets, create webhooks, or grant arbitrary workspace roles.
+- **Hourly run cap**: Each agent has a configurable **Max runs per hour** ceiling (default `20`).
+- **Usage & cost tracking**: Every run records input/output tokens and estimated USD cost (based on the token rates configured in **Settings → AI & Models**), summarized per agent in **Settings → Agents**.
+
+## Human-in-the-loop reviews
+
+When an agent decides a person should check something rather than acting automatically, it creates a review item:
+
+- It appears in **Dashboard → Waiting on you** under **Flagged by your agents** with a short summary, urgency badge, recommendation, and direct link to the item.
+- It also sends a personal notification to the agent’s owner.
+- Once you have reviewed or acted on it, click **Mark handled** or **Dismiss**.
+
+## Full audit trail in Settings → Activity
+
+Every change an automated agent makes is recorded in the central **Settings → Activity** log alongside normal web, API, and MCP activity:
+
+- **Channel**: Tagged as **Agent** (and filterable directly by channel).
+- **Actor**: Shows both the human owner and the agent name (for example, *Hannah Weber · via Access Request Reviewer*), even if the agent is later deleted.
+- **Details**: Records the exact operation and field-level changes.

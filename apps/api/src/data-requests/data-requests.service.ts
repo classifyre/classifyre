@@ -28,7 +28,7 @@ import {
 import { PrismaService } from '../prisma.service';
 import { ActorContextService } from '../identity/actor-context.service';
 import { ActorDirectoryService } from '../identity/actor-directory.service';
-import { AuditTrailService } from '../identity/audit-trail.service';
+import { AuditTrailService, channelOfRef } from '../identity/audit-trail.service';
 import { ACCESS_POLICY, type AccessPolicy } from '../identity/access-policy';
 import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import type { Capability } from '../identity/capabilities';
@@ -265,9 +265,10 @@ export class DataRequestsService {
     fields: string[],
     resources: string[] = [DATA_RESOURCE, GOVERNANCE_RESOURCE],
   ): void {
+    const actor = this.actors.current();
     void this.audit.record({
-      actor: this.actors.current(),
-      channel: 'rest',
+      actor,
+      channel: channelOfRef(actor.ref),
       capability: 'workspace.view',
       operation: `data-requests.${operation}`,
       entityType: 'case',

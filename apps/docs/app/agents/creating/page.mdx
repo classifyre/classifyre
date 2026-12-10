@@ -1,0 +1,67 @@
+---
+title: Creating an Agent
+description: Set up an automated agent using starter templates, event triggers, scope, plain-language instructions, and allowed action areas.
+---
+
+import { Callout } from "nextra/components";
+
+# Creating an Agent
+
+Open **Settings → Agents** and select **Create agent** (or click **Create agent** directly from any table or source **Governance** tab).
+
+<Callout type="info">
+  Creating agents requires the **Agent author** role (or **Workspace admin**). Everyone else in the workspace can still view existing agents to understand what is already automated.
+</Callout>
+
+## Step 0: Pick a template or start blank
+
+Start from one of the built-in templates — such as **Access Request Reviewer**, **Failed Scan Auto-Fixer**, **Data Quality Watchdog**, **Data Request Triage**, or **Finding Spike Triage** — or choose **Start from scratch**.
+
+Templates pre-fill sensible triggers, scope, starter instructions, and a narrow set of allowed actions. You can edit every part of them.
+
+## Step 1: Basics
+
+Give your agent a clear name, a one-sentence description, and a group (**Governance**, **Operations**, **Security & triage**, or **Custom**). By default it uses the workspace’s default agent model from **Settings → AI & Models**, or you can choose a specific model for this agent.
+
+## Step 2: When it runs
+
+Pick one or more workspace events that wake your agent up — for example:
+
+- *When an access request is submitted*
+- *When a scan fails*
+- *When a data quality check fails*
+- *When a data request is submitted*
+- *When findings spike unexpectedly*
+
+You can only subscribe an agent to events you are allowed to see yourself.
+
+## Step 3: Where it applies
+
+Choose which part of the workspace the agent watches:
+
+- **Whole workspace**: Reacts to matching events anywhere in this workspace (still limited to what you can access).
+- **Everything I govern**: Dynamically covers every asset and source where you are currently an **Owner** or **Steward**. When you take ownership of a new table, your agent covers it automatically; if you step down, it stops covering it immediately.
+- **Specific sources or assets**: Watches only the items you select here — or toggle on/off later from any asset or source’s **Governance** tab.
+
+## Step 4: Instructions
+
+Write in plain language what the agent should check, when it may act on its own, and when it should stop and ask you instead.
+
+Good instructions are short and specific:
+
+- Say what to check first (for example, whether sensitive columns are masked or how long access is requested for).
+- State clear automatic rules (for example, approve masked requests up to 90 days with a business justification).
+- State clearly when to ask a human instead of guessing.
+
+## Step 5: Allowed actions
+
+Select which areas the agent may look up (**Read**) or change (**Act**).
+
+- Turning on **Act** for an area automatically allows **Read** for that same area so the agent can inspect before changing anything.
+- Areas outside your own roles appear locked and cannot be enabled.
+- **Human-in-the-loop review** is always enabled: any agent can place a short summary and recommendation on your Dashboard (**Waiting on you**) instead of making a risky change.
+- Set **Max runs per hour** (default `20`) as a safety cap against busy event bursts.
+
+## Testing safely before relying on it
+
+Open your agent and click **Test**. By default, tests run in **Dry run (read-only)** mode: the agent inspects real workspace context using your permissions and tells you what it would do without changing any data.

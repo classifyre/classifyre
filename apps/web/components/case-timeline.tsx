@@ -1164,34 +1164,7 @@ export function CaseTimeline({
         setItems((prev) => (append ? [...prev, ...res.items] : res.items));
         setCursor(res.nextCursor ?? null);
         if (!append) {
-          // Blend case-focused autopilot runs into the stream as synthetic
-          // events, so the AI's work shows up where it happened in time.
-          try {
-            const runs = await api.autopilot.autopilotControllerListRuns({
-              caseId,
-              limit: 50,
-            });
-            setAiRuns(
-              runs.items.map(
-                (r): CaseActivityDto => ({
-                  id: `ai-run-${r.id}`,
-                  caseId,
-                  activityType: AUTOPILOT_RUN as CaseActivityDto["activityType"],
-                  payload: {
-                    status: r.status,
-                    summary: r.summary,
-                    instruction: r.instruction,
-                    error: r.error,
-                    runId: r.id,
-                  },
-                  actor: AI_ACTOR,
-                  createdAt: r.createdAt,
-                }),
-              ),
-            );
-          } catch {
-            setAiRuns([]);
-          }
+          setAiRuns([]);
         }
       } catch (err) {
         console.error(err);

@@ -114,7 +114,8 @@ export interface AuditEventDto {
 export const AuditEventDtoChannelEnum = {
     Rest: 'rest',
     Mcp: 'mcp',
-    Sql: 'sql'
+    Sql: 'sql',
+    Agent: 'agent'
 } as const;
 export type AuditEventDtoChannelEnum = typeof AuditEventDtoChannelEnum[keyof typeof AuditEventDtoChannelEnum];
 

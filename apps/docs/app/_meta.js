@@ -15,6 +15,7 @@ export default {
   "data-requests": "Data Requests",
   notifications: "Notifications",
   webhooks: "Webhooks",
+  agents: "Automated Agents",
   investigations: "Cases & Investigations",
   duplicates: "Duplicate Review",
   settings: "Settings",

@@ -20,21 +20,19 @@ export type ActorRefKind =
   | 'system'
   | 'name';
 
-/** What a person acts through: an MCP token or a SQL connection. */
-export type DelegationKind = 'mcp' | 'sql';
+/** What a person acts through: an MCP token, a SQL connection, or an automated agent. */
+export type DelegationKind = 'mcp' | 'sql' | 'agent';
 
 export interface ParsedActorRef {
   kind: ActorRefKind;
   /** The id after the prefix; the name itself for a self-declared name. */
   id: string;
-  /** The channel a delegated action came through (`@mcp:<tokenId>`, `@sql:<connectionId>`). */
+  /** The channel a delegated action came through (`@mcp:<tokenId>`, `@sql:<connectionId>`, `@agent:<agentId>`). */
   via?: { kind: DelegationKind; id: string };
 }
 
 const TYPED_REF =
-  /^(user|group|mcp|agent|system):([A-Za-z0-9._:-]+?)(?:@(mcp|sql):([A-Za-z0-9-]+))?$/;
-
-export const AUTOPILOT_ACTOR_REF = 'agent:autopilot';
+  /^(user|group|mcp|agent|system):([A-Za-z0-9._:-]+?)(?:@(mcp|sql|agent):([A-Za-z0-9-]+))?$/;
 
 export function isTypedActorRef(value: string): boolean {
   return TYPED_REF.test(value);
@@ -63,6 +61,8 @@ export function personOf(ref: string | null | undefined): string | null {
 export const mcpTokenRef = (tokenId: string) => `mcp:${tokenId}`;
 export const sqlConnectionRef = (sub: string, connectionId: string) =>
   `user:${sub}@sql:${connectionId}`;
+export const agentDelegationRef = (sub: string, agentId: string) =>
+  `user:${sub}@agent:${agentId}`;
 export const systemRef = (job: string) => `system:${job}`;
 export const agentRef = (kind: string) => `agent:${kind}`;
 export const userRef = (sub: string) => `user:${sub}`;

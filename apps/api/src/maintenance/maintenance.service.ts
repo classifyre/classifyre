@@ -508,20 +508,34 @@ export class MaintenanceService {
         if (purged.importanceReset > 0) alsoVacuum.push('findings');
         break;
       }
-      case 'harness':
-        result = await this.wipeTables(
-          dataset,
-          [
-            'agent_logs',
-            'agent_decisions',
-            'supervisor_inbox_events',
-            'supervisor_journal_entries',
-            'agent_runs',
-          ],
-          this.tick(run, dataset.tables[0] ?? 'harness'),
+      case 'agents': {
+        // Wipe historical usage rows, and remove only closed review items so
+        // OPEN items waiting on people in "Waiting on you" are never lost.
+        const usageWiped = await this.wipeTables(
+          { ...dataset, tables: ['agent_usage_records'] },
+          ['agent_usage_records'],
+          this.tick(run, 'agent_usage_records'),
         );
+        const closedReviews = await this.prisma.agentReviewItem.deleteMany({
+          where: { status: { not: 'OPEN' } },
+        });
+        const openReviews = await this.prisma.agentReviewItem.count({
+          where: { status: 'OPEN' },
+        });
+        this.tableDone(run, 'agent_review_items');
+        result = {
+          deleted: {
+            ...usageWiped.deleted,
+            agent_review_items: closedReviews.count,
+          },
+          skipped: {
+            ...usageWiped.skipped,
+            ...(openReviews > 0 ? { open_agent_review_items: openReviews } : {}),
+          },
+        };
         touched = [...dataset.tables];
         break;
+      }
       case 'scheduler':
         result = await this.cleanupSchedulerJobs(this.tick(run, 'job'));
         for (const t of dataset.bossTables ?? []) this.tableDone(run, t);

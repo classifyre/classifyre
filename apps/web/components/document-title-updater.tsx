@@ -24,7 +24,6 @@ const ROUTE_TITLE_KEYS: Record<string, string> = {
   "/cases/inquiries/new": "investigations.page.newInquiry",
   "/duplicates": "nav.fingerprints",
   "/glossary": "glossary.title",
-  "/harness": "nav.harness",
 };
 
 function getTitleKey(pathname: string): string | null {
@@ -56,8 +55,8 @@ function getTitleKey(pathname: string): string | null {
   if (pathname.startsWith("/detectors/")) {
     return "detectors.detail.title";
   }
-  if (pathname.startsWith("/harness/")) {
-    return "nav.harness";
+  if (pathname.startsWith("/settings/agents")) {
+    return "nav.agents";
   }
   if (pathname.startsWith("/cases/")) {
     return "nav.cases";

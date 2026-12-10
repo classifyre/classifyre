@@ -6,7 +6,6 @@ import { GraphService } from './graph.service';
 import { InquiryMatchingService } from './matching/inquiry-matching.service';
 import { CaseActivityService } from './case-activity.service';
 import { InquiryActivityService } from './inquiry-activity.service';
-import { AgentMemoryService } from './autopilot/memory/agent-memory.service';
 
 describe('CasesService', () => {
   let service: CasesService;
@@ -56,10 +55,6 @@ describe('CasesService', () => {
   const mockMatching = { getMatchingFindingIds: jest.fn() };
   const mockActivity = { record: jest.fn(), recordEdit: jest.fn() };
   const mockInquiryActivity = { record: jest.fn(), tryRecord: jest.fn() };
-  const mockAgentMemory = {
-    recordEntityDeletion: jest.fn(),
-    syncEntityMap: jest.fn(),
-  };
 
   const caseRow = (over: Record<string, unknown> = {}) => ({
     id: 'c1',
@@ -90,7 +85,6 @@ describe('CasesService', () => {
         { provide: InquiryMatchingService, useValue: mockMatching },
         { provide: CaseActivityService, useValue: mockActivity },
         { provide: InquiryActivityService, useValue: mockInquiryActivity },
-        { provide: AgentMemoryService, useValue: mockAgentMemory },
       ],
     }).compile();
     service = module.get(CasesService);
@@ -104,7 +98,6 @@ describe('CasesService', () => {
       severity: 'HIGH',
     });
     expect(result.id).toBe('c1');
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('case', 'c1');
     expect(mockPrisma.inquiry.updateMany).not.toHaveBeenCalled();
   });
 
@@ -127,9 +120,6 @@ describe('CasesService', () => {
       ],
       skipDuplicates: true,
     });
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('case', 'c1');
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('inquiry', 'q1');
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('inquiry', 'q2');
   });
 
   it('links additional inquiries to an existing case', async () => {
@@ -335,9 +325,6 @@ describe('CasesService', () => {
       where: { id: { in: ['q1'] } },
       data: { status: 'ARCHIVED' },
     });
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('case', 'c1');
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('inquiry', 'q1');
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('inquiry', 'q2');
   });
 
   // An answered case can have standing checks behind it: the non-additivity
@@ -399,9 +386,6 @@ describe('CasesService', () => {
       data: { status: 'ACTIVE' },
     });
     expect(mockActivity.record).toHaveBeenCalled();
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('case', 'c1');
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('inquiry', 'q1');
-    expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('inquiry', 'q2');
   });
 
   describe('list', () => {
@@ -472,7 +456,7 @@ describe('CasesService', () => {
   });
 
   describe('update timeline (the case file autosaves)', () => {
-    const stored = caseRow({ aiMode: 'INHERIT' });
+    const stored = caseRow();
     const patch = async (dto: Record<string, unknown>) => {
       mockPrisma.case.findUnique.mockResolvedValue(stored);
       mockPrisma.case.update.mockResolvedValue({ ...stored, ...dto });
@@ -503,14 +487,12 @@ describe('CasesService', () => {
         previousTitle: 'Customer data exposure',
       });
       expect(mockActivity.record).not.toHaveBeenCalled();
-      expect(mockAgentMemory.syncEntityMap).toHaveBeenCalledWith('case', 'c1');
     });
 
     it('writes nothing for a field sent back unchanged', async () => {
       await patch({ title: stored.title, assignee: '' });
       expect(mockActivity.recordEdit).not.toHaveBeenCalled();
       expect(mockActivity.record).not.toHaveBeenCalled();
-      expect(mockAgentMemory.syncEntityMap).not.toHaveBeenCalled();
     });
 
     it('keeps a status change as its own entry', async () => {
@@ -524,7 +506,7 @@ describe('CasesService', () => {
       expect(mockActivity.recordEdit).not.toHaveBeenCalled();
     });
 
-    it('folds conclusion drafts and leaves the entity map alone', async () => {
+    it('folds conclusion drafts', async () => {
       await patch({ conclusion: 'Draft one' });
       expect(mockActivity.recordEdit).toHaveBeenCalledWith(
         'c1',
@@ -534,7 +516,6 @@ describe('CasesService', () => {
         'conclusion',
         expect.any(Function),
       );
-      expect(mockAgentMemory.syncEntityMap).not.toHaveBeenCalled();
     });
   });
 });

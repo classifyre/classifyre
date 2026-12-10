@@ -16,6 +16,10 @@ import type {
   AiMessage,
   AiProviderResult,
   AiProviderRuntimeConfig,
+  AiToolCall,
+  AiToolDefinition,
+  AiToolMessage,
+  AiToolProviderResult,
   IAiProvider,
 } from '../types';
 import { KEYLESS_API_KEY } from '../types';
@@ -92,6 +96,106 @@ export class OpenAiProvider implements IAiProvider {
               // Reported by OpenAI and most OpenAI-compatible gateways
               // (vLLM, etc.) once automatic prefix caching kicks in — a
               // subset of prompt_tokens, not additional tokens.
+              cachedInputTokens:
+                completion.usage.prompt_tokens_details?.cached_tokens ?? 0,
+            }
+          : null,
+      };
+    } catch (err) {
+      throw mapOpenAiError(err);
+    }
+  }
+
+  async completeWithTools(
+    messages: AiToolMessage[],
+    tools: AiToolDefinition[],
+    config: AiProviderRuntimeConfig,
+    options: AiCompletionOptions,
+  ): Promise<AiToolProviderResult> {
+    const client = new OpenAI({
+      apiKey: config.apiKey || KEYLESS_API_KEY,
+      baseURL: config.baseUrl ?? undefined,
+      timeout: REQUEST_TIMEOUT_MS,
+      maxRetries: 1,
+    });
+
+    const openaiMessages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] =
+      messages.map((m) => {
+        if (m.role === 'tool') {
+          return {
+            role: 'tool',
+            tool_call_id: m.toolCallId,
+            content: m.content,
+          };
+        }
+        if (m.role === 'assistant' && m.toolCalls?.length) {
+          return {
+            role: 'assistant',
+            content: m.content || null,
+            tool_calls: m.toolCalls.map((tc) => ({
+              id: tc.id,
+              type: 'function' as const,
+              function: {
+                name: tc.name,
+                arguments: JSON.stringify(tc.arguments ?? {}),
+              },
+            })),
+          };
+        }
+        return { role: m.role, content: m.content };
+      });
+
+    const openaiTools: OpenAI.Chat.Completions.ChatCompletionTool[] = tools.map(
+      (tool) => ({
+        type: 'function',
+        function: {
+          name: tool.name,
+          description: tool.description,
+          parameters: tool.parameters,
+        },
+      }),
+    );
+
+    try {
+      const completion = await client.chat.completions.create({
+        model: config.model,
+        messages: openaiMessages,
+        ...(openaiTools.length > 0
+          ? { tools: openaiTools, tool_choice: 'auto' as const }
+          : {}),
+        temperature: options.temperature ?? 0.2,
+        ...(options.maxTokens !== undefined
+          ? { max_tokens: options.maxTokens }
+          : {}),
+      });
+
+      const msg = completion.choices[0]?.message;
+      const toolCalls: AiToolCall[] = [];
+      for (const tc of msg?.tool_calls ?? []) {
+        if (tc.type !== 'function') continue;
+        let parsed: Record<string, unknown> = {};
+        try {
+          const raw = JSON.parse(tc.function.arguments || '{}');
+          if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+            parsed = raw as Record<string, unknown>;
+          }
+        } catch {
+          parsed = {};
+        }
+        toolCalls.push({
+          id: tc.id,
+          name: tc.function.name,
+          arguments: parsed,
+        });
+      }
+
+      return {
+        text: msg?.content ?? '',
+        toolCalls,
+        usage: completion.usage
+          ? {
+              inputTokens: completion.usage.prompt_tokens ?? 0,
+              outputTokens: completion.usage.completion_tokens ?? 0,
               cachedInputTokens:
                 completion.usage.prompt_tokens_details?.cached_tokens ?? 0,
             }

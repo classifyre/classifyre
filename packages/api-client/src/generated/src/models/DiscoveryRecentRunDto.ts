@@ -135,7 +135,7 @@ export const DiscoveryRecentRunDtoTriggerTypeEnum = {
     Scheduled: 'SCHEDULED',
     Webhook: 'WEBHOOK',
     Api: 'API',
-    Autopilot: 'AUTOPILOT'
+    Agent: 'AGENT'
 } as const;
 export type DiscoveryRecentRunDtoTriggerTypeEnum = typeof DiscoveryRecentRunDtoTriggerTypeEnum[keyof typeof DiscoveryRecentRunDtoTriggerTypeEnum];
 

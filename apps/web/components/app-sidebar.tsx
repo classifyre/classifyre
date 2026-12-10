@@ -26,7 +26,6 @@ import { visibleNav } from "@/lib/nav-access";
 import { useLocalePath } from "@/lib/app-path";
 import type { TranslationKey } from "@/i18n";
 import { VersionSidebarNotifier } from "./version-update-notifier";
-import { AiHealthHarnessStatus } from "./ai-health";
 import {
   LayoutDashboard,
   SearchCheck,
@@ -37,7 +36,6 @@ import {
   Fingerprint,
   BookOpen,
   ScanSearch,
-  Bot,
   ArrowLeft,
   TerminalSquare,
   type LucideIcon,
@@ -257,26 +255,6 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={isActivePath("/harness")}
-              tooltip={t("nav.harness")}
-            >
-              <Link href={nsHref("/harness")}>
-                <Bot className="size-6 text-[#d97706]" />
-                <span className="min-w-0 flex-1 truncate">
-                  {t("nav.harness")}
-                </span>
-                <span className="ml-auto flex shrink-0 items-center">
-                  <AiHealthHarnessStatus />
-                </span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-        <SidebarSeparator className="mx-0" />
         <SidebarMenu>
           {/* Leaving the workspace is the last thing on the rail — a way out,
               not a destination competing with the navigation above. */}

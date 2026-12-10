@@ -30,11 +30,6 @@ describe('GlossaryService', () => {
     inquiry: { findUnique: jest.fn() },
     source: { findUnique: jest.fn() },
     finding: { findUnique: jest.fn() },
-    agentMemory: {
-      findUnique: jest.fn(),
-      upsert: jest.fn(),
-      deleteMany: jest.fn(),
-    },
     $transaction: jest.fn(),
     $queryRaw: jest.fn(),
   };
@@ -97,7 +92,6 @@ describe('GlossaryService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    prisma.agentMemory.findUnique.mockResolvedValue(null);
     prisma.$queryRaw.mockResolvedValue([]);
     prisma.glossaryTerm.findFirst.mockResolvedValue(null);
     prisma.glossaryTerm.findUnique.mockResolvedValue(null);
@@ -355,21 +349,14 @@ describe('GlossaryService', () => {
       ).rejects.toThrow(/would break 1 relation/);
     });
 
-    it('records an operator deletion and rejects later agent proposals', async () => {
+    it('deletes a term by id', async () => {
       prisma.glossaryTerm.findUnique.mockResolvedValue({ ...baseTerm });
 
       await service.remove(baseTerm.id);
 
-      expect(prisma.agentMemory.upsert).toHaveBeenCalledWith(
-        expect.objectContaining({
-          create: expect.objectContaining({ origin: 'OPERATOR' }),
-        }),
-      );
-      prisma.glossaryTerm.findUnique.mockResolvedValue(null);
-      prisma.agentMemory.findUnique.mockResolvedValue({ id: 'tombstone' });
-      await expect(
-        service.upsert({ term: baseTerm.term, origin: 'AGENT' }),
-      ).rejects.toThrow('was deleted by an operator');
+      expect(prisma.glossaryTerm.delete).toHaveBeenCalledWith({
+        where: { id: baseTerm.id },
+      });
     });
   });
 

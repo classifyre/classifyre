@@ -261,7 +261,7 @@ export const RunnerDtoTriggerTypeEnum = {
     Scheduled: 'SCHEDULED',
     Webhook: 'WEBHOOK',
     Api: 'API',
-    Autopilot: 'AUTOPILOT'
+    Agent: 'AGENT'
 } as const;
 export type RunnerDtoTriggerTypeEnum = typeof RunnerDtoTriggerTypeEnum[keyof typeof RunnerDtoTriggerTypeEnum];
 

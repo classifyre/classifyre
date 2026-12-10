@@ -12,7 +12,7 @@ export type ActorVia =
   | 'mcp-token'
   | 'sql-connection'
   | 'internal-key'
-  | 'autopilot'
+  | 'agent'
   | 'none';
 
 /**

@@ -2175,6 +2175,22 @@
           ]
         },
         {
+          "name": "get_asset_quality",
+          "title": "Get Asset Quality",
+          "description": "Inspect data-quality rules and recent check results (passing, failing, or not yet run) on a governed table asset.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            }
+          ]
+        },
+        {
           "name": "set_asset_owner",
           "title": "Set Asset Owner",
           "description": "Make one person (user:<id>) the owner of an asset; the current owner is replaced and kept as history. The asset becomes governed. Look the person up with get_asset_governance on an asset they own, or ask for their user reference.",
@@ -2193,6 +2209,38 @@
               "type": "string",
               "required": true,
               "description": "user:<id> of a person in this tenant"
+            }
+          ]
+        },
+        {
+          "name": "update_asset_governance",
+          "title": "Update Asset Governance",
+          "description": "Update a governed asset’s business description or lifecycle status (DRAFT, ACTIVE, DEPRECATED, RETIRED). Requires asset.govern or being an owner/steward of the asset.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "description",
+              "type": "unknown",
+              "required": false
+            },
+            {
+              "name": "status",
+              "type": "enum",
+              "required": false,
+              "enumValues": [
+                "DRAFT",
+                "ACTIVE",
+                "DEPRECATED",
+                "RETIRED"
+              ]
             }
           ]
         }
@@ -2373,16 +2421,6 @@
               "enumValues": [
                 "ACTIVE",
                 "ARCHIVED"
-              ]
-            },
-            {
-              "name": "aiMode",
-              "type": "enum",
-              "required": false,
-              "enumValues": [
-                "INHERIT",
-                "MANAGED",
-                "OBSERVE_ONLY"
               ]
             },
             {
@@ -2849,16 +2887,6 @@
               "name": "conclusion",
               "type": "string",
               "required": false
-            },
-            {
-              "name": "aiMode",
-              "type": "enum",
-              "required": false,
-              "enumValues": [
-                "INHERIT",
-                "MANAGED",
-                "OBSERVE_ONLY"
-              ]
             },
             {
               "name": "removeGoneFindings",
@@ -4073,100 +4101,32 @@
       ]
     },
     {
-      "id": "autopilot",
-      "title": "AI Autopilot",
-      "description": "Observe and control the autonomous agents: runs, decisions, memory, per-agent enable/disable, and manual triggers.",
+      "id": "access_requests",
+      "title": "Access Requests",
+      "description": "Review, approve, and deny data access requests for governed tables and sources.",
       "operations": [
-        "Audit what each agent did, to which entity, and why",
-        "Enable or disable individual agents for scan cycles",
-        "Trigger a steered autopilot cycle or cancel a running one",
-        "Inspect agent memory and aggregate health stats"
+        "List pending or decided access requests you can act on or submitted",
+        "Inspect a single access request with requester, group, role, and reason",
+        "Approve a request (as asked or downgraded to masked Data reader) with an expiry",
+        "Deny a request with a written explanation"
       ],
       "tools": [
         {
-          "name": "list_autopilot_agents",
-          "title": "List Autopilot Agents",
-          "description": "List every AI-autopilot agent with its configuration: kind, whether it is enabled for scan cycles, its goal (default + any override), iteration budget, and assigned tools. INQUIRY/CASE/CONFIG/DETECTOR_AUTHOR/ESCALATION are toggleable; DUPLICATES (deterministic fingerprinting) and DREAM (scheduled memory consolidation) always run and cannot be toggled.",
-          "readOnly": true,
-          "destructive": false,
-          "idempotent": true,
-          "parameters": []
-        },
-        {
-          "name": "update_autopilot_agent",
-          "title": "Update Autopilot Agent",
-          "description": "Enable/disable an autopilot agent for scan cycles, or override its goal or iteration budget. Only INQUIRY, CASE, CONFIG, DETECTOR_AUTHOR and ESCALATION accept enable/disable. Pass goal: null or max_iterations: null to reset to the factory default.",
-          "readOnly": false,
-          "destructive": false,
-          "idempotent": false,
-          "parameters": [
-            {
-              "name": "kind",
-              "type": "enum",
-              "required": true,
-              "description": "Agent kind to update",
-              "enumValues": [
-                "INQUIRY",
-                "CASE",
-                "CONFIG",
-                "DETECTOR_AUTHOR",
-                "ESCALATION"
-              ]
-            },
-            {
-              "name": "enabled",
-              "type": "boolean",
-              "required": false,
-              "description": "Enable or disable the agent on scan cycles"
-            },
-            {
-              "name": "goal",
-              "type": "string | null",
-              "required": false,
-              "description": "Goal override; null resets to the factory default"
-            },
-            {
-              "name": "max_iterations",
-              "type": "unknown",
-              "required": false,
-              "description": "Iteration budget override (1-50); null resets to default"
-            }
-          ]
-        },
-        {
-          "name": "list_autopilot_runs",
-          "title": "List Autopilot Runs",
-          "description": "List AI-autopilot agent runs (newest first) with status, trigger, summary and error. Filter by agent kind, source, case, status, trigger origin (scan_completed | manual | schedule), free-text search, or time window.",
+          "name": "list_access_requests",
+          "title": "List Access Requests",
+          "description": "List data access requests waiting for you to decide (`view: \"decide\"`), requests you submitted (`view: \"mine\"`), or all requests on a specific asset or source you govern.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
           "parameters": [
             {
-              "name": "agent_kind",
+              "name": "view",
               "type": "enum",
               "required": false,
               "enumValues": [
-                "INQUIRY",
-                "CASE",
-                "DREAM",
-                "DUPLICATES",
-                "CONFIG",
-                "DETECTOR_AUTHOR",
-                "ESCALATION",
-                "SUPERVISOR"
+                "decide",
+                "mine"
               ]
-            },
-            {
-              "name": "source_id",
-              "type": "string",
-              "required": false,
-              "description": "Only runs for this source"
-            },
-            {
-              "name": "case_id",
-              "type": "string",
-              "required": false,
-              "description": "Only runs focused on this case"
             },
             {
               "name": "status",
@@ -4174,53 +4134,32 @@
               "required": false,
               "enumValues": [
                 "PENDING",
-                "RUNNING",
-                "COMPLETED",
-                "FAILED",
-                "SKIPPED",
-                "CANCELLED"
+                "APPROVED",
+                "DENIED",
+                "WITHDRAWN"
               ]
             },
             {
-              "name": "trigger",
+              "name": "scopeType",
+              "type": "enum",
+              "required": false,
+              "enumValues": [
+                "asset",
+                "source"
+              ]
+            },
+            {
+              "name": "scopeId",
               "type": "string",
               "required": false,
-              "description": "scan_completed | manual | schedule"
-            },
-            {
-              "name": "search",
-              "type": "string",
-              "required": false,
-              "description": "Substring search over summary, instruction and error"
-            },
-            {
-              "name": "since",
-              "type": "string",
-              "required": false,
-              "description": "ISO time lower bound"
-            },
-            {
-              "name": "until",
-              "type": "string",
-              "required": false,
-              "description": "ISO time upper bound"
-            },
-            {
-              "name": "skip",
-              "type": "integer",
-              "required": false
-            },
-            {
-              "name": "limit",
-              "type": "integer",
-              "required": false
+              "format": "uuid"
             }
           ]
         },
         {
-          "name": "get_autopilot_run",
-          "title": "Get Autopilot Run",
-          "description": "Full detail of one autopilot agent run, including every decision it made (action, outcome, target entity, rationale, payload).",
+          "name": "get_access_request",
+          "title": "Get Access Request",
+          "description": "Inspect a single data access request: target table or source, requester, group, requested role (data-reader or data-reader-unmasked), duration in days, written reason, and status.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
@@ -4229,194 +4168,15 @@
               "name": "id",
               "type": "string",
               "required": true,
-              "description": "Agent run ID"
+              "description": "Access request ID",
+              "format": "uuid"
             }
           ]
         },
         {
-          "name": "get_autopilot_run_logs",
-          "title": "Get Autopilot Run Logs",
-          "description": "Step-by-step logs of one autopilot run. channel BUSINESS is the analyst narrative; TECHNICAL includes mechanics and raw model I/O.",
-          "readOnly": true,
-          "destructive": false,
-          "idempotent": true,
-          "parameters": [
-            {
-              "name": "run_id",
-              "type": "string",
-              "required": true,
-              "description": "Agent run ID"
-            },
-            {
-              "name": "channel",
-              "type": "enum",
-              "required": false,
-              "enumValues": [
-                "BUSINESS",
-                "TECHNICAL"
-              ]
-            },
-            {
-              "name": "level",
-              "type": "enum",
-              "required": false,
-              "enumValues": [
-                "DEBUG",
-                "INFO",
-                "WARN",
-                "ERROR"
-              ]
-            },
-            {
-              "name": "search",
-              "type": "string",
-              "required": false,
-              "description": "Substring search over the message"
-            }
-          ]
-        },
-        {
-          "name": "list_autopilot_activity",
-          "title": "List Autopilot Activity",
-          "description": "Cross-run timeline of autopilot decisions (what each agent did, to which entity, with what outcome and rationale). This is the audit surface for \"what did the AI change?\" — filter by agent kind, action, outcome, entity type (inquiry | case | source | detector | memory | system | asset), rationale search, or time window.",
-          "readOnly": true,
-          "destructive": false,
-          "idempotent": true,
-          "parameters": [
-            {
-              "name": "agent_kind",
-              "type": "enum",
-              "required": false,
-              "enumValues": [
-                "INQUIRY",
-                "CASE",
-                "DREAM",
-                "DUPLICATES",
-                "CONFIG",
-                "DETECTOR_AUTHOR",
-                "ESCALATION",
-                "SUPERVISOR"
-              ]
-            },
-            {
-              "name": "entity_type",
-              "type": "string",
-              "required": false,
-              "description": "inquiry | case | source | detector | memory | system | asset"
-            },
-            {
-              "name": "search",
-              "type": "string",
-              "required": false,
-              "description": "Substring search over the rationale"
-            },
-            {
-              "name": "since",
-              "type": "string",
-              "required": false,
-              "description": "ISO time lower bound"
-            },
-            {
-              "name": "until",
-              "type": "string",
-              "required": false,
-              "description": "ISO time upper bound"
-            },
-            {
-              "name": "skip",
-              "type": "integer",
-              "required": false
-            },
-            {
-              "name": "limit",
-              "type": "integer",
-              "required": false
-            }
-          ]
-        },
-        {
-          "name": "list_autopilot_memory",
-          "title": "List Autopilot Memory",
-          "description": "List the autopilot agents' persistent memory entries (glossary terms, decision precedents, source profiles, detector lessons). Higher weight = recalled first.",
-          "readOnly": true,
-          "destructive": false,
-          "idempotent": true,
-          "parameters": [
-            {
-              "name": "search",
-              "type": "string",
-              "required": false,
-              "description": "Substring search over key and content"
-            },
-            {
-              "name": "skip",
-              "type": "integer",
-              "required": false
-            },
-            {
-              "name": "limit",
-              "type": "integer",
-              "required": false
-            }
-          ]
-        },
-        {
-          "name": "get_autopilot_stats",
-          "title": "Get Autopilot Stats",
-          "description": "Aggregate autopilot health: runs by status and agent kind, recent failures, decision counts.",
-          "readOnly": true,
-          "destructive": false,
-          "idempotent": true,
-          "parameters": []
-        },
-        {
-          "name": "trigger_autopilot",
-          "title": "Trigger Autopilot",
-          "description": "Manually enqueue an autopilot cycle. Pipeline agents (INQUIRY, CASE, CONFIG, DETECTOR_AUTHOR, ESCALATION) run in canonical order; pass agent_kinds to run a subset, source_id to focus on one source, case_id to focus the CASE agent on one case, and instruction to steer the cycle.",
-          "readOnly": false,
-          "destructive": false,
-          "idempotent": false,
-          "parameters": [
-            {
-              "name": "instruction",
-              "type": "string",
-              "required": false,
-              "description": "Highest-priority steering prompt for this cycle"
-            },
-            {
-              "name": "source_id",
-              "type": "string",
-              "required": false,
-              "description": "Limit the review to one source; omit for all sources"
-            },
-            {
-              "name": "agent_kinds",
-              "type": "enum[]",
-              "required": false,
-              "description": "Which agents to run; omit for the full pipeline",
-              "enumValues": [
-                "INQUIRY",
-                "CASE",
-                "DREAM",
-                "DUPLICATES",
-                "CONFIG",
-                "DETECTOR_AUTHOR",
-                "ESCALATION",
-                "SUPERVISOR"
-              ]
-            },
-            {
-              "name": "case_id",
-              "type": "string",
-              "required": false,
-              "description": "Focus the CASE agent on one case"
-            }
-          ]
-        },
-        {
-          "name": "cancel_autopilot_run",
-          "title": "Cancel Autopilot Run",
-          "description": "Cancel a pending or running autopilot agent run. The runtime aborts before its next step.",
+          "name": "approve_access_request",
+          "title": "Approve Access Request",
+          "description": "Approve a pending data access request on a table or source you govern (owner, steward, or access manager). Grants expiring access to the requester’s group. You may optionally downgrade data-reader-unmasked to masked data-reader or shorten durationDays.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -4425,7 +4185,53 @@
               "name": "id",
               "type": "string",
               "required": true,
-              "description": "Agent run ID to cancel"
+              "description": "Access request ID",
+              "format": "uuid"
+            },
+            {
+              "name": "roleKey",
+              "type": "enum",
+              "required": false,
+              "description": "Optional override (may downgrade unmasked to data-reader, never upgrade)",
+              "enumValues": [
+                "data-reader",
+                "data-reader-unmasked"
+              ]
+            },
+            {
+              "name": "durationDays",
+              "type": "integer",
+              "required": false,
+              "description": "Grant duration in days (1-365); defaults to the requested duration"
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "required": false,
+              "description": "Short explanation recorded with the approval"
+            }
+          ]
+        },
+        {
+          "name": "deny_access_request",
+          "title": "Deny Access Request",
+          "description": "Deny a pending data access request on a table or source you govern, with a clear written note explaining why.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "description": "Access request ID",
+              "format": "uuid"
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "required": true,
+              "description": "Clear explanation for denying the request"
             }
           ]
         }
@@ -5299,7 +5105,7 @@
         {
           "name": "list_case_leads",
           "title": "List Case Leads",
-          "description": "List a case's lead queue: ranked candidates awaiting accept/dismiss review, plus reviewed history. Origins: SEMANTIC_NEIGHBOR (similar to evidence; details.sameValue when it is the very same value), INQUIRY (important answer of a linked watch), DUPLICATE (a look-alike document from the duplicates engine — an ASSET lead with findingId null), AUTOPILOT, MANUAL. Each lead names what it hangs off (viaFindingId / viaAssetId / viaInquiryId, viaLabel) and where it is (assetName, sourceName). For PROPOSED leads, state OPEN waits for review; IN_CASE and GONE are settled by the next refresh.",
+          "description": "List a case's lead queue: ranked candidates awaiting accept/dismiss review, plus reviewed history. Origins: SEMANTIC_NEIGHBOR (similar to evidence; details.sameValue when it is the very same value), INQUIRY (important answer of a linked watch), DUPLICATE (a look-alike document from the duplicates engine — an ASSET lead with findingId null), AGENT, MANUAL. Each lead names what it hangs off (viaFindingId / viaAssetId / viaInquiryId, viaLabel) and where it is (assetName, sourceName). For PROPOSED leads, state OPEN waits for review; IN_CASE and GONE are settled by the next refresh.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,

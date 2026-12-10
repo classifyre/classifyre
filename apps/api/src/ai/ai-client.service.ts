@@ -21,6 +21,10 @@ import type {
   AiProviderResult,
   AiProviderRuntimeConfig,
   AiResponse,
+  AiToolDefinition,
+  AiToolMessage,
+  AiToolProviderResult,
+  AiToolResponse,
   AiUsage,
   JsonSchema,
 } from './types';
@@ -168,6 +172,31 @@ export class AiClientService {
   }
 
   /**
+   * Generate one turn in a native tool-calling conversation, sharing the
+   * exact same rate-limit backoff and quota-cooldown logic as completeText.
+   */
+  async completeWithTools(
+    messages: AiToolMessage[],
+    tools: AiToolDefinition[],
+    options: AiCompletionOptions = {},
+  ): Promise<AiToolResponse> {
+    const config = await this.getRuntimeConfig(options.configId);
+    const provider = createProvider(config.provider);
+    const result = await this.runWithBackoff<AiToolProviderResult>(
+      () => provider.completeWithTools(messages, tools, config, options),
+      config,
+      options,
+    );
+    return {
+      text: result.text,
+      toolCalls: result.toolCalls,
+      model: config.model,
+      provider: config.provider,
+      usage: result.usage,
+    };
+  }
+
+  /**
    * Generate a structured JSON completion validated against `schema`.
    * Retries up to `options.maxRetries` (default 2) times on parse/validation failure.
    *
@@ -283,9 +312,19 @@ export class AiClientService {
     config: AiProviderRuntimeConfig,
     options: AiCompletionOptions,
   ): Promise<AiProviderResult> {
+    return this.runWithBackoff(
+      () => provider.complete(messages, config, options),
+      config,
+      options,
+    );
+  }
+
+  private async runWithBackoff<T>(
+    invoke: () => Promise<T>,
+    config: AiProviderRuntimeConfig,
+    options: AiCompletionOptions,
+  ): Promise<T> {
     const retries = options.rateLimitRetries ?? 3;
-    // Scaled to the total-hold budget: one call never keeps a worker slot
-    // past it, however many retries the schedule holds.
     const delaysMs = backoffDelaysMs();
     const credential = this.credentialKey(config);
 
@@ -303,11 +342,8 @@ export class AiClientService {
 
     for (let attempt = 0; ; attempt++) {
       try {
-        return await provider.complete(messages, config, options);
+        return await invoke();
       } catch (err) {
-        // A spent quota is the one 429 that retrying cannot fix. Retrying it
-        // was 60 + 120 + 240 s per call, each held on one of the few global
-        // worker slots while every other background job waited behind it.
         if (isQuotaExhausted(err)) {
           const retryAfter = new Date(Date.now() + quotaCooldownMs());
           const message = err instanceof Error ? err.message : String(err);
@@ -325,16 +361,10 @@ export class AiClientService {
           err instanceof AiRateLimitError ||
           (err instanceof AiProviderError &&
             (err.statusCode === undefined ||
-              // A no-body 404 from an OpenAI-compatible gateway is a transient
-              // routing/cold-start miss (a genuine missing model surfaces as
-              // AiModelNotFoundError, which is never retried). Give it the same
-              // backoff as a 5xx rather than killing the run on first contact.
               err.statusCode === 404 ||
               err.statusCode === 429 ||
               err.statusCode >= 500));
         if (!retryable || attempt >= retries) throw err;
-        // Incremental backoff with ±20% jitter so parallel agents don't
-        // hammer an overloaded provider in lockstep.
         const base = delaysMs[Math.min(attempt, delaysMs.length - 1)];
         const delay = Math.round(base * (0.8 + Math.random() * 0.4));
         this.logger.warn(
@@ -364,7 +394,7 @@ export class AiClientService {
 
     if (!id) {
       throw new AiConfigError(
-        'No Assistant AI provider selected. Assign one in Harness AI → Configuration.',
+        'No AI provider selected. Assign one in Settings → AI.',
       );
     }
 

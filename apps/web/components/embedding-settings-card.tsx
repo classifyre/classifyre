@@ -543,7 +543,7 @@ export function EmbeddingSettingsCard() {
                           variant="outline"
                           className="h-8 gap-1 rounded-[4px] text-[11px]"
                         >
-                          <Link href={nsPath("/harness/providers/new")}>
+                          <Link href={nsPath("/settings/ai/providers/new")}>
                             <Plus className="h-3 w-3" />
                             {t(key("aiProviderCreate"))}
                           </Link>

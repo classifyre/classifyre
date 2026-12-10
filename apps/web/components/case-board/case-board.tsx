@@ -22,7 +22,6 @@ import {
 } from "@workspace/ui/components/alert-dialog";
 import { useRegisterAssistantBridge } from "@/components/assistant-workflow-provider";
 import { useEntityDocumentTitle } from "@/components/document-title-updater";
-import { RunAutopilotDialog } from "@/components/autopilot/run-autopilot-dialog";
 import { FindingFilterDialog } from "@/components/case-cleanup/finding-filter-dialog";
 import { useFullBleedHeight } from "@/hooks/use-full-bleed-height";
 import { useTranslation } from "@/hooks/use-translation";
@@ -373,7 +372,6 @@ function BoardShell({ caseId }: { caseId: string }) {
         />
       </div>
       <CommandPalette onFlyTo={flyTo} onTidyUp={() => void tidyUp()} />
-      <AutopilotDialog caseId={caseId} caseTitle={caseData?.title} onTriggered={refreshAll} />
       <FilterDialogHost caseId={caseId} caseData={caseData} onApplied={refreshAll} />
       <CheatSheet />
       <ConfirmDialog />
@@ -452,32 +450,6 @@ function FocusBanner() {
         <X className="size-3" /> {t("caseBoard.focus.unlock")}
       </button>
     </div>
-  );
-}
-
-/** "Run Autopilot" on this case, opened from the ⋯ menu or the Case file panel. */
-function AutopilotDialog({
-  caseId,
-  caseTitle,
-  onTriggered,
-}: {
-  caseId: string;
-  caseTitle: string | undefined;
-  onTriggered: () => void;
-}) {
-  const open = useUi((s) => s.autopilotOpen);
-  const ui = useUiStore();
-  return (
-    <RunAutopilotDialog
-      open={open}
-      onOpenChange={(next) => ui.getState().set({ autopilotOpen: next })}
-      caseId={caseId}
-      caseTitle={caseTitle}
-      onTriggered={() => {
-        ui.getState().set({ autopilotRefresh: ui.getState().autopilotRefresh + 1 });
-        onTriggered();
-      }}
-    />
   );
 }
 

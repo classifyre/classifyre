@@ -3,7 +3,15 @@
 import * as React from "react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, History, Search } from "lucide-react";
+import {
+  ArrowRight,
+  Bot,
+  Database,
+  Globe,
+  History,
+  KeyRound,
+  Search,
+} from "lucide-react";
 import {
   api,
   type AuditChangeDto,
@@ -79,6 +87,53 @@ const SORT_PARAM: Record<AuditSortCol, AuditControllerListSortByEnum> = {
 };
 
 
+const CHANNEL_STYLE: Record<
+  "rest" | "mcp" | "sql" | "agent",
+  { icon: typeof Globe; className: string }
+> = {
+  rest: {
+    icon: Globe,
+    className:
+      "border-border bg-background text-foreground dark:bg-muted/40",
+  },
+  mcp: {
+    icon: KeyRound,
+    className:
+      "border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  },
+  sql: {
+    icon: Database,
+    className:
+      "border-indigo-500/35 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
+  },
+  agent: {
+    icon: Bot,
+    className:
+      "border-accent/50 bg-foreground text-accent dark:bg-accent/15 dark:text-accent",
+  },
+};
+
+function AuditChannelBadge({
+  channel,
+}: {
+  channel: "rest" | "mcp" | "sql" | "agent";
+}) {
+  const { t } = useTranslation();
+  const cfg = CHANNEL_STYLE[channel];
+  const Icon = cfg.icon;
+  return (
+    <Badge
+      variant="outline"
+      className={`inline-flex items-center gap-1 text-[10px] font-medium ${cfg.className}`}
+      data-testid="audit-channel"
+      data-channel={channel}
+    >
+      <Icon className="h-3 w-3 shrink-0" aria-hidden />
+      <span>{t(`audit.table.${channel}`)}</span>
+    </Badge>
+  );
+}
+
 /**
  * Audit events for a filter, newest first. The trail is dense and server-side:
  * `filter` pins the entity (or nothing for the whole workspace), while text,
@@ -121,6 +176,7 @@ export function useAuditEvents(filter: AuditFilter | null) {
       const response = await api.identity.auditControllerList({
         ...parsed,
         search: search.trim() || parsed.search || undefined,
+        channel: channel === "ALL" ? undefined : (channel as never),
         capability: capability === "ALL" ? undefined : capability,
         operation: undefined,
         limit: size,
@@ -148,7 +204,7 @@ export function useAuditEvents(filter: AuditFilter | null) {
     } finally {
       setLoading(false);
     }
-  }, [key, page, pageSize, search, capability, sortCol, sortDir]);
+  }, [key, page, pageSize, search, channel, capability, sortCol, sortDir]);
 
   useEffect(() => {
     setEvents([]);
@@ -161,8 +217,8 @@ export function useAuditEvents(filter: AuditFilter | null) {
   }, [key, search, capability, channel, pageSize]);
 
   return {
-    events: channel === "ALL" ? events : events.filter((e) => e.channel === channel),
-    total: channel === "ALL" ? total : events.filter((e) => e.channel === channel).length,
+    events,
+    total,
     loading,
     search,
     setSearch,
@@ -259,6 +315,7 @@ export function AuditEventTable({
             <SelectItem value={AuditEventDtoChannelEnum.Rest}>{t("audit.table.rest")}</SelectItem>
             <SelectItem value={AuditEventDtoChannelEnum.Mcp}>{t("audit.table.mcp")}</SelectItem>
             <SelectItem value={AuditEventDtoChannelEnum.Sql}>{t("audit.table.sql")}</SelectItem>
+            <SelectItem value={AuditEventDtoChannelEnum.Agent}>{t("audit.table.agent")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -321,21 +378,16 @@ export function AuditEventTable({
                   <ActorChip actorRef={event.actor} />
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
-                  {/* How it came, next to who: an agent over MCP or a SQL
-                      connection stands out from the app and the API. */}
-                  <Badge
-                    variant={asAuditChannel(event.channel) === "rest" ? "outline" : "secondary"}
-                    className="text-[10px]"
-                    data-testid="audit-channel"
-                    data-channel={asAuditChannel(event.channel)}
-                  >
-                    {t(`audit.table.${asAuditChannel(event.channel)}`)}
-                  </Badge>
+                  <AuditChannelBadge channel={asAuditChannel(event.channel)} />
                 </TableCell>
                 <TableCell className="text-xs">
                   {event.channel === "mcp" ? (
                     <span className="font-mono text-[11px]">
                       {t("audit.mcpTool", { tool: event.operation })}
+                    </span>
+                  ) : event.channel === "agent" ? (
+                    <span className="font-mono text-[11px]">
+                      {t("audit.agentAction", { action: event.operation })}
                     </span>
                   ) : (
                     <OperationLabel operation={event.operation} />

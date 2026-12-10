@@ -26,8 +26,8 @@ assets, cases, inquiries and the glossary.
 
 | Feature | What it builds | What reads it |
 | --- | --- | --- |
-| **Embeddings** | Vectors of finding evidence, document text and (on a model that embeds them) pictures and sound; the importance rankings derived from them; and the document text chunks and prepared pictures and clips they are embedded from | Importance ranking, near-duplicate text groups, semantic search, similar findings, semantic case leads, the AI harness's evidence lookups |
-| **Duplicate detection** | Correlation values, signatures, clusters, patterns and the scored duplicate links in the asset graph | [Duplicate review](/duplicates/), "where else found", similar-asset links in the graph, look-alike [case leads](/investigations/cases/leads/), the harness duplicates tools |
+| **Embeddings** | Vectors of finding evidence, document text and (on a model that embeds them) pictures and sound; the importance rankings derived from them; and the document text chunks and prepared pictures and clips they are embedded from | Importance ranking, near-duplicate text groups, semantic search, similar findings, semantic case leads, automated agent evidence lookups |
+| **Duplicate detection** | Correlation values, signatures, clusters, patterns and the scored duplicate links in the asset graph | [Duplicate review](/duplicates/), "where else found", similar-asset links in the graph, look-alike [case leads](/investigations/cases/leads/), duplicate lookup tools |
 | **Entities** | Alias and identifier values of entities, spelling-variant candidates, mention counters and the semantic links that mentions create | [Entity pages and review](/how-it-works/glossary/#entities-from-mentions-to-things), entity watches, entity-based [case leads](/investigations/cases/leads/), "Make entity" |
 
 All three are on in a new workspace; in an existing workspace the entities switch starts off. (Embeddings follow the deployment's default
@@ -36,7 +36,7 @@ default**.) Each row shows the feature's state, when it last changed, how much
 data it owns right now, and — while off — which workers it holds paused.
 
 **How** each feature works is configured elsewhere: the embedding model,
-provider and throughput live in [Harness AI → Embedding](/settings/embeddings/),
+provider and throughput live in [Settings → AI & Models](/settings/embeddings/),
 duplicate matching in [Duplicates → Tuning](/duplicates/tuning/). Both link
 back here for the switch, so there is exactly one place to turn either on or
 off.
@@ -81,9 +81,8 @@ unchanged file as done. Skipping them while paused would leave those files
 permanently without semantic coverage. Deleting the data is the explicit choice
 to stop collecting them.
 
-Agents that wait for evidence ranking are not held back while embeddings are
-off: a paused backlog would never drain, so the harness stops waiting on it and
-works from the evidence as it stands.
+Automated agents are not held back while embeddings are off: they work from
+the evidence as it stands.
 
 #### Duplicate detection
 
@@ -97,15 +96,9 @@ works from the evidence as it stands.
 | Workers held | `correlation.scan` | The same |
 | Turning back on | One full recompute | One full recompute |
 
-Scans still reach the AI harness while duplicate detection is off. A finished
-scan normally hands its source to the autopilot *after* the duplicate check, on
-the same queue; with that queue held, the hand-off travels on its own queue
-(`autopilot.handoff`) instead, and scans that were already waiting are moved
-there when the switch goes off.
-
 A recompute that is running when the switch goes off stops at its next page of
-assets — it does not finish writing another few million pairs first — and is
-recorded in the harness log as skipped, not failed.
+assets — it does not finish writing another few million pairs first — and
+completes quietly without failing.
 
 #### Entities
 
@@ -162,7 +155,7 @@ suggests turning the feature off instead if the goal is to keep it empty.
 | Case → Leads | Semantic neighbours are not suggested; leads come from linked inquiries |
 | Finding detail → Where else found | Notes that shared-value lookups come from duplicate detection |
 | Duplicates → Tuning → Semantic index | Reindex and recalibrate are disabled |
-| Harness AI → Embedding | Shows the state (on, off with the corpus kept, off with it deleted) and links here |
+| Settings → AI & Models | Shows the state (on, off with the corpus kept, off with it deleted) and links here |
 | Settings → Workers | Held queues, with a link here instead of a Resume button |
 
 Every notice links back to this tab.
@@ -200,8 +193,8 @@ rules:
 - **Measured, never deleted.** Sources, findings, assets, cases, inquiries
   and glossary carry a Kept badge and have no action — the API has no cleanup
   path for them at all, so a misclick cannot destroy the investigation.
-- **Cleanable.** Scan history, duplicate artefacts, embeddings, harness
-  history, finished queue jobs, derived stats/graphs.
+- **Cleanable.** Scan history, duplicate artefacts, embeddings,
+  finished queue jobs, derived stats/graphs.
   Each row explains what goes, what stays, and what rebuilds itself.
 
 Every cleanup asks for confirmation first, then runs **in the background**:
@@ -238,7 +231,6 @@ all of it previously counted as protected assets.
 | Scan history        | Finished runs, per-run asset snapshots, log files                    | Pending/running scans; asset “last seen by” pointers are cleared, not the assets | No — history is history                 |
 | Duplicate artefacts | Match candidates, signatures, correlation values, clusters, patterns, profiles, scored duplicate links in the asset graph | Review decisions and batches (human triage), lineage, config | Yes, on the next duplicate check (while duplicate detection is on) |
 | Embeddings          | Vectors, importance rankings (scores reset to 0), document text chunks, stored pictures and sound clips, vector spaces and their indexes | Embedding settings | Findings: yes, while embeddings are on. Document text, pictures and sound: only by a full rescan |
-| AI harness history  | Agent runs incl. dreams, logs, decisions, supervisor notes           | Learned memory, goals, briefs, configs, undo history                             | No — history is history                 |
 | Finished queue jobs | Completed/failed/cancelled jobs and archived history                 | Pending, scheduled and running jobs; the schedules themselves                    | N/A (history)                           |
 | Finding statistics  | Precomputed daily rollups and worker state                           | —                                                                                | Yes, automatically via the stats worker |
 | Source graph        | Precomputed nodes, links and worker state                            | —                                                                                | Yes, automatically via the graph worker |
@@ -268,11 +260,6 @@ you wipe. What each wipe does change, besides freeing space:
   document text chunks only come back when sources are rescanned with
   **Full rescan** (in the scan wizard), because the scan cache skips files that did not
   change. Embedding settings stay.
-- **AI harness history (destructive, no rebuild).** Agent runs, including
-  dreams, vanish with their logs and decisions, and the harness history views
-  go empty. Learned memory, goals, briefs, configs and undo history stay, and
-  nothing outside the history views reads past runs — future autopilot cycles
-  behave exactly as before.
 - **Finished queue jobs (history only).** The worker-queues history loses
   finished entries; pending, scheduled and running jobs keep running and the
   cron schedules themselves are never touched, so scheduling continues

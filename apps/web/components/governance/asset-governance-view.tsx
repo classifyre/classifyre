@@ -36,6 +36,7 @@ import { AccessRequestsCard } from "./access-requests-card";
 import { GovernanceBadge } from "./governance-badge";
 import { QualityChip } from "./quality-chip";
 import { AuditEventTable } from "@/components/audit-history";
+import { GovernanceAgentsCard } from "@/components/agents/governance-agents-card";
 
 /** Which step fixes which checklist item. */
 const STEP_OF: Record<string, string> = {
@@ -275,6 +276,10 @@ export function AssetGovernanceView({
               reloadAll();
               changed();
             }}
+          />
+          <GovernanceAgentsCard
+            assetId={assetId}
+            sourceId={governance.sourceId}
           />
         </div>
       ),

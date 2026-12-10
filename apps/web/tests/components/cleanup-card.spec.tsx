@@ -56,7 +56,7 @@ const settings = {
   timezone: "UTC",
   timeFormat: "TWELVE_HOUR",
   aiProviderConfigId: null,
-  harnessAiProviderConfigId: null,
+  agentAiProviderConfigId: null,
   createdAt: "2026-03-10T00:00:00.000Z",
   updatedAt: "2026-03-10T00:00:00.000Z",
 };

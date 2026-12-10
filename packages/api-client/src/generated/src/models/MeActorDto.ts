@@ -66,7 +66,7 @@ export const MeActorDtoViaEnum = {
     McpToken: 'mcp-token',
     SqlConnection: 'sql-connection',
     InternalKey: 'internal-key',
-    Autopilot: 'autopilot',
+    Agent: 'agent',
     None: 'none'
 } as const;
 export type MeActorDtoViaEnum = typeof MeActorDtoViaEnum[keyof typeof MeActorDtoViaEnum];

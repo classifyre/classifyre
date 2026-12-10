@@ -15,7 +15,11 @@ import {
   QueryAuditEventsDto,
   ResolvedActorDto,
 } from './audit.dto';
-import { AuditTrailService } from './audit-trail.service';
+import {
+  AUDIT_CHANNELS,
+  AuditTrailService,
+  type AuditChannel,
+} from './audit-trail.service';
 
 @ApiTags('Identity')
 @Requires('workspace.view')
@@ -38,6 +42,7 @@ export class AuditController {
   @ApiQuery({ name: 'entityType', required: false })
   @ApiQuery({ name: 'entityId', required: false })
   @ApiQuery({ name: 'actor', required: false })
+  @ApiQuery({ name: 'channel', required: false, enum: AUDIT_CHANNELS })
   @ApiQuery({ name: 'capability', required: false })
   @ApiQuery({ name: 'operation', required: false })
   @ApiQuery({
@@ -57,6 +62,7 @@ export class AuditController {
     @Query('entityType') entityType?: string,
     @Query('entityId') entityId?: string,
     @Query('actor') actor?: string,
+    @Query('channel') channel?: string,
     @Query('capability') capability?: string,
     @Query('operation') operation?: string,
     @Query('resource') resource?: string,
@@ -103,6 +109,9 @@ export class AuditController {
       entityType: dto.entityType,
       entityId: dto.entityId,
       actor: dto.actor,
+      channel: (AUDIT_CHANNELS as readonly string[]).includes(channel ?? '')
+        ? (channel as AuditChannel)
+        : undefined,
       capability: dto.capability,
       operation: dto.operation,
       resource: resource || undefined,

@@ -122,7 +122,7 @@ describe("leads", () => {
       "confirmed",
     );
     // An agent's reasoning, and a lead from before leads knew what they hang off.
-    expect(leadWhy(lead({ origin: "AUTOPILOT", rationale: "Same account as H2" }))).toEqual({
+    expect(leadWhy(lead({ origin: "AGENT", rationale: "Same account as H2" }))).toEqual({
       kind: "rationale",
       text: "Same account as H2",
     });

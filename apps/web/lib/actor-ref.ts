@@ -7,21 +7,23 @@
 export type ActorKind = "user" | "group" | "mcp" | "agent" | "system" | "name";
 
 const TYPED_REF =
-  /^(user|group|mcp|agent|system):([A-Za-z0-9._:-]+?)(?:@(?:mcp|sql):([A-Za-z0-9-]+))?$/;
+  /^(user|group|mcp|agent|system):([A-Za-z0-9._:-]+?)(?:@(?:mcp|sql|agent):([A-Za-z0-9-]+))?$/;
 
 export function actorKind(ref: string): ActorKind {
   const match = TYPED_REF.exec(ref);
   return match ? (match[1] as ActorKind) : "name";
 }
 
-/** True when the reference needs the API to be named (tokens, people, groups). */
+/** True when the reference needs the API to be named (tokens, people, groups, agents). */
 export function needsResolving(ref: string): boolean {
   const kind = actorKind(ref);
   return (
     kind === "mcp" ||
     kind === "user" ||
     kind === "group" ||
+    kind === "agent" ||
     ref.includes("@mcp:") ||
-    ref.includes("@sql:")
+    ref.includes("@sql:") ||
+    ref.includes("@agent:")
   );
 }

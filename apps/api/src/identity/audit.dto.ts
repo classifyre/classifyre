@@ -31,7 +31,7 @@ export class AuditEventDto {
   @ApiProperty({ example: 'mcp-token' })
   via: string;
 
-  @ApiProperty({ enum: ['rest', 'mcp', 'sql'] })
+  @ApiProperty({ enum: ['rest', 'mcp', 'sql', 'agent'] })
   channel: string;
 
   @ApiProperty({ example: 'source.manage' })
@@ -143,6 +143,11 @@ export class QueryAuditEventsDto {
   @IsString()
   actor?: string;
 
+  @ApiPropertyOptional({ enum: ['rest', 'mcp', 'sql', 'agent'] })
+  @IsOptional()
+  @IsIn(['rest', 'mcp', 'sql', 'agent'])
+  channel?: 'rest' | 'mcp' | 'sql' | 'agent';
+
   @ApiPropertyOptional({ example: 'source.manage' })
   @IsOptional()
   @IsString()
@@ -198,16 +203,16 @@ export class ResolvedActorDto {
 
   @ApiPropertyOptional({
     description:
-      'For an action delegated through an MCP token or a SQL connection: its name.',
+      'For an action delegated through an MCP token, a SQL connection, or an automated agent: its name.',
   })
   viaDisplayName?: string;
 
   @ApiPropertyOptional({
-    enum: ['mcp', 'sql'],
+    enum: ['mcp', 'sql', 'agent'],
     description:
-      'What `viaDisplayName` names: an MCP token or a SQL connection.',
+      'What `viaDisplayName` names: an MCP token, a SQL connection, or an automated agent.',
   })
-  viaKind?: 'mcp' | 'sql';
+  viaKind?: 'mcp' | 'sql' | 'agent';
 
   @ApiPropertyOptional({
     description: 'For a group: its path in the tenant.',

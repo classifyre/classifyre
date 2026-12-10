@@ -110,3 +110,86 @@ describe('OpenAiProvider error mapping', () => {
     await expect(attempt).rejects.toMatchObject({ statusCode: 400 });
   });
 });
+
+describe('OpenAiProvider.completeWithTools', () => {
+  beforeEach(() => {
+    create.mockReset();
+    MockOpenAI.mockImplementation(() => ({
+      chat: { completions: { create } },
+    }));
+  });
+
+  it('sends OpenAI function tools and parses tool_calls + usage', async () => {
+    create.mockResolvedValueOnce({
+      choices: [
+        {
+          message: {
+            content: 'Checking request.',
+            tool_calls: [
+              {
+                id: 'tc-1',
+                type: 'function',
+                function: {
+                  name: 'get_access_request',
+                  arguments: '{"id":"req-1"}',
+                },
+              },
+              {
+                id: 'tc-2',
+                type: 'function',
+                function: {
+                  name: 'flag_for_human_review',
+                  arguments: 'not-valid-json',
+                },
+              },
+            ],
+          },
+        },
+      ],
+      usage: {
+        prompt_tokens: 120,
+        completion_tokens: 35,
+        prompt_tokens_details: { cached_tokens: 40 },
+      },
+    });
+
+    const result = await new OpenAiProvider().completeWithTools(
+      [
+        { role: 'system', content: 'You are an agent.' },
+        { role: 'user', content: 'Inspect req-1' },
+      ],
+      [
+        {
+          name: 'get_access_request',
+          description: 'Fetch access request',
+          parameters: { type: 'object', properties: { id: { type: 'string' } } },
+        },
+      ],
+      config,
+      {},
+    );
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: 'test-model',
+        tool_choice: 'auto',
+        tools: [
+          expect.objectContaining({
+            type: 'function',
+            function: expect.objectContaining({ name: 'get_access_request' }),
+          }),
+        ],
+      }),
+    );
+    expect(result.text).toBe('Checking request.');
+    expect(result.toolCalls).toEqual([
+      { id: 'tc-1', name: 'get_access_request', arguments: { id: 'req-1' } },
+      { id: 'tc-2', name: 'flag_for_human_review', arguments: {} },
+    ]);
+    expect(result.usage).toEqual({
+      inputTokens: 120,
+      outputTokens: 35,
+      cachedInputTokens: 40,
+    });
+  });
+});

@@ -22,7 +22,6 @@ describe('NamespaceWorkerManager cold mode', () => {
   const activity = {
     runnersInFlight: 0,
     sourcesInFlight: 0,
-    dirty: 0,
     planned: 0,
     latest: null as Date | null,
   };
@@ -41,7 +40,6 @@ describe('NamespaceWorkerManager cold mode', () => {
     namespaces = [{ id: 'n1', slug: 'e2e-tests', schemaName: 'ns_abc' }];
     activity.runnersInFlight = 0;
     activity.sourcesInFlight = 0;
-    activity.dirty = 0;
     activity.planned = 0;
     activity.latest = null;
     stopForNamespace = jest.fn().mockResolvedValue(undefined);
@@ -74,13 +72,10 @@ describe('NamespaceWorkerManager cold mode', () => {
     cleanup: { registerForNamespace: asyncNoop },
     matching: { registerForNamespace: asyncNoop },
     correlation: { registerForNamespace: asyncNoop },
-    autopilot: { registerForNamespace: asyncNoop },
-    supervisor: { registerForNamespace: asyncNoop },
     embedding: { registerForNamespace: asyncNoop, stopForSchema: asyncNoop },
     embeddingService: { clearForSchema: noop },
     embeddingCapability: { clearForSchema: noop },
     cliRunner: { activateForSchema: noop, stopForSchema: asyncNoop },
-    mcpClient: { refresh: asyncNoop, stopForSchema: asyncNoop },
     pgStream: { dropForSchema: asyncNoop },
     findingBulkOperations: { registerForNamespace: asyncNoop },
     findingStats: { registerForNamespace: asyncNoop },
@@ -96,13 +91,11 @@ describe('NamespaceWorkerManager cold mode', () => {
           ),
       },
       source: {
-        // Three count() calls per snapshot; tell them apart by their filter.
+        // Two count() calls per snapshot; tell them apart by their filter.
         count: (args: { where?: Record<string, unknown> }) => {
           const where = args?.where ?? {};
           if ('runnerStatus' in where)
             return Promise.resolve(activity.sourcesInFlight);
-          if ('autopilotDirtyAt' in where)
-            return Promise.resolve(activity.dirty);
           return Promise.resolve(activity.planned);
         },
       },
@@ -120,13 +113,10 @@ describe('NamespaceWorkerManager cold mode', () => {
       d.cleanup,
       d.matching,
       d.correlation,
-      d.autopilot,
-      d.supervisor,
       d.embedding,
       d.embeddingService,
       d.embeddingCapability,
       d.cliRunner,
-      d.mcpClient,
       d.pgStream,
       d.findingBulkOperations,
       d.findingStats,
@@ -184,11 +174,10 @@ describe('NamespaceWorkerManager cold mode', () => {
     expect(startForNamespace).toHaveBeenCalledTimes(2);
   });
 
-  it('never sleeps with scans in flight, dirty sources, or planned schedules', async () => {
+  it('never sleeps with scans in flight or planned schedules', async () => {
     for (const state of [
       { runnersInFlight: 1 },
       { sourcesInFlight: 1 },
-      { dirty: 2 },
       { planned: 1 },
     ]) {
       const manager = build();
@@ -197,7 +186,6 @@ describe('NamespaceWorkerManager cold mode', () => {
       Object.assign(activity, {
         runnersInFlight: 0,
         sourcesInFlight: 0,
-        dirty: 0,
         planned: 0,
         latest: new Date('2020-01-01T00:00:00Z'),
       });
@@ -211,7 +199,6 @@ describe('NamespaceWorkerManager cold mode', () => {
       Object.assign(activity, {
         runnersInFlight: 0,
         sourcesInFlight: 0,
-        dirty: 0,
         planned: 0,
         latest: null,
       });

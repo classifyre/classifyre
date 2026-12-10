@@ -8,7 +8,6 @@ import { PrismaService } from './prisma.service';
 import { InquiryMatchingService } from './matching/inquiry-matching.service';
 import { InquiryActivityService } from './inquiry-activity.service';
 import { InquiryTimelineResponseDto } from './dto/inquiry-activity.dto';
-import { AgentMemoryService } from './autopilot/memory/agent-memory.service';
 import { InquiryMatchers } from './matching/inquiry-matcher';
 import {
   assertKnownTermKeys,
@@ -114,7 +113,6 @@ export class InquiriesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly matching: InquiryMatchingService,
-    private readonly agentMemory: AgentMemoryService,
     private readonly activity: InquiryActivityService,
   ) {}
 
@@ -155,7 +153,6 @@ export class InquiriesService {
       { title: created.title, matchers: this.matcherSnapshot(created) },
       dto.createdBy ?? undefined,
     );
-    await this.agentMemory.syncEntityMap('inquiry', created.id);
     return this.findOneOrThrow(created.id);
   }
 
@@ -213,7 +210,6 @@ export class InquiriesService {
         title: dto.title,
         description: dto.description,
         status: dto.status,
-        aiMode: dto.aiMode,
         ...this.matcherData(dto),
       },
     });
@@ -236,7 +232,6 @@ export class InquiriesService {
       });
       await this.matching.rematchInquiry(id);
     }
-    await this.agentMemory.syncEntityMap('inquiry', id);
     return this.findOneOrThrow(id);
   }
 
@@ -272,9 +267,6 @@ export class InquiriesService {
     });
     if (!existing) throw new NotFoundException(`Inquiry ${id} not found`);
     await this.prisma.inquiry.delete({ where: { id } });
-    // Keep the autopilot's memory consistent: drop memories referencing the
-    // dead inquiry and remember that the operator deleted it on purpose.
-    await this.agentMemory.recordEntityDeletion('inquiry', id, existing.title);
   }
 
   /** Findings currently matching the query (live query, never persisted). */
@@ -523,7 +515,6 @@ export class InquiriesService {
       title: row.title,
       description: row.description,
       status: row.status,
-      aiMode: row.aiMode,
       createdBy: row.createdBy,
       matchAllSources: row.matchAllSources,
       sourceIds: row.sourceIds,

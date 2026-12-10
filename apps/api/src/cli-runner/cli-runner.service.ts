@@ -25,9 +25,7 @@ import {
 import {
   CORRELATION_QUEUE,
   CORRELATION_SCAN_COALESCE_SECONDS,
-  SCAN_HANDOFF_QUEUE,
   VALUES_INDEX_QUEUE,
-  scanHandoffJobOptions,
   valuesIndexJobOptions,
 } from '../correlation/correlation.constants';
 import { ClsService } from 'nestjs-cls';
@@ -459,12 +457,6 @@ export class CliRunnerService {
           VALUES_INDEX_QUEUE,
           { sourceId, runnerId },
           valuesIndexJobOptions(sourceId),
-        );
-      } else {
-        await boss.send(
-          SCAN_HANDOFF_QUEUE,
-          { sourceId, runnerId },
-          scanHandoffJobOptions(sourceId),
         );
       }
     } catch (error) {

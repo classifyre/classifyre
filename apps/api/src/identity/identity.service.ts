@@ -923,7 +923,7 @@ export class IdentityService {
   }
 }
 
-/** The principal a delegated credential (MCP token, SQL connection) acts as. */
+/** The principal a delegated credential (MCP token, SQL connection, automated agent) acts as. */
 function delegatedPrincipal(
   person: Omit<PersonAccess, 'capabilities'>,
   via: { kind: DelegationKind; id: string },
@@ -935,7 +935,12 @@ function delegatedPrincipal(
       id: `user:${person.sub}`,
       displayName,
       kind: 'person',
-      via: via.kind === 'mcp' ? 'mcp-token' : 'sql-connection',
+      via:
+        via.kind === 'mcp'
+          ? 'mcp-token'
+          : via.kind === 'agent'
+            ? 'agent'
+            : 'sql-connection',
       ref: `user:${person.sub}@${via.kind}:${via.id}`,
     },
     via: 'bearer',

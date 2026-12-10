@@ -61,9 +61,9 @@ function subscribe(listener: () => void) {
 export interface ActorDisplay {
   kind: ActorKind;
   name: string;
-  /** The MCP token or SQL connection a person's action came through. */
+  /** The MCP token, SQL connection, or automated agent a person's action came through. */
   via?: string;
-  viaKind?: "mcp" | "sql";
+  viaKind?: "mcp" | "sql" | "agent";
 }
 
 /** What to show for an actor reference; null for no reference. */

@@ -84,7 +84,7 @@
     "pausedBadge": "Paused",
     "pausedBadgeAria": "{{name}} is paused",
     "pauseSectionTitle": "Pause workspace",
-    "pauseSectionDescription": "Pausing freezes everything in this workspace: no scans or runs, no scheduled or automatic activity, no AI harness cycles or dreams, and no duplicate checks. Reads keep working. Resume continues where the pause stopped.",
+    "pauseSectionDescription": "Pausing freezes everything in this workspace: no scans or runs, no scheduled or automatic activity, no automated agents, and no duplicate checks. Reads keep working. Resume continues where the pause stopped.",
     "pauseReasonLabel": "Reason (optional)",
     "pauseReasonPlaceholder": "Why is this workspace paused?",
     "pauseAction": "Pause workspace",
@@ -101,7 +101,7 @@
     "searchNoResultsTitle": "No workspaces match your search",
     "searchNoResultsDescription": "Try a different name, or clear the search to see every workspace.",
     "pausedBannerTitle": "This workspace is paused",
-    "pausedBannerDescription": "Scans, schedules, AI harness cycles and duplicate checks are stopped. Everything is read-only until you resume.",
+    "pausedBannerDescription": "Scans, schedules, automated agents and duplicate checks are stopped. Everything is read-only until you resume.",
     "pausedBannerReason": "Reason: {{reason}}",
     "pausedBannerAction": "Resume in settings",
     "allWorkspaces": "All workspaces",
@@ -197,7 +197,8 @@
       "intelligence": "Intelligence",
       "casework": "Casework",
       "pipeline": "Pipeline"
-    }
+    },
+    "agents": "Agents"
   },
   "glossary": {
     "title": "Entities & glossary",
@@ -747,7 +748,9 @@
       "cleanup": "Cleanup",
       "activity": "Activity",
       "access": "Access",
-      "sqlConnections": "SQL connections"
+      "sqlConnections": "SQL connections",
+      "agents": "Agents",
+      "ai": "AI & Models"
     },
     "cleanup": {
       "title": "Storage & cleanup",
@@ -857,6 +860,11 @@
         "entities": {
           "name": "Entity candidates and mentions",
           "desc": "Pending entity candidates, mention links and counters. Rebuilt automatically while Entities are on. Entities and decided values are kept."
+        },
+        "agents": {
+          "label": "Agent history",
+          "description": "Past automated agent usage records and review items. Your configured agents are kept.",
+          "destructive": "Clears past agent usage records and review items. Configured agents stay active."
         }
       }
     },
@@ -2226,7 +2234,7 @@
       "activeLabel": "Active — available for source configuration",
       "providerTitle": "AI provider",
       "providerLabel": "Provider credential",
-      "providerHint": "Manage credentials in Harness AI → Configuration.",
+      "providerHint": "Manage credentials in Settings → AI & Models.",
       "providerPlaceholder": "Select a provider credential",
       "providerLoading": "Loading providers…",
       "providerEmpty": "No AI providers configured",
@@ -2858,7 +2866,8 @@
     "SCHEDULED": "Scheduled",
     "WEBHOOK": "Webhook",
     "API": "API",
-    "AUTOPILOT": "Autopilot"
+    "AUTOPILOT": "Autopilot",
+    "AGENT": "Agent"
   },
   "runners": {
     "search": "Search runs, sources, trigger, status",
@@ -3657,12 +3666,12 @@
     "assignmentSaved": "AI provider assignment saved",
     "useForAssistant": "Use for AI Assistant",
     "useForAssistantDesc": "Assign and enable this provider for interactive Assistant requests.",
-    "useForHarness": "Use for AI Harness",
-    "useForHarnessDesc": "Assign and enable this provider for autonomous Harness agents.",
+    "useForHarness": "Default for automated agents",
+    "useForHarnessDesc": "Used by automated agents unless an agent selects a specific model.",
     "assistantRole": "Assistant",
-    "harnessRole": "Harness",
+    "harnessRole": "Agents",
     "assistantBadge": "Assistant",
-    "harnessBadge": "Harness",
+    "harnessBadge": "Agents default",
     "detectorBadgeOne": "1 detector",
     "detectorsBadge": "{{count}} detectors",
     "usedByDetectors": "Used by detectors",
@@ -3704,7 +3713,7 @@
     "cachedInputCost": "USD per 1M cached input tokens",
     "cachedInputCostPlaceholder": "e.g. 0.30",
     "cachedInputCostDesc": "Discounted rate the endpoint charges for input tokens it served from its prompt cache. Leave blank to cost cached tokens at the full input rate.",
-    "tokenCostsDesc": "Used to estimate autopilot run costs and power the harness usage charts."
+    "tokenCostsDesc": "Used to estimate automated agent run costs and power the usage summary."
   },
   "csvExport": {
     "title": "Export to CSV",
@@ -3799,7 +3808,8 @@
       "unfinished": "Unfinished governance",
       "governFirst": "Govern these first",
       "reads": "{{reads}} reads · {{readers}} readers",
-      "seeAll": "See all"
+      "seeAll": "See all",
+      "agentReviews": "Flagged by your agents"
     },
     "missing": {
       "owner": "No owner",
@@ -7110,7 +7120,7 @@
       "ogDescription": "Label weights, thresholds and index health for fingerprint-based duplicate detection."
     },
     "settings": {
-      "title": "Settings — Workspace, Region & Harness Configuration",
+      "title": "Settings — Workspace, Agents & AI Configuration",
       "description": "Configure this workspace: language and time defaults, instance version, AI providers, Harness autopilot, embedding, MCP servers and export/import. All settings are workspace-scoped.",
       "ogTitle": "Settings — Workspace Configuration | Classifyre",
       "ogDescription": "Region, AI providers, harness, embedding and scan limits — workspace settings in one place."
@@ -7556,7 +7566,8 @@
       "system": "System",
       "group": "Group"
     },
-    "group": "A group"
+    "group": "A group",
+    "viaAgent": "via agent {{token}}"
   },
   "audit": {
     "createdBy": "Created by",
@@ -7589,7 +7600,8 @@
       "thisWorkspace": "This workspace",
       "changes": "Changes",
       "emptyValue": "(empty)",
-      "sql": "SQL connection"
+      "sql": "SQL connection",
+      "agent": "Agent"
     },
     "ops": {
       "governance": {
@@ -7669,7 +7681,8 @@
         "block": "Dataset blocked by a table it reads",
         "unblock": "Dataset block lifted"
       }
-    }
+    },
+    "agentAction": "Agent: {{action}}"
   },
   "account": {
     "menu": "Account",
@@ -8287,7 +8300,8 @@
         "rest": "the app",
         "mcp": "MCP",
         "sql": "SQL connections",
-        "dataset": "shared datasets"
+        "dataset": "shared datasets",
+        "agent": "Agent"
       }
     },
     "totals": {
@@ -9293,6 +9307,162 @@
     "lineage": {
       "openInExplore": "Open in Explore",
       "close": "Close"
+    }
+  },
+  "agents": {
+    "eyebrow": "AUTOMATED AGENTS",
+    "title": "Automated agents",
+    "description": "Personal agents that react to workspace events and act strictly on behalf of the person who created them. Everyone here can see what exists so teams do not create duplicates.",
+    "createButton": "Create agent",
+    "createFirstButton": "Create your first agent",
+    "roleRequiredHint": "Ask an admin for the Agent author role to create agents",
+    "emptyTitle": "No automated agents yet",
+    "emptyDescription": "Start from a template to review access requests, diagnose failed scans, or watch data quality automatically.",
+    "failedToLoad": "Could not load automated agents.",
+    "actionFailed": "Action failed.",
+    "pausedToast": "Paused \"{{name}}\".",
+    "resumedToast": "Resumed \"{{name}}\".",
+    "deletedToast": "Deleted \"{{name}}\".",
+    "mineBadge": "Mine",
+    "actsFor": "Acts for",
+    "lastActive": "Last ran",
+    "lastSummary": "Latest summary",
+    "inspect": "Inspect",
+    "testButton": "Test",
+    "pause": "Pause",
+    "resume": "Resume",
+    "deleteTitle": "Delete automated agent?",
+    "deleteConfirm": "Delete \"{{name}}\"? It will stop reacting to events immediately. Past actions remain visible in Settings → Activity.",
+    "filters": {
+      "all": "All",
+      "mine": "My agents",
+      "active": "Active",
+      "paused": "Paused"
+    },
+    "status": {
+      "active": "Active",
+      "paused": "Paused",
+      "ownerBlocked": "Stopped — owner access changed"
+    },
+    "categories": {
+      "GOVERNANCE": "Governance",
+      "OPERATIONS": "Operations",
+      "SECURITY": "Security & triage",
+      "CUSTOM": "Custom"
+    },
+    "scope": {
+      "WORKSPACE": {
+        "title": "Whole workspace",
+        "desc": "Reacts to matching events anywhere in this workspace (within what you can access)."
+      },
+      "GOVERNED": {
+        "title": "Everything I govern",
+        "desc": "Automatically covers all assets and sources where you are currently an owner or steward."
+      },
+      "SELECTED": {
+        "title": "Specific sources or assets",
+        "desc": "Only reacts to events on the sources or assets you pick here or on their Governance tab."
+      }
+    },
+    "templates": {
+      "heading": "Choose how to start",
+      "subtitle": "Pick a ready-made template and adjust its instructions, or start from a blank agent.",
+      "blankBadge": "Start",
+      "blankTitle": "Start from scratch",
+      "blankDesc": "Choose your own triggers, scope, instructions, and allowed actions.",
+      "blankHint": "Best when you have a custom team workflow in mind."
+    },
+    "editor": {
+      "newTitle": "Create automated agent",
+      "editTitle": "Edit automated agent",
+      "subtitle": "This agent acts strictly on your behalf using your live permissions. If your access changes, the agent updates automatically.",
+      "backToAgents": "Back to Agents",
+      "backToTemplates": "Back to templates",
+      "stepperLabel": "Agent setup steps",
+      "saveChanges": "Save changes",
+      "createAgent": "Create agent",
+      "createdToast": "Automated agent created.",
+      "updatedToast": "Automated agent updated.",
+      "saveFailed": "Could not save agent.",
+      "steps": {
+        "basics": "Basics",
+        "triggers": "When it runs",
+        "scope": "Where it applies",
+        "instructions": "Instructions",
+        "actions": "Allowed actions"
+      },
+      "basicsDesc": "Give your agent a clear name so teammates immediately understand what it handles.",
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. Access Request Reviewer",
+      "descLabel": "Short description (optional)",
+      "descPlaceholder": "One sentence explaining what this agent takes care of",
+      "categoryLabel": "Group",
+      "modelLabel": "AI model",
+      "modelDefault": "Workspace default (Settings → AI)",
+      "triggersDesc": "Choose which workspace events wake this agent up. You can only pick events you are allowed to see.",
+      "scopeDesc": "Limit which assets or sources this agent reacts to.",
+      "scopeSearchPlaceholder": "Filter sources and assets...",
+      "sourcesList": "Sources",
+      "assetsList": "Assets",
+      "instructionsDesc": "Write in plain language what the agent should check, when it should act automatically, and when it should ask you to review instead.",
+      "instructionsPlaceholder": "Describe the rules this agent should follow...",
+      "instructionsTip": "Tip: Be explicit about when the agent should stop and ask you for human review rather than guessing.",
+      "actionsDesc": "Choose which areas the agent may look up (Read) or change (Act). At runtime it can never do more than your own live permissions allow.",
+      "humanReviewAlwaysOn": "Human-in-the-loop review is always enabled: your agent can always send a concise summary to your Dashboard (\"Waiting on you\") instead of acting automatically.",
+      "noPermission": "Not in your roles",
+      "readToggle": "Read",
+      "actToggle": "Act",
+      "rateLimitLabel": "Max runs per hour",
+      "rateLimitHint": "Safety cap against busy event bursts or unexpected loops (1–200).",
+      "advancedToolsToggle": "Advanced: add individual tools",
+      "advancedToolsHint": "Optional fine-tuning if you want to allow extra individual tools beyond the areas above."
+    },
+    "detail": {
+      "recentRunsTitle": "Recent runs",
+      "recentRunsDesc": "Latest reactions and token consumption. Every change made by this agent is also recorded in Settings → Activity.",
+      "viewInActivity": "View in Activity",
+      "noRuns": "This agent has not run yet."
+    },
+    "test": {
+      "title": "Test \"{{name}}\"",
+      "desc": "Run your agent on a sample event using your current permissions.",
+      "eventLabel": "Trigger event",
+      "dryRunLabel": "Dry run (read-only)",
+      "dryRunHint": "Recommended: allows the agent to inspect data and show what it would do without making any changes.",
+      "dryRunBadge": "Dry run",
+      "run": "Run test",
+      "running": "Running...",
+      "failed": "Test run failed.",
+      "stepsLabel": "Steps taken ({{count}})"
+    },
+    "aiProviderMissing": {
+      "title": "Configure an AI provider first",
+      "description": "Automated agents need an AI provider assigned to this workspace before they can react to events or run tests.",
+      "action": "Configure AI providers"
+    },
+    "usage": {
+      "title": "Token usage & estimated cost (last 30 days)",
+      "description": "Based on each model’s configured token pricing in Settings → AI.",
+      "runs": "Runs",
+      "tokens": "Total tokens",
+      "estimatedCost": "Estimated cost",
+      "dailyRuns": "Daily runs"
+    },
+    "governance": {
+      "title": "Automated agents",
+      "description": "Agents that watch {{target}} and react automatically on their owner’s behalf.",
+      "createForTarget": "Create agent",
+      "noneCovering": "No automated agents currently cover this item.",
+      "allowMyAgents": "Allow your selected-scope agents to act here",
+      "attached": "Allowed \"{{name}}\" to act here.",
+      "detached": "Removed \"{{name}}\" from this item.",
+      "viaSource": "Covered via source"
+    },
+    "reviews": {
+      "recommendation": "Recommendation",
+      "open": "Open",
+      "markHandled": "Mark handled",
+      "dismiss": "Dismiss"
     }
   }
 }

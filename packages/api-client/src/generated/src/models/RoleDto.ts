@@ -99,6 +99,7 @@ export const RoleDtoCapabilitiesEnum = {
     EntityManage: 'entity.manage',
     CorrelationReview: 'correlation.review',
     AgentView: 'agent.view',
+    AgentAutomate: 'agent.automate',
     AgentConfigure: 'agent.configure',
     AgentUse: 'agent.use',
     DataExport: 'data.export',

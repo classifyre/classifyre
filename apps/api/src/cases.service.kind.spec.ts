@@ -1,6 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
 import {
-  AiManagementMode,
   CaseKind,
   CaseStatus,
   DataRequestState,
@@ -11,8 +10,6 @@ import { CaseworkSummaryService } from './casework-summary.service';
 import { CaseLeadsService } from './case-leads.service';
 import { CaseLeadsScheduler } from './cases/case-leads.scheduler';
 import { CaseBoardGateway } from './websocket/case-board.gateway';
-import { DecisionApplierService } from './autopilot/decision-applier.service';
-import { AgentSearchService } from './autopilot/search/agent-search.service';
 import { CLS_PERSON } from './identity/iam-access-policy';
 
 describe('CaseKind.DATA_REQUEST guards and investigation scoping', () => {
@@ -44,7 +41,6 @@ describe('CaseKind.DATA_REQUEST guards and investigation scoping', () => {
         { getMatchingFindingIds: jest.fn() } as never,
         { record: jest.fn(), recordEdit: jest.fn() } as never,
         { tryRecord: jest.fn() } as never,
-        { syncEntityMap: jest.fn(), recordEntityDeletion: jest.fn() } as never,
         undefined,
         undefined,
         undefined,
@@ -96,7 +92,6 @@ describe('CaseKind.DATA_REQUEST guards and investigation scoping', () => {
         severity: Severity.MEDIUM,
         assignee: null,
         conclusion: null,
-        aiMode: AiManagementMode.INHERIT,
         removeGoneFindings: false,
         removeResolvedFindings: false,
         removeGoneAssets: false,
@@ -148,7 +143,6 @@ describe('CaseKind.DATA_REQUEST guards and investigation scoping', () => {
         createdBy: 'user:alice',
         createdAt: new Date(),
         updatedAt: new Date(),
-        aiMode: AiManagementMode.INHERIT,
         removeGoneFindings: false,
         removeResolvedFindings: false,
         removeGoneAssets: false,
@@ -408,7 +402,6 @@ describe('CaseKind.DATA_REQUEST guards and investigation scoping', () => {
         {} as never,
         {} as never,
         {} as never,
-        {} as never,
       );
 
       const res = await leadsService.generate('dr-1');
@@ -421,80 +414,6 @@ describe('CaseKind.DATA_REQUEST guards and investigation scoping', () => {
       });
       expect(prisma.caseEvidence.findMany).not.toHaveBeenCalled();
       expect(prisma.caseLead.findMany).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('DecisionApplierService.caseGate', () => {
-    it('returns OBSERVE_ONLY for DATA_REQUEST cases even when autopilot is enabled and aiMode is MANAGED', async () => {
-      const prisma = {
-        case: {
-          findUnique: jest.fn(() =>
-            Promise.resolve({
-              aiMode: AiManagementMode.MANAGED,
-              kind: CaseKind.DATA_REQUEST,
-            }),
-          ),
-        },
-      };
-      const applier = new DecisionApplierService(
-        prisma as never,
-        {} as never,
-        {} as never,
-        {} as never,
-        {} as never,
-        {} as never,
-        {} as never,
-      );
-
-      await expect(applier.caseGate('dr-1', true)).resolves.toBe(
-        AiManagementMode.OBSERVE_ONLY,
-      );
-    });
-  });
-
-  describe('AgentSearchService investigation scoping', () => {
-    it('includes kind: INVESTIGATION in listOpenCases, listRecentlyClosedCases, openHypotheses, and existingIds("case")', async () => {
-      const prisma = {
-        case: {
-          findMany: jest.fn((_args?: { where?: Record<string, unknown> }) =>
-            Promise.resolve([]),
-          ),
-          count: jest.fn(() => Promise.resolve(0)),
-        },
-      };
-      const search = new AgentSearchService(prisma as never, {} as never);
-
-      await search.listOpenCases();
-      expect(prisma.case.count).toHaveBeenCalledWith({
-        where: expect.objectContaining({ kind: CaseKind.INVESTIGATION }),
-      });
-      for (const call of prisma.case.findMany.mock.calls) {
-        expect(call[0]?.where).toMatchObject({ kind: CaseKind.INVESTIGATION });
-      }
-
-      prisma.case.findMany.mockClear();
-      await search.listRecentlyClosedCases();
-      expect(prisma.case.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({ kind: CaseKind.INVESTIGATION }),
-        }),
-      );
-
-      prisma.case.findMany.mockClear();
-      await search.openHypotheses();
-      expect(prisma.case.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({ kind: CaseKind.INVESTIGATION }),
-        }),
-      );
-
-      prisma.case.findMany.mockClear();
-      await search.existingIds('case', ['c-1']);
-      expect(prisma.case.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({ kind: CaseKind.INVESTIGATION }),
-        }),
-      );
     });
   });
 });

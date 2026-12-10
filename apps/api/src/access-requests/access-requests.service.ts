@@ -16,7 +16,7 @@ import {
   ActorDirectoryService,
   type ResolvedActor,
 } from '../identity/actor-directory.service';
-import { AuditTrailService } from '../identity/audit-trail.service';
+import { AuditTrailService, channelOfRef } from '../identity/audit-trail.service';
 import {
   DATA_RESOURCE,
   assetResource,
@@ -387,6 +387,26 @@ export class AccessRequestsService {
     return this.views(visible);
   }
 
+  /** Read one access request by id (only for its requester or someone who may decide on it). */
+  async get(id: string): Promise<AccessRequestView> {
+    const person = this.person();
+    const row = await this.prisma.dataAccessRequest.findUnique({ where: { id } });
+    if (!row) throw new NotFoundException('No access request has this id.');
+    if (row.requesterRef !== person.actorRef) {
+      const target = await this.target(
+        row.scopeType === 'ASSET' ? 'asset' : 'source',
+        row.scopeId,
+      );
+      if (!(await this.mayDecide(target, person))) {
+        throw new ForbiddenException(
+          'You cannot inspect this access request.',
+        );
+      }
+    }
+    const [view] = await this.views([row]);
+    return view;
+  }
+
   // ── Changes ──────────────────────────────────────────────────────────────
 
   async create(body: {
@@ -544,13 +564,14 @@ export class AccessRequestsService {
       holdings,
     );
     const note = this.note(body.note);
+    const deciderRef = this.actors.current().ref ?? person.actorRef;
     const updated = await this.prisma.dataAccessRequest.update({
       where: { id: row.id },
       data: {
         status: 'APPROVED',
         roleKey,
         durationDays,
-        decidedBy: person.actorRef,
+        decidedBy: deciderRef,
         decidedAt: new Date(),
         decisionNote: note,
         grantId: grant.id,
@@ -590,11 +611,12 @@ export class AccessRequestsService {
   async deny(id: string, body: { note?: unknown }): Promise<AccessRequestView> {
     const { row, target, person } = await this.decidable(id);
     const note = this.note(body.note);
+    const deciderRef = this.actors.current().ref ?? person.actorRef;
     const updated = await this.prisma.dataAccessRequest.update({
       where: { id: row.id },
       data: {
         status: 'DENIED',
-        decidedBy: person.actorRef,
+        decidedBy: deciderRef,
         decidedAt: new Date(),
         decisionNote: note,
       },
@@ -751,9 +773,10 @@ export class AccessRequestsService {
     capability: Capability,
     changes: { field: string; from: string | null; to: string | null }[],
   ): void {
+    const actor = this.actors.current();
     void this.audit.record({
-      actor: this.actors.current(),
-      channel: 'rest',
+      actor,
+      channel: channelOfRef(actor.ref),
       capability,
       operation,
       entityType: 'data-access-request',

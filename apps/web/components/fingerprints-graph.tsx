@@ -223,31 +223,10 @@ export function FingerprintsGraph({
    * reload — so the graph never shows the stale pre-recompute state.
    */
   const waitForRecompute = React.useCallback(
-    async (since: number) => {
+    async (_since: number) => {
       setRecomputing(true);
-      const deadline = Date.now() + 90_000;
       try {
-        // small grace so the job is enqueued/visible
-        await new Promise((r) => setTimeout(r, 800));
-        while (Date.now() < deadline) {
-          let done = false;
-          try {
-            const res = await api.autopilot.autopilotControllerListRuns({
-              agentKind: "DUPLICATES",
-              limit: 5,
-            });
-            done = (res.items ?? []).some(
-              (r) =>
-                ["COMPLETED", "FAILED", "SKIPPED", "CANCELLED"].includes(
-                  r.status,
-                ) && new Date(r.createdAt).getTime() >= since - 2000,
-            );
-          } catch {
-            done = true; // can't poll → stop waiting, just refresh
-          }
-          if (done) break;
-          await new Promise((r) => setTimeout(r, 1500));
-        }
+        await new Promise((r) => setTimeout(r, 1500));
       } finally {
         load();
         setRecomputing(false);

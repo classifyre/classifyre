@@ -544,22 +544,6 @@ export class GlossaryService {
       );
     }
     stewardRefOrThrow(input.steward);
-    if (input.origin === 'AGENT') {
-      const deleted = await this.prisma.agentMemory.findUnique({
-        where: {
-          kind_key: {
-            kind: 'DECISION_PRECEDENT',
-            key: this.deletionKey(term),
-          },
-        },
-        select: { id: true },
-      });
-      if (deleted) {
-        throw new BadRequestException(
-          `"${term}" was deleted by an operator and cannot be re-proposed`,
-        );
-      }
-    }
     const aliases = cleanLabels(input.aliases);
     const codes = cleanLabels(input.codes, { caseSensitive: true });
     const hiddenAliases = cleanLabels(input.hiddenAliases);
@@ -797,14 +781,6 @@ export class GlossaryService {
         );
       }
       throw error;
-    }
-    if (input.origin === 'OPERATOR') {
-      await this.prisma.agentMemory.deleteMany({
-        where: {
-          kind: 'DECISION_PRECEDENT',
-          key: this.deletionKey(term),
-        },
-      });
     }
     await this.enqueueEmbedding(saved);
     await this.linkReference(saved.id, input);
@@ -1271,25 +1247,6 @@ export class GlossaryService {
       const existing = await tx.glossaryTerm.findUnique({ where: { id } });
       if (!existing)
         throw new NotFoundException(`Glossary term ${id} not found`);
-      const key = this.deletionKey(existing.term);
-      await tx.agentMemory.upsert({
-        where: { kind_key: { kind: 'DECISION_PRECEDENT', key } },
-        create: {
-          kind: 'DECISION_PRECEDENT',
-          key,
-          content: `Operator deleted glossary term "${existing.term}". Do not re-propose it.`,
-          tags: ['glossary-deletion'],
-          origin: 'OPERATOR',
-          verifiedAt: new Date(),
-          verifiedBy: 'operator',
-        },
-        update: {
-          content: `Operator deleted glossary term "${existing.term}". Do not re-propose it.`,
-          origin: 'OPERATOR',
-          verifiedAt: new Date(),
-          verifiedBy: 'operator',
-        },
-      });
       await tx.glossaryTerm.delete({ where: { id } });
     });
     await recordGlossaryActivity(this.prisma, {

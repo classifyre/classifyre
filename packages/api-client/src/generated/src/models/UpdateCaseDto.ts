@@ -56,12 +56,6 @@ export interface UpdateCaseDto {
      */
     conclusion?: string;
     /**
-     * AI autopilot mode for this case. INHERIT follows the instance setting; OBSERVE_ONLY blocks autopilot mutations.
-     * @type {string}
-     * @memberof UpdateCaseDto
-     */
-    aiMode?: UpdateCaseDtoAiModeEnum;
-    /**
      * Clean-up: take out findings the scans no longer see (retired by a run, or deleted). Switching one on applies it right away.
      * @type {boolean}
      * @memberof UpdateCaseDto
@@ -105,16 +99,6 @@ export const UpdateCaseDtoSeverityEnum = {
 } as const;
 export type UpdateCaseDtoSeverityEnum = typeof UpdateCaseDtoSeverityEnum[keyof typeof UpdateCaseDtoSeverityEnum];
 
-/**
- * @export
- */
-export const UpdateCaseDtoAiModeEnum = {
-    Inherit: 'INHERIT',
-    Managed: 'MANAGED',
-    ObserveOnly: 'OBSERVE_ONLY'
-} as const;
-export type UpdateCaseDtoAiModeEnum = typeof UpdateCaseDtoAiModeEnum[keyof typeof UpdateCaseDtoAiModeEnum];
-
 
 /**
  * Check if a given object implements the UpdateCaseDto interface.
@@ -139,7 +123,6 @@ export function UpdateCaseDtoFromJSONTyped(json: any, ignoreDiscriminator: boole
         'severity': json['severity'] == null ? undefined : json['severity'],
         'assignee': json['assignee'] == null ? undefined : json['assignee'],
         'conclusion': json['conclusion'] == null ? undefined : json['conclusion'],
-        'aiMode': json['aiMode'] == null ? undefined : json['aiMode'],
         'removeGoneFindings': json['removeGoneFindings'] == null ? undefined : json['removeGoneFindings'],
         'removeResolvedFindings': json['removeResolvedFindings'] == null ? undefined : json['removeResolvedFindings'],
         'removeGoneAssets': json['removeGoneAssets'] == null ? undefined : json['removeGoneAssets'],
@@ -163,7 +146,6 @@ export function UpdateCaseDtoToJSONTyped(value?: UpdateCaseDto | null, ignoreDis
         'severity': value['severity'],
         'assignee': value['assignee'],
         'conclusion': value['conclusion'],
-        'aiMode': value['aiMode'],
         'removeGoneFindings': value['removeGoneFindings'],
         'removeResolvedFindings': value['removeResolvedFindings'],
         'removeGoneAssets': value['removeGoneAssets'],

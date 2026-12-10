@@ -7,8 +7,7 @@ import {
   CorrelationSwitchService,
   DuplicateDetectionOffException,
 } from './correlation-switch.service';
-import { CORRELATION_QUEUE, SCAN_HANDOFF_QUEUE } from './correlation.constants';
-import { AUTOPILOT_QUEUE } from '../autopilot/autopilot.constants';
+import { CORRELATION_QUEUE, VALUES_INDEX_QUEUE } from './correlation.constants';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 
 jest.mock('@kubernetes/client-node', () => ({
@@ -42,11 +41,16 @@ describe('duplicate detection switch', () => {
     }) as unknown as CorrelationSwitchService;
 
   describe('CorrelationWorker', () => {
-    const build = (enabled: boolean, queued: any[] = []) => {
+    const build = (
+      enabled: boolean,
+      queued: any[] = [],
+      entitiesOn = false,
+    ) => {
       const sent: Array<{ queue: string; data: any; opts: any }> = [];
       const completed: string[] = [];
       let fetched = false;
       const boss = {
+        createQueue: jest.fn().mockResolvedValue(undefined),
         send: (queue: string, data: any, opts: any) => {
           sent.push({ queue, data, opts });
           return Promise.resolve('job');
@@ -70,33 +74,27 @@ describe('duplicate detection switch', () => {
             consecutiveFailures: 0,
           }),
         },
-        runner: {
-          findUnique: jest.fn().mockResolvedValue({
-            status: RunnerStatus.COMPLETED,
-            assetsWithoutText: 0,
-            assetsCreated: 1,
-          }),
-        },
-        finding: { findFirst: jest.fn().mockResolvedValue(null) },
-        instanceSettings: { findUnique: jest.fn().mockResolvedValue(null) },
       };
       const finder = {
         runForScan: jest.fn().mockResolvedValue(undefined),
         runForConfigChange: jest.fn().mockResolvedValue(undefined),
       };
-      const correlation = { recomputeForAssets: jest.fn() };
-      const matching = {
-        findNewInquiryMatchForRunner: jest.fn().mockResolvedValue(null),
+      const correlation = {
+        recomputeForAssets: jest.fn(),
+        indexValuesForRunner: jest.fn().mockResolvedValue(undefined),
+      };
+      const entitySwitch = {
+        isEnabled: jest.fn().mockResolvedValue(entitiesOn),
       };
       const worker = new CorrelationWorker(
         { getBossAsync: () => Promise.resolve(boss) } as any,
         prisma as any,
         finder as any,
-        matching as any,
         correlation as any,
         {} as any,
         undefined,
         switchOf(enabled),
+        entitySwitch as any,
       );
       return { worker, sent, completed, finder, correlation };
     };
@@ -111,7 +109,7 @@ describe('duplicate detection switch', () => {
       expect(h.finder.runForScan).toHaveBeenCalled();
     });
 
-    it('while off: hands the scan to the autopilot and runs no duplicate work', async () => {
+    it('while off: runs no duplicate work', async () => {
       const h = build(false);
 
       await (h.worker as any).handle([
@@ -123,38 +121,45 @@ describe('duplicate detection switch', () => {
       expect(h.finder.runForScan).not.toHaveBeenCalled();
       expect(h.finder.runForConfigChange).not.toHaveBeenCalled();
       expect(h.correlation.recomputeForAssets).not.toHaveBeenCalled();
-      // The scan still enrolled its source in the next corpus cycle.
-      expect(h.sent.some((s) => s.queue === AUTOPILOT_QUEUE)).toBe(true);
     });
 
-    it('moves waiting scan jobs to the hand-off queue and drops recomputes', async () => {
-      const h = build(false, [
-        { id: 'j1', data: { sourceId: 's1', runnerId: 'r1' } },
-        { id: 'j2', data: { recomputeAll: true } },
-      ]);
+    it('moves waiting scan jobs to the values index queue when entities are on, and drops recomputes', async () => {
+      const h = build(
+        false,
+        [
+          { id: 'j1', data: { sourceId: 's1', runnerId: 'r1' } },
+          { id: 'j2', data: { recomputeAll: true } },
+        ],
+        true,
+      );
 
       const out = await h.worker.drainToHandoff();
 
       expect(out).toEqual({ handedOff: 1, dropped: 1 });
       expect(h.sent).toEqual([
         expect.objectContaining({
-          queue: SCAN_HANDOFF_QUEUE,
+          queue: VALUES_INDEX_QUEUE,
           data: { sourceId: 's1', runnerId: 'r1' },
-          opts: expect.objectContaining({ singletonKey: 'handoff:s1' }),
         }),
       ]);
       expect(h.completed).toEqual(['j1', 'j2']);
     });
 
-    it('the hand-off queue enrols the source without a duplicate check', async () => {
-      const h = build(true);
+    it('drops waiting scan jobs when both duplicates and entities are off', async () => {
+      const h = build(
+        false,
+        [
+          { id: 'j1', data: { sourceId: 's1', runnerId: 'r1' } },
+          { id: 'j2', data: { recomputeAll: true } },
+        ],
+        false,
+      );
 
-      await (h.worker as any).handleHandoff([
-        { id: 'j1', data: { sourceId: 's1', runnerId: 'r1' } },
-      ]);
+      const out = await h.worker.drainToHandoff();
 
-      expect(h.finder.runForScan).not.toHaveBeenCalled();
-      expect(h.sent.some((s) => s.queue === AUTOPILOT_QUEUE)).toBe(true);
+      expect(out).toEqual({ handedOff: 0, dropped: 2 });
+      expect(h.sent).toEqual([]);
+      expect(h.completed).toEqual(['j1', 'j2']);
     });
   });
 
@@ -191,34 +196,18 @@ describe('duplicate detection switch', () => {
 
   describe('DuplicatesFinderAgentService', () => {
     const build = (enabled: boolean, recompute: jest.Mock) => {
-      const audit = {
-        openRun: jest
-          .fn()
-          .mockResolvedValue({ id: 'run-1', status: 'RUNNING' }),
-        complete: jest.fn(),
-        skip: jest.fn(),
-        fail: jest.fn(),
-        recordDecision: jest.fn(),
-      };
-      const log = {
-        business: jest.fn(),
-        technical: jest.fn(),
-        error: jest.fn(),
-      };
       const service = new DuplicatesFinderAgentService(
         { recomputeAll: recompute, recomputeForRunner: recompute } as any,
         {} as any,
-        audit as any,
-        log as any,
         undefined,
         switchOf(enabled),
       );
-      return { service, audit };
+      return { service };
     };
 
-    it('does nothing, and records nothing, while off', async () => {
+    it('does nothing while off', async () => {
       const recompute = jest.fn();
-      const { service, audit } = build(false, recompute);
+      const { service } = build(false, recompute);
 
       await service.runForScan({
         sourceId: 's1',
@@ -229,19 +218,15 @@ describe('duplicate detection switch', () => {
       await service.runForConfigChange();
 
       expect(recompute).not.toHaveBeenCalled();
-      expect(audit.openRun).not.toHaveBeenCalled();
     });
 
-    it('ends a recompute stopped by the switch as SKIPPED, without a retry', async () => {
+    it('ends a recompute stopped by the switch without throwing', async () => {
       const recompute = jest
         .fn()
         .mockRejectedValue(new DuplicateDetectionOffException());
-      const { service, audit } = build(true, recompute);
+      const { service } = build(true, recompute);
 
       await expect(service.runForConfigChange()).resolves.toBeUndefined();
-
-      expect(audit.skip).toHaveBeenCalledWith('run-1', expect.any(String));
-      expect(audit.fail).not.toHaveBeenCalled();
     });
   });
 
@@ -297,14 +282,23 @@ describe('duplicate detection switch', () => {
   });
 
   describe('CliRunnerService scan completion', () => {
-    const enqueue = async (enabled: boolean | 'unreadable') => {
+    const enqueue = async (
+      enabled: boolean | 'unreadable',
+      entitiesEnabled = false,
+    ) => {
       const send = jest.fn().mockResolvedValue('job');
+      const createQueue = jest.fn().mockResolvedValue(undefined);
       const prisma = {
         correlationConfig: {
           findUnique:
             enabled === 'unreadable'
               ? jest.fn().mockRejectedValue(new Error('no table'))
               : jest.fn().mockResolvedValue({ enabled }),
+        },
+        entityConfig: {
+          findUnique: jest
+            .fn()
+            .mockResolvedValue({ enabled: entitiesEnabled }),
         },
       };
       const service = new CliRunnerService(
@@ -315,7 +309,7 @@ describe('duplicate detection switch', () => {
         {} as any,
         undefined,
         undefined,
-        { getBossAsync: jest.fn().mockResolvedValue({ send }) } as any,
+        { getBossAsync: jest.fn().mockResolvedValue({ send, createQueue }) } as any,
         undefined,
       );
       await (service as any).enqueueQuestionMatching('source-1', 'runner-1');
@@ -325,12 +319,18 @@ describe('duplicate detection switch', () => {
     it('sends the duplicate check while on', async () => {
       const queues = await enqueue(true);
       expect(queues).toContain(CORRELATION_QUEUE);
-      expect(queues).not.toContain(SCAN_HANDOFF_QUEUE);
+      expect(queues).not.toContain(VALUES_INDEX_QUEUE);
     });
 
-    it('sends only the hand-off while off', async () => {
-      const queues = await enqueue(false);
-      expect(queues).toContain(SCAN_HANDOFF_QUEUE);
+    it('skips correlation when duplicates and entities are both off', async () => {
+      const queues = await enqueue(false, false);
+      expect(queues).not.toContain(CORRELATION_QUEUE);
+      expect(queues).not.toContain(VALUES_INDEX_QUEUE);
+    });
+
+    it('sends values indexing when duplicates are off and entities are on', async () => {
+      const queues = await enqueue(false, true);
+      expect(queues).toContain(VALUES_INDEX_QUEUE);
       expect(queues).not.toContain(CORRELATION_QUEUE);
     });
 

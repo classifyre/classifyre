@@ -51,8 +51,6 @@ All URIs are relative to *http://localhost*
 | Class | Method | HTTP request | Description
 | ----- | ------ | ------------ | -------------
 *AIApi* | [**aiControllerComplete**](docs/AIApi.md#aicontrollercomplete) | **POST** /ai/complete | Generate a text completion
-*AIProviderConfigsApi* | [**aiProviderConfigControllerCapabilityTest**](docs/AIProviderConfigsApi.md#aiproviderconfigcontrollercapabilitytest) | **POST** /ai-provider-configs/{id}/capability-test | Grade a credential against what the agent harness requires
-*AIProviderConfigsApi* | [**aiProviderConfigControllerCapabilityTestStream**](docs/AIProviderConfigsApi.md#aiproviderconfigcontrollercapabilityteststream) | **POST** /ai-provider-configs/{id}/capability-test-stream | Stream Harness capability-test progress as newline-delimited JSON
 *AIProviderConfigsApi* | [**aiProviderConfigControllerCreate**](docs/AIProviderConfigsApi.md#aiproviderconfigcontrollercreate) | **POST** /ai-provider-configs | Create an AI provider configuration
 *AIProviderConfigsApi* | [**aiProviderConfigControllerGet**](docs/AIProviderConfigsApi.md#aiproviderconfigcontrollerget) | **GET** /ai-provider-configs/{id} | Get a single AI provider configuration
 *AIProviderConfigsApi* | [**aiProviderConfigControllerList**](docs/AIProviderConfigsApi.md#aiproviderconfigcontrollerlist) | **GET** /ai-provider-configs | List AI provider configurations
@@ -80,6 +78,20 @@ All URIs are relative to *http://localhost*
 *AccessRequestsApi* | [**accessRequestsControllerList**](docs/AccessRequestsApi.md#accessrequestscontrollerlist) | **GET** /data-access-requests | Access requests: yours (view&#x3D;mine), waiting for you (view&#x3D;decide), or on one table or source you decide
 *AccessRequestsApi* | [**accessRequestsControllerOptions**](docs/AccessRequestsApi.md#accessrequestscontrolleroptions) | **GET** /data-access-requests/options | Asking for one table or source: your groups, who decides, a request of yours still waiting
 *AccessRequestsApi* | [**accessRequestsControllerWithdraw**](docs/AccessRequestsApi.md#accessrequestscontrollerwithdraw) | **POST** /data-access-requests/{id}/withdraw | Take back a request of yours still waiting
+*AgentsApi* | [**agentsControllerCreate**](docs/AgentsApi.md#agentscontrollercreate) | **POST** /agents | Create an automated agent that acts on your behalf
+*AgentsApi* | [**agentsControllerDismissReview**](docs/AgentsApi.md#agentscontrollerdismissreview) | **POST** /agents/reviews/{id}/dismiss | Dismiss an agent review item
+*AgentsApi* | [**agentsControllerGet**](docs/AgentsApi.md#agentscontrollerget) | **GET** /agents/{id} | Get one automated agent with recent runs
+*AgentsApi* | [**agentsControllerHandleReview**](docs/AgentsApi.md#agentscontrollerhandlereview) | **POST** /agents/reviews/{id}/handle | Mark an agent review item as handled
+*AgentsApi* | [**agentsControllerList**](docs/AgentsApi.md#agentscontrollerlist) | **GET** /agents | List automated agents in this workspace
+*AgentsApi* | [**agentsControllerListReviews**](docs/AgentsApi.md#agentscontrollerlistreviews) | **GET** /agents/reviews | List human-in-the-loop review items raised by your agents
+*AgentsApi* | [**agentsControllerPause**](docs/AgentsApi.md#agentscontrollerpause) | **POST** /agents/{id}/pause | Pause an automated agent (owner or Workspace admin)
+*AgentsApi* | [**agentsControllerRemove**](docs/AgentsApi.md#agentscontrollerremove) | **DELETE** /agents/{id} | Delete an automated agent (owner or Workspace admin)
+*AgentsApi* | [**agentsControllerResume**](docs/AgentsApi.md#agentscontrollerresume) | **POST** /agents/{id}/resume | Resume a paused automated agent (owner or Workspace admin)
+*AgentsApi* | [**agentsControllerTemplates**](docs/AgentsApi.md#agentscontrollertemplates) | **GET** /agents/templates | List starter templates, action areas, and subscribable events
+*AgentsApi* | [**agentsControllerTest**](docs/AgentsApi.md#agentscontrollertest) | **POST** /agents/{id}/test | Run a test execution of your own agent (dry-run by default)
+*AgentsApi* | [**agentsControllerUpdate**](docs/AgentsApi.md#agentscontrollerupdate) | **PATCH** /agents/{id} | Update your own automated agent
+*AgentsApi* | [**agentsControllerUpdateScope**](docs/AgentsApi.md#agentscontrollerupdatescope) | **PATCH** /agents/{id}/scope | Attach or detach a source or asset on your own agent
+*AgentsApi* | [**agentsControllerUsage**](docs/AgentsApi.md#agentscontrollerusage) | **GET** /agents/usage | Aggregated automated agent token usage and estimated cost
 *AssetsApi* | [**assetsControllerGetAsset**](docs/AssetsApi.md#assetscontrollergetasset) | **GET** /assets/{id} | Get asset by ID
 *AssetsApi* | [**assetsControllerGetReferencingFindings**](docs/AssetsApi.md#assetscontrollergetreferencingfindings) | **GET** /assets/{id}/referencing-findings | Findings recorded on assets that point at this one
 *AssetsApi* | [**searchAssetsControllerExportAssets**](docs/AssetsApi.md#searchassetscontrollerexportassets) | **GET** /search/assets/export | Export assets (with findings) as CSV
@@ -97,44 +109,6 @@ All URIs are relative to *http://localhost*
 *AssetsApi* | [**sourceAssetsControllerListSourceAssets**](docs/AssetsApi.md#sourceassetscontrollerlistsourceassets) | **GET** /sources/{sourceId}/assets | List assets for a source
 *AssistantApi* | [**assistantControllerParseUpload**](docs/AssistantApi.md#assistantcontrollerparseupload) | **POST** /assistant/parse-upload | Parse assistant chat upload
 *AssistantApi* | [**assistantControllerRespond**](docs/AssistantApi.md#assistantcontrollerrespondoperation) | **POST** /assistant/respond | Respond to a contextual assistant turn
-*AutopilotApi* | [**autopilotControllerCancelRun**](docs/AutopilotApi.md#autopilotcontrollercancelrun) | **POST** /autopilot/runs/{id}/cancel | Stop a pending/running agent run (it aborts before its next step)
-*AutopilotApi* | [**autopilotControllerCreateMemory**](docs/AutopilotApi.md#autopilotcontrollercreatememory) | **POST** /autopilot/memory | Add (or overwrite) a memory entry to steer the agent
-*AutopilotApi* | [**autopilotControllerDeleteMemory**](docs/AutopilotApi.md#autopilotcontrollerdeletememory) | **DELETE** /autopilot/memory/{id} | Delete a memory entry the agent learned
-*AutopilotApi* | [**autopilotControllerGetAgents**](docs/AutopilotApi.md#autopilotcontrollergetagents) | **GET** /autopilot/agents | Per-agent configuration: enable flag, goal, iteration budget and assigned built-in/MCP tools
-*AutopilotApi* | [**autopilotControllerGetRun**](docs/AutopilotApi.md#autopilotcontrollergetrun) | **GET** /autopilot/runs/{id} | Get one autopilot run with all decisions and rationales
-*AutopilotApi* | [**autopilotControllerGetStats**](docs/AutopilotApi.md#autopilotcontrollergetstats) | **GET** /autopilot/stats | Mission-control counters (runs, decisions, memory, brief version)
-*AutopilotApi* | [**autopilotControllerGetSystemBrief**](docs/AutopilotApi.md#autopilotcontrollergetsystembrief) | **GET** /autopilot/system-brief | The living system brief the autopilot maintains and injects
-*AutopilotApi* | [**autopilotControllerGetTools**](docs/AutopilotApi.md#autopilotcontrollergettools) | **GET** /autopilot/tools | The harness capability map — every registered tool (read/mutate, domain) and the missions that use them
-*AutopilotApi* | [**autopilotControllerGetUsage**](docs/AutopilotApi.md#autopilotcontrollergetusage) | **GET** /autopilot/usage | LLM token/cost usage per day and agent (for the harness usage charts) — filter by agent kind and time range
-*AutopilotApi* | [**autopilotControllerListActivity**](docs/AutopilotApi.md#autopilotcontrollerlistactivity) | **GET** /autopilot/activity | Cross-run activity feed (the business timeline) — server-side filter by kind, action, outcome, entity, text and time
-*AutopilotApi* | [**autopilotControllerListLogs**](docs/AutopilotApi.md#autopilotcontrollerlistlogs) | **GET** /autopilot/runs/{id}/logs | Execution log of a run — filter by channel (BUSINESS narrative vs TECHNICAL mechanics/raw model output)
-*AutopilotApi* | [**autopilotControllerListMemory**](docs/AutopilotApi.md#autopilotcontrollerlistmemory) | **GET** /autopilot/memory | List long-lived agent memory (precedents, entity maps, source profiles, detector insights and directives)
-*AutopilotApi* | [**autopilotControllerListRuns**](docs/AutopilotApi.md#autopilotcontrollerlistruns) | **GET** /autopilot/runs | List autopilot agent runs (newest first)
-*AutopilotApi* | [**autopilotControllerRerunRun**](docs/AutopilotApi.md#autopilotcontrollerrerunrun) | **POST** /autopilot/runs/{id}/rerun | Re-execute one specific agent run from scratch under its original cycle identity
-*AutopilotApi* | [**autopilotControllerTrigger**](docs/AutopilotApi.md#autopilotcontrollertrigger) | **POST** /autopilot/trigger | Manually trigger an autopilot cycle over existing data, with an optional steering instruction
-*AutopilotApi* | [**autopilotControllerTriggerDream**](docs/AutopilotApi.md#autopilotcontrollertriggerdream) | **POST** /autopilot/dream | Trigger a dream cycle now (memory consolidation — dedupe, prune noise, distill notes)
-*AutopilotApi* | [**autopilotControllerUpdateAgent**](docs/AutopilotApi.md#autopilotcontrollerupdateagent) | **PATCH** /autopilot/agents/{kind} | Retune one agent — toggle it, edit its goal/iterations, or reassign its built-in tools
-*AutopilotApi* | [**autopilotControllerUpdateMemory**](docs/AutopilotApi.md#autopilotcontrollerupdatememory) | **PATCH** /autopilot/memory/{id} | Edit a memory entry (content, tags, weight)
-*AutopilotApi* | [**autopilotControllerUpdateSystemBrief**](docs/AutopilotApi.md#autopilotcontrollerupdatesystembrief) | **PUT** /autopilot/system-brief | Create or rewrite the system-brief narrative
-*AutopilotApi* | [**mcpServersControllerCreate**](docs/AutopilotApi.md#mcpserverscontrollercreate) | **POST** /autopilot/mcp-servers | Add an external MCP server
-*AutopilotApi* | [**mcpServersControllerList**](docs/AutopilotApi.md#mcpserverscontrollerlist) | **GET** /autopilot/mcp-servers | List configured external MCP servers
-*AutopilotApi* | [**mcpServersControllerRefresh**](docs/AutopilotApi.md#mcpserverscontrollerrefresh) | **POST** /autopilot/mcp-servers/refresh | Reconnect all enabled servers and rediscover tools
-*AutopilotApi* | [**mcpServersControllerRemove**](docs/AutopilotApi.md#mcpserverscontrollerremove) | **DELETE** /autopilot/mcp-servers/{id} | Remove an MCP server
-*AutopilotApi* | [**mcpServersControllerTest**](docs/AutopilotApi.md#mcpserverscontrollertest) | **POST** /autopilot/mcp-servers/{id}/test | Probe a server: connect and list its tools
-*AutopilotApi* | [**mcpServersControllerUpdate**](docs/AutopilotApi.md#mcpserverscontrollerupdate) | **PATCH** /autopilot/mcp-servers/{id} | Update an MCP server
-*AutopilotApi* | [**supervisorControllerAnnotate**](docs/AutopilotApi.md#supervisorcontrollerannotate) | **POST** /autopilot/supervisor/journal/{id}/note | Correct an entry. Read back on the next wake as authoritative.
-*AutopilotApi* | [**supervisorControllerCapabilities**](docs/AutopilotApi.md#supervisorcontrollercapabilities) | **GET** /autopilot/supervisor/capabilities | What the supervisor is allowed to do
-*AutopilotApi* | [**supervisorControllerCreateGoal**](docs/AutopilotApi.md#supervisorcontrollercreategoal) | **POST** /autopilot/supervisor/goals | Set a goal
-*AutopilotApi* | [**supervisorControllerDeleteGoal**](docs/AutopilotApi.md#supervisorcontrollerdeletegoal) | **DELETE** /autopilot/supervisor/goals/{id} | Delete a goal
-*AutopilotApi* | [**supervisorControllerGoals**](docs/AutopilotApi.md#supervisorcontrollergoals) | **GET** /autopilot/supervisor/goals | Goals and tasks, including the charter
-*AutopilotApi* | [**supervisorControllerJournal**](docs/AutopilotApi.md#supervisorcontrollerjournal) | **GET** /autopilot/supervisor/journal | What it did, wake by wake
-*AutopilotApi* | [**supervisorControllerRevert**](docs/AutopilotApi.md#supervisorcontrollerrevert) | **POST** /autopilot/supervisor/undo/{id} | Revert one agent action
-*AutopilotApi* | [**supervisorControllerSetCapabilities**](docs/AutopilotApi.md#supervisorcontrollersetcapabilities) | **PUT** /autopilot/supervisor/capabilities | Switch capability groups off
-*AutopilotApi* | [**supervisorControllerState**](docs/AutopilotApi.md#supervisorcontrollerstate) | **GET** /autopilot/supervisor | Supervisor state, budget and pacing
-*AutopilotApi* | [**supervisorControllerUndoLog**](docs/AutopilotApi.md#supervisorcontrollerundolog) | **GET** /autopilot/supervisor/undo | Agent actions that can still be taken back
-*AutopilotApi* | [**supervisorControllerUpdate**](docs/AutopilotApi.md#supervisorcontrollerupdate) | **PATCH** /autopilot/supervisor | Enable, pause, or re-budget the supervisor
-*AutopilotApi* | [**supervisorControllerUpdateGoal**](docs/AutopilotApi.md#supervisorcontrollerupdategoal) | **PATCH** /autopilot/supervisor/goals/{id} | Edit a goal
-*AutopilotApi* | [**supervisorControllerWake**](docs/AutopilotApi.md#supervisorcontrollerwake) | **POST** /autopilot/supervisor/wake | Wake the supervisor now
 *CaseBoardApi* | [**caseBoardControllerApplyOps**](docs/CaseBoardApi.md#caseboardcontrollerapplyops) | **POST** /cases/{id}/board/ops | Apply a batch of board ops in one transaction; refused ops are reported per op
 *CaseBoardApi* | [**caseBoardControllerGet**](docs/CaseBoardApi.md#caseboardcontrollerget) | **GET** /cases/{id}/board | The case board: items, links, evidence, the live graph layer, stances and thread summaries
 *CaseBoardApi* | [**caseBoardControllerGetSnapshot**](docs/CaseBoardApi.md#caseboardcontrollergetsnapshot) | **GET** /cases/{id}/board/snapshots/{snapshotId} | One board snapshot, exactly as it was captured
@@ -623,31 +597,23 @@ All URIs are relative to *http://localhost*
 - [AddExclusionDto](docs/AddExclusionDto.md)
 - [AddFindingDto](docs/AddFindingDto.md)
 - [AddThreadEntryDto](docs/AddThreadEntryDto.md)
-- [AgentActivityItemDto](docs/AgentActivityItemDto.md)
-- [AgentActivityListResponseDto](docs/AgentActivityListResponseDto.md)
-- [AgentCapacityReportDto](docs/AgentCapacityReportDto.md)
-- [AgentConfigDto](docs/AgentConfigDto.md)
-- [AgentConfigListResponseDto](docs/AgentConfigListResponseDto.md)
-- [AgentDecisionDto](docs/AgentDecisionDto.md)
-- [AgentLogDto](docs/AgentLogDto.md)
-- [AgentLogListResponseDto](docs/AgentLogListResponseDto.md)
-- [AgentMemoryDto](docs/AgentMemoryDto.md)
-- [AgentMemoryListResponseDto](docs/AgentMemoryListResponseDto.md)
-- [AgentRunDetailDto](docs/AgentRunDetailDto.md)
-- [AgentRunDto](docs/AgentRunDto.md)
-- [AgentRunListResponseDto](docs/AgentRunListResponseDto.md)
-- [AgentSystemBriefDto](docs/AgentSystemBriefDto.md)
-- [AgentUndoEntryDto](docs/AgentUndoEntryDto.md)
-- [AgentUndoListDto](docs/AgentUndoListDto.md)
-- [AgentUsageBucketDto](docs/AgentUsageBucketDto.md)
+- [AgentActionGroupDto](docs/AgentActionGroupDto.md)
+- [AgentDetailDto](docs/AgentDetailDto.md)
+- [AgentDto](docs/AgentDto.md)
+- [AgentOwnerDto](docs/AgentOwnerDto.md)
+- [AgentReviewItemDto](docs/AgentReviewItemDto.md)
+- [AgentTemplateDto](docs/AgentTemplateDto.md)
+- [AgentTemplatesResponseDto](docs/AgentTemplatesResponseDto.md)
+- [AgentTriggerEventDto](docs/AgentTriggerEventDto.md)
+- [AgentUsageByAgentDto](docs/AgentUsageByAgentDto.md)
+- [AgentUsageByDayDto](docs/AgentUsageByDayDto.md)
+- [AgentUsageRecordDto](docs/AgentUsageRecordDto.md)
 - [AgentUsageResponseDto](docs/AgentUsageResponseDto.md)
-- [AgentUsageTotalsDto](docs/AgentUsageTotalsDto.md)
 - [AiCompleteRequestDto](docs/AiCompleteRequestDto.md)
 - [AiCompleteResponseDto](docs/AiCompleteResponseDto.md)
 - [AiMessageDto](docs/AiMessageDto.md)
 - [AiProviderConfigResponseDto](docs/AiProviderConfigResponseDto.md)
 - [AiProviderConfigTestResultDto](docs/AiProviderConfigTestResultDto.md)
-- [AnnotateJournalDto](docs/AnnotateJournalDto.md)
 - [AppliedBoardOpDto](docs/AppliedBoardOpDto.md)
 - [ApplyBoardOpsDto](docs/ApplyBoardOpsDto.md)
 - [ApplyBoardOpsResponseDto](docs/ApplyBoardOpsResponseDto.md)
@@ -680,7 +646,6 @@ All URIs are relative to *http://localhost*
 - [AssetsOverviewRawDto](docs/AssetsOverviewRawDto.md)
 - [AssetsOverviewSharedDto](docs/AssetsOverviewSharedDto.md)
 - [AssignGovernanceRoleDto](docs/AssignGovernanceRoleDto.md)
-- [AssistantCapabilityReportDto](docs/AssistantCapabilityReportDto.md)
 - [AssistantControllerRespond200Response](docs/AssistantControllerRespond200Response.md)
 - [AssistantControllerRespondRequest](docs/AssistantControllerRespondRequest.md)
 - [AssistantControllerRespondRequestMessagesInner](docs/AssistantControllerRespondRequestMessagesInner.md)
@@ -689,7 +654,6 @@ All URIs are relative to *http://localhost*
 - [AuditChangeDto](docs/AuditChangeDto.md)
 - [AuditEventDto](docs/AuditEventDto.md)
 - [AuditEventsResponseDto](docs/AuditEventsResponseDto.md)
-- [AutopilotStatsDto](docs/AutopilotStatsDto.md)
 - [BlockDataConnectionDto](docs/BlockDataConnectionDto.md)
 - [BlockSharedDatasetDto](docs/BlockSharedDatasetDto.md)
 - [BoardEndpointDto](docs/BoardEndpointDto.md)
@@ -708,8 +672,6 @@ All URIs are relative to *http://localhost*
 - [BoardTraceResponseDto](docs/BoardTraceResponseDto.md)
 - [BoardTraceSide](docs/BoardTraceSide.md)
 - [BoilerplateClusterDto](docs/BoilerplateClusterDto.md)
-- [BriefMemoryEntryDto](docs/BriefMemoryEntryDto.md)
-- [BriefSetupItemDto](docs/BriefSetupItemDto.md)
 - [BulkDeleteRunnersDto](docs/BulkDeleteRunnersDto.md)
 - [BulkDeleteRunnersResponseDto](docs/BulkDeleteRunnersResponseDto.md)
 - [BulkIngestAssetsDto](docs/BulkIngestAssetsDto.md)
@@ -732,8 +694,6 @@ All URIs are relative to *http://localhost*
 - [BulkUpdateSourcesResponseDto](docs/BulkUpdateSourcesResponseDto.md)
 - [BulkUpdateSourcesSamplingDto](docs/BulkUpdateSourcesSamplingDto.md)
 - [BulkUpdateSourcesScheduleDto](docs/BulkUpdateSourcesScheduleDto.md)
-- [CapabilityCostProjectionDto](docs/CapabilityCostProjectionDto.md)
-- [CapabilityProbeResultDto](docs/CapabilityProbeResultDto.md)
 - [CaseActionRequestDto](docs/CaseActionRequestDto.md)
 - [CaseActionResponseDto](docs/CaseActionResponseDto.md)
 - [CaseActivityDto](docs/CaseActivityDto.md)
@@ -799,7 +759,7 @@ All URIs are relative to *http://localhost*
 - [CorrelationLabelWeightDto](docs/CorrelationLabelWeightDto.md)
 - [CorrelationRecomputeNoteDto](docs/CorrelationRecomputeNoteDto.md)
 - [CreateAccessRequestDto](docs/CreateAccessRequestDto.md)
-- [CreateAgentMemoryDto](docs/CreateAgentMemoryDto.md)
+- [CreateAgentDto](docs/CreateAgentDto.md)
 - [CreateAiProviderConfigDto](docs/CreateAiProviderConfigDto.md)
 - [CreateCaseDto](docs/CreateCaseDto.md)
 - [CreateCaseEventDto](docs/CreateCaseEventDto.md)
@@ -813,12 +773,10 @@ All URIs are relative to *http://localhost*
 - [CreateGrantDto](docs/CreateGrantDto.md)
 - [CreateInquiryDto](docs/CreateInquiryDto.md)
 - [CreateManualEdgeDto](docs/CreateManualEdgeDto.md)
-- [CreateMcpServerDto](docs/CreateMcpServerDto.md)
 - [CreateNotebookExecutionDto](docs/CreateNotebookExecutionDto.md)
 - [CreateQueryRunDto](docs/CreateQueryRunDto.md)
 - [CreateSharedDatasetDto](docs/CreateSharedDatasetDto.md)
 - [CreateSourceDto](docs/CreateSourceDto.md)
-- [CreateSupervisorGoalDto](docs/CreateSupervisorGoalDto.md)
 - [CreateTenantMcpTokenDto](docs/CreateTenantMcpTokenDto.md)
 - [CreateTenantWebhookDto](docs/CreateTenantWebhookDto.md)
 - [CreateThreadDto](docs/CreateThreadDto.md)
@@ -967,9 +925,6 @@ All URIs are relative to *http://localhost*
 - [GraphEdgeDto](docs/GraphEdgeDto.md)
 - [GraphNodeDto](docs/GraphNodeDto.md)
 - [GraphResponseDto](docs/GraphResponseDto.md)
-- [HarnessMissionDto](docs/HarnessMissionDto.md)
-- [HarnessToolDto](docs/HarnessToolDto.md)
-- [HarnessToolsResponseDto](docs/HarnessToolsResponseDto.md)
 - [HealthControllerGetHealth200Response](docs/HealthControllerGetHealth200Response.md)
 - [HypothesisStatus](docs/HypothesisStatus.md)
 - [ImportContractDto](docs/ImportContractDto.md)
@@ -1001,8 +956,6 @@ All URIs are relative to *http://localhost*
 - [McpConnectionRoleDto](docs/McpConnectionRoleDto.md)
 - [McpOverviewResponseDto](docs/McpOverviewResponseDto.md)
 - [McpPromptSummaryDto](docs/McpPromptSummaryDto.md)
-- [McpServerResponseDto](docs/McpServerResponseDto.md)
-- [McpServerTestResultDto](docs/McpServerTestResultDto.md)
 - [McpToolParameterDto](docs/McpToolParameterDto.md)
 - [McpToolSummaryDto](docs/McpToolSummaryDto.md)
 - [MeActorDto](docs/MeActorDto.md)
@@ -1097,7 +1050,6 @@ All URIs are relative to *http://localhost*
 - [ResolveDataRequestCommentResponseDto](docs/ResolveDataRequestCommentResponseDto.md)
 - [ResolvedActorDto](docs/ResolvedActorDto.md)
 - [RetireOutOfScopeFindingsDto](docs/RetireOutOfScopeFindingsDto.md)
-- [RevertResultDto](docs/RevertResultDto.md)
 - [ReviewCaseLeadDto](docs/ReviewCaseLeadDto.md)
 - [ReviewCaseLeadsDto](docs/ReviewCaseLeadsDto.md)
 - [ReviewCaseLeadsResponseDto](docs/ReviewCaseLeadsResponseDto.md)
@@ -1252,14 +1204,6 @@ All URIs are relative to *http://localhost*
 - [SplitPairResponseDto](docs/SplitPairResponseDto.md)
 - [StartRunnerDto](docs/StartRunnerDto.md)
 - [StopRunnerResponseDto](docs/StopRunnerResponseDto.md)
-- [SupervisorBudgetDto](docs/SupervisorBudgetDto.md)
-- [SupervisorCapabilityDto](docs/SupervisorCapabilityDto.md)
-- [SupervisorCapabilityListDto](docs/SupervisorCapabilityListDto.md)
-- [SupervisorGoalDto](docs/SupervisorGoalDto.md)
-- [SupervisorGoalListDto](docs/SupervisorGoalListDto.md)
-- [SupervisorJournalEntryDto](docs/SupervisorJournalEntryDto.md)
-- [SupervisorJournalListDto](docs/SupervisorJournalListDto.md)
-- [SupervisorStateDto](docs/SupervisorStateDto.md)
 - [TenantAdminDto](docs/TenantAdminDto.md)
 - [TenantDto](docs/TenantDto.md)
 - [TenantEventDto](docs/TenantEventDto.md)
@@ -1289,6 +1233,9 @@ All URIs are relative to *http://localhost*
 - [TenantWebhookSecretDto](docs/TenantWebhookSecretDto.md)
 - [TenantWebhookWorkspaceDto](docs/TenantWebhookWorkspaceDto.md)
 - [TenantWebhookWorkspaceOptionDto](docs/TenantWebhookWorkspaceOptionDto.md)
+- [TestAgentDto](docs/TestAgentDto.md)
+- [TestAgentResultDto](docs/TestAgentResultDto.md)
+- [TestAgentToolCallDto](docs/TestAgentToolCallDto.md)
 - [TestConnectionResponseDto](docs/TestConnectionResponseDto.md)
 - [TextCoverageDto](docs/TextCoverageDto.md)
 - [ThreadEntriesResponseDto](docs/ThreadEntriesResponseDto.md)
@@ -1302,19 +1249,16 @@ All URIs are relative to *http://localhost*
 - [TrainingExampleItemDto](docs/TrainingExampleItemDto.md)
 - [TrainingExamplesStatsDto](docs/TrainingExamplesStatsDto.md)
 - [TrainingExamplesStatsDtoByLabelValue](docs/TrainingExamplesStatsDtoByLabelValue.md)
-- [TriggerAutopilotDto](docs/TriggerAutopilotDto.md)
-- [TriggerAutopilotResponseDto](docs/TriggerAutopilotResponseDto.md)
 - [UndoBatchDto](docs/UndoBatchDto.md)
 - [UndoBatchResponseDto](docs/UndoBatchResponseDto.md)
 - [UndoLogEntryDto](docs/UndoLogEntryDto.md)
 - [UndoLogResponseDto](docs/UndoLogResponseDto.md)
-- [UpdateAgentConfigDto](docs/UpdateAgentConfigDto.md)
-- [UpdateAgentMemoryDto](docs/UpdateAgentMemoryDto.md)
+- [UpdateAgentDto](docs/UpdateAgentDto.md)
+- [UpdateAgentScopeDto](docs/UpdateAgentScopeDto.md)
 - [UpdateAiProviderConfigDto](docs/UpdateAiProviderConfigDto.md)
 - [UpdateAssetColumnDto](docs/UpdateAssetColumnDto.md)
 - [UpdateAssetGovernanceDto](docs/UpdateAssetGovernanceDto.md)
 - [UpdateAssetRowsDto](docs/UpdateAssetRowsDto.md)
-- [UpdateCapabilitiesDto](docs/UpdateCapabilitiesDto.md)
 - [UpdateCaseDto](docs/UpdateCaseDto.md)
 - [UpdateCaseEventDto](docs/UpdateCaseEventDto.md)
 - [UpdateCaseFindingFilterDto](docs/UpdateCaseFindingFilterDto.md)
@@ -1332,7 +1276,6 @@ All URIs are relative to *http://localhost*
 - [UpdateFindingDto](docs/UpdateFindingDto.md)
 - [UpdateInquiryDto](docs/UpdateInquiryDto.md)
 - [UpdateInstanceSettingsDto](docs/UpdateInstanceSettingsDto.md)
-- [UpdateMcpServerDto](docs/UpdateMcpServerDto.md)
 - [UpdateNotebookDto](docs/UpdateNotebookDto.md)
 - [UpdateNotebookResponseDto](docs/UpdateNotebookResponseDto.md)
 - [UpdateNotificationAudienceDto](docs/UpdateNotificationAudienceDto.md)
@@ -1341,9 +1284,6 @@ All URIs are relative to *http://localhost*
 - [UpdateRunnerLimitsDto](docs/UpdateRunnerLimitsDto.md)
 - [UpdateSharedDatasetDto](docs/UpdateSharedDatasetDto.md)
 - [UpdateSourceDto](docs/UpdateSourceDto.md)
-- [UpdateSupervisorDto](docs/UpdateSupervisorDto.md)
-- [UpdateSupervisorGoalDto](docs/UpdateSupervisorGoalDto.md)
-- [UpdateSystemBriefDto](docs/UpdateSystemBriefDto.md)
 - [UpdateTenantMcpTokenDto](docs/UpdateTenantMcpTokenDto.md)
 - [UpdateTenantWebhookDto](docs/UpdateTenantWebhookDto.md)
 - [UpdateThreadDto](docs/UpdateThreadDto.md)
@@ -1358,7 +1298,6 @@ All URIs are relative to *http://localhost*
 - [UsageTopAssetDto](docs/UsageTopAssetDto.md)
 - [ValueOccurrenceAssetDto](docs/ValueOccurrenceAssetDto.md)
 - [ValueOccurrencesResponseDto](docs/ValueOccurrencesResponseDto.md)
-- [WakeSupervisorDto](docs/WakeSupervisorDto.md)
 - [WorkerOverviewDto](docs/WorkerOverviewDto.md)
 - [WorkerQueueDto](docs/WorkerQueueDto.md)
 - [WorkerQueueInstanceDto](docs/WorkerQueueInstanceDto.md)

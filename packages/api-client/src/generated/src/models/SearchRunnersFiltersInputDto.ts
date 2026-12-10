@@ -148,7 +148,7 @@ export const SearchRunnersFiltersInputDtoTriggerTypeEnum = {
     Scheduled: 'SCHEDULED',
     Webhook: 'WEBHOOK',
     Api: 'API',
-    Autopilot: 'AUTOPILOT'
+    Agent: 'AGENT'
 } as const;
 export type SearchRunnersFiltersInputDtoTriggerTypeEnum = typeof SearchRunnersFiltersInputDtoTriggerTypeEnum[keyof typeof SearchRunnersFiltersInputDtoTriggerTypeEnum];
 

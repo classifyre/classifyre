@@ -127,7 +127,6 @@ export const NAMESPACE_STATIC_PATHS: ReadonlyArray<{
   { path: "/glossary", changeFrequency: "weekly", priority: 0.5 },
   // Each glossary tab is its own address with its own title and description.
   ...GLOSSARY_TAB_PATHS,
-  { path: "/harness", changeFrequency: "weekly", priority: 0.4 },
 ];
 
 /** Instance-wide pages that live outside any namespace. */

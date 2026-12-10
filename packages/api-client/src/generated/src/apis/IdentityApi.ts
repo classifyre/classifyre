@@ -32,6 +32,7 @@ export interface AuditControllerListRequest {
     entityType?: string;
     entityId?: string;
     actor?: string;
+    channel?: AuditControllerListChannelEnum;
     capability?: string;
     operation?: string;
     resource?: string;
@@ -69,6 +70,10 @@ export class IdentityApi extends runtime.BaseAPI {
 
         if (requestParameters['actor'] != null) {
             queryParameters['actor'] = requestParameters['actor'];
+        }
+
+        if (requestParameters['channel'] != null) {
+            queryParameters['channel'] = requestParameters['channel'];
         }
 
         if (requestParameters['capability'] != null) {
@@ -204,6 +209,16 @@ export class IdentityApi extends runtime.BaseAPI {
 
 }
 
+/**
+ * @export
+ */
+export const AuditControllerListChannelEnum = {
+    Rest: 'rest',
+    Mcp: 'mcp',
+    Sql: 'sql',
+    Agent: 'agent'
+} as const;
+export type AuditControllerListChannelEnum = typeof AuditControllerListChannelEnum[keyof typeof AuditControllerListChannelEnum];
 /**
  * @export
  */

@@ -12,7 +12,6 @@ const daysAgo = (n: number) =>
 const quiet: NamespaceActivitySnapshot = {
   inFlightRunners: 0,
   inFlightSources: 0,
-  dirtySources: 0,
   plannedSources: 0,
   latestRunnerAt: null,
 };
@@ -60,16 +59,6 @@ describe('decideNamespaceIdle', () => {
         IDLE_AFTER_DAYS,
       ),
     ).toEqual({ idle: false, reason: 'scans in flight' });
-  });
-
-  it('never sleeps with autopilot work pending', () => {
-    expect(
-      decideNamespaceIdle(
-        { ...quiet, dirtySources: 3, latestRunnerAt: daysAgo(90) },
-        NOW,
-        IDLE_AFTER_DAYS,
-      ),
-    ).toEqual({ idle: false, reason: 'autopilot work pending' });
   });
 
   it('never sleeps a namespace with planned schedules, even with no scans yet', () => {

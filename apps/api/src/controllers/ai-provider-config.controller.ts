@@ -1,5 +1,4 @@
 import {
-  BadGatewayException,
   Body,
   Controller,
   Delete,
@@ -8,17 +7,13 @@ import {
   Param,
   Post,
   Put,
-  Res,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import {
   ApiBody,
   ApiOperation,
-  ApiProduces,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import type { FastifyReply } from 'fastify';
 import { AiProviderConfigService } from '../ai-provider-config.service';
 import {
   AiAuthError,
@@ -34,8 +29,6 @@ import {
   CreateAiProviderConfigDto,
   UpdateAiProviderConfigDto,
 } from '../dto/ai-provider-config.dto';
-import { AssistantCapabilityReportDto } from '../dto/assistant-capability.dto';
-import { AssistantCapabilityService } from '../autopilot/capability/assistant-capability.service';
 import { EmbeddingProviderService } from '../embedding/embedding-provider.service';
 import {
   EmbeddingSettingsService,
@@ -70,7 +63,6 @@ export class AiProviderConfigController {
   constructor(
     private readonly service: AiProviderConfigService,
     private readonly aiClient: AiClientService,
-    private readonly capability: AssistantCapabilityService,
     private readonly embeddingProvider: EmbeddingProviderService,
     private readonly embeddingDefaults: EmbeddingConfigService,
     private readonly embeddingSettings: EmbeddingSettingsService,
@@ -353,94 +345,6 @@ export class AiProviderConfigController {
         outputTokens: null,
         responsePreview: null,
       };
-    }
-  }
-
-  @Post(':id/capability-test-stream')
-  @ApiOperation({
-    summary:
-      'Stream Harness capability-test progress as newline-delimited JSON',
-  })
-  @ApiProduces('application/x-ndjson')
-  @ApiResponse({
-    status: 200,
-    description:
-      'Progress events followed by a complete event containing the capability report.',
-    schema: { type: 'string' },
-  })
-  @HttpCode(200)
-  async capabilityTestStream(
-    @Param('id') id: string,
-    @Res() reply: FastifyReply,
-  ): Promise<void> {
-    reply.raw.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
-    reply.raw.setHeader('Cache-Control', 'no-cache, no-transform');
-    reply.raw.setHeader('X-Accel-Buffering', 'no');
-    reply.hijack();
-
-    const send = (event: unknown) => {
-      if (!reply.raw.destroyed && !reply.raw.writableEnded) {
-        reply.raw.write(`${JSON.stringify(event)}\n`);
-      }
-    };
-
-    try {
-      const report = await this.capability.run(id, send);
-      send({ type: 'complete', report });
-    } catch (err) {
-      send({
-        type: 'error',
-        message:
-          err instanceof Error
-            ? err.message
-            : 'The Harness capability test could not complete.',
-      });
-    } finally {
-      if (!reply.raw.destroyed && !reply.raw.writableEnded) {
-        reply.raw.end();
-      }
-    }
-  }
-
-  @Post(':id/capability-test')
-  @ApiOperation({
-    summary: 'Grade a credential against what the agent harness requires',
-    description:
-      'Runs a graded probe suite against the model using the real harness turn ' +
-      'contract, the real tool catalog and the real mission prompts, then reports ' +
-      'per-agent readiness and context headroom. Unlike /test (which proves the key ' +
-      'and model id work), this measures whether the model can actually drive the ' +
-      'agent loop: strict JSON, tool selection, schema-valid arguments, and chaining ' +
-      'a tool observation into a dependent call.\n\n' +
-      'No tool handler is invoked — every observation fed to the model is a fixture, ' +
-      'so the run has no side effects. Selection is never gated on the result.',
-  })
-  @ApiResponse({ status: 200, type: AssistantCapabilityReportDto })
-  @ApiResponse({
-    status: 503,
-    description: 'AI provider not configured or rate limit hit',
-  })
-  @ApiResponse({ status: 502, description: 'AI provider returned an error' })
-  @HttpCode(200)
-  async capabilityTest(
-    @Param('id') id: string,
-  ): Promise<AssistantCapabilityReportDto> {
-    try {
-      return await this.capability.run(id);
-    } catch (err) {
-      // Individual probe failures are graded, not thrown — reaching here means
-      // the suite could not run at all (bad credential, provider down).
-      if (err instanceof AiConfigError || err instanceof AiRateLimitError) {
-        throw new ServiceUnavailableException(err.message);
-      }
-      if (
-        err instanceof AiAuthError ||
-        err instanceof AiModelNotFoundError ||
-        err instanceof AiProviderError
-      ) {
-        throw new BadGatewayException(err.message);
-      }
-      throw err;
     }
   }
 }

@@ -100,6 +100,14 @@ export class ActorDirectoryService {
         ),
       ),
     ];
+    const agentIds = [
+      ...new Set(
+        parsed.flatMap((actor) => [
+          ...(actor.kind === 'agent' ? [actor.id] : []),
+          ...(actor.via?.kind === 'agent' ? [actor.via.id] : []),
+        ]),
+      ),
+    ];
     const inWorkspace = options.inWorkspace !== false;
     const named: Promise<{ id: string; name: string }[]>[] = [
       tokenIds.length && tenantId
@@ -113,12 +121,21 @@ export class ActorDirectoryService {
             select: { id: true, name: true },
           })
         : Promise.resolve([]),
+      agentIds.length && inWorkspace
+        ? this.prisma.agent
+            .findMany({
+              where: { id: { in: agentIds } },
+              select: { id: true, name: true },
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
     ];
-    const [tokens, connections] = await Promise.all(named);
+    const [tokens, connections, agents] = await Promise.all(named);
     const tokenName = new Map(tokens.map((token) => [token.id, token.name]));
     const connectionName = new Map(
       connections.map((connection) => [connection.id, connection.name]),
     );
+    const agentName = new Map(agents.map((agent) => [agent.id, agent.name]));
     const people = await this.tenancy.principalNames([
       ...new Set(
         parsed
@@ -139,7 +156,7 @@ export class ActorDirectoryService {
         actor.kind === 'mcp'
           ? nameOfToken(actor.id)
           : actor.kind === 'agent'
-            ? (AGENT_NAMES[actor.id] ?? actor.id)
+            ? (agentName.get(actor.id) ?? AGENT_NAMES[actor.id] ?? 'Deleted agent')
             : actor.kind === 'system'
               ? 'System'
               : actor.kind === 'user'
@@ -153,7 +170,9 @@ export class ActorDirectoryService {
             viaDisplayName:
               actor.via.kind === 'sql'
                 ? (connectionName.get(actor.via.id) ?? 'Deleted SQL connection')
-                : nameOfToken(actor.via.id),
+                : actor.via.kind === 'agent'
+                  ? (agentName.get(actor.via.id) ?? 'Deleted agent')
+                  : nameOfToken(actor.via.id),
           }
         : {}),
       ...(actor.kind === 'group' && groups.get(actor.id)

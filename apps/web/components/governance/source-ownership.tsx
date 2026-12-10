@@ -18,6 +18,7 @@ import { OwnershipCard } from "./ownership-card";
 import { AccessCard } from "./access-card";
 import { DatasetUsesCard } from "@/components/shared-datasets/dataset-cards";
 import { AccessRequestsCard } from "./access-requests-card";
+import { GovernanceAgentsCard } from "@/components/agents/governance-agents-card";
 
 /**
  * A source's Governance tab (GOV §5.7): flat KPI cards with integrated
@@ -131,6 +132,8 @@ export function SourceGovernanceView({
       {governance.canGovern && (
         <DatasetUsesCard scopeType="source" scopeId={sourceId} />
       )}
+
+      <GovernanceAgentsCard sourceId={sourceId} />
 
       {canViewActivity && (
         <Card data-testid="source-governance-activity">

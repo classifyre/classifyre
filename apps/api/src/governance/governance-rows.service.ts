@@ -14,6 +14,7 @@ import {
 } from '../identity/audit-resources';
 import {
   AuditTrailService,
+  channelOfRef,
   type AuditChange,
 } from '../identity/audit-trail.service';
 import {
@@ -359,9 +360,10 @@ export class GovernanceRowsService {
       }
     });
 
+    const currentActor = this.actors.current();
     void this.audit.record({
-      actor: this.actors.current(),
-      channel: 'rest',
+      actor: currentActor,
+      channel: channelOfRef(currentActor.ref),
       capability: 'asset.govern',
       operation: 'governance.rows.update',
       entityType: 'asset',

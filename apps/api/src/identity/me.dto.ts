@@ -24,7 +24,7 @@ export class MeActorDto {
       'mcp-token',
       'sql-connection',
       'internal-key',
-      'autopilot',
+      'agent',
       'none',
     ],
     description: 'How the actor was identified.',
@@ -34,7 +34,7 @@ export class MeActorDto {
     | 'mcp-token'
     | 'sql-connection'
     | 'internal-key'
-    | 'autopilot'
+    | 'agent'
     | 'none';
 }
 

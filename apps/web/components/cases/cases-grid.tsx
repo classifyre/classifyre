@@ -74,7 +74,6 @@ function dataRequestToCaseCard(item: DataRequestListItemDto): CaseResponseDto {
     description: item.description ?? undefined,
     status: item.status,
     severity: item.priority,
-    aiMode: "INHERIT",
     assignee: item.assignee?.name ?? undefined,
     createdBy: item.requester?.name ?? undefined,
     evidenceCount: 0,

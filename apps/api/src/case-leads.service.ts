@@ -20,7 +20,6 @@ import {
 } from './case-activity.service';
 import { EmbeddingService } from './embedding/embedding.service';
 import { InquiryMatchingService } from './matching/inquiry-matching.service';
-import { AgentMemoryService } from './autopilot/memory/agent-memory.service';
 import { GraphService } from './graph.service';
 // Value imports: an @Optional() injection resolves from emitted metadata.
 import { CaseCleanupService } from './cases/case-cleanup.service';
@@ -170,7 +169,6 @@ export class CaseLeadsService {
     private readonly activity: CaseActivityService,
     private readonly embeddings: EmbeddingService,
     private readonly matching: InquiryMatchingService,
-    private readonly agentMemory: AgentMemoryService,
     private readonly graph: GraphService,
     @Optional() private readonly cleanup?: CaseCleanupService,
     @Optional() private readonly escalation?: CaseEscalationService,
@@ -603,29 +601,6 @@ export class CaseLeadsService {
     if (!result.updated || result.status !== CaseLeadStatus.DISMISSED) {
       return { updated: result.updated, status: result.status };
     }
-    // Teach the agents: this candidate was reviewed and rejected for this case.
-    const subject = result.lead.findingId ?? result.lead.assetId;
-    await this.agentMemory
-      .writeMany(
-        [
-          {
-            kind: 'DECISION_PRECEDENT',
-            key: `dismissed-lead-${caseId}-${subject}`,
-            content: `Lead "${result.lead.title}" was dismissed for case ${caseId}${reason ? `: ${reason}` : ''}. Do not re-propose this ${result.lead.findingId ? 'finding' : 'asset'} for this case.`,
-            tags: ['lead-dismissal'],
-          },
-        ],
-        { refType: 'case', refId: caseId },
-        'OPERATOR',
-        reviewedBy,
-      )
-      .catch((error) =>
-        this.logger.warn(
-          `Failed to record lead-dismissal precedent: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
-        ),
-      );
     return { updated: true, status: result.status };
   }
 

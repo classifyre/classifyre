@@ -12,26 +12,7 @@ Name | Type
 `timezone` | string
 `timeFormat` | string
 `aiProviderConfigId` | string
-`harnessAiProviderConfigId` | string
-`autopilotInquiryEnabled` | boolean
-`autopilotCaseEnabled` | boolean
-`autopilotConfigEnabled` | boolean
-`autopilotDetectorEnabled` | boolean
-`autopilotEscalationEnabled` | boolean
-`autopilotMcpEnabled` | boolean
-`harnessRunBudgetMinutes` | number
-`harnessRunStaleAfterMinutes` | number
-`harnessCycleBudgetMinutes` | number
-`harnessEvidenceUsableFindings` | number
-`harnessEvidenceUsableCoverage` | number
-`harnessEvidenceWarnCoverage` | number
-`harnessExpressImportance` | number
-`harnessObservationChars` | number
-`harnessTurnObservationChars` | number
-`harnessMaxRankedFindings` | number
-`harnessMaxGlossaryEntries` | number
-`harnessMaxRecalledMemories` | number
-`harnessDreamIntervalDays` | number
+`agentAiProviderConfigId` | string
 `hfTokenSet` | boolean
 `hfTokenInstanceSet` | boolean
 `createdAt` | Date
@@ -50,26 +31,7 @@ const example = {
   "timezone": AUTOMATIC,
   "timeFormat": TWELVE_HOUR,
   "aiProviderConfigId": null,
-  "harnessAiProviderConfigId": null,
-  "autopilotInquiryEnabled": true,
-  "autopilotCaseEnabled": true,
-  "autopilotConfigEnabled": true,
-  "autopilotDetectorEnabled": true,
-  "autopilotEscalationEnabled": true,
-  "autopilotMcpEnabled": true,
-  "harnessRunBudgetMinutes": 20,
-  "harnessRunStaleAfterMinutes": 60,
-  "harnessCycleBudgetMinutes": 30,
-  "harnessEvidenceUsableFindings": 2000,
-  "harnessEvidenceUsableCoverage": 0.25,
-  "harnessEvidenceWarnCoverage": 0.8,
-  "harnessExpressImportance": 0.85,
-  "harnessObservationChars": 8000,
-  "harnessTurnObservationChars": 24000,
-  "harnessMaxRankedFindings": 25,
-  "harnessMaxGlossaryEntries": 20,
-  "harnessMaxRecalledMemories": 30,
-  "harnessDreamIntervalDays": 2,
+  "agentAiProviderConfigId": null,
   "hfTokenSet": false,
   "hfTokenInstanceSet": false,
   "createdAt": null,

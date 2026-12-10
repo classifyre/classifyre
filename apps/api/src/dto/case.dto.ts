@@ -15,7 +15,6 @@ import {
   Min,
 } from 'class-validator';
 import {
-  AiManagementMode,
   CaseKind,
   CaseStatus,
   DataRequestState,
@@ -134,15 +133,6 @@ export class UpdateCaseDto {
   @IsOptional()
   @IsString()
   conclusion?: string;
-
-  @ApiPropertyOptional({
-    enum: AiManagementMode,
-    description:
-      'AI autopilot mode for this case. INHERIT follows the instance setting; OBSERVE_ONLY blocks autopilot mutations.',
-  })
-  @IsOptional()
-  @IsEnum(AiManagementMode)
-  aiMode?: AiManagementMode;
 
   @ApiPropertyOptional({
     description:
@@ -559,9 +549,6 @@ export class CaseResponseDto {
 
   @ApiProperty({ enum: Severity })
   severity!: Severity;
-
-  @ApiProperty({ enum: AiManagementMode })
-  aiMode!: AiManagementMode;
 
   @ApiPropertyOptional()
   assignee?: string | null;

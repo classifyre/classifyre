@@ -1,7 +1,7 @@
 ---
 sidebarTitle: Pause & Resume
 title: Pause & Resume
-description: Freeze a workspace completely — no scans, schedules, harness cycles or duplicate checks — and resume where it stopped.
+description: Freeze a workspace completely — no scans, schedules, automated agents or duplicate checks — and resume where it stopped.
 ---
 
 # Pause & Resume
@@ -27,8 +27,8 @@ resume path — a manual start fails fast instead of queueing work nobody runs:
 - Notebook executions, detector training
 - Embedding rebuilds, reindexes and recalibrations
 - Finding-statistics rebuilds, correlation recomputes
-- Autopilot triggers, dreams and reruns; the supervisor wake
-- Case-lead generation and assistant replies (agentic/AI activity)
+- Automated agent event reactions and test runs
+- Case-lead generation and assistant replies (AI activity)
 - MCP tools that change something: an agent gets an error saying the
   workspace is paused; its read tools keep working
 
@@ -40,8 +40,7 @@ cannot sneak around the API:
 | In-flight scans                                      | Stopped: local processes and Kubernetes jobs are terminated             |
 | Per-namespace background workers (pg-boss consumers) | Stopped (visible in Settings → Workers)                                 |
 | Scheduled scans                                      | Skipped quietly — no new scans are admitted                             |
-| AI harness cycles and dreams                         | Skipped; jobs enqueued before the pause complete without doing anything |
-| Supervisor ticks                                     | Skipped                                                                 |
+| Automated agent runs                                 | Skipped; queued reactions wait until the workspace resumes              |
 | Queued correlation/duplicate jobs                    | Complete without doing anything                                         |
 
 Queued pg-boss jobs are **not deleted**: they wait and run after the resume.

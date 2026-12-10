@@ -13,20 +13,20 @@
  */
 
 import { mapValues } from '../runtime';
-import type { AgentUsageTotalsDto } from './AgentUsageTotalsDto';
+import type { AgentUsageByDayDto } from './AgentUsageByDayDto';
 import {
-    AgentUsageTotalsDtoFromJSON,
-    AgentUsageTotalsDtoFromJSONTyped,
-    AgentUsageTotalsDtoToJSON,
-    AgentUsageTotalsDtoToJSONTyped,
-} from './AgentUsageTotalsDto';
-import type { AgentUsageBucketDto } from './AgentUsageBucketDto';
+    AgentUsageByDayDtoFromJSON,
+    AgentUsageByDayDtoFromJSONTyped,
+    AgentUsageByDayDtoToJSON,
+    AgentUsageByDayDtoToJSONTyped,
+} from './AgentUsageByDayDto';
+import type { AgentUsageByAgentDto } from './AgentUsageByAgentDto';
 import {
-    AgentUsageBucketDtoFromJSON,
-    AgentUsageBucketDtoFromJSONTyped,
-    AgentUsageBucketDtoToJSON,
-    AgentUsageBucketDtoToJSONTyped,
-} from './AgentUsageBucketDto';
+    AgentUsageByAgentDtoFromJSON,
+    AgentUsageByAgentDtoFromJSONTyped,
+    AgentUsageByAgentDtoToJSON,
+    AgentUsageByAgentDtoToJSONTyped,
+} from './AgentUsageByAgentDto';
 
 /**
  * 
@@ -35,32 +35,60 @@ import {
  */
 export interface AgentUsageResponseDto {
     /**
-     * Per-day, per-agent token/cost buckets (UTC days, ascending)
-     * @type {Array<AgentUsageBucketDto>}
+     * 
+     * @type {number}
      * @memberof AgentUsageResponseDto
      */
-    buckets: Array<AgentUsageBucketDto>;
+    days: number;
     /**
      * 
-     * @type {AgentUsageTotalsDto}
+     * @type {number}
      * @memberof AgentUsageResponseDto
      */
-    totals: AgentUsageTotalsDto;
+    totalRuns: number;
     /**
-     * True when the Harness AI provider has per-MTok prices configured (cost charts are meaningful)
-     * @type {boolean}
+     * 
+     * @type {number}
      * @memberof AgentUsageResponseDto
      */
-    pricingConfigured: boolean;
+    totalInputTokens: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof AgentUsageResponseDto
+     */
+    totalOutputTokens: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof AgentUsageResponseDto
+     */
+    totalCostUsd: number;
+    /**
+     * 
+     * @type {Array<AgentUsageByDayDto>}
+     * @memberof AgentUsageResponseDto
+     */
+    byDay: Array<AgentUsageByDayDto>;
+    /**
+     * 
+     * @type {Array<AgentUsageByAgentDto>}
+     * @memberof AgentUsageResponseDto
+     */
+    byAgent: Array<AgentUsageByAgentDto>;
 }
 
 /**
  * Check if a given object implements the AgentUsageResponseDto interface.
  */
 export function instanceOfAgentUsageResponseDto(value: object): value is AgentUsageResponseDto {
-    if (!('buckets' in value) || value['buckets'] === undefined) return false;
-    if (!('totals' in value) || value['totals'] === undefined) return false;
-    if (!('pricingConfigured' in value) || value['pricingConfigured'] === undefined) return false;
+    if (!('days' in value) || value['days'] === undefined) return false;
+    if (!('totalRuns' in value) || value['totalRuns'] === undefined) return false;
+    if (!('totalInputTokens' in value) || value['totalInputTokens'] === undefined) return false;
+    if (!('totalOutputTokens' in value) || value['totalOutputTokens'] === undefined) return false;
+    if (!('totalCostUsd' in value) || value['totalCostUsd'] === undefined) return false;
+    if (!('byDay' in value) || value['byDay'] === undefined) return false;
+    if (!('byAgent' in value) || value['byAgent'] === undefined) return false;
     return true;
 }
 
@@ -74,9 +102,13 @@ export function AgentUsageResponseDtoFromJSONTyped(json: any, ignoreDiscriminato
     }
     return {
         
-        'buckets': ((json['buckets'] as Array<any>).map(AgentUsageBucketDtoFromJSON)),
-        'totals': AgentUsageTotalsDtoFromJSON(json['totals']),
-        'pricingConfigured': json['pricingConfigured'],
+        'days': json['days'],
+        'totalRuns': json['totalRuns'],
+        'totalInputTokens': json['totalInputTokens'],
+        'totalOutputTokens': json['totalOutputTokens'],
+        'totalCostUsd': json['totalCostUsd'],
+        'byDay': ((json['byDay'] as Array<any>).map(AgentUsageByDayDtoFromJSON)),
+        'byAgent': ((json['byAgent'] as Array<any>).map(AgentUsageByAgentDtoFromJSON)),
     };
 }
 
@@ -91,9 +123,13 @@ export function AgentUsageResponseDtoToJSONTyped(value?: AgentUsageResponseDto |
 
     return {
         
-        'buckets': ((value['buckets'] as Array<any>).map(AgentUsageBucketDtoToJSON)),
-        'totals': AgentUsageTotalsDtoToJSON(value['totals']),
-        'pricingConfigured': value['pricingConfigured'],
+        'days': value['days'],
+        'totalRuns': value['totalRuns'],
+        'totalInputTokens': value['totalInputTokens'],
+        'totalOutputTokens': value['totalOutputTokens'],
+        'totalCostUsd': value['totalCostUsd'],
+        'byDay': ((value['byDay'] as Array<any>).map(AgentUsageByDayDtoToJSON)),
+        'byAgent': ((value['byAgent'] as Array<any>).map(AgentUsageByAgentDtoToJSON)),
     };
 }
 

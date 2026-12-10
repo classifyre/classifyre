@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowRight,
+  Bot,
   CheckCircle2,
   ClipboardList,
   Flame,
@@ -24,6 +25,10 @@ import {
   DataRequestsList,
   useWaitingDataRequests,
 } from "@/components/dashboard/data-requests-list";
+import {
+  AgentReviewsList,
+  useOpenAgentReviews,
+} from "@/components/agents/agent-reviews-list";
 import {
   PanelCard,
   microLabelClass,
@@ -59,8 +64,10 @@ export function WaitingOnYouCard({
 
   const waitingDataRequests = useWaitingDataRequests();
   const dataRequestsCount = waitingDataRequests.count;
+  const agentReviews = useOpenAgentReviews();
 
   // Only what needs someone: a section with nothing in it is not shown.
+  const hasAgentReviews = agentReviews.items.length > 0;
   const hasRequests = (requestsForMe ?? 0) > 0;
   const hasDataRequests = (dataRequestsCount ?? 0) > 0;
   const hasFailing = (dashboard?.failing.length ?? 0) > 0;
@@ -71,6 +78,8 @@ export function WaitingOnYouCard({
     dashboard !== null &&
     requestsForMe !== undefined &&
     dataRequestsCount !== undefined &&
+    agentReviews.loaded &&
+    !hasAgentReviews &&
     !hasRequests &&
     !hasDataRequests &&
     !hasFailing &&
@@ -101,6 +110,23 @@ export function WaitingOnYouCard({
             />
             {t("dashboard.waiting.allClear")}
           </Empty>
+        )}
+
+        {hasAgentReviews && (
+          <Section
+            icon={<Bot className="size-4 text-accent-ink dark:text-accent" aria-hidden />}
+            title={t("dashboard.waiting.agentReviews")}
+            count={agentReviews.items.length}
+            seeAllHref={nsPath("/settings?tab=agents")}
+          >
+            <AgentReviewsList
+              items={agentReviews.items}
+              onSettled={() => {
+                void agentReviews.reload();
+                onDecided();
+              }}
+            />
+          </Section>
         )}
 
         {hasRequests && (

@@ -108,6 +108,42 @@ export interface AiProviderResult {
   usage: AiUsage | null;
 }
 
+/** A callable tool exposed to the model in a native tool-calling turn. */
+export interface AiToolDefinition {
+  name: string;
+  description: string;
+  parameters: JsonSchema;
+}
+
+/** One tool invocation emitted by the model. */
+export interface AiToolCall {
+  id: string;
+  name: string;
+  arguments: Record<string, unknown>;
+}
+
+/** Conversation message for multi-turn native tool-calling sessions. */
+export type AiToolMessage =
+  | { role: 'system' | 'user'; content: string }
+  | { role: 'assistant'; content: string; toolCalls?: AiToolCall[] }
+  | { role: 'tool'; toolCallId: string; name: string; content: string };
+
+/** Provider result from a single native tool-calling turn. */
+export interface AiToolProviderResult {
+  text: string;
+  toolCalls: AiToolCall[];
+  usage: AiUsage | null;
+}
+
+/** Public response returned by AiClientService.completeWithTools(). */
+export interface AiToolResponse {
+  text: string;
+  toolCalls: AiToolCall[];
+  model: string;
+  provider: AiProviderType;
+  usage: AiUsage | null;
+}
+
 /** Internal interface every provider must implement. */
 export interface IAiProvider {
   /**
@@ -119,4 +155,15 @@ export interface IAiProvider {
     config: AiProviderRuntimeConfig,
     options: AiCompletionOptions,
   ): Promise<AiProviderResult>;
+
+  /**
+   * Generate one turn with native tool calling. Returns assistant text,
+   * zero or more tool calls, and reported token usage.
+   */
+  completeWithTools(
+    messages: AiToolMessage[],
+    tools: AiToolDefinition[],
+    config: AiProviderRuntimeConfig,
+    options: AiCompletionOptions,
+  ): Promise<AiToolProviderResult>;
 }
