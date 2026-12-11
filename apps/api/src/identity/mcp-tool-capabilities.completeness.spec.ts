@@ -73,6 +73,7 @@ describe('MCP tool capabilities', () => {
     // are listed like their REST routes; GovernanceService and
     // AccessRequestsService enforce owner/steward/access.manage live per resource.
     expect(enabledWrites).toEqual([
+      'add_data_request_comment',
       'approve_access_request',
       'create_data_request',
       'deny_access_request',

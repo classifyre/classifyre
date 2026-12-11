@@ -1609,11 +1609,12 @@
     {
       "id": "data",
       "title": "Data",
-      "description": "Query the tables you may read with SQL and create or submit data requests for shared datasets.",
+      "description": "Query the tables you may read with SQL, inspect or publish governed shared datasets, and triage or deliver data requests.",
       "operations": [
         "List the tables you can query, with what is masked or filtered for you",
         "Run one SELECT and read up to 500 rows",
-        "List, inspect, create, and submit data requests for a data team"
+        "List, inspect, check, comment on, and deliver data requests for a data team",
+        "List, inspect, trace downstream usage of, describe, and create governed shared datasets"
       ],
       "tools": [
         {
@@ -1677,6 +1678,36 @@
           "name": "get_data_request",
           "title": "Get data request",
           "description": "Read one data request by its case id, including its visual join spec, generated or hand-edited SQL, delivery history, and live dataset status.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "check_data_request",
+          "title": "Check data request SQL",
+          "description": "Run a fast static check of a data request SQL query against the routed group catalog, reporting whether each table exists, whether the routed group can query it, and which columns are masked or hidden.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "describe_data_request",
+          "title": "Describe data request lineage and mask floors",
+          "description": "Describe a data request SQL query as the routed group: output columns, strict-floor inherited classifications/masks, upstream tables, and any publishing problems.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
@@ -1766,6 +1797,162 @@
               "name": "id",
               "type": "string",
               "required": true
+            }
+          ]
+        },
+        {
+          "name": "add_data_request_comment",
+          "title": "Comment on data request",
+          "description": "Post a comment onto a data request (for example, recommending an existing Certified Shared Dataset to reuse instead of creating a duplicate, or sharing a minimization checklist).",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "body",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "deliver_data_request",
+          "title": "Deliver shared dataset for data request",
+          "description": "Fulfil a submitted data request by linking an existing Shared Dataset (or delivering a newly created one). The dataset must already be shared with the request audience group.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "datasetAssetId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "list_shared_datasets",
+          "title": "List shared datasets",
+          "description": "List every governed shared dataset in the workspace (name, domain, sqlName, description, promoted/certified status, owning group, input tables, and block state). Use this first before creating a new dataset to avoid duplicates.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": []
+        },
+        {
+          "name": "get_shared_dataset",
+          "title": "Get shared dataset",
+          "description": "Read one shared dataset by its assetId, including its live SQL definition, output columns with strict-floor inherited classifications, input tables, audience groups, and blocks.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            }
+          ]
+        },
+        {
+          "name": "list_shared_dataset_uses",
+          "title": "List shared datasets using a table or source",
+          "description": "List every shared dataset that reads a specific table asset or any table of a source, including owner, 30-day read count, and block status. Use this during quality or source-failure triage to identify degraded downstream shared datasets.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "scopeType",
+              "type": "enum",
+              "required": true,
+              "enumValues": [
+                "asset",
+                "source"
+              ]
+            },
+            {
+              "name": "scopeId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            }
+          ]
+        },
+        {
+          "name": "describe_shared_dataset",
+          "title": "Describe SQL as a shared dataset",
+          "description": "Preview a SQL query as a shared dataset: output columns, strict-floor inherited classifications/masks, input tables, and whether the caller and owning group may publish it.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "sql",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "owningGroupId",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "create_shared_dataset",
+          "title": "Create shared dataset",
+          "description": "Publish a live zero-copy SQL query as a governed shared dataset. Always inherits strict-floor column classifications, masks, and row filters from its input tables and notifies underlying table owners.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "domain",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "sql",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "owningGroupId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "audience",
+              "type": "object[]",
+              "required": false
             }
           ]
         }

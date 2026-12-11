@@ -296,13 +296,13 @@ const de: LandingCopy = {
         title: "Zugriffssteuerung entlang Ihrer Organisationsstruktur",
         body: [
           "Binden Sie Ihren bestehenden Verzeichnisdienst an (Entra ID, Active Directory, Okta oder OIDC/SAML). Freigaben gelten immer für Gruppen – auf Workspaces, Quellen, Tabellen oder Datenprodukte. Wechselt jemand die Abteilung, passt sich der Zugriff bei der nächsten Anmeldung automatisch an.",
-          "Benennen Sie Data Owner und Stewards, befristen Sie temporäre Freigaben und lassen Sie Zugriffsanfragen direkt durch die fachlich Verantwortlichen entscheiden. Admins lesen standardmäßig keinen Klartext.",
+          "Benennen Sie Data Owner und Stewards, befristen Sie temporäre Freigaben und lassen Sie Zugriffsanfragen direkt durch die fachlich Verantwortlichen entscheiden. Sichere oder maskierte Anfragen können regelbasiert automatisch freigegeben werden, während Klartext- und Restricted-Ausnahmen beim Data Owner bleiben. Admins lesen standardmäßig keinen Klartext.",
         ],
         facts: [
           "Synchronisation mit Entra ID, AD & Okta",
           "Gruppenfreigaben mit Ablaufdatum",
           "Zeilenfilter pro Gruppe",
-          "Freigabeprozess über Data Owner",
+          "Auto-Freigabe für sichere maskierte Zugriffe",
         ],
         href: docs.whoMayQuery,
         linkLabel: "So funktioniert die Zugriffssteuerung",
@@ -353,11 +353,11 @@ const de: LandingCopy = {
         title: "Gewünschten Datensatz visuell skizzieren. Verwaltetes Dataset erhalten.",
         body: [
           "Fachabteilungen stellen Datenanfragen auf einem visuellen Join-Canvas zusammen – sie platzieren Katalogtabellen (auch gesperrte, mit Spalten ohne Zeilenansicht), verbinden Joins, wählen Felder und setzen Filter, während gültiges SQL live entsteht. Anfragen werden an eine Datenteam-Gruppe geroutet, dort geprüft, bei Bedarf im SQL verfeinert und veröffentlicht – oder per Alltagssprache über einen MCP-KI-Assistenten angelegt.",
-          "Jede Auslieferung veröffentlicht oder verknüpft ein verwaltetes geteiltes Dataset für die anfragende Gruppe und vererbt automatisch alle Masken, Klassifizierungen und Zeilenfilter der Quelltabellen als verbindliche Untergrenze. Ändern sich Anforderungen, fordern Fachanwender Änderungen im selben Fall an und jede neue Auslieferung erzeugt eine neue Dataset-Version – mit Veröffentlichungsrechten auch direkt als Self-Service.",
+          "Jede Auslieferung veröffentlicht oder verknüpft ein verwaltetes geteiltes Dataset für die anfragende Gruppe und vererbt automatisch alle Masken, Klassifizierungen und Zeilenfilter der Quelltabellen als verbindliche Untergrenze. Vor dem Anlegen prüft die Triage zuerst auf ein bestehendes ähnliches Shared Dataset und stoppt so Daten-Wildwuchs – bei Änderungen erzeugt jede neue Auslieferung eine neue Dataset-Version im selben Fall.",
         ],
         facts: [
           "Visueller Join-Canvas mit Live-SQL",
-          "Routing an Datenteam-Gruppen",
+          "Prüfen vor Erstellen stoppt Daten-Wildwuchs",
           "Versionierte Datasets & Änderungsanfragen",
           "Quellmasken automatisch als Untergrenze",
         ],
@@ -372,16 +372,18 @@ const de: LandingCopy = {
         title: "Klare Verantwortlichkeiten, Datenqualität und Live-Nutzungsanalyse",
         body: [
           "Jede verwaltete Tabelle und jedes Datenprodukt hat benannte Owner, Stewards und Custodians, einen Zertifizierungsstatus (Entwurf bis Zertifiziert) sowie geplante Qualitätsprüfungen für fehlende Werte, ungültige Kennungen, Duplikate, Aktualität oder eigenes SQL – Fehler eröffnen automatisch einen Befund für die Verantwortlichen, und alles lässt sich als offener Datenvertrag (ODCS) exportieren.",
-          "Jeder Tabellenlesezugriff per SQL, Export, jede Rechteänderung und Freigabe wird mit Person, Zeitpunkt und Werkzeug (Workbench, Power BI, Excel, SQL oder MCP) erfasst – inklusive Vorher/Nachher-Änderungshistorie und klarer Auswertungen für DSGVO, EU AI Act, NIS2 und DORA.",
+          "Jeder Tabellenlesezugriff per SQL, Export, jede Rechteänderung und Freigabe wird mit Person, Zeitpunkt und Werkzeug (Workbench, Power BI, Excel, SQL, MCP oder Agent) erfasst, während kontrollierte Agenten-Triage fehlerhafte Quellen und ODCS-Qualitätsprüfungen untersucht (mit Nur-Lesen-Trockenlauf und ohne Zurückschreiben in Quelldatenbanken) – für klare Nachweise bei DSGVO, EU AI Act, NIS2 und DORA.",
         ],
         facts: [
           "Owner, Stewards & Zertifizierung",
-          "Geplante Qualitätsregeln & Auto-Befunde",
+          "Geplante Qualitätsregeln & kontrollierte Triage",
           "Live-Nutzung, Exporte & Änderungshistorie",
           "Offene Datenverträge (ODCS) & SQL-Leseprotokoll",
         ],
         href: docs.governance,
         linkLabel: "Governance- & Audit-Doku",
+        secondaryHref: "/de/automatisierte-data-governance/",
+        secondaryLinkLabel: "Automatisierte Data Governance",
         media: "govern",
         caption: "Verantwortung zugewiesen, Masken geprüft, Qualitätsregeln bestanden, Nutzung erfasst und offenen Datenvertrag exportiert.",
       },
@@ -581,6 +583,12 @@ const de: LandingCopy = {
       {
         q: "Wie unterscheidet sich Classifyre von Delta Sharing oder OpenSharing?",
         a: "Delta Sharing und OpenSharing geben zeitlich begrenzte URLs oder Storage-Zugangsdaten aus, damit Spark- oder Python-Clients Parquet-Dateien direkt aus dem Object Storage laden – die Rechenleistung trägt der Empfänger. Das eignet sich für sehr große Rohdatentransfers, bietet im Protokoll jedoch weder Zeilenfilter noch Spaltenmaskierung (Databricks lehnt das direkte Teilen maskierter oder zeilengefilterter Tabellen ab), und der selbst gehostete OpenSharing-Referenzserver ist noch früh im Aufbau und auf Delta beschränkt. Classifyre arbeitet im Abfragepfad: Es liest Delta, Iceberg, Parquet, Databricks-Delta-Tabellen, PostgreSQL, MySQL, SQL Server und CRMs ohne Kopieren direkt an der Quelle, erzwingt automatische PII-Maskierung und Zeilenfilter in jeder Abfrage und jedem geteilten Datensatz, bedient Power BI, Excel, Tableau, ODBC und MCP-KI-Agenten über TLS und protokolliert jeden Tabellenlesezugriff per SQL – 100 % Apache-2.0 und selbst gehostet. Beide arbeiten auch zusammen: Ab v0.9.23 liest Classifyre Delta Shares als Quelle, sodass der Empfänger eines Shares ihn auf personenbezogene Daten prüfen, maskieren und unter eigenen Regeln abfragen kann.",
+      },
+      {
+        q: "Wie skaliert Data Governance bei hunderten Datasets und KI-Anfragen?",
+        a: "Classifyre ersetzt manuelle Ticket-Staus durch Data Governance nach dem Ausnahmeprinzip: Persönliche Automatisierte Agenten mit den Live-Rechten ihres Owners können routinemäßige maskierte Zugriffsanfragen auf Basis harter DuckDB-Masken und Zeilenfilter automatisch freigeben und Klartext- oder Restricted-Anfragen an einen Menschen eskalieren. Bei neuen Datenanfragen prüfen Agenten zuerst bestehende zertifizierte Shared Datasets, damit Teams Live-Ansichten wiederverwenden statt Kopien anzuhäufen. Bei defekten Quellen oder ODCS-Qualitätsverstößen verfolgt die nicht-destruktive Triage betroffene Shared Datasets und legt eine Empfehlung im Dashboard ab – startend im Nur-Lesen-Trockenlauf, getrennt im Agent-Kanal protokolliert und ohne jemals in Quelldatenbanken zu schreiben.",
+        href: "/de/automatisierte-data-governance/",
+        linkLabel: "Automatisierte Data Governance ansehen",
       },
     ],
   },

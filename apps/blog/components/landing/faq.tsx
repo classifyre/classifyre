@@ -32,7 +32,7 @@ export function FaqList({
   mark: string;
   title: string;
   lede?: string;
-  items: readonly { q: string; a: string }[];
+  items: readonly { q: string; a: string; href?: string; linkLabel?: string }[];
   locale: Locale;
 }) {
   return (
@@ -61,6 +61,14 @@ export function FaqList({
                   <p className="max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
                     {item.a}
                   </p>
+                  {item.href && item.linkLabel ? (
+                    <a
+                      href={item.href}
+                      className="mt-3 inline-block font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink underline-offset-4 hover:underline dark:text-accent"
+                    >
+                      {item.linkLabel} →
+                    </a>
+                  ) : null}
                 </AccordionContent>
               </AccordionItem>
             ))}

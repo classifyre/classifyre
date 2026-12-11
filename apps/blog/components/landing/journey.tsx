@@ -153,12 +153,22 @@ export function Journey({ locale }: { locale: Locale }) {
                         </li>
                       ))}
                     </ul>
-                    <a
-                      href={stage.href}
-                      className="mt-5 inline-block font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent underline-offset-4 hover:underline"
-                    >
-                      {stage.linkLabel} →
-                    </a>
+                    <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+                      <a
+                        href={stage.href}
+                        className="inline-block font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent underline-offset-4 hover:underline"
+                      >
+                        {stage.linkLabel} →
+                      </a>
+                      {"secondaryHref" in stage && stage.secondaryHref && stage.secondaryLinkLabel ? (
+                        <a
+                          href={stage.secondaryHref}
+                          className="inline-block font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white/80 underline-offset-4 hover:text-accent hover:underline"
+                        >
+                          {stage.secondaryLinkLabel} →
+                        </a>
+                      ) : null}
+                    </div>
                   </div>
 
                   <div className="min-w-0 lg:col-span-7">

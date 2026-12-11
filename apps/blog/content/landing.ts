@@ -219,13 +219,13 @@ const enJourney = {
       title: "Access rules that follow your organisation",
       body: [
         "Connect your existing identity provider (Entra ID, Active Directory, Okta, or any OIDC/SAML directory). Permissions are always assigned to groups — per workspace, source, table, or shared dataset — so when someone changes department or leaves, their access updates automatically at next sign-in.",
-        "Assign data owners and stewards, set expiration dates on temporary access, and route access requests to the responsible owner. Administrators never receive unmasked data by default.",
+        "Assign data owners and stewards, set expiration dates on temporary access, and route access requests to the responsible owner. Safe or masked requests can follow policy-based auto-approval, reserving human review for unmasked or Restricted exceptions. Administrators never receive unmasked data by default.",
       ],
       facts: [
         "Syncs with Entra ID, AD & Okta",
         "Group grants with expiration dates",
         "Row-level security per group",
-        "Owner-approved access requests",
+        "Policy-based auto-approval for safe masked access",
       ],
       href: docs.whoMayQuery,
       linkLabel: "How access control works",
@@ -276,11 +276,11 @@ const enJourney = {
       title: "Sketch the dataset you need. Receive a governed shared dataset.",
       body: [
         "Business users build dataset requests on a visual join canvas — placing catalog tables (including locked tables, seeing columns without exposing rows), connecting joins, ticking fields, and adding filters while valid SQL writes itself live. Requests route to a data-team group to check, refine in SQL if needed, and publish — or open via plain-language prompts through an MCP AI assistant.",
-        "Each delivery publishes or links a governed shared dataset for the requesting group, automatically inheriting every underlying table's masks, classifications, and row filters as a strict floor. When needs change, requesters ask for updates on the same case and each delivery creates a new dataset version — or teams with publish rights can self-serve immediately.",
+        "Each delivery publishes or links a governed shared dataset for the requesting group, automatically inheriting every underlying table's masks, classifications, and row filters as a strict floor. Automated triage checks for an existing similar Shared Dataset before creating a new one, stopping dataset sprawl — and when needs change, requesters ask for updates on the same case so each delivery creates a new dataset version.",
       ],
       facts: [
         "Visual join canvas with live SQL",
-        "Routed to data-team groups",
+        "Search-before-create stops dataset sprawl",
         "Versioned shared datasets & change requests",
         "Source masks inherited as a strict floor",
       ],
@@ -295,16 +295,18 @@ const enJourney = {
       title: "Verifiable ownership, data quality, and live usage tracking",
       body: [
         "Every governed table and shared dataset carries named owners, stewards, and custodians, certification status (Draft to Certified), and scheduled data quality checks for missing values, invalid identifiers, duplicates, freshness, or custom SQL — where failures automatically open findings for the asset owner and export cleanly as open data contracts (ODCS).",
-        "Every table read with SQL, export, permission change, and dataset approval is recorded with the person, timestamp, and tool used (Workbench, Power BI, Excel, SQL, or MCP), giving CDOs live usage and export analytics while turning GDPR, EU AI Act, NIS2, and DORA reviews into a filtered view.",
+        "Every table read with SQL, export, permission change, and dataset approval is recorded with the person, timestamp, and tool used (Workbench, Power BI, Excel, SQL, MCP, or Agent), while guarded agent triage investigates failing sources and ODCS quality checks (starting in read-only dry-run mode, with zero writes back to source databases) so GDPR, EU AI Act, NIS2, and DORA reviews become a filtered view.",
       ],
       facts: [
         "Owners, stewards & certification lifecycle",
-        "Scheduled quality checks & auto-findings",
+        "Scheduled quality checks & guarded triage",
         "Live usage, exports & policy change diffs",
         "Open data contracts (ODCS) & SQL read log",
       ],
       href: docs.governance,
       linkLabel: "Governance & audit docs",
+      secondaryHref: "/automated-data-governance/",
+      secondaryLinkLabel: "Approve-by-exception governance",
       media: "govern",
       caption: "Ownership assigned, column masks reviewed, quality checks passing, live usage tracked, and open data contract exported.",
     },
@@ -609,6 +611,12 @@ const enFaq = {
     {
       q: "How does Classifyre compare to Delta Sharing or OpenSharing?",
       a: "Delta Sharing and OpenSharing vend pre-signed URLs or temporary storage credentials so external Spark or Python jobs can download Parquet files straight from object storage, with the recipient paying compute. That scales well for bulk multi-terabyte transfers, but the protocol has no row filters or column masking (Databricks refuses to share masked or row-filtered tables directly) and the self-hosted OpenSharing reference server is still early-stage and Delta-only. Classifyre sits in the query path: it reads Delta, Iceberg, Parquet, Databricks Delta tables, PostgreSQL, MySQL, SQL Server, and CRMs in place without copying them, enforces automatic PII masking and fail-closed row filters on every query and shared dataset, serves Power BI, Excel, Tableau, ODBC, and MCP AI agents over TLS, and records every table read with SQL — 100% Apache-2.0 and self-hosted. The two also work together: from v0.9.23 Classifyre reads Delta Shares as a source, so the recipient of a share can scan it for personal data, mask it, and query it under their own rules.",
+    },
+    {
+      q: "How does governance scale when we have hundreds of datasets and AI requests?",
+      a: "Classifyre replaces manual ticket queues with approve-by-exception governance: personal Automated Agents acting strictly on their owner's live permissions can auto-approve routine masked access requests backed by engine-enforced DuckDB masks and row filters, escalating unmasked or Restricted requests to a human owner. On incoming Data Requests, agents check existing Certified Shared Datasets first before creating new ones so teams reuse live views instead of multiplying copies. When sources break or ODCS quality rules fail, agents run non-destructive triage that traces downstream Shared Datasets and posts a review brief on your Dashboard — starting in read-only dry-run mode, logging every action under the Agent channel, and never writing back to source databases.",
+      href: "/automated-data-governance/",
+      linkLabel: "See approve-by-exception governance",
     },
   ],
 } as const;

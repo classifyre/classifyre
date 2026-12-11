@@ -5,6 +5,7 @@ import type {
 import { SEMANTIC_MCP_TOOL_NAMES } from './semantic/semantic-mcp-tools';
 import { ENTITY_MCP_TOOL_NAMES } from './entities/entities-mcp-tools';
 import { DATA_REQUEST_MCP_TOOL_NAMES } from './data-requests/data-requests-mcp-tools';
+import { SHARED_DATASET_MCP_TOOL_NAMES } from './shared-datasets/shared-datasets-mcp-tools';
 
 export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
   {
@@ -105,16 +106,18 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
     id: 'data',
     title: 'Data',
     description:
-      'Query the tables you may read with SQL and create or submit data requests for shared datasets.',
+      'Query the tables you may read with SQL, inspect or publish governed shared datasets, and triage or deliver data requests.',
     toolNames: [
       'list_queryable_tables',
       'query_data',
       ...DATA_REQUEST_MCP_TOOL_NAMES,
+      ...SHARED_DATASET_MCP_TOOL_NAMES,
     ],
     operations: [
       'List the tables you can query, with what is masked or filtered for you',
       'Run one SELECT and read up to 500 rows',
-      'List, inspect, create, and submit data requests for a data team',
+      'List, inspect, check, comment on, and deliver data requests for a data team',
+      'List, inspect, trace downstream usage of, describe, and create governed shared datasets',
     ],
   },
   {

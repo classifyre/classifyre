@@ -15,8 +15,8 @@ Every agent acts **strictly on behalf of the person who created it**, using thei
 
 - **Review access requests automatically**: Check who asked for a table, why they need it, and what sensitive data is inside. Automatically approve low-risk masked requests with an expiry, deny clear policy violations, or leave uncertain cases for you to decide.
 - **Diagnose and fix failed scans**: When a scheduled scan fails, inspect the error logs and source configuration, repair simple configuration issues, test the connection, and re-run the scan — or highlight infrastructure problems that need a person.
-- **Watch data quality**: When a quality check fails on a table you govern, gather recent scan and finding context and place a short action summary on your dashboard.
-- **Triage incoming data requests**: Audit the tables in a new shared-dataset request for sensitive data and column masks, then hand you a short minimisation checklist before you publish.
+- **Watch data quality**: When a quality check fails on a table you govern, trace lineage and downstream Shared Datasets reading that table, gather recent scan and finding context, and place a short action summary on your dashboard.
+- **Triage incoming data requests (search before create)**: Check existing Certified Shared Datasets first so teams reuse what already exists instead of creating duplicates, audit the requested tables for sensitive data and strict-floor column masks, comment or link a matching dataset, or hand you a short minimisation checklist before you publish.
 - **Triage finding spikes**: When a scan suddenly produces a surge of findings, check whether it is repetitive boilerplate noise or genuine sensitive exposure and flag anything urgent.
 
 ## Automated Agents vs. Webhooks

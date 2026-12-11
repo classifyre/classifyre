@@ -370,6 +370,38 @@ export class SharedDatasetsService implements OnModuleInit {
     };
   }
 
+  /** Groups currently granted direct access to this shared dataset. */
+  async audienceOf(
+    principal: Principal,
+    assetId: string,
+  ): Promise<
+    Array<{
+      groupId: string;
+      groupName: string;
+      roleKey: string;
+      expiresAt: Date | null;
+    }>
+  > {
+    const scopeId = resourceScopeId(this.workspaceId(), assetId);
+    const grants = await this.access.workspaceGrants(
+      principal,
+      this.workspaceId(),
+    );
+    return grants
+      .filter(
+        (g) =>
+          g.scopeType === 'asset' &&
+          g.scopeId === scopeId &&
+          g.subjectType === 'group',
+      )
+      .map((g) => ({
+        groupId: g.subjectId,
+        groupName: g.subjectLabel,
+        roleKey: g.roleKey,
+        expiresAt: g.expiresAt ?? null,
+      }));
+  }
+
   async versions(assetId: string): Promise<DatasetVersionView[]> {
     await this.exists(assetId);
     const rows = await this.prisma.sharedDatasetVersion.findMany({

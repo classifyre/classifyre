@@ -107,8 +107,8 @@ const accessGovernance: TopicCopy = {
     },
   ],
   related: [
+    "automated-data-governance",
     "delta-sharing-alternative",
-    "unity-catalog-alternative",
     "immuta-alternative",
   ],
 };
@@ -383,7 +383,7 @@ const immuta: TopicCopy = {
       a: "Die Classifyre-Kernplattform steht zu 100 % unter Apache-2.0 ohne Nutzer- oder Sitzplatzlizenzen. Ihre Kosten sind die Infrastruktur, auf der es läuft, und die Zeit, die Ihr Team oder Ihr Integrator für den Betrieb aufwendet. Immuta wird kommerziell lizenziert.",
     },
   ],
-  related: ["data-access-governance", "unity-catalog-alternative"],
+  related: ["automated-data-governance", "data-access-governance", "unity-catalog-alternative"],
 };
 
 const unity: TopicCopy = {
@@ -1195,7 +1195,7 @@ const datahubOpenmetadata: TopicCopy = {
       a: "Ja. Manche Organisationen behalten einen breiten Metadatengraphen für passives Katalogisieren über 100+ Systeme und setzen Classifyre als 100-%-Apache-2.0-Schicht für Erkennung und live maskierten SQL-, BI- und MCP-Zugriff ein.",
     },
   ],
-  related: ["delta-sharing-alternative", "unity-catalog-alternative", "data-access-governance"],
+  related: ["automated-data-governance", "delta-sharing-alternative", "data-access-governance"],
 };
 
 const deltaSharing: TopicCopy = {
@@ -1580,8 +1580,124 @@ const deltaSharing: TopicCopy = {
   related: ["unity-catalog-alternative", "data-access-governance", "immuta-alternative"],
 };
 
+const automatedGovernance: TopicCopy = {
+  id: "automated-data-governance",
+  name: "Automatisierte Data Governance",
+  metaTitle: "Data Governance nach dem Ausnahmeprinzip: Kontrollierte Agenten & Live-Maskierung",
+  metaDescription:
+    "Data Governance für hunderte Datasets ohne Klick-Müdigkeit und Daten-Wildwuchs: maskierte Zugriffe automatisch freigeben, zertifizierte Shared Datasets wiederverwenden und ODCS-Qualität mit Human-in-the-Loop prüfen.",
+  keywords: [
+    "automatisierte data governance",
+    "data governance nach dem ausnahmeprinzip",
+    "datenzugriff automatisch freigeben",
+    "daten wildwuchs stoppen",
+    "human in the loop data governance",
+    "odcs datenqualität triage",
+    "open source governance agent",
+  ],
+  h1: "Data Governance nach dem Ausnahmeprinzip — mit Live-Maskierung und menschlicher Prüfung.",
+  lede: "Manuelle Ticket-Freigaben scheitern, sobald hunderte Tabellen und KI-Assistenten auf Daten zugreifen wollen. Mit selbst gehosteten Governance-Agenten gibt Classifyre sichere, maskierte Anfragen auf Basis harter Engine-Masken automatisch frei, prüft vor neuen Datasets auf bestehende zertifizierte Shared Datasets und analysiert fehlerhafte Quellen sowie ODCS-Qualitätsregeln — während jeder Klartext-, Restricted- oder Grenzfall an einen Menschen eskaliert, ohne jemals in Quelldatenbanken zurückzuschreiben.",
+  demo: "agents",
+  demoCaption:
+    "Wechseln Sie zwischen den drei Live-Workflows: (1) maskierte Anfragen automatisch freigeben und Klartext eskalieren, (2) bestehende Shared Datasets vor Duplikaten prüfen und (3) ODCS-Qualitätsfehler sowie defekte Scans ohne Quell-Schreibzugriffe analysieren.",
+  mascot: "looking-at-you",
+  mascotAlt: "Mr. Fyre prüft Regeln für Data Governance nach dem Ausnahmeprinzip",
+  pointsTitle: "Warum manuelle Freigaben nicht skalieren — und wie sichere Automatisierung hilft.",
+  points: [
+    {
+      title: "Schluss mit Klick-Müdigkeit dank harter Engine-Maskierung",
+      body: "Wenn Stewards jede Routineanfrage einzeln abnicken müssen, entsteht Durchwinken im Ticket-Stau – und Teams exportieren Schatten-CSVs. Weil Classifyre Spaltenmasken (gehasht, letzte vier, geschwärzt, verborgen) und Zeilenfilter direkt in der DuckDB-Abfrage-Engine erzwingt, lassen sich maskierte Routineanfragen sicher automatisieren, sodass Menschen nur echte Klartext- oder Restricted-Ausnahmen prüfen.",
+      href: docs.agents,
+      linkLabel: "Doku: Automatisierte Agenten",
+    },
+    {
+      title: "Prüfen vor Erstellen: Daten-Wildwuchs stoppen",
+      body: "In wachsenden Unternehmen entstehen schnell fünf fast identische Versionen von customers. Bei jeder neuen Datenanfrage sucht der Agent zuerst in den bestehenden zertifizierten Shared Datasets, empfiehlt oder verknüpft die vorhandene Zero-Copy-Live-Ansicht und prüft die vererbten Masken-Untergrenzen, bevor ein Duplikat entsteht.",
+      href: docs.sharedDatasets,
+      linkLabel: "Shared Datasets & Untergrenzen",
+    },
+    {
+      title: "Kontrollierte Qualitäts- & Quellen-Triage — nie stilles Überschreiben",
+      body: "Datenteams misstrauen zu Recht Black-Box-KI, die still produktive Tabellen verändert oder fehlschlagende Tests abschwächt. Schlägt eine ODCS-Qualitätsregel oder ein Scan fehl, prüft der Agent Logs, Spalten-Lineage und betroffene nachgelagerte Shared Datasets, korrigiert sichere Classifyre-Scaneinstellungen nach Verbindungstest oder legt eine reversible Empfehlung im Dashboard ab – ohne je in Quelldatenbanken zu schreiben.",
+      href: docs.agentsCreating,
+      linkLabel: "Vorlagen & Trockenlauf",
+    },
+    {
+      title: "Live-Owner-Rechte & getrennte Audit-Herkunft",
+      body: "Jeder Agent gehört genau einer realen Person und prüft deren aktive IAM-Rollen und Asset-Verantwortung bei jedem einzelnen Lauf live – fallen Rechte weg, stoppt der Agent sofort. Destruktive Aktionen (Quellen löschen, Befunde leeren, Rechte eskalieren) sind hart gesperrt, Stundenlimits begrenzen Kosten und Einstellungen → Aktivität markiert jede Aktion im Kanal Agent als Owner · über Agentenname.",
+      href: docs.agentsSafety,
+      linkLabel: "Rechte, Sicherheit & Aktivität",
+    },
+  ],
+  visualExhibits: {
+    mark: "Architektur & Schutzgrenzen",
+    title: "Deterministische Schutzplanken außerhalb des LLM",
+    lede: "Automatische Freigaben sind nur sicher, weil Maskierung, Zeilenfilter, Live-Rechteprüfung und die Nur-Lese-Grenze zu Quelldatenbanken im Code erzwungen werden – nicht durch Modell-Einschätzung.",
+    figures: [
+      {
+        src: "/blog/assets/images/automated-governance-architecture-de.svg",
+        alt: "Architekturdiagramm: Workspace-Ereignisse durchlaufen die Live-Rechteprüfung und begrenzte Governance-Agenten, verzweigen in Engine-geschützte Routineaktionen oder Dashboard-Eskalation und werden im Agent-Kanal ohne Quell-Schreibzugriffe protokolliert.",
+        caption: "Ereignisgesteuerte Governance nach dem Ausnahmeprinzip: Live-IAM-Prüfung je Lauf, hart gesperrte Lösch-Tools, eigener Agent-Audit-Kanal und strikte Nur-Lese-Grenze zu Quelldatenbanken.",
+        fullWidth: true,
+      },
+      {
+        src: "/blog/assets/images/automated-governance-trust-tiers-de.svg",
+        alt: "Dreistufiges Autonomie-Modell: Stufe 01 Trockenlauf (Nur Lesen), Stufe 02 Lesen und zur Prüfung melden, Stufe 03 Begrenzt handeln nach dem Ausnahmeprinzip, abgesichert durch fünf deterministische Schutzplanken.",
+        caption: "Schrittweise einführen: Regeln im Trockenlauf ohne Änderungen testen, danach Empfehlungen unter Dashboard → Wartet auf Sie sammeln und erst zuletzt gezielte Handlungsbereiche aktivieren.",
+        fullWidth: true,
+      },
+    ],
+    note: "Live verifiziert auf Classifyre v0.10.x mit Lakehouse-Lab-PostgreSQL- und S3-Tabellen über alle Workflows: Zugriffs-Freigabe, Shared-Dataset-Reuse, ODCS-Qualitätsverstöße und Scan-Wiederherstellung.",
+    href: docs.agents,
+    linkLabel: "Leitfaden Automatisierte Agenten öffnen",
+  },
+  detail: {
+    title: "So funktioniert der schrittweise Rollout in der Praxis",
+    paragraphs: [
+      "Starten Sie ohne Risiko im Trockenlauf (Dry Run). Wählen Sie eine fertige Vorlage — Access Request Reviewer, Data Request Triage, Data Quality Watchdog, Failed Scan Auto-Fixer oder Finding Spike Triage — formulieren Sie Ihre Regeln in klarem Deutsch oder Englisch und testen Sie im Nur-Lese-Modus auf echtem Workspace-Kontext. Alle Schreib-Tools bleiben dabei deaktiviert.",
+      "Im nächsten Schritt aktivieren Sie nur Lesebereiche: Bei jedem passenden Ereignis prüft der Agent Masken, bestehende Datasets, Lineage oder Scan-Logs und legt eine kompakte Empfehlung unter Dashboard → Wartet auf Sie ab. So behalten Menschen jede finale Entscheidung und verkürzen die Prüfzeit von zwanzig Minuten auf wenige Sekunden.",
+      "Sobald das Team den Regeln vertraut, schalten Sie Handeln gezielt nur für Bereiche frei, für die Sie selbst Rechte besitzen — etwa maskierte 90-Tage-Freigaben auf eigene Tabellen, Kommentare oder Verknüpfung passender zertifizierter Shared Datasets oder sichere Korrekturen an Scan-Konfigurationen nach bestandenem Verbindungstest. Jeder Lauf ist stündlich gedeckelt, nach Token und Kosten erfasst und im zentralen Aktivitätsprotokoll getrennt sichtbar.",
+    ],
+    href: docs.agentsSafety,
+    linkLabel: "Sicherheitsmodell & gesperrte Aktionen ansehen",
+  },
+  notDo: {
+    title: "Was Classifyres Governance-Agenten bewusst nicht tun",
+    body: "Klare Grenzen zählen mehr als KI-Versprechen. Automatisierte Agenten schreiben niemals in Ihre Quelldatenbanken zurück und verändern keine produktiven Quelltabellen — sie arbeiten ausschließlich innerhalb der Governance-, Dataset- und Scan-Schicht von Classifyre. Sie geben niemals unmaskierten Zugriff auf Restricted-Spalten automatisch frei (nur Owner und Stewards einer Tabelle oder Quelle sehen Restricted-Werte im Klartext; Owner und Stewards sehen auf ihren eigenen Assets stets Klartext). Das Leseprotokoll erfasst Tabellenlesezugriffe per SQL, nicht jeden einzelnen UI-Aufruf. Wenn Sie einen externen LLM-Anbieter für Agenten anbinden, verlassen die dorthin gesendeten Prompts und Tool-Ergebnisse Ihre Infrastruktur – für vollständige Datensouveränität nutzen Sie einen lokalen oder im eigenen Rechenzentrum betriebenen OpenAI-kompatiblen Endpunkt. Classifyre verfügt derzeit noch nicht über eine SOC-2- oder ISO-27001-Zertifizierung.",
+  },
+  faq: [
+    {
+      q: "Warum ist die automatische Freigabe maskierter Zugriffe hier sicher, in einem reinen Datenkatalog aber nicht?",
+      a: "Passive Metadaten-Kataloge sitzen nicht im Abfragepfad – eine Freigabe im Katalog muss erst über externe Skripte oder Datenbankrollen umgesetzt werden. Classifyre erzwingt Spaltenmasken (geschwärzt, letzte vier, gehasht, leer, verborgen) und Fail-Closed-Zeilenfilter direkt in der DuckDB-Engine über SQL-Editor, BI-Verbindungen, Shared Datasets und MCP. Auch eine automatisch freigegebene maskierte Rolle kann daher niemals rohe PII oder Restricted-Spalten preisgeben.",
+    },
+    {
+      q: "Kann ein Agent Rechte ausweiten oder weiterlaufen, wenn jemand das Team verlässt?",
+      a: "Nein. Jeder Agent gehört strikt der angemeldeten Person, die ihn erstellt hat (selbst ein Workspace-Admin kann keinen Agenten im Namen einer anderen Person anlegen oder ändern). Bei jedem Lauf prüft Classifyre live die aktuellen IAM-Rollen und Asset-Verantwortlichkeiten des Owners; fallen Rechte oder Eigentümerschaft weg, stoppt der Agent sofort. Destruktive Aktionen wie Quellen löschen oder Befunde leeren sind hart gesperrt.",
+    },
+    {
+      q: "Wie verhindert „Prüfen vor Erstellen“ doppelte Shared Datasets?",
+      a: "Reicht eine Fachabteilung eine Datenanfrage ein, durchsucht der Data-Request-Triage-Agent zuerst die vorhandenen Shared Datasets im Workspace. Deckt ein bestehendes zertifiziertes Shared Dataset die gewünschten Tabellen und Spalten bereits ab, kommentiert der Agent direkt mit dessen Namen und empfiehlt oder verknüpft die bestehende Zero-Copy-Live-Ansicht statt einer neuen Kopie.",
+    },
+    {
+      q: "Verändert die Qualitäts- oder Quellen-Triage jemals unsere produktiven Quelldatenbanken?",
+      a: "Niemals. Classifyre verbindet sich rein lesend mit Quelldatenbanken. Schlägt eine ODCS-Qualitätsregel fehl, prüft der Data Quality Watchdog letzte Scans, Spalten-Lineage und alle nachgelagerten Shared Datasets und legt eine verständliche Handlungsempfehlung im Dashboard ab. Der Failed Scan Auto-Fixer korrigiert nur sichere Classifyre-Quelleneinstellungen (etwa einen falschen Port) nach erfolgreichem Verbindungstest.",
+    },
+    {
+      q: "Lassen sich Governance-Agenten komplett selbst gehostet ohne OpenAI oder Anthropic betreiben?",
+      a: "Ja. Agenten nutzen das Modell, das Sie unter Einstellungen → KI & Modelle hinterlegen — inklusive lokaler oder im eigenen Rechenzentrum betriebener OpenAI-kompatibler Endpunkte (z. B. vLLM, Ollama oder privates VPC-Gateway). Nur wenn Sie bewusst eine externe LLM-API anbinden, verlassen Prompts Ihre Umgebung.",
+    },
+  ],
+  updated: "2026-12-10",
+  related: [
+    "data-access-governance",
+    "immuta-alternative",
+    "datahub-openmetadata-comparison",
+  ],
+};
+
 export const deTopics: Record<TopicId, TopicCopy> = {
   "data-access-governance": accessGovernance,
+  "automated-data-governance": automatedGovernance,
   "immuta-alternative": immuta,
   "unity-catalog-alternative": unity,
   "datahub-openmetadata-comparison": datahubOpenmetadata,

@@ -7,8 +7,12 @@ import type { DataRequestsService } from './data-requests.service';
 export const DATA_REQUEST_MCP_TOOL_NAMES = [
   'list_data_requests',
   'get_data_request',
+  'check_data_request',
+  'describe_data_request',
   'create_data_request',
   'submit_data_request',
+  'add_data_request_comment',
+  'deliver_data_request',
 ] as const;
 
 export interface DataRequestsMcpServer {
@@ -99,6 +103,52 @@ export function registerDataRequestMcpTools(
   );
 
   server.registerTool(
+    'check_data_request',
+    {
+      title: 'Check data request SQL',
+      description:
+        'Run a fast static check of a data request SQL query against the routed group catalog, reporting whether each table exists, whether the routed group can query it, and which columns are masked or hidden.',
+      inputSchema: z.strictObject({
+        id: z.string().min(1),
+      }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) => {
+      helpers.requirePerson();
+      const result = await requireService().check(String(args.id));
+      return helpers.jsonResult(result);
+    },
+  );
+
+  server.registerTool(
+    'describe_data_request',
+    {
+      title: 'Describe data request lineage and mask floors',
+      description:
+        'Describe a data request SQL query as the routed group: output columns, strict-floor inherited classifications/masks, upstream tables, and any publishing problems.',
+      inputSchema: z.strictObject({
+        id: z.string().min(1),
+      }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) => {
+      helpers.requirePerson();
+      const result = await requireService().describe(String(args.id));
+      return helpers.jsonResult(result);
+    },
+  );
+
+  server.registerTool(
     'create_data_request',
     {
       title: 'Create data request',
@@ -153,6 +203,60 @@ export function registerDataRequestMcpTools(
     async (args) => {
       helpers.requirePerson();
       const result = await requireService().submit(String(args.id));
+      return helpers.jsonResult(result);
+    },
+  );
+
+  server.registerTool(
+    'add_data_request_comment',
+    {
+      title: 'Comment on data request',
+      description:
+        'Post a comment onto a data request (for example, recommending an existing Certified Shared Dataset to reuse instead of creating a duplicate, or sharing a minimization checklist).',
+      inputSchema: z.strictObject({
+        id: z.string().min(1),
+        body: z.string().trim().min(1).max(4000),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (args) => {
+      helpers.requirePerson();
+      const result = await requireService().addComment(String(args.id), {
+        body: String(args.body),
+      });
+      return helpers.jsonResult(result);
+    },
+  );
+
+  server.registerTool(
+    'deliver_data_request',
+    {
+      title: 'Deliver shared dataset for data request',
+      description:
+        'Fulfil a submitted data request by linking an existing Shared Dataset (or delivering a newly created one). The dataset must already be shared with the request audience group.',
+      inputSchema: z.strictObject({
+        id: z.string().min(1),
+        datasetAssetId: z.string().uuid(),
+        note: z.string().max(2000).optional(),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (args) => {
+      helpers.requirePerson();
+      const result = await requireService().deliver(String(args.id), {
+        datasetAssetId: String(args.datasetAssetId),
+        ...(typeof args.note === 'string' ? { note: args.note } : {}),
+      });
       return helpers.jsonResult(result);
     },
   );

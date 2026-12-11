@@ -709,6 +709,9 @@ export function TopicPage({ locale, id }: { locale: Locale; id: TopicId }) {
           </div>
         </LandingSection>
 
+        {/* ── Visual architecture & trust diagrams (standalone platform pages) ── */}
+        {topic.visualExhibits ? <VisualExhibits exhibits={topic.visualExhibits} /> : null}
+
         {/* ── Deep architectural comparison (for vs Immuta / vs Unity Catalog) ── */}
         {topic.comparison ? (
           <ComparisonDeepDive comparison={topic.comparison} marks={chrome.marks} />

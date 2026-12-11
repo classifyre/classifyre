@@ -17,7 +17,17 @@ type RegisteredTool = {
 
 function register(
   service?: Partial<
-    Pick<DataRequestsService, 'list' | 'get' | 'create' | 'submit'>
+    Pick<
+      DataRequestsService,
+      | 'list'
+      | 'get'
+      | 'check'
+      | 'describe'
+      | 'create'
+      | 'submit'
+      | 'addComment'
+      | 'deliver'
+    >
   >,
 ) {
   const tools = new Map<string, RegisteredTool>();
@@ -85,16 +95,26 @@ describe('data-requests MCP tools', () => {
   it('calls requirePerson and delegates each handler to DataRequestsService', async () => {
     const list = jest.fn().mockResolvedValue({ items: [], total: 0 });
     const get = jest.fn().mockResolvedValue({ id: 'case-1' });
+    const check = jest.fn().mockResolvedValue({ ok: true, tables: [] });
+    const describe = jest.fn().mockResolvedValue({ canShare: true });
     const create = jest.fn().mockResolvedValue({ id: 'case-2' });
     const submit = jest
       .fn()
       .mockResolvedValue({ id: 'case-2', state: 'SUBMITTED' });
+    const addComment = jest.fn().mockResolvedValue({ threadId: 't-1' });
+    const deliver = jest
+      .fn()
+      .mockResolvedValue({ id: 'case-2', state: 'DELIVERED' });
 
     const { tools, requirePerson, jsonResult } = register({
       list,
       get,
+      check,
+      describe,
       create,
       submit,
+      addComment,
+      deliver,
     });
 
     await tools.get('list_data_requests')!.run({});
@@ -105,6 +125,12 @@ describe('data-requests MCP tools', () => {
 
     await tools.get('get_data_request')!.run({ id: 'case-1' });
     expect(get).toHaveBeenCalledWith('case-1');
+
+    await tools.get('check_data_request')!.run({ id: 'case-1' });
+    expect(check).toHaveBeenCalledWith('case-1');
+
+    await tools.get('describe_data_request')!.run({ id: 'case-1' });
+    expect(describe).toHaveBeenCalledWith('case-1');
 
     await tools.get('create_data_request')!.run({
       title: 'Revenue dataset',
@@ -125,8 +151,26 @@ describe('data-requests MCP tools', () => {
     await tools.get('submit_data_request')!.run({ id: 'case-2' });
     expect(submit).toHaveBeenCalledWith('case-2');
 
-    expect(requirePerson).toHaveBeenCalledTimes(5);
-    expect(jsonResult).toHaveBeenCalledTimes(5);
+    await tools.get('add_data_request_comment')!.run({
+      id: 'case-2',
+      body: 'Reuse existing shared.sales.orders_safe',
+    });
+    expect(addComment).toHaveBeenCalledWith('case-2', {
+      body: 'Reuse existing shared.sales.orders_safe',
+    });
+
+    await tools.get('deliver_data_request')!.run({
+      id: 'case-2',
+      datasetAssetId: '00000000-0000-0000-0000-000000000001',
+      note: 'Linked existing certified dataset',
+    });
+    expect(deliver).toHaveBeenCalledWith('case-2', {
+      datasetAssetId: '00000000-0000-0000-0000-000000000001',
+      note: 'Linked existing certified dataset',
+    });
+
+    expect(requirePerson).toHaveBeenCalledTimes(9);
+    expect(jsonResult).toHaveBeenCalledTimes(9);
   });
 
   it('throws NotFoundException when DataRequestsService is unavailable', async () => {

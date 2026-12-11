@@ -18,6 +18,10 @@ export default {
         title: "Data Access Governance",
         href: "/data-access-governance",
       },
+      automatedGovernance: {
+        title: "Approve-by-Exception Governance",
+        href: "/automated-data-governance",
+      },
       crm: {
         title: "CRM Data Governance",
         href: "/crm-data-governance",
@@ -122,6 +126,11 @@ export default {
   "data-access-governance": {
     type: "page",
     title: "Data Access Governance",
+    display: "hidden",
+  },
+  "automated-data-governance": {
+    type: "page",
+    title: "Approve-by-Exception Data Governance",
     display: "hidden",
   },
   "crm-data-governance": {

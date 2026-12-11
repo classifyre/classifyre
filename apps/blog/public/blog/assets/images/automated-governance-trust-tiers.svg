@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-label="Progressive Autonomy Tiers and Deterministic Guardrails for Governance Agents">
+  <defs>
+    <pattern id="grid2" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#0a0a0a" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1120" height="470" fill="#ffffff"/>
+  <rect width="1120" height="470" fill="url(#grid2)"/>
+
+  <rect x="0" y="0" width="1120" height="56" fill="#0a0a0a"/>
+  <rect x="28" y="16" width="10" height="24" fill="#FFE200"/>
+  <text x="50" y="33" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#FFE200" letter-spacing="2">EXHIBIT 02 · PROGRESSIVE AUTONOMY &amp; DETERMINISTIC SAFETY FLOOR</text>
+  <text x="1092" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#a3a3a3">START READ-ONLY · SCALE BY EXCEPTION</text>
+
+  <!-- Tier 1 -->
+  <g transform="translate(28, 84)">
+    <rect x="4" y="4" width="336" height="236" fill="#0a0a0a"/>
+    <rect x="0" y="0" width="336" height="236" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
+    <rect x="0" y="0" width="336" height="36" fill="#f4f4f0"/>
+    <line x1="0" y1="36" x2="336" y2="36" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="16" y="23" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#0a0a0a">STAGE 01 · DRY-RUN TEST (READ-ONLY)</text>
+
+    <text x="16" y="66" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#0a0a0a">Verify before turning on</text>
+    <text x="16" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">Every write tool is disabled in Dry Run.</text>
+    <text x="16" y="112" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">The agent reads live workspace context</text>
+    <text x="16" y="132" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">with your permissions and prints exactly</text>
+    <text x="16" y="152" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">what it would approve, comment, or flag.</text>
+
+    <rect x="16" y="178" width="304" height="42" fill="#f7f7f5" stroke="#0a0a0a" stroke-width="1"/>
+    <text x="28" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#0a0a0a">STATE CHANGES: 0 · AUDIT: TEST LOG</text>
+  </g>
+
+  <!-- Tier 2 -->
+  <g transform="translate(392, 84)">
+    <rect x="4" y="4" width="336" height="236" fill="#0a0a0a"/>
+    <rect x="0" y="0" width="336" height="236" fill="#fffbeb" stroke="#0a0a0a" stroke-width="2"/>
+    <rect x="0" y="0" width="336" height="36" fill="#b45309"/>
+    <text x="16" y="23" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#ffffff">STAGE 02 · READ &amp; FLAG FOR REVIEW</text>
+
+    <text x="16" y="66" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#0a0a0a">Triage first, humans decide</text>
+    <text x="16" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">Enable Read-only action areas. On every</text>
+    <text x="16" y="112" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">matching event the agent inspects masks,</text>
+    <text x="16" y="132" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">shared datasets, lineage &amp; logs, then</text>
+    <text x="16" y="152" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">posts a brief in Dashboard → Waiting on you.</text>
+
+    <rect x="16" y="178" width="304" height="42" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+    <text x="28" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#92400e">HUMAN SIGN-OFF ON EVERY DECISION</text>
+  </g>
+
+  <!-- Tier 3 -->
+  <g transform="translate(756, 84)">
+    <rect x="4" y="4" width="336" height="236" fill="#0a0a0a"/>
+    <rect x="0" y="0" width="336" height="236" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="2"/>
+    <rect x="0" y="0" width="336" height="36" fill="#FFE200"/>
+    <text x="16" y="23" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#0a0a0a">STAGE 03 · SCOPED ACT (BY EXCEPTION)</text>
+
+    <text x="16" y="66" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Automate routine, escalate risk</text>
+    <text x="16" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#d4d4d4">Turn on Act only for chosen areas (e.g.</text>
+    <text x="16" y="112" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#d4d4d4">Access requests or Sources &amp; scans).</text>
+    <text x="16" y="132" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#d4d4d4">Masked requests move in seconds; every</text>
+    <text x="16" y="152" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#d4d4d4">unmasked or edge case escalates to you.</text>
+
+    <rect x="16" y="178" width="304" height="42" fill="#1c1917" stroke="#FFE200" stroke-width="1"/>
+    <text x="28" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#FFE200">SCOPED TO: EVERYTHING I GOVERN</text>
+  </g>
+
+  <!-- Deterministic Guardrails Footer -->
+  <g transform="translate(28, 350)">
+    <rect x="0" y="0" width="1064" height="92" fill="#f7f7f5" stroke="#0a0a0a" stroke-width="2"/>
+    <text x="20" y="26" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#0a0a0a" letter-spacing="1.2">FIVE DETERMINISTIC GUARDRAILS ENFORCED OUTSIDE THE LLM</text>
+
+    <rect x="20" y="40" width="196" height="38" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="30" y="63" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0a0a0a">1. Engine-enforced masks</text>
+
+    <rect x="228" y="40" width="196" height="38" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="238" y="63" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0a0a0a">2. Live IAM check / run</text>
+
+    <rect x="436" y="40" width="196" height="38" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="446" y="63" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0a0a0a">3. Hard-blocked purges</text>
+
+    <rect x="644" y="40" width="196" height="38" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="654" y="63" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0a0a0a">4. Hourly cap &amp; cost log</text>
+
+    <rect x="852" y="40" width="192" height="38" fill="#FFE200" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="862" y="63" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0a0a0a">5. Zero source DB writes</text>
+  </g>
+</svg>

@@ -55,6 +55,7 @@ export const AGENT_ACTION_GROUPS: readonly AgentActionGroupDef[] = [
       'get_asset_governance',
       'get_asset_quality',
       'get_asset_lineage',
+      'list_shared_dataset_uses',
     ],
     writeTools: ['update_asset_governance'],
   },
@@ -125,11 +126,31 @@ export const AGENT_ACTION_GROUPS: readonly AgentActionGroupDef[] = [
     id: 'data_requests',
     title: 'Data requests',
     description:
-      'Inspect incoming requests for governed shared datasets and check the underlying tables.',
+      'Inspect incoming requests for governed shared datasets, check SQL & mask floors, comment with reuse guidance, or link an existing shared dataset.',
     readCapability: 'workspace.view',
     writeCapability: 'workspace.view',
-    readTools: ['list_data_requests', 'get_data_request'],
-    writeTools: [],
+    readTools: [
+      'list_data_requests',
+      'get_data_request',
+      'check_data_request',
+      'describe_data_request',
+    ],
+    writeTools: ['add_data_request_comment', 'deliver_data_request'],
+  },
+  {
+    id: 'shared_datasets',
+    title: 'Shared datasets',
+    description:
+      'Search existing certified shared datasets before creating duplicates, trace downstream datasets reading a table, or publish a live zero-copy shared dataset.',
+    readCapability: 'workspace.view',
+    writeCapability: 'dataset.publish',
+    readTools: [
+      'list_shared_datasets',
+      'get_shared_dataset',
+      'list_shared_dataset_uses',
+      'describe_shared_dataset',
+    ],
+    writeTools: ['create_shared_dataset'],
   },
   {
     id: 'data_query',
@@ -239,9 +260,9 @@ export const AGENT_TEMPLATES: readonly AgentTemplateDef[] = [
     ],
     instructions: [
       'When a data quality check fails on a governed asset:',
-      '1. Call get_asset_governance and get_asset_quality to see which rule failed, its threshold, and recent results.',
-      '2. Check recent runs on the asset’s source (list_source_runs) and open findings (list_asset_finding_summaries) to see if a recent scan or schema change explains it.',
-      '3. Call flag_for_human_review with a short plain-language summary of what broke, its likely impact on downstream consumers, and recommended next steps.',
+      '1. Call get_asset_governance, get_asset_quality, and get_asset_lineage to see which rule failed, its threshold, recent results, and upstream/downstream lineage.',
+      '2. Call list_shared_dataset_uses (scopeType: "asset") to find every downstream Shared Dataset reading this table, and check recent runs on the asset’s source (list_source_runs) and open findings (list_asset_finding_summaries).',
+      '3. Call flag_for_human_review with a short plain-language summary of what broke, every affected downstream Shared Dataset, and reversible next steps (never attempt to modify source databases).',
     ].join('\n'),
   },
   {
@@ -249,21 +270,25 @@ export const AGENT_TEMPLATES: readonly AgentTemplateDef[] = [
     name: 'Data Request Triage',
     category: 'GOVERNANCE',
     summary:
-      'Audits sensitive findings and column masks on tables in a new shared-dataset request and prepares a GDPR/minimization review brief.',
+      'Checks existing Certified Shared Datasets first to prevent dataset sprawl, audits sensitive columns and masks, and links a matching dataset or prepares a review brief.',
     description:
-      'Evaluates incoming Data Requests by checking every referenced table for personal or sensitive data and summarizing minimization advice.',
+      'Search-before-create triage for incoming Data Requests: checks existing shared datasets for reuse, inspects strict-floor masks, and comments or flags for review.',
     eventTypes: ['data_request.submitted'],
     defaultScopeType: 'WORKSPACE',
     defaultToolGroups: [
-      'data_requests:read',
+      'data_requests:write',
+      'shared_datasets:read',
       'assets_governance:read',
       'findings:read',
     ],
     instructions: [
       'When a new data request is submitted:',
-      '1. Call get_data_request to see the requested tables, columns, purpose, and target audience group.',
-      '2. For each referenced table, call get_asset_governance and list_asset_finding_summaries to check for personal, sensitive, or secret data and existing column masks.',
-      '3. Call flag_for_human_review with a concise minimization checklist: which columns are safe, which should be masked or dropped before publishing the shared dataset, and whether any row filter is recommended.',
+      '1. Call get_data_request (and check_data_request if SQL exists) to inspect the requested tables, columns, purpose, and target audience group.',
+      '2. Search before creating: call list_shared_datasets (and get_shared_dataset on close matches) to check if an existing Certified/Promoted Shared Dataset already covers the same source tables and business need.',
+      '3. If a suitable existing Shared Dataset is found:',
+      '   - Post a short comment via add_data_request_comment naming the existing dataset sqlName and explaining how it covers the request.',
+      '   - If the dataset is already shared with the audience group and covers the full request, link it with deliver_data_request; otherwise call flag_for_human_review recommending that the owner share and link it instead of creating a duplicate.',
+      '4. If no existing Shared Dataset fits, inspect every referenced table with get_asset_governance and list_asset_finding_summaries, then call flag_for_human_review with a concise minimization checklist: safe columns, masked/Restricted columns, and whether a row filter is recommended.',
     ].join('\n'),
   },
   {

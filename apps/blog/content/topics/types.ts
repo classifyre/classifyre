@@ -13,6 +13,7 @@ import type { MascotName } from "@/components/mascot";
 
 export type TopicId =
   | "data-access-governance"
+  | "automated-data-governance"
   | "immuta-alternative"
   | "unity-catalog-alternative"
   | "datahub-openmetadata-comparison"
@@ -134,6 +135,8 @@ export type TopicCopy = {
     href?: string;
     linkLabel?: string;
   };
+  /** Optional visual architecture diagrams / illustrations for platform pages. */
+  visualExhibits?: TopicVisualExhibits;
   comparison?: TopicComparison;
   notDo: { title: string; body: string };
   faq: readonly { q: string; a: string }[];

@@ -107,8 +107,8 @@ const accessGovernance: TopicCopy = {
     },
   ],
   related: [
+    "automated-data-governance",
     "delta-sharing-alternative",
-    "unity-catalog-alternative",
     "immuta-alternative",
   ],
 };
@@ -384,7 +384,7 @@ const immuta: TopicCopy = {
       a: "The Classifyre core platform is 100% Apache-2.0 open source with zero per-seat licensing fees. Your cost is the infrastructure it runs on and the time your team or integrator spends operating it. Immuta is licensed commercially per platform/scale.",
     },
   ],
-  related: ["data-access-governance", "unity-catalog-alternative"],
+  related: ["automated-data-governance", "data-access-governance", "unity-catalog-alternative"],
 };
 
 const unity: TopicCopy = {
@@ -1198,7 +1198,7 @@ const datahubOpenmetadata: TopicCopy = {
       a: "Yes. Some organisations keep a broad metadata graph for passive cataloging across 100+ systems while running Classifyre as the 100% Apache-2.0 detection and live masked SQL, BI, and MCP access layer.",
     },
   ],
-  related: ["delta-sharing-alternative", "unity-catalog-alternative", "data-access-governance"],
+  related: ["automated-data-governance", "delta-sharing-alternative", "data-access-governance"],
 };
 
 const deltaSharing: TopicCopy = {
@@ -1583,8 +1583,124 @@ const deltaSharing: TopicCopy = {
   related: ["unity-catalog-alternative", "data-access-governance", "immuta-alternative"],
 };
 
+const automatedGovernance: TopicCopy = {
+  id: "automated-data-governance",
+  name: "Approve-by-Exception Governance",
+  metaTitle: "Approve-by-Exception Data Governance: Guarded Agents & Live Masking",
+  metaDescription:
+    "Scale data governance across 300+ datasets without approval fatigue or dataset sprawl. Auto-approve masked access backed by DuckDB masks, reuse Certified Shared Datasets, and triage ODCS quality with human-in-the-loop escalation.",
+  keywords: [
+    "automated data governance",
+    "approve by exception data governance",
+    "auto approve data access requests",
+    "stop dataset sprawl",
+    "human in the loop data governance",
+    "odcs data quality triage",
+    "open source governance agent",
+  ],
+  h1: "Approve-by-exception data governance — with live masking and human sign-off.",
+  lede: "Manual ticket queues break the moment you govern hundreds of datasets and AI assistants. Classifyre lets your self-hosted governance agents auto-approve routine masked access backed by engine-enforced masks, check existing Certified Shared Datasets before creating duplicates, and triage failing sources and ODCS quality rules — escalating every unmasked, Restricted, or ambiguous call to a human owner with zero writes back to your source databases.",
+  demo: "agents",
+  demoCaption:
+    "Switch between the three live workflows: (1) auto-approving masked access while escalating unmasked requests, (2) checking Certified Shared Datasets before creating duplicates, and (3) tracing failing ODCS quality rules and broken scans without touching source databases.",
+  mascot: "looking-at-you",
+  mascotAlt: "Mr. Fyre reviewing an approve-by-exception governance rule sheet",
+  pointsTitle: "Why manual governance breaks at scale — and how guarded automation fixes it.",
+  points: [
+    {
+      title: "Kill approval fatigue with deterministic masking",
+      body: "When stewards review every routine request by hand, they start rubber-stamping tickets while analysts wait days and export shadow CSVs. Because Classifyre enforces column masks (hashed, last-four, redacted, hidden) and row filters inside the DuckDB query engine, routine masked requests can be auto-approved safely — reserving human review for unmasked or Restricted exceptions.",
+      href: docs.agents,
+      linkLabel: "Automated Agents docs",
+    },
+    {
+      title: "Search before create: end dataset sprawl",
+      body: "Growing data teams end up with five slightly different versions of customers and an endless ad-hoc request queue. On every incoming Data Request, your agent checks existing Certified Shared Datasets first, posts a reuse recommendation or links the existing zero-copy live dataset, and audits strict-floor column masks before anything new is published.",
+      href: docs.sharedDatasets,
+      linkLabel: "Shared Datasets & strict floors",
+    },
+    {
+      title: "Guarded source & ODCS quality triage — never silent data mutation",
+      body: "Engineers rightly distrust black-box “self-healing data” that silently alters production tables or relaxes failing tests. When an ODCS quality check fails or a scan breaks, Classifyre agents inspect error logs, trace column lineage and affected downstream Shared Datasets, repair safe Classifyre scan settings (testing connectivity first), or place a reversible action brief on your Dashboard — never writing back to source databases.",
+      href: docs.agentsCreating,
+      linkLabel: "Templates & dry-run testing",
+    },
+    {
+      title: "Live owner permissions & separate audit provenance",
+      body: "Every agent belongs to a real person and evaluates their live IAM roles and asset ownership on every single run — revoke access or step down as owner and the agent stops immediately. Destructive tools (source deletes, finding purges, role escalation) are hard-blocked, hourly run caps bound cost, and Settings → Activity tags every agent action under the Agent channel as Owner · via Agent name.",
+      href: docs.agentsSafety,
+      linkLabel: "Permissions, safety & activity",
+    },
+  ],
+  visualExhibits: {
+    mark: "Architecture & trust boundaries",
+    title: "Deterministic engine guardrails outside the LLM",
+    lede: "Auto-approval is safe only because masking, row filters, permission checks, and read-only source boundaries are enforced in code — never left to model judgment.",
+    figures: [
+      {
+        src: "/blog/assets/images/automated-governance-architecture.svg",
+        alt: "Architecture diagram showing workspace events passing through a live owner permission gate into scoped governance agents, splitting into deterministic engine-enforced safe actions and Dashboard human-in-the-loop escalation, logged under the Agent channel with zero writes to source databases.",
+        caption: "Event-driven approve-by-exception flow: live IAM re-evaluation on every run, hard-blocked destructive tools, separate Agent audit channel, and a strict read-only boundary to source databases.",
+        fullWidth: true,
+      },
+      {
+        src: "/blog/assets/images/automated-governance-trust-tiers.svg",
+        alt: "Three-stage progressive autonomy diagram: Stage 01 Dry-Run Test (read-only), Stage 02 Read and Flag for Human Review, Stage 03 Scoped Act by exception, backed by five deterministic guardrails outside the LLM.",
+        caption: "Roll out gradually: verify rules in Dry-Run (zero state changes), run Read & Flag for Review into Dashboard → Waiting on you, then enable Scoped Act only for chosen action areas.",
+        fullWidth: true,
+      },
+    ],
+    note: "Verified live on Classifyre v0.10.x against Lakehouse Lab PostgreSQL and S3 tables with real automated agent runs across access approvals, Shared Dataset reuse triage, ODCS quality failures, and broken scan recovery.",
+    href: docs.agents,
+    linkLabel: "Read the Automated Agents guide",
+  },
+  detail: {
+    title: "How tiered rollout works in practice",
+    paragraphs: [
+      "Start with zero risk in Dry-Run mode. Pick a starter template — Access Request Reviewer, Data Request Triage, Data Quality Watchdog, Failed Scan Auto-Fixer, or Finding Spike Triage — write your rules in plain language, and run a read-only test against real workspace context. Mutating tools stay disabled while you verify exactly what the agent checks and recommends.",
+      "Next, run in Read & Flag mode so every matching workspace event produces a short brief in Dashboard → Waiting on you with an urgency badge, downstream Shared Dataset impact, and direct link to the item. You keep final sign-off on every ticket while cutting investigation time from twenty minutes to ten seconds.",
+      "When your team trusts the rules, turn on Act only for narrow areas you already hold permissions for — such as approving masked 90-day data-reader requests on tables you own, commenting or linking matching Certified Shared Datasets, or fixing safe scan configuration errors after a passing connection test. Every change is capped per hour, tracked by token usage and USD cost, and recorded separately in Settings → Activity.",
+    ],
+    href: docs.agentsSafety,
+    linkLabel: "Review full safety model & hard-blocked tools",
+  },
+  notDo: {
+    title: "What Classifyre's governance agents do not do",
+    body: "Honest boundaries matter more than AI hype. Automated Agents never write back to, alter, or “self-heal” rows inside your source databases — they operate strictly inside Classifyre's governance, dataset, and scan layer. They cannot auto-approve unmasked access to Restricted columns (only a table's or source's owners and stewards see Restricted values in clear; owners and stewards always see clear values on assets they govern). Classifyre records every table read with SQL in the read log, not every non-SQL UI view. If you connect an external LLM provider for agents, prompts and tool outputs sent to that provider leave your network — connect a local or VPC-hosted OpenAI-compatible model if every token must stay on-premises. Classifyre does not currently hold SOC 2 or ISO 27001 certification.",
+  },
+  faq: [
+    {
+      q: "Why is auto-approving masked access safe here when it isn't in a passive catalog?",
+      a: "Passive metadata catalogs do not sit in the query path, so approving a ticket there still depends on separate database scripts or manual grants. Classifyre enforces column masks (redacted, last-four, hashed, empty, hidden) and fail-closed row filters inside its DuckDB query engine across the SQL workbench, BI connections, Shared Datasets, and MCP — so even an auto-approved masked grant can never reveal raw personal or Restricted values.",
+    },
+    {
+      q: "Can an automated agent escalate privileges or act after someone leaves the team?",
+      a: "No. Every agent belongs strictly to the signed-in person who created it (not even a Workspace admin can create or edit an agent acting as someone else). On every run, Classifyre evaluates the owner's live IAM roles and asset ownership; if the owner loses Agent author, leaves a group, or stops owning a table, their agent stops immediately. Destructive operations such as deleting sources or purging findings are hard-blocked.",
+    },
+    {
+      q: "How does search-before-create stop duplicate Shared Datasets?",
+      a: "When a business user submits a Data Request, the Data Request Triage agent searches existing Shared Datasets in the workspace first. If an existing Certified Shared Dataset already covers the requested source tables and columns, the agent posts a comment naming it and recommends or links the live zero-copy dataset instead of creating another duplicate copy.",
+    },
+    {
+      q: "Does quality or source triage ever modify our production source databases?",
+      a: "Never. Classifyre connects to source databases read-only. When an ODCS quality check fails, the Data Quality Watchdog inspects recent scan runs, traces column lineage and every downstream Shared Dataset reading that table, and posts a plain-English review brief on your Dashboard. Failed Scan Auto-Fixer only adjusts safe Classifyre source settings (such as a wrong port) after verifying connectivity with a test.",
+    },
+    {
+      q: "Can we run Governance Agents completely self-hosted without sending data to OpenAI or Anthropic?",
+      a: "Yes. Agents use whatever provider you configure in Settings → AI & Models, including any local or self-hosted OpenAI-compatible endpoint (such as vLLM, Ollama, or a private VPC inference gateway). If you choose an external LLM API, prompts sent to it leave your infrastructure.",
+    },
+  ],
+  updated: "2026-12-10",
+  related: [
+    "data-access-governance",
+    "immuta-alternative",
+    "datahub-openmetadata-comparison",
+  ],
+};
+
 export const enTopics: Record<TopicId, TopicCopy> = {
   "data-access-governance": accessGovernance,
+  "automated-data-governance": automatedGovernance,
   "immuta-alternative": immuta,
   "unity-catalog-alternative": unity,
   "datahub-openmetadata-comparison": datahubOpenmetadata,

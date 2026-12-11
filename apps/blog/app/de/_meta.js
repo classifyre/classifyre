@@ -19,6 +19,10 @@ export default {
         title: "Berechtigungskonzept umsetzen",
         href: "/de/berechtigungskonzept-umsetzen",
       },
+      automatedGovernance: {
+        title: "Automatisierte Data Governance",
+        href: "/de/automatisierte-data-governance",
+      },
       crm: {
         title: "CRM-Datenzugriff steuern",
         href: "/de/crm-datenzugriff-steuern",
@@ -123,6 +127,11 @@ export default {
   "berechtigungskonzept-umsetzen": {
     type: "page",
     title: "Berechtigungskonzept umsetzen",
+    display: "hidden",
+  },
+  "automatisierte-data-governance": {
+    type: "page",
+    title: "Automatisierte Data Governance",
     display: "hidden",
   },
   "crm-datenzugriff-steuern": {

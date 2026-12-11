@@ -8,6 +8,11 @@ import {
   registerDataRequestMcpTools,
   type DataRequestsMcpServer,
 } from './data-requests/data-requests-mcp-tools';
+import { SharedDatasetsService } from './shared-datasets/shared-datasets.service';
+import {
+  registerSharedDatasetMcpTools,
+  type SharedDatasetsMcpServer,
+} from './shared-datasets/shared-datasets-mcp-tools';
 import { describeCondition, rowFilterAsSeen } from './data-query/row-filters';
 import {
   CLS_CAPABILITIES,
@@ -485,6 +490,7 @@ export class McpServerFactoryService {
     @Optional() private readonly findingContent?: FindingContentService,
     @Optional() private readonly dataRequests?: DataRequestsService,
     @Optional() private readonly accessRequests?: AccessRequestsService,
+    @Optional() private readonly sharedDatasets?: SharedDatasetsService,
   ) {}
 
   /**
@@ -870,6 +876,12 @@ export class McpServerFactoryService {
     registerDataRequestMcpTools(
       server as unknown as DataRequestsMcpServer,
       this.dataRequests,
+      { requirePerson, jsonResult },
+    );
+
+    registerSharedDatasetMcpTools(
+      server as unknown as SharedDatasetsMcpServer,
+      this.sharedDatasets,
       { requirePerson, jsonResult },
     );
   }

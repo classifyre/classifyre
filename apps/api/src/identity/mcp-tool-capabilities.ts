@@ -55,6 +55,10 @@ export const MCP_TOOL_CAPABILITY_OVERRIDES: Record<string, Capability> = {
   // only needs to see assets.
   set_asset_owner: 'asset.view',
   update_asset_governance: 'asset.view',
+  // Shared dataset SQL/details need asset.view; publishing or delivering needs dataset.publish.
+  get_shared_dataset: 'asset.view',
+  create_shared_dataset: 'dataset.publish',
+  deliver_data_request: 'dataset.publish',
 };
 
 const GROUP_OF_TOOL = new Map<string, string>(
