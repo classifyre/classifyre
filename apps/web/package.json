@@ -57,7 +57,7 @@
     "socket.io-client": "^4.8.4",
     "sonner": "^2.0.8",
     "sql-formatter": "^15.10.0",
-    "zod": "4.5.4",
+    "zod": "4.6.6",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
