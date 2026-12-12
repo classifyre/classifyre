@@ -24,7 +24,7 @@
     "@monaco-editor/react": "^4.7.0",
     "@stepperize/core": "^3.0.0",
     "@stepperize/react": "^7.0.0",
-    "@tanstack/react-table": "^8.21.3",
+    "@tanstack/react-table": "^9.3.1",
     "@tanstack/react-virtual": "^3.14.34",
     "@vercel/otel": "^2.3.0",
     "@workspace/api-client": "workspace:*",
