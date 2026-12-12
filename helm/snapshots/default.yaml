@@ -590,6 +590,17 @@ data:
     # the client's scope maps it too.
     # shellcheck disable=SC2086
     role_list $GIVE | "$KC" create "clients/$API_ID/scope-mappings/clients/$RM_ID" -r "$R" -f - >/dev/null
+    # Since Keycloak 26.8.2 the Admin REST API admits a token only when it carries
+    # the kc-admin-api client scope (and with it the admin API audience). The
+    # upgrade gives that scope to admin-cli and the admin console, not to clients
+    # of ours, so without this every lookup the API makes answers 401 and sign-in
+    # reports the identity server unavailable.
+    ADMIN_API_SCOPE_ID=$(find_id client-scopes name kc-admin-api)
+    if [ -n "$ADMIN_API_SCOPE_ID" ]; then
+      "$KC" update "clients/$API_ID/default-client-scopes/$ADMIN_API_SCOPE_ID" -r "$R" >/dev/null
+    else
+      echo "identity server has no kc-admin-api scope (before 26.8.2): nothing to attach"
+    fi
     if [ -n "$TAKE" ]; then
       echo "people management off: the API's service account only reads"
       # shellcheck disable=SC2086
