@@ -29,6 +29,8 @@ export default defineConfig({
 
   use: {
     baseURL: process.env.BASE_URL || "http://localhost:3000",
+    // A test cluster whose router signs its own certificate (openshift.yml).
+    ignoreHTTPSErrors: process.env.SMOKE_IGNORE_TLS === "1",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",

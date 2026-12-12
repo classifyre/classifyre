@@ -3,8 +3,9 @@ name: CI
 on:
   push:
     branches: ['**']
+  # To develop only from forks: branches of this repository have their push run.
   pull_request:
-    branches: [main]
+    branches: [main, develop]
     types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
   workflow_call:
@@ -23,6 +24,7 @@ env:
 jobs:
   validate:
     name: Validate
+    if: github.event_name != 'pull_request' || github.base_ref == 'main' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -124,11 +126,13 @@ jobs:
       - name: Setup Helm
         uses: azure/setup-helm@v5
 
-      # Includes the install commands in the READMEs: each one must render.
+      # Includes the install commands in the READMEs and the docs: each one must
+      # render. The last script asks the Kubernetes API schemas.
       - name: Helm chart checks
         run: |
           bash scripts/helm-lint.sh
           bash scripts/helm-validate.sh
+          bash scripts/helm-schemas.sh
 
       - name: Updater tests (all-in-one `upgrade`)
         run: python3 -m unittest discover -s docker/tests
@@ -214,6 +218,7 @@ jobs:
 
   lint:
     name: Lint
+    if: github.event_name != 'pull_request' || github.base_ref == 'main' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -252,6 +257,7 @@ jobs:
 
   test-cli:
     name: CLI unit tests
+    if: github.event_name != 'pull_request' || github.base_ref == 'main' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -278,6 +284,7 @@ jobs:
 
   test-api:
     name: API unit & integration tests
+    if: github.event_name != 'pull_request' || github.base_ref == 'main' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -339,6 +346,7 @@ jobs:
 
   test-web:
     name: Web unit & component tests
+    if: github.event_name != 'pull_request' || github.base_ref == 'main' || github.event.pull_request.head.repo.full_name != github.repository
     # Pinned: Playwright has no Chromium for ubuntu-latest (26.04) yet.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -395,7 +403,10 @@ jobs:
   docker:
     name: Build ${{ matrix.name }} (linux/amd64,linux/arm64)
     needs: [validate]
-    if: needs.validate.result == 'success' && github.event_name != 'workflow_call' && github.event.action != 'closed'
+    # Not for forks: they get no secrets, so there is nowhere to push to.
+    if: >-
+      needs.validate.result == 'success' && github.event_name != 'workflow_call' && github.event.action != 'closed'
+      && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
@@ -498,6 +509,11 @@ jobs:
             web-dist=${{ github.workspace }}/web-dist
           cache-from: type=registry,ref=${{ format('{0}/{1}:build-cache', secrets.DOCKER_USERNAME, matrix.repository) }}
           cache-to: type=registry,ref=${{ format('{0}/{1}:build-cache', secrets.DOCKER_USERNAME, matrix.repository) }},mode=max,image-manifest=true
+
+      - name: Run it as OpenShift does, as any user ID
+        env:
+          IMAGE: ${{ format('{0}/{1}:{2}', secrets.DOCKER_USERNAME, matrix.repository, steps.tag.outputs.value) }}
+        run: bash scripts/check-image-user.sh "${{ matrix.name }}" "${IMAGE}"
 
   # ── All-in-one image ────────────────────────────────────────────────────────
   # Composed from the three images the matrix above just pushed, so it can only

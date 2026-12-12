@@ -1,9 +1,10 @@
 name: Sign
 
-# Signs a published version with Cosign: the four images and the Helm chart.
-# Called by the release workflows; by hand, it signs a version that is already
-# out. Every signature carries this file's identity, which is what people check
-# (docs: Deployment → Verify a release).
+# Signs what a release workflow has just published, with Cosign: the images and
+# the Helm chart, by the digests that build reported. Only the release workflows
+# call it, and only on develop: every signature names this file and that branch,
+# which is what people check (docs: Deployment → Verify a release). A copy of
+# this file on another branch signs with another name.
 #
 # Actions are pinned to a commit here: this workflow can sign in our name.
 
@@ -13,93 +14,90 @@ on:
       version:
         type: string
         required: true
-      chart-only:
-        type: boolean
-        default: false
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "Published version to sign (major.minor.patch)"
-        required: true
+      chart:
+        description: "The chart's digest"
         type: string
-      chart-only:
-        description: "Sign only the Helm chart"
-        type: boolean
-        default: false
+        required: true
+      images:
+        description: 'Images with their digests: [{"name":"api","digest":"sha256:…"}]'
+        type: string
+        default: '[]'
+    secrets:
+      DOCKER_USERNAME:
+        required: true
+      DOCKERHUB_TOKEN:
+        required: true
 
 permissions:
   contents: read
 
+env:
+  NAMESPACE: docker.io/classifyre
+
 jobs:
   sign:
-    name: Sign ${{ matrix.repository }}
+    name: Sign
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write # the identity that signs
-    strategy:
-      fail-fast: false
-      matrix:
-        repository: ${{ fromJSON(inputs.chart-only && '["classifyre-core"]' || '["classifyre-core","web","api","cli","all-in-one"]') }}
-
-    env:
-      VERSION: ${{ inputs.version }}
-      REPOSITORY: ${{ matrix.repository }}
-      NAMESPACE: ${{ secrets.DOCKER_USERNAME }}
 
     steps:
-      - name: Check the version
+      - name: Only from develop
         run: |
-          [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a release version: ${VERSION}"; exit 1; }
+          [[ "${GITHUB_REF}" == "refs/heads/develop" ]] || { echo "::error::Signatures are made on develop only, not ${GITHUB_REF}"; exit 1; }
 
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
-      - name: Set up ORAS
-        uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
-
       - name: Log in to Docker Hub
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Sign and verify
-        run: bash scripts/sign-artifact.sh "docker.io/${NAMESPACE}/${REPOSITORY}:${VERSION}"
+        env:
+          CHART: ${{ inputs.chart }}
+          IMAGES: ${{ inputs.images }}
+        run: |
+          set -euo pipefail
+          images="$(jq -r '.[] | "\(.name)@\(.digest)"' <<< "${IMAGES}")"
+          for artifact in "classifyre-core@${CHART}" ${images}; do
+            bash scripts/sign-artifact.sh "${NAMESPACE}/${artifact}"
+          done
 
   # What is inside each image, for people who have to check it. Apart from
   # signing on purpose: the scanner never runs where it could sign.
   sbom:
-    name: SBOM of ${{ matrix.repository }}
-    if: ${{ !inputs.chart-only }}
+    name: SBOM of ${{ matrix.image.name }}
+    if: ${{ inputs.images != '[]' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # upload to the GitHub release
     strategy:
       fail-fast: false
       matrix:
-        repository: [web, api, cli, all-in-one]
+        image: ${{ fromJSON(inputs.images) }}
 
     env:
-      VERSION: ${{ inputs.version }}
-      REPOSITORY: ${{ matrix.repository }}
+      FILE: classifyre-${{ matrix.image.name }}-${{ inputs.version }}.spdx.json
 
     steps:
       - name: List the image's contents
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: docker.io/classifyre/${{ matrix.repository }}:${{ inputs.version }}
+          image-ref: ${{ env.NAMESPACE }}/${{ matrix.image.name }}@${{ matrix.image.digest }}
           format: spdx-json
-          output: classifyre-${{ matrix.repository }}-${{ inputs.version }}.spdx.json
+          output: ${{ env.FILE }}
 
       - name: Add it to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release upload "v${VERSION}" "classifyre-${REPOSITORY}-${VERSION}.spdx.json" \
-            --repo "${GITHUB_REPOSITORY}" --clobber
+          VERSION: ${{ inputs.version }}
+        run: gh release upload "v${VERSION}" "${FILE}" --repo "${GITHUB_REPOSITORY}" --clobber

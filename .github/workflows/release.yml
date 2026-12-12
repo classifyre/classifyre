@@ -36,6 +36,8 @@ jobs:
       version: ${{ steps.versions.outputs.version }}
       next_version: ${{ steps.versions.outputs.next_version }}
       released_tag: ${{ steps.push.outputs.tag }}
+      images: ${{ steps.published.outputs.images }}
+      chart: ${{ steps.published.outputs.chart }}
 
     env:
       DOCKER_NAMESPACE: ${{ secrets.DOCKER_USERNAME }}
@@ -208,7 +210,7 @@ jobs:
           expected_sha="$(git rev-parse HEAD)"
           run_json="$(
             gh api "repos/${REPO}/actions/workflows/ci.yml/runs?head_sha=${expected_sha}&per_page=50" \
-              --jq '.workflow_runs | map(select(.status == "completed" and .head_branch == "develop")) | sort_by(.created_at) | reverse | .[0]'
+              --jq '.workflow_runs | map(select(.status == "completed" and .head_branch == "develop" and .event != "pull_request")) | sort_by(.created_at) | reverse | .[0]'
           )"
 
           if [[ -z "${run_json}" || "${run_json}" == "null" ]]; then
@@ -399,6 +401,7 @@ jobs:
               --target "${target}" \
               --platform "${DOCKER_PLATFORMS}" \
               --push \
+              --metadata-file "${RUNNER_TEMP}/published-${repository}.json" \
               --tag "${DOCKER_NAMESPACE}/${repository}:${VERSION}" \
               --tag "${DOCKER_NAMESPACE}/${repository}:latest" \
               --build-context "api-dist=${RUNNER_TEMP}/release-artifacts/api-dist" \
@@ -426,6 +429,7 @@ jobs:
             --file docker/Dockerfile \
             --platform "${DOCKER_PLATFORMS}" \
             --push \
+            --metadata-file "${RUNNER_TEMP}/published-all-in-one.json" \
             --tag "${DOCKER_NAMESPACE}/all-in-one:${VERSION}" \
             --tag "${DOCKER_NAMESPACE}/all-in-one:latest" \
             --build-arg "BASE_TAG=${VERSION}" \
@@ -451,8 +455,26 @@ jobs:
           set -euo pipefail
           helm lint helm/classifyre
           helm package helm/classifyre
-          helm push "classifyre-core-${VERSION}.tgz" "oci://registry-1.docker.io/${DOCKER_NAMESPACE}"
+          helm push "classifyre-core-${VERSION}.tgz" "oci://registry-1.docker.io/${DOCKER_NAMESPACE}" 2>&1 \
+            | tee "${RUNNER_TEMP}/published-chart.txt"
           echo "Published oci://registry-1.docker.io/${DOCKER_NAMESPACE}/classifyre-core:${VERSION}"
+
+      # The digests the builds reported, for the `sign` job. Without the
+      # namespace: GitHub drops an output that contains a secret's value.
+      - name: Record what was published
+        id: published
+        run: |
+          set -euo pipefail
+          cd "${RUNNER_TEMP}"
+          images="$(
+            for image in web api cli all-in-one; do
+              jq -c --arg name "${image}" '{name: $name, digest: ."containerimage.digest"}' "published-${image}.json"
+            done | jq -cs .
+          )"
+          jq -e 'all(.digest | test("^sha256:[0-9a-f]{64}$"))' <<< "${images}" >/dev/null
+          chart="$(grep -oE 'sha256:[0-9a-f]{64}' published-chart.txt | head -n 1)"
+          echo "images=${images}" >> "${GITHUB_OUTPUT}"
+          echo "chart=${chart}" >> "${GITHUB_OUTPUT}"
 
       - name: Publish classifyre-schemas to PyPI
         if: env.PYPI_TOKEN != ''
@@ -563,7 +585,11 @@ jobs:
     uses: ./.github/workflows/sign.yml
     with:
       version: ${{ needs.release.outputs.version }}
-    secrets: inherit
+      images: ${{ needs.release.outputs.images }}
+      chart: ${{ needs.release.outputs.chart }}
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     permissions:
       contents: write
       id-token: write

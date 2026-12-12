@@ -1,0 +1,175 @@
+name: OpenShift
+
+# Installs the chart on a real OpenShift (MicroShift, its single-node edition,
+# built from the community sources) the way the docs say, and runs the same
+# Playwright smoke test as the other installs. Every night with what `develop`
+# built, and by hand with any image tag.
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Docker image tag to test (branch name, version, etc.)"
+        default: develop
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openshift-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 5.0.0_202610291612.p0_g0f0de241c_5.0.0_okd_scos.7
+  MICROSHIFT: ghcr.io/microshift-io/microshift@sha256:890c406f989388d744620cafc48ed184e2b5c3236608be08b80325ae6a8c2dfa
+  IMAGE_TAG: ${{ inputs.image_tag || 'develop' }}
+  NAMESPACE: classifyre
+  HOST: classifyre.apps.example.com
+
+jobs:
+  smoke:
+    name: Smoke test on MicroShift
+    # Playwright has no Chromium for ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      # What MicroShift's own quickstart.sh does, with more room for volumes
+      # and its ports on this machine.
+      - name: Start MicroShift
+        run: |
+          set -euo pipefail
+          sudo modprobe openvswitch || true
+          sudo truncate --size=20G /var/lib/microshift-lvm.image
+          sudo vgcreate -f -y myvg1 "$(sudo losetup --find --show --nooverlap /var/lib/microshift-lvm.image)"
+          masks=()
+          for device in input snd dri; do
+            if [ -d "/dev/${device}" ]; then masks+=(--tmpfs "/dev/${device}"); fi
+          done
+          sudo podman run --privileged -d --tty --volume /dev:/dev "${masks[@]}" \
+            --name microshift --hostname 127.0.0.1.nip.io \
+            --publish 127.0.0.1:6443:6443 --publish 127.0.0.1:443:443 \
+            "${MICROSHIFT}"
+
+          mkdir -p ~/.kube
+          # shellcheck disable=SC2024 # the file is ours, only podman needs root
+          for _ in $(seq 1 60); do
+            if sudo podman exec microshift cat /var/lib/microshift/resources/kubeadmin/kubeconfig > ~/.kube/config 2>/dev/null \
+              && kubectl get --raw /readyz >/dev/null 2>&1; then break; fi
+            sleep 5
+          done
+          chmod 600 ~/.kube/config
+          kubectl get --raw /readyz
+          for _ in $(seq 1 60); do
+            if kubectl -n openshift-ingress get deployment router-default >/dev/null 2>&1; then break; fi
+            sleep 5
+          done
+          kubectl -n openshift-ingress rollout status deployment/router-default --timeout=5m
+          kubectl -n openshift-dns rollout status daemonset/dns-default --timeout=5m
+          kubectl get storageclass,nodes
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v5
+
+      - name: Install Classifyre
+        run: |
+          set -euo pipefail
+          echo "127.0.0.1 ${HOST}" | sudo tee -a /etc/hosts >/dev/null
+          kubectl create namespace "${NAMESPACE}"
+          helm upgrade --install classifyre ./helm/classifyre --namespace "${NAMESPACE}" \
+            -f helm/classifyre/values-openshift.example.yaml \
+            -f helm/develop/values-openshift-sandbox.yaml \
+            --set iam.appUrl="https://${HOST}" \
+            --set networkPolicy.enabled=true \
+            --set api.image.tag="${IMAGE_TAG}" \
+            --set api.cliJobs.image.tag="${IMAGE_TAG}" \
+            --set frontend.image.tag="${IMAGE_TAG}"
+          # `oc create route edge`, for a machine without oc.
+          kubectl -n "${NAMESPACE}" apply -f - <<ROUTE
+          apiVersion: route.openshift.io/v1
+          kind: Route
+          metadata:
+            name: classifyre
+            annotations:
+              haproxy.router.openshift.io/timeout: 300s
+          spec:
+            host: ${HOST}
+            to:
+              kind: Service
+              name: classifyre-web
+            tls:
+              termination: edge
+              insecureEdgeTerminationPolicy: Redirect
+          ROUTE
+          for deployment in postgres iam api worker query-worker sql-gateway web; do
+            kubectl -n "${NAMESPACE}" rollout status "deployment/classifyre-${deployment}" --timeout=15m
+          done
+
+      - name: Check the pods run as OpenShift wants them to
+        run: |
+          set -euo pipefail
+          pods="$(kubectl -n "${NAMESPACE}" get pods -o json)"
+          jq -r '.items[] | "\(.metadata.name) \(.metadata.annotations["openshift.io/scc"])"' <<< "${pods}"
+          jq -e '.items | length > 0 and all(.metadata.annotations["openshift.io/scc"] == "restricted-v2" or
+            .metadata.annotations["openshift.io/scc"] == "restricted-v3")' <<< "${pods}" >/dev/null
+
+      - name: helm test
+        run: helm test classifyre --namespace "${NAMESPACE}" --timeout 10m
+
+      - name: Wait for the sign-in tenants
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 60); do
+            if kubectl -n "${NAMESPACE}" logs deploy/classifyre-api --tail=-1 2>/dev/null \
+              | grep "Sign-in tenants are set up"; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::The API never set up the sign-in tenants"; exit 1
+
+      - name: Seed the smoke run
+        env:
+          SMOKE_TARGET: k8s
+          NS: ${{ env.NAMESPACE }}
+          RELEASE: classifyre
+          BASE_URL: https://${{ env.HOST }}
+        run: bash scripts/smoke/seed.sh
+
+      - name: Set up the smoke test
+        uses: ./.github/actions/e2e-smoke
+
+      - name: Run the smoke test
+        working-directory: apps/e2e
+        env:
+          SMOKE_RUN: ocp${{ github.run_id }}
+          # The router's certificate is its own.
+          SMOKE_IGNORE_TLS: "1"
+        run: bunx playwright test --global-timeout=2400000
+
+      - name: Upload the smoke report
+        if: always()
+        uses: ./.github/actions/e2e-smoke/report
+        with:
+          name: smoke-report-openshift
+
+      - name: Show the cluster on failure
+        if: failure()
+        run: |
+          kubectl get pods -A || sudo podman logs --tail 50 microshift || true
+          kubectl -n "${NAMESPACE}" get events --field-selector type=Warning --sort-by=.lastTimestamp | tail -n 30 || true
+          for name in api worker web iam; do
+            echo "::group::${name} logs"
+            kubectl -n "${NAMESPACE}" logs "deploy/classifyre-${name}" --tail=150 --all-containers || true
+            echo "::endgroup::"
+          done
+          df -h / || true

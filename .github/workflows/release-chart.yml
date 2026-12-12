@@ -35,8 +35,15 @@ jobs:
 
     outputs:
       version: ${{ steps.version.outputs.version }}
+      chart: ${{ steps.push.outputs.digest }}
 
     steps:
+      # It publishes from main, but the workflow itself runs from develop, as a
+      # release does: that branch is part of the signature people check.
+      - name: Require develop branch
+        run: |
+          [[ "${GITHUB_REF}" == "refs/heads/develop" ]] || { echo "::error::Run this workflow from the develop branch"; exit 1; }
+
       - name: Checkout main
         uses: actions/checkout@v7
         with:
@@ -115,13 +122,17 @@ jobs:
             --password-stdin
 
       - name: Package and push chart to Docker Hub OCI
+        id: push
         env:
           VERSION: ${{ steps.version.outputs.version }}
           DOCKER_NAMESPACE: ${{ secrets.DOCKER_USERNAME }}
         run: |
           set -euo pipefail
           helm package helm/classifyre
-          helm push "classifyre-core-${VERSION}.tgz" "oci://registry-1.docker.io/${DOCKER_NAMESPACE}"
+          helm push "classifyre-core-${VERSION}.tgz" "oci://registry-1.docker.io/${DOCKER_NAMESPACE}" 2>&1 \
+            | tee "${RUNNER_TEMP}/published-chart.txt"
+          digest="$(grep -oE 'sha256:[0-9a-f]{64}' "${RUNNER_TEMP}/published-chart.txt" | head -n 1)"
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
           echo "Published oci://registry-1.docker.io/${DOCKER_NAMESPACE}/classifyre-core:${VERSION}"
 
   sign:
@@ -130,8 +141,10 @@ jobs:
     uses: ./.github/workflows/sign.yml
     with:
       version: ${{ needs.publish-chart.outputs.version }}
-      chart-only: true
-    secrets: inherit
+      chart: ${{ needs.publish-chart.outputs.chart }}
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     permissions:
       contents: write
       id-token: write
