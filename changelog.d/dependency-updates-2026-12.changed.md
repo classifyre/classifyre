@@ -1,1 +1,0 @@
-The Helm chart and the all-in-one image now run the identity server on Keycloak 26.8.2, and the SQL gateway's catalog sidecar runs PostgreSQL 18.7 instead of whichever 18.x image a node last pulled. If your values override `iam.image.tag` or `sqlGateway.catalog.image.tag`, raise those overrides to match.

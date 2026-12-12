@@ -1,1 +1,0 @@
-The background job queue is upgraded. The first start after this upgrade converts each workspace's job tables to the new format, which takes a few seconds per workspace; going back to an earlier release afterwards is not supported.

@@ -5,6 +5,13 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.10.4] - 2026-12-12
+
+### Changed
+
+- The Helm chart and the all-in-one image now run the identity server on Keycloak 26.8.2, and the SQL gateway's catalog sidecar runs PostgreSQL 18.7 instead of whichever 18.x image a node last pulled. If your values override `iam.image.tag` or `sqlGateway.catalog.image.tag`, raise those overrides to match.
+- The background job queue is upgraded. The first start after this upgrade converts each workspace's job tables to the new format, which takes a few seconds per workspace; going back to an earlier release afterwards is not supported.
+
 ## [0.10.3] - 2026-12-11
 
 ### Added
