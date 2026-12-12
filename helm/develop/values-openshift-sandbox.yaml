@@ -57,6 +57,9 @@ postgres:
         memory: 1Gi
 
 queryWorker:
+  autoscaling:
+    minReplicas: 1
+    maxReplicas: 1
   resources:
     requests:
       cpu: 250m

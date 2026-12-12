@@ -67,10 +67,11 @@ Start `your-values.yaml` from
 — a commented starting point, not a drop-in file. Set `ingress.host` (or
 `iam.appUrl`) in it to the address people open.
 
-**OpenShift:** start from
-[`values-openshift.example.yaml`](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/values-openshift.example.yaml).
-It runs under the default `restricted-v2` policy, with user IDs assigned by
-OpenShift, and needs no cluster-admin rights. The file lists the commands.
+**OpenShift:** add
+[`values-openshift.example.yaml`](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/values-openshift.example.yaml)
+before your own values file (`-f values-openshift.example.yaml -f your-values.yaml`).
+The chart then runs under the default `restricted-v2` policy, with user IDs
+assigned by OpenShift, and needs no cluster-admin rights. The file lists the commands.
 
 See [Quick Start (External Postgres)](#quick-start-external-postgres) and
 [Quick Start (CloudNativePG)](#quick-start-cloudnativepg) below for the
@@ -533,7 +534,7 @@ helm upgrade --install classifyre ./helm/classifyre \
 | ingress.tls | list | `[]` | TLS configuration for ingress. |
 | nameOverride | string | `"classifyre"` | Override chart name used in resource names. |
 | networkPolicy.enabled | bool | `false` | Enable network policies for API and web pods. |
-| networkPolicy.ingressNamespaceSelector | object | `{}` | Namespace selector allowed to reach API/web when network policy is enabled. |
+| networkPolicy.ingressNamespaceSelector | object | `{}` | Namespace selector allowed to reach API/web when network policy is enabled: the namespace of your ingress controller, e.g. `matchLabels: {kubernetes.io/metadata.name: ingress-nginx}`. With `openshift.enabled`, empty means OpenShift's router. |
 | objectStorage.accessKeyId | string | `""` | Inline access key ID. Prefer existingSecret for production. |
 | objectStorage.bucket | string | `"classifyre-logs"` | S3 bucket used for runner logs. |
 | objectStorage.enabled | bool | `false` | Set to true to enable S3-compatible object storage. |
@@ -579,7 +580,7 @@ helm upgrade --install classifyre ./helm/classifyre \
 | postgres.embedded.persistence.storageClassName | string | `""` | Storage class for embedded Postgres PVC. |
 | postgres.embedded.podAnnotations | object | `{}` | Additional annotations for embedded Postgres pod. |
 | postgres.embedded.podLabels | object | `{}` | Additional labels for embedded Postgres pod. |
-| postgres.embedded.podSecurityContext | object | `{"fsGroup":999,"runAsGroup":999,"runAsUser":999,"seccompProfile":{"type":"RuntimeDefault"}}` | Embedded Postgres pod security context. |
+| postgres.embedded.podSecurityContext | object | `{"fsGroup":999,"runAsGroup":999,"runAsNonRoot":true,"runAsUser":999,"seccompProfile":{"type":"RuntimeDefault"}}` | Embedded Postgres pod security context. |
 | postgres.embedded.port | int | `5432` | Embedded Postgres service and container port. |
 | postgres.embedded.priorityClassName | string | `"service-standard"` | Embedded Postgres pod priority class. |
 | postgres.embedded.readinessProbe | object | `{"failureThreshold":6,"initialDelaySeconds":5,"periodSeconds":10,"timeoutSeconds":10}` | Readiness probe for embedded Postgres. Failing readiness only removes the pod from the Service, so the thresholds can be generous: a probe that flaps under load churns every consumer's connection pool. |

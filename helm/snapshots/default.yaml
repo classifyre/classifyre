@@ -2712,6 +2712,8 @@ spec:
         runAsGroup: 0
         runAsNonRoot: true
         runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         # The embedded PostgreSQL runs as a superuser, so the chart can give
         # the identity server its own role and database on it. Idempotent:
@@ -2722,6 +2724,9 @@ spec:
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
             runAsGroup: 999
             runAsUser: 999
           env:
@@ -2957,6 +2962,7 @@ spec:
       securityContext:
         fsGroup: 999
         runAsGroup: 999
+        runAsNonRoot: true
         runAsUser: 999
         seccompProfile:
           type: RuntimeDefault
@@ -3153,6 +3159,8 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: setup
           image: quay.io/keycloak/keycloak:26.8.2

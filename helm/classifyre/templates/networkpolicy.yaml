@@ -23,29 +23,30 @@ spec:
       ports:
         - protocol: TCP
           port: {{ .Values.api.service.port }}
-    {{- if .Values.networkPolicy.ingressNamespaceSelector }}
+    {{- with (include "classifyre.networkPolicy.ingressNamespaceSelector" .) }}
     # Ingress controller namespace (set networkPolicy.ingressNamespaceSelector to match your controller)
     - from:
-        - namespaceSelector: {{ .Values.networkPolicy.ingressNamespaceSelector | toJson }}
+        - namespaceSelector: {{ . }}
       ports:
         - protocol: TCP
-          port: {{ .Values.api.service.port }}
+          port: {{ $.Values.api.service.port }}
     {{- end }}
   egress:
     # DNS — required for all outbound name resolution
     - ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
+        {{- include "classifyre.networkPolicy.dnsPorts" . | nindent 8 }}
     # PostgreSQL
     - ports:
         - protocol: TCP
           port: {{ include "classifyre.databasePort" . | int }}
-    # Kubernetes API server — required for CLI job creation/management
+    # Kubernetes API server — required for CLI job creation/management. 6443 is
+    # where it really listens on most clusters, and many network plugins check
+    # the policy against that port, not the Service's 443.
     - ports:
         - protocol: TCP
           port: 443
+        - protocol: TCP
+          port: 6443
     # Same-namespace pods — required when postgres.mode=embedded (API → embedded postgres pod)
     - to:
         - podSelector: {}
@@ -74,21 +75,18 @@ spec:
       ports:
         - protocol: TCP
           port: {{ .Values.frontend.service.port }}
-    {{- if .Values.networkPolicy.ingressNamespaceSelector }}
+    {{- with (include "classifyre.networkPolicy.ingressNamespaceSelector" .) }}
     # Ingress controller namespace
     - from:
-        - namespaceSelector: {{ .Values.networkPolicy.ingressNamespaceSelector | toJson }}
+        - namespaceSelector: {{ . }}
       ports:
         - protocol: TCP
-          port: {{ .Values.frontend.service.port }}
+          port: {{ $.Values.frontend.service.port }}
     {{- end }}
   egress:
     # DNS
     - ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
+        {{- include "classifyre.networkPolicy.dnsPorts" . | nindent 8 }}
     # API service
     - to:
         - podSelector:
@@ -141,10 +139,7 @@ spec:
     # identity server only through the web proxy, never directly.
   egress:
     - ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
+        {{- include "classifyre.networkPolicy.dnsPorts" . | nindent 8 }}
     - ports:
         - protocol: TCP
           port: {{ include "classifyre.iam.dbPort" . | int }}

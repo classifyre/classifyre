@@ -6,13 +6,14 @@
 #   1. Copy this file, fill in all <REQUIRED> placeholders.
 #   2. Create Kubernetes secrets referenced below before installing.
 #   3. helm install classifyre ./helm/classifyre -f your-values.yaml
+#      (OpenShift: -f values-openshift.example.yaml -f your-values.yaml)
 
 # ── Image tags ────────────────────────────────────────────────────────────────
 # Always pin explicit tags in production. The chart appVersion may be a SNAPSHOT
 # on the develop branch and will not exist on Docker Hub.
 api:
   image:
-    tag: "0.4.8" # <REQUIRED> pin to a released tag
+    tag: "<version>" # <REQUIRED> pin to a released tag
 
   maskedConfigEncryption:
     # Pre-create: kubectl create secret generic classifyre-api-secrets \
@@ -22,17 +23,18 @@ api:
 
   cliJobs:
     image:
-      tag: "0.4.8" # <REQUIRED> pin to a released tag
+      tag: "<version>" # <REQUIRED> pin to a released tag
     enabled: true
     cleanupPolicy: always
 
 frontend:
   image:
-    tag: "0.4.8" # <REQUIRED> pin to a released tag
+    tag: "<version>" # <REQUIRED> pin to a released tag
 
   service:
     type: ClusterIP
 
+# OpenShift: remove this block, set iam.appUrl to the address of your Route.
 ingress:
   enabled: true
   className: nginx
@@ -130,8 +132,11 @@ objectStorage:
 # ── Networking ────────────────────────────────────────────────────────────────
 networkPolicy:
   enabled: true
+  # The namespace of your ingress controller. OpenShift: leave it out, the chart
+  # then lets its router in.
   ingressNamespaceSelector:
-    kubernetes.io/metadata.name: ingress-nginx
+    matchLabels:
+      kubernetes.io/metadata.name: ingress-nginx
 
 # ── Telemetry ─────────────────────────────────────────────────────────────────
 # Telemetry is OFF by default. Enable it and point at your own OTel Collector:

@@ -1029,3 +1029,27 @@ password
 - name: IAM_REALM_CONSOLE
   value: {{ .Values.iam.realmConsole | quote }}
 {{- end -}}
+
+{{/*
+Ports DNS answers on. OpenShift's DNS pods listen on 5353 behind the Service's
+53, and its network plugin checks policies against the pod's port.
+*/}}
+{{- define "classifyre.networkPolicy.dnsPorts" -}}
+{{- $ports := list -}}
+{{- range (ternary (list 53 5353) (list 53) .Values.openshift.enabled) -}}
+{{- $ports = concat $ports (list (dict "protocol" "UDP" "port" .) (dict "protocol" "TCP" "port" .)) -}}
+{{- end -}}
+{{- toYaml $ports -}}
+{{- end }}
+
+{{/*
+Who may reach the API and web from outside the namespace, as JSON: the selector
+from the values, or OpenShift's router. Empty: nobody.
+*/}}
+{{- define "classifyre.networkPolicy.ingressNamespaceSelector" -}}
+{{- if .Values.networkPolicy.ingressNamespaceSelector -}}
+{{- .Values.networkPolicy.ingressNamespaceSelector | toJson -}}
+{{- else if .Values.openshift.enabled -}}
+{{- dict "matchLabels" (dict "network.openshift.io/policy-group" "ingress") | toJson -}}
+{{- end -}}
+{{- end }}

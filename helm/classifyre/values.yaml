@@ -1563,6 +1563,7 @@ postgres:
     terminationGracePeriodSeconds: null
     # -- Embedded Postgres pod security context.
     podSecurityContext:
+      runAsNonRoot: true
       seccompProfile:
         type: RuntimeDefault
       # postgres image entrypoint skips chmod when already running as the postgres user (uid 999).
@@ -1736,7 +1737,10 @@ postgres:
 networkPolicy:
   # -- Enable network policies for API and web pods.
   enabled: false
-  # -- Namespace selector allowed to reach API/web when network policy is enabled.
+  # -- Namespace selector allowed to reach API/web when network policy is
+  # enabled: the namespace of your ingress controller, e.g.
+  # `matchLabels: {kubernetes.io/metadata.name: ingress-nginx}`. With
+  # `openshift.enabled`, empty means OpenShift's router.
   ingressNamespaceSelector: {}
 
 priorityClasses:

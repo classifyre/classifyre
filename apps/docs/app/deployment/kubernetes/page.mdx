@@ -62,10 +62,10 @@ graph TD
 
 ## Prerequisites
 
-- Kubernetes ≥ 1.26
-- Helm ≥ 3.8
-- An ingress controller (nginx is the default `ingress.className`)
-- A PostgreSQL 14+ database (or use the embedded option for demos)
+- Kubernetes ≥ 1.28
+- Helm ≥ 3.12
+- An ingress controller (nginx is the default `ingress.className`), or a Route on OpenShift
+- A PostgreSQL 15+ database (or use the embedded option for demos)
 
 ---
 
@@ -205,6 +205,7 @@ kubectl create secret generic classifyre-iam-pg \
 
 ```yaml filename="values-prod.yaml"
 ingress:
+  enabled: true
   host: classifyre.example.com
   tls:
     - secretName: classifyre-tls
@@ -266,6 +267,7 @@ helm upgrade --install cnpg cloudnative-pg \
 
 ```yaml filename="values-cnpg.yaml"
 ingress:
+  enabled: true
   host: classifyre.example.com
 
 postgres:
@@ -300,9 +302,17 @@ Classifyre runs under OpenShift's default `restricted-v2` policy, with the user 
 
 <Steps>
 
-### Configure Classifyre for OpenShift
+### Create a project
 
-Start from [`values-openshift.example.yaml`](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/values-openshift.example.yaml) and set the address people will open:
+```bash
+oc new-project classifyre
+```
+
+### Create a values file
+
+```bash
+oc get network.config cluster -o jsonpath='{.spec}'   # your pod and service networks
+```
 
 ```yaml filename="values-openshift.yaml"
 openshift:
@@ -322,12 +332,13 @@ queryWorker:
       - 172.30.0.0/16
 ```
 
-This includes a small PostgreSQL for a first try. For production, add your own database as in the other tabs.
+This includes a small PostgreSQL for a first try.
 
 ### Install
 
 <Sh>{`helm install classifyre \\
   oci://registry-1.docker.io/classifyre/classifyre-core \\
+  --namespace classifyre \\
   --version $version \\
   -f values-openshift.yaml`}</Sh>
 
@@ -339,6 +350,22 @@ The host is the one in `iam.appUrl`. The longer timeout is for large exports.
 oc create route edge classifyre --service=classifyre-web \
   --hostname=classifyre.apps.example.com --insecure-policy=Redirect
 oc annotate route classifyre haproxy.router.openshift.io/timeout=300s
+```
+
+### Check and sign in
+
+The first start takes a few minutes. `helm test` asks the web app, the API and the sign-in server whether they answer:
+
+```bash
+oc -n classifyre rollout status deployment/classifyre-web --timeout=10m
+helm test classifyre --namespace classifyre
+```
+
+Open the address and sign in as `admin` with this temporary password, which you change at first sign-in:
+
+```bash
+oc -n classifyre get secret classifyre-iam \
+  -o jsonpath='{.data.bootstrap-admin-password}' | base64 -d
 ```
 
 ### Publish SQL connections (optional)
@@ -369,6 +396,8 @@ OpenShift's router finds the Route from the TLS handshake, so the client has to 
 Older clients cannot do this and the connection just closes. For them, use `sqlGateway.service.type: LoadBalancer` instead of the Route.
 
 </Steps>
+
+**For production**, keep your own settings (database, secrets, sizes) in a second file and give it to Helm last: `-f values-openshift.yaml -f values-prod.yaml`. If you start it from [`values-production.example.yaml`](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/values-production.example.yaml), follow the notes in it marked "OpenShift": no `ingress` block, and no `networkPolicy.ingressNamespaceSelector`. With `networkPolicy.enabled: true` the chart lets OpenShift's router and DNS through by itself.
 
 </Tabs.Tab>
 </Tabs>
@@ -630,7 +659,9 @@ reads back from the cluster. Never `helm uninstall` in order to upgrade.
   generated Secrets, or supply your own where the chart allows
   (`api.maskedConfigEncryption.existingSecret`,
   `api.internalApiKey.existingSecret`, `queryWorker.token.existingSecret`,
-  `sqlGateway.tls.existingSecret`). The `<release>-iam` Secret has no such
+  `sqlGateway.tls.existingSecret`, and with the embedded database
+  `postgres.embedded.existingSecret`: PostgreSQL keeps its first password, so a
+  new one locks Classifyre out). The `<release>-iam` Secret has no such
   setting: exclude its data from syncing.
 </Callout>
 

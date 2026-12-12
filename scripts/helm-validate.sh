@@ -326,12 +326,40 @@ echo ""
 echo "── OpenShift ──"
 # OpenShift refuses pods that ask for a user ID outside the namespace's range.
 rendered_openshift="$(helm template classifyre "${CHART_DIR}" -f "${CHART_DIR}/values-openshift.example.yaml" \
-  --set sqlGateway.enabled=true)"
+  --set sqlGateway.enabled=true --set networkPolicy.enabled=true --set iam.appUrl=https://classifyre.example.com)"
 for id_field in "runAsUser:" "runAsGroup:" " fsGroup:" '"runAsUser"' '"runAsGroup"' '"fsGroup"'; do
   assert_not_contains "OpenShift render sets no ${id_field# }" "${id_field}" "$(grep -v '#' <<<"${rendered_openshift}")"
 done
 assert_contains "OpenShift render still requires a non-root user" "runAsNonRoot: true" "${rendered_openshift}"
 assert_not_contains "OpenShift render creates no cluster-wide priority class" "kind: PriorityClass" "${rendered_openshift}"
+assert_contains "OpenShift render lets the router in" '"network.openshift.io/policy-group":"ingress"' "${rendered_openshift}"
+# Its DNS pods listen there, and policies are checked against the pod's port.
+assert_count_at_least "OpenShift render lets DNS out on 5353" "port: 5353" 6 "${rendered_openshift}"
+# The example only says what OpenShift needs: added to someone's own file, on
+# either side of it, it must leave their settings alone.
+openshift_example="${CHART_DIR}/values-openshift.example.yaml"
+own_values="${CHART_DIR}/values-production.example.yaml"
+for layers in "${openshift_example} ${own_values}" "${own_values} ${openshift_example}"; do
+  read -r first second <<<"${layers}"
+  rendered_layers="$(helm template classifyre "${CHART_DIR}" -f "${first}" -f "${second}")"
+  assert_contains "$(basename "${first}"), then $(basename "${second}"): keeps the address" \
+    'https://classifyre.example.com' "${rendered_layers}"
+  assert_contains "$(basename "${first}"), then $(basename "${second}"): keeps the Ingress" \
+    'kind: Ingress' "${rendered_layers}"
+  assert_not_contains "$(basename "${first}"), then $(basename "${second}"): sets no user IDs" \
+    'runAsUser:' "${rendered_layers}"
+done
+
+echo ""
+echo "── Pod security (restricted) ──"
+for profile in "openshift.enabled=false" "openshift.enabled=true"; do
+  if helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" --set "${profile}" \
+    | node "${REPO_ROOT}/scripts/check-pod-security.mjs"; then
+    PASS=$((PASS + 1))
+  else
+    FAIL=$((FAIL + 1))
+  fi
+done
 
 echo ""
 echo "── Images listed for Artifact Hub ──"

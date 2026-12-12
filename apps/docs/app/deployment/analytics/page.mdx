@@ -95,7 +95,8 @@ frontend:
 <Tabs.Tab>
 
 ```bash
-helm upgrade classifyre oci://ghcr.io/your-org/classifyre \
+helm upgrade classifyre oci://registry-1.docker.io/classifyre/classifyre-core \
+  --namespace classifyre --reset-then-reuse-values \
   --set frontend.posthog.enabled=true \
   --set frontend.posthog.token="phc_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 ```
@@ -183,7 +184,8 @@ frontend:
 <Tabs.Tab>
 
 ```bash
-helm upgrade classifyre oci://ghcr.io/your-org/classifyre \
+helm upgrade classifyre oci://registry-1.docker.io/classifyre/classifyre-core \
+  --namespace classifyre --reset-then-reuse-values \
   --set frontend.googleAnalytics.enabled=true \
   --set frontend.googleAnalytics.measurementId="G-XXXXXXXXXX"
 ```

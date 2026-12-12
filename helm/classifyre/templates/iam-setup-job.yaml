@@ -32,7 +32,7 @@ spec:
       restartPolicy: OnFailure
       automountServiceAccountToken: false
       securityContext:
-        {{- include "classifyre.securityContext" (dict "context" (dict "runAsNonRoot" true "runAsUser" 1000) "root" $) | nindent 8 }}
+        {{- include "classifyre.securityContext" (dict "context" (dict "runAsNonRoot" true "runAsUser" 1000 "seccompProfile" (dict "type" "RuntimeDefault")) "root" $) | nindent 8 }}
       containers:
         - name: setup
           image: {{ .Values.iam.image.repository }}:{{ .Values.iam.image.tag }}

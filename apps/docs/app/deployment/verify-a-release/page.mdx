@@ -17,7 +17,7 @@ From version 0.10.5 on, the four container images and the Helm chart are signed 
 ```bash
 cosign verify docker.io/classifyre/api:<version> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github\.com/classifyre/classifyre/\.github/workflows/sign\.yml@'
+  --certificate-identity https://github.com/classifyre/classifyre/.github/workflows/sign.yml@refs/heads/develop
 ```
 
 It prints the signature when everything is right, and fails with `no signatures found` or a mismatch otherwise. The same command works for every part of a release:
@@ -30,7 +30,7 @@ It prints the signature when everything is right, and fails with `no signatures 
 | All-in-one image | `docker.io/classifyre/all-in-one` |
 | Helm chart | `docker.io/classifyre/classifyre-core` |
 
-There is no key to download: the certificate names the GitHub workflow that signed, and the signature is recorded in Sigstore's public log.
+There is no key to download: the certificate names the GitHub workflow that signed and the branch it ran on, and the signature is recorded in Sigstore's public log. Keep the whole `--certificate-identity`, with the branch: releases are only made from `develop`, and a signature from any other branch is not ours.
 
 <Callout type="info">
   The chart also runs images that other projects publish: Keycloak, PostgreSQL and pgvector. They are not covered by our signature.

@@ -1,53 +1,102 @@
 /**
- * Renders the chart with every `helm install` / `helm upgrade --install`
- * command the READMEs give, so a value the chart starts to require cannot
+ * Renders the chart with every `helm install` / `helm upgrade` command the
+ * READMEs and the docs site give, so a value the chart starts to require cannot
  * leave them broken. Run by scripts/helm-validate.sh.
+ *
+ * `-f <file>` is the block of that name on the same page (```yaml filename="…"),
+ * or else the production example, which is what the READMEs tell readers to
+ * start from.
  */
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const chart = resolve(repoRoot, "helm/classifyre");
-const files = ["README.md", "helm/classifyre/README.md.gotmpl", "dockerhub/helm.md"];
-// What a reader's own values file starts from.
-const valuesFile = resolve(chart, "values-production.example.yaml");
+const exampleValues = resolve(chart, "values-production.example.yaml");
+// Each of these has to have at least one.
+const required = [
+  "README.md",
+  "helm/classifyre/README.md.gotmpl",
+  "dockerhub/helm.md",
+  "apps/docs/app/deployment/kubernetes/page.mdx",
+];
+const files = [...new Set([...required, ...globSync("apps/docs/app/**/*.mdx", { cwd: repoRoot })])];
+const INSTALL = /^helm (install|upgrade)( --install)? classifyre /;
 
+const work = mkdtempSync(join(tmpdir(), "helm-commands-"));
 let failed = 0;
 let checked = 0;
 
+function shellBlocks(text) {
+  return [
+    ...[...text.matchAll(/```bash[^\n]*\n([\s\S]*?)```/g)].map(([, block]) => block),
+    // The docs' <Sh>{`…`}</Sh>, a template string: `\\` in it is one backslash.
+    ...[...text.matchAll(/<Sh>\{`([\s\S]*?)`\}<\/Sh>/g)].map(([, block]) => block.replace(/\\\\/g, "\\")),
+  ];
+}
+
+/** name → the paths of the page's blocks with that file name, in order. */
+function valuesBlocks(text) {
+  const blocks = new Map();
+  for (const [, name, yaml] of text.matchAll(/```yaml filename="([^"]+)"\n([\s\S]*?)```/g)) {
+    const path = join(work, `${checked}-${blocks.size}-${(blocks.get(name) ?? []).length}-${name}`);
+    writeFileSync(path, yaml);
+    blocks.set(name, [...(blocks.get(name) ?? []), path]);
+  }
+  return blocks;
+}
+
 for (const file of files) {
   const text = readFileSync(resolve(repoRoot, file), "utf8");
-  const commands = [...text.matchAll(/```bash\n([\s\S]*?)```/g)]
-    .flatMap(([, block]) => block.replace(/\\\n\s*/g, " ").split("\n"))
-    .filter((line) => /^helm (install|upgrade --install) classifyre /.test(line));
+  const commands = shellBlocks(text)
+    .flatMap((block) => block.replace(/\\\n\s*/g, " ").split("\n"))
+    .filter((line) => INSTALL.test(line));
   if (commands.length === 0) {
-    console.error(`  ✗ ${file}: no install command found`);
-    failed += 1;
+    if (required.includes(file)) {
+      console.error(`  ✗ ${file}: no install command found`);
+      failed += 1;
+    }
+    continue;
   }
+  const blocks = valuesBlocks(text);
   for (const command of commands) {
-    const words = [...command.matchAll(/'([^']*)'|((?:[^\s']|'[^']*')+)/g)].map(
-      ([, quoted, plain]) => quoted ?? plain.replace(/'/g, ""),
-    );
+    const words = [...command.matchAll(/(?:[^\s'"]|'[^']*'|"[^"]*")+/g)].map(([word]) => word.replace(/['"]/g, ""));
     const args = ["template", "classifyre", chart];
+    const given = [];
+    // An upgrade on top of what is already set.
+    if (words.includes("--reset-then-reuse-values")) args.push("-f", exampleValues);
     for (let i = 0; i < words.length; i += 1) {
       if (words[i] === "--set") args.push("--set", words[(i += 1)]);
       if (words[i] === "-f") {
-        args.push("-f", valuesFile);
-        i += 1;
+        const paths = blocks.get(words[(i += 1)]) ?? [exampleValues];
+        given.push(...paths);
+        args.push(...paths.flatMap((path) => ["-f", path]));
       }
     }
     checked += 1;
     try {
-      execFileSync("helm", args, { stdio: ["ignore", "ignore", "pipe"], maxBuffer: 64 * 1024 * 1024 });
+      const rendered = execFileSync("helm", args, {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        maxBuffer: 64 * 1024 * 1024,
+      });
+      // `ingress.host` alone only names the address; it opens nothing.
+      const setsHost = given.some((path) => /^ingress:\n(?:[ #].*\n|\n)*? {2}host: /m.test(readFileSync(path, "utf8")));
+      if (setsHost && !/^kind: Ingress$/m.test(rendered)) {
+        throw Object.assign(new Error(), { stderr: "Error: its values set ingress.host, but no Ingress is created (ingress.enabled)" });
+      }
     } catch (error) {
-      console.error(`  ✗ ${file}: ${command}\n    ${String(error.stderr).split("\n").find((line) => line.startsWith("Error:")) ?? error.message}`);
+      const reason = String(error.stderr).split("\n").find((line) => line.startsWith("Error:"));
+      console.error(`  ✗ ${file}: ${command}\n    ${reason ?? error.message}`);
       failed += 1;
     }
   }
 }
 
+rmSync(work, { recursive: true, force: true });
 if (failed > 0) process.exit(1);
 console.log(`  ✓ ${checked} documented install commands render`);

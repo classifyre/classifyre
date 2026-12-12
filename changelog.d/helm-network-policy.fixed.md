@@ -1,0 +1,1 @@
+Network policies (`networkPolicy.enabled`) no longer cut the API off from the Kubernetes API on clusters where it listens on port 6443, and they work on OpenShift. The production example now selects the ingress controller correctly; a wrong `networkPolicy.ingressNamespaceSelector` is refused with a message.
