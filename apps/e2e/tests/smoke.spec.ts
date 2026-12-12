@@ -26,13 +26,20 @@ import {
 
 const env = (name: string, fallback?: string): string => {
   const value = process.env[name] ?? fallback;
-  if (!value) throw new Error(`${name} is not set; run scripts/smoke/seed.sh first`);
+  if (!value)
+    throw new Error(`${name} is not set; run scripts/smoke/seed.sh first`);
   return value;
 };
 
 const BASE_URL = env("BASE_URL", "http://localhost:3000").replace(/\/$/, "");
-const ADMIN = { user: env("SMOKE_ADMIN_USER"), password: env("SMOKE_ADMIN_PASSWORD") };
-const VIEWER = { user: env("SMOKE_VIEWER_USER"), password: env("SMOKE_VIEWER_PASSWORD") };
+const ADMIN = {
+  user: env("SMOKE_ADMIN_USER"),
+  password: env("SMOKE_ADMIN_PASSWORD"),
+};
+const VIEWER = {
+  user: env("SMOKE_VIEWER_USER"),
+  password: env("SMOKE_VIEWER_PASSWORD"),
+};
 const VIEWERS_GROUP = env("SMOKE_VIEWERS_GROUP", "/smoke-viewers");
 const FOLDER = env("SMOKE_FOLDER", "/mnt/corpora/smoke");
 
@@ -58,7 +65,10 @@ class Api {
     const response = await this.request.fetch(`${BASE_URL}/api${path}`, {
       method,
       // Signed-in writes must come from the app's own origin.
-      headers: { Origin: BASE_URL, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+      headers: {
+        Origin: BASE_URL,
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
       data: body === undefined ? undefined : JSON.stringify(body),
     });
     const text = await response.text();
@@ -71,14 +81,24 @@ class Api {
     return { status: response.status(), body: parsed as T };
   }
 
-  async ok<T = unknown>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T> {
+  async ok<T = unknown>(
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
+    path: string,
+    body?: unknown,
+  ): Promise<T> {
     const result = await this.call<T>(method, path, body);
-    expect(result.status, `${method} ${path}: ${JSON.stringify(result.body)}`).toBeLessThan(300);
+    expect(
+      result.status,
+      `${method} ${path}: ${JSON.stringify(result.body)}`,
+    ).toBeLessThan(300);
     return result.body;
   }
 }
 
-async function signIn(page: Page, who: { user: string; password: string }): Promise<void> {
+async function signIn(
+  page: Page,
+  who: { user: string; password: string },
+): Promise<void> {
   // Straight to sign-in: with a public tenant "/" opens for visitors instead.
   await page.goto("/auth/login/?returnTo=%2F");
   // The identity server asks for the username first (organizations), then the password.
@@ -88,11 +108,18 @@ async function signIn(page: Page, who: { user: string; password: string }): Prom
   await password.fill(who.password);
   await page.locator("#kc-login").click();
   await expect(
-    page.locator('[data-testid="workspace-directory"], [data-testid="workspace-empty-state"]').first(),
+    page
+      .locator(
+        '[data-testid="workspace-directory"], [data-testid="workspace-empty-state"]',
+      )
+      .first(),
   ).toBeVisible({ timeout: 60_000 });
 }
 
-async function signedIn(browser: Browser, who: { user: string; password: string }) {
+async function signedIn(
+  browser: Browser,
+  who: { user: string; password: string },
+) {
   const context = await browser.newContext();
   const page = await context.newPage();
   await signIn(page, who);
@@ -108,7 +135,9 @@ async function createWorkspace(
   await page.goto("/");
   // The header button, or the empty state's on an install with no workspaces.
   await page
-    .locator('[data-testid="workspace-create"], [data-testid="workspace-create-first"]')
+    .locator(
+      '[data-testid="workspace-create"], [data-testid="workspace-create-first"]',
+    )
     .first()
     .click();
   const dialog = page.getByTestId("workspace-create-dialog");
@@ -119,9 +148,15 @@ async function createWorkspace(
   await dialog.getByTestId("workspace-create-submit").click();
   await expect(dialog).toBeHidden({ timeout: 120_000 });
 
-  const workspaces = await api.ok<Array<{ id: string; slug: string }>>("GET", "/namespaces");
+  const workspaces = await api.ok<Array<{ id: string; slug: string }>>(
+    "GET",
+    "/namespaces",
+  );
   const created = workspaces.find((ws) => ws.slug === slug);
-  expect(created, `workspace ${slug} in ${JSON.stringify(workspaces.map((w) => w.slug))}`).toBeTruthy();
+  expect(
+    created,
+    `workspace ${slug} in ${JSON.stringify(workspaces.map((w) => w.slug))}`,
+  ).toBeTruthy();
   return created!.id;
 }
 
@@ -144,19 +179,33 @@ test.describe.serial("smoke with sign-in", () => {
   });
 
   test("after a restart the workspace and its findings are still there @after-restart", async () => {
-    test.skip(!AFTER_RESTART, "runs once the deployment restarted (SMOKE_AFTER_RESTART=1)");
-    const workspaces = await admin.api.ok<Array<{ id: string; slug: string }>>("GET", "/namespaces");
+    test.skip(
+      !AFTER_RESTART,
+      "runs once the deployment restarted (SMOKE_AFTER_RESTART=1)",
+    );
+    const workspaces = await admin.api.ok<Array<{ id: string; slug: string }>>(
+      "GET",
+      "/namespaces",
+    );
     const kept = workspaces.find((ws) => ws.slug === SLUG);
     expect(kept, `workspace ${SLUG} after the restart`).toBeTruthy();
     workspaceId = kept!.id;
     await expect
       .poll(
-        async () => (await admin.api.ok<{ total: number }>("GET", `/${SLUG}/findings/stats`)).total,
+        async () =>
+          (
+            await admin.api.ok<{ total: number }>(
+              "GET",
+              `/${SLUG}/findings/stats`,
+            )
+          ).total,
         { timeout: 2 * 60_000, intervals: [5_000] },
       )
       .toBeGreaterThanOrEqual(1);
     await admin.page.goto(`/${SLUG}/sources`);
-    await expect(admin.page.getByText(SOURCE_NAME, { exact: true }).first()).toBeVisible();
+    await expect(
+      admin.page.getByText(SOURCE_NAME, { exact: true }).first(),
+    ).toBeVisible();
   });
 
   test("without signing in: only public workspaces, nothing to change", async () => {
@@ -192,25 +241,44 @@ test.describe.serial("smoke with sign-in", () => {
 
     await expect
       .poll(
-        async () => (await api.ok<{ runnerStatus?: string }>("GET", `/${SLUG}/sources/${sourceId}`)).runnerStatus,
+        async () =>
+          (
+            await api.ok<{ runnerStatus?: string }>(
+              "GET",
+              `/${SLUG}/sources/${sourceId}`,
+            )
+          ).runnerStatus,
         { timeout: 12 * 60_000, intervals: [5_000] },
       )
       .toMatch(/^(COMPLETED|FAILED|ERROR|CANCELLED)$/);
-    const finished = await api.ok<{ runnerStatus?: string }>("GET", `/${SLUG}/sources/${sourceId}`);
+    const finished = await api.ok<{ runnerStatus?: string }>(
+      "GET",
+      `/${SLUG}/sources/${sourceId}`,
+    );
     expect(finished.runnerStatus).toBe("COMPLETED");
 
-    const assets = await api.ok<{ total: number }>("GET", `/${SLUG}/sources/${sourceId}/assets`);
+    const assets = await api.ok<{ total: number }>(
+      "GET",
+      `/${SLUG}/sources/${sourceId}/assets`,
+    );
     expect(assets.total).toBeGreaterThanOrEqual(1);
     await expect
       .poll(
         async () =>
-          (await api.ok<{ total: number }>("GET", `/${SLUG}/findings/stats?sourceId=${sourceId}`)).total,
+          (
+            await api.ok<{ total: number }>(
+              "GET",
+              `/${SLUG}/findings/stats?sourceId=${sourceId}`,
+            )
+          ).total,
         { timeout: 2 * 60_000, intervals: [5_000] },
       )
       .toBeGreaterThanOrEqual(1);
 
     await page.goto(`/${SLUG}/sources`);
-    await expect(page.getByText(SOURCE_NAME, { exact: true }).first()).toBeVisible();
+    await expect(
+      page.getByText(SOURCE_NAME, { exact: true }).first(),
+    ).toBeVisible();
 
     // "First scan complete" went to the workspace's owning group, which the
     // admin is in (notifications go to groups).
@@ -218,11 +286,12 @@ test.describe.serial("smoke with sign-in", () => {
       .poll(
         async () =>
           (
-            await api.ok<{ notifications: Array<{ type: string; sourceId?: string | null }> }>(
-              "GET",
-              `/${SLUG}/notifications`,
-            )
-          ).notifications.some((n) => n.type === "SOURCE" && n.sourceId === sourceId),
+            await api.ok<{
+              notifications: Array<{ type: string; sourceId?: string | null }>;
+            }>("GET", `/${SLUG}/notifications`)
+          ).notifications.some(
+            (n) => n.type === "SOURCE" && n.sourceId === sourceId,
+          ),
         { timeout: 60_000, intervals: [5_000] },
       )
       .toBe(true);
@@ -230,7 +299,10 @@ test.describe.serial("smoke with sign-in", () => {
 
   test("column lineage of a scanned database reads column to column on the canvas", async () => {
     const host = process.env.SMOKE_LINEAGE_PG_HOST;
-    test.skip(!host, "needs the dev stack's sales database (SMOKE_LINEAGE_PG_HOST, set by the seed)");
+    test.skip(
+      !host,
+      "needs the dev stack's sales database (SMOKE_LINEAGE_PG_HOST, set by the seed)",
+    );
     const { page, api } = admin;
     // orders and customers → the view large_orders → the view vip_customers (development/odbc-smoke/seed.sql).
     const source = await api.ok<{ id: string }>("POST", `/${SLUG}/sources`, {
@@ -248,7 +320,13 @@ test.describe.serial("smoke with sign-in", () => {
     await api.ok("POST", `/${SLUG}/sources/${source.id}/runs`);
     await expect
       .poll(
-        async () => (await api.ok<{ runnerStatus?: string }>("GET", `/${SLUG}/sources/${source.id}`)).runnerStatus,
+        async () =>
+          (
+            await api.ok<{ runnerStatus?: string }>(
+              "GET",
+              `/${SLUG}/sources/${source.id}`,
+            )
+          ).runnerStatus,
         { timeout: 12 * 60_000, intervals: [5_000] },
       )
       .toBe("COMPLETED");
@@ -256,20 +334,33 @@ test.describe.serial("smoke with sign-in", () => {
       "GET",
       `/${SLUG}/sources/${source.id}/assets`,
     );
-    const id = (name: string) => assets.items.find((a) => a.name.endsWith(`.sales.${name}`))?.id ?? "";
-    const table = (name: string) => page.locator(`[data-testid="explore-table"][data-asset-id="${id(name)}"]`);
+    const id = (name: string) =>
+      assets.items.find((a) => a.name.endsWith(`.sales.${name}`))?.id ?? "";
+    const table = (name: string) =>
+      page.locator(
+        `[data-testid="explore-table"][data-asset-id="${id(name)}"]`,
+      );
 
     // The view's Connections tab: its tables drawn with their columns.
     await page.goto(`/${SLUG}/assets/${id("large_orders")}`);
     await page.getByTestId("asset-connections-tab").click();
     await expect(table("large_orders")).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId("explore-columns-auto")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("explore-columns-auto")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
 
     // total: copied from orders.total, summed into vip_customers.spend.
     await table("large_orders").getByTestId("explore-col-total").click();
-    await expect(table("orders").getByTestId("explore-col-total")).toHaveClass(/cb-col-path/);
-    await expect(table("vip_customers").getByTestId("explore-col-spend")).toHaveClass(/cb-col-path/);
-    await expect(page.getByTestId("explore-trace-downstream")).toContainText("SUM");
+    await expect(table("orders").getByTestId("explore-col-total")).toHaveClass(
+      /cb-col-path/,
+    );
+    await expect(
+      table("vip_customers").getByTestId("explore-col-spend"),
+    ).toHaveClass(/cb-col-path/);
+    await expect(page.getByTestId("explore-trace-downstream")).toContainText(
+      "SUM",
+    );
 
     // The path alone: customers feeds large_orders, but not its total.
     await page.getByTestId("explore-column-isolate").click();
@@ -277,15 +368,26 @@ test.describe.serial("smoke with sign-in", () => {
     await expect(table("orders")).toBeVisible();
   });
 
-  test("a viewer sees the workspace only once given access, and only reads", async ({ browser }) => {
+  test("a viewer sees the workspace only once given access, and only reads", async ({
+    browser,
+  }) => {
     viewer = await signedIn(browser, VIEWER);
-    const before = await viewer.api.ok<Array<{ slug: string }>>("GET", "/namespaces");
+    const before = await viewer.api.ok<Array<{ slug: string }>>(
+      "GET",
+      "/namespaces",
+    );
     expect(before.map((ws) => ws.slug)).not.toContain(SLUG);
     expect((await viewer.api.call("GET", `/${SLUG}/sources`)).status).toBe(404);
 
-    const groups = await admin.api.ok<Array<{ id: string; path: string }>>("GET", `/${SLUG}/access/groups`);
+    const groups = await admin.api.ok<Array<{ id: string; path: string }>>(
+      "GET",
+      `/${SLUG}/access/groups`,
+    );
     const group = groups.find((g) => g.path === VIEWERS_GROUP);
-    expect(group, `group ${VIEWERS_GROUP} in ${JSON.stringify(groups.map((g) => g.path))}`).toBeTruthy();
+    expect(
+      group,
+      `group ${VIEWERS_GROUP} in ${JSON.stringify(groups.map((g) => g.path))}`,
+    ).toBeTruthy();
     await admin.api.ok("POST", `/${SLUG}/access/grants`, {
       subjectType: "group",
       subjectId: group!.id,
@@ -293,14 +395,24 @@ test.describe.serial("smoke with sign-in", () => {
     });
 
     await expect
-      .poll(async () => (await viewer.api.ok<Array<{ slug: string }>>("GET", "/namespaces")).map((ws) => ws.slug), {
-        timeout: 90_000,
-        intervals: [5_000],
-      })
+      .poll(
+        async () =>
+          (
+            await viewer.api.ok<Array<{ slug: string }>>("GET", "/namespaces")
+          ).map((ws) => ws.slug),
+        {
+          timeout: 90_000,
+          intervals: [5_000],
+        },
+      )
       .toContain(SLUG);
     await viewer.page.goto("/");
-    await expect(viewer.page.getByTestId(`workspace-card-${SLUG}`)).toBeVisible();
-    expect((await viewer.api.call("GET", `/${SLUG}/sources/${sourceId}`)).status).toBe(200);
+    await expect(
+      viewer.page.getByTestId(`workspace-card-${SLUG}`),
+    ).toBeVisible();
+    expect(
+      (await viewer.api.call("GET", `/${SLUG}/sources/${sourceId}`)).status,
+    ).toBe(200);
     const write = await viewer.api.call("POST", `/${SLUG}/sources`, {
       type: "LOCAL_FOLDER",
       name: "Not allowed",
@@ -311,23 +423,38 @@ test.describe.serial("smoke with sign-in", () => {
 
   // ── SQL over tables (docs/prd/DQ-data-query.md) ─────────────────────────
   // The scan made the fixture's orders.csv a table asset.
-  type CatalogTable = { assetId: string; name: string; sqlName: string; canQuery: boolean };
-  type QueryRun = { id: string; status: string; rowCount: number | null; error: { code: string } | null };
+  type CatalogTable = {
+    assetId: string;
+    name: string;
+    sqlName: string;
+    canQuery: boolean;
+  };
+  type QueryRun = {
+    id: string;
+    status: string;
+    rowCount: number | null;
+    error: { code: string } | null;
+  };
   const ordersTable = async (api: Api) => {
-    const catalog = await api.ok<{ sources: Array<{ tables: CatalogTable[] }> }>(
-      "GET",
-      `/${SLUG}/data-query/catalog`,
-    );
-    const table = catalog.sources.flatMap((s) => s.tables).find((t) => t.name === "orders.csv");
+    const catalog = await api.ok<{
+      sources: Array<{ tables: CatalogTable[] }>;
+    }>("GET", `/${SLUG}/data-query/catalog`);
+    const table = catalog.sources
+      .flatMap((s) => s.tables)
+      .find((t) => t.name === "orders.csv");
     expect(table, "orders.csv in the SQL catalog").toBeTruthy();
     return table!;
   };
   const finished = async (api: Api, id: string) => {
     await expect
-      .poll(async () => (await api.ok<QueryRun>("GET", `/${SLUG}/query-runs/${id}`)).status, {
-        timeout: 5 * 60_000,
-        intervals: [2_000],
-      })
+      .poll(
+        async () =>
+          (await api.ok<QueryRun>("GET", `/${SLUG}/query-runs/${id}`)).status,
+        {
+          timeout: 5 * 60_000,
+          intervals: [2_000],
+        },
+      )
       .toMatch(/^(SUCCESS|ERROR|TIMEOUT|CANCELLED)$/);
     return api.ok<QueryRun>("GET", `/${SLUG}/query-runs/${id}`);
   };
@@ -340,7 +467,9 @@ test.describe.serial("smoke with sign-in", () => {
     await page.goto(`/${SLUG}/query/?sql=${encodeURIComponent(sql)}`);
     await page.getByTestId("run-query").click();
     // north, south, west
-    await expect(page.getByTestId("query-row-count")).toContainText("3", { timeout: 5 * 60_000 });
+    await expect(page.getByTestId("query-row-count")).toContainText("3", {
+      timeout: 5 * 60_000,
+    });
     await expect(page.getByTestId("query-results")).toContainText("north");
 
     // "Connect a tool" is there, and stays: SQL connections are on by default,
@@ -368,9 +497,13 @@ test.describe.serial("smoke with sign-in", () => {
       format: "csv",
     });
     expect((await finished(api, run.id)).rowCount).toBe(6);
-    const file = await page.request.fetch(`${BASE_URL}/api/${SLUG}/query-runs/${run.id}/result`);
+    const file = await page.request.fetch(
+      `${BASE_URL}/api/${SLUG}/query-runs/${run.id}/result`,
+    );
     expect(file.headers()["content-type"]).toContain("text/csv");
-    expect((await file.text()).split("\n")[0]).toBe("order_id,region,amount,placed_on");
+    expect((await file.text()).split("\n")[0]).toBe(
+      "order_id,region,amount,placed_on",
+    );
 
     // Nothing but SELECT, and nothing but the tables in the catalog.
     const refused = await api.ok<QueryRun>("POST", `/${SLUG}/query-runs`, {
@@ -383,35 +516,56 @@ test.describe.serial("smoke with sign-in", () => {
     test.skip(!PSQL, "SMOKE_PSQL is not set");
     const { page, api } = admin;
     const table = await ordersTable(api);
-    const endpoint = await api.ok<{ directTls: boolean; caCertificate: string | null }>(
-      "GET",
-      `/${SLUG}/data-connections/endpoint`,
+    const endpoint = await api.ok<{
+      directTls: boolean;
+      caCertificate: string | null;
+    }>("GET", `/${SLUG}/data-connections/endpoint`);
+    await api.ok(
+      "PUT",
+      `/${SLUG}/assets/${table.assetId}/data-connections/exposure`,
+      { open: true },
     );
-    await api.ok("PUT", `/${SLUG}/assets/${table.assetId}/data-connections/exposure`, { open: true });
-    const { password } = await api.ok<{ password: string }>("POST", `/${SLUG}/data-connections`, {
-      name: "Smoke psql",
-      expiresInDays: 1,
-    });
+    const { password } = await api.ok<{ password: string }>(
+      "POST",
+      `/${SLUG}/data-connections`,
+      {
+        name: "Smoke psql",
+        expiresInDays: 1,
+      },
+    );
 
     await page.goto(`/${SLUG}/query/`);
     await page.getByTestId("connect-tool").click();
     const details = page.getByTestId("sql-connect-details");
-    const command = await details.getByRole("tabpanel").locator("code").innerText();
-    await expect(details.getByTestId("sql-direct-tls")).toHaveCount(endpoint.directTls ? 1 : 0);
+    const command = await details
+      .getByRole("tabpanel")
+      .locator("code")
+      .innerText();
+    await expect(details.getByTestId("sql-direct-tls")).toHaveCount(
+      endpoint.directTls ? 1 : 0,
+    );
     await page.keyboard.press("Escape");
 
     const run = (sql: string) => {
       const [program, ...args] = PSQL!.split(" ");
       const script = `printf %s "$CA" > classifyre-sql-ca.crt; ${command} -v ON_ERROR_STOP=1 -Atc "$SQL"`;
-      const env = { ...process.env, PGPASSWORD: password, CA: endpoint.caCertificate ?? "", SQL: sql };
+      const env = {
+        ...process.env,
+        PGPASSWORD: password,
+        CA: endpoint.caCertificate ?? "",
+        SQL: sql,
+      };
       return execFileSync(program!, [...args, "sh", "-c", script], {
         encoding: "utf8",
         env,
         timeout: 4 * 60_000,
       }).trim();
     };
+    // Over a SQL connection the table is "<source>.<schema>".<table>, and a
+    // file's table drops the extension, so read both from the catalog's name.
+    const [source, schema, relation] = table.sqlName.split(".");
     const name = run(
-      "SELECT format('%I.%I', table_schema, table_name) FROM information_schema.tables WHERE table_name = 'orders.csv'",
+      `SELECT format('%I.%I', table_schema, table_name) FROM information_schema.tables WHERE table_schema = '${source}.${schema}' AND table_name = '${relation}'`,
     );
     expect(run(`SELECT count(*) FROM ${name}`)).toBe("6");
   });
@@ -419,12 +573,19 @@ test.describe.serial("smoke with sign-in", () => {
   test("a viewer sees the table locked until their group is given data access to it", async () => {
     const before = await ordersTable(viewer.api);
     expect(before.canQuery).toBe(false);
-    const refused = await viewer.api.call<{ code?: string }>("POST", `/${SLUG}/query-runs`, {
-      sql: `SELECT * FROM ${before.sqlName}`,
-    });
+    const refused = await viewer.api.call<{ code?: string }>(
+      "POST",
+      `/${SLUG}/query-runs`,
+      {
+        sql: `SELECT * FROM ${before.sqlName}`,
+      },
+    );
     expect(refused.status).toBe(403);
 
-    const groups = await admin.api.ok<Array<{ id: string; path: string }>>("GET", `/${SLUG}/access/groups`);
+    const groups = await admin.api.ok<Array<{ id: string; path: string }>>(
+      "GET",
+      `/${SLUG}/access/groups`,
+    );
     const group = groups.find((g) => g.path === VIEWERS_GROUP)!;
     await admin.api.ok("POST", `/${SLUG}/access/grants`, {
       subjectType: "group",
@@ -434,7 +595,10 @@ test.describe.serial("smoke with sign-in", () => {
       resourceId: before.assetId,
     });
     await expect
-      .poll(async () => (await ordersTable(viewer.api)).canQuery, { timeout: 90_000, intervals: [5_000] })
+      .poll(async () => (await ordersTable(viewer.api)).canQuery, {
+        timeout: 90_000,
+        intervals: [5_000],
+      })
       .toBe(true);
 
     // The source's Data tab: its tables beside the editor, and the access
@@ -444,17 +608,24 @@ test.describe.serial("smoke with sign-in", () => {
       await page.goto(`/${SLUG}/sources/${sourceId}/?tab=data`);
       const tab = page.getByTestId("source-data-tab");
       await expect(tab).toBeVisible({ timeout: 60_000 });
-      await expect(tab.getByTestId(`catalog-table-${before.sqlName}`)).toBeVisible();
-      await expect(tab.getByTestId("data-access-table")).toContainText(VIEWERS_GROUP);
+      await expect(
+        tab.getByTestId(`catalog-table-${before.sqlName}`),
+      ).toBeVisible();
+      await expect(tab.getByTestId("data-access-table")).toContainText(
+        VIEWERS_GROUP,
+      );
       // Activity is the table's, not the source's.
       await expect(tab.getByTestId("data-activity-tab")).toHaveCount(0);
       await page.goto(`/${SLUG}/assets/${before.assetId}/?tab=data`);
       const tableTab = page.getByTestId("asset-data-tab");
       await expect(tableTab).toBeVisible({ timeout: 60_000 });
       await tableTab.getByTestId("data-activity-tab").click();
-      await expect(tableTab.getByTestId("data-access")).toContainText("POST /access/grants", {
-        timeout: 30_000,
-      });
+      await expect(tableTab.getByTestId("data-access")).toContainText(
+        "POST /access/grants",
+        {
+          timeout: 30_000,
+        },
+      );
     }
 
     // A viewer reads the source, never how it is set up.
@@ -471,17 +642,25 @@ test.describe.serial("smoke with sign-in", () => {
 
     const { page } = viewer;
     await page.goto(`/${SLUG}/sources/${sourceId}/edit/`);
-    await expect(page.getByTestId("source-edit-no-access")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId("source-edit-no-access")).toBeVisible({
+      timeout: 60_000,
+    });
     await page.goto(`/${SLUG}/assets/${before.assetId}/?tab=data`);
     await expect(page.getByTestId("asset-data-tab")).toBeVisible();
     await page.getByTestId("run-query").click();
-    await expect(page.getByTestId("query-row-count")).toContainText("6", { timeout: 5 * 60_000 });
+    await expect(page.getByTestId("query-row-count")).toContainText("6", {
+      timeout: 5 * 60_000,
+    });
     // Reading is not taking out: no export without data.export.
     await expect(page.getByTestId("export-query")).toHaveCount(0);
-    const exported = await viewer.api.call<{ code?: string }>("POST", `/${SLUG}/query-runs`, {
-      sql: `SELECT * FROM ${before.sqlName}`,
-      format: "xlsx",
-    });
+    const exported = await viewer.api.call<{ code?: string }>(
+      "POST",
+      `/${SLUG}/query-runs`,
+      {
+        sql: `SELECT * FROM ${before.sqlName}`,
+        format: "xlsx",
+      },
+    );
     expect(exported.status).toBe(403);
     expect(exported.body.code).toBe("EXPORT_NOT_ALLOWED");
   });
@@ -493,7 +672,8 @@ test.describe.serial("smoke with sign-in", () => {
       audienceGroups: Array<{ id: string; name: string }>;
     }>("GET", `/${SLUG}/data-requests/options`);
     const routeGroup =
-      options.routeGroups.find((g) => g.name.includes("admins")) ?? options.routeGroups[0]!;
+      options.routeGroups.find((g) => g.name.includes("admins")) ??
+      options.routeGroups[0]!;
     const audienceGroup =
       options.audienceGroups.find((g) => g.name.includes("smoke-viewers")) ??
       options.audienceGroups[0]!;
@@ -531,11 +711,17 @@ test.describe.serial("smoke with sign-in", () => {
     // 2. smoke-admin sees it in Waiting on you, opens it, and publishes through the sheet.
     const adminPage = admin.page;
     await adminPage.goto(`/${SLUG}/dashboard/`);
-    await expect(adminPage.getByTestId("data-requests-waiting")).toBeVisible({ timeout: 60_000 });
-    await expect(adminPage.getByTestId(`data-request-row-${created.id}`)).toBeVisible();
+    await expect(adminPage.getByTestId("data-requests-waiting")).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(
+      adminPage.getByTestId(`data-request-row-${created.id}`),
+    ).toBeVisible();
     await adminPage.getByTestId(`data-request-row-${created.id}`).click();
 
-    await expect(adminPage.getByTestId("data-request-workspace")).toBeVisible({ timeout: 60_000 });
+    await expect(adminPage.getByTestId("data-request-workspace")).toBeVisible({
+      timeout: 60_000,
+    });
     await adminPage.getByTestId("request-publish-btn").click();
     await expect(adminPage.getByTestId("share-dataset-sheet")).toBeVisible();
     await adminPage.getByTestId("share-domain").fill("smoke");
@@ -549,9 +735,13 @@ test.describe.serial("smoke with sign-in", () => {
     );
 
     // 3. smoke-viewer queries shared.smoke.orders_by_region.
-    const run = await viewer.api.ok<{ id: string }>("POST", `/${SLUG}/query-runs`, {
-      sql: "SELECT order_id, region, amount FROM shared.smoke.orders_by_region",
-    });
+    const run = await viewer.api.ok<{ id: string }>(
+      "POST",
+      `/${SLUG}/query-runs`,
+      {
+        sql: "SELECT order_id, region, amount FROM shared.smoke.orders_by_region",
+      },
+    );
     const done = await finished(viewer.api, run.id);
     expect(done.status).toBe("SUCCESS");
     expect(done.rowCount).toBe(6);
@@ -563,24 +753,36 @@ test.describe.serial("smoke with sign-in", () => {
     const visitorContext = await browser.newContext();
     const visitor = new Api(visitorContext.request);
     try {
-      expect((await visitor.call("GET", `/${SLUG}/sources`)).status, "private: sign in").toBe(401);
+      expect(
+        (await visitor.call("GET", `/${SLUG}/sources`)).status,
+        "private: sign in",
+      ).toBe(401);
 
       // The admin makes it public from Settings → Access.
       const { page } = admin;
       await page.goto(`/${SLUG}/settings/?tab=access`);
       await page.getByTestId("public-workspace-switch").click();
       await page.getByTestId("public-workspace-confirm").click();
-      await expect(page.getByTestId("public-workspace-switch")).toHaveAttribute("data-state", "checked");
+      await expect(page.getByTestId("public-workspace-switch")).toHaveAttribute(
+        "data-state",
+        "checked",
+      );
 
       // No session: the directory lists it, with Sign in on top, and it reads.
       const visitorPage = await visitorContext.newPage();
       await visitorPage.goto("/");
       await expect(visitorPage.getByTestId("sign-in")).toBeVisible();
-      await expect(visitorPage.getByTestId(`workspace-card-${SLUG}`)).toBeVisible();
-      const listed = (await visitor.ok<Array<{ slug: string }>>("GET", "/namespaces")).map((ws) => ws.slug);
+      await expect(
+        visitorPage.getByTestId(`workspace-card-${SLUG}`),
+      ).toBeVisible();
+      const listed = (
+        await visitor.ok<Array<{ slug: string }>>("GET", "/namespaces")
+      ).map((ws) => ws.slug);
       expect(listed).toContain(SLUG);
       expect((await visitor.call("GET", `/${SLUG}/sources`)).status).toBe(200);
-      expect((await visitor.call("GET", `/${SLUG}/findings/stats`)).status).toBe(200);
+      expect(
+        (await visitor.call("GET", `/${SLUG}/findings/stats`)).status,
+      ).toBe(200);
       // Read-only: changing anything, who has access and notifications ask
       // them to sign in.
       const write = await visitor.call("POST", `/${SLUG}/sources`, {
@@ -589,14 +791,27 @@ test.describe.serial("smoke with sign-in", () => {
         config: { type: "LOCAL_FOLDER", required: { path: FOLDER } },
       });
       expect(write.status).toBe(401);
-      expect((await visitor.call("GET", `/${SLUG}/access/grants`)).status).toBe(401);
-      expect((await visitor.call("GET", `/${SLUG}/notifications`)).status).toBe(401);
+      expect((await visitor.call("GET", `/${SLUG}/access/grants`)).status).toBe(
+        401,
+      );
+      expect((await visitor.call("GET", `/${SLUG}/notifications`)).status).toBe(
+        401,
+      );
       // Nothing behind the scenes: no activity, no settings (only how dates
       // are shown), no SQL at all, no source configuration.
-      expect((await visitor.call("GET", `/${SLUG}/audit-events`)).status).toBe(401);
-      expect((await visitor.call("GET", `/${SLUG}/instance-settings`)).status).toBe(401);
-      expect((await visitor.call("GET", `/${SLUG}/instance-settings/display`)).status).toBe(200);
-      expect((await visitor.call("GET", `/${SLUG}/data-query/catalog`)).status).toBe(401);
+      expect((await visitor.call("GET", `/${SLUG}/audit-events`)).status).toBe(
+        401,
+      );
+      expect(
+        (await visitor.call("GET", `/${SLUG}/instance-settings`)).status,
+      ).toBe(401);
+      expect(
+        (await visitor.call("GET", `/${SLUG}/instance-settings/display`))
+          .status,
+      ).toBe(200);
+      expect(
+        (await visitor.call("GET", `/${SLUG}/data-query/catalog`)).status,
+      ).toBe(401);
       const read = await visitor.ok<{ config: Record<string, unknown> }>(
         "GET",
         `/${SLUG}/sources/${sourceId}`,
@@ -605,14 +820,22 @@ test.describe.serial("smoke with sign-in", () => {
       // A public workspace never sends a visitor to sign in by itself, even
       // though pages ask for things closed to them (settings, activity, …).
       await visitorPage.goto(`/${SLUG}/dashboard/`);
-      await expect(visitorPage.getByTestId("sign-in")).toBeVisible({ timeout: 60_000 });
+      await expect(visitorPage.getByTestId("sign-in")).toBeVisible({
+        timeout: 60_000,
+      });
       await visitorPage.waitForTimeout(3_000);
-      expect(new URL(visitorPage.url()).pathname).toContain(`/${SLUG}/dashboard`);
+      expect(new URL(visitorPage.url()).pathname).toContain(
+        `/${SLUG}/dashboard`,
+      );
       // SQL shows what it can do, and runs nothing for them.
       await visitorPage.goto(`/${SLUG}/query/`);
-      await expect(visitorPage.getByTestId("query-teaser")).toBeVisible({ timeout: 60_000 });
+      await expect(visitorPage.getByTestId("query-teaser")).toBeVisible({
+        timeout: 60_000,
+      });
       await expect(visitorPage.getByTestId("run-query")).toBeDisabled();
-      await expect(visitorPage.getByTestId("query-teaser-sign-in")).toBeVisible();
+      await expect(
+        visitorPage.getByTestId("query-teaser-sign-in"),
+      ).toBeVisible();
       await visitorPage.goto(`/${SLUG}/settings/`);
       await expect(visitorPage.getByTestId("settings-no-access")).toBeVisible();
       // Nor is saving SQL, which would pool every visitor's queries together.
@@ -623,10 +846,14 @@ test.describe.serial("smoke with sign-in", () => {
       expect(saved.status).toBe(401);
 
       // Private again: closed to visitors at once.
-      await admin.api.ok("PATCH", `/namespaces/${workspaceId}`, { public: false });
+      await admin.api.ok("PATCH", `/namespaces/${workspaceId}`, {
+        public: false,
+      });
       expect((await visitor.call("GET", `/${SLUG}/sources`)).status).toBe(401);
       expect(
-        (await visitor.ok<Array<{ slug: string }>>("GET", "/namespaces")).map((ws) => ws.slug),
+        (await visitor.ok<Array<{ slug: string }>>("GET", "/namespaces")).map(
+          (ws) => ws.slug,
+        ),
       ).not.toContain(SLUG);
     } finally {
       await visitorContext.close();
