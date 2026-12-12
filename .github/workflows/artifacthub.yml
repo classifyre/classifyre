@@ -1,0 +1,51 @@
+name: Artifact Hub Metadata
+
+# Pushes helm/artifacthub-repo.yml to the chart's Docker Hub repository under
+# the `artifacthub.io` tag, where Artifact Hub looks for it. The tag does not
+# depend on the chart version, so this runs only when the file changes.
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - helm/artifacthub-repo.yml
+      - .github/workflows/artifacthub.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: artifacthub-metadata
+  cancel-in-progress: false
+
+jobs:
+  push-metadata:
+    name: Push repository metadata
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up ORAS
+        uses: oras-project/setup-oras@v2
+
+      - name: Log in to Docker Hub
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          printf '%s' "${DOCKERHUB_TOKEN}" | oras login registry-1.docker.io \
+            --username "${DOCKER_USERNAME}" \
+            --password-stdin
+
+      - name: Push artifacthub-repo.yml
+        working-directory: helm
+        env:
+          DOCKER_NAMESPACE: ${{ secrets.DOCKER_USERNAME }}
+        run: |
+          oras push \
+            "registry-1.docker.io/${DOCKER_NAMESPACE}/classifyre-core:artifacthub.io" \
+            --config /dev/null:application/vnd.cncf.artifacthub.config.v1+yaml \
+            artifacthub-repo.yml:application/vnd.cncf.artifacthub.repository-metadata.layer.v1.yaml
