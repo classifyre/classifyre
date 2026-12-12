@@ -73,7 +73,7 @@
     "fastify": "^5.12.8",
     "ipaddr.js": "^2.5.0",
     "natural": "^8.2.6",
-    "nestjs-cls": "^6.3.1",
+    "nestjs-cls": "^7.1.0",
     "openai": "^6.49.0",
     "pg": "8.23.0",
     "pg-boss": "^12.41.0",
