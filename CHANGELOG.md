@@ -5,6 +5,17 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.10.6] - 2026-12-12
+
+### Added
+
+- The documentation has a guide of its own for installing Classifyre on OpenShift, and explains how to connect each SQL tool through an OpenShift Route.
+
+### Fixed
+
+- Connection details for SQL connections now work as shown behind an OpenShift Route: on port 443 every string tells the tool to start with TLS (`sslnegotiation=direct`), and the dialog says which tool versions can do it. Operators can set this themselves with the Helm value `sqlGateway.directTls`.
+- SQL connection strings copied from the app now say which certificate authority to trust in every format, so `psql`, JDBC, ODBC and URI connections no longer fail with "root certificate file does not exist".
+
 ## [0.10.5] - 2026-12-12
 
 ### Added

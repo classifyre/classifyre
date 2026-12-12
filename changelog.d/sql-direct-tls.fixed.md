@@ -1,1 +1,0 @@
-Connection details for SQL connections now work as shown behind an OpenShift Route: on port 443 every string tells the tool to start with TLS (`sslnegotiation=direct`), and the dialog says which tool versions can do it. Operators can set this themselves with the Helm value `sqlGateway.directTls`.
