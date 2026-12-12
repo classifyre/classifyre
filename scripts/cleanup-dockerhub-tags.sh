@@ -9,7 +9,9 @@ fi
 
 DRY_RUN="${DRY_RUN:-0}"
 PAGE_SIZE="${PAGE_SIZE:-100}"
-KEEP_PATTERN='^(main|latest|develop|build-cache(|-.+)|[0-9]+\.[0-9]+\.[0-9]+)$'
+# sha256-…: where registries keep an image's signatures and attestations
+# (scripts/sign-artifact.sh) when they are stored as a tag.
+KEEP_PATTERN='^(main|latest|develop|build-cache(|-.+)|[0-9]+\.[0-9]+\.[0-9]+|sha256-[0-9a-f]{64}(\..+)?)$'
 # Branch tags pushed this recently are kept: a CI run builds the service images
 # first and the all-in-one image from them minutes later, and a cleanup that
 # lands in between deleted the tags the second build was about to pull.

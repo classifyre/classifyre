@@ -554,6 +554,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run ci.yml --repo "${GITHUB_REPOSITORY}" --ref develop
 
+  # Its own job for the same reason as `develop`: signing can be re-run, and
+  # only it may ask for the identity token that signs.
+  sign:
+    name: Sign the release
+    needs: release
+    if: ${{ !cancelled() && needs.release.outputs.released_tag != '' }}
+    uses: ./.github/workflows/sign.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+    secrets: inherit
+    permissions:
+      contents: write
+      id-token: write
+
   deploy:
     name: Deploy the release
     needs: release

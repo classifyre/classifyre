@@ -5,6 +5,7 @@ export default {
   database: "PostgreSQL Database",
   storage: "S3 Object Storage",
   "upgrade-and-versioning": "Upgrade & Versioning",
+  "verify-a-release": "Verify a Release",
   analytics: "Analytics",
   telemetry: "Telemetry (OpenTelemetry)",
 };

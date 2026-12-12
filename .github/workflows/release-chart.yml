@@ -33,6 +33,9 @@ jobs:
     name: Publish chart update
     runs-on: ubuntu-latest
 
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
     steps:
       - name: Checkout main
         uses: actions/checkout@v7
@@ -120,3 +123,15 @@ jobs:
           helm package helm/classifyre
           helm push "classifyre-core-${VERSION}.tgz" "oci://registry-1.docker.io/${DOCKER_NAMESPACE}"
           echo "Published oci://registry-1.docker.io/${DOCKER_NAMESPACE}/classifyre-core:${VERSION}"
+
+  sign:
+    name: Sign the chart
+    needs: publish-chart
+    uses: ./.github/workflows/sign.yml
+    with:
+      version: ${{ needs.publish-chart.outputs.version }}
+      chart-only: true
+    secrets: inherit
+    permissions:
+      contents: write
+      id-token: write
