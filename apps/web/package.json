@@ -31,7 +31,7 @@
     "@workspace/case-board": "workspace:*",
     "@workspace/schemas": "workspace:*",
     "@workspace/ui": "workspace:*",
-    "@xyflow/react": "^12.12.1",
+    "@xyflow/react": "^13.0.3",
     "ajv": "^8.20.0",
     "apache-arrow": "^21.2.0",
     "d3-force": "^3.0.1",
