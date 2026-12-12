@@ -318,7 +318,7 @@ jobs:
 
       - name: Restore the OpenAPI generator jar
         id: openapi-jar
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions
           key: openapi-generator-jar-${{ runner.os }}-${{ hashFiles('packages/api-client/openapitools.json') }}
@@ -344,7 +344,7 @@ jobs:
       # so shared runners do not hit Hugging Face HTTP 429 rate limits.
       - name: Restore cached embedding model
         id: embedding-model-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/release-artifacts/models
           key: embedding-model-${{ hashFiles('apps/api/scripts/cache-embedding-model.ts') }}
@@ -358,7 +358,7 @@ jobs:
 
       - name: Save cached embedding model
         if: steps.embedding-model-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/release-artifacts/models
           key: ${{ steps.embedding-model-cache.outputs.cache-primary-key }}
