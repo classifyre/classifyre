@@ -3,10 +3,10 @@ dependencies:
   repository: https://open-telemetry.github.io/opentelemetry-helm-charts
   version: 0.184.3
 - name: grafana
-  repository: https://grafana.github.io/helm-charts
+  repository: https://grafana-community.github.io/helm-charts
   version: 10.5.15
 - name: tempo
-  repository: https://grafana.github.io/helm-charts
+  repository: https://grafana-community.github.io/helm-charts
   version: 1.24.4
 - name: loki
   repository: https://grafana.github.io/helm-charts
@@ -17,5 +17,5 @@ dependencies:
 - name: mimir-distributed
   repository: https://grafana.github.io/helm-charts
   version: 6.2.3
-digest: sha256:85c9324dc3fb37e4b86cbf971bc2698431e384ccccef249045fc1b5020597e2a
-generated: "2026-12-07T08:19:00.800397329Z"
+digest: sha256:f91f4e0e858c6e34b4fd30c982f7d0737f421deb793443a68331bfc19851153c
+generated: "2026-12-12T08:51:17.61222+01:00"

@@ -1,0 +1,96 @@
+name: Python CLI dependencies
+
+# Weekly lock upgrade for apps/cli, in place of a Dependabot `uv` entry.
+# Dependabot cannot resolve apps/cli: the lock includes the en_core_web_sm wheel
+# from huggingface.co (apps/cli/pyproject.toml explains why it lives there), and
+# Dependabot's proxy refuses every host off its egress allowlist. A runner has
+# no such proxy, so the same `uv lock --upgrade` works here.
+#
+# Ranges in apps/cli/pyproject.toml bound what moves: a dependency only crosses
+# a major when its range allows it, as with Dependabot's non-major group.
+#
+# A push made with GITHUB_TOKEN starts no workflow, so this dispatches CI on the
+# branch itself; CI's runs then show on the pull request's head commit.
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: python-deps
+  cancel-in-progress: false
+
+env:
+  BRANCH: deps/python-cli
+  BASE: develop
+
+jobs:
+  upgrade:
+    name: Upgrade apps/cli/uv.lock
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BASE }}
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Upgrade the lock
+        working-directory: apps/cli
+        run: |
+          set -o pipefail
+          uv lock --upgrade 2>&1 | tee "$RUNNER_TEMP/uv-lock.log"
+          # Derived from the lock: CI fails when it lags (tests/test_runtime_packages.py).
+          uv run --no-project --python 3.12 python scripts/generate_runtime_packages.py
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          files=(apps/cli/uv.lock packages/schemas/src/schemas/notebook_runtime_packages.json)
+          if git diff --quiet -- apps/cli/uv.lock; then
+            echo "apps/cli/uv.lock is current — nothing to do."
+            exit 0
+          fi
+
+          changes="$(grep -E '^Updated ' "$RUNNER_TEMP/uv-lock.log" || true)"
+          count="$(printf '%s\n' "$changes" | grep -c . || true)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -q -m "chore(deps): upgrade apps/cli Python dependencies (${count})" \
+            -m "$changes" -- "${files[@]}"
+          git push --force origin "$BRANCH"
+
+          gh workflow run ci.yml --ref "$BRANCH"
+
+          body="$(cat <<EOF
+          Weekly \`uv lock --upgrade\` of apps/cli, within the ranges in apps/cli/pyproject.toml.
+
+          \`\`\`
+          ${changes}
+          \`\`\`
+
+          CI was dispatched on this branch by .github/workflows/python-deps.yml.
+          EOF
+          )"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --body "$body"
+            echo "Updated the open pull request for $BRANCH."
+          elif ! gh pr create --base "$BASE" --head "$BRANCH" \
+                 --title "chore(deps): upgrade apps/cli Python dependencies" \
+                 --label skip-changelog --body "$body"; then
+            url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${BASE}...${BRANCH}?expand=1"
+            echo "::error::Could not open the pull request. Enable Settings → Actions → General → 'Allow GitHub Actions to create and approve pull requests', or open it by hand: ${url}"
+            exit 1
+          fi

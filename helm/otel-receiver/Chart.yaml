@@ -26,16 +26,19 @@ dependencies:
     repository: "https://open-telemetry.github.io/opentelemetry-helm-charts"
     condition: opentelemetry-collector.enabled
 
-  # Grafana — dashboards, explore, alerting.
+  # Grafana — dashboards, explore, alerting. Grafana Labs deprecated the
+  # grafana and tempo charts in grafana/helm-charts; they are maintained in
+  # grafana-community/helm-charts, the same versions included, so updates
+  # come from there.
   - name: grafana
     version: "10.5.15"
-    repository: "https://grafana.github.io/helm-charts"
+    repository: "https://grafana-community.github.io/helm-charts"
     condition: grafana.enabled
 
   # Tempo — distributed tracing backend (single-binary mode by default).
   - name: tempo
     version: "1.24.4"
-    repository: "https://grafana.github.io/helm-charts"
+    repository: "https://grafana-community.github.io/helm-charts"
     condition: tempo.enabled
 
   # Loki — log aggregation backend.
@@ -44,6 +47,8 @@ dependencies:
     repository: "https://grafana.github.io/helm-charts"
     condition: loki.enabled
 
+  # Promtail — deprecated by Grafana Labs (end of life, successor is Alloy) and
+  # not carried over to grafana-community: 6.17.1 is its last release.
   # Promtail — DaemonSet that ships k8s pod logs (stdout/stderr) → Loki.
   - name: promtail
     version: 6.17.1
