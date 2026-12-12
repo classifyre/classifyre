@@ -18,7 +18,10 @@ updates:
         update-types: [minor, patch]
 
   # ── JS/TS monorepo (bun workspaces) ────────────────────────────────────────
-  - package-ecosystem: npm
+  # `bun`, not `npm`: the repo has only bun.lock, and the npm_and_yarn updater
+  # refuses such a project outright ("Set package-ecosystem: bun"), so every
+  # weekly JS run failed and no JS update PR was ever opened.
+  - package-ecosystem: bun
     directory: /
     target-branch: develop
     schedule:
@@ -69,20 +72,13 @@ updates:
       # it keeps receiving security patches. Unpin blog/docs once Nextra supports 16.2.x.
 
   # ── Python CLI ─────────────────────────────────────────────────────────────
-  - package-ecosystem: uv
-    directory: /apps/cli
-    target-branch: develop
-    schedule:
-      interval: weekly
-      day: monday
-      time: "08:00"
-    labels: [dependencies, python]
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      # One PR for all minor/patch bumps; majors get individual PRs (breaking changes).
-      python-non-major:
-        update-types: [minor, patch]
+  # Not here: .github/workflows/python-deps.yml upgrades apps/cli/uv.lock
+  # weekly instead. Resolving the lock fetches the en_core_web_sm wheel from
+  # huggingface.co (apps/cli/pyproject.toml explains why it lives there), and
+  # Dependabot's proxy refuses any host off its egress allowlist ("egress not
+  # allowlisted huggingface.co"), so every apps/cli run failed. Hugging Face
+  # also redirects the download to a CDN host, which a `registries:` entry
+  # would not cover either.
 
   # ── Python Schemas ──────────────────────────────────────────────────────────
   - package-ecosystem: uv
@@ -169,6 +165,13 @@ updates:
     # are upgraded on purpose, not by a weekly PR.
     ignore:
       - dependency-name: quay.io/keycloak/keycloak
+        update-types: ["version-update:semver-major"]
+      # PostgreSQL majors change the on-disk format (pg_upgrade), and the
+      # catalog sidecar's major must equal PG_MAJOR in docker/Dockerfile.
+      # pgvector's major changes the extension (ALTER EXTENSION vector UPDATE).
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: pgvector/pgvector
         update-types: ["version-update:semver-major"]
 
   # ── Helm: otel-receiver ─────────────────────────────────────────────────────

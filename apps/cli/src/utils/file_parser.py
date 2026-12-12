@@ -1452,10 +1452,10 @@ def _extract_eml_text(file_bytes: bytes) -> tuple[str, str | None]:
         message = email.message_from_bytes(file_bytes, policy=email.policy.default)
 
         sections: list[str] = []
-        for header in ("From", "To", "Cc", "Subject", "Date"):
-            value = message.get(header)
+        for field_name in ("From", "To", "Cc", "Subject", "Date"):
+            value = message.get(field_name)
             if value:
-                sections.append(f"{header}: {value}")
+                sections.append(f"{field_name}: {value}")
 
         body = message.get_body(preferencelist=("plain", "html"))  # type: ignore[attr-defined]
         if body is not None:

@@ -136,7 +136,7 @@ export class GeminiProvider implements IAiProvider {
     try {
       const response = await client.models.generateContent({
         model: config.model,
-        contents: contents as never,
+        contents,
         config: {
           temperature: options.temperature ?? 0.2,
           ...(options.maxTokens !== undefined
@@ -165,7 +165,7 @@ export class GeminiProvider implements IAiProvider {
           name: fc.name ?? '',
           arguments:
             fc.args && typeof fc.args === 'object' && !Array.isArray(fc.args)
-              ? (fc.args as Record<string, unknown>)
+              ? fc.args
               : {},
         }),
       );

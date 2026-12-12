@@ -8,7 +8,7 @@ import {
   pgBossSchemaForId,
 } from '../namespace/namespace.constants';
 
-import type { Job } from 'pg-boss';
+import type { Job, QueueStats } from 'pg-boss';
 import { NamespaceJobConcurrencyService } from './namespace-job-concurrency.service';
 import {
   WorkerQueueRegistryService,
@@ -35,6 +35,42 @@ export interface QueueDepth {
   activeCount: number;
   deferredCount: number;
   totalCount: number;
+}
+
+/**
+ * List options for reading every row of a pg-boss list.
+ *
+ * Since pg-boss 12.38 `getQueues()` and `getSchedules()` return at most 1,000
+ * rows unless given a `limit` (at most 100,000). A namespace holds one schedule
+ * per scheduled source, so the default would silently truncate the reconcile
+ * in the scheduler past 1,000 sources.
+ */
+export const LIST_ALL = { limit: 100_000 } as const;
+
+/**
+ * A queue's counts as they are now.
+ *
+ * Since pg-boss 12.24 `getQueueStats()` answers with a series of snapshots: the
+ * recorded history when `persistQueueStats` is on, otherwise one reading taken
+ * for the call. The newest snapshot is the queue now, whichever it was.
+ * Resolves `undefined` only for an empty series; a missing queue still rejects.
+ */
+export async function currentQueueStats(
+  boss: { getQueueStats(name: string): Promise<QueueStats[]> },
+  queue: string,
+): Promise<QueueStats | undefined> {
+  const snapshots = await boss.getQueueStats(queue);
+  let latest: QueueStats | undefined;
+  for (const snapshot of snapshots) {
+    if (!latest || snapshot.capturedOn > latest.capturedOn) latest = snapshot;
+  }
+  return latest;
+}
+
+/** Jobs a queue still has to finish: queued, running, or due later. */
+export function pendingJobCount(stats: QueueStats | undefined): number {
+  if (!stats) return 0;
+  return stats.queuedCount + stats.activeCount + stats.deferredCount;
 }
 
 /**
@@ -645,7 +681,7 @@ export class PgBossService implements OnApplicationShutdown {
    */
   async queueDepths(): Promise<QueueDepth[]> {
     const boss = await this.getBossAsync();
-    const queues = await boss.getQueues();
+    const queues = await boss.getQueues(undefined, LIST_ALL);
     return queues.map((queue) => ({
       queue: queue.name,
       queuedCount: Number(queue.queuedCount ?? 0),

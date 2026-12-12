@@ -149,7 +149,7 @@ export class ClaudeProvider implements IAiProvider {
       input_schema: {
         type: 'object',
         ...(t.parameters as Record<string, unknown>),
-      } as Tool.InputSchema,
+      },
     }));
 
     try {

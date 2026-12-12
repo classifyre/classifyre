@@ -8,6 +8,11 @@
     // same way (test/tsconfig.e2e.json); API sources are CommonJS either way.
     "module": "commonjs",
     "moduleResolution": "node10",
-    "resolvePackageJsonExports": false
+    "resolvePackageJsonExports": false,
+    // @nestjs/platform-fastify 11.2 loads @fastify/middie, which requires the
+    // ESM-only path-to-regexp 9. Node loads that natively (require(esm)), but
+    // Jest's module runtime does not, so package.json `transformIgnorePatterns`
+    // lets ts-jest compile that one package to CommonJS, which needs allowJs.
+    "allowJs": true
   }
 }

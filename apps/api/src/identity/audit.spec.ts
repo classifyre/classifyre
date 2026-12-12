@@ -222,6 +222,8 @@ describe('AuditInterceptor', () => {
     };
     const context = {
       getType: () => 'http',
+      // Nest reads route metadata off the handler function itself, unbound.
+      // eslint-disable-next-line @typescript-eslint/unbound-method
       getHandler: () => SampleController.prototype[handler],
       getClass: () => SampleController,
       switchToHttp: () => ({ getRequest: () => request }),

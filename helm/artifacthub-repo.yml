@@ -1,0 +1,12 @@
+# Artifact Hub repository metadata for the Classifyre Helm chart.
+# https://artifacthub.io/docs/topics/repositories/
+#
+# Lives outside the chart so it is not packaged with it. The "Artifact Hub
+# Metadata" workflow pushes it next to the chart as
+# classifyre/classifyre-core:artifacthub.io.
+#
+# The ID must match the repository in the Artifact Hub control panel; that match
+# is what earns the "Verified publisher" badge. Artifact Hub re-reads this file
+# only when a new chart version appears, so a change here shows after the next
+# chart release.
+repositoryID: 511379ea-35dc-4d91-a42a-7ffeadfccb6f

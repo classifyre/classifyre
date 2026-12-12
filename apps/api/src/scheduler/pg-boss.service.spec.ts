@@ -1,7 +1,10 @@
+import type { QueueStats } from 'pg-boss';
 import {
   PgBossService,
   QueuePausedError,
+  currentQueueStats,
   isConnectionGone,
+  pendingJobCount,
 } from './pg-boss.service';
 import {
   CLS_NAMESPACE_ID,
@@ -260,5 +263,48 @@ describe('isConnectionGone', () => {
     // "too many clients" is a server-side ceiling, not a dead boss:
     // restarting the instance would not free a single connection.
     expect(isConnectionGone(new Error(message))).toBe(false);
+  });
+});
+
+describe('currentQueueStats', () => {
+  const snapshot = (capturedOn: string, queuedCount: number): QueueStats =>
+    ({
+      name: 'q',
+      queuedCount,
+      activeCount: 1,
+      deferredCount: 2,
+      capturedOn: new Date(capturedOn),
+    }) as QueueStats;
+
+  it('reads the newest snapshot of a recorded series, whatever its order', async () => {
+    const boss = {
+      getQueueStats: jest.fn(() =>
+        Promise.resolve([
+          snapshot('2026-12-12T10:00:00Z', 7),
+          snapshot('2026-12-12T10:05:00Z', 3),
+          snapshot('2026-12-12T09:55:00Z', 9),
+        ]),
+      ),
+    };
+    const stats = await currentQueueStats(boss, 'q');
+    expect(stats?.queuedCount).toBe(3);
+    expect(pendingJobCount(stats)).toBe(6);
+    expect(boss.getQueueStats).toHaveBeenCalledWith('q');
+  });
+
+  it('counts nothing pending for an empty series', async () => {
+    const boss = { getQueueStats: () => Promise.resolve([]) };
+    const stats = await currentQueueStats(boss, 'q');
+    expect(stats).toBeUndefined();
+    expect(pendingJobCount(stats)).toBe(0);
+  });
+
+  it('lets a missing queue reject, as pg-boss does', async () => {
+    const boss = {
+      getQueueStats: () => Promise.reject(new Error('Queue q does not exist')),
+    };
+    await expect(currentQueueStats(boss, 'q')).rejects.toThrow(
+      'does not exist',
+    );
   });
 });

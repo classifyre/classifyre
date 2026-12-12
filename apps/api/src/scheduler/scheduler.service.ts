@@ -3,7 +3,7 @@ import type { Job } from 'pg-boss';
 import { TriggerType } from '@prisma/client';
 import { ClsService } from 'nestjs-cls';
 import { PrismaService } from '../prisma.service';
-import { PgBossService } from './pg-boss.service';
+import { LIST_ALL, PgBossService } from './pg-boss.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { CLS_SCHEMA } from '../namespace/namespace.constants';
 import { previousCronOccurrence } from './cron-window';
@@ -365,7 +365,11 @@ export class SchedulerService {
       select: { id: true, scheduleCron: true, scheduleTimezone: true },
     });
 
-    const pgBossSchedules = await boss.getSchedules();
+    const pgBossSchedules = await boss.getSchedules(
+      undefined,
+      undefined,
+      LIST_ALL,
+    );
     const pgBossScheduleNames = new Set(pgBossSchedules.map((s) => s.name));
     const enabledSourceIds = new Set(enabledSources.map((s) => s.id));
 

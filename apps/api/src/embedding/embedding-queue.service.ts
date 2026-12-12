@@ -3,7 +3,13 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 import type { Job, JobInsert } from 'pg-boss';
 import { ClsService } from 'nestjs-cls';
 import { PrismaService } from '../prisma.service';
-import { PgBossService, pgBossSchemaForId } from '../scheduler/pg-boss.service';
+import {
+  LIST_ALL,
+  PgBossService,
+  currentQueueStats,
+  pendingJobCount,
+  pgBossSchemaForId,
+} from '../scheduler/pg-boss.service';
 import { WorkerQueueRegistryService } from '../scheduler/worker-queue-registry.service';
 import { EmbeddingCapabilityService } from './embedding-capability.service';
 import { embeddingContentHash, normalizeEmbeddingText } from './embedding-text';
@@ -83,8 +89,7 @@ type QueuedContent = { hash: string; text: string; media?: boolean };
 
 /** What a hash turned out to be when it was read back for embedding. */
 type ResolvedContent =
-  | { text: string }
-  | { modality: MediaModality; mimeType: string };
+  { text: string } | { modality: MediaModality; mimeType: string };
 
 /**
  * A queue job carries a *group* of chunks, by hash.
@@ -101,9 +106,7 @@ type ResolvedContent =
  * inline text is used as-is rather than re-read.
  */
 type EmbeddingJob = { spaceId: string } & (
-  | { hashes: string[] }
-  | QueuedContent
-  | { items: QueuedContent[] }
+  { hashes: string[] } | QueuedContent | { items: QueuedContent[] }
 );
 
 /**
@@ -399,7 +402,7 @@ export class EmbeddingQueueService {
       name.startsWith(`${RECALIBRATE_QUEUE_PREFIX}-`);
     try {
       const boss = await this.pgBoss.getBossAsync();
-      for (const queue of await boss.getQueues()) {
+      for (const queue of await boss.getQueues(undefined, LIST_ALL)) {
         if (isEmbeddingQueue(queue.name)) names.add(queue.name);
       }
     } catch (error) {
@@ -569,9 +572,9 @@ export class EmbeddingQueueService {
     if (recalibrateQueueName) {
       try {
         const boss = await this.pgBoss.getBossAsync();
-        const stats = await boss.getQueueStats(recalibrateQueueName);
         recalibrationScheduled =
-          stats.queuedCount + stats.activeCount + stats.deferredCount > 0;
+          pendingJobCount(await currentQueueStats(boss, recalibrateQueueName)) >
+          0;
       } catch {
         // pg-boss not ready; report unscheduled rather than failing status.
       }
@@ -603,9 +606,9 @@ export class EmbeddingQueueService {
     if (queueName) {
       try {
         const boss = await this.pgBoss.getBossAsync();
-        const stats = await boss.getQueueStats(queueName);
-        pendingEmbedJobs =
-          stats.queuedCount + stats.activeCount + stats.deferredCount;
+        pendingEmbedJobs = pendingJobCount(
+          await currentQueueStats(boss, queueName),
+        );
       } catch {
         // pg-boss not ready.
       }
@@ -704,8 +707,9 @@ export class EmbeddingQueueService {
     // fetched in the instant before the hold landed.
     if (!(await this.enabledNow())) return;
     const boss = await this.pgBoss.getBossAsync();
-    const stats = await boss.getQueueStats(rt.queueName);
-    const pending = stats.queuedCount + stats.activeCount + stats.deferredCount;
+    const pending = pendingJobCount(
+      await currentQueueStats(boss, rt.queueName),
+    );
 
     // Waiting for a stable space is right in principle and starves in practice.
     // A source in CATCH_UP completes a scan every couple of minutes and each one
@@ -1226,7 +1230,7 @@ export class EmbeddingQueueService {
       let queued: number;
       try {
         const boss = await this.pgBoss.getBossAsync();
-        const stats = await boss.getQueueStats(rt.queueName);
+        const stats = await currentQueueStats(boss, rt.queueName);
         queued = stats?.queuedCount ?? 0;
       } catch {
         // Depth unknown: proceed rather than stall the backfill forever.

@@ -82,12 +82,15 @@ describe('EmbeddingQueueService', () => {
     embeddings.recalibrateSpace.mockResolvedValue({ analyzed: 0 });
     boss.send.mockResolvedValue('job-id');
     prisma.embeddingSpace.findUnique.mockResolvedValue(null);
-    boss.getQueueStats.mockResolvedValue({
-      queuedCount: 0,
-      activeCount: 0,
-      deferredCount: 0,
-      totalCount: 0,
-    });
+    boss.getQueueStats.mockResolvedValue([
+      {
+        queuedCount: 0,
+        activeCount: 0,
+        deferredCount: 0,
+        totalCount: 0,
+        capturedOn: new Date(),
+      },
+    ]);
   });
 
   it('probes pgvector before registering the persistent distributed worker', async () => {
@@ -274,12 +277,15 @@ describe('EmbeddingQueueService', () => {
   it('defers recalibration while inference jobs are still pending', async () => {
     await service.registerForNamespace();
     const recalibrate = boss.work.mock.calls[1][2] as () => Promise<void>;
-    boss.getQueueStats.mockResolvedValue({
-      queuedCount: 3,
-      activeCount: 1,
-      deferredCount: 0,
-      totalCount: 4,
-    });
+    boss.getQueueStats.mockResolvedValue([
+      {
+        queuedCount: 3,
+        activeCount: 1,
+        deferredCount: 0,
+        totalCount: 4,
+        capturedOn: new Date(),
+      },
+    ]);
 
     await recalibrate();
 
@@ -314,12 +320,15 @@ describe('EmbeddingQueueService', () => {
       cls as never,
     );
     await own.registerForNamespace();
-    boss.getQueueStats.mockResolvedValue({
-      queuedCount: 5000,
-      activeCount: 1,
-      deferredCount: 0,
-      totalCount: 5001,
-    });
+    boss.getQueueStats.mockResolvedValue([
+      {
+        queuedCount: 5000,
+        activeCount: 1,
+        deferredCount: 0,
+        totalCount: 5001,
+        capturedOn: new Date(),
+      },
+    ]);
     return boss.work.mock.calls.at(-1)?.[2] as () => Promise<void>;
   };
 
@@ -400,11 +409,14 @@ describe('EmbeddingQueueService', () => {
     );
     prisma.embeddingSpace.findFirst.mockResolvedValue({ id: spaceId });
     prisma.$queryRaw.mockResolvedValue([{ count: 786n }]);
-    boss.getQueueStats.mockResolvedValue({
-      queuedCount: 0,
-      activeCount: 0,
-      deferredCount: 0,
-    });
+    boss.getQueueStats.mockResolvedValue([
+      {
+        queuedCount: 0,
+        activeCount: 0,
+        deferredCount: 0,
+        capturedOn: new Date(),
+      },
+    ]);
 
     const status = await apiPod.status();
 
@@ -436,11 +448,14 @@ describe('EmbeddingQueueService', () => {
     );
     prisma.embeddingSpace.findFirst.mockResolvedValue({ id: spaceId });
     prisma.$queryRaw.mockResolvedValue([{ count: 0n }]);
-    boss.getQueueStats.mockResolvedValue({
-      queuedCount: 0,
-      activeCount: 0,
-      deferredCount: 0,
-    });
+    boss.getQueueStats.mockResolvedValue([
+      {
+        queuedCount: 0,
+        activeCount: 0,
+        deferredCount: 0,
+        capturedOn: new Date(),
+      },
+    ]);
 
     expect((await apiPod.status()).workerRegistered).toBe(false);
   });

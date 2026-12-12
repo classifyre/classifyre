@@ -20,7 +20,9 @@ import { EmbeddingQueueService } from './embedding-queue.service';
 describe('embedding backfill backpressure', () => {
   function harness(queuedCounts: number[], highWaterMark = 1000) {
     const stats = jest.fn(() =>
-      Promise.resolve({ queuedCount: queuedCounts.shift() ?? 0 }),
+      Promise.resolve([
+        { queuedCount: queuedCounts.shift() ?? 0, capturedOn: new Date() },
+      ]),
     );
     const persisted: unknown[][] = [];
     const service = Object.create(EmbeddingQueueService.prototype) as {

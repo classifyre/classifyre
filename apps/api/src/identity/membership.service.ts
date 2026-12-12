@@ -384,6 +384,10 @@ export class MembershipService {
     });
     if (allowMissing && response.status === 404) return null;
     if (!response.ok) {
+      // A refused token is not kept until it expires: the realm setup may just
+      // have changed what it must carry (Keycloak 26.8.2's kc-admin-api scope),
+      // and the next lookup should sign in again rather than wait minutes.
+      if (response.status === 401) this.serviceToken = null;
       throw new LookupError(path, response.status);
     }
     return (await response.json()) as T;

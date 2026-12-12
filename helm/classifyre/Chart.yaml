@@ -11,6 +11,20 @@ keywords:
   - kubernetes
   - data-governance
   - data-masking
-home: https://github.com/classifyre/classifyre
+home: https://www.classifyre.com
+icon: https://www.classifyre.com/clasifyre_icon.png
+sources:
+  - https://github.com/classifyre/classifyre
 maintainers:
   - name: Classifyre Team
+    url: https://github.com/classifyre
+annotations:
+  artifacthub.io/category: security
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/links: |
+    - name: Documentation
+      url: https://docs.classifyre.com/deployment/kubernetes/
+    - name: Security policy
+      url: https://github.com/classifyre/classifyre/blob/main/SECURITY.md
+    - name: support
+      url: https://github.com/classifyre/classifyre/issues

@@ -65,3 +65,36 @@ describe('MembershipService cache', () => {
     await expect(membership.membership('u1')).rejects.toThrow(/failed/);
   });
 });
+
+describe('MembershipService service token', () => {
+  // After an identity server upgrade the realm setup can change what the API's
+  // token must carry (Keycloak 26.8.2 added the kc-admin-api scope) while the
+  // API still holds a token issued before. A refused token must not be reused
+  // until it expires.
+  it('signs in again once the identity server refuses its token', async () => {
+    const issued: string[] = [];
+    const fetchImpl = ((url: string, init?: RequestInit) => {
+      if (url.endsWith('/token')) {
+        const value = issued.length === 0 ? 'before-setup' : 'after-setup';
+        issued.push(value);
+        return Promise.resolve(
+          Response.json({ access_token: value, expires_in: 300 }),
+        );
+      }
+      const auth = new Headers(init?.headers).get('Authorization');
+      if (auth !== 'Bearer after-setup') {
+        return Promise.resolve(new Response('', { status: 401 }));
+      }
+      return Promise.resolve(
+        Response.json([{ id: 'o1', alias: 'acme', name: 'Acme' }]),
+      );
+    }) as typeof fetch;
+    const membership = new MembershipService(config, fetchImpl);
+
+    await expect(membership.organizations()).rejects.toThrow(/401/);
+    await expect(membership.organizations()).resolves.toEqual([
+      { id: 'o1', alias: 'acme', name: 'Acme' },
+    ]);
+    expect(issued).toEqual(['before-setup', 'after-setup']);
+  });
+});
