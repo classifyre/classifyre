@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useStore as useFlowStore, type NodeProps } from "@xyflow/react";
+import { useViewportStore, type NodeProps } from "@xyflow/react";
 import { TableCard, TableCardFooter } from "@workspace/case-board/table";
 import {
   AlertTriangle,
@@ -51,7 +51,7 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
 }: NodeProps<SchemaTableFlowNode>) {
   const { t } = useTranslation();
   // Boolean selector avoids re-rendering on every zoom tick
-  const compact = useFlowStore((s) => s.transform[2] < LOD_ZOOM_THRESHOLD);
+  const compact = useViewportStore((s) => s.transform[2] < LOD_ZOOM_THRESHOLD);
 
   const {
     table,

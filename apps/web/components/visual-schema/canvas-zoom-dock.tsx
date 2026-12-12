@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useReactFlow, useStore as useFlowStore } from "@xyflow/react";
+import { useReactFlow, useViewportStore } from "@xyflow/react";
 import {
   BoxSelect,
   Hand,
@@ -76,7 +76,7 @@ export function CanvasZoomDock({
 }: CanvasZoomDockProps) {
   const { t } = useTranslation();
   const rf = useReactFlow();
-  const zoom = useFlowStore((s) => Math.round(s.transform[2] * 100));
+  const zoom = useViewportStore((s) => Math.round(s.transform[2] * 100));
   const reduced =
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -104,7 +104,7 @@ export function CanvasZoomDock({
       <DockBtn
         label={t("visualSchema.dock.fitView")}
         shortcut="⇧1"
-        onClick={() => void rf.fitView({ padding: 0.2, duration })}
+        onClick={() => void rf.fitView({ padding: "8.3%", duration })}
         testId="vs-fit-view"
       >
         <Maximize2 className="size-4" aria-hidden />

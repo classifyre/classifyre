@@ -131,13 +131,13 @@ export function useBoardShortcuts({
       }
       if (event.shiftKey && (event.code === "Digit1" || key === "!")) {
         event.preventDefault();
-        void rf.fitView({ duration: 300, padding: 0.15 });
+        void rf.fitView({ duration: 300, padding: "6.5%" });
         return;
       }
       if (event.shiftKey && (event.code === "Digit2" || key === "@")) {
         event.preventDefault();
         const nodes = rf.getNodes().filter((n) => n.selected);
-        if (nodes.length > 0) void rf.fitView({ nodes, duration: 300, padding: 0.3, maxZoom: 1.2 });
+        if (nodes.length > 0) void rf.fitView({ nodes, duration: 300, padding: "11.5%", maxZoom: 1.2 });
         return;
       }
       if (key === ".") {

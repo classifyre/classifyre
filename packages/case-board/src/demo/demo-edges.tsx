@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useStore, type EdgeProps } from "@xyflow/react";
+import { useNodesStore, type EdgeProps } from "@xyflow/react";
 import { Lock } from "lucide-react";
 import { ContainsLine, LinkLine, StanceLine, SystemLine, TraceLine } from "../components/lines";
 import { useEdgeGeometry } from "../hooks/use-edge-geometry";
@@ -14,7 +14,7 @@ import type { DemoFlowEdge, DemoFlowNode } from "./scene";
 /** Where an edge ends: a finding's own node, or its asset while findings are folded at far zoom. */
 function useEndpoint(id: string): string {
   const lod = useLod();
-  const parent = useStore((s) => {
+  const parent = useNodesStore((s) => {
     const node = s.nodeLookup.get(id) as DemoFlowNode | undefined;
     return node?.data.node.type === "finding" ? (node.parentId ?? null) : null;
   });
@@ -28,7 +28,7 @@ function useGeometry(source: string, target: string, bend?: number) {
 
 /** A node's name, for the words on a hover card. */
 function useNodeName(id: string): string {
-  return useStore((s) => {
+  return useNodesStore((s) => {
     const node = s.nodeLookup.get(id) as DemoFlowNode | undefined;
     const n = node?.data.node;
     if (!n) return "";

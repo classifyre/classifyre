@@ -40,7 +40,7 @@ function computeExportDimensions(nodes: Node[]) {
   const pad = 64;
   const width = Math.max(800, Math.min(4096, Math.ceil(bounds.width + pad * 2)));
   const height = Math.max(600, Math.min(4096, Math.ceil(bounds.height + pad * 2)));
-  const viewport = getViewportForBounds(bounds, width, height, 0.25, 2, 0.08);
+  const viewport = getViewportForBounds(bounds, width, height, 0.25, 2, "3.7%");
   return { width, height, viewport };
 }
 

@@ -47,7 +47,7 @@ export function BoardDemo({
   /** Read out for the canvas. */
   label?: string;
 }) {
-  const fit = React.useMemo<Fit>(() => (zoom ? { padding: 0.08, minZoom: zoom, maxZoom: zoom } : FIT), [zoom]);
+  const fit = React.useMemo<Fit>(() => (zoom ? { padding: "3.7%", minZoom: zoom, maxZoom: zoom } : FIT), [zoom]);
   return (
     <div
       className={cn("case-board relative overflow-hidden rounded-[4px] border border-border bg-background", className)}
@@ -62,9 +62,9 @@ export function BoardDemo({
   );
 }
 
-const FIT = { padding: 0.08, maxZoom: 1 };
+const FIT = { padding: "3.7%", maxZoom: 1 } as const;
 
-type Fit = { padding: number; minZoom?: number; maxZoom?: number };
+type Fit = { padding: `${number}%`; minZoom?: number; maxZoom?: number };
 
 const LOD_WORDS: Record<Lod, string> = {
   full: "Full detail",

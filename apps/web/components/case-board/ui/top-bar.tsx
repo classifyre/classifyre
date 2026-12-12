@@ -175,7 +175,7 @@ export function TopBar({
     void rf.fitView({
       nodes: targets.map((n) => ({ id: n.id })),
       duration: reduced ? 0 : 450,
-      padding: 0.25,
+      padding: "10%",
       maxZoom: 1,
     });
   };

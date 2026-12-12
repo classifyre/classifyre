@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import {
-  applyNodeChanges,
   Background,
   BackgroundVariant,
   ConnectionMode,
@@ -11,12 +10,13 @@ import {
   ReactFlow,
   SelectionMode,
   useReactFlow,
-  useStore as useFlowStore,
-  useStoreApi,
+  useViewportStore,
+  useReactFlowStoreApi,
+  NodeChangeset,
   type Connection,
   type EdgeChange,
   type EdgeTypes,
-  type NodeChange,
+  type EdgeChangeset,
   type NodeTypes,
   type OnConnectEnd,
   type OnNodeDrag,
@@ -238,7 +238,7 @@ export function useFlyTo() {
         nodes: [{ id: itemId }],
         duration: reduced ? 0 : 400,
         maxZoom: 1.1,
-        padding: covered > 0 ? { x: "12%", y: "25%", right: `${Math.round(covered) + 48}px` } : 0.45,
+        padding: covered > 0 ? { x: "12%", y: "25%", right: `${Math.round(covered) + 48}px` } : "15.5%",
       });
       ui.getState().set({ pulse: itemId });
       window.setTimeout(() => {
@@ -267,7 +267,7 @@ export function BoardCanvas({
   const ui = useUiStore();
   const caseId = useBoard((s) => s.caseId);
   const flyTo = useFlyTo();
-  const lod = useFlowStore((s) => lodOf(s.transform[2]));
+  const lod = useViewportStore((s) => lodOf(s.transform[2]));
 
   const items = useBoard((s) => s.items);
   const links = useBoard((s) => s.links);
@@ -384,7 +384,7 @@ export function BoardCanvas({
   const fitted = React.useRef(false);
   // A pane with no size yet (a hidden tab, a panel still opening) would fit to
   // the minimum zoom; wait until it has one.
-  const paneSized = useFlowStore((s) => s.width > 0 && s.height > 0);
+  const paneSized = useViewportStore((s) => s.width > 0 && s.height > 0);
   React.useEffect(() => {
     if (fitted.current || !loaded || !paneSized) return;
     const saved = rememberViewport ? readViewport(caseId) : null;
@@ -397,20 +397,20 @@ export function BoardCanvas({
     const measured = rfNodes.every((n) => n.measured?.width || n.hidden);
     if (!measured) return;
     fitted.current = true;
-    requestAnimationFrame(() => void rf.fitView({ padding: 0.15, maxZoom: 1 }));
+    requestAnimationFrame(() => void rf.fitView({ padding: "6.5%", maxZoom: 1 }));
   }, [loaded, paneSized, rfNodes, rf, caseId, rememberViewport]);
 
   // Remember the viewport after every change, fits and tidy-ups included, not
   // only after a user pan. A store subscription, so panning re-renders nothing.
-  const flowStore = useStoreApi<BoardNode, BoardEdge>();
+  const { viewportStore } = useReactFlowStoreApi<BoardNode, BoardEdge>();
   React.useEffect(() => {
     if (!rememberViewport) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const unsubscribe = flowStore.subscribe((state, prev) => {
+    const unsubscribe = viewportStore.subscribe((state, prev) => {
       if (state.transform === prev.transform || !fitted.current) return;
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        const [x, y, zoom] = flowStore.getState().transform;
+        const [x, y, zoom] = viewportStore.getState().transform;
         writeViewport(caseId, { x, y, zoom });
       }, 250);
     });
@@ -418,7 +418,7 @@ export function BoardCanvas({
       unsubscribe();
       if (timer) clearTimeout(timer);
     };
-  }, [flowStore, caseId, rememberViewport]);
+  }, [viewportStore, caseId, rememberViewport]);
 
   // ── Dimming: a trace, a spotlight, hypothesis focus, selection, highlight ──
   const selectedKey = rfNodes.filter((n) => n.selected).map((n) => n.id).join(",");
@@ -528,14 +528,14 @@ export function BoardCanvas({
   );
 
   // ── React Flow changes ─────────────────────────────────────────────────────
-  const onNodesChange = React.useCallback((changes: NodeChange<BoardNode>[]) => {
+  const onNodesChange = React.useCallback((changes: NodeChangeset<BoardNode>) => {
     // Additions and removals come from the store, never from React Flow.
-    const allowed = changes.filter((c) => c.type !== "remove" && c.type !== "add" && c.type !== "replace");
-    if (allowed.length > 0) setRfNodes((ns) => applyNodeChanges(allowed, ns));
+    const allowed = changes.toArray().filter((c) => c.type !== "remove" && c.type !== "add" && c.type !== "replace");
+    if (allowed.length > 0) setRfNodes((ns) => new NodeChangeset(allowed).applyTo(ns));
   }, []);
 
-  const onEdgesChange = React.useCallback((changes: EdgeChange<BoardEdge>[]) => {
-    const selects = changes.filter((c): c is Extract<EdgeChange<BoardEdge>, { type: "select" }> => c.type === "select");
+  const onEdgesChange = React.useCallback((changes: EdgeChangeset<BoardEdge>) => {
+    const selects = changes.toArray().filter((c): c is Extract<EdgeChange<BoardEdge>, { type: "select" }> => c.type === "select");
     if (selects.length === 0) return;
     setSelectedEdgeIds((prev) => {
       const next = new Set(prev);
@@ -959,7 +959,7 @@ export function BoardCanvas({
             onlyRenderVisibleElements={!exporting}
             minZoom={0.05}
             maxZoom={2}
-            colorMode={resolvedTheme === "dark" ? "dark" : "light"}
+            forceColorMode={resolvedTheme === "dark" ? "dark" : "light"}
             aria-label={t("caseBoard.boardLabel")}
           >
             <Background variant={BackgroundVariant.Dots} gap={24} size={1} />

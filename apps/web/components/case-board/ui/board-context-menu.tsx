@@ -337,7 +337,7 @@ export function BoardContextMenuContent({
             <ContextMenuItem disabled={readOnly} onSelect={onTidyUp}>
               <Wand2 className="size-4" /> {t("caseBoard.menu.tidyUp")}
             </ContextMenuItem>
-            <ContextMenuItem onSelect={() => void rf.fitView({ duration: 300, padding: 0.15 })}>
+            <ContextMenuItem onSelect={() => void rf.fitView({ duration: 300, padding: "6.5%" })}>
               <Focus className="size-4" /> {t("caseBoard.menu.fitView")}
               <ContextMenuShortcut>⇧1</ContextMenuShortcut>
             </ContextMenuItem>

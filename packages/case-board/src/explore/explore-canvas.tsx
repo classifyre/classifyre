@@ -10,10 +10,10 @@ import {
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
-  useStore,
-  useStoreApi,
+  useViewportStore,
+  useReactFlowStoreApi,
   type Connection,
-  type NodeChange,
+  type NodeChangeset,
 } from "@xyflow/react";
 import { FileText, Map as MapIcon, Maximize2, Minus, Plus, ScanSearch, type LucideIcon } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
@@ -33,7 +33,7 @@ import {
 } from "./model";
 import { EXPLORE_NODE_TYPES, type ExploreFlowNode } from "./nodes";
 
-const FIT = { padding: 0.12, maxZoom: 1, duration: 200 };
+const FIT = { padding: "5.4%", maxZoom: 1, duration: 200 } as const;
 // Every node's size is known up front, so React Flow never measures one.
 const ASSET_SIZE = { width: ASSET_NODE.width, height: ASSET_NODE.height };
 const TERM_SIZE = { width: TERM_CHIP.width, height: TERM_CHIP.height };
@@ -137,7 +137,7 @@ function Canvas({
   isolate = false,
 }: ExploreCanvasProps) {
   const rf = useReactFlow<ExploreFlowNode, ExploreFlowEdge>();
-  const store = useStoreApi();
+  const { viewportStore } = useReactFlowStoreApi();
   const [hoveredLinkId, setHoveredLinkId] = React.useState<string | null>(null);
   // Where people dragged things: the caller's, or until the starting points change.
   const controlled = positions !== undefined;
@@ -443,7 +443,7 @@ function Canvas({
     const ids = spotlightNodes.current.map((id) => ({ id }));
     if (!spotlight || !ids.length) return;
     const timer = window.setTimeout(
-      () => void rf.fitView({ nodes: ids, padding: 0.25, maxZoom: 1, duration: 300 }),
+      () => void rf.fitView({ nodes: ids, padding: "10%", maxZoom: 1, duration: 300 }),
       0,
     );
     return () => window.clearTimeout(timer);
@@ -455,7 +455,7 @@ function Canvas({
     if (!highlightKey) return;
     const ids = highlightKey.split(",").map((id) => ({ id }));
     const timer = window.setTimeout(
-      () => void rf.fitView({ nodes: ids, padding: 0.3, maxZoom: 1, duration: 300 }),
+      () => void rf.fitView({ nodes: ids, padding: "11.5%", maxZoom: 1, duration: 300 }),
       0,
     );
     return () => window.clearTimeout(timer);
@@ -465,12 +465,12 @@ function Canvas({
   // narrows (Details opening beside it). Never zooms in, never moves a path
   // already in view.
   const pathKey = path ? [...path.assets].sort().join(",") : "";
-  const paneWidth = useStore((st) => st.width);
-  const paneHeight = useStore((st) => st.height);
+  const paneWidth = useViewportStore((st) => st.width);
+  const paneHeight = useViewportStore((st) => st.height);
   React.useEffect(() => {
     if (!pathKey) return;
     const timer = window.setTimeout(() => {
-      const { width, height, transform } = store.getState();
+      const { width, height, transform } = viewportStore.getState();
       const [tx, ty, zoom] = transform;
       const ids = pathKey.split(",");
       const outside = ids.some((id) => {
@@ -482,15 +482,15 @@ function Canvas({
         const h = (n.measured.height ?? 0) * zoom;
         return x < 0 || y < 0 || x + w > width || y + h > height;
       });
-      if (outside) void rf.fitView({ nodes: ids.map((id) => ({ id })), padding: 0.15, maxZoom: zoom, duration: 300 });
+      if (outside) void rf.fitView({ nodes: ids.map((id) => ({ id })), padding: "6.5%", maxZoom: zoom, duration: 300 });
     }, 50);
     return () => window.clearTimeout(timer);
-  }, [pathKey, paneWidth, paneHeight, rf, store]);
+  }, [pathKey, paneWidth, paneHeight, rf, viewportStore]);
 
   const [minimap, setMinimap] = React.useState(false);
 
-  const onNodesChange = React.useCallback((changes: NodeChange<ExploreFlowNode>[]) => {
-    const drags = changes.filter((c) => c.type === "position" && c.position);
+  const onNodesChange = React.useCallback((changes: NodeChangeset<ExploreFlowNode>) => {
+    const drags = changes.toArray().filter((c) => c.type === "position" && c.position);
     if (!drags.length) return;
     setMoved((current) => {
       const next = new Map(current);
@@ -659,7 +659,7 @@ function ZoomButton({
  */
 function ZoomControls({ words, minimap, onMinimap }: { words: ExploreWords; minimap: boolean; onMinimap: () => void }) {
   const rf = useReactFlow();
-  const zoom = useStore((s) => Math.round(s.transform[2] * 100));
+  const zoom = useViewportStore((s) => Math.round(s.transform[2] * 100));
   const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const duration = reduced ? 0 : 200;
   return (
@@ -687,7 +687,7 @@ function ZoomControls({ words, minimap, onMinimap }: { words: ExploreWords; mini
         label={words.zoomSelection}
         onClick={() => {
           const nodes = rf.getNodes().filter((n) => n.selected);
-          if (nodes.length) void rf.fitView({ nodes, duration, padding: 0.3, maxZoom: 1.2 });
+          if (nodes.length) void rf.fitView({ nodes, duration, padding: "11.5%", maxZoom: 1.2 });
         }}
       >
         <ScanSearch className="size-4" aria-hidden />

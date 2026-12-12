@@ -5,7 +5,7 @@ import {
   BaseEdge,
   getSmoothStepPath,
   Position,
-  useStore as useFlowStore,
+  useViewportStore,
   type EdgeProps,
 } from "@xyflow/react";
 import { X } from "lucide-react";
@@ -46,7 +46,7 @@ export const SchemaRelationEdge = React.memo(function SchemaRelationEdge({
   selected,
   data,
 }: EdgeProps<SchemaRelationFlowEdge>) {
-  const compact = useFlowStore((s) => s.transform[2] < LOD_ZOOM_THRESHOLD);
+  const compact = useViewportStore((s) => s.transform[2] < LOD_ZOOM_THRESHOLD);
   const [hovered, setHovered] = React.useState(false);
 
   const join = data?.join;

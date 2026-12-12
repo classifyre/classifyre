@@ -17,7 +17,7 @@
     "test:component:ui": "playwright test -c playwright-ct.config.ts --ui",
     "test:e2e": "bun run test:component",
     "test:i18n": "node_modules/.bin/jest lib/i18n-keys.spec.ts --no-coverage",
-    "test:unit": "jest --no-coverage"
+    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest --no-coverage"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
@@ -28,7 +28,7 @@
     "@workspace/case-board": "workspace:*",
     "@workspace/schemas": "workspace:*",
     "@workspace/ui": "workspace:*",
-    "@xyflow/react": "^12.12.1",
+    "@xyflow/react": "^13.1.0",
     "ajv": "^8.20.0",
     "apache-arrow": "^21.2.0",
     "d3-force": "^3.0.1",

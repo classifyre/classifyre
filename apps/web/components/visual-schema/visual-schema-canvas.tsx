@@ -13,7 +13,7 @@ import {
   type Connection,
   type Edge,
   type Node,
-  type NodeChange,
+  type NodeChangeset,
   type NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -131,11 +131,11 @@ export function VisualSchemaCanvas({
           .getNodes()
           .filter((n) => nodeIds.includes(n.id));
         if (targets.length > 0) {
-          void rf.fitView({ nodes: targets, padding: 0.35, duration });
+          void rf.fitView({ nodes: targets, padding: "13%", duration });
         }
       },
       fitAll: () => {
-        void rf.fitView({ padding: 0.2, duration });
+        void rf.fitView({ padding: "8.3%", duration });
       },
     }),
     [rf, duration],
@@ -297,6 +297,12 @@ export function VisualSchemaCanvas({
     ],
   );
 
+  // The nodes are rebuilt from the spec, so their measured sizes are kept here
+  // and handed back: React Flow can neither fit, drag nor wire an unmeasured node.
+  const [sizes, setSizes] = React.useState<
+    Record<string, { width: number; height: number }>
+  >({});
+
   const nodes: Node[] = React.useMemo(() => {
     const selectedSet = new Set(selectedTableIds);
     const tableNodes: SchemaTableFlowNode[] = visibleTables.map((table) => {
@@ -328,8 +334,12 @@ export function VisualSchemaCanvas({
         },
       };
     });
-    return [...tableNodes, ...(extensions?.extraNodes ?? [])];
+    return [...tableNodes, ...(extensions?.extraNodes ?? [])].map((node) => ({
+      ...node,
+      measured: sizes[node.id] ?? node.measured,
+    }));
   }, [
+    sizes,
     visibleTables,
     dragPositions,
     catalog,
@@ -402,15 +412,19 @@ export function VisualSchemaCanvas({
   );
 
   const onNodesChange = React.useCallback(
-    (changes: NodeChange<Node>[]) => {
+    (changes: NodeChangeset<Node>) => {
       const committedMoves: Record<string, { x: number; y: number }> = {};
       const liveUpdates: Record<string, { x: number; y: number }> = {};
       const clearedDragIds: string[] = [];
       let selectionChanged = false;
       const nextSelected = new Set(selectedTableIds);
 
+      const resized: Record<string, { width: number; height: number }> = {};
+
       for (const change of changes) {
-        if (change.type === "select") {
+        if (change.type === "dimensions" && change.dimensions) {
+          resized[change.id] = change.dimensions;
+        } else if (change.type === "select") {
           if (visibleTableById.has(change.id)) {
             if (change.selected) nextSelected.add(change.id);
             else nextSelected.delete(change.id);
@@ -434,6 +448,9 @@ export function VisualSchemaCanvas({
         }
       }
 
+      if (Object.keys(resized).length > 0) {
+        setSizes((prev) => ({ ...prev, ...resized }));
+      }
       if (Object.keys(liveUpdates).length > 0) {
         setDragPositions((prev) => ({ ...prev, ...liveUpdates }));
       }
@@ -582,7 +599,7 @@ export function VisualSchemaCanvas({
         }
         if (e.shiftKey && (e.key === "!" || e.code === "Digit1")) {
           e.preventDefault();
-          void rf.fitView({ padding: 0.2, duration });
+          void rf.fitView({ padding: "8.3%", duration });
           return;
         }
         if (e.shiftKey && (e.key === "@" || e.code === "Digit2")) {
@@ -591,7 +608,7 @@ export function VisualSchemaCanvas({
             .getNodes()
             .filter((n) => selectedTableIds.includes(n.id));
           if (selectedNodes.length > 0) {
-            void rf.fitView({ nodes: selectedNodes, padding: 0.35, duration });
+            void rf.fitView({ nodes: selectedNodes, padding: "13%", duration });
           }
           return;
         }
@@ -743,7 +760,7 @@ export function VisualSchemaCanvas({
           }
         }}
         fitView={visibleTables.length > 0}
-        fitViewOptions={{ padding: 0.25, maxZoom: 1 }}
+        fitViewOptions={{ padding: "10%", maxZoom: 1 }}
         proOptions={{ hideAttribution: true }}
       >
         {extensions?.topLeftSlot && (
