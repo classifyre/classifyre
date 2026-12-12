@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
-import { PgBossService, type QueueDepth } from './pg-boss.service';
+import { LIST_ALL, PgBossService, type QueueDepth } from './pg-boss.service';
 import { NamespaceJobConcurrencyService } from './namespace-job-concurrency.service';
 import {
   WorkerQueueRegistryService,
@@ -207,7 +207,9 @@ export class WorkerQueuesService {
       );
     }
     const boss = await this.pgBoss.getBossAsync();
-    const known = (await boss.getQueues()).map((q) => q.name);
+    const known = (await boss.getQueues(undefined, LIST_ALL)).map(
+      (q) => q.name,
+    );
     if (!known.includes(name)) {
       throw new NotFoundException(`Unknown queue '${name}'.`);
     }

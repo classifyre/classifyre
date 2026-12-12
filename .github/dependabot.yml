@@ -63,12 +63,6 @@ updates:
         update-types: ["version-update:semver-patch"]
       - dependency-name: "@next/eslint-plugin-next"
         update-types: ["version-update:semver-patch"]
-      # pg-boss minors migrate its job tables in every tenant schema on start
-      # (12.35 added stats columns), so a rollback lands on a newer pg-boss
-      # schema; and 12.x changed getQueueStats() to return an array. Upgrade it
-      # on purpose, with the embedding-queue call sites, not in the weekly group.
-      - dependency-name: pg-boss
-        update-types: ["version-update:semver-minor"]
       # apps/blog and apps/docs are pinned to next 16.1.7 in their package.json:
       # Next 16.2.x breaks Nextra's MDX `metadata` export (build fails). They are
       # statically exported (output: "export"), so the Next 16.2.x server-runtime
