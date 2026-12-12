@@ -1,5 +1,14 @@
 version: 2
 
+# Dependabot's proxy only reaches hosts on its egress allowlist, plus the
+# registries declared here for the update entries that name them. A public
+# repository still needs declaring: grafana-community.github.io (where Grafana
+# moved the grafana and tempo charts) is not on the allowlist.
+registries:
+  grafana-community:
+    type: helm-registry
+    url: https://grafana-community.github.io/helm-charts
+
 updates:
   # ── GitHub Actions ─────────────────────────────────────────────────────────
   - package-ecosystem: github-actions
@@ -178,6 +187,8 @@ updates:
   - package-ecosystem: helm
     directory: /helm/otel-receiver
     target-branch: develop
+    registries:
+      - grafana-community
     schedule:
       interval: weekly
       day: monday
