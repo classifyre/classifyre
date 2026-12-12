@@ -410,8 +410,11 @@ test.describe.serial("smoke with sign-in", () => {
         timeout: 4 * 60_000,
       }).trim();
     };
+    // Over a SQL connection the table is "<source>.<schema>".<table>, and a
+    // file's table drops the extension, so read both from the catalog's name.
+    const [source, schema, relation] = table.sqlName.split(".");
     const name = run(
-      "SELECT format('%I.%I', table_schema, table_name) FROM information_schema.tables WHERE table_name = 'orders.csv'",
+      `SELECT format('%I.%I', table_schema, table_name) FROM information_schema.tables WHERE table_schema = '${source}.${schema}' AND table_name = '${relation}'`,
     );
     expect(run(`SELECT count(*) FROM ${name}`)).toBe("6");
   });

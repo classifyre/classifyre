@@ -72,7 +72,7 @@ jobs:
       # everything that depends on it. Cache the jar so most runs never hit Central.
       - name: Restore the OpenAPI generator jar
         id: openapi-jar
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions
           key: openapi-generator-jar-${{ runner.os }}-${{ hashFiles('packages/api-client/openapitools.json') }}
@@ -82,7 +82,7 @@ jobs:
 
       - name: Save the OpenAPI generator jar
         if: always() && steps.openapi-jar.outputs.cache-hit != 'true' && hashFiles('node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions/*.jar') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions
           key: ${{ steps.openapi-jar.outputs.cache-primary-key }}
@@ -186,7 +186,7 @@ jobs:
       - name: Restore cached embedding model
         id: embedding-model-cache
         if: github.event_name != 'workflow_call' && github.event.action != 'closed'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: /tmp/classifyre-ci-artifacts/models
           key: embedding-model-${{ hashFiles('apps/api/scripts/cache-embedding-model.ts') }}
@@ -201,7 +201,7 @@ jobs:
 
       - name: Save cached embedding model
         if: github.event_name != 'workflow_call' && github.event.action != 'closed' && steps.embedding-model-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: /tmp/classifyre-ci-artifacts/models
           key: ${{ steps.embedding-model-cache.outputs.cache-primary-key }}
@@ -375,7 +375,7 @@ jobs:
 
       - name: Restore Playwright browsers
         id: playwright-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
@@ -391,7 +391,7 @@ jobs:
 
       - name: Save Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ~/.cache/ms-playwright
           key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
@@ -498,7 +498,7 @@ jobs:
           echo "labels=" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: ${{ matrix.target }}
@@ -568,7 +568,7 @@ jobs:
         run: echo "value=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: docker
           file: docker/Dockerfile
