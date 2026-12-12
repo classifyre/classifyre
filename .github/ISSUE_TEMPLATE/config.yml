@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/classifyre/classifyre/security/advisories/new
+    about: Privately, never as an issue
+  - name: Documentation
+    url: https://docs.classifyre.com
+    about: Install guides, sources, access rules and SQL connections

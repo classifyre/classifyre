@@ -6,14 +6,14 @@ Security fixes are released for the latest minor version of Classifyre. If you a
 
 | Version | Supported |
 | ------- | --------- |
-| Latest minor release (`v0.9.x`) | Yes |
+| Latest minor release (`v0.10.x`) | Yes |
 | Older releases | No |
 
 ## Reporting a Vulnerability
 
 **Please do not report security vulnerabilities through public GitHub issues, pull requests, or discussions.**
 
-Instead, email **`contact@classifyre.com`** with **`Security`** in the subject line and include:
+Instead, [report it privately on GitHub](https://github.com/classifyre/classifyre/security/advisories/new), or email **`contact@classifyre.com`** with **`Security`** in the subject line. Include:
 
 - A clear description of the vulnerability and the affected component (web app, API, SQL gateway, MCP server, scan/query worker, Docker image, or Helm chart).
 - The Classifyre version (or commit hash) and deployment setup (Docker, Kubernetes, OpenShift).
