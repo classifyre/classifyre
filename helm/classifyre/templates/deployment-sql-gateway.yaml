@@ -55,7 +55,7 @@ spec:
       {{- end }}
       {{- with .Values.api.podSecurityContext }}
       securityContext:
-        {{- toYaml . | nindent 8 }}
+        {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 8 }}
       {{- end }}
       {{- if .Values.api.migration.enabled }}
       initContainers:
@@ -193,7 +193,7 @@ spec:
           {{- end }}
           {{- with .Values.api.containerSecurityContext }}
           securityContext:
-            {{- toYaml . | nindent 12 }}
+            {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 12 }}
           {{- end }}
         - name: catalog-postgres
           image: {{ .Values.sqlGateway.catalog.image.repository }}:{{ .Values.sqlGateway.catalog.image.tag }}
@@ -201,8 +201,10 @@ spec:
           args:
             - -c
             - listen_addresses=
+            # The second one is where the image's first-start setup connects;
+            # without it the container fails once on every new pod.
             - -c
-            - unix_socket_directories=/var/run/sql-catalog-pg
+            - unix_socket_directories=/var/run/sql-catalog-pg,/var/run/postgresql
             - -c
             - unix_socket_permissions=0777
             - -c
@@ -234,6 +236,8 @@ spec:
               value: /var/lib/postgresql/data/pgdata
             - name: POSTGRES_USER
               value: classifyre_catalog
+            - name: POSTGRES_DB
+              value: postgres
             - name: POSTGRES_HOST_AUTH_METHOD
               value: trust
             - name: POSTGRES_INITDB_ARGS
@@ -266,7 +270,7 @@ spec:
           {{- end }}
           {{- with .Values.sqlGateway.catalog.securityContext }}
           securityContext:
-            {{- toYaml . | nindent 12 }}
+            {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 12 }}
           {{- end }}
       volumes:
         {{- if .Values.sqlGateway.tls.enabled }}

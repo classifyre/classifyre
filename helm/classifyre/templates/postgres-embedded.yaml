@@ -82,7 +82,7 @@ spec:
       {{- end }}
       {{- with .Values.postgres.embedded.podSecurityContext }}
       securityContext:
-        {{- toYaml . | nindent 8 }}
+        {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 8 }}
       {{- end }}
       containers:
         - name: postgres
@@ -146,7 +146,7 @@ spec:
             {{- toYaml .Values.postgres.embedded.resources | nindent 12 }}
           {{- with .Values.postgres.embedded.containerSecurityContext }}
           securityContext:
-            {{- toYaml . | nindent 12 }}
+            {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 12 }}
           {{- end }}
           volumeMounts:
             - name: postgres-data

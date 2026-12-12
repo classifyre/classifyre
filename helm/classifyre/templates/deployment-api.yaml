@@ -52,7 +52,7 @@ spec:
       {{- end }}
       {{- with .Values.api.podSecurityContext }}
       securityContext:
-        {{- toYaml . | nindent 8 }}
+        {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 8 }}
       {{- end }}
       {{- if .Values.api.migration.enabled }}
       initContainers:
@@ -154,7 +154,7 @@ spec:
           {{- end }}
           {{- with .Values.api.containerSecurityContext }}
           securityContext:
-            {{- toYaml . | nindent 12 }}
+            {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 12 }}
           {{- end }}
           {{- with .Values.api.lifecycle }}
           lifecycle:

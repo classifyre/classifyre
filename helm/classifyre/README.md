@@ -30,8 +30,22 @@ helm upgrade --install classifyre \
   oci://registry-1.docker.io/classifyre/classifyre-core \
   --version '<version>' \
   -n classifyre \
-  --create-namespace
+  --create-namespace \
+  --set iam.appUrl=http://localhost:3000
+
+kubectl -n classifyre port-forward svc/classifyre-web 3000:3100
 ```
+
+Then open <http://localhost:3000>. The first start takes several minutes. Sign in
+as `admin` with the temporary password from:
+
+```bash
+kubectl -n classifyre get secret classifyre-iam \
+  -o jsonpath='{.data.bootstrap-admin-password}' | base64 -d
+```
+
+`iam.appUrl` is the address people open; sign-in works only there. The database
+password is generated on the first install and kept on upgrades.
 
 **Production (external Postgres, pinned images):**
 
@@ -50,7 +64,13 @@ helm upgrade --install classifyre \
 
 Start `your-values.yaml` from
 [`values-production.example.yaml`](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/values-production.example.yaml)
-— a commented starting point, not a drop-in file.
+— a commented starting point, not a drop-in file. Set `ingress.host` (or
+`iam.appUrl`) in it to the address people open.
+
+**OpenShift:** start from
+[`values-openshift.example.yaml`](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/values-openshift.example.yaml).
+It runs under the default `restricted-v2` policy, with user IDs assigned by
+OpenShift, and needs no cluster-admin rights. The file lists the commands.
 
 See [Quick Start (External Postgres)](#quick-start-external-postgres) and
 [Quick Start (CloudNativePG)](#quick-start-cloudnativepg) below for the
@@ -71,9 +91,9 @@ steps: <https://docs.classifyre.com/deployment/kubernetes/#upgrading>.
 
 ## Environment Profiles
 
-The chart ships only `values.yaml` (sane defaults) plus
-`values-production.example.yaml` (a commented starting point — copy it, don't
-use it verbatim). The maintainers' own environment overlays (local k3d,
+The chart ships `values.yaml` (sane defaults) plus two commented starting
+points to copy, not to use verbatim: `values-production.example.yaml` and
+`values-openshift.example.yaml`. The maintainers' own environment overlays (local k3d,
 single-node VPS) live in [`helm/develop/`](../develop/README.md) and are not
 part of the published chart.
 
@@ -141,6 +161,7 @@ kubectl -n classifyre create secret generic classifyre-api-secrets \
 
 helm upgrade --install classifyre ./helm/classifyre \
   -n classifyre \
+  --set iam.appUrl='https://classifyre.example.com' \
   --set api.maskedConfigEncryption.existingSecret='classifyre-api-secrets' \
   --set api.maskedConfigEncryption.secretKey='CLASSIFYRE_MASKED_CONFIG_KEY'
 ```
@@ -167,17 +188,25 @@ See the [SQL connections guide](https://docs.classifyre.com/sql-connections/) fo
 ```bash
 kubectl create namespace classifyre
 kubectl -n classifyre create secret generic classifyre-db --from-literal=password='<db-password>'
+kubectl -n classifyre create secret generic classifyre-iam-db --from-literal=password='<iam-db-password>'
 
 helm upgrade --install classifyre ./helm/classifyre \
   -n classifyre \
+  --set iam.appUrl='https://classifyre.example.com' \
   --set postgres.mode=external \
   --set postgres.external.host='<db-host>' \
   --set postgres.external.port=5432 \
   --set postgres.external.database='classifyre' \
   --set postgres.external.username='classifyre' \
   --set postgres.external.existingSecret='classifyre-db' \
-  --set postgres.external.existingSecretPasswordKey='password'
+  --set postgres.external.existingSecretPasswordKey='password' \
+  --set iam.database.mode=external \
+  --set iam.database.external.host='<db-host>' \
+  --set iam.database.external.existingSecret='classifyre-iam-db'
 ```
+
+Create both databases first: `classifyre` for the app and `iam` for sign-in,
+each owned by a role of the same name.
 
 ## Quick Start (CloudNativePG)
 
@@ -185,6 +214,7 @@ helm upgrade --install classifyre ./helm/classifyre \
 helm upgrade --install classifyre ./helm/classifyre \
   -n classifyre \
   --create-namespace \
+  --set iam.appUrl='https://classifyre.example.com' \
   --set postgres.mode=cnpg \
   --set postgres.cnpg.appPassword='<app-password>'
 ```
@@ -515,6 +545,7 @@ helm upgrade --install classifyre ./helm/classifyre \
 | objectStorage.logPrefix | string | `"runner-logs/"` | S3 object key prefix for runner logs. |
 | objectStorage.region | string | `"us-east-1"` | AWS region. Required for AWS S3; ignored by most self-hosted providers. |
 | objectStorage.secretAccessKey | string | `""` | Inline secret access key. Prefer existingSecret for production. |
+| openshift.enabled | bool | `false` | Set to `true` on OpenShift. Leaves the fixed user and group IDs out of every pod, scan job and query, so OpenShift assigns them from the namespace's own range. Start from `values-openshift.example.yaml`. |
 | postgres.cnpg.appPassword | string | `""` | Application password for generated CNPG secret. |
 | postgres.cnpg.bootstrapSecretName | string | `""` | Existing CNPG app secret name. |
 | postgres.cnpg.clusterName | string | `"classifyre-cnpg"` | CloudNativePG cluster resource name. |
@@ -539,7 +570,7 @@ helm upgrade --install classifyre ./helm/classifyre \
 | postgres.embedded.livenessProbe | object | `{"enabled":false,"failureThreshold":10,"initialDelaySeconds":10,"periodSeconds":30,"timeoutSeconds":15}` | Liveness probe for embedded Postgres. Disabled by default: this is a single instance with no failover, so a restart can only lose in-flight work, never repair anything. `pg_isready` also measures the node's ability to fork under load, so a busy node (a heavy scan, an embedding batch) reads as a dead database and the kubelet kills it. Readiness already parks traffic on a wedged instance without that risk. |
 | postgres.embedded.nodeSelector | object | `{}` | Embedded Postgres scheduling: node selector. |
 | postgres.embedded.parameters | object | `{"shared_buffers":"512MB","work_mem":"16MB"}` | postgresql.conf parameters passed to the server as `-c key=value` container args. Tune these for the workload rather than raising Postgres resource limits (see postgres.embedded.resources) — shared_buffers/work_mem control how Postgres itself uses the memory already granted to it. |
-| postgres.embedded.password | string | `""` | Embedded Postgres password (required when existingSecret is empty). |
+| postgres.embedded.password | string | `""` | Embedded Postgres password. Empty: the first install generates one and upgrades keep it. Set it yourself (or use `existingSecret`) with tools that only render the chart, such as Argo CD. |
 | postgres.embedded.persistence.accessModes | list | `["ReadWriteOnce"]` | Access modes for embedded Postgres PVC. |
 | postgres.embedded.persistence.enabled | bool | `true` | Enable persistent volume for embedded Postgres data. |
 | postgres.embedded.persistence.existingClaim | string | `""` | Existing PVC name for embedded Postgres data. |

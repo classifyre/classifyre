@@ -47,9 +47,29 @@ for (const relativePath of packageJsonPaths) {
 }
 
 const chartYaml = await fs.readFile(chartYamlPath, "utf8");
+const valuesYaml = await fs.readFile(path.join(repoRoot, "helm/classifyre/values.yaml"), "utf8");
+
+// The tag values.yaml gives a third-party image: the first `tag:` after its
+// `repository:` line.
+function tagInValues(repository) {
+  const lines = valuesYaml.split("\n");
+  const start = lines.findIndex((line) => line.trim() === `repository: ${repository}`);
+  const tag = start === -1 ? undefined : lines.slice(start).find((line) => /^\s*tag:/.test(line));
+  const value = tag?.replace(/^\s*tag:\s*/, "").replace(/["']/g, "").trim();
+  if (!value) {
+    throw new Error(`No tag for ${repository} in helm/classifyre/values.yaml (Chart.yaml lists it in artifacthub.io/images)`);
+  }
+  return value;
+}
+
 const updatedChartYaml = chartYaml
   .replace(/^version:\s*.+$/m, `version: ${version}`)
-  .replace(/^appVersion:\s*.+$/m, `appVersion: "${version}"`);
+  .replace(/^appVersion:\s*.+$/m, `appVersion: "${version}"`)
+  .replace(/^(\s+image: )(\S+):[^:\s]+$/gm, (_, prefix, image) => {
+    const repository = image.replace(/^docker\.io\//, "");
+    const tag = repository.startsWith("classifyre/") ? version : tagInValues(repository);
+    return `${prefix}${image}:${tag}`;
+  });
 
 await fs.writeFile(chartYamlPath, updatedChartYaml, "utf8");
 

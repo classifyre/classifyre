@@ -3,6 +3,12 @@
   "title": "Classifyre Helm values schema",
   "type": "object",
   "properties": {
+    "openshift": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" }
+      }
+    },
     "api": {
       "type": "object",
       "properties": {

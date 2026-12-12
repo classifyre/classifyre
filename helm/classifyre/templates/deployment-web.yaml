@@ -45,7 +45,7 @@ spec:
       {{- end }}
       {{- with .Values.frontend.podSecurityContext }}
       securityContext:
-        {{- toYaml . | nindent 8 }}
+        {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 8 }}
       {{- end }}
       containers:
         - name: web
@@ -173,7 +173,7 @@ spec:
           {{- end }}
           {{- with .Values.frontend.containerSecurityContext }}
           securityContext:
-            {{- toYaml . | nindent 12 }}
+            {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 12 }}
           {{- end }}
           {{- with .Values.frontend.lifecycle }}
           lifecycle:

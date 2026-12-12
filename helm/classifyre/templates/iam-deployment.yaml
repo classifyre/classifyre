@@ -30,10 +30,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       securityContext:
-        runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 0
-        fsGroup: 0
+        {{- include "classifyre.securityContext" (dict "context" (dict "runAsNonRoot" true "runAsUser" 1000 "runAsGroup" 0 "fsGroup" 0) "root" $) | nindent 8 }}
       {{- if and (eq .Values.iam.database.mode "shared") (eq .Values.postgres.mode "embedded") }}
       initContainers:
         # The embedded PostgreSQL runs as a superuser, so the chart can give
@@ -44,9 +41,7 @@ spec:
           image: {{ .Values.postgres.embedded.image.repository }}:{{ .Values.postgres.embedded.image.tag }}
           imagePullPolicy: {{ .Values.postgres.embedded.image.pullPolicy }}
           securityContext:
-            runAsUser: 999
-            runAsGroup: 999
-            allowPrivilegeEscalation: false
+            {{- include "classifyre.securityContext" (dict "context" (dict "runAsUser" 999 "runAsGroup" 999 "allowPrivilegeEscalation" false) "root" $) | nindent 12 }}
           env:
             - name: PGHOST
               value: {{ include "classifyre.databaseHost" . | quote }}
@@ -92,6 +87,9 @@ spec:
             capabilities:
               drop: ["ALL"]
           env:
+            # For kcadm.sh run in this pod, see iam-setup-job.yaml.
+            - name: HOME
+              value: /tmp
             - name: KC_DB
               value: postgres
             - name: KC_DB_URL_HOST

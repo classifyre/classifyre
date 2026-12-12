@@ -4,6 +4,7 @@ description: Production-ready Helm chart for Classifyre, the sovereign data gove
 type: application
 version: 0.10.5-SNAPSHOT
 appVersion: "0.10.5-SNAPSHOT"
+kubeVersion: ">=1.28.0-0"
 keywords:
   - classifyre
   - nestjs
@@ -19,8 +20,25 @@ maintainers:
   - name: Classifyre Team
     url: https://github.com/classifyre
 annotations:
+  charts.openshift.io/name: Classifyre
   artifacthub.io/category: security
   artifacthub.io/license: Apache-2.0
+  # What a default install runs, for Artifact Hub's security report (the chart
+  # needs an address, so it cannot find them with a dry run).
+  # scripts/set-release-version.mjs updates the tags.
+  artifacthub.io/images: |
+    - name: api
+      image: docker.io/classifyre/api:0.10.5-SNAPSHOT
+    - name: web
+      image: docker.io/classifyre/web:0.10.5-SNAPSHOT
+    - name: cli
+      image: docker.io/classifyre/cli:0.10.5-SNAPSHOT
+    - name: identity-server
+      image: quay.io/keycloak/keycloak:26.8.2
+    - name: postgres-embedded
+      image: docker.io/pgvector/pgvector:0.8.7-pg18-bookworm
+    - name: sql-catalog
+      image: docker.io/postgres:18.7-alpine
   artifacthub.io/links: |
     - name: Documentation
       url: https://docs.classifyre.com/deployment/kubernetes/

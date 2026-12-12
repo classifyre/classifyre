@@ -121,6 +121,15 @@ jobs:
       - name: The identity server is the same version in Docker and Helm
         run: bash scripts/check-keycloak-version.sh
 
+      - name: Setup Helm
+        uses: azure/setup-helm@v5
+
+      # Includes the install commands in the READMEs: each one must render.
+      - name: Helm chart checks
+        run: |
+          bash scripts/helm-lint.sh
+          bash scripts/helm-validate.sh
+
       - name: Updater tests (all-in-one `upgrade`)
         run: python3 -m unittest discover -s docker/tests
 

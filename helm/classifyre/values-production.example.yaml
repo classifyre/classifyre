@@ -84,6 +84,20 @@ postgres:
     existingSecret: classifyre-db # <REQUIRED>
     existingSecretPasswordKey: password
 
+# Sign-in keeps its users in a database of its own. With mode=external, create
+# an `iam` database and role on your PostgreSQL first. With mode=cnpg, remove
+# this block: the chart asks the operator for both.
+iam:
+  database:
+    mode: external
+    external:
+      host: postgres.example.internal # <REQUIRED>
+      database: iam
+      username: iam
+      # Pre-create: kubectl create secret generic classifyre-iam-db \
+      #   --from-literal=password=<the-iam-role-password> -n <namespace>
+      existingSecret: classifyre-iam-db # <REQUIRED>
+
 # ── Object Storage (S3-compatible) ───────────────────────────────────────────
 # REQUIRED for production if runner logs must be persisted.
 # Pre-create: kubectl create secret generic classifyre-s3-credentials \

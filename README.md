@@ -8,6 +8,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/classifyre/classifyre/ci.yml?branch=develop&style=flat-square&label=CI&logo=github)](https://github.com/classifyre/classifyre/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/classifyre/classifyre?sort=semver&style=flat-square&label=release)](https://github.com/classifyre/classifyre/releases/latest)
 [![License](https://img.shields.io/github/license/classifyre/classifyre?style=flat-square)](LICENSE)
+[![Artifact Hub](https://img.shields.io/endpoint?style=flat-square&url=https://artifacthub.io/badge/repository/classifyre)](https://artifacthub.io/packages/helm/classifyre/classifyre-core)
 [![Docs](https://img.shields.io/badge/docs-classifyre.com-1f6feb?style=flat-square)](https://docs.classifyre.com/)
 
 Classifyre connects directly to your existing databases, lakehouses (Iceberg, Delta, Parquet), file stores, and identity directory — governing data from source to consumption without migration. **Discover and classify sensitive data in place, enforce live masking and access controls across SQL, Power BI, Excel, and AI agents, publish trusted data products with built-in quality checks and usage tracking, and resolve data leaks as auditable cases** — on your own infrastructure.
@@ -130,9 +131,13 @@ databases, object storage and resource tuning.
 Deploy to Kubernetes with the official Helm chart. See the production deployment guide for values, secrets management, external PostgreSQL, RBAC, HPA, and PDB configuration.
 
 ```bash
-helm install classifyre \
-  oci://registry-1.docker.io/classifyre/classifyre-core
+helm upgrade --install classifyre \
+  oci://registry-1.docker.io/classifyre/classifyre-core \
+  -n classifyre --create-namespace \
+  -f your-values.yaml
 ```
+
+Start `your-values.yaml` from [`values-production.example.yaml`](helm/classifyre/values-production.example.yaml), or [`values-openshift.example.yaml`](helm/classifyre/values-openshift.example.yaml) on OpenShift. It must set the address people open (`ingress.host` or `iam.appUrl`). To only try the chart, with a database included, see [its README](helm/classifyre/README.md#installation).
 
 > Full guide: [docs.classifyre.com/deployment/kubernetes](https://docs.classifyre.com/deployment/kubernetes/)
 >

@@ -193,23 +193,23 @@ run_env_uniqueness_checks() {
   # as both the derived guard and the VPS "0" override), and the API server
   # rejects that strategic-merge patch ("doesn't match $setElementOrder"),
   # failing the whole release upgrade. Each name must appear exactly once per
-  # workload container: api + worker = 2 per render.
+  # workload container: api + worker + sql-gateway = 3 per render.
   assert_count_exact \
     "UNDER_PRESSURE_MAX_RSS_BYTES appears once per workload" \
     "- name: UNDER_PRESSURE_MAX_RSS_BYTES" \
-    2 \
+    3 \
     "${rendered}"
 
   assert_count_exact \
     "UNDER_PRESSURE_MAX_HEAP_USED_BYTES appears once per workload" \
     "- name: UNDER_PRESSURE_MAX_HEAP_USED_BYTES" \
-    2 \
+    3 \
     "${rendered}"
 
   assert_count_exact \
     "NODE_OPTIONS appears once per workload" \
     "- name: NODE_OPTIONS" \
-    2 \
+    3 \
     "${rendered}"
 }
 
@@ -321,6 +321,40 @@ assert_template_fails \
 assert_template_fails \
   "Rejects negative refreshTokenMaxReuse" \
   --set iam.session.refreshTokenMaxReuse=-1
+
+echo ""
+echo "── OpenShift ──"
+# OpenShift refuses pods that ask for a user ID outside the namespace's range.
+rendered_openshift="$(helm template classifyre "${CHART_DIR}" -f "${CHART_DIR}/values-openshift.example.yaml" \
+  --set sqlGateway.enabled=true)"
+for id_field in "runAsUser:" "runAsGroup:" " fsGroup:" '"runAsUser"' '"runAsGroup"' '"fsGroup"'; do
+  assert_not_contains "OpenShift render sets no ${id_field# }" "${id_field}" "$(grep -v '#' <<<"${rendered_openshift}")"
+done
+assert_contains "OpenShift render still requires a non-root user" "runAsNonRoot: true" "${rendered_openshift}"
+assert_not_contains "OpenShift render creates no cluster-wide priority class" "kind: PriorityClass" "${rendered_openshift}"
+
+echo ""
+echo "── Images listed for Artifact Hub ──"
+# Names only: scripts/set-release-version.mjs sets the tags at release time.
+listed_images="$(sed -nE 's/^ +image: (docker\.io\/)?([^ ]+):[^:]+$/\2/p' "${CHART_DIR}/Chart.yaml" | sort -u)"
+used_images="$(helm template classifyre "${CHART_DIR}" --set iam.appUrl=http://localhost:3000 \
+  | sed -nE 's/^ +(- )?image: "?([^" ]+):[^:"]+"?$/\2/p' | sort -u)"
+if [[ "${listed_images}" == "${used_images}" ]]; then
+  echo "  ✓ Chart.yaml artifacthub.io/images lists what a default install runs"
+  PASS=$((PASS + 1))
+else
+  echo "  ✗ Chart.yaml artifacthub.io/images differs from what a default install runs:"
+  diff <(echo "${listed_images}") <(echo "${used_images}") || true
+  FAIL=$((FAIL + 1))
+fi
+
+echo ""
+echo "── Documented install commands ──"
+if node "${REPO_ROOT}/scripts/check-helm-commands.mjs"; then
+  PASS=$((PASS + 1))
+else
+  FAIL=$((FAIL + 1))
+fi
 
 echo ""
 echo "Results: ${PASS} passed, ${FAIL} failed"

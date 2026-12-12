@@ -17,10 +17,14 @@ Quick checks:
   curl -i http://{{ .Values.ingress.host }}/
   curl -i http://{{ .Values.ingress.host }}/api/ping
 {{- else }}
-No ingress enabled. Use port-forward:
-  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "classifyre.web.fullname" . }} 3100:{{ .Values.frontend.service.port }}
-  curl -i http://127.0.0.1:3100/
-  curl -i http://127.0.0.1:3100/api/ping
+No ingress enabled. People open Classifyre at {{ include "classifyre.iam.appUrl" . }}, and sign-in works only there.
+{{- $local := regexFind "^http://localhost:[0-9]+" (include "classifyre.iam.appUrl" .) }}
+{{- if $local }}
+Forward that port, then open it in a browser:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "classifyre.web.fullname" . }} {{ last (splitList ":" $local) }}:{{ .Values.frontend.service.port }}
+{{- else }}
+Point that address at service {{ include "classifyre.web.fullname" . }}, port {{ .Values.frontend.service.port }}.
+{{- end }}
 {{- end }}
 
 CLI job execution mode:

@@ -7,6 +7,8 @@ CHART_DIR="${CHART_DIR:-${REPO_ROOT}/helm/classifyre}"
 HELM_COMMON_ARGS=(
   --set "postgres.external.password=${POSTGRES_EXTERNAL_PASSWORD:-snapshot-password}"
   --set "postgres.embedded.password=${POSTGRES_EMBEDDED_PASSWORD:-snapshot-password}"
+  # Sign-in is always on, and it needs the address people open Classifyre at.
+  --set "iam.appUrl=https://lint.example.com"
   --set "api.maskedConfigEncryption.value=${CLASSIFYRE_MASKED_CONFIG_KEY:-snapshot-classifyre-masked-key-0001}"
 )
 

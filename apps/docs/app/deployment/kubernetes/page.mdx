@@ -118,7 +118,7 @@ helm pull oci://registry-1.docker.io/classifyre/classifyre-core --version $versi
 
 ## Quick start
 
-<Tabs items={["k3s / k3d (no ingress)", "Production (external DB)", "CloudNativePG"]}>
+<Tabs items={["k3s / k3d (no ingress)", "Production (external DB)", "CloudNativePG", "OpenShift"]}>
 <Tabs.Tab>
 
 <Steps>
@@ -290,6 +290,56 @@ postgres:
   -f values-cnpg.yaml`}</Sh>
 
 CNPG provisions a 3-instance cluster with synchronous replication and automated failover. With sign-in on, the chart also asks it for an `iam` role and database (CloudNativePG 1.25 or later).
+
+</Steps>
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+Classifyre runs under OpenShift's default `restricted-v2` policy, with the user IDs OpenShift assigns. A project admin can install it; cluster-admin rights are not needed.
+
+<Steps>
+
+### Configure Classifyre for OpenShift
+
+Start from [`values-openshift.example.yaml`](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/values-openshift.example.yaml) and set the address people will open:
+
+```yaml filename="values-openshift.yaml"
+openshift:
+  enabled: true
+
+# Cluster-wide objects, which a project admin cannot create.
+priorityClasses:
+  create: false
+
+iam:
+  appUrl: https://classifyre.apps.example.com
+
+queryWorker:
+  networkPolicy:
+    clusterCidrs: # your cluster's pod and service networks
+      - 10.128.0.0/14
+      - 172.30.0.0/16
+```
+
+This includes a small PostgreSQL for a first try. For production, add your own database as in the other tabs.
+
+### Install
+
+<Sh>{`helm install classifyre \\
+  oci://registry-1.docker.io/classifyre/classifyre-core \\
+  --version $version \\
+  -f values-openshift.yaml`}</Sh>
+
+### Publish the web app
+
+The host is the one in `iam.appUrl`. The longer timeout is for large exports.
+
+```bash
+oc create route edge classifyre --service=classifyre-web \
+  --hostname=classifyre.apps.example.com --insecure-policy=Redirect
+oc annotate route classifyre haproxy.router.openshift.io/timeout=300s
+```
 
 </Steps>
 

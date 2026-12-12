@@ -32,14 +32,14 @@ data:
             "nodeSelector": {{ .Values.api.cliJobs.nodeSelector | toJson }},
             "tolerations": {{ .Values.api.cliJobs.tolerations | toJson }},
             "affinity": {{ .Values.api.cliJobs.affinity | toJson }},
-            "securityContext": {{ .Values.api.cliJobs.podSecurityContext | toJson }},
+            "securityContext": {{ include "classifyre.securityContext" (dict "context" .Values.api.cliJobs.podSecurityContext "root" $) | fromYaml | toJson }},
             "containers": [
               {
                 "name": "cli",
                 "image": "{{ .Values.api.cliJobs.image.repository }}:{{ .Values.api.cliJobs.image.tag | default .Chart.AppVersion }}",
                 "imagePullPolicy": "{{ .Values.api.cliJobs.image.pullPolicy }}",
                 "resources": {{ .Values.api.cliJobs.resources | toJson }},
-                "securityContext": {{ .Values.api.cliJobs.containerSecurityContext | toJson }},
+                "securityContext": {{ include "classifyre.securityContext" (dict "context" .Values.api.cliJobs.containerSecurityContext "root" $) | fromYaml | toJson }},
                 "env": [
                   {
                     "name": "CLASSIFYRE_CLI_AUTO_INSTALL_OPTIONAL_DEPS",

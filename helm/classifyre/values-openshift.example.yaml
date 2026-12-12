@@ -1,0 +1,38 @@
+# OpenShift example values
+# Start from this file, or add it to your own values with a second `-f`.
+#
+# Quick start (the address people open is the Route's, so decide it first):
+#   1. Set iam.appUrl below.
+#   2. helm upgrade --install classifyre \
+#        oci://registry-1.docker.io/classifyre/classifyre-core \
+#        --version '<version>' -f values-openshift.yaml
+#   3. oc create route edge classifyre --service=classifyre-web \
+#        --hostname=<host from iam.appUrl> --insecure-policy=Redirect
+#
+# For production also read values-production.example.yaml: an external or
+# CloudNativePG database, pinned image tags and your own secrets.
+
+# OpenShift gives each namespace its own range of user IDs and refuses pods
+# that ask for another one. This leaves the chart's fixed IDs out.
+openshift:
+  enabled: true
+
+# Priority classes are cluster-wide objects. Set to true if your account may
+# create them; a project admin cannot.
+priorityClasses:
+  create: false
+
+iam:
+  appUrl: https://classifyre.apps.example.com # <REQUIRED> the Route's address
+
+# The web app is published with a Route, see above.
+ingress:
+  enabled: false
+
+# OpenShift's default pod and service networks. Yours:
+#   oc get network.config cluster -o jsonpath='{.spec}'
+queryWorker:
+  networkPolicy:
+    clusterCidrs:
+      - 10.128.0.0/14
+      - 172.30.0.0/16

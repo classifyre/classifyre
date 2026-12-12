@@ -1,0 +1,69 @@
+# Red Hat Developer Sandbox: a free OpenShift project to test the chart on.
+# Layered on top of ../classifyre/values-openshift.example.yaml:
+#
+#   helm upgrade --install classifyre ./helm/classifyre \
+#     -f helm/classifyre/values-openshift.example.yaml \
+#     -f helm/develop/values-openshift-sandbox.yaml \
+#     --set iam.appUrl=https://<route host>
+#
+# The project's quota is 3 CPUs of requests, 30Gi of memory and 80Gi of
+# volumes, so everything runs once, on small requests. Limits stay at the chart
+# defaults unless the quota or the test says otherwise.
+
+api:
+  autoscaling:
+    minReplicas: 1
+    maxReplicas: 1
+  resources:
+    requests:
+      cpu: 150m
+      memory: 512Mi
+  # The smoke test's folder, from the ConfigMap scripts/smoke/seed.sh makes.
+  localFolders:
+    - name: smoke
+      mountPath: /mnt/corpora/smoke
+      configMap:
+        name: classifyre-smoke-fixture
+        optional: true
+  cliJobs:
+    uvCache:
+      enabled: false
+    resources:
+      requests:
+        cpu: 250m
+        memory: 1Gi
+        ephemeral-storage: 1Gi
+      limits:
+        cpu: "2"
+        memory: 4Gi
+        ephemeral-storage: 4Gi
+
+frontend:
+  autoscaling:
+    minReplicas: 1
+    maxReplicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+postgres:
+  embedded:
+    persistence:
+      size: 5Gi
+    resources:
+      requests:
+        cpu: 250m
+        memory: 1Gi
+
+queryWorker:
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+
+iam:
+  resources:
+    requests:
+      cpu: 200m
+      memory: 768Mi

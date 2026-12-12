@@ -167,9 +167,11 @@ COPY --from=web-builder /repo/apps/web/public /app/apps/web/public
 # Match uid 10001 from helm podSecurityContext so the container runs non-root.
 # Pre-create .next/cache so Next.js image optimisation works even when
 # readOnlyRootFilesystem is later enabled (pair with an emptyDir volume mount).
+# Group 0 gets the owner's rights, for OpenShift's own user IDs (see api-final).
 RUN groupadd -g 10001 classifyre && useradd -u 10001 -g 10001 -r classifyre \
     && mkdir -p /app/apps/web/.next/cache \
-    && chown -R 10001:10001 /app
+    && chown -R 10001:0 /app \
+    && chmod -R g=u /app
 EXPOSE 3000
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0
@@ -189,10 +191,14 @@ COPY --from=api-builder /repo/apps/api/prisma.config.ts /app/api/prisma.config.t
 COPY --from=api-builder /repo/packages/schemas /app/packages/schemas
 COPY --from=api-builder /repo/packages/schemas/node_modules /app/packages/schemas/node_modules
 # Match uid 10001 from helm podSecurityContext so Prisma engine files are accessible non-root.
+# Group 0 gets the owner's rights: OpenShift runs containers as a user ID of its
+# own choosing, always in that group, and Prisma refuses to migrate a workspace's
+# schema unless it can write to its engines folder.
 RUN groupadd -g 10001 classifyre && useradd -u 10001 -g 10001 -r classifyre \
     && ln -s /app/node_modules /node_modules \
     && ln -sfn /app/packages /packages \
-    && chown -R 10001:10001 /app
+    && chown -R 10001:0 /app \
+    && chmod -R g=u /app
 WORKDIR /app/api
 USER 10001
 EXPOSE 8000
@@ -269,7 +275,10 @@ RUN set -eux; \
     /app/apps/cli/.venv/bin/python -c "import pyodbc; print(pyodbc.drivers())"; \
     git --version; \
     ssh -V
-RUN chown -R 10001:10001 /app /home/classifyre
+# Group 0 gets the owner's rights, for OpenShift's own user IDs (see api-final):
+# without them a scan cannot install what its detectors need.
+RUN chown -R 10001:0 /app /home/classifyre \
+    && chmod -R g=u /app /home/classifyre
 WORKDIR /app/apps/cli
 USER 10001
 ENTRYPOINT ["/app/apps/cli/.venv/bin/python", "-m", "src.main"]

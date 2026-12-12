@@ -11,6 +11,12 @@ commonAnnotations: {}
 # -- Image pull secrets for all workloads.
 imagePullSecrets: []
 
+openshift:
+  # -- Set to `true` on OpenShift. Leaves the fixed user and group IDs out of
+  # every pod, scan job and query, so OpenShift assigns them from the
+  # namespace's own range. Start from `values-openshift.example.yaml`.
+  enabled: false
+
 serviceAccount:
   # -- Create the API service account.
   create: true
@@ -1537,7 +1543,9 @@ postgres:
     database: classifyre
     # -- Embedded Postgres user name.
     username: postgres
-    # -- Embedded Postgres password (required when existingSecret is empty).
+    # -- Embedded Postgres password. Empty: the first install generates one and
+    # upgrades keep it. Set it yourself (or use `existingSecret`) with tools
+    # that only render the chart, such as Argo CD.
     password: ""
     # -- Existing secret name holding embedded Postgres password.
     existingSecret: ""

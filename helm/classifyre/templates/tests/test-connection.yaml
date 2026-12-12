@@ -1,0 +1,56 @@
+{{- if .Values.frontend.enabled }}
+# `helm test <release>`: the web app has finished starting, reaches the API and
+# answers for the identity server.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "classifyre.web.fullname" . }}-test
+  labels:
+    {{- include "classifyre.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: test
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.frontend.podSecurityContext }}
+  securityContext:
+    {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 4 }}
+  {{- end }}
+  containers:
+    - name: test
+      image: {{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag | default .Chart.AppVersion }}
+      imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+      env:
+        - name: WEB_URL
+          value: http://{{ include "classifyre.web.fullname" . }}:{{ .Values.frontend.service.port }}
+        - name: IAM_REALM
+          value: {{ .Values.iam.realm | quote }}
+      command: ["node", "-e"]
+      args:
+        - |
+          const paths = ["/auth/ready", "/api/ping", `/iam/realms/${process.env.IAM_REALM}/.well-known/openid-configuration`];
+          (async () => {
+            for (const path of paths) {
+              const response = await fetch(process.env.WEB_URL + path, { signal: AbortSignal.timeout(15000) });
+              console.log(response.status, path);
+              if (!response.ok) process.exit(1);
+            }
+          })().catch((error) => { console.error(error); process.exit(1); });
+      {{- with .Values.frontend.containerSecurityContext }}
+      securityContext:
+        {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 8 }}
+      {{- end }}
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 500m
+          memory: 256Mi
+{{- end }}

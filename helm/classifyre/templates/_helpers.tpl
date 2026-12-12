@@ -317,7 +317,7 @@ which each deployment sets on its own after including this block.
   imagePullPolicy: {{ .Values.api.image.pullPolicy }}
   {{- with .Values.api.migration.containerSecurityContext }}
   securityContext:
-    {{- toYaml . | nindent 4 }}
+    {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 4 }}
   {{- end }}
   command:
     - /bin/sh
@@ -806,6 +806,21 @@ Usage: {{ include "classifyre.priorityClassServiceName" . }}
 
 {{- define "classifyre.priorityClassInteractiveName" -}}
 {{- printf "%s-%s" .Release.Name .Values.priorityClasses.interactiveName -}}
+{{- end -}}
+
+{{/*
+A pod or container security context. On OpenShift (`openshift.enabled`) the
+fixed user and group IDs are left out: the platform gives every namespace its
+own range and refuses pods that ask for an ID outside it.
+
+Usage: {{ include "classifyre.securityContext" (dict "context" .Values.api.podSecurityContext "root" $) }}
+*/}}
+{{- define "classifyre.securityContext" -}}
+{{- $context := .context | default dict -}}
+{{- if .root.Values.openshift.enabled -}}
+{{- $context = omit $context "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups" -}}
+{{- end -}}
+{{- toYaml $context -}}
 {{- end -}}
 
 {{/*

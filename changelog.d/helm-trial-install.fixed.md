@@ -1,0 +1,1 @@
+The install commands in the READMEs and on Docker Hub work again. The Helm chart now generates the password of the built-in PostgreSQL on the first install and keeps it on upgrades, so a trial only needs the address you open Classifyre at. The example for an external database now includes the separate database that sign-in needs.

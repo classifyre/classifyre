@@ -32,8 +32,7 @@ spec:
       restartPolicy: OnFailure
       automountServiceAccountToken: false
       securityContext:
-        runAsNonRoot: true
-        runAsUser: 1000
+        {{- include "classifyre.securityContext" (dict "context" (dict "runAsNonRoot" true "runAsUser" 1000) "root" $) | nindent 8 }}
       containers:
         - name: setup
           image: {{ .Values.iam.image.repository }}:{{ .Values.iam.image.tag }}
@@ -44,6 +43,10 @@ spec:
             capabilities:
               drop: ["ALL"]
           env:
+            # kcadm.sh keeps its session in the home directory, and a user ID
+            # assigned by the platform (OpenShift) has none it can write to.
+            - name: HOME
+              value: /tmp
             - name: IAM_INTERNAL_URL
               value: {{ include "classifyre.iam.internalUrl" . | quote }}
             - name: IAM_REALM

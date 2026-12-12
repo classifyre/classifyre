@@ -25,7 +25,17 @@ No `helm repo add` — the chart is published as OCI (Helm 3.8+ speaks OCI nativ
 helm upgrade --install classifyre \
   oci://registry-1.docker.io/classifyre/classifyre-core \
   --version '<version>' \
-  -n classifyre --create-namespace
+  -n classifyre --create-namespace \
+  --set iam.appUrl=http://localhost:3000
+
+kubectl -n classifyre port-forward svc/classifyre-web 3000:3100
+```
+
+Then open http://localhost:3000. The first start takes several minutes. Sign in as `admin` with the temporary password from:
+
+```bash
+kubectl -n classifyre get secret classifyre-iam \
+  -o jsonpath='{.data.bootstrap-admin-password}' | base64 -d
 ```
 
 **Production (external Postgres, pinned images):**
@@ -43,29 +53,43 @@ helm upgrade --install classifyre \
   --set frontend.image.tag='<version>'
 ```
 
-Start `your-values.yaml` from [`values-production.example.yaml`](https://github.com/classifyre/classifyre/blob/develop/helm/classifyre/values-production.example.yaml) — a commented starting point, not a drop-in file.
+Start `your-values.yaml` from [`values-production.example.yaml`](https://github.com/classifyre/classifyre/blob/develop/helm/classifyre/values-production.example.yaml) — a commented starting point, not a drop-in file. Set `ingress.host` (or `iam.appUrl`) in it to the address people open.
+
+**OpenShift:** start from
+[`values-openshift.example.yaml`](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/values-openshift.example.yaml).
+It runs under the default `restricted-v2` policy, with user IDs assigned by
+OpenShift, and needs no cluster-admin rights. The file lists the commands.
 
 **External Postgres:**
 
 ```bash
 kubectl -n classifyre create secret generic classifyre-db --from-literal=password='<db-password>'
+kubectl -n classifyre create secret generic classifyre-iam-db --from-literal=password='<iam-db-password>'
 
 helm upgrade --install classifyre oci://registry-1.docker.io/classifyre/classifyre-core \
   -n classifyre --version '<version>' \
+  --set iam.appUrl='https://classifyre.example.com' \
   --set postgres.mode=external \
   --set postgres.external.host='<db-host>' \
   --set postgres.external.port=5432 \
   --set postgres.external.database='classifyre' \
   --set postgres.external.username='classifyre' \
   --set postgres.external.existingSecret='classifyre-db' \
-  --set postgres.external.existingSecretPasswordKey='password'
+  --set postgres.external.existingSecretPasswordKey='password' \
+  --set iam.database.mode=external \
+  --set iam.database.external.host='<db-host>' \
+  --set iam.database.external.existingSecret='classifyre-iam-db'
 ```
+
+Create both databases first: `classifyre` for the app and `iam` for sign-in,
+each owned by a role of the same name.
 
 **CloudNativePG:**
 
 ```bash
 helm upgrade --install classifyre oci://registry-1.docker.io/classifyre/classifyre-core \
   -n classifyre --create-namespace --version '<version>' \
+  --set iam.appUrl='https://classifyre.example.com' \
   --set postgres.mode=cnpg \
   --set postgres.cnpg.appPassword='<app-password>'
 ```
