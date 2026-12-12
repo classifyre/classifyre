@@ -1,10 +1,11 @@
 # syntax=docker/dockerfile:1.7
 
-ARG NODE_VERSION=24
-ARG PYTHON_VERSION=3.12-slim-bookworm
-ARG UV_VERSION=0.12.11
-ARG BUN_VERSION=1.3.10
-FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv-bin
+# Base images are literal `FROM` tags, not ARGs: Dependabot cannot read
+# `FROM image:${ARG}`, and these must move in step with the all-in-one image
+# (docker/Dockerfile), which copies the CLI's virtualenv and the API's native
+# addons out of these images. Bun is not an image: api-builder installs the
+# version package.json `packageManager` names, the same one CI uses.
+FROM ghcr.io/astral-sh/uv:0.13.14 AS uv-bin
 
 # ── Pre-built artifacts injected from CI via --build-context ──────────────────
 # api-dist:  compiled apps/api/dist  (arch-agnostic TypeScript→JS)
@@ -87,13 +88,15 @@ RUN NM="/repo/apps/web/.next/standalone/node_modules" && \
   fi
 
 # ── api-builder: install deps + generate Prisma client ────────────────────────
-FROM node:${NODE_VERSION}-bookworm-slim AS api-builder
-ARG BUN_VERSION
+FROM node:24.24.0-bookworm-slim AS api-builder
 WORKDIR /repo
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl unzip ca-certificates \
     && rm -rf /var/lib/apt/lists/*
-RUN curl -fsSL https://bun.sh/install | bash -s -- bun-v${BUN_VERSION}
+COPY package.json /tmp/root-package.json
+RUN bun_version=$(sed -n 's/.*"packageManager": *"bun@\([^"]*\)".*/\1/p' /tmp/root-package.json) \
+    && test -n "$bun_version" \
+    && curl -fsSL https://bun.sh/install | bash -s -- "bun-v${bun_version}"
 ENV PATH="/root/.bun/bin:${PATH}" \
     HUSKY=0
 COPY . .
@@ -118,7 +121,7 @@ COPY --from=api-source / /repo/apps/api/dist/
 # parent process warms the run's groups before spawning the detector worker pool.
 # torch is CPU-only on Linux (pyproject [tool.uv.sources]) so runtime torch
 # installs pull ~0.5 GB instead of the ~6 GB NVIDIA CUDA stack.
-FROM python:${PYTHON_VERSION} AS cli-builder
+FROM python:3.12.16-slim-bookworm AS cli-builder
 COPY --from=uv-bin /uv /uvx /usr/local/bin/
 WORKDIR /app
 COPY apps/cli /app/apps/cli
@@ -157,7 +160,7 @@ RUN uv venv --python /usr/local/bin/python3 .venv \
     && .venv/bin/python scripts/bake_duckdb_extensions.py /opt/duckdb-extensions
 
 # ── web-final: standalone Next.js server ──────────────────────────────────────
-FROM node:${NODE_VERSION}-bookworm-slim AS web-final
+FROM node:24.24.0-bookworm-slim AS web-final
 COPY --from=web-builder /repo/apps/web/.next/standalone /app
 COPY --from=web-builder /repo/apps/web/.next/static /app/apps/web/.next/static
 COPY --from=web-builder /repo/apps/web/public /app/apps/web/public
@@ -174,7 +177,7 @@ USER 10001
 CMD ["node", "/app/apps/web/server.js"]
 
 # ── api-final: NestJS API server ──────────────────────────────────────────────
-FROM node:${NODE_VERSION}-bookworm-slim AS api-final
+FROM node:24.24.0-bookworm-slim AS api-final
 # Bun workspace hoisting places shared packages in /repo/node_modules.
 # Copy both levels so Node's module resolution finds everything.
 COPY --from=api-builder /repo/node_modules /app/node_modules
@@ -198,7 +201,7 @@ ENV NODE_ENV=production \
 CMD ["node", "dist/src/main.js"]
 
 # ── cli-final: Python CLI ─────────────────────────────────────────────────────
-FROM python:${PYTHON_VERSION} AS cli-final
+FROM python:3.12.16-slim-bookworm AS cli-final
 ARG TARGETARCH
 COPY --from=uv-bin /uv /uvx /usr/local/bin/
 COPY --from=cli-builder /app/apps/cli/.venv /app/apps/cli/.venv

@@ -973,8 +973,8 @@ sqlGateway:
     image:
       # -- Catalog sidecar Postgres image repository.
       repository: postgres
-      # -- Catalog sidecar Postgres image tag (matches PG_MAJOR=18 in all-in-one Docker).
-      tag: "18-alpine"
+      # -- Catalog sidecar Postgres image tag. The major matches PG_MAJOR=18 in the all-in-one image; the minor is pinned so Dependabot can bump it (a floating `18-alpine` with IfNotPresent never re-pulls).
+      tag: "18.7-alpine"
       # -- Catalog sidecar image pull policy.
       pullPolicy: IfNotPresent
     # -- PostgreSQL `shared_buffers` for the catalog sidecar.
@@ -1407,7 +1407,7 @@ iam:
     # -- Identity server image repository.
     repository: quay.io/keycloak/keycloak
     # -- Identity server image tag. Keep it a quoted string so Dependabot can bump it.
-    tag: "26.8.2-3"
+    tag: "26.8.2"
     # -- Image pull policy.
     pullPolicy: IfNotPresent
   # -- Development only: derive the identity server's public host from each request instead of `appUrl`, so the app can be opened by LAN IP. Tokens then carry whatever host the browser used; never enable in production.
