@@ -108,8 +108,18 @@ export function ShareDatasetSheet({
   const [checkError, setCheckError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
 
+  // Filled once per opening (and once the dataset being edited has loaded). The
+  // caller hands in new objects whenever its own data refreshes, and filling the
+  // form again then replaced what the person had typed.
+  const filledFor = React.useRef<string | null>(null);
   React.useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      filledFor.current = null;
+      return;
+    }
+    const target = dataset?.assetId ?? "new";
+    if (filledFor.current === target) return;
+    filledFor.current = target;
     setName(dataset?.name ?? (preset?.name ? sqlWord(preset.name, "") : ""));
     setDomain(dataset?.domain ?? "");
     setDescription(dataset?.description ?? preset?.description ?? "");

@@ -324,6 +324,7 @@
 | objectStorage.logPrefix | string | `"runner-logs/"` | S3 object key prefix for runner logs. |
 | objectStorage.region | string | `"us-east-1"` | AWS region. Required for AWS S3; ignored by most self-hosted providers. |
 | objectStorage.secretAccessKey | string | `""` | Inline secret access key. Prefer existingSecret for production. |
+| openshift.enabled | bool | `false` | Set to `true` on OpenShift. Leaves the fixed user and group IDs out of every pod, scan job and query, so OpenShift assigns them from the namespace's own range. Start from `values-openshift.example.yaml`. |
 | postgres.cnpg.appPassword | string | `""` | Application password for generated CNPG secret. |
 | postgres.cnpg.bootstrapSecretName | string | `""` | Existing CNPG app secret name. |
 | postgres.cnpg.clusterName | string | `"classifyre-cnpg"` | CloudNativePG cluster resource name. |
@@ -348,7 +349,7 @@
 | postgres.embedded.livenessProbe | object | `{"enabled":false,"failureThreshold":10,"initialDelaySeconds":10,"periodSeconds":30,"timeoutSeconds":15}` | Liveness probe for embedded Postgres. Disabled by default: this is a single instance with no failover, so a restart can only lose in-flight work, never repair anything. `pg_isready` also measures the node's ability to fork under load, so a busy node (a heavy scan, an embedding batch) reads as a dead database and the kubelet kills it. Readiness already parks traffic on a wedged instance without that risk. |
 | postgres.embedded.nodeSelector | object | `{}` | Embedded Postgres scheduling: node selector. |
 | postgres.embedded.parameters | object | `{"shared_buffers":"512MB","work_mem":"16MB"}` | postgresql.conf parameters passed to the server as `-c key=value` container args. Tune these for the workload rather than raising Postgres resource limits (see postgres.embedded.resources) — shared_buffers/work_mem control how Postgres itself uses the memory already granted to it. |
-| postgres.embedded.password | string | `""` | Embedded Postgres password (required when existingSecret is empty). |
+| postgres.embedded.password | string | `""` | Embedded Postgres password. Empty: the first install generates one and upgrades keep it. Set it yourself (or use `existingSecret`) with tools that only render the chart, such as Argo CD. |
 | postgres.embedded.persistence.accessModes | list | `["ReadWriteOnce"]` | Access modes for embedded Postgres PVC. |
 | postgres.embedded.persistence.enabled | bool | `true` | Enable persistent volume for embedded Postgres data. |
 | postgres.embedded.persistence.existingClaim | string | `""` | Existing PVC name for embedded Postgres data. |
