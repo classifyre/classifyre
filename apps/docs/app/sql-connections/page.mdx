@@ -208,6 +208,7 @@ You see it on **Connect a tool** (which also carries a warning icon), on **Setti
 | A cloud cluster (EKS, GKE, AKS) or MetalLB | a `LoadBalancer` Service | the DNS name you point at the load balancer | the Service port (`sqlGateway.port`, 5432) |
 | One node, no load balancer (k3s, a VPS) | a `NodePort` Service | the node's DNS name or IP | the node port (`sqlGateway.service.nodePort`, 30000–32767) |
 | Traefik v3 | an `IngressRouteTCP` | the DNS name of Traefik's address | the Traefik entrypoint's port |
+| OpenShift | a `LoadBalancer` Service, or a [passthrough Route](/deployment/kubernetes/) for PostgreSQL 17+ clients | the load balancer's DNS name, or the Route's host | 5432, or `443` with a Route |
 | ingress-nginx | its `tcp-services` ConfigMap | the DNS name of the controller's address | the port you list there |
 | Another TCP proxy (HAProxy, Envoy, a Gateway API `TCPRoute` or `TLSRoute`) | forward TCP, **passing TLS through** | the proxy's DNS name | the proxy's port |
 | A laptop cluster (k3d, kind, minikube) | `kubectl port-forward` | `localhost` | the local port you forward |

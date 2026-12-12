@@ -341,6 +341,33 @@ oc create route edge classifyre --service=classifyre-web \
 oc annotate route classifyre haproxy.router.openshift.io/timeout=300s
 ```
 
+### Publish SQL connections (optional)
+
+BI tools and SQL clients need an address of their own. A Route with TLS passthrough gives them one on port 443, without a load balancer:
+
+```bash
+oc create route passthrough classifyre-sql --service=classifyre-sql-gateway \
+  --port=postgres --hostname=classifyre-sql.apps.example.com
+```
+
+```yaml filename="values-openshift.yaml"
+sqlGateway:
+  publicHost: classifyre-sql.apps.example.com
+  publicPort: 443
+```
+
+If Classifyre was already installed, delete the Secret `classifyre-sql-tls` before this upgrade, so the certificate is made again with the new name.
+
+OpenShift's router finds the Route from the TLS handshake, so the client has to start with TLS. Add this option to the connection details the app shows:
+
+| Client | Option |
+| --- | --- |
+| psql and other tools on libpq 17 or later | `sslnegotiation=direct` |
+| JDBC (pgJDBC 42.7.4 or later) | `sslNegotiation=direct` |
+| ODBC (psqlODBC on libpq 17 or later) | `pqopt={sslnegotiation=direct}` |
+
+Older clients cannot do this and the connection just closes. For them, use `sqlGateway.service.type: LoadBalancer` instead of the Route.
+
 </Steps>
 
 </Tabs.Tab>
