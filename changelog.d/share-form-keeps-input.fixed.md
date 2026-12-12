@@ -1,1 +1,0 @@
-Publishing a dataset from a data request keeps the domain, name and other details you typed. Before, a refresh in the background could reset the form, and the dataset was published under the suggested name.
