@@ -5,6 +5,30 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.10.5] - 2026-12-12
+
+### Added
+
+- Classifyre runs on OpenShift under its default security policy, without cluster-admin rights. Set `openshift.enabled: true`, or start from the chart's `values-openshift.example.yaml`.
+- `helm test` checks that the web app, the API and the sign-in server of an installation answer.
+
+### Changed
+
+- The Helm chart now refuses to install on Kubernetes versions older than 1.28, the oldest version it supports.
+
+### Fixed
+
+- The Helm chart names the registry of every image, so it installs on clusters that do not assume Docker Hub, such as MicroShift.
+- Network policies (`networkPolicy.enabled`) no longer cut the API off from the Kubernetes API on clusters where it listens on port 6443, and they work on OpenShift. The production example now selects the ingress controller correctly; a wrong `networkPolicy.ingressNamespaceSelector` is refused with a message.
+- The sign-in server and the built-in PostgreSQL now meet the Kubernetes "restricted" pod security standard, so Classifyre installs on clusters that enforce it.
+- The SQL gateway no longer restarts once each time it starts on Kubernetes.
+- The install commands in the READMEs and on Docker Hub work again. The Helm chart now generates the password of the built-in PostgreSQL on the first install and keeps it on upgrades, so a trial only needs the address you open Classifyre at. The example for an external database now includes the separate database that sign-in needs.
+- Publishing a dataset from a data request keeps the domain, name and other details you typed. Before, a refresh in the background could reset the form, and the dataset was published under the suggested name.
+
+### Security
+
+- The container images and the Helm chart are now signed with Cosign, and each release lists the contents of its images (SBOM). The documentation shows how to check a signature before you install.
+
 ## [0.10.4] - 2026-12-12
 
 ### Changed
