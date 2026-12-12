@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+
 import {
   expect,
   request as playwrightRequest,
@@ -34,6 +36,10 @@ const VIEWER = { user: env("SMOKE_VIEWER_USER"), password: env("SMOKE_VIEWER_PAS
 const VIEWERS_GROUP = env("SMOKE_VIEWERS_GROUP", "/smoke-viewers");
 const FOLDER = env("SMOKE_FOLDER", "/mnt/corpora/smoke");
 
+// `docker run …` of an image with psql, where the SQL gateway has a public
+// address: the command the app shows for it is then run as it is.
+const PSQL = process.env.SMOKE_PSQL;
+
 const RUN = process.env.SMOKE_RUN || Date.now().toString(36);
 const AFTER_RESTART = process.env.SMOKE_AFTER_RESTART === "1";
 const WORKSPACE_NAME = `Smoke ${RUN}`;
@@ -45,7 +51,7 @@ class Api {
   constructor(private readonly request: APIRequestContext) {}
 
   async call<T = unknown>(
-    method: "GET" | "POST" | "PATCH" | "DELETE",
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
     path: string,
     body?: unknown,
   ): Promise<{ status: number; body: T }> {
@@ -65,7 +71,7 @@ class Api {
     return { status: response.status(), body: parsed as T };
   }
 
-  async ok<T = unknown>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T> {
+  async ok<T = unknown>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T> {
     const result = await this.call<T>(method, path, body);
     expect(result.status, `${method} ${path}: ${JSON.stringify(result.body)}`).toBeLessThan(300);
     return result.body;
@@ -371,6 +377,43 @@ test.describe.serial("smoke with sign-in", () => {
       sql: "SELECT * FROM read_csv('/etc/passwd')",
     });
     expect(refused.error?.code).toBe("function_not_allowed");
+  });
+
+  test("psql connects with the command the app shows", async () => {
+    test.skip(!PSQL, "SMOKE_PSQL is not set");
+    const { page, api } = admin;
+    const table = await ordersTable(api);
+    const endpoint = await api.ok<{ directTls: boolean; caCertificate: string | null }>(
+      "GET",
+      `/${SLUG}/data-connections/endpoint`,
+    );
+    await api.ok("PUT", `/${SLUG}/assets/${table.assetId}/data-connections/exposure`, { open: true });
+    const { password } = await api.ok<{ password: string }>("POST", `/${SLUG}/data-connections`, {
+      name: "Smoke psql",
+      expiresInDays: 1,
+    });
+
+    await page.goto(`/${SLUG}/query/`);
+    await page.getByTestId("connect-tool").click();
+    const details = page.getByTestId("sql-connect-details");
+    const command = await details.getByRole("tabpanel").locator("code").innerText();
+    await expect(details.getByTestId("sql-direct-tls")).toHaveCount(endpoint.directTls ? 1 : 0);
+    await page.keyboard.press("Escape");
+
+    const run = (sql: string) => {
+      const [program, ...args] = PSQL!.split(" ");
+      const script = `printf %s "$CA" > classifyre-sql-ca.crt; ${command} -v ON_ERROR_STOP=1 -Atc "$SQL"`;
+      const env = { ...process.env, PGPASSWORD: password, CA: endpoint.caCertificate ?? "", SQL: sql };
+      return execFileSync(program!, [...args, "sh", "-c", script], {
+        encoding: "utf8",
+        env,
+        timeout: 4 * 60_000,
+      }).trim();
+    };
+    const name = run(
+      "SELECT format('%I.%I', table_schema, table_name) FROM information_schema.tables WHERE table_name = 'orders.csv'",
+    );
+    expect(run(`SELECT count(*) FROM ${name}`)).toBe("6");
   });
 
   test("a viewer sees the table locked until their group is given data access to it", async () => {

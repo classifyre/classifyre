@@ -53,7 +53,7 @@ graph TD
 
 **Supports**
 
-- k3s, K3d, kind, EKS, GKE, AKS, and any conformant cluster
+- k3s, K3d, kind, EKS, GKE, AKS, and any conformant cluster, and [OpenShift](/deployment/openshift/)
 - External PostgreSQL, embedded single-pod PostgreSQL, or [CloudNativePG](https://cloudnative-pg.io/)
 - Horizontal autoscaling (HPA) for API and web deployments
 - OCI Helm registry, no `helm repo add` needed
@@ -64,7 +64,7 @@ graph TD
 
 - Kubernetes ≥ 1.28
 - Helm ≥ 3.12
-- An ingress controller (nginx is the default `ingress.className`), or a Route on OpenShift
+- An ingress controller (nginx is the default `ingress.className`)
 - A PostgreSQL 15+ database (or use the embedded option for demos)
 
 ---
@@ -118,7 +118,9 @@ helm pull oci://registry-1.docker.io/classifyre/classifyre-core --version $versi
 
 ## Quick start
 
-<Tabs items={["k3s / k3d (no ingress)", "Production (external DB)", "CloudNativePG", "OpenShift"]}>
+On **OpenShift**, OKD or MicroShift, follow the [OpenShift guide](/deployment/openshift/) instead: it uses Routes and OpenShift's own user IDs.
+
+<Tabs items={["k3s / k3d (no ingress)", "Production (external DB)", "CloudNativePG"]}>
 <Tabs.Tab>
 
 <Steps>
@@ -294,110 +296,6 @@ postgres:
 CNPG provisions a 3-instance cluster with synchronous replication and automated failover. With sign-in on, the chart also asks it for an `iam` role and database (CloudNativePG 1.25 or later).
 
 </Steps>
-
-</Tabs.Tab>
-<Tabs.Tab>
-
-Classifyre runs under OpenShift's default `restricted-v2` policy, with the user IDs OpenShift assigns. A project admin can install it; cluster-admin rights are not needed.
-
-<Steps>
-
-### Create a project
-
-```bash
-oc new-project classifyre
-```
-
-### Create a values file
-
-```bash
-oc get network.config cluster -o jsonpath='{.spec}'   # your pod and service networks
-```
-
-```yaml filename="values-openshift.yaml"
-openshift:
-  enabled: true
-
-# Cluster-wide objects, which a project admin cannot create.
-priorityClasses:
-  create: false
-
-iam:
-  appUrl: https://classifyre.apps.example.com
-
-queryWorker:
-  networkPolicy:
-    clusterCidrs: # your cluster's pod and service networks
-      - 10.128.0.0/14
-      - 172.30.0.0/16
-```
-
-This includes a small PostgreSQL for a first try.
-
-### Install
-
-<Sh>{`helm install classifyre \\
-  oci://registry-1.docker.io/classifyre/classifyre-core \\
-  --namespace classifyre \\
-  --version $version \\
-  -f values-openshift.yaml`}</Sh>
-
-### Publish the web app
-
-The host is the one in `iam.appUrl`. The longer timeout is for large exports.
-
-```bash
-oc create route edge classifyre --service=classifyre-web \
-  --hostname=classifyre.apps.example.com --insecure-policy=Redirect
-oc annotate route classifyre haproxy.router.openshift.io/timeout=300s
-```
-
-### Check and sign in
-
-The first start takes a few minutes. `helm test` asks the web app, the API and the sign-in server whether they answer:
-
-```bash
-oc -n classifyre rollout status deployment/classifyre-web --timeout=10m
-helm test classifyre --namespace classifyre
-```
-
-Open the address and sign in as `admin` with this temporary password, which you change at first sign-in:
-
-```bash
-oc -n classifyre get secret classifyre-iam \
-  -o jsonpath='{.data.bootstrap-admin-password}' | base64 -d
-```
-
-### Publish SQL connections (optional)
-
-BI tools and SQL clients need an address of their own. A Route with TLS passthrough gives them one on port 443, without a load balancer:
-
-```bash
-oc create route passthrough classifyre-sql --service=classifyre-sql-gateway \
-  --port=postgres --hostname=classifyre-sql.apps.example.com
-```
-
-```yaml filename="values-openshift.yaml"
-sqlGateway:
-  publicHost: classifyre-sql.apps.example.com
-  publicPort: 443
-```
-
-If Classifyre was already installed, delete the Secret `classifyre-sql-tls` before this upgrade, so the certificate is made again with the new name.
-
-OpenShift's router finds the Route from the TLS handshake, so the client has to start with TLS. Add this option to the connection details the app shows:
-
-| Client | Option |
-| --- | --- |
-| psql and other tools on libpq 17 or later | `sslnegotiation=direct` |
-| JDBC (pgJDBC 42.7.4 or later) | `sslNegotiation=direct` |
-| ODBC (psqlODBC on libpq 17 or later) | `pqopt={sslnegotiation=direct}` |
-
-Older clients cannot do this and the connection just closes. For them, use `sqlGateway.service.type: LoadBalancer` instead of the Route.
-
-</Steps>
-
-**For production**, keep your own settings (database, secrets, sizes) in a second file and give it to Helm last: `-f values-openshift.yaml -f values-prod.yaml`. If you start it from [`values-production.example.yaml`](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/values-production.example.yaml), follow the notes in it marked "OpenShift": no `ingress` block, and no `networkPolicy.ingressNamespaceSelector`. With `networkPolicy.enabled: true` the chart lets OpenShift's router and DNS through by itself.
 
 </Tabs.Tab>
 </Tabs>

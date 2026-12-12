@@ -1,3 +1,4 @@
+import { helmInstallLines } from "@workspace/ui/lib/helm-install";
 import { softwareVersion } from "@workspace/ui/lib/software-version";
 import {
   helmChartRef,
@@ -71,6 +72,7 @@ export const docs = {
   deployment: "https://docs.classifyre.com/deployment/",
   docker: "https://docs.classifyre.com/deployment/docker/",
   kubernetes: "https://docs.classifyre.com/deployment/kubernetes/",
+  openshift: "https://docs.classifyre.com/deployment/openshift/",
   database: "https://docs.classifyre.com/deployment/database/",
   storage: "https://docs.classifyre.com/deployment/storage/",
   upgrades: "https://docs.classifyre.com/deployment/upgrade-and-versioning/",
@@ -114,10 +116,6 @@ export const routes = {
 
 export { helmChartRef };
 
-export const helmInstallCommand = [
-  "helm install classifyre \\",
-  `  ${helmChartRef} \\`,
-  `  --version ${softwareVersion}`,
-];
+export const helmInstallCommand = helmInstallLines;
 
 export { softwareVersion };

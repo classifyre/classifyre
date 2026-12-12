@@ -58,7 +58,8 @@ Start `your-values.yaml` from [`values-production.example.yaml`](https://github.
 **OpenShift:** start from
 [`values-openshift.example.yaml`](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/values-openshift.example.yaml).
 It runs under the default `restricted-v2` policy, with user IDs assigned by
-OpenShift, and needs no cluster-admin rights. The file lists the commands.
+OpenShift, and needs no cluster-admin rights. Guide:
+<https://docs.classifyre.com/deployment/openshift/>.
 
 **External Postgres:**
 

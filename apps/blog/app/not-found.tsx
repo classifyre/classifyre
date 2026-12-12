@@ -26,7 +26,7 @@ const DESTINATIONS: Array<{
 }> = [
   {
     title: "Get Classifyre",
-    body: "One Docker image on macOS, Windows, or Linux, or the Helm chart for Kubernetes.",
+    body: "One Docker image on macOS, Windows, or Linux, or the Helm chart for Kubernetes and OpenShift.",
     href: routes.get,
   },
   {

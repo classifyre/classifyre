@@ -165,6 +165,8 @@ export type TopicChrome = {
   runTitle: string;
   runBody: string;
   runDocs: string;
+  runKubernetes: string;
+  runOpenshift: string;
   tailoringTitle: string;
   tailoringBody: string;
   tailoringCta: string;

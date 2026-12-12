@@ -708,6 +708,14 @@ which each deployment sets on its own after including this block.
   value: {{ .Values.sqlGateway.publicHost | quote }}
 - name: SQL_GATEWAY_PUBLIC_PORT
   value: {{ .Values.sqlGateway.publicPort | quote }}
+{{- if not (kindIs "invalid" .Values.sqlGateway.directTls) }}
+- name: SQL_GATEWAY_DIRECT_TLS
+  value: {{ .Values.sqlGateway.directTls | quote }}
+{{- else if .Values.sqlGateway.traefik.enabled }}
+{{- /* Traefik knows the PostgreSQL protocol, also on 443. */}}
+- name: SQL_GATEWAY_DIRECT_TLS
+  value: "false"
+{{- end }}
 - name: SQL_GATEWAY_TLS_ENABLED
   value: {{ .Values.sqlGateway.tls.enabled | quote }}
 {{- if .Values.sqlGateway.tls.enabled }}

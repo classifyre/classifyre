@@ -75,6 +75,7 @@ export type GetCopy = {
     title: string;
     lede: string;
     ctaDocs: string;
+    ctaOpenshift: string;
     ctaChartReadme: string;
     helmLabel: string;
     helmTitle: string;
@@ -210,7 +211,8 @@ const enKubernetes = {
   marker: "Option 02 · Kubernetes & OpenShift",
   title: "Run in production on your cluster",
   lede: "The exact same Apache-2.0 open-source core packaged as a Helm chart for Kubernetes and OpenShift: web UI, API, and stateless scan and query workers that scale to zero between runs.",
-  ctaDocs: "Kubernetes & OpenShift guide",
+  ctaDocs: "Kubernetes guide",
+  ctaOpenshift: "OpenShift guide",
   ctaChartReadme: "Helm chart README on GitHub",
   helmLabel: "OCI Helm chart",
   helmTitle: "Production-ready on Kubernetes & OpenShift",
@@ -218,19 +220,24 @@ const enKubernetes = {
   installLabel: "Install with Helm",
   prerequisitesLabel: "Prerequisites",
   prerequisites: [
-    { label: "Kubernetes / OpenShift", value: "K8s ≥ 1.26 / OpenShift 4+" },
-    { label: "Helm", value: "≥ 3.8" },
+    { label: "Kubernetes / OpenShift", value: "K8s ≥ 1.28 / OpenShift ≥ 4.15" },
+    { label: "Helm", value: "≥ 3.12" },
     { label: "Ingress / Route", value: "nginx or OpenShift Routes" },
-    { label: "PostgreSQL", value: "14+ external (or embedded for demos)" },
+    { label: "PostgreSQL", value: "15+ external (or embedded for a first try)" },
   ],
   imagesLabel: "Container images · multi-arch",
   imagesValue: "linux/amd64 + linux/arm64",
   docsLinkLabel: "Read the docs",
   docs: [
     {
-      title: "Kubernetes & OpenShift guide",
+      title: "Kubernetes guide",
       body: "Production values files, external PostgreSQL, CloudNativePG, TLS ingress, autoscaling, and storage.",
       href: docs.kubernetes,
+    },
+    {
+      title: "OpenShift guide",
+      body: "Install as a project admin under the default restricted-v2 policy, with Routes for the web app and for SQL connections.",
+      href: docs.openshift,
     },
     {
       title: "Database configuration",

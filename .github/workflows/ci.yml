@@ -410,6 +410,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
+    outputs:
+      tag: ${{ steps.tag.outputs.value }}
+
     strategy:
       fail-fast: false
       matrix:
@@ -624,6 +627,17 @@ jobs:
         uses: ./.github/actions/e2e-smoke/report
         with:
           name: smoke-report-all-in-one
+
+  # ── OpenShift ───────────────────────────────────────────────────────────────
+  # The same smoke test on an OpenShift that runs inside the runner. It pulls
+  # the images the matrix above just pushed and gets no secrets.
+  openshift:
+    name: OpenShift
+    needs: [docker]
+    if: always() && !cancelled() && needs.docker.result == 'success'
+    uses: ./.github/workflows/openshift.yml
+    with:
+      image_tag: ${{ needs.docker.outputs.tag }}
 
   deploy-develop:
     name: Smoke deploy → classifyre-develop

@@ -1,0 +1,1 @@
+SQL connection strings copied from the app now say which certificate authority to trust in every format, so `psql`, JDBC, ODBC and URI connections no longer fail with "root certificate file does not exist".

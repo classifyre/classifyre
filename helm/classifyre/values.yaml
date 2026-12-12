@@ -924,8 +924,17 @@ sqlGateway:
   publicHost: ""
 
   # -- The port people connect to (the Service's, a NodePort, or a Traefik
-  # entrypoint's).
+  # entrypoint's, 443 for an OpenShift Route).
   publicPort: 5432
+
+  # -- Whether that address only takes clients that start with TLS
+  # (`sslnegotiation=direct`, PostgreSQL 17 clients), because a router in front
+  # finds the gateway by host name: an OpenShift passthrough Route, or any
+  # other SNI router that does not know the PostgreSQL protocol. The app then
+  # puts the option in the connection details and says which tools can connect.
+  # Empty: yes when `publicPort` is 443, unless `traefik.enabled` (Traefik
+  # knows the protocol).
+  directTls: null
 
   # -- Sessions one gateway pod holds at once. Each session opens one dedicated
   # connection to the pod-local native Postgres catalog sidecar (~10–30 MB on

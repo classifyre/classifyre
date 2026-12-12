@@ -56,6 +56,10 @@ The connection dialog adapts to your installation's TLS setting (see [TLS and ce
 
 Copy the ready-made strings straight from the dialog — they already match your deployment's SSL mode and whether a CA file is needed.
 
+<Callout type="info">
+  **Does the dialog say that the address "only answers tools that start with TLS"?** That is usual on OpenShift and on port 443. Use the strings from the dialog, check your tool's version, and follow [Direct TLS](#direct-tls) instead of the tabs below.
+</Callout>
+
 <Tabs items={["psql", "DBeaver / JDBC", "Power BI", "Excel / ODBC", "Tableau", "Metabase"]}>
 <Tabs.Tab>
 With TLS and a downloaded CA:
@@ -64,7 +68,7 @@ With TLS and a downloaded CA:
 psql "host=sql.example.com port=5432 dbname=finance user=ana_power_bi sslmode=verify-full sslrootcert=classifyre-sql-ca.crt"
 ```
 
-With a publicly trusted certificate, drop `sslrootcert=…`. With TLS disabled (e.g. Docker all-in-one default):
+With a publicly trusted certificate, use `sslrootcert=system` instead (`psql` 16 or later): without it, `psql` looks for a file and fails. With TLS disabled (e.g. Docker all-in-one default):
 
 ```bash
 psql "host=localhost port=5433 dbname=default user=ana_power_bi sslmode=disable"
@@ -78,6 +82,9 @@ New connection → PostgreSQL. Enter host, port, database and user from the dial
 ```text
 # TLS enabled (with downloaded CA)
 jdbc:postgresql://sql.example.com:5432/finance?user=ana_dbeaver&ssl=true&sslmode=verify-full&sslrootcert=classifyre-sql-ca.crt
+
+# TLS enabled (publicly trusted certificate)
+jdbc:postgresql://sql.example.com:5432/finance?user=ana_dbeaver&ssl=true&sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
 
 # TLS disabled (no certificate)
 jdbc:postgresql://localhost:5433/default?user=ana_dbeaver&ssl=false&sslmode=disable
@@ -117,6 +124,152 @@ With a downloaded CA, place `classifyre-sql-ca.crt` in the path libpq checks (`%
 Table previews, the query builder (filters, groupings, joins, binning, median) and native SQL all work.
 </Tabs.Tab>
 </Tabs>
+
+### Direct TLS
+
+Some addresses only answer tools that **start with TLS**: a passthrough Route on [OpenShift](/deployment/openshift/#sql-connections), or any router that shares port 443 by host name. The dialog then shows *SSL negotiation: direct* and puts the option in every connection string.
+
+PostgreSQL tools normally ask in plain text first whether the server speaks TLS. Such a router waits for a TLS handshake, which carries the host name, and closes the connection instead of answering. With direct TLS the tool starts with the handshake right away. The certificate check is the same, so keep `sslmode=verify-full`; direct TLS refuses to work without encryption.
+
+You need three things:
+
+1. A tool that is **new enough** (see the table).
+2. The option, in **its spelling**: `sslnegotiation` for `psql` and everything built on libpq, `sslNegotiation` with a capital N for Java tools.
+3. The **certificate authority** from the dialog (`classifyre-sql-ca.crt`). If it offers none, the certificate is publicly trusted: write `sslrootcert=system` (libpq) or `sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory` (Java) instead. psqlODBC on Windows does not find the system's authorities; give it a file with the root certificate.
+
+| Tool | Needs | Where the option goes |
+| --- | --- | --- |
+| `psql` | PostgreSQL 17 or later (`psql --version`) | `sslnegotiation=direct` in the connection string |
+| pgAdmin 4 | a release with libpq 17 or later | **Parameters** tab: *SSL negotiation* → `direct` |
+| DBeaver | PostgreSQL driver 42.7.4 or later | **SSL** tab: *SSL Negotiation* → `direct`, or driver property `sslNegotiation` |
+| DataGrip | PostgreSQL driver 42.7.4 or later | **Advanced** tab: `sslNegotiation` → `direct` |
+| Metabase | 0.53 or later | *Additional JDBC connection string options*: `sslNegotiation=direct` |
+| Tableau | PostgreSQL driver 42.7.4 or later in its `Drivers` folder | *Other Databases (JDBC)*, in the URL: `sslNegotiation=direct` |
+| Excel and other ODBC tools | psqlODBC 17 or later | `Pqopt={sslnegotiation=direct}` |
+| Power BI | psqlODBC 17 or later, **64-bit** | through ODBC; its own PostgreSQL connector cannot do it |
+| TablePlus | a release from May 2026 or later | in the connection's SSL settings |
+| Python (psycopg 3) | libpq 17 or later (`psycopg.pq.version()`) | `sslnegotiation="direct"` |
+| Node.js (`pg`) | 8.22 or later | `sslnegotiation: "direct"` |
+| Go (pgx) | 5.7.5 or later | `sslnegotiation=direct` |
+| .NET (Npgsql) | 9 or later | `SSL Negotiation=Direct` |
+
+<Callout type="warning">
+  **Java tools: prefer driver 42.7.15 or later.** Versions 42.7.4 to 42.7.14 connect, but with this option they do not check that the other side is a PostgreSQL server ([advisory](https://github.com/pgjdbc/pgjdbc/security/advisories/GHSA-fpmr-jv7c-hwff), rated low).
+</Callout>
+
+<Tabs items={["psql", "pgAdmin", "DBeaver / DataGrip", "Power BI", "Excel / ODBC", "Tableau", "Metabase", "Code"]}>
+<Tabs.Tab>
+```bash
+psql "host=classifyre-sql.apps.example.com port=443 dbname=finance user=ana_psql sslmode=verify-full sslrootcert=classifyre-sql-ca.crt sslnegotiation=direct"
+```
+
+Is your `psql` older than 17? Use the one in the PostgreSQL image, from the folder with the certificate:
+
+```bash
+docker run --rm -it -v "$PWD:/certs:ro" -w /certs postgres:18 \
+  psql "host=classifyre-sql.apps.example.com port=443 dbname=finance user=ana_psql sslmode=verify-full sslrootcert=classifyre-sql-ca.crt sslnegotiation=direct"
+```
+</Tabs.Tab>
+<Tabs.Tab>
+1. **Register → Server**. On **Connection**, enter host, port `443`, the workspace as *Maintenance database*, user and password.
+2. On **Parameters**, set *SSL mode* to `verify-full`, add *Root certificate* with the path of `classifyre-sql-ca.crt`, and add *SSL negotiation* with `direct`.
+
+No *SSL negotiation* in the list? Your pgAdmin is too old for it.
+</Tabs.Tab>
+<Tabs.Tab>
+**DBeaver**
+
+1. **Edit Driver Settings → Libraries**: the `postgresql` driver has to be 42.7.4 or later, better 42.7.15. *Download/Update* gets the newest.
+2. **SSL** tab: *Use SSL*, *CA certificate* → `classifyre-sql-ca.crt`, *SSL mode* → `verify-full`, *SSL Negotiation* → `direct`.
+3. No *SSL Negotiation* there? Add `sslNegotiation` with `direct` under **Driver properties**.
+
+**DataGrip**
+
+1. **SSH/SSL** tab: *Use SSL*, *CA file* → `classifyre-sql-ca.crt`, *Mode* → `Verify Full`.
+2. **Advanced** tab: set `sslNegotiation` to `direct`.
+
+Or paste the JDBC URL from the dialog in either:
+
+```text
+jdbc:postgresql://classifyre-sql.apps.example.com:443/finance?user=ana_dbeaver&ssl=true&sslmode=verify-full&sslrootcert=/path/to/classifyre-sql-ca.crt&sslNegotiation=direct
+```
+</Tabs.Tab>
+<Tabs.Tab>
+Power BI's own PostgreSQL connector brings an old driver without direct TLS. Connect through ODBC:
+
+1. Install [psqlODBC](https://odbc.postgresql.org/), 64-bit, 17 or later.
+2. **Get data → ODBC**. Leave the data source name at *(None)* and paste the string from the dialog under **Advanced options → Connection string**, with the full path of the certificate:
+
+```text
+Driver={PostgreSQL Unicode(x64)};Server=classifyre-sql.apps.example.com;Port=443;Database=finance;SSLMode=verify-full;Pqopt={sslrootcert=C:/certs/classifyre-sql-ca.crt sslnegotiation=direct};
+```
+
+3. Enter the user and password on the **Database** tab.
+
+The on-premises data gateway needs the same driver and the certificate at the same path.
+</Tabs.Tab>
+<Tabs.Tab>
+With [psqlODBC](https://odbc.postgresql.org/) 17 or later, **Data → Get Data → From Other Sources → From ODBC**:
+
+```text
+Driver={PostgreSQL Unicode(x64)};Server=classifyre-sql.apps.example.com;Port=443;Database=finance;SSLMode=verify-full;Pqopt={sslrootcert=C:/certs/classifyre-sql-ca.crt sslnegotiation=direct};
+```
+
+`Pqopt` hands its options to libpq. On Windows the 64-bit driver is called `PostgreSQL Unicode(x64)`; on macOS and Linux it is `PostgreSQL Unicode`. Tools that take everything in one string also need `Uid=…;Pwd=…;`.
+</Tabs.Tab>
+<Tabs.Tab>
+1. Put PostgreSQL JDBC driver 42.7.4 or later (better 42.7.15) in Tableau's driver folder: `C:\Program Files\Tableau\Drivers`, or `~/Library/Tableau/Drivers` on a Mac. Restart Tableau.
+2. **Connect → Other Databases (JDBC)**. Paste the JDBC URL from the dialog under *URL*, with the full path of the certificate, and choose the dialect *PostgreSQL*:
+
+```text
+jdbc:postgresql://classifyre-sql.apps.example.com:443/finance?ssl=true&sslmode=verify-full&sslrootcert=/path/to/classifyre-sql-ca.crt&sslNegotiation=direct
+```
+
+3. Enter the user and password.
+
+Tableau Server needs the same driver, and the certificate at the same path. See Tableau's page on [Other Databases (JDBC)](https://help.tableau.com/current/pro/desktop/en-us/examples_otherdatabases_jdbc.htm).
+</Tabs.Tab>
+<Tabs.Tab>
+Turn on **Use a secure connection (SSL)** with mode `verify-full`, paste the certificate authority, and add to *Additional JDBC connection string options*:
+
+```text
+sslNegotiation=direct
+```
+</Tabs.Tab>
+<Tabs.Tab>
+```python
+# Python, psycopg 3
+psycopg.connect(host="classifyre-sql.apps.example.com", port=443, dbname="finance",
+                user="ana_etl", password=password, sslmode="verify-full",
+                sslrootcert="classifyre-sql-ca.crt", sslnegotiation="direct")
+```
+
+```js
+// Node.js, pg
+new Client({ host: "classifyre-sql.apps.example.com", port: 443, database: "finance",
+             user: "ana_etl", password, sslnegotiation: "direct",
+             ssl: { ca: fs.readFileSync("classifyre-sql-ca.crt", "utf8") } });
+```
+
+```csharp
+// .NET, Npgsql
+"Host=classifyre-sql.apps.example.com;Port=443;Database=finance;Username=ana_etl;SSL Mode=VerifyFull;SSL Negotiation=Direct;Root Certificate=classifyre-sql-ca.crt"
+```
+</Tabs.Tab>
+</Tabs>
+
+Tools that cannot do it need another address: ask your administrator for a [load balancer](#making-the-endpoint-reachable) next to the Route.
+
+### Common errors
+
+| You see | Cause | Do this |
+| --- | --- | --- |
+| `server closed the connection unexpectedly`, `SSL SYSCALL error: EOF detected`, `EOFException` | The address needs direct TLS and the tool did not start with it. | Add the [option](#direct-tls), in the right spelling. |
+| `invalid connection option "sslnegotiation"` | The tool uses libpq 16 or older. | Update it. |
+| The option is set and the connection still closes | The driver is too old and ignores it (JDBC before 42.7.4). | Update the driver. |
+| `weak sslmode … may not be used with sslnegotiation=direct` | Direct TLS needs encryption. | Set `sslmode=verify-full`. |
+| `certificate verify failed`, `PKIX path building failed`, `root certificate file … does not exist` | The tool does not know the certificate authority. | Download it from the dialog and give its **full path**. On a Mac, keep it outside *Downloads*, which apps may not read without permission. |
+| `relation … does not exist` | The schema name has a dot. | Quote it: `"source.schema".table` ([why](#naming-tables)). |
 
 ### Naming tables
 
@@ -208,13 +361,13 @@ You see it on **Connect a tool** (which also carries a warning icon), on **Setti
 | A cloud cluster (EKS, GKE, AKS) or MetalLB | a `LoadBalancer` Service | the DNS name you point at the load balancer | the Service port (`sqlGateway.port`, 5432) |
 | One node, no load balancer (k3s, a VPS) | a `NodePort` Service | the node's DNS name or IP | the node port (`sqlGateway.service.nodePort`, 30000–32767) |
 | Traefik v3 | an `IngressRouteTCP` | the DNS name of Traefik's address | the Traefik entrypoint's port |
-| OpenShift | a `LoadBalancer` Service, or a [passthrough Route](/deployment/kubernetes/) for PostgreSQL 17+ clients | the load balancer's DNS name, or the Route's host | 5432, or `443` with a Route |
+| OpenShift | a [passthrough Route](/deployment/openshift/#sql-connections) for tools with [direct TLS](#direct-tls), or a `LoadBalancer` Service for all | the Route's host, or the load balancer's DNS name | `443` with a Route, else 5432 |
 | ingress-nginx | its `tcp-services` ConfigMap | the DNS name of the controller's address | the port you list there |
 | Another TCP proxy (HAProxy, Envoy, a Gateway API `TCPRoute` or `TLSRoute`) | forward TCP, **passing TLS through** | the proxy's DNS name | the proxy's port |
 | A laptop cluster (k3d, kind, minikube) | `kubectl port-forward` | `localhost` | the local port you forward |
 | Docker (all-in-one) | `-p 5433:5433` | the host of `CLASSIFYRE_URL` (default `localhost`) | `5433` |
 
-<Tabs items={["LoadBalancer / NodePort", "Traefik", "ingress-nginx", "Other TCP proxy", "Local cluster", "Docker"]}>
+<Tabs items={["LoadBalancer / NodePort", "OpenShift", "Traefik", "ingress-nginx", "Other TCP proxy", "Local cluster", "Docker"]}>
 <Tabs.Tab>
 Without a TCP-capable proxy, give the gateway its own address:
 
@@ -231,6 +384,22 @@ sqlGateway:
 ```
 
 For a `NodePort`, set `publicPort` to the node port and open that port in the node's firewall. By default (`sqlGateway.tls.enabled: true`), the chart makes a certificate authority and a certificate for `publicHost` and keeps them across upgrades; people download the CA from the app. You can also bring your own certificate (`sqlGateway.tls.existingSecret`), use cert-manager (`sqlGateway.tls.certManager`), or opt out of TLS (`sqlGateway.tls.enabled: false`). See [TLS and certificates](#tls-and-certificates).
+</Tabs.Tab>
+<Tabs.Tab>
+A Route with TLS passthrough brings connections to the gateway through OpenShift's own router:
+
+```bash
+oc create route passthrough classifyre-sql --service=classifyre-sql-gateway \
+  --port=postgres --hostname=classifyre-sql.apps.example.com
+```
+
+```yaml
+sqlGateway:
+  publicHost: classifyre-sql.apps.example.com
+  publicPort: 443
+```
+
+Tools have to [start with TLS](#direct-tls) there; the app adds the option to the connection details by itself. The whole setup is in the [OpenShift guide](/deployment/openshift/#sql-connections).
 </Tabs.Tab>
 <Tabs.Tab>
 Traefik v3 routes PostgreSQL with an `IngressRouteTCP`. Give it an entrypoint (`--entryPoints.postgres.address=:5432`) and:
@@ -272,6 +441,7 @@ Keep `sqlGateway.service.type: ClusterIP`; TLS still ends at the gateway. The co
 Anything that forwards raw TCP works, as long as it does **not** terminate TLS. Point it at the Service `<release>-sql-gateway` (for release `classifyre`: `classifyre-sql-gateway`, port `sqlGateway.port`), forward the stream untouched, and set `publicHost` and `publicPort` to what clients reach:
 
 - **HAProxy** in `mode tcp`, **Envoy** with a TCP proxy filter, or a Gateway API **`TCPRoute`**, or a **`TLSRoute`** in passthrough mode, route by port (or by SNI with `TLSRoute`).
+- A proxy that picks the gateway by SNI without knowing the PostgreSQL protocol (a `TLSRoute`, HAProxy with `req.ssl_sni`) only works for tools with [direct TLS](#direct-tls). The app assumes that when `publicPort` is 443; on another port, set `sqlGateway.directTls: true` (Docker: `SQL_GATEWAY_DIRECT_TLS=true`) so that it says so.
 - To keep real client addresses for lockouts and `allowedCidrs`, have the proxy send the PROXY protocol (v1 or v2) and set `sqlGateway.proxyProtocol: true` together with `trustedProxies` (the proxy's networks). Never turn `proxyProtocol` on when some connections arrive without it.
 </Tabs.Tab>
 <Tabs.Tab>
@@ -329,7 +499,7 @@ How the three certificate modes work:
 | Mode | Configuration | Certificate | App shows CA download? | Client SSL mode |
 | --- | --- | --- | --- | --- |
 | **Chart-managed CA** *(Helm default)* | `sqlGateway.tls.enabled: true` (no `existingSecret`, `certManager.enabled: false`) | Chart generates a private CA + leaf cert for `publicHost` once and keeps them in Secret `<release>-sql-tls` | Yes (`classifyre-sql-ca.crt`) | `verify-full` + `sslrootcert` |
-| **Public or enterprise CA** | `sqlGateway.tls.enabled: true` + `existingSecret` or `certManager.enabled: true` | Your `kubernetes.io/tls` Secret (`tls.crt`, `tls.key`, optional `ca.crt`) or cert-manager Certificate | Only if `ca.crt` is present in the Secret | `verify-full` (no CA file needed for public CAs) |
+| **Public or enterprise CA** | `sqlGateway.tls.enabled: true` + `existingSecret` or `certManager.enabled: true` | Your `kubernetes.io/tls` Secret (`tls.crt`, `tls.key`, optional `ca.crt`) or cert-manager Certificate | Only if `ca.crt` is present in the Secret | `verify-full`, with the system's trusted authorities (`sslrootcert=system`) |
 | **No TLS / no certificate** *(Docker default, opt-out in Helm)* | Helm: `sqlGateway.tls.enabled: false`<br/>Docker / env: `SQL_GATEWAY_TLS_ENABLED=false` | None generated, none mounted | No | `disable` |
 
 #### How the certificate download works

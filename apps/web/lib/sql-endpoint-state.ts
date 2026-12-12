@@ -38,11 +38,22 @@ const NPGSQL_SSL_MODE: Record<string, string> = {
   disable: "Disable",
 };
 
-/** How common tools connect, from the endpoint and a connection's user name. */
+/** Which tools can start with TLS, and how to tell them to. */
+export const SQL_DIRECT_TLS_DOCS_HREF = "/docs/sql-connections/#direct-tls";
+
+/**
+ * How common tools connect, from the endpoint and a connection's user name.
+ *
+ * With `directTls` the address only answers clients that start with TLS, so
+ * every string carries the option, each in its driver's own spelling (libpq
+ * `sslnegotiation`, pgJDBC `sslNegotiation`, ODBC through `Pqopt`). Power BI's
+ * own PostgreSQL connector cannot do it and goes through ODBC there: `powerBi`
+ * has no user or password, which Power BI asks for separately.
+ */
 export function connectionStrings(
   endpoint: Pick<
     DataConnectionEndpointDto,
-    "host" | "port" | "database" | "sslMode" | "caCertificate"
+    "host" | "port" | "database" | "sslMode" | "caCertificate" | "directTls"
   >,
   username: string,
   password = "<password>",
@@ -52,14 +63,33 @@ export function connectionStrings(
   const caPath = "classifyre-sql-ca.crt";
   const tlsEnabled = sslMode !== "disable";
   const withCa = tlsEnabled && Boolean(endpoint.caCertificate);
+  const direct = tlsEnabled && endpoint.directTls;
   const npgsqlMode = NPGSQL_SSL_MODE[sslMode] ?? "VerifyFull";
+  // With `verify-full`, libpq and pgJDBC look for a file of their own and fail
+  // without it, also for a publicly trusted certificate: those have to be told
+  // to trust what the machine trusts (libpq 16 or later).
+  const rootCert = !tlsEnabled ? [] : [`sslrootcert=${withCa ? caPath : "system"}`];
+  const jdbcTrust = !tlsEnabled
+    ? []
+    : withCa
+      ? rootCert
+      : ["sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory"];
+  const libpq = [...rootCert, ...(direct ? ["sslnegotiation=direct"] : [])];
+  const odbcTail = `SSLMode=${sslMode};${libpq.length ? `Pqopt={${libpq.join(" ")}};` : ""}`;
+  const odbcServer = `Server=${host};Port=${port};Database=${database}`;
   return {
-    psql: `psql "host=${host} port=${port} dbname=${database} user=${username} sslmode=${sslMode}${withCa ? ` sslrootcert=${caPath}` : ""}"`,
-    uri: `postgresql://${encodeURIComponent(username)}@${host}:${port}/${encodeURIComponent(database)}?sslmode=${sslMode}`,
-    jdbc: tlsEnabled
-      ? `jdbc:postgresql://${host}:${port}/${database}?user=${username}&ssl=true&sslmode=${sslMode}${withCa ? `&sslrootcert=${caPath}` : ""}`
-      : `jdbc:postgresql://${host}:${port}/${database}?user=${username}&ssl=false&sslmode=disable`,
-    odbc: `Driver={PostgreSQL Unicode};Server=${host};Port=${port};Database=${database};Uid=${username};Pwd=${password};SSLMode=${sslMode};`,
-    npgsql: `Host=${host};Port=${port};Database=${database};Username=${username};Password=${password};SSL Mode=${npgsqlMode}${withCa ? `;Root Certificate=${caPath}` : ""}`,
+    psql: `psql "${[`host=${host} port=${port} dbname=${database} user=${username} sslmode=${sslMode}`, ...libpq].join(" ")}"`,
+    uri: `postgresql://${encodeURIComponent(username)}@${host}:${port}/${encodeURIComponent(database)}?${[`sslmode=${sslMode}`, ...libpq].join("&")}`,
+    jdbc: `jdbc:postgresql://${host}:${port}/${database}?${[
+      `user=${username}`,
+      `ssl=${tlsEnabled}`,
+      `sslmode=${sslMode}`,
+      ...jdbcTrust,
+      ...(direct ? ["sslNegotiation=direct"] : []),
+    ].join("&")}`,
+    odbc: `Driver={PostgreSQL Unicode};${odbcServer};Uid=${username};Pwd=${password};${odbcTail}`,
+    powerBi: direct
+      ? `Driver={PostgreSQL Unicode(x64)};${odbcServer};${odbcTail}`
+      : `Host=${host};Port=${port};Database=${database};Username=${username};Password=${password};SSL Mode=${npgsqlMode}${withCa ? `;Root Certificate=${caPath}` : ""}`,
   };
 }

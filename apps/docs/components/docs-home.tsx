@@ -65,7 +65,8 @@ const START_HERE: Array<{
       "Evaluate locally with Docker or deploy to Kubernetes and OpenShift with Helm — on-premises or in your own cloud.",
     links: [
       { text: "Run it with Docker", href: "/deployment/docker/" },
-      { text: "Deploy on Kubernetes & OpenShift", href: "/deployment/kubernetes/" },
+      { text: "Deploy on Kubernetes", href: "/deployment/kubernetes/" },
+      { text: "Deploy on OpenShift", href: "/deployment/openshift/" },
       { text: "Connect a source", href: "/sources/" },
       { text: "Configure detectors", href: "/detectors/" },
     ],

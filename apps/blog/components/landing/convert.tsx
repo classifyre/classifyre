@@ -2,6 +2,7 @@ import {
   DockerRunBlock,
   HelmLogo,
   KubernetesLogo,
+  OpenShiftLogo,
 } from "@workspace/ui/components";
 
 import { getLandingCopy } from "@/content/landing";
@@ -52,7 +53,7 @@ export function Convert({ locale }: { locale: Locale }) {
           tone="dark"
         />
 
-        <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left: Self-hosted deployment (Docker + Kubernetes/OpenShift) */}
           <div className="space-y-6 lg:col-span-6">
             <div className="space-y-2">
@@ -83,11 +84,13 @@ export function Convert({ locale }: { locale: Locale }) {
               <p className="mt-2 text-sm leading-6 text-white/70">
                 {copy.install.helmCopy}
               </p>
-              <div className="mt-4 flex items-center gap-5 border-2 border-white/15 bg-black/40 px-4 py-3.5">
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-2 border-white/15 bg-black/40 px-4 py-3.5">
                 <KubernetesLogo className="h-9 w-9 shrink-0 text-accent" />
                 <span aria-hidden="true" className="h-7 w-px bg-white/20" />
+                <OpenShiftLogo className="h-9 w-9 shrink-0 text-accent" />
+                <span aria-hidden="true" className="h-7 w-px bg-white/20" />
                 <HelmLogo className="h-9 w-9 shrink-0 text-accent" />
-                <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-[11px] leading-6 text-white/80">
+                <pre className="min-w-0 basis-full overflow-x-auto font-mono text-[11px] leading-6 text-white/80">
                   <code>{helmInstallCommand.join("\n")}</code>
                 </pre>
               </div>
@@ -99,6 +102,14 @@ export function Convert({ locale }: { locale: Locale }) {
                   className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent underline-offset-4 hover:underline"
                 >
                   {copy.install.helmCtaDocs} →
+                </a>
+                <a
+                  href={docs.openshift}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent underline-offset-4 hover:underline"
+                >
+                  {copy.install.helmCtaOpenshift} →
                 </a>
                 <a
                   href={`${repoUrl}/blob/main/helm/classifyre/README.md`}

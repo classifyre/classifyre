@@ -56,6 +56,12 @@ export interface DataConnectionEndpointDto {
      */
     sslMode: DataConnectionEndpointDtoSslModeEnum;
     /**
+     * The address only works for clients that start with TLS (`sslnegotiation=direct`): something in front of the gateway, such as an OpenShift Route, finds it by the host name in the TLS handshake. Helm `sqlGateway.directTls` / `SQL_GATEWAY_DIRECT_TLS`; unset: yes on port 443.
+     * @type {boolean}
+     * @memberof DataConnectionEndpointDto
+     */
+    directTls: boolean;
+    /**
      * PEM of the CA that signed the gateway certificate, when TLS is enabled and the certificate is not signed by a public CA.
      * @type {string}
      * @memberof DataConnectionEndpointDto
@@ -86,6 +92,7 @@ export function instanceOfDataConnectionEndpointDto(value: object): value is Dat
     if (!('port' in value) || value['port'] === undefined) return false;
     if (!('database' in value) || value['database'] === undefined) return false;
     if (!('sslMode' in value) || value['sslMode'] === undefined) return false;
+    if (!('directTls' in value) || value['directTls'] === undefined) return false;
     if (!('caCertificate' in value) || value['caCertificate'] === undefined) return false;
     return true;
 }
@@ -106,6 +113,7 @@ export function DataConnectionEndpointDtoFromJSONTyped(json: any, ignoreDiscrimi
         'port': json['port'],
         'database': json['database'],
         'sslMode': json['sslMode'],
+        'directTls': json['directTls'],
         'caCertificate': json['caCertificate'],
     };
 }
@@ -127,6 +135,7 @@ export function DataConnectionEndpointDtoToJSONTyped(value?: DataConnectionEndpo
         'port': value['port'],
         'database': value['database'],
         'sslMode': value['sslMode'],
+        'directTls': value['directTls'],
         'caCertificate': value['caCertificate'],
     };
 }

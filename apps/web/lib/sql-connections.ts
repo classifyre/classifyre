@@ -13,6 +13,7 @@ import {
 export {
   connectionStrings,
   endpointState,
+  SQL_DIRECT_TLS_DOCS_HREF,
   SQL_SETUP_DOCS_HREF,
 } from "./sql-endpoint-state";
 export type { EndpointState } from "./sql-endpoint-state";

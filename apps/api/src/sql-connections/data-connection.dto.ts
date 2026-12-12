@@ -306,6 +306,12 @@ export class DataConnectionEndpointDto {
   sslMode: 'verify-full' | 'verify-ca' | 'require' | 'disable';
 
   @ApiProperty({
+    description:
+      'The address only works for clients that start with TLS (`sslnegotiation=direct`): something in front of the gateway, such as an OpenShift Route, finds it by the host name in the TLS handshake. Helm `sqlGateway.directTls` / `SQL_GATEWAY_DIRECT_TLS`; unset: yes on port 443.',
+  })
+  directTls: boolean;
+
+  @ApiProperty({
     type: String,
     nullable: true,
     description:

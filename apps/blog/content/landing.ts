@@ -131,7 +131,8 @@ const enInstall = {
   helmTitle: "Scale on your cluster",
   helmCopy:
     "Stateless scan and query workers scale to zero between runs and fan out for large estates. Run on-premises, in your private cloud, or on AWS, Azure, and GCP.",
-  helmCtaDocs: "Kubernetes & OpenShift docs",
+  helmCtaDocs: "Kubernetes docs",
+  helmCtaOpenshift: "OpenShift docs",
   helmCtaRepo: "Helm chart on GitHub",
 } as const;
 

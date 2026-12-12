@@ -22,6 +22,8 @@ export const deChrome: TopicChrome = {
   runBody:
     "Lokal mit einem Docker-Container evaluieren oder mit Helm produktiv auf Kubernetes und OpenShift betreiben. 100 % Open Source (Apache-2.0) – Ihre Daten bleiben in Ihrem Netz.",
   runDocs: "Installationsleitfaden",
+  runKubernetes: "Kubernetes-Doku",
+  runOpenshift: "OpenShift-Doku",
   tailoringTitle: "Fragen zu Ihrer Umgebung?",
   tailoringBody:
     "Wenn Sie Classifyre evaluieren und Ihre Quellen, Ihr Identity Provider oder Ihre Infrastruktur nicht ganz zur Dokumentation passen, schreiben Sie uns. Wir beantworten gern Fragen und hören von Umgebungen, die wir noch nicht kennen.",
@@ -882,7 +884,7 @@ const datahubOpenmetadata: TopicCopy = {
     },
     {
       title: "Betriebsaufwand: ein Container oder Helm-Chart vs. Multi-Service-Stacks",
-      body: "DataHub benötigt Kafka, Elasticsearch/OpenSearch und ein RDBMS. OpenMetadata ersetzt Kafka durch RDBMS, Elasticsearch/OpenSearch und Airflow bzw. OMJob. Classifyre startet mit einem Docker-Image (ab 4 GB RAM) und skaliert auf Kubernetes 1.26+ oder OpenShift 4+ mit PostgreSQL und flüchtigen Scan- und Query-Jobs.",
+      body: "DataHub benötigt Kafka, Elasticsearch/OpenSearch und ein RDBMS. OpenMetadata ersetzt Kafka durch RDBMS, Elasticsearch/OpenSearch und Airflow bzw. OMJob. Classifyre startet mit einem Docker-Image (ab 4 GB RAM) und skaliert auf Kubernetes 1.28+ oder OpenShift 4.15+ mit PostgreSQL und flüchtigen Scan- und Query-Jobs.",
       href: docs.kubernetes,
       linkLabel: "Kubernetes- & OpenShift-Leitfaden",
     },
@@ -1097,7 +1099,7 @@ const datahubOpenmetadata: TopicCopy = {
         items: [
           "100 % Apache-2.0 über jede Funktion und das Helm-Chart, selbst betrieben ohne Bezahlversion oder SaaS",
           "Gesteuertes Live-SQL, PostgreSQL-TLS-BI-Gateway und MCP (mit dem Token der angemeldeten Person) samt Masken vor WHERE",
-          "Schlanker Stack: ein Docker-Image (ab 4 GB) oder ein OCI-Helm-Chart für Kubernetes 1.26+ und OpenShift 4+",
+          "Schlanker Stack: ein Docker-Image (ab 4 GB) oder ein OCI-Helm-Chart für Kubernetes 1.28+ und OpenShift 4.15+",
           "In-App-Python-Konnektoren (inkl. Live-SQL via tables()/scan()) und rein additive Source Augmentation",
           "Keine Profiling-Rechnung pro Spalte: Detektoren arbeiten auf einem begrenzten Lesevorgang, und ODCS-Qualitätsregeln (leere, fehlende, ungültige, doppelte Werte, Zeilenzahl, Aktualität, eigenes SQL) werden zu einer Abfrage pro Tabelle",
         ],
@@ -1141,7 +1143,7 @@ const datahubOpenmetadata: TopicCopy = {
       {
         aspect: "Laufzeit-Infrastruktur",
         them: "DataHub: Kafka + ES + RDBMS · OpenMetadata: RDBMS + ES + Airflow/OMJob",
-        us: "Ein Docker-Image (ab 4 GB) oder K8s 1.26+ / OpenShift 4+ Helm (PostgreSQL + flüchtige Jobs)",
+        us: "Ein Docker-Image (ab 4 GB) oder K8s 1.28+ / OpenShift 4.15+ Helm (PostgreSQL + flüchtige Jobs)",
       },
       {
         aspect: "Profiling & Scannen",

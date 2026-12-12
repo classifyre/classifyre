@@ -1,8 +1,10 @@
 # Smoke test
 
-One Playwright test of a release with sign-in on, run by the smoke deploy
-(`.github/workflows/develop.yml`, release `classifyre-develop`) after every
-push to `develop`:
+One Playwright test of an install with sign-in on. CI runs it on the all-in-one
+image and on OpenShift (MicroShift inside the runner,
+`.github/workflows/openshift.yml`) for every push, and on the smoke deploy
+(`.github/workflows/develop.yml`, release `classifyre-develop`) after every push
+to `develop`:
 
 1. Nothing answers without signing in.
 2. An admin signs in, creates a workspace in the UI.
@@ -15,6 +17,9 @@ push to `develop`:
    is refused a file read. The viewer sees the table locked until their group
    gets the Data reader role on that one table, then queries it from the
    asset's Data tab, and cannot export it.
+6. Where the SQL gateway has a public address (`SMOKE_PSQL` is set), `psql`
+   signs in with the command copied from the "Connect a tool" dialog and
+   counts the rows.
 
 Selectors are `data-testid` attributes or the identity server's own form ids,
 never visible text, so translations cannot break it.
@@ -35,6 +40,9 @@ NS=classifyre-dev RELEASE=classifyre scripts/smoke/teardown.sh
 (`smoke-admin` in the tenant's `admins` group, `smoke-viewer` in a new
 `smoke-viewers` group) with new passwords, and writes `apps/e2e/.env`. The test
 deletes its workspace; `teardown.sh` removes the rest.
+
+`SMOKE_PSQL` is the start of a `docker run` of an image with `psql`, e.g.
+`docker run --rm -e PGPASSWORD -e CA -e SQL postgres:18`.
 
 ## In CI
 

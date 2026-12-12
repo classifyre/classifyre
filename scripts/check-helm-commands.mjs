@@ -23,6 +23,9 @@ const required = [
   "helm/classifyre/README.md.gotmpl",
   "dockerhub/helm.md",
   "apps/docs/app/deployment/kubernetes/page.mdx",
+  "apps/docs/app/deployment/openshift/page.mdx",
+  // The command on classifyre.com and the docs home.
+  "packages/ui/src/lib/helm-install.ts",
 ];
 const files = [...new Set([...required, ...globSync("apps/docs/app/**/*.mdx", { cwd: repoRoot })])];
 const INSTALL = /^helm (install|upgrade)( --install)? classifyre /;
@@ -32,7 +35,10 @@ let failed = 0;
 let checked = 0;
 
 function shellBlocks(text) {
+  const lines = text.match(/helmInstallLines = \[\n([\s\S]*?)\n\];/)?.[1];
   return [
+    // helm-install.ts: a list of strings, one a line of the command.
+    ...(lines ? [[...lines.matchAll(/^ {2}["`](.*)["`],$/gm)].map(([, line]) => line.replace(/\\\\/g, "\\")).join("\n")] : []),
     ...[...text.matchAll(/```bash[^\n]*\n([\s\S]*?)```/g)].map(([, block]) => block),
     // The docs' <Sh>{`…`}</Sh>, a template string: `\\` in it is one backslash.
     ...[...text.matchAll(/<Sh>\{`([\s\S]*?)`\}<\/Sh>/g)].map(([, block]) => block.replace(/\\\\/g, "\\")),

@@ -179,6 +179,7 @@ describe('DataConnectionService', () => {
       'SQL_GATEWAY_ENABLED',
       'SQL_GATEWAY_PUBLIC_HOST',
       'SQL_GATEWAY_PUBLIC_PORT',
+      'SQL_GATEWAY_DIRECT_TLS',
       'SQL_GATEWAY_TLS_ENABLED',
       'SQL_GATEWAY_TLS_CA_FILE',
     ] as const;
@@ -280,6 +281,26 @@ describe('DataConnectionService', () => {
         caCertificate: null,
       });
     });
+
+    it.each([
+      // [port, SQL_GATEWAY_DIRECT_TLS, SQL_GATEWAY_TLS_ENABLED, direct TLS]
+      ['443', undefined, undefined, true], // an OpenShift Route
+      ['5432', undefined, undefined, false],
+      ['5432', 'true', undefined, true],
+      ['443', 'false', undefined, false], // 443, but a load balancer's own
+      ['443', '', undefined, true],
+      ['443', 'true', 'false', false], // no TLS, nothing to start with
+    ])(
+      'on port %s with SQL_GATEWAY_DIRECT_TLS=%s and TLS %s: direct TLS %s',
+      (port, direct, tls, expected) => {
+        process.env.SQL_GATEWAY_PUBLIC_HOST = 'sql.example.com';
+        process.env.SQL_GATEWAY_PUBLIC_PORT = port;
+        if (direct !== undefined) process.env.SQL_GATEWAY_DIRECT_TLS = direct;
+        if (tls !== undefined) process.env.SQL_GATEWAY_TLS_ENABLED = tls;
+        const { service } = setup();
+        expect(service.endpoint().directTls).toBe(expected);
+      },
+    );
 
     it('is not on just because a host is set: the gateway has to be on', () => {
       process.env.SQL_GATEWAY_PUBLIC_HOST = 'sql.example.com';

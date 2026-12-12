@@ -49,6 +49,12 @@ import type {
 export const DEFAULT_EXPIRY_DAYS = 90;
 const READS_WINDOW_DAYS = 90;
 
+/** `SQL_GATEWAY_DIRECT_TLS`; unset or empty: yes on port 443. */
+function needsDirectTls(port: number): boolean {
+  const set = process.env.SQL_GATEWAY_DIRECT_TLS?.trim();
+  return set ? /^(1|true|yes|on)$/i.test(set) : port === 443;
+}
+
 /**
  * SQL connections (docs/prd/DQ-data-query.md §5.7): the credentials BI tools
  * and drivers sign in with over the PostgreSQL protocol. Each belongs to one
@@ -200,6 +206,7 @@ export class DataConnectionService {
     const slug = this.cls.isActive()
       ? (this.cls.get<string>(CLS_SLUG) ?? '')
       : '';
+    const port = Number(process.env.SQL_GATEWAY_PUBLIC_PORT) || 5432;
     return {
       // On: this deployment runs a gateway (the chart's `sqlGateway.enabled`,
       // the all-in-one image's default). Configured: people also have an
@@ -208,13 +215,18 @@ export class DataConnectionService {
       enabled: /^(1|true|yes|on)$/i.test(process.env.SQL_GATEWAY_ENABLED ?? ''),
       configured: Boolean(host),
       host,
-      port: Number(process.env.SQL_GATEWAY_PUBLIC_PORT) || 5432,
+      port,
       database: slug,
       // When TLS is enabled (default), the gateway's certificate names the
       // public host, from a public CA or from the CA shipped here: either way
       // the client can check both (`verify-full`). When TLS is disabled
       // (`SQL_GATEWAY_TLS_ENABLED=false`), clients connect without TLS.
       sslMode: tlsEnabled ? 'verify-full' : 'disable',
+      // A router that shares its port by host name (an OpenShift Route) reads
+      // the name from the TLS handshake and drops PostgreSQL's plain SSL
+      // request, so clients have to start with TLS. On 443 that is what is in
+      // front unless the operator says otherwise.
+      directTls: tlsEnabled && needsDirectTls(port),
       caCertificate,
     };
   }

@@ -1,13 +1,19 @@
 name: OpenShift
 
 # Installs the chart on a real OpenShift (MicroShift, its single-node edition,
-# built from the community sources) the way the docs say, and runs the same
-# Playwright smoke test as the other installs. Every night with what `develop`
-# built, and by hand with any image tag.
+# built from the community sources) the way the docs say, runs the same
+# Playwright smoke test as the other installs, and connects psql through a
+# passthrough Route with the command the app shows. Called by ci.yml with the
+# images it just built; by hand with any image tag.
+#
+# The cluster lives and dies with the runner. No secrets, no other cluster.
 
 on:
-  schedule:
-    - cron: '30 2 * * *'
+  workflow_call:
+    inputs:
+      image_tag:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       image_tag:
@@ -19,7 +25,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: openshift-${{ github.ref }}
+  group: openshift-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -28,6 +34,7 @@ env:
   IMAGE_TAG: ${{ inputs.image_tag || 'develop' }}
   NAMESPACE: classifyre
   HOST: classifyre.apps.example.com
+  SQL_HOST: classifyre-sql.apps.example.com
 
 jobs:
   smoke:
@@ -87,17 +94,19 @@ jobs:
       - name: Install Classifyre
         run: |
           set -euo pipefail
-          echo "127.0.0.1 ${HOST}" | sudo tee -a /etc/hosts >/dev/null
+          echo "127.0.0.1 ${HOST} ${SQL_HOST}" | sudo tee -a /etc/hosts >/dev/null
           kubectl create namespace "${NAMESPACE}"
           helm upgrade --install classifyre ./helm/classifyre --namespace "${NAMESPACE}" \
             -f helm/classifyre/values-openshift.example.yaml \
             -f helm/develop/values-openshift-sandbox.yaml \
             --set iam.appUrl="https://${HOST}" \
             --set networkPolicy.enabled=true \
+            --set sqlGateway.publicHost="${SQL_HOST}" \
+            --set sqlGateway.publicPort=443 \
             --set api.image.tag="${IMAGE_TAG}" \
             --set api.cliJobs.image.tag="${IMAGE_TAG}" \
             --set frontend.image.tag="${IMAGE_TAG}"
-          # `oc create route edge`, for a machine without oc.
+          # `oc create route edge` and `passthrough`, for a machine without oc.
           kubectl -n "${NAMESPACE}" apply -f - <<ROUTE
           apiVersion: route.openshift.io/v1
           kind: Route
@@ -113,6 +122,20 @@ jobs:
             tls:
               termination: edge
               insecureEdgeTerminationPolicy: Redirect
+          ---
+          apiVersion: route.openshift.io/v1
+          kind: Route
+          metadata:
+            name: classifyre-sql
+          spec:
+            host: ${SQL_HOST}
+            to:
+              kind: Service
+              name: classifyre-sql-gateway
+            port:
+              targetPort: postgres
+            tls:
+              termination: passthrough
           ROUTE
           for deployment in postgres iam api worker query-worker sql-gateway web; do
             kubectl -n "${NAMESPACE}" rollout status "deployment/classifyre-${deployment}" --timeout=15m
@@ -156,6 +179,9 @@ jobs:
           SMOKE_RUN: ocp${{ github.run_id }}
           # The router's certificate is its own.
           SMOKE_IGNORE_TLS: "1"
+          SMOKE_PSQL: >-
+            docker run --rm --network host --add-host ${{ env.SQL_HOST }}:127.0.0.1
+            -e PGPASSWORD -e CA -e SQL postgres:18
         run: bunx playwright test --global-timeout=2400000
 
       - name: Upload the smoke report
@@ -169,7 +195,7 @@ jobs:
         run: |
           kubectl get pods -A || sudo podman logs --tail 50 microshift || true
           kubectl -n "${NAMESPACE}" get events --field-selector type=Warning --sort-by=.lastTimestamp | tail -n 30 || true
-          for name in api worker web iam; do
+          for name in api worker sql-gateway web iam; do
             echo "::group::${name} logs"
             kubectl -n "${NAMESPACE}" logs "deploy/classifyre-${name}" --tail=150 --all-containers || true
             echo "::endgroup::"

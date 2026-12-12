@@ -55,7 +55,7 @@ const architectureCards: readonly {
   {
     marker: "Wo es läuft",
     title: "Selbst gehostet auf Ihrer eigenen Infrastruktur",
-    body: "Classifyre ist zu 100 % Open Source unter Apache-2.0 – ohne Enterprise-Edition und niemals Multi-Tenant-SaaS. Betreiben Sie es lokal mit Docker (classifyre/all-in-one, mindestens 4 GB RAM) oder produktiv auf Kubernetes (1.26+) und OpenShift (4+) über das OCI-Helm-Chart. Prüfer können jede Zeile Quellcode einsehen.",
+    body: "Classifyre ist zu 100 % Open Source unter Apache-2.0 – ohne Enterprise-Edition und niemals Multi-Tenant-SaaS. Betreiben Sie es lokal mit Docker (classifyre/all-in-one, mindestens 4 GB RAM) oder produktiv auf Kubernetes (1.28+) und OpenShift (4.15+) über das OCI-Helm-Chart. Prüfer können jede Zeile Quellcode einsehen.",
     href: docs.deployment,
     label: "Deployment-Dokumentation",
     external: true,

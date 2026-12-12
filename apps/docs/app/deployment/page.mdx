@@ -12,8 +12,8 @@ Classifyre ships in two distributions, with the same features in both:
 
 - **Docker** — one image that runs on macOS, Windows, or Linux, with the
   database and scan workers inside it.
-- **Kubernetes with Helm** — for shared instances, production, high
-  availability, and horizontal scaling.
+- **Kubernetes or OpenShift with Helm** — for shared instances, production,
+  high availability, and horizontal scaling.
 
 <InstallOptions />
 
@@ -44,6 +44,14 @@ graph TD
 ```
 
 [Read the Kubernetes deployment guide](/deployment/kubernetes/).
+
+## OpenShift
+
+The same chart runs on OpenShift, OKD and MicroShift under the default
+`restricted-v2` policy, with Routes for the web app and for SQL connections. A
+project admin can install it.
+
+[Read the OpenShift deployment guide](/deployment/openshift/).
 
 ## Platform components
 

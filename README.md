@@ -128,7 +128,7 @@ databases, object storage and resource tuning.
 
 ## Production deployment
 
-Deploy to Kubernetes with the official Helm chart. See the production deployment guide for values, secrets management, external PostgreSQL, RBAC, HPA, and PDB configuration.
+Deploy to Kubernetes or OpenShift with the official Helm chart. See the production deployment guide for values, secrets management, external PostgreSQL, RBAC, HPA, and PDB configuration.
 
 ```bash
 helm upgrade --install classifyre \
@@ -139,7 +139,7 @@ helm upgrade --install classifyre \
 
 Start `your-values.yaml` from [`values-production.example.yaml`](helm/classifyre/values-production.example.yaml), or [`values-openshift.example.yaml`](helm/classifyre/values-openshift.example.yaml) on OpenShift. It must set the address people open (`ingress.host` or `iam.appUrl`). To only try the chart, with a database included, see [its README](helm/classifyre/README.md#installation).
 
-> Full guide: [docs.classifyre.com/deployment/kubernetes](https://docs.classifyre.com/deployment/kubernetes/)
+> Full guides: [Kubernetes](https://docs.classifyre.com/deployment/kubernetes/) · [OpenShift](https://docs.classifyre.com/deployment/openshift/)
 >
 > Chart README — every value, the sizing rules, and the production checklist: [helm/classifyre/README.md](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/README.md)
 

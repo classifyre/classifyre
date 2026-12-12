@@ -212,7 +212,8 @@ const de: LandingCopy = {
     helmTitle: "Skalierbar auf Ihrem Cluster",
     helmCopy:
       "Zustandslose Scan- und Abfrage-Worker skalieren zwischen Läufen auf null und wachsen mit Ihrer Datenlandschaft. Betrieb On-Premises, in Ihrer Private Cloud oder auf AWS, Azure und GCP.",
-    helmCtaDocs: "Kubernetes- & OpenShift-Doku",
+    helmCtaDocs: "Kubernetes-Doku",
+    helmCtaOpenshift: "OpenShift-Doku",
     helmCtaRepo: "Helm-Chart auf GitHub",
   },
 

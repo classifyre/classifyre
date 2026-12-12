@@ -6,6 +6,7 @@ import {
   dockerRunLines,
   HelmLogo,
   KubernetesLogo,
+  OpenShiftLogo,
 } from "@workspace/ui/components";
 
 import { DockerTrialHint } from "@/components/docker-trial-hint";
@@ -228,6 +229,11 @@ export function GetPage({ locale }: { locale: Locale }) {
                     aria-hidden="true"
                     className="h-8 w-px bg-foreground/20"
                   />
+                  <OpenShiftLogo className="h-10 w-10 shrink-0 text-accent-ink dark:text-accent" />
+                  <span
+                    aria-hidden="true"
+                    className="h-8 w-px bg-foreground/20"
+                  />
                   <HelmLogo className="h-10 w-10 shrink-0 text-accent-ink dark:text-accent" />
                 </div>
                 <div className="mt-auto flex flex-wrap gap-4">
@@ -238,6 +244,14 @@ export function GetPage({ locale }: { locale: Locale }) {
                     className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink underline-offset-4 hover:underline dark:text-accent"
                   >
                     {copy.kubernetes.ctaDocs} →
+                  </a>
+                  <a
+                    href={docs.openshift}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink underline-offset-4 hover:underline dark:text-accent"
+                  >
+                    {copy.kubernetes.ctaOpenshift} →
                   </a>
                   <a
                     href={`${repoUrl}/blob/main/helm/classifyre/README.md`}

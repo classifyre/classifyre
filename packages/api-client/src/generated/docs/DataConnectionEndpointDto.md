@@ -12,6 +12,7 @@ Name | Type
 `port` | number
 `database` | string
 `sslMode` | string
+`directTls` | boolean
 `caCertificate` | string
 
 ## Example
@@ -27,6 +28,7 @@ const example = {
   "port": null,
   "database": null,
   "sslMode": null,
+  "directTls": null,
   "caCertificate": null,
 } satisfies DataConnectionEndpointDto
 

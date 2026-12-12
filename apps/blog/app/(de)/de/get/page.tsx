@@ -7,7 +7,7 @@ import "../../../landing.css";
 export const metadata: Metadata = {
   title: "Classifyre holen",
   description:
-    "Classifyre kostenlos betreiben: ein Docker-Image mit Datenbank, UI und Scan-Workern darin, oder der Helm-Chart auf Kubernetes. Voraussetzungen, Run-Befehl, erste Schritte und Upgrade-Hinweise.",
+    "Classifyre kostenlos betreiben: ein Docker-Image mit Datenbank, UI und Scan-Workern darin, oder der Helm-Chart auf Kubernetes und OpenShift. Voraussetzungen, Run-Befehl, erste Schritte und Upgrade-Hinweise.",
   alternates: {
     canonical: "/de/get/",
     languages: {
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Classifyre holen",
     description:
-      "Ein docker run auf macOS, Windows oder Linux, oder ein Helm-Chart auf Kubernetes. Kostenlos und Open Source, keine Anmeldung, kein Sales-Anruf.",
+      "Ein docker run auf macOS, Windows oder Linux, oder ein Helm-Chart auf Kubernetes und OpenShift. Kostenlos und Open Source, keine Anmeldung, kein Sales-Anruf.",
     type: "website",
   },
 };

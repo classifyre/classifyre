@@ -173,6 +173,7 @@
       "type": "object",
       "properties": {
         "enabled": { "type": "boolean" },
+        "directTls": { "type": ["boolean", "null"] },
         "tls": {
           "type": "object",
           "properties": {

@@ -14,6 +14,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import {
   connectionStrings,
   endpointState,
+  SQL_DIRECT_TLS_DOCS_HREF,
   type DataConnectionEndpointDto,
 } from "@/lib/sql-connections";
 import { SqlEndpointNotice } from "./endpoint-notice";
@@ -60,10 +61,11 @@ function downloadCa(pem: string) {
 /**
  * How a tool connects (docs/prd/DQ-data-query.md §5.7): host, port, database
  * and user, then the same as a psql line, a JDBC URL (DBeaver, Tableau,
- * Metabase), an ODBC string (Excel) and an Npgsql string (Power BI). When TLS
- * is enabled, the certificate is checked (`verify-full`) and the CA is offered
- * when it is not a public one; when TLS is disabled (`sslmode=disable`), tools
- * connect without a certificate.
+ * Metabase), an ODBC string (Excel) and one for Power BI. When TLS is enabled,
+ * the certificate is checked (`verify-full`) and the CA is offered when it is
+ * not a public one; when TLS is disabled (`sslmode=disable`), tools connect
+ * without a certificate. Where the address needs direct TLS (an OpenShift
+ * Route), it says so first: an older tool only sees the connection close.
  */
 export function ConnectDetails({
   endpoint,
@@ -87,11 +89,16 @@ export function ConnectDetails({
   const strings = connectionStrings(endpoint, username, password);
   const tlsEnabled = endpoint.sslMode !== "disable";
   const hasCa = tlsEnabled && Boolean(endpoint.caCertificate);
+  const directTls = tlsEnabled && endpoint.directTls;
   const powerBiHintKey = !tlsEnabled
     ? "sqlConnections.powerBiHintNoTls"
-    : hasCa
-      ? "sqlConnections.powerBiHint"
-      : "sqlConnections.powerBiHintPublicCa";
+    : directTls
+      ? hasCa
+        ? "sqlConnections.powerBiHintDirectTls"
+        : "sqlConnections.powerBiHintDirectTlsPublicCa"
+      : hasCa
+        ? "sqlConnections.powerBiHint"
+        : "sqlConnections.powerBiHintPublicCa";
   const facts: [string, string][] = [
     [t("sqlConnections.host"), endpoint.host ?? ""],
     [t("sqlConnections.port"), String(endpoint.port)],
@@ -99,6 +106,7 @@ export function ConnectDetails({
     [t("sqlConnections.user"), username],
     [t("sqlConnections.ssl"), endpoint.sslMode],
   ];
+  if (directTls) facts.push([t("sqlConnections.sslNegotiation"), "direct"]);
   return (
     <div className="space-y-3" data-testid="sql-connect-details">
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
@@ -109,12 +117,28 @@ export function ConnectDetails({
           </div>
         ))}
       </dl>
+      {directTls && (
+        <p
+          className="rounded-[4px] border border-amber-500/40 bg-amber-50/50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/20 dark:text-amber-300"
+          data-testid="sql-direct-tls"
+        >
+          {t("sqlConnections.directTls")}{" "}
+          <a
+            href={SQL_DIRECT_TLS_DOCS_HREF}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium underline underline-offset-4"
+          >
+            {t("sqlConnections.directTlsGuide")}
+          </a>
+        </p>
+      )}
       <Tabs defaultValue="psql">
         <TabsList className="flex-wrap">
           <TabsTrigger value="psql">psql</TabsTrigger>
           <TabsTrigger value="jdbc">JDBC</TabsTrigger>
           <TabsTrigger value="odbc">ODBC</TabsTrigger>
-          <TabsTrigger value="npgsql">Power BI</TabsTrigger>
+          <TabsTrigger value="powerbi">Power BI</TabsTrigger>
           <TabsTrigger value="uri">URI</TabsTrigger>
         </TabsList>
         <TabsContent value="psql" className="space-y-1">
@@ -132,8 +156,8 @@ export function ConnectDetails({
             {t("sqlConnections.odbcHint")}
           </p>
         </TabsContent>
-        <TabsContent value="npgsql" className="space-y-1">
-          <CopyLine value={strings.npgsql} label="Npgsql" />
+        <TabsContent value="powerbi" className="space-y-1">
+          <CopyLine value={strings.powerBi} label="Power BI" />
           <p className="text-xs text-muted-foreground">{t(powerBiHintKey)}</p>
         </TabsContent>
         <TabsContent value="uri" className="space-y-1">

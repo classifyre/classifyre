@@ -5,9 +5,9 @@ import {
   DockerRunBlock,
   HelmLogo,
   KubernetesLogo,
+  OpenShiftLogo,
 } from "@workspace/ui/components";
-import { helmChartRef } from "@workspace/ui/lib/site-links";
-import { softwareVersion } from "@workspace/ui/lib/software-version";
+import { helmInstallLines } from "@workspace/ui/lib/helm-install";
 
 /**
  * The two ways to get Classifyre running.
@@ -19,13 +19,6 @@ import { softwareVersion } from "@workspace/ui/lib/software-version";
  * The run command is the same component the marketing site uses
  * (`@workspace/ui/components/docker-run`), so both sites quote it identically.
  */
-
-const HELM_INSTALL_LINES = [
-  "helm install classifyre \\",
-  `  ${helmChartRef} \\`,
-  "  --namespace classifyre --create-namespace \\",
-  `  --version ${softwareVersion}`,
-];
 
 /** The Docker half on its own — used by the Docker install guide. */
 export function DockerQuickstart() {
@@ -110,11 +103,12 @@ export function InstallOptions() {
         className="flex min-w-0 flex-col border-2 border-border bg-card"
       >
         <p className="border-b-2 border-border bg-muted/40 px-4 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Option 02 · Kubernetes
+          Option 02 · Kubernetes &amp; OpenShift
         </p>
         <div className="flex flex-1 flex-col gap-4 p-5">
-          <div className="flex items-start gap-4">
+          <div className="flex flex-wrap items-start gap-4">
             <KubernetesLogo className="h-10 w-10 shrink-0 text-foreground" />
+            <OpenShiftLogo className="h-10 w-10 shrink-0 text-foreground" />
             <HelmLogo className="h-10 w-10 shrink-0 text-foreground" />
             <div className="min-w-0">
               <h3
@@ -139,15 +133,23 @@ export function InstallOptions() {
           {/* min-w-0 lets the pre's own overflow-x-auto win: the unbreakable
               OCI ref would otherwise size the whole grid track. */}
           <pre className="min-w-0 overflow-x-auto border-2 border-border bg-muted/40 px-3 py-3 font-mono text-[11px] leading-6">
-            <code>{HELM_INSTALL_LINES.join("\n")}</code>
+            <code>{helmInstallLines.join("\n")}</code>
           </pre>
 
-          <Link
-            href="/deployment/kubernetes/"
-            className="mt-auto font-mono text-[13px] font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:bg-accent hover:text-accent-foreground"
-          >
-            Kubernetes deployment guide →
-          </Link>
+          <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2">
+            <Link
+              href="/deployment/kubernetes/"
+              className="font-mono text-[13px] font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:bg-accent hover:text-accent-foreground"
+            >
+              Kubernetes guide →
+            </Link>
+            <Link
+              href="/deployment/openshift/"
+              className="font-mono text-[13px] font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:bg-accent hover:text-accent-foreground"
+            >
+              OpenShift guide →
+            </Link>
+          </div>
         </div>
       </section>
     </div>

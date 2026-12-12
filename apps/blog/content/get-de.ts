@@ -103,7 +103,8 @@ const deKubernetes = {
   marker: "Option 02 · Kubernetes & OpenShift",
   title: "Produktiv auf Ihrem Cluster betreiben",
   lede: "Exakt derselbe Apache-2.0-Kern als Helm-Chart für Kubernetes und OpenShift: Weboberfläche, API sowie zustandslose Scan- und Abfrage-Worker, die zwischen Läufen auf null skalieren.",
-  ctaDocs: "Kubernetes- & OpenShift-Anleitung",
+  ctaDocs: "Kubernetes-Anleitung",
+  ctaOpenshift: "OpenShift-Anleitung",
   ctaChartReadme: "Helm-Chart-README auf GitHub",
   helmLabel: "OCI-Helm-Chart",
   helmTitle: "Produktivbetrieb auf Kubernetes & OpenShift",
@@ -111,19 +112,24 @@ const deKubernetes = {
   installLabel: "Mit Helm installieren",
   prerequisitesLabel: "Voraussetzungen",
   prerequisites: [
-    { label: "Kubernetes / OpenShift", value: "K8s ≥ 1.26 / OpenShift 4+" },
-    { label: "Helm", value: "≥ 3.8" },
+    { label: "Kubernetes / OpenShift", value: "K8s ≥ 1.28 / OpenShift ≥ 4.15" },
+    { label: "Helm", value: "≥ 3.12" },
     { label: "Ingress / Route", value: "nginx oder OpenShift Routes" },
-    { label: "PostgreSQL", value: "14+ extern (oder eingebettet für Demos)" },
+    { label: "PostgreSQL", value: "15+ extern (oder eingebettet zum Ausprobieren)" },
   ],
   imagesLabel: "Container-Images · Multi-Arch",
   imagesValue: "linux/amd64 + linux/arm64",
   docsLinkLabel: "Dokumentation lesen",
   docs: [
     {
-      title: "Kubernetes- & OpenShift-Leitfaden",
+      title: "Kubernetes-Leitfaden",
       body: "Values-Dateien für den Produktivbetrieb, externes PostgreSQL, CloudNativePG, TLS-Ingress, Skalierung und Storage.",
       href: docs.kubernetes,
+    },
+    {
+      title: "OpenShift-Leitfaden",
+      body: "Installation als Projekt-Admin unter der Standardrichtlinie restricted-v2, mit Routes für die Web-App und für SQL-Verbindungen.",
+      href: docs.openshift,
     },
     {
       title: "Datenbank-Konfiguration",

@@ -206,6 +206,7 @@ Pass them with `-e NAME=value`, or with `--env-file`.
 | `SQL_GATEWAY_TLS_ENABLED` | `false` | `true` enables TLS 1.3 (auto-generates a CA and certificate or uses mounted files in `/var/lib/classifyre/sql-tls`). |
 | `PORT_SQL` | `5433` | Port the gateway listens on inside the container. Publish it: `-p 5433:5433`. |
 | `SQL_GATEWAY_PUBLIC_PORT` | `PORT_SQL` | The port the app tells tools to use. Set it when you publish another host port (`-p 15433:5433`). |
+| `SQL_GATEWAY_DIRECT_TLS` | `true` on public port 443 | The address only takes tools that [start with TLS](/sql-connections/#direct-tls), because a router in front picks the container by host name. |
 | `SQL_GATEWAY_PUBLIC_HOST` | host of `CLASSIFYRE_URL` | The name tools connect to (and the name on the certificate when TLS is enabled). |
 
 ### Sign-in

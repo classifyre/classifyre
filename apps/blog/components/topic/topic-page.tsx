@@ -4,6 +4,7 @@ import {
   DockerRunBlock,
   HelmLogo,
   KubernetesLogo,
+  OpenShiftLogo,
 } from "@workspace/ui/components";
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -781,7 +782,7 @@ export function TopicPage({ locale, id }: { locale: Locale; id: TopicId }) {
               tone="dark"
             />
             <div className="mt-12 grid gap-10 lg:grid-cols-12">
-              <div className="space-y-6 lg:col-span-7">
+              <div className="min-w-0 space-y-6 lg:col-span-7">
                 <div className="border-2 border-white/20 bg-white/[0.04] p-5 sm:p-6">
                   <DockerRunBlock tone="dark" tag={softwareVersion} showNotes={false} />
                   <a
@@ -791,22 +792,34 @@ export function TopicPage({ locale, id }: { locale: Locale; id: TopicId }) {
                     {chrome.runDocs} →
                   </a>
                 </div>
-                <div className="flex items-center gap-6 border-2 border-white/15 bg-white/[0.04] px-5 py-4">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-2 border-white/15 bg-white/[0.04] px-5 py-4">
                   <KubernetesLogo className="h-10 w-10 shrink-0 text-accent" />
                   <span aria-hidden="true" className="h-8 w-px bg-white/20" />
+                  <OpenShiftLogo className="h-10 w-10 shrink-0 text-accent" />
+                  <span aria-hidden="true" className="h-8 w-px bg-white/20" />
                   <HelmLogo className="h-10 w-10 shrink-0 text-accent" />
-                  <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-[11px] leading-6 text-white/75">
+                  <pre className="min-w-0 basis-full overflow-x-auto font-mono text-[11px] leading-6 text-white/75">
                     <code>{helmInstallCommand.join("\n")}</code>
                   </pre>
                 </div>
-                <a
-                  href={docs.kubernetes}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent underline-offset-4 hover:underline"
-                >
-                  Kubernetes & OpenShift Helm docs →
-                </a>
+                <div className="flex flex-wrap gap-5">
+                  <a
+                    href={docs.kubernetes}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent underline-offset-4 hover:underline"
+                  >
+                    {chrome.runKubernetes} →
+                  </a>
+                  <a
+                    href={docs.openshift}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent underline-offset-4 hover:underline"
+                  >
+                    {chrome.runOpenshift} →
+                  </a>
+                </div>
               </div>
               <div className="lg:col-span-5">
                 <div className="border-l-2 border-accent/40 pl-5">

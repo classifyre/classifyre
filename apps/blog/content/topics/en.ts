@@ -22,6 +22,8 @@ export const enChrome: TopicChrome = {
   runBody:
     "Evaluate locally with one Docker container or deploy to Kubernetes and OpenShift with Helm. 100% Apache-2.0 open source — your data stays inside your network.",
   runDocs: "Deployment guide",
+  runKubernetes: "Kubernetes docs",
+  runOpenshift: "OpenShift docs",
   tailoringTitle: "Questions about your setup?",
   tailoringBody:
     "If you're evaluating Classifyre and your sources, identity provider or infrastructure don't quite match what the docs cover, write to us. We're happy to answer questions and to hear about setups we haven't seen yet.",
@@ -885,7 +887,7 @@ const datahubOpenmetadata: TopicCopy = {
     },
     {
       title: "Operational footprint: one container or Helm chart vs. multi-service stacks",
-      body: "DataHub runs Kafka, Elasticsearch/OpenSearch, and an RDBMS. OpenMetadata drops Kafka for RDBMS, Elasticsearch/OpenSearch, and Airflow or OMJob. Classifyre starts with one Docker image (4 GB min) and scales on Kubernetes 1.26+ or OpenShift 4+ with PostgreSQL and ephemeral scan and query Jobs that scale to zero between runs.",
+      body: "DataHub runs Kafka, Elasticsearch/OpenSearch, and an RDBMS. OpenMetadata drops Kafka for RDBMS, Elasticsearch/OpenSearch, and Airflow or OMJob. Classifyre starts with one Docker image (4 GB min) and scales on Kubernetes 1.28+ or OpenShift 4.15+ with PostgreSQL and ephemeral scan and query Jobs that scale to zero between runs.",
       href: docs.kubernetes,
       linkLabel: "Kubernetes & OpenShift guide",
     },
@@ -1100,7 +1102,7 @@ const datahubOpenmetadata: TopicCopy = {
         items: [
           "100% Apache-2.0 across every feature and Helm chart, self-hosted with no paid tier or SaaS",
           "Live governed SQL, PostgreSQL TLS BI gateway, and MCP (inheriting the signed-in person's token) with masks applied before WHERE",
-          "Simple stack: one Docker image (4 GB min) or one OCI Helm chart for Kubernetes 1.26+ and OpenShift 4+",
+          "Simple stack: one Docker image (4 GB min) or one OCI Helm chart for Kubernetes 1.28+ and OpenShift 4.15+",
           "In-app Python custom connectors (including live SQL via tables()/scan()) and additive-only source augmentation",
           "No per-column profiling bill: detectors run on one bounded read, and ODCS quality rules (empty, missing, invalid, duplicate values, row count, freshness, your own SQL) compile into one query per table",
         ],
@@ -1144,7 +1146,7 @@ const datahubOpenmetadata: TopicCopy = {
       {
         aspect: "Runtime infrastructure",
         them: "DataHub: Kafka + ES + RDBMS · OpenMetadata: RDBMS + ES + Airflow/OMJob",
-        us: "Single Docker image (4 GB min) or K8s 1.26+ / OpenShift 4+ Helm (PostgreSQL + ephemeral Jobs)",
+        us: "Single Docker image (4 GB min) or K8s 1.28+ / OpenShift 4.15+ Helm (PostgreSQL + ephemeral Jobs)",
       },
       {
         aspect: "Profiling & scanning",

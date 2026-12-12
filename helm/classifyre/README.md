@@ -71,7 +71,8 @@ Start `your-values.yaml` from
 [`values-openshift.example.yaml`](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/values-openshift.example.yaml)
 before your own values file (`-f values-openshift.example.yaml -f your-values.yaml`).
 The chart then runs under the default `restricted-v2` policy, with user IDs
-assigned by OpenShift, and needs no cluster-admin rights. The file lists the commands.
+assigned by OpenShift, and needs no cluster-admin rights. Guide:
+<https://docs.classifyre.com/deployment/openshift/>.
 
 See [Quick Start (External Postgres)](#quick-start-external-postgres) and
 [Quick Start (CloudNativePG)](#quick-start-cloudnativepg) below for the
@@ -666,6 +667,7 @@ helm upgrade --install classifyre ./helm/classifyre \
 | sqlGateway.catalog.statementTimeoutSeconds | int | `15` | Per-role `statement_timeout` (seconds) on the catalog sidecar. |
 | sqlGateway.catalog.tmpfsSizeLimit | string | `"512Mi"` | Size limit of the tmpfs (`emptyDir` with `medium: Memory`) backing the catalog data directory. |
 | sqlGateway.catalog.workMem | string | `"4MB"` | Per-role `work_mem` limit for catalog queries. |
+| sqlGateway.directTls | string | `nil` | Whether that address only takes clients that start with TLS (`sslnegotiation=direct`, PostgreSQL 17 clients), because a router in front finds the gateway by host name: an OpenShift passthrough Route, or any other SNI router that does not know the PostgreSQL protocol. The app then puts the option in the connection details and says which tools can connect. Empty: yes when `publicPort` is 443, unless `traefik.enabled` (Traefik knows the protocol). |
 | sqlGateway.enabled | bool | `true` | SQL connections (docs/prd/DQ-data-query.md §5.7): a PostgreSQL endpoint for BI tools and drivers (psql, DBeaver, Power BI, Excel, Tableau, JDBC, ODBC). Runs the API image with SERVICE_ROLE=sql. People sign in with a SQL connection made in the app; every query runs as a query job and is audited with the connection. On by default; set it to `false` to run without it (the app then says SQL connections are off). It only becomes reachable once `publicHost` is set and the port is exposed (`service`, `traefik`): until then the app shows a warning that links the setup guide (https://docs.classifyre.com/sql-connections/#making-the-endpoint-reachable). |
 | sqlGateway.idleMinutes | int | `30` | Minutes a session may sit idle before it is closed. |
 | sqlGateway.maxOldSpaceSizeMb | int | `512` | V8 heap cap (MB) of the gateway Node container. Catalogs live in the `catalog-postgres` sidecar and Arrow results stream directly to wire frames. |
@@ -674,7 +676,7 @@ helm upgrade --install classifyre ./helm/classifyre \
 | sqlGateway.port | int | `5432` | Port the gateway listens on inside the pod and on its Service. |
 | sqlGateway.proxyProtocol | bool | `false` | Expect a PROXY protocol header (v1 or v2) on every connection, so the gateway sees the real client behind a TCP proxy (Traefik, HAProxy, a cloud load balancer) for lockouts and `allowedCidrs`. Turn on only when every connection comes through such a proxy. |
 | sqlGateway.publicHost | string | `""` | The host name people connect to, shown in the app next to each connection, and put in the generated certificate when `tls.enabled` is `true`. Set it for SQL connections to work: while it is empty the app warns that the endpoint is not configured instead of showing connection details; e.g. `sql.example.com`. Changing it later with `tls.enabled: true`: delete the generated TLS Secret so the certificate is made again with the new name. |
-| sqlGateway.publicPort | int | `5432` | The port people connect to (the Service's, a NodePort, or a Traefik entrypoint's). |
+| sqlGateway.publicPort | int | `5432` | The port people connect to (the Service's, a NodePort, or a Traefik entrypoint's, 443 for an OpenShift Route). |
 | sqlGateway.replicaCount | int | `1` | Gateway replicas. A client session stays on one pod with its pod-local catalog Postgres sidecar; more replicas spread sessions and blast radius. |
 | sqlGateway.resources.limits.memory | string | `"1Gi"` |  |
 | sqlGateway.resources.requests.cpu | string | `"100m"` |  |
