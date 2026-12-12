@@ -66,8 +66,7 @@ const updatedChartYaml = chartYaml
   .replace(/^version:\s*.+$/m, `version: ${version}`)
   .replace(/^appVersion:\s*.+$/m, `appVersion: "${version}"`)
   .replace(/^(\s+image: )(\S+):[^:\s]+$/gm, (_, prefix, image) => {
-    const repository = image.replace(/^docker\.io\//, "");
-    const tag = repository.startsWith("classifyre/") ? version : tagInValues(repository);
+    const tag = image.startsWith("docker.io/classifyre/") ? version : tagInValues(image);
     return `${prefix}${image}:${tag}`;
   });
 

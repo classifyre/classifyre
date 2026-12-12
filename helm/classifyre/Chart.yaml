@@ -38,7 +38,7 @@ annotations:
     - name: postgres-embedded
       image: docker.io/pgvector/pgvector:0.8.7-pg18-bookworm
     - name: sql-catalog
-      image: docker.io/postgres:18.7-alpine
+      image: docker.io/library/postgres:18.7-alpine
   artifacthub.io/links: |
     - name: Documentation
       url: https://docs.classifyre.com/deployment/kubernetes/

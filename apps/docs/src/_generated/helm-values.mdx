@@ -25,7 +25,7 @@
 | api.cliJobs.huggingFace.existingKey | string | `"token"` | Key inside existingSecret that holds the HF_TOKEN value. |
 | api.cliJobs.huggingFace.existingSecret | string | `""` | Name of an existing Kubernetes Secret containing the Hugging Face authentication token (HF_TOKEN). When set, the token is injected into every CLI job pod via a secretKeyRef env var. This authenticates requests to hf.co, which significantly increases download rate limits and avoids the "unauthenticated requests" warning from the huggingface-hub library.  When this value is set, the Hugging Face token field in the web UI Settings page becomes read-only and disabled — the instance-level token always takes priority over any user-configured token.  Create the Secret manually (or via your preferred tool — SealedSecrets, External Secrets, SOPS, etc.) in the same namespace as the CLI jobs:    kubectl create secret generic hf-token \     --from-literal=token=hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  The chart does NOT create or manage this Secret — you must create it yourself. This keeps the token out of Helm state and lets you rotate it independently of Helm releases. |
 | api.cliJobs.image.pullPolicy | string | `"IfNotPresent"` | CLI job image pull policy. |
-| api.cliJobs.image.repository | string | `"classifyre/cli"` | CLI job image repository. |
+| api.cliJobs.image.repository | string | `"docker.io/classifyre/cli"` | CLI job image repository. |
 | api.cliJobs.image.tag | string | `""` | CLI job image tag. Defaults to the chart appVersion when empty. |
 | api.cliJobs.kubeApiCaCertPath | string | `"/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"` | CA bundle the API/worker trusts when calling the in-cluster Kubernetes API to create/delete CLI Jobs. The kube-apiserver serves a cert signed by the cluster CA, which every pod mounts at this path; exposing it via NODE_EXTRA_CA_CERTS makes Node's TLS trust it (fixes the SELF_SIGNED_CERT_IN_CHAIN error against self-signed clusters like k3d). Set to "" to disable (e.g. if the cluster CA is already in the system store). |
 | api.cliJobs.namespace | string | `""` | Namespace used for CLI jobs. Empty means release namespace. |
@@ -113,7 +113,7 @@
 | api.extraVolumeMounts | list | `[]` | Extra volume mounts for the API container. |
 | api.extraVolumes | list | `[]` | Extra volumes for the API pod. |
 | api.image.pullPolicy | string | `"IfNotPresent"` | API image pull policy. |
-| api.image.repository | string | `"classifyre/api"` | API container image repository. |
+| api.image.repository | string | `"docker.io/classifyre/api"` | API container image repository. |
 | api.image.tag | string | `""` | API container image tag. Defaults to the chart appVersion when empty. |
 | api.internalApiKey | object | `{"autoGenerate":true,"existingSecret":"","secretKey":"CLASSIFYRE_INTERNAL_KEY","secretName":"","value":""}` |  The API has no user authentication, so the CLI's write-back endpoints (bulk asset ingest, runner status, discovered assets, graph edges, embedding chunks) are restricted to callers presenting this key. It is injected into the API and worker pods, forwarded by them into every CLI job's environment, and stripped from inbound requests by the web proxy so a browser can never present it. It also exempts those CLI callbacks from the read-only guard, which is what lets scheduled scans and the autopilot agents keep working while nobody signed in can write. |
 | api.internalApiKey.autoGenerate | bool | `true` | Generate a random 48-character key when value is empty. Generated key is persisted via Kubernetes Secret lookup across upgrades. |
@@ -209,7 +209,7 @@
 | frontend.googleAnalytics.enabled | bool | `false` | Enable Google Analytics (gtag.js) for the web app. When false, no env vars are injected. |
 | frontend.googleAnalytics.measurementId | string | `""` | GA4 measurement ID (G-XXXXXXXXXX), injected as GOOGLE_ANALYTICS_MEASUREMENT_ID. Required when enabled=true. |
 | frontend.image.pullPolicy | string | `"IfNotPresent"` | Web image pull policy. |
-| frontend.image.repository | string | `"classifyre/web"` | Web container image repository. |
+| frontend.image.repository | string | `"docker.io/classifyre/web"` | Web container image repository. |
 | frontend.image.tag | string | `""` | Web container image tag. Defaults to the chart appVersion when empty. |
 | frontend.lifecycle | object | `{"preStop":{"exec":{"command":["/bin/sh","-c","sleep 5"]}}}` | Lifecycle hooks for the web container. |
 | frontend.livenessProbe.enabled | bool | `true` | Enable web liveness probe. |
@@ -344,7 +344,7 @@
 | postgres.embedded.existingSecret | string | `""` | Existing secret name holding embedded Postgres password. |
 | postgres.embedded.existingSecretPasswordKey | string | `"password"` | Secret key name for embedded Postgres password. |
 | postgres.embedded.image.pullPolicy | string | `"IfNotPresent"` | Embedded Postgres image pull policy. |
-| postgres.embedded.image.repository | string | `"pgvector/pgvector"` | Embedded Postgres image repository. |
+| postgres.embedded.image.repository | string | `"docker.io/pgvector/pgvector"` | Embedded Postgres image repository. |
 | postgres.embedded.image.tag | string | `"0.8.7-pg18-bookworm"` | Embedded Postgres image tag. |
 | postgres.embedded.livenessProbe | object | `{"enabled":false,"failureThreshold":10,"initialDelaySeconds":10,"periodSeconds":30,"timeoutSeconds":15}` | Liveness probe for embedded Postgres. Disabled by default: this is a single instance with no failover, so a restart can only lose in-flight work, never repair anything. `pg_isready` also measures the node's ability to fork under load, so a busy node (a heavy scan, an embedding batch) reads as a dead database and the kubelet kills it. Readiness already parks traffic on a wedged instance without that risk. |
 | postgres.embedded.nodeSelector | object | `{}` | Embedded Postgres scheduling: node selector. |
@@ -433,9 +433,9 @@
 | serviceAccount.name | string | `""` | Existing service account name to use when `create=false`. |
 | sqlGateway.allowedCidrs | list | `[]` | Client networks allowed to connect (CIDRs, checked in the gateway on the real client address). Empty: any. Also set `service.loadBalancerSourceRanges` for a LoadBalancer. |
 | sqlGateway.catalog.dbTtlMinutes | int | `30` | Minutes an idle catalog database stays before the sweeper drops it. |
-| sqlGateway.catalog.image | object | `{"pullPolicy":"IfNotPresent","repository":"postgres","tag":"18.7-alpine"}` | Pod-local stateless native PostgreSQL catalog-only sidecar (docs/prd/SG-sql-gateway-native-catalog.md §4). Stores empty catalog tables per `(workspace, catalogHash)` on ephemeral tmpfs; no PVC or Service. |
+| sqlGateway.catalog.image | object | `{"pullPolicy":"IfNotPresent","repository":"docker.io/library/postgres","tag":"18.7-alpine"}` | Pod-local stateless native PostgreSQL catalog-only sidecar (docs/prd/SG-sql-gateway-native-catalog.md §4). Stores empty catalog tables per `(workspace, catalogHash)` on ephemeral tmpfs; no PVC or Service. |
 | sqlGateway.catalog.image.pullPolicy | string | `"IfNotPresent"` | Catalog sidecar image pull policy. |
-| sqlGateway.catalog.image.repository | string | `"postgres"` | Catalog sidecar Postgres image repository. |
+| sqlGateway.catalog.image.repository | string | `"docker.io/library/postgres"` | Catalog sidecar Postgres image repository. |
 | sqlGateway.catalog.image.tag | string | `"18.7-alpine"` | Catalog sidecar Postgres image tag. The major matches PG_MAJOR=18 in the all-in-one image; the minor is pinned so Dependabot can bump it (a floating `18-alpine` with IfNotPresent never re-pulls). |
 | sqlGateway.catalog.maxCatalogDbs | int | `256` | Upper cap on live catalog databases per gateway pod (LRU evicted when idle). |
 | sqlGateway.catalog.resources | object | `{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}}` | Resource requests and limits for the `catalog-postgres` sidecar container. |

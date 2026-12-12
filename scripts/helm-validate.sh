@@ -364,7 +364,7 @@ done
 echo ""
 echo "── Images listed for Artifact Hub ──"
 # Names only: scripts/set-release-version.mjs sets the tags at release time.
-listed_images="$(sed -nE 's/^ +image: (docker\.io\/)?([^ ]+):[^:]+$/\2/p' "${CHART_DIR}/Chart.yaml" | sort -u)"
+listed_images="$(sed -nE 's/^ +image: ([^ ]+):[^:]+$/\1/p' "${CHART_DIR}/Chart.yaml" | sort -u)"
 used_images="$(helm template classifyre "${CHART_DIR}" --set iam.appUrl=http://localhost:3000 \
   | sed -nE 's/^ +(- )?image: "?([^" ]+):[^:"]+"?$/\2/p' | sort -u)"
 if [[ "${listed_images}" == "${used_images}" ]]; then
@@ -374,6 +374,15 @@ else
   echo "  ✗ Chart.yaml artifacthub.io/images differs from what a default install runs:"
   diff <(echo "${listed_images}") <(echo "${used_images}") || true
   FAIL=$((FAIL + 1))
+fi
+# Not every cluster takes a name without a registry for one on Docker Hub:
+# MicroShift and other CRI-O setups refuse it.
+if grep -vE '^[a-z0-9-]+(\.[a-z0-9-]+)+/' <<<"${used_images}"; then
+  echo "  ✗ The images above do not name their registry"
+  FAIL=$((FAIL + 1))
+else
+  echo "  ✓ Every image names its registry"
+  PASS=$((PASS + 1))
 fi
 
 echo ""

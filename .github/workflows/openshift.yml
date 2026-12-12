@@ -77,6 +77,8 @@ jobs:
           done
           kubectl -n openshift-ingress rollout status deployment/router-default --timeout=5m
           kubectl -n openshift-dns rollout status daemonset/dns-default --timeout=5m
+          # It has a say in every new volume claim.
+          kubectl -n topolvm-system rollout status deployment/topolvm-controller --timeout=5m
           kubectl get storageclass,nodes
 
       - name: Set up Helm

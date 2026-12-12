@@ -37,7 +37,7 @@ api:
 
   image:
     # -- API container image repository.
-    repository: classifyre/api
+    repository: docker.io/classifyre/api
     # -- API container image tag. Defaults to the chart appVersion when empty.
     tag: ""
     # -- API image pull policy.
@@ -551,7 +551,7 @@ api:
 
     image:
       # -- CLI job image repository.
-      repository: classifyre/cli
+      repository: docker.io/classifyre/cli
       # -- CLI job image tag. Defaults to the chart appVersion when empty.
       tag: ""
       # -- CLI job image pull policy.
@@ -978,7 +978,7 @@ sqlGateway:
     # tables per `(workspace, catalogHash)` on ephemeral tmpfs; no PVC or Service.
     image:
       # -- Catalog sidecar Postgres image repository.
-      repository: postgres
+      repository: docker.io/library/postgres
       # -- Catalog sidecar Postgres image tag. The major matches PG_MAJOR=18 in the all-in-one image; the minor is pinned so Dependabot can bump it (a floating `18-alpine` with IfNotPresent never re-pulls).
       tag: "18.7-alpine"
       # -- Catalog sidecar image pull policy.
@@ -1166,7 +1166,7 @@ frontend:
 
   image:
     # -- Web container image repository.
-    repository: classifyre/web
+    repository: docker.io/classifyre/web
     # -- Web container image tag. Defaults to the chart appVersion when empty.
     tag: ""
     # -- Web image pull policy.
@@ -1532,7 +1532,7 @@ postgres:
       annotations: {}
     image:
       # -- Embedded Postgres image repository.
-      repository: pgvector/pgvector
+      repository: docker.io/pgvector/pgvector
       # -- Embedded Postgres image tag.
       tag: "0.8.7-pg18-bookworm"
       # -- Embedded Postgres image pull policy.
