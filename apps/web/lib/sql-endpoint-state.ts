@@ -62,13 +62,20 @@ export function endpointTlsFlags(
   };
 }
 
+export type PowerBiHintKey =
+  | "sqlConnections.powerBiHintNoTls"
+  | "sqlConnections.powerBiHintDirectTls"
+  | "sqlConnections.powerBiHintDirectTlsPublicCa"
+  | "sqlConnections.powerBiHint"
+  | "sqlConnections.powerBiHintPublicCa";
+
 /** Translation key for the Power BI connection hint matching the endpoint's TLS mode. */
 export function powerBiHintKey(
   endpoint: Pick<
     DataConnectionEndpointDto,
     "sslMode" | "caCertificate" | "directTls"
   >,
-): string {
+): PowerBiHintKey {
   const { tlsEnabled, hasCa, directTls } = endpointTlsFlags(endpoint);
   if (!tlsEnabled) return "sqlConnections.powerBiHintNoTls";
   if (directTls) {
