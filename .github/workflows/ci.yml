@@ -6,20 +6,23 @@ on:
   # To develop only from forks: branches of this repository have their push run.
   pull_request:
     branches: [main, develop]
-    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
-  workflow_call:
+    inputs:
+      keep_preview:
+        description: "Keep the branch's preview running on the VPS for 24 hours"
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
+# The newest run of a branch replaces the older ones, whatever started them.
 concurrency:
-  group: ${{ github.event_name == 'workflow_call' && format('ci-gate-{0}', github.run_id) || format('{0}-{1}-{2}', github.workflow, github.event_name, github.ref) }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
-  DOCKER_PLATFORMS: linux/amd64,linux/arm64
 
 jobs:
   validate:
@@ -28,9 +31,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    outputs:
+      tag: ${{ steps.image.outputs.tag }}
+      push: ${{ steps.image.outputs.push }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      # Dependabot and forks get no secrets: their images are built, not pushed.
+      - name: Choose the image tag
+        id: image
+        env:
+          TRUSTED: ${{ github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        run: |
+          set -euo pipefail
+          echo "tag=$(scripts/preview.sh tag "${GITHUB_REF_NAME}")" >> "${GITHUB_OUTPUT}"
+          echo "push=${TRUSTED}" >> "${GITHUB_OUTPUT}"
+
+      - name: Script tests
+        run: bash scripts/preview.test.sh
+
+      # It does not know `concurrency.queue` yet.
+      - name: Check the workflows
+        run: >-
+          docker run --rm --volume "${PWD}:/repo:ro" --workdir /repo rhysd/actionlint:1.7.12
+          -ignore 'unexpected key "queue"' -shellcheck= -color
 
       - name: Remove local Python virtualenvs
         run: rm -rf apps/cli/.venv packages/schemas/.venv
@@ -146,14 +172,12 @@ jobs:
           NEXT_TELEMETRY_DISABLED: 1
 
       - name: Stage CI artifacts
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
         run: |
           # Static docs were already built by `bun run build`; sync them into web public assets.
           bun run docs:sync
           bash ./scripts/stage-docker-artifacts.sh /tmp/classifyre-ci-artifacts
 
       - name: Upload api build
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
         uses: actions/upload-artifact@v7
         with:
           name: api-build
@@ -162,7 +186,6 @@ jobs:
           retention-days: 1
 
       - name: Upload codegen
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
         uses: actions/upload-artifact@v7
         with:
           name: codegen
@@ -171,7 +194,6 @@ jobs:
           retention-days: 1
 
       - name: Upload web dist
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
         uses: actions/upload-artifact@v7
         with:
           name: web-dist
@@ -185,14 +207,12 @@ jobs:
       # shared GitHub runner IPs do not hit Hugging Face HTTP 429 rate limits.
       - name: Restore cached embedding model
         id: embedding-model-cache
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
         uses: actions/cache/restore@v6
         with:
           path: /tmp/classifyre-ci-artifacts/models
           key: embedding-model-${{ hashFiles('apps/api/scripts/cache-embedding-model.ts') }}
 
       - name: Cache the embedding model
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
         working-directory: apps/api
         env:
           EMBEDDING_CACHE_DIR: /tmp/classifyre-ci-artifacts/models
@@ -200,14 +220,13 @@ jobs:
         run: bun run embedding:cache
 
       - name: Save cached embedding model
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed' && steps.embedding-model-cache.outputs.cache-hit != 'true'
+        if: steps.embedding-model-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: /tmp/classifyre-ci-artifacts/models
           key: ${{ steps.embedding-model-cache.outputs.cache-primary-key }}
 
       - name: Upload embedding model
-        if: github.event_name != 'workflow_call' && github.event.action != 'closed'
         uses: actions/upload-artifact@v7
         with:
           name: embedding-model
@@ -288,27 +307,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
-    # The API integration tests make workspaces, and with sign-in always on
-    # each tenant gets its own database and login role (docs/prd/TEN §4.1).
-    # That needs a Postgres where the test user may create both and connect to
-    # any database: a throwaway superuser, as the chart's own Postgres has. A
-    # shared pooler such as Supabase's routes logins to the project's one
-    # database only, so it cannot reach a tenant database.
-    services:
-      postgres:
-        image: pgvector/pgvector:pg17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: classifyre
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
-
+    # Both suites get a PostgreSQL of their own from scripts/with-postgres.sh,
+    # the same here and on a laptop: a container of the image the chart
+    # installs, its data in memory, gone with the test. The API integration
+    # tests make a database and a role per tenant (docs/prd/TEN §4.1), so it has
+    # to be a server nobody else uses.
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -329,20 +332,16 @@ jobs:
       - name: Generate Prisma client
         run: bun run --cwd apps/api prisma:generate
 
+      # The SQL gateway's specs use the database. Loose: turbo hides variables
+      # it was not told about from the tests.
       - name: API & client unit tests
-        env:
-          SQL_GATEWAY_CATALOG_PG_HOST: 127.0.0.1
-          SQL_GATEWAY_CATALOG_PG_PORT: "5432"
-          SQL_GATEWAY_CATALOG_PG_USER: postgres
-          SQL_GATEWAY_CATALOG_PG_PASSWORD: postgres
-        run: bunx turbo test --filter=@classifyre/api --filter=@workspace/api-client
+        run: >-
+          scripts/with-postgres.sh env -u DATABASE_URL
+          bunx turbo test --env-mode=loose --filter=@classifyre/api --filter=@workspace/api-client
 
       - name: API integration tests
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/classifyre
-          INTEGRATION_TEST_RESET_DB: "1"
-          INTEGRATION_TEST_SCHEMA_KEY: ${{ github.head_ref || github.ref_name }}
-        run: cd apps/api && bun run test:integration:run
+        working-directory: apps/api
+        run: bun run test:integration:run
 
   test-web:
     name: Web unit & component tests
@@ -408,202 +407,54 @@ jobs:
         run: bun run test
 
   docker:
-    name: Build ${{ matrix.name }} (linux/amd64,linux/arm64)
+    name: Image ${{ matrix.image }}
     needs: [validate]
-    # Not for forks: they get no secrets, so there is nowhere to push to.
-    if: >-
-      needs.validate.result == 'success' && github.event_name != 'workflow_call' && github.event.action != 'closed'
-      && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-
-    outputs:
-      tag: ${{ steps.tag.outputs.value }}
-
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: web
-            repository: web
-            target: web-final
-          - name: api
-            repository: api
-            target: api-final
-          - name: cli
-            repository: cli
-            target: cli-final
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Download api build
-        uses: actions/download-artifact@v8
-        with:
-          name: api-build
-          path: api-dist
-
-      - name: Download codegen
-        uses: actions/download-artifact@v8
-        with:
-          name: codegen
-          path: codegen
-
-      - name: Download web dist
-        uses: actions/download-artifact@v8
-        with:
-          name: web-dist
-          path: web-dist
-
-      - name: Free disk space for API image build
-        if: matrix.name == 'api'
-        run: |
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf /usr/local/lib/android
-          docker system prune -af || true
-          df -h
-
-      - name: Set up QEMU
-        # Skip QEMU when running locally with act: Docker Desktop uses Rosetta 2
-        # for linux/amd64 builds on Apple Silicon, which is stable. Installing
-        # QEMU binfmt handlers overrides Rosetta 2 and causes bun (in api-builder)
-        # to SIGSEGV inside linux/amd64 containers on an arm64 host.
-        if: ${{ !env.ACT }}
-        uses: docker/setup-qemu-action@v4
-        with:
-          platforms: arm64,amd64
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Compute image tag
-        id: tag
-        run: echo "value=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_OUTPUT"
-
-      - name: Extract metadata
-        id: meta
-        if: ${{ !env.ACT }}
-        uses: docker/metadata-action@v6
-        with:
-          images: ${{ format('{0}/{1}', secrets.DOCKER_USERNAME, matrix.repository) }}
-          tags: |
-            type=raw,value=${{ steps.tag.outputs.value }},enable=${{ !startsWith(github.ref, 'refs/tags/') }}
-
-      - name: Extract metadata (act fallback)
-        id: meta_act
-        if: ${{ env.ACT }}
-        run: |
-          echo "tags=${{ secrets.DOCKER_USERNAME }}/${{ matrix.repository }}:${{ steps.tag.outputs.value }}" >> "$GITHUB_OUTPUT"
-          echo "labels=" >> "$GITHUB_OUTPUT"
-
-      - name: Build and push
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          target: ${{ matrix.target }}
-          platforms: ${{ env.DOCKER_PLATFORMS }}
-          push: true
-          tags: ${{ steps.meta.outputs.tags || steps.meta_act.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels || steps.meta_act.outputs.labels }}
-          build-contexts: |
-            api-dist=${{ github.workspace }}/api-dist
-            codegen=${{ github.workspace }}/codegen
-            web-dist=${{ github.workspace }}/web-dist
-          cache-from: type=registry,ref=${{ format('{0}/{1}:build-cache', secrets.DOCKER_USERNAME, matrix.repository) }}
-          cache-to: type=registry,ref=${{ format('{0}/{1}:build-cache', secrets.DOCKER_USERNAME, matrix.repository) }},mode=max,image-manifest=true
-
-      - name: Run it as OpenShift does, as any user ID
-        env:
-          IMAGE: ${{ format('{0}/{1}:{2}', secrets.DOCKER_USERNAME, matrix.repository, steps.tag.outputs.value) }}
-        run: bash scripts/check-image-user.sh "${{ matrix.name }}" "${IMAGE}"
+        image: [web, api, cli]
+    uses: ./.github/workflows/build-image.yml
+    with:
+      image: ${{ matrix.image }}
+      tag: ${{ needs.validate.outputs.tag }}
+      push: ${{ needs.validate.outputs.push == 'true' }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   # ── All-in-one image ────────────────────────────────────────────────────────
   # Composed from the three images the matrix above just pushed, so it can only
   # run after them. It builds nothing: the application is already inside those
   # images, and the embedding model arrives as a build context.
   all-in-one:
-    name: Build all-in-one (linux/amd64,linux/arm64)
-    needs: [docker]
-    if: always() && !cancelled() && needs.docker.result == 'success' && github.event_name != 'workflow_call' && github.event.action != 'closed'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-
-    outputs:
-      tag: ${{ steps.tag.outputs.value }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Download embedding model
-        uses: actions/download-artifact@v8
-        with:
-          name: embedding-model
-          path: models
-
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
-          docker system prune -af || true
-          df -h
-
-      - name: Set up QEMU
-        if: ${{ !env.ACT }}
-        uses: docker/setup-qemu-action@v4
-        with:
-          platforms: arm64,amd64
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Compute image tag
-        id: tag
-        run: echo "value=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_OUTPUT"
-
-      - name: Build and push
-        uses: docker/build-push-action@v7
-        with:
-          context: docker
-          file: docker/Dockerfile
-          platforms: ${{ env.DOCKER_PLATFORMS }}
-          push: true
-          tags: ${{ format('{0}/all-in-one:{1}', secrets.DOCKER_USERNAME, steps.tag.outputs.value) }}
-          build-args: |
-            BASE_TAG=${{ steps.tag.outputs.value }}
-            IMAGE_NS=${{ secrets.DOCKER_USERNAME }}
-          build-contexts: |
-            models=${{ github.workspace }}/models
-            iam=${{ github.workspace }}/helm/classifyre/files/iam
-          cache-from: type=registry,ref=${{ format('{0}/all-in-one:build-cache', secrets.DOCKER_USERNAME) }}
-          cache-to: type=registry,ref=${{ format('{0}/all-in-one:build-cache', secrets.DOCKER_USERNAME) }},mode=max,image-manifest=true
+    name: Image all-in-one
+    needs: [validate, docker]
+    if: needs.validate.outputs.push == 'true'
+    uses: ./.github/workflows/build-image.yml
+    with:
+      image: all-in-one
+      tag: ${{ needs.validate.outputs.tag }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   # ── Smoke test ──────────────────────────────────────────────────────────────
-  # Boots the image and runs the same Playwright smoke test as the Helm
-  # release (develop.yml): sign in, create a workspace, scan a folder end to
-  # end (the Python subprocess, the detector pool and the REST callback that
+  # `install` boots the image and runs the same Playwright smoke test as the
+  # Helm release (preview.yml): sign in, create a workspace, scan a folder end
+  # to end (the Python subprocess, the detector pool and the REST callback that
   # writes findings back), access, SQL and notifications — then restarts the
   # container and checks the data survived.
+  # `upgrade` updates the latest release to this image the way users do it.
   smoke:
-    name: Smoke test the all-in-one image
-    needs: [all-in-one]
-    if: always() && !cancelled() && needs['all-in-one'].result == 'success'
+    name: All-in-one ${{ matrix.test }}
+    needs: [validate, all-in-one]
     # Playwright has no Chromium for ubuntu-latest (26.04) yet.
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [install, upgrade]
+    env:
+      IMAGE: classifyre/all-in-one:${{ needs.validate.outputs.tag }}
 
     steps:
       - name: Checkout
@@ -612,46 +463,48 @@ jobs:
       - name: Log in to Docker Hub
         uses: docker/login-action@v4
         with:
-          username: ${{ secrets.DOCKER_USERNAME }}
+          username: classifyre
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Set up the smoke test
+        if: matrix.test == 'install'
         uses: ./.github/actions/e2e-smoke
 
       - name: Run the smoke test
-        env:
-          IMAGE: ${{ format('{0}/all-in-one:{1}', secrets.DOCKER_USERNAME, needs['all-in-one'].outputs.tag) }}
+        if: matrix.test == 'install'
         run: bash docker/scripts/smoke.sh
 
-      # The last release, updated to this image the way users do it.
-      - name: Update from the latest release
-        env:
-          IMAGE: ${{ format('{0}/all-in-one:{1}', secrets.DOCKER_USERNAME, needs['all-in-one'].outputs.tag) }}
-        run: bash docker/scripts/upgrade-smoke.sh
-
       - name: Upload the smoke report
-        if: always()
+        if: always() && matrix.test == 'install'
         uses: ./.github/actions/e2e-smoke/report
         with:
           name: smoke-report-all-in-one
+
+      - name: Update from the latest release
+        if: matrix.test == 'upgrade'
+        run: bash docker/scripts/upgrade-smoke.sh
 
   # ── OpenShift ───────────────────────────────────────────────────────────────
   # The same smoke test on an OpenShift that runs inside the runner. It pulls
   # the images the matrix above just pushed and gets no secrets.
   openshift:
     name: OpenShift
-    needs: [docker]
-    if: always() && !cancelled() && needs.docker.result == 'success'
+    needs: [validate, docker]
+    if: needs.validate.outputs.push == 'true'
     uses: ./.github/workflows/openshift.yml
     with:
-      image_tag: ${{ needs.docker.outputs.tag }}
+      image_tag: ${{ needs.validate.outputs.tag }}
 
-  deploy-develop:
-    name: Smoke deploy → classifyre-develop
-    needs: [docker]
-    if: github.ref == 'refs/heads/develop' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    uses: ./.github/workflows/develop.yml
+  # ── Preview ─────────────────────────────────────────────────────────────────
+  # The same smoke test once more, on the VPS, in a namespace of this branch's
+  # own that is removed afterwards. Previews take turns (preview.yml).
+  preview:
+    name: Preview
+    needs: [validate, docker]
+    if: needs.validate.outputs.push == 'true' && github.event_name != 'pull_request'
+    uses: ./.github/workflows/preview.yml
     with:
-      environment: classifyre-develop
-      image_tag: develop
-    secrets: inherit
+      image_tag: ${{ needs.validate.outputs.tag }}
+      keep: ${{ inputs.keep_preview || false }}
+    secrets:
+      KUBECONFIG: ${{ secrets.KUBECONFIG }}

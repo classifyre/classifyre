@@ -1,16 +1,16 @@
-# VPS develop values
-# Same single-node K3s setup as values-vps.yaml, but deployed to the
-# classifyre-develop namespace on NodePort 30101 with :develop image tags.
-# Access: https://staging.classifyre.com/
+# VPS branch previews
+# The smoke deploy of a branch (.github/workflows/preview.yml): installed fresh
+# into a namespace of its own (`preview-<branch>`, scripts/preview.sh), seeded
+# (scripts/smoke/seed.sh), checked by the Playwright smoke test (apps/e2e),
+# restarted, checked again, and removed with its database, volumes and images.
 #
-# This is the smoke deploy (.github/workflows/develop.yml): installed fresh
-# with sign-in on, seeded (scripts/smoke/seed.sh), checked by the Playwright
-# smoke test (apps/e2e), then destroyed with its database
-# (scripts/smoke/destroy.sh), so nothing stays on the shared node.
+# No NodePort and no public address: previews would fight over them. It is
+# reached through a port-forward, so http://localhost:3100 is its address:
+#   kubectl -n <namespace> port-forward svc/<namespace>-web 3100:3100
 #
-# Develop shares the node with prod (see the budget in values-vps.yaml).
-# While a run is up, Postgres and the worker run on reduced requests below, so
-# the prod namespace keeps room to schedule a scan.
+# Previews share the node with the showcase (see the budget in values-vps.yaml)
+# and run one at a time, on the reduced requests below. The workflow sets the
+# image tag and `fullnameOverride`.
 
 api:
   image:
@@ -27,7 +27,7 @@ api:
     maxReplicas: 1
 
   # Shared-node diet (requests only; limits stay at chart defaults so runtime
-  # headroom is unchanged). Without this, prod + develop + the new
+  # headroom is unchanged). Without this, the showcase, a preview and its
   # catalog-postgres sidecar leave < 1Gi free and the smoke extract job sits
   # Pending indefinitely on the 11.4Gi VPS node.
   resources:
@@ -85,17 +85,9 @@ frontend:
     requests:
       cpu: 100m
       memory: 128Mi
-  posthog:
-    enabled: true
-    token: "phc_ocaaqUW6YaGFTFqKTvydnaEHmouSWnHnTuKuPQtjmfLe"
-    host: "/classifyre-usr"
-    uiHost: "https://eu.posthog.com"
-    ingestHost: "https://eu.i.posthog.com"
-
   service:
-    type: NodePort
+    type: ClusterIP
     port: 3100
-    nodePort: 30101
 
 ingress:
   enabled: false
@@ -103,12 +95,11 @@ ingress:
 postgres:
   mode: embedded
   embedded:
-    existingSecret: classifyre-develop-postgres-credentials
     persistence:
       accessModes:
         - ReadWriteOnce
     # Shared-node diet: the chart default reserves 4Gi (request == limit for
-    # Guaranteed QoS), which the idle develop DB never uses. Requests only —
+    # Guaranteed QoS), which an idle smoke database never uses. Requests only —
     # limits stay at the chart default so test-time spikes still have
     # headroom. This changes scheduler placement, not runtime caps.
     resources:
@@ -124,10 +115,6 @@ worker:
       cpu: 100m
       memory: 256Mi
 
-telemetry:
-  enabled: true
-  otlpEndpoint: "http://otel-receiver-opentelemetry-collector.monitoring:4318"
-
 objectStorage:
   enabled: false
 
@@ -135,7 +122,7 @@ objectStorage:
 # workspace public to check that visitors read it and nothing else. The web
 # app proxies the identity server at /iam on the same host.
 iam:
-  appUrl: https://staging.classifyre.com
+  appUrl: http://localhost:3100
   resources:
     requests:
       cpu: 100m

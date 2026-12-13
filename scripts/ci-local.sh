@@ -77,7 +77,6 @@ run_act() {
     -W .github/workflows/ci.yml \
     -e "${EVENT_FILE}" \
     --artifact-server-path /tmp/act-artifacts \
-    --env DOCKER_PLATFORMS=linux/amd64 \
     "${ACT_SECRET_ARGS[@]}" \
     "$@" 2>&1 | tee "${act_log}"
   local act_exit=${PIPESTATUS[0]}
@@ -112,4 +111,5 @@ fi
 
 rm -rf /tmp/act-artifacts/*
 run_act "validate" -j validate "$@"
-run_act "docker" -j docker "$@"
+# One CPU type: this machine emulates the other (build-image.yml).
+run_act "docker" -j docker --matrix arch:amd64 "$@"

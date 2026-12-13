@@ -101,3 +101,56 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
         run: gh release upload "v${VERSION}" "${FILE}" --repo "${GITHUB_REPOSITORY}" --clobber
+
+      - name: Hand it to the next job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.FILE }}
+          path: ${{ env.FILE }}
+          if-no-files-found: error
+          retention-days: 1
+
+  # Ties each list to its image by digest and signs that, so who has the image
+  # can ask for its contents and knows the answer is ours. It sits next to the
+  # image on Docker Hub and on the repository's Attestations page.
+  attest:
+    name: Attest the SBOM of ${{ matrix.image.name }}
+    needs: sbom
+    if: ${{ inputs.images != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # the identity that signs
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(inputs.images) }}
+
+    env:
+      FILE: classifyre-${{ matrix.image.name }}-${{ inputs.version }}.spdx.json
+
+    steps:
+      - name: Only from develop
+        run: |
+          [[ "${GITHUB_REF}" == "refs/heads/develop" ]] || { echo "::error::Signatures are made on develop only, not ${GITHUB_REF}"; exit 1; }
+
+      - name: Get the SBOM
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ env.FILE }}
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.NAMESPACE }}/${{ matrix.image.name }}
+          subject-digest: ${{ matrix.image.digest }}
+          sbom-path: ${{ env.FILE }}
+          push-to-registry: true
+          create-storage-record: false

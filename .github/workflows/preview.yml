@@ -1,0 +1,244 @@
+name: Preview
+
+# Installs a branch on the VPS in a namespace of its own, runs the smoke test,
+# and removes it again with its database, volumes and images, whether the test
+# passed, failed or was cancelled (scripts/preview.sh). Called by ci.yml after
+# the images of a push are built; by hand, with the box ticked, it stays up for
+# 24 hours.
+#
+# It only ever works on `preview-…` namespaces. The showcase (`classifyre`) is
+# deployed by release.yml and deploy-showcase.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag to install (empty: the tag CI gave the branch chosen above)"
+        default: ""
+        type: string
+      keep:
+        description: "Keep it running for 24 hours after the test"
+        default: false
+        type: boolean
+  workflow_call:
+    inputs:
+      image_tag:
+        type: string
+        default: ""
+      keep:
+        type: boolean
+        default: false
+    secrets:
+      KUBECONFIG:
+        required: true
+
+permissions:
+  contents: read
+
+# The node has room for one preview next to the showcase. Others wait their
+# turn: without `queue`, a third run would cancel the second.
+concurrency:
+  group: vps-previews
+  queue: max
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  BRANCH: ${{ github.head_ref || github.ref_name }}
+  # Only the run that claimed a namespace may remove it.
+  OWNER: ${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  smoke:
+    name: Install and test
+    # Pinned: Playwright has no Chromium for ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BASE_URL: http://localhost:3100
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v5
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v5
+
+      - name: Configure kubeconfig
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.kube
+          (umask 077; printf '%s' "${KUBECONFIG_CONTENT}" > ~/.kube/config)
+
+      - name: Choose the namespace
+        env:
+          IMAGE_TAG_INPUT: ${{ inputs.image_tag }}
+        run: |
+          set -euo pipefail
+          namespace="$(scripts/preview.sh name "${BRANCH}")"
+          tag="${IMAGE_TAG_INPUT:-$(scripts/preview.sh tag "${BRANCH}")}"
+          {
+            echo "NS=${namespace}"
+            echo "RELEASE=${namespace}"
+            echo "IMAGE_TAG=${tag}"
+          } >> "${GITHUB_ENV}"
+          echo "Image tag ${tag} in namespace ${namespace}"
+
+      # Waits until the node has room next to the showcase.
+      - name: Claim the namespace
+        run: scripts/preview.sh claim "${NS}"
+
+      # Installing takes minutes on the cluster and needs nothing from this
+      # machine, so the browser is set up meanwhile.
+      - name: Install with Helm
+        run: scripts/preview.sh install "${NS}"
+
+      - name: Set up the smoke test
+        uses: ./.github/actions/e2e-smoke
+
+      - name: Wait for the release
+        run: |
+          set -euo pipefail
+          for deployment in postgres iam api worker query-worker sql-gateway web; do
+            kubectl -n "${NS}" rollout status "deployment/${RELEASE}-${deployment}" --timeout=15m
+          done
+
+      # A forward ends with the pod it is connected to: start it again, also
+      # across the restart below.
+      - name: Open the release on this machine
+        run: |
+          set -euo pipefail
+          nohup bash -c 'while :; do kubectl -n "${NS}" port-forward "svc/${RELEASE}-web" 3100:3100; sleep 1; done' \
+            > "${RUNNER_TEMP}/port-forward.log" 2>&1 &
+          for url in "${BASE_URL}/" "${BASE_URL}/iam/realms/classifyre/.well-known/openid-configuration"; do
+            for _ in $(seq 1 60); do
+              code="$(curl -s -o /dev/null -w '%{http_code}' -m 10 "${url}" || true)"
+              case "${code}" in 2*|3*) break ;; esac
+              sleep 5
+            done
+            echo "${url} -> ${code}"
+            case "${code}" in 2*|3*) ;; *) echo "::error::${url} never answered"; exit 1 ;; esac
+          done
+
+      # The API gives the first tenant's `admins` group Tenant admin once the
+      # realm setup job has made it; the smoke admin needs that to create a
+      # workspace.
+      - name: Wait for the sign-in tenants
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 60); do
+            # Not `grep -q`: it would end the pipe early and fail `kubectl logs`.
+            if kubectl -n "${NS}" logs "deploy/${RELEASE}-api" --tail=-1 2>/dev/null \
+              | grep "Sign-in tenants are set up"; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::The API never set up the sign-in tenants"; exit 1
+
+      - name: Seed the smoke run
+        env:
+          SMOKE_TARGET: k8s
+        run: bash scripts/smoke/seed.sh
+
+      # The same Playwright smoke test as the all-in-one image's (ci.yml).
+      - name: Run the smoke test
+        working-directory: apps/e2e
+        env:
+          SMOKE_RUN: k8s${{ github.run_id }}
+          SMOKE_KEEP_WORKSPACE: "1"
+        run: bunx playwright test
+
+      # "It works until you restart it": restart what holds state in memory,
+      # then check the workspace and its findings are still there.
+      - name: Restart the release
+        run: |
+          set -euo pipefail
+          for deployment in api web iam; do
+            kubectl -n "${NS}" rollout restart "deployment/${RELEASE}-${deployment}"
+          done
+          for deployment in api web iam; do
+            kubectl -n "${NS}" rollout status "deployment/${RELEASE}-${deployment}" --timeout=10m
+          done
+          for _ in $(seq 1 60); do
+            if curl -fsS -o /dev/null -m 10 "${BASE_URL}/iam/realms/classifyre/.well-known/openid-configuration"; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::The release did not answer after the restart"; exit 1
+
+      - name: Check the data survived the restart
+        working-directory: apps/e2e
+        env:
+          SMOKE_RUN: k8s${{ github.run_id }}
+          SMOKE_AFTER_RESTART: "1"
+        run: bunx playwright test --grep @after-restart
+
+      - name: Upload the smoke report
+        if: always()
+        uses: ./.github/actions/e2e-smoke/report
+        with:
+          name: smoke-report-preview
+
+      - name: Show the release on failure
+        if: failure()
+        run: |
+          kubectl -n "${NS}" get pods,jobs -o wide || true
+          kubectl describe node | sed -n '/^Allocated resources:/,/^Events:/p' || true
+          echo "::group::warning events"
+          kubectl -n "${NS}" get events --field-selector type=Warning --sort-by=.lastTimestamp | tail -n 30 || true
+          echo "::endgroup::"
+          for name in api worker web iam; do
+            echo "::group::${name} logs"
+            kubectl -n "${NS}" logs "deploy/${RELEASE}-${name}" --tail=150 --all-containers || true
+            echo "::endgroup::"
+          done
+
+      - name: Keep it running
+        if: ${{ always() && inputs.keep }}
+        run: |
+          set -euo pipefail
+          scripts/preview.sh keep "${NS}"
+          cat >> "${GITHUB_STEP_SUMMARY}" <<EOF
+          ### Preview of \`${BRANCH}\` stays up for 24 hours
+
+          \`\`\`bash
+          export KUBECONFIG=~/.kube/config-classifyre-vps
+          kubectl -n ${NS} get secret ${RELEASE}-iam -o jsonpath='{.data.bootstrap-admin-password}' | base64 -d; echo
+          kubectl -n ${NS} port-forward svc/${RELEASE}-web 3100:3100
+          \`\`\`
+
+          Then open http://localhost:3100. While it runs there may be no room for other previews.
+          Remove it sooner with **Actions → Preview Cleanup**, or \`scripts/preview.sh destroy ${NS}\`.
+          EOF
+
+  # Its own job, so that it also runs after the one above was cancelled or lost
+  # its machine. Preview Cleanup removes what even this one missed.
+  remove:
+    name: Remove
+    needs: smoke
+    if: ${{ always() && !inputs.keep }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v5
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v5
+
+      - name: Configure kubeconfig
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.kube
+          (umask 077; printf '%s' "${KUBECONFIG_CONTENT}" > ~/.kube/config)
+
+      - name: Remove the preview
+        run: scripts/preview.sh destroy "$(scripts/preview.sh name "${BRANCH}")"

@@ -11,7 +11,7 @@ import {
 
 /**
  * The smoke test, one spec for every way Classifyre ships: the Helm release
- * (.github/workflows/develop.yml, or the k3d dev stack locally) and the
+ * (.github/workflows/preview.yml, or the k3d dev stack locally) and the
  * all-in-one Docker image (docker/scripts/smoke.sh). Sign-in is always on. The
  * seed (scripts/smoke/seed.sh) made two people in the identity server and put
  * a folder with one file holding a fake secret where scans can read it.

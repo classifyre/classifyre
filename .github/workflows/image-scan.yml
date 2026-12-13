@@ -1,9 +1,10 @@
 name: Image Scan
 
-# Looks for known vulnerabilities in the images built from develop, so a fix
-# lands in the next release. It reports and never blocks: results are in the
-# repository's Security tab, under Code scanning. Only problems that have a fix
-# are listed.
+# Looks for known vulnerabilities, every night: in the images built from develop,
+# so a fix lands in the next release, and in what the latest release ships, read
+# from the lists of contents (SBOMs) it published. It reports and never blocks:
+# results are in the repository's Security tab, under Code scanning, as
+# `image-…` and `release-…`. Only problems that have a fix are listed.
 #
 # Trivy is pinned to a commit: its action was compromised once (GHSA-69fq-xp46-6x23).
 
@@ -54,3 +55,48 @@ jobs:
         with:
           sarif_file: trivy-${{ matrix.repository }}.sarif
           category: image-${{ matrix.repository }}
+
+  # The list says what is inside, so the image itself is not downloaded.
+  released:
+    name: Scan released ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [web, api, cli, all-in-one]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Get the SBOM of the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          version="$(gh release view --json tagName --jq '.tagName | ltrimstr("v")')"
+          gh release download "v${version}" --pattern "classifyre-${IMAGE}-${version}.spdx.json" --output sbom.spdx.json
+          echo "Scanning what ${IMAGE} ${version} ships" >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: sbom
+          scan-ref: sbom.spdx.json
+          severity: HIGH,CRITICAL
+          limit-severities-for-sarif: true
+          ignore-unfixed: true
+          format: sarif
+          output: release-${{ matrix.image }}.sarif
+
+      - name: Upload the results
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with:
+          sarif_file: release-${{ matrix.image }}.sarif
+          category: release-${{ matrix.image }}

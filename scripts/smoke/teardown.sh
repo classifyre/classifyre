@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Removes what seed.sh made, for a release that stays (the local dev stack).
-# A CI release is destroyed instead (destroy.sh).
+# A preview in CI is removed whole instead (scripts/preview.sh).
 #
 #   NS=classifyre-dev RELEASE=classifyre scripts/smoke/teardown.sh
 set -euo pipefail

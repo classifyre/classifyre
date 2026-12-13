@@ -34,11 +34,10 @@ data:
             "name": "namespace",
             "type": "custom",
             "label": "Namespace",
-            "query": "classifyre-develop,classifyre",
-            "current": { "text": "classifyre-develop", "value": "classifyre-develop" },
+            "query": "classifyre",
+            "current": { "text": "classifyre", "value": "classifyre" },
             "options": [
-              { "text": "classifyre-develop", "value": "classifyre-develop", "selected": true },
-              { "text": "classifyre", "value": "classifyre", "selected": false }
+              { "text": "classifyre", "value": "classifyre", "selected": true }
             ],
             "includeAll": false,
             "multi": false
@@ -275,11 +274,10 @@ data:
             "name": "namespace",
             "type": "custom",
             "label": "Namespace",
-            "query": "classifyre-develop,classifyre",
-            "current": { "text": "classifyre-develop", "value": "classifyre-develop" },
+            "query": "classifyre",
+            "current": { "text": "classifyre", "value": "classifyre" },
             "options": [
-              { "text": "classifyre-develop", "value": "classifyre-develop", "selected": true },
-              { "text": "classifyre", "value": "classifyre", "selected": false }
+              { "text": "classifyre", "value": "classifyre", "selected": true }
             ],
             "includeAll": false,
             "multi": false

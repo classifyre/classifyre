@@ -142,51 +142,42 @@ uv. Instead:
 
 ---
 
-## Develop environment
+## Branch previews on the VPS
 
-### Branch → environment mapping
+| Branch     | Image tag                      | Namespace            | How deployed                                                  |
+| ---------- | ------------------------------ | -------------------- | ------------------------------------------------------------- |
+| any branch | `:feat-my-branch`              | `preview-<branch>`   | CI installs it, runs the smoke test and removes it again      |
+| `main`     | `:x.y.z` / `:latest`           | `classifyre`         | The showcase: Release workflow, or **Deploy Showcase** by hand |
 
-| Branch        | Image tag                      | Namespace            | Port  | How deployed                                              |
-| ------------- | ------------------------------ | -------------------- | ----- | --------------------------------------------------------- |
-| any PR branch | `:feat-my-branch`              | —                    | —     | Images built on-demand via `ci-local.sh`; no k3s deploy   |
-| `develop`     | `:develop`                     | `classifyre-develop` | 30101 | Auto-deployed by GitHub Actions after CI passes           |
-| `main`        | `:main` → `:x.y.z` / `:latest` | `classifyre`         | 30100 | Manual release via `release-local.sh` or Release workflow |
+Every push builds the branch's images and installs them in a namespace of the
+branch's own (`.github/workflows/preview.yml`). A branch name too long for a
+namespace is cut and gets a piece of its hash. Afterwards, passed, failed or
+cancelled, the namespace goes with its database, its volumes and the images it
+pulled. The node has room for one preview next to the showcase, so previews
+take turns.
 
-### Workflow
+**Keep one running:** Actions → **CI** (or **Preview**, when the images are
+already built) → Run workflow → pick the branch and tick the box. It stays for
+24 hours; the run's summary says how to open it. While it is up there may be no
+room for others.
 
-1. **Work in a PR branch** — push whenever, no deployment happens.
-2. **Merge PR to `develop`** — CI builds `:develop` images and pushes them to GHCR.
-   The `develop.yml` GitHub Actions workflow triggers after CI succeeds and deploys to
-   `classifyre-develop` namespace on the VPS.
-3. **Merge `develop` to `main`** — run `release-local.sh` (or trigger the Release workflow
-   in GitHub) to cut a versioned release and deploy to the `classifyre` namespace.
+**Remove one sooner:** Actions → **Preview Cleanup**. It also runs every hour
+for what is past its time, and when a branch is deleted.
 
-### Deploy develop locally
-
-```bash
-# From repo root (defaults to ~/.kube/config-classifyre-vps)
-./scripts/deploy-develop.sh                         # deploys :develop
-./scripts/deploy-develop.sh feat-x                  # deploys a specific image tag
-./scripts/deploy-develop.sh --namespace other-ns \
-  --values /tmp/override.yaml                       # override namespace and merge extra values
-```
-
-The script always runs Helm with `helm/develop/values-vps-develop.yaml`, layers any
-extra `--values` files on top, then forces a rollout restart for every deployment in the
-release so mutable tags like `:develop` are re-pulled.
-
-### Test develop via port-forward (before VPS port 30101 is open)
+The same from a laptop:
 
 ```bash
-kubectl -n classifyre-develop --kubeconfig ~/.kube/config-classifyre-vps \
-  port-forward svc/classifyre-develop-web 3101:3100
-curl http://127.0.0.1:3101/api/ping  # should return "pong"
+scripts/preview.sh list
+ns=$(scripts/preview.sh name feat/my-branch)
+IMAGE_TAG=$(scripts/preview.sh tag feat/my-branch) scripts/preview.sh claim "$ns"
+scripts/preview.sh install "$ns"
+scripts/preview.sh keep "$ns"          # or it is removed after 3 hours
+kubectl --kubeconfig ~/.kube/config-classifyre-vps -n "$ns" port-forward "svc/$ns-web" 3100:3100
+scripts/preview.sh destroy "$ns"
 ```
 
-### GitHub Actions secrets required for develop auto-deploy
-
-The `develop.yml` workflow needs the same `KUBECONFIG` repository secret used by
-production. No additional secrets are required.
+`scripts/preview.sh` refuses every namespace that is not a preview, so it cannot
+touch the showcase. The workflows need the `KUBECONFIG` repository secret.
 
 ---
 

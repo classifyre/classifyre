@@ -47,11 +47,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
-          df -h /
-
       # What MicroShift's own quickstart.sh does, with more room for volumes
       # and its ports on this machine.
       - name: Start MicroShift

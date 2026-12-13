@@ -795,7 +795,7 @@ wrong one from a truncated integer.
 
 {{/*
 PriorityClass is cluster-scoped, so a fixed name collides across releases
-sharing the cluster (e.g. `classifyre` prod and `classifyre-develop`): whichever
+sharing the cluster (e.g. `classifyre` prod and a `preview-develop`): whichever
 release deploys second gets rejected with an ownership-metadata error because
 Helm won't adopt an object annotated for another release. Prefixing with
 .Release.Name gives each release its own object while the numeric `value`

@@ -1,7 +1,7 @@
 name: Set up the smoke test
 description: >
   Installs the Playwright smoke test (apps/e2e) and Chromium. The same test
-  runs against the Helm release (develop.yml) and the all-in-one Docker image
+  runs against the Helm release (preview.yml) and the all-in-one Docker image
   (ci.yml, through docker/scripts/smoke.sh); upload its report with
   .github/actions/e2e-smoke/report.
 runs:
