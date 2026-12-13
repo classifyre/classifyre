@@ -100,8 +100,8 @@ room() {
 
 claim() {
   local ns="$1" deadline schedulable free disk
-  # The release asks the scheduler for about 1.6 GiB and its scan for 512 MiB;
-  # running, it uses more (measured: helm/develop/values-vps-preview.yaml).
+  # The release asks the scheduler for about 1.6 GiB and its scan for 512 MiB.
+  # Together they really use 2.5 GiB at most (measured on 2026-12-13).
   local need_memory="${NEED_MEMORY_MI:-3072}" need_disk="${NEED_DISK_GI:-12}"
   require_name "${ns}"
   # The one before it on this branch, also when its run never got to clean up.
@@ -173,8 +173,23 @@ preview_images() { # preview_images <tag> <images json> <containers json>
     | .id' <<< "$2"
 }
 
+remove_images() { # remove_images <tag>
+  local images containers ids id
+  containers="$(on_host "k3s crictl ps -a -o json")"
+  images="$(on_host "k3s crictl images -o json")"
+  ids="$(preview_images "$1" "${images}" "${containers}")"
+  for id in ${ids}; do
+    log "Removing image $(jq -r --arg id "${id}" '.images[] | select(.id == $id) | (.repoTags + .repoDigests)[0]' <<< "${images}")"
+    # It gives up after two seconds by default; these take longer.
+    on_host "k3s crictl --timeout 3m rmi ${id}" >/dev/null || true
+  done
+  images="$(on_host "k3s crictl images -o json")"
+  ids="$(preview_images "$1" "${images}" "${containers}")"
+  [[ -z "${ids}" ]] || die "Images are still on the node: ${ids//$'\n'/ }"
+}
+
 destroy() {
-  local ns="$1" tag volumes left images containers ids
+  local ns="$1" tag volumes left
   require_name "${ns}"
   if ! exists "${ns}"; then log "${ns} is not there"; return 0; fi
   require_preview "${ns}"
@@ -203,13 +218,7 @@ destroy() {
 
   trap node_shell_down EXIT
   node_shell_up
-  images="$(on_host "k3s crictl images -o json")"
-  containers="$(on_host "k3s crictl ps -a -o json")"
-  ids="$(preview_images "${tag}" "${images}" "${containers}")"
-  for id in ${ids}; do
-    log "Removing image $(jq -r --arg id "${id}" '.images[] | select(.id == $id) | (.repoTags + .repoDigests)[0]' <<< "${images}")"
-    on_host "k3s crictl rmi ${id}" >/dev/null || true
-  done
+  remove_images "${tag}"
   # local-path names a volume's folder pvc-<id>_<namespace>_<claim>.
   on_host "rm -rf /var/lib/rancher/k3s/storage/pvc-*_${ns}_*; df -h / | tail -1"
   node_shell_down
