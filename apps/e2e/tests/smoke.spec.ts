@@ -55,24 +55,12 @@ class Api {
     path: string,
     body?: unknown,
   ): Promise<{ status: number; body: T }> {
-    const send = () =>
-      this.request.fetch(`${BASE_URL}/api${path}`, {
-        method,
-        // Signed-in writes must come from the app's own origin.
-        headers: { Origin: BASE_URL, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
-        data: body === undefined ? undefined : JSON.stringify(body),
-      });
-    let response;
-    try {
-      response = await send();
-    } catch (error) {
-      // Retry idempotent reads once on a dropped keep-alive / port-forward socket.
-      if (method === "GET" && /socket hang up|ECONNRESET/i.test(String(error))) {
-        response = await send();
-      } else {
-        throw error;
-      }
-    }
+    const response = await this.request.fetch(`${BASE_URL}/api${path}`, {
+      method,
+      // Signed-in writes must come from the app's own origin.
+      headers: { Origin: BASE_URL, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+      data: body === undefined ? undefined : JSON.stringify(body),
+    });
     const text = await response.text();
     let parsed: unknown = text;
     try {

@@ -185,8 +185,12 @@ COPY --from=web-builder --chown=10001:0 /repo/apps/web/.next/standalone /app
 COPY --from=web-builder --chown=10001:0 /repo/apps/web/.next/static /app/apps/web/.next/static
 COPY --from=web-builder --chown=10001:0 /repo/apps/web/public /app/apps/web/public
 EXPOSE 3000
+# Exceed standard 60 s Ingress / ALB / OpenShift router idle timeouts and
+# kubectl port-forward keep-alive windows (Node's 5 s default races with
+# pooled clients and causes intermittent 502s / socket hang ups).
 ENV NODE_ENV=production \
-    HOSTNAME=0.0.0.0
+    HOSTNAME=0.0.0.0 \
+    KEEP_ALIVE_TIMEOUT=65000
 USER 10001
 CMD ["node", "/app/apps/web/server.js"]
 
