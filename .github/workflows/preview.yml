@@ -156,12 +156,17 @@ jobs:
       - name: Restart the release
         run: |
           set -euo pipefail
+          old="$(kubectl -n "${NS}" get pods -o name | grep "/${RELEASE}-web-")"
           for deployment in api web iam; do
             kubectl -n "${NS}" rollout restart "deployment/${RELEASE}-${deployment}"
           done
           for deployment in api web iam; do
             kubectl -n "${NS}" rollout status "deployment/${RELEASE}-${deployment}" --timeout=10m
           done
+          # The old pod still answers for a while, and the forward is still
+          # connected to it.
+          for pod in ${old}; do kubectl -n "${NS}" wait --for=delete "${pod}" --timeout=3m; done
+          pkill -f "port-forward svc/${RELEASE}-web" || true
           for _ in $(seq 1 60); do
             if curl -fsS -o /dev/null -m 10 "${BASE_URL}/iam/realms/classifyre/.well-known/openid-configuration"; then exit 0; fi
             sleep 2
