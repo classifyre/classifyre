@@ -158,8 +158,8 @@ take turns.
 
 **Keep one running:** Actions → **CI** (or **Preview**, when the images are
 already built) → Run workflow → pick the branch and tick the box. It stays for
-24 hours; the run's summary says how to open it. While it is up there may be no
-room for others.
+24 hours, or until the next push to its branch; the run's summary says how to
+open it. While it is up other branches get no preview, only a warning.
 
 **Remove one sooner:** Actions → **Preview Cleanup**. It also runs every hour
 for what is past its time, and when a branch is deleted.

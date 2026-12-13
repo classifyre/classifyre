@@ -35,19 +35,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@v5
-
-      - name: Setup Helm
-        uses: azure/setup-helm@v5
-
-      - name: Configure kubeconfig
-        env:
-          KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
-        run: |
-          set -euo pipefail
-          install -d -m 700 ~/.kube
-          (umask 077; printf '%s' "${KUBECONFIG_CONTENT}" > ~/.kube/config)
+      - name: Connect to the VPS
+        uses: ./.github/actions/vps-access
+        with:
+          kubeconfig: ${{ secrets.KUBECONFIG }}
 
       - name: Clear pending Helm operation
         run: |

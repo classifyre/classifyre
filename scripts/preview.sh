@@ -4,11 +4,12 @@
 #
 #   scripts/preview.sh name <branch>       the namespace of a branch
 #   scripts/preview.sh tag <branch>        the image tag CI gives a branch
-#   scripts/preview.sh claim <namespace>   make it, once the node has room
+#   scripts/preview.sh claim <namespace>   make it, once the node has room (75: it has none)
 #   scripts/preview.sh install <namespace> install the chart there (does not wait)
 #   scripts/preview.sh keep <namespace>    leave it up for KEEP_HOURS
 #   scripts/preview.sh destroy <namespace> remove it and all it left on the node
 #   scripts/preview.sh sweep [--all]       remove the expired ones (or every one)
+#                                          and what earlier ones left on the node
 #   scripts/preview.sh list
 #
 # The showcase (namespace `classifyre`) runs on the same node. Nothing here can
@@ -35,6 +36,8 @@ EXPIRES_KEY=classifyre.com/expires-at
 TAG_KEY=classifyre.com/image-tag
 # A run that dies without cleaning up is swept after this long.
 RUN_HOURS=3
+# What `claim` exits with when the node is full: not a failure of the branch.
+NO_ROOM=75
 
 # shellcheck source=scripts/lib/node-shell.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/node-shell.sh"
@@ -56,7 +59,11 @@ preview_name() {
 }
 
 image_tag() {
-  printf '%s' "$1" | sed -E 's/[^A-Za-z0-9_.-]+/-/g; s/^[.-]+//' | cut -c1-100
+  local tag
+  tag="$(printf '%s' "$1" | sed -E 's/[^A-Za-z0-9_.-]+/-/g; s/^[.-]+//' | cut -c1-100)"
+  # Never the tags of a release or of the build cache.
+  if [[ "${tag}" =~ ^(v?[0-9]+(\.[0-9]+)*|latest$|build-cache) ]]; then tag="branch-${tag}"; fi
+  printf '%s\n' "${tag}"
 }
 
 require_name() {
@@ -108,14 +115,18 @@ claim() {
   if exists "${ns}"; then OWNER='' destroy "${ns}"; fi
   sweep
 
-  deadline=$(( $(date +%s) + ${WAIT_MINUTES:-30} * 60 ))
+  # A preview somebody keeps does not end soon, a scan of the showcase may.
+  local wait="${WAIT_MINUTES:-30}"
+  if [[ "$(previews | jq '.items | length')" != 0 ]]; then wait=0; fi
+  deadline=$(( $(date +%s) + wait * 60 ))
   while :; do
     read -r schedulable free disk <<< "$(room)"
     log "Node: ${schedulable} Mi schedulable, ${free} Mi free, ${disk} GiB disk (need 2200, ${need_memory}, ${need_disk})"
     if (( schedulable >= 2200 && free >= need_memory && disk >= need_disk )); then break; fi
     if (( $(date +%s) >= deadline )); then
       list
-      die "No room on the node next to the showcase. Remove a kept preview (Actions → Preview Cleanup) or wait for its scan to end."
+      echo "No room on the node next to the showcase" >&2
+      return "${NO_ROOM}"
     fi
     sleep 30
   done
@@ -156,40 +167,73 @@ keep() {
   log "$1 stays up for ${KEEP_HOURS:-24} hours"
 }
 
-# IDs of the images only this preview used: our own repositories, its tag (or
-# no tag any more, after a newer push took it), and nothing that still runs.
-# A version, `main` and `latest` are what the showcase runs: never those.
-preview_images() { # preview_images <tag> <images json> <containers json>
-  jq -r --arg tag "$1" --argjson containers "$3" '
+# IDs of the branch images nobody uses any more, whichever preview left them:
+# our own repositories, nothing that runs, no tag that a pod or a preview still
+# there uses, and never a version, `main` or `latest`, the showcase's.
+unused_images() { # unused_images <tags in use, json> <images json> <containers json>
+  jq -r --argjson used "$1" --argjson containers "$3" '
     ([$containers.containers[] | select(.state == "CONTAINER_RUNNING") | .imageRef, .image.image]) as $running
     | .images[]
     | select(.id as $id | $running | index($id) | not)
     | select((.repoDigests | length > 0) and all(.repoDigests[]; test("^docker\\.io/classifyre/(api|web|cli)@")))
-    | select(
-        if (.repoTags | length) == 0 then true
-        else ($tag | test("^([0-9]+\\.[0-9]+\\.[0-9]+|main|latest|)$") | not)
-          and all(.repoTags[]; test("^docker\\.io/classifyre/(api|web|cli):") and endswith(":" + $tag))
-        end)
+    | select(all((.repoTags // [])[]; test("^docker\\.io/classifyre/(api|web|cli):")
+        and (sub("^.*:"; "") as $tag
+          | ($tag | test("^([0-9]+\\.[0-9]+\\.[0-9]+|main|latest)$") | not) and ($used | index($tag) | not))))
     | .id' <<< "$2"
 }
 
-remove_images() { # remove_images <tag>
-  local images containers ids id
+tags_in_use() {
+  # `&&`: half an answer would make images look unused.
+  { previews | jq -c --arg key "${TAG_KEY}" '[.items[].metadata.annotations[$key] // empty]' \
+    && kubectl get pods -A -o json | jq -c '[.items[].spec | (.containers + (.initContainers // []))[].image
+      | select(test("(^|/)classifyre/(api|web|cli):")) | sub("^.*:"; "")]'
+  } | jq -sc 'add | unique'
+}
+
+remove_images() {
+  local used images containers ids id
+  used="$(tags_in_use)"
   containers="$(on_host "k3s crictl ps -a -o json")"
   images="$(on_host "k3s crictl images -o json")"
-  ids="$(preview_images "$1" "${images}" "${containers}")"
+  ids="$(unused_images "${used}" "${images}" "${containers}")"
   for id in ${ids}; do
     log "Removing image $(jq -r --arg id "${id}" '.images[] | select(.id == $id) | (.repoTags + .repoDigests)[0]' <<< "${images}")"
     # It gives up after two seconds by default; these take longer.
     on_host "k3s crictl --timeout 3m rmi ${id}" >/dev/null || true
   done
   images="$(on_host "k3s crictl images -o json")"
-  ids="$(preview_images "$1" "${images}" "${containers}")"
+  ids="$(unused_images "${used}" "${images}" "${containers}")"
   [[ -z "${ids}" ]] || die "Images are still on the node: ${ids//$'\n'/ }"
 }
 
+# What previews that are gone left on the node, also when an earlier clean-up
+# stopped half way.
+clean_node() {
+  local names
+  names="$(previews | jq -r '[.items[].metadata.name] | join(" ")')"
+  trap node_shell_down EXIT
+  node_shell_up
+  remove_images
+  remove_folders "${names}"
+  on_host "df -h / | tail -1"
+  node_shell_down
+  trap - EXIT
+}
+
+STORAGE="/var/lib/rancher/k3s/storage"
+
+# local-path names a volume's folder pvc-<id>_<namespace>_<claim>.
+remove_folders() { # remove_folders <previews that are still there>
+  on_host "cd ${STORAGE} || exit 1; for folder in pvc-*_${PREFIX}*_*; do
+      [ -d \"\$folder\" ] || continue
+      namespace=\${folder#*_}; namespace=\${namespace%%_*}
+      case \"\$namespace\" in ${PREFIX}*) ;; *) continue ;; esac
+      case ' $1 ' in *\" \$namespace \"*) ;; *) echo \"==> Removing folder \$folder\"; rm -rf -- \"\$folder\" ;; esac
+    done"
+}
+
 destroy() {
-  local ns="$1" tag volumes left
+  local ns="$1" volumes left
   require_name "${ns}"
   if ! exists "${ns}"; then log "${ns} is not there"; return 0; fi
   require_preview "${ns}"
@@ -197,7 +241,6 @@ destroy() {
     log "${ns} belongs to another run by now; leaving it alone"
     return 0
   fi
-  tag="$(annotation "${ns}" "${TAG_KEY}")"
   volumes="$(kubectl get pv -o json | jq -r --arg ns "${ns}" '.items[] | select(.spec.claimRef.namespace == $ns) | .metadata.name')"
 
   log "Removing ${ns}"
@@ -216,13 +259,7 @@ destroy() {
   done
   [[ -z "${left}" ]] || die "Volumes of ${ns} are still there:${left}"
 
-  trap node_shell_down EXIT
-  node_shell_up
-  remove_images "${tag}"
-  # local-path names a volume's folder pvc-<id>_<namespace>_<claim>.
-  on_host "rm -rf /var/lib/rancher/k3s/storage/pvc-*_${ns}_*; df -h / | tail -1"
-  node_shell_down
-  trap - EXIT
+  clean_node
   log "Removed ${ns} with its database, volumes and images"
 }
 
@@ -250,7 +287,7 @@ case "${command}" in
   name) preview_name "${2:?usage: preview.sh name <branch>}" ;;
   tag) image_tag "${2:?usage: preview.sh tag <branch>}" ;;
   claim | install | keep | destroy) "${command}" "${2:?usage: preview.sh ${command} <namespace>}" ;;
-  sweep) sweep "${2:-}" ;;
+  sweep) sweep "${2:-}"; clean_node ;;
   list) list ;;
-  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

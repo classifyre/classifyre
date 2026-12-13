@@ -44,53 +44,76 @@ concurrency:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
   BRANCH: ${{ github.head_ref || github.ref_name }}
-  # Only the run that claimed a namespace may remove it.
-  OWNER: ${{ github.run_id }}-${{ github.run_attempt }}
+  # Only the run that claimed a namespace may remove it. The run, not the
+  # attempt: "Re-run failed jobs" does not claim again in a job of its own.
+  OWNER: ${{ github.run_id }}
 
 jobs:
-  smoke:
-    name: Install and test
-    # Pinned: Playwright has no Chromium for ubuntu-latest (26.04) yet.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    env:
-      BASE_URL: http://localhost:3100
+  claim:
+    name: Claim a namespace
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      namespace: ${{ steps.claim.outputs.namespace }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@v5
+      - name: Connect to the VPS
+        uses: ./.github/actions/vps-access
+        with:
+          kubeconfig: ${{ secrets.KUBECONFIG }}
 
-      - name: Setup Helm
-        uses: azure/setup-helm@v5
-
-      - name: Configure kubeconfig
-        env:
-          KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
-        run: |
-          set -euo pipefail
-          install -d -m 700 ~/.kube
-          (umask 077; printf '%s' "${KUBECONFIG_CONTENT}" > ~/.kube/config)
-
-      - name: Choose the namespace
+      # A full node says nothing about the branch: the preview is left out with a
+      # warning, and the smoke test still ran on OpenShift and the all-in-one image.
+      - name: Claim the namespace once the node has room
+        id: claim
         env:
           IMAGE_TAG_INPUT: ${{ inputs.image_tag }}
         run: |
           set -euo pipefail
           namespace="$(scripts/preview.sh name "${BRANCH}")"
-          tag="${IMAGE_TAG_INPUT:-$(scripts/preview.sh tag "${BRANCH}")}"
-          {
-            echo "NS=${namespace}"
-            echo "RELEASE=${namespace}"
-            echo "IMAGE_TAG=${tag}"
-          } >> "${GITHUB_ENV}"
-          echo "Image tag ${tag} in namespace ${namespace}"
+          IMAGE_TAG="${IMAGE_TAG_INPUT:-$(scripts/preview.sh tag "${BRANCH}")}"
+          export IMAGE_TAG
+          echo "Image tag ${IMAGE_TAG} in namespace ${namespace}"
+          code=0
+          scripts/preview.sh claim "${namespace}" || code=$?
+          if (( code == 75 )); then
+            echo "::warning::No preview: the VPS has no room next to the showcase. Remove a kept one with Actions → Preview Cleanup, then run Preview again."
+            exit 0
+          fi
+          (( code == 0 )) || exit "${code}"
+          echo "namespace=${namespace}" >> "${GITHUB_OUTPUT}"
 
-      # Waits until the node has room next to the showcase.
-      - name: Claim the namespace
-        run: scripts/preview.sh claim "${NS}"
+  smoke:
+    name: Install and test
+    needs: claim
+    if: needs.claim.outputs.namespace != ''
+    # Pinned: Playwright has no Chromium for ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      BASE_URL: http://localhost:3100
+      NS: ${{ needs.claim.outputs.namespace }}
+      RELEASE: ${{ needs.claim.outputs.namespace }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Connect to the VPS
+        uses: ./.github/actions/vps-access
+        with:
+          kubeconfig: ${{ secrets.KUBECONFIG }}
+
+      # "Re-run failed jobs" skips the job above, and the first attempt's
+      # namespace is gone.
+      - name: Claim the namespace again
+        if: github.run_attempt > 1
+        env:
+          IMAGE_TAG_INPUT: ${{ inputs.image_tag }}
+        run: IMAGE_TAG="${IMAGE_TAG_INPUT:-$(scripts/preview.sh tag "${BRANCH}")}" scripts/preview.sh claim "${NS}"
 
       # Installing takes minutes on the cluster and needs nothing from this
       # machine, so the browser is set up meanwhile.
@@ -214,16 +237,16 @@ jobs:
           kubectl -n ${NS} port-forward svc/${RELEASE}-web 3100:3100
           \`\`\`
 
-          Then open http://localhost:3100. While it runs there may be no room for other previews.
+          Then open http://localhost:3100. While it runs other branches get no preview, and the next push to this branch replaces it.
           Remove it sooner with **Actions → Preview Cleanup**, or \`scripts/preview.sh destroy ${NS}\`.
           EOF
 
-  # Its own job, so that it also runs after the one above was cancelled or lost
-  # its machine. Preview Cleanup removes what even this one missed.
+  # Its own job, so that it also runs after the ones above were cancelled or lost
+  # their machine. Preview Cleanup removes what even this one missed.
   remove:
     name: Remove
-    needs: smoke
-    if: ${{ always() && !inputs.keep }}
+    needs: [claim, smoke]
+    if: ${{ always() && !inputs.keep && needs.claim.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -231,19 +254,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@v5
-
-      - name: Setup Helm
-        uses: azure/setup-helm@v5
-
-      - name: Configure kubeconfig
-        env:
-          KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
-        run: |
-          set -euo pipefail
-          install -d -m 700 ~/.kube
-          (umask 077; printf '%s' "${KUBECONFIG_CONTENT}" > ~/.kube/config)
+      - name: Connect to the VPS
+        uses: ./.github/actions/vps-access
+        with:
+          kubeconfig: ${{ secrets.KUBECONFIG }}
 
       - name: Remove the preview
         run: scripts/preview.sh destroy "$(scripts/preview.sh name "${BRANCH}")"

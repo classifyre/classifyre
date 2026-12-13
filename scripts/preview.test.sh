@@ -43,9 +43,24 @@ images="$({
 containers='{"containers":[
   {"state":"CONTAINER_RUNNING","imageRef":"ours-running","image":{"image":"ours-running"}},
   {"state":"CONTAINER_EXITED","imageRef":"ours","image":{"image":"ours"}}]}'
-remove() { preview_images "$1" "${images}" "${containers}" | paste -sd, -; }
-check "removes this preview's images only" "ours,replaced" "$(remove feat-x)"
-check "never removes a released version" "replaced" "$(remove 0.10.6)"
-check "without a tag, only untagged ones" "replaced" "$(remove "")"
+remove() { unused_images "$1" "${images}" "${containers}" | paste -sd, -; }
+check "removes unused branch images, also another branch's" "ours,other,replaced" "$(remove '["0.10.6"]')"
+check "keeps the tag of a preview that is still there" "ours,replaced" "$(remove '["0.10.6","feat-x-2"]')"
+check "never removes a version, whatever is in use" "ours,other,replaced" "$(remove '[]')"
+
+for branch in 0.10.6 v0.10.6 latest build-cache-amd64; do
+  check "keeps the branch '${branch}' off that tag" "branch-${branch}" "$(image_tag "${branch}")"
+done
+check "leaves an ordinary branch its tag" "feat-latest" "$(image_tag feat/latest)"
+
+# The folders of volumes, with this machine as the node.
+STORAGE="$(mktemp -d)"
+trap 'rm -rf "${STORAGE}"' EXIT
+on_host() { sh -c "$1"; }
+mkdir "${STORAGE}"/pvc-1_{classifyre_classifyre-postgres-data,preview-gone_preview-gone-postgres-data,preview-here_data,default_preview-x}
+remove_folders "preview-here preview-other" >/dev/null
+check "removes only the folders of previews that are gone" \
+  "pvc-1_classifyre_classifyre-postgres-data,pvc-1_default_preview-x,pvc-1_preview-here_data" \
+  "$(ls "${STORAGE}" | paste -sd, -)"
 
 exit "${failed}"

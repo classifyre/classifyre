@@ -7,10 +7,12 @@
 #   node_shell_down          # remove the pod (call it from an EXIT trap)
 
 NODE_SHELL_NS="kube-system"
-NODE_SHELL_POD="${NODE_SHELL_POD:-node-shell-$$-${RANDOM}}"
+NODE_SHELL_POD=""
 
 node_shell_up() {
   local node
+  # A new name each time: the last one may still be shutting down.
+  NODE_SHELL_POD="node-shell-$$-${RANDOM}"
   node="$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')"
   kubectl apply -f - >/dev/null <<EOF
 apiVersion: v1
@@ -20,6 +22,7 @@ metadata:
   namespace: ${NODE_SHELL_NS}
 spec:
   restartPolicy: Never
+  terminationGracePeriodSeconds: 0
   # The kubelet ends it even when nobody is left to delete it.
   activeDeadlineSeconds: 900
   # Under DiskPressure the kubelet evicts every ordinary pod, this one included,
@@ -38,7 +41,9 @@ EOF
 }
 
 node_shell_down() {
+  [[ -n "${NODE_SHELL_POD}" ]] || return 0
   kubectl delete pod "${NODE_SHELL_POD}" -n "${NODE_SHELL_NS}" --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  NODE_SHELL_POD=""
 }
 
 # Run a command in the node's root namespaces.
