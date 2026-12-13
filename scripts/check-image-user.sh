@@ -22,6 +22,15 @@ case "${SERVICE}" in
   *) echo "Unknown service: ${SERVICE}" >&2; exit 2 ;;
 esac
 
+# Whatever the app's own user may write, the group may too.
+closed="$(docker run --rm --user 0 --entrypoint sh "${IMAGE}" -c \
+  'find /app ! -type l -perm -u=w ! -perm -g=w | head -n 5; find /app ! -group 0 | head -n 5')"
+if [[ -n "${closed}" ]]; then
+  echo "  ✗ ${SERVICE}: group 0 may not write to:" >&2
+  echo "${closed}" >&2
+  exit 1
+fi
+
 # /cache is a volume in the chart, which the pod may write to.
 output="$(docker run --rm --user 1234567890:0 --tmpfs /cache:mode=1777 --entrypoint sh "${IMAGE}" -c "${SCRIPT}" 2>&1)" || true
 if grep -qF "${EXPECTED}" <<<"${output}"; then

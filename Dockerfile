@@ -172,7 +172,8 @@ FROM node:24.24.0-bookworm-slim AS web-final
 # readOnlyRootFilesystem is later enabled (pair with an emptyDir volume mount).
 # Group 0 gets the owner's rights, for OpenShift's own user IDs (see api-final).
 RUN groupadd -g 10001 classifyre && useradd -u 10001 -g 10001 -r classifyre \
-    && install -d -o 10001 -g 0 -m 775 /app /app/apps /app/apps/web /app/apps/web/.next /app/apps/web/.next/cache
+    && install -d -o 10001 -g 0 -m 775 /app /app/apps /app/apps/web /app/apps/web/public \
+        /app/apps/web/.next /app/apps/web/.next/cache /app/apps/web/.next/static
 COPY --from=web-builder --chown=10001:0 /repo/apps/web/.next/standalone /app
 COPY --from=web-builder --chown=10001:0 /repo/apps/web/.next/static /app/apps/web/.next/static
 COPY --from=web-builder --chown=10001:0 /repo/apps/web/public /app/apps/web/public
@@ -187,11 +188,13 @@ FROM node:24.24.0-bookworm-slim AS api-final
 # Match uid 10001 from helm podSecurityContext so Prisma engine files are accessible non-root.
 # Group 0 gets the owner's rights: OpenShift runs containers as a user ID of its
 # own choosing, always in that group, and Prisma refuses to migrate a workspace's
-# schema unless it can write to its engines folder.
+# schema unless it can write to its engines folder. Every folder a COPY fills is
+# made here: COPY gives one it makes itself no rights for the group.
 RUN groupadd -g 10001 classifyre && useradd -u 10001 -g 10001 -r classifyre \
     && ln -s /app/node_modules /node_modules \
     && ln -sfn /app/packages /packages \
-    && install -d -o 10001 -g 0 -m 775 /app /app/api /app/packages
+    && install -d -o 10001 -g 0 -m 775 /app /app/node_modules /app/packages /app/packages/schemas \
+        /app/api /app/api/node_modules /app/api/dist /app/api/prisma
 # Bun workspace hoisting places shared packages in /repo/node_modules.
 # Copy both levels so Node's module resolution finds everything.
 COPY --from=api-builder --chown=10001:0 /repo/node_modules /app/node_modules
@@ -268,7 +271,8 @@ RUN set -eux; \
     ssh -V
 # Group 0 gets the owner's rights, for OpenShift's own user IDs (see api-final):
 # without them a scan cannot install what its detectors need.
-RUN install -d -o 10001 -g 0 -m 775 /app /app/apps /app/apps/cli /app/packages \
+RUN install -d -o 10001 -g 0 -m 775 /app /app/apps /app/apps/cli /app/apps/cli/.venv /app/apps/cli/src \
+        /app/packages /app/packages/schemas /app/packages/schemas/node_modules \
     && chown -R 10001:0 /home/classifyre \
     && chmod -R g=u /home/classifyre
 COPY --from=cli-builder /opt/duckdb-extensions /opt/duckdb-extensions
