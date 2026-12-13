@@ -1,7 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse as parseYaml } from "yaml";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
@@ -48,27 +47,26 @@ for (const relativePath of packageJsonPaths) {
 }
 
 const chartYaml = await fs.readFile(chartYamlPath, "utf8");
-const valuesDoc = parseYaml(await fs.readFile(path.join(repoRoot, "helm/classifyre/values.yaml"), "utf8"));
+const valuesYaml = await fs.readFile(path.join(repoRoot, "helm/classifyre/values.yaml"), "utf8");
 
-function findImageTag(node, repository) {
-  if (!node || typeof node !== "object") return undefined;
-  if (node.repository === repository && node.tag !== undefined && String(node.tag).trim()) {
-    return String(node.tag).trim();
-  }
-  for (const child of Object.values(node)) {
-    const found = findImageTag(child, repository);
-    if (found) return found;
-  }
-  return undefined;
-}
-
-// The tag values.yaml gives a third-party image.
+// Zero-dependency lookup: release.yml and advance-develop.sh run this script
+// before `bun install`, so it cannot import packages from node_modules.
+// Finds the `tag:` sibling at the same indentation level as `repository: <repo>`.
 function tagInValues(repository) {
-  const value = findImageTag(valuesDoc, repository);
-  if (!value) {
-    throw new Error(`No tag for ${repository} in helm/classifyre/values.yaml (Chart.yaml lists it in artifacthub.io/images)`);
+  const lines = valuesYaml.split("\n");
+  for (let i = 0; i < lines.length; i += 1) {
+    const match = lines[i].match(/^(\s*)repository:\s*["']?([^"'\s#]+)["']?\s*(?:#.*)?$/);
+    if (!match || match[2] !== repository) continue;
+    const indent = match[1];
+    for (let j = i + 1; j < lines.length; j += 1) {
+      const line = lines[j];
+      if (!line.trim() || /^\s*#/.test(line)) continue;
+      if (!line.startsWith(indent)) break;
+      const tagMatch = line.match(new RegExp(`^${indent}tag:\\s*["']?([^"'\\s#]+)["']?\\s*(?:#.*)?$`));
+      if (tagMatch) return tagMatch[1];
+    }
   }
-  return value;
+  throw new Error(`No tag for ${repository} in helm/classifyre/values.yaml (Chart.yaml lists it in artifacthub.io/images)`);
 }
 
 const updatedChartYaml = chartYaml
