@@ -5,6 +5,23 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.10.7] - 2026-12-13
+
+### Added
+
+- Helm deployments now support `iam.existingSecret` for GitOps tools such as Argo CD, `imagePullSecrets` on the identity server and embedded PostgreSQL pods for private registries, and optional PodDisruptionBudgets and autoscaling for the SQL gateway and identity server.
+- Each container image now carries a signed list of everything inside it (an SBOM), which you can check with the GitHub CLI; see Deployment → Verify a release.
+
+### Fixed
+
+- The case board now opens when Classifyre is reached over plain http on a host other than localhost, such as a machine name on your network. Adding a glossary concept to a case and editing rules in a pipeline detector work there again too.
+- Copy buttons now work when Classifyre is opened over plain http on a host other than localhost, including inside dialogs, where some of them said "Copied" without copying anything.
+- `helm test` no longer fails when you run it right after installing: it now waits up to four minutes for sign-in to be set up.
+
+### Security
+
+- Container images now keep application code read-only at runtime while remaining compatible with OpenShift arbitrary user IDs, and Helm network policies now cover the SQL gateway, worker, and embedded PostgreSQL while restricting identity server access to service pods.
+
 ## [0.10.6] - 2026-12-12
 
 ### Added
