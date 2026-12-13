@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUuid } from "@/lib/random-uuid";
 import * as React from "react";
 import {
   useCallback,
@@ -152,10 +153,6 @@ const SEVERITY_LEVELS: SeverityLevel[] = [
   "info",
 ];
 
-function uuid4(): string {
-  return crypto.randomUUID();
-}
-
 function parseInitialSchema(
   raw?: Record<string, unknown>,
 ): PipelineSchemaState {
@@ -208,7 +205,7 @@ function parseInitialSchema(
     : [];
   const rules: ValidationRule[] = rawRules.map(
     (r: Record<string, unknown>) => ({
-      id: uuid4(),
+      id: randomUuid(),
       field: typeof r.field === "string" ? r.field : "",
       type: (r.type as ValidationRule["type"]) ?? "regex",
       pattern: typeof r.pattern === "string" ? r.pattern : undefined,
@@ -221,7 +218,7 @@ function parseInitialSchema(
   const severityMap: SeverityRule[] = (rawSeverity as Record<string, unknown>[])
     .filter((r) => typeof r?.pattern === "string")
     .map((r) => ({
-      id: uuid4(),
+      id: randomUuid(),
       pattern: r.pattern as string,
       severity: SEVERITY_LEVELS.includes(r.severity as SeverityLevel)
         ? (r.severity as SeverityLevel)
@@ -628,7 +625,7 @@ function ValidationSection({
       ...validation,
       rules: [
         ...validation.rules,
-        { id: uuid4(), field: "", type: "regex", pattern: "" },
+        { id: randomUuid(), field: "", type: "regex", pattern: "" },
       ],
     });
   };
@@ -836,7 +833,7 @@ function SeveritySection({
         variant="outline"
         size="sm"
         onClick={() =>
-          onChange([...rules, { id: uuid4(), pattern: "", severity: "medium" }])
+          onChange([...rules, { id: randomUuid(), pattern: "", severity: "medium" }])
         }
         className="h-9"
       >

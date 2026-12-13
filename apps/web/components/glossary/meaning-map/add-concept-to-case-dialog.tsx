@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUuid } from "@/lib/random-uuid";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -40,7 +41,7 @@ async function placeOnBoard(caseId: string, termId: string) {
     applyBoardOpsDto: {
       clientId: "semantic-map",
       baseVersion: board.board.version,
-      ops: [{ type: "term.place", opId: crypto.randomUUID(), itemId: crypto.randomUUID(), termId }],
+      ops: [{ type: "term.place", opId: randomUuid(), itemId: randomUuid(), termId }],
     },
   });
   if (res.rejected.length > 0) throw new Error(res.rejected[0]?.reason ?? "rejected");
