@@ -31,5 +31,16 @@ fi
 echo "Signing ${REF}"
 # --recursive: the image of every platform too, not only the list of them.
 cosign sign --yes --recursive ${SIGN_ARGS[@]+"${SIGN_ARGS[@]}"} "${REF}"
-cosign verify "${VERIFY_ARGS[@]}" "${REF}" >/dev/null
+# Docker Hub can take a few seconds to serve a newly pushed OCI referrer/tag
+# from its read CDN; retry verification before failing the release job.
+verified=false
+for attempt in 1 2 3 4 5 6; do
+  if cosign verify "${VERIFY_ARGS[@]}" "${REF}" >/dev/null; then
+    verified=true
+    break
+  fi
+  echo "Waiting for signature propagation (attempt ${attempt}/6)..." >&2
+  sleep 5
+done
+${verified} || { echo "Signature verification failed for ${REF}" >&2; exit 1; }
 echo "Verified ${REF}"
