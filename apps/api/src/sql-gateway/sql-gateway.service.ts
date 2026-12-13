@@ -79,7 +79,7 @@ import {
   refusalReason,
 } from './sign-in';
 import { resolveApplicationSecretKey } from '../secret-key.util';
-import { isSqlGatewayTlsEnabled } from './tls-config';
+import { isSqlGatewayTlsEnabled, isTruthyEnv } from './tls-config';
 
 /** A connection's session settings a client may bring in its startup packet. */
 const STARTUP_SETTINGS = new Set([
@@ -148,8 +148,7 @@ interface Live {
 }
 
 function readConfig(): Config | null {
-  if (!/^(1|true|yes|on)$/i.test(process.env.SQL_GATEWAY_ENABLED ?? ''))
-    return null;
+  if (!isTruthyEnv(process.env.SQL_GATEWAY_ENABLED)) return null;
   const tlsEnabled = isSqlGatewayTlsEnabled();
   const cert = tlsEnabled
     ? process.env.SQL_GATEWAY_TLS_CERT_FILE?.trim()
@@ -166,17 +165,14 @@ function readConfig(): Config | null {
         })
       : null;
   const allowPlaintext =
-    !tlsEnabled ||
-    /^(1|true|yes|on)$/i.test(process.env.SQL_GATEWAY_ALLOW_PLAINTEXT ?? '');
+    !tlsEnabled || isTruthyEnv(process.env.SQL_GATEWAY_ALLOW_PLAINTEXT);
   return {
     port: Number(process.env.SQL_GATEWAY_PORT) || 5432,
     host: process.env.SQL_GATEWAY_HOST?.trim() || '0.0.0.0',
     tlsEnabled,
     tls,
     allowPlaintext,
-    proxyProtocol: /^(1|true|yes|on)$/i.test(
-      process.env.SQL_GATEWAY_PROXY_PROTOCOL ?? '',
-    ),
+    proxyProtocol: isTruthyEnv(process.env.SQL_GATEWAY_PROXY_PROTOCOL),
     trustedProxies: (process.env.SQL_GATEWAY_TRUSTED_PROXIES ?? '')
       .split(',')
       .map((s) => s.trim())
@@ -944,7 +940,7 @@ export class SqlGatewayService implements OnModuleInit, OnApplicationShutdown {
       ddl.dataSchemas,
       this.runner(entry),
       (bytes) => socket.write(bytes),
-      /^(1|true|yes|on)$/i.test(process.env.SQL_GATEWAY_TRACE ?? '')
+      isTruthyEnv(process.env.SQL_GATEWAY_TRACE)
         ? (line) => this.logger.log(`sql ${pid}: ${line}`)
         : undefined,
     );
@@ -1213,7 +1209,7 @@ export class SqlGatewayService implements OnModuleInit, OnApplicationShutdown {
   private cancel(pid: number, secret: number): void {
     const entry = this.live.get(pid);
     const matches = Boolean(entry && entry.secret === secret);
-    if (/^(1|true|yes|on)$/i.test(process.env.SQL_GATEWAY_TRACE ?? '')) {
+    if (isTruthyEnv(process.env.SQL_GATEWAY_TRACE)) {
       this.logger.log(
         `sql ${pid}: cancel request (${matches ? 'cancelling' : 'no such session'})`,
       );

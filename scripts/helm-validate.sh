@@ -334,7 +334,23 @@ assert_contains "OpenShift render still requires a non-root user" "runAsNonRoot:
 assert_not_contains "OpenShift render creates no cluster-wide priority class" "kind: PriorityClass" "${rendered_openshift}"
 assert_contains "OpenShift render lets the router in" '"network.openshift.io/policy-group":"ingress"' "${rendered_openshift}"
 # Its DNS pods listen there, and policies are checked against the pod's port.
-assert_count_at_least "OpenShift render lets DNS out on 5353" "port: 5353" 6 "${rendered_openshift}"
+assert_count_at_least "OpenShift render lets DNS out on 5353" "port: 5353" 10 "${rendered_openshift}"
+assert_contains "OpenShift render creates SQL gateway NetworkPolicy" "name: classifyre-sql-gateway" "${rendered_openshift}"
+assert_contains "OpenShift render creates embedded Postgres NetworkPolicy" "name: classifyre-postgres" "${rendered_openshift}"
+
+# Every PodSpec must carry imagePullSecrets when configured (private / air-gapped registries).
+rendered_pull_secrets="$(helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" \
+  --set postgres.mode=embedded --set postgres.embedded.password=validate-password \
+  --set 'imagePullSecrets[0].name=corp-registry')"
+assert_count_at_least "All YAML workloads include imagePullSecrets" "name: corp-registry" 10 "${rendered_pull_secrets}"
+assert_contains "CLI job template JSON includes imagePullSecrets" '"name":"corp-registry"' "${rendered_pull_secrets}"
+
+# GitOps: iam.existingSecret suppresses lookup-generated IAM secret.
+rendered_iam_existing="$(helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" \
+  --set postgres.mode=embedded --set postgres.embedded.password=validate-password \
+  --set iam.existingSecret=my-external-iam)"
+assert_contains "iam.existingSecret is wired to pods" "name: my-external-iam" "${rendered_iam_existing}"
+assert_not_contains "iam.existingSecret skips generated IAM Secret" "bootstrap-admin-password:" "${rendered_iam_existing}"
 # The example only says what OpenShift needs: added to someone's own file, on
 # either side of it, it must leave their settings alone.
 openshift_example="${CHART_DIR}/values-openshift.example.yaml"
@@ -354,6 +370,17 @@ echo ""
 echo "── Pod security (restricted) ──"
 for profile in "openshift.enabled=false" "openshift.enabled=true"; do
   if helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" --set "${profile}" \
+    | node "${REPO_ROOT}/scripts/check-pod-security.mjs"; then
+    PASS=$((PASS + 1))
+  else
+    FAIL=$((FAIL + 1))
+  fi
+done
+for extra in \
+  "-f ${CHART_DIR}/values-production.example.yaml" \
+  "-f ${CHART_DIR}/values-openshift.example.yaml --set iam.appUrl=https://classifyre.example.com --set networkPolicy.enabled=true"; do
+  # shellcheck disable=SC2086
+  if helm template classifyre "${CHART_DIR}" ${extra} \
     | node "${REPO_ROOT}/scripts/check-pod-security.mjs"; then
     PASS=$((PASS + 1))
   else

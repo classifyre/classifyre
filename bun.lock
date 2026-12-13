@@ -13,11 +13,12 @@
         "prettier": "^3.10.2",
         "turbo": "^2.11.14",
         "typescript": "5.9.3",
+        "yaml": "^2.9.1",
       },
     },
     "apps/api": {
       "name": "@classifyre/api",
-      "version": "0.10.6-SNAPSHOT",
+      "version": "0.10.7-SNAPSHOT",
       "dependencies": {
         "@ai-sdk/openai-compatible": "^3.0.105",
         "@anthropic-ai/sdk": "^0.137.0",
@@ -109,7 +110,7 @@
     },
     "apps/blog": {
       "name": "@classifyre/blog",
-      "version": "0.10.6-SNAPSHOT",
+      "version": "0.10.7-SNAPSHOT",
       "dependencies": {
         "@workspace/schemas": "workspace:*",
         "@workspace/ui": "workspace:*",
@@ -138,11 +139,11 @@
     },
     "apps/cli": {
       "name": "@classifyre/cli",
-      "version": "0.10.6-SNAPSHOT",
+      "version": "0.10.7-SNAPSHOT",
     },
     "apps/docs": {
       "name": "@classifyre/docs",
-      "version": "0.10.6-SNAPSHOT",
+      "version": "0.10.7-SNAPSHOT",
       "dependencies": {
         "@theguild/remark-mermaid": "^0.3.0",
         "@workspace/case-board": "workspace:*",
@@ -212,7 +213,7 @@
     },
     "apps/web": {
       "name": "@classifyre/web",
-      "version": "0.10.6-SNAPSHOT",
+      "version": "0.10.7-SNAPSHOT",
       "dependencies": {
         "@hookform/resolvers": "^5.9.2",
         "@monaco-editor/react": "^4.7.0",
@@ -271,7 +272,7 @@
     },
     "packages/api-client": {
       "name": "@workspace/api-client",
-      "version": "0.10.6-SNAPSHOT",
+      "version": "0.10.7-SNAPSHOT",
       "devDependencies": {
         "@openapitools/openapi-generator-cli": "2.42.0",
         "@types/jest": "^30.0.0",
@@ -303,7 +304,7 @@
     },
     "packages/devops": {
       "name": "@workspace/devops",
-      "version": "0.10.6-SNAPSHOT",
+      "version": "0.10.7-SNAPSHOT",
     },
     "packages/eslint-config": {
       "name": "@workspace/eslint-config",
@@ -327,7 +328,7 @@
     },
     "packages/schemas": {
       "name": "@workspace/schemas",
-      "version": "0.10.6-SNAPSHOT",
+      "version": "0.10.7-SNAPSHOT",
       "dependencies": {
         "zod": "4.6.7",
       },

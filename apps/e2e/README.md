@@ -1,10 +1,9 @@
 # Smoke test
 
 One Playwright test of an install with sign-in on. CI runs it on the all-in-one
-image and on OpenShift (MicroShift inside the runner,
-`.github/workflows/openshift.yml`) for every push, and on the smoke deploy
-(`.github/workflows/develop.yml`, release `classifyre-develop`) after every push
-to `develop`:
+image, on OpenShift (MicroShift inside the runner,
+`.github/workflows/openshift.yml`) and on a preview of the branch on the VPS
+(`.github/workflows/preview.yml`) for every push:
 
 1. Nothing answers without signing in.
 2. An admin signs in, creates a workspace in the UI.
@@ -46,8 +45,8 @@ deletes its workspace; `teardown.sh` removes the rest.
 
 ## In CI
 
-The smoke deploy destroys any previous `classifyre-develop` release, installs
-it fresh with sign-in, seeds it, runs the test, and then destroys the release
-with its database (`scripts/smoke/destroy.sh`), so every run starts empty and
-nothing stays on the node it shares with production. Run it by hand with
-**Actions → Deploy Image** (`keep_running: true` leaves the release up).
+The preview is a fresh install in a namespace of the branch's own. It is seeded,
+tested, restarted and checked again, and then removed with its database, volumes
+and images (`scripts/preview.sh`), so every run starts empty and nothing stays
+on the node it shares with the showcase. Run it by hand with **Actions →
+Preview**; the box keeps it running for 24 hours.

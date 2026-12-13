@@ -13,10 +13,12 @@ import {
 export {
   connectionStrings,
   endpointState,
+  endpointTlsFlags,
+  powerBiHintKey,
   SQL_DIRECT_TLS_DOCS_HREF,
   SQL_SETUP_DOCS_HREF,
 } from "./sql-endpoint-state";
-export type { EndpointState } from "./sql-endpoint-state";
+export type { EndpointState, EndpointTlsFlags } from "./sql-endpoint-state";
 
 export type {
   DataConnectionExposureDto,

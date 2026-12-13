@@ -908,9 +908,28 @@ sqlGateway:
   # (https://docs.classifyre.com/sql-connections/#making-the-endpoint-reachable).
   enabled: true
 
-  # -- Gateway replicas. A client session stays on one pod with its pod-local
-  # catalog Postgres sidecar; more replicas spread sessions and blast radius.
+  # -- Gateway replicas when `sqlGateway.autoscaling` is off. A client session
+  # stays on one pod with its pod-local catalog Postgres sidecar; more replicas
+  # spread sessions and blast radius.
   replicaCount: 1
+
+  autoscaling:
+    # -- Enable HPA for the SQL gateway deployment.
+    enabled: false
+    # -- Minimum SQL gateway replicas under HPA.
+    minReplicas: 2
+    # -- Maximum SQL gateway replicas under HPA.
+    maxReplicas: 6
+    # -- Target average CPU utilization for SQL gateway HPA.
+    targetCPUUtilizationPercentage: 70
+    # -- Target average memory utilization for SQL gateway HPA.
+    targetMemoryUtilizationPercentage: 75
+
+  pdb:
+    # -- Enable PodDisruptionBudget for the SQL gateway (enable when `replicaCount > 1` or `autoscaling.enabled: true`).
+    enabled: false
+    # -- Minimum SQL gateway pods available during disruptions.
+    minAvailable: 1
 
   # -- Port the gateway listens on inside the pod and on its Service.
   port: 5432
@@ -1429,6 +1448,16 @@ iam:
   dynamicHostname: false
   # -- Replicas. More than one forms a cluster over the headless service; minor upgrades still stop all of them.
   replicas: 1
+  # -- Deployment update strategy for the identity server. `Recreate` is the safe default because Keycloak minor upgrades require every node stopped; switch to `RollingUpdate` for zero-downtime patch/config rollouts when `replicas > 1`.
+  strategy:
+    type: Recreate
+  pdb:
+    # -- Enable PodDisruptionBudget for the identity server (enable when `iam.replicas > 1`).
+    enabled: false
+    # -- Minimum identity server pods available during disruptions.
+    minAvailable: 1
+  # -- Existing Secret holding the identity server's secrets (`admin-password`, `password`, `web-client-secret`, `api-client-secret`, `bootstrap-admin-password`, `tenant-database-key`). Empty generates and keeps one via Helm lookup; set this for GitOps tools (Argo CD, Flux) that render without reading the cluster.
+  existingSecret: ""
   # -- Path the identity server is served under: the web app proxies it there, the same way it proxies `/api`. Always on the web app's own host — there is no separate public URL to configure.
   path: /iam
   # -- URL people open Classifyre at, for sign-in redirects, e.g. `https://classifyre.example.com`. Empty derives it from `ingress.host` and `ingress.tls`. The identity server lives under it at `<appUrl>/iam`.
@@ -1473,6 +1502,8 @@ iam:
     username: iam
     # -- Most connections the identity server opens (KC_DB_POOL_MAX_SIZE). Counts against PostgreSQL's `max_connections` next to the API's pools.
     poolMaxSize: 20
+    # -- Existing `kubernetes.io/basic-auth` Secret for the shared CloudNativePG managed role when `iam.existingSecret` is set (optional).
+    existingSecret: ""
     external:
       # -- External database host.
       host: ""
@@ -1744,13 +1775,17 @@ postgres:
         - pg_stat_statements
 
 networkPolicy:
-  # -- Enable network policies for API and web pods.
+  # -- Enable network policies for Classifyre pods (API, worker, web, IAM, SQL gateway, and embedded PostgreSQL).
   enabled: false
-  # -- Namespace selector allowed to reach API/web when network policy is
+  # -- Namespace selector allowed to reach API, web, and SQL gateway when network policy is
   # enabled: the namespace of your ingress controller, e.g.
   # `matchLabels: {kubernetes.io/metadata.name: ingress-nginx}`. With
   # `openshift.enabled`, empty means OpenShift's router.
   ingressNamespaceSelector: {}
+  # -- Optional CIDRs restricting outbound database egress from API, worker, SQL gateway, and IAM. Empty allows egress to the database port on any destination.
+  databaseCidrs: []
+  # -- Optional CIDRs restricting outbound Kubernetes API egress (port 6443) from API, worker, and SQL gateway. Empty allows port 6443 to any destination.
+  kubeApiCidrs: []
 
 priorityClasses:
   # -- Create service and batch priority classes. On by default: without them

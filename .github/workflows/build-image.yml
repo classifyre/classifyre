@@ -1,0 +1,206 @@
+name: Build Image
+
+# Builds one image for both CPU types and publishes them under one tag. Each is
+# built on a machine of its own type: emulating ARM took three times as long.
+# Without `push` (Dependabot and forks get no secrets) the image is only built,
+# which is the test of a base image update.
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: "web, api, cli or all-in-one"
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+      push:
+        type: boolean
+        default: true
+    secrets:
+      DOCKERHUB_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  REPOSITORY: classifyre/${{ inputs.image }}
+
+jobs:
+  build:
+    name: ${{ matrix.arch }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        arch: [amd64, arm64]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download the api build
+        if: inputs.image != 'all-in-one'
+        uses: actions/download-artifact@v8
+        with:
+          name: api-build
+          path: api-dist
+
+      - name: Download codegen
+        if: inputs.image != 'all-in-one'
+        uses: actions/download-artifact@v8
+        with:
+          name: codegen
+          path: codegen
+
+      - name: Download web dist
+        if: inputs.image != 'all-in-one'
+        uses: actions/download-artifact@v8
+        with:
+          name: web-dist
+          path: web-dist
+
+      - name: Download the embedding model
+        if: inputs.image == 'all-in-one'
+        uses: actions/download-artifact@v8
+        with:
+          name: embedding-model
+          path: models
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to Docker Hub
+        if: inputs.push
+        uses: docker/login-action@v4
+        with:
+          username: classifyre
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # The all-in-one image only assembles the three others (docker/Dockerfile).
+      - name: Choose what to build
+        id: what
+        env:
+          IMAGE: ${{ inputs.image }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          cat >> "${GITHUB_OUTPUT}" <<EOF
+          labels<<END
+          org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}
+          org.opencontainers.image.revision=${GITHUB_SHA}
+          org.opencontainers.image.version=${TAG}
+          END
+          EOF
+          if [[ "${IMAGE}" == "all-in-one" ]]; then
+            cat >> "${GITHUB_OUTPUT}" <<EOF
+          context=docker
+          file=docker/Dockerfile
+          target=
+          args<<END
+          BASE_TAG=${TAG}
+          IMAGE_NS=classifyre
+          END
+          contexts<<END
+          models=${GITHUB_WORKSPACE}/models
+          iam=${GITHUB_WORKSPACE}/helm/classifyre/files/iam
+          END
+          EOF
+          else
+            cat >> "${GITHUB_OUTPUT}" <<EOF
+          context=.
+          file=Dockerfile
+          target=${IMAGE}-final
+          args=
+          contexts<<END
+          api-dist=${GITHUB_WORKSPACE}/api-dist
+          codegen=${GITHUB_WORKSPACE}/codegen
+          web-dist=${GITHUB_WORKSPACE}/web-dist
+          END
+          EOF
+          fi
+
+      # Pushed without a tag: `publish` names both together. When not pushing
+      # (forks / Dependabot), service images load into the local Docker daemon
+      # so the OpenShift arbitrary-UID check still exercises them.
+      - name: Build
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ steps.what.outputs.context }}
+          file: ${{ steps.what.outputs.file }}
+          target: ${{ steps.what.outputs.target }}
+          platforms: linux/${{ matrix.arch }}
+          build-args: ${{ steps.what.outputs.args }}
+          labels: ${{ steps.what.outputs.labels }}
+          build-contexts: ${{ steps.what.outputs.contexts }}
+          outputs: ${{ inputs.push && format('type=image,name=docker.io/{0},push-by-digest=true,name-canonical=true,push=true', env.REPOSITORY) || (inputs.image != 'all-in-one' && format('type=docker,name={0}:local-check', env.REPOSITORY) || 'type=cacheonly') }}
+          # `build-cache` is what a release leaves (release.yml).
+          cache-from: |
+            type=registry,ref=${{ env.REPOSITORY }}:build-cache-${{ matrix.arch }}
+            type=registry,ref=${{ env.REPOSITORY }}:build-cache
+          cache-to: ${{ inputs.push && format('type=registry,ref={0}:build-cache-{1},mode=max,image-manifest=true', env.REPOSITORY, matrix.arch) || '' }}
+
+      - name: Run it as OpenShift does, as any user ID
+        if: inputs.image != 'all-in-one'
+        env:
+          IMAGE: ${{ inputs.image }}
+          REF: ${{ inputs.push && format('{0}@{1}', env.REPOSITORY, steps.build.outputs.digest) || format('{0}:local-check', env.REPOSITORY) }}
+        run: bash scripts/check-image-user.sh "${IMAGE}" "${REF}"
+
+      - name: Record the digest
+        if: inputs.push
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          [[ "${DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]
+          mkdir -p "${RUNNER_TEMP}/digests"
+          echo "${DIGEST}" > "${RUNNER_TEMP}/digests/${ARCH}"
+
+      - name: Hand over the digest
+        if: inputs.push
+        uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ inputs.image }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: publish
+    needs: build
+    if: inputs.push
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Collect the digests
+        uses: actions/download-artifact@v8
+        with:
+          pattern: digest-${{ inputs.image }}-*
+          path: digests
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: classifyre
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publish both under one tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          sources=()
+          for file in digests/*; do sources+=("${REPOSITORY}@$(cat "${file}")"); done
+          docker buildx imagetools create --tag "${REPOSITORY}:${TAG}" "${sources[@]}"
+          docker buildx imagetools inspect "${REPOSITORY}:${TAG}"

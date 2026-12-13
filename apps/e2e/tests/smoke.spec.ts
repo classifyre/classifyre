@@ -11,7 +11,7 @@ import {
 
 /**
  * The smoke test, one spec for every way Classifyre ships: the Helm release
- * (.github/workflows/develop.yml, or the k3d dev stack locally) and the
+ * (.github/workflows/preview.yml, or the k3d dev stack locally) and the
  * all-in-one Docker image (docker/scripts/smoke.sh). Sign-in is always on. The
  * seed (scripts/smoke/seed.sh) made two people in the identity server and put
  * a folder with one file holding a fake secret where scans can read it.
@@ -401,7 +401,10 @@ test.describe.serial("smoke with sign-in", () => {
     await page.keyboard.press("Escape");
 
     const run = (sql: string) => {
-      const [program, ...args] = PSQL!.split(" ");
+      const tokens = [...PSQL!.trim().matchAll(/'([^']*)'|"([^"]*)"|(\S+)/g)].map(
+        (m) => m[1] ?? m[2] ?? m[3]!,
+      );
+      const [program, ...args] = tokens;
       const script = `printf %s "$CA" > classifyre-sql-ca.crt; ${command} -v ON_ERROR_STOP=1 -Atc "$SQL"`;
       const env = { ...process.env, PGPASSWORD: password, CA: endpoint.caCertificate ?? "", SQL: sql };
       return execFileSync(program!, [...args, "sh", "-c", script], {

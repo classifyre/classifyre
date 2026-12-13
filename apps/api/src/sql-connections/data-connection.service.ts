@@ -26,7 +26,7 @@ import { GovernanceService } from '../governance/governance.service';
 import { GovernanceNotifier } from '../governance/governance-notifier';
 import type { ScopeIds } from '../data-query/connection-scope';
 import { scramVerifier } from './scram';
-import { isSqlGatewayTlsEnabled } from '../sql-gateway/tls-config';
+import { isSqlGatewayTlsEnabled, isTruthyEnv } from '../sql-gateway/tls-config';
 import { ConnectionRightsService } from './connection-rights.service';
 import { ConnectionExposureService } from './connection-exposure.service';
 import {
@@ -52,7 +52,7 @@ const READS_WINDOW_DAYS = 90;
 /** `SQL_GATEWAY_DIRECT_TLS`; unset or empty: yes on port 443. */
 function needsDirectTls(port: number): boolean {
   const set = process.env.SQL_GATEWAY_DIRECT_TLS?.trim();
-  return set ? /^(1|true|yes|on)$/i.test(set) : port === 443;
+  return set ? isTruthyEnv(set) : port === 443;
 }
 
 /**
@@ -212,7 +212,7 @@ export class DataConnectionService {
       // the all-in-one image's default). Configured: people also have an
       // address to reach it at. A gateway with no public host is running but
       // cannot be reached from outside: the app says so and links the setup.
-      enabled: /^(1|true|yes|on)$/i.test(process.env.SQL_GATEWAY_ENABLED ?? ''),
+      enabled: isTruthyEnv(process.env.SQL_GATEWAY_ENABLED),
       configured: Boolean(host),
       host,
       port,

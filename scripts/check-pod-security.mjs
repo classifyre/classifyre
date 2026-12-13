@@ -7,16 +7,24 @@
  */
 
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-
-const { parseAllDocuments } = createRequire(new URL("../apps/api/package.json", import.meta.url))("yaml");
+import { parseAllDocuments } from "yaml";
 
 const SECCOMP = ["RuntimeDefault", "Localhost"];
+const SELINUX_TYPES = ["", "container_t", "container_init_t", "container_kvm_t", "container_engine_t"];
 const VOLUMES = [
   "configMap", "csi", "downwardAPI", "emptyDir", "ephemeral", "image", "persistentVolumeClaim", "projected", "secret",
 ];
 const problems = [];
 let pods = 0;
+
+function checkSeLinux(label, seLinuxOptions) {
+  if (!seLinuxOptions) return;
+  if (seLinuxOptions.type && !SELINUX_TYPES.includes(seLinuxOptions.type)) {
+    problems.push(`${label}: seLinuxOptions.type ${seLinuxOptions.type} is not allowed`);
+  }
+  if (seLinuxOptions.user) problems.push(`${label}: seLinuxOptions.user must be unset`);
+  if (seLinuxOptions.role) problems.push(`${label}: seLinuxOptions.role must be unset`);
+}
 
 function checkPod(name, spec) {
   pods += 1;
@@ -24,19 +32,38 @@ function checkPod(name, spec) {
   for (const field of ["hostNetwork", "hostPID", "hostIPC"]) {
     if (spec[field]) problems.push(`${name}: ${field}`);
   }
+  checkSeLinux(name, pod.seLinuxOptions);
   for (const volume of spec.volumes ?? []) {
     const type = Object.keys(volume).find((key) => key !== "name");
     if (type && !VOLUMES.includes(type)) problems.push(`${name}: volume ${volume.name} is a ${type}`);
   }
-  for (const container of [...(spec.initContainers ?? []), ...spec.containers]) {
+  const containers = [
+    ...(spec.initContainers ?? []),
+    ...(spec.containers ?? []),
+    ...(spec.ephemeralContainers ?? []),
+  ];
+  for (const container of containers) {
     const own = container.securityContext ?? {};
+    const label = `${name}, container ${container.name}`;
     const missing = [];
+    if (own.privileged === true) problems.push(`${label}: privileged must not be true`);
+    if (own.procMount && own.procMount !== "Default") problems.push(`${label}: procMount ${own.procMount} is not allowed`);
+    checkSeLinux(label, own.seLinuxOptions);
+    for (const port of container.ports ?? []) {
+      if (port.hostPort && port.hostPort !== 0) {
+        problems.push(`${label}: hostPort ${port.hostPort} is not allowed`);
+      }
+    }
+    const disallowedCaps = (own.capabilities?.add ?? []).filter((cap) => cap !== "NET_BIND_SERVICE");
+    if (disallowedCaps.length > 0) {
+      problems.push(`${label}: capabilities.add [${disallowedCaps.join(", ")}] is not allowed`);
+    }
     if (own.allowPrivilegeEscalation !== false) missing.push("allowPrivilegeEscalation: false");
     if (!own.capabilities?.drop?.includes("ALL")) missing.push("capabilities.drop: [ALL]");
     if ((own.runAsNonRoot ?? pod.runAsNonRoot) !== true) missing.push("runAsNonRoot: true");
     if ((own.runAsUser ?? pod.runAsUser) === 0) missing.push("a runAsUser other than 0");
     if (!SECCOMP.includes((own.seccompProfile ?? pod.seccompProfile)?.type)) missing.push("seccompProfile.type: RuntimeDefault");
-    if (missing.length > 0) problems.push(`${name}, container ${container.name}: needs ${missing.join(", ")}`);
+    if (missing.length > 0) problems.push(`${label}: needs ${missing.join(", ")}`);
   }
 }
 

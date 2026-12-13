@@ -4,29 +4,12 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-load_env_file() {
-  local file="$1"
-  if [[ -f "${file}" ]]; then
-    set -a
-    # shellcheck disable=SC1090
-    source "${file}"
-    set +a
-  fi
-}
-
 cd "${APP_DIR}"
 
+# Without a DATABASE_URL the suite gets a PostgreSQL of its own, thrown away
+# afterwards. It never picks up the one in .env, which is somebody's dev stack.
 if [[ -z "${DATABASE_URL:-}" ]]; then
-  load_env_file "${APP_DIR}/.env"
-  load_env_file "${APP_DIR}/.env.test"
-  load_env_file "${APP_DIR}/.env.test.local"
-else
-  echo "Using DATABASE_URL from environment."
-fi
-
-if [[ -z "${DATABASE_URL:-}" ]]; then
-  echo "DATABASE_URL must be set for integration tests." >&2
-  exit 1
+  exec bash "${APP_DIR}/../../scripts/with-postgres.sh" bash "${SCRIPT_DIR}/run-integration-tests.sh" "$@"
 fi
 
 if [[ -z "${INTEGRATION_TEST_SCHEMA_KEY:-}" ]]; then

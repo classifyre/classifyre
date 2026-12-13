@@ -3,6 +3,7 @@
 
 # Runner image with Docker pre-installed (needed for docker/build-push-action)
 -P ubuntu-latest=catthehacker/ubuntu:act-22.04
+-P ubuntu-24.04=catthehacker/ubuntu:act-22.04
 
 # Local artifact server so validate→docker artifact pass works
 --artifact-server-path /tmp/act-artifacts

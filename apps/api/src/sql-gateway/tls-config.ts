@@ -1,3 +1,8 @@
+/** Whether an opt-in boolean environment variable is explicitly enabled. */
+export function isTruthyEnv(value: string | undefined): boolean {
+  return /^(1|true|yes|on)$/i.test(value?.trim() ?? '');
+}
+
 /**
  * Whether TLS is enabled on the SQL gateway.
  *

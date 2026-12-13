@@ -161,10 +161,8 @@ That profile keeps:
 - API internal as `ClusterIP`
 - browser traffic entering through Web, then proxying `/api`
 - `ReadWriteOnce` PVC access modes for local-path storage
-- coexistence with the `classifyre-develop` release on the same node: the
-  develop values file (`helm/develop/values-vps-develop.yaml`) keeps the
-  idle develop stack on reduced requests (api/web parked at 0 replicas, small
-  Postgres/worker requests) so prod always has room to schedule a scan. The
+- room for one branch preview on the same node, on reduced requests
+  (`helm/develop/values-vps-preview.yaml`), only while its smoke test runs. The
   node budget is documented in `helm/develop/values-vps.yaml`. Two full-footprint stacks
   do not fit on one ~12Gi node — every scan sits Pending.
 

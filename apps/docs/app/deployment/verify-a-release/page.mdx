@@ -39,3 +39,15 @@ There is no key to download: the certificate names the GitHub workflow that sign
 ## See what is inside an image
 
 Every [GitHub release](https://github.com/classifyre/classifyre/releases) has a list of each image's packages and their versions, as an SPDX file: `classifyre-<image>-<version>.spdx.json`. Most vulnerability scanners and license tools can read it.
+
+From version 0.10.7 on, the same list is also attached to the image itself, signed. With the [GitHub CLI](https://cli.github.com/) you can check that it is ours and belongs to exactly this image:
+
+```bash
+gh attestation verify oci://docker.io/classifyre/api:<version> \
+  --repo classifyre/classifyre \
+  --predicate-type https://spdx.dev/Document/v2.3
+```
+
+Add `--format json` to get the list itself. All of them are on the repository's [Attestations page](https://github.com/classifyre/classifyre/attestations).
+
+Every night we check what the latest release ships against newly published vulnerabilities, so a fix can go into the next one.

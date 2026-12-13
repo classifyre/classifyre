@@ -795,7 +795,7 @@ wrong one from a truncated integer.
 
 {{/*
 PriorityClass is cluster-scoped, so a fixed name collides across releases
-sharing the cluster (e.g. `classifyre` prod and `classifyre-develop`): whichever
+sharing the cluster (e.g. `classifyre` prod and a `preview-develop`): whichever
 release deploys second gets rejected with an ownership-metadata error because
 Helm won't adopt an object annotated for another release. Prefixing with
 .Release.Name gives each release its own object while the numeric `value`
@@ -877,7 +877,11 @@ identity server is named `iam` in every resource and value of this chart.
 {{- end -}}
 
 {{- define "classifyre.iam.secretName" -}}
+{{- if .Values.iam.existingSecret -}}
+{{- .Values.iam.existingSecret -}}
+{{- else -}}
 {{- include "classifyre.iam.fullname" . -}}
+{{- end -}}
 {{- end -}}
 
 {{- define "classifyre.iam.path" -}}
@@ -983,6 +987,8 @@ identity server is named `iam` in every resource and value of this chart.
 {{- define "classifyre.iam.dbSecretName" -}}
 {{- if eq .Values.iam.database.mode "external" -}}
 {{- .Values.iam.database.external.existingSecret -}}
+{{- else if .Values.iam.database.existingSecret -}}
+{{- .Values.iam.database.existingSecret -}}
 {{- else if eq .Values.postgres.mode "cnpg" -}}
 {{- printf "%s-db" (include "classifyre.iam.fullname" .) -}}
 {{- else -}}

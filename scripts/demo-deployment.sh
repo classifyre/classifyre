@@ -2,8 +2,7 @@
 # Deploy or update the showcase Helm release in the classifyre namespace.
 #
 # This script is purpose-built for the showcase instance (classifyre namespace).
-# It uses helm/develop/values-vps.yaml (NodePort 30100) so it never collides with the
-# develop instance on NodePort 30101.
+# It uses helm/develop/values-vps.yaml (NodePort 30100).
 #
 # Usage:
 #   ./scripts/demo-deployment.sh

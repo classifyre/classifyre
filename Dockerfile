@@ -85,7 +85,11 @@ RUN NM="/repo/apps/web/.next/standalone/node_modules" && \
       process_inner_nm "${ver_dir}node_modules"; \
     done; \
     rm -rf "${NM}/.bun"; \
-  fi
+  fi; \
+  # Application code and static assets are read-only at runtime; only `.next`
+  # stays writable (owner + group 0) for Next.js runtime caches on OpenShift.
+  chmod -R a-w,g=rX /repo/apps/web && \
+  chmod u+w,g+w /repo/apps/web/.next/standalone/apps/web/.next
 
 # ── api-builder: install deps + generate Prisma client ────────────────────────
 FROM node:24.24.0-bookworm-slim AS api-builder
@@ -105,13 +109,19 @@ COPY . .
 # of the install keeps Remotion, its bundler and its fonts out of node_modules —
 # and so out of api-final, which copies node_modules whole. Its package.json
 # still has to be in the context, or the lockfile no longer matches.
-RUN bun install --frozen-lockfile --filter '!@classifyre/studio'
 # Remove frontend workspace source after installing — web/blog/docs are injected
 # as pre-built artifacts (--build-context web-dist=…) and their source isn't
 # needed here. Installed packages in node_modules are kept.
-RUN rm -rf apps/web apps/blog apps/docs apps/studio
-RUN cd apps/api && bun run prisma:generate
+# Only Prisma's engine/client folders need write access at runtime; everything
+# else is read-only (a-w, g=rX) so neither uid 10001 nor OpenShift's group 0
+# can modify application code. Permissions are set here in the step that writes
+# the files so later COPY layers never store every file a second time.
 COPY --from=api-source / /repo/apps/api/dist/
+RUN bun install --frozen-lockfile --filter '!@classifyre/studio' \
+    && rm -rf apps/web apps/blog apps/docs apps/studio \
+    && (cd apps/api && bun run prisma:generate) \
+    && chmod -R a-w,g=rX node_modules apps/api packages/schemas \
+    && find node_modules apps/api/node_modules -maxdepth 3 -type d \( -name '*prisma*' -o -name '.prisma' \) -exec chmod -R u+w,g+w {} +
 
 # ── cli-builder: install base Python dependencies (slim) ─────────────────────
 # Ships only base deps (~150-230 MB). Optional detector/source groups install on
@@ -156,22 +166,24 @@ ARG CLI_BAKED_GROUPS="file-processing lineage odbc postgresql mysql databricks i
 RUN uv venv --python /usr/local/bin/python3 .venv \
     && UV_COMPILE_BYTECODE=1 uv sync --frozen --no-dev $(printf -- '--group %s ' ${CLI_BAKED_GROUPS}) \
     && printf '%s\n' ${CLI_BAKED_GROUPS} | .venv/bin/python -c "import json, sys; json.dump(sorted(sys.stdin.read().split()), open('.venv/.classifyre-uv-sync-groups.json', 'w'))" \
-    && .venv/bin/python -m compileall -q -j 0 src \
-    && .venv/bin/python scripts/bake_duckdb_extensions.py /opt/duckdb-extensions
+    && .venv/bin/python -m compileall -q -j 0 src /app/packages/schemas \
+    && .venv/bin/python scripts/bake_duckdb_extensions.py /opt/duckdb-extensions \
+    && chmod -R a-w,g=rX /app /opt/duckdb-extensions \
+    && chmod -R u+w,g+w /app/apps/cli/.venv
 
 # ── web-final: standalone Next.js server ──────────────────────────────────────
 FROM node:24.24.0-bookworm-slim AS web-final
-COPY --from=web-builder /repo/apps/web/.next/standalone /app
-COPY --from=web-builder /repo/apps/web/.next/static /app/apps/web/.next/static
-COPY --from=web-builder /repo/apps/web/public /app/apps/web/public
 # Match uid 10001 from helm podSecurityContext so the container runs non-root.
 # Pre-create .next/cache so Next.js image optimisation works even when
 # readOnlyRootFilesystem is later enabled (pair with an emptyDir volume mount).
 # Group 0 gets the owner's rights, for OpenShift's own user IDs (see api-final).
 RUN groupadd -g 10001 classifyre && useradd -u 10001 -g 10001 -r classifyre \
-    && mkdir -p /app/apps/web/.next/cache \
-    && chown -R 10001:0 /app \
-    && chmod -R g=u /app
+    && install -d -o 10001 -g 0 -m 555 /app /app/apps /app/apps/web /app/apps/web/public \
+        /app/apps/web/.next/static \
+    && install -d -o 10001 -g 0 -m 775 /app/apps/web/.next /app/apps/web/.next/cache
+COPY --from=web-builder --chown=10001:0 /repo/apps/web/.next/standalone /app
+COPY --from=web-builder --chown=10001:0 /repo/apps/web/.next/static /app/apps/web/.next/static
+COPY --from=web-builder --chown=10001:0 /repo/apps/web/public /app/apps/web/public
 EXPOSE 3000
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0
@@ -180,25 +192,25 @@ CMD ["node", "/app/apps/web/server.js"]
 
 # ── api-final: NestJS API server ──────────────────────────────────────────────
 FROM node:24.24.0-bookworm-slim AS api-final
-# Bun workspace hoisting places shared packages in /repo/node_modules.
-# Copy both levels so Node's module resolution finds everything.
-COPY --from=api-builder /repo/node_modules /app/node_modules
-COPY --from=api-builder /repo/apps/api/node_modules /app/api/node_modules
-COPY --from=api-builder /repo/apps/api/dist /app/api/dist
-COPY --from=api-builder /repo/apps/api/package.json /app/api/package.json
-COPY --from=api-builder /repo/apps/api/prisma /app/api/prisma
-COPY --from=api-builder /repo/apps/api/prisma.config.ts /app/api/prisma.config.ts
-COPY --from=api-builder /repo/packages/schemas /app/packages/schemas
-COPY --from=api-builder /repo/packages/schemas/node_modules /app/packages/schemas/node_modules
 # Match uid 10001 from helm podSecurityContext so Prisma engine files are accessible non-root.
 # Group 0 gets the owner's rights: OpenShift runs containers as a user ID of its
 # own choosing, always in that group, and Prisma refuses to migrate a workspace's
-# schema unless it can write to its engines folder.
+# schema unless it can write to its engines folder. Every folder a COPY fills is
+# made here: COPY gives one it makes itself no rights for the group.
 RUN groupadd -g 10001 classifyre && useradd -u 10001 -g 10001 -r classifyre \
     && ln -s /app/node_modules /node_modules \
     && ln -sfn /app/packages /packages \
-    && chown -R 10001:0 /app \
-    && chmod -R g=u /app
+    && install -d -o 10001 -g 0 -m 555 /app /app/node_modules /app/packages /app/packages/schemas \
+        /app/api /app/api/node_modules /app/api/dist /app/api/prisma
+# Bun workspace hoisting places shared packages in /repo/node_modules.
+# Copy both levels so Node's module resolution finds everything.
+COPY --from=api-builder --chown=10001:0 /repo/node_modules /app/node_modules
+COPY --from=api-builder --chown=10001:0 /repo/apps/api/node_modules /app/api/node_modules
+COPY --from=api-builder --chown=10001:0 /repo/apps/api/dist /app/api/dist
+COPY --from=api-builder --chown=10001:0 /repo/apps/api/package.json /app/api/package.json
+COPY --from=api-builder --chown=10001:0 /repo/apps/api/prisma /app/api/prisma
+COPY --from=api-builder --chown=10001:0 /repo/apps/api/prisma.config.ts /app/api/prisma.config.ts
+COPY --from=api-builder --chown=10001:0 /repo/packages/schemas /app/packages/schemas
 WORKDIR /app/api
 USER 10001
 EXPOSE 8000
@@ -210,14 +222,6 @@ CMD ["node", "dist/src/main.js"]
 FROM python:3.12.16-slim-bookworm AS cli-final
 ARG TARGETARCH
 COPY --from=uv-bin /uv /uvx /usr/local/bin/
-COPY --from=cli-builder /app/apps/cli/.venv /app/apps/cli/.venv
-COPY --from=cli-builder /opt/duckdb-extensions /opt/duckdb-extensions
-COPY --from=cli-builder /app/apps/cli/src /app/apps/cli/src
-COPY --from=cli-builder /app/apps/cli/pyproject.toml /app/apps/cli/pyproject.toml
-COPY --from=cli-builder /app/apps/cli/uv.lock /app/apps/cli/uv.lock
-COPY --from=cli-builder /app/apps/cli/README.md /app/apps/cli/README.md
-COPY --from=cli-builder /app/packages/schemas /app/packages/schemas
-COPY --from=api-builder /repo/packages/schemas/node_modules /app/packages/schemas/node_modules
 # Runtime user, created before anything can write into $HOME. Matches uid 10001
 # from the helm podSecurityContext so uv sync can modify the venv at runtime.
 RUN groupadd -g 10001 classifyre \
@@ -270,15 +274,24 @@ RUN set -eux; \
     # root-owned cache directories behind in the real one.
     HOME=/tmp/soffice-build-check soffice --version; \
     rm -rf /tmp/soffice-build-check; \
-    # pyodbc (group `odbc`, installed in cli-builder) loads libodbc.so.2 from the
-    # unixodbc package above; fail the build if the two ever drift apart.
-    /app/apps/cli/.venv/bin/python -c "import pyodbc; print(pyodbc.drivers())"; \
     git --version; \
     ssh -V
 # Group 0 gets the owner's rights, for OpenShift's own user IDs (see api-final):
 # without them a scan cannot install what its detectors need.
-RUN chown -R 10001:0 /app /home/classifyre \
-    && chmod -R g=u /app /home/classifyre
+RUN install -d -o 10001 -g 0 -m 555 /app /app/apps /app/apps/cli /app/apps/cli/src \
+        /app/packages /app/packages/schemas /app/packages/schemas/node_modules \
+    && install -d -o 10001 -g 0 -m 775 /app/apps/cli/.venv \
+    && chown -R 10001:0 /home/classifyre \
+    && chmod -R g=u /home/classifyre
+COPY --from=cli-builder /opt/duckdb-extensions /opt/duckdb-extensions
+COPY --from=cli-builder --chown=10001:0 /app/apps/cli/.venv /app/apps/cli/.venv
+COPY --from=cli-builder --chown=10001:0 /app/apps/cli/src /app/apps/cli/src
+COPY --from=cli-builder --chown=10001:0 /app/apps/cli/pyproject.toml /app/apps/cli/uv.lock /app/apps/cli/README.md /app/apps/cli/
+COPY --from=cli-builder --chown=10001:0 /app/packages/schemas /app/packages/schemas
+COPY --from=api-builder --chown=10001:0 /repo/packages/schemas/node_modules /app/packages/schemas/node_modules
 WORKDIR /app/apps/cli
 USER 10001
+# pyodbc (group `odbc`, installed in cli-builder) loads libodbc.so.2 from the
+# unixodbc package above; fail the build if the two ever drift apart.
+RUN ["/app/apps/cli/.venv/bin/python", "-B", "-c", "import pyodbc; print(pyodbc.drivers())"]
 ENTRYPOINT ["/app/apps/cli/.venv/bin/python", "-m", "src.main"]

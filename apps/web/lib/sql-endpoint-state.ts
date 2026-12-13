@@ -41,6 +41,53 @@ const NPGSQL_SSL_MODE: Record<string, string> = {
 /** Which tools can start with TLS, and how to tell them to. */
 export const SQL_DIRECT_TLS_DOCS_HREF = "/docs/sql-connections/#direct-tls";
 
+export type EndpointTlsFlags = {
+  tlsEnabled: boolean;
+  hasCa: boolean;
+  directTls: boolean;
+};
+
+/** Effective TLS flags derived once from an endpoint DTO. */
+export function endpointTlsFlags(
+  endpoint: Pick<
+    DataConnectionEndpointDto,
+    "sslMode" | "caCertificate" | "directTls"
+  >,
+): EndpointTlsFlags {
+  const tlsEnabled = endpoint.sslMode !== "disable";
+  return {
+    tlsEnabled,
+    hasCa: tlsEnabled && Boolean(endpoint.caCertificate),
+    directTls: tlsEnabled && endpoint.directTls,
+  };
+}
+
+export type PowerBiHintKey =
+  | "sqlConnections.powerBiHintNoTls"
+  | "sqlConnections.powerBiHintDirectTls"
+  | "sqlConnections.powerBiHintDirectTlsPublicCa"
+  | "sqlConnections.powerBiHint"
+  | "sqlConnections.powerBiHintPublicCa";
+
+/** Translation key for the Power BI connection hint matching the endpoint's TLS mode. */
+export function powerBiHintKey(
+  endpoint: Pick<
+    DataConnectionEndpointDto,
+    "sslMode" | "caCertificate" | "directTls"
+  >,
+): PowerBiHintKey {
+  const { tlsEnabled, hasCa, directTls } = endpointTlsFlags(endpoint);
+  if (!tlsEnabled) return "sqlConnections.powerBiHintNoTls";
+  if (directTls) {
+    return hasCa
+      ? "sqlConnections.powerBiHintDirectTls"
+      : "sqlConnections.powerBiHintDirectTlsPublicCa";
+  }
+  return hasCa
+    ? "sqlConnections.powerBiHint"
+    : "sqlConnections.powerBiHintPublicCa";
+}
+
 /**
  * How common tools connect, from the endpoint and a connection's user name.
  *
@@ -61,9 +108,7 @@ export function connectionStrings(
   const host = endpoint.host ?? "<host>";
   const { port, database, sslMode } = endpoint;
   const caPath = "classifyre-sql-ca.crt";
-  const tlsEnabled = sslMode !== "disable";
-  const withCa = tlsEnabled && Boolean(endpoint.caCertificate);
-  const direct = tlsEnabled && endpoint.directTls;
+  const { tlsEnabled, hasCa: withCa, directTls: direct } = endpointTlsFlags(endpoint);
   const npgsqlMode = NPGSQL_SSL_MODE[sslMode] ?? "VerifyFull";
   // With `verify-full`, libpq and pgJDBC look for a file of their own and fail
   // without it, also for a publicly trusted certificate: those have to be told

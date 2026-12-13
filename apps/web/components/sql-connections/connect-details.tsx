@@ -15,6 +15,8 @@ import { useTranslation } from "@/hooks/use-translation";
 import {
   connectionStrings,
   endpointState,
+  endpointTlsFlags,
+  powerBiHintKey,
   SQL_DIRECT_TLS_DOCS_HREF,
   type DataConnectionEndpointDto,
 } from "@/lib/sql-connections";
@@ -92,18 +94,8 @@ export function ConnectDetails({
     return showNotice ? <SqlEndpointNotice endpoint={endpoint} /> : null;
   }
   const strings = connectionStrings(endpoint, username, password);
-  const tlsEnabled = endpoint.sslMode !== "disable";
-  const hasCa = tlsEnabled && Boolean(endpoint.caCertificate);
-  const directTls = tlsEnabled && endpoint.directTls;
-  const powerBiHintKey = !tlsEnabled
-    ? "sqlConnections.powerBiHintNoTls"
-    : directTls
-      ? hasCa
-        ? "sqlConnections.powerBiHintDirectTls"
-        : "sqlConnections.powerBiHintDirectTlsPublicCa"
-      : hasCa
-        ? "sqlConnections.powerBiHint"
-        : "sqlConnections.powerBiHintPublicCa";
+  const { hasCa, directTls } = endpointTlsFlags(endpoint);
+  const hintKey = powerBiHintKey(endpoint);
   const facts: [string, string][] = [
     [t("sqlConnections.host"), endpoint.host ?? ""],
     [t("sqlConnections.port"), String(endpoint.port)],
@@ -163,7 +155,7 @@ export function ConnectDetails({
         </TabsContent>
         <TabsContent value="powerbi" className="space-y-1">
           <CopyLine value={strings.powerBi} label="Power BI" />
-          <p className="text-xs text-muted-foreground">{t(powerBiHintKey)}</p>
+          <p className="text-xs text-muted-foreground">{t(hintKey)}</p>
         </TabsContent>
         <TabsContent value="uri" className="space-y-1">
           <CopyLine value={strings.uri} label="URI" />

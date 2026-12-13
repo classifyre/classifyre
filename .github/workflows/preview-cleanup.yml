@@ -1,0 +1,60 @@
+name: Preview Cleanup
+
+# Removes branch previews from the VPS (scripts/preview.sh): every hour the ones
+# whose time is up (kept for 24 hours, or left by a run that died), and a
+# deleted branch's at once. By hand: one branch's, or all of them.
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  delete:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch whose preview to remove (empty: only expired ones)"
+        default: ""
+        type: string
+      all:
+        description: "Remove every preview"
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+# Takes turns with the previews themselves (preview.yml).
+concurrency:
+  group: vps-previews
+  queue: max
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+jobs:
+  cleanup:
+    name: Remove previews
+    # Dependabot's branches never had a preview, and its runs get no secrets.
+    if: github.event_name != 'delete' || (github.event.ref_type == 'branch' && github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Connect to the VPS
+        uses: ./.github/actions/vps-access
+        with:
+          kubeconfig: ${{ secrets.KUBECONFIG }}
+
+      - name: Remove previews
+        env:
+          ALL: ${{ inputs.all }}
+          BRANCH: ${{ github.event_name == 'delete' && github.event.ref || inputs.branch }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${BRANCH}" ]]; then
+            scripts/preview.sh destroy "$(scripts/preview.sh name "${BRANCH}")"
+          fi
+          if [[ "${ALL}" == "true" ]]; then scripts/preview.sh sweep --all; else scripts/preview.sh sweep; fi
+          scripts/preview.sh list

@@ -407,6 +407,8 @@ jobs:
               --build-context "api-dist=${RUNNER_TEMP}/release-artifacts/api-dist" \
               --build-context "codegen=${RUNNER_TEMP}/release-artifacts/codegen" \
               --build-context "web-dist=${RUNNER_TEMP}/release-artifacts/web-dist" \
+              --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache-amd64" \
+              --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache-arm64" \
               --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache" \
               --cache-to "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache,mode=max,image-manifest=true" \
               .
@@ -436,6 +438,8 @@ jobs:
             --build-arg "IMAGE_NS=${DOCKER_NAMESPACE}" \
             --build-context "models=${RUNNER_TEMP}/release-artifacts/models" \
             --build-context "iam=${GITHUB_WORKSPACE}/helm/classifyre/files/iam" \
+            --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/all-in-one:build-cache-amd64" \
+            --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/all-in-one:build-cache-arm64" \
             --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/all-in-one:build-cache" \
             --cache-to "type=registry,ref=${DOCKER_NAMESPACE}/all-in-one:build-cache,mode=max,image-manifest=true"
 
@@ -454,10 +458,7 @@ jobs:
         run: |
           set -euo pipefail
           helm lint helm/classifyre
-          helm package helm/classifyre
-          helm push "classifyre-core-${VERSION}.tgz" "oci://registry-1.docker.io/${DOCKER_NAMESPACE}" 2>&1 \
-            | tee "${RUNNER_TEMP}/published-chart.txt"
-          echo "Published oci://registry-1.docker.io/${DOCKER_NAMESPACE}/classifyre-core:${VERSION}"
+          bash scripts/push-chart.sh "${VERSION}" "${DOCKER_NAMESPACE}" "${RUNNER_TEMP}/published-chart.digest" >/dev/null
 
       # The digests the builds reported, for the `sign` job. Without the
       # namespace: GitHub drops an output that contains a secret's value.
@@ -472,7 +473,7 @@ jobs:
             done | jq -cs .
           )"
           jq -e 'all(.digest | test("^sha256:[0-9a-f]{64}$"))' <<< "${images}" >/dev/null
-          chart="$(grep -oE 'sha256:[0-9a-f]{64}' published-chart.txt | head -n 1)"
+          chart="$(cat published-chart.digest)"
           echo "images=${images}" >> "${GITHUB_OUTPUT}"
           echo "chart=${chart}" >> "${GITHUB_OUTPUT}"
 
@@ -593,6 +594,7 @@ jobs:
     permissions:
       contents: write
       id-token: write
+      attestations: write
 
   deploy:
     name: Deploy the release

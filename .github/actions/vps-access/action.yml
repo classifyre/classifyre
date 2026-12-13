@@ -1,0 +1,24 @@
+name: Connect to the VPS
+description: kubectl and Helm, signed in to the k3s cluster the showcase and the previews run on.
+inputs:
+  kubeconfig:
+    description: The KUBECONFIG secret
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Setup kubectl
+      uses: azure/setup-kubectl@v5
+
+    - name: Setup Helm
+      uses: azure/setup-helm@v5
+
+    - name: Configure kubeconfig
+      shell: bash
+      env:
+        KUBECONFIG_CONTENT: ${{ inputs.kubeconfig }}
+      run: |
+        set -euo pipefail
+        [[ -n "${KUBECONFIG_CONTENT}" ]] || { echo "::error::No KUBECONFIG secret"; exit 1; }
+        install -d -m 700 ~/.kube
+        (umask 077; printf '%s' "${KUBECONFIG_CONTENT}" > ~/.kube/config)

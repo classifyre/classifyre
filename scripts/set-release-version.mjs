@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse as parseYaml } from "yaml";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
@@ -47,15 +48,23 @@ for (const relativePath of packageJsonPaths) {
 }
 
 const chartYaml = await fs.readFile(chartYamlPath, "utf8");
-const valuesYaml = await fs.readFile(path.join(repoRoot, "helm/classifyre/values.yaml"), "utf8");
+const valuesDoc = parseYaml(await fs.readFile(path.join(repoRoot, "helm/classifyre/values.yaml"), "utf8"));
 
-// The tag values.yaml gives a third-party image: the first `tag:` after its
-// `repository:` line.
+function findImageTag(node, repository) {
+  if (!node || typeof node !== "object") return undefined;
+  if (node.repository === repository && node.tag !== undefined && String(node.tag).trim()) {
+    return String(node.tag).trim();
+  }
+  for (const child of Object.values(node)) {
+    const found = findImageTag(child, repository);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+// The tag values.yaml gives a third-party image.
 function tagInValues(repository) {
-  const lines = valuesYaml.split("\n");
-  const start = lines.findIndex((line) => line.trim() === `repository: ${repository}`);
-  const tag = start === -1 ? undefined : lines.slice(start).find((line) => /^\s*tag:/.test(line));
-  const value = tag?.replace(/^\s*tag:\s*/, "").replace(/["']/g, "").trim();
+  const value = findImageTag(valuesDoc, repository);
   if (!value) {
     throw new Error(`No tag for ${repository} in helm/classifyre/values.yaml (Chart.yaml lists it in artifacthub.io/images)`);
   }

@@ -15,7 +15,7 @@ Classifyre runs on OpenShift from the same Helm chart and the same images as on 
 - **No cluster-admin.** A project admin can install it.
 - **Routes** for the web app and, if you want BI tools to connect, for SQL.
 
-Every change to Classifyre is installed on [MicroShift](https://microshift.io/), the single-node edition of OpenShift, with the steps on this page, and then tested in the browser.
+Every change to Classifyre is installed on [MicroShift](https://microshift.io/), the single-node edition of OpenShift, with the steps on this page (with `values-openshift-sandbox.yaml` sizing replicas to 1 and turning off the optional `uvCache` PVC for the single-node runner), and then tested in the browser.
 
 ```mermaid
 graph LR
@@ -165,7 +165,11 @@ sqlGateway:
 
 ## Production
 
-Keep what OpenShift needs and your own settings in two files, and give Helm yours last, so that it wins:
+Keep what OpenShift needs and your own settings in two files, and give Helm yours last, so that it wins.
+
+<Callout type="warning">
+  **Multi-node OpenShift clusters and scan cache storage.** By default `api.cliJobs.uvCache` creates a `ReadWriteOnce` PVC. On a multi-node cluster, concurrent scan Jobs landing on different nodes will stall with a `Multi-Attach` error. Either set `api.cliJobs.uvCache.accessModes: [ReadWriteMany]` with a shared-filesystem StorageClass (ODF/CephFS, NFS, EFS), or set `api.cliJobs.uvCache.enabled: false`.
+</Callout>
 
 <Sh>{`helm upgrade --install classifyre \\
   oci://registry-1.docker.io/classifyre/classifyre-core \\
