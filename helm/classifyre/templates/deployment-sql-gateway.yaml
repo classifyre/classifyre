@@ -18,7 +18,9 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
+  {{- if not .Values.sqlGateway.autoscaling.enabled }}
   replicas: {{ .Values.sqlGateway.replicaCount }}
+  {{- end }}
   revisionHistoryLimit: 3
   selector:
     matchLabels:

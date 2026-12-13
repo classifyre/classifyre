@@ -1,0 +1,29 @@
+{{- if and .Values.sqlGateway.enabled .Values.sqlGateway.autoscaling.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "classifyre.sqlGateway.fullname" . }}
+  labels:
+    {{- include "classifyre.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: sql-gateway
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "classifyre.sqlGateway.fullname" . }}
+  minReplicas: {{ .Values.sqlGateway.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.sqlGateway.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.sqlGateway.autoscaling.targetCPUUtilizationPercentage }}
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.sqlGateway.autoscaling.targetMemoryUtilizationPercentage }}
+{{- end }}

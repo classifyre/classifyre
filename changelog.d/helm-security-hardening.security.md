@@ -1,0 +1,1 @@
+Container images now keep application code read-only at runtime while remaining compatible with OpenShift arbitrary user IDs, and Helm network policies now cover the SQL gateway, worker, and embedded PostgreSQL while restricting identity server access to service pods.

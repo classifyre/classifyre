@@ -557,10 +557,12 @@ reads back from the cluster. Never `helm uninstall` in order to upgrade.
   generated Secrets, or supply your own where the chart allows
   (`api.maskedConfigEncryption.existingSecret`,
   `api.internalApiKey.existingSecret`, `queryWorker.token.existingSecret`,
-  `sqlGateway.tls.existingSecret`, and with the embedded database
-  `postgres.embedded.existingSecret`: PostgreSQL keeps its first password, so a
-  new one locks Classifyre out). The `<release>-iam` Secret has no such
-  setting: exclude its data from syncing.
+  `sqlGateway.tls.existingSecret`, `iam.existingSecret`, and with the embedded
+  database `postgres.embedded.existingSecret`: PostgreSQL keeps its first
+  password, so a new one locks Classifyre out). If you use CloudNativePG in
+  shared IAM database mode together with `iam.existingSecret`, also set
+  `iam.database.existingSecret` to a `kubernetes.io/basic-auth` Secret for the
+  IAM role.
 </Callout>
 
 **If it fails:** `kubectl -n classifyre logs <api pod> -c prisma-migrate` shows

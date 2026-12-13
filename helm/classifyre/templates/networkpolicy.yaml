@@ -1,13 +1,15 @@
 {{- if .Values.networkPolicy.enabled }}
+{{- $ingressNs := include "classifyre.networkPolicy.ingressNamespaceSelector" . -}}
 # API NetworkPolicy
 # Ingress: allows same-namespace pods (web → API) plus an optional ingress-controller namespace.
-# Egress: DNS, PostgreSQL, and the Kubernetes API server (required for CLI job management).
+# Egress: DNS, PostgreSQL, HTTPS/Kubernetes API server (required for CLI job management, OIDC, webhooks, S3).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ include "classifyre.api.fullname" . }}
   labels:
     {{- include "classifyre.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: api
 spec:
   podSelector:
     matchLabels:
@@ -23,7 +25,7 @@ spec:
       ports:
         - protocol: TCP
           port: {{ .Values.api.service.port }}
-    {{- with (include "classifyre.networkPolicy.ingressNamespaceSelector" .) }}
+    {{- with $ingressNs }}
     # Ingress controller namespace (set networkPolicy.ingressNamespaceSelector to match your controller)
     - from:
         - namespaceSelector: {{ . }}
@@ -35,31 +37,52 @@ spec:
     # DNS — required for all outbound name resolution
     - ports:
         {{- include "classifyre.networkPolicy.dnsPorts" . | nindent 8 }}
-    # PostgreSQL
-    - ports:
+    # PostgreSQL (external or in-cluster)
+    - {{- with .Values.networkPolicy.databaseCidrs }}
+      to:
+        {{- range . }}
+        - ipBlock:
+            cidr: {{ . | quote }}
+        {{- end }}
+      ports:
+      {{- else }}
+      ports:
+      {{- end }}
         - protocol: TCP
           port: {{ include "classifyre.databasePort" . | int }}
-    # Kubernetes API server — required for CLI job creation/management. 6443 is
-    # where it really listens on most clusters, and many network plugins check
-    # the policy against that port, not the Service's 443.
+    # HTTPS (external OIDC, webhooks, S3, LLM/embedding providers, Kubernetes API Service)
     - ports:
         - protocol: TCP
           port: 443
+    # Kubernetes API server — required for CLI job creation/management. 6443 is
+    # where it really listens on most clusters, and many network plugins check
+    # the policy against that port, not the Service's 443.
+    - {{- with .Values.networkPolicy.kubeApiCidrs }}
+      to:
+        {{- range . }}
+        - ipBlock:
+            cidr: {{ . | quote }}
+        {{- end }}
+      ports:
+      {{- else }}
+      ports:
+      {{- end }}
         - protocol: TCP
           port: 6443
-    # Same-namespace pods — required when postgres.mode=embedded (API → embedded postgres pod)
+    # Same-namespace pods — embedded Postgres, IAM, query-worker
     - to:
         - podSelector: {}
 ---
 # Web NetworkPolicy
 # Ingress: allows same-namespace pods plus an optional ingress-controller namespace.
-# Egress: DNS and the API service.
+# Egress: DNS, the API service, and the identity server.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ include "classifyre.web.fullname" . }}
   labels:
     {{- include "classifyre.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: web
 spec:
   podSelector:
     matchLabels:
@@ -75,7 +98,7 @@ spec:
       ports:
         - protocol: TCP
           port: {{ .Values.frontend.service.port }}
-    {{- with (include "classifyre.networkPolicy.ingressNamespaceSelector" .) }}
+    {{- with $ingressNs }}
     # Ingress controller namespace
     - from:
         - namespaceSelector: {{ . }}
@@ -107,16 +130,17 @@ spec:
           port: 8080
 ---
 # Identity server NetworkPolicy
-# Ingress: same-namespace pods (API, web proxy, setup job) and its own nodes
-# (cluster cache). Browsers never reach it directly: the ingress sends `/iam`
-# to the web service, which proxies. Egress: DNS, PostgreSQL, and HTTPS to
-# external identity providers it brokers sign-in to.
+# Ingress: HTTP (8080) only from Classifyre service pods (never scan/query workers);
+# JGroups (7800) and management (9000) only from peer IAM pods (kubelet probes come from the host node).
+# Browsers never reach it directly: the ingress sends `/iam` to the web service, which proxies.
+# Egress: DNS, PostgreSQL, peer IAM pods, and HTTPS to external identity providers it brokers sign-in to.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ include "classifyre.iam.fullname" . }}
   labels:
     {{- include "classifyre.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: iam
 spec:
   podSelector:
     matchLabels:
@@ -127,20 +151,48 @@ spec:
     - Egress
   ingress:
     - from:
-        - podSelector: {}
+        - podSelector:
+            matchLabels:
+              {{- include "classifyre.selectorLabels" . | nindent 14 }}
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values:
+                  - api
+                  - worker
+                  - web
+                  - sql-gateway
+                  - iam
+                  - iam-setup
+                  - test
       ports:
         - protocol: TCP
           port: 8080
-        - protocol: TCP
-          port: 9000
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "classifyre.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: iam
+      ports:
         - protocol: TCP
           port: 7800
+        - protocol: TCP
+          port: 9000
     # No ingress-controller rule here on purpose: outside traffic reaches the
     # identity server only through the web proxy, never directly.
   egress:
     - ports:
         {{- include "classifyre.networkPolicy.dnsPorts" . | nindent 8 }}
-    - ports:
+    - {{- with .Values.networkPolicy.databaseCidrs }}
+      to:
+        {{- range . }}
+        - ipBlock:
+            cidr: {{ . | quote }}
+        {{- end }}
+      ports:
+      {{- else }}
+      ports:
+      {{- end }}
         - protocol: TCP
           port: {{ include "classifyre.iam.dbPort" . | int }}
     - to:
@@ -148,4 +200,182 @@ spec:
     - ports:
         - protocol: TCP
           port: 443
+---
+# Worker NetworkPolicy
+# Ingress: same-namespace pods on the health/metrics port.
+# Egress: DNS, PostgreSQL, HTTPS/Kubernetes API server, and same-namespace pods.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "classifyre.worker.fullname" . }}
+  labels:
+    {{- include "classifyre.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "classifyre.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: worker
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.api.service.port }}
+  egress:
+    - ports:
+        {{- include "classifyre.networkPolicy.dnsPorts" . | nindent 8 }}
+    - {{- with .Values.networkPolicy.databaseCidrs }}
+      to:
+        {{- range . }}
+        - ipBlock:
+            cidr: {{ . | quote }}
+        {{- end }}
+      ports:
+      {{- else }}
+      ports:
+      {{- end }}
+        - protocol: TCP
+          port: {{ include "classifyre.databasePort" . | int }}
+    - ports:
+        - protocol: TCP
+          port: 443
+    - {{- with .Values.networkPolicy.kubeApiCidrs }}
+      to:
+        {{- range . }}
+        - ipBlock:
+            cidr: {{ . | quote }}
+        {{- end }}
+      ports:
+      {{- else }}
+      ports:
+      {{- end }}
+        - protocol: TCP
+          port: 6443
+    - to:
+        - podSelector: {}
+{{- if .Values.sqlGateway.enabled }}
+---
+# SQL Gateway NetworkPolicy
+# Ingress: PostgreSQL wire protocol from ingress/router namespace (including OpenShift passthrough Routes),
+# same-namespace pods, and direct external clients when exposed via LoadBalancer/NodePort.
+# Egress: DNS, PostgreSQL, Kubernetes API server (query jobs), and same-namespace pods (query-worker, IAM, DB).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "classifyre.sqlGateway.fullname" . }}
+  labels:
+    {{- include "classifyre.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: sql-gateway
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "classifyre.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: sql-gateway
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.api.service.port }}
+        - protocol: TCP
+          port: {{ .Values.sqlGateway.port }}
+    {{- with $ingressNs }}
+    - from:
+        - namespaceSelector: {{ . }}
+      ports:
+        - protocol: TCP
+          port: {{ $.Values.sqlGateway.port }}
+    {{- end }}
+    {{- if or (eq .Values.sqlGateway.service.type "LoadBalancer") (eq .Values.sqlGateway.service.type "NodePort") }}
+    - {{- with .Values.sqlGateway.allowedCidrs }}
+      from:
+        {{- range . }}
+        - ipBlock:
+            cidr: {{ . | quote }}
+        {{- end }}
+      ports:
+      {{- else }}
+      ports:
+      {{- end }}
+        - protocol: TCP
+          port: {{ .Values.sqlGateway.port }}
+    {{- end }}
+  egress:
+    - ports:
+        {{- include "classifyre.networkPolicy.dnsPorts" . | nindent 8 }}
+    - {{- with .Values.networkPolicy.databaseCidrs }}
+      to:
+        {{- range . }}
+        - ipBlock:
+            cidr: {{ . | quote }}
+        {{- end }}
+      ports:
+      {{- else }}
+      ports:
+      {{- end }}
+        - protocol: TCP
+          port: {{ include "classifyre.databasePort" . | int }}
+    - ports:
+        - protocol: TCP
+          port: 443
+    - {{- with .Values.networkPolicy.kubeApiCidrs }}
+      to:
+        {{- range . }}
+        - ipBlock:
+            cidr: {{ . | quote }}
+        {{- end }}
+      ports:
+      {{- else }}
+      ports:
+      {{- end }}
+        - protocol: TCP
+          port: 6443
+    - to:
+        - podSelector: {}
+{{- end }}
+{{- if eq .Values.postgres.mode "embedded" }}
+---
+# Embedded PostgreSQL NetworkPolicy
+# Ingress: only Classifyre server workloads (never web or scan/query workers).
+# Egress: none.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "classifyre.postgres.fullname" . }}
+  labels:
+    {{- include "classifyre.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: postgres
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "classifyre.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: postgres
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "classifyre.selectorLabels" . | nindent 14 }}
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values:
+                  - api
+                  - worker
+                  - sql-gateway
+                  - iam
+      ports:
+        - protocol: TCP
+          port: {{ .Values.postgres.embedded.port }}
+  egress: []
+{{- end }}
 {{- end }}

@@ -1,0 +1,15 @@
+{{- if and .Values.sqlGateway.enabled .Values.sqlGateway.pdb.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "classifyre.sqlGateway.fullname" . }}
+  labels:
+    {{- include "classifyre.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: sql-gateway
+spec:
+  minAvailable: {{ .Values.sqlGateway.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "classifyre.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: sql-gateway
+{{- end }}

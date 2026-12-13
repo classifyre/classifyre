@@ -1,0 +1,1 @@
+Helm deployments now support `iam.existingSecret` for GitOps tools such as Argo CD, `imagePullSecrets` on the identity server and embedded PostgreSQL pods for private registries, and optional PodDisruptionBudgets and autoscaling for the SQL gateway and identity server.

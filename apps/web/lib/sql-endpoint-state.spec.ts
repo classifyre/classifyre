@@ -1,6 +1,7 @@
 import {
   connectionStrings,
   endpointState,
+  powerBiHintKey,
   SQL_DIRECT_TLS_DOCS_HREF,
   SQL_SETUP_DOCS_HREF,
 } from "./sql-endpoint-state";
@@ -155,5 +156,25 @@ describe("connectionStrings", () => {
     expect(strings.odbc).toContain("SSLMode=disable;");
     expect(strings.powerBi).toContain("SSL Mode=Disable");
     expect(strings.powerBi).not.toContain("Root Certificate");
+  });
+});
+
+describe("powerBiHintKey", () => {
+  it("selects the hint matching TLS, direct TLS, and CA state", () => {
+    expect(powerBiHintKey({ sslMode: "disable", caCertificate: "PEM", directTls: true })).toBe(
+      "sqlConnections.powerBiHintNoTls",
+    );
+    expect(powerBiHintKey({ sslMode: "verify-full", caCertificate: "PEM", directTls: true })).toBe(
+      "sqlConnections.powerBiHintDirectTls",
+    );
+    expect(powerBiHintKey({ sslMode: "verify-full", caCertificate: null, directTls: true })).toBe(
+      "sqlConnections.powerBiHintDirectTlsPublicCa",
+    );
+    expect(powerBiHintKey({ sslMode: "verify-full", caCertificate: "PEM", directTls: false })).toBe(
+      "sqlConnections.powerBiHint",
+    );
+    expect(powerBiHintKey({ sslMode: "verify-full", caCertificate: null, directTls: false })).toBe(
+      "sqlConnections.powerBiHintPublicCa",
+    );
   });
 });

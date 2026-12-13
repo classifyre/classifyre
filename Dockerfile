@@ -86,7 +86,10 @@ RUN NM="/repo/apps/web/.next/standalone/node_modules" && \
     done; \
     rm -rf "${NM}/.bun"; \
   fi; \
-  chmod -R g=u /repo/apps/web
+  # Application code and static assets are read-only at runtime; only `.next`
+  # stays writable (owner + group 0) for Next.js runtime caches on OpenShift.
+  chmod -R a-w,g=rX /repo/apps/web && \
+  chmod u+w,g+w /repo/apps/web/.next/standalone/apps/web/.next
 
 # ── api-builder: install deps + generate Prisma client ────────────────────────
 FROM node:24.24.0-bookworm-slim AS api-builder
@@ -109,14 +112,16 @@ COPY . .
 # Remove frontend workspace source after installing — web/blog/docs are injected
 # as pre-built artifacts (--build-context web-dist=…) and their source isn't
 # needed here. Installed packages in node_modules are kept.
-# The group's rights (g=u) are set here, in the step that writes the files: a
-# chmod or chown of its own in a later step stores every file a second time,
-# which doubled the size of the api and cli images.
+# Only Prisma's engine/client folders need write access at runtime; everything
+# else is read-only (a-w, g=rX) so neither uid 10001 nor OpenShift's group 0
+# can modify application code. Permissions are set here in the step that writes
+# the files so later COPY layers never store every file a second time.
 COPY --from=api-source / /repo/apps/api/dist/
 RUN bun install --frozen-lockfile --filter '!@classifyre/studio' \
     && rm -rf apps/web apps/blog apps/docs apps/studio \
     && (cd apps/api && bun run prisma:generate) \
-    && chmod -R g=u node_modules apps/api packages/schemas
+    && chmod -R a-w,g=rX node_modules apps/api packages/schemas \
+    && find node_modules apps/api/node_modules -maxdepth 3 -type d \( -name '*prisma*' -o -name '.prisma' \) -exec chmod -R u+w,g+w {} +
 
 # ── cli-builder: install base Python dependencies (slim) ─────────────────────
 # Ships only base deps (~150-230 MB). Optional detector/source groups install on
@@ -161,9 +166,10 @@ ARG CLI_BAKED_GROUPS="file-processing lineage odbc postgresql mysql databricks i
 RUN uv venv --python /usr/local/bin/python3 .venv \
     && UV_COMPILE_BYTECODE=1 uv sync --frozen --no-dev $(printf -- '--group %s ' ${CLI_BAKED_GROUPS}) \
     && printf '%s\n' ${CLI_BAKED_GROUPS} | .venv/bin/python -c "import json, sys; json.dump(sorted(sys.stdin.read().split()), open('.venv/.classifyre-uv-sync-groups.json', 'w'))" \
-    && .venv/bin/python -m compileall -q -j 0 src \
+    && .venv/bin/python -m compileall -q -j 0 src /app/packages/schemas \
     && .venv/bin/python scripts/bake_duckdb_extensions.py /opt/duckdb-extensions \
-    && chmod -R g=u /app
+    && chmod -R a-w,g=rX /app /opt/duckdb-extensions \
+    && chmod -R u+w,g+w /app/apps/cli/.venv
 
 # ── web-final: standalone Next.js server ──────────────────────────────────────
 FROM node:24.24.0-bookworm-slim AS web-final
@@ -172,8 +178,9 @@ FROM node:24.24.0-bookworm-slim AS web-final
 # readOnlyRootFilesystem is later enabled (pair with an emptyDir volume mount).
 # Group 0 gets the owner's rights, for OpenShift's own user IDs (see api-final).
 RUN groupadd -g 10001 classifyre && useradd -u 10001 -g 10001 -r classifyre \
-    && install -d -o 10001 -g 0 -m 775 /app /app/apps /app/apps/web /app/apps/web/public \
-        /app/apps/web/.next /app/apps/web/.next/cache /app/apps/web/.next/static
+    && install -d -o 10001 -g 0 -m 555 /app /app/apps /app/apps/web /app/apps/web/public \
+        /app/apps/web/.next/static \
+    && install -d -o 10001 -g 0 -m 775 /app/apps/web/.next /app/apps/web/.next/cache
 COPY --from=web-builder --chown=10001:0 /repo/apps/web/.next/standalone /app
 COPY --from=web-builder --chown=10001:0 /repo/apps/web/.next/static /app/apps/web/.next/static
 COPY --from=web-builder --chown=10001:0 /repo/apps/web/public /app/apps/web/public
@@ -193,7 +200,7 @@ FROM node:24.24.0-bookworm-slim AS api-final
 RUN groupadd -g 10001 classifyre && useradd -u 10001 -g 10001 -r classifyre \
     && ln -s /app/node_modules /node_modules \
     && ln -sfn /app/packages /packages \
-    && install -d -o 10001 -g 0 -m 775 /app /app/node_modules /app/packages /app/packages/schemas \
+    && install -d -o 10001 -g 0 -m 555 /app /app/node_modules /app/packages /app/packages/schemas \
         /app/api /app/api/node_modules /app/api/dist /app/api/prisma
 # Bun workspace hoisting places shared packages in /repo/node_modules.
 # Copy both levels so Node's module resolution finds everything.
@@ -271,8 +278,9 @@ RUN set -eux; \
     ssh -V
 # Group 0 gets the owner's rights, for OpenShift's own user IDs (see api-final):
 # without them a scan cannot install what its detectors need.
-RUN install -d -o 10001 -g 0 -m 775 /app /app/apps /app/apps/cli /app/apps/cli/.venv /app/apps/cli/src \
+RUN install -d -o 10001 -g 0 -m 555 /app /app/apps /app/apps/cli /app/apps/cli/src \
         /app/packages /app/packages/schemas /app/packages/schemas/node_modules \
+    && install -d -o 10001 -g 0 -m 775 /app/apps/cli/.venv \
     && chown -R 10001:0 /home/classifyre \
     && chmod -R g=u /home/classifyre
 COPY --from=cli-builder /opt/duckdb-extensions /opt/duckdb-extensions

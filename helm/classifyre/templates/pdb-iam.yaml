@@ -1,0 +1,15 @@
+{{- if .Values.iam.pdb.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "classifyre.iam.fullname" . }}
+  labels:
+    {{- include "classifyre.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: iam
+spec:
+  minAvailable: {{ .Values.iam.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "classifyre.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: iam
+{{- end }}

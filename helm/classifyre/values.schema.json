@@ -14,6 +14,14 @@
             "matchExpressions": { "type": "array" }
           },
           "additionalProperties": false
+        },
+        "databaseCidrs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "kubeApiCidrs": {
+          "type": "array",
+          "items": { "type": "string" }
         }
       }
     },
@@ -174,12 +182,48 @@
       "properties": {
         "enabled": { "type": "boolean" },
         "directTls": { "type": ["boolean", "null"] },
+        "autoscaling": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "minReplicas": { "type": "integer", "minimum": 1 },
+            "maxReplicas": { "type": "integer", "minimum": 1 },
+            "targetCPUUtilizationPercentage": { "type": "integer", "minimum": 1 },
+            "targetMemoryUtilizationPercentage": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "pdb": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "minAvailable": { "type": ["integer", "string"] }
+          }
+        },
         "tls": {
           "type": "object",
           "properties": {
             "enabled": { "type": "boolean" },
             "existingSecret": { "type": "string" },
             "allowPlaintext": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "iam": {
+      "type": "object",
+      "properties": {
+        "existingSecret": { "type": "string" },
+        "strategy": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["Recreate", "RollingUpdate"] }
+          }
+        },
+        "pdb": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "minAvailable": { "type": ["integer", "string"] }
           }
         }
       }

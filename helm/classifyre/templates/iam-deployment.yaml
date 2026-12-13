@@ -12,8 +12,10 @@ spec:
   # upgrades would allow a rolling update, but one strategy that is always
   # safe beats one that is right most of the time. Issued tokens stay valid
   # meanwhile: the API checks them against keys it has cached.
+  {{- with .Values.iam.strategy }}
   strategy:
-    type: Recreate
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "classifyre.selectorLabels" . | nindent 6 }}
@@ -24,11 +26,17 @@ spec:
         {{- include "classifyre.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: iam
       annotations:
+        {{- if not .Values.iam.existingSecret }}
         checksum/secret: {{ include (print $.Template.BasePath "/iam-secrets.yaml") . | sha256sum }}
+        {{- end }}
         # Keycloak caches themes: a changed theme needs a restart to show.
         checksum/theme: {{ include (print $.Template.BasePath "/iam-theme-configmap.yaml") . | sha256sum }}
     spec:
       automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       securityContext:
         {{- include "classifyre.securityContext" (dict "context" (dict "runAsNonRoot" true "runAsUser" 1000 "runAsGroup" 0 "fsGroup" 0 "seccompProfile" (dict "type" "RuntimeDefault")) "root" $) | nindent 8 }}
       {{- if and (eq .Values.iam.database.mode "shared") (eq .Values.postgres.mode "embedded") }}

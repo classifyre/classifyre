@@ -401,7 +401,10 @@ test.describe.serial("smoke with sign-in", () => {
     await page.keyboard.press("Escape");
 
     const run = (sql: string) => {
-      const [program, ...args] = PSQL!.split(" ");
+      const tokens = [...PSQL!.trim().matchAll(/'([^']*)'|"([^"]*)"|(\S+)/g)].map(
+        (m) => m[1] ?? m[2] ?? m[3]!,
+      );
+      const [program, ...args] = tokens;
       const script = `printf %s "$CA" > classifyre-sql-ca.crt; ${command} -v ON_ERROR_STOP=1 -Atc "$SQL"`;
       const env = { ...process.env, PGPASSWORD: password, CA: endpoint.caCertificate ?? "", SQL: sql };
       return execFileSync(program!, [...args, "sh", "-c", script], {
