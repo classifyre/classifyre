@@ -14,6 +14,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
   type NodeChange,
+  type NodeChangeset,
 } from "@xyflow/react";
 import {
   ArrowLeftRight,
@@ -600,7 +601,7 @@ function MeaningCanvas({
     }
     if (!hasNodes || conceptFromUrl.current) return;
     const frame = requestAnimationFrame(() => {
-      void flow.fitView({ padding: 0.06, duration: 250, maxZoom: 1.1 });
+      void flow.fitView({ padding: "2.8%", duration: 250, maxZoom: 1.1 });
     });
     return () => cancelAnimationFrame(frame);
   }, [layoutKey, expanded, flow, hasNodes]);
@@ -669,12 +670,12 @@ function MeaningCanvas({
       if (layout === "taxonomy") {
         void flow.fitBounds(
           { x: frame.x, y: frame.y, width: frame.width, height: frame.height },
-          { padding: 0.12, duration: 350 },
+          { padding: "5.4%", duration: 350 },
         );
       } else {
         void flow.fitView({
           nodes: frame.conceptIds.map((id) => ({ id })),
-          padding: 0.2,
+          padding: "8.3%",
           duration: 350,
         });
       }
@@ -696,8 +697,8 @@ function MeaningCanvas({
   }, [selectedId, legendOpen, expanded, adding, editor, relating, linkingFrom]);
 
   const onNodesChange = React.useCallback(
-    (changes: NodeChange<MeaningFlowNode>[]) => {
-      const moved = changes.filter(
+    (changes: NodeChangeset<MeaningFlowNode>) => {
+      const moved = changes.toArray().filter(
         (
           change,
         ): change is Extract<
@@ -1160,7 +1161,7 @@ function MeaningCanvas({
                   minZoom={0.12}
                   maxZoom={2}
                   proOptions={{ hideAttribution: true }}
-                  colorMode={resolvedTheme === "dark" ? "dark" : "light"}
+                  forceColorMode={resolvedTheme === "dark" ? "dark" : "light"}
                   aria-label={t("semanticMap.title")}
                 >
                   <Background
@@ -1251,7 +1252,7 @@ function MeaningCanvas({
                             "semanticMap.fit",
                             () =>
                               void flow.fitView({
-                                padding: 0.06,
+                                padding: "2.8%",
                                 duration: 300,
                                 maxZoom: 1.1,
                               }),

@@ -18,7 +18,7 @@ import {
 } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
-import { copyText } from "@/lib/data-query";
+import { copyText } from "@workspace/ui/lib/copy-text";
 
 export interface WorkbenchSubtabItem {
   value: string;

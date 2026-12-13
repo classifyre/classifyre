@@ -1,0 +1,1 @@
+The case board now opens when Classifyre is reached over plain http on a host other than localhost, such as a machine name on your network. Adding a glossary concept to a case and editing rules in a pipeline detector work there again too.

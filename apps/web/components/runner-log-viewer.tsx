@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RunnerLogEntryDto, RunnerLogEntryDtoLevelEnum, RunnerLogsResponseDto } from "@workspace/api-client";
 import { RunnerLogEntryDtoLevelEnum as LevelEnum } from "@workspace/api-client";
@@ -112,20 +113,6 @@ function downloadTextFile(filename: string, content: string) {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-}
-
-async function copyText(content: string): Promise<void> {
-  if (navigator?.clipboard?.writeText) {
-    await navigator.clipboard.writeText(content);
-    return;
-  }
-  const textarea = document.createElement("textarea");
-  textarea.value = content;
-  textarea.style.cssText = "position:fixed;opacity:0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  document.execCommand("copy");
-  textarea.remove();
 }
 
 function CopyButton({ text }: { text: string }) {

@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 import { api, ResponseError, type ApplyBoardOpsResponseDto } from "@workspace/api-client";
 import { BOARD_MAX_OPS_PER_BATCH } from "@workspace/schemas/case-board";
 import { coalesce, type BoardOp } from "./ops";
@@ -63,7 +64,7 @@ export function createPersistence(caseId: string, hooks: PersistenceHooks): Pers
   let refetchAfter = false;
   let active = false;
   let failures = 0;
-  const clientId = crypto.randomUUID();
+  const clientId = randomUuid();
 
   const schedule = (ms = FLUSH_MS) => {
     if (timer) return;

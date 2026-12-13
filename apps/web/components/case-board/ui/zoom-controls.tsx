@@ -1,7 +1,8 @@
 "use client";
 
+import { FIT_BOARD_PADDING, FIT_SELECTION_PADDING } from "@workspace/case-board/lib/geometry";
 import * as React from "react";
-import { useReactFlow, useStore as useFlowStore } from "@xyflow/react";
+import { useReactFlow, useViewportStore } from "@xyflow/react";
 import { Map as MapIcon, Maximize2, Minus, Plus, ScanSearch } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
@@ -43,7 +44,7 @@ function ZoomButton({
 export function ZoomControls() {
   const { t } = useTranslation();
   const rf = useReactFlow();
-  const zoom = useFlowStore((s) => Math.round(s.transform[2] * 100));
+  const zoom = useViewportStore((s) => Math.round(s.transform[2] * 100));
   const minimap = useUi((s) => s.view.minimap);
   const ui = useUiStore();
   const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -66,7 +67,7 @@ export function ZoomControls() {
         <Plus className="size-4" aria-hidden />
       </ZoomButton>
       <span className="mx-0.5 hidden h-5 w-px bg-border @5xl/board:block" aria-hidden />
-      <ZoomButton label={`${t("caseBoard.zoom.fit")} (⇧1)`} onClick={() => void rf.fitView({ duration, padding: 0.15 })}>
+      <ZoomButton label={`${t("caseBoard.zoom.fit")} (⇧1)`} onClick={() => void rf.fitView({ duration, padding: FIT_BOARD_PADDING })}>
         <Maximize2 className="size-4" aria-hidden />
       </ZoomButton>
       <ZoomButton
@@ -74,7 +75,7 @@ export function ZoomControls() {
         label={`${t("caseBoard.zoom.selection")} (⇧2)`}
         onClick={() => {
           const nodes = rf.getNodes().filter((n) => n.selected);
-          if (nodes.length > 0) void rf.fitView({ nodes, duration, padding: 0.3, maxZoom: 1.2 });
+          if (nodes.length > 0) void rf.fitView({ nodes, duration, padding: FIT_SELECTION_PADDING, maxZoom: 1.2 });
         }}
       >
         <ScanSearch className="size-4" aria-hidden />

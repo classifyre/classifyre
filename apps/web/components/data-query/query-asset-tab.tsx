@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 import dynamic from "next/dynamic";
 import {
@@ -78,7 +79,6 @@ import { useSharedDataset } from "@/lib/shared-datasets";
 import {
   apiErrorMessage,
   cancelQuery,
-  copyText,
   downloadExport,
   fetchRows,
   previewSql,

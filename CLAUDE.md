@@ -24,7 +24,7 @@ the root `Dockerfile` filters it out of the install. Scenarios and renders
 
 - **Package Manager**: bun with turborepo
 - **Build System**: Turborepo for coordinated builds across workspace
-- **Node Version**: >=20 (specified in package.json engines)
+- **Node Version**: >=24.9 (specified in package.json engines)
 - **Python Version**: >=3.12 (CLI only)
 
 ### Plugin System (Future)

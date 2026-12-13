@@ -19,12 +19,12 @@ import {
   ReactFlowProvider,
   SelectionMode,
   useReactFlow,
-  useStore as useFlowStore,
+  useViewportStore,
   type Connection,
   type Edge,
   type EdgeProps,
   type Node,
-  type NodeChange,
+  type NodeChangeset,
   type NodeProps,
 } from "@xyflow/react";
 import {
@@ -62,7 +62,10 @@ import {
   type SchemaTableColor,
 } from "@workspace/schemas/data-request";
 import { EdgeLabel } from "@workspace/case-board/components/edge-label";
+import { useNodeSizes } from "@workspace/case-board/hooks/use-node-sizes";
 import { cn } from "@workspace/ui/lib/utils";
+
+const FIT_PADDING = "7.6%";
 
 export type VisualSchemaSceneName = "overview" | "data-request";
 
@@ -336,7 +339,7 @@ const DemoTableNode = React.memo(function DemoTableNode({
   data,
   selected,
 }: NodeProps<DemoTableNodeType>) {
-  const compact = useFlowStore((s) => s.transform[2] < LOD_ZOOM);
+  const compact = useViewportStore((s) => s.transform[2] < LOD_ZOOM);
   const { table, catalog, joinedColumns, hasError, onToggleColumn, onToggleCollapse, onCycleColor } = data;
   const keepSet = React.useMemo(() => new Set(table.keep), [table.keep]);
   const joinedSet = React.useMemo(() => new Set(joinedColumns), [joinedColumns]);
@@ -552,7 +555,7 @@ const DemoRelationEdge = React.memo(function DemoRelationEdge({
   data,
 }: EdgeProps<DemoEdgeType>) {
   const [hovered, setHovered] = React.useState(false);
-  const compact = useFlowStore((s) => s.transform[2] < LOD_ZOOM);
+  const compact = useViewportStore((s) => s.transform[2] < LOD_ZOOM);
   const join = data?.join;
   const highlighted = Boolean(selected || hovered);
   const isOuter = join?.type === "LEFT" || join?.type === "RIGHT" || join?.type === "FULL";
@@ -666,7 +669,7 @@ function VisualSchemaCanvasInner({
   height: number;
 }) {
   const rf = useReactFlow();
-  const zoom = useFlowStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const [spec, setSpec] = React.useState<DataRequestSpec>(() => initialSpecFor(scene));
   const [mode, setMode] = React.useState<"pan" | "select">("pan");
   const [showGrid, setShowGrid] = React.useState(true);
@@ -790,7 +793,7 @@ function VisualSchemaCanvasInner({
       })),
     }));
     requestAnimationFrame(() => {
-      void rf.fitView({ padding: 0.18, duration: 200 });
+      void rf.fitView({ padding: FIT_PADDING, duration: 200 });
     });
   }, [rf]);
 
@@ -798,11 +801,14 @@ function VisualSchemaCanvasInner({
     setSpec(initialSpecFor(scene));
     setStatusNote(null);
     requestAnimationFrame(() => {
-      void rf.fitView({ padding: 0.18, duration: 200 });
+      void rf.fitView({ padding: FIT_PADDING, duration: 200 });
     });
   }, [scene, rf]);
 
+  const { sizes, keepSizes } = useNodeSizes();
+
   const nodes: Node[] = React.useMemo(() => {
+    const measure = (list: Node[]) => list.map((n) => ({ ...n, measured: sizes[n.id] }));
     const tableNodes: DemoTableNodeType[] = spec.tables.map((table) => ({
       id: table.id,
       type: "demo-table",
@@ -829,10 +835,10 @@ function VisualSchemaCanvasInner({
           text: "Keep email masked; we only need paid orders grouped by region.",
         },
       };
-      return [...tableNodes, pin];
+      return measure([...tableNodes, pin]);
     }
-    return tableNodes;
-  }, [spec.tables, joinedColsByTable, errorTableIds, handleToggleColumn, handleToggleCollapse, handleCycleColor, scene]);
+    return measure(tableNodes);
+  }, [sizes, spec.tables, joinedColsByTable, errorTableIds, handleToggleColumn, handleToggleCollapse, handleCycleColor, scene]);
 
   const edges: DemoEdgeType[] = React.useMemo(() => {
     const byId = new Map(spec.tables.map((t) => [t.id, t]));
@@ -856,20 +862,21 @@ function VisualSchemaCanvasInner({
     });
   }, [spec.joins, spec.tables, handleToggleJoinType, handleRemoveJoin]);
 
-  const onNodesChange = React.useCallback((changes: NodeChange<Node>[]) => {
+  const onNodesChange = React.useCallback((changes: NodeChangeset<Node>) => {
     const moves: Record<string, { x: number; y: number }> = {};
     for (const c of changes) {
       if (c.type === "position" && c.position) {
         moves[c.id] = { x: Math.round(c.position.x), y: Math.round(c.position.y) };
       }
     }
+    keepSizes(changes);
     if (Object.keys(moves).length > 0) {
       setSpec((prev) => ({
         ...prev,
         tables: prev.tables.map((t) => (moves[t.id] ? { ...t, x: moves[t.id]!.x, y: moves[t.id]!.y } : t)),
       }));
     }
-  }, []);
+  }, [keepSizes]);
 
   const onConnect = React.useCallback((conn: Connection) => {
     if (!conn.source || !conn.target || conn.source === conn.target) return;
@@ -916,7 +923,7 @@ function VisualSchemaCanvasInner({
           onNodesChange={onNodesChange}
           onConnect={onConnect}
           fitView
-          fitViewOptions={{ padding: 0.18, maxZoom: 0.95 }}
+          fitViewOptions={{ padding: FIT_PADDING, maxZoom: 0.95 }}
           proOptions={{ hideAttribution: true }}
         >
           {/* Floating top-right action toolbar */}
@@ -997,7 +1004,7 @@ function VisualSchemaCanvasInner({
               </button>
               <button
                 type="button"
-                onClick={() => void rf.fitView({ padding: 0.18, duration: 200 })}
+                onClick={() => void rf.fitView({ padding: FIT_PADDING, duration: 200 })}
                 className="flex size-7 items-center justify-center rounded-[3px] text-foreground hover:bg-muted"
                 title="Fit view"
                 aria-label="Fit view"

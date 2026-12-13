@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 import {
   BOARD_FRAME_TITLE_MAX_CHARS,
   BOARD_HYPOTHESIS_TITLE_MAX_CHARS,
@@ -60,7 +61,7 @@ export function combine(label: string, ...cmds: Array<Command | null | undefined
 // ─── Notes & frames ──────────────────────────────────────────────────────────
 
 export function addNote(at: XY, opts: { color?: BoardItemStyle["color"]; text?: string; parentId?: string | null } = {}): Command & { id: string } {
-  const id = crypto.randomUUID();
+  const id = randomUuid();
   return {
     id,
     label: "Add note",
@@ -84,7 +85,7 @@ export function addNote(at: XY, opts: { color?: BoardItemStyle["color"]; text?: 
 }
 
 export function addFrame(rect: XY & { width: number; height: number }, title = ""): Command & { id: string } {
-  const id = crypto.randomUUID();
+  const id = randomUuid();
   return {
     id,
     label: "Add frame",
@@ -111,7 +112,7 @@ export function duplicateItems(items: BoardItem[]): Command {
   const cmds = items
     .filter((i) => i.kind === "NOTE" || i.kind === "FRAME")
     .map((i) => {
-      const id = crypto.randomUUID();
+      const id = randomUuid();
       const cmd: Command = {
         label: "Duplicate",
         forward: [
@@ -383,7 +384,7 @@ export interface NewLink {
 }
 
 export function createLink(input: NewLink): Command & { id: string } {
-  const id = crypto.randomUUID();
+  const id = randomUuid();
   return {
     id,
     label: "Link",
@@ -449,7 +450,7 @@ export function addEvidence(
   at: XY | null,
   preview?: ItemPreview,
 ): Command & { itemId: string } {
-  const itemId = crypto.randomUUID();
+  const itemId = randomUuid();
   return {
     itemId,
     label: "Add evidence",
@@ -516,7 +517,7 @@ export function createHypothesis(
   supports: BoardEndpoint[] = [],
   color?: string,
 ): Command & { itemId: string } {
-  const itemId = crypto.randomUUID();
+  const itemId = randomUuid();
   return {
     itemId,
     label: "New hypothesis",
@@ -590,7 +591,7 @@ export function removeStance(hypothesisItemId: string, target: BoardEndpoint, pr
 // ─── Comments & threads ──────────────────────────────────────────────────────
 
 export function addComment(body: string, anchor: BoardEndpoint | null, at: XY): Command & { itemId: string } {
-  const itemId = crypto.randomUUID();
+  const itemId = randomUuid();
   return {
     itemId,
     label: "Comment",
@@ -618,7 +619,7 @@ export function resolveComment(itemId: string, resolved: boolean): Command {
 }
 
 export function placeThread(threadId: string, existingItemId: string | null, at: XY): Command {
-  const itemId = existingItemId ?? crypto.randomUUID();
+  const itemId = existingItemId ?? randomUuid();
   return {
     label: "Place on board",
     forward: [
@@ -637,7 +638,7 @@ export function placeThread(threadId: string, existingItemId: string | null, at:
 
 /** Pin a glossary term to the board as a TERM card (SL5 A3). */
 export function placeTerm(termId: string, existingItemId: string | null, at: XY): Command {
-  const itemId = existingItemId ?? crypto.randomUUID();
+  const itemId = existingItemId ?? randomUuid();
   return {
     label: "Place concept",
     forward: [

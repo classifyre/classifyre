@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 
 import { Button } from "./button";
@@ -81,16 +82,13 @@ export function DockerRunBlock({
   const dark = tone === "dark";
 
   const copy = async () => {
-    try {
-      // Flattened to one line: a pasted continuation backslash is the most
-      // common way this command arrives broken in someone's terminal.
-      await navigator.clipboard.writeText(command.replace(/ \\\n\s+/g, " "));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // A denied clipboard permission is not worth an error state: the command
-      // is right there to select by hand.
-    }
+    // Flattened to one line: a pasted continuation backslash is the most
+    // common way this command arrives broken in someone's terminal.
+    // A refused copy is not worth an error state: the command is right there
+    // to select by hand.
+    if (!(await copyText(command.replace(/ \\\n\s+/g, " ")))) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
   };
 
   return (

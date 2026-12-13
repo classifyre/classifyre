@@ -34,7 +34,7 @@ import { toast } from "sonner";
 import { ColumnHead } from "@/components/column-head";
 import { DeliveryStatusBadge } from "@/components/webhooks/webhook-parts";
 import { useTranslation } from "@/hooks/use-translation";
-import { copyText } from "@/lib/data-query";
+import { copyText } from "@workspace/ui/lib/copy-text";
 import { formatDate, formatRelative } from "@/lib/date";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 

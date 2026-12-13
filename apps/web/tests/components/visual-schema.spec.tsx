@@ -108,6 +108,53 @@ test("VisualSchema engine: generate, Find Links, Pan/Select dock, MiniMap, conte
   expect(pageErrors).toEqual([]);
 });
 
+test("dragging a table never blinks its card or its join line", async ({
+  mount,
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const component = await mount(<VisualSchemaHarness />);
+  await component.getByTestId("add-table-shop.public.orders").click();
+  await component.getByTestId("add-table-shop.public.customers").click();
+  await component.getByTestId("vs-btn-find-links").click();
+  await component.getByTestId("vs-fit-view").click();
+  await expect(component.locator(".react-flow__edge")).toHaveCount(1);
+
+  // Every drag step rebuilds the nodes. React Flow hides a node that comes back
+  // without its measured size, and drops the lines attached to it.
+  await component.locator(".react-flow").evaluate((flow) => {
+    flow.dataset.blinks = "0";
+    new MutationObserver(() => {
+      const nodes = [...flow.querySelectorAll<HTMLElement>(".react-flow__node")];
+      if (
+        nodes.some((node) => node.style.visibility === "hidden") ||
+        !flow.querySelector(".react-flow__edge")
+      )
+        flow.dataset.blinks = String(Number(flow.dataset.blinks) + 1);
+    }).observe(flow, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["style"],
+    });
+  });
+
+  const card = component.getByTestId("request-table-node-o");
+  const before = (await card.boundingBox())!;
+  const x = before.x + before.width / 2;
+  await page.mouse.move(x, before.y + 14);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, before.y + 94, { steps: 10 });
+  await page.mouse.up();
+
+  await expect
+    .poll(async () => (await card.boundingBox())!.y - before.y)
+    .toBeGreaterThan(40);
+  await expect(component.locator(".react-flow")).toHaveAttribute(
+    "data-blinks",
+    "0",
+  );
+});
+
 test("VisualSchema light and dark themes render distinct readable token contrasts without legacy sky-blue colors", async ({
   mount,
   page,

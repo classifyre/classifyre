@@ -11,7 +11,7 @@ you contribute.
 
 ## Set up
 
-You need Node.js 20 or later, [bun](https://bun.sh/), Python 3.12 with
+You need Node.js 24.9 or later, [bun](https://bun.sh/), Python 3.12 with
 [uv](https://docs.astral.sh/uv/), and Docker. To run the whole product you also
 need k3d, Skaffold and Helm.
 

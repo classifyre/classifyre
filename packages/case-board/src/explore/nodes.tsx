@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useStore, type Node, type NodeProps } from "@xyflow/react";
+import { useViewportStore, type Node, type NodeProps } from "@xyflow/react";
 import { BookOpen, ChevronsDownUp, CornerUpLeft, UserRound } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 import { AssetNode, type NodeBadge } from "../components/asset-node";
@@ -115,7 +115,7 @@ export const ExploreAssetNode = React.memo(function ExploreAssetNode({ data, sel
  */
 export const ExploreTableNode = React.memo(function ExploreTableNode({ data, selected }: NodeProps<ExploreFlowNode>) {
   const canvas = useExploreCanvas();
-  const compact = useStore((s) => s.transform[2] < LOD_ZOOM_THRESHOLD);
+  const compact = useViewportStore((s) => s.transform[2] < LOD_ZOOM_THRESHOLD);
   if (data.node !== "table") return null;
   const a = data.asset;
   const cols = canvas.columns;

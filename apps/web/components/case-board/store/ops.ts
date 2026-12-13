@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 import type { BoardOp, BoardStyle } from "@workspace/schemas/case-board";
 import { placeholderBubble, tallyBubble } from "./domain";
 import type {
@@ -30,7 +31,7 @@ export interface LocalResult {
   exact: boolean;
 }
 
-export const opId = (): string => crypto.randomUUID();
+export const opId = (): string => randomUuid();
 
 const PENDING_THREAD = "pending:";
 

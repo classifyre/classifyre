@@ -1,5 +1,6 @@
 "use client";
 
+import { FIT_BOARD_PADDING } from "@workspace/case-board/lib/geometry";
 import "@xyflow/react/dist/base.css";
 import "@workspace/case-board/board.css";
 
@@ -246,7 +247,7 @@ function BoardShell({ caseId }: { caseId: string }) {
     if (moves.length > 0 || resets.some(Boolean)) {
       s.run(combine(t("caseBoard.topBar.tidyUp"), moves.length > 0 ? moveItems(moves) : null, ...resets));
       toast.success(t("caseBoard.toasts.tidied"));
-      requestAnimationFrame(() => void rf.fitView({ duration: 300, padding: 0.15 }));
+      requestAnimationFrame(() => void rf.fitView({ duration: 300, padding: FIT_BOARD_PADDING }));
     }
   }, [store, rf, t]);
 

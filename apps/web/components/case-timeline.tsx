@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 import {
   Activity,
@@ -1293,13 +1294,11 @@ export function CaseTimeline({
   const copyLink = (id: string) => {
     if (!entryLink) return;
     onFocusEntry?.(id);
-    void navigator.clipboard?.writeText(entryLink(id)).then(
-      () => {
-        setCopied(id);
-        window.setTimeout(() => setCopied((c) => (c === id ? null : c)), 1500);
-      },
-      () => undefined,
-    );
+    void copyText(entryLink(id)).then((ok) => {
+      if (!ok) return;
+      setCopied(id);
+      window.setTimeout(() => setCopied((c) => (c === id ? null : c)), 1500);
+    });
   };
 
   if (loading && items.length === 0) {

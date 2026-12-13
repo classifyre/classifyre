@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 import {
   AlertCircle,
@@ -98,13 +99,9 @@ export function TestConnectionDialog({
 
   const handleCopyLogs = async () => {
     if (logs.length === 0) return;
-    try {
-      await navigator.clipboard.writeText(logs.join("\n"));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard unavailable in restricted contexts
-    }
+    if (!(await copyText(logs.join("\n")))) return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
   };
 
   const titleByStatus: Record<TestConnectionStatus, string> = {

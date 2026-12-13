@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -227,10 +228,9 @@ function CopyJsonButton({ value }: { value: unknown }) {
       size="sm"
       className="h-auto px-1.5 py-0.5 text-xs text-muted-foreground"
       onClick={() => {
-        void navigator.clipboard
-          ?.writeText(JSON.stringify(value, null, 2))
-          .then(() => setCopied(true))
-          .catch(() => undefined);
+        void copyText(JSON.stringify(value, null, 2)).then((ok) => {
+          if (ok) setCopied(true);
+        });
       }}
     >
       {copied ? <Check className="size-3" /> : <Copy className="size-3" />}

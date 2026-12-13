@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import { useState } from "react";
 import { Check, Copy, Download, PlugZap } from "lucide-react";
 import { toast } from "sonner";
@@ -34,7 +35,11 @@ function CopyLine({ value, label }: { value: string; label: string }) {
         className="h-8 w-8 shrink-0"
         aria-label={t("sqlConnections.copy", { what: label })}
         onClick={() => {
-          void navigator.clipboard.writeText(value).then(() => {
+          void copyText(value).then((ok) => {
+            if (!ok) {
+              toast.error(t("sqlConnections.copyFailed", { what: label }));
+              return;
+            }
             setCopied(true);
             toast.success(t("sqlConnections.copied", { what: label }));
             setTimeout(() => setCopied(false), 1500);

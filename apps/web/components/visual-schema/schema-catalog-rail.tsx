@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -38,7 +39,6 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useRowWords } from "@/hooks/use-row-words";
 import { describeFilter } from "@/lib/row-filters";
 import {
-  copyText,
   type QueryCatalog,
   type QueryCatalogSource,
   type QueryCatalogTable,

@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 import { useState } from "react";
 import { Check, Copy, Tag as TagIcon } from "lucide-react";
@@ -156,13 +157,10 @@ export const TagDetectorEditor = React.forwardRef<
   React.useImperativeHandle(ref, () => ({ submit: handleSubmit }));
 
   async function copySnippet() {
-    try {
-      await navigator.clipboard.writeText(notebookSnippet(effectiveKey));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard access can be denied; the snippet is on screen either way.
-    }
+    // Copying can be refused; the snippet is on screen either way.
+    if (!(await copyText(notebookSnippet(effectiveKey)))) return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   return (

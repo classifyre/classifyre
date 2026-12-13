@@ -30,7 +30,7 @@ export function Stage({
 }: StageProps) {
   return (
     <AbsoluteFill
-      className={theme === "dark" ? "dark" : undefined}
+      className={theme}
       style={{ ...fontVariables, ...style }}
     >
       <AbsoluteFill

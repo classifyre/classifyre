@@ -13,7 +13,7 @@ import {
   type Connection,
   type Edge,
   type Node,
-  type NodeChange,
+  type NodeChangeset,
   type NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -25,6 +25,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalogTable } from "@/lib/data-query";
 import { EdgeMarkers } from "@workspace/case-board/components/markers";
+import { useNodeSizes } from "@workspace/case-board/hooks/use-node-sizes";
 import { ExploreColumnEdge } from "@workspace/case-board/explore";
 import { CanvasFloatingToolbar } from "./canvas-floating-toolbar";
 import { CanvasZoomDock } from "./canvas-zoom-dock";
@@ -131,11 +132,11 @@ export function VisualSchemaCanvas({
           .getNodes()
           .filter((n) => nodeIds.includes(n.id));
         if (targets.length > 0) {
-          void rf.fitView({ nodes: targets, padding: 0.35, duration });
+          void rf.fitView({ nodes: targets, padding: "13%", duration });
         }
       },
       fitAll: () => {
-        void rf.fitView({ padding: 0.2, duration });
+        void rf.fitView({ padding: "8.3%", duration });
       },
     }),
     [rf, duration],
@@ -297,6 +298,8 @@ export function VisualSchemaCanvas({
     ],
   );
 
+  const { sizes, keepSizes } = useNodeSizes();
+
   const nodes: Node[] = React.useMemo(() => {
     const selectedSet = new Set(selectedTableIds);
     const tableNodes: SchemaTableFlowNode[] = visibleTables.map((table) => {
@@ -328,8 +331,12 @@ export function VisualSchemaCanvas({
         },
       };
     });
-    return [...tableNodes, ...(extensions?.extraNodes ?? [])];
+    return [...tableNodes, ...(extensions?.extraNodes ?? [])].map((node) => ({
+      ...node,
+      measured: sizes[node.id] ?? node.measured,
+    }));
   }, [
+    sizes,
     visibleTables,
     dragPositions,
     catalog,
@@ -402,7 +409,7 @@ export function VisualSchemaCanvas({
   );
 
   const onNodesChange = React.useCallback(
-    (changes: NodeChange<Node>[]) => {
+    (changes: NodeChangeset<Node>) => {
       const committedMoves: Record<string, { x: number; y: number }> = {};
       const liveUpdates: Record<string, { x: number; y: number }> = {};
       const clearedDragIds: string[] = [];
@@ -434,6 +441,7 @@ export function VisualSchemaCanvas({
         }
       }
 
+      keepSizes(changes);
       if (Object.keys(liveUpdates).length > 0) {
         setDragPositions((prev) => ({ ...prev, ...liveUpdates }));
       }
@@ -459,6 +467,7 @@ export function VisualSchemaCanvas({
       selectedTableIds,
       selectedJoinId,
       onSelectionChange,
+      keepSizes,
     ],
   );
 
@@ -582,7 +591,7 @@ export function VisualSchemaCanvas({
         }
         if (e.shiftKey && (e.key === "!" || e.code === "Digit1")) {
           e.preventDefault();
-          void rf.fitView({ padding: 0.2, duration });
+          void rf.fitView({ padding: "8.3%", duration });
           return;
         }
         if (e.shiftKey && (e.key === "@" || e.code === "Digit2")) {
@@ -591,7 +600,7 @@ export function VisualSchemaCanvas({
             .getNodes()
             .filter((n) => selectedTableIds.includes(n.id));
           if (selectedNodes.length > 0) {
-            void rf.fitView({ nodes: selectedNodes, padding: 0.35, duration });
+            void rf.fitView({ nodes: selectedNodes, padding: "13%", duration });
           }
           return;
         }
@@ -743,7 +752,7 @@ export function VisualSchemaCanvas({
           }
         }}
         fitView={visibleTables.length > 0}
-        fitViewOptions={{ padding: 0.25, maxZoom: 1 }}
+        fitViewOptions={{ padding: "10%", maxZoom: 1 }}
         proOptions={{ hideAttribution: true }}
       >
         {extensions?.topLeftSlot && (

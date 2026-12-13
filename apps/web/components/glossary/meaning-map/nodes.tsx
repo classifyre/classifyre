@@ -7,7 +7,7 @@ import {
   Handle,
   Position,
   useInternalNode,
-  useStore,
+  useViewportStore,
   type Edge,
   type EdgeProps,
   type InternalNode,
@@ -111,7 +111,7 @@ export const ConceptNode = React.memo(function ConceptNode({
   selected,
 }: NodeProps<ConceptFlowNode>) {
   const { t } = useTranslation();
-  const nameOnly = useStore((state) => state.transform[2] < NAME_ONLY_ZOOM);
+  const nameOnly = useViewportStore((state) => state.transform[2] < NAME_ONLY_ZOOM);
   const { concept, maxAssets, tone, inCase } = data;
   const color = concept.scheme?.color ?? FALLBACK_SCHEME_COLOR;
   const share = Math.sqrt(concept.totalAssetCount / Math.max(1, maxAssets));

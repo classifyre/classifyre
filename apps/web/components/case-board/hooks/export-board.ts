@@ -34,7 +34,7 @@ export async function exportBoardPng(nodes: Node[], fileName: string): Promise<v
   const padding = 60;
   const width = Math.min(8000, Math.max(800, Math.ceil(bounds.width + padding * 2)));
   const height = Math.min(8000, Math.max(600, Math.ceil(bounds.height + padding * 2)));
-  const v = getViewportForBounds(bounds, width, height, 0.1, 2, 0.05);
+  const v = getViewportForBounds(bounds, width, height, 0.1, 2, "2.4%");
   const background =
     getComputedStyle(document.querySelector(".case-board") ?? document.body).getPropertyValue("--background") ||
     "#ffffff";
