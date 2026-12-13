@@ -58,3 +58,41 @@ test("a cluster install gets the Helm command for its release", async ({
     "Back up the database first",
   );
 });
+
+test("the command copies over plain http, where browsers offer no clipboard", async ({
+  mount,
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined });
+  });
+  await page.reload();
+  await page.route("**/auth/deployment/", (route) =>
+    route.fulfill({ json: { kind: "docker" } }),
+  );
+  await mount(
+    <UpdateInstructionsDialog
+      releaseTag="v0.9.10"
+      open
+      onOpenChange={() => {}}
+    />,
+  );
+  // What the browser would put on the clipboard.
+  await page.evaluate(() => {
+    document.addEventListener("copy", (event) => {
+      const area = event.target as HTMLTextAreaElement;
+      document.body.dataset.copied = area.value?.slice(
+        area.selectionStart,
+        area.selectionEnd,
+      );
+    });
+  });
+
+  await page.getByRole("button", { name: "Copy command" }).click();
+
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-copied",
+    /^docker run .* upgrade$/,
+  );
+});

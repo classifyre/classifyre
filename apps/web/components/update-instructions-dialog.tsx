@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import {
@@ -41,14 +42,10 @@ function Command({ value }: { value: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   const copy = () => {
-    // No clipboard on a plain-http address other than localhost.
-    const written = navigator.clipboard
-      ? navigator.clipboard.writeText(value)
-      : Promise.reject();
-    void written
-      .then(() => setState("copied"))
-      .catch(() => setState("failed"))
-      .finally(() => setTimeout(() => setState("idle"), 2500));
+    void copyText(value).then((ok) => {
+      setState(ok ? "copied" : "failed");
+      setTimeout(() => setState("idle"), 2500);
+    });
   };
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -82,7 +83,6 @@ import { getSourceSchema } from "@/lib/schema-loader";
 import { formatDate, formatRelative } from "@/lib/date";
 import {
   catalogOfSource,
-  copyText,
   type QueryCatalog,
   type QueryCatalogSource,
   type QueryCatalogTable,

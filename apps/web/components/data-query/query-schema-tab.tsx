@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "zustand";
@@ -22,7 +23,6 @@ import { useMe } from "@/hooks/use-me";
 import { useNamespace } from "@/components/namespace-provider";
 import { useNsPath } from "@/lib/ns-path";
 import {
-  copyText,
   type QueryCatalog,
   type QueryCatalogSource,
   type QueryCatalogTable,

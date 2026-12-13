@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -328,12 +329,8 @@ function ConceptDetail({
   );
 
   const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      toast.success(t("semanticMap.rail.linkCopied"));
-    } catch {
-      toast.error(t("semanticMap.rail.linkCopyFailed"));
-    }
+    if (await copyText(shareUrl)) toast.success(t("semanticMap.rail.linkCopied"));
+    else toast.error(t("semanticMap.rail.linkCopyFailed"));
   };
 
   return (

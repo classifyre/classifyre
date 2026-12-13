@@ -62,7 +62,7 @@ import { OneTimeSecret } from "@/components/one-time-secret";
 import { WorkspaceMultiSelect } from "@/components/workspace-multi-select";
 import { TokenStatusBadge } from "@/components/mcp/mcp-table-parts";
 import { useTranslation } from "@/hooks/use-translation";
-import { copyText } from "@/lib/data-query";
+import { copyText } from "@workspace/ui/lib/copy-text";
 import { formatDate, formatRelative } from "@/lib/date";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 

@@ -8772,6 +8772,7 @@
     "ssl": "SSL-Modus",
     "copy": "{{what}} kopieren",
     "copied": "{{what}} kopiert",
+    "copyFailed": "{{what}} konnte nicht kopiert werden",
     "downloadCa": "Zertifizierungsstelle herunterladen",
     "caHint": "Clients prüfen das Serverzertifikat damit (sslmode=verify-full).",
     "jdbcHint": "DBeaver, Tableau, Metabase, DataGrip: PostgreSQL-Treiber, diese URL, das Passwort.",

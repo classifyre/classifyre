@@ -4,7 +4,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { OneTimeSecret } from "@/components/one-time-secret";
 import { useTranslation } from "@/hooks/use-translation";
-import { copyText } from "@/lib/data-query";
+import { copyText } from "@workspace/ui/lib/copy-text";
 
 /** A signing secret on screen, to copy into the receiver. */
 export function SecretReveal({
