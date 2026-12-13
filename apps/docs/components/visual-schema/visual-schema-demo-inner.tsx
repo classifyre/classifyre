@@ -62,7 +62,10 @@ import {
   type SchemaTableColor,
 } from "@workspace/schemas/data-request";
 import { EdgeLabel } from "@workspace/case-board/components/edge-label";
+import { useNodeSizes } from "@workspace/case-board/hooks/use-node-sizes";
 import { cn } from "@workspace/ui/lib/utils";
+
+const FIT_PADDING = "7.6%";
 
 export type VisualSchemaSceneName = "overview" | "data-request";
 
@@ -790,7 +793,7 @@ function VisualSchemaCanvasInner({
       })),
     }));
     requestAnimationFrame(() => {
-      void rf.fitView({ padding: "7.6%", duration: 200 });
+      void rf.fitView({ padding: FIT_PADDING, duration: 200 });
     });
   }, [rf]);
 
@@ -798,13 +801,11 @@ function VisualSchemaCanvasInner({
     setSpec(initialSpecFor(scene));
     setStatusNote(null);
     requestAnimationFrame(() => {
-      void rf.fitView({ padding: "7.6%", duration: 200 });
+      void rf.fitView({ padding: FIT_PADDING, duration: 200 });
     });
   }, [scene, rf]);
 
-  // Nodes are rebuilt from the spec, so their measured sizes are kept here:
-  // React Flow can neither fit, drag nor wire an unmeasured node.
-  const [sizes, setSizes] = React.useState<Record<string, { width: number; height: number }>>({});
+  const { sizes, keepSizes } = useNodeSizes();
 
   const nodes: Node[] = React.useMemo(() => {
     const measure = (list: Node[]) => list.map((n) => ({ ...n, measured: sizes[n.id] }));
@@ -863,21 +864,19 @@ function VisualSchemaCanvasInner({
 
   const onNodesChange = React.useCallback((changes: NodeChangeset<Node>) => {
     const moves: Record<string, { x: number; y: number }> = {};
-    const resized: Record<string, { width: number; height: number }> = {};
     for (const c of changes) {
-      if (c.type === "dimensions" && c.dimensions) resized[c.id] = c.dimensions;
       if (c.type === "position" && c.position) {
         moves[c.id] = { x: Math.round(c.position.x), y: Math.round(c.position.y) };
       }
     }
-    if (Object.keys(resized).length > 0) setSizes((prev) => ({ ...prev, ...resized }));
+    keepSizes(changes);
     if (Object.keys(moves).length > 0) {
       setSpec((prev) => ({
         ...prev,
         tables: prev.tables.map((t) => (moves[t.id] ? { ...t, x: moves[t.id]!.x, y: moves[t.id]!.y } : t)),
       }));
     }
-  }, []);
+  }, [keepSizes]);
 
   const onConnect = React.useCallback((conn: Connection) => {
     if (!conn.source || !conn.target || conn.source === conn.target) return;
@@ -924,7 +923,7 @@ function VisualSchemaCanvasInner({
           onNodesChange={onNodesChange}
           onConnect={onConnect}
           fitView
-          fitViewOptions={{ padding: "7.6%", maxZoom: 0.95 }}
+          fitViewOptions={{ padding: FIT_PADDING, maxZoom: 0.95 }}
           proOptions={{ hideAttribution: true }}
         >
           {/* Floating top-right action toolbar */}
@@ -1005,7 +1004,7 @@ function VisualSchemaCanvasInner({
               </button>
               <button
                 type="button"
-                onClick={() => void rf.fitView({ padding: "7.6%", duration: 200 })}
+                onClick={() => void rf.fitView({ padding: FIT_PADDING, duration: 200 })}
                 className="flex size-7 items-center justify-center rounded-[3px] text-foreground hover:bg-muted"
                 title="Fit view"
                 aria-label="Fit view"

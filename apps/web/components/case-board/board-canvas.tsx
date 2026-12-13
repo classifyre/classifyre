@@ -1,5 +1,6 @@
 "use client";
 
+import { FIT_BOARD_PADDING } from "@workspace/case-board/lib/geometry";
 import * as React from "react";
 import {
   Background,
@@ -397,7 +398,7 @@ export function BoardCanvas({
     const measured = rfNodes.every((n) => n.measured?.width || n.hidden);
     if (!measured) return;
     fitted.current = true;
-    requestAnimationFrame(() => void rf.fitView({ padding: "6.5%", maxZoom: 1 }));
+    requestAnimationFrame(() => void rf.fitView({ padding: FIT_BOARD_PADDING, maxZoom: 1 }));
   }, [loaded, paneSized, rfNodes, rf, caseId, rememberViewport]);
 
   // Remember the viewport after every change, fits and tidy-ups included, not

@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 import { z } from "zod";
 import {
   DATA_REQUEST_MAX_GROUPS,
@@ -59,13 +60,7 @@ export function createVisualSchemaSpecSchema(
 export const VisualSchemaSpecSchema = createVisualSchemaSpecSchema();
 
 export function makeSpecId(prefix: string): string {
-  if (
-    typeof crypto !== "undefined" &&
-    typeof crypto.randomUUID === "function"
-  ) {
-    return `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
-  }
-  return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
+  return `${prefix}_${randomUuid().slice(0, 8)}`;
 }
 
 export function buildCatalogLookup(

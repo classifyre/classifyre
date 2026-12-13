@@ -1,5 +1,6 @@
 "use client";
 
+import { FIT_BOARD_PADDING, FIT_SELECTION_PADDING } from "@workspace/case-board/lib/geometry";
 import * as React from "react";
 import { useReactFlow, useViewportStore } from "@xyflow/react";
 import { Map as MapIcon, Maximize2, Minus, Plus, ScanSearch } from "lucide-react";
@@ -66,7 +67,7 @@ export function ZoomControls() {
         <Plus className="size-4" aria-hidden />
       </ZoomButton>
       <span className="mx-0.5 hidden h-5 w-px bg-border @5xl/board:block" aria-hidden />
-      <ZoomButton label={`${t("caseBoard.zoom.fit")} (⇧1)`} onClick={() => void rf.fitView({ duration, padding: "6.5%" })}>
+      <ZoomButton label={`${t("caseBoard.zoom.fit")} (⇧1)`} onClick={() => void rf.fitView({ duration, padding: FIT_BOARD_PADDING })}>
         <Maximize2 className="size-4" aria-hidden />
       </ZoomButton>
       <ZoomButton
@@ -74,7 +75,7 @@ export function ZoomControls() {
         label={`${t("caseBoard.zoom.selection")} (⇧2)`}
         onClick={() => {
           const nodes = rf.getNodes().filter((n) => n.selected);
-          if (nodes.length > 0) void rf.fitView({ nodes, duration, padding: "11.5%", maxZoom: 1.2 });
+          if (nodes.length > 0) void rf.fitView({ nodes, duration, padding: FIT_SELECTION_PADDING, maxZoom: 1.2 });
         }}
       >
         <ScanSearch className="size-4" aria-hidden />

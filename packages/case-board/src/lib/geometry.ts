@@ -199,3 +199,7 @@ export const lodOf = (zoom: number): Lod => (zoom >= 0.6 ? "full" : zoom >= 0.3 
 
 /** Zoom from which edge labels are legible. */
 export const LABEL_ZOOM = 0.6;
+
+/** Room left around the whole board, and around a selection, when fitting the view. */
+export const FIT_BOARD_PADDING = "6.5%";
+export const FIT_SELECTION_PADDING = "11.5%";

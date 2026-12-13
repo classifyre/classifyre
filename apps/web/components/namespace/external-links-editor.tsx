@@ -5,6 +5,7 @@ import { ExternalLink, Plus, Trash2 } from "lucide-react";
 import { type NamespaceExternalLinkInput } from "@workspace/api-client";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
+import { randomUuid } from "@/lib/random-uuid";
 import { Label } from "@workspace/ui/components/label";
 import { useTranslation } from "@/hooks/use-translation";
 
@@ -15,10 +16,7 @@ export interface EditableLink extends NamespaceExternalLinkInput {
 
 export function newLinkRow(): EditableLink {
   return {
-    key:
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `link-${Date.now()}-${Math.random()}`,
+    key: randomUuid(),
     title: "",
     url: "",
   };

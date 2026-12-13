@@ -287,7 +287,7 @@ For interactive components with local state, drive them with `fill()` and locate
 - **React Flow viewport:** `FilmBoard` never animates React Flow's internal viewport and supplies node sizes up front. Follow the same pattern for self-measuring widgets.
 - **Stray headless browsers:** After aborting a render manually, run `pkill -9 -f chrome-headless-shell`.
 - **Bundler cache & snapshots:** Restart `bun run studio` after editing `remotion.config.ts`. Renders snapshot code when they start; edits made mid-render are ignored.
-- **Linting Node version:** `bun run lint` in `apps/studio` requires Node 22+ (`source ~/.nvm/nvm.sh && nvm use 22`).
+- **Linting Node version:** `bun run lint` in `apps/studio` requires Node 24.9+ (`source ~/.nvm/nvm.sh && nvm use 24`).
 - **Shell gotchas:** In `zsh`, unmatched globs abort the whole command line, and unquoted `$list` variables do not word-split. In background commands, use absolute paths and avoid piping through `tail` (which masks non-zero exit codes).
 - **ImageMagick & OpenRouter:** Avoid `montage` (requires fonts); join grids with `magick \( a.png b.png +append \) \( c.png d.png +append \) -append`. Use `bun` (`fetch`), not system Python `urllib`, for OpenRouter requests. Showcase REST endpoints require a trailing slash (`/`).
 

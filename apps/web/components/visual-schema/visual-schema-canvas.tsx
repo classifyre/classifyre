@@ -25,6 +25,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalogTable } from "@/lib/data-query";
 import { EdgeMarkers } from "@workspace/case-board/components/markers";
+import { useNodeSizes } from "@workspace/case-board/hooks/use-node-sizes";
 import { ExploreColumnEdge } from "@workspace/case-board/explore";
 import { CanvasFloatingToolbar } from "./canvas-floating-toolbar";
 import { CanvasZoomDock } from "./canvas-zoom-dock";
@@ -297,11 +298,7 @@ export function VisualSchemaCanvas({
     ],
   );
 
-  // The nodes are rebuilt from the spec, so their measured sizes are kept here
-  // and handed back: React Flow can neither fit, drag nor wire an unmeasured node.
-  const [sizes, setSizes] = React.useState<
-    Record<string, { width: number; height: number }>
-  >({});
+  const { sizes, keepSizes } = useNodeSizes();
 
   const nodes: Node[] = React.useMemo(() => {
     const selectedSet = new Set(selectedTableIds);
@@ -419,12 +416,8 @@ export function VisualSchemaCanvas({
       let selectionChanged = false;
       const nextSelected = new Set(selectedTableIds);
 
-      const resized: Record<string, { width: number; height: number }> = {};
-
       for (const change of changes) {
-        if (change.type === "dimensions" && change.dimensions) {
-          resized[change.id] = change.dimensions;
-        } else if (change.type === "select") {
+        if (change.type === "select") {
           if (visibleTableById.has(change.id)) {
             if (change.selected) nextSelected.add(change.id);
             else nextSelected.delete(change.id);
@@ -448,9 +441,7 @@ export function VisualSchemaCanvas({
         }
       }
 
-      if (Object.keys(resized).length > 0) {
-        setSizes((prev) => ({ ...prev, ...resized }));
-      }
+      keepSizes(changes);
       if (Object.keys(liveUpdates).length > 0) {
         setDragPositions((prev) => ({ ...prev, ...liveUpdates }));
       }
@@ -476,6 +467,7 @@ export function VisualSchemaCanvas({
       selectedTableIds,
       selectedJoinId,
       onSelectionChange,
+      keepSizes,
     ],
   );
 

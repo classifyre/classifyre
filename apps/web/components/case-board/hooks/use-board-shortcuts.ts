@@ -1,5 +1,6 @@
 "use client";
 
+import { FIT_BOARD_PADDING, FIT_SELECTION_PADDING } from "@workspace/case-board/lib/geometry";
 import * as React from "react";
 import { useReactFlow } from "@xyflow/react";
 import { useBoardStore, useUiStore } from "../store/board-context";
@@ -131,13 +132,13 @@ export function useBoardShortcuts({
       }
       if (event.shiftKey && (event.code === "Digit1" || key === "!")) {
         event.preventDefault();
-        void rf.fitView({ duration: 300, padding: "6.5%" });
+        void rf.fitView({ duration: 300, padding: FIT_BOARD_PADDING });
         return;
       }
       if (event.shiftKey && (event.code === "Digit2" || key === "@")) {
         event.preventDefault();
         const nodes = rf.getNodes().filter((n) => n.selected);
-        if (nodes.length > 0) void rf.fitView({ nodes, duration: 300, padding: "11.5%", maxZoom: 1.2 });
+        if (nodes.length > 0) void rf.fitView({ nodes, duration: 300, padding: FIT_SELECTION_PADDING, maxZoom: 1.2 });
         return;
       }
       if (key === ".") {
