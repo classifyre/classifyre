@@ -128,12 +128,8 @@ jobs:
           DOCKER_NAMESPACE: ${{ secrets.DOCKER_USERNAME }}
         run: |
           set -euo pipefail
-          helm package helm/classifyre
-          helm push "classifyre-core-${VERSION}.tgz" "oci://registry-1.docker.io/${DOCKER_NAMESPACE}" 2>&1 \
-            | tee "${RUNNER_TEMP}/published-chart.txt"
-          digest="$(grep -oE 'sha256:[0-9a-f]{64}' "${RUNNER_TEMP}/published-chart.txt" | head -n 1)"
+          digest="$(bash scripts/push-chart.sh "${VERSION}" "${DOCKER_NAMESPACE}")"
           echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
-          echo "Published oci://registry-1.docker.io/${DOCKER_NAMESPACE}/classifyre-core:${VERSION}"
 
   sign:
     name: Sign the chart

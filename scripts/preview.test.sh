@@ -52,6 +52,7 @@ for branch in 0.10.6 v0.10.6 latest build-cache-amd64; do
   check "keeps the branch '${branch}' off that tag" "branch-${branch}" "$(image_tag "${branch}")"
 done
 check "leaves an ordinary branch its tag" "feat-latest" "$(image_tag feat/latest)"
+check "leaves a numbered branch its tag" "123-fix" "$(image_tag 123-fix)"
 
 # The folders of volumes, with this machine as the node.
 STORAGE="$(mktemp -d)"

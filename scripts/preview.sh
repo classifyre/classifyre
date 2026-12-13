@@ -62,7 +62,7 @@ image_tag() {
   local tag
   tag="$(printf '%s' "$1" | sed -E 's/[^A-Za-z0-9_.-]+/-/g; s/^[.-]+//' | cut -c1-100)"
   # Never the tags of a release or of the build cache.
-  if [[ "${tag}" =~ ^(v?[0-9]+(\.[0-9]+)*|latest$|build-cache) ]]; then tag="branch-${tag}"; fi
+  if [[ "${tag}" =~ ^(v?[0-9]+(\.[0-9]+)*$|latest$|build-cache) ]]; then tag="branch-${tag}"; fi
   printf '%s\n' "${tag}"
 }
 
@@ -112,7 +112,7 @@ claim() {
   local need_memory="${NEED_MEMORY_MI:-3072}" need_disk="${NEED_DISK_GI:-12}"
   require_name "${ns}"
   # The one before it on this branch, also when its run never got to clean up.
-  if exists "${ns}"; then OWNER='' destroy "${ns}"; fi
+  if exists "${ns}"; then destroy --force "${ns}"; fi
   sweep
 
   # A preview somebody keeps does not end soon, a scan of the showcase may.
@@ -172,9 +172,9 @@ keep() {
 # there uses, and never a version, `main` or `latest`, the showcase's.
 unused_images() { # unused_images <tags in use, json> <images json> <containers json>
   jq -r --argjson used "$1" --argjson containers "$3" '
-    ([$containers.containers[] | select(.state == "CONTAINER_RUNNING") | .imageRef, .image.image]) as $running
+    ([$containers.containers[] | select(.state == "CONTAINER_RUNNING" or .state == "CONTAINER_CREATED") | .imageRef, .image.image]) as $active
     | .images[]
-    | select(.id as $id | $running | index($id) | not)
+    | select(.id as $id | $active | index($id) | not)
     | select((.repoDigests | length > 0) and all(.repoDigests[]; test("^docker\\.io/classifyre/(api|web|cli)@")))
     | select(all((.repoTags // [])[]; test("^docker\\.io/classifyre/(api|web|cli):")
         and (sub("^.*:"; "") as $tag
@@ -213,8 +213,9 @@ clean_node() {
   names="$(previews | jq -r '[.items[].metadata.name] | join(" ")')"
   trap node_shell_down EXIT
   node_shell_up
-  remove_images
+  # Reclaim volume folders first so a stuck image can never leave disk behind.
   remove_folders "${names}"
+  remove_images
   on_host "df -h / | tail -1"
   node_shell_down
   trap - EXIT
@@ -233,11 +234,13 @@ remove_folders() { # remove_folders <previews that are still there>
 }
 
 destroy() {
+  local force=false
+  if [[ "${1:-}" == "--force" ]]; then force=true; shift; fi
   local ns="$1" volumes left
   require_name "${ns}"
   if ! exists "${ns}"; then log "${ns} is not there"; return 0; fi
   require_preview "${ns}"
-  if [[ -n "${OWNER:-}" && "$(annotation "${ns}" "${OWNER_KEY}")" != "${OWNER}" ]]; then
+  if [[ "${force}" == false && -n "${OWNER:-}" && "$(annotation "${ns}" "${OWNER_KEY}")" != "${OWNER}" ]]; then
     log "${ns} belongs to another run by now; leaving it alone"
     return 0
   fi
@@ -269,7 +272,7 @@ sweep() {
     .items[]
     | select($all == "--all" or ((.metadata.annotations[$key] // "0" | tonumber) < now))
     | .metadata.name')"
-  for ns in ${names}; do OWNER='' destroy "${ns}"; done
+  for ns in ${names}; do destroy --force "${ns}"; done
 }
 
 list() {

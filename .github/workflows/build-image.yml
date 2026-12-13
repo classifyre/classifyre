@@ -88,6 +88,13 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
+          cat >> "${GITHUB_OUTPUT}" <<EOF
+          labels<<END
+          org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}
+          org.opencontainers.image.revision=${GITHUB_SHA}
+          org.opencontainers.image.version=${TAG}
+          END
+          EOF
           if [[ "${IMAGE}" == "all-in-one" ]]; then
             cat >> "${GITHUB_OUTPUT}" <<EOF
           context=docker
@@ -108,11 +115,6 @@ jobs:
           file=Dockerfile
           target=${IMAGE}-final
           args=
-          labels<<END
-          org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}
-          org.opencontainers.image.revision=${GITHUB_SHA}
-          org.opencontainers.image.version=${TAG}
-          END
           contexts<<END
           api-dist=${GITHUB_WORKSPACE}/api-dist
           codegen=${GITHUB_WORKSPACE}/codegen
@@ -121,7 +123,9 @@ jobs:
           EOF
           fi
 
-      # Pushed without a tag: `publish` names both together.
+      # Pushed without a tag: `publish` names both together. When not pushing
+      # (forks / Dependabot), service images load into the local Docker daemon
+      # so the OpenShift arbitrary-UID check still exercises them.
       - name: Build
         id: build
         uses: docker/build-push-action@v7
@@ -133,7 +137,7 @@ jobs:
           build-args: ${{ steps.what.outputs.args }}
           labels: ${{ steps.what.outputs.labels }}
           build-contexts: ${{ steps.what.outputs.contexts }}
-          outputs: ${{ inputs.push && format('type=image,name=docker.io/{0},push-by-digest=true,name-canonical=true,push=true', env.REPOSITORY) || 'type=cacheonly' }}
+          outputs: ${{ inputs.push && format('type=image,name=docker.io/{0},push-by-digest=true,name-canonical=true,push=true', env.REPOSITORY) || (inputs.image != 'all-in-one' && format('type=docker,name={0}:local-check', env.REPOSITORY) || 'type=cacheonly') }}
           # `build-cache` is what a release leaves (release.yml).
           cache-from: |
             type=registry,ref=${{ env.REPOSITORY }}:build-cache-${{ matrix.arch }}
@@ -141,10 +145,10 @@ jobs:
           cache-to: ${{ inputs.push && format('type=registry,ref={0}:build-cache-{1},mode=max,image-manifest=true', env.REPOSITORY, matrix.arch) || '' }}
 
       - name: Run it as OpenShift does, as any user ID
-        if: inputs.push && inputs.image != 'all-in-one'
+        if: inputs.image != 'all-in-one'
         env:
           IMAGE: ${{ inputs.image }}
-          REF: ${{ env.REPOSITORY }}@${{ steps.build.outputs.digest }}
+          REF: ${{ inputs.push && format('{0}@{1}', env.REPOSITORY, steps.build.outputs.digest) || format('{0}:local-check', env.REPOSITORY) }}
         run: bash scripts/check-image-user.sh "${IMAGE}" "${REF}"
 
       - name: Record the digest

@@ -72,7 +72,15 @@
       "persistent": true
     },
     "test": {
-      "cache": false
+      "cache": false,
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "SQL_GATEWAY_CATALOG_PG_HOST",
+        "SQL_GATEWAY_CATALOG_PG_PORT",
+        "SQL_GATEWAY_CATALOG_PG_USER",
+        "SQL_GATEWAY_CATALOG_PG_PASSWORD",
+        "SQL_GATEWAY_CATALOG_PG_SOCKET"
+      ]
     },
     "test:e2e": {
       "cache": false,

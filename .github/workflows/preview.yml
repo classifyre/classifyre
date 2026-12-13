@@ -224,7 +224,7 @@ jobs:
           done
 
       - name: Keep it running
-        if: ${{ always() && inputs.keep }}
+        if: ${{ success() && inputs.keep }}
         run: |
           set -euo pipefail
           scripts/preview.sh keep "${NS}"
@@ -246,7 +246,7 @@ jobs:
   remove:
     name: Remove
     needs: [claim, smoke]
-    if: ${{ always() && !inputs.keep && needs.claim.result != 'skipped' }}
+    if: ${{ always() && (!inputs.keep || needs.smoke.result != 'success') && needs.claim.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 

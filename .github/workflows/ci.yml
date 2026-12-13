@@ -39,11 +39,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # Dependabot and forks get no secrets: their images are built, not pushed.
+      # Dependabot, forks and pull_request runs do not push images: branches of
+      # this repository already build and push on their push run, so a PR run
+      # (whose ref is `<PR>/merge`) only tests the build without pushing orphan tags.
       - name: Choose the image tag
         id: image
         env:
-          TRUSTED: ${{ github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+          TRUSTED: ${{ github.actor != 'dependabot[bot]' && github.event_name != 'pull_request' }}
         run: |
           set -euo pipefail
           echo "tag=$(scripts/preview.sh tag "${GITHUB_REF_NAME}")" >> "${GITHUB_OUTPUT}"
@@ -332,12 +334,11 @@ jobs:
       - name: Generate Prisma client
         run: bun run --cwd apps/api prisma:generate
 
-      # The SQL gateway's specs use the database. Loose: turbo hides variables
-      # it was not told about from the tests.
+      # The SQL gateway's specs use the database.
       - name: API & client unit tests
         run: >-
           scripts/with-postgres.sh env -u DATABASE_URL
-          bunx turbo test --env-mode=loose --filter=@classifyre/api --filter=@workspace/api-client
+          bunx turbo test --filter=@classifyre/api --filter=@workspace/api-client
 
       - name: API integration tests
         working-directory: apps/api
@@ -436,23 +437,19 @@ jobs:
     secrets:
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
-  # ── Smoke test ──────────────────────────────────────────────────────────────
-  # `install` boots the image and runs the same Playwright smoke test as the
-  # Helm release (preview.yml): sign in, create a workspace, scan a folder end
-  # to end (the Python subprocess, the detector pool and the REST callback that
-  # writes findings back), access, SQL and notifications — then restarts the
-  # container and checks the data survived.
-  # `upgrade` updates the latest release to this image the way users do it.
-  smoke:
-    name: All-in-one ${{ matrix.test }}
+  # ── Smoke tests ─────────────────────────────────────────────────────────────
+  # `smoke-install` boots the image and runs the same Playwright smoke test as
+  # the Helm release (preview.yml): sign in, create a workspace, scan a folder
+  # end to end (the Python subprocess, the detector pool and the REST callback
+  # that writes findings back), access, SQL and notifications — then restarts
+  # the container and checks the data survived.
+  # `smoke-upgrade` updates the latest release to this image the way users do it.
+  smoke-install:
+    name: All-in-one install
     needs: [validate, all-in-one]
     # Playwright has no Chromium for ubuntu-latest (26.04) yet.
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        test: [install, upgrade]
     env:
       IMAGE: classifyre/all-in-one:${{ needs.validate.outputs.tag }}
 
@@ -467,21 +464,36 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Set up the smoke test
-        if: matrix.test == 'install'
         uses: ./.github/actions/e2e-smoke
 
       - name: Run the smoke test
-        if: matrix.test == 'install'
         run: bash docker/scripts/smoke.sh
 
       - name: Upload the smoke report
-        if: always() && matrix.test == 'install'
+        if: always()
         uses: ./.github/actions/e2e-smoke/report
         with:
           name: smoke-report-all-in-one
 
+  smoke-upgrade:
+    name: All-in-one upgrade
+    needs: [validate, all-in-one]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      IMAGE: classifyre/all-in-one:${{ needs.validate.outputs.tag }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: classifyre
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - name: Update from the latest release
-        if: matrix.test == 'upgrade'
         run: bash docker/scripts/upgrade-smoke.sh
 
   # ── OpenShift ───────────────────────────────────────────────────────────────
