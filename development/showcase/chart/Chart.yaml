@@ -1,0 +1,5 @@
+apiVersion: v2
+name: showcase-sources
+description: The small set of open-source systems the public showcase workspaces read.
+type: application
+version: 0.1.0

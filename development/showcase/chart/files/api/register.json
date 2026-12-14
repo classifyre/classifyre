@@ -1,0 +1,875 @@
+{
+ "companies": [
+  {
+   "fnr": "999201a",
+   "name": "Traunfels Antriebstechnik GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Graz",
+   "founded": "1989-09-24",
+   "status": "active",
+   "equity_eur": 876000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999204b",
+   "name": "Rotmoos Steuerungsbau GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "St. Pölten",
+   "founded": "2011-09-22",
+   "status": "active",
+   "equity_eur": 2553000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999207d",
+   "name": "Kaltwasser Hydraulik GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "St. Pölten",
+   "founded": "2004-08-21",
+   "status": "insolvency proceedings",
+   "equity_eur": -340000,
+   "accounts_year": 2023
+  },
+  {
+   "fnr": "999210f",
+   "name": "Steinach Gusswerk GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Steyr",
+   "founded": "1994-08-08",
+   "status": "active",
+   "equity_eur": 1045000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999213g",
+   "name": "Weidling Netzwerktechnik GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "St. Pölten",
+   "founded": "1990-12-20",
+   "status": "active",
+   "equity_eur": 4048000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999216h",
+   "name": "Almboden Rechenzentrum GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Steyr",
+   "founded": "1993-03-22",
+   "status": "active",
+   "equity_eur": 1168000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999219i",
+   "name": "Perlbach Verpackung GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Linz",
+   "founded": "1989-01-03",
+   "status": "active",
+   "equity_eur": 2685000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999222k",
+   "name": "Hohenau Spedition GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Salzburg",
+   "founded": "2002-06-22",
+   "status": "active",
+   "equity_eur": -340000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999225m",
+   "name": "Dornfeld Elektronik GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Linz",
+   "founded": "1996-06-25",
+   "status": "active",
+   "equity_eur": 3011000,
+   "accounts_year": 2023
+  },
+  {
+   "fnr": "999228a",
+   "name": "Lichtental Software GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Graz",
+   "founded": "2002-04-02",
+   "status": "active",
+   "equity_eur": 2941000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999231b",
+   "name": "Moosgrund Metallbau GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Graz",
+   "founded": "2006-10-09",
+   "status": "active",
+   "equity_eur": 2699000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999234d",
+   "name": "Auwald Lagertechnik GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Villach",
+   "founded": "1996-10-14",
+   "status": "active",
+   "equity_eur": 3778000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999237f",
+   "name": "Finkenberg Kunststoff GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "St. Pölten",
+   "founded": "2009-12-11",
+   "status": "active",
+   "equity_eur": 424000,
+   "accounts_year": 2023
+  },
+  {
+   "fnr": "999240g",
+   "name": "Brunnfeld Messtechnik GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "St. Pölten",
+   "founded": "2016-04-03",
+   "status": "active",
+   "equity_eur": 596000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999243h",
+   "name": "Silberau Werkzeugbau GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Wels",
+   "founded": "1995-02-06",
+   "status": "active",
+   "equity_eur": 2488000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999246i",
+   "name": "Tannberg Energieservice GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Wels",
+   "founded": "1988-11-26",
+   "status": "active",
+   "equity_eur": 2155000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999249k",
+   "name": "Grünau Kabelwerk GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Leoben",
+   "founded": "2007-04-24",
+   "status": "active",
+   "equity_eur": 690000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999252m",
+   "name": "Feldkamm IT-Betrieb GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Leoben",
+   "founded": "2008-05-18",
+   "status": "active",
+   "equity_eur": 2162000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999255a",
+   "name": "Sonnleiten Druckguss GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Steyr",
+   "founded": "2013-03-07",
+   "status": "active",
+   "equity_eur": 762000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999258b",
+   "name": "Rabenstein Wartung GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "St. Pölten",
+   "founded": "1990-09-19",
+   "status": "active",
+   "equity_eur": 1005000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999261d",
+   "name": "Wiesmath Pumpen GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "St. Pölten",
+   "founded": "1993-02-19",
+   "status": "active",
+   "equity_eur": 629000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999264f",
+   "name": "Oberthal Fernwartung GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Wels",
+   "founded": "2012-12-18",
+   "status": "active",
+   "equity_eur": 1128000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999267g",
+   "name": "Kreuzjoch Transport GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "St. Pölten",
+   "founded": "2007-05-09",
+   "status": "active",
+   "equity_eur": 308000,
+   "accounts_year": 2025
+  },
+  {
+   "fnr": "999270h",
+   "name": "Lindach Oberflächen GmbH",
+   "legal_form": "Gesellschaft mit beschränkter Haftung",
+   "seat": "Linz",
+   "founded": "1998-08-26",
+   "status": "active",
+   "equity_eur": 3997000,
+   "accounts_year": 2025
+  }
+ ],
+ "filings": [
+  {
+   "fnr": "999207d",
+   "filed_on": "2024-09-03",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999234d",
+   "filed_on": "2024-09-04",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999258b",
+   "filed_on": "2024-09-04",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999216h",
+   "filed_on": "2024-09-05",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999219i",
+   "filed_on": "2024-09-05",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999246i",
+   "filed_on": "2024-09-05",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999264f",
+   "filed_on": "2024-09-07",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999249k",
+   "filed_on": "2024-09-08",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999252m",
+   "filed_on": "2024-09-08",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999240g",
+   "filed_on": "2024-09-09",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999243h",
+   "filed_on": "2024-09-09",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999255a",
+   "filed_on": "2024-09-09",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999225m",
+   "filed_on": "2024-09-10",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999231b",
+   "filed_on": "2024-09-12",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999228a",
+   "filed_on": "2024-09-13",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999210f",
+   "filed_on": "2024-09-14",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999222k",
+   "filed_on": "2024-09-14",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999261d",
+   "filed_on": "2024-09-18",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999270h",
+   "filed_on": "2024-09-18",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999201a",
+   "filed_on": "2024-09-19",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999237f",
+   "filed_on": "2024-09-19",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999213g",
+   "filed_on": "2024-09-21",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999267g",
+   "filed_on": "2024-09-25",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999204b",
+   "filed_on": "2024-09-27",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2023 eingereicht."
+  },
+  {
+   "fnr": "999228a",
+   "filed_on": "2025-09-02",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999234d",
+   "filed_on": "2025-09-02",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999204b",
+   "filed_on": "2025-09-08",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999258b",
+   "filed_on": "2025-09-09",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999267g",
+   "filed_on": "2025-09-09",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999261d",
+   "filed_on": "2025-09-10",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999216h",
+   "filed_on": "2025-09-11",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999240g",
+   "filed_on": "2025-09-12",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999243h",
+   "filed_on": "2025-09-12",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999264f",
+   "filed_on": "2025-09-15",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999210f",
+   "filed_on": "2025-09-16",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999201a",
+   "filed_on": "2025-09-17",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999255a",
+   "filed_on": "2025-09-17",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999219i",
+   "filed_on": "2025-09-18",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999270h",
+   "filed_on": "2025-09-18",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999246i",
+   "filed_on": "2025-09-19",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999222k",
+   "filed_on": "2025-09-21",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999213g",
+   "filed_on": "2025-09-24",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999249k",
+   "filed_on": "2025-09-24",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999231b",
+   "filed_on": "2025-09-26",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999252m",
+   "filed_on": "2025-09-27",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2024 eingereicht."
+  },
+  {
+   "fnr": "999252m",
+   "filed_on": "2026-04-09",
+   "kind": "officer change",
+   "text": "Geschäftsführung abberufen, neue Geschäftsführung bestellt."
+  },
+  {
+   "fnr": "999252m",
+   "filed_on": "2026-08-21",
+   "kind": "officer change",
+   "text": "Geschäftsführung abberufen, neue Geschäftsführung bestellt."
+  },
+  {
+   "fnr": "999240g",
+   "filed_on": "2026-09-01",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999210f",
+   "filed_on": "2026-09-02",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999222k",
+   "filed_on": "2026-09-02",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht. Negatives Eigenkapital."
+  },
+  {
+   "fnr": "999258b",
+   "filed_on": "2026-09-02",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999216h",
+   "filed_on": "2026-09-03",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999231b",
+   "filed_on": "2026-09-03",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999270h",
+   "filed_on": "2026-09-04",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999201a",
+   "filed_on": "2026-09-05",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999219i",
+   "filed_on": "2026-09-06",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999249k",
+   "filed_on": "2026-09-08",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999252m",
+   "filed_on": "2026-09-13",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999255a",
+   "filed_on": "2026-09-17",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999264f",
+   "filed_on": "2026-09-17",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999267g",
+   "filed_on": "2026-09-20",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999213g",
+   "filed_on": "2026-09-22",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999246i",
+   "filed_on": "2026-09-22",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999261d",
+   "filed_on": "2026-09-22",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999234d",
+   "filed_on": "2026-09-24",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999204b",
+   "filed_on": "2026-09-26",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999228a",
+   "filed_on": "2026-09-27",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999243h",
+   "filed_on": "2026-09-27",
+   "kind": "annual accounts",
+   "text": "Jahresabschluss 2025 eingereicht."
+  },
+  {
+   "fnr": "999207d",
+   "filed_on": "2026-10-14",
+   "kind": "penalty",
+   "text": "Zwangsstrafe wegen nicht eingereichtem Jahresabschluss 2024."
+  },
+  {
+   "fnr": "999225m",
+   "filed_on": "2026-10-14",
+   "kind": "penalty",
+   "text": "Zwangsstrafe wegen nicht eingereichtem Jahresabschluss 2024."
+  },
+  {
+   "fnr": "999237f",
+   "filed_on": "2026-10-14",
+   "kind": "penalty",
+   "text": "Zwangsstrafe wegen nicht eingereichtem Jahresabschluss 2024."
+  },
+  {
+   "fnr": "999252m",
+   "filed_on": "2026-11-03",
+   "kind": "officer change",
+   "text": "Geschäftsführung abberufen, neue Geschäftsführung bestellt."
+  },
+  {
+   "fnr": "999207d",
+   "filed_on": "2026-12-02",
+   "kind": "insolvency",
+   "text": "Eröffnung eines Sanierungsverfahrens ohne Eigenverwaltung. Forderungen bis 20. Jänner 2027 anmelden."
+  }
+ ],
+ "officers": [
+  {
+   "fnr": "999201a",
+   "name": "Matthias Obermoser",
+   "role": "Geschäftsführung",
+   "since": "1989-09-24",
+   "until": null
+  },
+  {
+   "fnr": "999204b",
+   "name": "Tobias Haselsteiner",
+   "role": "Geschäftsführung",
+   "since": "2011-09-22",
+   "until": null
+  },
+  {
+   "fnr": "999207d",
+   "name": "Maximilian Innerhofer",
+   "role": "Geschäftsführung",
+   "since": "2004-08-21",
+   "until": null
+  },
+  {
+   "fnr": "999210f",
+   "name": "Dominik Moosbrugger",
+   "role": "Geschäftsführung",
+   "since": "1994-08-08",
+   "until": null
+  },
+  {
+   "fnr": "999213g",
+   "name": "Sophie Dornauer",
+   "role": "Geschäftsführung",
+   "since": "1990-12-20",
+   "until": null
+  },
+  {
+   "fnr": "999216h",
+   "name": "Sebastian Zangerle",
+   "role": "Geschäftsführung",
+   "since": "1993-03-22",
+   "until": null
+  },
+  {
+   "fnr": "999219i",
+   "name": "Sophie Haselsteiner",
+   "role": "Geschäftsführung",
+   "since": "1989-01-03",
+   "until": null
+  },
+  {
+   "fnr": "999222k",
+   "name": "Viktoria Dornauer",
+   "role": "Geschäftsführung",
+   "since": "2002-06-22",
+   "until": null
+  },
+  {
+   "fnr": "999225m",
+   "name": "Anna Haselsteiner",
+   "role": "Geschäftsführung",
+   "since": "1996-06-25",
+   "until": null
+  },
+  {
+   "fnr": "999228a",
+   "name": "Lukas Schwaighofer",
+   "role": "Geschäftsführung",
+   "since": "2002-04-02",
+   "until": null
+  },
+  {
+   "fnr": "999231b",
+   "name": "Sebastian Berghammer",
+   "role": "Geschäftsführung",
+   "since": "2006-10-09",
+   "until": null
+  },
+  {
+   "fnr": "999234d",
+   "name": "Theresa Unterweger",
+   "role": "Geschäftsführung",
+   "since": "1996-10-14",
+   "until": null
+  },
+  {
+   "fnr": "999237f",
+   "name": "Christoph Grillparz",
+   "role": "Geschäftsführung",
+   "since": "2009-12-11",
+   "until": null
+  },
+  {
+   "fnr": "999240g",
+   "name": "Andreas Innerhofer",
+   "role": "Geschäftsführung",
+   "since": "2016-04-03",
+   "until": null
+  },
+  {
+   "fnr": "999243h",
+   "name": "Theresa Moosbrugger",
+   "role": "Geschäftsführung",
+   "since": "1995-02-06",
+   "until": null
+  },
+  {
+   "fnr": "999246i",
+   "name": "Lukas Aichhorn",
+   "role": "Geschäftsführung",
+   "since": "1988-11-26",
+   "until": null
+  },
+  {
+   "fnr": "999249k",
+   "name": "Christoph Dornauer",
+   "role": "Geschäftsführung",
+   "since": "2007-04-24",
+   "until": null
+  },
+  {
+   "fnr": "999252m",
+   "name": "Anna Wallnöfer",
+   "role": "Geschäftsführung",
+   "since": "2026-11-03",
+   "until": null
+  },
+  {
+   "fnr": "999252m",
+   "name": "Anna Aichhorn",
+   "role": "Geschäftsführung",
+   "since": "2025-02-01",
+   "until": "2026-04-09"
+  },
+  {
+   "fnr": "999252m",
+   "name": "Theresa Fasching",
+   "role": "Geschäftsführung",
+   "since": "2026-04-09",
+   "until": "2026-08-21"
+  },
+  {
+   "fnr": "999252m",
+   "name": "Julia Grillparz",
+   "role": "Geschäftsführung",
+   "since": "2026-08-21",
+   "until": "2026-11-03"
+  },
+  {
+   "fnr": "999255a",
+   "name": "Dominik Innerhofer",
+   "role": "Geschäftsführung",
+   "since": "2013-03-07",
+   "until": null
+  },
+  {
+   "fnr": "999258b",
+   "name": "Johanna Aichhorn",
+   "role": "Geschäftsführung",
+   "since": "1990-09-19",
+   "until": null
+  },
+  {
+   "fnr": "999261d",
+   "name": "Theresa Raffeiner",
+   "role": "Geschäftsführung",
+   "since": "1993-02-19",
+   "until": null
+  },
+  {
+   "fnr": "999264f",
+   "name": "Anna Grillparz",
+   "role": "Geschäftsführung",
+   "since": "2012-12-18",
+   "until": null
+  },
+  {
+   "fnr": "999267g",
+   "name": "Maximilian Aichhorn",
+   "role": "Geschäftsführung",
+   "since": "2007-05-09",
+   "until": null
+  },
+  {
+   "fnr": "999270h",
+   "name": "Christoph Unterweger",
+   "role": "Geschäftsführung",
+   "since": "1998-08-26",
+   "until": null
+  }
+ ]
+}

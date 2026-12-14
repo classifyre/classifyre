@@ -1,0 +1,44 @@
+# Two small JSON APIs the Python connectors read: a regional ERP's ledger and a
+# company register. busybox httpd over a ConfigMap: no image, no state.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api
+  labels: {{- include "sc.labels" "api" | nindent 4 }}
+data:
+  {{- range $path, $_ := .Files.Glob "files/api/*.json" }}
+  {{ base $path }}: {{ $.Files.Get $path | quote }}
+  {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  labels: {{- include "sc.labels" "api" | nindent 4 }}
+spec:
+  selector: {app.kubernetes.io/name: api}
+  ports: [{port: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels: {{- include "sc.labels" "api" | nindent 4 }}
+spec:
+  selector: {matchLabels: {app.kubernetes.io/name: api}}
+  template:
+    metadata:
+      labels: {{- include "sc.labels" "api" | nindent 8 }}
+      annotations:
+        checksum/data: {{ (.Files.Glob "files/api/*.json").AsConfig | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: {{ .Values.images.api }}
+          command: [httpd, -f, -p, "8080", -h, /www]
+          ports: [{containerPort: 8080}]
+          readinessProbe: {tcpSocket: {port: 8080}, periodSeconds: 10}
+          resources: {{- toYaml .Values.resources.api | nindent 12 }}
+          volumeMounts: [{name: www, mountPath: /www}]
+      volumes: [{name: www, configMap: {name: api}}]

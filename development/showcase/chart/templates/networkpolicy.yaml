@@ -1,0 +1,18 @@
+# Only Classifyre's own pods (and pods in this namespace) reach the sources.
+# The Iceberg catalog has no sign-in of its own, so this is what closes it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: showcase-sources
+  labels: {{- include "sc.labels" "network" | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+        {{- range .Values.allowFromNamespaces }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+        {{- end }}

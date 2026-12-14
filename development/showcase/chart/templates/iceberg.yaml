@@ -1,0 +1,58 @@
+# Iceberg REST catalog: Lakekeeper (Rust). Its state is in the Postgres above, so
+# a restart keeps every table (Polaris and Gravitino hold theirs in memory here).
+apiVersion: v1
+kind: Service
+metadata:
+  name: iceberg
+  labels: {{- include "sc.labels" "iceberg" | nindent 4 }}
+spec:
+  selector: {app.kubernetes.io/name: iceberg}
+  ports: [{port: 8181}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iceberg
+  labels: {{- include "sc.labels" "iceberg" | nindent 4 }}
+spec:
+  selector: {matchLabels: {app.kubernetes.io/name: iceberg}}
+  template:
+    metadata:
+      labels: {{- include "sc.labels" "iceberg" | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      {{- define "sc.lakekeeperEnv" }}
+      - {name: PGPASSWORD, valueFrom: {secretKeyRef: {name: showcase-sources, key: postgresAdmin}}}
+      - {name: LAKEKEEPER__PG_ENCRYPTION_KEY, valueFrom: {secretKeyRef: {name: showcase-sources, key: lakekeeperEncryptionKey}}}
+      - {name: LAKEKEEPER__PG_DATABASE_URL_READ, value: "postgres://postgres:$(PGPASSWORD)@postgres:5432/lakekeeper"}
+      - {name: LAKEKEEPER__PG_DATABASE_URL_WRITE, value: "postgres://postgres:$(PGPASSWORD)@postgres:5432/lakekeeper"}
+      - {name: LAKEKEEPER__PG_READ_POOL_CONNECTIONS, value: "3"}
+      - {name: LAKEKEEPER__PG_WRITE_POOL_CONNECTIONS, value: "2"}
+      - {name: LAKEKEEPER__BASE_URI, value: "http://iceberg.{{ .Release.Namespace }}.svc:8181"}
+      - {name: RUST_LOG, value: warn}
+      {{- end }}
+      initContainers:
+        - name: database
+          image: {{ .Values.images.postgres }}
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -q -h postgres -U postgres; do sleep 1; done
+              psql -h postgres -U postgres -tAc "select 1 from pg_database where datname='lakekeeper'" | grep -q 1 \
+                || createdb -h postgres -U postgres lakekeeper
+          env: [{name: PGPASSWORD, valueFrom: {secretKeyRef: {name: showcase-sources, key: postgresAdmin}}}]
+        - name: migrate
+          image: {{ .Values.images.iceberg }}
+          args: [migrate]
+          env: {{- include "sc.lakekeeperEnv" . | nindent 12 }}
+      containers:
+        - name: iceberg
+          image: {{ .Values.images.iceberg }}
+          args: [serve]
+          env: {{- include "sc.lakekeeperEnv" . | nindent 12 }}
+          ports: [{containerPort: 8181}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8181}
+            periodSeconds: 10
+          resources: {{- toYaml .Values.resources.iceberg | nindent 12 }}

@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres
+  labels: {{- include "sc.labels" "postgres" | nindent 4 }}
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: {{ .Values.storage.postgres }}}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels: {{- include "sc.labels" "postgres" | nindent 4 }}
+spec:
+  selector: {app.kubernetes.io/name: postgres}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  labels: {{- include "sc.labels" "postgres" | nindent 4 }}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app.kubernetes.io/name: postgres}}
+  template:
+    metadata:
+      labels: {{- include "sc.labels" "postgres" | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: {{ .Values.images.postgres }}
+          # Sized for a few MB of tables and a handful of readers.
+          args:
+            - postgres
+            - -cshared_buffers=24MB
+            - -cmax_connections=60
+            - -cwal_level=minimal
+            - -cmax_wal_senders=0
+            - -cmax_wal_size=64MB
+            - -cmin_wal_size=32MB
+            - -cmax_parallel_workers_per_gather=0
+            - -cautovacuum_naptime=10min
+            - -cjit=off
+          env:
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: showcase-sources, key: postgresAdmin}}}
+            - {name: POSTGRES_INITDB_ARGS, value: "--wal-segsize=16"}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          ports: [{containerPort: 5432}]
+          readinessProbe:
+            exec: {command: [pg_isready, -U, postgres, -h, 127.0.0.1]}
+            periodSeconds: 10
+          resources: {{- toYaml .Values.resources.postgres | nindent 12 }}
+          volumeMounts: [{name: data, mountPath: /var/lib/postgresql/data}]
+      volumes: [{name: data, persistentVolumeClaim: {claimName: postgres}}]

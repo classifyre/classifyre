@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "id": 0,
+  "fields": [
+    {
+      "id": 0,
+      "name": "customer_id",
+      "type": "BIGINT"
+    },
+    {
+      "id": 1,
+      "name": "contact_email",
+      "type": "STRING"
+    },
+    {
+      "id": 2,
+      "name": "topic",
+      "type": "STRING"
+    },
+    {
+      "id": 3,
+      "name": "store",
+      "type": "STRING"
+    }
+  ],
+  "highestFieldId": 3,
+  "partitionKeys": [],
+  "primaryKeys": [],
+  "options": {},
+  "comment": null,
+  "timeMillis": 1797250906986
+}
