@@ -5,7 +5,7 @@
 # (docker/Dockerfile), which copies the CLI's virtualenv and the API's native
 # addons out of these images. Bun is not an image: api-builder installs the
 # version package.json `packageManager` names, the same one CI uses.
-FROM ghcr.io/astral-sh/uv:0.13.14 AS uv-bin
+FROM ghcr.io/astral-sh/uv:0.13.15 AS uv-bin
 
 # ── Pre-built artifacts injected from CI via --build-context ──────────────────
 # api-dist:  compiled apps/api/dist  (arch-agnostic TypeScript→JS)
