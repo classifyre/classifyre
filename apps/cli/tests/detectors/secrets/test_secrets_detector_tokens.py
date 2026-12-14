@@ -6,8 +6,9 @@ import asyncio
 
 import pytest
 
-pytest.importorskip("detect_secrets")
-
+# No importorskip("detect_secrets"): an import at collection would keep the package
+# loaded while another test's on-demand `uv sync` removes its files, and every
+# secrets test after that would find no plugins.
 from src.detectors.secrets.detector import SecretsDetector
 
 # Put together here, so no scanner takes this file for a leak.
