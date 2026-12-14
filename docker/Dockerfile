@@ -55,7 +55,7 @@ FROM node:24.24.0-bookworm-slim AS node-bin
 # run on a Java 21 runtime. Temurin builds against an old glibc, so its JRE
 # runs on this bookworm base unchanged.
 FROM quay.io/keycloak/keycloak:26.8.2 AS keycloak-bin
-FROM eclipse-temurin:21.0.13_9-jre AS jre-bin
+FROM eclipse-temurin:21.0.13.1_2-jre AS jre-bin
 
 # ── The application, already built ────────────────────────────────────────────
 FROM ${IMAGE_NS}/api:${BASE_TAG} AS api-image
