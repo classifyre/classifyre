@@ -1,1 +1,0 @@
-AI assistants now read decimal amounts and dates correctly over MCP. Before, query_data returned a decimal without its decimal point (12.34 as 1234) and a date as a count of milliseconds. Decimals inside a nested column are also correct over SQL connections.

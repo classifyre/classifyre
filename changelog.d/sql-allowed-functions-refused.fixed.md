@@ -1,1 +1,0 @@
-SQL queries, exports and shared datasets can now use bool_or, bool_and, var_pop, strpos, instr, position, lpad, rpad, make_date, make_timestamp, weekofyear, sha1, json_object and json_array. They were meant to be available, but every query with one of them was refused.

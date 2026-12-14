@@ -5,6 +5,26 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.10.9] - 2026-12-14
+
+### Added
+
+- The dashboard shows the name and description of its workspace, so people who open a link to a public workspace see what it is for.
+
+### Fixed
+
+- When the database restarts during an installation or upgrade, the API, the worker and the SQL connections now wait about a minute for it and then start, instead of failing or staying stuck.
+- Azure Blob Storage sources with an account key now also work with a self-hosted or private address, such as Azurite. Before, the connection failed with "Unable to determine account name".
+- The card of a data request now shows the name of the person working on it. Before, it showed an internal ID.
+- GitHub and GitLab tokens are now found whole. Before, a finding held only the prefix (such as ghp), so every leaked GitHub token looked like the same value, and GitLab CI tokens were not reported.
+- The "Identifiers removed" mask for free text now also removes US social security numbers and phone numbers as written in North America, such as (312) 555-0199.
+- AI assistants now read decimal amounts and dates correctly over MCP. Before, query_data returned a decimal without its decimal point (12.34 as 1234) and a date as a count of milliseconds. Decimals inside a nested column are also correct over SQL connections.
+- Case cards no longer show formatting marks such as ** in the description. Visitors of a paused public workspace no longer get a link to its settings, which they cannot open.
+- Shared datasets no longer hide a count that is calculated in a subquery. A column such as "open orders", counted per customer and then joined, was hidden from every reader when a source table had a restricted column. To get such a column back in an existing dataset, make any change to its SQL and save it.
+- SQL queries, exports and shared datasets can now use bool_or, bool_and, var_pop, strpos, instr, position, lpad, rpad, make_date, make_timestamp, weekofyear, sha1, json_object and json_array. They were meant to be available, but every query with one of them was refused.
+- A waiting scan now starts within five minutes when a slot is free. Before, a scan queued during a short database overload could wait until another scan finished or the server restarted.
+- Workspace cards in the directory now show the full name and up to four lines of the description. Before, a long name was cut after a few letters when the workspace was paused or public.
+
 ## [0.10.7] - 2026-12-13
 
 ### Added
