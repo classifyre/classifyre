@@ -11,7 +11,7 @@
     "directory": "Workspace directory",
     "eyebrow": "Investigation spaces",
     "title": "Workspaces",
-    "subtitle": "Choose an isolated workspace to continue an investigation, or open a fresh case file.",
+    "subtitle": "Choose a workspace. Each one has its own sources, access rules and findings.",
     "all": "All workspaces",
     "activeTabsLabel": "Active workspaces",
     "closeTabAria": "Deactivate {{name}}",
@@ -101,7 +101,7 @@
     "searchNoResultsTitle": "No workspaces match your search",
     "searchNoResultsDescription": "Try a different name, or clear the search to see every workspace.",
     "pausedBannerTitle": "This workspace is paused",
-    "pausedBannerDescription": "Scans, schedules, automated agents and duplicate checks are stopped. Everything is read-only until you resume.",
+    "pausedBannerDescription": "Scans, schedules, automated agents and duplicate checks are stopped. Everything is read-only until it is resumed.",
     "pausedBannerReason": "Reason: {{reason}}",
     "pausedBannerAction": "Resume in settings",
     "allWorkspaces": "All workspaces",
@@ -6946,7 +6946,7 @@
     },
     "workspaces": {
       "title": "Workspaces",
-      "description": "Choose an isolated workspace to continue an investigation, or open a fresh case file. Each workspace has its own sources, scans and findings.",
+      "description": "Choose a workspace. Each one has its own sources, access rules and findings.",
       "ogTitle": "Workspaces — Isolated Case Files | Classifyre",
       "ogDescription": "Every workspace has its own sources, scans and findings — pick one to continue, or open a fresh case file."
     },

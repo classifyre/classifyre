@@ -11,7 +11,7 @@
     "directory": "Arbeitsbereichsübersicht",
     "eyebrow": "Ermittlungsbereiche",
     "title": "Arbeitsbereiche",
-    "subtitle": "Wähle einen isolierten Arbeitsbereich, um eine Ermittlung fortzusetzen, oder lege einen neuen Fall an.",
+    "subtitle": "Wählen Sie einen Arbeitsbereich. Jeder hat eigene Quellen, Zugriffsregeln und Funde.",
     "all": "Alle Arbeitsbereiche",
     "activeTabsLabel": "Aktive Arbeitsbereiche",
     "closeTabAria": "{{name}} deaktivieren",
@@ -6946,7 +6946,7 @@
     },
     "workspaces": {
       "title": "Arbeitsbereiche",
-      "description": "Wählen Sie einen isolierten Arbeitsbereich, um eine Ermittlung fortzusetzen, oder legen Sie eine neue Fallakte an. Jeder Arbeitsbereich hat eigene Quellen, Scans und Funde.",
+      "description": "Wählen Sie einen Arbeitsbereich. Jeder hat eigene Quellen, Zugriffsregeln und Funde.",
       "ogTitle": "Arbeitsbereiche — isolierte Fallakten | Classifyre",
       "ogDescription": "Jeder Arbeitsbereich hat eigene Quellen, Scans und Funde — wählen Sie einen aus oder legen Sie eine neue Fallakte an."
     },

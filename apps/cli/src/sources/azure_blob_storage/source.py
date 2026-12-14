@@ -54,7 +54,15 @@ class AzureBlobStorageSource(ObjectStorageSourceBase):
         sas_token = self._masked_value("azure_sas_token")
 
         if account_key:
-            return blob_service_client_cls(account_url=account_url, credential=account_key)
+            # Named explicitly: the SDK reads the account only from *.blob.core hosts,
+            # and refuses the key for any other endpoint.
+            return blob_service_client_cls(
+                account_url=account_url,
+                credential={
+                    "account_name": azure_account_name(account_url),
+                    "account_key": account_key,
+                },
+            )
         if sas_token:
             return blob_service_client_cls(account_url=account_url, credential=sas_token)
 

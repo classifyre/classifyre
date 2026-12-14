@@ -198,7 +198,7 @@ export interface ArrowFieldType {
   typeId: number;
   scale?: number;
   unit?: number;
-  children?: { type: ArrowFieldType }[];
+  children?: { name?: string; type: ArrowFieldType }[];
 }
 
 /** A value from the job, made plain: what both formats are written from. */
@@ -261,7 +261,7 @@ export function plainValue(value: unknown, type: ArrowFieldType): PlainValue {
     }
     case ARROW.struct:
     case ARROW.map:
-      return { json: jsonText(value) };
+      return { json: JSON.stringify(jsonValue(value, type)) };
     default:
       if (value instanceof Date) {
         return { micros: BigInt(value.getTime()) * 1000n, kind: 'timestamp' };
@@ -277,6 +277,64 @@ export function plainValue(value: unknown, type: ArrowFieldType): PlainValue {
       }
       return { json: jsonText(value) };
   }
+}
+
+/**
+ * Arrow value → JSON. It needs the column's type: Arrow hands a decimal over
+ * as its unscaled integer (12.34 as 1234) and a date as milliseconds.
+ * Decimals are text, so no digit is lost; so are integers beyond 2⁵³.
+ */
+export function jsonValue(value: unknown, type: ArrowFieldType): unknown {
+  if (value === null || value === undefined) return null;
+  switch (type.typeId) {
+    case ARROW.decimal:
+      return decimalString(value, type.scale ?? 0);
+    case ARROW.date:
+    case ARROW.timestamp: {
+      const at = new Date(Number(value));
+      if (Number.isNaN(at.getTime())) return null;
+      const iso = at.toISOString();
+      return type.typeId === ARROW.date ? iso.slice(0, iso.indexOf('T')) : iso;
+    }
+    case ARROW.time: {
+      const factor = TIME_UNIT_TO_MICROS[type.unit ?? 2] ?? 1;
+      return timeOfDay(BigInt(Math.round(Number(value) * factor)));
+    }
+    case ARROW.list: {
+      const child = type.children?.[0]?.type ?? { typeId: 0 };
+      return [...(value as Iterable<unknown>)].map((item) =>
+        jsonValue(item, child),
+      );
+    }
+    case ARROW.struct: {
+      const row = value as Record<string, unknown>;
+      return Object.fromEntries(
+        (type.children ?? []).map(({ name = '', type: child }) => [
+          name,
+          jsonValue(row[name], child),
+        ]),
+      );
+    }
+    case ARROW.map: {
+      const entry = type.children?.[0]?.type.children?.[1]?.type;
+      return Object.fromEntries(
+        [...(value as Iterable<[unknown, unknown]>)].map(([key, item]) => [
+          String(key),
+          jsonValue(item, entry ?? { typeId: 0 }),
+        ]),
+      );
+    }
+  }
+  if (typeof value === 'bigint') {
+    return value <= BigInt(Number.MAX_SAFE_INTEGER) &&
+      value >= BigInt(Number.MIN_SAFE_INTEGER)
+      ? Number(value)
+      : value.toString();
+  }
+  if (value instanceof Date) return value.toISOString();
+  if (value instanceof Uint8Array) return `<${value.byteLength} bytes>`;
+  if (typeof value === 'object') return JSON.parse(jsonText(value)) as unknown;
+  return value;
 }
 
 function jsonText(value: unknown): string {

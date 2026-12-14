@@ -48,6 +48,7 @@ describe('orphaned CLI Job reaper', () => {
       {} as never,
       {} as never,
       k8sJobs as never,
+      {} as never,
     );
     return { service, prisma, k8sJobs, stopped, getWhere: () => where };
   }

@@ -34,6 +34,7 @@ import { assetsHref, type AssetsLink } from "@/lib/dashboard-links";
 import { useNsPath } from "@/lib/ns-path";
 import { useMe } from "@/hooks/use-me";
 import { NamespaceRedirect } from "@/components/namespace-redirect";
+import { useNamespace } from "@/components/namespace-provider";
 
 const PERIODS = [7, 30, 90] as const;
 const ALL_SOURCES = "ALL";
@@ -63,6 +64,9 @@ export default function DashboardPage() {
 
 function DashboardContent() {
   const { t } = useTranslation();
+  const { namespace } = useNamespace();
+  const me = useMe();
+  const signedIn = me !== null && me.actor.kind !== "visitor";
   const { searchParams, setParams } = useUrlParams();
   const [scope, setScope] = useState<DashboardScope>(() =>
     searchParams.get("scope") === "all" ? "all" : "mine",
@@ -235,7 +239,20 @@ function DashboardContent() {
           </Select>
         </div>
       </div>
-      {scope === "mine" && data?.scope === "all" && (
+      {namespace?.description && (
+        // What this workspace is for: the directory says it, and someone who
+        // follows a link to a public workspace never saw the directory.
+        <div
+          className="max-w-3xl border-l-4 border-primary pl-4"
+          data-testid="dashboard-about"
+        >
+          <p className="text-base font-semibold">{namespace.name}</p>
+          <p className="text-sm text-muted-foreground">
+            {namespace.description}
+          </p>
+        </div>
+      )}
+      {signedIn && scope === "mine" && data?.scope === "all" && (
         <p className="-mt-3 text-xs text-muted-foreground">
           {t("dashboard.scope.nothingYours")}
         </p>

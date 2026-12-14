@@ -363,9 +363,11 @@ def column_mappings_by_table(
         # two branches of a UNION can do quite different things.
         per_table: dict[str, _Trace] = {}
         constant: _Trace | None = None
+        unplaced = False
         for path in _paths(node):
             leaf = path[-1]
             if isinstance(leaf.source, exp.Placeholder):
+                unplaced = True
                 continue  # an unqualified column in a join; not guessed
             projections = [
                 hop.expression
@@ -373,9 +375,15 @@ def column_mappings_by_table(
                 if not isinstance(hop.source, (exp.Table, exp.SetOperation))
             ]
             if not isinstance(leaf.source, exp.Table):
-                if len(path) == 1 and projections:
-                    constant = _Trace()
-                    constant.add(projections, None, exp)
+                # At any depth: `count(*)` in a subquery reads no column either.
+                # A leaf that does name one was not resolved, which is not the
+                # same as reading nothing.
+                if len(path) == 1 or leaf.expression.find(exp.Column) is None:
+                    if projections:
+                        constant = constant or _Trace()
+                        constant.add(projections, None, exp)
+                else:
+                    unplaced = True
                 continue
             table = _table_key(leaf.source)
             column = leaf.name.rsplit(".", 1)[-1].strip('"`')
@@ -384,7 +392,7 @@ def column_mappings_by_table(
 
         if per_table:
             traces = per_table
-        elif constant is not None:
+        elif constant is not None and not unplaced:
             traces = {NO_UPSTREAM: constant}
         else:
             continue

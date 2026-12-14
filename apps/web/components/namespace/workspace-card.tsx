@@ -101,8 +101,9 @@ export function WorkspaceCard({
       <CardContent className="flex min-h-40 flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex min-w-0 items-center gap-2">
-              <h3 className="truncate font-semibold uppercase tracking-[0.06em]">
+            {/* The badges go under a long name instead of shortening it. */}
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
+              <h3 className="line-clamp-2 font-semibold uppercase tracking-[0.06em]">
                 {ns.name}
               </h3>
               {ns.paused && (
@@ -171,7 +172,7 @@ export function WorkspaceCard({
           </div>
         </div>
 
-        <p className="mt-4 line-clamp-2 min-h-10 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-4 line-clamp-4 min-h-10 text-sm leading-relaxed text-muted-foreground">
           {ns.description || t("workspaces.noDescription")}
         </p>
 

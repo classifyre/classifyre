@@ -574,8 +574,8 @@ export class CasesService {
       }),
       this.prisma.case.count({ where }),
     ]);
-    const groupNames = await this.resolveRequestGroupNames(rows);
-    const items = rows.map((r) => this.mapCase(r, groupNames));
+    const names = await this.resolveRequestNames(rows);
+    const items = rows.map((r) => this.mapCase(r, names));
     if (flag(query.withCardDetails)) await this.addCardDetails(items, rows);
     return { items, total, skip, limit };
   }
@@ -693,7 +693,7 @@ export class CasesService {
         return null;
       }
     }
-    const groupNames = await this.resolveRequestGroupNames([row]);
+    const names = await this.resolveRequestNames([row]);
     const evidence = this.hydrateEvidence(row.evidence);
     const inquiries: CaseLinkedInquiryDto[] = row.inquiryLinks.map((l) => ({
       id: l.inquiry.id,
@@ -705,7 +705,7 @@ export class CasesService {
       autoPull: l.autoPull,
     }));
     return {
-      ...this.mapCase(row, groupNames),
+      ...this.mapCase(row, names),
       evidence,
       inquiries,
       findingFilters: row.findingFilters.map(toFilterDto),
@@ -1681,7 +1681,7 @@ export class CasesService {
     return ev.id;
   }
 
-  private async resolveRequestGroupNames(
+  private async resolveRequestNames(
     rows: readonly CaseRow[],
   ): Promise<Map<string, string>> {
     const refs = new Set<string>();
@@ -1689,6 +1689,7 @@ export class CasesService {
       if (row.dataRequest) {
         refs.add(`group:${row.dataRequest.routeGroupId}`);
         refs.add(`group:${row.dataRequest.audienceGroupId}`);
+        if (row.assignee) refs.add(row.assignee);
       }
     }
     if (!refs.size || !this.directory) return new Map();
@@ -1704,7 +1705,7 @@ export class CasesService {
 
   private mapCase(
     row: CaseRow,
-    groupNames: Map<string, string> = new Map(),
+    names: Map<string, string> = new Map(),
   ): CaseResponseDto {
     const dr = row.dataRequest;
     return {
@@ -1714,7 +1715,8 @@ export class CasesService {
       description: row.description,
       status: row.status,
       severity: row.severity,
-      assignee: row.assignee,
+      // An investigation's assignee is typed text; a data request's is a reference.
+      assignee: (dr && row.assignee && names.get(row.assignee)) || row.assignee,
       createdBy: row.createdBy,
       conclusion: row.conclusion,
       evidenceCount: row._count.evidence,
@@ -1730,14 +1732,12 @@ export class CasesService {
             state: dr.state,
             routeGroup: {
               id: dr.routeGroupId,
-              name:
-                groupNames.get(`group:${dr.routeGroupId}`) ?? dr.routeGroupId,
+              name: names.get(`group:${dr.routeGroupId}`) ?? dr.routeGroupId,
             },
             audienceGroup: {
               id: dr.audienceGroupId,
               name:
-                groupNames.get(`group:${dr.audienceGroupId}`) ??
-                dr.audienceGroupId,
+                names.get(`group:${dr.audienceGroupId}`) ?? dr.audienceGroupId,
             },
             datasetName: dr.dataset
               ? `shared.${dr.dataset.domain}.${dr.dataset.name}`

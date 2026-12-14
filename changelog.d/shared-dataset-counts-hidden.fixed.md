@@ -1,0 +1,1 @@
+Shared datasets no longer hide a count that is calculated in a subquery. A column such as "open orders", counted per customer and then joined, was hidden from every reader when a source table had a restricted column. To get such a column back in an existing dataset, make any change to its SQL and save it.

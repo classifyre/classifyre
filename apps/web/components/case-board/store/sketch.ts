@@ -13,6 +13,7 @@ import {
   type BoardSketchNode,
   type BoardSketchSeverity,
 } from "@workspace/schemas/case-board";
+import { plainText } from "@/lib/plain-text";
 import { HYPOTHESIS_PALETTE } from "@workspace/case-board/lib/geometry";
 import { TRACE_KINDS, type TraceKind } from "@workspace/case-board/lib/kinds";
 import { DEFAULT_FRAME, DEFAULT_NOTE } from "./geometry";
@@ -273,14 +274,6 @@ function label(text: string | null | undefined): { l?: string } {
   let cut = clean.slice(0, BOARD_SKETCH_LABEL_MAX_CHARS - 1);
   if (/[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1);
   return { l: `${cut.trimEnd()}…` };
-}
-
-/** A note's markdown as the words a reader sees. */
-function plainText(markdown: string | undefined): string {
-  return (markdown ?? "")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/^\s{0,3}(#{1,6}|[-*+]|\d+\.|>)\s+/gm, "")
-    .replace(/[*_`~]+/g, "");
 }
 
 /**

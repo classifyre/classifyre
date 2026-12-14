@@ -16,6 +16,7 @@ import type { TranslationKey } from "@/i18n";
 import { formatDate, formatRelative } from "@/lib/date";
 import { useNsPath } from "@/lib/ns-path";
 import { STATUS_TONE, statusBadgeClass } from "@/lib/status-tone";
+import { plainText } from "@/lib/plain-text";
 import { BoardSketchCanvas } from "./board-sketch-canvas";
 import { CaseKindBadge } from "./case-kind-badge";
 import { EscalatedPill } from "./escalated-pill";
@@ -52,7 +53,7 @@ export function CaseCard({
   const isDataRequest = item.kind === "DATA_REQUEST";
   const request = item.request ?? null;
   const closed = item.status === "CLOSED" || item.status === "ARCHIVED";
-  const summary = (closed && item.conclusion?.trim()) || item.description?.trim();
+  const summary = plainText((closed && item.conclusion?.trim()) || item.description?.trim());
   const newMatches = item.newMatchCount ?? 0;
 
   const stats: Array<{ key: string; label: string; value: number | undefined }> = [

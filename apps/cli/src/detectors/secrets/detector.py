@@ -190,6 +190,27 @@ _CONFIDENCE_RULES: list[tuple[float, list[str]]] = [
 ]
 
 
+# detect-secrets yields a pattern's groups, and in these plugins the group is the
+# token's prefix: every GitHub token would be the same secret ("ghp"), and a
+# GitLab CI token without a partition id would be empty.
+_PREFIX_IS_GROUPED = frozenset({"GitHubTokenDetector", "GitLabTokenDetector"})
+
+
+def _found(plugin: Any, secrets: Any, line: str) -> list[tuple[str, str, bool]]:
+    """(type, value, verified) of each secret a plugin saw in a line."""
+    if plugin.__class__.__name__ in _PREFIX_IS_GROUPED:
+        tokens = [match.group(0) for regex in plugin.denylist for match in regex.finditer(line)]
+        return [(str(plugin.secret_type), token, False) for token in dict.fromkeys(tokens)]
+    found: list[tuple[str, str, bool]] = []
+    for secret in secrets:
+        try:
+            value = str(secret.secret_value) if secret.secret_value is not None else ""
+            found.append((str(secret.type or ""), value, bool(secret.is_verified)))
+        except Exception:
+            continue
+    return found
+
+
 def _cell_metadata(cell: Any) -> dict[str, Any]:
     """``tabular_row_index`` / ``tabular_column_name`` of a finding in a table cell."""
     if cell is None:
@@ -346,16 +367,7 @@ class SecretsDetector(BaseDetector):
                     )
                     continue
 
-                for secret in secrets:
-                    try:
-                        secret_type = str(secret.type) if secret.type else ""
-                        secret_value = (
-                            str(secret.secret_value) if secret.secret_value is not None else ""
-                        )
-                        is_verified = bool(secret.is_verified)
-                    except Exception:
-                        continue
-
+                for secret_type, secret_value, is_verified in _found(plugin, secrets, line_text):
                     if not secret_type:
                         continue
 

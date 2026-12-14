@@ -6234,9 +6234,9 @@ export class CliRunnerService {
   }
 
   /**
-   * Start queued runs while there is capacity. Public for the adaptive
-   * scheduler's tick, which is where a queue that lost its promotion — a
-   * restart, a crash between completion and dequeue — gets noticed.
+   * Start queued runs while there is capacity. Public for the five-minute tick
+   * of RunnerCleanupService, which is where a queue that lost its promotion — a
+   * failed count, a crash between completion and dequeue — gets noticed.
    *
    * Promotes until the slots are full or the queue is empty. This used to
    * promote one run per call, which is enough where one slot frees at a time

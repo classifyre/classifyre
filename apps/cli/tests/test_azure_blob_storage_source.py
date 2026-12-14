@@ -202,3 +202,35 @@ def test_azure_lakehouse_table_urn_round_trips() -> None:
     urn = Urn.of("delta", authority, *source._lakehouse_prefix(), "warehouse", "orders")
     assert str(urn) == "delta://acme/documents/warehouse/orders"
     assert Urn.parse(str(urn)) == urn
+
+
+@pytest.mark.parametrize(
+    ("account_url", "account"),
+    [
+        ("https://acme.blob.core.windows.net", "acme"),
+        ("http://azurite.storage.svc:10000/showcase", "showcase"),
+    ],
+)
+def test_account_key_is_sent_with_the_account_it_belongs_to(monkeypatch, account_url, account):
+    """The SDK only reads the account from *.blob.core hosts, so a self-hosted
+    endpoint with an account key failed before the first request."""
+    seen: dict[str, object] = {}
+
+    class _Client:
+        def __init__(self, **kwargs: object) -> None:
+            seen.update(kwargs)
+
+    monkeypatch.setattr(
+        "src.sources.azure_blob_storage.source.require_module",
+        lambda **_: type("_Blob", (), {"BlobServiceClient": _Client}),
+    )
+    recipe = _recipe()
+    recipe["required"]["account_url"] = account_url
+    recipe["masked"] = {"azure_account_key": "a2V5"}
+
+    AzureBlobStorageSource(recipe)._build_client()
+
+    assert seen == {
+        "account_url": account_url,
+        "credential": {"account_name": account, "account_key": "a2V5"},
+    }

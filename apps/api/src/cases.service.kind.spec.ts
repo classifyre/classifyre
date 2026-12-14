@@ -14,7 +14,9 @@ import { CLS_PERSON } from './identity/iam-access-policy';
 
 describe('CaseKind.DATA_REQUEST guards and investigation scoping', () => {
   describe('CasesService guards', () => {
-    function makeCasesService(opts: { viewerRef?: string } = {}) {
+    function makeCasesService(
+      opts: { viewerRef?: string; names?: Record<string, string> } = {},
+    ) {
       const prisma = {
         case: {
           findUnique: jest.fn(),
@@ -45,7 +47,14 @@ describe('CaseKind.DATA_REQUEST guards and investigation scoping', () => {
         undefined,
         undefined,
         undefined,
-        undefined,
+        (opts.names
+          ? {
+              resolve: (refs: string[]) =>
+                Promise.resolve(
+                  refs.map((ref) => ({ ref, displayName: opts.names![ref] })),
+                ),
+            }
+          : undefined) as never,
         cls as never,
       );
       return { service, prisma };
@@ -128,6 +137,49 @@ describe('CaseKind.DATA_REQUEST guards and investigation scoping', () => {
           }),
         }),
       );
+    });
+
+    it('names who works on a data request in list(), and keeps a typed assignee of an investigation', async () => {
+      const row = {
+        title: 'Orders per channel',
+        _count: { evidence: 0, threads: 0, inquiryLinks: 0, findings: 0 },
+        dataRequest: null,
+      };
+      const { service, prisma } = makeCasesService({
+        names: {
+          'user:ana': 'Ana Petrović',
+          'group:grp-data': 'Data',
+          'group:grp-sales': 'Sales',
+        },
+      });
+      prisma.case.findMany.mockResolvedValue([
+        {
+          ...row,
+          id: 'dr-1',
+          kind: CaseKind.DATA_REQUEST,
+          assignee: 'user:ana',
+          dataRequest: {
+            state: DataRequestState.DELIVERED,
+            routeGroupId: 'grp-data',
+            audienceGroupId: 'grp-sales',
+            deliveredVersion: 1,
+            dataset: null,
+          },
+        },
+        {
+          ...row,
+          id: 'inv-1',
+          kind: CaseKind.INVESTIGATION,
+          assignee: 'The privacy team',
+        },
+      ] as never);
+
+      const { items } = await service.list({});
+
+      expect(items.map((item) => item.assignee)).toEqual([
+        'Ana Petrović',
+        'The privacy team',
+      ]);
     });
 
     it('hides another user DRAFT data request in findOne() and allows its requester', async () => {

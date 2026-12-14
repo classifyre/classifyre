@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma.service';
 import { PgBossService } from './pg-boss.service';
 import { RunnerLogStorageService } from '../cli-runner/runner-log-storage.service';
 import { KubernetesCliJobService } from '../cli-runner/kubernetes-cli-job.service';
+import { CliRunnerService } from '../cli-runner/cli-runner.service';
 
 /** pg-boss queue + schedule name for the nightly cleanup job. */
 const CLEANUP_QUEUE = 'cleanup-old-runners';
@@ -71,6 +72,7 @@ export class RunnerCleanupService {
     private readonly pgBoss: PgBossService,
     private readonly runnerLogStorage: RunnerLogStorageService,
     private readonly k8sJobs: KubernetesCliJobService,
+    private readonly cliRunner: CliRunnerService,
   ) {}
 
   /**
@@ -119,7 +121,27 @@ export class RunnerCleanupService {
 
   /** pg-boss delivers the scheduled job (possibly batched); one pass suffices. */
   private async handleReapJob(_jobs: Job[]): Promise<void> {
-    await this.reapOrphanedJobs();
+    try {
+      await this.reapOrphanedJobs();
+    } finally {
+      await this.startStrandedRunners();
+    }
+  }
+
+  /**
+   * Start runs that wait although a slot is free.
+   *
+   * A queued run is normally started by the end of another one. When nothing
+   * else runs, no such event comes: the count of running scans failed while the
+   * database was at its connection limit (which holds the new run), or the
+   * process died between a completion and the dequeue. `promotePendingRunners`
+   * keeps to the cap, so calling it while scans do run starts nothing.
+   */
+  private async startStrandedRunners(): Promise<void> {
+    const waiting = await this.prisma.runner.count({
+      where: { status: RunnerStatus.PENDING },
+    });
+    if (waiting > 0) await this.cliRunner.promotePendingRunners();
   }
 
   /**

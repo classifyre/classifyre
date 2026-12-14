@@ -77,7 +77,7 @@ Requesters can place **any catalog table** onto the canvas — including locked 
 
 - **Visible to requesters:** table names, column names, column types, and whether a column is masked or hidden.
 - **Never visible to requesters:** table rows or a live data preview of tables they cannot query.
-- **No raw-table grants:** fulfilling a data request never grants the requester access to the underlying tables. Their audience group receives read access only to the delivered `shared.<domain>.<name>` dataset, where every underlying mask, classification, and row filter is enforced as a strict floor.
+- **No raw-table grants:** fulfilling a data request never grants the requester access to the underlying tables. Their audience group receives read access only to the delivered `shared.<domain>.<name>` dataset, where every underlying mask and classification is enforced as a strict floor. Row filters work differently: the tables' filters apply to the group that owns the dataset, so if readers should see different rows, set a [row filter](/data-query/#filtered-rows) on the dataset itself.
 
 ---
 

@@ -272,6 +272,7 @@ export function QueryNote({
     | "databricks"
     | "connector"
     | "live-database"
+    | "custom"
     | "none";
   children?: React.ReactNode;
 }) {
@@ -299,6 +300,9 @@ export function QueryNote({
           an Arrow stream with column projection, safe predicate pushdown, and
           automatic column masking.
         </p>
+      )}
+      {support === "custom" && (
+        <p>The tables your connector declares, read live by its own code.</p>
       )}
       {support === "live-database" && (
         <p>

@@ -38,6 +38,11 @@ SCRUB_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\b[A-Z]{2}[0-9]{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b", "[iban]"),
     (r"\b(?:[0-9][ -]?){12,18}[0-9]\b", "[card number]"),
     (r"\+[0-9][0-9 ()/-]{6,}[0-9]", "[phone]"),
+    # North American numbers as people write them at home: (312) 555-0199,
+    # 312-555-0199. The separators tell them from dates and order numbers.
+    (r"(?:\([0-9]{3}\) ?|\b[0-9]{3}[-.])[0-9]{3}[-.][0-9]{4}\b", "[phone]"),
+    # A US social security number or taxpayer id, 935-22-1606.
+    (r"\b[0-9]{3}-[0-9]{2}-[0-9]{4}\b", "[number]"),
     (r"\b[0-9]{4} ?[0-9]{6}\b", "[number]"),
     (r"\b[A-Z]{1,2}[0-9]{6,8}[A-Z]?\b", "[document number]"),
 )

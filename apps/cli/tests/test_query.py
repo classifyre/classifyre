@@ -1405,6 +1405,11 @@ def test_hash_ignores_case_and_surrounding_spaces() -> None:
             [],
             ["Thanks for sorting out the room, all good now!"],
         ),
+        (
+            "Her SSN is 935-22-1606, call (312) 555-0199 or 415-555-0163 about order 2026-11-30.",
+            ["935-22-1606", "555-0199", "555-0163"],
+            ["Her SSN is", "about order 2026-11-30"],
+        ),
     ],
 )
 def test_scrub_removes_identifiers_and_keeps_the_text(
@@ -1433,3 +1438,36 @@ def test_scrub_filters_on_the_scrubbed_text(folder: Path) -> None:
         )
     )
     assert _rows(payload, result) == [{"n": 0}]
+
+
+# The parser gives some functions a name of its own (BOOL_OR becomes LOGICAL_OR),
+# and the gate compared that name with the list: allowed functions were refused.
+@pytest.mark.parametrize(
+    ("call", "value"),
+    [
+        ("bool_and(x > 1)", False),
+        ("bool_or(x > 1)", True),
+        ("var_pop(x)", 0.25),
+        ("max(strpos('classifyre', 'fyre'))", 7),
+        ("max(instr('classifyre', 'fyre'))", 7),
+        ("max(position('fyre' in 'classifyre'))", 7),
+        ("max(lpad('7', 3, '0'))", "007"),
+        ("max(rpad('7', 3, '0'))", "700"),
+        ("max(make_date(2026, 12, 14))::VARCHAR", "2026-12-14"),
+        ("max(make_timestamp(2026, 12, 14, 8, 30, 0))::VARCHAR", "2026-12-14 08:30:00"),
+        ("max(weekofyear(DATE '2026-12-14'))", 51),
+        ("max(sha1('a'))", "86f7e437faa5a7fce15d1ddcb9eaeaea377667b8"),
+        ("max(jaro_winkler_similarity('a', 'a'))", 1.0),
+        ("max(json_object('a', 1))::VARCHAR", '{"a":1}'),
+        ("max(json_array(1, 2))::VARCHAR", "[1,2]"),
+    ],
+)
+def test_functions_the_parser_renames_are_available(call: str, value: object) -> None:
+    import duckdb
+
+    name = TableName.of("s", "main", "t")
+    checked = validate(f"SELECT {call} AS v FROM s.main.t", {name})
+
+    conn = duckdb.connect()
+    conn.execute("ATTACH ':memory:' AS s; CREATE TABLE s.main.t AS SELECT unnest([1, 2]) AS x")
+    assert conn.execute(checked.sql).fetchone() == (value,)

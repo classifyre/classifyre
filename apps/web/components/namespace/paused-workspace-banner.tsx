@@ -9,8 +9,8 @@ import { useTranslation } from "@/hooks/use-translation";
  * Full-width warning shown on every dashboard page while the workspace is
  * paused: scans, schedules, harness cycles and duplicate checks are stopped
  * and mutations are rejected with 409. Links to the workspace settings where
- * the pause can be lifted. Renders nothing while running (or while the
- * namespace metadata is still resolving).
+ * the pause can be lifted, for people who may open them. Renders nothing
+ * while running (or while the namespace metadata is still resolving).
  */
 export function PausedWorkspaceBanner() {
   const { namespace, nsHref } = useNamespace();
@@ -42,12 +42,14 @@ export function PausedWorkspaceBanner() {
           ) : null}
         </span>
       </p>
-      <Link
-        href={nsHref("/settings?tab=workers")}
-        className="shrink-0 text-xs font-semibold uppercase tracking-[0.08em] underline underline-offset-2 hover:no-underline sm:ml-auto"
-      >
-        {t("workspaces.pausedBannerAction")}
-      </Link>
+      {namespace.capabilities?.includes("settings.view") && (
+        <Link
+          href={nsHref("/settings?tab=workers")}
+          className="shrink-0 text-xs font-semibold uppercase tracking-[0.08em] underline underline-offset-2 hover:no-underline sm:ml-auto"
+        >
+          {t("workspaces.pausedBannerAction")}
+        </Link>
+      )}
     </div>
   );
 }

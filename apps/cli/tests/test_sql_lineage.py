@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from src.graph.edges import FieldMapping, FieldTransform
 from src.utils.sql_lineage import (
     NO_UPSTREAM,
@@ -317,3 +319,46 @@ def test_three_level_names_still_get_catalog_schema_and_table() -> None:
     )
 
     assert keys == [("PROD", "raw", "orders")]
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT o.n FROM s.c c JOIN (SELECT cid, count(*) AS n FROM s.o GROUP BY 1) o ON o.cid = c.id",
+        "WITH o AS (SELECT cid, count(*) AS n FROM s.o GROUP BY 1) "
+        "SELECT coalesce(o.n, 0) + 1 AS n FROM s.c c JOIN o ON o.cid = c.id",
+        "SELECT t.n FROM (SELECT u.n FROM (SELECT 1 AS n) u) t",
+    ],
+)
+def test_a_count_in_a_subquery_is_a_column_no_table_feeds(sql: str) -> None:
+    # It used to be dropped, and a shared dataset then hid the column from everybody.
+    by_table = column_mappings_by_table(sql, dialect="duckdb")
+    assert [f.downstream for f in by_table.get(NO_UPSTREAM, [])] == ["n"]
+
+
+def test_a_count_beside_a_table_column_still_names_the_table() -> None:
+    by_table = column_mappings_by_table(
+        "SELECT o.n + o.pay AS x FROM (SELECT count(*) AS n, max(b.salary) AS pay FROM s.b b) o",
+        dialect="duckdb",
+    )
+    assert NO_UPSTREAM not in by_table
+    assert [(f.downstream, f.upstreams) for f in by_table["s.b"] if f.downstream] == [
+        ("x", ("salary",))
+    ]
+
+
+@pytest.mark.parametrize(
+    "inner",
+    [
+        # `salary` is in one of two tables, and nothing says which.
+        "SELECT count(*) AS n, max(salary) AS pay FROM s.a a JOIN s.b b ON a.id = b.id",
+        "SELECT count(*) AS n, (SELECT max(salary) FROM s.a a, s.b b) AS pay FROM s.c c",
+    ],
+)
+def test_a_count_never_hides_a_column_that_could_not_be_placed(inner: str) -> None:
+    # Reporting "no table feeds it" here would open a column that may be restricted.
+    by_table = column_mappings_by_table(
+        f"SELECT o.n + o.pay AS x, o.pay AS y FROM ({inner}) o", dialect="duckdb"
+    )
+    assert "x" not in [f.downstream for f in by_table.get(NO_UPSTREAM, [])]
+    assert "y" not in [f.downstream for f in by_table.get(NO_UPSTREAM, [])]

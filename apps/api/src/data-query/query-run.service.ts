@@ -10,6 +10,7 @@ import {
 import { Prisma, QueryRunStatus } from '@prisma/client';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { tableFromIPC } from 'apache-arrow';
+import { jsonValue } from '../sql-gateway/pg-types';
 import { PrismaService } from '../prisma.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { QUERY_RESULT_MARKER } from '../cli-runner/query-worker.client';
@@ -231,38 +232,6 @@ export function runOrigin(actor: Actor): RunOrigin {
   };
 }
 
-/** A value of a result row as JSON can carry it. */
-function jsonValue(value: unknown): unknown {
-  if (value === null || value === undefined) return null;
-  if (typeof value === 'bigint') {
-    return value <= BigInt(Number.MAX_SAFE_INTEGER) &&
-      value >= BigInt(Number.MIN_SAFE_INTEGER)
-      ? Number(value)
-      : value.toString();
-  }
-  if (value instanceof Date) return value.toISOString();
-  if (value instanceof Uint8Array) {
-    return `<${value.byteLength} bytes>`;
-  }
-  if (Array.isArray(value)) return value.map(jsonValue);
-  if (typeof value === 'object') {
-    const plain =
-      typeof (value as { toJSON?: () => unknown }).toJSON === 'function'
-        ? (value as { toJSON: () => unknown }).toJSON()
-        : value;
-    if (plain && typeof plain === 'object' && !Array.isArray(plain)) {
-      return Object.fromEntries(
-        Object.entries(plain as Record<string, unknown>).map(([k, v]) => [
-          k,
-          jsonValue(v),
-        ]),
-      );
-    }
-    return jsonValue(plain);
-  }
-  return value;
-}
-
 /** Up to `maxRows` rows of an Arrow IPC stream, as JSON-safe objects. */
 export function readArrowRows(
   bytes: Buffer,
@@ -283,7 +252,7 @@ export function readArrowRows(
   for (let r = 0; r < count; r++) {
     const row: Record<string, unknown> = {};
     fields.forEach((field, i) => {
-      row[field.name] = jsonValue(vectors[i]?.get(r));
+      row[field.name] = jsonValue(vectors[i]?.get(r), field.type);
     });
     rows.push(row);
   }
