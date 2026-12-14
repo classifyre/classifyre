@@ -16,6 +16,7 @@ import type { IdentityService } from './identity/identity.service';
 import { IDENTITY } from './identity/identity.tokens';
 import { PrismaExceptionFilter } from './filters/prisma-exception.filter';
 import { DbRetryInterceptor } from './interceptors/db-retry.interceptor';
+import { withDbRetry } from './db/db-retry';
 import { applyAllPendingMigrations } from './database-migrations';
 import { selectDatabaseForMode } from './database-mode';
 import { ClsService } from 'nestjs-cls';
@@ -53,7 +54,14 @@ async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const port = process.env.PORT ?? 8000;
 
-  await applyAllPendingMigrations();
+  // Postgres may be restarting in the same rollout: wait about a minute for it
+  // instead of failing the boot. Migrations already applied are skipped.
+  await withDbRetry(applyAllPendingMigrations, {
+    attempts: 35,
+    baseDelayMs: 250,
+    maxDelayMs: 2500,
+    label: 'startup migrations',
+  });
 
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,

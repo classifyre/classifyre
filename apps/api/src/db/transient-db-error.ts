@@ -43,6 +43,7 @@ const TRANSIENT_DRIVER_MESSAGES = [
   'server closed the connection unexpectedly',
   'terminating connection due to administrator command',
   'the database system is starting up',
+  'the database system is shutting down',
   'too many clients already',
   'econnreset',
   'econnrefused',
