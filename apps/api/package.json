@@ -43,7 +43,7 @@
     "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@modelcontextprotocol/server": "^2.5.0",
-    "@nestjs/common": "^11.2.12",
+    "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^11.2.12",
     "@nestjs/platform-express": "^11.2.12",
     "@nestjs/platform-fastify": "^11.2.12",
