@@ -14,7 +14,7 @@ ws = Workspace(
      ("Comparison: Classifyre vs. Unity Catalog", "https://www.classifyre.com/unity-catalog-alternative"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 
-LAKE, CLAIMS, LOYALTY = "sales_lakehouse.root", "support_claims.support_claims", "loyalty.loyalty"
+LAKE, CLAIMS, LOYALTY = "sales_lakehouse.sales_lakehouse", "support_claims.support_claims", "loyalty.loyalty"
 SOURCES = ("sales_lakehouse", "support_claims", "loyalty")
 
 
@@ -61,9 +61,9 @@ def govern() -> None:
               + [("/customer-care", "data-reader-unmasked", "source", s) for s in ("support_claims", "loyalty")]
               + [("/customer-care", "data-reader-unmasked", "asset", f"{LAKE}.shipments")])
     ws.certify(
-        "sales_lakehouse.root.shipments",
-        "sales_lakehouse.root.fulfillment_orders",
-        "sales_lakehouse.root.returns",
+        f"{LAKE}.shipments",
+        f"{LAKE}.fulfillment_orders",
+        f"{LAKE}.returns",
         "loyalty.loyalty.members",
     )
 

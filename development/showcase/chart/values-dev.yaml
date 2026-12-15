@@ -3,13 +3,7 @@
 credentials:
   postgresAdmin: showcase-admin
   postgresReader: showcase-reader
-  s3AdminKey: showcase-admin
-  s3AdminSecret: showcase-admin-secret
-  s3ReaderKey: showcase-reader
-  s3ReaderSecret: showcase-reader-secret
   lakekeeperEncryptionKey: showcase-dev-encryption-key
-  mssqlAdmin: Showcase-Dev-1
-  mssqlReader: Showcase-Reader-1
   # Azurite's published development key.
   azureAccountKey: Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==
 allowFromNamespaces: [classifyre-dev]

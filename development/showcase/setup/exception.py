@@ -25,7 +25,7 @@ ws = Workspace(
      ("Docs: Automated Agents & Safety Guardrails", "https://docs.classifyre.com/agents/"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 
-CORE, LAKE, LANDING = "core_operations.core", "analytics_lake.root", "landing_zone.root"
+CORE, LAKE, LANDING = "core_operations.core", "analytics_lake.analytics_lake", "landing_zone.landing_zone"
 REUSE = "Q4 revenue for EU customers, per month"
 EXTRA = "Orders per sales channel and month"
 
@@ -67,7 +67,7 @@ def govern() -> None:
     ws.grants([(g, "data-reader", "source", s) for g in ("/data-governance", "/privacy-office", "/finance/group-controlling")
                for s in ("core_operations", "analytics_lake")]
               + [("/bi-analysts", "data-reader", "source", "analytics_lake")])
-    ws.certify("core_operations.core.customers", "core_operations.core.payments", "analytics_lake.root.daily_revenue")
+    ws.certify("core_operations.core.customers", "core_operations.core.payments", f"{LAKE}.daily_revenue")
 
 
 REVENUE = f"""

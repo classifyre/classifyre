@@ -254,28 +254,24 @@ def postgres(name: str, database: str, **more: Any) -> dict[str, Any]:
                   {"scope": {"database": database, **more.pop("scope", {})}}, **more)
 
 
-def mssql(name: str, database: str, **more: Any) -> dict[str, Any]:
-    return source(name, "MSSQL", {"host": f"mssql.{SIDE}.svc", "port": 1433},
-                  {"username": "classifyre_reader", "password": secrets()["mssqlReader"]},
-                  {"scope": {"database": database, "include_tables": True},
-                   # Its certificate is self-signed, and it is only reachable inside the cluster.
-                   "connection": {"trust_server_certificate": True}}, **more)
-
-
-def s3(name: str, bucket: str, **more: Any) -> dict[str, Any]:
-    return source(name, "S3_COMPATIBLE_STORAGE", {"bucket": bucket},
-                  {"aws_access_key_id": secrets()["s3ReaderKey"], "aws_secret_access_key": secrets()["s3ReaderSecret"]},
-                  {"connection": {"endpoint_url": f"http://s3.{SIDE}.svc:9000", "region_name": "us-east-1"},
-                   "scope": {"include_content_preview": True, **more.pop("scope", {})}}, **more)
+def s3(name: str, folder: str, **more: Any) -> dict[str, Any]:
+    """A folder of the Backblaze B2 bucket, read with the read-only key. SQL names its tables
+    ``<source>.<folder>.<file>``: the folder is the first part of every key."""
+    key = secrets()
+    return source(name, "S3_COMPATIBLE_STORAGE", {"bucket": key["b2Bucket"]},
+                  {"aws_access_key_id": key["b2ReadKeyId"], "aws_secret_access_key": key["b2ReadKey"]},
+                  {"connection": {"endpoint_url": key["b2Endpoint"], "region_name": key["b2Region"]},
+                   "scope": {"prefix": f"{folder}/", "include_content_preview": True, **more.pop("scope", {})}}, **more)
 
 
 def iceberg(name: str, namespace: str, **more: Any) -> dict[str, Any]:
+    """The catalog runs in the namespace; its tables' files are in the B2 bucket."""
+    key = secrets()
     return source(name, "ICEBERG_REST",
                   {"catalog_uri": f"http://iceberg.{SIDE}.svc:8181/catalog", "auth_mode": "none"},
-                  {"storage_access_key_id": secrets()["s3ReaderKey"],
-                   "storage_secret_access_key": secrets()["s3ReaderSecret"]},
+                  {"storage_access_key_id": key["b2ReadKeyId"], "storage_secret_access_key": key["b2ReadKey"]},
                   {"connection": {"warehouse": "lakehouse", "access_delegation": "none",
-                                  "storage_s3_endpoint": f"http://s3.{SIDE}.svc:9000", "storage_s3_region": "us-east-1"},
+                                  "storage_s3_endpoint": key["b2Endpoint"], "storage_s3_region": key["b2Region"]},
                    "scope": {"include_namespaces": [namespace]}}, **more)
 
 
@@ -284,9 +280,6 @@ def connector(name: str, cells: list[tuple[str, str]], variables: dict[str, str]
     return source(name, "CUSTOM", {"notebook": {"revision": 1, "cells": [
         {"id": cell, "type": "markdown" if cell == "intro" else "code", "source": text.strip() + "\n"}
         for cell, text in cells]}}, {}, {"variables": variables}, **more)
-
-
-ON_DEMAND = ("MSSQL", "TRINO")
 
 
 # ── one workspace ───────────────────────────────────────────────────────────
@@ -355,14 +348,10 @@ class Workspace:
                    if r["status"] in ("COMPLETED", "WARNING")} if "MISSING" in os.environ else set()
         for body in bodies:
             name = body["name"]
-            # Once a week, spread over Sunday night: the showcase shares a small server. SQL Server and
-            # Trino only run on demand, so a timer would fail there.
-            if body["type"] in ON_DEMAND:
-                body = {**body, "scheduleEnabled": False}
-            else:
-                slot = zlib.crc32(f"{self.slug}/{name}".encode()) % 300
-                body = {**body, "scheduleEnabled": True, "scheduleCron": f"{slot % 60} {slot // 60} * * 0",
-                        "scheduleTimezone": "Europe/Vienna"}
+            # Once a week, spread over Sunday night: the showcase shares a small server.
+            slot = zlib.crc32(f"{self.slug}/{name}".encode()) % 300
+            body = {**body, "scheduleEnabled": True, "scheduleCron": f"{slot % 60} {slot // 60} * * 0",
+                    "scheduleTimezone": "Europe/Vienna"}
             if only and only.lower() not in name.lower():
                 continue
             if name in have:
@@ -436,7 +425,7 @@ class Workspace:
                 if error.status != 409:  # already there
                     raise
 
-    def rows(self, tables: dict[str, list[tuple[str, list[tuple[str, str, list[Any]]]]]], who: str = ADMIN) -> None:
+    def rows(self, tables: dict[str, list[tuple[str, list[tuple[str, str, list[Any]]]]]], who: str = STEWARD) -> None:
         """Set by somebody who sees every row: the owner, a steward. table → [(group, [(column, op, values)])]; no condition gives every row"""
         for table, rules in tables.items():
             self.as_(who).call("PUT", f"assets/{self.asset(table)}/rows", {"enabled": True, "rules": [
@@ -498,7 +487,7 @@ class Workspace:
         return asset
 
     def quality(self, table: str, rules: list[dict[str, Any]], timer: bool = True) -> None:
-        """Rules on a table or dataset, evaluated once now. Without a timer where SQL Server has to be running."""
+        """Rules on a table or dataset, evaluated once now and then weekly (``timer=False``: only now)."""
         asset = table if len(table) == 36 and table.count("-") == 4 else self.asset(table)
         have = {r["name"]: r for r in self._items(self.admin.get(f"assets/{asset}/quality"))}
         for rule in rules:

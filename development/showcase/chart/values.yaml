@@ -2,22 +2,30 @@
 # (`showcase-sources`). Same names on the dev cluster and the VPS, so a source
 # configured on one works on the other unchanged.
 #
-# Always on: Postgres, S3, the Iceberg catalog, Azure blob and the partner API.
-# On demand: SQL Server and Trino cost a 1.3-1.7 GB image and over 1 GB of memory
-# each, so they run only while something scans them (`onDemand.*.running`).
+# In the namespace: Postgres (every database, the Iceberg and DuckLake catalogs),
+# the Iceberg catalog, Azure blob and the partner API, about 250 MB together.
+# Object storage is not here: files, Delta, Lance and the Iceberg and DuckLake
+# data are in a Backblaze B2 bucket, a folder per data set.
 
-# Every password is required; values-dev.yaml has the local ones.
+# Every password is required; values-dev.yaml has the local ones. The B2 keys are
+# never in a file of this chart: install.sh passes them from ../.env.
 credentials:
   postgresAdmin: ""
   postgresReader: ""
-  s3AdminKey: ""
-  s3AdminSecret: ""
-  s3ReaderKey: ""
-  s3ReaderSecret: ""
   lakekeeperEncryptionKey: ""
-  mssqlAdmin: ""
-  mssqlReader: ""
   azureAccountKey: ""   # base64
+  b2ReadKeyId: ""       # listFiles and readFiles on the bucket only: what Classifyre gets
+  b2ReadKey: ""
+  b2MaintainKeyId: ""   # also writeFiles and deleteFiles: for seed.sh
+  b2MaintainKey: ""
+
+objectStorage:
+  endpoint: https://s3.us-west-002.backblazeb2.com
+  region: us-west-002
+  bucket: classifyre-showcase
+  # The Iceberg and DuckLake data belong to this site's catalogs: each site that shares the bucket
+  # needs its own prefix, or seeding one would delete the files the other's catalog points to.
+  catalogPrefix: ""
 
 # Namespaces whose pods may reach the sources (NetworkPolicy).
 allowFromNamespaces: []
@@ -25,28 +33,16 @@ allowFromNamespaces: []
 images:
   # Already on the node: the SQL gateway's catalog uses the same one.
   postgres: docker.io/library/postgres:18.7-alpine
-  s3: docker.io/versity/versitygw:v1.12.0
   iceberg: quay.io/lakekeeper/catalog@sha256:44c71546537d905e6b0a4c4e0b754998e0f8c65b6eab0b7b3c40849082dfb628
   azure: mcr.microsoft.com/azure-storage/azurite@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec
   api: docker.io/library/busybox:1.37
-  mssql: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
-  trino: docker.io/trinodb/trino:476
 
 storage:
   postgres: 1Gi
-  s3: 1Gi
   azure: 256Mi
-  mssql: 2Gi
-
-onDemand:
-  mssql: {running: false}
-  trino: {running: false}
 
 resources:
   postgres: {requests: {cpu: 20m, memory: 96Mi}, limits: {memory: 320Mi}}
-  s3: {requests: {cpu: 10m, memory: 48Mi}, limits: {memory: 256Mi}}
   iceberg: {requests: {cpu: 10m, memory: 48Mi}, limits: {memory: 192Mi}}
   azure: {requests: {cpu: 10m, memory: 96Mi}, limits: {memory: 256Mi}}
   api: {requests: {cpu: 5m, memory: 8Mi}, limits: {memory: 32Mi}}
-  mssql: {requests: {cpu: 100m, memory: 1Gi}, limits: {memory: 2Gi}}
-  trino: {requests: {cpu: 100m, memory: 900Mi}, limits: {memory: 1500Mi}}

@@ -1,7 +1,7 @@
 """3 · Multi-Entity Group Reporting: three acquired companies and what each one runs.
 
-* Austria (AT): the group's ERP on SQL Server, plus a regional ledger that only
-  has a JSON API (Graz branch);
+* Austria (AT): the group's ERP, in its own PostgreSQL database, plus a regional
+  ledger that only has a JSON API (Graz branch);
 * Germany (DE): a customer portal and invoices on PostgreSQL;
 * United Kingdom (UK): an old CRM that was exported to Parquet at the takeover;
 * the group: a loyalty programme in an Iceberg catalog.
@@ -135,17 +135,16 @@ def build() -> dict:
         row["cost"] = round(row["net"] * rng.uniform(0.5, 0.7), 2)
 
     return {
-        "mssql": {"erp": {
-            "erp_customers": ("customer_no varchar(12) PRIMARY KEY, company_name nvarchar(120), vat_id varchar(20), "
-                              "contact_name nvarchar(80), email varchar(120), phone varchar(30), iban varchar(34), "
-                              "entity_code char(2), city nvarchar(40), customer_since date", erp_customers),
-            "erp_orders": ("order_no varchar(12) PRIMARY KEY, customer_no varchar(12) REFERENCES dbo.erp_customers, "
-                           "entity_code char(2), order_date date, sku varchar(10), quantity int, "
-                           "net_amount_eur decimal(12,2), cost_eur decimal(12,2)", erp_orders),
-            "gl_cost_centers": ("cost_center varchar(6) PRIMARY KEY, name nvarchar(60), entity_code char(2), "
-                                "budget_eur decimal(12,2)", cost_centers),
-        }},
-        "postgres": {"germany_portal": {"portal": {
+        "postgres": {"austria_erp": {"erp": {
+            "erp_customers": ("customer_no text PRIMARY KEY, company_name text, vat_id text, contact_name text, "
+                              "email text, phone text, iban text, entity_code text, city text, customer_since date",
+                              erp_customers),
+            "erp_orders": ("order_no text PRIMARY KEY, customer_no text REFERENCES erp.erp_customers, entity_code text, "
+                           "order_date date, sku text, quantity integer, net_amount_eur numeric(12,2), "
+                           "cost_eur numeric(12,2)", erp_orders),
+            "gl_cost_centers": ("cost_center text PRIMARY KEY, name text, entity_code text, budget_eur numeric(12,2)",
+                                cost_centers),
+        }}, "germany_portal": {"portal": {
             "portal_accounts": ("account_id text PRIMARY KEY, account_name text, vat_id text, contact_person text, "
                                 "contact_email text, contact_phone text, entity_code text, city text, active boolean",
                                 accounts),

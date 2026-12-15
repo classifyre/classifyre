@@ -16,7 +16,7 @@ ws = Workspace(
       "https://www.classifyre.com/blog/articles/sample-values-are-not-data-access"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 
-HUB, REV = "customer_hub", "revenue_analytics.root"
+HUB, REV = "customer_hub", "revenue_analytics.revenue_analytics"
 TICKETS, EMPLOYEES, CONTRACTS = f"{HUB}.support.support_tickets", f"{HUB}.hr.employees", f"{HUB}.sales.client_contracts"
 
 
@@ -64,7 +64,7 @@ def govern() -> None:
     ws.certify(
         "customer_hub.support.support_tickets",
         "customer_hub.sales.client_contracts",
-        "revenue_analytics.root.account_health",
+        f"{REV}.account_health",
     )
 
 

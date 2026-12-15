@@ -161,7 +161,7 @@ def checks() -> None:
 
 def activity() -> None:
     stefan, david = ws.as_("stefan.reiter"), ws.as_("david.okafor")
-    files = "shared_files.sales_campaign_2026.customers_q3_final"
+    files = "shared_files.shared_files_sales_campaign_2026.customers_q3_final"
     print(stefan.query(f"SELECT country, count(*) AS customers FROM {CRM}.customers GROUP BY 1"))
     print(david.query(f"SELECT full_name, email, iban FROM {CRM}.customers LIMIT 2"))
     print("export and master:", ws.admin.query(f"SELECT count(*) AS n FROM {files} f JOIN {CRM}.customers c USING (customer_id)"))

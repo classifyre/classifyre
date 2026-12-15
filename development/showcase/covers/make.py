@@ -1,4 +1,4 @@
-"""Draws the ten workspace covers (16:8.5), in the website's style.
+"""Draws the workspace covers (16:8.5), in the website's style.
 
     cd development/showcase/covers && uv run -q --with playwright python make.py [slug…]
 """
@@ -34,8 +34,12 @@ COVERS: dict[str, tuple[str, str, list[tuple[list[str], str, str, str]]]] = {
         (["Payments", "Contracts", "Company register"], "Joined live", "Supplier watchlist", "stop")]),
     "open-lakehouse-multi-source": ("Data catalog", "One set of access rules for every data source", [
         (["Delta", "Iceberg", "DuckLake", "Parquet", "Lance", "Paimon"], "One catalog, one set of masks", "SQL & findings", "ok"),
-        (["PostgreSQL", "SQL Server", "S3", "Azure", "Databricks", "Trino"], "", "", "ok")]),
+        (["PostgreSQL", "S3", "Azure", "Databricks", "Python API", "Avro"], "", "", "ok")]),
+    "file-formats": ("File discovery", "Personal data and keys in every kind of file", [
+        (["PDF", "Word", "Excel", "PowerPoint", "E-mail", "Scans", "Audio", "Video", "Parquet", "Delta", "Archives", "Maps"],
+         "Read, transcribed, scanned", "Findings & SQL", "stop")]),
 }
+GRID = ("open-lakehouse-multi-source", "file-formats")
 CSS = """
 @import url('https://fonts.googleapis.com/css2?family=League+Gothic&family=Archivo+Black&family=JetBrains+Mono:wght@700&display=block');
 *{box-sizing:border-box;margin:0}
@@ -58,7 +62,7 @@ h1{font:400 104px/.95 'League Gothic',sans-serif;text-transform:uppercase;margin
 
 def page(slug: str) -> str:
     exhibit, headline, rows = COVERS[slug]
-    if slug == "open-lakehouse-multi-source":
+    if slug in GRID:
         cells = "".join(f"<b>{escape(name)}</b>" for inputs, *_ in rows for name in inputs)
         _, rule, outcome, tone = rows[0]
         body = (f"<div class=grid>{cells}</div><div class=wide><div class='box rule'>{escape(rule)}</div><div class=arrow></div>"

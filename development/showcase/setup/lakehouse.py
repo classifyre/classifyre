@@ -1,5 +1,8 @@
 """9 · Open Lakehouse & Multi-Source: the same shop customers in every table format
-and system, with one set of rules. SQL Server and Trino run on demand (README.md).
+and system, with one set of rules. The files, Delta, Lance and the Iceberg and
+DuckLake data are in the Backblaze B2 bucket; the catalogs run beside Postgres.
+
+To add a system: one entry in ``_bodies()``, its data in ``seed/lakehouse.py``.
 """
 
 from __future__ import annotations
@@ -7,12 +10,11 @@ from __future__ import annotations
 import os
 import sys
 
-from sc import (HASH, INTERNAL, LAST_FOUR, PERSONAL, SCRUB, SIDE, Workspace, connector, iceberg, mssql, pii, postgres, s3,
-                secrets, source, steps)
+from sc import HASH, INTERNAL, LAST_FOUR, PERSONAL, SCRUB, SIDE, Workspace, connector, iceberg, pii, postgres, s3, secrets, source, steps
 
 ws = Workspace(
     "open-lakehouse-multi-source", "Lakehouse & Database Governance",
-    "One catalog and one set of access rules for Delta, Iceberg, DuckLake, PostgreSQL, SQL Server, S3 and more, without copying data.",
+    "One catalog and one set of access rules for Delta, Iceberg, DuckLake, PostgreSQL, S3, Azure and more, without copying data.",
     ["Lakehouses & Sources"],
     [("All Supported Sources & Connectors", "https://www.classifyre.com/sources"),
      ("Article: Tables Made of Files — Governing Open Lakehouses",
@@ -20,7 +22,8 @@ ws = Workspace(
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 
 BRICKS = "bakery_samples_databricks.bakehouse"
-SHOP, FILES, RETAIL, DUCK = "shop_postgresql.shop", "object_storage_s3", "retail_iceberg.retail", "marketing_ducklake.marketing"
+SHOP, FILES, RETAIL, DUCK = ("shop_postgresql.shop", "object_storage_s3.open_lakehouse", "retail_iceberg.retail",
+                             "marketing_ducklake.marketing")
 SENSORS = [
     ("intro", "# Store sensors\n\nA small in-house API. A few lines of Python make it a source like any other, with a table for SQL."),
     ("imports", "import requests\n\nfrom classifyre import Asset, Table, ctx\n\n\ndef ledger(timeout=20):\n"
@@ -51,17 +54,13 @@ def _bodies() -> list[dict]:
         iceberg("Retail (Iceberg)", "retail", detectors=found),
         source("Marketing (DuckLake)", "DUCKLAKE",
                {"catalog": f"postgres:dbname=ducklake host=postgres.{SIDE}.svc user=classifyre_reader"},
-               {"catalog_password": key["postgresReader"], "s3_access_key_id": key["s3ReaderKey"],
-                "s3_secret_access_key": key["s3ReaderSecret"]},
-               {"connection": {"data_path": "s3://ducklake-files/", "s3_endpoint_url": f"http://s3.{SIDE}.svc:9000",
-                               "s3_region": "us-east-1"}}, found),
+               {"catalog_password": key["postgresReader"], "s3_access_key_id": key["b2ReadKeyId"],
+                "s3_secret_access_key": key["b2ReadKey"]},
+               {"connection": {"data_path": f"s3://{key['b2Bucket']}/{key.get('b2CatalogPrefix', '')}ducklake-files/", "s3_endpoint_url": key["b2Endpoint"],
+                               "s3_region": key["b2Region"]}}, found),
         source("Finance exports (Azure)", "AZURE_BLOB_STORAGE",
                {"account_url": f"http://azure.{SIDE}.svc:10000/showcase", "container": "finance-exports"},
                {"azure_account_key": key["azureAccountKey"]}, {"scope": {"include_content_preview": True}}, found),
-        mssql("Warehouse (SQL Server)", "warehouse", detectors=found),
-        source("Query engine (Trino)", "TRINO", {"host": f"trino.{SIDE}.svc", "port": 8080}, {"username": "classifyre"},
-               {"connection": {"http_scheme": "http"}, "scope": {"include_catalogs": ["iceberg"], "include_schemas": ["retail"]}},
-               found),
         connector("Store sensors (Python)", SENSORS, {"api_url": f"http://api.{SIDE}.svc:8080/sensors.json"}, detectors=found),
     ]
     # Databricks' own public sample data; the token comes from the environment, never from this file.
@@ -97,13 +96,13 @@ def govern() -> None:
            if "bakery_samples_databricks" in names else {}))
     ws.columns({f"{SHOP}.customers": {"full_name": PERSONAL, "email": HASH, "phone": LAST_FOUR, "country": INTERNAL},
                 f"{RETAIL}.support_cases": {"message": SCRUB}, f"{DUCK}.consents": {"email": HASH},
-                f"{FILES}.csv.newsletter_optins": {"email": HASH}, f"{FILES}.json.product_reviews": {"text": SCRUB},
-                f"{FILES}.delta.web_sessions": {"client_ip": HASH}, f"{FILES}.avro.card_authorisations": {"card_number": LAST_FOUR},
+                f"{FILES}_csv.newsletter_optins": {"email": HASH}, f"{FILES}_json.product_reviews": {"text": SCRUB},
+                f"{FILES}_delta.web_sessions": {"client_ip": HASH}, f"{FILES}_avro.card_authorisations": {"card_number": LAST_FOUR},
                 "finance_exports_azure.root.gift_cards": {"recipient_email": HASH},
-                "warehouse_sql_server.dbo.deliveries": {"driver_phone": LAST_FOUR}}
+                f"{RETAIL}.deliveries": {"driver_phone": LAST_FOUR}}
                | ({f"{BRICKS}.sales_customers": {"first_name": PERSONAL, "last_name": PERSONAL, "email_address": HASH,
                                                  "phone_number": LAST_FOUR}} if "bakery_samples_databricks" in names else {}))
-    ws.certify(f"{SHOP}.customers", f"{SHOP}.orders", f"{RETAIL}.order_items", f"{FILES}.delta.web_sessions", f"{DUCK}.consents")
+    ws.certify(f"{SHOP}.customers", f"{SHOP}.orders", f"{RETAIL}.order_items", f"{FILES}_delta.web_sessions", f"{DUCK}.consents")
     ws.grants([(g, "data-reader", "source", s) for s in names for g in ("/bi-analysts", "/privacy-office")])
 
 
@@ -132,7 +131,7 @@ LEFT JOIN (
   FROM {RETAIL}.order_items oi JOIN {SHOP}.orders so ON so.order_id = oi.order_id GROUP BY 1
 ) i ON i.customer_id = c.customer_id
 LEFT JOIN (
-  SELECT customer_id, count(*) AS web_visits FROM {FILES}.delta.web_sessions GROUP BY 1
+  SELECT customer_id, count(*) AS web_visits FROM {FILES}_delta.web_sessions GROUP BY 1
 ) w ON w.customer_id = c.customer_id
 LEFT JOIN (
   SELECT customer_id, bool_or(granted) AS newsletter FROM {DUCK}.consents WHERE purpose = 'newsletter' GROUP BY 1
@@ -160,7 +159,7 @@ def products() -> None:
         ws.canvas({
             "c": (f"{SHOP}.customers", ["customer_id", "country"], 1, 0),
             "o": (f"{SHOP}.orders", ["order_id", "total_eur"], 1, 1),
-            "w": (f"{FILES}.delta.web_sessions", ["session_id", "pages"], 0, 0),
+            "w": (f"{FILES}_delta.web_sessions", ["session_id", "pages"], 0, 0),
             "i": (f"{RETAIL}.order_items", ["product", "quantity"], 2, 1),
             "n": (f"{DUCK}.consents", ["purpose", "granted"], 2, 0),
         }, [("c.customer_id", "o.customer_id", "LEFT"), ("c.customer_id", "w.customer_id", "LEFT"),
@@ -175,7 +174,7 @@ def meaning() -> None:
                              "read it.",
         "Queryable table": "A table you can read here with SQL: databases, Delta, Iceberg, DuckLake, Parquet, CSV, JSON and Avro.",
         "Scanned only": "Found, listed and checked for personal data, but not readable with SQL here: Lance, Paimon, ORC, Arrow "
-                        "files and Trino. Databricks needs its external data access switched on.",
+                        "files. Databricks needs its external data access switched on.",
         "Cross-source join": "One query over tables in different systems. Up to eight sources at a time.",
         "Catalog": "The service that knows which files belong to a table. Iceberg uses a REST catalog, DuckLake a database.",
     })

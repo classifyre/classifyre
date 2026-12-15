@@ -1,12 +1,11 @@
-"""3 · Multi-Entity Group Reporting: one revenue view over an ERP on SQL Server, a
-portal on PostgreSQL, an old CRM in Parquet, a loyalty programme in Iceberg and a
-branch ledger that only has an API. SQL Server runs on demand (README.md).
+"""3 · Multi-Entity Group Reporting: one revenue view over the Austrian ERP and the
+German portal (two PostgreSQL databases), an old UK CRM in Parquet, a loyalty
+programme in Iceberg and a branch ledger that only has an API.
 """
 
 from __future__ import annotations
 
-from sc import (HASH, INTERNAL, LAST_FOUR, PERSONAL, SIDE, Workspace, connector, iceberg, mssql, pii, postgres, s3,
-                steps)
+from sc import HASH, INTERNAL, LAST_FOUR, PERSONAL, SIDE, Workspace, connector, iceberg, pii, postgres, s3, steps
 
 ws = Workspace(
     "multi-entity-reporting", "Group Revenue Reporting",
@@ -16,7 +15,7 @@ ws = Workspace(
      ("Comparison: Classifyre vs. Immuta", "https://www.classifyre.com/immuta-alternative"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 
-ERP, PORTAL, LEGACY, LOYALTY, LEDGER = ("austria_erp.dbo", "germany_portal.portal", "uk_legacy_crm.root",
+ERP, PORTAL, LEGACY, LOYALTY, LEDGER = ("austria_erp.erp", "germany_portal.portal", "uk_legacy_crm.uk_legacy_crm",
                                         "group_loyalty.group_loyalty", "graz_branch_ledger.main")
 SOURCES = ("austria_erp", "germany_portal", "uk_legacy_crm", "group_loyalty", "graz_branch_ledger")
 
@@ -85,7 +84,7 @@ def publish() -> None:
 def sources() -> None:
     found = pii("IBAN_CODE")
     ws.sources([
-        mssql("Austria ERP", "erp", detectors=found), postgres("Germany portal", "germany_portal", detectors=found),
+        postgres("Austria ERP", "austria_erp", detectors=found), postgres("Germany portal", "germany_portal", detectors=found),
         s3("UK legacy CRM", "uk-legacy-crm", detectors=found), iceberg("Group loyalty", "group_loyalty", detectors=found),
         connector("Graz branch ledger", NOTEBOOK, {"ledger_url": f"http://api.{SIDE}.svc:8080/ledger.json"}, detectors=found),
     ])
@@ -97,7 +96,7 @@ def govern() -> None:
               for role, who in (("STEWARD", "/privacy-office"), ("CUSTODIAN", "/data-platform"))])
     ws.roles([(s, "OWNER", "jakob.lindner") for s in SOURCES])
     ws.describe({
-        f"{ERP}.erp_orders": {"description": "Orders of the Austrian companies. Live from SQL Server.", "legalBasis": "CONTRACT"},
+        f"{ERP}.erp_orders": {"description": "Orders of the Austrian companies, read live from the ERP's database.", "legalBasis": "CONTRACT"},
         f"{ERP}.erp_customers": {"description": "Customers of the Austrian companies.", "legalBasis": "CONTRACT"},
         f"{PORTAL}.portal_accounts": {"description": "Customers of the German company, from its web portal. Twelve of them are also "
                                                      "customers in Austria: same VAT id, other spelling."},
@@ -127,8 +126,8 @@ def govern() -> None:
                                    (f"{LEGACY}.legacy_accounts", "entity_code"), (f"{LEGACY}.legacy_contracts", "entity_code"),
                                    (f"{LOYALTY}.group_members", "entity_code"), (f"{LEDGER}.bookings", "entity"))})
     ws.certify(
-        "austria_erp.dbo.erp_customers",
-        "austria_erp.dbo.erp_orders",
+        f"{ERP}.erp_customers",
+        f"{ERP}.erp_orders",
         "germany_portal.portal.portal_accounts",
         "germany_portal.portal.subsidiary_invoices",
         "group_loyalty.group_loyalty.group_members",
@@ -136,7 +135,7 @@ def govern() -> None:
 
 
 BOOKINGS = f"""
-  SELECT entity_code AS entity, 'ERP (SQL Server)' AS system, order_date AS booked_on, net_amount_eur AS revenue, cost_eur AS cost
+  SELECT entity_code AS entity, 'ERP (PostgreSQL)' AS system, order_date AS booked_on, net_amount_eur AS revenue, cost_eur AS cost
   FROM {ERP}.erp_orders
   UNION ALL
   SELECT entity, 'Branch ledger (API)', posted, net, cost FROM {LEDGER}.bookings
@@ -181,12 +180,12 @@ def products() -> None:
          "schedule": "daily", "severity": "CRITICAL", "businessImpact": "The group figure would be too low, without anybody noticing."},
         {"name": "No negative month", "dimension": "accuracy", "type": "sql", "metric": "query",
          "arguments": {"query": "SELECT count(*) FROM {object} WHERE revenue_eur < 0"}, "operator": "mustBe", "threshold": 0,
-         "schedule": "daily", "severity": "HIGH"}], timer=False)
+         "schedule": "daily", "severity": "HIGH"}])
     ws.quality(margin, [
         {"name": "Margin between 0 and 60 percent", "dimension": "accuracy", "type": "sql", "metric": "query",
          "arguments": {"query": "SELECT count(*) FROM {object} WHERE margin_percent NOT BETWEEN 0 AND 60"}, "operator": "mustBe",
          "threshold": 0, "schedule": "daily", "severity": "HIGH",
-         "businessImpact": "Outside this range a cost or a currency is booked wrong."}], timer=False)
+         "businessImpact": "Outside this range a cost or a currency is booked wrong."}])
     request, new = ws.request(
         "markus.ebner", "One revenue figure for the whole group",
         "Every month three controllers send a spreadsheet and we spend four days merging them. Please join the systems of "

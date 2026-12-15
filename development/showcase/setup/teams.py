@@ -17,7 +17,7 @@ ws = Workspace(
      ("Docs: Connect an assistant", "https://docs.classifyre.com/settings/mcp-server/"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 
-LAKE, CRM = "commerce_lakehouse.root", "service_crm.crm.service_contracts"
+LAKE, CRM = "commerce_lakehouse.commerce_lakehouse", "service_crm.crm.service_contracts"
 CUSTOMERS, ORDERS = f"{LAKE}.customers", f"{LAKE}.orders"
 IT, SALES, OWNERS = "/it-operations", "/sales/sales-france", "/commercial-data-owners"
 PETR = ("petr.novotny", "Claude Code · IT operations")

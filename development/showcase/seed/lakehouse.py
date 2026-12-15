@@ -76,7 +76,9 @@ def build() -> dict:
             "orders": ("order_id integer PRIMARY KEY, customer_id integer REFERENCES shop.customers, ordered_on date, "
                        "total_eur numeric(10,2), status text", orders),
         }}},
-        "iceberg": {"retail": {"order_items": items, "support_cases": cases}},
+        # The warehouse's stock and deliveries are Iceberg tables too.
+        "iceberg": {"retail": {"order_items": items, "support_cases": cases, "stock_levels": stock,
+                               "deliveries": deliveries}},
         "delta": {"open-lakehouse": {"delta/web_sessions": sessions}},
         "parquet": {"open-lakehouse": {"parquet/store_visits.parquet": visits}},
         "formats": {"open-lakehouse": {
@@ -88,9 +90,4 @@ def build() -> dict:
                                      for f in PAIMON.rglob("*") if f.is_file()}},
         "azure": {"finance-exports": {"gift_cards.parquet": gifts, "store_costs.csv": costs}},
         "ducklake": {"marketing": {"consents": consents, "campaign_clicks": clicks}},
-        "mssql": {"warehouse": {
-            "stock_levels": ("sku varchar(8), product nvarchar(60), warehouse nvarchar(40), on_hand int, reorder_at int, "
-                             "PRIMARY KEY (sku)", stock),
-            "deliveries": ("delivery_id int PRIMARY KEY, order_id int, driver_phone varchar(30), delivered_on date",
-                           deliveries)}},
     }
