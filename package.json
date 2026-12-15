@@ -1,6 +1,6 @@
 {
   "name": "classifyre",
-  "version": "0.10.10",
+  "version": "0.10.11-SNAPSHOT",
   "private": true,
   "scripts": {
     "build": "turbo build --filter=!@workspace/devops",
