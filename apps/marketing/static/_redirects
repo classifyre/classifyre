@@ -1,0 +1,7 @@
+# Cloudflare Pages: real 301s for old Next.js routes, so their backlinks keep
+# their weight. The client redirect pages from plugin-client-redirects stay as
+# the fallback for any other static host.
+/download      /get/      301
+/download/     /get/      301
+/de/download   /de/get/   301
+/de/download/  /de/get/   301

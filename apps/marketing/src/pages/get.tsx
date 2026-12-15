@@ -17,7 +17,7 @@ export default function DeployPage() {
     : "Run Classifyre free: one Docker image with the database, the UI and the scan workers inside, or the Helm chart on Kubernetes and OpenShift. Requirements, the run command, first-run steps, and upgrade guidance.";
 
   return (
-    <Layout title={title} description={description}>
+    <Layout>
       <MarketingHead
         title={title}
         description={description}

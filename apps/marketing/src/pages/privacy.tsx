@@ -18,7 +18,7 @@ export default function PrivacyRoute() {
     : "How the Classifyre websites handle your data: what the analytics cookies do, the legal basis for them, how to withdraw consent, and why self-hosted Classifyre deployments send us nothing at all.";
 
   return (
-    <Layout title={title} description={description}>
+    <Layout>
       <MarketingHead
         title={title}
         description={description}

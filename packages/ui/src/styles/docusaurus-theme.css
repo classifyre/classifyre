@@ -51,11 +51,7 @@
     --ifm-color-primary-lighter: #6a9400;
     --ifm-color-primary-lightest: #84b800;
 
-    --ifm-navbar-background-color: color-mix(
-      in srgb,
-      var(--background) 92%,
-      transparent
-    );
+    --ifm-navbar-background-color: var(--background);
     --ifm-navbar-shadow: none;
     --ifm-navbar-height: 4rem;
     --ifm-navbar-padding-horizontal: 1.25rem;
@@ -133,7 +129,7 @@
     --ifm-color-primary-lighter: #cbff47;
     --ifm-color-primary-lightest: #d9ff75;
 
-    --ifm-navbar-background-color: rgb(10 10 10 / 0.88);
+    --ifm-navbar-background-color: var(--background);
     --ifm-pre-background: #141416;
     --ifm-pre-color: #f3f4f6;
     --ifm-code-background: rgb(255 255 255 / 0.08);
@@ -224,11 +220,14 @@
 @layer components {
   /* ── Top Navbar (aligned with apps/web top header bar) ──────────────── */
 
+  /* No backdrop-filter, filter or transform on .navbar: any of them makes it
+     the containing block of the fixed mobile drawer (.navbar-sidebar), which
+     then shrinks to the 4rem bar and opens blank. Safari applies the
+     -webkit- prefixed blur the minifier emits; Chromium does not, so only
+     iPhones showed it. */
   .navbar {
     border-bottom: 1px solid var(--cl-hairline);
     background: var(--ifm-navbar-background-color);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     box-shadow: none;
     height: 4rem;
     padding: 0 1rem;

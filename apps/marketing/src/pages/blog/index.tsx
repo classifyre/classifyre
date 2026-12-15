@@ -22,7 +22,7 @@ export default function BlogOverviewPage() {
     : "Practical guides on self-hosted data governance, access control, masking, and data products, plus hands-on case files.";
 
   return (
-    <Layout title={title} description={description}>
+    <Layout>
       <MarketingHead
         title={title}
         description={description}

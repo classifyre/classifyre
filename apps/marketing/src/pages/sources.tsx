@@ -17,7 +17,7 @@ export default function SupportedSourcesPage() {
     : "Every system Classifyre can govern: 42 connectors across databases, warehouses and lakehouses, streaming, object storage, collaboration tools, analytics, and public content. Each connector links to its configuration reference.";
 
   return (
-    <Layout title={title} description={description}>
+    <Layout>
       <MarketingHead
         title={title}
         description={description}

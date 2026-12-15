@@ -24,8 +24,6 @@ export default function DocItemLayoutWrapper(props: Props) {
   const basePath = siteConfig.baseUrl.replace(/\/$/, "");
   const siteUrl = `${origin}${basePath}`;
   const pageUrl = `${origin}${metadata.permalink}`;
-  const isHome =
-    metadata.slug === "/" || metadata.permalink === siteConfig.baseUrl;
 
   const techArticle = generateTechArticleSchema({
     siteUrl,
@@ -45,13 +43,6 @@ export default function DocItemLayoutWrapper(props: Props) {
         </script>
       </Head>
       <Layout {...props}>{props.children}</Layout>
-      {/* The home page's title already names the site; skip the " | Classifyre Docs" suffix. */}
-      {isHome ? (
-        <Head>
-          <title>{metadata.title}</title>
-          <meta property="og:title" content={metadata.title} />
-        </Head>
-      ) : null}
     </>
   );
 }

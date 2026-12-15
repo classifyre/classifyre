@@ -16,7 +16,7 @@ export default function ImpressumRoute() {
     : "Legal notice of the Classifyre websites: media owner, business purpose and seat, as required by § 25 of the Austrian Media Act.";
 
   return (
-    <Layout title={title} description={description}>
+    <Layout>
       <MarketingHead
         title={title}
         description={description}

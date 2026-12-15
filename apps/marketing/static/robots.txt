@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /download
-Disallow: /de/download
 
 # AI search & generative engine crawlers
 User-agent: OAI-SearchBot

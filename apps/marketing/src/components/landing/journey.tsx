@@ -57,16 +57,18 @@ export function Journey({ locale }: { locale: Locale }) {
     if (!list || !fill) return;
     let frame = 0;
 
+    // Read every rect before writing the fill height: a style write between
+    // reads forces a synchronous layout for each node.
     const update = () => {
       frame = 0;
       const rect = list.getBoundingClientRect();
       const anchor = window.innerHeight * 0.6;
-      const reach = Math.min(rect.height, Math.max(0, anchor - rect.top));
-      fill.style.height = `${reach}px`;
       let count = 0;
       for (const node of nodeRefs.current) {
         if (node && node.getBoundingClientRect().top + 18 <= anchor) count += 1;
       }
+      const reach = Math.min(rect.height, Math.max(0, anchor - rect.top));
+      fill.style.height = `${reach}px`;
       setLit(count);
     };
 
@@ -74,7 +76,7 @@ export function Journey({ locale }: { locale: Locale }) {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
 
-    update();
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {

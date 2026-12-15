@@ -111,7 +111,7 @@ export function RedactionSheet({
           <div className="flex min-w-0 items-center gap-2.5">
             {badge ? (
               <img
-                src="/clasifyre_icon.png"
+                src="/classifyre-icon-96.webp"
                 alt=""
                 width={20}
                 height={20}

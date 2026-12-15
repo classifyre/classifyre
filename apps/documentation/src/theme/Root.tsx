@@ -128,6 +128,8 @@ function ConsentGatedPostHog({
         capture_pageview: true,
         capture_pageleave: true,
         person_profiles: "identified_only",
+        // No surveys are configured; skip loading the 50 KB surveys bundle.
+        disable_surveys: true,
       });
       setInitialised(true);
       return;

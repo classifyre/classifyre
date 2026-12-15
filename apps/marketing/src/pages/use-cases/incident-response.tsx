@@ -13,7 +13,7 @@ export default function IncidentResponseRoute() {
   const img = ogImage(locale, "incident-response", copy.metaTitle);
 
   return (
-    <Layout title={copy.metaTitle} description={copy.metaDescription}>
+    <Layout>
       <MarketingHead
         title={`${copy.metaTitle} | Classifyre`}
         description={copy.metaDescription}

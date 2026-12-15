@@ -17,7 +17,7 @@ export default function ReleaseNotesRoute() {
     : "What changed in each Classifyre release: new features, changes, fixes and security updates, straight from the changelog in the repository.";
 
   return (
-    <Layout title={title} description={description}>
+    <Layout>
       <MarketingHead
         title={title}
         description={description}

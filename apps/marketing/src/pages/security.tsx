@@ -18,7 +18,7 @@ export default function SecurityRoute() {
     : "How self-hosted Classifyre protects your data, what it stores on your infrastructure, how masking, row filters, offboarding, and SQL read logging work, and what Classifyre does not do.";
 
   return (
-    <Layout title={title} description={description}>
+    <Layout>
       <MarketingHead
         title={title}
         description={description}

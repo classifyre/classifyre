@@ -21,7 +21,7 @@ export default function TopicRoutePage({ topicMeta }: Props) {
   const img = ogImage(locale, topicId, topic.metaTitle);
 
   return (
-    <Layout title={topic.metaTitle} description={topic.metaDescription}>
+    <Layout>
       <MarketingHead
         title={`${topic.metaTitle} | Classifyre`}
         description={topic.metaDescription}

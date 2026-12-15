@@ -18,7 +18,7 @@ export default function SupportRoute() {
     : "Documentation, GitHub issues, the live demo and release notes for self-hosting Classifyre — and a direct line to the engineers if you have questions about your setup.";
 
   return (
-    <Layout title={title} description={description}>
+    <Layout>
       <MarketingHead
         title={title}
         description={description}

@@ -39,6 +39,7 @@ export default function Footer() {
     <footer className="footer">
       <SiteFooter
         origin={locale === "de" ? "/de" : ""}
+        logoSrc="/classifyre-icon-96.webp"
         copy={copy}
         showcaseHref={showcaseUrlFor(locale)}
         topics={{

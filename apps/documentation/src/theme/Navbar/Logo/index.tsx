@@ -3,7 +3,7 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 import { softwareVersionLabel } from "@workspace/ui/lib/software-version";
 
 export default function Logo() {
-  const iconSrc = useBaseUrl("/clasifyre_icon.png");
+  const iconSrc = useBaseUrl("/classifyre-icon-96.webp");
 
   return (
     <Link

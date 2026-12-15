@@ -329,7 +329,7 @@ const config: Config = {
       title: `Classifyre Docs · v${softwareVersionLabel}`,
       logo: {
         alt: "Classifyre",
-        src: "clasifyre_icon.png",
+        src: "classifyre-icon-96.webp",
         width: 32,
         height: 32,
       },

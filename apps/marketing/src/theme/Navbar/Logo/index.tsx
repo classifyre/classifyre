@@ -12,7 +12,7 @@ export default function Logo() {
     >
       <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg">
         <img
-          src="/clasifyre_icon.png"
+          src="/classifyre-icon-96.webp"
           width={32}
           height={32}
           alt="Classifyre"
