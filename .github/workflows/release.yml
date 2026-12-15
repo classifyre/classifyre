@@ -123,8 +123,11 @@ jobs:
           )"
           for img in ${images}; do
             out="$(trivy image --scanners vuln --severity CRITICAL --quiet --format json "${img}" || true)"
-            fixable="$(jq '[.Results[]?.Vulnerabilities[]? | select((.FixedVersion // "") != "")] | length' <<< "${out:-{}}")"
-            unfixed="$(jq '[.Results[]?.Vulnerabilities[]? | select((.FixedVersion // "") == "")] | length' <<< "${out:-{}}")"
+            # Not "${out:-{}}": bash closes the expansion at the first "}" and
+            # appends the second one to real JSON output.
+            if [ -z "${out}" ]; then out='{}'; fi
+            fixable="$(jq '[.Results[]?.Vulnerabilities[]? | select((.FixedVersion // "") != "")] | length' <<< "${out}" || echo 0)"
+            unfixed="$(jq '[.Results[]?.Vulnerabilities[]? | select((.FixedVersion // "") == "")] | length' <<< "${out}" || echo 0)"
             total=$((fixable + unfixed))
             echo "| \`${img}\` | ${fixable} | ${unfixed} | ${total} |" >> "${GITHUB_STEP_SUMMARY}"
           done
