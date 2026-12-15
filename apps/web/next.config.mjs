@@ -50,7 +50,7 @@ const nextConfig = {
       ? process.env.NEXT_ALLOWED_DEV_ORIGIN.split(",")
       : []),
   ],
-    // The documentation site (apps/docs) is a static export copied into
+    // The documentation site (apps/documentation) is a static build copied into
     // `public/docs` by `bun run docs:bundle`, so every page of it is a
     // directory holding an `index.html`. Next's public-file handler only serves
     // *exact* paths — `/docs/how-it-works/index.html` resolves, `/docs/how-it-works/`

@@ -1,0 +1,711 @@
+---
+title: Kubernetes Deployment
+sidebar_label: Kubernetes
+description: Helm-based deployment patterns, image tags, PostgreSQL modes, and secrets for Classifyre.
+---
+
+import { Callout, Steps, Tabs } from "@site/src/components/nextra-compat"
+import HelmValuesReference from "@site/src/_generated/helm-values.mdx"
+import { softwareVersion } from "@workspace/ui/lib/software-version"
+import { Sh } from "@site/src/components/mdx-code"
+
+# Kubernetes Deployment
+
+The official Classifyre Helm chart deploys the API, web UI, database migrations, and CLI scan jobs to any Kubernetes cluster. It is the recommended path for production workloads.
+
+```mermaid
+graph TD
+    Ing["Ingress Controller\n(nginx / traefik)"]
+    Web["Web\n(Service + Deployment)\nNext.js :3100"]
+    API["API\n(Service + Deployment)\nNestJS :8000"]
+    CT["ConfigMap\nCLI Job JSON Template"]
+    PG["PostgreSQL\nExternal / Embedded / CNPG"]
+    S3["S3 Object Storage"]
+    UVCache["PVC: uv-cache\n10 Gi"]
+    CLI["CLI Job\n(ephemeral K8s Job)"]
+    HPA["HPA\napi + web\n2-10 replicas"]
+    Secrets["Secrets\n• Encryption key\n• DB password\n• S3 credentials"]
+
+    Ing -->|"/*"| Web
+    Ing -->|"/api/*  /mcp  /socket.io/*"| API
+    Web -->|"API_URL (internal DNS)"| API
+    API --> PG
+    API --> S3
+    API -->|"mounts"| CT
+    API -->|"K8s API → create Job"| CLI
+    CLI -->|"POST findings"| API
+    CLI --> UVCache
+    API --> Secrets
+    Web --> HPA
+    API --> HPA
+
+    style Ing fill:#475569,stroke:#334155,stroke-width:2px,color:#fff
+    style Web fill:#b7ff00,stroke:#0a0a0a,stroke-width:2px,color:#0a0a0a
+    style API fill:#b7ff00,stroke:#0a0a0a,stroke-width:2px,color:#0a0a0a
+    style CT fill:#b7ff00,stroke:#0a0a0a,stroke-width:2px,color:#0a0a0a
+    style CLI fill:#b7ff00,stroke:#0a0a0a,stroke-width:2px,color:#0a0a0a
+    style HPA fill:#b7ff00,stroke:#0a0a0a,stroke-width:2px,color:#0a0a0a
+    style Secrets fill:#b7ff00,stroke:#0a0a0a,stroke-width:2px,color:#0a0a0a
+    style PG fill:#475569,stroke:#334155,stroke-width:2px,color:#fff
+    style S3 fill:#475569,stroke:#334155,stroke-width:2px,color:#fff
+    style UVCache fill:#475569,stroke:#334155,stroke-width:2px,color:#fff
+```
+
+**Supports**
+
+- k3s, K3d, kind, EKS, GKE, AKS, and any conformant cluster, and [OpenShift](/deployment/openshift/)
+- External PostgreSQL, embedded single-pod PostgreSQL, or [CloudNativePG](https://cloudnative-pg.io/)
+- Horizontal autoscaling (HPA) for API and web deployments
+- OCI Helm registry, no `helm repo add` needed
+
+---
+
+## Prerequisites
+
+- Kubernetes ≥ 1.28
+- Helm ≥ 3.12
+- An ingress controller (nginx is the default `ingress.className`)
+- A PostgreSQL 15+ database (or use the embedded option for demos)
+
+---
+
+## Images
+
+Release images and the Helm chart are published to Docker Hub.
+
+| Component | Image |
+|---|---|
+| API (NestJS backend) | `classifyre/api` |
+| Web (Next.js frontend) | `classifyre/web` |
+| CLI (Python scan worker) | `classifyre/cli` |
+
+### Available tags
+
+Every full release publishes the version tag and `latest`. CI also publishes branch-name tags (`main`, `develop`, etc.) for every push.
+
+| Tag | Example | Meaning | Recommended for |
+|---|---|---|---|
+| `{major}.{minor}.{patch}` | `{softwareVersion}` | Exact release | **Production** |
+| `latest` | - | Latest stable release | Demos / quick evals |
+| `main` | - | Latest commit on `main` | CI / development |
+| `develop` | - | Latest commit on `develop` | CI / staging |
+
+All images are multi-arch: `linux/amd64` + `linux/arm64`.
+
+When you install the chart at a specific version and leave image tags empty, the chart defaults every image to its own `appVersion` automatically, no manual tag management needed.
+
+---
+
+## Helm Chart
+
+The chart is published as an OCI artifact:
+
+```
+oci://registry-1.docker.io/classifyre/classifyre-core
+```
+
+Helm 3.8+ supports OCI natively, so there is no `helm repo add` step.
+
+Prefer reading first? The [chart README on GitHub](https://github.com/classifyre/classifyre/blob/main/helm/classifyre/README.md) documents every value, the sizing rules, and the production checklist in one page.
+
+<Sh>{`# Inspect available versions
+helm show chart oci://registry-1.docker.io/classifyre/classifyre-core
+
+# Pull chart locally to inspect values before installing
+helm pull oci://registry-1.docker.io/classifyre/classifyre-core --version $version --untar`}</Sh>
+
+---
+
+## Quick start
+
+On **OpenShift**, OKD or MicroShift, follow the [OpenShift guide](/deployment/openshift/) instead: it uses Routes and OpenShift's own user IDs.
+
+<Tabs items={["k3s / k3d (no ingress)", "Production (external DB)", "CloudNativePG"]}>
+<Tabs.Tab>
+
+<Steps>
+
+### Create a namespace
+
+```bash
+kubectl create namespace classifyre
+```
+
+### Create a values file
+
+```yaml title="values-k3s.yaml"
+ingress:
+  enabled: false
+
+frontend:
+  service:
+    type: NodePort
+    nodePort: 30100
+
+postgres:
+  mode: embedded
+  embedded:
+    password: changeme
+
+# Sign-in is always on, and it needs the address people open: here the
+# NodePort. See Sign-in below.
+iam:
+  appUrl: http://localhost:30100
+```
+
+### Install the chart
+
+<Sh>{`helm install classifyre \\
+  oci://registry-1.docker.io/classifyre/classifyre-core \\
+  --namespace classifyre \\
+  --version $version \\
+  -f values-k3s.yaml`}</Sh>
+
+Helm uses the chart `appVersion` as the image tag automatically, no extra `--set` needed.
+
+### Verify rollout
+
+```bash
+kubectl -n classifyre rollout status deployment/classifyre-api
+kubectl -n classifyre rollout status deployment/classifyre-web
+```
+
+### Open the UI
+
+Find the node IP and open **http://&lt;node-ip&gt;:30100** in your browser.
+
+```bash
+kubectl get nodes -o wide
+```
+
+</Steps>
+
+<Callout type="warning">
+  The embedded PostgreSQL option uses a single pod with a `ReadWriteOnce` PVC. It has no replication or automated backups. Use it for local dev and demos only.
+</Callout>
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+<Steps>
+
+### Create a namespace and secret
+
+```bash
+kubectl create namespace classifyre
+
+kubectl create secret generic classifyre-pg \
+  --namespace classifyre \
+  --from-literal=password=<your-pg-password>
+
+kubectl create secret generic classifyre-iam-pg \
+  --namespace classifyre \
+  --from-literal=password=<the-iam-role-password>
+```
+
+### Create a values file
+
+```yaml title="values-prod.yaml"
+ingress:
+  enabled: true
+  host: classifyre.example.com
+  tls:
+    - secretName: classifyre-tls
+      hosts:
+        - classifyre.example.com
+
+postgres:
+  mode: external
+  connection:
+    sslMode: require
+  external:
+    host: pg.example.com
+    port: 5432
+    database: classifyre
+    username: classifyre
+    existingSecret: classifyre-pg
+    existingSecretPasswordKey: password
+
+# Sign-in keeps its users in a database of its own. Create an `iam` database
+# and role on your PostgreSQL and put the role's password in a Secret.
+iam:
+  database:
+    mode: external
+    external:
+      host: pg.example.com
+      database: iam
+      username: iam
+      existingSecret: classifyre-iam-pg
+
+api:
+  maskedConfigEncryption:
+    value: ""          # leave empty, chart auto-generates and persists a key
+```
+
+### Install
+
+<Sh>{`helm install classifyre \\
+  oci://registry-1.docker.io/classifyre/classifyre-core \\
+  --namespace classifyre \\
+  --version $version \\
+  -f values-prod.yaml`}</Sh>
+
+</Steps>
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+<Steps>
+
+### Install the CloudNativePG operator
+
+```bash
+helm upgrade --install cnpg cloudnative-pg \
+  --repo https://cloudnative-pg.github.io/charts \
+  --namespace cnpg-system --create-namespace
+```
+
+### Configure Classifyre for CNPG
+
+```yaml title="values-cnpg.yaml"
+ingress:
+  enabled: true
+  host: classifyre.example.com
+
+postgres:
+  mode: cnpg
+  cnpg:
+    clusterName: classifyre-cnpg
+    instances: 3
+    database: classifyre
+    user: classifyre
+    appPassword: <choose-a-password>
+    storage:
+      size: 50Gi
+      storageClassName: fast-ssd
+```
+
+### Install
+
+<Sh>{`helm install classifyre \\
+  oci://registry-1.docker.io/classifyre/classifyre-core \\
+  --namespace classifyre --create-namespace \\
+  --version $version \\
+  -f values-cnpg.yaml`}</Sh>
+
+CNPG provisions a 3-instance cluster with synchronous replication and automated failover. With sign-in on, the chart also asks it for an `iam` role and database (CloudNativePG 1.25 or later).
+
+</Steps>
+
+</Tabs.Tab>
+</Tabs>
+
+---
+
+## Encryption key
+
+Classifyre encrypts connector credentials (API tokens, passwords) at rest using `CLASSIFYRE_MASKED_CONFIG_KEY`.
+
+**By default** the chart auto-generates a 32-character key on first install and stores it in a Kubernetes Secret. Subsequent `helm upgrade` runs look up the existing secret and reuse the same key, so credentials stay readable across upgrades.
+
+<Callout type="warning">
+  **Do not delete the secret.** If the secret is deleted, the key is lost and all stored connector credentials become permanently unreadable. You must re-enter them.
+</Callout>
+
+To supply your own key (useful when migrating from Docker or another cluster):
+
+```yaml
+api:
+  maskedConfigEncryption:
+    value: "your-exactly-32-character-key-here"
+    autoGenerate: false
+```
+
+Or reference an existing Kubernetes Secret:
+
+```yaml
+api:
+  maskedConfigEncryption:
+    existingSecret: "my-classifyre-secrets"
+    secretKey: CLASSIFYRE_MASKED_CONFIG_KEY
+    autoGenerate: false
+```
+
+---
+
+## Database migrations
+
+Migrations run automatically as an init container in each API pod on every startup. You never need to run them manually. The init container uses the same image as the API.
+
+It is idempotent: if migrations are already applied, the init container exits
+immediately and the API starts normally.
+
+---
+
+## Ingress
+
+The chart creates four ingress rules on a single host using the nginx ingress controller:
+
+| Path | Target |
+|---|---|
+| `/` | Web UI (including `/<workspace>/…` app routes) |
+| `/api/*` | REST API |
+| `/mcp` | MCP protocol endpoint for the whole tenant |
+| `/socket.io/*` | WebSocket |
+
+<Callout type="info">
+  **Workspace-scoped paths.** Application URLs carry the
+  [workspace](/how-it-works/workspaces/) slug as their first segment — e.g.
+  `https://<your-host>/acme-corp/findings`. MCP does not: one endpoint,
+  `https://<your-host>/mcp/`, serves the whole tenant, and each tool call names
+  its workspace. The MCP rule is regex-based and does **not** rewrite the path,
+  so `/mcp` and `/api/mcp` both reach the API as sent.
+</Callout>
+
+The default class is `nginx`. Change it with:
+
+```yaml
+ingress:
+  className: traefik   # or any other installed controller
+```
+
+### TLS
+
+Add cert-manager annotations to get automatic certificates:
+
+```yaml
+ingress:
+  host: classifyre.example.com
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  tls:
+    - secretName: classifyre-tls
+      hosts:
+        - classifyre.example.com
+```
+
+---
+
+## Sign-in
+
+The chart ships sign-in and access management, under the name `iam`, and it
+is always on. It runs an identity server next to Classifyre on the
+same host, at `https://<your-host>/iam`. See
+[Access & Sign-in](/access/) for what people can do once signed in.
+
+<Callout type="info">
+  Everyone signs in to the web app and the API keeps tenants apart. To let
+  people read some workspaces of the first tenant without signing in, make
+  them public (see [Running sign-in → Public
+  workspaces](/access/operations/#public-workspaces)).
+  Tenants, people and groups are managed in the identity server; Classifyre
+  gives them access.
+</Callout>
+
+What the chart sets up:
+
+| Part               | Where                                                                                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity server    | Deployment and Service `<release>-iam` (ClusterIP only), proxied by the web app under `iam.path` (default `/iam`)                                                             |
+| Its database       | An `iam` role and database on the chart's PostgreSQL (`iam.database.mode: shared`), or your own (`external`)                                                     |
+| Realm `classifyre` | Created and kept up to date by a job on every install and upgrade: the web and API clients, short-lived tokens (5 minutes), brute-force protection, audit events, English and German |
+| First tenant       | `iam.bootstrap.tenant` (default `default`) with a group `admins`                                                                                                 |
+| First admin        | `iam.bootstrap.admin.username` (default `admin`), member of `admins`, with a temporary password, and an operator                                                  |
+| Theme              | Classifyre's look for the sign-in pages, the identity console and the account page, as plain files from a ConfigMap (`iam.theme`); the server image stays the stock one |
+
+Read the first admin's temporary password, which must be changed at first
+sign-in:
+
+```bash
+kubectl -n classifyre get secret classifyre-iam \
+  -o jsonpath='{.data.bootstrap-admin-password}' | base64 -d
+```
+
+### URLs
+
+Sign-in needs to know the address people open: browsers reach the identity
+server through the web app (its `/iam/[...path]` proxy), so it always lives
+under Classifyre itself at `<appUrl>/iam`, the same way `/api` does — there
+is no separate host to configure, and the issuer in tokens is that address.
+By default it is derived from `ingress.host` and `ingress.tls`. Without a
+host name, set it:
+
+```yaml
+iam:
+  appUrl: https://classifyre.example.com # Classifyre itself; sign-in lives at https://classifyre.example.com/iam
+```
+
+Through the web proxy browsers reach the `classifyre` realm, the theme's
+static files and, for operators, that realm's **identity console** at
+`<appUrl>/iam/admin/classifyre/console/` (`iam.realmConsole`, on by default;
+Classifyre links to it as **Identity console**). The identity server's own
+master realm and its console stay inside the cluster unless you set
+`iam.exposeAdminConsole: true`. Reach them with
+`kubectl port-forward svc/classifyre-iam 8080` (`/iam` keeps its path, so
+open `http://localhost:8080/iam/admin`) and its `admin` user, whose password
+is under `admin-password` in the same Secret. See
+[Getting started](/access/getting-started/) for the first sign-in.
+
+### Sitemap
+
+A sitemap (`frontend.sitemap.enabled`) lists only the public workspaces of
+the first tenant: nothing private is published for search engines. There is
+no `iam.enabled`, `iam.public` or `api.env.DEMO_MODE` any more: a release that
+still sets one fails with a message, so remove them from your values.
+
+### Upgrades and backups
+
+The identity server's state is its database. Back it up with the rest of
+PostgreSQL, and always before changing `iam.image.tag` across a minor version
+(26.8 → 26.9): those upgrades stop all of its pods and cannot be rolled back
+without the backup. Patch versions are routine.
+
+---
+
+## Upgrading
+
+An upgrade is `helm upgrade` to a newer chart version. Chart, API, web and CLI
+carry the same version, and database migrations run on their own. Read the
+[release notes](https://www.classifyre.com/release-notes/) first.
+
+<Steps>
+
+### Find your release and your settings
+
+```bash
+helm list -A
+```
+
+```bash
+helm get values classifyre -n classifyre
+```
+
+The second command shows only what **you** set. Keep it in a file in version
+control if you have not already.
+
+### Back up
+
+Migrations only go forwards, so `helm rollback` cannot undo them: without a
+database backup there is no way back. With an external or CloudNativePG
+database, use its backup. With the embedded database:
+
+```bash
+kubectl -n classifyre exec deploy/classifyre-postgres -- sh -c 'pg_dumpall -U "$POSTGRES_USER"' > classifyre-before-upgrade.sql
+```
+
+(`kubectl -n classifyre get deploy -l app.kubernetes.io/component=postgres`
+shows the deployment's name.) Keep the [encryption key](#encryption-key) with it.
+
+### Upgrade
+
+With your values file (recommended):
+
+<Sh>{`helm upgrade classifyre \\
+  oci://registry-1.docker.io/classifyre/classifyre-core \\
+  --namespace classifyre \\
+  --version $version \\
+  -f values-prod.yaml`}</Sh>
+
+Without a values file, let Helm carry your settings over (Helm 3.14 or newer):
+
+<Sh>{`helm upgrade classifyre \\
+  oci://registry-1.docker.io/classifyre/classifyre-core \\
+  --namespace classifyre \\
+  --version $version \\
+  --reset-then-reuse-values`}</Sh>
+
+`--reset-then-reuse-values` takes the new chart's defaults and applies what you
+had set on top. Do not use `--reuse-values`: it keeps the *old* chart's
+defaults, so settings that are new in this version stay empty.
+
+**If your values pin image tags** (`api.image.tag`, `frontend.image.tag`,
+`api.cliJobs.image.tag`), change them to the new version too. Otherwise the new
+chart keeps running the old images. The app's **How to update** dialog (bottom
+of the sidebar when a release is out) writes the command for your release,
+including these.
+
+Add `--dry-run=server` first to see what would change.
+
+### Check
+
+```bash
+helm status classifyre -n classifyre
+```
+
+```bash
+kubectl -n classifyre get pods -w
+```
+
+Then sign in, check the version under **Settings**, and run a scan.
+
+</Steps>
+
+The API and web deployments are replaced a pod at a time, and each has a
+`minAvailable: 1` PodDisruptionBudget. A new **minor** version of the identity
+server stops all of its pods while it migrates (see
+[Upgrades and backups](#upgrades-and-backups)).
+
+**What is kept:** your database and volumes, and the secrets the chart
+generated (encryption key, sign-in secrets, internal keys), which `helm upgrade`
+reads back from the cluster. Never `helm uninstall` in order to upgrade.
+
+<Callout type="warning">
+  **GitOps and `helm template`** (Argo CD and others that render without reading
+  the cluster) cannot read those secrets back, and would generate new ones: new
+  keys make stored credentials unreadable and tenant databases unopenable.
+  Before syncing a new version, make sure the tool never overwrites the
+  generated Secrets, or supply your own where the chart allows
+  (`api.maskedConfigEncryption.existingSecret`,
+  `api.internalApiKey.existingSecret`, `queryWorker.token.existingSecret`,
+  `sqlGateway.tls.existingSecret`, `iam.existingSecret`, and with the embedded
+  database `postgres.embedded.existingSecret`: PostgreSQL keeps its first
+  password, so a new one locks Classifyre out). If you use CloudNativePG in
+  shared IAM database mode together with `iam.existingSecret`, also set
+  `iam.database.existingSecret` to a `kubernetes.io/basic-auth` Secret for the
+  IAM role.
+</Callout>
+
+**If it fails:** `kubectl -n classifyre logs <api pod> -c prisma-migrate` shows
+a failed migration. To go back, restore the database backup **and** run
+`helm rollback classifyre -n classifyre`.
+
+A release that still sets a removed value (for example `iam.enabled`) fails
+with a message naming it: delete it from your values and run the upgrade again.
+
+---
+
+## Scaling
+
+Horizontal autoscaling is enabled by default for both the API and web deployments:
+
+```yaml
+api:
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 75
+
+frontend:
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 75
+```
+
+CLI scan jobs are ephemeral Kubernetes Jobs — they scale naturally since each scan spawns its own job and the cluster schedules them as capacity allows. Tune their resources with `api.cliJobs.resources`.
+
+Default resource requests for CLI jobs: 500m CPU, 1 Gi memory, 6 Gi ephemeral storage.
+
+### SQL queries: the query worker
+
+SQL queries — the Query data page, exports, MCP and [SQL connections](/sql-connections/) — run on a warm **query worker** (`queryWorker`, on by default): the CLI image running `query-worker`, which has DuckDB and every source's client loaded and forks one process per query, so a query starts in milliseconds instead of waiting for a pod. A query it has no room for runs as a Job (`api.cliJobs.query`).
+
+```yaml
+queryWorker:
+  enabled: true
+  slots: 0                 # 0: as many as the memory limit holds at memoryPerQuery each
+  memoryPerQuery: 384Mi
+  autoscaling:
+    enabled: true          # on CPU; metrics-server needed
+    minReplicas: 1
+    maxReplicas: 5
+  maxActivePerWorkspace: 200
+  maxOverflowJobsPerWorkspace: 10
+  workspaceSharePercent: 75   # most of one pod's slots one workspace may hold
+  jobOnlySourceTypes: [ODBC, CUSTOM]
+  networkPolicy:
+    clusterCidrs:            # set these: your pod and service networks
+      - 10.42.0.0/16
+      - 10.43.0.0/16
+```
+
+- **Workspaces share it safely.** Each query process sees only its own sources' credentials and its own temporary directory; the pod runs with a read-only root file system; a query that outgrows `maxMemoryPerQuery` (or the pod's memory guard) fails alone.
+- **Some sources never run in it.** Queries that read an ODBC source (it loads the driver the source names) or a custom source (it runs the notebook's `scan()`) always run as a Job of their own, whatever `jobOnlySourceTypes` lists; list more types there to add them.
+- **Network.** The worker has its own NetworkPolicy: ingress only from this release's API, worker and SQL gateway; egress anywhere but link-local addresses (cloud metadata). Set `queryWorker.networkPolicy.clusterCidrs` to the cluster's pod and service networks, so a query cannot reach other pods (such as the database) directly; the install notes warn while it is empty.
+- **GitOps.** With `helm template` or a tool that renders without cluster access, set `queryWorker.token.existingSecret` (or `value`), or each render makes a new token.
+
+### SQL connections: the SQL gateway
+
+[SQL connections](/sql-connections/) let Power BI, Excel, DBeaver and `psql` read the tables people may query, over the PostgreSQL protocol. They are served by the **SQL gateway** (`sqlGateway`), a second deployment of the API image. It is **on by default**, and it runs without a public address, but nobody can reach it from outside until you set one: the app shows *SQL connections are not configured yet*, with a link to the guide, until you do.
+
+```yaml
+sqlGateway:
+  enabled: true              # the default; false removes the gateway, and the app says it is switched off
+  publicHost: sql.example.com  # the name tools connect to; also on the gateway's certificate when TLS is enabled
+  publicPort: 5432
+  service:
+    type: LoadBalancer       # or NodePort; or sqlGateway.traefik for Traefik v3
+  tls:
+    enabled: true            # default; set false to disable TLS and certificates (sslmode=disable)
+```
+
+An HTTP Ingress cannot carry the PostgreSQL protocol, so the gateway needs a TCP path of its own. By default (`sqlGateway.tls.enabled: true`), the gateway serves TLS 1.3 using a chart-generated CA and certificate (downloadable from the app), or you can supply a certificate via `sqlGateway.tls.existingSecret` or `sqlGateway.tls.certManager`; set `sqlGateway.tls.enabled: false` to opt out of TLS and certificates on a trusted private network. [Making the endpoint reachable](/sql-connections/#making-the-endpoint-reachable) and [TLS and certificates](/sql-connections/#tls-and-certificates) cover every ingress option (LoadBalancer, NodePort, Traefik, ingress-nginx, TCP proxy, local cluster) and certificate setup. Set `sqlGateway.enabled: false` if you do not need SQL connections.
+
+---
+
+## Storage
+
+The chart provisions PVCs depending on configuration:
+
+| PVC | Purpose | Default size | Access mode |
+|---|---|---|---|
+| `uv-cache` | Python packages and file-format readers shared across CLI job pods | 10 Gi | ReadWriteOnce |
+| `postgres` (embedded mode only) | PostgreSQL data directory | 20 Gi | ReadWriteOnce |
+
+Run logs are persisted to S3-compatible object storage (when configured) or streamed live, there is no filesystem PVC for runner logs.
+
+The `uv-cache` PVC uses `ReadWriteOnce` by default, which works on single-node clusters. On multi-node clusters with concurrent CLI jobs, switch to `ReadWriteMany` (e.g. with an NFS or EFS-backed storage class):
+
+```yaml
+api:
+  cliJobs:
+    uvCache:
+      storageClassName: nfs-client
+```
+
+### File-format readers on clusters without internet access
+
+Readers for some table formats (Avro, Vortex, geospatial files, and the Delta
+Lake and Iceberg table readers) are downloaded the first time a scan needs one
+and kept in the `uv-cache` volume under `duckdb-extensions/`. Without outbound
+access, point CLI jobs at an internal mirror of the extension repository:
+
+```yaml
+api:
+  cliJobs:
+    extraEnv:
+      - name: CLASSIFYRE_DUCKDB_EXTENSION_REPOSITORY
+        value: https://mirror.internal.example/duckdb-extensions
+```
+
+`CLASSIFYRE_DUCKDB_EXTENSION_DIR` moves the directory they are kept in. When a
+reader can't be downloaded, the run reports it as unavailable for that file,
+rather than as a file that failed to parse.
+
+---
+
+## Uninstalling
+
+```bash
+helm uninstall classifyre --namespace classifyre
+```
+
+PVCs are **not** deleted automatically. To remove them:
+
+```bash
+kubectl -n classifyre delete pvc --all
+```
+
+<Callout type="warning">
+  Deleting PVCs removes the encryption key secret and all scan logs. Export anything you need first.
+</Callout>
+
+---
+
+## Helm Chart Values
+
+<HelmValuesReference />

@@ -1,0 +1,149 @@
+---
+title: Investigations
+description: How it all connects — from sources and detectors to findings, duplicates, inquiries, cases, and hypotheses, with an AI autopilot doing the legwork.
+---
+
+import { Callout } from "@site/src/components/nextra-compat"
+
+# Investigations (Optional Add-on)
+
+<Callout type="info">
+**Cases** now bring together two kinds of work: **Investigations** (triaging findings, duplicates, and data leaks, covered below) and **[Data Requests](/data-requests/)** (asking a data team for a governed shared dataset on a visual join canvas). In the app, Investigations live under **Cases** (`/cases/...`), and existing `/investigations/...` links redirect automatically.
+</Callout>
+
+**Investigations** is an optional secondary module built on the same connectors,
+asset catalog, and detectors as Classifyre's core data access governance
+platform. When sensitive data or credentials leak outside governed query paths,
+Investigations turns raw findings into structured incident response: tracked
+over time, connected to one another, grouped into cases, and explained —
+turning *"here are 4,000 findings"* into *"here are the three things you
+actually need to deal with, and why."*
+
+---
+
+## How it all connects
+
+Everything in Classifyre is one connected pipeline. Investigations are the
+right-hand side of it:
+
+```mermaid
+graph LR
+    Source["Sources<br/>systems you connect"] --> Asset["Assets<br/>items + metadata"]
+    Asset --> Detect["Detectors"]
+    Detect --> Finding["Findings<br/>signals to triage"]
+
+    Finding --> Inquiry["Inquiries<br/>standing questions"]
+    Finding --> FP["Duplicate review<br/>the same thing, twice"]
+
+    Inquiry --> Case["Cases<br/>investigation case files"]
+    FP --> Case
+    Case --> Hyp["Hypotheses<br/>explanations, tested against evidence"]
+
+    Harness["Autopilot — AI agents that work the whole right-hand side"]
+    Harness -.-> Inquiry
+    Harness -.-> FP
+    Harness -.-> Case
+    Harness -.-> Hyp
+```
+
+Reading it left to right:
+
+1. **[Sources](/sources/)** connect the systems you run and scan them into
+   **[assets](/sources/assets-and-metadata/)**.
+2. **[Detectors](/detectors/)** read each asset and raise
+   **[findings](/detectors/findings/)** — the signals worth looking at.
+3. **[Inquiries](/investigations/inquiry/)** keep watch over findings by
+   rule, and **[Duplicate review](/duplicates/)** connects them by shared
+   identity — the same thing showing up more than once.
+4. **[Cases](/investigations/cases/)** are the case files where evidence is
+   collected and **[hypotheses](/investigations/cases/hypothesis/)** are
+   weighed until you reach a conclusion.
+5. **[Autopilot](/agents/)** wraps the whole right-hand
+   side: AI agents open inquiries, keep duplicates current, build cases, and draft
+   hypotheses — automatically, after every scan.
+
+> If detectors answer *"what did we find?"*, investigations answer *"what does it
+> mean, and what should we do?"*
+
+---
+
+## The building blocks
+
+The investigation layer is made of four ideas. Each has its own page.
+
+| Building block | What it does | When you reach for it |
+|---|---|---|
+| **[Inquiry](/investigations/inquiry/)** | A saved question that continuously surfaces matching findings | You want to *keep watching* for a class of issue |
+| **[Duplicate review](/duplicates/)** | Assets that look like the same thing, grouped by *why* they matched and queued for a decision | You want to find *the same thing showing up in many places* |
+| **[Cases](/investigations/cases/)** | A workspace collecting evidence, hypotheses, and a conclusion | You're ready to *investigate and resolve* something |
+| **[Autopilot](/agents/)** | AI agents that run the above for you | You want the legwork *done automatically* |
+
+```mermaid
+graph TD
+    Findings["Findings<br/>Raw signals from detectors"]
+    Inquiry["Inquiry<br/>A saved question over findings"]
+    FP["Duplicate review<br/>Matched pairs & clusters"]
+    Case["Case<br/>An investigation case file"]
+    Evidence["Evidence<br/>Snapshotted assets attached to a case"]
+    CaseFinding["Case Finding<br/>A finding pulled into evidence"]
+    Thread["Thread<br/>Hypothesis or discussion"]
+    Board["Case board<br/>Evidence, hypotheses & relations on one canvas"]
+
+    Findings -- "matched by" --> Inquiry
+    Findings -- "correlated by" --> FP
+    Inquiry -- "drives" --> Case
+    FP -- "seeds (cluster → case)" --> Case
+    Case -- "contains" --> Evidence
+    Evidence -- "has" --> CaseFinding
+    CaseFinding -- "linked to" --> Thread
+    Case -- "worked on" --> Board
+    Thread -- "linked to" --> CaseFinding
+```
+
+---
+
+## A typical lifecycle
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Watch: Inquiry watches findings / duplicates cluster them
+    Watch --> Case: Open a case (from an inquiry or a cluster)
+    Case --> EvidenceAdded: Pull matches in as evidence
+    Case --> HypothesisProposed: Propose hypotheses
+    EvidenceAdded --> HypothesisProposed
+    HypothesisProposed --> ConclusionReached: Weigh evidence & conclude
+    ConclusionReached --> CaseClosed: Close the case
+    CaseClosed --> [*]
+
+    note right of Watch
+        Runs continuously — new findings
+        are auto-matched and re-clustered
+    end note
+```
+
+- **Inquiry** — Define what you want to watch and get a live count of matching
+  findings, refreshed every scan.
+- **Duplicate review** — Work through matched pairs grouped by why they matched,
+  and turn what you confirm straight into a case.
+- **Case** — Collect evidence, weigh hypotheses, and reach a conclusion. Linked
+  inquiries keep it fed with fresh matches.
+- **Evidence & threads** — Snapshotted assets with their findings, and
+  hypothesis threads that link to the evidence supporting or contradicting them.
+- **[Case board](/investigations/cases/board/)** — The canvas every case opens
+  on: evidence, findings, hypotheses and notes, the relations between them, and
+  what else is connected but not in the case yet.
+
+---
+
+## Don't want to do it by hand?
+
+Every step above can run on **[Autopilot](/agents/)**. Its
+AI agents keep inquiries tidy, keep duplicates current, build cases, and draft
+hypotheses after each scan — with a written reason for every action. You stay in
+control with observe-only mode and can steer it whenever you like.
+
+Start anywhere: **[Inquiry](/investigations/inquiry/)** ·
+**[Duplicate review](/duplicates/)** ·
+**[Cases](/investigations/cases/)** ·
+**[Autopilot](/agents/)**

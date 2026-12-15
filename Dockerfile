@@ -109,6 +109,8 @@ COPY . .
 # of the install keeps Remotion, its bundler and its fonts out of node_modules —
 # and so out of api-final, which copies node_modules whole. Its package.json
 # still has to be in the context, or the lockfile no longer matches.
+# The Docusaurus sites (marketing, documentation) are left out like the studio:
+# the docs reach the image already built, inside the web app's public/docs.
 # Remove frontend workspace source after installing — web/blog/docs are injected
 # as pre-built artifacts (--build-context web-dist=…) and their source isn't
 # needed here. Installed packages in node_modules are kept.
@@ -118,7 +120,8 @@ COPY . .
 # the files so later COPY layers never store every file a second time.
 COPY --from=api-source / /repo/apps/api/dist/
 RUN bun install --frozen-lockfile --filter '!@classifyre/studio' \
-    && rm -rf apps/web apps/blog apps/docs apps/studio \
+      --filter '!@classifyre/marketing' --filter '!@classifyre/documentation' \
+    && rm -rf apps/web apps/blog apps/docs apps/studio apps/marketing apps/documentation \
     && (cd apps/api && bun run prisma:generate) \
     && chmod -R a-w,g=rX node_modules apps/api packages/schemas \
     && find node_modules apps/api/node_modules -maxdepth 3 -type d \( -name '*prisma*' -o -name '.prisma' \) -exec chmod -R u+w,g+w {} +

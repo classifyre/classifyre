@@ -73,8 +73,8 @@ node scripts/set-release-version.mjs "${VERSION}"
 if git diff --quiet -- \
     package.json \
     apps/api/package.json \
-    apps/blog/package.json \
-    apps/docs/package.json \
+    apps/marketing/package.json \
+    apps/documentation/package.json \
     apps/web/package.json \
     apps/cli/package.json \
     apps/cli/pyproject.toml \
@@ -93,8 +93,8 @@ echo "==> [2/5] Committing release commit and tagging ${TAG}..."
 git add \
   package.json \
   apps/api/package.json \
-  apps/blog/package.json \
-  apps/docs/package.json \
+  apps/marketing/package.json \
+  apps/documentation/package.json \
   apps/web/package.json \
   apps/cli/package.json \
   apps/cli/pyproject.toml \

@@ -1,0 +1,109 @@
+---
+title: AI Providers
+sidebar_label: AI Providers
+description: Configure AI providers for the AI Assistant, Automated Agents, and AI-powered custom detectors from Settings → AI & Models.
+---
+
+# AI Providers
+
+Open **Settings → AI & Models** to manage AI providers. Provider creation
+and editing use dedicated pages, while the **AI & Models** tab gives you a
+compact list for assignments and day-to-day management.
+
+Each provider stores one model configuration and its encrypted credential. A
+provider can serve the interactive **AI Assistant**, **Automated Agents**,
+both features, or neither. A provider without either assignment can
+still be used by AI-powered custom detectors.
+
+---
+
+## Assistant and Automated Agents are independent
+
+The **Assistant** and **Automated agents** switches beside each provider are
+assignment and enablement controls:
+
+| Assignment           | What it powers                                             |
+| -------------------- | ---------------------------------------------------------- |
+| **Assistant**        | Interactive Assistant requests                             |
+| **Automated agents** | Event-driven automated agents configured by workspace members |
+
+Each role can have at most one provider. Assigning a different provider moves
+that role to the new provider; one provider may hold both roles. Clearing an
+assignment disables only that feature, so the Assistant and Automated Agents
+can be operated independently.
+
+---
+
+## Supported providers
+
+| Provider               | Default model       | Base URL                                                                                                      |
+| ---------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **OpenAI-Compatible**  | `gpt-4o`            | Configurable—for OpenAI, Azure OpenAI, Together AI, OpenRouter, Groq, self-hosted endpoints, and similar APIs |
+| **Claude (Anthropic)** | `claude-sonnet-4-5` | Managed by Classifyre                                                                                         |
+| **Gemini (Google)**    | `gemini-2.0-flash`  | Managed by Classifyre                                                                                         |
+
+---
+
+## Add or edit a provider
+
+From **Settings → AI & Models**:
+
+1. Select **Add provider**, or use the edit button on an existing provider.
+2. Configure the provider and model on the dedicated page.
+3. Choose whether to use it for the Assistant, Automated agents, both, or neither.
+4. Run a connection test if required.
+5. Save. You return to **Settings → AI & Models**.
+
+The editor is arranged into provider/model, runtime/pricing, assignments,
+credential, and verification sections. On smaller screens those sections stack
+into one column and the save controls remain available at the bottom.
+
+### Configuration fields
+
+| Field                       | Description                                                                                  |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| **Name**                    | A recognizable label, such as “Production Claude”. Maximum 120 characters.                   |
+| **Provider**                | `OpenAI-Compatible`, `Claude (Anthropic)`, or `Gemini (Google)`.                             |
+| **Model**                   | The provider's exact model identifier. Maximum 200 characters.                               |
+| **API key**                 | Stored encrypted at rest and never returned in plaintext after saving. Optional for an OpenAI-compatible provider with a base URL: a server you run yourself (Ollama, llama.cpp, vLLM) takes none. |
+| **Base URL**                | Available for OpenAI-compatible providers; leave blank for the default OpenAI endpoint or enter a compatible endpoint. |
+| **Context size**            | Optional model context window in tokens.                                                      |
+| **Vision support**          | Whether the model accepts image and PDF input.                                               |
+| **Document prompt**, **Query prompt** | For an embedding model trained with task prompts: the text put in front of what is stored and of what is asked. See [Embeddings](/settings/embeddings#task-prompts). |
+| **Pictures and sound**      | For an embedding model that puts pictures or sound in the same vector space as its text: what it takes, and the request format the endpoint takes it in (**llama.cpp server**, **Google Gemini API** or **OpenRouter**). Left at **Text only** for every other model. The connection test sends a test picture. See [Embeddings](/settings/embeddings#pictures-and-sound). |
+| **Input/output token cost** | Optional USD price per one million tokens, used for automated agent cost estimates and usage charts. |
+
+Testing a new provider saves its credential first. A later save updates that
+same provider instead of creating a duplicate.
+
+---
+
+## Test a provider
+
+The verification section lets you run a **Connection test**:
+
+It sends one small structured-response request to verify that the saved
+configuration can be decrypted, the provider accepts the API key and model,
+and the model responds before the timeout.
+
+The result explains why the test passed or failed and includes the provider,
+model, duration, diagnostic details, token usage when available, and a short
+response preview. Failures distinguish configuration, authentication, model,
+rate-limit, and provider errors so the next action is clear.
+
+---
+
+## Delete a provider
+
+A provider cannot be deleted while it is assigned to the Assistant or
+Automated Agents, or while a custom detector references it. Clear or move
+those dependencies first, then delete the provider.
+
+---
+
+## Credential security
+
+- API keys are encrypted at rest.
+- The raw key is never returned by the API after creation.
+- Existing keys are shown only as a masked value; entering a new key replaces
+  the stored credential.

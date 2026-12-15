@@ -129,10 +129,10 @@ export function DockerRunBlock({
             column that selection skips, and every code cell is preformatted. */}
         <pre
           className={cn(
-            "min-w-0 overflow-x-auto border-2 py-3 pl-3 pr-12 font-mono text-[11px] leading-6 sm:text-xs",
+            "min-w-0 overflow-x-auto rounded-md border py-3.5 pl-4 pr-14 font-mono text-[11.5px] leading-6 sm:text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
             dark
-              ? "border-white/20 bg-white/8 text-white/85"
-              : "border-border bg-muted/40 text-foreground/85",
+              ? "border-white/15 bg-white/[0.06] text-white/90"
+              : "border-foreground/15 bg-[#f6f8fa] text-[#1f2328] dark:border-white/15 dark:bg-[#141416] dark:text-[#f3f4f6]",
           )}
         >
           <code className="block">

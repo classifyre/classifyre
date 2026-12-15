@@ -1,0 +1,34 @@
+User-agent: *
+Allow: /
+Disallow: /download
+Disallow: /de/download
+
+# AI search & generative engine crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://www.classifyre.com/sitemap.xml
+Sitemap: https://www.classifyre.com/de/sitemap.xml
+# LLM index: https://www.classifyre.com/llms.txt
+# German LLM index: https://www.classifyre.com/de/llms.txt

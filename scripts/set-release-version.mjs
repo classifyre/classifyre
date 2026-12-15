@@ -8,8 +8,8 @@ const repoRoot = path.resolve(__dirname, "..");
 const packageJsonPaths = [
   "package.json",
   "apps/api/package.json",
-  "apps/blog/package.json",
-  "apps/docs/package.json",
+  "apps/marketing/package.json",
+  "apps/documentation/package.json",
   "apps/web/package.json",
   "apps/cli/package.json",
   "packages/api-client/package.json",

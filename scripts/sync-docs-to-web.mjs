@@ -5,7 +5,9 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 
-const docsExportDir = path.join(repoRoot, "apps/docs/out");
+// The documentation site's production build defaults to the /docs/ base
+// path the web app serves it under (apps/documentation/docusaurus.config.ts).
+const docsExportDir = path.join(repoRoot, "apps/documentation/build");
 const webDocsDir = path.join(repoRoot, "apps/web/public/docs");
 
 async function ensureSourceExists() {
@@ -17,7 +19,7 @@ async function ensureSourceExists() {
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown error";
     throw new Error(
-      `Docs export is missing at ${docsExportDir}. Run 'bun --filter @classifyre/docs run build' first. Cause: ${reason}`,
+      `Docs export is missing at ${docsExportDir}. Run 'bun --filter @classifyre/documentation run build' first. Cause: ${reason}`,
     );
   }
 }
@@ -27,7 +29,11 @@ async function sync() {
 
   await fs.rm(webDocsDir, { recursive: true, force: true });
   await fs.mkdir(path.dirname(webDocsDir), { recursive: true });
-  await fs.cp(docsExportDir, webDocsDir, { recursive: true });
+  await fs.cp(docsExportDir, webDocsDir, {
+    recursive: true,
+    // Cloudflare Pages header rules of docs.classifyre.com; no use to Next.js.
+    filter: (source) => path.basename(source) !== "_headers",
+  });
 
   console.log(`Synced docs export from ${docsExportDir} to ${webDocsDir}`);
 }

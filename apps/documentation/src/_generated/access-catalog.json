@@ -1,0 +1,637 @@
+{
+  "capabilities": [
+    {
+      "id": "workspace.view",
+      "scope": "workspace",
+      "description": "Open the workspace."
+    },
+    {
+      "id": "settings.view",
+      "scope": "workspace",
+      "description": "See the workspace settings: language and time, workers, cleanup, MCP, SQL and scan limits. Never held by visitors of a public workspace."
+    },
+    {
+      "id": "activity.view",
+      "scope": "workspace",
+      "description": "Read who changed and read what in the workspace (Activity, History). Never held by visitors of a public workspace."
+    },
+    {
+      "id": "workspace.settings",
+      "scope": "workspace",
+      "description": "Change workspace settings, embeddings, maintenance and background queues."
+    },
+    {
+      "id": "workspace.pause",
+      "scope": "workspace",
+      "description": "Pause and resume the workspace."
+    },
+    {
+      "id": "workspace.publish",
+      "scope": "workspace",
+      "description": "Make the workspace public (read-only for everyone of the tenant, and for visitors of the first tenant) or private again."
+    },
+    {
+      "id": "workspace.delete",
+      "scope": "workspace",
+      "description": "Delete the workspace."
+    },
+    {
+      "id": "notification.view",
+      "scope": "workspace",
+      "description": "Get the notifications sent to your groups in the workspace, and mark them read, important or dismissed for yourself."
+    },
+    {
+      "id": "access.view",
+      "scope": "workspace",
+      "description": "See who has access to the workspace."
+    },
+    {
+      "id": "access.manage",
+      "scope": "workspace",
+      "description": "Give and remove access to the workspace."
+    },
+    {
+      "id": "source.view",
+      "scope": "workspace",
+      "description": "Read sources and their scans. Their configuration and notebook code need source.manage."
+    },
+    {
+      "id": "source.manage",
+      "scope": "workspace",
+      "description": "Create, change and delete sources."
+    },
+    {
+      "id": "source.run",
+      "scope": "workspace",
+      "description": "Start, stop and re-run scans."
+    },
+    {
+      "id": "source.purge",
+      "scope": "workspace",
+      "description": "Remove the assets or findings a source produced."
+    },
+    {
+      "id": "finding.view",
+      "scope": "workspace",
+      "description": "Read findings, extractions and their evidence."
+    },
+    {
+      "id": "finding.content",
+      "scope": "workspace",
+      "description": "Read what a finding found: the matched value and the text around it, on every table."
+    },
+    {
+      "id": "finding.triage",
+      "scope": "workspace",
+      "description": "Change finding status and severity, alone or in bulk."
+    },
+    {
+      "id": "asset.view",
+      "scope": "workspace",
+      "description": "Read assets, lineage, connections and duplicates."
+    },
+    {
+      "id": "asset.tag",
+      "scope": "workspace",
+      "description": "Tag assets, add or remove connections, save explore views."
+    },
+    {
+      "id": "asset.govern",
+      "scope": "workspace",
+      "description": "Govern assets: owners, stewards, custodians, descriptions and lifecycle."
+    },
+    {
+      "id": "detector.view",
+      "scope": "workspace",
+      "description": "Read detectors, their tests and training history."
+    },
+    {
+      "id": "detector.manage",
+      "scope": "workspace",
+      "description": "Create, change and delete detectors and their tests."
+    },
+    {
+      "id": "detector.train",
+      "scope": "workspace",
+      "description": "Train detectors and give them feedback."
+    },
+    {
+      "id": "code.author",
+      "scope": "workspace",
+      "description": "Write and run code: custom source notebooks and code detectors."
+    },
+    {
+      "id": "case.view",
+      "scope": "workspace",
+      "description": "Read cases, their boards, threads and timelines."
+    },
+    {
+      "id": "case.edit",
+      "scope": "workspace",
+      "description": "Create cases and work on them."
+    },
+    {
+      "id": "case.manage",
+      "scope": "workspace",
+      "description": "Close, reopen, clean up and delete cases."
+    },
+    {
+      "id": "inquiry.view",
+      "scope": "workspace",
+      "description": "Read inquiries and their matches."
+    },
+    {
+      "id": "inquiry.edit",
+      "scope": "workspace",
+      "description": "Create, change and delete inquiries."
+    },
+    {
+      "id": "lead.review",
+      "scope": "workspace",
+      "description": "Propose, accept and dismiss case leads."
+    },
+    {
+      "id": "glossary.view",
+      "scope": "workspace",
+      "description": "Read the glossary, bindings and semantic links."
+    },
+    {
+      "id": "glossary.edit",
+      "scope": "workspace",
+      "description": "Write glossary terms, schemes, relations and bindings."
+    },
+    {
+      "id": "glossary.approve",
+      "scope": "workspace",
+      "description": "Approve glossary terms, bindings and suggestions."
+    },
+    {
+      "id": "entity.view",
+      "scope": "workspace",
+      "description": "Read entities and their values."
+    },
+    {
+      "id": "entity.manage",
+      "scope": "workspace",
+      "description": "Create, merge and change entities."
+    },
+    {
+      "id": "correlation.review",
+      "scope": "workspace",
+      "description": "Decide duplicates and change correlation settings."
+    },
+    {
+      "id": "agent.view",
+      "scope": "workspace",
+      "description": "See automated agents, what they watch, their usage, and AI providers."
+    },
+    {
+      "id": "agent.automate",
+      "scope": "workspace",
+      "description": "Create, edit, test, and run your own automated agents that act on your behalf."
+    },
+    {
+      "id": "agent.configure",
+      "scope": "workspace",
+      "description": "Manage AI providers and pause or delete any automated agent in the workspace."
+    },
+    {
+      "id": "agent.use",
+      "scope": "workspace",
+      "description": "Ask the assistant and use AI completion."
+    },
+    {
+      "id": "data.export",
+      "scope": "workspace",
+      "description": "Export data out of the workspace (query results, CSV)."
+    },
+    {
+      "id": "data.query",
+      "scope": "workspace",
+      "description": "Query the rows of tables with SQL: every table here, or only the sources and tables a grant names."
+    },
+    {
+      "id": "data.unmask",
+      "scope": "workspace",
+      "description": "Read the columns governance masks or hides (personal, sensitive, secret) in clear."
+    },
+    {
+      "id": "data.connect",
+      "scope": "workspace",
+      "description": "Create your own SQL connections for BI tools and drivers (PostgreSQL protocol)."
+    },
+    {
+      "id": "dataset.publish",
+      "scope": "workspace",
+      "description": "Share a query over tables you can read as a dataset other groups read without access to those tables."
+    },
+    {
+      "id": "data.connection.manage",
+      "scope": "workspace",
+      "description": "See, give and revoke the SQL connections of everyone in the workspace."
+    },
+    {
+      "id": "webhook.view",
+      "scope": "workspace",
+      "description": "See the webhooks that send this workspace's events, and their delivery log. Never their signing secrets."
+    },
+    {
+      "id": "webhook.manage",
+      "scope": "workspace",
+      "description": "Send this workspace's events to a webhook: create, change, pause and delete webhooks covering it, reveal and rotate their secrets, resend deliveries. Only events you can see yourself."
+    },
+    {
+      "id": "tenant.workspace.create",
+      "scope": "tenant",
+      "description": "Create workspaces for a group you belong to."
+    },
+    {
+      "id": "tenant.access.manage",
+      "scope": "tenant",
+      "description": "Manage grants across the tenant."
+    },
+    {
+      "id": "tenant.categories.manage",
+      "scope": "tenant",
+      "description": "Manage workspace categories."
+    },
+    {
+      "id": "tenant.audit.view",
+      "scope": "tenant",
+      "description": "Read the tenant audit trail."
+    },
+    {
+      "id": "tenant.webhooks.manage",
+      "scope": "tenant",
+      "description": "Manage every webhook of the tenant, including webhooks for all workspaces (those made later too)."
+    },
+    {
+      "id": "platform.tenants.manage",
+      "scope": "platform",
+      "description": "Create and change tenants."
+    }
+  ],
+  "roles": [
+    {
+      "key": "viewer",
+      "title": "Viewer",
+      "scope": "workspace",
+      "capabilities": [
+        "workspace.view",
+        "settings.view",
+        "activity.view",
+        "notification.view",
+        "access.view",
+        "source.view",
+        "finding.view",
+        "asset.view",
+        "detector.view",
+        "case.view",
+        "inquiry.view",
+        "glossary.view",
+        "entity.view",
+        "agent.view"
+      ]
+    },
+    {
+      "key": "investigator",
+      "title": "Investigator",
+      "scope": "workspace",
+      "capabilities": [
+        "workspace.view",
+        "settings.view",
+        "activity.view",
+        "notification.view",
+        "access.view",
+        "source.view",
+        "finding.view",
+        "asset.view",
+        "detector.view",
+        "case.view",
+        "inquiry.view",
+        "glossary.view",
+        "entity.view",
+        "agent.view",
+        "finding.content",
+        "agent.use",
+        "finding.triage",
+        "asset.tag",
+        "case.edit",
+        "inquiry.edit",
+        "lead.review"
+      ]
+    },
+    {
+      "key": "curator",
+      "title": "Curator",
+      "scope": "workspace",
+      "capabilities": [
+        "workspace.view",
+        "settings.view",
+        "activity.view",
+        "notification.view",
+        "access.view",
+        "source.view",
+        "finding.view",
+        "asset.view",
+        "detector.view",
+        "case.view",
+        "inquiry.view",
+        "glossary.view",
+        "entity.view",
+        "agent.view",
+        "finding.content",
+        "agent.use",
+        "glossary.edit",
+        "glossary.approve",
+        "entity.manage",
+        "correlation.review",
+        "asset.govern"
+      ]
+    },
+    {
+      "key": "source-manager",
+      "title": "Source manager",
+      "scope": "workspace",
+      "capabilities": [
+        "workspace.view",
+        "notification.view",
+        "source.view",
+        "source.manage",
+        "source.run",
+        "source.purge",
+        "detector.view",
+        "detector.manage",
+        "detector.train",
+        "finding.view",
+        "finding.content",
+        "asset.view"
+      ]
+    },
+    {
+      "key": "workspace-admin",
+      "title": "Workspace admin",
+      "scope": "workspace",
+      "capabilities": [
+        "workspace.view",
+        "settings.view",
+        "activity.view",
+        "workspace.settings",
+        "workspace.pause",
+        "workspace.publish",
+        "workspace.delete",
+        "notification.view",
+        "access.view",
+        "access.manage",
+        "source.view",
+        "source.manage",
+        "source.run",
+        "source.purge",
+        "finding.view",
+        "finding.content",
+        "finding.triage",
+        "asset.view",
+        "asset.tag",
+        "asset.govern",
+        "detector.view",
+        "detector.manage",
+        "detector.train",
+        "case.view",
+        "case.edit",
+        "case.manage",
+        "inquiry.view",
+        "inquiry.edit",
+        "lead.review",
+        "glossary.view",
+        "glossary.edit",
+        "glossary.approve",
+        "entity.view",
+        "entity.manage",
+        "correlation.review",
+        "agent.view",
+        "agent.automate",
+        "agent.configure",
+        "agent.use",
+        "data.export",
+        "data.query",
+        "data.connect",
+        "dataset.publish",
+        "data.connection.manage",
+        "webhook.view",
+        "webhook.manage"
+      ]
+    },
+    {
+      "key": "data-consumer",
+      "title": "Data consumer",
+      "scope": "workspace",
+      "capabilities": [
+        "workspace.view",
+        "notification.view"
+      ]
+    },
+    {
+      "key": "data-reader",
+      "title": "Data reader",
+      "scope": "workspace",
+      "capabilities": [
+        "data.query",
+        "data.connect",
+        "notification.view"
+      ]
+    },
+    {
+      "key": "data-reader-unmasked",
+      "title": "Data reader, unmasked",
+      "scope": "workspace",
+      "capabilities": [
+        "data.query",
+        "data.connect",
+        "data.unmask",
+        "notification.view"
+      ]
+    },
+    {
+      "key": "dataset-publisher",
+      "title": "Dataset publisher",
+      "scope": "workspace",
+      "capabilities": [
+        "dataset.publish",
+        "notification.view"
+      ]
+    },
+    {
+      "key": "code-author",
+      "title": "Code author",
+      "scope": "workspace",
+      "capabilities": [
+        "code.author",
+        "notification.view"
+      ]
+    },
+    {
+      "key": "agent-author",
+      "title": "Agent author",
+      "scope": "workspace",
+      "capabilities": [
+        "agent.automate",
+        "agent.view",
+        "settings.view",
+        "notification.view"
+      ]
+    },
+    {
+      "key": "workspace-manager",
+      "title": "Workspace manager",
+      "scope": "tenant",
+      "capabilities": [
+        "tenant.workspace.create",
+        "workspace.view",
+        "settings.view",
+        "activity.view",
+        "workspace.settings",
+        "workspace.pause",
+        "workspace.publish",
+        "workspace.delete",
+        "notification.view",
+        "access.view",
+        "access.manage",
+        "source.view",
+        "source.manage",
+        "source.run",
+        "source.purge",
+        "finding.view",
+        "finding.content",
+        "finding.triage",
+        "asset.view",
+        "asset.tag",
+        "asset.govern",
+        "detector.view",
+        "detector.manage",
+        "detector.train",
+        "case.view",
+        "case.edit",
+        "case.manage",
+        "inquiry.view",
+        "inquiry.edit",
+        "lead.review",
+        "glossary.view",
+        "glossary.edit",
+        "glossary.approve",
+        "entity.view",
+        "entity.manage",
+        "correlation.review",
+        "agent.view",
+        "agent.automate",
+        "agent.configure",
+        "agent.use",
+        "data.export",
+        "data.query",
+        "data.connect",
+        "dataset.publish",
+        "data.connection.manage",
+        "webhook.view",
+        "webhook.manage"
+      ]
+    },
+    {
+      "key": "auditor",
+      "title": "Auditor",
+      "scope": "tenant",
+      "capabilities": [
+        "tenant.audit.view",
+        "access.view",
+        "webhook.view",
+        "workspace.view",
+        "activity.view",
+        "notification.view"
+      ]
+    },
+    {
+      "key": "tenant-admin",
+      "title": "Tenant admin",
+      "scope": "tenant",
+      "capabilities": [
+        "workspace.view",
+        "settings.view",
+        "activity.view",
+        "workspace.settings",
+        "workspace.pause",
+        "workspace.publish",
+        "workspace.delete",
+        "notification.view",
+        "access.view",
+        "access.manage",
+        "source.view",
+        "source.manage",
+        "source.run",
+        "source.purge",
+        "finding.view",
+        "finding.content",
+        "finding.triage",
+        "asset.view",
+        "asset.tag",
+        "asset.govern",
+        "detector.view",
+        "detector.manage",
+        "detector.train",
+        "code.author",
+        "case.view",
+        "case.edit",
+        "case.manage",
+        "inquiry.view",
+        "inquiry.edit",
+        "lead.review",
+        "glossary.view",
+        "glossary.edit",
+        "glossary.approve",
+        "entity.view",
+        "entity.manage",
+        "correlation.review",
+        "agent.view",
+        "agent.automate",
+        "agent.configure",
+        "agent.use",
+        "data.export",
+        "data.query",
+        "data.unmask",
+        "data.connect",
+        "dataset.publish",
+        "data.connection.manage",
+        "webhook.view",
+        "webhook.manage",
+        "tenant.workspace.create",
+        "tenant.access.manage",
+        "tenant.categories.manage",
+        "tenant.audit.view",
+        "tenant.webhooks.manage"
+      ]
+    },
+    {
+      "key": "platform-operator",
+      "title": "Platform operator",
+      "scope": "platform",
+      "capabilities": [
+        "platform.tenants.manage"
+      ]
+    },
+    {
+      "key": "visitor",
+      "title": "Visitor",
+      "scope": "public",
+      "capabilities": [
+        "workspace.view",
+        "source.view",
+        "finding.view",
+        "asset.view",
+        "detector.view",
+        "case.view",
+        "inquiry.view",
+        "glossary.view",
+        "entity.view",
+        "agent.view",
+        "finding.content"
+      ]
+    }
+  ]
+}

@@ -137,7 +137,7 @@ echo "Helm docs generated for ${CHART_PATH}."
 
 # Keep the docs site's generated values table in sync.
 # Only runs when the docs app exists — safe to skip in CI environments that don't build docs.
-DOCS_APP="${REPO_ROOT}/apps/docs"
+DOCS_APP="${REPO_ROOT}/apps/documentation"
 if [[ -d "${DOCS_APP}" ]]; then
   node "${REPO_ROOT}/scripts/extract-helm-values.mjs"
 fi

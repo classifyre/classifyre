@@ -129,12 +129,20 @@ api:
       subPath: apps/blog/package.json
       readOnly: true
     - name: development-source
+      mountPath: /workspace/apps/marketing/package.json
+      subPath: apps/marketing/package.json
+      readOnly: true
+    - name: development-source
       mountPath: /workspace/apps/cli/package.json
       subPath: apps/cli/package.json
       readOnly: true
     - name: development-source
       mountPath: /workspace/apps/docs/package.json
       subPath: apps/docs/package.json
+      readOnly: true
+    - name: development-source
+      mountPath: /workspace/apps/documentation/package.json
+      subPath: apps/documentation/package.json
       readOnly: true
     - name: development-source
       mountPath: /workspace/apps/e2e/package.json

@@ -3,7 +3,7 @@
  * READMEs and the docs site give, so a value the chart starts to require cannot
  * leave them broken. Run by scripts/helm-validate.sh.
  *
- * `-f <file>` is the block of that name on the same page (```yaml filename="…"),
+ * `-f <file>` is the block of that name on the same page (```yaml title="…"; the Next.js docs used filename=),
  * or else the production example, which is what the READMEs tell readers to
  * start from.
  */
@@ -22,12 +22,12 @@ const required = [
   "README.md",
   "helm/classifyre/README.md.gotmpl",
   "dockerhub/helm.md",
-  "apps/docs/app/deployment/kubernetes/page.mdx",
-  "apps/docs/app/deployment/openshift/page.mdx",
+  "apps/documentation/docs/deployment/kubernetes.mdx",
+  "apps/documentation/docs/deployment/openshift.mdx",
   // The command on classifyre.com and the docs home.
   "packages/ui/src/lib/helm-install.ts",
 ];
-const files = [...new Set([...required, ...globSync("apps/docs/app/**/*.mdx", { cwd: repoRoot })])];
+const files = [...new Set([...required, ...globSync("apps/documentation/docs/**/*.mdx", { cwd: repoRoot })])];
 const INSTALL = /^helm (install|upgrade)( --install)? classifyre /;
 
 const work = mkdtempSync(join(tmpdir(), "helm-commands-"));
@@ -48,7 +48,7 @@ function shellBlocks(text) {
 /** name → the paths of the page's blocks with that file name, in order. */
 function valuesBlocks(text) {
   const blocks = new Map();
-  for (const [, name, yaml] of text.matchAll(/```yaml filename="([^"]+)"\n([\s\S]*?)```/g)) {
+  for (const [, name, yaml] of text.matchAll(/```yaml (?:filename|title)="([^"]+)"\n([\s\S]*?)```/g)) {
     const path = join(work, `${checked}-${blocks.size}-${(blocks.get(name) ?? []).length}-${name}`);
     writeFileSync(path, yaml);
     blocks.set(name, [...(blocks.get(name) ?? []), path]);

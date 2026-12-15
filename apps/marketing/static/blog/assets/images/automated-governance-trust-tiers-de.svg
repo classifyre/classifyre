@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-label="Stufenweise Autonomie und deterministische Schutzplanken für Governance-Agenten">
+  <defs>
+    <pattern id="grid2" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#0a0a0a" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1120" height="470" fill="#ffffff"/>
+  <rect width="1120" height="470" fill="url(#grid2)"/>
+
+  <rect x="0" y="0" width="1120" height="56" fill="#0a0a0a"/>
+  <rect x="28" y="16" width="10" height="24" fill="#FFE200"/>
+  <text x="50" y="33" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#FFE200" letter-spacing="2">ABBILDUNG 02 · STUFENWEISE AUTONOMIE &amp; HARTE SCHUTZPLANKEN</text>
+  <text x="1092" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#a3a3a3">NUR-LESEN STARTEN · AUSNAHMEN ESKALIEREN</text>
+
+  <g transform="translate(28, 84)">
+    <rect x="4" y="4" width="336" height="236" fill="#0a0a0a"/>
+    <rect x="0" y="0" width="336" height="236" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
+    <rect x="0" y="0" width="336" height="36" fill="#f4f4f0"/>
+    <line x1="0" y1="36" x2="336" y2="36" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="16" y="23" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#0a0a0a">STUFE 01 · TROCKENLAUF (NUR LESEN)</text>
+
+    <text x="16" y="66" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#0a0a0a">Prüfen vor dem Aktivieren</text>
+    <text x="16" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">Im Trockenlauf sind alle Schreib-Tools aus.</text>
+    <text x="16" y="112" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">Der Agent prüft echten Workspace-Kontext</text>
+    <text x="16" y="132" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">mit Ihren Rechten und zeigt exakt an, was</text>
+    <text x="16" y="152" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">er freigeben, kommentieren oder melden würde.</text>
+
+    <rect x="16" y="178" width="304" height="42" fill="#f7f7f5" stroke="#0a0a0a" stroke-width="1"/>
+    <text x="28" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#0a0a0a">ÄNDERUNGEN: 0 · PROTOKOLL: TESTLAUF</text>
+  </g>
+
+  <g transform="translate(392, 84)">
+    <rect x="4" y="4" width="336" height="236" fill="#0a0a0a"/>
+    <rect x="0" y="0" width="336" height="236" fill="#fffbeb" stroke="#0a0a0a" stroke-width="2"/>
+    <rect x="0" y="0" width="336" height="36" fill="#b45309"/>
+    <text x="16" y="23" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#ffffff">STUFE 02 · LESEN &amp; ZUR PRÜFUNG MELDEN</text>
+
+    <text x="16" y="66" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#0a0a0a">Vorprüfen, Mensch entscheidet</text>
+    <text x="16" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">Nur Lesebereiche aktivieren. Bei jedem</text>
+    <text x="16" y="112" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">Ereignis prüft der Agent Masken, Datasets,</text>
+    <text x="16" y="132" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">Lineage &amp; Logs und legt eine Empfehlung</text>
+    <text x="16" y="152" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#404040">im Dashboard unter „Wartet auf Sie“ ab.</text>
+
+    <rect x="16" y="178" width="304" height="42" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+    <text x="28" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#92400e">MENSCHLICHE FREIGABE FÜR JEDEN FALL</text>
+  </g>
+
+  <g transform="translate(756, 84)">
+    <rect x="4" y="4" width="336" height="236" fill="#0a0a0a"/>
+    <rect x="0" y="0" width="336" height="236" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="2"/>
+    <rect x="0" y="0" width="336" height="36" fill="#FFE200"/>
+    <text x="16" y="23" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#0a0a0a">STUFE 03 · BEGRENZT HANDELN (AUSNAHMEN)</text>
+
+    <text x="16" y="66" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Routine automatisieren, Risiko eskalieren</text>
+    <text x="16" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#d4d4d4">Handeln gezielt pro Bereich aktivieren (z. B.</text>
+    <text x="16" y="112" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#d4d4d4">Zugriffsanfragen oder Quellen &amp; Scans).</text>
+    <text x="16" y="132" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#d4d4d4">Maskierte Fälle laufen sofort; Klartext- und</text>
+    <text x="16" y="152" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#d4d4d4">Grenzfälle landen direkt beim Data Owner.</text>
+
+    <rect x="16" y="178" width="304" height="42" fill="#1c1917" stroke="#FFE200" stroke-width="1"/>
+    <text x="28" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#FFE200">GELTUNGSBEREICH: ALLES, WAS ICH VERWALTE</text>
+  </g>
+
+  <g transform="translate(28, 350)">
+    <rect x="0" y="0" width="1064" height="92" fill="#f7f7f5" stroke="#0a0a0a" stroke-width="2"/>
+    <text x="20" y="26" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#0a0a0a" letter-spacing="1.2">FÜNF DETERMINISTISCHE SCHUTZPLANKEN AUSSERHALB DES LLM</text>
+
+    <rect x="20" y="40" width="196" height="38" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="30" y="63" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0a0a0a">1. Engine-Maskierung</text>
+
+    <rect x="228" y="40" width="196" height="38" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="238" y="63" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0a0a0a">2. Live-IAM je Lauf</text>
+
+    <rect x="436" y="40" width="196" height="38" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="446" y="63" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0a0a0a">3. Keine Lösch-Tools</text>
+
+    <rect x="644" y="40" width="196" height="38" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="654" y="63" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0a0a0a">4. Limit &amp; Kostenlog</text>
+
+    <rect x="852" y="40" width="192" height="38" fill="#FFE200" stroke="#0a0a0a" stroke-width="1.5"/>
+    <text x="862" y="63" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0a0a0a">5. Keine Quell-Writes</text>
+  </g>
+</svg>

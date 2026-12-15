@@ -43,7 +43,7 @@ Design documents live in `docs/prd/` (index: `docs/prd/README.md`).
 - **Single Database**: PostgreSQL for all data (assets, jobs, secrets with pgcrypto)
 - **Job Queue**: PostgreSQL-based (LISTEN/NOTIFY or polling pattern, not Redis)
 - **Processing**: Kubernetes Jobs for ephemeral CPU/GPU workers
-- **Frontend**: Next.js standalone server (`output: "standalone"`, it proxies the API and sign-in); only the docs site (`apps/docs`) is a static export
+- **Frontend**: Next.js standalone server (`output: "standalone"`, it proxies the API and sign-in); only the Docusaurus sites (`apps/documentation`, `apps/marketing`) are static builds
 
 ## Development Commands
 
@@ -290,7 +290,8 @@ When building Docker images:
 - `README.md` - shadcn/ui monorepo template usage
 - `docs/prd/README.md` - Index of the design PRDs (IAM, tenants, data query, …)
 - `docs/prd/DQ-data-query.md` - SQL over asset tables: CLI query jobs (`apps/cli/src/query/`), API (`apps/api/src/data-query/`), grants on single sources and tables
-- `apps/docs/` - User-facing documentation (Nextra, static export)
+- `apps/documentation/` - User-facing documentation (Docusaurus); its production build defaults to the `/docs/` base path the web app serves it under, docs.classifyre.com builds it with `NEXT_PUBLIC_DOCS_BASE_PATH=""`
+- `apps/marketing/` - classifyre.com (Docusaurus, EN + DE)
 
 ## Working in This Codebase
 

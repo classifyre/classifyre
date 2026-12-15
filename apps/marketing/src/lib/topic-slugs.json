@@ -1,0 +1,50 @@
+[
+  {
+    "id": "data-access-governance",
+    "en": "data-access-governance",
+    "de": "berechtigungskonzept-umsetzen",
+    "updated": "2026-11-22"
+  },
+  {
+    "id": "automated-data-governance",
+    "en": "automated-data-governance",
+    "de": "automatisierte-data-governance",
+    "updated": "2026-12-10"
+  },
+  {
+    "id": "immuta-alternative",
+    "en": "immuta-alternative",
+    "de": "immuta-alternative",
+    "updated": "2026-11-22"
+  },
+  {
+    "id": "unity-catalog-alternative",
+    "en": "unity-catalog-alternative",
+    "de": "unity-catalog-alternative",
+    "updated": "2026-11-22"
+  },
+  {
+    "id": "datahub-openmetadata-comparison",
+    "en": "datahub-openmetadata-comparison",
+    "de": "datahub-openmetadata-comparison",
+    "updated": "2026-11-22"
+  },
+  {
+    "id": "delta-sharing-alternative",
+    "en": "delta-sharing-alternative",
+    "de": "delta-sharing-alternative",
+    "updated": "2026-12-08"
+  },
+  {
+    "id": "salesforce-data-governance",
+    "en": "salesforce-data-governance",
+    "de": "salesforce-daten-maskieren",
+    "updated": "2026-11-22"
+  },
+  {
+    "id": "crm-data-governance",
+    "en": "crm-data-governance",
+    "de": "crm-datenzugriff-steuern",
+    "updated": "2026-11-22"
+  }
+]

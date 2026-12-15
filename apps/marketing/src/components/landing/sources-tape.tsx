@@ -1,0 +1,36 @@
+import { getLandingCopy } from "@site/src/content/landing";
+import type { Locale } from "@site/src/lib/locale";
+import { withLocalePrefix } from "@site/src/lib/locale";
+import { routes } from "@site/src/lib/site";
+import { Micro } from "@site/src/components/landing/motifs";
+import { SourceMarquee } from "@site/src/components/source-showcase";
+
+/**
+ * The connector tape: a thin full-bleed band of the source systems
+ * Classifyre reads, drifting like a ticker. It sits between the problem and
+ * the method (the answer to "but what does it actually read?") and reuses
+ * the schema-derived connector catalogue, so new connectors appear here
+ * without a copy edit.
+ */
+export function SourcesTape({ locale }: { locale: Locale }) {
+  const copy = getLandingCopy(locale);
+
+  return (
+    <div className="cl-bleed border-y-2 border-foreground/80 bg-background">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-6">
+          <Micro className="text-accent-ink dark:text-accent">
+            {copy.journey.tape}
+          </Micro>
+          <a
+            href={`${withLocalePrefix(locale, routes.sources)}/`}
+            className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            {copy.journey.tapeLink} →
+          </a>
+        </div>
+        <SourceMarquee />
+      </div>
+    </div>
+  );
+}

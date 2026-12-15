@@ -198,7 +198,7 @@ describe('the docs’ copy of the catalogue', () => {
       fs.readFileSync(
         path.join(
           __dirname,
-          '../../../docs/src/_generated/webhook-events.json',
+          '../../../documentation/src/_generated/webhook-events.json',
         ),
         'utf8',
       ),

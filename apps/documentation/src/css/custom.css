@@ -1,0 +1,30 @@
+/* Explicit cascade layer ordering: Infima & Docusaurus theme sit BELOW Tailwind v4 */
+@layer docusaurus.infima, docusaurus.theme-common, docusaurus.theme-classic, docusaurus.core, theme, base, components, utilities;
+
+/* Self-hosted fonts (zero external Google Fonts CDN calls) */
+/* Latin only (it covers German). The full files also carry Cyrillic, Greek and
+   Vietnamese, and their small subsets get inlined into this stylesheet as base64:
+   400 KB of render-blocking CSS. */
+@import "@fontsource/archivo-black/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-700.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+@import "@fontsource/league-gothic/latin-400.css";
+
+/* Shared Classifyre design tokens + Tailwind v4 */
+@import "@workspace/ui/globals.css";
+
+/* Shared Classifyre brutalist Docusaurus skin */
+@import "@workspace/ui/docusaurus-theme.css";
+
+/* Copy and word-wrap buttons on code blocks: 24px targets, the WCAG 2.2 minimum. */
+@layer components {
+  .theme-code-block button.clean-btn {
+    min-width: 24px;
+    min-height: 24px;
+  }
+}

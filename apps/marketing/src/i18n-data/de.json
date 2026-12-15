@@ -1,0 +1,225 @@
+{
+  "nav": {
+    "product": "Produkt",
+    "get": "Installation",
+    "sources": "Quellen",
+    "support": "Support",
+    "blog": "Blog",
+    "overview": "Alle Publikationen",
+    "articles": "Artikel",
+    "cases": "Fallakten",
+    "documentation": "Doku",
+    "getCta": "Installation",
+    "showcase": "Live-Showcase",
+    "githubLabel": "Classifyre auf GitHub"
+  },
+  "footer": {
+    "tagline": "Souveräne Data Governance",
+    "blurb": "Durchgängige souveräne Data-Governance-Plattform für die Systeme, die Sie bereits betreiben. Quellen verbinden, sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, geteilte Datasets bereitstellen und Teams direkten Zugriff in SQL, Power BI und Excel mit SQL-Leseprotokoll geben.",
+    "navHeading": "Navigation",
+    "navHome": "Start",
+    "navAbout": "Über uns",
+    "navGet": "Installation & Betrieb",
+    "navSources": "Quellen",
+    "navSupport": "Support & Anpassung",
+    "navBlog": "Blog",
+    "navDocumentation": "Dokumentation",
+    "navShowcase": "Live-Demo",
+    "navGithub": "GitHub",
+    "legalHeading": "Rechtliches & Kontakt",
+    "security": "Sicherheit",
+    "privacy": "Datenschutz- & Cookie-Richtlinie",
+    "imprint": "Impressum",
+    "releaseNotes": "Release Notes",
+    "cookieSettings": "Cookie-Einstellungen",
+    "contact": "Kontakt",
+    "madeIn": "Entwickelt in Österreich",
+    "baselineTagline": "Entwickelt in Österreich · Apache-2.0 · Weltweit im Einsatz",
+    "topicsHeading": "Governance & Vergleiche"
+  },
+  "cookie": {
+    "message": "Wir nutzen Analyse-Cookies nur, um zu sehen, welche Seiten gelesen werden — sonst nichts. Keine Werbung, kein Profiling, keine verkauften Daten. Lehnen Sie ab, funktioniert die Seite genau gleich.",
+    "policyLabel": "Datenschutz- & Cookie-Richtlinie",
+    "accept": "Akzeptieren",
+    "decline": "Ablehnen",
+    "regionLabel": "Cookies",
+    "ariaLabel": "Cookie-Einwilligung"
+  },
+  "blog": {
+    "caseFile": "Fallakte",
+    "article": "Blog",
+    "openCaseFile": "Fallakte öffnen",
+    "readArticle": "Artikel lesen",
+    "backToOverview": "Zurück zur Publikationsübersicht"
+  },
+  "catalog": {
+    "heading": "Quellen-Katalog",
+    "subheading": "Konnektor nach Kategorie wählen",
+    "matches": "Treffer",
+    "sources": "Quellen",
+    "searchPlaceholder": "Quellen, Kategorien oder Fähigkeiten suchen",
+    "clear": "Zurücksetzen",
+    "emptyTitle": "Keine Quellen gefunden",
+    "emptyDescription": "Versuchen Sie ein anderes Stichwort, z. B. SQL, BI, Web oder Chat."
+  },
+  "docker": {
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyCommand": "Befehl kopieren",
+    "notes": [
+      "die App, die API und diese Doku",
+      "SQL-Verbindungen für Power BI, Excel, psql (nicht 5432: den belegt das PostgreSQL im Container)",
+      "Postgres braucht es; der Default ist zu klein",
+      "Ihre Daten",
+      "Scan-Logs + Credential-Key",
+      "überlebt Upgrades"
+    ]
+  },
+  "a11y": {
+    "toggleTheme": "Design wechseln"
+  },
+  "liveCase": {
+    "ariaLabel": "Die Live-Fallakte {{caseName}} in der Classifyre-Showcase öffnen (öffnet einen neuen Tab)",
+    "liveNamespace": "Live-Namespace · aktualisiert sich mit den Scans",
+    "inspect": "Live-Fallakte ansehen: {{caseName}}",
+    "open": "Fall öffnen",
+    "openLive": "Live-Fall öffnen"
+  },
+  "evidence": {
+    "ariaLabel": "Die Classifyre-Pipeline: Aus Quellen werden Assets, Detektoren melden Befunde, Befunde speisen Anfragen und Duplikate, und beide münden in Fälle — der Autopilot bearbeitet die Ermittlungshälfte",
+    "autopilotSide": "AUTOPILOT ARBEITET HIER",
+    "nodes": {
+      "sources": {
+        "label": "QUELLEN",
+        "sub": "Datenbanken · Dateien · SaaS"
+      },
+      "assets": {
+        "label": "ASSETS",
+        "sub": "Objekte + Metadaten"
+      },
+      "detectors": {
+        "label": "DETEKTOREN",
+        "sub": "eingebaut + eigene"
+      },
+      "findings": {
+        "label": "BEFUNDE",
+        "sub": "nach Wichtigkeit gereiht"
+      },
+      "inquiries": {
+        "label": "ANFRAGEN",
+        "sub": "stehende Fragen"
+      },
+      "duplicates": {
+        "label": "DUPLIKATE",
+        "sub": "Prüf-Queue, Paar für Paar"
+      },
+      "cases": {
+        "label": "FÄLLE",
+        "sub": "Beweise + Hypothesen"
+      }
+    }
+  },
+  "queue": {
+    "beforeEyebrow": "Vorher · Fingerprints",
+    "beforeTitle": "Ein Ähnlichkeits-Canvas",
+    "beforeVerdict": "412 Paare. Keine Ordnung, keine Zählungen, kein Ende. Jede Sitzung startete bei null.",
+    "beforeAria": "Ein dichter, ungeordneter Graph aus Ähnlichkeitslinks zwischen Assets",
+    "afterEyebrow": "Nachher · Duplikatprüfung",
+    "afterTitle": "Eine gereihte Queue",
+    "afterVerdict": "Dieselben 412 Paare. Eine Regel räumt 146 davon ab; 17 brauchen überhaupt kein Urteil.",
+    "pairsRemaining": "Paare übrig",
+    "left": "übrig",
+    "ruleNeedsJudgement": "braucht Urteil",
+    "ruleCandidate": "Regel-Kandidat",
+    "cutoffCandidate": "Cutoff-Kandidat",
+    "ruleNone": "kein Urteil nötig",
+    "figcaption": "Derselbe Korpus, zweimal gezeichnet. Nur eines davon lässt sich abschließen."
+  },
+  "matchWeight": {
+    "title": "Match-Gewicht",
+    "perfect": "Perfekter Match = 1.00",
+    "barsPrefix": "die Balken unten summieren sich auf ",
+    "weight": "Gewicht",
+    "footerA": "Links der Linie stehen Beweise ",
+    "footerEm": "dagegen",
+    "footerB": ": Adresse und Telefon auf einem Asset, die das andere nicht hat. Sie stecken in der Summe, nicht außerhalb."
+  },
+  "share": {
+    "share": "Teilen",
+    "shareThis": "Diese Fallakte teilen",
+    "filedUnder": "Abgelegt unter",
+    "x": "Auf X teilen",
+    "linkedIn": "Auf LinkedIn teilen",
+    "email": "Per E-Mail teilen",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert"
+  },
+  "chrome": {
+    "tocTitle": "Auf dieser Seite",
+    "backToTop": "Nach oben scrollen",
+    "language": "Sprache",
+    "switchToGerman": "Auf Deutsch lesen",
+    "switchToEnglish": "Read in English",
+    "germanName": "Deutsch",
+    "englishName": "English"
+  },
+  "site": {
+    "title": "Classifyre – Souveräne Data-Governance-Plattform",
+    "description": "Souveräne Data-Governance-Plattform für Ihre bestehenden Systeme. Sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, Datenprodukte teilen und SQL, Power BI sowie Excel lückenlos protokollieren.",
+    "websiteDescription": "Souveräne Data-Governance-Plattform für Ihre bestehenden Systeme. Sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, Datenprodukte teilen und SQL, Power BI sowie Excel lückenlos protokollieren.",
+    "blogDescription": "Produkt-Updates, Architektur-Artikel zu Data Governance, Deployment-Leitfäden und Detektor-Designs von Classifyre.",
+    "orgDescription": "Classifyre entwickelt eine souveräne Data-Governance-Plattform unter Apache-2.0. Entwickelt in Österreich nach europäischen Datenschutz- und Sicherheitsstandards, im Einsatz in Europa, Nordamerika und weltweit."
+  },
+  "findingTags": [
+    "geleakte E-Mail",
+    "Kreditkarte",
+    "ungültiger Saldo",
+    "offengelegtes Geheimnis",
+    "falsche Adresse",
+    "geleakte Zugangsdaten",
+    "Insolvenz",
+    "unbezahlte Rechnung",
+    "abgelaufener Vertrag",
+    "sanktionierte Firma",
+    "veralteter Export",
+    "verwaistes Konto",
+    "fehlende Einwilligung",
+    "doppelter Lieferant"
+  ],
+  "closingBoard": {
+    "exhibitA": "Standardmäßig maskiert",
+    "confirmed": "SQL-Zugriffe protokolliert"
+  },
+  "caseGraph": {
+    "ariaLabel": "Fall-Graph für Fall 42, ein Geheimleck per E-Mail: Absender- und Auswirkungs-Hypothesen, verknüpft mit E-Mail-, Identitäts-, Markierungs- und Duplikat-Befunden, mit Analysten-Link und Autopilot-Zuordnung",
+    "analystLink": "ANALYSTEN-LINK",
+    "duplicateMatch": "DUPLIKAT-TREFFER · VERSANDTE DATEI = INTERNE DATEI",
+    "caseOpen": "FALL #42 · OFFEN",
+    "caseTitle": "Geheimleck per E-Mail",
+    "hypothesis1": "HYPOTHESE 1",
+    "hypothesis1Text": "Absender: A. Novak",
+    "hypothesis2": "HYPOTHESE 2",
+    "hypothesis2Text": "214 Datensätze geleakt",
+    "autopilot": "PER AUTOPILOT"
+  },
+  "governanceTags": [
+    "gruppe: vertrieb nord",
+    "entra-id-gruppen abgeglichen",
+    "zeilenfilter: nord",
+    "finanzen: klartext bis 30.6.",
+    "analysten: 90 tage",
+    "iban gefunden 0,99",
+    "svnr klassifiziert",
+    "spalte maskiert",
+    "secret ausgeblendet",
+    "owner: finanzen",
+    "steward benannt",
+    "datenprodukt geteilt",
+    "orders + customers",
+    "masken als untergrenze",
+    "power bi via odbc",
+    "excel verbunden",
+    "mcp-zugriff protokolliert",
+    "zugriff protokolliert"
+  ]
+}

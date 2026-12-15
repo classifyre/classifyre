@@ -15,7 +15,7 @@ import type { DemoFlowEdge, DemoFlowNode } from "./scene";
 function useEndpoint(id: string): string {
   const lod = useLod();
   const parent = useNodesStore((s) => {
-    const node = s.nodeLookup.get(id) as DemoFlowNode | undefined;
+    const node = s.nodeLookup.get(id) as unknown as DemoFlowNode | undefined;
     return node?.data.node.type === "finding" ? (node.parentId ?? null) : null;
   });
   return lod === "chip" && parent ? parent : id;
@@ -29,7 +29,7 @@ function useGeometry(source: string, target: string, bend?: number) {
 /** A node's name, for the words on a hover card. */
 function useNodeName(id: string): string {
   return useNodesStore((s) => {
-    const node = s.nodeLookup.get(id) as DemoFlowNode | undefined;
+    const node = s.nodeLookup.get(id) as unknown as DemoFlowNode | undefined;
     const n = node?.data.node;
     if (!n) return "";
     if (n.type === "asset" || n.type === "finding") return n.label;

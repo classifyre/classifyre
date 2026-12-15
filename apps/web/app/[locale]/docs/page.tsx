@@ -14,7 +14,7 @@ import {
 } from "@workspace/ui/components";
 
 // Only this page's *metadata* is localized. Its body copy and every link
-// below point into `public/docs` — the bundled Nextra site (apps/docs), which
+// below point into `public/docs` — the bundled documentation (apps/documentation), which
 // is a separate app with no i18n of its own — so translating the landing page
 // while it links into an English-only manual would be worse than not.
 export async function generateMetadata({
@@ -99,32 +99,22 @@ const docSections = [
     items: [
       { label: "Overview", href: "/docs/investigations/" },
       { label: "Inquiries", href: "/docs/investigations/inquiry/" },
-      { label: "Fingerprints", href: "/docs/investigations/fingerprints/" },
+      { label: "Duplicates", href: "/docs/duplicates/" },
       { label: "Cases & hypotheses", href: "/docs/investigations/cases/" },
     ],
   },
   {
-    title: "Autopilot",
+    title: "Automated Agents",
     badge: "AI AGENTS",
     description:
-      "AI agents that do the legwork after every scan — triaging findings, building cases, drafting hypotheses — with a written reason for every action.",
-    href: "/docs/investigations/autopilot/",
+      "Personal, event-driven agents that react to workspace events and act strictly on your behalf, with every action recorded in Activity.",
+    href: "/docs/agents/",
     items: [
+      { label: "What agents do", href: "/docs/agents/" },
+      { label: "Creating an agent", href: "/docs/agents/creating/" },
       {
-        label: "What the autopilot does",
-        href: "/docs/investigations/autopilot/",
-      },
-      {
-        label: "Meet the agents",
-        href: "/docs/investigations/autopilot/agents/",
-      },
-      {
-        label: "Steering & supervision",
-        href: "/docs/investigations/autopilot/steering/",
-      },
-      {
-        label: "Flight recorder & audit",
-        href: "/docs/investigations/autopilot/flight-recorder/",
+        label: "Permissions, safety & activity",
+        href: "/docs/agents/permissions-and-safety/",
       },
     ],
   },

@@ -1,0 +1,1373 @@
+/* Shared Docusaurus 3.10+ design system skin driven by Classifyre tokens.
+ *
+ * Loaded after @workspace/ui/globals.css in both apps/documentation and
+ * apps/marketing, with `future.v4.useCssCascadeLayers: true` enabled so
+ * Infima (`@layer docusaurus.infima`) and these component rules (`@layer components`)
+ * NEVER override Tailwind v4 `@layer utilities` on custom marketing/docs UI.
+ */
+
+@layer base {
+  :root {
+    /* Typography mapped from self-hosted @fontsource packages */
+    --font-serif: "Archivo Black", sans-serif;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --font-hero: "League Gothic", "Archivo Black", sans-serif;
+
+    /* Subtle structural hairline tokens (plain rgba so LightningCSS never emits solid-black fallbacks) */
+    --cl-hairline: rgb(10 10 10 / 0.12);
+    --cl-hairline-strong: rgb(10 10 10 / 0.22);
+    --cl-surface-subtle: rgb(10 10 10 / 0.04);
+    --cl-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --cl-shadow-md:
+      0 8px 24px -8px rgb(0 0 0 / 0.12), 0 2px 6px -2px rgb(0 0 0 / 0.06);
+
+    /* Infima core palette aligned with Classifyre light theme */
+    --ifm-font-family-base: var(--font-sans);
+    --ifm-font-family-monospace: var(--font-mono);
+    --ifm-heading-font-family: var(--font-serif);
+    --ifm-heading-font-weight: 700;
+    --ifm-line-height-base: 1.55;
+    --ifm-code-font-size: 90%;
+
+    --ifm-background-color: var(--background);
+    --ifm-background-surface-color: var(--card);
+    --ifm-font-color-base: var(--foreground);
+    --ifm-font-color-secondary: var(--muted-foreground);
+
+    /* Inherit heading & link colors so Tailwind classes win naturally */
+    --ifm-heading-color: inherit;
+    --ifm-link-color: inherit;
+    --ifm-link-hover-color: inherit;
+    --ifm-link-decoration: none;
+    --ifm-link-hover-decoration: none;
+
+    /* Accessible ink green on light background (#4d6b00, 6.1:1 on white) */
+    --ifm-color-primary: var(--accent-ink);
+    --ifm-color-primary-dark: #425c00;
+    --ifm-color-primary-darker: #395000;
+    --ifm-color-primary-darkest: #2a3c00;
+    --ifm-color-primary-light: #5c8000;
+    --ifm-color-primary-lighter: #6a9400;
+    --ifm-color-primary-lightest: #84b800;
+
+    --ifm-navbar-background-color: color-mix(
+      in srgb,
+      var(--background) 92%,
+      transparent
+    );
+    --ifm-navbar-shadow: none;
+    --ifm-navbar-height: 4rem;
+    --ifm-navbar-padding-horizontal: 1.25rem;
+    --ifm-navbar-link-color: var(--muted-foreground);
+    --ifm-navbar-link-hover-color: var(--foreground);
+
+    --ifm-menu-color: var(--muted-foreground);
+    --ifm-menu-color-active: var(--foreground);
+    --ifm-menu-color-background-active: color-mix(
+      in srgb,
+      var(--accent) 28%,
+      transparent
+    );
+    --ifm-menu-color-background-hover: var(--cl-surface-subtle);
+
+    --ifm-toc-border-color: var(--cl-hairline);
+    --ifm-hr-border-color: var(--cl-hairline);
+    --ifm-table-border-color: var(--cl-hairline-strong);
+    --ifm-table-head-background: transparent;
+    --ifm-table-head-color: inherit;
+    --ifm-table-stripe-background: transparent;
+
+    --ifm-pre-background: #f6f8fa;
+    --ifm-pre-color: #1f2328;
+    --ifm-code-background: rgb(10 10 10 / 0.06);
+
+    --ifm-global-radius: 0.5rem;
+    --ifm-code-border-radius: 0.375rem;
+    --ifm-button-border-radius: 0.375rem;
+    --ifm-alert-border-radius: 0.5rem;
+    --ifm-card-border-radius: 0.5rem;
+    --ifm-global-shadow-lw: var(--cl-shadow-sm);
+    --ifm-global-shadow-md: var(--cl-shadow-md);
+    --ifm-global-shadow-tl: var(--cl-shadow-md);
+
+    --docusaurus-highlighted-code-line-bg: color-mix(
+      in srgb,
+      var(--accent) 18%,
+      transparent
+    );
+
+    /* Local search dropdown tokens */
+    --search-local-modal-background: var(--card);
+    --search-local-modal-shadow: var(--cl-shadow-md);
+    --search-local-hit-background: var(--background);
+    --search-local-hit-color: var(--foreground);
+    --search-local-hit-active-color: var(--accent-foreground);
+    --search-local-highlight-color: var(--accent);
+    --search-local-muted-color: var(--muted-foreground);
+  }
+
+  [data-theme="dark"],
+  .dark {
+    --cl-hairline: rgb(255 255 255 / 0.11);
+    --cl-hairline-strong: rgb(255 255 255 / 0.2);
+    --cl-surface-subtle: rgb(255 255 255 / 0.05);
+    --cl-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+    --cl-shadow-md:
+      0 12px 32px -12px rgb(0 0 0 / 0.65), 0 2px 6px -2px rgb(0 0 0 / 0.45);
+
+    --ifm-background-color: var(--background);
+    --ifm-background-surface-color: var(--card);
+    --ifm-font-color-base: var(--foreground);
+    --ifm-font-color-secondary: var(--muted-foreground);
+    --ifm-heading-color: inherit;
+
+    /* Acid green on #0a0a0a */
+    --ifm-color-primary: var(--accent);
+    --ifm-color-primary-dark: #a4e600;
+    --ifm-color-primary-darker: #97d400;
+    --ifm-color-primary-darkest: #7cb000;
+    --ifm-color-primary-light: #c3ff29;
+    --ifm-color-primary-lighter: #cbff47;
+    --ifm-color-primary-lightest: #d9ff75;
+
+    --ifm-navbar-background-color: rgb(10 10 10 / 0.88);
+    --ifm-pre-background: #141416;
+    --ifm-pre-color: #f3f4f6;
+    --ifm-code-background: rgb(255 255 255 / 0.08);
+    --ifm-table-stripe-background: transparent;
+    --ifm-table-head-background: transparent;
+    --docusaurus-highlighted-code-line-bg: rgb(183 255 0 / 0.16);
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Neutralize Infima's aggressive global table / pre / code / heading defaults
+     so Tailwind v4 & @workspace/ui components behave identically to Next.js.
+     Markdown prose and Prism blocks explicitly style themselves below. */
+  table {
+    display: table;
+    margin-bottom: 0;
+  }
+
+  table thead {
+    background-color: transparent;
+  }
+
+  table thead tr {
+    border: 0;
+    background-color: transparent;
+  }
+
+  table th,
+  table td {
+    background-color: transparent;
+    color: inherit;
+    border: 0;
+    padding: 0;
+  }
+
+  table tr,
+  table tr:nth-child(2n) {
+    background-color: transparent;
+    border-top: 0;
+  }
+
+  pre {
+    background-color: transparent;
+    border-radius: 0;
+    color: inherit;
+    font: inherit;
+    margin: 0;
+    padding: 0;
+  }
+
+  code {
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    font-size: inherit;
+    padding: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    margin: 0;
+  }
+}
+
+@layer components {
+  /* ── Top Navbar (aligned with apps/web top header bar) ──────────────── */
+
+  .navbar {
+    border-bottom: 1px solid var(--cl-hairline);
+    background: var(--ifm-navbar-background-color);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: none;
+    height: 4rem;
+    padding: 0 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .navbar {
+      padding: 0 1.5rem;
+    }
+  }
+
+  .navbar__inner {
+    max-width: 90rem;
+    margin-inline: auto;
+    width: 100%;
+    align-items: center;
+  }
+
+  .navbar__brand {
+    color: var(--foreground);
+    margin-right: 1rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .navbar__brand:hover {
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  .navbar__items {
+    gap: 0.25rem;
+    align-items: center;
+  }
+
+  .navbar__items--right {
+    gap: 0.375rem;
+  }
+
+  .navbar__item,
+  .navbar__link {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.375rem;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  /* Avoid double horizontal padding on dropdown wrappers (keeps Product & Blog tightly spaced) */
+  .navbar__item.dropdown {
+    padding: 0;
+    position: relative;
+  }
+
+  /* Invisible hover bridge so moving the cursor from trigger -> submenu never drops :hover */
+  .navbar__item.dropdown::after {
+    content: "";
+    position: absolute;
+    left: -0.5rem;
+    right: -0.5rem;
+    top: 100%;
+    height: 0.75rem;
+    z-index: 40;
+  }
+
+  @media (min-width: 997px) {
+    .navbar__item,
+    .navbar__link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+  }
+
+  .navbar__link:hover,
+  .navbar__link--active {
+    color: var(--foreground);
+    background-color: var(--cl-surface-subtle);
+    text-decoration: none;
+  }
+
+  /* Dropdown menus: clean shadcn Popover / DropdownMenu styling */
+  .dropdown__menu {
+    border: 1px solid var(--cl-hairline-strong);
+    border-radius: 0.5rem;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--cl-shadow-md);
+    padding: 0.375rem;
+    min-width: 14.5rem;
+    top: calc(100% + 0.25rem);
+    z-index: 50;
+  }
+
+  .dropdown--hoverable:hover .dropdown__menu,
+  .dropdown--hoverable:focus-within .dropdown__menu,
+  .dropdown--show .dropdown__menu {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .dropdown__link {
+    border-radius: 0.375rem;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--foreground);
+    padding: 0.45rem 0.65rem;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .dropdown__link:hover,
+  .dropdown__link--active {
+    background: var(--cl-surface-subtle);
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  .dropdown__link--active {
+    font-weight: 600;
+  }
+
+  /* Mobile navbar sidebar */
+  .navbar-sidebar {
+    background: var(--background);
+    border-right: 1px solid var(--cl-hairline);
+  }
+
+  .navbar-sidebar__brand {
+    border-bottom: 1px solid var(--cl-hairline);
+    box-shadow: none;
+    padding: 0 1rem;
+  }
+
+  .navbar-sidebar__items {
+    padding: 0.75rem;
+  }
+
+  .navbar__toggle {
+    color: var(--foreground);
+    margin-right: 0.5rem;
+  }
+
+  /* ── Search Input (aligned with packages/ui/src/components/input.tsx) ─ */
+
+  .navbar__search {
+    margin-left: 0.25rem;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .navbar__search-input {
+    height: 2.25rem !important;
+    width: 14.5rem !important;
+    padding: 0.25rem 4.25rem 0.25rem 2.25rem !important;
+    border-radius: 0.375rem !important;
+    border: 1px solid var(--cl-hairline-strong) !important;
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.875rem !important;
+    line-height: 1.25rem !important;
+    box-shadow: var(--cl-shadow-sm) !important;
+    transition:
+      color 0.15s ease,
+      box-shadow 0.15s ease,
+      border-color 0.15s ease,
+      background-color 0.15s ease !important;
+  }
+
+  @media (max-width: 1180px) {
+    .navbar__search-input {
+      width: 11.5rem !important;
+    }
+  }
+
+  [data-theme="dark"] .navbar__search-input,
+  .dark .navbar__search-input {
+    background-color: color-mix(
+      in srgb,
+      var(--input) 50%,
+      var(--card)
+    ) !important;
+    border-color: var(--cl-hairline-strong) !important;
+  }
+
+  .navbar__search-input::placeholder {
+    color: var(--muted-foreground) !important;
+    opacity: 0.75;
+  }
+
+  .navbar__search-input:focus {
+    border-color: var(--ring) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 25%, transparent) !important;
+    outline: none !important;
+  }
+
+  /* Fix squished Cmd+K shortcut keycaps from @easyops-cn/docusaurus-search-local */
+  [class*="searchHintContainer_"] {
+    position: absolute !important;
+    right: 0.5rem !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.25rem !important;
+    height: auto !important;
+    pointer-events: none !important;
+  }
+
+  [class*="searchHint_"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 1.375rem !important;
+    height: 1.375rem !important;
+    padding: 0 0.35rem !important;
+    border-radius: 0.25rem !important;
+    border: 1px solid var(--cl-hairline-strong) !important;
+    background: var(--muted) !important;
+    color: var(--muted-foreground) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 0.6875rem !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+  }
+
+  [class*="searchClearButton_"] {
+    right: 0.5rem !important;
+  }
+
+  @media (max-width: 767px) {
+    .navbar__search-input {
+      width: 7.75rem !important;
+      padding: 0.25rem 0.75rem 0.25rem 2.1rem !important;
+      font-size: 0.8125rem !important;
+    }
+
+    [class*="searchHintContainer_"] {
+      display: none !important;
+    }
+  }
+
+  /* Phones: the logo, the search box and the colour toggle do not fit side by
+     side, and the toggle ended up off screen. The box shrinks to its icon and
+     opens when focused. */
+  @media (max-width: 480px) {
+    .navbar__search-input {
+      width: 2.25rem !important;
+      padding: 0 0 0 2.25rem !important;
+      cursor: pointer;
+    }
+
+    .navbar__search-input:focus {
+      width: 9.5rem !important;
+      padding: 0.25rem 0.75rem 0.25rem 2.1rem !important;
+      cursor: text;
+    }
+  }
+
+  /* Search suggestions dropdown */
+  [class*="dropdownMenu_"] {
+    border: 1px solid var(--cl-hairline-strong) !important;
+    border-radius: 0.5rem !important;
+    background: var(--popover) !important;
+    box-shadow: var(--cl-shadow-md) !important;
+    padding: 0.375rem !important;
+  }
+
+  [class*="suggestion_"] {
+    border-radius: 0.375rem !important;
+  }
+
+  [class*="suggestion_"][class*="cursor_"] {
+    background: var(--accent) !important;
+    color: var(--accent-foreground) !important;
+  }
+
+  [class*="suggestion_"][class*="cursor_"] * {
+    color: var(--accent-foreground) !important;
+  }
+
+  /* ── Docs Shell, Layout Spacing & Sticky Scrollable Sidebar ─────────── */
+  /* Tailwind v4 Preflight (`@layer base`) runs after `@layer docusaurus.infima`,
+     so we explicitly restore Docusaurus's docs grid, padding, sidebar scroll,
+     and TOC breathing room here in `@layer components`. */
+
+  .theme-doc-sidebar-container {
+    border-right: 1px solid var(--cl-hairline) !important;
+    background: var(--sidebar);
+  }
+
+  @media (min-width: 997px) {
+    .theme-doc-sidebar-container {
+      width: var(--doc-sidebar-width, 280px);
+      flex-shrink: 0;
+    }
+
+    [class*="sidebarViewport_"] {
+      position: sticky !important;
+      top: var(--ifm-navbar-height) !important;
+      max-height: calc(100vh - var(--ifm-navbar-height)) !important;
+      height: calc(100vh - var(--ifm-navbar-height)) !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    [class*="sidebar_"] {
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      padding-top: 0 !important;
+      overflow: hidden !important;
+    }
+
+    [class*="sidebar_"] nav.menu {
+      flex: 1 1 auto !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      overscroll-behavior: contain;
+      padding: 1rem 0.75rem 2rem !important;
+      scrollbar-width: thin;
+    }
+
+    /* Clean collapse-sidebar bar at bottom of sidebar */
+    button[class*="collapseSidebarButton_"] {
+      position: static !important;
+      flex-shrink: 0 !important;
+      height: 2.5rem !important;
+      width: 100% !important;
+      border-top: 1px solid var(--cl-hairline) !important;
+      background: var(--sidebar) !important;
+      color: var(--muted-foreground) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      transition:
+        color 0.15s ease,
+        background-color 0.15s ease !important;
+    }
+
+    button[class*="collapseSidebarButton_"]:hover {
+      background: var(--cl-surface-subtle) !important;
+      color: var(--foreground) !important;
+    }
+  }
+
+  /* Restore main docs content container spacing */
+  main[class*="docMainContainer_"] > .container {
+    max-width: 82rem;
+    padding: 2rem 1.25rem 3.5rem !important;
+  }
+
+  @media (min-width: 768px) {
+    main[class*="docMainContainer_"] > .container {
+      padding: 2.25rem 2.25rem 4rem !important;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    main[class*="docMainContainer_"] > .container {
+      padding: 2.5rem 3rem 4.5rem !important;
+    }
+  }
+
+  /* Restore Infima grid row/col gutters inside docs & blog containers */
+  main[class*="docMainContainer_"] .row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline: 0;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 997px) {
+    main[class*="docMainContainer_"] .row {
+      flex-wrap: nowrap;
+      gap: 3rem;
+    }
+
+    main[class*="docMainContainer_"] .col[class*="docItemCol_"] {
+      flex: 1 1 0%;
+      min-width: 0;
+      max-width: 52rem;
+      padding: 0;
+    }
+
+    /* Docs home page gets wider canvas */
+    .docs-doc-id-index
+      main[class*="docMainContainer_"]
+      .col[class*="docItemCol_"] {
+      max-width: 68rem;
+    }
+
+    main[class*="docMainContainer_"] .col.col--3 {
+      flex: 0 0 15.5rem;
+      width: 15.5rem;
+      max-width: 15.5rem;
+      padding: 0;
+    }
+  }
+
+  /* Sidebar menu items (clean, readable hierarchy inspired by Docusaurus & shadcn) */
+  .menu {
+    padding: 0.75rem;
+    font-weight: 500;
+  }
+
+  .menu__list {
+    padding-left: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .menu__list .menu__list {
+    padding-left: 0.75rem;
+    margin-left: 0.625rem;
+    margin-top: 0.25rem;
+    border-left: 1px solid var(--cl-hairline);
+  }
+
+  .menu__list-item:not(:first-child) {
+    margin-top: 0.15rem;
+  }
+
+  .menu__list-item-collapsible {
+    display: flex;
+    align-items: center;
+    border-radius: 0.375rem;
+  }
+
+  .menu__list-item-collapsible:hover {
+    background: var(--cl-surface-subtle);
+  }
+
+  .menu__link {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.425rem 0.75rem;
+    color: var(--muted-foreground);
+    text-decoration: none;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .menu__link:hover {
+    color: var(--foreground);
+    background: var(--cl-surface-subtle);
+    text-decoration: none;
+  }
+
+  .menu__link--active:not(.menu__link--sublist) {
+    background: color-mix(in srgb, var(--accent) 26%, transparent);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  [data-theme="dark"] .menu__link--active:not(.menu__link--sublist),
+  .dark .menu__link--active:not(.menu__link--sublist) {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+
+  .menu__link--sublist-caret::after,
+  .menu__caret::before {
+    opacity: 0.55;
+    transform-origin: center;
+  }
+
+  [data-theme="dark"] .menu__link--sublist-caret::after,
+  [data-theme="dark"] .menu__caret::before {
+    filter: invert(1) brightness(1.4);
+  }
+
+  /* Breadcrumbs */
+  .theme-doc-breadcrumbs {
+    margin-bottom: 1.25rem;
+  }
+
+  .docs-doc-id-index .theme-doc-breadcrumbs,
+  html.docs-doc-id-index .theme-doc-breadcrumbs {
+    display: none;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .breadcrumbs__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .breadcrumbs__link {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.375rem;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .breadcrumbs__link:hover {
+    color: var(--foreground);
+    background: var(--cl-surface-subtle);
+  }
+
+  .breadcrumbs__item--active .breadcrumbs__link {
+    background: var(--cl-surface-subtle);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  /* ── Right TOC (spacious, readable, sticky) ─────────────────────────── */
+
+  [class*="tableOfContents_"] {
+    position: sticky;
+    top: calc(var(--ifm-navbar-height) + 1.5rem);
+    max-height: calc(100vh - var(--ifm-navbar-height) - 3rem);
+    overflow-y: auto;
+    padding: 0.25rem 0 1.5rem 0;
+    scrollbar-width: thin;
+  }
+
+  .table-of-contents {
+    border-left: 1px solid var(--cl-hairline);
+    padding: 0.25rem 0 0.25rem 1rem !important;
+    margin: 0 !important;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    list-style: none;
+  }
+
+  .table-of-contents ul {
+    padding-left: 0.875rem !important;
+    margin-top: 0.25rem !important;
+    list-style: none;
+  }
+
+  .table-of-contents li {
+    margin: 0.35rem 0 !important;
+  }
+
+  .table-of-contents__link {
+    color: var(--muted-foreground);
+    text-decoration: none;
+    display: block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.375rem;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .table-of-contents__link:hover {
+    color: var(--foreground);
+    background: var(--cl-surface-subtle);
+  }
+
+  .table-of-contents__link--active {
+    color: var(--foreground);
+    background: color-mix(in srgb, var(--accent) 26%, transparent);
+    font-weight: 600;
+  }
+
+  [data-theme="dark"] .table-of-contents__link--active,
+  .dark .table-of-contents__link--active {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+
+  /* Mobile collapsible "On this page" TOC */
+  [class*="tocCollapsible_"] {
+    border: 1px solid var(--cl-hairline-strong) !important;
+    border-radius: 0.5rem !important;
+    background: var(--card) !important;
+    margin-bottom: 1.25rem !important;
+    overflow: hidden;
+  }
+
+  [class*="tocCollapsibleButton_"] {
+    padding: 0.65rem 0.875rem !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+    color: var(--foreground) !important;
+  }
+
+  [class*="tocCollapsibleContent_"] {
+    border-top: 1px solid var(--cl-hairline) !important;
+    padding: 0.5rem 0.75rem 0.75rem !important;
+  }
+
+  /* ── docusaurus-markdown-source-plugin header dropdown ─────────────── */
+  /* Direct child `> header` only so custom `.not-prose` heroes (e.g. DocsHome)
+     never turn into horizontal flex rows. */
+
+  article .markdown > header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem;
+    overflow: visible;
+  }
+
+  article .markdown > header h1 {
+    flex: 1 1 16rem;
+    margin: 0 !important;
+  }
+
+  .markdown-actions-container {
+    flex-shrink: 0;
+    margin-left: auto;
+    position: relative;
+    padding-top: 0.25rem;
+  }
+
+  .markdown-actions-container .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2rem;
+    padding: 0 0.75rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--cl-hairline-strong);
+    background: var(--card);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: var(--cl-shadow-sm);
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .markdown-actions-container .button:hover {
+    background: var(--muted);
+    border-color: color-mix(in srgb, var(--foreground) 35%, transparent);
+  }
+
+  .markdown-actions-container .dropdown__menu {
+    z-index: 60;
+    min-width: 14.5rem;
+    right: 0;
+    left: auto;
+    list-style: none !important;
+    padding: 0.375rem !important;
+    margin: 0 !important;
+  }
+
+  .markdown-actions-container .dropdown__menu li {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .markdown-actions-container .dropdown__menu hr {
+    margin: 0.35rem 0.25rem !important;
+    border-top: 1px solid var(--cl-hairline) !important;
+  }
+
+  .markdown-actions-container .dropdown__link {
+    text-decoration: none !important;
+    font-weight: 500 !important;
+    color: var(--foreground) !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 100%;
+  }
+
+  .markdown-actions-container .dropdown__link:hover {
+    background: var(--cl-surface-subtle) !important;
+    color: var(--foreground) !important;
+  }
+
+  /* Edit this page / footer metadata row */
+  .theme-doc-footer {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--cl-hairline);
+  }
+
+  .theme-edit-this-page {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    transition: color 0.15s ease;
+  }
+
+  .theme-edit-this-page:hover {
+    color: var(--foreground);
+  }
+
+  .theme-edit-this-page svg {
+    display: inline-block;
+    width: 0.95rem;
+    height: 0.95rem;
+    margin: 0;
+  }
+
+  /* ── Markdown prose (scoped away from `.not-prose` custom layouts) ──── */
+
+  .markdown :where(h1):not(.not-prose *) {
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    font-weight: 900;
+    line-height: 1.12;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 1.25rem;
+    color: var(--foreground);
+  }
+
+  .markdown :where(h2):not(.not-prose *) {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 900;
+    line-height: 1.25;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--cl-hairline-strong);
+    padding-bottom: 0.5rem;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--foreground);
+  }
+
+  .markdown :where(h3):not(.not-prose *) {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    margin-top: 1.85rem;
+    margin-bottom: 0.65rem;
+    color: var(--foreground);
+  }
+
+  .markdown :where(h4):not(.not-prose *) {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--foreground);
+  }
+
+  .markdown :where(p):not(.not-prose *) {
+    margin-bottom: 1.15rem;
+    line-height: 1.75;
+    color: color-mix(in srgb, var(--foreground) 92%, transparent);
+  }
+
+  .markdown :where(ul, ol):not(.not-prose *) {
+    margin-top: 0.75rem;
+    margin-bottom: 1.2rem;
+    padding-left: 1.5rem;
+  }
+
+  .markdown :where(ul):not(.not-prose *) {
+    list-style-type: disc;
+  }
+
+  .markdown :where(ol):not(.not-prose *) {
+    list-style-type: decimal;
+  }
+
+  .markdown :where(li):not(.not-prose *) {
+    margin-bottom: 0.4rem;
+    line-height: 1.7;
+  }
+
+  .markdown
+    :where(a):not(.not-prose *):not(.hash-link):not(.card):not(
+      [data-slot="button"]
+    ) {
+    color: var(--foreground);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-ink);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  [data-theme="dark"]
+    .markdown
+    :where(a):not(.not-prose *):not(.hash-link):not(.card):not(
+      [data-slot="button"]
+    ),
+  .dark
+    .markdown
+    :where(a):not(.not-prose *):not(.hash-link):not(.card):not(
+      [data-slot="button"]
+    ) {
+    text-decoration-color: var(--accent);
+  }
+
+  .markdown
+    :where(a):not(.not-prose *):not(.hash-link):not(.card):not(
+      [data-slot="button"]
+    ):hover {
+    color: var(--accent-ink);
+  }
+
+  [data-theme="dark"]
+    .markdown
+    :where(a):not(.not-prose *):not(.hash-link):not(.card):not(
+      [data-slot="button"]
+    ):hover,
+  .dark
+    .markdown
+    :where(a):not(.not-prose *):not(.hash-link):not(.card):not(
+      [data-slot="button"]
+    ):hover {
+    color: var(--accent);
+  }
+
+  .markdown :where(img):not(.not-prose *) {
+    border: 1px solid var(--cl-hairline-strong);
+    border-radius: 0.5rem;
+  }
+
+  .markdown :where(blockquote):not(.not-prose *) {
+    border-left: 3px solid var(--accent-ink);
+    border-radius: 0 0.375rem 0.375rem 0;
+    background: var(--cl-surface-subtle);
+    color: var(--foreground);
+    padding: 0.875rem 1.125rem;
+    margin: 1.35rem 0;
+  }
+
+  [data-theme="dark"] .markdown :where(blockquote):not(.not-prose *),
+  .dark .markdown :where(blockquote):not(.not-prose *) {
+    border-left-color: var(--accent);
+  }
+
+  .markdown :where(:not(pre) > code):not(.not-prose *) {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--ifm-code-background);
+    border: 1px solid var(--cl-hairline);
+    border-radius: 0.25rem;
+    padding: 0.12rem 0.38rem;
+    color: var(--foreground);
+  }
+
+  .markdown :where(table):not(.not-prose *) {
+    display: table;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--cl-hairline-strong);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    margin: 1.5rem 0;
+    font-size: 0.875rem;
+  }
+
+  .markdown :where(table th):not(.not-prose *) {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: color-mix(in srgb, var(--muted) 75%, transparent);
+    color: var(--foreground);
+    border-bottom: 1px solid var(--cl-hairline-strong);
+    padding: 0.65rem 0.875rem;
+    text-align: left;
+  }
+
+  .markdown :where(table td):not(.not-prose *) {
+    border-top: 1px solid var(--cl-hairline);
+    padding: 0.65rem 0.875rem;
+    vertical-align: top;
+    color: var(--foreground);
+  }
+
+  .markdown :where(table tbody tr:first-child td):not(.not-prose *) {
+    border-top: 0;
+  }
+
+  @media (max-width: 639px) {
+    .markdown :where(table):not(.not-prose *) {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+
+  .markdown :where(hr):not(.not-prose *) {
+    border: 0;
+    border-top: 1px solid var(--cl-hairline);
+    margin: 2.25rem 0;
+  }
+
+  /* ── Code blocks (crisp contrast in BOTH light and dark mode) ───────── */
+
+  .theme-code-block {
+    border: 1px solid var(--cl-hairline-strong);
+    border-radius: 0.5rem;
+    background: var(--ifm-pre-background) !important;
+    box-shadow: var(--cl-shadow-sm) !important;
+    margin: 1.35rem 0;
+    overflow: hidden;
+  }
+
+  .theme-code-block pre.prism-code {
+    background: var(--ifm-pre-background) !important;
+    color: var(--ifm-pre-color) !important;
+    padding: 1rem 1.125rem !important;
+    font-family: var(--font-mono) !important;
+    font-size: 0.84rem !important;
+    line-height: 1.65 !important;
+    overflow-x: auto;
+  }
+
+  .theme-code-block [class*="codeBlockTitle_"] {
+    border-bottom: 1px solid var(--cl-hairline);
+    background: var(--cl-surface-subtle);
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.55rem 1rem;
+  }
+
+  .theme-code-block [class*="buttonGroup_"] {
+    top: 0.5rem;
+    right: 0.5rem;
+  }
+
+  .theme-code-block [class*="buttonGroup_"] button {
+    border-radius: 0.375rem;
+    border: 1px solid var(--cl-hairline-strong);
+    background: var(--card);
+    color: var(--muted-foreground);
+  }
+
+  .theme-code-block [class*="buttonGroup_"] button:hover {
+    color: var(--foreground);
+    background: var(--muted);
+  }
+
+  /* Admonitions */
+  .alert,
+  .theme-admonition {
+    border: 1px solid var(--cl-hairline-strong);
+    border-left-width: 4px;
+    border-radius: 0.5rem;
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--cl-shadow-sm);
+    padding: 1rem 1.25rem;
+    margin: 1.35rem 0;
+  }
+
+  .theme-admonition-info,
+  .theme-admonition-note,
+  .theme-admonition-tip {
+    border-left-color: var(--accent-ink);
+  }
+
+  [data-theme="dark"] .theme-admonition-info,
+  [data-theme="dark"] .theme-admonition-note,
+  [data-theme="dark"] .theme-admonition-tip {
+    border-left-color: var(--accent);
+  }
+
+  .theme-admonition-warning,
+  .theme-admonition-caution {
+    border-left-color: #f59e0b;
+  }
+
+  .theme-admonition-danger {
+    border-left-color: var(--destructive);
+  }
+
+  .tabs {
+    border-bottom: 1px solid var(--cl-hairline-strong);
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .tabs__item {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border-radius: 0.375rem 0.375rem 0 0;
+    padding: 0.5rem 0.875rem;
+    color: var(--muted-foreground);
+    border-bottom: 2px solid transparent;
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .tabs__item:hover {
+    color: var(--foreground);
+    background: var(--cl-surface-subtle);
+  }
+
+  .tabs__item--active {
+    border-bottom-color: var(--accent-ink);
+    color: var(--foreground);
+  }
+
+  [data-theme="dark"] .tabs__item--active {
+    border-bottom-color: var(--accent);
+  }
+
+  .classifyre-steps {
+    counter-reset: classifyre-step;
+    border-left: 1px solid var(--cl-hairline-strong);
+    margin: 1.5rem 0 1.5rem 0.75rem;
+    padding-left: 1.75rem;
+  }
+
+  .classifyre-steps > h2,
+  .classifyre-steps > h3,
+  .classifyre-steps > h4 {
+    counter-increment: classifyre-step;
+    position: relative;
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-top: 1.75rem;
+  }
+
+  .classifyre-steps > h2::before,
+  .classifyre-steps > h3::before,
+  .classifyre-steps > h4::before {
+    content: counter(classifyre-step);
+    position: absolute;
+    left: -2.65rem;
+    top: 0.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    border: 1px solid var(--cl-hairline-strong);
+    border-radius: 9999px;
+    background: var(--accent);
+    color: var(--accent-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  /* Blog post tags footer pills */
+  [class*="tags_"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0.45rem !important;
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0.5rem 0 0 !important;
+  }
+
+  [class*="tag_"] a,
+  a[class*="tag_"] {
+    display: inline-flex !important;
+    align-items: center;
+    padding: 0.2rem 0.6rem !important;
+    border-radius: 0.375rem !important;
+    border: 1px solid var(--cl-hairline-strong) !important;
+    background: var(--muted) !important;
+    color: var(--muted-foreground) !important;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-decoration: none !important;
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  [class*="tag_"] a:hover,
+  a[class*="tag_"]:hover {
+    color: var(--foreground) !important;
+    border-color: color-mix(
+      in srgb,
+      var(--foreground) 35%,
+      transparent
+    ) !important;
+  }
+
+  .footer {
+    padding: 0;
+    background: transparent;
+  }
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}

@@ -136,6 +136,7 @@ export function SiteFooter({
   copy,
   showcaseHref = `${showcaseSiteUrl}/`,
   topics,
+  compare,
 }: {
   /** Prefix for marketing routes. Empty on the marketing site itself. */
   origin?: string;
@@ -153,6 +154,10 @@ export function SiteFooter({
    * pages (data masking, PII discovery, …). Hrefs are used as given.
    */
   topics?: { heading: string; links: readonly { label: string; href: string }[] };
+  /**
+   * Optional comparison ("Versus") column for architecture comparisons.
+   */
+  compare?: { heading: string; links: readonly { label: string; href: string }[] };
 }) {
   const marketing = (path: string) => `${origin}${path}`;
   const text = { ...DEFAULT_COPY, ...copy };
@@ -184,10 +189,12 @@ export function SiteFooter({
     >
       <div
         className={cn(
-          "mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 lg:gap-14 lg:px-10 lg:py-16",
-          topics
-            ? "sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]"
-            : "lg:grid-cols-[1.5fr_1fr_1fr]",
+          "mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 lg:gap-10 lg:px-10 lg:py-16",
+          topics && compare
+            ? "sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_0.95fr_0.95fr_0.95fr]"
+            : topics || compare
+              ? "sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]"
+              : "lg:grid-cols-[1.5fr_1fr_1fr]",
         )}
       >
         {/* ── Identity ─────────────────────────────────────────────── */}
@@ -244,6 +251,13 @@ export function SiteFooter({
           <nav aria-label={topics.heading}>
             <ColumnHead>{topics.heading}</ColumnHead>
             <LinkList links={topics.links} />
+          </nav>
+        ) : null}
+
+        {compare ? (
+          <nav aria-label={compare.heading}>
+            <ColumnHead>{compare.heading}</ColumnHead>
+            <LinkList links={compare.links} />
           </nav>
         ) : null}
 

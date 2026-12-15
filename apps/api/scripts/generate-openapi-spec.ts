@@ -133,7 +133,7 @@ async function generateSpec() {
   };
   const catalogPath = join(
     __dirname,
-    '../../docs/src/_generated/mcp-catalog.json',
+    '../../documentation/src/_generated/mcp-catalog.json',
   );
   mkdirSync(dirname(catalogPath), { recursive: true });
   writeFileSync(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`);
@@ -145,7 +145,7 @@ async function generateSpec() {
   // definitions the API enforces, so the documented rights cannot drift.
   const accessPath = join(
     __dirname,
-    '../../docs/src/_generated/access-catalog.json',
+    '../../documentation/src/_generated/access-catalog.json',
   );
   const access = {
     capabilities: CAPABILITIES.map(({ id, scope, description }) => ({
@@ -169,7 +169,7 @@ async function generateSpec() {
   // the catalogue the API validates subscriptions against.
   const eventsPath = join(
     __dirname,
-    '../../docs/src/_generated/webhook-events.json',
+    '../../documentation/src/_generated/webhook-events.json',
   );
   const events = webhookEventsDocument();
   writeFileSync(eventsPath, `${JSON.stringify(events, null, 2)}\n`);

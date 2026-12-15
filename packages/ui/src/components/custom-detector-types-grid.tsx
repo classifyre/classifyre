@@ -121,7 +121,7 @@ const DETECTOR_DATA: Record<
     title: "Tag",
     tagline: "Manual, no classification",
     description:
-      "A placeholder for a fact you already know. It runs nothing and reads no content: a Custom connector notebook applies it by key with Asset(tags={\"key\": \"value\"}), and the value becomes a finding. Use it when the source system already has the answer and a classifier could only re-derive it less reliably.",
+      'A placeholder for a fact you already know. It runs nothing and reads no content: a Custom connector notebook applies it by key with Asset(tags={"key": "value"}), and the value becomes a finding. Use it when the source system already has the answer and a classifier could only re-derive it less reliably.',
     tags: ["Manual", "Custom sources", "No model"],
     slug: "tag",
   },
@@ -171,8 +171,7 @@ function DetectorMethodCard({
         className={cn(
           "mb-4 flex h-9 w-9 items-center justify-center rounded-[4px] border-2",
           "border-border bg-accent ",
-          href &&
-            "transition-shadow",
+          href && "transition-shadow",
         )}
       >
         <Icon className="h-4 w-4 text-accent-foreground" />
@@ -240,7 +239,7 @@ function DetectorMethodCard({
 
 export type CustomDetectorTypesGridProps = {
   /**
-   * Base URL for card links. Card href = `{hrefBase}{slug}`.
+   * Base URL for card links. Card href = `{hrefBase}{slug}/`.
    * When omitted cards are non-interactive.
    */
   hrefBase?: string;
@@ -256,7 +255,8 @@ export function CustomDetectorTypesGrid({
   variant = "reference",
 }: CustomDetectorTypesGridProps) {
   const makeHref = (slug: string) =>
-    hrefBase ? `${hrefBase.replace(/\/$/, "")}/${slug}` : undefined;
+    // Trailing slash: the docs sites serve every page as a directory.
+    hrefBase ? `${hrefBase.replace(/\/$/, "")}/${slug}/` : undefined;
 
   return (
     <div className="space-y-6">

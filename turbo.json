@@ -15,6 +15,13 @@
     "SITEMAP_BASE_URL",
     "SITEMAP_CHUNK_SIZE",
     "PUBLIC_BASE_URL",
+    "DOCS_BASE_PATH",
+    "DOCUSAURUS_CURRENT_LOCALE",
+    "DOCS_SITE_URL",
+    "MARKETING_SITE_URL",
+    "NEXT_PUBLIC_DOCS_BASE_PATH",
+    "NEXT_PUBLIC_SITE_URL",
+    "NEXT_PUBLIC_BLOG_SITE_URL",
     "NODE_ENV",
     "GITHUB_TOKEN",
     "GH_TOKEN"
@@ -33,6 +40,7 @@
       "outputs": [
         ".next/**",
         "!.next/cache/**",
+        "build/**",
         "dist/**",
         "out/**",
         "src/generated/**",

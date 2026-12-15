@@ -35,6 +35,9 @@ temp
 
 dist
 build
+apps/marketing/build
+apps/documentation/build
+**/.docusaurus
 
 # Video studio working files (scenarios, renders) — never part of an image.
 apps/studio/out

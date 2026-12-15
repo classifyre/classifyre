@@ -3,10 +3,10 @@
  * and writes it as an MDX file that the docs site imports at build time.
  *
  * Input:  helm/classifyre/README.md   (committed, updated by `bun run ops:helm:docs`)
- * Output: apps/docs/src/_generated/helm-values.mdx  (committed generated artifact)
+ * Output: apps/documentation/src/_generated/helm-values.mdx  (committed generated artifact)
  *
  * Run:  node scripts/extract-helm-values.mjs
- * Or:   automatically via `apps/docs` package.json prebuild step
+ * Or:   automatically via `apps/documentation` package.json prebuild step
  */
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -17,7 +17,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
 
 const helmReadme = resolve(repoRoot, "helm/classifyre/README.md");
-const outputDir = resolve(repoRoot, "apps/docs/src/_generated");
+const outputDir = resolve(repoRoot, "apps/documentation/src/_generated");
 const outputFile = resolve(outputDir, "helm-values.mdx");
 const checkMode = process.argv.includes("--check");
 
@@ -45,7 +45,7 @@ if (checkMode) {
 
   if (currentContent !== nextContent) {
     console.error(
-      "Generated Helm docs are out of date. Run `node scripts/extract-helm-values.mjs` and commit apps/docs/src/_generated/helm-values.mdx.",
+      "Generated Helm docs are out of date. Run `node scripts/extract-helm-values.mjs` and commit apps/documentation/src/_generated/helm-values.mdx.",
     );
     process.exit(1);
   }
