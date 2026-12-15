@@ -35,7 +35,7 @@
     "@aws-sdk/client-s3": "^3.1189.0",
     "@fastify/compress": "^9.3.1",
     "@fastify/multipart": "^10.1.9",
-    "@fastify/static": "^10.1.12",
+    "@fastify/static": "^11.0.0",
     "@fastify/under-pressure": "^9.2.2",
     "@google/genai": "^2.32.0",
     "@huggingface/transformers": "^4.3.2",
