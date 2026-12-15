@@ -2,8 +2,8 @@ apiVersion: v2
 name: classifyre-core
 description: Production-ready Helm chart for Classifyre, the sovereign data governance platform — web, api, SQL gateway, and Kubernetes CLI jobs
 type: application
-version: 0.10.11-SNAPSHOT
-appVersion: "0.10.11-SNAPSHOT"
+version: 0.10.11
+appVersion: "0.10.11"
 kubeVersion: ">=1.28.0-0"
 keywords:
   - classifyre
@@ -28,11 +28,11 @@ annotations:
   # scripts/set-release-version.mjs updates the tags.
   artifacthub.io/images: |
     - name: api
-      image: docker.io/classifyre/api:0.10.11-SNAPSHOT
+      image: docker.io/classifyre/api:0.10.11
     - name: web
-      image: docker.io/classifyre/web:0.10.11-SNAPSHOT
+      image: docker.io/classifyre/web:0.10.11
     - name: cli
-      image: docker.io/classifyre/cli:0.10.11-SNAPSHOT
+      image: docker.io/classifyre/cli:0.10.11
     - name: identity-server
       image: quay.io/keycloak/keycloak:26.8.2
     - name: postgres-embedded
