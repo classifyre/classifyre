@@ -12,6 +12,11 @@ on:
           - patch
           - minor
           - major
+      allow_critical_cves:
+        description: Emergency break-glass — allow release even if Trivy finds a fixable CRITICAL CVE
+        required: false
+        default: false
+        type: boolean
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
@@ -26,8 +31,107 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Scans the develop images that CI already built and verifies no fixable
+  # CRITICAL vulnerability slips into a release. Also prints an Artifact Hub
+  # preview (including unfixed CVEs across all Chart.yaml images) into the
+  # workflow summary before any version bump or publish begins.
+  security-gate:
+    name: Pre-release security gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Require develop branch
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_NAME}" != "develop" ]]; then
+            echo "::error::Release must be triggered from the develop branch"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: develop
+          persist-credentials: false
+
+      - name: Gate web image (fixable CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: docker.io/${{ secrets.DOCKER_USERNAME }}/web:develop
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          trivy-config: trivy.yaml
+          format: table
+          exit-code: ${{ inputs.allow_critical_cves && '0' || '1' }}
+
+      - name: Gate api image (fixable CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: docker.io/${{ secrets.DOCKER_USERNAME }}/api:develop
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          trivy-config: trivy.yaml
+          format: table
+          exit-code: ${{ inputs.allow_critical_cves && '0' || '1' }}
+
+      - name: Gate cli image (fixable CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: docker.io/${{ secrets.DOCKER_USERNAME }}/cli:develop
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          trivy-config: trivy.yaml
+          format: table
+          exit-code: ${{ inputs.allow_critical_cves && '0' || '1' }}
+
+      - name: Gate all-in-one image (fixable CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: docker.io/${{ secrets.DOCKER_USERNAME }}/all-in-one:develop
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          trivy-config: trivy.yaml
+          format: table
+          exit-code: ${{ inputs.allow_critical_cves && '0' || '1' }}
+
+      # Non-blocking preview of what Artifact Hub's raw Trivy scan (which shows
+      # unfixed OS CVEs too) will report for the images in helm/classifyre/Chart.yaml.
+      - name: Artifact Hub critical preview
+        if: always()
+        env:
+          DOCKER_NAMESPACE: ${{ secrets.DOCKER_USERNAME }}
+        run: |
+          set -euo pipefail
+          command -v trivy >/dev/null || exit 0
+          {
+            echo "### Artifact Hub CRITICAL Preview (includes unfixed OS CVEs)"
+            echo ""
+            echo "| Image | Fixable CRITICAL | Unfixed CRITICAL | Total CRITICAL |"
+            echo "| :--- | :---: | :---: | :---: |"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+          images="$(
+            awk '/image:/ {print $2}' helm/classifyre/Chart.yaml \
+              | sed "s|docker.io/classifyre/\([^:]*\):.*|docker.io/${DOCKER_NAMESPACE}/\1:develop|"
+          )"
+          for img in ${images}; do
+            out="$(trivy image --scanners vuln --severity CRITICAL --quiet --format json "${img}" || true)"
+            fixable="$(jq '[.Results[]?.Vulnerabilities[]? | select((.FixedVersion // "") != "")] | length' <<< "${out:-{}}")"
+            unfixed="$(jq '[.Results[]?.Vulnerabilities[]? | select((.FixedVersion // "") == "")] | length' <<< "${out:-{}}")"
+            total=$((fixable + unfixed))
+            echo "| \`${img}\` | ${fixable} | ${unfixed} | ${total} |" >> "${GITHUB_STEP_SUMMARY}"
+          done
+
   release:
     name: Release From Develop
+    needs: security-gate
     runs-on: ubuntu-latest
 
     # What the two jobs after this one need. `released_tag` is set only once

@@ -2,9 +2,10 @@ name: Image Scan
 
 # Looks for known vulnerabilities, every night: in the images built from develop,
 # so a fix lands in the next release, and in what the latest release ships, read
-# from the lists of contents (SBOMs) it published. It reports and never blocks:
-# results are in the repository's Security tab, under Code scanning, as
-# `image-…` and `release-…`. Only problems that have a fix are listed.
+# from the lists of contents (SBOMs) it published. Results are uploaded to the
+# repository's Security tab under Code scanning (`image-…` and `release-…`), and
+# any fixable CRITICAL finding opens or updates a tracking GitHub issue so it
+# never sits silently in the Security tab.
 #
 # Trivy is pinned to a commit: its action was compromised once (GHSA-69fq-xp46-6x23).
 
@@ -39,7 +40,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Scan
+      - name: Scan (SARIF)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: docker.io/classifyre/${{ matrix.repository }}:${{ inputs.tag || 'develop' }}
@@ -47,6 +48,7 @@ jobs:
           severity: HIGH,CRITICAL
           limit-severities-for-sarif: true
           ignore-unfixed: true
+          trivy-config: trivy.yaml
           format: sarif
           output: trivy-${{ matrix.repository }}.sarif
 
@@ -55,6 +57,25 @@ jobs:
         with:
           sarif_file: trivy-${{ matrix.repository }}.sarif
           category: image-${{ matrix.repository }}
+
+      - name: Scan fixable criticals (JSON summary)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: docker.io/classifyre/${{ matrix.repository }}:${{ inputs.tag || 'develop' }}
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          trivy-config: trivy.yaml
+          format: json
+          output: critical-image-${{ matrix.repository }}.json
+
+      - name: Upload critical summary
+        uses: actions/upload-artifact@v7
+        with:
+          name: critical-scan-image-${{ matrix.repository }}
+          path: critical-image-${{ matrix.repository }}.json
+          if-no-files-found: warn
+          retention-days: 1
 
   # The list says what is inside, so the image itself is not downloaded.
   released:
@@ -84,7 +105,7 @@ jobs:
           gh release download "v${version}" --pattern "classifyre-${IMAGE}-${version}.spdx.json" --output sbom.spdx.json
           echo "Scanning what ${IMAGE} ${version} ships" >> "${GITHUB_STEP_SUMMARY}"
 
-      - name: Scan
+      - name: Scan (SARIF)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: sbom
@@ -92,6 +113,7 @@ jobs:
           severity: HIGH,CRITICAL
           limit-severities-for-sarif: true
           ignore-unfixed: true
+          trivy-config: trivy.yaml
           format: sarif
           output: release-${{ matrix.image }}.sarif
 
@@ -100,3 +122,100 @@ jobs:
         with:
           sarif_file: release-${{ matrix.image }}.sarif
           category: release-${{ matrix.image }}
+
+      - name: Scan fixable criticals (JSON summary)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: sbom
+          scan-ref: sbom.spdx.json
+          severity: CRITICAL
+          ignore-unfixed: true
+          trivy-config: trivy.yaml
+          format: json
+          output: critical-release-${{ matrix.image }}.json
+
+      - name: Upload critical summary
+        uses: actions/upload-artifact@v7
+        with:
+          name: critical-scan-release-${{ matrix.image }}
+          path: critical-release-${{ matrix.image }}.json
+          if-no-files-found: warn
+          retention-days: 1
+
+  # Opens or updates one pinned issue whenever a nightly scan finds fixable
+  # CRITICAL vulnerabilities in develop images or the latest release SBOMs, and
+  # closes it automatically once the count returns to zero.
+  notify:
+    name: Track fixable criticals
+    needs: [scan, released]
+    if: always() && (needs.scan.result == 'success' || needs.released.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      - name: Download critical summaries
+        uses: actions/download-artifact@v8
+        with:
+          pattern: critical-scan-*
+          path: reports
+          merge-multiple: true
+
+      - name: Sync GitHub tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SECURITY_URL: ${{ github.server_url }}/${{ github.repository }}/security/code-scanning
+        run: |
+          set -euo pipefail
+          TITLE="[Security] Fixable CRITICAL vulnerabilities in images / SBOM"
+
+          rows="$(
+            for f in reports/critical-*.json; do
+              [ -f "$f" ] || continue
+              source_name="$(basename "$f" .json | sed 's/^critical-//')"
+              jq -r --arg src "$source_name" '
+                .Results[]? | .Vulnerabilities[]? |
+                select(.Severity == "CRITICAL" and (.FixedVersion // "") != "") |
+                "| `\($src)` | `\(.PkgName)` | `\(.InstalledVersion)` | `\(.FixedVersion)` | [\(.VulnerabilityID)](\(.PrimaryURL // "https://avd.aquasec.com")) |"
+              ' "$f"
+            done | sort -u
+          )"
+
+          existing="$(gh issue list --state open --search "\"${TITLE}\" in:title" --json number,title --jq ".[] | select(.title == \"${TITLE}\") | .number" | head -n 1)"
+
+          if [[ -z "${rows}" ]]; then
+            echo "No fixable CRITICAL vulnerabilities found." >> "${GITHUB_STEP_SUMMARY}"
+            if [[ -n "${existing}" ]]; then
+              gh issue close "${existing}" --comment "All fixable CRITICAL vulnerabilities in \`develop\` images and the latest release SBOMs are now resolved (verified in [Image Scan run](${RUN_URL}))."
+            fi
+            exit 0
+          fi
+
+          count="$(printf '%s\n' "${rows}" | wc -l | tr -d ' ')"
+          body="$(cat <<EOF
+          The nightly [Image Scan](${RUN_URL}) detected **${count}** fixable \`CRITICAL\` vulnerability entries across \`develop\` images and/or the latest release SPDX SBOMs.
+
+          | Source | Package | Installed | Fixed In | Advisory |
+          | :--- | :--- | :--- | :--- | :--- |
+          ${rows}
+
+          ### How to resolve
+          1. Upgrade the affected direct/transitive dependency (or base image) and merge to \`develop\`.
+          2. If a finding is demonstrably not exploitable in Classifyre's runtime, document it as \`not_affected\` in \`.vex/openvex.json\`.
+          3. Full SARIF details are in [Security → Code scanning](${SECURITY_URL}).
+
+          _This issue is updated automatically by \`.github/workflows/image-scan.yml\` and closes automatically when fixable CRITICALs reach 0._
+          EOF
+          )"
+
+          printf '%s\n' "${body}" >> "${GITHUB_STEP_SUMMARY}"
+
+          gh label create "security" --color "d73a4a" --description "Security vulnerability or hardening" 2>/dev/null || true
+
+          if [[ -n "${existing}" ]]; then
+            gh issue edit "${existing}" --body "${body}"
+          else
+            gh issue create --title "${TITLE}" --label "security" --body "${body}"
+          fi

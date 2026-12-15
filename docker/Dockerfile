@@ -22,8 +22,8 @@
 # source, is what keeps this image and the Kubernetes ones provably identical:
 # there is exactly one build of the application, and both distributions ship it.
 #
-# All three are bookworm/glibc 2.36 — api and web are node:24-bookworm-slim, cli
-# is python:3.12-slim-bookworm — so the Prisma engines (debian-openssl-3.0.x)
+# All three are trixie/glibc 2.41 — api and web are node:24-trixie-slim, cli
+# is python:3.12-slim-trixie — so the Prisma engines (debian-openssl-3.0.x)
 # and the native Python wheels move across unchanged.
 #
 # ── Versions ──────────────────────────────────────────────────────────────────
@@ -47,15 +47,15 @@ ARG S6_OVERLAY_VERSION=3.2.3.2
 ARG PG_MAJOR=18
 
 # ── Sources of binaries (Dependabot keeps these current) ──────────────────────
-FROM ghcr.io/astral-sh/uv:0.13.14 AS uv-bin
+FROM ghcr.io/astral-sh/uv:0.13.15 AS uv-bin
 FROM caddy:2.11.9 AS caddy-bin
-FROM node:24.24.0-bookworm-slim AS node-bin
+FROM node:24.24.0-trixie-slim AS node-bin
 # The identity server: the stock distribution, the same version as the Helm
 # chart's iam.image.tag (scripts/check-keycloak-version.sh keeps them equal),
 # run on a Java 21 runtime. Temurin builds against an old glibc, so its JRE
-# runs on this bookworm base unchanged.
+# runs on this trixie base unchanged.
 FROM quay.io/keycloak/keycloak:26.8.2 AS keycloak-bin
-FROM eclipse-temurin:21.0.13_9-jre AS jre-bin
+FROM eclipse-temurin:21.0.13.1_2-jre AS jre-bin
 
 # ── The application, already built ────────────────────────────────────────────
 FROM ${IMAGE_NS}/api:${BASE_TAG} AS api-image
@@ -74,7 +74,7 @@ FROM iam AS iam-source
 # ── runtime ───────────────────────────────────────────────────────────────────
 # Based on the same image the CLI is, so the virtualenv's interpreter, its
 # symlinks and every native wheel it carries are the ones they were built for.
-FROM python:3.12.16-slim-bookworm AS runtime
+FROM python:3.12.16-slim-trixie AS runtime
 
 ARG TARGETARCH
 ARG PG_MAJOR
@@ -119,7 +119,7 @@ RUN set -eux; \
     install -d -m 0755 /etc/apt/keyrings; \
     curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
       | gpg --dearmor -o /etc/apt/keyrings/postgresql.gpg; \
-    echo "deb [signed-by=/etc/apt/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" \
+    echo "deb [signed-by=/etc/apt/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt trixie-pgdg main" \
       > /etc/apt/sources.list.d/pgdg.list; \
     mkdir -p /etc/postgresql-common; \
     echo "create_main_cluster = false" > /etc/postgresql-common/createcluster.conf; \

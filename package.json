@@ -74,7 +74,12 @@
     "@types/react-dom": "19.3.0",
     "react-medium-image-zoom": "5.4.1",
     "@playwright/test": "1.62.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "cross-spawn": "^7.1.2",
+    "proxy-addr": "^2.0.8",
+    "mongoose": "^9.13.5",
+    "mongodb": "^7.10.0",
+    "shell-quote": "^1.12.0"
   },
   "patchedDependencies": {
     "next@16.1.7": "patches/next@16.1.7.patch",

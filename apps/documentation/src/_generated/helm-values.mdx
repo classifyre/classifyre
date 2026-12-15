@@ -271,6 +271,7 @@
 | iam.bootstrap.tenant.name | string | `"Default"` | Display name of the first tenant. |
 | iam.configJob | object | `{"resources":{"limits":{"memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}}}` | Resources of the realm setup job. |
 | iam.controlDatabase | string | `"classifyre_control"` | Database the API works on with sign-in: tenants, grants and the list of workspaces. Each tenant's workspace data is in a database of its own (`classifyre_t_<tenant id>`, own login role), made on its first workspace. The database user needs `CREATEDB` and `CREATEROLE`, and new databases need the `vector` extension (superuser, or installed in `template1`). Without sign-in the API uses `postgres.*.database`, the open database, which never holds a tenant. |
+| iam.database.existingSecret | string | `""` | Existing `kubernetes.io/basic-auth` Secret for the shared CloudNativePG managed role when `iam.existingSecret` is set (optional). |
 | iam.database.external.database | string | `"iam"` | External database name. |
 | iam.database.external.existingSecret | string | `""` | Secret holding the external database password. |
 | iam.database.external.existingSecretPasswordKey | string | `"password"` | Key of the password in `existingSecret`. |
@@ -283,6 +284,7 @@
 | iam.database.username | string | `"iam"` | Database role (shared mode). |
 | iam.directorySignInMaxAgeHours | int | `720` | How long, in hours (1 to 2160), someone from a company directory keeps access after they last signed in through it: SQL connections, MCP tokens and the app all stop then, until they sign in through it again. The directory says nothing about people who left, so this is how long access can outlast a removal there. It cannot be turned off. Accounts of the identity server itself have no such limit. |
 | iam.dynamicHostname | bool | `false` | Development only: derive the identity server's public host from each request instead of `appUrl`, so the app can be opened by LAN IP. Tokens then carry whatever host the browser used; never enable in production. |
+| iam.existingSecret | string | `""` | Existing Secret holding the identity server's secrets (`admin-password`, `password`, `web-client-secret`, `api-client-secret`, `bootstrap-admin-password`, `tenant-database-key`). Empty generates and keeps one via Helm lookup; set this for GitOps tools (Argo CD, Flux) that render without reading the cluster. |
 | iam.exposeAdminConsole | bool | `false` | Expose the identity server's own admin console and master realm: the web proxy forwards only the `classifyre` realm and static files unless this is on, which also forwards `/iam/admin` and `/iam/realms/master`. |
 | iam.extraEnv | list | `[]` | Extra environment variables for the identity server (`KC_*` options). |
 | iam.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy. |
@@ -290,6 +292,8 @@
 | iam.image.tag | string | `"26.8.2"` | Identity server image tag. Keep it a quoted string so Dependabot can bump it. |
 | iam.nodeSelector | object | `{}` | Node selector. |
 | iam.path | string | `"/iam"` | Path the identity server is served under: the web app proxies it there, the same way it proxies `/api`. Always on the web app's own host — there is no separate public URL to configure. |
+| iam.pdb.enabled | bool | `false` | Enable PodDisruptionBudget for the identity server (enable when `iam.replicas > 1`). |
+| iam.pdb.minAvailable | int | `1` | Minimum identity server pods available during disruptions. |
 | iam.realm | string | `"classifyre"` | Realm that holds users, tenants (organizations) and groups. |
 | iam.realmConsole | bool | `true` | Forward the identity console of the `classifyre` realm through the web app, at `<appUrl>/iam/admin/<realm>/console/`, and give operators (realm role `classifyre-operator`) the rights running tenants takes there: people, organizations and their groups, identity providers. Realm settings, clients, sign-in flows, user federation and impersonation stay with the identity server's own admin. Classifyre links to it from the Platform and Tenant access pages. The master realm stays closed unless `exposeAdminConsole` is on. Off: the console is reached with a port-forward only. |
 | iam.replicas | int | `1` | Replicas. More than one forms a cluster over the headless service; minor upgrades still stop all of them. |
@@ -302,6 +306,7 @@
 | iam.session.ssoSessionIdleSeconds | int | `1800` | Normal (non-Remember-Me) SSO session idle timeout in seconds (30 minutes). |
 | iam.session.ssoSessionMaxRememberMeSeconds | int | `4233600` | Remember Me SSO session maximum lifespan in seconds (49 days / 7 weeks). |
 | iam.session.ssoSessionMaxSeconds | int | `36000` | Normal (non-Remember-Me) SSO session maximum lifespan in seconds (10 hours). |
+| iam.strategy | object | `{"type":"Recreate"}` | Deployment update strategy for the identity server. `Recreate` is the safe default because Keycloak minor upgrades require every node stopped; switch to `RollingUpdate` for zero-downtime patch/config rollouts when `replicas > 1`. |
 | iam.theme | string | `"classifyre"` | Theme of the sign-in pages, the identity console and the account page. `classifyre` is the chart's own (files/iam/theme), mounted from a ConfigMap into the stock image; empty keeps Keycloak's. |
 | iam.tolerations | list | `[]` | Tolerations. |
 | imagePullSecrets | list | `[]` | Image pull secrets for all workloads. |
@@ -311,8 +316,10 @@
 | ingress.host | string | `""` | Hostname for all ingress rules. Required when ingress.enabled=true. |
 | ingress.tls | list | `[]` | TLS configuration for ingress. |
 | nameOverride | string | `"classifyre"` | Override chart name used in resource names. |
-| networkPolicy.enabled | bool | `false` | Enable network policies for API and web pods. |
-| networkPolicy.ingressNamespaceSelector | object | `{}` | Namespace selector allowed to reach API/web when network policy is enabled: the namespace of your ingress controller, e.g. `matchLabels: {kubernetes.io/metadata.name: ingress-nginx}`. With `openshift.enabled`, empty means OpenShift's router. |
+| networkPolicy.databaseCidrs | list | `[]` | Optional CIDRs restricting outbound database egress from API, worker, SQL gateway, and IAM. Empty allows egress to the database port on any destination. |
+| networkPolicy.enabled | bool | `false` | Enable network policies for Classifyre pods (API, worker, web, IAM, SQL gateway, and embedded PostgreSQL). |
+| networkPolicy.ingressNamespaceSelector | object | `{}` | Namespace selector allowed to reach API, web, and SQL gateway when network policy is enabled: the namespace of your ingress controller, e.g. `matchLabels: {kubernetes.io/metadata.name: ingress-nginx}`. With `openshift.enabled`, empty means OpenShift's router. |
+| networkPolicy.kubeApiCidrs | list | `[]` | Optional CIDRs restricting outbound Kubernetes API egress (port 6443) from API, worker, and SQL gateway. Empty allows port 6443 to any destination. |
 | objectStorage.accessKeyId | string | `""` | Inline access key ID. Prefer existingSecret for production. |
 | objectStorage.bucket | string | `"classifyre-logs"` | S3 bucket used for runner logs. |
 | objectStorage.enabled | bool | `false` | Set to true to enable S3-compatible object storage. |
@@ -345,7 +352,7 @@
 | postgres.embedded.existingSecretPasswordKey | string | `"password"` | Secret key name for embedded Postgres password. |
 | postgres.embedded.image.pullPolicy | string | `"IfNotPresent"` | Embedded Postgres image pull policy. |
 | postgres.embedded.image.repository | string | `"docker.io/pgvector/pgvector"` | Embedded Postgres image repository. |
-| postgres.embedded.image.tag | string | `"0.8.7-pg18-bookworm"` | Embedded Postgres image tag. |
+| postgres.embedded.image.tag | string | `"0.8.7-pg18-trixie"` | Embedded Postgres image tag. |
 | postgres.embedded.livenessProbe | object | `{"enabled":false,"failureThreshold":10,"initialDelaySeconds":10,"periodSeconds":30,"timeoutSeconds":15}` | Liveness probe for embedded Postgres. Disabled by default: this is a single instance with no failover, so a restart can only lose in-flight work, never repair anything. `pg_isready` also measures the node's ability to fork under load, so a busy node (a heavy scan, an embedding batch) reads as a dead database and the kubelet kills it. Readiness already parks traffic on a wedged instance without that risk. |
 | postgres.embedded.nodeSelector | object | `{}` | Embedded Postgres scheduling: node selector. |
 | postgres.embedded.parameters | object | `{"shared_buffers":"512MB","work_mem":"16MB"}` | postgresql.conf parameters passed to the server as `-c key=value` container args. Tune these for the workload rather than raising Postgres resource limits (see postgres.embedded.resources) — shared_buffers/work_mem control how Postgres itself uses the memory already granted to it. |
@@ -432,6 +439,11 @@
 | serviceAccount.create | bool | `true` | Create the API service account. |
 | serviceAccount.name | string | `""` | Existing service account name to use when `create=false`. |
 | sqlGateway.allowedCidrs | list | `[]` | Client networks allowed to connect (CIDRs, checked in the gateway on the real client address). Empty: any. Also set `service.loadBalancerSourceRanges` for a LoadBalancer. |
+| sqlGateway.autoscaling.enabled | bool | `false` | Enable HPA for the SQL gateway deployment. |
+| sqlGateway.autoscaling.maxReplicas | int | `6` | Maximum SQL gateway replicas under HPA. |
+| sqlGateway.autoscaling.minReplicas | int | `2` | Minimum SQL gateway replicas under HPA. |
+| sqlGateway.autoscaling.targetCPUUtilizationPercentage | int | `70` | Target average CPU utilization for SQL gateway HPA. |
+| sqlGateway.autoscaling.targetMemoryUtilizationPercentage | int | `75` | Target average memory utilization for SQL gateway HPA. |
 | sqlGateway.catalog.dbTtlMinutes | int | `30` | Minutes an idle catalog database stays before the sweeper drops it. |
 | sqlGateway.catalog.image | object | `{"pullPolicy":"IfNotPresent","repository":"docker.io/library/postgres","tag":"18.7-alpine"}` | Pod-local stateless native PostgreSQL catalog-only sidecar (docs/prd/SG-sql-gateway-native-catalog.md §4). Stores empty catalog tables per `(workspace, catalogHash)` on ephemeral tmpfs; no PVC or Service. |
 | sqlGateway.catalog.image.pullPolicy | string | `"IfNotPresent"` | Catalog sidecar image pull policy. |
@@ -450,11 +462,13 @@
 | sqlGateway.maxOldSpaceSizeMb | int | `512` | V8 heap cap (MB) of the gateway Node container. Catalogs live in the `catalog-postgres` sidecar and Arrow results stream directly to wire frames. |
 | sqlGateway.maxSessions | int | `64` | Sessions one gateway pod holds at once. Each session opens one dedicated connection to the pod-local native Postgres catalog sidecar (~10–30 MB on the sidecar depending on catalog size, ~32 MB headroom on the gateway). |
 | sqlGateway.maxSessionsPerConnection | int | `16` | Sessions one SQL connection may have open at once (16 matches Metabase's default 15-connection pool out of the box). |
+| sqlGateway.pdb.enabled | bool | `false` | Enable PodDisruptionBudget for the SQL gateway (enable when `replicaCount > 1` or `autoscaling.enabled: true`). |
+| sqlGateway.pdb.minAvailable | int | `1` | Minimum SQL gateway pods available during disruptions. |
 | sqlGateway.port | int | `5432` | Port the gateway listens on inside the pod and on its Service. |
 | sqlGateway.proxyProtocol | bool | `false` | Expect a PROXY protocol header (v1 or v2) on every connection, so the gateway sees the real client behind a TCP proxy (Traefik, HAProxy, a cloud load balancer) for lockouts and `allowedCidrs`. Turn on only when every connection comes through such a proxy. |
 | sqlGateway.publicHost | string | `""` | The host name people connect to, shown in the app next to each connection, and put in the generated certificate when `tls.enabled` is `true`. Set it for SQL connections to work: while it is empty the app warns that the endpoint is not configured instead of showing connection details; e.g. `sql.example.com`. Changing it later with `tls.enabled: true`: delete the generated TLS Secret so the certificate is made again with the new name. |
 | sqlGateway.publicPort | int | `5432` | The port people connect to (the Service's, a NodePort, or a Traefik entrypoint's, 443 for an OpenShift Route). |
-| sqlGateway.replicaCount | int | `1` | Gateway replicas. A client session stays on one pod with its pod-local catalog Postgres sidecar; more replicas spread sessions and blast radius. |
+| sqlGateway.replicaCount | int | `1` | Gateway replicas when `sqlGateway.autoscaling` is off. A client session stays on one pod with its pod-local catalog Postgres sidecar; more replicas spread sessions and blast radius. |
 | sqlGateway.resources.limits.memory | string | `"1Gi"` |  |
 | sqlGateway.resources.requests.cpu | string | `"100m"` |  |
 | sqlGateway.resources.requests.memory | string | `"256Mi"` |  |

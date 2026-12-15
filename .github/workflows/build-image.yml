@@ -151,6 +151,22 @@ jobs:
           REF: ${{ inputs.push && format('{0}@{1}', env.REPOSITORY, steps.build.outputs.digest) || format('{0}:local-check', env.REPOSITORY) }}
         run: bash scripts/check-image-user.sh "${IMAGE}" "${REF}"
 
+      # Block PRs and branch pushes that introduce any fixable CRITICAL CVE into
+      # a shipped image. Runs on amd64 only (same packages on both architectures)
+      # and honors OpenVEX statements via trivy.yaml.
+      - name: Scan for fixable critical vulnerabilities
+        if: matrix.arch == 'amd64' && (inputs.push || inputs.image != 'all-in-one')
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ inputs.push && format('docker.io/{0}@{1}', env.REPOSITORY, steps.build.outputs.digest) || format('{0}:local-check', env.REPOSITORY) }}
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          trivy-config: trivy.yaml
+          timeout: '10m'
+          format: table
+          exit-code: '1'
+
       - name: Record the digest
         if: inputs.push
         env:

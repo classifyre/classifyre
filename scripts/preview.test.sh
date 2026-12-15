@@ -37,7 +37,7 @@ images="$({
   image ours-running docker.io/classifyre/web feat-x
   image other docker.io/classifyre/cli feat-x-2
   image replaced docker.io/classifyre/cli
-  image postgres docker.io/pgvector/pgvector 0.8.7-pg18-bookworm
+  image postgres docker.io/pgvector/pgvector 0.8.7-pg18-trixie
   image untagged docker.io/library/busybox
 } | jq -sc '{images: .}')"
 containers='{"containers":[

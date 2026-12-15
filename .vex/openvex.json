@@ -1,0 +1,9 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/classifyre/classifyre/.vex/openvex.json",
+  "author": "Classifyre Team <contact@classifyre.com>",
+  "role": "Maintainer",
+  "timestamp": "2026-12-15T00:00:00Z",
+  "version": 1,
+  "statements": []
+}

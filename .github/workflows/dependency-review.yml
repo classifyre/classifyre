@@ -1,0 +1,32 @@
+name: Dependency Review
+
+# Blocks pull requests that introduce dependencies with known CRITICAL
+# vulnerabilities. Complements the container image Trivy gate in build-image.yml
+# by catching vulnerable manifest/lockfile changes immediately on PR diff.
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check changed dependencies for critical advisories
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: critical
+          comment-summary-in-pr: on-failure
+          retry-on-snapshot-warnings: true
