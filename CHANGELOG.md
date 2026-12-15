@@ -5,6 +5,12 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.10.10] - 2026-12-15
+
+### Changed
+
+- The built-in documentation at /docs has a new look and its own search, which works without an internet connection, and every page can be copied as Markdown for an AI assistant.
+
 ## [0.10.9] - 2026-12-14
 
 ### Added
