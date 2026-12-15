@@ -487,14 +487,6 @@ const config: Config = {
               to: "/sources/",
             },
             {
-              label: de ? "Installation & Betrieb" : "Deploy & Self-Host",
-              to: "/get/",
-            },
-            {
-              label: de ? "Sicherheit" : "Security",
-              to: "/security/",
-            },
-            {
               label: de
                 ? "Vorfallbearbeitung (Add-on)"
                 : "Incident Response (Add-on)",

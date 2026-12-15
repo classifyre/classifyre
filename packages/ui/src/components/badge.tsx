@@ -4,17 +4,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@workspace/ui/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-sm border-0 px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
+  "inline-flex items-center justify-center rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium leading-none w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
   {
     variants: {
       variant: {
-        default: "w-fit rounded-[4px] border-2 border-black bg-[#b7ff00] text-[10px] uppercase tracking-[0.16em] text-black",
+        default:
+          "w-fit rounded-[4px] border-foreground/20 bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.12em] text-accent-foreground dark:border-accent/60",
         secondary:
-          "bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90 w-fit rounded-[4px] border-2 border-black text-[10px] uppercase tracking-[0.16em]",
+          "w-fit rounded-[4px] border-foreground/15 bg-secondary px-2.5 py-1 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.12em] text-secondary-foreground [a&]:hover:bg-secondary/90 dark:border-white/15",
         destructive:
-          "bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+          "bg-destructive text-destructive-foreground [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/80",
         outline:
-          "bg-transparent text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+          "border-foreground/20 bg-transparent text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground dark:border-white/20",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
       },

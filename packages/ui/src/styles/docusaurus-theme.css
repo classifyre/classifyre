@@ -59,6 +59,8 @@
     --ifm-navbar-shadow: none;
     --ifm-navbar-height: 4rem;
     --ifm-navbar-padding-horizontal: 1.25rem;
+    --doc-sidebar-width: 280px;
+    --doc-sidebar-hidden-width: 36px;
     --ifm-navbar-link-color: var(--muted-foreground);
     --ifm-navbar-link-hover-color: var(--foreground);
 
@@ -541,8 +543,26 @@
 
   @media (min-width: 997px) {
     .theme-doc-sidebar-container {
-      width: var(--doc-sidebar-width, 280px);
+      margin-top: 0;
       flex-shrink: 0;
+      will-change: width;
+      transition: width var(--ifm-transition-fast, 200ms) ease;
+    }
+
+    .theme-doc-sidebar-container:not([class*="docSidebarContainerHidden_"]) {
+      width: var(--doc-sidebar-width, 280px);
+    }
+
+    .theme-doc-sidebar-container[class*="docSidebarContainerHidden_"] {
+      width: var(--doc-sidebar-hidden-width, 36px);
+      cursor: pointer;
+    }
+
+    .theme-doc-sidebar-container[class*="docSidebarContainerHidden_"]
+      [class*="sidebar_"] {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
 
     [class*="sidebarViewport_"] {
@@ -559,6 +579,7 @@
       flex-direction: column !important;
       height: 100% !important;
       max-height: 100% !important;
+      width: var(--doc-sidebar-width, 280px);
       padding-top: 0 !important;
       overflow: hidden !important;
     }
@@ -579,11 +600,15 @@
       height: 2.5rem !important;
       width: 100% !important;
       border-top: 1px solid var(--cl-hairline) !important;
+      border-right: 0 !important;
+      border-bottom: 0 !important;
+      border-left: 0 !important;
       background: var(--sidebar) !important;
       color: var(--muted-foreground) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
+      cursor: pointer;
       transition:
         color 0.15s ease,
         background-color 0.15s ease !important;
@@ -592,6 +617,33 @@
     button[class*="collapseSidebarButton_"]:hover {
       background: var(--cl-surface-subtle) !important;
       color: var(--foreground) !important;
+    }
+
+    /* Collapsed sidebar expand rail */
+    [class*="expandButton_"] {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: var(--sidebar) !important;
+      color: var(--muted-foreground) !important;
+      cursor: pointer;
+      transition:
+        color 0.15s ease,
+        background-color 0.15s ease !important;
+    }
+
+    [class*="expandButton_"]:hover,
+    [class*="expandButton_"]:focus-visible {
+      background: var(--cl-surface-subtle) !important;
+      color: var(--foreground) !important;
+    }
+
+    main[class*="docMainContainer_"] {
+      transition: max-width var(--ifm-transition-fast, 200ms) ease;
     }
   }
 
@@ -1019,10 +1071,27 @@
     color: var(--foreground);
   }
 
-  .markdown :where(p):not(.not-prose *) {
+  .markdown :where(p):not(.not-prose *):not([data-slot="badge"] *) {
     margin-bottom: 1.15rem;
     line-height: 1.75;
     color: color-mix(in srgb, var(--foreground) 92%, transparent);
+  }
+
+  /* Guard `@workspace/ui` badges inside MDX prose:
+     - Prevent MDX multiline `<p>` children from inheriting prose margin/color
+     - Keep standalone top-of-page badges cleanly spaced from following prose */
+  .markdown [data-slot="badge"] {
+    vertical-align: middle;
+  }
+
+  .markdown [data-slot="badge"] > p {
+    margin: 0 !important;
+    line-height: inherit !important;
+    color: inherit !important;
+  }
+
+  .markdown > [data-slot="badge"] {
+    margin-bottom: 1.25rem;
   }
 
   .markdown :where(ul, ol):not(.not-prose *) {

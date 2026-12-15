@@ -170,6 +170,14 @@ body {
   animation-delay: var(--cl-delay, 0ms);
 }
 
+/* Short-bridge architecture data packet (used on 56px SVG conduits in Tension). */
+.cl-arch-pulse {
+  stroke-dasharray: 0.22 0.78;
+  stroke-dashoffset: 1;
+  animation: cl-travel var(--cl-dur, 2.8s) linear infinite;
+  animation-delay: var(--cl-delay, 0ms);
+}
+
 @keyframes cl-travel {
   from {
     stroke-dashoffset: 1;
@@ -336,6 +344,7 @@ body {
   .cl-tag-swap,
   .cl-thread,
   .cl-travel,
+  .cl-arch-pulse,
   .cl-pin-pulse,
   .cl-stamp,
   .cl-cg[data-inview="true"] .cl-cg-pulse {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { siGithub, siX, siYoutube } from "simple-icons";
+import { siGithub, siSubstack, siX, siYoutube } from "simple-icons";
 
 import { cn } from "../lib/utils";
 import {
@@ -9,6 +9,7 @@ import {
   docsSiteUrl,
   marketingPaths,
   repositoryUrl,
+  substackUrl,
   xUrl,
   youtubeUrl,
 } from "../lib/site-links";
@@ -79,6 +80,7 @@ function ColumnHead({ children }: { children: ReactNode }) {
 const socialLinks = [
   { title: "YouTube", href: youtubeUrl, Icon: simpleIconComponent(siYoutube) },
   { title: "X", href: xUrl, Icon: simpleIconComponent(siX) },
+  { title: "Substack", href: substackUrl, Icon: simpleIconComponent(siSubstack) },
   { title: "GitHub", href: repositoryUrl, Icon: simpleIconComponent(siGithub) },
 ] as const;
 
@@ -243,7 +245,7 @@ export function SiteFooter({
           </ul>
 
           <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">
-            Docker · Kubernetes · OpenShift · Apache-2.0
+            Docker · Kubernetes · OpenShift
           </p>
         </div>
 
