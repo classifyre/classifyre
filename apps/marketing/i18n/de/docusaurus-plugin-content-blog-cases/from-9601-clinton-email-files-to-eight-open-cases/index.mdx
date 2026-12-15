@@ -56,16 +56,13 @@ social:
     {
       "@type": "SoftwareApplication",
       name: "Classifyre",
-      url: "https://showcase.classifyre.com/de/hillary-clinton-emails",
+      url: "https://www.classifyre.com/",
       applicationCategory: "Data classification software",
     },
   ]}
-  liveCaseUrl="https://showcase.classifyre.com/de/hillary-clinton-emails"
-  liveCaseName="Hillary-Clinton-E-Mails-Ermittlung"
 />
 
 <LiveCaseLink
-  href="https://showcase.classifyre.com/de/hillary-clinton-emails"
   caseName="Hillary-Clinton-E-Mails-Ermittlung"
   locale="de"
 />
@@ -96,10 +93,9 @@ Detektoren, zog Ideen zurück, die nichts produzierten, trennte Release-Stempel
 von substanziellen Markierungen, eröffnete sieben stehende Anfragen und stellte
 acht Fälle zur Review zusammen.
 
-Sie können die resultierende
-[Clinton-E-Mails-Ermittlung in der Classifyre-Showcase](https://showcase.classifyre.com/de/hillary-clinton-emails)
-inspizieren. Der Namespace legt die Detektoren, Anfragen, Fälle, Hypothesen,
-Diskussionsthreads und Timelines offen, die unten beschrieben sind.
+Den resultierenden Arbeitsbereich mit den unten beschriebenen Detektoren,
+Anfragen, Fällen, Hypothesen, Diskussionsthreads und Timelines zeigen wir Ihnen
+auf Anfrage: Schreiben Sie an [contact@classifyre.com](mailto:contact@classifyre.com).
 
 > **Die kurze Antwort:** Classifyre scannte autonom 9.601 öffentliche
 > Hillary-Clinton-E-Mail-Dateien, testete 20 Detektor-Ideen, behielt 14, zog
@@ -135,9 +131,7 @@ vorkommt. Sie kann, allein aus dieser Source, nicht klären, warum er vorkommt,
 ob das zugrunde liegende Dokument in jeder Hinsicht authentisch ist oder welche
 rechtliche Schlussfolgerung folgt.
 
-Sie können die Aufnahmehistorie selbst im
-[vollständigen Scan-Log](https://showcase.classifyre.com/de/hillary-clinton-emails/scans/) des
-Namespaces verfolgen. Der erste Scan nutzte den eingebauten PII-Detektor. Das
+Das Scan-Log des Arbeitsbereichs hält die Aufnahmehistorie fest. Der erste Scan nutzte den eingebauten PII-Detektor. Das
 gab der Harness Namen, Orte, Daten, Adressen, URLs und andere Entitäten, mit
 denen sie arbeiten konnte. Es gab ihr auch eine Menge Müll. Gewöhnliche Wörter
 wie „Thankfully“, „OBITUARY“, „IRELAND“ und „Breakthrough“ wurden manchmal als
@@ -157,7 +151,7 @@ Startsignal.
 ### Beweis-Ranking machte das Rauschen sichtbar
 
 Ein
-[LOCATION-Befund](https://showcase.classifyre.com/de/hillary-clinton-emails/findings/be9415ac-d93d-49ee-8064-33de0fb83b99/)
+LOCATION-Befund
 zeigt, warum. Der PII-Detektor hatte das Wort `OBITUARY` mit 85 % Confidence
 geflaggt, und Classifyres Beweis-Ranking scorte es mit Wichtigkeit 97 und
 Beweisqualität 88 — auf dem Papier hoch, geboostet von lesbarem Kontext und
@@ -201,9 +195,9 @@ Dokumente nahezu identisch aussehen. Der Konfigurationsagent reduzierte ihr
 Korrelationsgewicht auf null, sodass geteilte Adressen, Namen und spezifische
 Detektorwerte mehr vom Vergleich tragen konnten.
 
-Bis Tag vier enthielt der Audit-Trail 743 Agentenläufe, jeder inspizierbar als
+Bis Tag vier enthielt der Audit-Trail 743 Agentenläufe, jeder festgehalten als
 Flight im
-[KI-Harness-Aktivitätslog](https://showcase.classifyre.com/de/hillary-clinton-emails/harness/?tab=activity):
+KI-Harness-Aktivitätslog:
 
 | Lauftyp | Läufe |
 | --- | ---: |
@@ -262,9 +256,8 @@ ein Ermittler inspizieren kann.
 Der ganze Lauf war billig. Jeder Agent — Detektor-Autor, Anfrage-Agent,
 Fall-Agent — lief auf DeepSeek V4 Flash, und die viertägige Ermittlung über
 9.601 Assets, 20 Detektoren, sieben Anfragen und acht Fälle kostete insgesamt
-**$4.91** an Modell-Spend. Die vollständige Lauf-für-Lauf-Aufschlüsselung ist
-sichtbar im
-[Harness-Nutzungsgraph](https://showcase.classifyre.com/de/hillary-clinton-emails/harness/?tab=usage).
+**$4.91** an Modell-Spend. Der Harness-Nutzungsgraph
+schlüsselt sie Lauf für Lauf auf.
 
 ![DeepSeek-V4-Flash-Kostenaufschlüsselung für die Classifyre-KI-Harness in der Hillary-Clinton-E-Mails-Ermittlung](/blog/assets/images/deepseek-v4-ai-harness-classifyre-investigation.webp)
 
@@ -336,9 +329,9 @@ Ermittlungssonde.
 
 Die Harness erstellte 20 Detektorkonzepte über den dreitägigen Review. Vierzehn
 sind jetzt aktiv. Dreizehn haben aktuell Befunde; der neueste
-Compartmented-Access-Detektor hat keine. Die Live-Konfiguration aller ist
-durchsuchbar in der
-[Custom-Detektoren-Liste](https://showcase.classifyre.com/de/hillary-clinton-emails/detectors/).
+Compartmented-Access-Detektor hat keine. Die Konfiguration aller steht
+in der
+Custom-Detektoren-Liste des Arbeitsbereichs.
 
 Dies sind die aktiven Detektoren zum Artikel-Stand. „Befundzeilen“ ist die
 aktuelle Zählung der API, keine Zählung von Personen, Delikten oder
@@ -394,9 +387,8 @@ Rückzugsentscheidung“.
 
 Die Agenten schlugen ein Glossar vor, als sie Namen, Aliase, beschädigte
 Schreibweisen, Release-Codes und institutionelle Referenzen antrafen. Operatoren
-verifizierten alle 17 aktuellen Einträge, die Sie im
-[Live-Glossar](https://showcase.classifyre.com/de/hillary-clinton-emails/glossary/) durchsuchen
-können.
+verifizierten alle 17 aktuellen Einträge, die im
+Glossar des Arbeitsbereichs stehen.
 
 Das Glossar ist klein genug zum Inspizieren:
 
@@ -423,9 +415,9 @@ zerstörte die Struktur, die der FOIA-Fall braucht.
 
 Eine Anfrage ist ein gespeicherter Monitor, kein Fall. Sie beantwortet: „Welche
 neuen Befunde gehören zu dieser Frage?“ Die sieben aktiven Anfragen enthalten
-aktuell die folgenden Match-Zeilen und sind direkt im
-[Anfragen-Tab](https://showcase.classifyre.com/de/hillary-clinton-emails/investigations/?tab=inquiries)
-durchsuchbar:
+aktuell die folgenden Match-Zeilen und stehen im
+Anfragen-Tab
+des Arbeitsbereichs:
 
 | Anfrage | Aktuelle Matches | Was sie beobachtet |
 | --- | ---: | --- |
@@ -462,9 +454,8 @@ die erklären, warum der Monitor existiert.
 
 Fälle sind enger und anspruchsvoller als Anfragen. Sie halten ausgewählte
 Beweise, angehängte Befunde, Hypothesen, Notizen und Links zurück zu ihren
-Monitoren. Die Harness eröffnete alle acht aktuellen Fälle, die Sie in der
-[Live-Fallliste](https://showcase.classifyre.com/de/hillary-clinton-emails/investigations/) reviewen
-können.
+Monitoren. Die Harness eröffnete alle acht aktuellen Fälle, die in der
+Fallliste des Arbeitsbereichs stehen.
 
 | Fall | Status | Schwere | Beweis-Assets / angehängte Befunde |
 | --- | --- | --- | ---: |
@@ -729,10 +720,9 @@ Modelllauf endete.
 
 ### Wo kann ich die Ermittlung inspizieren?
 
-Öffnen Sie den
-[Live-Classifyre-Showcase-Namespace](https://showcase.classifyre.com/de/hillary-clinton-emails),
-um die aktuellen Detektoren, Anfragen, Fälle, Hypothesen, Threads und Timelines
-zu inspizieren.
+Den Arbeitsbereich mit seinen Detektoren, Anfragen, Fällen, Hypothesen, Threads
+und Timelines zeigen wir Ihnen auf Anfrage: Schreiben Sie an
+[contact@classifyre.com](mailto:contact@classifyre.com).
 
 <RelatedCasePosts
   section="cases"

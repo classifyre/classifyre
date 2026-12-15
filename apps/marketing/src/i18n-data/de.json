@@ -83,7 +83,12 @@
     "liveNamespace": "Live-Namespace · aktualisiert sich mit den Scans",
     "inspect": "Live-Fallakte ansehen: {{caseName}}",
     "open": "Fall öffnen",
-    "openLive": "Live-Fall öffnen"
+    "openLive": "Live-Fall öffnen",
+    "requestLabel": "Arbeitsbereich auf Anfrage",
+    "requestTitle": "{{caseName}} auf Anfrage",
+    "requestAction": "E-Mail schreiben",
+    "requestPill": "Zugang anfragen",
+    "requestAriaLabel": "Zugang zu {{caseName}} anfragen: E-Mail an contact@classifyre.com"
   },
   "evidence": {
     "ariaLabel": "Die Classifyre-Pipeline: Aus Quellen werden Assets, Detektoren melden Befunde, Befunde speisen Anfragen und Duplikate, und beide münden in Fälle — der Autopilot bearbeitet die Ermittlungshälfte",

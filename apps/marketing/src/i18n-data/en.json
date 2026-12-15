@@ -83,7 +83,12 @@
     "liveNamespace": "Live namespace · updates as scans run",
     "inspect": "Inspect the {{caseName}} case file",
     "open": "Open Case",
-    "openLive": "Open live case"
+    "openLive": "Open live case",
+    "requestLabel": "Workspace on request",
+    "requestTitle": "Ask us for the {{caseName}}",
+    "requestAction": "Email us",
+    "requestPill": "Request access",
+    "requestAriaLabel": "Request access to the {{caseName}}: email contact@classifyre.com"
   },
   "evidence": {
     "ariaLabel": "The Classifyre pipeline: sources become assets, detectors raise findings, findings feed inquiries and duplicates, and both converge into cases — with the autopilot working the investigation half",

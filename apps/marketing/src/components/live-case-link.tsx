@@ -6,10 +6,13 @@ import { translate } from "@site/src/i18n-data";
 import type { Locale } from "@site/src/lib/locale";
 
 type LiveCaseLinkProps = {
-  href: string;
+  /** The live workspace. Without it the workspace is on request, by e-mail. */
+  href?: string;
   caseName: string;
   locale?: Locale;
 };
+
+const CONTACT = "contact@classifyre.com";
 
 function LiveDot({ className }: { className?: string }) {
   return (
@@ -17,6 +20,14 @@ function LiveDot({ className }: { className?: string }) {
       <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#b7ff00] opacity-75" />
       <span className="relative inline-flex size-2 rounded-full bg-[#b7ff00]" />
     </span>
+  );
+}
+
+function RequestDot({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn("inline-flex size-2 rounded-full bg-black", className)}
+    />
   );
 }
 
@@ -38,11 +49,12 @@ function ArrowIcon({ className }: { className?: string }) {
 }
 
 /**
- * Every case-file post links out to its live, inspectable Classifyre
- * namespace. This renders that link twice from one real <a> each: an
- * always-visible slab under the hero, and a compact pill that takes over
- * once the slab scrolls out of view, so the link stays reachable for the
- * whole 20+ minute read without ever leaving the DOM (crawlable + no-JS-safe).
+ * Every case-file post links out to its Classifyre workspace: the live one when
+ * it is on the showcase (`href`), else an e-mail asking for it. This renders
+ * that link twice from one real <a> each: an always-visible slab under the
+ * hero, and a compact pill that takes over once the slab scrolls out of view,
+ * so the link stays reachable for the whole 20+ minute read without ever
+ * leaving the DOM (crawlable + no-JS-safe).
  */
 export function LiveCaseLink({
   href,
@@ -68,41 +80,46 @@ export function LiveCaseLink({
     return () => observer.disconnect();
   }, []);
 
-  const ariaLabel = t("liveCase.ariaLabel");
+  const live = Boolean(href);
+  const target =
+    href ?? `mailto:${CONTACT}?subject=${encodeURIComponent(caseName)}`;
+  const external = live ? { target: "_blank", rel: "noopener noreferrer" } : {};
+  const ariaLabel = t(
+    live ? "liveCase.ariaLabel" : "liveCase.requestAriaLabel",
+  );
+  const Dot = live ? LiveDot : RequestDot;
 
   return (
     <>
       <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
 
       <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
+        href={target}
+        {...external}
         aria-label={ariaLabel}
         className="group mb-8 flex flex-col gap-3 rounded-xl border border-foreground/15 bg-[#b7ff00] px-5 py-4 text-black shadow-sm transition-all duration-200 hover:bg-[#c3ff29] hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:px-6"
       >
         <span className="flex items-center gap-3">
-          <LiveDot />
+          <Dot />
           <span className="flex flex-col">
             <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-black/70">
-              {t("liveCase.liveNamespace")}
+              {t(live ? "liveCase.liveNamespace" : "liveCase.requestLabel")}
             </span>
             <span className="font-serif text-lg font-black uppercase tracking-[0.02em] sm:text-xl">
-              {t("liveCase.inspect")}
+              {live ? t("liveCase.inspect") : t("liveCase.requestTitle")}
             </span>
           </span>
         </span>
 
         <span className="inline-flex shrink-0 items-center gap-2 self-start border-2 border-black bg-black px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#b7ff00] sm:self-auto">
-          {t("liveCase.open")}
+          {live ? t("liveCase.open") : t("liveCase.requestAction")}
           <ArrowIcon className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       </a>
 
       <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
+        href={target}
+        {...external}
         aria-label={ariaLabel}
         aria-hidden={slabVisible}
         tabIndex={slabVisible ? -1 : 0}
@@ -113,8 +130,8 @@ export function LiveCaseLink({
             : "translate-y-0 opacity-100 hover:-translate-y-0.5 hover:bg-[#c3ff29]",
         )}
       >
-        <LiveDot />
-        {t("liveCase.openLive")}
+        <Dot />
+        {live ? t("liveCase.openLive") : t("liveCase.requestPill")}
         <ArrowIcon />
       </a>
     </>

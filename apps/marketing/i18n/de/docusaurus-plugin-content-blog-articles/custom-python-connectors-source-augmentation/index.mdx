@@ -125,7 +125,7 @@ WHERE c.fnr IN ('606601k', '247579m')
 
 Während der Ausführung erhält `scan()` die angeforderten Spalten und Filterbedingungen, damit sichere Filter direkt an die API weitergereicht werden können; der Worker prüft jede zurückgelieferte Zeile nochmals gegen die Abfrage. Eine Abfrage kann die API-Daten mit bis zu acht weiteren Quellen — etwa PostgreSQL oder einer Delta-Tabelle in S3 — unter denselben Spaltenmasken und Zeilenfiltern verknüpfen. Auf Kubernetes läuft jede SQL-Abfrage auf einer eigenen Quelle immer in einem isolierten Job.
 
-Ein reales Beispiel für angebundene Registerdaten sehen Sie im [österreichischen Firmenbuch-Showcase](https://showcase.classifyre.com/firmenbuch-austria/sources/).
+Ein reales Beispiel für angebundene Registerdaten, den österreichischen Firmenbuch-Arbeitsbereich, zeigen wir Ihnen auf Anfrage: Schreiben Sie an [contact@classifyre.com](mailto:contact@classifyre.com).
 
 ## Rein additive Source Augmentation, die keinen Scan abbrechen kann
 

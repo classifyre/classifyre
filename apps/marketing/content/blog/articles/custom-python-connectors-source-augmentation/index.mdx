@@ -125,7 +125,7 @@ WHERE c.fnr IN ('606601k', '247579m')
 
 During execution, `scan()` receives the query's requested columns and filter conditions so it can push safe filters to the upstream API; every returned row is checked against the query again inside the worker so results stay exact even when the API ignores a filter. One query can join that API output with up to eight other sources — say PostgreSQL or a Delta table in S3 — with the same column masks and row filters applied. On Kubernetes, any query reading a custom source always runs in its own isolated Job.
 
-You can inspect a real live example of custom registry data modelled in Classifyre on the [Austrian Firmenbuch showcase workspace](https://showcase.classifyre.com/firmenbuch-austria/sources/).
+A real example of custom registry data modelled in Classifyre, the Austrian Firmenbuch workspace, is available on request: write to [contact@classifyre.com](mailto:contact@classifyre.com).
 
 ## Additive-only source augmentation that cannot fail a scan
 
