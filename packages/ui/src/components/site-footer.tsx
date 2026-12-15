@@ -20,7 +20,7 @@ import { CookieSettingsButton } from "./cookie-consent-banner";
 /**
  * The public footer, shared by the marketing site and the docs site.
  *
- * Both sites render it as the `footer` of a Nextra `<Layout>`, so it is one
+ * Both sites render it as their Docusaurus footer, so it is one
  * component rather than two that drift: the same logo lockup, the same
  * navigation as the header, and the same legal strip on both. The band is
  * always black — it is a deliberate hard stop at the bottom of the page, not a

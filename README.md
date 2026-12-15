@@ -158,8 +158,8 @@ This is a [Turborepo](https://turbo.build/) monorepo managed with [bun](https://
 | `apps/web`         | Next.js 16 · React 19 | The product Web UI                                                           |
 | `apps/api`         | NestJS · Fastify      | API, orchestrator, and the Autopilot harness                                 |
 | `apps/cli`         | Python · `uv`         | The scan runner (extraction + detection)                                     |
-| `apps/docs`        | Nextra                | The documentation site ([docs.classifyre.com](https://docs.classifyre.com/)) |
-| `apps/blog`        | Next.js               | The marketing site ([classifyre.com](https://classifyre.com/))               |
+| `apps/documentation` | Docusaurus          | The documentation site ([docs.classifyre.com](https://docs.classifyre.com/)) |
+| `apps/marketing`   | Docusaurus            | The marketing site and blog ([classifyre.com](https://classifyre.com/))      |
 | `packages/schemas` | JSON Schema           | Shared source/detector schemas (cross-language)                              |
 | `packages/ui`      | shadcn/ui             | Shared UI components                                                         |
 

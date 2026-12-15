@@ -15,7 +15,7 @@ import { Tension } from "@site/src/components/landing/tension";
  * night band (the journey) / paper (sectors) / night band (conversion) /
  * paper (FAQ), so the
  * page breathes as one document instead of repeating one section template.
- * The Nextra header and footer wrap this from the locale layouts.
+ * The Docusaurus navbar and footer wrap this page.
  *
  * The case file (investigation) lives on its own use-case page,
  * `/use-cases/incident-response`: governed access is the homepage's story.

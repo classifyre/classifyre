@@ -50,8 +50,8 @@ fi
 echo "Regenerating docs artifacts..."
 cd "$CLASSIFYRE"
 bun run docs:generate
-if ! git diff --quiet -- apps/docs/src/_generated; then
-  git add -- apps/docs/src/_generated
+if ! git diff --quiet -- apps/documentation/src/_generated; then
+  git add -- apps/documentation/src/_generated
   echo "docs artifacts were stale; regenerated and staged"
 else
   echo "docs artifacts OK"

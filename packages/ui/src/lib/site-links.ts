@@ -10,7 +10,7 @@ export const marketingSiteUrl = "https://www.classifyre.com";
 export const docsSiteUrl = "https://docs.classifyre.com";
 export const showcaseSiteUrl = "https://showcase.classifyre.com";
 
-/** Absolute URL of the privacy & cookie policy (apps/blog/app/privacy). */
+/** Absolute URL of the privacy & cookie policy (apps/marketing/src/pages/privacy.tsx). */
 export const privacyPolicyUrl = `${marketingSiteUrl}/privacy/`;
 
 /**

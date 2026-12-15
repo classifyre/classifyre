@@ -24,8 +24,8 @@ import { cn } from "@workspace/ui/lib/utils";
  */
 
 /**
- * Only the drawings this page actually uses are copied into `public/marketing`
- * — the full set lives in `apps/docs/public/icons/{dark,white}_active`. Adding
+ * Only the drawings this page actually uses are copied into `static/marketing`
+ * — the full set lives in `apps/documentation/static/icons/{dark,white}_active`. Adding
  * a name here means copying both inks across too.
  */
 export type IllustrationName =

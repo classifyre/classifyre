@@ -260,7 +260,7 @@ All directional poses face **screen right** by default. Pass `flip` to mirror hi
 Choose the simplest accurate method in this order:
 
 1. **Direct import:** Import components from `@workspace/ui` (and `@workspace/case-board` when showing a case board).
-2. **Borrow from `apps/web` or `apps/blog`:** If a component takes all its data as props, expose it in `src/borrow/web.ts` or `src/borrow/blog.ts` (see `src/borrow/README.md`).
+2. **Borrow from `apps/web`:** If a component takes all its data as props, expose it in `src/borrow/web.ts` (see `src/borrow/README.md`).
 3. **Playwright screenshots of the running app (recommended for workflow demos):** Drive the real app with `film/shots/capture.mjs` (for example: create a grant, set a column mask, run a SQL query in the workbench, view a quality rule, check the read log), capture at `1483×707` (`deviceScaleFactor: 3`, dev overlay hidden), and save element positions to `marks.json`. Place the image inside `Browser` and draw lime boxes/tags inside the same `Camera` using pixel coordinates. This gives 100% real UI with zero drift in minutes instead of hours. Note in the hand-over and blog post that screens are captured from the live app.
 4. **Rebuilt page from `@workspace/ui` + `T()`:** Only when you need animated typing or interactive state inside a page that cannot be borrowed. Use `AppShell` and `T("key")` from `src/kit/app-shell`, match exact columns and classes against a real screenshot, and note rebuilt screens in the hand-over.
 
@@ -315,13 +315,13 @@ For interactive components with local state, drive them with `fill()` and locate
 Every major product video gets a standalone written post in **both English and German**:
 
 - **Where articles and guides live:**
-  - EN: `apps/blog/app/(en)/blog/articles/<slug>/page.mdx`
-  - DE: `apps/blog/app/(de)/de/blog/articles/<slug>/page.mdx`
-  - Menu registration: add the slug to `apps/blog/app/blog/articles/_meta.js` and `apps/blog/app/de/blog/articles/_meta.js`.
+  - EN: `apps/marketing/content/blog/articles/<slug>/index.mdx`
+  - DE: `apps/marketing/i18n/de/docusaurus-plugin-content-blog-articles/<slug>/index.mdx`
+  - No menu registration: the Docusaurus blog plugin lists every folder. New authors go in `authors.yml` next to the posts.
 - **Where scenarios and case studies live:**
-  - EN: `apps/blog/app/(en)/blog/cases/<slug>/page.mdx`
-  - DE: `apps/blog/app/(de)/de/blog/cases/<slug>/page.mdx`
-  - Menu registration: add the slug to `apps/blog/app/blog/cases/_meta.js` and `apps/blog/app/de/blog/cases/_meta.js`.
+  - EN: `apps/marketing/content/blog/cases/<slug>/index.mdx`
+  - DE: `apps/marketing/i18n/de/docusaurus-plugin-content-blog-cases/<slug>/index.mdx`
+  - No menu registration: the Docusaurus blog plugin lists every folder.
 - **How to write the post:**
   - Use the same simple, clear, practical language as the video: short paragraphs, scannable headings, concrete examples, and copy-pasteable SQL, YAML (ODCS), or CLI commands where helpful.
   - Make the post stand on its own without requiring the video. Publish the post first (or alongside the video), and add the `video` block to `<ArticleJsonLd>` once YouTube is live.
@@ -333,7 +333,7 @@ Every major product video gets a standalone written post in **both English and G
     ```bash
     bun run --cwd apps/studio still <Id> out/shot.png --frame=<n> --scale=2 --props='{"captions":false,"fyre":false}'
     ```
-    Crop to the browser window (`140 100 3560 1800` at scale 2), save as WebP (2160 px wide, quality 86) under `apps/blog/public/blog/assets/images/` with descriptive filenames. If an image includes video callout annotations, mention that in the caption.
+    Crop to the browser window (`140 100 3560 1800` at scale 2), save as WebP (2160 px wide, quality 86) under `apps/marketing/static/blog/assets/images/` with descriptive filenames. If an image includes video callout annotations, mention that in the caption.
   - Cover image: `1952×1098` (`--scale=1.0167` or dedicated `cover/video.tsx`) with the left third dark so the overlaid title stays readable.
   - Use short silent looping MP4s (`--frames=a-b --muted`, cropped, 1280 px wide, CRF 25) where motion explains something a still cannot (like switching roles and watching masked values change).
 - **Compile check:** Before finishing, compile both EN and DE `.mdx` files (stripped of frontmatter) with `@mdx-js/mdx` to catch stray braces or broken JSX before they break the blog build.

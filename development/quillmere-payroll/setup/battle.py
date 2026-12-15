@@ -450,7 +450,7 @@ def _() -> str:
 
 @check("D1", "website", "the Salesforce page's demo shows what Nora and Caleb really get")
 def _() -> str:
-    source = (KIT.parents[1] / "apps/blog/components/demos/crm-demo.tsx").read_text()
+    source = (KIT.parents[1] / "apps/marketing/src/components/demos/crm-demo.tsx").read_text()
 
     def strings(name: str) -> list[str]:
         block = re.search(rf"const {name}[^=]*= \[(.*?)\n\];", source, re.S)

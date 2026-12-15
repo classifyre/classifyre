@@ -22,8 +22,8 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
 
-/** Cookie storing an explicit language choice. Same name the Nextra theme's
- *  own locale switch uses (`NEXT_LOCALE`), so the two stay compatible. */
+/** Cookie storing an explicit language choice. Named `NEXT_LOCALE` like the
+ *  web app's own cookie, and kept so choices made before the move still count. */
 export const LOCALE_COOKIE = "NEXT_LOCALE";
 const COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 

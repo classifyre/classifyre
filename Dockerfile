@@ -36,8 +36,8 @@ RUN rm -f /repo/apps/web/public/_ci_dir_marker
 # in .bun/ with no top-level entry. Create top-level entries for all .bun/
 # packages that are missing, then delete .bun/ to avoid duplicate files.
 #
-# When a package has multiple versions in .bun/ (e.g. @next/env is pinned to
-# 16.2.10 by apps/web but 16.1.7 by apps/blog+docs), one of them can be an
+# When a package has multiple versions in .bun/ (e.g. @next/env when two
+# workspaces resolve different versions), one of them can be an
 # incomplete stub — only package.json, with its code files pruned as dangling
 # symlinks by scripts/stage-docker-artifacts.sh. .bun/ dirs iterate in version
 # order, so a stub copied first would block the real package ("skip if dst
@@ -118,7 +118,7 @@ COPY --from=api-source / /repo/apps/api/dist/
 RUN bun install --frozen-lockfile --production \
       --filter '@classifyre/api' --filter '@workspace/schemas' \
     && mkdir -p apps/api/node_modules packages/schemas/node_modules \
-    && rm -rf apps/web apps/blog apps/docs apps/studio apps/marketing apps/documentation apps/e2e \
+    && rm -rf apps/web apps/studio apps/marketing apps/documentation apps/e2e \
     && (cd apps/api && bun run prisma:generate) \
     && chmod -R a-w,g=rX node_modules apps/api packages/schemas \
     && find node_modules apps/api/node_modules -maxdepth 3 -type d \( -name '*prisma*' -o -name '.prisma' \) -exec chmod -R u+w,g+w {} +

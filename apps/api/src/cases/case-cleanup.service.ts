@@ -196,7 +196,7 @@ export function rulesOf(row: CleanupRules): CleanupRules {
 /**
  * Automatic case clean-up: takes out of a case what its switches and filters
  * say no longer belongs there, and writes down on the timeline what left and
- * why. docs: apps/docs/app/investigations/cases (clean-up and filters).
+ * why. docs: apps/documentation/docs/investigations/cases (clean-up and filters).
  *
  * Every removal goes the way a person's removal on the board goes: the case
  * rows are deleted, the board keeps a tombstone (so attaching the finding

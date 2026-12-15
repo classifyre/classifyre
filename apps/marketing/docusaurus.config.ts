@@ -82,7 +82,7 @@ function alternateUrlsForPathname(pathname: string): {
   };
 }
 
-// Pre-paint redirect script (fixes Nextra bug by mapping asymmetric EN -> DE topic slugs)
+// Pre-paint redirect script (maps asymmetric EN -> DE topic slugs)
 const topicMapJson = JSON.stringify(enToDeSlug);
 const prePaintLocaleRedirectScript = `(function(){try{var p=location.pathname;if(/^\\/de(\\/|$)/.test(p))return;var m=document.cookie.match(/(?:^|;\\s*)NEXT_LOCALE=([^;]*)/);var c=m&&decodeURIComponent(m[1]);var lang=null;if(c==='de'||c==='en'){lang=c;}else{var ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<ls.length;i++){var t=(ls[i]||'').split('-')[0].toLowerCase();if(t==='de'){lang='de';break;}}}if(lang!=='de')return;var map=${topicMapJson};var trimmed=(p||'/').replace(/^\\/|\\/$/g,'');var target=map[trimmed]?'/de/'+map[trimmed]+'/':('/de'+(trimmed?'/'+trimmed+'/':'/'));location.replace(target+location.search+location.hash);}catch(e){}})();`;
 

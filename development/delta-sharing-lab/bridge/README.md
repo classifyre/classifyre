@@ -6,7 +6,7 @@ Classifyre SQL connection, so a tool that only reads Delta Shares (pandas'
 read record already applied. Classifyre does not ship or run it.
 
 How to set it up, what it does and what it does not: the docs page
-[Serve governed tables over Delta Sharing](../../../apps/docs/app/sql-connections/delta-sharing-bridge/page.mdx).
+[Serve governed tables over Delta Sharing](../../../apps/documentation/docs/sql-connections/delta-sharing-bridge.mdx).
 
 In this lab:
 

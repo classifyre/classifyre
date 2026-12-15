@@ -36,7 +36,7 @@ const BASE_URL = (process.env.BASE_URL ?? "http://localhost:3000").replace(
   /\/$/,
   "",
 );
-const OUT = path.resolve(__dirname, "../../docs/app/access/images");
+const OUT = path.resolve(__dirname, "../../documentation/docs/access/images");
 
 const SIX_WEEKS = new Date(Date.now() + 42 * 24 * 3600 * 1000).toISOString();
 

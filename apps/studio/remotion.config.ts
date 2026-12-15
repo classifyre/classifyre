@@ -11,24 +11,13 @@ const apps = path.resolve(process.cwd(), "..");
 const shim = (name: string) => path.resolve(process.cwd(), "src/borrow", name);
 
 /*
- * A video may film a component where it lives in apps/blog or apps/web
- * (`require.context` on its file, see src/borrow/README.md). Those apps write
- * their own imports as `@/…`, which means a different folder in each, so the
- * alias is set per app: it applies to the imports of files under that app and
- * to nothing else. The few modules that cannot run outside Next are swapped
- * for a stand-in from src/borrow.
+ * A video may film a component where it lives in apps/web
+ * (`require.context` on its file, see src/borrow/README.md). That app writes
+ * its imports as `@/…`, so the alias is set for it: it applies to the imports
+ * of files under apps/web and to nothing else. The few modules that cannot run
+ * outside Next are swapped for a stand-in from src/borrow.
  */
 const borrowed = [
-  {
-    include: path.join(apps, "blog"),
-    resolve: {
-      alias: {
-        "@/components/finding-tags$": shim("blog-finding-tags.ts"),
-        "@workspace/ui/lib/software-version$": shim("blog-software-version.ts"),
-        "@": path.join(apps, "blog"),
-      },
-    },
-  },
   {
     include: path.join(apps, "web"),
     resolve: {

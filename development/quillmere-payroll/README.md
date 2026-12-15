@@ -91,7 +91,7 @@ restore the reader's old profile or touch the workspace or the lab tables.
   `renewals_at_risk.sql`), so the answer stays the same. Change both together.
 - **Keep the website in step.** The Salesforce page's demo shows this workspace's real
   results. Check `D1` fails if they differ. A new workspace makes new email hashes, so
-  after a rebuild elsewhere, update `apps/blog/components/demos/crm-demo.tsx`.
+  after a rebuild elsewhere, update `apps/marketing/src/components/demos/crm-demo.tsx`.
 - **Over a SQL connection, quote mixed-case columns** (`"Customer_Ref__c"`).
 - **The org's duplicate rules stay on**, so every lead needs its own name and company.
 - **The first scan downloads the GLiNER model.** The detector reads only opportunities.

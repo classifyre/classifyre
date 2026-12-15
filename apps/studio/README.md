@@ -39,7 +39,7 @@ The first render downloads Chrome Headless Shell (~95 MB) into `node_modules`.
 | Path | Committed | Purpose |
 | --- | --- | --- |
 | `src/kit/` | yes | Shared video components and helpers (listed below) |
-| `src/borrow/` | yes | Helpers to import prop-driven components from `apps/web` or `apps/blog` (`src/borrow/README.md`) |
+| `src/borrow/` | yes | Helpers to import prop-driven components from `apps/web` (`src/borrow/README.md`) |
 | `src/smoke/` | yes | `ReuseCheck` smoke composition |
 | `tools/` | yes | Voice generation/checking, music looping, subtitles, YouTube export |
 | `PLAYBOOK.md` | yes | Full workflow and style guide for product videos and companion blog posts |

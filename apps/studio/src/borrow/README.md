@@ -1,24 +1,23 @@
-# Borrowing components from `apps/web` and `apps/blog`
+# Borrowing components from `apps/web`
 
 Product videos should show real Classifyre UI. Most shared components live in `packages/ui` (and `packages/case-board` for case views) and can be imported directly.
 
-Some useful components live only inside `apps/web` or `apps/blog` (for example, the landing page hero, source setup cards, or action toolbars). This folder lets videos import them in place without copying code.
+Some useful components live only inside `apps/web` (for example, source setup cards or action toolbars). This folder lets videos import them in place without copying code.
 
 ## How it works
 
-Files inside `apps/web` and `apps/blog` use their own `@/` path aliases and `tsconfig.json`. Here we load them with `require.context` (which the bundler resolves while keeping Studio's TypeScript check clean) and export typed wrappers:
+Files inside `apps/web` use their own `@/` path alias and `tsconfig.json`. Here we load them with `require.context` (which the bundler resolves while keeping Studio's TypeScript check clean) and export typed wrappers:
 
 ```ts
-const landing = require.context("../../../blog/components/landing", false, /hero\.tsx$/);
-export const { Hero } = landing<{ Hero: ComponentType<{ locale: "en" | "de" }> }>("./hero.tsx");
+const cards = require.context("../../../web/components", false, /sampling-card\.tsx$/);
+export const { SamplingCard } = cards<{ SamplingCard: ComponentType<SamplingCardProps> }>("./sampling-card.tsx");
 ```
 
-`remotion.config.ts` scopes each app's `@/` alias to files inside that app, and `src/studio.css` tells Tailwind to scan those components so their classes are compiled.
+`remotion.config.ts` scopes the `@/` alias to files inside `apps/web`, and `src/studio.css` tells Tailwind to scan those components so their classes are compiled.
 
-Import shared borrowed components from `web.ts` and `blog.ts`:
+Import borrowed components from `web.ts`:
 
 ```ts
-import { Hero } from "../../../src/borrow/blog";
 import { SamplingCard, StickyActionToolbar } from "../../../src/borrow/web";
 ```
 
@@ -26,13 +25,11 @@ Add new borrowed components here rather than directly inside a single video fold
 
 ## Stand-in modules
 
-A few app modules depend on Next.js runtime hooks or build-time values that do not exist in Remotion. They are swapped via per-app alias overrides:
+A few app modules depend on Next.js runtime hooks or build-time values that do not exist in Remotion. They are swapped via alias overrides:
 
 | File | Replaces | Why |
 | --- | --- | --- |
 | `web-translation.ts` | `apps/web/hooks/use-translation.ts` | Reads English strings directly from the web app's dictionary (`webText`) instead of fetching locale settings from the API. |
-| `blog-finding-tags.ts` | `apps/blog/components/finding-tags.ts` | Rotates labels by Remotion frame instead of `setInterval`. |
-| `blog-software-version.ts` | `@workspace/ui/lib/software-version` (in blog imports) | Avoids showing `-SNAPSHOT` versions between releases. |
 
 ## What can be borrowed (and what cannot)
 

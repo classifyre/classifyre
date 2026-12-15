@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Run web (3000), docs (3002), blog (3003), documentation (3004) and marketing (3005)
-# reachable over the LAN.
+# Run web (3000), documentation (3004) and marketing (3005) reachable over the LAN.
 #
 # Defaults Docusaurus apps to `serve` (auto-building if `build/` is missing) so both
 # EN & DE locales, offline Cmd+K search, and llms.txt work over LAN.
@@ -11,7 +10,7 @@ cd "$(dirname "$0")/../.."
 trap 'kill 0' EXIT INT TERM
 
 # Always start from a clean Next.js cache.
-rm -rf apps/web/.next apps/docs/.next apps/blog/.next
+rm -rf apps/web/.next
 
 DOCUSAURUS_CMD="${DOCUSAURUS_MODE:-serve}"
 if [ "${DOCUSAURUS_CMD}" = "serve" ]; then
@@ -27,14 +26,10 @@ fi
 
 IP="$(ipconfig getifaddr en0 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}' || true)"
 echo "web           (with sign-in) see address printed below, port 3000"
-echo "docs          http://${IP:-localhost}:3002"
-echo "blog          http://${IP:-localhost}:3003"
 echo "documentation http://${IP:-localhost}:3004  (mode: ${DOCUSAURUS_CMD})"
 echo "marketing     http://${IP:-localhost}:3005  (mode: ${DOCUSAURUS_CMD}, EN + /de/)"
 
 LAN=1 ./scripts/dev/web-iam.sh &
-bun run --cwd apps/docs dev --hostname 0.0.0.0 &
-bun run --cwd apps/blog dev --hostname 0.0.0.0 &
 bun run --cwd apps/documentation "${DOCUSAURUS_CMD}" --host 0.0.0.0 --no-open &
 bun run --cwd apps/marketing "${DOCUSAURUS_CMD}" --host 0.0.0.0 --no-open &
 wait

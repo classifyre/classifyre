@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Captures the screenshots of the docs site's Access pages
- * (apps/docs/app/access/images) from a running dev stack with sign-in.
+ * (apps/documentation/docs/access/images) from a running dev stack with sign-in.
  * Not part of the smoke test; see the header of docs/iam-screenshots.spec.ts.
  */
 export default defineConfig({

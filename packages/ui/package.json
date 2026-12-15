@@ -71,7 +71,6 @@
   },
   "exports": {
     "./globals.css": "./src/styles/globals.css",
-    "./nextra-overrides.css": "./src/styles/nextra-overrides.css",
     "./docusaurus-theme.css": "./src/styles/docusaurus-theme.css",
     "./postcss.config": "./postcss.config.mjs",
     "./lib/*": "./src/lib/*.ts",

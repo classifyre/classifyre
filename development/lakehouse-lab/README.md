@@ -289,7 +289,7 @@ These need a real cloud service or another writer. Test them separately:
   Amazon S3 Tables, BigLake metastore and BigQuery, Amazon Redshift, Unity
   Catalog on Databricks, Fabric/OneLake, Starburst Galaxy.
 
-The docs page `apps/docs/app/sources/lakehouse/page.mdx` marks each format,
+The docs page `apps/documentation/docs/sources/lakehouse.mdx` marks each format,
 catalog and engine as verified or only supported. Update it when one of these
 gets tested.
 

@@ -25,7 +25,7 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs";
 import { Sh } from "@site/src/components/mdx-code";
-import { Callout, Steps } from "@site/src/components/nextra-compat";
+import { Callout, Steps } from "@site/src/components/doc-components";
 
 function BaseUrlImg(props: React.ComponentPropsWithoutRef<"img">) {
   const { src, ...rest } = props;

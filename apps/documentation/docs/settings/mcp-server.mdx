@@ -6,7 +6,7 @@ description: Connect Classifyre MCP to Claude, Cursor, Codex CLI, Gemini CLI, an
 
 import { Badge } from "@workspace/ui/components/badge";
 import { Separator } from "@workspace/ui/components/separator";
-import { Callout } from "@site/src/components/nextra-compat"
+import { Callout } from "@site/src/components/doc-components"
 import { McpToolCatalog } from "@/components/mcp/mcp-catalog"
 
 # MCP Connections
@@ -368,7 +368,7 @@ When adding MCP functionality in API code:
    fails on a tool without a group, since no one could ever call it.
 3. Destructive tools go in `mcp-server.factory.destructive-tools.spec.ts`.
 4. Run `bun run codegen`: it regenerates this page's catalog
-   (`apps/docs/src/_generated/mcp-catalog.json`); commit it with the change.
+   (`apps/documentation/src/_generated/mcp-catalog.json`); commit it with the change.
 5. Validate with `tools/list` and a `tools/call` through `POST /mcp/` (with a `workspace` argument).
 
 ## Security Notes

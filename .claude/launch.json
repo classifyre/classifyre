@@ -21,26 +21,6 @@
       "port": 3000
     },
     {
-      "name": "blog",
-      "runtimeExecutable": "zsh",
-      "runtimeArgs": [
-        "-c",
-        "source ~/.nvm/nvm.sh && nvm use 22 >/dev/null && bun run --cwd apps/blog dev"
-      ],
-      "port": 3003,
-      "autoPort": true
-    },
-    {
-      "name": "docs",
-      "runtimeExecutable": "zsh",
-      "runtimeArgs": [
-        "-c",
-        "source ~/.nvm/nvm.sh && nvm use 22 >/dev/null && bun run --cwd apps/docs dev"
-      ],
-      "port": 3002,
-      "autoPort": true
-    },
-    {
       "name": "desktop-selector-harness",
       "runtimeExecutable": "python3",
       "runtimeArgs": [

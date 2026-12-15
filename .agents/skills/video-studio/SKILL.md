@@ -45,7 +45,7 @@ Writing and narration rules:
 2. **Plan the scenes and length.** Break the scenario into scenes with a frame budget (30 fps) and check word count (~140 words/minute with pauses). Share a short scene table with the user before building anything long.
 3. **Choose how each screen is built** (in this order):
    - Import directly from `packages/ui/src/components/` (and `packages/case-board` when showing cases).
-   - Borrow prop-driven components from `apps/web` or `apps/blog` through `apps/studio/src/borrow/` (see `src/borrow/README.md`).
+   - Borrow prop-driven components from `apps/web` through `apps/studio/src/borrow/` (see `src/borrow/README.md`).
    - Capture real running app screens with Playwright (`film/shots/capture.mjs`) for read-only or step-by-step workflow pages — fast, zero UI drift, and easy to overlay marks on.
    - Only rebuild a page from `@workspace/ui` + `T()` (`src/kit/app-shell`) when interactive typing or animation inside the page is required (and list those screens in your hand-over).
 4. **Create `apps/studio/videos/<name>/video.tsx`** default-exporting `defineVideo({ id, component, durationInFrames })`. Split scenes into `scenes/*.tsx` once there are more than two or three.

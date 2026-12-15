@@ -175,9 +175,9 @@ Update examples and assistant guidance:
 - `packages/schemas/src/schemas/assistant_knowledge.json`
 
 Docs:
-- `apps/docs/app/sources/<slug>/page.mdx`
-- `apps/docs/app/sources/_meta.js`
-- `apps/docs/app/sources/lineage/page.mdx` (table of lineage-producing sources)
+- `apps/documentation/docs/sources/<slug>.mdx`
+- `packages/schemas/src/source-docs.ts` (drives the docs sidebar)
+- `apps/documentation/docs/sources/lineage/index.mdx` (table of lineage-producing sources)
 
 Use discovery script to find additional touchpoints:
 

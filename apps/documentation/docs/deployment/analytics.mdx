@@ -4,7 +4,7 @@ sidebar_label: Analytics
 description: Enable PostHog product analytics and Google Analytics for the Classifyre web app, docs site, and blog.
 ---
 
-import { Callout, Steps, Tabs } from "@site/src/components/nextra-compat"
+import { Callout, Steps, Tabs } from "@site/src/components/doc-components"
 
 # Analytics
 
@@ -39,7 +39,7 @@ Browser → GET /classifyre-cfg/ → web container reads env → JS assigning wi
 Like `/classifyre-usr`, the path name is deliberately neutral: paths containing `analytics`, `tracking`, or `gtag` are targeted by ad-blocker filter lists.
 
 <Callout type="warning">
-This applies to the **web app** only. The docs site and blog are static exports built by their own pipeline — see [Docs site and blog](#docs-site-and-blog) below.
+This applies to the **web app** only. The docs site and the marketing site are static builds made by their own pipeline — see [Docs site and marketing site](#docs-site-and-marketing-site) below.
 </Callout>
 
 ## PostHog
@@ -213,9 +213,9 @@ The web app is a single-page app, so most navigations do not reload the page. GA
 
 Unlike PostHog, Google Analytics is not proxied: `gtag.js` is loaded directly from `googletagmanager.com` and hits go to `google-analytics.com`, both of which are blocked by most ad-blockers and by some corporate DNS. Expect Google Analytics to under-report relative to PostHog. Use PostHog for numbers you intend to rely on.
 
-## Docs site and blog
+## Docs site and marketing site
 
-The docs site and blog are **static exports** deployed separately from the Helm chart (for example on Cloudflare Pages), so their configuration is baked in at build time rather than injected by Helm. Set these variables in the build environment:
+The docs site (`apps/documentation`) and the marketing site with its blog (`apps/marketing`) are **static Docusaurus builds** deployed separately from the Helm chart (for example on Cloudflare Pages), so their configuration is baked in at build time rather than injected by Helm. Set these variables in the build environment:
 
 | Variable | Purpose |
 |---|---|
@@ -224,7 +224,7 @@ The docs site and blog are **static exports** deployed separately from the Helm 
 | `NEXT_PUBLIC_POSTHOG_HOST` | PostHog ingest host, e.g. `https://eu.i.posthog.com`. |
 | `NEXT_PUBLIC_POSTHOG_UI_HOST` | PostHog UI host, e.g. `https://eu.posthog.com`. |
 
-See `apps/docs/.env.example` and `apps/blog/.env.example`. Because these are build-time values, **changing them requires a rebuild and redeploy** of the affected site.
+Both sites read the same variables (see `docusaurus.config.ts` in each app). Because these are build-time values, **changing them requires a rebuild and redeploy** of the affected site.
 
 ## Disabling analytics
 

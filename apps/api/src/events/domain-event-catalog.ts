@@ -3,7 +3,7 @@ import type { Capability } from '../identity/capabilities';
 /**
  * Every kind of domain event (docs/prd/G3 F1), the one list that drives
  * recording, who may subscribe to what, the webhook event-types API, the docs
- * (apps/docs/src/_generated/webhook-events.json) and test sends.
+ * (apps/documentation/src/_generated/webhook-events.json) and test sends.
  *
  * Names are `resource.action`. Events are aggregate-level: one per change, per
  * run, per query, never one per finding. Their `data` is thin (ids, names,
@@ -844,7 +844,7 @@ export const NOTIFICATION_EVENT_TYPES: Readonly<
 
 /**
  * The catalogue as the docs site shows it (Webhooks → Events), written to
- * apps/docs/src/_generated/webhook-events.json by `bun run openapi:generate`.
+ * apps/documentation/src/_generated/webhook-events.json by `bun run openapi:generate`.
  */
 export function webhookEventsDocument() {
   return {

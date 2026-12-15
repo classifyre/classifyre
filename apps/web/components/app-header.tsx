@@ -331,8 +331,8 @@ export function HeaderActions({ visitor }: { visitor: boolean }) {
         <NotificationCenter />
       </Can>
       {/*
-        A plain <a>, not next/link: the documentation is a separate Next app
-        (apps/docs) exported into apps/web/public/docs, so /docs is static
+        A plain <a>, not next/link: the documentation is a separate Docusaurus site
+        (apps/documentation) bundled into apps/web/public/docs, so /docs is static
         files rather than a route in this router — a client-side navigation
         there would not resolve.
       */}
