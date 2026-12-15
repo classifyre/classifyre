@@ -131,6 +131,31 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: gh release upload "v${VERSION}" "${FILE}" --repo "${GITHUB_REPOSITORY}" --clobber
 
+  # Publishes the repository's OpenVEX triage document alongside the SPDX SBOMs
+  # on the GitHub release so enterprise scanners can consume it automatically.
+  vex-release:
+    name: Publish OpenVEX document
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # upload to the GitHub release
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Add OpenVEX to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ -f .vex/openvex.json ]]; then
+            cp .vex/openvex.json "classifyre-${VERSION}.openvex.json"
+            gh release upload "v${VERSION}" "classifyre-${VERSION}.openvex.json" --repo "${GITHUB_REPOSITORY}" --clobber
+          fi
+
   # Ties each list to its image by digest and signs that, so who has the image
   # can ask for its contents and knows the answer is ours. It sits next to the
   # image on Docker Hub and on the repository's Attestations page.

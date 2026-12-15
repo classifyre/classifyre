@@ -5,7 +5,7 @@
 # (docker/Dockerfile), which copies the CLI's virtualenv and the API's native
 # addons out of these images. Bun is not an image: api-builder installs the
 # version package.json `packageManager` names, the same one CI uses.
-FROM ghcr.io/astral-sh/uv:0.13.14 AS uv-bin
+FROM ghcr.io/astral-sh/uv:0.13.15 AS uv-bin
 
 # ── Pre-built artifacts injected from CI via --build-context ──────────────────
 # api-dist:  compiled apps/api/dist  (arch-agnostic TypeScript→JS)
@@ -92,7 +92,7 @@ RUN NM="/repo/apps/web/.next/standalone/node_modules" && \
   chmod u+w,g+w /repo/apps/web/.next/standalone/apps/web/.next
 
 # ── api-builder: install deps + generate Prisma client ────────────────────────
-FROM node:24.24.0-bookworm-slim AS api-builder
+FROM node:24.24.0-trixie-slim AS api-builder
 WORKDIR /repo
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl unzip ca-certificates \
@@ -104,24 +104,21 @@ RUN bun_version=$(sed -n 's/.*"packageManager": *"bun@\([^"]*\)".*/\1/p' /tmp/ro
 ENV PATH="/root/.bun/bin:${PATH}" \
     HUSKY=0
 COPY . .
-# apps/studio is the video production studio: it lives in the workspace so it
-# can import the product's components, but it is never shipped. Filtering it out
-# of the install keeps Remotion, its bundler and its fonts out of node_modules —
-# and so out of api-final, which copies node_modules whole. Its package.json
-# still has to be in the context, or the lockfile no longer matches.
-# The Docusaurus sites (marketing, documentation) are left out like the studio:
-# the docs reach the image already built, inside the web app's public/docs.
-# Remove frontend workspace source after installing — web/blog/docs are injected
-# as pre-built artifacts (--build-context web-dist=…) and their source isn't
-# needed here. Installed packages in node_modules are kept.
+# Install only `@classifyre/api` and its workspace dependencies (`@workspace/schemas`),
+# omitting devDependencies and all non-API workspaces (web, blog, docs, studio,
+# marketing, documentation, e2e). Keeping dev and frontend packages out of
+# `/repo/node_modules` shrinks `api-final` (and `all-in-one`) and keeps unrelated
+# packages out of their SBOMs and vulnerability reports. `prisma` lives in
+# `apps/api` runtime `dependencies` because workspace migrations spawn it at boot.
 # Only Prisma's engine/client folders need write access at runtime; everything
 # else is read-only (a-w, g=rX) so neither uid 10001 nor OpenShift's group 0
 # can modify application code. Permissions are set here in the step that writes
 # the files so later COPY layers never store every file a second time.
 COPY --from=api-source / /repo/apps/api/dist/
-RUN bun install --frozen-lockfile --filter '!@classifyre/studio' \
-      --filter '!@classifyre/marketing' --filter '!@classifyre/documentation' \
-    && rm -rf apps/web apps/blog apps/docs apps/studio apps/marketing apps/documentation \
+RUN bun install --frozen-lockfile --production \
+      --filter '@classifyre/api' --filter '@workspace/schemas' \
+    && mkdir -p apps/api/node_modules packages/schemas/node_modules \
+    && rm -rf apps/web apps/blog apps/docs apps/studio apps/marketing apps/documentation apps/e2e \
     && (cd apps/api && bun run prisma:generate) \
     && chmod -R a-w,g=rX node_modules apps/api packages/schemas \
     && find node_modules apps/api/node_modules -maxdepth 3 -type d \( -name '*prisma*' -o -name '.prisma' \) -exec chmod -R u+w,g+w {} +
@@ -134,7 +131,7 @@ RUN bun install --frozen-lockfile --filter '!@classifyre/studio' \
 # parent process warms the run's groups before spawning the detector worker pool.
 # torch is CPU-only on Linux (pyproject [tool.uv.sources]) so runtime torch
 # installs pull ~0.5 GB instead of the ~6 GB NVIDIA CUDA stack.
-FROM python:3.12.16-slim-bookworm AS cli-builder
+FROM python:3.12.16-slim-trixie AS cli-builder
 COPY --from=uv-bin /uv /uvx /usr/local/bin/
 WORKDIR /app
 COPY apps/cli /app/apps/cli
@@ -175,7 +172,7 @@ RUN uv venv --python /usr/local/bin/python3 .venv \
     && chmod -R u+w,g+w /app/apps/cli/.venv
 
 # ── web-final: standalone Next.js server ──────────────────────────────────────
-FROM node:24.24.0-bookworm-slim AS web-final
+FROM node:24.24.0-trixie-slim AS web-final
 # Match uid 10001 from helm podSecurityContext so the container runs non-root.
 # Pre-create .next/cache so Next.js image optimisation works even when
 # readOnlyRootFilesystem is later enabled (pair with an emptyDir volume mount).
@@ -198,7 +195,7 @@ USER 10001
 CMD ["node", "/app/apps/web/server.js"]
 
 # ── api-final: NestJS API server ──────────────────────────────────────────────
-FROM node:24.24.0-bookworm-slim AS api-final
+FROM node:24.24.0-trixie-slim AS api-final
 # Match uid 10001 from helm podSecurityContext so Prisma engine files are accessible non-root.
 # Group 0 gets the owner's rights: OpenShift runs containers as a user ID of its
 # own choosing, always in that group, and Prisma refuses to migrate a workspace's
@@ -226,7 +223,7 @@ ENV NODE_ENV=production \
 CMD ["node", "dist/src/main.js"]
 
 # ── cli-final: Python CLI ─────────────────────────────────────────────────────
-FROM python:3.12.16-slim-bookworm AS cli-final
+FROM python:3.12.16-slim-trixie AS cli-final
 ARG TARGETARCH
 COPY --from=uv-bin /uv /uvx /usr/local/bin/
 # Runtime user, created before anything can write into $HOME. Matches uid 10001

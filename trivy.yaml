@@ -1,0 +1,8 @@
+# Shared Trivy configuration used by CI, pre-release gates, nightly image/SBOM
+# scans, and local `trivy` runs.
+#
+# OpenVEX statements in `.vex/openvex.json` document reviewed, non-exploitable
+# CVEs so Trivy filters them out consistently across all scans.
+vulnerability:
+  vex:
+    - .vex/openvex.json
