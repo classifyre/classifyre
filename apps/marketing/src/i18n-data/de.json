@@ -79,11 +79,11 @@
     "toggleTheme": "Design wechseln"
   },
   "liveCase": {
-    "ariaLabel": "Die Live-Fallakte {{caseName}} in der Classifyre-Showcase öffnen (öffnet einen neuen Tab)",
-    "liveNamespace": "Live-Namespace · aktualisiert sich mit den Scans",
-    "inspect": "Live-Fallakte ansehen: {{caseName}}",
-    "open": "Fall öffnen",
-    "openLive": "Live-Fall öffnen",
+    "ariaLabel": "Den Live-Workspace {{caseName}} in der Classifyre-Showcase öffnen (öffnet einen neuen Tab)",
+    "liveNamespace": "Live-Showcase-Workspace · pausiert & schreibgeschützt, ohne Konto",
+    "inspect": "Live-Workspace öffnen: {{caseName}}",
+    "open": "Workspace öffnen",
+    "openLive": "Live-Workspace öffnen",
     "requestLabel": "Arbeitsbereich auf Anfrage",
     "requestTitle": "{{caseName}} auf Anfrage",
     "requestAction": "E-Mail schreiben",

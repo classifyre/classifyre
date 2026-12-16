@@ -1,0 +1,240 @@
+---
+slug: /dach-supplier-insolvency-nis2
+title: "Supplier Risk & NIS2: Join ERP Payables, Company-Register Warnings, and Contracts Live"
+description: "See how a CFO, procurement, and NIS2 compliance owners join ERP open payables, Austrian/German company-register notices, and signed supplier contracts into one high-exposure watchlist and supply-chain security audit."
+date: 2026-12-16T10:20:00.000Z
+tags:
+  - nis2
+  - supplier-risk
+  - firmenbuch
+  - python-connector
+  - custom-detectors
+  - dach
+  - showcase
+image: /blog/assets/showcase/covers/dach-supplier-insolvency-nis2-en.webp
+keywords:
+  - supplier risk NIS2 governance
+  - join ERP payables company register contracts
+  - Austrian Firmenbuch insolvency watch SQL
+  - NIS2 supply chain security addendum check
+  - detect supplier bank details change fraud
+  - CFO supplier exposure watchlist
+authors:
+  - classifyre
+showcaseSlug: dach-supplier-insolvency-nis2
+showcaseLive: true
+showcaseOrder: 9
+showcaseCategories:
+  - DACH & EU Compliance
+showcaseQuestion: "Which suppliers could fail, and how much money is open with them?"
+showcaseAudience: "CFO, procurement, NIS2 owners"
+showcaseSystems:
+  - ERP (PostgreSQL)
+  - Company register
+  - Contracts
+showcaseAngle: "Know which supplier could fail before your advance payment does."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/dach-supplier-insolvency-nis2-en.webp"
+  eyebrow="Live Showcase · DACH & EU Compliance"
+  title="Supplier Risk & NIS2: Join ERP Payables, Company-Register Warnings, and Contracts Live"
+  description="Combine ERP advance payments, a company-register warning feed via Python connector, and signed supplier contracts — catching insolvency risk, bank-change fraud requests, and missing NIS2 security addenda in one workspace."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Supplier Risk & NIS2: Join ERP Payables, Company-Register Warnings, and Contracts Live"
+  description="See how a CFO, procurement, and NIS2 compliance owners join ERP open payables, Austrian/German company-register notices, and signed supplier contracts into one high-exposure watchlist and supply-chain security audit."
+  path="/blog/cases/dach-supplier-insolvency-nis2"
+  datePublished="2026-12-16T10:20:00.000Z"
+  dateModified="2026-12-16T10:20:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/dach-supplier-insolvency-nis2"
+  liveCaseName="Supplier Risk & NIS2"
+  about={[
+    "Supplier insolvency risk monitoring",
+    "NIS2 supply-chain governance",
+    "Austrian and German company register integration",
+    "Custom business detectors",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/dach-supplier-insolvency-nis2"
+  caseName="Supplier Risk & NIS2"
+  locale="en"
+/>
+
+<ArticleSideRail
+  title="Supplier Risk & NIS2: Join ERP Payables, Company-Register Warnings, and Contracts Live"
+  path="/blog/cases/dach-supplier-insolvency-nis2/"
+  tags={["nis2", "supplier-risk", "firmenbuch", "custom-detectors", "dach"]}
+  backHref="/blog/cases/"
+  backLabel="All showcase workspaces"
+/>
+
+<WorkspaceDossier
+  locale="en"
+  slug="dach-supplier-insolvency-nis2"
+  angle="Know which supplier could fail before your advance payment does."
+  question="Which suppliers could fail, and how much money is open with them?"
+  speaksTo="CFO, procurement, NIS2 owners (Austria & Germany)"
+  systems={["ERP payables (PostgreSQL)", "Company register feed (Python connector)", "Supplier contracts (S3)"]}
+  people={[
+    "Sofia Marino (Procurement)",
+    "Markus Ebner (Controlling)",
+    "Jakob Lindner (Platform Engineering)",
+  ]}
+  proves="High-value business risk questions answered by joining structured ERP tables with unstructured supplier contracts and external company-register notices — driven by custom detectors written for your organisation's own risk language."
+  quickLinks={[
+    { label: "CFO watchlist & NIS2 cases", path: "/dach-supplier-insolvency-nis2/cases" },
+    { label: "Custom risk & fraud detectors", path: "/dach-supplier-insolvency-nis2/detectors" },
+    { label: "CFO watchlist dataset", path: "/dach-supplier-insolvency-nis2/assets?tab=governed" },
+    { label: "Connected sources", path: "/dach-supplier-insolvency-nis2/sources" },
+  ]}
+/>
+
+## The business situation
+
+A supplier rarely collapses in total silence. Weeks before deliveries stop, warning signs appear in three completely separate places:
+
+1. **Public company-register notices** (*Firmenbuch* / *Handelsregister*): late annual filings, abrupt management changes, or restructuring notices.
+2. **Your ERP payables database:** open purchase orders and undelivered advance payments quietly piling up with that vendor.
+3. **Signed supplier contracts and correspondence:** missing **NIS2 security addenda** for critical suppliers, or a sudden message asking finance to wire the next payment to a different bank account — one of the most expensive invoice-fraud patterns in Europe.
+
+Because those three facts live in an ERP database, an external register feed, and a folder of PDFs, CFOs and procurement teams typically discover the connection after an advance payment has already left the bank.
+
+This workspace is modeled on that typical Austrian/German setup. The ERP database, Python register connector, and contract storage run live; the companies and people are created for the showcase, paused and read-only for visitors.
+
+## What you can open right now
+
+Open [showcase.classifyre.com/dach-supplier-insolvency-nis2](https://showcase.classifyre.com/dach-supplier-insolvency-nis2) without an account and inspect:
+
+- **Three joined sources:** `ERP payables` (PostgreSQL), a **company-register feed** ingested through a small custom Python connector, and `Supplier contracts` (S3).
+- **Four custom business detectors:**
+  1. `Insolvency signals` (on company-register filings)
+  2. `Requests to change bank details` (fraud signal in supplier correspondence/contracts)
+  3. `NIS2 security addendum` (flagging critical contracts lacking required clauses)
+  4. `Approval codes` (marking internal ERP approval tokens as sensitive so they are masked for general readers)
+- **Three saved inquiries (standing questions)**, including **“Did a supplier ask us to pay to another account?”**
+- **The certified shared dataset `CFO watchlist: high-exposure suppliers`** (`shared.finance.cfo_high_exposure_suppliers_watchlist`) with a quality assertion confirming every surfaced supplier exceeds the €50,000 exposure threshold.
+- **Two owned cases:** **“CFO watchlist: suppliers with warning signs and open payments”** and **“NIS2 supply chain: critical suppliers without a security addendum”**.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-cases.webp"
+  alt="Cases view in the Supplier Risk & NIS2 workspace showing the CFO watchlist case for suppliers with warning signs and open payments alongside the NIS2 supply chain case for critical suppliers without a security addendum"
+  caption="Structured financial exposure and document-level compliance gaps converge into two owned cases — one for the CFO and Controlling, one for NIS2 supply-chain owners."
+  livePath="/dach-supplier-insolvency-nis2/cases"
+/>
+
+## Under the hood: joining ERP exposure to company-register warnings in SQL
+
+Instead of manually cross-checking Firmenbuch PDFs against ERP vendor lists every quarter, one governed SQL query joins open purchase orders, undelivered advance payments, and company-register filings live on `firmenbuchnummer`:
+
+```sql
+SELECT
+  s.supplier_id,
+  s.supplier_name,
+  s.firmenbuchnummer,
+  po.open_orders,
+  po.open_amount_eur,
+  coalesce(ap.advance_eur, 0)                      AS undelivered_advance_eur,
+  po.open_amount_eur + coalesce(ap.advance_eur, 0) AS exposure_eur,
+  f.warnings
+FROM erp_payables.suppliers s
+JOIN (
+  SELECT supplier_id, count(*) AS open_orders, sum(open_amount_eur) AS open_amount_eur
+  FROM erp_payables.open_purchase_orders
+  GROUP BY 1
+) po ON po.supplier_id = s.supplier_id
+LEFT JOIN (
+  SELECT supplier_id, sum(amount_eur) AS advance_eur
+  FROM erp_payables.advance_payments
+  WHERE NOT delivered
+  GROUP BY 1
+) ap ON ap.supplier_id = s.supplier_id
+JOIN company_register.companies r
+  ON r.fnr = s.firmenbuchnummer
+JOIN (
+  SELECT fnr, string_agg(DISTINCT kind, ', ' ORDER BY kind) AS warnings
+  FROM company_register.filings
+  GROUP BY 1
+) f ON f.fnr = r.fnr
+ORDER BY exposure_eur DESC;
+```
+
+At the same time, custom detectors run over the ERP and supplier contracts so sensitive internal `approval_code` values and vendor `iban` columns stay protected while fraud signals and missing NIS2 addenda surface directly in saved inquiries and cases.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-detectors.webp"
+  alt="Custom Detectors page in the Supplier Risk & NIS2 workspace showing custom detectors for insolvency signals, bank-details change requests, NIS2 security addenda, and internal approval codes"
+  caption="Custom detectors turn domain-specific risk checks — insolvency notices, bank-change fraud patterns, and NIS2 clauses — into repeatable scans alongside standard PII classification."
+  livePath="/dach-supplier-insolvency-nis2/detectors"
+/>
+
+<WorkspaceCallout
+  eyebrow="DACH & EU focus"
+  title="Governance is not only about blocking — it answers executive risk questions"
+  pose="tirol-tip"
+  poseAlt="Mr. Fyre tipping his alpine hat for DACH supplier risk and NIS2 governance"
+>
+
+Joining your ERP payables to public register warnings and contract scans in one self-hosted tool gives the CFO an immediate exposure figure and gives NIS2 owners a verifiable supplier inventory — without shipping confidential contracts to an external risk SaaS.
+
+</WorkspaceCallout>
+
+## Honest boundaries
+
+- **Supports NIS2 supply-chain governance — not a legal audit sign-off.** Finding which critical supplier contracts lack a security addendum gives your NIS2 owner concrete evidence; legal sufficiency of contract wording still requires counsel review.
+- **External register feeds depend on the source you connect.** Classifyre provides the custom Python connector mechanism to ingest public or licensed register feeds (such as Austrian Firmenbuch or German Handelsregister APIs) inside your own network.
+
+## Related reading
+
+- [Archived field note: Austrian Company Register Watch (Firmenbuch)](/blog/cases/austrian-firmenbuch-counterparty-due-diligence/)
+- [Custom Python Connectors for local ERPs and external feeds](/blog/articles/custom-python-connectors-source-augmentation/)
+- [Made in Europe & Self-Hosted Security](/made-in-europe/)
+
+<WorkspaceFaq
+  locale="en"
+  items={[
+    {
+      question: "How does Classifyre connect to a national company register like the Austrian Firmenbuch?",
+      answer: "Through a lightweight Python connector that fetches the register feed and exposes companies and filings as typed tables in the workspace. Once registered, those tables join directly with PostgreSQL ERP tables in SQL."
+    },
+    {
+      question: "Can custom detectors mark internal non-PII fields like approval codes as sensitive?",
+      answer: "Yes. Custom detectors can be assigned their own sensitivity level so company-specific identifiers — such as ERP payment approval codes — are masked or restricted just like personal data."
+    },
+    {
+      question: "How does the workspace catch invoice-fraud bank account change requests?",
+      answer: "A custom detector scans incoming supplier documents and contracts for bank-details change language, feeding a standing inquiry ('Did a supplier ask us to pay to another account?') that procurement and finance can review immediately."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="en"
+  slug="dach-supplier-insolvency-nis2"
+  workspaceTitle="Supplier Risk & NIS2"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/blog/cases/dach-supplier-insolvency-nis2/"
+  limit={2}
+  heading="More live showcase workspaces"
+  locale="en"
+/>

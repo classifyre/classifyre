@@ -1,0 +1,246 @@
+---
+slug: /multi-entity-reporting
+title: "Group Revenue Reporting: One Consolidated Figure Across Five Systems and Three Countries"
+description: "See how group controlling builds one consolidated revenue and margin report across two PostgreSQL databases, Parquet files, Iceberg, and a REST API — without moving data, while each country controller sees only their own entity."
+date: 2026-12-16T10:50:00.000Z
+tags:
+  - multi-entity
+  - federated-sql
+  - row-level-security
+  - finance
+  - python-connector
+  - showcase
+image: /blog/assets/showcase/covers/multi-entity-reporting-en.webp
+keywords:
+  - group revenue reporting federated SQL
+  - multi-entity financial consolidation governance
+  - country row-level security SQL
+  - join PostgreSQL Parquet Iceberg REST API
+  - custom Python connector ERP ledger
+  - CFO group controlling governance
+authors:
+  - classifyre
+showcaseSlug: multi-entity-reporting
+showcaseLive: true
+showcaseOrder: 3
+showcaseCategories:
+  - Reporting & Sharing
+  - DACH & EU Compliance
+showcaseQuestion: "One revenue figure from five systems in three countries"
+showcaseAudience: "CFO, group controlling"
+showcaseSystems:
+  - 2× PostgreSQL
+  - Parquet
+  - Iceberg
+  - REST API
+showcaseAngle: "One group figure. Every controller sees their own country."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/multi-entity-reporting-en.webp"
+  eyebrow="Live Showcase · Reporting & Sharing"
+  title="Group Revenue Reporting: One Consolidated Figure Across Five Systems and Three Countries"
+  description="Federated SQL across an Austrian ERP, a German portal, a UK Parquet archive, an Iceberg loyalty ledger, and a branch REST API — with entity-level row filters so each regional controller sees only their own country."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Group Revenue Reporting: One Consolidated Figure Across Five Systems and Three Countries"
+  description="See how group controlling builds one consolidated revenue and margin report across two PostgreSQL databases, Parquet files, Iceberg, and a REST API — without moving data, while each country controller sees only their own entity."
+  path="/blog/cases/multi-entity-reporting"
+  datePublished="2026-12-16T10:50:00.000Z"
+  dateModified="2026-12-16T10:50:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/multi-entity-reporting"
+  liveCaseName="Group Revenue Reporting"
+  about={[
+    "Multi-entity financial reporting",
+    "Federated SQL",
+    "Row-level security by country",
+    "Custom Python connectors",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/multi-entity-reporting"
+  caseName="Group Revenue Reporting"
+  locale="en"
+/>
+
+<ArticleSideRail
+  title="Group Revenue Reporting: One Consolidated Figure Across Five Systems and Three Countries"
+  path="/blog/cases/multi-entity-reporting/"
+  tags={["multi-entity", "federated-sql", "row-level-security", "finance"]}
+  backHref="/blog/cases/"
+  backLabel="All showcase workspaces"
+/>
+
+<WorkspaceDossier
+  locale="en"
+  slug="multi-entity-reporting"
+  angle="One group figure. Every controller sees their own country."
+  question="One revenue figure from five systems in three countries"
+  speaksTo="CFO, group controlling"
+  systems={["Austria ERP (PostgreSQL)", "Germany portal (PostgreSQL)", "UK legacy CRM (Parquet on S3)", "Group loyalty (Iceberg)", "Graz branch ledger (Python REST API)"]}
+  people={[
+    "Markus Ebner (Group Controlling)",
+    "Paul Steiner (Controlling Austria)",
+    "Katharina Lang (Controlling Germany)",
+    "Emily Hart (Controlling UK)",
+    "Jakob Lindner (Platform Engineering)",
+  ]}
+  proves="Federated SQL over databases, files, an open table format, and a REST API without copying data; group-based row filters across eight tables; custom Python connectors for local systems without a standard driver."
+  quickLinks={[
+    { label: "Five connected sources", path: "/multi-entity-reporting/sources" },
+    { label: "Consolidated & regional datasets", path: "/multi-entity-reporting/assets?tab=governed" },
+    { label: "Group reporting glossary", path: "/multi-entity-reporting/glossary" },
+    { label: "Data requests & cases", path: "/multi-entity-reporting/cases" },
+  ]}
+/>
+
+## The business situation
+
+Acquisitions leave a predictable trail of systems. In this typical setup, one European group operates across Austria, Germany, and the UK on **five separate data stores**:
+
+1. **Austria ERP** (`PostgreSQL`) — core orders and Austrian customer records.
+2. **Germany customer portal** (`PostgreSQL`) — subsidiary invoices and German accounts.
+3. **UK legacy CRM** (`Parquet` files on S3) — historical signed contracts exported from a retired CRM.
+4. **Group loyalty programme** (`Apache Iceberg`) — cross-border customer activity.
+5. **Graz branch ledger** (`REST API` via custom Python connector) — a regional ledger with no SQL driver at all.
+
+Group Controlling needs one consolidated revenue and margin number at month-end without waiting six months for a warehouse migration. At the same time, legal entity boundaries still matter: Paul Steiner in Austria must see only Austria, Katharina Lang only Germany, Emily Hart only the UK, while Markus Ebner in Group Controlling sees all three entities combined.
+
+All five sources run live for this workspace; the entities and people are modeled on a common multi-country group structure and belong to no one. Visitors view it paused and read-only.
+
+## What you can open right now
+
+Open [showcase.classifyre.com/multi-entity-reporting](https://showcase.classifyre.com/multi-entity-reporting) without signing in and inspect:
+
+- **All five sources in one catalog**, including the lightweight Python connector that turns the Graz branch JSON ledger into a queryable, governed SQL table.
+- **Row filters on eight tables:** one query against `shared.group.regional_controller_margin_view` returns only Austria for Paul, only Germany for Katharina, only the UK for Emily, and all three entities for Markus.
+- **Two certified shared datasets:** `Group consolidated revenue by entity` and `Regional controller margin view`, each guarded by quality assertions (all 3 entities present, zero negative revenue rows, margins within `0–60%`).
+- **Cross-country customer reconciliation:** a live join across the Austrian ERP and German portal on `vat_id` that surfaces companies registered in both countries under slightly different spellings.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/multi-entity-reporting-sources.webp"
+  alt="Sources page in the Group Revenue Reporting workspace listing Austria ERP (PostgreSQL), Germany portal (PostgreSQL), UK legacy CRM (S3 Parquet), Group loyalty (Iceberg), and Graz branch ledger (Python connector)"
+  caption="Five heterogeneous systems — two PostgreSQL databases, S3 Parquet files, an Iceberg catalog, and a custom Python REST API connector — governed in one workspace without migrating any of them first."
+  livePath="/multi-entity-reporting/sources"
+/>
+
+## Under the hood: federated SQL + entity row filters
+
+Rather than maintaining four separate regional views (and risking four subtly different margin formulas), the team defines **one** consolidated SQL definition that unions the systems in place:
+
+```sql
+WITH bookings AS (
+  SELECT entity_code AS entity, 'ERP (PostgreSQL)' AS system,
+         order_date AS booked_on, net_amount_eur AS revenue, cost_eur AS cost
+  FROM austria_erp.erp_orders
+  UNION ALL
+  SELECT entity, 'Branch ledger (API)', posted, net, cost
+  FROM graz_branch_ledger.bookings
+  UNION ALL
+  SELECT entity_code, 'Portal (PostgreSQL)', invoice_date, net_amount_eur, cost_eur
+  FROM germany_portal.subsidiary_invoices
+  UNION ALL
+  SELECT entity_code, 'Legacy CRM (Parquet)', signed_on, net_amount_eur, cost_eur
+  FROM uk_legacy_crm.legacy_contracts
+)
+SELECT
+  entity,
+  date_trunc('quarter', booked_on) AS quarter,
+  CAST(sum(revenue) AS DECIMAL(14, 2)) AS revenue_eur,
+  CAST(sum(revenue - cost) / nullif(sum(revenue), 0) * 100 AS DECIMAL(5, 2)) AS margin_percent
+FROM bookings
+GROUP BY 1, 2;
+```
+
+Because row filters are bound to directory groups (`Controlling Austria`, `Controlling Germany`, `Controlling UK`, `Group Controlling`) on the underlying tables, **the exact same SQL view** enforces country isolation everywhere — in the browser SQL editor, in Excel, and in Power BI.
+
+Cross-border duplicates show up with one federated join:
+
+```sql
+SELECT
+  c.company_name AS erp_name,
+  a.account_name AS portal_name,
+  c.email = a.contact_email AS same_email
+FROM austria_erp.erp_customers c
+JOIN germany_portal.portal_accounts a ON a.vat_id = c.vat_id;
+```
+
+Even when `email` and `contact_email` are deterministically hashed for non-steward analysts, `c.email = a.contact_email` still evaluates accurately because deterministic pseudonymisation preserves equality.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/multi-entity-reporting-assets.webp"
+  alt="Governed assets view in the Group Revenue Reporting workspace showing the certified Group consolidated revenue by entity and Regional controller margin view datasets"
+  caption="One shared dataset replaces country-by-country spreadsheet merges: row filters isolate each entity automatically, and quality checks verify all three entities are accounted for."
+  livePath="/multi-entity-reporting/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Why this matters for CFOs"
+  title="One formula, zero copy pipelines, strict entity boundaries"
+  pose="point"
+  poseAlt="Mr. Fyre pointing to the consolidated group reporting architecture"
+>
+
+When regional controllers maintain separate spreadsheets, every close turns into a reconciliation argument. Here, every country reads the exact same certified SQL definition while group-based row filters keep legal-entity visibility strictly separated — and a legacy REST ledger joins in without waiting for a full ERP migration.
+
+</WorkspaceCallout>
+
+## Honest boundaries
+
+- **Governed SQL is for live reporting reads, not batch ETL pipelines.** By default, a query reads up to 1,000,000 rows from a live table and returns up to 10,000 rows / 32 MB within 120 seconds (configurable by an admin).
+- **Direct source logins must be revoked for analysts.** Row filters apply to every query routed through Classifyre; if a regional controller still holds a shared password directly on `germany_portal`, that bypasses governance.
+- **Power BI works best in Import mode.** Connecting Power BI over Classifyre's PostgreSQL-compatible TLS endpoint preserves every row filter and mask; Import mode is recommended over DirectQuery.
+
+## Related reading
+
+- [Sovereign Data Access Governance](/data-access-governance/)
+- [Classifyre vs. Immuta: architectural comparison](/immuta-alternative/)
+- [Custom Python Connectors for local ERPs and REST APIs](/blog/articles/custom-python-connectors-source-augmentation/)
+
+<WorkspaceFaq
+  locale="en"
+  items={[
+    {
+      question: "How many sources can be joined in a single governed SQL query?",
+      answer: "Classifyre allows joining any tables a person is permitted to read across up to eight sources in a single SQL query — including PostgreSQL, Parquet files on S3, Iceberg catalogs, and custom Python connectors."
+    },
+    {
+      question: "How does a REST API without a SQL driver participate in consolidated reporting?",
+      answer: "A small Python connector reads the endpoint (here, the Graz branch ledger JSON feed) and exposes it as a typed table in the workspace catalog. Once registered, it gets the same classification, column masking, row filters, and SQL joins as PostgreSQL or Iceberg."
+    },
+    {
+      question: "Do deterministic hashes break cross-entity customer matching?",
+      answer: "No. Deterministic hashed pseudonymisation hashes identical values to the same token, so joins and equality checks on e-mail addresses across the Austrian ERP and German portal still work without revealing clear personal addresses."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="en"
+  slug="multi-entity-reporting"
+  workspaceTitle="Group Revenue Reporting"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/blog/cases/multi-entity-reporting/"
+  limit={2}
+  heading="More live showcase workspaces"
+  locale="en"
+/>

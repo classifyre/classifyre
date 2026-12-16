@@ -38,6 +38,7 @@ export function scanBlogSection(
           : "1970-01-01";
 
     results.push({
+      slug: entry.name,
       title: typeof data.title === "string" ? data.title : entry.name,
       description: typeof data.description === "string" ? data.description : "",
       date: dateVal,
@@ -48,6 +49,30 @@ export function scanBlogSection(
       author: "Classifyre Team",
       route: `${prefix}/blog/${section}/${entry.name}`,
       section,
+      ...(typeof data.showcaseSlug === "string"
+        ? { showcaseSlug: data.showcaseSlug }
+        : {}),
+      ...(Array.isArray(data.showcaseCategories)
+        ? { showcaseCategories: data.showcaseCategories.map(String) }
+        : {}),
+      ...(typeof data.showcaseQuestion === "string"
+        ? { showcaseQuestion: data.showcaseQuestion }
+        : {}),
+      ...(typeof data.showcaseAudience === "string"
+        ? { showcaseAudience: data.showcaseAudience }
+        : {}),
+      ...(Array.isArray(data.showcaseSystems)
+        ? { showcaseSystems: data.showcaseSystems.map(String) }
+        : {}),
+      ...(typeof data.showcaseAngle === "string"
+        ? { showcaseAngle: data.showcaseAngle }
+        : {}),
+      ...(typeof data.showcaseOrder === "number"
+        ? { showcaseOrder: data.showcaseOrder }
+        : {}),
+      ...(typeof data.showcaseLive === "boolean"
+        ? { showcaseLive: data.showcaseLive }
+        : {}),
     });
   }
 

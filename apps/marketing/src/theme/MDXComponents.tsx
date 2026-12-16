@@ -34,8 +34,16 @@ import { ArticleJsonLd } from "@site/src/components/article-json-ld";
 import { ArticleSideRail } from "@site/src/components/article-side-rail";
 import { FingerprintsVsQueue } from "@site/src/components/fingerprints-vs-queue";
 import { LiveCaseLink } from "@site/src/components/live-case-link";
+import { MascotPose } from "@site/src/components/mascot-pose";
 import { MatchWeightMock } from "@site/src/components/match-weight-mock";
 import { RelatedCasePosts } from "@site/src/components/related-case-posts";
+import {
+  WorkspaceCallout,
+  WorkspaceClosingCta,
+  WorkspaceDossier,
+  WorkspaceFaq,
+  WorkspaceScreen,
+} from "@site/src/components/workspace-mdx";
 
 /**
  * A link to a file (a screenshot, say) stays a plain link. Docusaurus's <Link>
@@ -76,6 +84,12 @@ export default {
   ArticleSideRail,
   FingerprintsVsQueue,
   LiveCaseLink,
+  MascotPose,
   MatchWeightMock,
   RelatedCasePosts,
+  WorkspaceCallout,
+  WorkspaceClosingCta,
+  WorkspaceDossier,
+  WorkspaceFaq,
+  WorkspaceScreen,
 };

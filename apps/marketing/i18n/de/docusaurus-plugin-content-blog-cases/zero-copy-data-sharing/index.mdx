@@ -1,0 +1,221 @@
+---
+slug: /zero-copy-data-sharing
+title: "Datenaustausch mit Partnern: Live-Tabellen statt CSV-Dateien per E-Mail"
+description: "Wie ein Händler einem Logistikpartner und einer externen Wirtschaftsprüfung Live-Daten über Delta, Iceberg und PostgreSQL freigibt — ohne Dateikopien, nur eigene Zeilen, maskierte Namen und automatisches Ablaufdatum."
+date: 2026-12-16T10:45:00.000Z
+tags:
+  - datenaustausch
+  - delta-lake
+  - iceberg
+  - partner
+  - wirtschaftspruefung
+  - showcase
+image: /blog/assets/showcase/covers/zero-copy-data-sharing-de.webp
+keywords:
+  - Live Datenaustausch Partner ohne Kopien
+  - Zero-Copy Data Sharing Delta Iceberg PostgreSQL
+  - Wirtschaftsprüfung Live-Datenzugang
+  - keine CSV Dateien an Partner mailen
+  - Delta Sharing Alternative Self-Hosted
+  - Zeilenfilter Partner Datenzugriff
+authors:
+  - classifyre
+showcaseSlug: zero-copy-data-sharing
+showcaseLive: true
+showcaseOrder: 4
+showcaseCategories:
+  - Reporting & Sharing
+showcaseQuestion: "Wie erhält ein Partner Live-Daten statt verschickter Dateien?"
+showcaseAudience: "Partner-Management, Finanzen, Prüfer"
+showcaseSystems:
+  - Delta
+  - Iceberg
+  - PostgreSQL
+showcaseAngle: "Schluss mit CSV-Dateien per E-Mail an Partner."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/zero-copy-data-sharing-de.webp"
+  eyebrow="Live-Showcase · Reporting & Datenaustausch"
+  title="Datenaustausch mit Partnern: Live-Tabellen statt CSV-Dateien per E-Mail"
+  description="Logistikpartner und externe Prüfer lesen Live-Daten über Delta, Iceberg und PostgreSQL — jeweils nur ihre eigenen Zeilen, mit pseudonymisierten Namen und einem Zugang, der automatisch ausläuft."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Datenaustausch mit Partnern: Live-Tabellen statt CSV-Dateien per E-Mail"
+  description="Wie ein Händler einem Logistikpartner und einer externen Wirtschaftsprüfung Live-Daten über Delta, Iceberg und PostgreSQL freigibt — ohne Dateikopien, nur eigene Zeilen, maskierte Namen und automatisches Ablaufdatum."
+  path="/de/blog/cases/zero-copy-data-sharing"
+  datePublished="2026-12-16T10:45:00.000Z"
+  dateModified="2026-12-16T10:45:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live-Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/zero-copy-data-sharing"
+  liveCaseName="Data Sharing with Partners"
+  about={[
+    "Zero-Copy Datenaustausch",
+    "Datenzugang für Wirtschaftsprüfer",
+    "Delta Lake und Iceberg Governance",
+    "Verbindliche Maskierungs-Untergrenze",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de/",
+      applicationCategory: "Data-Governance-Software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/zero-copy-data-sharing"
+  caseName="Data Sharing with Partners"
+  locale="de"
+/>
+
+<ArticleSideRail
+  title="Datenaustausch mit Partnern: Live-Tabellen statt CSV-Dateien per E-Mail"
+  path="/de/blog/cases/zero-copy-data-sharing/"
+  tags={["datenaustausch", "delta-lake", "iceberg", "partner", "wirtschaftspruefung"]}
+  backHref="/de/blog/cases/"
+  backLabel="Alle Showcase-Workspaces"
+  locale="de"
+/>
+
+<WorkspaceDossier
+  locale="de"
+  slug="zero-copy-data-sharing"
+  angle="Schluss mit CSV-Dateien per E-Mail an Partner."
+  question="Wie erhält ein Partner Live-Daten statt verschickter Dateien?"
+  speaksTo="Partner-Management, Finanzen, Prüfer"
+  systems={["Sales Lakehouse (Delta auf S3)", "Schadensfälle (Iceberg)", "Treueprogramm (PostgreSQL)"]}
+  people={[
+    "Isabel Moreno (Partner Operations)",
+    "Erik Solberg (NordicFreight — Logistikpartner)",
+    "Ruth Keller (Externe Prüfung)",
+    "Markus Ebner (Controlling)",
+    "David Okafor (Customer Care)",
+  ]}
+  proves="Teilen ohne Kopien über Delta, Iceberg und PostgreSQL gleichzeitig: Externe lesen direkt dieselben Tabellen durch Zeilenfilter und Masken, und der Zugang endet mit der Freigabefrist."
+  quickLinks={[
+    { label: "Live-Partner- & Prüfer-Datensätze", path: "/zero-copy-data-sharing/assets?tab=governed" },
+    { label: "Änderungswunsch des Partners", path: "/zero-copy-data-sharing/cases" },
+    { label: "Verbundene Quellen", path: "/zero-copy-data-sharing/sources" },
+    { label: "Sharing-Glossar", path: "/zero-copy-data-sharing/glossary" },
+  ]}
+/>
+
+## Die Ausgangslage
+
+Jeden Montagmorgen passiert im Handel dasselbe: Jemand exportiert die Sendungen der Vorwoche als CSV, filtert in Excel nach Spediteur, vergisst zwei Spalten mit Kunden-E-Mails zu löschen und schickt die Datei per E-Mail an den Logistikpartner. Zwei Monate später fordert die externe Wirtschaftsprüfung einen Umsatzauszug an — wieder verlässt eine unkontrollierte Dateikopie das Haus.
+
+Sobald eine CSV-Datei verschickt wurde, läuft sie nicht ab, niemand sieht, wer sie gelesen hat, und jede Korrektur erzeugt `sendungen_final_v3.csv`.
+
+In diesem typischen Setup liegen Sendungen in einem **Delta-Lakehouse**, Schadensfälle in **Apache Iceberg** und Treuestatus in **PostgreSQL**. Statt Dateien zu exportieren, gibt der Händler sowohl **NordicFreight** als auch der externen Prüferin **Ruth Keller** gesteuerten Live-SQL-Zugang — streng auf die jeweiligen Zeilen begrenzt, mit pseudonymisierten Namen und protokollierten SQL-Tabellenzugriffen. Alle Systeme laufen echt; Unternehmen und Personen wurden für die Showcase erstellt, pausiert und schreibgeschützt für Besucher.
+
+## Was Sie direkt öffnen können
+
+Öffnen Sie [showcase.classifyre.com/zero-copy-data-sharing](https://showcase.classifyre.com/zero-copy-data-sharing) ohne Konto und prüfen Sie:
+
+- **Der geteilte Datensatz `Partner logistics shipments (live)`:** verknüpft Delta-Sendungen, Bestellungen, PostgreSQL-Treuestatus und Iceberg-Schadensfälle live. Erik Solberg sieht **ausschließlich Sendungen von NordicFreight**, ohne personenbezogene Klartextdaten.
+- **Der geteilte Datensatz `External auditor revenue extract`:** Bestellungen, Sendungen und Retouren für die externe Prüfung mit befristeter Freigabe.
+- **Die eigene Anfrage des Partners:** **„Add delivery delay for our logistics partner“** — wie der Logistikpartner die Kennzahl `delay_days` anfordert und die Owner sie ergänzen, ohne jemals die Maskierung auf Namen oder E-Mails zu lockern.
+- **Das Glossar mit dem Prinzip „Strict floor“:** Warum ein geteilter Datensatz niemals offener sein kann als die Quelltabellen darunter.
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/zero-copy-data-sharing-assets.webp"
+  alt="Gesteuerte Assets im Workspace Data Sharing with Partners mit Partner logistics shipments (live) und External auditor revenue extract über Delta, Iceberg und PostgreSQL"
+  caption="Live geteilte Datensätze über Delta, Iceberg und PostgreSQL: Partner und Prüfer lesen geregelte Sichten auf den Originaltabellen statt veralteter CSV-Exporte."
+  livePath="/zero-copy-data-sharing/assets?tab=governed"
+/>
+
+## Unter der Haube: die verbindliche Maskierungs-Untergrenze
+
+Der geteilte Datensatz **Partner logistics shipments (live)** verknüpft drei verschiedene Speicher-Engines live ohne Zwischenkopie:
+
+```sql
+SELECT
+  s.shipment_id,
+  s.carrier,
+  s.recipient_name,
+  s.recipient_email,
+  s.delay_days,
+  o.order_id,
+  t.loyalty_tier,
+  c.claim_status
+FROM sales_lakehouse.shipments s
+JOIN sales_lakehouse.fulfillment_orders o
+  ON o.order_id = s.order_id
+JOIN loyalty.tier_status t
+  ON t.member_id = o.member_id
+LEFT JOIN support_claims.delivery_claims c
+  ON c.shipment_id = s.shipment_id;
+```
+
+Selbst wenn `recipient_name` und `recipient_email` im `SELECT` stehen, bleiben sie für externe Leser durch die Masken auf `sales_lakehouse.shipments` geschützt — die Quelltabelle bildet eine verbindliche Untergrenze (*Strict floor*). Intern behält David Okafor im Customer Care seinen berechtigten Klartextzugriff zur Bearbeitung von Kundenanliegen.
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/zero-copy-data-sharing-cases.webp"
+  alt="Anfragen und Fälle im Workspace Data Sharing with Partners mit dem Partner-Wunsch 'Add delivery delay for our logistics partner' und der Umsetzung durch Partner Operations"
+  caption="Erweiterungswünsche externer Partner laufen nachvollziehbar über Datenanfragen — ohne die Maskierung personenbezogener Spalten zu gefährden."
+  livePath="/zero-copy-data-sharing/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Warum Zero-Copy gewinnt"
+  title="Der Zugang endet mit der Frist — und jeder SQL-Tabellenzugriff ist protokolliert"
+  pose="crossed"
+  poseAlt="Mr. Fyre steht klar für die verbindliche Maskierungs-Untergrenze"
+>
+
+Ist die Wirtschaftsprüfung abgeschlossen, läuft die Freigabe automatisch ab. Es liegen keine vergessenen CSV-Kopien auf externen Rechnern, und jeder Tabellenzugriff per SQL steht mit Name und Zeitpunkt im Protokoll.
+
+</WorkspaceCallout>
+
+## Ehrliche Grenzen
+
+- **Kein Protokoll für Multi-Gigabyte-Massenexporte.** Das gesteuerte SQL von Classifyre begrenzt Abfrageergebnisse standardmäßig auf 10.000 Zeilen / 32 MB und 120 Sekunden (durch Admins anpassbar). Wer rohe Parquet-Massenlieferungen braucht, vergleicht mit Delta Sharing.
+- **Keine direkten Bucket-Schlüssel für Partner.** Externe greifen ausschließlich über die gesteuerte SQL-/BI-Verbindung oder die Oberfläche zu.
+- **Das Leseprotokoll erfasst SQL-Tabellenzugriffe.** Andere Lesevorgänge werden nicht protokolliert.
+
+## Weiterführende Seiten
+
+- [Leitfaden: Classifyre vs. Delta Sharing — oder beides](/de/delta-sharing-alternative/)
+- [Vergleich: Classifyre vs. Unity Catalog](/de/unity-catalog-alternative/)
+- [Artikel: Tables Made of Files — offene Lakehouses steuern](/de/blog/articles/tables-made-of-files-lakehouse/)
+
+<WorkspaceFaq
+  locale="de"
+  items={[
+    {
+      question: "Worin unterscheidet sich dieser Ansatz von Delta Sharing?",
+      answer: "Delta Sharing liefert rohe Parquet-Dateien aus Delta-Tabellen aus. Classifyre bietet gesteuertes Live-SQL über Delta, Iceberg und PostgreSQL gleichzeitig — inklusive Zeilenfiltern und automatischer Spalten-Pseudonymisierung ohne Kopien pro Partner."
+    },
+    {
+      question: "Kann beim Bearbeiten eines Partner-Datensatzes versehentlich ein Kundenname offengelegt werden?",
+      answer: "Nein. Masken auf den Quelltabellen wirken als verbindliche Untergrenze (Strict floor). Ein geteilter Datensatz kann strenger sein als seine Quellen, aber niemals offener."
+    },
+    {
+      question: "Wie verbindet sich eine externe Prüferin aus Excel?",
+      answer: "Über eine persönliche, befristete PostgreSQL-kompatible TLS-Verbindung aus Classifyre. Sobald das Prüfungsfenster abläuft, endet der Zugriff automatisch."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="de"
+  slug="zero-copy-data-sharing"
+  workspaceTitle="Data Sharing with Partners"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/de/blog/cases/zero-copy-data-sharing/"
+  limit={2}
+  heading="Weitere Live-Showcase-Workspaces"
+  locale="de"
+/>

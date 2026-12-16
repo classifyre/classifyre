@@ -1,0 +1,231 @@
+---
+slug: /dach-betriebsrat-dsgvo-bi
+title: "HR Data Governance (DSGVO): Works-Council-Ready Power BI Reports & Art. 15 Access Requests"
+description: "See how HR, Controlling, and a works council (Betriebsrat) verify department turnover reports in Power BI with locked salaries, hashed staff numbers, a minimum-group-size check, and a complete Art. 15 DSGVO subject access dossier."
+date: 2026-12-16T10:25:00.000Z
+tags:
+  - hr-governance
+  - dsgvo
+  - gdpr
+  - betriebsrat
+  - power-bi
+  - dach
+  - showcase
+image: /blog/assets/showcase/covers/dach-betriebsrat-dsgvo-bi-en.webp
+keywords:
+  - HR data governance DSGVO
+  - Betriebsrat Power BI data governance
+  - works council technical proof HR reporting
+  - Art 15 GDPR subject access request discovery
+  - mask salary hash employee ID Power BI
+  - DACH HR analytics governance
+authors:
+  - classifyre
+showcaseSlug: dach-betriebsrat-dsgvo-bi
+showcaseLive: true
+showcaseOrder: 8
+showcaseCategories:
+  - DACH & EU Compliance
+showcaseQuestion: "HR reports in Power BI that the works council can sign off"
+showcaseAudience: "HR, works council, DPO (DACH)"
+showcaseSystems:
+  - PostgreSQL
+  - HR file share
+  - Service desk
+showcaseAngle: "Berechtigungskonzept, das der Betriebsrat prüfen kann."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/dach-betriebsrat-dsgvo-bi-en.webp"
+  eyebrow="Live Showcase · DACH & EU Compliance"
+  title="HR Data Governance (DSGVO): Works-Council-Ready Power BI Reports & Art. 15 Access Requests"
+  description="Built in German for DACH HR, Controlling, and works councils (Betriebsrat): department turnover KPIs for Power BI that cannot single anyone out, technical proof per Betriebsvereinbarung clause, and an Art. 15 DSGVO subject access dossier."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="HR Data Governance (DSGVO): Works-Council-Ready Power BI Reports & Art. 15 Access Requests"
+  description="See how HR, Controlling, and a works council (Betriebsrat) verify department turnover reports in Power BI with locked salaries, hashed staff numbers, a minimum-group-size check, and a complete Art. 15 DSGVO subject access dossier."
+  path="/blog/cases/dach-betriebsrat-dsgvo-bi"
+  datePublished="2026-12-16T10:25:00.000Z"
+  dateModified="2026-12-16T10:25:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi"
+  liveCaseName="HR Data Governance (DSGVO)"
+  about={[
+    "HR data governance",
+    "GDPR / DSGVO Article 15",
+    "Works council (Betriebsrat) technical verification",
+    "Governed Power BI reporting",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi"
+  caseName="HR Data Governance (DSGVO)"
+  locale="en"
+/>
+
+<ArticleSideRail
+  title="HR Data Governance (DSGVO): Works-Council-Ready Power BI Reports & Art. 15 Access Requests"
+  path="/blog/cases/dach-betriebsrat-dsgvo-bi/"
+  tags={["hr-governance", "dsgvo", "betriebsrat", "power-bi", "dach"]}
+  backHref="/blog/cases/"
+  backLabel="All showcase workspaces"
+/>
+
+<WorkspaceDossier
+  locale="en"
+  slug="dach-betriebsrat-dsgvo-bi"
+  angle="Berechtigungskonzept, das der Betriebsrat prüfen kann."
+  question="HR reports in Power BI that the works council can sign off"
+  speaksTo="HR, works council (Betriebsrat), DPO (DACH)"
+  systems={["HR core (PostgreSQL)", "HR shared drive (S3 / Excel)", "Service desk (PostgreSQL)", "Power BI (TLS SQL endpoint)"]}
+  people={[
+    "Lena Brunner (People & Culture)",
+    "Thomas Gruber (Works Council / Betriebsrat)",
+    "Ana Petrović (BI)",
+    "Markus Ebner (Controlling)",
+  ]}
+  proves="Works-council-compliant HR reporting you can inspect technically — not just promise on paper; Art. 15 DSGVO access requests answered from real scan findings across databases, Excel lists, and tickets; Power BI connected to governed data."
+  quickLinks={[
+    { label: "Betriebsvereinbarung & Art. 15 cases (DE)", path: "/dach-betriebsrat-dsgvo-bi/cases" },
+    { label: "Betriebsrat-approved department KPIs", path: "/dach-betriebsrat-dsgvo-bi/assets?tab=governed" },
+    { label: "Personalnummer custom detector", path: "/dach-betriebsrat-dsgvo-bi/detectors" },
+    { label: "HR glossary (DE)", path: "/dach-betriebsrat-dsgvo-bi/glossary" },
+  ]}
+/>
+
+## The business situation
+
+*(Note: This workspace is written in German for DACH buyers — its cases, data request, and glossary are in German, and you can also read the full [German walkthrough here](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/).)*
+
+Controlling wants department-level staff turnover and leave metrics in **Power BI**. In Austria and Germany, the **works council (Betriebsrat)** has co-determination rights and signs off on a works agreement (*Betriebsvereinbarung*) only if no report can single out an individual employee — and increasingly, the works council wants to **see the technical control configured**, not just read a paragraph in a Word document.
+
+At the same time, an employee exercises their right of access under **Art. 15 DSGVO** (`PNR-104217`) asking where their personal data is stored across the company. In practice, employee data never sits only in the core HR database: it spreads into Excel shift lists on the HR file share and into service desk tickets.
+
+This workspace is modeled on that typical DACH setup. The PostgreSQL databases and file share are live; the staff records and people are created for the showcase, paused and read-only for visitors.
+
+## What you can open right now
+
+Open [showcase.classifyre.com/dach-betriebsrat-dsgvo-bi](https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi) without signing in and inspect:
+
+- **Three HR-adjacent sources:** `HR core` (PostgreSQL), `HR shared drive` (Excel staff lists), and `Service desk` (PostgreSQL tickets), scanned with a custom detector for staff numbers (`Personalnummer`).
+- **Locked salaries and hashed staff numbers:** `gehalt_brutto` stays closed to BI and Controlling (`Ana Petrović` receives a hard block when querying it, while `Lena Brunner` in People & Culture retains HR owner rights), and `personalnummer` is deterministically hashed.
+- **The certified shared dataset `Betriebsrat-approved department KPIs`** and its originating data request **“Fluktuation je Abteilung für das Controlling”** — including an automated quality gate guaranteeing zero rows with fewer than 5 employees (`beschaeftigte < 5` must equal `0`).
+- **Case 1 — “Betriebsvereinbarung: technischer Nachweis für Power BI”:** maps every clause of the works agreement directly to the technical setting and evidence that enforces it.
+- **Case 2 — “Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217”:** lists every table, Excel file, and ticket where employee `PNR-104217`'s data was found.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-cases.webp"
+  alt="Cases view in the HR Data Governance (DSGVO) workspace showing three German cards: Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217, Betriebsvereinbarung: technischer Nachweis für Power BI, and the delivered data request Fluktuation je Abteilung für das Controlling"
+  caption="All three governance artifacts in one workspace: the Art. 15 DSGVO subject access investigation, the clause-by-clause technical proof for the works council, and the delivered Power BI dataset request."
+  livePath="/dach-betriebsrat-dsgvo-bi/cases"
+/>
+
+## Under the hood: verifiable minimum group-size floor + strict column masking
+
+The shared dataset `shared.people.betriebsrat_approved_department_kpis` joins employee headcount, shift absences, and cost centers in place — aggregating to `(abteilung, standort)` while keeping individual names, salaries, and clear staff numbers out of the result:
+
+```sql
+WITH koepfe AS (
+  SELECT abteilung, standort,
+         count(*)        AS beschaeftigte,
+         count(austritt) AS austritte
+  FROM hr_core.employees
+  GROUP BY 1, 2
+),
+urlaub AS (
+  SELECT e.abteilung, e.standort,
+         round(avg(a.urlaubstage), 1) AS urlaubstage_je_monat
+  FROM hr_core.employees e
+  JOIN hr_core.shift_absences a
+    ON a.personalnummer = e.personalnummer
+  GROUP BY 1, 2
+)
+SELECT k.abteilung, k.standort, c.kostenstelle,
+       k.beschaeftigte, k.austritte, u.urlaubstage_je_monat
+FROM koepfe k
+JOIN hr_core.payroll_cost_centers c ON c.abteilung = k.abteilung
+LEFT JOIN urlaub u ON u.abteilung = k.abteilung AND u.standort = k.standort;
+```
+
+Two technical proofs make the works council review concrete:
+
+1. **Deterministic hash joins keep `personalnummer` pseudonymised.** Even during the join between `employees` and `shift_absences`, hashed staff numbers match cleanly without exposing clear IDs to BI.
+2. **A scheduled SQL quality assertion checks group size:** `SELECT count(*) FROM {object} WHERE beschaeftigte < 5` must equal `0`, and `Thomas Gruber` (works council) can verify `SELECT min(beschaeftigte) AS kleinste_gruppe` directly in the workspace.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-assets.webp"
+  alt="Governed assets view in the HR Data Governance (DSGVO) workspace showing the certified Betriebsrat-approved department KPIs dataset and governed HR core and service desk tables"
+  caption="Power BI connects to the certified shared dataset over Classifyre's PostgreSQL-compatible TLS endpoint — inheriting every mask and restriction with a full SQL table read log."
+  livePath="/dach-betriebsrat-dsgvo-bi/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Built for DACH compliance"
+  title="Show the works council the actual setting, not a slide deck"
+  pose="guard"
+  poseAlt="Mr. Fyre guarding HR and works-council compliance controls"
+>
+
+Works council approvals stall when IT asks stakeholders to trust that a Power BI workbook will not be edited later. Because source-level masks act as a strict floor and cannot be lifted by a downstream dataset, the technical proof in the Betriebsvereinbarung case stays inspectable by Thomas Gruber at any time.
+
+</WorkspaceCallout>
+
+## Honest boundaries
+
+- **Supports GDPR / DSGVO — not a legal certification.** Classifyre provides technical controls (column masking, row filters, custom detectors, SQL read logging) that support DSGVO compliance and works agreements; legal assessment remains with your DPO and works council.
+- **Masking is pseudonymisation, never anonymisation.** Even aggregated department KPIs need minimum group-size rules (such as `beschaeftigte >= 5`) to avoid indirect identification in small teams.
+- **Power BI Import mode is recommended.** Connecting Power BI over Classifyre's PostgreSQL TLS endpoint enforces all masks and row filters; Import mode is recommended over DirectQuery.
+
+## Related reading
+
+- [Berechtigungskonzept technisch umsetzen (German guide)](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/)
+- [Data Access Governance (English guide)](/data-access-governance/)
+- [Made in Europe & Self-Hosted Security](/made-in-europe/)
+- [Read this walkthrough in German](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/)
+
+<WorkspaceFaq
+  locale="en"
+  items={[
+    {
+      question: "How does this workspace help answer an Art. 15 DSGVO subject access request?",
+      answer: "A custom detector for Personalnummer scans HR core tables, Excel files on the HR shared drive, and service desk tickets together. When employee PNR-104217 submits an Art. 15 request, every asset holding their identifier is collected into a single auditable case."
+    },
+    {
+      question: "Can a BI analyst edit the Power BI query to pull salaries from hr_core.employees?",
+      answer: "No. Salaries (gehalt_brutto) are restricted at the source table level. When BI runs a query requesting gehalt_brutto directly or through Power BI, Classifyre blocks it — only HR owners (People & Culture) retain access."
+    },
+    {
+      question: "Does Classifyre run inside our own EU data center?",
+      answer: "Yes. Classifyre is 100% Apache-2.0 self-hosted software built in Austria. It deploys on your own Kubernetes, OpenShift, or Docker infrastructure — never multi-tenant SaaS."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="en"
+  slug="dach-betriebsrat-dsgvo-bi"
+  workspaceTitle="HR Data Governance (DSGVO)"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/blog/cases/dach-betriebsrat-dsgvo-bi/"
+  limit={2}
+  heading="More live showcase workspaces"
+  locale="en"
+/>

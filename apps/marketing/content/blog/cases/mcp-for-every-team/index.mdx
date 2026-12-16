@@ -1,0 +1,238 @@
+---
+slug: /mcp-for-every-team
+title: "MCP Access for Every Team: Claude Code, ChatGPT, and Copilot on One Governed Server"
+description: "Follow three people using three different AI assistants in one morning over a single Classifyre MCP server — each person gets a different toolset and only the rows and columns their role allows."
+date: 2026-12-16T10:35:00.000Z
+tags:
+  - mcp
+  - claude-code
+  - chatgpt
+  - copilot
+  - row-level-security
+  - showcase
+image: /blog/assets/showcase/covers/mcp-for-every-team-en.webp
+keywords:
+  - MCP server role based access control
+  - Claude Code ChatGPT Copilot one MCP server
+  - governed MCP data access
+  - per-user MCP tool permissions
+  - self-hosted MCP server PostgreSQL S3
+  - enterprise MCP governance
+authors:
+  - classifyre
+showcaseSlug: mcp-for-every-team
+showcaseLive: true
+showcaseOrder: 6
+showcaseCategories:
+  - AI & Automation
+showcaseQuestion: "Can every team use its own assistant on one governed server?"
+showcaseAudience: "IT, Sales, data owners"
+showcaseSystems:
+  - Lakehouse files on S3
+  - PostgreSQL
+  - Claude Code
+  - ChatGPT
+  - Copilot
+showcaseAngle: "Let every team bring its own assistant. Keep one set of rules."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/mcp-for-every-team-en.webp"
+  eyebrow="Live Showcase · AI & Automation"
+  title="MCP Access for Every Team: Claude Code, ChatGPT, and Copilot on One Governed Server"
+  description="IT runs Claude Code, Sales runs ChatGPT, and data owners run Copilot against one self-hosted MCP server — each assistant receives only its user's tools and data rights, leaving a complete trail of every step."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="MCP Access for Every Team: Claude Code, ChatGPT, and Copilot on One Governed Server"
+  description="Follow three people using three different AI assistants in one morning over a single Classifyre MCP server — each person gets a different toolset and only the rows and columns their role allows."
+  path="/blog/cases/mcp-for-every-team"
+  datePublished="2026-12-16T10:35:00.000Z"
+  dateModified="2026-12-16T10:35:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/mcp-for-every-team"
+  liveCaseName="MCP Access for Every Team"
+  about={[
+    "Governed MCP server",
+    "Role-scoped AI toolsets",
+    "Claude Code, ChatGPT, and Copilot governance",
+    "Self-service data requests over MCP",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/mcp-for-every-team"
+  caseName="MCP Access for Every Team"
+  locale="en"
+/>
+
+<ArticleSideRail
+  title="MCP Access for Every Team: Claude Code, ChatGPT, and Copilot on One Governed Server"
+  path="/blog/cases/mcp-for-every-team/"
+  tags={["mcp", "claude-code", "chatgpt", "copilot", "row-level-security"]}
+  backHref="/blog/cases/"
+  backLabel="All showcase workspaces"
+/>
+
+<WorkspaceDossier
+  locale="en"
+  slug="mcp-for-every-team"
+  angle="Let every team bring its own assistant. Keep one set of rules."
+  question="Can every team use its own assistant on one governed server?"
+  speaksTo="IT, Sales, data owners"
+  systems={["Commerce lakehouse (S3)", "Service CRM (PostgreSQL)", "Claude Code (IT)", "ChatGPT (Sales)", "Copilot (Data Owners)"]}
+  people={[
+    "Petr Novotny (IT — Claude Code, 81 MCP tools)",
+    "Manon Girard (Sales France — ChatGPT, 99 MCP tools)",
+    "Karin Schubert (Data Owners — Copilot, 124 MCP tools)",
+  ]}
+  proves="One governed MCP server for the whole organisation: each person's assistant gets only the MCP tools and table permissions granted to that person — never more — and leaves a full record of every request and published dataset."
+  quickLinks={[
+    { label: "Governed dataset: Accounts with orders", path: "/mcp-for-every-team/assets?tab=governed" },
+    { label: "MCP data request & delivery trail", path: "/mcp-for-every-team/cases" },
+    { label: "Connected sources", path: "/mcp-for-every-team/sources" },
+    { label: "MCP access glossary", path: "/mcp-for-every-team/glossary" },
+  ]}
+/>
+
+## The business situation
+
+Trying to force an entire company onto a single AI assistant rarely survives contact with reality. Engineering teams prefer **Claude Code** in the terminal. Regional sales teams already live in **ChatGPT**. Data owners and business analysts use **Microsoft Copilot**. The nightmare for IT and security is building three separate database connectors — each with its own credentials, prompt hacks, and blind spots.
+
+This workspace is modeled on one ordinary morning with three people and three assistants hitting **one** Classifyre MCP server:
+
+1. **Petr Novotny (IT · Claude Code)** sees a failed scan of the **Service CRM** PostgreSQL source. His assistant finds the wrong port, fixes it, tests the connection, and triggers the scan again.
+2. **Manon Girard (Sales France · ChatGPT)** asks her assistant for French accounts with their orders and contract tier. When her assistant tries to query the raw `customers` table directly, Classifyre refuses it — she may read permitted tables and file requests, not bypass permissions or modify sources. Her assistant calls `create_data_request` to route the request to the data owners.
+3. **Karin Schubert (Data Owners · Copilot)** picks up the request through her assistant, builds the governed shared dataset `shared.commerce.accounts_with_orders`, and publishes it with a regional row filter so Sales France sees only France.
+
+Every system and MCP call in this workspace is real; the people and company data are created for the showcase, paused and read-only for visitors.
+
+## What you can open right now
+
+Open [showcase.classifyre.com/mcp-for-every-team](https://showcase.classifyre.com/mcp-for-every-team) without an account and inspect:
+
+- **The data request filed over MCP:** **“French accounts with orders and contract tier”**, routed directly to the data owners group with priority and business context.
+- **The published shared dataset `Accounts with orders` (`shared.commerce.accounts_with_orders`):** restricted to France for Sales France, with customer e-mails deterministically hashed and IBANs masked to the last four digits.
+- **The complete trail of MCP actions:** from source repair by IT, to Manon's data request, to Karin's published dataset and Manon's subsequent governed SQL query.
+- **Role-scoped MCP tool counts:** why IT receives **81 tools**, Sales **99 tools**, and Data Owners **124 tools** from the exact same MCP server endpoint.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/mcp-for-every-team-assets.webp"
+  alt="Governed assets view in the MCP Access for Every Team workspace showing the published shared dataset Accounts with orders alongside Commerce lakehouse and Service CRM tables"
+  caption="The shared dataset built in response to Sales France's MCP request: France-only rows, hashed customer e-mails, and IBANs showing only the last four digits."
+  livePath="/mcp-for-every-team/assets?tab=governed"
+/>
+
+## Under the hood: one MCP server, three distinct permission boundaries
+
+When Manon's ChatGPT session first tries to read raw customer rows (`SELECT * FROM commerce_lakehouse.customers LIMIT 5`), Classifyre denies it immediately because Sales France has no direct read grant on raw customer records. Instead, her assistant uses the `create_data_request` MCP tool to ask the Data Owners group for a joined view.
+
+Karin's Copilot session builds and publishes that view across S3 lakehouse files and the PostgreSQL Service CRM:
+
+```sql
+SELECT
+  c.customer_id,
+  c.company_name,
+  c.country,
+  c.customer_email,
+  c.iban,
+  s.contract_tier,
+  s.renews_on,
+  count(o.order_id) AS orders,
+  sum(o.net_eur)    AS net_eur
+FROM commerce_lakehouse.customers c
+JOIN commerce_lakehouse.orders o
+  ON o.customer_id = c.customer_id
+LEFT JOIN service_crm.contracts s
+  ON s.customer_id = c.customer_id
+GROUP BY 1, 2, 3, 4, 5, 6, 7;
+```
+
+Once published, Manon's ChatGPT runs the exact analytical query she needed:
+
+```sql
+SELECT country, contract_tier,
+       count(*) AS accounts,
+       sum(orders) AS orders,
+       sum(net_eur) AS net_eur
+FROM shared.commerce.accounts_with_orders
+GROUP BY 1, 2
+ORDER BY net_eur DESC;
+```
+
+Because her MCP token belongs to **Manon Girard**, Classifyre automatically injects the France row filter, hashes `customer_email`, truncates `iban` to its last four digits, and records her SQL table read in the access log.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/mcp-for-every-team-cases.webp"
+  alt="Cases and data requests view in the MCP Access for Every Team workspace showing the French accounts with orders and contract tier request filed via ChatGPT and fulfilled by Data Owners"
+  caption="The complete self-service loop over MCP: Sales France files a structured data request through ChatGPT; Data Owners publish the governed dataset through Copilot."
+  livePath="/mcp-for-every-team/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Why one MCP server wins"
+  title="81 tools for IT, 99 for Sales, 124 for Data Owners — zero duplicated rules"
+  pose="spread"
+  poseAlt="Mr. Fyre presenting one governed MCP server across three assistant tools"
+>
+
+Permissions in Classifyre do not just filter rows — they shape which MCP tools an assistant is even shown. IT can fix a source port without reading commercial contracts; Sales can request datasets and query French accounts without touching source settings; Data Owners publish governed views without ever dropping source-level column masks.
+
+</WorkspaceCallout>
+
+## Honest boundaries
+
+- **Every MCP query acts strictly as the signed-in person.** There is no separate unowned service identity for reading rows over MCP; governance mirrors the user's real group memberships.
+- **SQL read logs record table reads, not general chat transcripts.** Classifyre logs every SQL table read executed over MCP with the person who ran it; conversations inside Claude, ChatGPT, or Copilot stay governed by your client setup.
+- **Masking is pseudonymisation, not anonymisation.** Hashed e-mails and last-four IBANs protect direct identifiers during sales analysis without making records legally anonymous.
+
+## Related reading
+
+- [Governed MCP across Claude, ChatGPT, and Copilot](/blog/articles/governed-mcp-across-claude-chatgpt-copilot/)
+- [Documentation: Connect an assistant to Classifyre MCP](https://docs.classifyre.com/settings/mcp-server/)
+- [Data Governance for AI Assistants workspace](/blog/cases/ai-agent-data-access/)
+
+<WorkspaceFaq
+  locale="en"
+  items={[
+    {
+      question: "Why do IT, Sales, and Data Owners see different numbers of MCP tools?",
+      answer: "Classifyre filters the MCP tool catalog dynamically based on the authenticated user's roles and workspace permissions. IT receives 81 operational tools, Sales receives 99 reading and request tools, and Data Owners receive 124 governance and publishing tools — all from one server."
+    },
+    {
+      question: "What happens if a Sales user asks their AI assistant to modify a database source or unmask a column?",
+      answer: "The MCP server refuses the action because those tools and permissions are not granted to the Sales group. Instead, the assistant can file a structured data request routed to the Data Owners group."
+    },
+    {
+      question: "Does the showcase workspace let visitors change the Service CRM port?",
+      answer: "No. All public showcase workspaces are paused and read-only for visitors so you can inspect the finished dataset, request trail, and glossary safely without altering data."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="en"
+  slug="mcp-for-every-team"
+  workspaceTitle="MCP Access for Every Team"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/blog/cases/mcp-for-every-team/"
+  limit={2}
+  heading="More live showcase workspaces"
+  locale="en"
+/>

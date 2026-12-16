@@ -1,0 +1,220 @@
+---
+slug: /zero-copy-data-sharing
+title: "Data Sharing with Partners: Live Governed Tables Instead of E-Mailed CSV Files"
+description: "See how a retailer shares live shipment and revenue data with a Nordic logistics partner and an external auditor across Delta, Iceberg, and PostgreSQL — zero file copies, partner-only rows, masked names, and expiring grants."
+date: 2026-12-16T10:45:00.000Z
+tags:
+  - data-sharing
+  - delta-lake
+  - iceberg
+  - partners
+  - external-audit
+  - showcase
+image: /blog/assets/showcase/covers/zero-copy-data-sharing-en.webp
+keywords:
+  - zero copy data sharing partners
+  - live data sharing external auditor
+  - stop mailing CSV files partners
+  - Delta Iceberg PostgreSQL partner sharing
+  - row filter partner data sharing
+  - Delta Sharing alternative self-hosted
+authors:
+  - classifyre
+showcaseSlug: zero-copy-data-sharing
+showcaseLive: true
+showcaseOrder: 4
+showcaseCategories:
+  - Reporting & Sharing
+showcaseQuestion: "How does a partner get live data instead of files?"
+showcaseAudience: "Partner managers, finance, auditors"
+showcaseSystems:
+  - Delta
+  - Iceberg
+  - PostgreSQL
+showcaseAngle: "Stop mailing CSV files to partners."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/zero-copy-data-sharing-en.webp"
+  eyebrow="Live Showcase · Reporting & Sharing"
+  title="Data Sharing with Partners: Live Governed Tables Instead of E-Mailed CSV Files"
+  description="Give a logistics partner and an external auditor live SQL access to the exact rows meant for them across Delta, Iceberg, and PostgreSQL — with customer names pseudonymised and access that ends on the grant date."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Data Sharing with Partners: Live Governed Tables Instead of E-Mailed CSV Files"
+  description="See how a retailer shares live shipment and revenue data with a Nordic logistics partner and an external auditor across Delta, Iceberg, and PostgreSQL — zero file copies, partner-only rows, masked names, and expiring grants."
+  path="/blog/cases/zero-copy-data-sharing"
+  datePublished="2026-12-16T10:45:00.000Z"
+  dateModified="2026-12-16T10:45:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/zero-copy-data-sharing"
+  liveCaseName="Data Sharing with Partners"
+  about={[
+    "Zero-copy data sharing",
+    "External auditor data access",
+    "Delta Lake and Iceberg governance",
+    "Strict floor column masking",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/zero-copy-data-sharing"
+  caseName="Data Sharing with Partners"
+  locale="en"
+/>
+
+<ArticleSideRail
+  title="Data Sharing with Partners: Live Governed Tables Instead of E-Mailed CSV Files"
+  path="/blog/cases/zero-copy-data-sharing/"
+  tags={["data-sharing", "delta-lake", "iceberg", "partners", "external-audit"]}
+  backHref="/blog/cases/"
+  backLabel="All showcase workspaces"
+/>
+
+<WorkspaceDossier
+  locale="en"
+  slug="zero-copy-data-sharing"
+  angle="Stop mailing CSV files to partners."
+  question="How does a partner get live data instead of files?"
+  speaksTo="Partner managers, finance, auditors"
+  systems={["Sales lakehouse (Delta on S3)", "Support claims (Iceberg)", "Loyalty (PostgreSQL)"]}
+  people={[
+    "Isabel Moreno (Partner Operations)",
+    "Erik Solberg (NordicFreight — logistics partner)",
+    "Ruth Keller (External Audit)",
+    "Markus Ebner (Controlling)",
+    "David Okafor (Customer Care)",
+  ]}
+  proves="Zero-copy sharing across Delta, Iceberg, and PostgreSQL simultaneously: external readers query the same underlying tables through strict row filters and column masking, and access ends when the grant expires."
+  quickLinks={[
+    { label: "Live partner & auditor datasets", path: "/zero-copy-data-sharing/assets?tab=governed" },
+    { label: "Partner change request", path: "/zero-copy-data-sharing/cases" },
+    { label: "Connected sources", path: "/zero-copy-data-sharing/sources" },
+    { label: "Sharing glossary", path: "/zero-copy-data-sharing/glossary" },
+  ]}
+/>
+
+## The business situation
+
+Every Monday morning in retail operations looks the same: someone exports last week's shipments to CSV, filters it by carrier in Excel, forgets to strip two customer e-mail columns, and e-mails the file to a logistics partner. Two months later, external auditors ask for a revenue and returns extract covering the fiscal year, so another flat file leaves the building.
+
+Once a CSV is e-mailed, you cannot expire it, you cannot log who queried it, and you cannot fix a formula bug without sending `shipments_final_v3.csv`.
+
+In this typical setup, shipments sit in a **Delta lakehouse**, delivery claims sit in **Apache Iceberg**, and loyalty tiers sit in **PostgreSQL**. Instead of exporting files, the retailer grants both **NordicFreight** (logistics partner) and **Ruth Keller** (external auditor) governed live SQL access — each isolated to their own rows, with personal identifiers pseudonymised and every table read with SQL logged. The systems are live; the companies and people are created for the showcase, paused and read-only for visitors.
+
+## What you can open right now
+
+Open [showcase.classifyre.com/zero-copy-data-sharing](https://showcase.classifyre.com/zero-copy-data-sharing) without signing in and inspect:
+
+- **The shared dataset `Partner logistics shipments (live)`:** joins Delta shipments, fulfillment orders, PostgreSQL loyalty tiers, and Iceberg delivery claims in place. Erik Solberg sees **only NordicFreight rows**, with recipient names and e-mails masked.
+- **The shared dataset `External auditor revenue extract`:** joins fulfillment orders, shipments, and returns for Ruth Keller with a clean audit scope and an expiring grant.
+- **The partner's own change request:** **“Add delivery delay for our logistics partner”** — showing how a partner requests an extra operational metric (`delay_days`) and how the data owner adds it to the shared dataset without ever lifting the masks on customer names or e-mails.
+- **The Sharing glossary:** including the definition of **Strict floor** — why no shared dataset can expose a column more openly than the underlying source tables allow.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/zero-copy-data-sharing-assets.webp"
+  alt="Governed assets view in the Data Sharing with Partners workspace showing Partner logistics shipments (live) and External auditor revenue extract alongside Delta, Iceberg, and PostgreSQL tables"
+  caption="Live shared datasets over Delta, Iceberg, and PostgreSQL: external partners and auditors query the live operational tables through row filters and column masking instead of receiving stale exports."
+  livePath="/zero-copy-data-sharing/assets?tab=governed"
+/>
+
+## Under the hood: the strict-floor guarantee across three engines
+
+Here is the join behind **Partner logistics shipments (live)** — reading Delta, PostgreSQL, and Iceberg in one query without copying rows into a staging share bucket:
+
+```sql
+SELECT
+  s.shipment_id,
+  s.carrier,
+  s.recipient_name,
+  s.recipient_email,
+  s.delay_days,
+  o.order_id,
+  t.loyalty_tier,
+  c.claim_status
+FROM sales_lakehouse.shipments s
+JOIN sales_lakehouse.fulfillment_orders o
+  ON o.order_id = s.order_id
+JOIN loyalty.tier_status t
+  ON t.member_id = o.member_id
+LEFT JOIN support_claims.delivery_claims c
+  ON c.shipment_id = s.shipment_id;
+```
+
+Notice `s.recipient_name` and `s.recipient_email` right in the `SELECT` list. In a traditional view-based sharing setup, one careless edit to a view leaks customer names straight to an external contractor. In Classifyre, source-level masks act as a **strict floor**: even when a shared dataset selects `recipient_name` and `recipient_email`, every external reader still receives the masked values enforced on `sales_lakehouse.shipments`. Meanwhile, David Okafor in Customer Care retains unmasked read access on `delivery_claims` and `shipments` because his internal role requires resolving customer tickets.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/zero-copy-data-sharing-cases.webp"
+  alt="Cases and requests view in the Data Sharing with Partners workspace showing the partner data request 'Add delivery delay for our logistics partner' and how the owner answered it"
+  caption="When NordicFreight asks for delivery delay metrics, the request is tracked, reviewed by Partner Operations, and fulfilled inside the existing live shared dataset while keeping personal data masked."
+  livePath="/zero-copy-data-sharing/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Why zero-copy beats CSV exports"
+  title="Access ends when the grant ends — and every SQL table read is logged"
+  pose="crossed"
+  poseAlt="Mr. Fyre standing firm on strict-floor sharing rules"
+>
+
+An audit engagement finishes on Friday. With e-mailed exports, copies of your revenue tables live on an auditor's laptop for years. With a governed shared dataset, access expires automatically on the grant's end date, no staging copies are created, and every table read with SQL is recorded with the person who ran it.
+
+</WorkspaceCallout>
+
+## Honest boundaries
+
+- **Not a bulk file transfer protocol.** Classifyre's governed SQL engine caps query results (default 10,000 rows / 32 MB per query, 120 seconds runtime, configurable by admins). If a partner genuinely needs multi-gigabyte raw Parquet dumps, pair or compare with Delta Sharing — see our comparison below.
+- **Revoke direct storage keys.** External partners should connect only through Classifyre's governed SQL/BI endpoint or UI, never with raw S3 bucket credentials.
+- **SQL read logging covers SQL reads.** Every table read with SQL is recorded with the user who ran it; non-SQL reads are not logged.
+
+## Related reading
+
+- [Classifyre vs. Delta Sharing — or both](/delta-sharing-alternative/)
+- [Classifyre vs. Unity Catalog](/unity-catalog-alternative/)
+- [Tables Made of Files: governing open lakehouses](/blog/articles/tables-made-of-files-lakehouse/)
+
+<WorkspaceFaq
+  locale="en"
+  items={[
+    {
+      question: "How is this different from Delta Sharing?",
+      answer: "Delta Sharing vends raw Parquet files from Delta tables. Classifyre serves live governed SQL across Delta, Iceberg, and PostgreSQL together — enforcing row filters and automatic column pseudonymisation before rows leave the query worker, without creating separate filtered copies per partner."
+    },
+    {
+      question: "Can a dataset author accidentally unmask customer names when editing a partner dataset?",
+      answer: "No. Source table masks act as a strict floor. A shared dataset can be as restrictive as or more restrictive than its underlying tables, never more open."
+    },
+    {
+      question: "How does an external auditor connect from Excel or BI tools?",
+      answer: "Through a personal, expiring PostgreSQL-compatible TLS connection issued in Classifyre. The auditor sees only the tables and rows granted to them, and the connection stops working when the audit grant expires."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="en"
+  slug="zero-copy-data-sharing"
+  workspaceTitle="Data Sharing with Partners"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/blog/cases/zero-copy-data-sharing/"
+  limit={2}
+  heading="More live showcase workspaces"
+  locale="en"
+/>

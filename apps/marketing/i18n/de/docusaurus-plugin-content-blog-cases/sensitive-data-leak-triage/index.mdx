@@ -1,0 +1,212 @@
+---
+slug: /sensitive-data-leak-triage
+title: "Personendaten- & Secrets-Erkennung: Verstreute Exporte, offene Schlüssel und 40 Lieferantenverträge"
+description: "Wie Sicherheit, Incident Response und Datenschutz einen verstreuten CRM-Kundenexport aufspüren, Zugangsdaten in Wiki und Config-Buckets finden und 40 Lieferantenverträge inventarisieren."
+date: 2026-12-16T10:30:00.000Z
+tags:
+  - daten-discovery
+  - secrets-erkennung
+  - incident-response
+  - duplikaterkennung
+  - vertraege
+  - showcase
+image: /blog/assets/showcase/covers/sensitive-data-leak-triage-de.webp
+keywords:
+  - Personendaten und Secrets finden
+  - verstreute Kundenexporte CSV aufspüren
+  - API-Schlüssel Passwörter Wiki S3 finden
+  - Kopie-Erkennung Kundenexport
+  - Personendaten Inventar Lieferantenverträge
+  - Open Source Incident Response Datenabfluss
+authors:
+  - classifyre
+showcaseSlug: sensitive-data-leak-triage
+showcaseLive: true
+showcaseOrder: 7
+showcaseCategories:
+  - Risk & Compliance
+showcaseQuestion: "Wohin hat sich ein Kundenexport verbreitet, und welche Schlüssel liegen offen?"
+showcaseAudience: "Sicherheit, Incident Response, Datenschutz (DPO)"
+showcaseSystems:
+  - PostgreSQL
+  - S3-Ordner
+  - Wiki
+  - Config-Bucket
+showcaseAngle: "Ihre Kundenliste liegt an mehr Orten als in Ihrem CRM."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/sensitive-data-leak-triage-de.webp"
+  eyebrow="Live-Showcase · Risiko & Compliance"
+  title="Personendaten- & Secrets-Erkennung: Verstreute Exporte, offene Schlüssel und 40 Lieferantenverträge"
+  description="Datenbank, geteilte Ordner, Technik-Wiki und Konfigurations-Exporte in einem Scan prüfen — echte Kopien eines Kundenexports von ähnlich aussehenden Dateien trennen und alle Belege in Fällen bündeln."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Personendaten- & Secrets-Erkennung: Verstreute Exporte, offene Schlüssel und 40 Lieferantenverträge"
+  description="Wie Sicherheit, Incident Response und Datenschutz einen verstreuten CRM-Kundenexport aufspüren, Zugangsdaten in Wiki und Config-Buckets finden und 40 Lieferantenverträge inventarisieren."
+  path="/de/blog/cases/sensitive-data-leak-triage"
+  datePublished="2026-12-16T10:30:00.000Z"
+  dateModified="2026-12-16T10:30:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live-Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/sensitive-data-leak-triage"
+  liveCaseName="Personal Data & Secrets Discovery"
+  about={[
+    "Erkennung personenbezogener Daten",
+    "Secrets-Erkennung in Dateien und Wikis",
+    "Kopie-Erkennung bei Datenabflüssen",
+    "Fallbearbeitung bei Sicherheitsvorfällen",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de/",
+      applicationCategory: "Data-Governance-Software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/sensitive-data-leak-triage"
+  caseName="Personal Data & Secrets Discovery"
+  locale="de"
+/>
+
+<ArticleSideRail
+  title="Personendaten- & Secrets-Erkennung: Verstreute Exporte, offene Schlüssel und 40 Lieferantenverträge"
+  path="/de/blog/cases/sensitive-data-leak-triage/"
+  tags={["daten-discovery", "secrets-erkennung", "incident-response", "duplikaterkennung"]}
+  backHref="/de/blog/cases/"
+  backLabel="Alle Showcase-Workspaces"
+  locale="de"
+/>
+
+<WorkspaceDossier
+  locale="de"
+  slug="sensitive-data-leak-triage"
+  angle="Ihre Kundenliste liegt an mehr Orten als in Ihrem CRM."
+  question="Wohin hat sich ein Kundenexport verbreitet, und welche Schlüssel liegen offen?"
+  speaksTo="Sicherheit, Incident Response, Datenschutz (DPO)"
+  systems={["Customer Operations (PostgreSQL)", "Freigaben (S3)", "Engineering-Wiki (S3)", "Config-Exporte (S3)"]}
+  people={[
+    "Stefan Reiter (Sicherheit)",
+    "David Okafor (Customer Care)",
+    "Jakob Lindner (Plattform-Engineering)",
+  ]}
+  proves="Gemeinsame Erkennung über Datenbanken, Dateien und Wikis; Secrets und Personendaten im selben Scan; Kopie-Erkennung plus Live-SQL-Abgleich der betroffenen Kunden, gesammelt in klar zugeordneten Fällen."
+  quickLinks={[
+    { label: "Offene Vorfalls- & Inventar-Fälle", path: "/sensitive-data-leak-triage/cases" },
+    { label: "Alle Befunde über 4 Quellen", path: "/sensitive-data-leak-triage/findings" },
+    { label: "Duplikat- & Kopie-Prüfung", path: "/sensitive-data-leak-triage/duplicates" },
+    { label: "Verbundene Quellen", path: "/sensitive-data-leak-triage/sources" },
+  ]}
+/>
+
+## Die Ausgangslage
+
+Datenabflüsse beginnen fast nie spektakulär, sondern im Alltag:
+
+- Am 12. Oktober verlässt ein Kundenexport die CRM-Datenbank. Kopien landen in mehreren geteilten Ordnern — eine davon umbenannt in `customers_q3_final (1).csv` in einem Vorstands-Backup-Ordner.
+- Entwickler kopieren Zugangsschlüssel in eine Wiki-Seite und einen Konfigurations-Export.
+- Gleichzeitig braucht der Einkauf mit dem Datenschutz eine Übersicht, welche von **vierzig Lieferantenverträgen** personenbezogene Daten ohne Auftragsverarbeitungsvertrag verarbeiten.
+
+Dieser Workspace ist diesem typischen Szenario nachempfunden. Datenbank und S3-Buckets laufen echt; Datensätze und Personen wurden für die Showcase erstellt, pausiert und schreibgeschützt für Besucher.
+
+## Was Sie direkt öffnen können
+
+Öffnen Sie [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.classifyre.com/sensitive-data-leak-triage) ohne Anmeldung und prüfen Sie:
+
+- **Vier gescannte Quellen an einem Ort:** Kundendatenbank, geteilte Ordner, Engineering-Wiki und Konfigurations-Exporte.
+- **Drei gespeicherte Anfragen (stehende Fragen):** Wo liegen Schlüssel und Passwörter? Welche Verträge verarbeiten Personendaten ohne Vereinbarung? Wo liegen Kunden-Bankverbindungen außerhalb der Datenbank?
+- **Zwei zugeordnete Fälle mit vollständigen Belegen:**
+  - **„Exposed customer export and access keys in shared folders“** (198 Befunde)
+  - **„Q4 inventory: personal data in forty supplier contracts“** (23 Befunde)
+- **Kopie-Erkennung (Duplicate review):** unterscheidet echte Kopien der Kundentabelle von Dateien, die nur ähnlich aussehen.
+- **Direkter SQL-Nachweis:** Eine Live-Abfrage verknüpft den verstreuten Export mit den Stammdaten — **60 Kunden** tauchen in beiden auf.
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/sensitive-data-leak-triage-cases.webp"
+  alt="Fallansicht im Workspace Personal Data & Secrets Discovery mit den beiden Fällen zu Kundenexporten/Zugangsschlüsseln (198 Befunde) und 40 Lieferantenverträgen (23 Befunde)"
+  caption="Befunde versanden nicht in einer endlosen Warnliste, sondern laufen direkt in zugeordnete Fälle mit klarem Verantwortlichen."
+  livePath="/sensitive-data-leak-triage/cases"
+/>
+
+## Unter der Haube: vom Scan-Befund zum exakten Betroffenen-Nachweis
+
+Für eine Bewertung nach Art. 33 DSGVO reicht es nicht, eine verdächtige CSV-Datei zu finden — man muss wissen, wie viele aktive Kunden darin stehen. In Classifyre genügt ein Live-SQL-Join zwischen der S3-Datei und der PostgreSQL-Stammtabelle:
+
+```sql
+SELECT count(*) AS ueberschneidende_kunden
+FROM shared_files.board_backup.customers_q3_final_1 f
+JOIN customer_operations.crm.customers c
+  USING (customer_id);
+-- Ergebnis: 60 Kunden erscheinen sowohl im verstreuten Export als auch im Stamm
+```
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/sensitive-data-leak-triage-findings.webp"
+  alt="Befundansicht im Workspace Personal Data & Secrets Discovery mit priorisierten kritischen, hohen und mittleren Treffern über Datenbank, Freigaben, Wiki und Konfigurationsdateien"
+  caption="Secrets, offene Bankverbindungen und Vertragsbefunde nach Dringlichkeit gereiht über alle vier Quellen."
+  livePath="/sensitive-data-leak-triage/findings"
+/>
+
+<WorkspaceCallout
+  eyebrow="Warum Discovery allein nicht reicht"
+  title="Ein Befund ohne Fall und Verantwortlichen bleibt nur ein weiterer Alarm"
+  pose="stop"
+  poseAlt="Mr. Fyre stoppt Datenabflüsse und offene Zugangsschlüssel"
+>
+
+Sobald Classifyre verstreute Bankverbindungen und Schlüssel entdeckt, lassen sich betroffene Datensätze sofort per SQL zählen, echte Kopien von Doppelgängern trennen und die Bereinigung im Fall bis zum nächsten Scan nachverfolgen.
+
+</WorkspaceCallout>
+
+## Ehrliche Grenzen
+
+- **Scan-Befunde werden auf Ihrer eigenen Infrastruktur gespeichert.** Sie können gefundene Werte zur Sichtung enthalten — schützen Sie den Zugang zur Classifyre-Instanz entsprechend.
+- **Classifyre entdeckt und belegt — es löscht keine Dateien automatisch.** Das Entfernen der CSV und das Rotieren geleakter Schlüssel erfolgt in Ihren Zielsystemen; der nächste Scan bestätigt die Behebung.
+
+## Weiterführende Seiten
+
+- [Anwendungsfall: Vorfallbearbeitung & Incident Response](/de/use-cases/incident-response/)
+- [DataHub vs. OpenMetadata vs. Classifyre](/de/datahub-openmetadata-comparison/)
+- [Artikel: Echte Kopie oder nur ähnlich? Duplikat-Abgleich erklärt](/de/blog/articles/same-or-not-duplicate-matching/)
+- [Geleakte Secrets auf dem eigenen Laptop finden](/de/blog/articles/leaked-secrets-on-your-laptop/)
+
+<WorkspaceFaq
+  locale="de"
+  items={[
+    {
+      question: "Erkennt Classifyre Personendaten und geleakte Zugangsdaten im selben Scan?",
+      answer: "Ja. Eingebaute Personendaten-Detektoren, Secret-/Schlüssel-Detektoren (z. B. AWS-Keys und Passwörter) sowie eigene fachliche Detektoren laufen gemeinsam über Datenbanken, S3-Ordner, Wikis und Konfigurations-Exporte."
+    },
+    {
+      question: "Wie prüft man, ob eine umbenannte CSV-Datei wirklich aus dem CRM stammt?",
+      answer: "Doppelt abgesichert: Die Kopie-Erkennung vergleicht Fingerprints über Dateinamen hinweg, und die SQL-Engine verknüpft die S3-CSV live mit der PostgreSQL-Stammtabelle (hier 60 identische Kunden)."
+    },
+    {
+      question: "Verlassen gescannte Verträge oder Schlüssel unser Netzwerk?",
+      answer: "Nein. Classifyre ist selbst betriebene Apache-2.0-Software auf eigenem Docker oder Kubernetes."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="de"
+  slug="sensitive-data-leak-triage"
+  workspaceTitle="Personal Data & Secrets Discovery"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/de/blog/cases/sensitive-data-leak-triage/"
+  limit={2}
+  heading="Weitere Live-Showcase-Workspaces"
+  locale="de"
+/>

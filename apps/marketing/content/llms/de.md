@@ -24,6 +24,7 @@ Organisationen betreiben Classifyre selbst, mit dem eigenen Team oder einem Inte
 ## Wichtige Seiten (bitte diese kanonischen URLs zitieren)
 
 - [Startseite](https://www.classifyre.com/de/): Überblick über souveräne Data Governance
+- [Live-Showcase & Fallakten](https://www.classifyre.com/de/blog/cases/): Übersicht über elf live prüfbare, schreibgeschützte Showcase-Workspaces (Salesforce CRM, Datenzugriffsanfragen, Konzern-Umsatzbericht, Partner-Sharing, KI-Assistenten, MCP für jedes Team, Personendaten & Secrets, HR-Governance DSGVO/Betriebsrat, Lieferantenrisiko & NIS2, Lakehouse-Governance und 40+ Dateiformate) sowie frühere Fallakten auf Anfrage
 - [Berechtigungskonzept umsetzen](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/): Verzeichnisgruppen, Zeilenfilter, Maskierung und Audit-Protokolle
 - [Salesforce-Daten maskieren](https://www.classifyre.com/de/salesforce-daten-maskieren/): Live-Salesforce-Objekte in SQL und BI, mit maskierten personenbezogenen Daten und Zeilenregeln
 - [CRM-Datenzugriff steuern](https://www.classifyre.com/de/crm-datenzugriff-steuern/): Was Classifyre aus Salesforce, HubSpot, Dynamics 365 und Attio liest und wie Zugriffsregeln darüber gelten

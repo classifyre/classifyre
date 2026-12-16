@@ -1,0 +1,229 @@
+---
+slug: /dach-betriebsrat-dsgvo-bi
+title: "HR Data Governance (DSGVO): Power-BI-Berichte für den Betriebsrat & Auskunft nach Art. 15 DSGVO"
+description: "So prüft der Betriebsrat ein Berechtigungskonzept für Fluktuationsberichte in Power BI technisch nach — mit gesperrten Gehältern, gehashten Personalnummern, Mindestgruppengröße und vollständigem Art.-15-DSGVO-Nachweis."
+date: 2026-12-16T10:25:00.000Z
+tags:
+  - hr-governance
+  - dsgvo
+  - betriebsrat
+  - power-bi
+  - dach
+  - berechtigungskonzept
+  - showcase
+image: /blog/assets/showcase/covers/dach-betriebsrat-dsgvo-bi-de.webp
+keywords:
+  - Berechtigungskonzept Betriebsrat Power BI
+  - HR Data Governance DSGVO
+  - Betriebsvereinbarung technischer Nachweis BI
+  - Auskunftsersuchen Art 15 DSGVO Personalnummer
+  - Gehälter sperren Personalnummer hashen Power BI
+  - DACH HR Analytics Governance
+authors:
+  - classifyre
+showcaseSlug: dach-betriebsrat-dsgvo-bi
+showcaseLive: true
+showcaseOrder: 8
+showcaseCategories:
+  - DACH & EU Compliance
+showcaseQuestion: "HR-Berichte in Power BI, die der Betriebsrat freigeben kann"
+showcaseAudience: "HR, Betriebsrat, Datenschutz (DACH)"
+showcaseSystems:
+  - PostgreSQL
+  - HR-Dateifreigabe
+  - Service-Desk
+showcaseAngle: "Berechtigungskonzept, das der Betriebsrat prüfen kann."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/dach-betriebsrat-dsgvo-bi-de.webp"
+  eyebrow="Live-Showcase · DACH & EU-Compliance"
+  title="HR Data Governance (DSGVO): Power-BI-Berichte für den Betriebsrat & Auskunft nach Art. 15 DSGVO"
+  description="HR-Kennzahlen je Abteilung in Power BI, die niemanden einzeln erkennbar machen — samt technischem Nachweis für jede Klausel der Betriebsvereinbarung und einem Auskunftsersuchen nach Art. 15 DSGVO."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="HR Data Governance (DSGVO): Power-BI-Berichte für den Betriebsrat & Auskunft nach Art. 15 DSGVO"
+  description="So prüft der Betriebsrat ein Berechtigungskonzept für Fluktuationsberichte in Power BI technisch nach — mit gesperrten Gehältern, gehashten Personalnummern, Mindestgruppengröße und vollständigem Art.-15-DSGVO-Nachweis."
+  path="/de/blog/cases/dach-betriebsrat-dsgvo-bi"
+  datePublished="2026-12-16T10:25:00.000Z"
+  dateModified="2026-12-16T10:25:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live-Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi"
+  liveCaseName="HR Data Governance (DSGVO)"
+  about={[
+    "HR Data Governance",
+    "DSGVO Artikel 15 Auskunftsersuchen",
+    "Betriebsrat und Betriebsvereinbarung",
+    "Gesteuertes Power-BI-Reporting",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de/",
+      applicationCategory: "Data-Governance-Software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi"
+  caseName="HR Data Governance (DSGVO)"
+  locale="de"
+/>
+
+<ArticleSideRail
+  title="HR Data Governance (DSGVO): Power-BI-Berichte für den Betriebsrat & Auskunft nach Art. 15 DSGVO"
+  path="/de/blog/cases/dach-betriebsrat-dsgvo-bi/"
+  tags={["hr-governance", "dsgvo", "betriebsrat", "power-bi", "dach"]}
+  backHref="/de/blog/cases/"
+  backLabel="Alle Showcase-Workspaces"
+  locale="de"
+/>
+
+<WorkspaceDossier
+  locale="de"
+  slug="dach-betriebsrat-dsgvo-bi"
+  angle="Berechtigungskonzept, das der Betriebsrat prüfen kann."
+  question="HR-Berichte in Power BI, die der Betriebsrat freigeben kann"
+  speaksTo="HR, Betriebsrat, Datenschutz (DACH)"
+  systems={["HR-Kerndatenbank (PostgreSQL)", "HR-Dateifreigabe (Excel-Listen)", "Service-Desk (PostgreSQL)", "Power BI (TLS-SQL-Endpunkt)"]}
+  people={[
+    "Lena Brunner (People & Culture)",
+    "Thomas Gruber (Betriebsrat)",
+    "Ana Petrović (BI)",
+    "Markus Ebner (Controlling)",
+  ]}
+  proves="Betriebsratskonformes HR-Reporting, das Sie technisch vorzeigen können statt es nur zuzusichern; DSGVO-Auskunftsersuchen aus echten Scan-Ergebnissen über Datenbanken, Excel-Listen und Tickets; Power BI auf gesteuerten Daten."
+  quickLinks={[
+    { label: "Betriebsvereinbarung & Art.-15-Fälle", path: "/dach-betriebsrat-dsgvo-bi/cases" },
+    { label: "Freigegebene Abteilungs-KPIs", path: "/dach-betriebsrat-dsgvo-bi/assets?tab=governed" },
+    { label: "Detektor für Personalnummern", path: "/dach-betriebsrat-dsgvo-bi/detectors" },
+    { label: "HR-Glossar (DE)", path: "/dach-betriebsrat-dsgvo-bi/glossary" },
+  ]}
+/>
+
+## Die Ausgangslage
+
+Das Controlling möchte Fluktuation und Urlaubstage je Abteilung in **Power BI** auswerten. Der **Betriebsrat** stimmt dem nur zu, wenn kein Bericht auf einzelne Beschäftigte schließen lässt — und will nicht bloß in der **Betriebsvereinbarung** nachlesen, was vereinbart wurde, sondern die tatsächliche technische Einstellung sehen.
+
+Zur selben Zeit stellt eine beschäftigte Person ein **Auskunftsersuchen nach Art. 15 DSGVO** (`PNR-104217`) und fragt, an welchen Stellen im Unternehmen ihre Daten gespeichert sind. In der Praxis liegen Personaldaten fast nie nur in der HR-Datenbank, sondern ebenso in Excel-Schichtlisten auf der HR-Freigabe und in Service-Desk-Tickets.
+
+Dieser gesamte Showcase-Workspace ist auf Deutsch für den DACH-Raum aufgebaut. Datenbanken und Dateifreigabe laufen echt; Personaldaten und Rollen wurden für die Showcase angelegt, pausiert und schreibgeschützt für Besucher.
+
+## Was Sie direkt öffnen können
+
+Öffnen Sie [showcase.classifyre.com/dach-betriebsrat-dsgvo-bi](https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi) ohne Anmeldung und prüfen Sie:
+
+- **Drei HR-relevante Quellen:** HR-Kerndatenbank (`PostgreSQL`), HR-Dateifreigabe mit Excel-Mitarbeiterlisten (`S3`) und Service-Desk-Tickets (`PostgreSQL`), gescannt mit einem eigenen Detektor für **Personalnummern**.
+- **Gesperrte Gehälter und gehashte Personalnummern:** `gehalt_brutto` bleibt für BI und Controlling geschlossen (eine Abfrage durch Ana Petrović wird blockiert; Lena Brunner in People & Culture behält ihre HR-Owner-Rechte), und `personalnummer` wird deterministisch gehasht.
+- **Der geteilte Datensatz `Betriebsrat-approved department KPIs`** samt der ursprünglichen Anfrage **„Fluktuation je Abteilung für das Controlling“** — inklusive einer Qualitätsprüfung, die garantiert, dass keine Zeile weniger als 5 Beschäftigte enthält (`beschaeftigte < 5` muss `0` ergeben).
+- **Fall „Betriebsvereinbarung: technischer Nachweis für Power BI“:** stellt jede Klausel der Betriebsvereinbarung direkt neben die Einstellung, die sie technisch durchsetzt.
+- **Fall „Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217“:** bündelt alle Stellen in Tabellen, Excel-Listen und Tickets, an denen Daten dieser Person gefunden wurden.
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-cases.webp"
+  alt="Fallübersicht im Workspace HR Data Governance (DSGVO) mit dem Art.-15-DSGVO-Auskunftsersuchen für PNR-104217, dem technischen Nachweis zur Betriebsvereinbarung für Power BI und der gelieferten Datenanfrage Fluktuation je Abteilung für das Controlling"
+  caption="Alle drei Nachweise in einem Workspace: das Art.-15-DSGVO-Auskunftsersuchen, die klauselweise technische Dokumentation für den Betriebsrat und der freigegebene Power-BI-Datensatz."
+  livePath="/dach-betriebsrat-dsgvo-bi/cases"
+/>
+
+## Unter der Haube: prüfbare Mindestgruppengröße und harte Spaltensperre
+
+Der geteilte Datensatz `shared.people.betriebsrat_approved_department_kpis` verbindet Mitarbeiterstamm, Schichtabwesenheiten und Kostenstellen live auf Abteilungsebene — ohne Namen, Gehälter oder Klartext-Personalnummern:
+
+```sql
+WITH koepfe AS (
+  SELECT abteilung, standort,
+         count(*)        AS beschaeftigte,
+         count(austritt) AS austritte
+  FROM hr_core.employees
+  GROUP BY 1, 2
+),
+urlaub AS (
+  SELECT e.abteilung, e.standort,
+         round(avg(a.urlaubstage), 1) AS urlaubstage_je_monat
+  FROM hr_core.employees e
+  JOIN hr_core.shift_absences a
+    ON a.personalnummer = e.personalnummer
+  GROUP BY 1, 2
+)
+SELECT k.abteilung, k.standort, c.kostenstelle,
+       k.beschaeftigte, k.austritte, u.urlaubstage_je_monat
+FROM koepfe k
+JOIN hr_core.payroll_cost_centers c ON c.abteilung = k.abteilung
+LEFT JOIN urlaub u ON u.abteilung = k.abteilung AND u.standort = k.standort;
+```
+
+Für den Betriebsrat zählen zwei überprüfbare Fakten:
+
+1. **Verbindliche Masken-Untergrenze:** Niemand kann in einem nachgelagerten Datensatz oder Power-BI-Bericht die Sperre auf `gehalt_brutto` oder den Hash auf `personalnummer` aufheben.
+2. **Prüfbare Mindestgruppengröße:** Eine automatische SQL-Qualitätsregel prüft `SELECT count(*) FROM {object} WHERE beschaeftigte < 5` auf `0`, und Thomas Gruber (Betriebsrat) kann `min(beschaeftigte)` jederzeit selbst verifizieren.
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-assets.webp"
+  alt="Gesteuerte Assets im Workspace HR Data Governance (DSGVO) mit dem zertifizierten Datensatz Betriebsrat-approved department KPIs sowie den HR- und Service-Desk-Tabellen"
+  caption="Power BI verbindet sich über den PostgreSQL-kompatiblen TLS-Endpunkt mit dem zertifizierten Datensatz — inklusive aller Masken, Sperren und SQL-Leseprotokolle."
+  livePath="/dach-betriebsrat-dsgvo-bi/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Für den DACH-Raum gebaut"
+  title="Dem Betriebsrat die echte Einstellung zeigen statt eine Folie"
+  pose="guard"
+  poseAlt="Mr. Fyre schützt HR-Daten und Betriebsrat-Vereinbarungen"
+>
+
+Freigaben durch den Betriebsrat stocken oft am Vertrauen in spätere Änderungen an Power-BI-Dateien. Weil Masken und Spaltensperren zentral auf der Quelle liegen und jeder SQL-Tabellenzugriff protokolliert wird, bleibt der technische Nachweis jederzeit prüfbar.
+
+</WorkspaceCallout>
+
+## Ehrliche Grenzen
+
+- **Unterstützt die DSGVO — ersetzt keine Rechtsprüfung.** Classifyre liefert die technische Durchsetzung und Belege; die rechtliche Bewertung der Betriebsvereinbarung bleibt bei Datenschutzbeauftragtem und Betriebsrat.
+- **Maskierung ist Pseudonymisierung, niemals Anonymisierung.** Auch aggregierte Abteilungszahlen brauchen Mindestgruppengrößen (wie `>= 5`), damit kleine Teams nicht indirekt bestimmbar werden.
+- **Power BI im Import-Modus nutzen.** Der PostgreSQL-TLS-Endpunkt setzt alle Masken und Zeilenfilter durch; für flüssiges Arbeiten wird der Import-Modus empfohlen.
+
+## Weiterführende Seiten
+
+- [Leitfaden: Berechtigungskonzept technisch umsetzen](/de/berechtigungskonzept-umsetzen/)
+- [Made in Europe & Self-Hosted-Sicherheit](/de/made-in-europe/)
+- [Sicherheit & gespeicherte Daten](/de/security/)
+
+<WorkspaceFaq
+  locale="de"
+  items={[
+    {
+      question: "Wie hilft der Workspace bei einem Auskunftsersuchen nach Art. 15 DSGVO?",
+      answer: "Ein eigener Detektor für Personalnummern scannt HR-Datenbank, Excel-Dateien auf der HR-Freigabe und Service-Desk-Tickets in einem Lauf. Alle Treffer zu PNR-104217 landen gebündelt in einem prüfbaren Fall."
+    },
+    {
+      question: "Kann BI in Power BI die Abfrage umbauen, um doch Gehälter aus hr_core.employees zu laden?",
+      answer: "Nein. Die Spalte gehalt_brutto ist auf Tabellenebene gesperrt. Abfragen aus BI oder Power BI auf diese Spalte werden von Classifyre abgewiesen — nur HR-Owner behalten Zugriff."
+    },
+    {
+      question: "Läuft Classifyre vollständig im eigenen Rechenzentrum in Österreich oder Deutschland?",
+      answer: "Ja. Classifyre ist 100 % Apache-2.0 Open Source, in Österreich entwickelt, und läuft auf eigenem Kubernetes, OpenShift oder Docker — niemals als Multi-Tenant-SaaS."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="de"
+  slug="dach-betriebsrat-dsgvo-bi"
+  workspaceTitle="HR Data Governance (DSGVO)"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/de/blog/cases/dach-betriebsrat-dsgvo-bi/"
+  limit={2}
+  heading="Weitere Live-Showcase-Workspaces"
+  locale="de"
+/>

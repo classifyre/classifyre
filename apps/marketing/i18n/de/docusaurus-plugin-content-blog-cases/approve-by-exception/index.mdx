@@ -1,0 +1,216 @@
+---
+slug: /approve-by-exception
+title: "Datenzugriffsanfragen: Routine per Regel freigeben, Klartextdaten an Menschen eskalieren"
+description: "So funktioniert Approve-by-Exception in der Data Governance: Regeln und begrenzte Agenten genehmigen Routine-Anfragen für maskierte Daten mit Ablaufdatum, während Klartext-Bankdaten auf menschliche Freigabe warten."
+date: 2026-12-16T10:55:00.000Z
+tags:
+  - zugriffsanfragen
+  - approve-by-exception
+  - agenten
+  - datenqualitaet
+  - governance
+  - showcase
+image: /blog/assets/showcase/covers/approve-by-exception-de.webp
+keywords:
+  - Datenzugriffsanfragen automatisieren
+  - Approve-by-Exception Data Governance
+  - zeitlich begrenzter Datenzugriff
+  - KI-Agenten Governance Leitplanken
+  - Datenqualität Watchdog
+  - Self-Hosted Data Governance Workflow
+authors:
+  - classifyre
+showcaseSlug: approve-by-exception
+showcaseLive: true
+showcaseOrder: 2
+showcaseCategories:
+  - AI & Automation
+showcaseQuestion: "Wer darf welche Daten lesen, wie lange — und wer entscheidet?"
+showcaseAudience: "Data Governance, Datenschutzbüro"
+showcaseSystems:
+  - PostgreSQL
+  - S3
+  - KI-Agenten
+showcaseAngle: "Nicht dieselbe Anfrage zweimal prüfen. Nur die wichtigen entscheiden."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/approve-by-exception-de.webp"
+  eyebrow="Live-Showcase · KI & Automatisierung"
+  title="Datenzugriffsanfragen: Routine per Regel freigeben, Klartextdaten an Menschen eskalieren"
+  description="Regeln und eng begrenzte Agenten geben Routine-Anfragen für maskierte Daten befristet frei — Anfragen auf Klartext-Bankverbindungen warten auf eine Person, während Qualitätsregeln fehlerhafte Importe sofort melden."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Datenzugriffsanfragen: Routine per Regel freigeben, Klartextdaten an Menschen eskalieren"
+  description="So funktioniert Approve-by-Exception in der Data Governance: Regeln und begrenzte Agenten genehmigen Routine-Anfragen für maskierte Daten mit Ablaufdatum, während Klartext-Bankdaten auf menschliche Freigabe warten."
+  path="/de/blog/cases/approve-by-exception"
+  datePublished="2026-12-16T10:55:00.000Z"
+  dateModified="2026-12-16T10:55:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live-Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/approve-by-exception"
+  liveCaseName="Data Access Requests"
+  about={[
+    "Datenzugriffs-Governance",
+    "Approve-by-Exception",
+    "Begrenzte Governance-Agenten",
+    "Datenqualitätsregeln",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de/",
+      applicationCategory: "Data-Governance-Software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/approve-by-exception"
+  caseName="Data Access Requests"
+  locale="de"
+/>
+
+<ArticleSideRail
+  title="Datenzugriffsanfragen: Routine per Regel freigeben, Klartextdaten an Menschen eskalieren"
+  path="/de/blog/cases/approve-by-exception/"
+  tags={["zugriffsanfragen", "approve-by-exception", "agenten", "datenqualitaet"]}
+  backHref="/de/blog/cases/"
+  backLabel="Alle Showcase-Workspaces"
+  locale="de"
+/>
+
+<WorkspaceDossier
+  locale="de"
+  slug="approve-by-exception"
+  angle="Nicht dieselbe Anfrage zweimal prüfen. Nur die wichtigen entscheiden."
+  question="Wer darf welche Daten lesen, wie lange — und wer entscheidet?"
+  speaksTo="Data Governance, Datenschutzbüro"
+  systems={["Core Operations (PostgreSQL)", "Analytics Lake (S3)", "Landing Zone (S3)", "Governance-Agenten"]}
+  people={[
+    "Helena Brandt (Data Governance)",
+    "Miriam Adler (Datenschutzbüro)",
+    "Markus Ebner (Controlling)",
+    "Ana Petrović (BI)",
+    "Yusuf Demir (KI-Enablement)",
+    "Nina Vogel & Oliver Grant (Vertrieb)",
+  ]}
+  proves="Approve-by-Exception in der Praxis: Regeln und begrenzte Agenten erledigen Routine-Freigaben befristet und nachvollziehbar; Ausnahmen mit Klartextdaten bleiben beim Menschen."
+  quickLinks={[
+    { label: "Zugriffs- & Datenanfragen", path: "/approve-by-exception/cases" },
+    { label: "Zertifizierte Datensätze & Qualität", path: "/approve-by-exception/assets?tab=governed" },
+    { label: "Befunde & fehlerhafter Import", path: "/approve-by-exception/findings" },
+    { label: "Verbundene Quellen", path: "/approve-by-exception/sources" },
+    { label: "Governance-Glossar", path: "/approve-by-exception/glossary" },
+  ]}
+/>
+
+## Die Ausgangslage
+
+In vielen Unternehmen scheitert Data Governance an Ticket-Müdigkeit. Jede Anfrage nach maskierten Monatsbestellungen landet in derselben Warteschlange wie eine Anfrage auf vollständige Bankverbindungen im Klartext. Wer fünfzigmal pro Woche identische Standard-Tickets abnickt, übersieht beim einundfünfzigsten den echten Risikofall.
+
+Gleichzeitig laufen Datenimporte selten störungsfrei. In diesem typischen Setup — einer operativen PostgreSQL-Datenbank, einem S3-Analytics-Lake und einer S3-Landing-Zone — passieren in derselben Woche drei alltägliche Pannen:
+
+1. Ein Import schreibt **fünf Bestellungen doppelt** und verliert bei **vierzehn weiteren** die `customer_id`.
+2. Eine Anmeldedatei landet mit **E-Mail-Adressen im Klartext** in der Landing Zone.
+3. Ein Partner-Feed benennt stillschweigend eine Spalte um.
+
+Server und Daten sind echt; Organisation und Personen wurden für die Showcase angelegt. Besucher öffnen den Workspace pausiert und schreibgeschützt.
+
+## Was Sie direkt öffnen können
+
+Öffnen Sie [showcase.classifyre.com/approve-by-exception](https://showcase.classifyre.com/approve-by-exception) ohne Konto und prüfen Sie:
+
+- **Vier Governance-Agenten samt ihren Anweisungen:** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog` und `Finding Spike Triage` — jeder mit eng begrenztem Mandat und nachvollziehbarer Spur.
+- **Zwei Zugriffsanfragen direkt nebeneinander:** maskierte Bestellungen, automatisch vom Agenten mit Begründung und Ablaufdatum freigegeben — neben Zahlungen mit vollständiger Bankverbindung, die bewusst offen für eine menschliche Entscheidung bleiben.
+- **Drei Datenanfragen und die zertifizierten Datensätze dahinter:** EU-Umsatz pro Monat (`certified_eu_customer_revenue_v2`), Zahlungen mit Bankverbindungen und Bestellungen je Kanal — inklusive Wiederverwendung bereits zertifizierter Datensätze.
+- **Fehlgeschlagene Qualitätsregeln und ein offener Fall:** automatische Prüfungen schlagen beim defekten Import an, und der Fall **„Sign-up file of 10 December holds e-mails in clear“** bündelt den Vorfall.
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
+  alt="Übersicht der Fälle und Anfragen im Workspace Data Access Requests mit Zugriffsanfragen, Datenanfragen und dem offenen Fall zu Klartext-E-Mails in der Anmeldedatei"
+  caption="Zugriffsanfragen, Datenanfragen und Qualitätsfälle in einer prüfbaren Übersicht: Routine-Freigaben laufen befristet und begründet durch, Klartext-Bankdaten warten auf Menschen."
+  livePath="/approve-by-exception/cases"
+/>
+
+## Unter der Haube: zertifizierte Datensätze und Qualitäts-Gates
+
+Wenn ein Import doppelte Bestellungen oder leere Kundennummern liefert, soll das nicht erst im Monatsbericht auffallen. Die Qualitätsprüfung auf `shared.finance.recent_orders` macht das Problem unmittelbar sichtbar:
+
+```sql
+SELECT
+  count(*)                           AS orders,
+  count(*) - count(DISTINCT order_id) AS duplicate_orders,
+  count(*) - count(customer_id)       AS missing_customer
+FROM shared.finance.recent_orders;
+```
+
+Zugleich überwachen feste Regeln den zertifizierten Umsatz-Datensatz: kein fehlendes `segment`, keine Umsätze `<= 0`, nur bekannte Vertriebskanäle sowie Eindeutigkeit und Vollständigkeit jeder Bestellung.
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/approve-by-exception-assets.webp"
+  alt="Discover Assets Ansicht im Workspace Data Access Requests mit zertifizierten geteilten Datensätzen und sichtbarem Status der Datenqualitätsregeln"
+  caption="Zertifizierte geteilte Datensätze mit offenem Qualitätsstatus machen sofort sichtbar, welche Kennzahlen wiederverwendbar sind und wo ein Import fehlgeschlagen ist."
+  livePath="/approve-by-exception/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Leitplanken für Agenten"
+  title="Agenten erledigen Routine; Menschen behalten die Freigabe für Klartext"
+  pose="explain"
+  poseAlt="Mr. Fyre erklärt die Grenzen automatisierter Governance-Agenten"
+>
+
+Jede Zugriffsanfrage enthält eine fachliche Begründung und ein klares Enddatum. Agenten handeln mit streng begrenzten Rechten und hinterlassen für jede Entscheidung eine schriftliche Spur — Klartextzugriff auf kritische Finanzspalten bleibt immer menschliche Entscheidung.
+
+</WorkspaceCallout>
+
+## Ehrliche Grenzen
+
+- **Owner und Stewards sehen systembedingt Originalwerte.** Unmaskierter Zugriff ist nicht pauschal für jeden zeitbegrenzt: die benannten Owner und Stewards einer Tabelle oder Quelle sehen Klartextwerte zur Pflege und Klärung.
+- **Verzeichnis-Austritte sperren nicht sofort ohne Identity-Server-Deaktivierung.** Wird eine Person nur im externen Verzeichnis entfernt, enden SQL-Verbindungen spätestens im konfigurierten Intervall (Standard 30 Tage nach letztem Login); das Deaktivieren im Identity-Server sperrt innerhalb einer Minute.
+- **Autonome Hintergrund-Agenten lesen keine Tabellenzeilen.** SQL-Zeilen liest nur das Token einer angemeldeten Person.
+
+## Weiterführende Seiten
+
+- [Leitfaden: Automatisierte Data Governance (Approve-by-Exception)](/de/automatisierte-data-governance/)
+- [Dokumentation: Automated Agents & Safety Guardrails (EN)](https://docs.classifyre.com/agents/)
+- [Berechtigungskonzept technisch umsetzen](/de/berechtigungskonzept-umsetzen/)
+
+<WorkspaceFaq
+  locale="de"
+  items={[
+    {
+      question: "Kann ein Agent eigenständig Klartext-Bankverbindungen freigeben?",
+      answer: "Nein. Die Regeln und Rechte im Approve-by-Exception-Muster erlauben automatische Freigaben ausschließlich für Routine-Anfragen auf maskierte Datensätze. Jede Anfrage auf Klartextdaten bleibt für eine menschliche Prüfung offen."
+    },
+    {
+      question: "Läuft jede erteilte Zugriffsfreigabe automatisch ab?",
+      answer: "Ja. Jede Zugriffsanfrage trägt sowohl eine Begründung als auch ein Ablaufdatum, sodass sich keine dauerhaften Alt-Berechtigungen ansammeln."
+    },
+    {
+      question: "Wie verhindert Data Request Triage doppelte Datensätze?",
+      answer: "Eingehende Datenanfragen werden gegen vorhandene zertifizierte Datensätze (wie den EU-Monatsumsatz) abgeglichen, bevor neue SQL-Views gebaut werden."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="de"
+  slug="approve-by-exception"
+  workspaceTitle="Data Access Requests"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/de/blog/cases/approve-by-exception/"
+  limit={2}
+  heading="Weitere Live-Showcase-Workspaces"
+  locale="de"
+/>

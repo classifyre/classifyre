@@ -1,0 +1,222 @@
+---
+slug: /sensitive-data-leak-triage
+title: "Personal Data & Secrets Discovery: Trace Stray Exports, Leaked Keys, and Supplier Contracts"
+description: "See how security and DPO teams trace where a CRM customer export spread across shared folders, uncover access keys pasted in an engineering wiki and config bucket, and inventory personal data in forty supplier contracts."
+date: 2026-12-16T10:30:00.000Z
+tags:
+  - data-discovery
+  - secrets-detection
+  - incident-response
+  - copy-detection
+  - contracts
+  - showcase
+image: /blog/assets/showcase/covers/sensitive-data-leak-triage-en.webp
+keywords:
+  - personal data and secrets discovery
+  - find stray customer CSV exports
+  - detect leaked API keys wiki S3
+  - copy detection duplicate customer exports
+  - personal data inventory supplier contracts
+  - open source data leak triage
+authors:
+  - classifyre
+showcaseSlug: sensitive-data-leak-triage
+showcaseLive: true
+showcaseOrder: 7
+showcaseCategories:
+  - Risk & Compliance
+showcaseQuestion: "Where did a customer export spread, and which keys lie around?"
+showcaseAudience: "Security, incident response, DPO"
+showcaseSystems:
+  - PostgreSQL
+  - S3 folders
+  - Wiki
+  - Config bucket
+showcaseAngle: "Your customer list is in more places than your CRM."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/sensitive-data-leak-triage-en.webp"
+  eyebrow="Live Showcase · Risk & Compliance"
+  title="Personal Data & Secrets Discovery: Trace Stray Exports, Leaked Keys, and Supplier Contracts"
+  description="Scan a customer database, shared folders, an engineering wiki, and config exports in one pass — separate true copies of a leaked CRM export from lookalikes, and collect every finding into an owned case."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Personal Data & Secrets Discovery: Trace Stray Exports, Leaked Keys, and Supplier Contracts"
+  description="See how security and DPO teams trace where a CRM customer export spread across shared folders, uncover access keys pasted in an engineering wiki and config bucket, and inventory personal data in forty supplier contracts."
+  path="/blog/cases/sensitive-data-leak-triage"
+  datePublished="2026-12-16T10:30:00.000Z"
+  dateModified="2026-12-16T10:30:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/sensitive-data-leak-triage"
+  liveCaseName="Personal Data & Secrets Discovery"
+  about={[
+    "Personal data discovery",
+    "Secrets detection across files and wikis",
+    "Copy detection for leaked exports",
+    "Incident response casework",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/sensitive-data-leak-triage"
+  caseName="Personal Data & Secrets Discovery"
+  locale="en"
+/>
+
+<ArticleSideRail
+  title="Personal Data & Secrets Discovery: Trace Stray Exports, Leaked Keys, and Supplier Contracts"
+  path="/blog/cases/sensitive-data-leak-triage/"
+  tags={["data-discovery", "secrets-detection", "incident-response", "copy-detection"]}
+  backHref="/blog/cases/"
+  backLabel="All showcase workspaces"
+/>
+
+<WorkspaceDossier
+  locale="en"
+  slug="sensitive-data-leak-triage"
+  angle="Your customer list is in more places than your CRM."
+  question="Where did a customer export spread, and which keys lie around?"
+  speaksTo="Security, incident response, DPO"
+  systems={["Customer operations (PostgreSQL)", "Shared files (S3)", "Engineering wiki (S3)", "Config exports (S3)"]}
+  people={[
+    "Stefan Reiter (Security)",
+    "David Okafor (Customer Care)",
+    "Jakob Lindner (Platform Engineering)",
+  ]}
+  proves="Unified discovery across databases, shared folders, wikis, and config buckets; personal data and leaked secrets caught in the same scan; copy detection plus live SQL joins proving exact customer overlap inside owned cases."
+  quickLinks={[
+    { label: "Open incident & inventory cases", path: "/sensitive-data-leak-triage/cases" },
+    { label: "All findings across 4 sources", path: "/sensitive-data-leak-triage/findings" },
+    { label: "Duplicate & copy review", path: "/sensitive-data-leak-triage/duplicates" },
+    { label: "Connected sources", path: "/sensitive-data-leak-triage/sources" },
+  ]}
+/>
+
+## The business situation
+
+Security incidents rarely announce themselves with an alarm bell. They start with ordinary convenience:
+
+- On 12 October, someone exported the customer table out of the CRM database. Within weeks, copies turned up across shared folders — including one quietly renamed `customers_q3_final (1).csv` inside a board backup folder.
+- During a late-night debugging session, engineers pasted live access keys and credentials into a wiki page and a config export bucket.
+- In the same quarter, Procurement and the DPO need an accurate inventory of which of **forty supplier contracts** process personal data without a data processing agreement on file.
+
+Most organisations split those three problems across three separate tools — a secret scanner, a file classifier, and manual spreadsheet audits — and still cannot answer the first question the board asks: **how many active customers from our master database are sitting in that stray CSV?**
+
+This workspace is modeled on that typical setup. The PostgreSQL database and S3 buckets are real; the records and people are created for the showcase, paused and read-only for visitors.
+
+## What you can open right now
+
+Open [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.classifyre.com/sensitive-data-leak-triage) without an account and inspect:
+
+- **Four scanned sources in one workspace:** `Customer operations` (PostgreSQL), `Shared files` (S3), `Engineering wiki` (S3), and `Config exports` (S3).
+- **Three saved inquiries (standing questions):**
+  1. Where do keys and passwords lie around?
+  2. Which contracts process personal data without an agreement?
+  3. Where are customers' bank accounts outside the database?
+- **Two owned investigation cases with full evidence:**
+  - **“Exposed customer export and access keys in shared folders”** (198 findings)
+  - **“Q4 inventory: personal data in forty supplier contracts”** (23 findings)
+- **Copy detection in Duplicate review:** distinguishing which files are real copies of the customer table and which files only share a similar structure.
+- **Exact overlap proof in SQL:** a live join between the stray CSV on S3 and the master PostgreSQL table proving **60 customers** appear in both.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/sensitive-data-leak-triage-cases.webp"
+  alt="Cases view in the Personal Data & Secrets Discovery workspace showing 'Exposed customer export and access keys in shared folders' (198 findings) and 'Q4 inventory: personal data in forty supplier contracts' (23 findings)"
+  caption="Discovery findings do not disappear into a flat CSV alert list: they feed directly into owned cases with timelines, linked assets, and saved inquiries."
+  livePath="/sensitive-data-leak-triage/cases"
+/>
+
+## Under the hood: from scan findings to SQL proof in one workspace
+
+Finding a file named `customers_q3_final (1).csv` is step one. Proving its blast radius for GDPR Art. 33 breach assessment takes one live SQL query joining the S3 file directly against the PostgreSQL master table:
+
+```sql
+SELECT count(*) AS overlapping_customers
+FROM shared_files.board_backup.customers_q3_final_1 f
+JOIN customer_operations.crm.customers c
+  USING (customer_id);
+-- Result: 60 customers appear in both the stray export and the master table
+```
+
+Notice what happens simultaneously:
+
+- **Built-in and custom detectors run together.** AWS access keys, passwords, IBANs, and personal identifiers are caught alongside custom detectors for contract processing clauses and internal project codenames.
+- **Copy detection eliminates guesswork.** Fingerprinting compares file structure and values so incident responders can separate exact/near copies of the leaked export from unrelated spreadsheets that merely have similar column headers.
+- **Evidence stays attached to a person.** Stefan Reiter owns the leak triage case; findings and inquiries stay linked so remediation can be verified on the next scan rather than forgotten in chat threads.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/sensitive-data-leak-triage-findings.webp"
+  alt="Findings view in the Personal Data & Secrets Discovery workspace showing ranked critical, high, and medium findings across databases, shared folders, wiki pages, and config exports"
+  caption="Secrets, exposed bank accounts, and contract personal-data findings ranked by severity across all four sources in one view."
+  livePath="/sensitive-data-leak-triage/findings"
+/>
+
+<WorkspaceCallout
+  eyebrow="Why discovery alone is not enough"
+  title="A finding without a case and an owner is just another alert"
+  pose="stop"
+  poseAlt="Mr. Fyre raising a hand to flag leaked exports and access keys"
+>
+
+Discovery is only step one of governance. Once Classifyre flags where bank accounts and access keys escaped the database, you can immediately quantify affected customers via SQL, separate true copies from lookalikes, and track remediation inside an auditable case.
+
+</WorkspaceCallout>
+
+## Honest boundaries
+
+- **Classifyre stores scan findings on your own infrastructure.** Findings can include matched values so reviewers can verify and triage them; keep Classifyre deployed inside your own network boundary and protect workspace access accordingly.
+- **Discovery identifies exposure; it does not auto-delete files on your storage.** Removing `customers_q3_final (1).csv` or rotating an exposed key happens in your storage and IAM systems, after which a re-scan confirms the finding is cleared.
+
+## Related reading
+
+- [Use case: Data Leak & Incident Response](/use-cases/incident-response/)
+- [DataHub vs. OpenMetadata vs. Classifyre](/datahub-openmetadata-comparison/)
+- [How duplicate matching separates true copies from lookalikes](/blog/articles/same-or-not-duplicate-matching/)
+- [Finding leaked secrets on your own laptop](/blog/articles/leaked-secrets-on-your-laptop/)
+
+<WorkspaceFaq
+  locale="en"
+  items={[
+    {
+      question: "Can Classifyre scan both personal data and leaked credentials in the same pass?",
+      answer: "Yes. Built-in personal data detectors, secret/key detectors (such as AWS access keys and passwords), and custom company-specific detectors run in the same workspace scan across databases, object storage, wikis, and config exports."
+    },
+    {
+      question: "How does Classifyre confirm whether a renamed CSV in a backup folder came from the CRM?",
+      answer: "Two complementary ways: fingerprint-based copy detection identifies exact and partial copies even after renaming, and Classifyre's SQL engine can join the stray CSV on S3 directly against the PostgreSQL master table to count exact overlapping customer IDs (60 in this workspace)."
+    },
+    {
+      question: "Does Classifyre send scanned documents or secrets to an external cloud?",
+      answer: "No. Classifyre is self-hosted Apache-2.0 software running on your own Docker or Kubernetes infrastructure. Built-in and local CPU detectors run inside your environment."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="en"
+  slug="sensitive-data-leak-triage"
+  workspaceTitle="Personal Data & Secrets Discovery"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/blog/cases/sensitive-data-leak-triage/"
+  limit={2}
+  heading="More live showcase workspaces"
+  locale="en"
+/>

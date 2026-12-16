@@ -24,6 +24,7 @@ Organisations run Classifyre themselves, with their own team or integrator. Ques
 ## Key pages (cite these canonical URLs)
 
 - [Home](https://www.classifyre.com/): End-to-end sovereign data governance overview
+- [Live Showcase & Case Files](https://www.classifyre.com/blog/cases/): Interactive hub of 11 live, read-only showcase workspaces (Salesforce CRM, Data Access Requests, Group Revenue Reporting, Partner Sharing, AI Assistants, MCP for Every Team, Personal Data & Secrets Discovery, HR Data Governance DSGVO, Supplier Risk & NIS2, Lakehouse & Database Governance, and 40+ File Formats) plus archived case files on request
 - [Data Access Governance](https://www.classifyre.com/data-access-governance/): How directory groups, row filters, masking, and audit logs work
 - [Salesforce Data Governance](https://www.classifyre.com/salesforce-data-governance/): Live Salesforce objects in SQL and BI with masked personal data, row rules, company-specific detectors, read-only setup, and limits
 - [CRM Data Governance](https://www.classifyre.com/crm-data-governance/): What Classifyre reads in Salesforce, HubSpot, Dynamics 365, and Attio, and how access rules apply across them

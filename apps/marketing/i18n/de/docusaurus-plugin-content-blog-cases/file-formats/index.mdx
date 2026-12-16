@@ -1,0 +1,240 @@
+---
+slug: /file-formats
+title: "Personendaten in jedem Dateityp: Ein Scan über 40+ Formate — Dokumente, Scans, Audio, Archive, Karten & Tabellen"
+description: "Was ein einziger Classifyre-Scan in 55 Dateien und über 40 Formaten findet: PDFs, Scans per OCR, alte Word-Dateien, Tabellen, E-Mail-Anhänge, transkribierte Aufnahmen, Archive, Code, Karten und Lakehouse-Tabellen."
+date: 2026-12-16T10:10:00.000Z
+tags:
+  - dateiformate
+  - ocr
+  - transkription
+  - daten-discovery
+  - secrets
+  - lakehouse
+  - showcase
+image: /blog/assets/showcase/covers/file-formats-de.webp
+keywords:
+  - Personendaten in 40 Dateiformaten scannen
+  - OCR gescannte PDFs Personendaten finden
+  - Audio WAV M4A MP4 Transkription Datenschutz Scan
+  - ZIP TAR Archive E-Mail Anhänge Secrets scannen
+  - Parquet Avro JSON Delta SQL Maskierung Dateifreigabe
+  - Self-Hosted Dateifreigabe Personendaten finden
+authors:
+  - classifyre
+showcaseSlug: file-formats
+showcaseLive: true
+showcaseOrder: 11
+showcaseCategories:
+  - Risk & Compliance
+  - Lakehouses & Sources
+showcaseQuestion: "Welche Personendaten liegen auf der Dateifreigabe — egal in welchem Format?"
+showcaseAudience: "Datenschutz (DPO), Sicherheit, IT"
+showcaseSystems:
+  - Eine Dateifreigabe
+  - 55 Dateien in 40+ Formaten
+showcaseAngle: "Vierzig Formate. Ein Scan. Nichts bleibt wegen seines Dateityps liegen."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/file-formats-de.webp"
+  eyebrow="Live-Showcase · Risiko & Compliance"
+  title="Personendaten in jedem Dateityp: Ein Scan über 40+ Formate — Dokumente, Scans, Audio, Archive, Karten & Tabellen"
+  description="Eine Dateifreigabe, 55 Dateien, über vierzig Formate — von alten Word-Dokumenten, OCR-Bildern und transkribierten Aufnahmen über ZIP-Archive, Terraform-Dateien und GeoJSON-Karten bis zu Parquet- und Delta-Tabellen mit Live-SQL-Maskierung."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Personendaten in jedem Dateityp: Ein Scan über 40+ Formate — Dokumente, Scans, Audio, Archive, Karten & Tabellen"
+  description="Was ein einziger Classifyre-Scan in 55 Dateien und über 40 Formaten findet: PDFs, Scans per OCR, alte Word-Dateien, Tabellen, E-Mail-Anhänge, transkribierte Aufnahmen, Archive, Code, Karten und Lakehouse-Tabellen."
+  path="/de/blog/cases/file-formats"
+  datePublished="2026-12-16T10:10:00.000Z"
+  dateModified="2026-12-16T10:10:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live-Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/file-formats"
+  liveCaseName="Personal Data in Every File Type"
+  about={[
+    "Formatübergreifende Personendaten-Erkennung",
+    "OCR und Sprachtranskription für Data Governance",
+    "Scan von Archiven und E-Mail-Anhängen",
+    "Automatische SQL-Maskierung auf Datendateien",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de/",
+      applicationCategory: "Data-Governance-Software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/file-formats"
+  caseName="Personal Data in Every File Type"
+  locale="de"
+/>
+
+<ArticleSideRail
+  title="Personendaten in jedem Dateityp: Ein Scan über 40+ Formate — Dokumente, Scans, Audio, Archive, Karten & Tabellen"
+  path="/de/blog/cases/file-formats/"
+  tags={["dateiformate", "ocr", "transkription", "daten-discovery", "secrets"]}
+  backHref="/de/blog/cases/"
+  backLabel="Alle Showcase-Workspaces"
+  locale="de"
+/>
+
+<WorkspaceDossier
+  locale="de"
+  slug="file-formats"
+  angle="Vierzig Formate. Ein Scan. Nichts bleibt wegen seines Dateityps liegen."
+  question="Welche Personendaten liegen auf der Dateifreigabe — egal in welchem Format?"
+  speaksTo="Datenschutz (DPO), Sicherheit, IT"
+  systems={["Eine Dateifreigabe (S3)", "55 Dateien in 40+ Formaten", "OCR + Sprachtranskription + SQL-Engine"]}
+  proves="Echte Formatbreite in einem Lauf: Dokumente, Bilder per OCR, transkribierte Audio-/Videoaufnahmen, verschachtelte Archive, E-Mail-Anhänge, Code/Konfigurationen, Kartendaten und Analyseformate — wobei Datendateien automatisch maskierte SQL-Tabellen werden."
+  quickLinks={[
+    { label: "1.050+ Befunde aus 55 Dateien", path: "/file-formats/findings" },
+    { label: "Fall: Kundendaten nach Dateityp", path: "/file-formats/cases" },
+    { label: "SQL-Datensatz über 5 Formate", path: "/file-formats/assets?tab=governed" },
+    { label: "Eigener Detektor: Project Nightjar", path: "/file-formats/detectors" },
+  ]}
+/>
+
+## Die Ausgangslage
+
+Nach zwanzig Jahren sieht jede gewachsene Firmen-Dateifreigabe gleich aus: Verträge als PDF und gescannte Seiten, ein altes `.doc`-Word-Memo, Tabellenkalkulationen in vier Formaten, `.eml`-Mails mit PDF-Anhängen, Sprachnachrichten und ein aufgezeichnetes Meeting, gezippte Exporte, `.env`- und Terraform-Dateien mit Zugangsdaten, Lieferrouten als Kartendateien sowie Datenexporte in jedem gängigen Analyseformat.
+
+Viele Scanner lassen stillschweigend die Hälfte davon aus — und genau in diesen blinden Flecken sammeln sich Datenschutz- und Sicherheitsrisiken. Dieser Workspace (neu seit Dezember 2026) ist einem typischen Handels-Laufwerk nachempfunden; Speicher und Dateien sind echt, Personen und Firmendaten wurden für die Showcase erstellt, pausiert und schreibgeschützt für Besucher.
+
+## Alle über 40 abgedeckten Formate im Überblick
+
+| Formatgruppe | In einem Scan abgedeckte Formate |
+| --- | --- |
+| **Dokumente** | PDF, gescanntes PDF, Word (`.docx` und altes `.doc`), OpenDocument, RTF, PowerPoint, HTML, Markdown, Text |
+| **Tabellenkalkulation** | Excel (`.xlsx`, `.xls`), OpenDocument, CSV, TSV |
+| **E-Mail** | `.eml`, samt PDF-Anhang |
+| **Bilder (OCR)** | PNG, JPEG, WebP, TIFF, GIF |
+| **Aufnahmen (transkribiert)** | WAV, M4A, MP4 |
+| **Archive** | ZIP, TAR.GZ, GZ |
+| **Code & Konfiguration** | Python, YAML, `.env`, Terraform |
+| **Karten & GIS** | GeoJSON, KML, GPX, Shapefile |
+| **Datendateien** | Parquet, Avro, ORC, Arrow, JSON Lines, JSON, XML, SQLite, DuckDB |
+| **Tabellenformate** | Delta, Lance, Paimon |
+
+## Was Sie direkt öffnen können
+
+Öffnen Sie [showcase.classifyre.com/file-formats](https://showcase.classifyre.com/file-formats) ohne Anmeldung und prüfen Sie:
+
+- **Rund 1.050 Befunde aus 55 Dateien in einem einzigen Scan** — nach Dringlichkeit gereiht über Dokumente, Archive, Code, Karten, OCR, Transkriptionen und Datendateien.
+- **Drei gespeicherte Anfragen (stehende Fragen):** Welche Schlüssel und Passwörter liegen in Dateien? Wo tauchen Bankverbindungen außerhalb des Bank-Exports auf? Wo wird das vertrauliche **„Project Nightjar“** erwähnt (eigener Detektor)?
+- **Den Fall „Customer data outside the systems, by file type“:** bündelt verstreute Kundendaten sauber nach Dateityp für IT und Datenschutz.
+- **Einen Live-SQL-Datensatz**, der Kundendaten direkt aus **Parquet, Avro, JSON Lines, JSON und Delta** auf der Dateifreigabe verknüpft — mit maskierten Namen und gehashten E-Mails nach Spaltenname.
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/file-formats-findings.webp"
+  alt="Befundansicht im Workspace Personal Data in Every File Type mit 1.052 Gesamtbefunden (154 kritisch, 715 hoch, 183 mittel) aus 55 Dateien in über 40 Formaten"
+  caption="Ein einziger Scan über 55 Dateien liefert über 1.050 gereihte Befunde quer durch alle Formatgruppen."
+  livePath="/file-formats/findings"
+/>
+
+## Unter der Haube: Datendateien werden automatisch zu maskierten SQL-Tabellen
+
+```sql
+SELECT
+  c.customer_id,
+  c.full_name,
+  c.email,
+  coalesce(o.orders, 0)     AS orders,
+  coalesce(o.spent_eur, 0)  AS spent_eur,
+  coalesce(w.page_views, 0) AS page_views,
+  l.tier                    AS loyalty_tier,
+  coalesce(ch.changes, 0)   AS profile_changes
+FROM file_share_data.customers c                  -- Parquet
+LEFT JOIN (
+  SELECT customer_id,
+         count(*) AS orders,
+         CAST(sum(total_eur) AS DECIMAL(12, 2)) AS spent_eur
+  FROM file_share_data.orders                     -- Avro
+  WHERE status <> 'refunded'
+  GROUP BY 1
+) o ON o.customer_id = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS page_views
+  FROM file_share_data.web_events                 -- JSON Lines
+  GROUP BY 1
+) w ON w.customer_id = c.customer_id
+LEFT JOIN file_share_data.loyalty_accounts l      -- JSON
+  ON l.member = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS changes
+  FROM file_share_delta.customer_changes          -- Delta
+  GROUP BY 1
+) ch ON ch.customer_id = c.customer_id;
+```
+
+Fünf verschiedene Analyseformate auf einer Freigabe — live in einer einzigen SQL-Sicht verbunden, mit pseudonymisierten Namen und gehashten E-Mails noch vor der Auslieferung.
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/file-formats-cases.webp"
+  alt="Fallansicht im Workspace Personal Data in Every File Type mit dem Fall 'Customer data outside the systems, by file type'"
+  caption="Der Fall gruppiert verstreute Kundendaten nach Dateiformat, damit IT und Datenschutz gezielt aufräumen können."
+  livePath="/file-formats/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Keine blinden Flecken"
+  title="Ein Scanner für Alt-Dateien, Medien, Archive und moderne Lakehouse-Formate"
+  pose="aha"
+  poseAlt="Mr. Fyre weist auf über 40 abgedeckte Dateiformate in einem Scan hin"
+>
+
+OCR für Bilder und Scans, Transkription für Audio und Video, Entpacken von Archiven und automatische SQL-Maskierung für Parquet, Avro, JSON und Delta in einer selbst betriebenen Apache-2.0-Engine schließen die Lücken klassischer Datei-Scanner.
+
+</WorkspaceCallout>
+
+## Ehrliche Grenzen
+
+- **Der Scan deckt alle 40+ Formate ab; Live-SQL im Bucket eine klare Teilmenge.** Parquet, Avro, JSON Lines, JSON, CSV sowie Delta- und Iceberg-Tabellen lassen sich direkt per SQL abfragen. DuckDB-Dateien, ORC, Arrow IPC, Lance und Paimon werden für Klassifizierung und Befunde gescannt, aber noch nicht direkt per Bucket-SQL abgefragt.
+- **Maskierung ist Pseudonymisierung, niemals Anonymisierung.** Namen und E-Mails werden für Abfragen pseudonymisiert; die Originaldateien auf dem Speicher bleiben unverändert.
+- **OCR und Transkription hängen von der Quellqualität ab.** Stark verrauschte Aufnahmen oder sehr niedrig aufgelöste Scans sollten bei kritischen Treffern direkt am verknüpften Beleg geprüft werden.
+
+## Weiterführende Seiten
+
+- [Alle unterstützten Quellen und Konnektoren](/de/sources/)
+- [Anwendungsfall: Vorfallbearbeitung & Incident Response](/de/use-cases/incident-response/)
+- [Workspace: Personendaten- & Secrets-Erkennung](/de/blog/cases/sensitive-data-leak-triage/)
+
+<WorkspaceFaq
+  locale="de"
+  items={[
+    {
+      question: "Scannt Classifyre auch den Inhalt von ZIP-Archiven und E-Mail-Anhängen?",
+      answer: "Ja. ZIP-, TAR.GZ- und GZ-Archive werden entpackt und Anhänge aus .eml-Dateien extrahiert, damit versteckte Kopien genauso geprüft werden wie normale Dokumente."
+    },
+    {
+      question: "Laufen OCR und Sprachtranskription auf unserer eigenen Infrastruktur?",
+      answer: "Ja. Classifyre ist selbst betriebene Apache-2.0-Software; OCR für Bilder/Scans und Transkription von WAV-, M4A- und MP4-Aufnahmen laufen in Ihrer eigenen Umgebung."
+    },
+    {
+      question: "Lässt sich die gesamte Dateifreigabe nach einem internen Projektnamen durchsuchen?",
+      answer: "Ja. Dieser Workspace zeigt einen eigenen Detektor für 'Project Nightjar' samt stehender Anfrage, die jede Erwähnung quer über die Dateifreigabe findet."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="de"
+  slug="file-formats"
+  workspaceTitle="Personal Data in Every File Type"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/de/blog/cases/file-formats/"
+  limit={2}
+  heading="Weitere Live-Showcase-Workspaces"
+  locale="de"
+/>

@@ -1,0 +1,234 @@
+---
+slug: /multi-entity-reporting
+title: "Konzern-Umsatzbericht: Eine Kennzahl aus fünf Systemen in drei Ländern"
+description: "Wie Konzern-Controlling zwei PostgreSQL-Datenbanken, Parquet-Dateien, Iceberg und eine REST-API ohne Datenkopien vereint — während jedes Länder-Controlling nur das eigene Land sieht."
+date: 2026-12-16T10:50:00.000Z
+tags:
+  - konzernbericht
+  - foederiertes-sql
+  - zeilenfilter
+  - finanzen
+  - python-konnektor
+  - showcase
+image: /blog/assets/showcase/covers/multi-entity-reporting-de.webp
+keywords:
+  - Konzern Umsatzbericht föderiertes SQL
+  - Multi-Entity Finanzkonsolidierung Governance
+  - Zeilenfilter nach Land SQL
+  - PostgreSQL Parquet Iceberg REST API verknüpfen
+  - Python Konnektor ERP Buchhaltung
+  - CFO Konzern-Controlling Data Governance
+authors:
+  - classifyre
+showcaseSlug: multi-entity-reporting
+showcaseLive: true
+showcaseOrder: 3
+showcaseCategories:
+  - Reporting & Sharing
+  - DACH & EU Compliance
+showcaseQuestion: "Eine Umsatzzahl aus fünf Systemen in drei Ländern"
+showcaseAudience: "CFO, Konzern-Controlling"
+showcaseSystems:
+  - 2× PostgreSQL
+  - Parquet
+  - Iceberg
+  - REST-API
+showcaseAngle: "Eine Konzernzahl. Jedes Controlling sieht nur das eigene Land."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/multi-entity-reporting-de.webp"
+  eyebrow="Live-Showcase · Reporting & Datenaustausch"
+  title="Konzern-Umsatzbericht: Eine Kennzahl aus fünf Systemen in drei Ländern"
+  description="Föderiertes SQL über ein österreichisches ERP, ein deutsches Portal, ein UK-Parquet-Archiv, ein Iceberg-Treueprogramm und eine Filial-REST-API — ohne Datenverschiebung und mit strengen Länder-Zeilenfiltern."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Konzern-Umsatzbericht: Eine Kennzahl aus fünf Systemen in drei Ländern"
+  description="Wie Konzern-Controlling zwei PostgreSQL-Datenbanken, Parquet-Dateien, Iceberg und eine REST-API ohne Datenkopien vereint — während jedes Länder-Controlling nur das eigene Land sieht."
+  path="/de/blog/cases/multi-entity-reporting"
+  datePublished="2026-12-16T10:50:00.000Z"
+  dateModified="2026-12-16T10:50:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live-Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/multi-entity-reporting"
+  liveCaseName="Group Revenue Reporting"
+  about={[
+    "Multi-Entity Finanzreporting",
+    "Föderiertes SQL",
+    "Länder-Zeilenfilter",
+    "Eigene Python-Konnektoren",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de/",
+      applicationCategory: "Data-Governance-Software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/multi-entity-reporting"
+  caseName="Group Revenue Reporting"
+  locale="de"
+/>
+
+<ArticleSideRail
+  title="Konzern-Umsatzbericht: Eine Kennzahl aus fünf Systemen in drei Ländern"
+  path="/de/blog/cases/multi-entity-reporting/"
+  tags={["konzernbericht", "foederiertes-sql", "zeilenfilter", "finanzen"]}
+  backHref="/de/blog/cases/"
+  backLabel="Alle Showcase-Workspaces"
+  locale="de"
+/>
+
+<WorkspaceDossier
+  locale="de"
+  slug="multi-entity-reporting"
+  angle="Eine Konzernzahl. Jedes Controlling sieht nur das eigene Land."
+  question="Eine Umsatzzahl aus fünf Systemen in drei Ländern"
+  speaksTo="CFO, Konzern-Controlling"
+  systems={["Österreich ERP (PostgreSQL)", "Deutschland Portal (PostgreSQL)", "UK Alt-CRM (Parquet auf S3)", "Konzern-Treueprogramm (Iceberg)", "Filialbuchhaltung Graz (Python REST-API)"]}
+  people={[
+    "Markus Ebner (Konzern-Controlling)",
+    "Paul Steiner (Controlling Österreich)",
+    "Katharina Lang (Controlling Deutschland)",
+    "Emily Hart (Controlling UK)",
+    "Jakob Lindner (Plattform-Engineering)",
+  ]}
+  proves="Föderiertes SQL über Datenbanken, Dateien, offene Tabellenformate und eine REST-API ohne Datenkopie; gruppenbasierte Zeilenfilter auf acht Tabellen; eigene Python-Konnektoren für lokale Systeme ohne Standardtreiber."
+  quickLinks={[
+    { label: "Alle 5 verbundenen Quellen", path: "/multi-entity-reporting/sources" },
+    { label: "Konzern- & Länder-Datensätze", path: "/multi-entity-reporting/assets?tab=governed" },
+    { label: "Konzernbericht-Glossar", path: "/multi-entity-reporting/glossary" },
+    { label: "Anfragen & Fälle", path: "/multi-entity-reporting/cases" },
+  ]}
+/>
+
+## Die Ausgangslage
+
+Unternehmensgruppen wachsen selten auf einem einzigen System. In diesem typischen Setup arbeitet eine Gruppe über Österreich, Deutschland und Großbritannien hinweg auf **fünf getrennten Datenquellen**:
+
+1. **Österreich ERP** (`PostgreSQL`) — Aufträge und österreichische Kundenstammdaten.
+2. **Deutschland Kundenportal** (`PostgreSQL`) — Rechnungen und Konten der deutschen Gesellschaft.
+3. **UK Alt-CRM** (`Parquet` auf S3) — historische Verträge eines abgelösten CRM-Systems.
+4. **Konzern-Treueprogramm** (`Apache Iceberg`) — länderübergreifende Kundenaktivität.
+5. **Filialbuchhaltung Graz** (`REST-API` über eigenen Python-Konnektor) — ein lokales Buchhaltungssystem ohne SQL-Treiber.
+
+Das Konzern-Controlling braucht zum Monatsabschluss eine konsolidierte Umsatz- und Margenzahl, ohne ein halbes Jahr auf eine Warehouse-Migration zu warten. Gleichzeitig gelten gesellschaftsrechtliche Grenzen: Paul Steiner sieht nur Österreich, Katharina Lang nur Deutschland, Emily Hart nur UK — und Markus Ebner im Konzern-Controlling alle drei Länder zusammen.
+
+Alle fünf Quellen laufen live für diesen Workspace; Gesellschaften und Personen wurden für die Showcase erstellt und gehören niemandem. Besucher lesen pausiert und schreibgeschützt.
+
+## Was Sie direkt öffnen können
+
+Öffnen Sie [showcase.classifyre.com/multi-entity-reporting](https://showcase.classifyre.com/multi-entity-reporting) ohne Anmeldung und prüfen Sie:
+
+- **Fünf heterogene Quellen in einem Katalog**, einschließlich des kompakten Python-Konnektors für die Grazer Filialbuchhaltung.
+- **Zeilenfilter auf acht Tabellen:** Dieselbe Abfrage liefert Paul nur Österreich, Katharina nur Deutschland, Emily nur UK und Markus alle drei Einheiten.
+- **Zwei zertifizierte geteilte Datensätze:** `Group consolidated revenue by entity` und `Regional controller margin view`, abgesichert durch Qualitätsregeln (alle 3 Einheiten vorhanden, keine negativen Umsätze, Margen zwischen 0 und 60 %).
+- **Länderübergreifender Kundenabgleich:** Eine Live-Abfrage findet Kunden, die unter leicht abweichender Schreibweise sowohl im österreichischen ERP als auch im deutschen Portal auftauchen.
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/multi-entity-reporting-sources.webp"
+  alt="Quellenansicht im Workspace Group Revenue Reporting mit Austria ERP (PostgreSQL), Germany portal (PostgreSQL), UK legacy CRM (Parquet), Group loyalty (Iceberg) und Graz branch ledger (Python-Konnektor)"
+  caption="Fünf völlig unterschiedliche Systeme — zwei PostgreSQL-Datenbanken, Parquet auf S3, Iceberg und ein eigener Python-REST-Konnektor — unter einem Regelwerk vereint."
+  livePath="/multi-entity-reporting/sources"
+/>
+
+## Unter der Haube: eine konsolidierte SQL-Formel mit Länder-Zeilenfiltern
+
+Statt vier getrennte Länder-Views zu pflegen (und vier leicht verschiedene Margenformeln zu riskieren), definiert das Team **eine** konsolidierte SQL-Abfrage direkt über die Originalsysteme:
+
+```sql
+WITH bookings AS (
+  SELECT entity_code AS entity, 'ERP (PostgreSQL)' AS system,
+         order_date AS booked_on, net_amount_eur AS revenue, cost_eur AS cost
+  FROM austria_erp.erp_orders
+  UNION ALL
+  SELECT entity, 'Branch ledger (API)', posted, net, cost
+  FROM graz_branch_ledger.bookings
+  UNION ALL
+  SELECT entity_code, 'Portal (PostgreSQL)', invoice_date, net_amount_eur, cost_eur
+  FROM germany_portal.subsidiary_invoices
+  UNION ALL
+  SELECT entity_code, 'Legacy CRM (Parquet)', signed_on, net_amount_eur, cost_eur
+  FROM uk_legacy_crm.legacy_contracts
+)
+SELECT
+  entity,
+  date_trunc('quarter', booked_on) AS quarter,
+  CAST(sum(revenue) AS DECIMAL(14, 2)) AS revenue_eur,
+  CAST(sum(revenue - cost) / nullif(sum(revenue), 0) * 100 AS DECIMAL(5, 2)) AS margin_percent
+FROM bookings
+GROUP BY 1, 2;
+```
+
+Da die Zeilenfilter auf Verzeichnisgruppen (`Controlling Austria`, `Controlling Germany`, `Controlling UK`, `Group Controlling`) an den Quelltabellen hängen, setzt **dieselbe Sicht** die Ländertrennung überall durch — im SQL-Editor, in Excel und in Power BI. Und der Dublettenabgleich zwischen Österreich und Deutschland klappt dank deterministischem Hashing sogar auf maskierten E-Mail-Adressen (`c.email = a.contact_email`).
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/multi-entity-reporting-assets.webp"
+  alt="Gesteuerte Assets im Workspace Group Revenue Reporting mit den zertifizierten Datensätzen Group consolidated revenue by entity und Regional controller margin view"
+  caption="Ein zertifizierter geteilter Datensatz ersetzt monatliche Tabellenkalkulations-Merges: Länder-Zeilenfilter trennen die Gesellschaften automatisch."
+  livePath="/multi-entity-reporting/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Mehrwert für CFOs"
+  title="Eine Formel, keine Kopierstrecken, klare Gesellschaftsgrenzen"
+  pose="point"
+  poseAlt="Mr. Fyre zeigt auf das konsolidierte Multi-Entity-Reporting"
+>
+
+Jede Landesgesellschaft arbeitet auf derselben zertifizierten SQL-Definition, während Zeilenfilter die Sicht strikt auf die eigene Gesellschaft begrenzen — und selbst eine Filial-REST-API ohne SQL-Treiber läuft direkt mit.
+
+</WorkspaceCallout>
+
+## Ehrliche Grenzen
+
+- **Gesteuertes SQL ist für Live-Berichtsabfragen gedacht, nicht als Batch-ETL-Engine.** Standardmäßig liest eine Abfrage bis zu 1.000.000 Zeilen je Live-Tabelle und liefert bis zu 10.000 Zeilen bzw. 32 MB in maximal 120 Sekunden (durch Admins anpassbar).
+- **Direkte Datenbank-Logins müssen für Analysten entzogen werden.** Zeilenfilter wirken für Abfragen über Classifyre — geteilte Direktpasswörter auf den Quell-Datenbanken würden das Regelwerk umgehen.
+- **Für Power BI wird der Import-Modus empfohlen.** Alle Zeilenfilter und Masken greifen über den PostgreSQL-kompatiblen TLS-Endpunkt.
+
+## Weiterführende Seiten
+
+- [Berechtigungskonzept technisch umsetzen](/de/berechtigungskonzept-umsetzen/)
+- [Classifyre vs. Immuta: Architekturvergleich](/de/immuta-alternative/)
+- [Eigene Python-Konnektoren für lokale ERPs und APIs](/de/blog/articles/custom-python-connectors-source-augmentation/)
+
+<WorkspaceFaq
+  locale="de"
+  items={[
+    {
+      question: "Wie viele Quellen lassen sich in einer gesteuerten SQL-Abfrage verknüpfen?",
+      answer: "Classifyre erlaubt Joins über alle Tabellen, die eine Person lesen darf, aus bis zu acht Quellen in einer einzigen SQL-Abfrage — inklusive PostgreSQL, Parquet auf S3, Iceberg und eigenen Python-Konnektoren."
+    },
+    {
+      question: "Wie bindet man eine lokale REST-API ohne SQL-Treiber ein?",
+      answer: "Ein kompakter Python-Konnektor liest den Endpunkt (hier das Grazer Filialbuch) und stellt die Daten als typisierte Tabelle im Katalog bereit — mit denselben Masken, Zeilenfiltern und SQL-Joins wie bei PostgreSQL."
+    },
+    {
+      question: "Funktionieren länderübergreifende Kundenabgleiche trotz Maskierung?",
+      answer: "Ja. Deterministische Pseudonymisierung per Hash bildet identische E-Mail-Adressen auf denselben Hash ab, sodass Gleichheitsprüfungen und Joins ohne Klartext-Adressen funktionieren."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="de"
+  slug="multi-entity-reporting"
+  workspaceTitle="Group Revenue Reporting"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/de/blog/cases/multi-entity-reporting/"
+  limit={2}
+  heading="Weitere Live-Showcase-Workspaces"
+  locale="de"
+/>

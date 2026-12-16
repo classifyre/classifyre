@@ -79,11 +79,11 @@
     "toggleTheme": "Toggle theme"
   },
   "liveCase": {
-    "ariaLabel": "Open the live {{caseName}} case file in the Classifyre showcase (opens in a new tab)",
-    "liveNamespace": "Live namespace · updates as scans run",
-    "inspect": "Inspect the {{caseName}} case file",
-    "open": "Open Case",
-    "openLive": "Open live case",
+    "ariaLabel": "Open the live {{caseName}} workspace in the Classifyre showcase (opens in a new tab)",
+    "liveNamespace": "Live showcase workspace · paused & read-only, no sign-up",
+    "inspect": "Open {{caseName}} live",
+    "open": "Open workspace",
+    "openLive": "Open live workspace",
     "requestLabel": "Workspace on request",
     "requestTitle": "Ask us for the {{caseName}}",
     "requestAction": "Email us",

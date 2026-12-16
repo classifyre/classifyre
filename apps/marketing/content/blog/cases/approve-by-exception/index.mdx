@@ -1,0 +1,222 @@
+---
+slug: /approve-by-exception
+title: "Data Access Requests: Automate the Routine, Escalate Clear Data to a Person"
+description: "See how approve-by-exception data governance handles routine masked access requests with bounded agents and clear rules, while holding requests for unmasked bank accounts for human sign-off."
+date: 2026-12-16T10:55:00.000Z
+tags:
+  - access-requests
+  - approve-by-exception
+  - agents
+  - data-quality
+  - governance
+  - showcase
+image: /blog/assets/showcase/covers/approve-by-exception-en.webp
+keywords:
+  - data access request workflow
+  - approve by exception data governance
+  - time-limited data access
+  - automated access request review
+  - data quality watchdog
+  - self-hosted data governance agents
+authors:
+  - classifyre
+showcaseSlug: approve-by-exception
+showcaseLive: true
+showcaseOrder: 2
+showcaseCategories:
+  - AI & Automation
+showcaseQuestion: "Who may read which data, for how long, and who decides?"
+showcaseAudience: "Data governance, privacy office"
+showcaseSystems:
+  - PostgreSQL
+  - S3
+  - AI agents
+showcaseAngle: "Stop approving the same request twice. Decide only the ones that matter."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/approve-by-exception-en.webp"
+  eyebrow="Live Showcase · AI & Automation"
+  title="Data Access Requests: Automate the Routine, Escalate Clear Data to a Person"
+  description="Rules and bounded agents approve routine requests for masked data with an expiry date, while requests for clear bank accounts wait for a human owner — alongside automated quality checks that catch broken imports."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Data Access Requests: Automate the Routine, Escalate Clear Data to a Person"
+  description="See how approve-by-exception data governance handles routine masked access requests with bounded agents and clear rules, while holding requests for unmasked bank accounts for human sign-off."
+  path="/blog/cases/approve-by-exception"
+  datePublished="2026-12-16T10:55:00.000Z"
+  dateModified="2026-12-16T10:55:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/approve-by-exception"
+  liveCaseName="Data Access Requests"
+  about={[
+    "Data access governance",
+    "Approve-by-exception workflow",
+    "Bounded governance agents",
+    "Data quality rules",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/approve-by-exception"
+  caseName="Data Access Requests"
+  locale="en"
+/>
+
+<ArticleSideRail
+  title="Data Access Requests: Automate the Routine, Escalate Clear Data to a Person"
+  path="/blog/cases/approve-by-exception/"
+  tags={["access-requests", "approve-by-exception", "agents", "data-quality"]}
+  backHref="/blog/cases/"
+  backLabel="All showcase workspaces"
+/>
+
+<WorkspaceDossier
+  locale="en"
+  slug="approve-by-exception"
+  angle="Stop approving the same request twice. Decide only the ones that matter."
+  question="Who may read which data, for how long, and who decides?"
+  speaksTo="Data governance, privacy office"
+  systems={["Core operations (PostgreSQL)", "Analytics lake (S3)", "Landing zone (S3)", "Governance agents"]}
+  people={[
+    "Helena Brandt (Data Governance)",
+    "Miriam Adler (Privacy Office)",
+    "Markus Ebner (Controlling)",
+    "Ana Petrović (BI)",
+    "Yusuf Demir (AI enablement)",
+    "Nina Vogel & Oliver Grant (Sales)",
+  ]}
+  proves="Approve-by-exception in action: rules and bounded agents clear routine masked access requests with expiry dates and a written reason, while requests for unmasked sensitive values wait for a human reviewer."
+  quickLinks={[
+    { label: "Access & data requests", path: "/approve-by-exception/cases" },
+    { label: "Certified datasets & quality", path: "/approve-by-exception/assets?tab=governed" },
+    { label: "Findings & broken import", path: "/approve-by-exception/findings" },
+    { label: "Connected sources", path: "/approve-by-exception/sources" },
+    { label: "Governance glossary", path: "/approve-by-exception/glossary" },
+  ]}
+/>
+
+## The business situation
+
+In most organisations, data access governance dies by ticket fatigue. Every analyst asking for masked monthly orders waits in the same queue as someone asking for unmasked bank accounts. When reviewers click "approve" fifty times a week on identical low-risk tickets, they start rubber-stamping the risky ones too.
+
+Meanwhile, upstream data rarely behaves cleanly. In this typical setup — an operations PostgreSQL database, an S3 analytics lake, and an S3 landing zone — three ordinary incidents happen in the same week:
+
+1. An import writes **five orders twice** and drops the `customer_id` on **fourteen others**.
+2. A sign-up file lands in the landing zone with **e-mail addresses in clear**.
+3. A partner feed silently renames a column.
+
+This workspace shows how a governance team handles both routine demand and real exceptions without drowning in manual approvals. Like every showcase workspace, the servers and data are real while the organisation and people are created for the showcase; visitors inspect it paused and read-only.
+
+## What you can open right now
+
+Open [showcase.classifyre.com/approve-by-exception](https://showcase.classifyre.com/approve-by-exception) without an account and inspect:
+
+- **Four bounded governance agents with their exact instructions:** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog`, and `Finding Spike Triage`. Each agent acts under its owner's narrow mandate and leaves an inspectable trail.
+- **Two access requests side by side:** a request for **masked orders**, automatically approved by the agent with its written reasoning and an end date; next to a request for **payments with full bank account numbers**, held pending for a person to decide.
+- **Three data requests and their certified shared datasets:** EU revenue per month (`certified_eu_customer_revenue_v2`), payments with bank accounts, and orders per channel — showing when an existing certified dataset can be reused rather than rebuilt.
+- **Failing quality checks and an open investigation case:** quality assertions that catch the duplicate orders and missing customers, plus the case **“Sign-up file of 10 December holds e-mails in clear”**.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
+  alt="Cases and data requests board in the Data Access Requests workspace showing access requests, data requests, and the open investigation into clear e-mails in a sign-up file"
+  caption="Requests, investigations, and agent decisions sit in one auditable queue: routine masked reads are cleared automatically with a reason and expiry date; unmasked bank accounts wait for human review."
+  livePath="/approve-by-exception/cases"
+/>
+
+## Under the hood: certified datasets + failing quality gates
+
+When Controlling asks for EU revenue per month, they should not query raw order tables directly when a certified dataset already exists — and when a broken import hits `recent_orders`, the failure should show up as a structured rule violation rather than a silent wrong total in Monday's board deck.
+
+Here is the quality check SQL that exposes the broken import immediately in `shared.finance.recent_orders`:
+
+```sql
+SELECT
+  count(*)                           AS orders,
+  count(*) - count(DISTINCT order_id) AS duplicate_orders,
+  count(*) - count(customer_id)       AS missing_customer
+FROM shared.finance.recent_orders;
+```
+
+Alongside that check, the certified revenue dataset enforces explicit rules:
+
+- **Segment is known:** `nullValues` on `segment` must be `0`.
+- **Revenue is positive:** `SELECT count(*) FROM {object} WHERE revenue_eur <= 0` must be `0`.
+- **Only known channels:** invalid channel values must be `0`.
+- **Uniqueness & completeness on orders:** duplicate `order_id` count and null `customer_id` count both fail the moment the broken import arrives.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/approve-by-exception-assets.webp"
+  alt="Discover Assets view in the Data Access Requests workspace showing governed assets, certified shared datasets, and quality rule statuses"
+  caption="Certified shared datasets sit alongside raw source tables with visible quality rule status — making dataset reuse obvious before anyone opens a new engineering ticket."
+  livePath="/approve-by-exception/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="How approve-by-exception stays safe"
+  title="Agents decide routine cases; humans keep the keys to clear data"
+  pose="explain"
+  poseAlt="Mr. Fyre explaining approve-by-exception boundaries"
+>
+
+Every access request carries a stated business reason and an explicit end date. Agents operate with strictly limited rights: they can clear low-risk requests for masked datasets that satisfy policy, triage incoming data requests against existing certified datasets, and open cases on quality or finding spikes — never silently grant unmasked access to restricted financial columns.
+
+</WorkspaceCallout>
+
+## Honest boundaries
+
+- **Owners and stewards still see clear values by design.** Do not assume every unmasked read is time-limited: a table's or source's designated owner and stewards see original values so they can maintain data quality and resolve incidents.
+- **Directory offboarding is not instantaneous unless disabled in the identity server.** Removing someone in an external company directory stops SQL connections within the configured refresh window (default up to 30 days after last sign-in); disabling them in the identity server revokes access within a minute.
+- **Autonomous agents do not read table rows on their own.** Only a token belonging to a signed-in person reads rows through the query engine; background autopilot agents operate on metadata, rules, and request state.
+
+## Related reading
+
+- [Approve-by-Exception Data Governance guide](/automated-data-governance/)
+- [Documentation: Automated Agents & Safety Guardrails](https://docs.classifyre.com/agents/)
+- [Sovereign Data Access Governance](/data-access-governance/)
+
+<WorkspaceFaq
+  locale="en"
+  items={[
+    {
+      question: "Can an automated agent approve access to unmasked bank accounts or personal data?",
+      answer: "No. In this approve-by-exception pattern, agent instructions and permissions allow automatic approval only for routine requests targeting masked datasets that meet policy rules. Any request for clear sensitive data — such as full bank account numbers — stays pending for a human owner."
+    },
+    {
+      question: "Does every approved access grant expire automatically?",
+      answer: "Yes. Every access request includes both a written reason and an expiration date, preventing permanent privilege accumulation across teams."
+    },
+    {
+      question: "How does Data Request Triage reduce duplicate datasets?",
+      answer: "Before data engineering builds a new SQL view, triage checks incoming business requests against existing certified shared datasets (such as EU monthly revenue) and flags when an approved dataset already answers the question."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="en"
+  slug="approve-by-exception"
+  workspaceTitle="Data Access Requests"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/blog/cases/approve-by-exception/"
+  limit={2}
+  heading="More live showcase workspaces"
+  locale="en"
+/>

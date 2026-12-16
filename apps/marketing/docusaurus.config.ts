@@ -270,6 +270,8 @@ const config: Config = {
                 } else if (
                   pathname === "/blog/" ||
                   pathname === "/de/blog/" ||
+                  pathname === "/blog/cases/" ||
+                  pathname === "/de/blog/cases/" ||
                   topicSlugs.some(
                     (t) =>
                       pathname === `/${t.en}/` || pathname === `/de/${t.de}/`,
@@ -509,7 +511,7 @@ const config: Config = {
               to: "/blog/articles/",
             },
             {
-              label: de ? "Fallakten" : "Case files",
+              label: de ? "Live-Showcase & Fallakten" : "Live showcase & cases",
               to: "/blog/cases/",
             },
           ],

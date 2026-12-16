@@ -1,0 +1,232 @@
+---
+slug: /dach-supplier-insolvency-nis2
+title: "Lieferantenrisiko & NIS2: ERP-Zahlungen, Firmenbuch-Warnzeichen und Verträge live verknüpfen"
+description: "Wie CFO, Einkauf und NIS2-Verantwortliche offene ERP-Anzahlungen, Firmenbuch-Meldungen und Lieferantenverträge zu einer Watchlist verbinden — inklusive Betrugswarnung bei geänderter Bankverbindung und NIS2-Prüfung."
+date: 2026-12-16T10:20:00.000Z
+tags:
+  - nis2
+  - lieferantenrisiko
+  - firmenbuch
+  - python-konnektor
+  - eigene-detektoren
+  - dach
+  - showcase
+image: /blog/assets/showcase/covers/dach-supplier-insolvency-nis2-de.webp
+keywords:
+  - Lieferantenrisiko NIS2 Governance
+  - ERP Zahlungen Firmenbuch Verträge SQL verknüpfen
+  - Firmenbuch Insolvenz Monitoring Österreich Deutschland
+  - NIS2 Lieferkette Sicherheitszusatz prüfen
+  - Betrugsmuster geänderte Bankverbindung Lieferant erkennen
+  - CFO Watchlist offene Anzahlungen Lieferanten
+authors:
+  - classifyre
+showcaseSlug: dach-supplier-insolvency-nis2
+showcaseLive: true
+showcaseOrder: 9
+showcaseCategories:
+  - DACH & EU Compliance
+showcaseQuestion: "Welche Lieferanten könnten ausfallen, und wie viel Geld ist dort offen?"
+showcaseAudience: "CFO, Einkauf, NIS2-Verantwortliche"
+showcaseSystems:
+  - ERP (PostgreSQL)
+  - Firmenbuch
+  - Verträge
+showcaseAngle: "Wissen, welcher Lieferant wankt — bevor Ihre Anzahlung weg ist."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/dach-supplier-insolvency-nis2-de.webp"
+  eyebrow="Live-Showcase · DACH & EU-Compliance"
+  title="Lieferantenrisiko & NIS2: ERP-Zahlungen, Firmenbuch-Warnzeichen und Verträge live verknüpfen"
+  description="Offene ERP-Anzahlungen, ein Firmenbuch-Feed über einen kleinen Python-Konnektor und unterschriebene Lieferantenverträge in einer Watchlist — inklusive Erkennung von Insolvenzsignalen, Bankänderungs-Betrug und fehlenden NIS2-Zusätzen."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Lieferantenrisiko & NIS2: ERP-Zahlungen, Firmenbuch-Warnzeichen und Verträge live verknüpfen"
+  description="Wie CFO, Einkauf und NIS2-Verantwortliche offene ERP-Anzahlungen, Firmenbuch-Meldungen und Lieferantenverträge zu einer Watchlist verbinden — inklusive Betrugswarnung bei geänderter Bankverbindung und NIS2-Prüfung."
+  path="/de/blog/cases/dach-supplier-insolvency-nis2"
+  datePublished="2026-12-16T10:20:00.000Z"
+  dateModified="2026-12-16T10:20:00.000Z"
+  authorName="Classifyre"
+  articleSection="Live-Showcase"
+  liveCaseUrl="https://showcase.classifyre.com/dach-supplier-insolvency-nis2"
+  liveCaseName="Supplier Risk & NIS2"
+  about={[
+    "Lieferanten-Insolvenzrisiko",
+    "NIS2 Lieferketten-Sicherheit",
+    "Firmenbuch- und Handelsregister-Anbindung",
+    "Eigene fachliche Detektoren",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de/",
+      applicationCategory: "Data-Governance-Software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/dach-supplier-insolvency-nis2"
+  caseName="Supplier Risk & NIS2"
+  locale="de"
+/>
+
+<ArticleSideRail
+  title="Lieferantenrisiko & NIS2: ERP-Zahlungen, Firmenbuch-Warnzeichen und Verträge live verknüpfen"
+  path="/de/blog/cases/dach-supplier-insolvency-nis2/"
+  tags={["nis2", "lieferantenrisiko", "firmenbuch", "eigene-detektoren", "dach"]}
+  backHref="/de/blog/cases/"
+  backLabel="Alle Showcase-Workspaces"
+  locale="de"
+/>
+
+<WorkspaceDossier
+  locale="de"
+  slug="dach-supplier-insolvency-nis2"
+  angle="Wissen, welcher Lieferant wankt — bevor Ihre Anzahlung weg ist."
+  question="Welche Lieferanten könnten ausfallen, und wie viel Geld ist dort offen?"
+  speaksTo="CFO, Einkauf, NIS2-Verantwortliche (Österreich & Deutschland)"
+  systems={["ERP-Kreditoren (PostgreSQL)", "Firmenbuch-Feed (Python-Konnektor)", "Lieferantenverträge (S3)"]}
+  people={[
+    "Sofia Marino (Einkauf)",
+    "Markus Ebner (Controlling)",
+    "Jakob Lindner (Plattform-Engineering)",
+  ]}
+  proves="Fachliche Risikofragen beantwortet durch Live-Verknüpfung von strukturierten ERP-Daten, unstrukturierten Verträgen und externem Firmenbuch — mit eigenen Detektoren für die Begriffe des Unternehmens."
+  quickLinks={[
+    { label: "CFO-Watchlist & NIS2-Fälle", path: "/dach-supplier-insolvency-nis2/cases" },
+    { label: "Eigene Risiko- & Betrugsdetektoren", path: "/dach-supplier-insolvency-nis2/detectors" },
+    { label: "CFO-Watchlist-Datensatz", path: "/dach-supplier-insolvency-nis2/assets?tab=governed" },
+    { label: "Verbundene Quellen", path: "/dach-supplier-insolvency-nis2/sources" },
+  ]}
+/>
+
+## Die Ausgangslage
+
+Kaum ein Lieferant fällt über Nacht ohne Vorzeichen aus. Wochen vor dem Lieferstopp tauchen Warnsignale an drei getrennten Orten auf:
+
+1. **Im Firmenbuch bzw. Handelsregister:** verspätete Jahresabschlüsse, plötzliche Geschäftsführerwechsel oder Sanierungsmeldungen.
+2. **In den ERP-Kreditoren:** offene Bestellungen und noch nicht gelieferte Anzahlungen.
+3. **In Lieferantenverträgen und Schreiben:** fehlende **NIS2-Sicherheitszusätze** bei kritischen Lieferanten — oder die Bitte, die nächste Rechnung plötzlich auf ein anderes Konto zu überweisen (eines der teuersten Betrugsmuster im Zahlungsverkehr).
+
+Weil diese Fakten auf ERP, Register-Feed und PDF-Ordner verteilt sind, merken Einkauf und CFO oft erst zu spät, wie viel Geld gerade im Risiko steht. Dieser Workspace ist einem typischen österreichisch-deutschen Setup nachempfunden. Systeme und Daten laufen echt; Firmen und Personen wurden für die Showcase angelegt, pausiert und schreibgeschützt für Besucher.
+
+## Was Sie direkt öffnen können
+
+Öffnen Sie [showcase.classifyre.com/dach-supplier-insolvency-nis2](https://showcase.classifyre.com/dach-supplier-insolvency-nis2) ohne Konto und prüfen Sie:
+
+- **Drei verbundene Quellen:** `ERP payables` (PostgreSQL), ein **Firmenbuch-Feed** über einen kompakten Python-Konnektor und `Supplier contracts` (S3).
+- **Vier eigene Detektoren:** Insolvenzsignale, Aufforderungen zur Änderung der Bankverbindung, NIS2-Sicherheitszusatz und interne Freigabecodes (`approval_code`, als sensibel eingestuft und maskiert).
+- **Drei stehende Fragen (Inquiries)**, darunter **„Did a supplier ask us to pay to another account?“**.
+- **Der zertifizierte Datensatz `CFO watchlist: high-exposure suppliers`** (Qualitätsregel: nur Lieferanten über 50.000 € Risiko) und **zwei Fälle**: **„CFO watchlist: suppliers with warning signs and open payments“** sowie **„NIS2 supply chain: critical suppliers without a security addendum“**.
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-cases.webp"
+  alt="Fallübersicht im Workspace Supplier Risk & NIS2 mit der CFO-Watchlist zu Warnsignalen und offenen Zahlungen sowie dem NIS2-Lieferkettenfall"
+  caption="Finanzielles Risiko aus dem ERP und Vertrags-Lücken aus den PDFs landen gebündelt in zwei zugeordneten Fällen für CFO und NIS2-Verantwortliche."
+  livePath="/dach-supplier-insolvency-nis2/cases"
+/>
+
+## Unter der Haube: ERP-Exposure und Firmenbuch-Meldungen in einem SQL-Join
+
+Statt quartalsweise Firmenbuch-Auszüge manuell neben ERP-Listen zu legen, verbindet eine gesteuerte SQL-Abfrage offene Bestellungen, ungelieferte Anzahlungen und Registermeldungen live über die `firmenbuchnummer`:
+
+```sql
+SELECT
+  s.supplier_id,
+  s.supplier_name,
+  s.firmenbuchnummer,
+  po.open_orders,
+  po.open_amount_eur,
+  coalesce(ap.advance_eur, 0)                      AS undelivered_advance_eur,
+  po.open_amount_eur + coalesce(ap.advance_eur, 0) AS exposure_eur,
+  f.warnings
+FROM erp_payables.suppliers s
+JOIN (
+  SELECT supplier_id, count(*) AS open_orders, sum(open_amount_eur) AS open_amount_eur
+  FROM erp_payables.open_purchase_orders
+  GROUP BY 1
+) po ON po.supplier_id = s.supplier_id
+LEFT JOIN (
+  SELECT supplier_id, sum(amount_eur) AS advance_eur
+  FROM erp_payables.advance_payments
+  WHERE NOT delivered
+  GROUP BY 1
+) ap ON ap.supplier_id = s.supplier_id
+JOIN company_register.companies r
+  ON r.fnr = s.firmenbuchnummer
+JOIN (
+  SELECT fnr, string_agg(DISTINCT kind, ', ' ORDER BY kind) AS warnings
+  FROM company_register.filings
+  GROUP BY 1
+) f ON f.fnr = r.fnr
+ORDER BY exposure_eur DESC;
+```
+
+<WorkspaceScreen
+  locale="de"
+  src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-detectors.webp"
+  alt="Eigene Detektoren im Workspace Supplier Risk & NIS2 für Insolvenzsignale, Bankänderungs-Aufforderungen, NIS2-Sicherheitszusätze und Freigabecodes"
+  caption="Eigene Detektoren übersetzen konkrete Fach- und Betrugsrisiken in wiederholbare Scans über Registermeldungen, Verträge und ERP-Spalten."
+  livePath="/dach-supplier-insolvency-nis2/detectors"
+/>
+
+<WorkspaceCallout
+  eyebrow="DACH & NIS2"
+  title="Governance sperrt nicht nur — sie beantwortet Risikofragen des Vorstands"
+  pose="tirol-tip"
+  poseAlt="Mr. Fyre grüßt mit dem Tiroler Hut zum DACH-Lieferantenrisiko und NIS2"
+>
+
+ERP-Kreditoren, Firmenbuch-Signale und Verträge auf eigener Infrastruktur zusammenzuführen liefert dem CFO sofort das offene Risiko und dem NIS2-Team eine prüfbare Lieferantenliste — ohne vertrauliche Verträge an eine Risiko-Cloud zu laden.
+
+</WorkspaceCallout>
+
+## Ehrliche Grenzen
+
+- **Unterstützt NIS2-Lieferketten-Governance — ersetzt keine Rechtsprüfung.** Der Scan zeigt zuverlässig, in welchen kritischen Verträgen der Sicherheitszusatz fehlt; die juristische Formulierung prüft weiterhin die Rechtsabteilung.
+- **Externe Registerdaten hängen vom angebundenen Feed ab.** Classifyre liefert den Python-Konnektor, um öffentliche oder lizenzierte Register-APIs (wie Firmenbuch oder Handelsregister) im eigenen Netz anzubinden.
+
+## Weiterführende Seiten
+
+- [Archivierte Fallakte: Österreichisches Firmenbuch – Gegenparteienprüfung](/de/blog/cases/austrian-firmenbuch-counterparty-due-diligence/)
+- [Eigene Python-Konnektoren für lokale ERPs und Register](/de/blog/articles/custom-python-connectors-source-augmentation/)
+- [Made in Europe & Self-Hosted-Sicherheit](/de/made-in-europe/)
+
+<WorkspaceFaq
+  locale="de"
+  items={[
+    {
+      question: "Wie bindet Classifyre das österreichische Firmenbuch oder deutsche Handelsregister an?",
+      answer: "Über einen kleinen Python-Konnektor, der den Register-Feed liest und Firmen sowie Meldungen als typisierte Tabellen bereitstellt — direkt per SQL mit PostgreSQL-ERP-Tabellen verknüpfbar."
+    },
+    {
+      question: "Können eigene Detektoren auch interne Felder wie Freigabecodes maskieren?",
+      answer: "Ja. Eigene Detektoren erhalten eine eigene Sensitivitätsstufe, sodass etwa interne ERP-Freigabecodes (approval_code) genauso maskiert oder verborgen werden wie Personendaten."
+    },
+    {
+      question: "Wie erkennt der Workspace Betrugsversuche über geänderte Lieferanten-IBANs?",
+      answer: "Ein eigener Detektor prüft Lieferantenverträge und Schreiben auf Formulierungen zur Bankänderungs-Umstellung und speist die stehende Frage 'Did a supplier ask us to pay to another account?'."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="de"
+  slug="dach-supplier-insolvency-nis2"
+  workspaceTitle="Supplier Risk & NIS2"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/de/blog/cases/dach-supplier-insolvency-nis2/"
+  limit={2}
+  heading="Weitere Live-Showcase-Workspaces"
+  locale="de"
+/>

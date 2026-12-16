@@ -6,12 +6,16 @@ import BlogListPageStructuredData from "@theme/BlogListPage/StructuredData";
 import type { Props } from "@theme/BlogListPage";
 
 import { BlogSectionPage } from "@site/src/components/blog-section-page";
+import { ShowcaseCasesHub } from "@site/src/components/showcase-cases-hub";
 import type { BlogPostSummary } from "@site/src/lib/posts";
 
 /**
- * Custom editorial card-grid list view for `/blog/articles/` and `/blog/cases/`
- * (EN & DE), preserving Docusaurus SEO metadata, JSON-LD structured data, and
- * search indexing tags.
+ * Custom editorial list views:
+ * - `/blog/cases/` & `/de/blog/cases/`: the interactive Showcase Cases Hub
+ *   (11 live workspaces on top with topic filters + 6 retired on-demand cases below).
+ * - `/blog/articles/` & `/de/blog/articles/`: the editorial card grid.
+ *
+ * Preserves Docusaurus SEO metadata, JSON-LD structured data, and search tags.
  */
 export default function BlogListPage(props: Props) {
   const { metadata, items } = props;
@@ -32,6 +36,9 @@ export default function BlogListPage(props: Props) {
       ? fm.categories.map((cat) => String(cat))
       : [];
 
+    const toStringArray = (val: unknown): string[] | undefined =>
+      Array.isArray(val) ? val.map((v) => String(v)) : undefined;
+
     return {
       slug: meta.permalink.split("/").filter(Boolean).pop() ?? "",
       route: meta.permalink,
@@ -49,16 +56,51 @@ export default function BlogListPage(props: Props) {
             : undefined,
       tags: rawTags,
       categories: rawCategories,
+      showcaseSlug:
+        typeof fm.showcaseSlug === "string" ? fm.showcaseSlug : undefined,
+      showcaseCategories: toStringArray(fm.showcaseCategories),
+      showcaseQuestion:
+        typeof fm.showcaseQuestion === "string"
+          ? fm.showcaseQuestion
+          : undefined,
+      showcaseAudience:
+        typeof fm.showcaseAudience === "string"
+          ? fm.showcaseAudience
+          : undefined,
+      showcaseSystems: toStringArray(fm.showcaseSystems),
+      showcaseAngle:
+        typeof fm.showcaseAngle === "string" ? fm.showcaseAngle : undefined,
+      showcaseOrder:
+        typeof fm.showcaseOrder === "number" ? fm.showcaseOrder : undefined,
+      showcaseLive:
+        typeof fm.showcaseLive === "boolean" ? fm.showcaseLive : undefined,
     };
   });
 
-  const eyebrow = isCases
-    ? de
-      ? "Fallakten"
-      : "Case files"
-    : de
-      ? "Artikel"
-      : "Articles";
+  if (isCases) {
+    const pageTitle = de
+      ? "Live-Showcase & Fallakten – 11 Governance-Workspaces"
+      : "Live Showcase & Case Files – 11 Governance Workspaces";
+    const pageDescription = de
+      ? "Elf live prüfbare Data-Governance-Workspaces auf showcase.classifyre.com (Salesforce, Konzernreporting, Partner-Sharing, KI & MCP, DSGVO, NIS2, Lakehouses, 40+ Dateiformate) sowie frühere Fallakten auf Anfrage."
+      : "Eleven live, read-only data governance workspaces on showcase.classifyre.com (Salesforce, group reporting, partner sharing, AI & MCP, GDPR, NIS2, lakehouses, 40+ file types), plus archived case files on request.";
+
+    return (
+      <>
+        <SearchMetadata tag="blog_posts_list" />
+        <BlogListPageStructuredData {...props} />
+        <Layout
+          title={pageTitle}
+          description={pageDescription}
+          wrapperClassName="blog-wrapper blog-list-page"
+        >
+          <ShowcaseCasesHub posts={posts} locale={locale} />
+        </Layout>
+      </>
+    );
+  }
+
+  const eyebrow = de ? "Artikel" : "Articles";
 
   return (
     <>
