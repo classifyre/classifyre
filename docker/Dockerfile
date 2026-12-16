@@ -86,6 +86,20 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PATH=/command:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     PG_MAJOR=${PG_MAJOR}
 
+# Security fixes only: the Debian security archive, nothing from the main one, so a
+# rebuild picks up every published fix without shifting anything else under the
+# image. SECURITY_REFRESH is set to the build date (build-image.yml): without it
+# the layer cache would keep a stale copy until the base image changes.
+ARG SECURITY_REFRESH=0
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    . /etc/os-release; \
+    echo "deb http://deb.debian.org/debian-security ${VERSION_CODENAME}-security main" > /tmp/security.list; \
+    apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
+    apt-get $apt_opts update; \
+    apt-get $apt_opts upgrade -y --no-install-recommends; \
+    rm -rf /tmp/security.list /var/lib/apt/lists/*
+
 # ── System packages ───────────────────────────────────────────────────────────
 # One third-party apt repository, not three: Node and Caddy are copied as
 # binaries from their official images above, which both removes two repos and

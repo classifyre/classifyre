@@ -173,6 +173,20 @@ RUN uv venv --python /usr/local/bin/python3 .venv \
 
 # ── web-final: standalone Next.js server ──────────────────────────────────────
 FROM node:24.24.0-trixie-slim AS web-final
+# Security fixes only: the Debian security archive, nothing from the main one, so a
+# rebuild picks up every published fix without shifting anything else under the
+# image. SECURITY_REFRESH is set to the build date (build-image.yml): without it
+# the layer cache would keep a stale copy until the base image changes.
+ARG SECURITY_REFRESH=0
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    . /etc/os-release; \
+    echo "deb http://deb.debian.org/debian-security ${VERSION_CODENAME}-security main" > /tmp/security.list; \
+    apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
+    apt-get $apt_opts update; \
+    apt-get $apt_opts upgrade -y --no-install-recommends; \
+    rm -rf /tmp/security.list /var/lib/apt/lists/*; \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 # Match uid 10001 from helm podSecurityContext so the container runs non-root.
 # Pre-create .next/cache so Next.js image optimisation works even when
 # readOnlyRootFilesystem is later enabled (pair with an emptyDir volume mount).
@@ -196,6 +210,20 @@ CMD ["node", "/app/apps/web/server.js"]
 
 # ── api-final: NestJS API server ──────────────────────────────────────────────
 FROM node:24.24.0-trixie-slim AS api-final
+# Security fixes only: the Debian security archive, nothing from the main one, so a
+# rebuild picks up every published fix without shifting anything else under the
+# image. SECURITY_REFRESH is set to the build date (build-image.yml): without it
+# the layer cache would keep a stale copy until the base image changes.
+ARG SECURITY_REFRESH=0
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    . /etc/os-release; \
+    echo "deb http://deb.debian.org/debian-security ${VERSION_CODENAME}-security main" > /tmp/security.list; \
+    apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
+    apt-get $apt_opts update; \
+    apt-get $apt_opts upgrade -y --no-install-recommends; \
+    rm -rf /tmp/security.list /var/lib/apt/lists/*; \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 # Match uid 10001 from helm podSecurityContext so Prisma engine files are accessible non-root.
 # Group 0 gets the owner's rights: OpenShift runs containers as a user ID of its
 # own choosing, always in that group, and Prisma refuses to migrate a workspace's
@@ -225,6 +253,19 @@ CMD ["node", "dist/src/main.js"]
 # ── cli-final: Python CLI ─────────────────────────────────────────────────────
 FROM python:3.12.16-slim-trixie AS cli-final
 ARG TARGETARCH
+# Security fixes only: the Debian security archive, nothing from the main one, so a
+# rebuild picks up every published fix without shifting anything else under the
+# image. SECURITY_REFRESH is set to the build date (build-image.yml): without it
+# the layer cache would keep a stale copy until the base image changes.
+ARG SECURITY_REFRESH=0
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    . /etc/os-release; \
+    echo "deb http://deb.debian.org/debian-security ${VERSION_CODENAME}-security main" > /tmp/security.list; \
+    apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
+    apt-get $apt_opts update; \
+    apt-get $apt_opts upgrade -y --no-install-recommends; \
+    rm -rf /tmp/security.list /var/lib/apt/lists/*
 COPY --from=uv-bin /uv /uvx /usr/local/bin/
 # Runtime user, created before anything can write into $HOME. Matches uid 10001
 # from the helm podSecurityContext so uv sync can modify the venv at runtime.

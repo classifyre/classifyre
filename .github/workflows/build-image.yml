@@ -103,6 +103,7 @@ jobs:
           args<<END
           BASE_TAG=${TAG}
           IMAGE_NS=classifyre
+          SECURITY_REFRESH=$(date -u +%F)
           END
           contexts<<END
           models=${GITHUB_WORKSPACE}/models
@@ -114,7 +115,7 @@ jobs:
           context=.
           file=Dockerfile
           target=${IMAGE}-final
-          args=
+          args=SECURITY_REFRESH=$(date -u +%F)
           contexts<<END
           api-dist=${GITHUB_WORKSPACE}/api-dist
           codegen=${GITHUB_WORKSPACE}/codegen
