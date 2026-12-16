@@ -34,6 +34,7 @@ jobs:
     outputs:
       tag: ${{ steps.image.outputs.tag }}
       push: ${{ steps.image.outputs.push }}
+      build_images: ${{ steps.image.outputs.build_images }}
 
     steps:
       - name: Checkout
@@ -42,14 +43,37 @@ jobs:
       # Dependabot, forks and pull_request runs do not push images: branches of
       # this repository already build and push on their push run, so a PR run
       # (whose ref is `<PR>/merge`) only tests the build without pushing orphan tags.
+      # Commits that only touch non-runtime paths (marketing site, video studio,
+      # repo design docs, changelog fragments) skip container builds and cluster
+      # smoke tests so they do not burn Docker Hub pull quota needlessly.
       - name: Choose the image tag
         id: image
         env:
           TRUSTED: ${{ github.actor != 'dependabot[bot]' && github.event_name != 'pull_request' }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
           echo "tag=$(scripts/preview.sh tag "${GITHUB_REF_NAME}")" >> "${GITHUB_OUTPUT}"
           echo "push=${TRUSTED}" >> "${GITHUB_OUTPUT}"
+
+          build_images="true"
+          changed=""
+          if [[ "${EVENT_NAME}" == "push" && -n "${BEFORE}" && "${BEFORE}" != "0000000000000000000000000000000000000000" ]]; then
+            if git fetch --no-tags --depth=1 origin "${BEFORE}" 2>/dev/null; then
+              changed="$(git diff --name-only "${BEFORE}" "${GITHUB_SHA}" 2>/dev/null || true)"
+            fi
+          elif [[ "${EVENT_NAME}" == "pull_request" && -n "${BASE_REF}" ]]; then
+            if git fetch --no-tags --depth=1 origin "${BASE_REF}" 2>/dev/null; then
+              changed="$(git diff --name-only FETCH_HEAD HEAD 2>/dev/null || true)"
+            fi
+          fi
+          if [[ -n "${changed}" ]] && ! grep -qvE '^(apps/marketing/|apps/studio/|docs/|changelog\.d/|README\.md$|LICENSE$)' <<< "${changed}"; then
+            build_images="false"
+            echo "Only non-runtime files changed; skipping Docker image builds and cluster smoke tests."
+          fi
+          echo "build_images=${build_images}" >> "${GITHUB_OUTPUT}"
 
       - name: Script tests
         run: bash scripts/preview.test.sh
@@ -174,12 +198,14 @@ jobs:
           NEXT_TELEMETRY_DISABLED: 1
 
       - name: Stage CI artifacts
+        if: steps.image.outputs.build_images == 'true'
         run: |
           # Static docs were already built by `bun run build`; sync them into web public assets.
           bun run docs:sync
           bash ./scripts/stage-docker-artifacts.sh /tmp/classifyre-ci-artifacts
 
       - name: Upload api build
+        if: steps.image.outputs.build_images == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: api-build
@@ -188,6 +214,7 @@ jobs:
           retention-days: 1
 
       - name: Upload codegen
+        if: steps.image.outputs.build_images == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: codegen
@@ -196,6 +223,7 @@ jobs:
           retention-days: 1
 
       - name: Upload web dist
+        if: steps.image.outputs.build_images == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: web-dist
@@ -209,12 +237,14 @@ jobs:
       # shared GitHub runner IPs do not hit Hugging Face HTTP 429 rate limits.
       - name: Restore cached embedding model
         id: embedding-model-cache
+        if: steps.image.outputs.build_images == 'true'
         uses: actions/cache/restore@v6
         with:
           path: /tmp/classifyre-ci-artifacts/models
           key: embedding-model-${{ hashFiles('apps/api/scripts/cache-embedding-model.ts') }}
 
       - name: Cache the embedding model
+        if: steps.image.outputs.build_images == 'true'
         working-directory: apps/api
         env:
           EMBEDDING_CACHE_DIR: /tmp/classifyre-ci-artifacts/models
@@ -222,13 +252,14 @@ jobs:
         run: bun run embedding:cache
 
       - name: Save cached embedding model
-        if: steps.embedding-model-cache.outputs.cache-hit != 'true'
+        if: steps.image.outputs.build_images == 'true' && steps.embedding-model-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: /tmp/classifyre-ci-artifacts/models
           key: ${{ steps.embedding-model-cache.outputs.cache-primary-key }}
 
       - name: Upload embedding model
+        if: steps.image.outputs.build_images == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: embedding-model
@@ -410,6 +441,7 @@ jobs:
   docker:
     name: Image ${{ matrix.image }}
     needs: [validate]
+    if: needs.validate.outputs.build_images == 'true'
     strategy:
       fail-fast: false
       matrix:

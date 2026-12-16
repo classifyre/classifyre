@@ -514,8 +514,6 @@ jobs:
               --build-context "api-dist=${RUNNER_TEMP}/release-artifacts/api-dist" \
               --build-context "codegen=${RUNNER_TEMP}/release-artifacts/codegen" \
               --build-context "web-dist=${RUNNER_TEMP}/release-artifacts/web-dist" \
-              --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache-amd64" \
-              --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache-arm64" \
               --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache" \
               --cache-to "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache,mode=max,image-manifest=true" \
               .
@@ -545,8 +543,6 @@ jobs:
             --build-arg "IMAGE_NS=${DOCKER_NAMESPACE}" \
             --build-context "models=${RUNNER_TEMP}/release-artifacts/models" \
             --build-context "iam=${GITHUB_WORKSPACE}/helm/classifyre/files/iam" \
-            --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/all-in-one:build-cache-amd64" \
-            --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/all-in-one:build-cache-arm64" \
             --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/all-in-one:build-cache" \
             --cache-to "type=registry,ref=${DOCKER_NAMESPACE}/all-in-one:build-cache,mode=max,image-manifest=true"
 

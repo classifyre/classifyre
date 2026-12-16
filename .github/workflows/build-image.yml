@@ -86,6 +86,8 @@ jobs:
         env:
           IMAGE: ${{ inputs.image }}
           TAG: ${{ inputs.tag }}
+          ARCH: ${{ matrix.arch }}
+          PUSH: ${{ inputs.push }}
         run: |
           set -euo pipefail
           cat >> "${GITHUB_OUTPUT}" <<EOF
@@ -100,6 +102,7 @@ jobs:
           context=docker
           file=docker/Dockerfile
           target=
+          cache_mode=min
           args<<END
           BASE_TAG=${TAG}
           IMAGE_NS=classifyre
@@ -115,6 +118,7 @@ jobs:
           context=.
           file=Dockerfile
           target=${IMAGE}-final
+          cache_mode=max
           args=SECURITY_REFRESH=$(date -u +%F)
           contexts<<END
           api-dist=${GITHUB_WORKSPACE}/api-dist
@@ -124,9 +128,28 @@ jobs:
           EOF
           fi
 
-      # Pushed without a tag: `publish` names both together. When not pushing
-      # (forks / Dependabot), service images load into the local Docker daemon
-      # so the OpenShift arbitrary-UID check still exercises them.
+          # Export to the local Docker daemon whenever this job runs local checks
+          # (check-image-user.sh or Trivy), so we never pull our own pushed image
+          # back from Docker Hub (which counts against Docker Personal pull limits).
+          outputs=()
+          if [[ "${IMAGE}" != "all-in-one" || ( "${PUSH}" == "true" && "${ARCH}" == "amd64" ) ]]; then
+            outputs+=("type=docker,name=${REPOSITORY}:local-check")
+          fi
+          if [[ "${PUSH}" == "true" ]]; then
+            outputs+=("type=image,name=docker.io/${REPOSITORY},push-by-digest=true,name-canonical=true,push=true")
+          elif [[ "${#outputs[@]}" -eq 0 ]]; then
+            outputs+=("type=cacheonly")
+          fi
+          {
+            echo "outputs<<END"
+            printf '%s\n' "${outputs[@]}"
+            echo "END"
+          } >> "${GITHUB_OUTPUT}"
+
+      # Pushed without a tag: `publish` names both together. Provenance is off
+      # here (releases sign and attach SPDX SBOMs separately) so `imagetools
+      # create` reads 2 manifests instead of 4. Build cache lives in GitHub
+      # Actions cache rather than Docker Hub to avoid burning pull quota.
       - name: Build
         id: build
         uses: docker/build-push-action@v7
@@ -138,28 +161,27 @@ jobs:
           build-args: ${{ steps.what.outputs.args }}
           labels: ${{ steps.what.outputs.labels }}
           build-contexts: ${{ steps.what.outputs.contexts }}
-          outputs: ${{ inputs.push && format('type=image,name=docker.io/{0},push-by-digest=true,name-canonical=true,push=true', env.REPOSITORY) || (inputs.image != 'all-in-one' && format('type=docker,name={0}:local-check', env.REPOSITORY) || 'type=cacheonly') }}
-          # `build-cache` is what a release leaves (release.yml).
-          cache-from: |
-            type=registry,ref=${{ env.REPOSITORY }}:build-cache-${{ matrix.arch }}
-            type=registry,ref=${{ env.REPOSITORY }}:build-cache
-          cache-to: ${{ inputs.push && format('type=registry,ref={0}:build-cache-{1},mode=max,image-manifest=true', env.REPOSITORY, matrix.arch) || '' }}
+          provenance: false
+          outputs: ${{ steps.what.outputs.outputs }}
+          cache-from: type=gha,scope=${{ inputs.image }}-${{ matrix.arch }}
+          cache-to: ${{ inputs.push && format('type=gha,scope={0}-{1},mode={2}', inputs.image, matrix.arch, steps.what.outputs.cache_mode) || '' }}
 
       - name: Run it as OpenShift does, as any user ID
         if: inputs.image != 'all-in-one'
         env:
           IMAGE: ${{ inputs.image }}
-          REF: ${{ inputs.push && format('{0}@{1}', env.REPOSITORY, steps.build.outputs.digest) || format('{0}:local-check', env.REPOSITORY) }}
+          REF: ${{ env.REPOSITORY }}:local-check
         run: bash scripts/check-image-user.sh "${IMAGE}" "${REF}"
 
       # Block PRs and branch pushes that introduce any fixable CRITICAL CVE into
-      # a shipped image. Runs on amd64 only (same packages on both architectures)
-      # and honors OpenVEX statements via trivy.yaml.
+      # a shipped image. Runs on amd64 only (same packages on both architectures),
+      # scans the local image without pulling from Docker Hub, and honors
+      # OpenVEX statements via trivy.yaml.
       - name: Scan for fixable critical vulnerabilities
         if: matrix.arch == 'amd64' && (inputs.push || inputs.image != 'all-in-one')
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ${{ inputs.push && format('docker.io/{0}@{1}', env.REPOSITORY, steps.build.outputs.digest) || format('{0}:local-check', env.REPOSITORY) }}
+          image-ref: ${{ env.REPOSITORY }}:local-check
           scanners: vuln
           severity: CRITICAL
           ignore-unfixed: true
@@ -220,4 +242,4 @@ jobs:
           sources=()
           for file in digests/*; do sources+=("${REPOSITORY}@$(cat "${file}")"); done
           docker buildx imagetools create --tag "${REPOSITORY}:${TAG}" "${sources[@]}"
-          docker buildx imagetools inspect "${REPOSITORY}:${TAG}"
+          echo "Published ${REPOSITORY}:${TAG} from ${sources[*]}"
