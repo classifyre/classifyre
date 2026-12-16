@@ -1,1 +1,0 @@
-Files without an extension, such as `deploy_key`, `id_rsa` or `Makefile`, are now read and checked for personal data and secrets in every file source (object storage, local folders, Git, Dropbox, Google Drive, Microsoft 365), not only by YARA rules.

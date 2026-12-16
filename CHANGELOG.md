@@ -5,6 +5,15 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.10.13] - 2026-12-16
+
+### Fixed
+
+- Files without an extension, such as `deploy_key`, `id_rsa` or `Makefile`, are now read and checked for personal data and secrets in every file source (object storage, local folders, Git, Dropbox, Google Drive, Microsoft 365), not only by YARA rules.
+- IBANs are now found when a word follows them on the same line, as in text read from scanned PDFs and images, for every country.
+- After a source moves to another type, server or database, the tables a full scan no longer finds leave the SQL catalog and no longer change the SQL names of the tables it does find. They stay as assets with their findings until the next full scan retires them.
+- A failed scan now always keeps the end of its log with the run, from where the error starts and at least the last 50 lines, so the app and the MCP tool `get_run_logs` show the cause even when object storage is off. Before, such a log was empty.
+
 ## [0.10.12] - 2026-12-16
 
 ### Security
