@@ -18,6 +18,7 @@ import { Readable } from 'stream';
 import { promises as fsp, createReadStream } from 'fs';
 import * as path from 'path';
 import { type LogLevel, RunnerLogEntryDto, RunnerLogsResponseDto } from './dto';
+import { errorLogExcerpt } from './runner-error-log';
 import {
   redactSecretsForStorage,
   sanitizeStoredLogLine,
@@ -26,7 +27,7 @@ import {
 
 type RunnerLogStream = 'stderr' | 'stdout' | 'combined';
 
-interface StoredRunnerLogEntry {
+export interface StoredRunnerLogEntry {
   timestamp: string;
   stream: RunnerLogStream;
   message: string;
@@ -510,8 +511,10 @@ export class RunnerLogStorageService implements OnModuleInit, OnModuleDestroy {
     // No buffer: either this run was already finalised (the Kubernetes race
     // described on `lateChunks`) or it belongs to another replica. Hold the
     // lines so a later flush can persist them; a replica that never flushes
-    // simply drops the memory.
-    if (this.store) {
+    // simply drops the memory. Held without a store too: a failed run's error
+    // excerpt is kept in PostgreSQL either way (`lateEntries`), and these
+    // trailing lines are where its traceback is.
+    {
       const held = this.lateChunks.get(runnerId) ?? '';
       const text = entries.map((e) => `${e.message}\n`).join('');
       const combinedHeld = held + text;
@@ -580,7 +583,14 @@ export class RunnerLogStorageService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  async finalizeRunner(sourceId: string, runnerId: string): Promise<void> {
+  /**
+   * End a run's log. Returns the excerpt a failed run keeps in PostgreSQL
+   * (runner-error-log.ts), taken from the whole buffer before it is cleared.
+   */
+  async finalizeRunner(
+    sourceId: string,
+    runnerId: string,
+  ): Promise<StoredRunnerLogEntry[]> {
     // Flush any incomplete last line held in the line buffers
     for (const stream of [
       'stderr',
@@ -605,6 +615,9 @@ export class RunnerLogStorageService implements OnModuleInit, OnModuleDestroy {
       this.syncChains.delete(runnerId);
     }
 
+    const buffered = this.inMemoryLogs.get(runnerId) ?? [];
+    const excerpt = errorLogExcerpt(buffered);
+
     // Always clear in-memory state; without persistence logs are ephemeral.
     this.inMemoryLogs.delete(runnerId);
     this.bufferBytes.delete(runnerId);
@@ -616,6 +629,18 @@ export class RunnerLogStorageService implements OnModuleInit, OnModuleDestroy {
         this.logger.warn(`Log storage cap enforcement failed: ${err?.message}`);
       });
     }
+    return excerpt;
+  }
+
+  /** Output that arrived after the run was finalised, not yet flushed. */
+  lateEntries(runnerId: string): StoredRunnerLogEntry[] {
+    const held = this.lateChunks.get(runnerId);
+    if (!held) return [];
+    const now = new Date().toISOString();
+    return held
+      .split('\n')
+      .filter((line) => line.length > 0)
+      .map((message) => ({ timestamp: now, stream: 'combined', message }));
   }
 
   /**
@@ -627,8 +652,9 @@ export class RunnerLogStorageService implements OnModuleInit, OnModuleDestroy {
    */
   async flushLateChunks(sourceId: string, runnerId: string): Promise<number> {
     const held = this.lateChunks.get(runnerId);
-    if (!held || !this.store) return 0;
+    if (!held) return 0;
     this.lateChunks.delete(runnerId);
+    if (!this.store) return 0;
 
     const lines = held.split('\n').filter((line) => line.length > 0);
     if (lines.length === 0) return 0;
@@ -694,6 +720,8 @@ export class RunnerLogStorageService implements OnModuleInit, OnModuleDestroy {
     levels?: string[];
     sortOrder?: 'asc' | 'desc';
     streams?: string[];
+    /** The excerpt a failed run kept, read when its whole log was not kept. */
+    errorLog?: () => Promise<StoredRunnerLogEntry[]>;
   }): Promise<RunnerLogsResponseDto> {
     const resolved = this.resolveListParams(params);
 
@@ -712,12 +740,28 @@ export class RunnerLogStorageService implements OnModuleInit, OnModuleDestroy {
         params.sourceId,
         params.runnerId,
       );
-      if (!stream) return this.emptyResponse(params.runnerId, resolved.take);
-      const allEntries = await this.readAllEntriesFromStream(stream);
-      return this.paginateEntries(params.runnerId, allEntries, resolved);
+      if (stream) {
+        const allEntries = await this.readAllEntriesFromStream(stream);
+        return this.paginateEntries(params.runnerId, allEntries, resolved);
+      }
     }
 
-    // No persistence configured and no active in-memory run.
+    // No whole log: a failed run still has the end of it.
+    const kept = params.errorLog ? await params.errorLog() : [];
+    if (kept.length > 0) {
+      const notice: StoredRunnerLogEntry = {
+        timestamp: kept[0].timestamp,
+        stream: 'combined',
+        message:
+          `[log not kept whole] Only the end of this failed scan's log is kept: ` +
+          `${kept.length} line(s), from where the error starts.` +
+          (this.store
+            ? ''
+            : ' Whole scan logs are kept only with object storage or RUNNER_LOG_DIR.'),
+      };
+      const dtos = [notice, ...kept].map((e, i) => this.entryToDto(e, i));
+      return this.paginateEntries(params.runnerId, dtos, resolved);
+    }
     return this.emptyResponse(params.runnerId, resolved.take);
   }
 

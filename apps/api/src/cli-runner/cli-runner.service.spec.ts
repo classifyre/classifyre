@@ -112,6 +112,7 @@ describe('CliRunnerService', () => {
       finalizeRunner: jest.fn().mockResolvedValue(undefined),
       // Output that reaches the API after the CLI reported its own completion.
       flushLateChunks: jest.fn().mockResolvedValue(0),
+      lateEntries: jest.fn().mockReturnValue([]),
       deleteRunnerLogs: jest.fn().mockResolvedValue(undefined),
       listLogs: jest.fn().mockResolvedValue({
         runnerId: 'runner-1',
@@ -1050,6 +1051,8 @@ describe('CliRunnerService', () => {
       sourceId: 'source-1',
       runnerId: 'runner-1',
       take: 1,
+      // A failed run's kept error log, read only when the whole log is gone.
+      errorLog: expect.any(Function),
     });
     expect(result.entries).toHaveLength(1);
     expect(result.entries[0].message).toBe('hello');
@@ -1400,6 +1403,50 @@ describe('CliRunnerService', () => {
       expect.objectContaining({ id: 'source-1' }),
       false,
       undefined,
+    );
+  });
+
+  it("keeps the end of a failed run's log with the run, secrets hidden", async () => {
+    const { service, prisma, runnerLogStorage } = createService();
+    prisma.runner.findUnique.mockResolvedValue({
+      id: 'runner-1',
+      sourceId: 'source-1',
+      status: RunnerStatus.RUNNING,
+    });
+    runnerLogStorage.finalizeRunner.mockResolvedValue([
+      {
+        timestamp: '2026-12-16T10:00:00.000Z',
+        stream: 'combined',
+        message:
+          'ERROR:src.main: connect to db with password hunter2-secret failed',
+      },
+    ]);
+    jest
+      .spyOn(service as any, 'sourceSecretValues')
+      .mockResolvedValue(['hunter2-secret']);
+    const transition = jest
+      .spyOn(service as any, 'transitionRunnerToTerminalState')
+      .mockResolvedValue(undefined);
+
+    await service.updateRunnerStatus(
+      'runner-1',
+      RunnerStatus.ERROR,
+      'connection refused',
+    );
+
+    expect(transition).toHaveBeenCalledWith(
+      expect.objectContaining({
+        runnerData: expect.objectContaining({
+          status: RunnerStatus.ERROR,
+          errorLog: [
+            {
+              timestamp: '2026-12-16T10:00:00.000Z',
+              stream: 'combined',
+              message: expect.not.stringContaining('hunter2-secret'),
+            },
+          ],
+        }),
+      }),
     );
   });
 
@@ -2530,7 +2577,10 @@ describe('CliRunnerService', () => {
               : { ...head };
           }),
           update: query(({ where, data }) =>
-            Object.assign(rows.find((r) => r.id === where.id)!, data),
+            Object.assign(
+              rows.find((r) => r.id === where.id)!,
+              data,
+            ),
           ),
           updateMany: query(({ where, data }) => {
             const hit = rows.filter((r) => matches(r, where));

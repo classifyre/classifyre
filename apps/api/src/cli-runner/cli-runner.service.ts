@@ -114,6 +114,11 @@ import {
   sanitizeStoredErrorMessage,
   sanitizeWithSecrets,
 } from './runner-error-safety';
+import {
+  type ErrorLogEntry,
+  mergeErrorLog,
+  parseErrorLog,
+} from './runner-error-log';
 
 /** Narrow a JSONB column to a plain object, or null when it is anything else. */
 function asJsonRecord(value: unknown): Record<string, unknown> | null {
@@ -768,7 +773,9 @@ export class CliRunnerService {
           (chunk) => this.appendLog(runner.id, chunk, 'combined'),
           runner.jobNamespace ?? undefined,
         );
+        const late = this.runnerLogStorage.lateEntries(runner.id);
         await this.runnerLogStorage.flushLateChunks(runner.sourceId, runner.id);
+        await this.keepLateErrorLog(runner.id, late);
         await this.runnerLogStorage.finalizeRunner(runner.sourceId, runner.id);
         this.logger.log(
           `Re-attached to Job ${jobName} after a restart; its log is stored.`,
@@ -1100,9 +1107,10 @@ export class CliRunnerService {
     sourceId: string,
     errorMessage: string,
   ): Promise<void> {
-    await Promise.resolve(
+    const kept = await Promise.resolve(
       this.runnerLogStorage.finalizeRunner(sourceId, runnerId),
-    ).catch(() => undefined);
+    ).catch(() => [] as ErrorLogEntry[]);
+    const errorLog = await this.errorLogForDb(sourceId, kept);
 
     await this.prisma.$transaction(async (tx) => {
       await tx.runner.update({
@@ -1111,6 +1119,7 @@ export class CliRunnerService {
           status: RunnerStatus.ERROR,
           completedAt: new Date(),
           errorMessage,
+          ...(errorLog ? { errorLog } : {}),
         },
       });
 
@@ -1952,8 +1961,12 @@ export class CliRunnerService {
     // The CLI reports its own completion over REST while this loop is still
     // reading the Job's output, so the run is often finalised before the last
     // log read. Whatever arrived after that is held, not stored — fold it in
-    // now, or the tail of every Kubernetes run is silently missing.
+    // now, or the tail of every Kubernetes run is silently missing. A run the
+    // CLI already failed over REST also gets them in its kept error log: they
+    // are usually its traceback.
+    const late = this.runnerLogStorage.lateEntries(runnerId);
     await this.runnerLogStorage.flushLateChunks(source.id, runnerId);
+    await this.keepLateErrorLog(runnerId, late);
     if (await this.shouldSkipRunnerFinalTransition(runnerId, result.exitCode)) {
       return;
     }
@@ -4241,6 +4254,61 @@ export class CliRunnerService {
     return [];
   }
 
+  /** A failed run's kept log lines, with the source's secrets and credential shapes hidden. */
+  private redactErrorLog(
+    entries: ErrorLogEntry[] | undefined,
+    secretValues: string[],
+  ): Prisma.InputJsonValue | undefined {
+    if (!entries?.length) return undefined;
+    return entries.map((entry) => ({
+      timestamp: entry.timestamp,
+      stream: entry.stream,
+      message: sanitizeWithSecrets(entry.message, secretValues),
+    }));
+  }
+
+  private async errorLogForDb(
+    sourceId: string,
+    entries: ErrorLogEntry[] | undefined,
+  ): Promise<Prisma.InputJsonValue | undefined> {
+    if (!entries?.length) return undefined;
+    return this.redactErrorLog(
+      entries,
+      await this.sourceSecretValues(sourceId),
+    );
+  }
+
+  /**
+   * Fold output that arrived after a run was failed into its kept error log.
+   * On Kubernetes the CLI reports its failure over REST before the API has
+   * read the Job's last lines, and those lines are its traceback.
+   */
+  private async keepLateErrorLog(
+    runnerId: string,
+    late: ErrorLogEntry[],
+  ): Promise<void> {
+    if (late.length === 0) return;
+    try {
+      const runner = await this.prisma.runner.findUnique({
+        where: { id: runnerId },
+        select: { status: true, sourceId: true, errorLog: true },
+      });
+      if (runner?.status !== RunnerStatus.ERROR) return;
+      const merged = mergeErrorLog(parseErrorLog(runner.errorLog), late);
+      const errorLog = await this.errorLogForDb(runner.sourceId, merged);
+      if (errorLog) {
+        await this.prisma.runner.update({
+          where: { id: runnerId },
+          data: { errorLog },
+        });
+      }
+    } catch (error) {
+      this.logger.warn(
+        `Could not keep the late log lines of failed runner ${runnerId}: ${String(error)}`,
+      );
+    }
+  }
+
   private async failRunner(
     runnerId: string,
     errorMessage: string,
@@ -4287,19 +4355,20 @@ export class CliRunnerService {
     ) as Record<string, unknown> | string | null;
 
     const errorDetailsForDb:
-      | Prisma.InputJsonValue
-      | Prisma.NullableJsonNullValueInput =
+      Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput =
       normalizedDetails === null
         ? Prisma.JsonNull
         : (normalizedDetails as Prisma.InputJsonValue);
 
-    await this.runnerLogStorage
+    const kept = await this.runnerLogStorage
       .finalizeRunner(runnerRef.sourceId, runnerId)
-      .catch((err) => {
+      .catch((err): ErrorLogEntry[] => {
         this.logger.warn(
           `Failed to finalize logs for runner ${runnerId}: ${String(err)}`,
         );
+        return [];
       });
+    const errorLog = this.redactErrorLog(kept, secretValues);
 
     try {
       await this.transitionRunnerToTerminalState({
@@ -4311,6 +4380,7 @@ export class CliRunnerService {
           completedAt: new Date(),
           errorMessage: normalizedMessage,
           errorDetails: errorDetailsForDb,
+          ...(errorLog ? { errorLog } : {}),
         },
       });
     } catch (updateError) {
@@ -5552,6 +5622,15 @@ export class CliRunnerService {
     return this.runnerLogStorage.listLogs({
       ...params,
       sourceId: runner.sourceId,
+      errorLog: async () =>
+        parseErrorLog(
+          (
+            await this.prisma.runner.findUnique({
+              where: { id: params.runnerId },
+              select: { errorLog: true },
+            })
+          )?.errorLog,
+        ),
     });
   }
 

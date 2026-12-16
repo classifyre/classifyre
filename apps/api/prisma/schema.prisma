@@ -1300,6 +1300,10 @@ model Runner {
   cohortYield          Json?                @map("cohort_yield") @db.JsonB
   errorMessage         String?              @map("error_message")
   errorDetails         Json?                @map("error_details")
+  /// The end of a failed run's log, from where the error starts (at least the
+  /// last 50 lines): `[{ timestamp, stream, message }]`. Kept here because the
+  /// whole log is kept only with object storage (cli-runner/runner-error-log.ts).
+  errorLog             Json?                @map("error_log") @db.JsonB
   jobName              String?              @map("job_name")
   jobNamespace         String?              @map("job_namespace")
   assetsUnchanged      Int                  @default(0) @map("assets_unchanged")

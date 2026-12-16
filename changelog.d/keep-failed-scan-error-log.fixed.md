@@ -1,0 +1,1 @@
+A failed scan now always keeps the end of its log with the run, from where the error starts and at least the last 50 lines, so the app and the MCP tool `get_run_logs` show the cause even when object storage is off. Before, such a log was empty.

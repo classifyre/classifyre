@@ -196,6 +196,7 @@ describe('log re-attachment after a restart', () => {
     initializeRunner: jest.Mock;
     finalizeRunner: jest.Mock;
     flushLateChunks: jest.Mock;
+    lateEntries: jest.Mock;
     appendChunk: jest.Mock;
   };
 
@@ -215,6 +216,7 @@ describe('log re-attachment after a restart', () => {
       initializeRunner: jest.fn().mockResolvedValue(undefined),
       finalizeRunner: jest.fn().mockResolvedValue(undefined),
       flushLateChunks: jest.fn().mockResolvedValue(0),
+      lateEntries: jest.fn().mockReturnValue([]),
       appendChunk: jest.fn().mockReturnValue([]),
     };
     service = Object.create(CliRunnerService.prototype) as CliRunnerService;

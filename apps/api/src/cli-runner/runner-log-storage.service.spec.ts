@@ -38,6 +38,84 @@ describe('RunnerLogStorageService', () => {
     await service.finalizeRunner(SOURCE_ID, runnerId);
   });
 
+  // Without object storage a finished run's log is gone from memory, and a
+  // failed scan showed an empty log with the cause lost.
+  it('hands back the end of the log on finalize, for a failed run to keep', async () => {
+    const service = new RunnerLogStorageService();
+    const runnerId = 'runner-error-excerpt';
+
+    await service.initializeRunner(SOURCE_ID, runnerId);
+    const lines = Array.from({ length: 300 }, (_, i) => `INFO:x: step ${i}`);
+    service.appendChunk(
+      runnerId,
+      [
+        ...lines,
+        'ERROR:src.main: Scan failed',
+        'Traceback (most recent call last):',
+        'OperationalError: connection refused',
+      ].join('\n') + '\n',
+      'combined',
+    );
+
+    const kept = await service.finalizeRunner(SOURCE_ID, runnerId);
+    expect(kept).toHaveLength(50);
+    expect(kept.at(-1)?.message).toBe('OperationalError: connection refused');
+    expect(kept.map((e) => e.message)).toContain('ERROR:src.main: Scan failed');
+  });
+
+  it('serves the kept end of a failed run when the whole log was not kept', async () => {
+    const service = new RunnerLogStorageService();
+    const kept = [
+      {
+        timestamp: '2026-12-16T10:00:00.000Z',
+        stream: 'combined' as const,
+        message: 'ERROR:src.main: Scan failed',
+      },
+      {
+        timestamp: '2026-12-16T10:00:01.000Z',
+        stream: 'combined' as const,
+        message: 'OperationalError: connection refused',
+      },
+    ];
+
+    const logs = await service.listLogs({
+      sourceId: SOURCE_ID,
+      runnerId: 'runner-gone',
+      take: 20,
+      errorLog: () => Promise.resolve(kept),
+    });
+
+    expect(logs.total).toBe(3);
+    expect(logs.entries[0].message).toMatch(
+      /^\[log not kept whole\].*2 line\(s\).*object storage/,
+    );
+    expect(logs.entries.slice(1).map((e) => e.message)).toEqual([
+      'ERROR:src.main: Scan failed',
+      'OperationalError: connection refused',
+    ]);
+    expect(logs.entries[1].level).toBe('ERROR');
+  });
+
+  it('holds output after finalisation without object storage too, until flushed', async () => {
+    const service = new RunnerLogStorageService();
+    const runnerId = 'runner-late-no-store';
+
+    await service.initializeRunner(SOURCE_ID, runnerId);
+    await service.finalizeRunner(SOURCE_ID, runnerId);
+    service.appendChunk(
+      runnerId,
+      'Traceback (most recent call last):\nBoom\n',
+      'combined',
+    );
+
+    expect(service.lateEntries(runnerId).map((e) => e.message)).toEqual([
+      'Traceback (most recent call last):',
+      'Boom',
+    ]);
+    await expect(service.flushLateChunks(SOURCE_ID, runnerId)).resolves.toBe(0);
+    expect(service.lateEntries(runnerId)).toEqual([]);
+  });
+
   it('assembles partial stream chunks into complete lines in the in-memory buffer', async () => {
     const service = new RunnerLogStorageService();
     const runnerId = 'runner-partial';
