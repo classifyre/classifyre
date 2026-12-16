@@ -77,6 +77,7 @@ describe('MCP tool capabilities', () => {
       'approve_access_request',
       'create_data_request',
       'deny_access_request',
+      'request_data_product_access',
       'set_asset_owner',
       'submit_data_request',
       'update_asset_governance',

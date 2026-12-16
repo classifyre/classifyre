@@ -119,7 +119,17 @@
       "eventType": "Event",
       "urgency": "Urgency",
       "tables": "Tables",
-      "export": "Export"
+      "export": "Export",
+      "version": "Version",
+      "changeSummary": "Summary",
+      "slug": "Slug",
+      "portName": "Output port",
+      "sqlName": "SQL name",
+      "revision": "Revision",
+      "from": "From",
+      "to": "To",
+      "durationDays": "Duration (days)",
+      "role": "Role"
     },
     "severities": {
       "CRITICAL": "Critical",
