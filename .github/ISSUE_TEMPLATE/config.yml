@@ -1,8 +1,14 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Report a security problem
-    url: https://github.com/classifyre/classifyre/security/advisories/new
-    about: Privately, never as an issue
+  - name: Try the Live Read-Only Showcase
+    url: https://showcase.classifyre.com/
+    about: Explore Classifyre in your browser with zero setup
+  - name: Ask a Question (GitHub Discussions)
+    url: https://github.com/classifyre/classifyre/discussions
+    about: Questions, architecture advice, and community show-and-tell
   - name: Documentation
-    url: https://docs.classifyre.com
-    about: Install guides, sources, access rules and SQL connections
+    url: https://docs.classifyre.com/
+    about: Install guides, 40+ connectors, access rules, SQL/ODBC & MCP setup
+  - name: Report a Security Vulnerability
+    url: https://github.com/classifyre/classifyre/security/advisories/new
+    about: Privately via GitHub Security Advisories — never as a public issue

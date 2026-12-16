@@ -1,0 +1,38 @@
+name: Connector / Data Source Request
+description: Request a new database, lakehouse, storage, or SaaS connector
+labels: [enhancement, connector]
+body:
+  - type: input
+    id: source_name
+    attributes:
+      label: Data source / system name
+      placeholder: e.g. ClickHouse, DuckDB, SAP HANA, ServiceNow
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Source category
+      options:
+        - Relational / Analytical Database
+        - Lakehouse / Table Format
+        - Object Storage / File System
+        - SaaS / CRM / Collaboration
+        - Search / Graph / Streaming
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: capabilities
+    attributes:
+      label: What do you need Classifyre to do with this source?
+      options:
+        - label: PII & secret discovery / classification
+        - label: Live SQL / Power BI / ODBC querying with dynamic masking & RLS
+        - label: Governed AI agent access via MCP
+        - label: Data quality checks & ODCS contracts
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Auth method (OAuth, Kerberos, IAM role, etc.), typical table sizes, or links to official driver/API docs.
