@@ -1,5 +1,4 @@
 import * as React from "react";
-import { useLocation } from "@docusaurus/router";
 import posthog from "posthog-js";
 import { PostHogProvider as PHProvider } from "posthog-js/react";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
@@ -15,6 +14,12 @@ type AnalyticsFields = {
   posthogHost?: string;
   posthogUiHost?: string;
   gaMeasurementId?: string;
+};
+
+type GtagWindow = Window & {
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
+  [key: `ga-disable-${string}`]: boolean | undefined;
 };
 
 function useSyncDarkClass() {
@@ -40,11 +45,12 @@ function ConsentGatedGoogleAnalytics({
   measurementId?: string;
 }) {
   const allowed = useAnalyticsConsent();
-  const { pathname, search, hash } = useLocation();
   const loadedRef = React.useRef(false);
 
   React.useEffect(() => {
     if (!measurementId) return;
+
+    const w = window as unknown as GtagWindow;
 
     if (!allowed) {
       if (loadedRef.current) {
@@ -57,8 +63,19 @@ function ConsentGatedGoogleAnalytics({
     if (loadedRef.current) return;
     loadedRef.current = true;
 
+    w[`ga-disable-${measurementId}`] = false;
+    w.dataLayer = w.dataLayer || [];
+    if (!w.gtag) {
+      w.gtag = function gtag() {
+        // gtag.js requires the Arguments object; plain arrays are ignored.
+        // eslint-disable-next-line prefer-rest-params
+        w.dataLayer?.push(arguments);
+      };
+    }
+
     const existing = document.getElementById("classifyre-ga-script");
     if (!existing) {
+      w.gtag("js", new Date());
       const script = document.createElement("script");
       script.id = "classifyre-ga-script";
       script.async = true;
@@ -66,27 +83,8 @@ function ConsentGatedGoogleAnalytics({
       document.head.appendChild(script);
     }
 
-    const w = window as unknown as {
-      dataLayer?: unknown[];
-      gtag?: (...args: unknown[]) => void;
-    };
-    w.dataLayer = w.dataLayer || [];
-    w.gtag = function gtag(...args: unknown[]) {
-      w.dataLayer?.push(args);
-    };
-    w.gtag("js", new Date());
-    w.gtag("config", measurementId, {
-      page_path: `${pathname}${search}${hash}`,
-    });
-  }, [allowed, measurementId, pathname, search, hash]);
-
-  React.useEffect(() => {
-    if (!measurementId || !allowed || !loadedRef.current) return;
-    const w = window as unknown as { gtag?: (...args: unknown[]) => void };
-    w.gtag?.("config", measurementId, {
-      page_path: `${pathname}${search}${hash}`,
-    });
-  }, [allowed, measurementId, pathname, search, hash]);
+    w.gtag("config", measurementId);
+  }, [allowed, measurementId]);
 
   return null;
 }
