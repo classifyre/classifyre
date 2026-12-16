@@ -817,6 +817,12 @@ export class QueryCatalogService {
         sourceId: { in: sourceRows.map((source) => source.id) },
         assetType: { in: [...TABLE_SHAPED_ASSET_KINDS, 'file'] },
         status: { not: 'DELETED' },
+        // Kept for its findings after a full scan under the current settings
+        // did not find it (the source's type, server, database or scope
+        // changed), so those settings cannot reach it. Listed, it named a
+        // table nobody can read and, as a second database, renamed the tables
+        // that can be read. A scan that finds it again clears the mark.
+        absentUnderScope: null,
       },
       select: {
         id: true,

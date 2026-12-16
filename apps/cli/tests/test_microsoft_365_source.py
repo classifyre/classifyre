@@ -515,3 +515,12 @@ class TestExtractRawEndToEnd:
         notes_content = await source.fetch_content_bytes(files["notes.txt"].hash)
         assert notes_content is not None
         assert notes_content[0] == b"hello world"
+
+
+@pytest.mark.parametrize("mime", [None, "", "application/octet-stream"])
+def test_file_of_unknown_type_is_read_not_skipped(mime: str | None):
+    """A file nothing tells the type of is read, so its bytes decide (as Confluence does)."""
+    from src.models.generated_single_asset_scan_results import AssetType
+
+    source = Microsoft365Source(_base_recipe())
+    assert source._asset_type_from_mime_or_key(mime, "deploy_key") == AssetType.BINARY

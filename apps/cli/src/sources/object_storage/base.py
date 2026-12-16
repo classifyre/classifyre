@@ -569,10 +569,11 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         if extension in _FILE_EXTENSION_HINTS:
             return _FILE_EXTENSION_HINTS[extension]
 
-        if normalized_mime and normalized_mime != "application/octet-stream":
-            return OutputAssetType.BINARY
-
-        return OutputAssetType.OTHER
+        # Nothing names the type (no extension, no or a generic MIME type):
+        # it is still a file, so read it and let its bytes decide, as the
+        # Confluence and Jira attachments do. Typed OTHER it got no text pass,
+        # so a private key named `deploy_key` was reported clean.
+        return OutputAssetType.BINARY
 
     @staticmethod
     def _asset_kind_for_asset_type(asset_type: OutputAssetType) -> str:

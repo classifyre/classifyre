@@ -547,3 +547,15 @@ def test_s3_storage_download_object_leaves_normal_object_unchanged(monkeypatch, 
 
     assert file_bytes == small_bytes
     assert not any("Truncated" in record.message for record in caplog.records)
+
+
+@pytest.mark.parametrize("key", ["code/deploy_key", "id_ed25519", "Makefile", "data.unknownext"])
+@pytest.mark.parametrize("mime", [None, "", "application/octet-stream"])
+def test_file_of_unknown_type_is_read_not_skipped(key: str, mime: str | None):
+    """A file nothing tells the type of is still a file: its bytes decide.
+
+    Typed OTHER, it got no text pass, so ``deploy_key`` holding a private key
+    was reported clean. BINARY runs the text pass, which sniffs the bytes.
+    """
+    source = S3CompatibleStorageSource(_recipe())
+    assert source._asset_type_from_mime_or_key(mime, key) == OutputAssetType.BINARY

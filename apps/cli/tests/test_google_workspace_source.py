@@ -426,3 +426,12 @@ class TestEndToEndExtraction:
         assert gdoc_content[1] == (
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         )
+
+
+@pytest.mark.parametrize("mime", [None, "", "application/octet-stream"])
+def test_file_of_unknown_type_is_read_not_skipped(mime: str | None):
+    """A file nothing tells the type of is read, so its bytes decide (as Confluence does)."""
+    from src.models.generated_single_asset_scan_results import AssetType
+
+    source = GoogleWorkspaceSource(_base_recipe())
+    assert source._asset_type_from_mime_or_key(mime, "deploy_key") == AssetType.BINARY

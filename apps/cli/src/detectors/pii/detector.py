@@ -326,6 +326,7 @@ class PIIDetector(BaseDetector):
             else:
                 self.analyzer = AnalyzerEngine()
 
+            self._replace_iban_recognizer()
             self._register_regional_recognizers(presidio_module)
             self._register_custom_recognizers(presidio_module)
             self._probe_phone_recognizer()
@@ -531,6 +532,20 @@ class PIIDetector(BaseDetector):
                 )
             )
             already_supported.add(entity)
+
+    def _replace_iban_recognizer(self) -> None:
+        """Swap Presidio's IBAN recognizer for one that ignores the word after an IBAN."""
+        if self.analyzer is None:
+            return
+        from src.detectors.pii.iban import PrefixIbanRecognizer
+
+        registry = self.analyzer.registry
+        registry.recognizers = [
+            recognizer
+            for recognizer in registry.recognizers
+            if "IBAN_CODE" not in recognizer.supported_entities
+        ]
+        registry.add_recognizer(PrefixIbanRecognizer(supported_language="en"))
 
     def _register_custom_recognizers(self, presidio_module: Any) -> None:
         """Add ad-hoc recognizers from config to the analyzer registry."""

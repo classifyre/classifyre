@@ -1,0 +1,1 @@
+After a source moves to another type, server or database, the tables a full scan no longer finds leave the SQL catalog and no longer change the SQL names of the tables it does find. They stay as assets with their findings until the next full scan retires them.
