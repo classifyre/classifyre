@@ -24,7 +24,13 @@ export interface DeliverDataRequestDto {
      * @type {string}
      * @memberof DeliverDataRequestDto
      */
-    datasetAssetId: string;
+    dataProductId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof DeliverDataRequestDto
+     */
+    outputPortId: string;
     /**
      * 
      * @type {string}
@@ -37,7 +43,8 @@ export interface DeliverDataRequestDto {
  * Check if a given object implements the DeliverDataRequestDto interface.
  */
 export function instanceOfDeliverDataRequestDto(value: object): value is DeliverDataRequestDto {
-    if (!('datasetAssetId' in value) || value['datasetAssetId'] === undefined) return false;
+    if (!('dataProductId' in value) || value['dataProductId'] === undefined) return false;
+    if (!('outputPortId' in value) || value['outputPortId'] === undefined) return false;
     return true;
 }
 
@@ -51,7 +58,8 @@ export function DeliverDataRequestDtoFromJSONTyped(json: any, ignoreDiscriminato
     }
     return {
         
-        'datasetAssetId': json['datasetAssetId'],
+        'dataProductId': json['dataProductId'],
+        'outputPortId': json['outputPortId'],
         'note': json['note'] == null ? undefined : json['note'],
     };
 }
@@ -67,7 +75,8 @@ export function DeliverDataRequestDtoToJSONTyped(value?: DeliverDataRequestDto |
 
     return {
         
-        'datasetAssetId': value['datasetAssetId'],
+        'dataProductId': value['dataProductId'],
+        'outputPortId': value['outputPortId'],
         'note': value['note'],
     };
 }

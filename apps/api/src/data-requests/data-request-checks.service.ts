@@ -11,13 +11,13 @@ import {
   QueryCatalogService,
   type CatalogTable,
 } from '../data-query/query-catalog.service';
-import { SharedDatasetResolver } from '../data-query/shared-dataset-resolver';
+import { DataProductResolver } from '../data-query/data-product-resolver';
 import {
   extractThreePartNames,
   precheckSql,
   stripLiteralsAndComments,
 } from '../data-query/sql-precheck';
-import { SharedDatasetsService } from '../shared-datasets/shared-datasets.service';
+import { DataProductsService } from '../data-products/data-products.service';
 import { parseSpecSafe } from './data-request.mapper';
 import type {
   DataRequestCheckResultDto,
@@ -42,8 +42,8 @@ export class DataRequestChecksService {
     private readonly prisma: PrismaService,
     private readonly directory: ActorDirectoryService,
     private readonly catalog: QueryCatalogService,
-    private readonly resolver: SharedDatasetResolver,
-    private readonly sharedDatasets: SharedDatasetsService,
+    private readonly resolver: DataProductResolver,
+    private readonly dataProducts: DataProductsService,
   ) {}
 
   async tableLookup(): Promise<Map<string, RequestTableMeta>> {
@@ -260,7 +260,7 @@ export class DataRequestChecksService {
     }
 
     try {
-      const described = await this.sharedDatasets.describeForGroup(
+      const described = await this.dataProducts.describeForGroup(
         sql,
         row.routeGroupId,
       );

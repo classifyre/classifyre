@@ -83,7 +83,7 @@ function service(input: {
     assetColumnAnnotation: {
       findMany: jest.fn().mockResolvedValue(input.notes ?? []),
     },
-    sharedDataset: { findMany: jest.fn().mockResolvedValue([]) },
+    dataProductOutputPort: { findMany: jest.fn().mockResolvedValue([]) },
     asset: { findMany: jest.fn().mockResolvedValue(input.declared ?? []) },
     assetRowPolicy: {
       findMany: jest.fn().mockResolvedValue(
@@ -324,12 +324,12 @@ describe('QueryCatalogService row filters (DQ §5.10)', () => {
   });
 });
 
-describe('QueryCatalogService shared dataset floors (DQ §5.12)', () => {
+describe('QueryCatalogService Data Product Output Port floors (RFC-DP-001)', () => {
   function withDataset(notes: Parameters<typeof service>[0]['notes'] = []) {
     const { svc, prisma } = service({ notes });
-    prisma.sharedDataset.findMany.mockResolvedValue([
+    prisma.dataProductOutputPort.findMany.mockResolvedValue([
       {
-        assetId: 'ds-1',
+        backingAssetId: 'ds-1',
         inputs: ['a-1'],
         columns: [
           {

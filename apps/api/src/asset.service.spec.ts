@@ -625,23 +625,16 @@ describe('AssetService', () => {
       expect(result.items[0].findings[0].confidence).toBe(0.91);
     });
 
-    it('narrows to promoted shared datasets', async () => {
+    it('narrows to Data Product output ports when kind=data_product', async () => {
       mockPrismaService.asset.findMany.mockResolvedValue([]);
       mockPrismaService.asset.count.mockResolvedValue(0);
 
-      await service.searchAssets({ assets: { promoted: true } });
+      await service.searchAssets({ assets: { kind: 'data_product' } });
 
       expect(mockPrismaService.asset.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
-            AND: expect.arrayContaining([
-              {
-                AND: [
-                  { sharedDataset: { isNot: null } },
-                  { sharedDataset: { promotedAt: { not: null } } },
-                ],
-              },
-            ]),
+            sourceType: 'DATA_PRODUCT',
           }),
         }),
       );
@@ -1096,7 +1089,7 @@ describe('AssetService', () => {
         expect.objectContaining({
           by: ['sourceId', 'schemaName'],
           where: {
-            sourceType: { not: 'SHARED_DATASET' },
+            sourceType: { not: 'DATA_PRODUCT' },
             sourceId: 's1',
           },
         }),
@@ -1176,16 +1169,16 @@ describe('AssetService', () => {
         values: unknown[];
       };
       expect(query.sql).toContain('a.source_type::text <>');
-      expect(query.values).toContain('SHARED_DATASET');
+      expect(query.values).toContain('DATA_PRODUCT');
       expect(query.sql).toContain('a.source_id = ANY(');
       expect(query.values).toContainEqual(['source-1']);
     });
 
-    it('applies the ids and shared dataset filters the asset list applies', async () => {
+    it('applies the ids and kind filters the asset list applies', async () => {
       mockPrismaService.$queryRaw.mockResolvedValue([{}]);
 
       await service.searchAssetsCharts({
-        assets: { ids: ['a1', 'a2', 'a1'], datasetState: 'live' },
+        assets: { ids: ['a1', 'a2', 'a1'], kind: 'data_product' },
       });
 
       const query = mockPrismaService.$queryRaw.mock.calls.at(-1)?.[0] as {
@@ -1194,8 +1187,8 @@ describe('AssetService', () => {
       };
       expect(query.sql).toContain('a.id = ANY(');
       expect(query.values).toContainEqual(['a1', 'a2']);
-      expect(query.sql).toContain('FROM shared_datasets sd');
-      expect(query.sql).toContain('sd.unavailable_at IS NULL');
+      expect(query.sql).toContain('a.source_type::text =');
+      expect(query.values).toContain('DATA_PRODUCT');
     });
 
     it('should default missing datasets to empty arrays and zero totals', async () => {

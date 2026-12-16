@@ -157,16 +157,16 @@ export function CaseCard({
                   <span className="truncate font-medium">{request.routeGroup.name}</span>
                 </div>
               )}
-              {request?.datasetName && (
+              {request?.productSqlName && (
                 <div className="flex items-center gap-1.5 truncate font-mono text-[11px] text-muted-foreground">
                   <Database className="size-3 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden />
                   <span className="truncate text-foreground">
                     {request.deliveredVersion != null
                       ? t("cases.card.deliveredVersion", {
-                          dataset: request.datasetName,
+                          dataset: request.productSqlName,
                           version: String(request.deliveredVersion),
                         })
-                      : request.datasetName}
+                      : request.productSqlName}
                   </span>
                 </div>
               )}

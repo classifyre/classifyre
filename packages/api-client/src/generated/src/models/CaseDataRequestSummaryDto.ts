@@ -50,13 +50,13 @@ export interface CaseDataRequestSummaryDto {
      * @type {string}
      * @memberof CaseDataRequestSummaryDto
      */
-    datasetName?: string | null;
+    productSqlName?: string | null;
     /**
      * 
-     * @type {number}
+     * @type {string}
      * @memberof CaseDataRequestSummaryDto
      */
-    deliveredVersion?: number | null;
+    deliveredVersion?: string | null;
 }
 
 
@@ -98,7 +98,7 @@ export function CaseDataRequestSummaryDtoFromJSONTyped(json: any, ignoreDiscrimi
         'state': json['state'],
         'routeGroup': CaseRequestGroupDtoFromJSON(json['routeGroup']),
         'audienceGroup': CaseRequestGroupDtoFromJSON(json['audienceGroup']),
-        'datasetName': json['datasetName'] == null ? undefined : json['datasetName'],
+        'productSqlName': json['productSqlName'] == null ? undefined : json['productSqlName'],
         'deliveredVersion': json['deliveredVersion'] == null ? undefined : json['deliveredVersion'],
     };
 }
@@ -117,7 +117,7 @@ export function CaseDataRequestSummaryDtoToJSONTyped(value?: CaseDataRequestSumm
         'state': value['state'],
         'routeGroup': CaseRequestGroupDtoToJSON(value['routeGroup']),
         'audienceGroup': CaseRequestGroupDtoToJSON(value['audienceGroup']),
-        'datasetName': value['datasetName'],
+        'productSqlName': value['productSqlName'],
         'deliveredVersion': value['deliveredVersion'],
     };
 }

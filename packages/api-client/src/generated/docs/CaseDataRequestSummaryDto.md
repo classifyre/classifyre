@@ -9,8 +9,8 @@ Name | Type
 `state` | string
 `routeGroup` | [CaseRequestGroupDto](CaseRequestGroupDto.md)
 `audienceGroup` | [CaseRequestGroupDto](CaseRequestGroupDto.md)
-`datasetName` | string
-`deliveredVersion` | number
+`productSqlName` | string
+`deliveredVersion` | string
 
 ## Example
 
@@ -22,7 +22,7 @@ const example = {
   "state": null,
   "routeGroup": null,
   "audienceGroup": null,
-  "datasetName": null,
+  "productSqlName": null,
   "deliveredVersion": null,
 } satisfies CaseDataRequestSummaryDto
 

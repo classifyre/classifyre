@@ -65,7 +65,7 @@ export interface SchemaCatalogRailProps {
   catalog: QueryCatalog | null;
   loading?: boolean;
   canEdit?: boolean;
-  hideSharedDatasets?: boolean;
+  hideDataProducts?: boolean;
   allowLockedTables?: boolean;
   /** Render the top "Catalog" title bar with refresh/collapse controls (default true). */
   showHeader?: boolean;
@@ -97,7 +97,7 @@ export function SchemaCatalogRail({
   catalog,
   loading = false,
   canEdit = false,
-  hideSharedDatasets = false,
+  hideDataProducts = false,
   allowLockedTables = false,
   showHeader = true,
   showOnlyQueryableToggle = true,
@@ -149,7 +149,7 @@ export function SchemaCatalogRail({
   const sources = React.useMemo(() => {
     const raw = catalog?.sources ?? [];
     const filtered = raw
-      .filter((s) => !hideSharedDatasets || s.sqlName.toLowerCase() !== "shared")
+      .filter((s) => !hideDataProducts || s.sqlName.toLowerCase() !== "products")
       .map((source) => {
         const tables = source.tables.filter((table) => {
           if (onlyQueryable && !table.canQuery) return false;
@@ -168,7 +168,7 @@ export function SchemaCatalogRail({
     return isSchemaMode
       ? filtered
       : filtered.sort((a, b) => a.name.localeCompare(b.name));
-  }, [catalog, hideSharedDatasets, needle, onlyQueryable, isSchemaMode]);
+  }, [catalog, hideDataProducts, needle, onlyQueryable, isSchemaMode]);
 
   const totalTables = React.useMemo(
     () => sources.reduce((sum, s) => sum + s.tables.length, 0),

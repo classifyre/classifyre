@@ -66,7 +66,7 @@ export const DOMAIN_EVENT_CATEGORIES = [
   {
     id: 'access',
     title: 'Access',
-    description: 'Grants, SQL connections and shared datasets.',
+    description: 'Grants, SQL connections and Data Products.',
   },
   {
     id: 'reads',
@@ -121,8 +121,7 @@ export const DOMAIN_EVENTS = [
     category: 'sources',
     viewCapability: 'source.view',
     subjectType: 'source',
-    description:
-      'A source was changed: its configuration, schedule or status.',
+    description: 'A source was changed: its configuration, schedule or status.',
     example: CHANGE_EXAMPLE,
   },
   {
@@ -147,8 +146,7 @@ export const DOMAIN_EVENTS = [
     category: 'scans',
     viewCapability: 'source.view',
     subjectType: 'scan',
-    description:
-      'A scan started: on its schedule, by hand, or by an agent.',
+    description: 'A scan started: on its schedule, by hand, or by an agent.',
     example: {
       sourceId: '4b1d7c55-0a7e-4c3a-9a50-1f0c2b7e9d11',
       sourceName: 'Finance share',
@@ -626,20 +624,96 @@ export const DOMAIN_EVENTS = [
     example: { operation: 'data-connections.revoke', fields: [] },
   },
   {
-    type: 'dataset.published',
+    type: 'data_product.created',
     category: 'access',
-    viewCapability: 'access.view',
-    subjectType: 'asset',
-    description: 'A query was shared as a dataset, or its definition changed.',
-    example: { operation: 'shared-datasets.create', fields: ['name', 'sql'] },
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description: 'A governed Data Product was created.',
+    example: { operation: 'data-products.create', fields: ['name', 'domain'] },
   },
   {
-    type: 'dataset.blocked',
+    type: 'data_product.version_published',
+    category: 'access',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description: 'A semantic version release was published for a Data Product.',
+    example: { version: '1.1.0', changeSummary: 'Added customers Output Port' },
+  },
+  {
+    type: 'data_product.certified',
+    category: 'access',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description:
+      'A Data Product passed the Certification Gate and was certified.',
+    example: { slug: 'eu_commercial', version: '1.0.0' },
+  },
+  {
+    type: 'data_product.retired',
+    category: 'access',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description: 'A Data Product was retired and is no longer queryable.',
+    example: { slug: 'eu_commercial' },
+  },
+  {
+    type: 'data_product.output_port_added',
+    category: 'access',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description: 'A new Output Port was added to a Data Product.',
+    example: { portName: 'orders', sqlName: 'products.eu_commercial.orders' },
+  },
+  {
+    type: 'data_product.output_port_updated',
+    category: 'access',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description: 'An Output Port definition or metadata was updated.',
+    example: { portName: 'orders', revision: 2 },
+  },
+  {
+    type: 'data_product.input_blocked',
     category: 'access',
     viewCapability: 'access.view',
-    subjectType: 'asset',
-    description: 'A shared dataset was blocked or unblocked.',
-    example: { operation: 'shared-datasets.block', fields: ['blocked'] },
+    subjectType: 'data_product',
+    description:
+      'An upstream table or source owner blocked a Data Product Input Port.',
+    example: { operation: 'data-products.block', fields: ['blockedBy'] },
+  },
+  {
+    type: 'data_product.input_unblocked',
+    category: 'access',
+    viewCapability: 'access.view',
+    subjectType: 'data_product',
+    description:
+      'An upstream table or source owner lifted a block on a Data Product Input Port.',
+    example: { operation: 'data-products.unblock', fields: ['blockedBy'] },
+  },
+  {
+    type: 'data_product.health_changed',
+    category: 'governance',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description:
+      'A Data Product rolled-up health status changed (e.g. healthy -> degraded/blocked/unavailable).',
+    example: { slug: 'eu_commercial', from: 'healthy', to: 'degraded' },
+  },
+  {
+    type: 'data_product.access_requested',
+    category: 'requests',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description: 'A consumer requested Data reader access to a Data Product.',
+    example: { groupId: 'finance', durationDays: 90 },
+  },
+  {
+    type: 'data_product.access_granted',
+    category: 'access',
+    viewCapability: 'access.view',
+    subjectType: 'data_product',
+    description: 'A group was granted Data reader access to a Data Product.',
+    example: { groupId: 'finance', role: 'data-reader' },
   },
   // ── Data reads ─────────────────────────────────────────────────────────
   {
@@ -812,10 +886,6 @@ export const AUDIT_EVENT_RULES: Readonly<Record<string, DomainEventType>> = {
   'data-connections.issue': 'connection.created',
   'data-connections.revoke': 'connection.revoked',
   'data-connections.block': 'connection.revoked',
-  'shared-datasets.create': 'dataset.published',
-  'shared-datasets.update': 'dataset.published',
-  'shared-datasets.block': 'dataset.blocked',
-  'shared-datasets.unblock': 'dataset.blocked',
   // Workspace
   'PUT /instance-settings': 'workspace.settings_changed',
 };

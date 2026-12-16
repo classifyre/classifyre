@@ -27,10 +27,10 @@ import type {
 } from './data-connection.dto';
 
 /**
- * Lifecycles in which a shared dataset no longer holds its tables open to SQL
- * connections: deprecating (or retiring) it comes before closing them.
+ * Lifecycles in which a Data Product no longer holds its Input Ports open to
+ * SQL connections: deprecating (or retiring) it comes before closing them.
  */
-const WINDING_DOWN = new Set(['DEPRECATED', 'RETIRED']);
+const WINDING_DOWN = new Set(['deprecated', 'retired']);
 
 /**
  * What SQL connections may reach at all (docs/prd/DQ §5.7, opt-in): sources
@@ -270,21 +270,28 @@ export class ConnectionExposureService {
 
   /**
    * Closing a table, or a source with tables not opened on their own, is
-   * refused while a draft or active shared dataset open to SQL connections
-   * reads one of them: it would go on reading the table over connections.
+   * refused while a draft or active Data Product Output Port open to SQL
+   * connections reads one of them.
    */
   private async assertNoLiveDatasetReads(
     type: 'asset' | 'source',
     id: string,
   ): Promise<void> {
-    const datasets = await this.prisma.sharedDataset.findMany({
+    const ports = await this.prisma.dataProductOutputPort.findMany({
       where: type === 'asset' ? { inputs: { has: id } } : undefined,
       select: {
-        assetId: true,
-        domain: true,
-        name: true,
+        id: true,
+        dataProductId: true,
+        backingAssetId: true,
+        portName: true,
         inputs: true,
-        asset: {
+        dataProduct: {
+          select: {
+            slug: true,
+            lifecycleStatus: true,
+          },
+        },
+        backingAsset: {
           select: {
             sourceId: true,
             governance: { select: { status: true } },
@@ -292,15 +299,19 @@ export class ConnectionExposureService {
         },
       },
     });
-    const live = datasets.filter(
-      (d) => !WINDING_DOWN.has(d.asset.governance?.status ?? 'DRAFT'),
+    const live = ports.filter(
+      (p) =>
+        !WINDING_DOWN.has(p.dataProduct.lifecycleStatus.toLowerCase()) &&
+        !WINDING_DOWN.has(
+          (p.backingAsset.governance?.status ?? 'DRAFT').toLowerCase(),
+        ),
     );
     if (!live.length) return;
     const open = await this.open();
-    let reading = live.filter((d) =>
+    let reading = live.filter((p) =>
       isOpenToConnections(open, {
-        assetId: d.assetId,
-        sourceId: d.asset.sourceId,
+        assetId: p.backingAssetId,
+        sourceId: p.backingAsset.sourceId,
       }),
     );
     if (type === 'source' && reading.length) {
@@ -308,7 +319,7 @@ export class ConnectionExposureService {
         (
           await this.prisma.asset.findMany({
             where: {
-              id: { in: [...new Set(reading.flatMap((d) => d.inputs))] },
+              id: { in: [...new Set(reading.flatMap((p) => p.inputs))] },
               sourceId: id,
             },
             select: { id: true },
@@ -321,37 +332,41 @@ export class ConnectionExposureService {
               !open.closedAssetIds.includes(assetId),
           ),
       );
-      reading = reading.filter((d) => d.inputs.some((i) => closing.has(i)));
+      reading = reading.filter((p) => p.inputs.some((i) => closing.has(i)));
     }
     if (!reading.length) return;
-    const names = reading.map((d) => `shared.${d.domain}.${d.name}`);
+    const names = reading.map(
+      (p) => `products.${p.dataProduct.slug}.${p.portName}`,
+    );
     throw new ConflictException({
       statusCode: 409,
       error: 'Conflict',
-      code: 'DATASETS_READ_TABLE',
-      message: `Shared datasets open to SQL connections read ${type === 'asset' ? 'this table' : 'tables of this source'}: ${names.join(', ')}. Deprecate or retire them, or close them to SQL connections, first.`,
-      datasets: reading.map((d) => ({
-        assetId: d.assetId,
-        sqlName: `shared.${d.domain}.${d.name}`,
+      code: 'DATA_PRODUCTS_READ_TABLE',
+      message: `Data Products open to SQL connections read ${type === 'asset' ? 'this table' : 'tables of this source'}: ${names.join(', ')}. Deprecate or retire them, or close them to SQL connections, first.`,
+      products: reading.map((p) => ({
+        dataProductId: p.dataProductId,
+        outputPortId: p.id,
+        backingAssetId: p.backingAssetId,
+        sqlName: `products.${p.dataProduct.slug}.${p.portName}`,
       })),
     });
   }
 
-  /** A shared dataset opens to SQL connections only once all its tables are open. */
+  /** A Data Product Output Port opens to SQL connections only once all its Input Ports are open. */
   private async assertDatasetInputsOpen(assetId: string): Promise<void> {
-    const dataset = await this.prisma.sharedDataset.findUnique({
-      where: { assetId },
+    const port = await this.prisma.dataProductOutputPort.findUnique({
+      where: { backingAssetId: assetId },
       select: { inputs: true },
     });
-    if (!dataset?.inputs.length) return;
+    if (!port?.inputs.length) return;
     const [open, inputs] = await Promise.all([
       this.open(),
       this.prisma.asset.findMany({
-        where: { id: { in: dataset.inputs } },
+        where: { id: { in: port.inputs } },
         select: { id: true, sourceId: true },
       }),
     ]);
-    const closedIds = dataset.inputs.filter((inputId) => {
+    const closedIds = port.inputs.filter((inputId) => {
       const input = inputs.find((a) => a.id === inputId);
       return !(
         input &&
@@ -370,8 +385,8 @@ export class ConnectionExposureService {
     throw new ConflictException({
       statusCode: 409,
       error: 'Conflict',
-      code: 'DATASET_INPUTS_CLOSED',
-      message: `Its tables must be open to SQL connections first: ${list.join(', ')}.`,
+      code: 'OUTPUT_PORT_INPUTS_CLOSED',
+      message: `Its Input Port tables must be open to SQL connections first: ${list.join(', ')}.`,
     });
   }
 
@@ -432,7 +447,8 @@ export class ConnectionExposureService {
     scope: ScopeIds,
     options: { mustQuery: boolean },
   ): Promise<void> {
-    const [open, assets, sources] = await Promise.all([
+    const productIds = scope.dataProductIds ?? [];
+    const [open, assets, sources, products] = await Promise.all([
       this.open(),
       this.prisma.asset.findMany({
         where: { id: { in: scope.assetIds } },
@@ -442,13 +458,42 @@ export class ConnectionExposureService {
         where: { id: { in: scope.sourceIds } },
         select: { id: true, name: true },
       }),
+      productIds.length
+        ? this.prisma.dataProduct.findMany({
+            where: { id: { in: productIds } },
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              sqlGatewayOpen: true,
+              outputPorts: {
+                select: {
+                  backingAssetId: true,
+                  backingAsset: { select: { sourceId: true } },
+                },
+              },
+            },
+          })
+        : Promise.resolve(
+            [] as Array<{
+              id: string;
+              name: string;
+              slug: string;
+              sqlGatewayOpen: boolean;
+              outputPorts: Array<{
+                backingAssetId: string;
+                backingAsset: { sourceId: string };
+              }>;
+            }>,
+          ),
     ]);
     if (
       assets.length !== scope.assetIds.length ||
-      sources.length !== scope.sourceIds.length
+      sources.length !== scope.sourceIds.length ||
+      products.length !== productIds.length
     ) {
       throw new BadRequestException(
-        'A source or table in the scope does not exist.',
+        'A Data Product, source or table in the scope does not exist.',
       );
     }
     const openSources = new Set(open.openSourceIds);
@@ -463,13 +508,25 @@ export class ConnectionExposureService {
             }),
         )
         .map((a) => a.name),
+      ...products
+        .filter(
+          (p) =>
+            !p.sqlGatewayOpen &&
+            !p.outputPorts.some((op) =>
+              isOpenToConnections(open, {
+                assetId: op.backingAssetId,
+                sourceId: op.backingAsset.sourceId,
+              }),
+            ),
+        )
+        .map((p) => p.name),
     ];
     if (closed.length) {
       throw new BadRequestException({
         statusCode: 400,
         error: 'Bad Request',
         code: 'SCOPE_NOT_OPEN',
-        message: `Not open to SQL connections: ${closed.join(', ')}. Its owner, a steward or an admin opens it on its Governance tab.`,
+        message: `Not open to SQL connections: ${closed.join(', ')}. Its owner, a steward or an admin opens it on its Governance or Access tab.`,
       });
     }
     if (!options.mustQuery) return;
@@ -482,6 +539,12 @@ export class ConnectionExposureService {
     const unreadable = [
       ...sources.filter((s) => !reachable.has(`source:${s.id}`)),
       ...assets.filter((a) => !reachable.has(`asset:${a.id}`)),
+      ...products.filter(
+        (p) =>
+          !p.outputPorts.some((op) =>
+            reachable.has(`asset:${op.backingAssetId}`),
+          ),
+      ),
     ].map((item) => item.name);
     if (unreadable.length) {
       throw new BadRequestException({
@@ -493,11 +556,12 @@ export class ConnectionExposureService {
     }
   }
 
-  /** Names (and SQL names for tables) of sources and tables, keyed `type:id`. */
+  /** Names (and SQL names for tables/products) keyed `type:id`. */
   async names(
     scope: ScopeIds,
   ): Promise<Map<string, DataConnectionScopeItemDto>> {
-    const [sources, assets, tables] = await Promise.all([
+    const productIds = scope.dataProductIds ?? [];
+    const [sources, assets, tables, products] = await Promise.all([
       scope.sourceIds.length
         ? this.prisma.source.findMany({
             where: { id: { in: scope.sourceIds } },
@@ -513,6 +577,12 @@ export class ConnectionExposureService {
       scope.assetIds.length
         ? this.catalog.tables().then((cached) => cached.tables)
         : Promise.resolve([] as { assetId: string; sqlName: string }[]),
+      productIds.length
+        ? this.prisma.dataProduct.findMany({
+            where: { id: { in: productIds } },
+            select: { id: true, name: true, slug: true },
+          })
+        : [],
     ]);
     const sqlNames = new Map<string, string>(
       tables.map((t) => [t.assetId, t.sqlName]),
@@ -532,6 +602,14 @@ export class ConnectionExposureService {
         id: asset.id,
         name: asset.name,
         ...(sqlName ? { sqlName } : {}),
+      });
+    }
+    for (const product of products) {
+      out.set(`data_product:${product.id}`, {
+        type: 'data_product',
+        id: product.id,
+        name: product.name,
+        sqlName: `products.${product.slug}`,
       });
     }
     return out;

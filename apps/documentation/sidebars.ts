@@ -148,6 +148,12 @@ const sidebars: SidebarsConfig = {
       ],
     },
     {
+      type: "category",
+      label: "Data Products",
+      link: { type: "doc", id: "data-products/index" },
+      items: ["data-products/ports-and-governance"],
+    },
+    {
       type: "doc",
       id: "data-query/index",
       label: "SQL & Masking",

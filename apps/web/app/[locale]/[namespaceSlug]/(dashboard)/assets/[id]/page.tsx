@@ -52,13 +52,17 @@ import { GovernanceBadge } from "@/components/governance/governance-badge";
 import { QualityChip } from "@/components/governance/quality-chip";
 import { ActorChip } from "@/components/actor-chip";
 import { AuditEventList } from "@/components/audit-history";
-import { useSharedDataset } from "@/lib/shared-datasets";
+import { useDataProductByPortAsset } from "@/lib/data-products";
 import {
-  DatasetBadges,
-  DatasetDefinitionCard,
-  DatasetInputsCard,
-  DatasetOverviewCard,
-} from "@/components/shared-datasets/dataset-cards";
+  DataProductBadgePill,
+  DataProductHealthPill,
+  OutputPortTypeBadge,
+} from "@/components/data-products/data-product-badges";
+import {
+  OutputPortDefinitionCard,
+  OutputPortInputsCard,
+  OutputPortOverviewCard,
+} from "@/components/data-products/output-port-cards";
 
 // Monaco and the results grid: client-only, loaded when the Data tab opens.
 const AssetDataTab = dynamic(
@@ -181,10 +185,9 @@ export default function AssetDetailPage() {
     };
   }, [assetId]);
 
-  // DQ §5.12: a shared dataset is an asset of the built-in source, with a
-  // definition of its own (its SQL, versions, inputs) and no findings.
-  const isDataset = assetDetails?.sourceType === "SHARED_DATASET";
-  const dataset = useSharedDataset(isDataset ? assetId : null);
+  // Backing asset of a Data Product Output Port (`sourceType === "DATA_PRODUCT"`).
+  const isOutputPort = assetDetails?.sourceType === "DATA_PRODUCT";
+  const outputPort = useDataProductByPortAsset(isOutputPort ? assetId : null);
   const canViewActivity = useCan("activity.view");
 
   const sourceId = sourceMeta?.id || assetDetails?.sourceId;
@@ -259,8 +262,16 @@ export default function AssetDetailPage() {
               <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
                 {t("assets.detail.title")}
               </h1>
-              {isDataset ? (
-                dataset.data && <DatasetBadges dataset={dataset.data} />
+              {isOutputPort ? (
+                outputPort.product && outputPort.port && (
+                  <>
+                    <OutputPortTypeBadge portType={outputPort.port.portType} />
+                    <DataProductBadgePill badge={outputPort.product.badge} />
+                    <DataProductHealthPill
+                      status={outputPort.port.runtimeStatus}
+                    />
+                  </>
+                )
               ) : (
                 <>
                   <AssetKindBadge kind={assetDetails.assetType} />
@@ -302,10 +313,18 @@ export default function AssetDetailPage() {
             </p>
           </div>
         </div>
-        {isDataset ? (
+        {isOutputPort ? (
           <Button size="sm" asChild>
-            <Link href={nsPath("/assets?tab=shared")}>
-              {t("sharedDatasets.allDatasets")}
+            <Link
+              href={nsPath(
+                outputPort.product
+                  ? `/data-products/${outputPort.product.id}`
+                  : "/data-products",
+              )}
+            >
+              {outputPort.product
+                ? t("dataProducts.portCard.openProduct")
+                : t("dataProducts.storefront.title")}
             </Link>
           </Button>
         ) : (
@@ -321,7 +340,7 @@ export default function AssetDetailPage() {
 
       {lockedFilters && (
         <Tabs
-          key={isDataset ? "dataset" : "asset"}
+          key={isOutputPort ? "output-port" : "asset"}
           value={tab}
           onValueChange={setTab}
           urlParam="tab"
@@ -331,15 +350,15 @@ export default function AssetDetailPage() {
             <TabsTrigger value="overview" data-testid="asset-overview-tab">
               {t("governance.overviewTab")}
             </TabsTrigger>
-            {isDataset && (
-              <TabsTrigger value="definition" data-testid="dataset-definition-tab">
-                {t("sharedDatasets.definitionTab")}
+            {isOutputPort && (
+              <TabsTrigger value="definition" data-testid="port-definition-tab">
+                {t("dataProducts.definition.tab")}
               </TabsTrigger>
             )}
             <TabsTrigger value="governance" data-testid="asset-governance-tab">
               {t("governance.tab")}
             </TabsTrigger>
-            {!isDataset && (
+            {!isOutputPort && (
               <TabsTrigger value="findings">
                 {t("correlation.findingsTab")}
               </TabsTrigger>
@@ -353,9 +372,9 @@ export default function AssetDetailPage() {
             <TabsTrigger value="data" data-testid="asset-data-tab-trigger">
               {t("dataQuery.assetTab")}
             </TabsTrigger>
-            {isDataset && canViewActivity && (
-              <TabsTrigger value="activity" data-testid="dataset-activity-tab">
-                {t("sharedDatasets.activityTab")}
+            {isOutputPort && canViewActivity && (
+              <TabsTrigger value="activity" data-testid="port-activity-tab">
+                {t("dataProducts.detail.activityTab")}
               </TabsTrigger>
             )}
           </TabsList>
@@ -369,13 +388,13 @@ export default function AssetDetailPage() {
                     onOpen={() => setTab("governance")}
                   />
                 )}
-                {isDataset && dataset.data && (
-                  <DatasetOverviewCard
-                    dataset={dataset.data}
-                    onChange={dataset.setData}
+                {isOutputPort && outputPort.product && outputPort.port && (
+                  <OutputPortOverviewCard
+                    product={outputPort.product}
+                    port={outputPort.port}
                   />
                 )}
-                {!isDataset && (
+                {!isOutputPort && (
                 <Card className="lg:col-span-2">
                   <CardHeader>
                     <CardTitle>{t("assets.detail.metadata")}</CardTitle>
@@ -459,16 +478,19 @@ export default function AssetDetailPage() {
                 )}
               </div>
             </div>
-            {!isDataset &&
+            {!isOutputPort &&
               assetDetails.metadata &&
               Object.keys(assetDetails.metadata).length > 0 && (
                 <AssetMetadataCard metadata={assetDetails.metadata} />
               )}
           </TabsContent>
-          {isDataset && (
+          {isOutputPort && (
             <TabsContent value="definition" className="space-y-4">
-              {dataset.data ? (
-                <DatasetDefinitionCard dataset={dataset.data} />
+              {outputPort.product && outputPort.port ? (
+                <OutputPortDefinitionCard
+                  product={outputPort.product}
+                  port={outputPort.port}
+                />
               ) : (
                 <Spinner />
               )}
@@ -477,14 +499,20 @@ export default function AssetDetailPage() {
           <TabsContent value="governance" className="space-y-4">
             <AssetGovernanceView
               extraSteps={
-                isDataset && dataset.data
+                isOutputPort && outputPort.port
                   ? [
                       {
                         id: "inputs",
-                        title: t("sharedDatasets.inputs.step"),
-                        description: t("sharedDatasets.inputs.stepDesc"),
-                        complete: !dataset.data.inputs.some((i) => i.blocked),
-                        content: <DatasetInputsCard dataset={dataset.data} />,
+                        title: t("dataProducts.inputs.step"),
+                        description: t("dataProducts.inputs.stepDesc"),
+                        complete: !outputPort.port.inputs.some(
+                          (i) => i.blocked,
+                        ),
+                        content: (
+                          <OutputPortInputsCard
+                            inputs={outputPort.port.inputs}
+                          />
+                        ),
                       },
                     ]
                   : []
@@ -506,9 +534,9 @@ export default function AssetDetailPage() {
               sourceHref={sourceId ? nsPath(`/sources/${sourceId}`) : undefined}
             />
           </TabsContent>
-          {isDataset && canViewActivity && (
+          {isOutputPort && canViewActivity && (
             <TabsContent value="activity" className="space-y-4">
-              <AuditEventList filter={{ resource: `asset:${assetDetails.id}` }} />
+              <AuditEventList filter={{ resource: `output_port:${assetDetails.id}` }} />
             </TabsContent>
           )}
           <TabsContent value="findings" className="space-y-4">

@@ -1,0 +1,52 @@
+---
+title: Data Products
+description: Package governed SQL views and catalog tables into versioned, discoverable Data Products with strict-floor masking, certification gates, and Bitol ODPS v1.0 contracts.
+---
+
+# Data Products
+
+**Data Products** are versioned, governed data packages that teams publish for downstream analytics, BI tools, and AI agents. Every Data Product lives in the top-level **Data Products** storefront, owns one or more **Output Ports** queryable under the reserved `products` SQL namespace (`products.<slug>.<port>`), and automatically derives its **Input Ports** from upstream tables and other Data Products.
+
+## Why Data Products
+
+- **Single governed storefront**: Consumers browse by domain, certification badge, and live health rollup without hunting through raw schemas.
+- **Multi-port contracts**: Combine `live_sql` views and direct `governed_table` projections under one versioned product (`v1.0.0`, `v1.1.0`, `v2.0.0`).
+- **Strict-floor mask inheritance**: Column protections are computed transitively from upstream sources and can never be weakened below the upstream floor.
+- **Upstream owner kill switch**: Any upstream table or source owner sees every consuming Data Product on their Governance tab and can **Block** an Input Port immediately (fail-closed).
+- **Product-scoped SQL connections**: Open a Data Product to the SQL Gateway so Power BI, Tableau, DBeaver, or `psql` can connect with credentials scoped strictly to `products.<slug>.*`.
+- **Standards-native**: Export and import Bitol **ODPS v1.0** YAML manifests with embedded **ODCS** schema contracts.
+
+## Publishing a Data Product
+
+### 1-click from the SQL Workbench
+
+1. Write and test your query in **SQL**.
+2. Click **Publish as Data Product** in the query toolbar.
+3. Choose **New Data Product** (or **Add port to existing**), set the product **Name**, **Domain**, **Port name** (default `main`), and **Owning group**.
+4. Review the live **Strict-floor & lineage preview** showing derived Input Ports and inherited column masks.
+5. Click **Publish Data Product**. The Output Port is immediately queryable at `products.<slug>.<port>`.
+
+### From the Data Products storefront
+
+Click **New Data Product** on `/data-products` to create a product container, then open **Output Ports → Add Output Port** to add either:
+
+- **Governed Table**: project columns directly from any governed catalog table.
+- **Live SQL**: define a governed cross-source SQL view, including chaining from another Data Product's Output Port.
+
+### Via Data Requests
+
+When a consumer submits a **Data Request**, the routed data team can deliver by publishing a new Data Product, adding an Output Port to an existing product, or linking an already-published Output Port.
+
+## Trust Badges & Certification Gate
+
+Data Products progress through three trust tiers:
+
+| Badge | Meaning |
+| --- | --- |
+| **Standard** (`none`) | Published product with automatic lineage and strict-floor enforcement. |
+| **Promoted** (`promoted`) | Highlighted by its owner or steward as recommended for team use. |
+| **Certified** (`certified`) | Verified by a holder of `data_product.certify` once every **Certification Gate** check passes: active lifecycle, description & intended audience present, at least one Output Port, all required Output Ports healthy, and no blocked or failing Input Ports. |
+
+## Standards Interoperability (Bitol ODPS v1.0)
+
+Open any Data Product and click **ODPS YAML** to export a standards-compliant Bitol ODPS v1.0 manifest with embedded ODCS column contracts. Click **Import ODPS YAML** on the storefront to dry-run validate or import an ODPS v1.0 manifest into your workspace.

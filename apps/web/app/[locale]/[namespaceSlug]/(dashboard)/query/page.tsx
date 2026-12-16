@@ -30,11 +30,11 @@ import {
   readQueryTabs,
   writeQueryTabs,
 } from "@/lib/query-tabs-cookie";
-import { ShareDatasetSheet } from "@/components/shared-datasets/share-dataset-sheet";
+import { PublishDataProductSheet } from "@/components/data-products/publish-data-product-sheet";
 import {
-  useSharedDataset,
-  useSharedDatasetOptions,
-} from "@/lib/shared-datasets";
+  useDataProductByPortAsset,
+  useDataProductOptions,
+} from "@/lib/data-products";
 import {
   fetchCatalog,
   fetchRecentRuns,
@@ -131,10 +131,10 @@ function QueryPageContent() {
   const { t } = useTranslation();
   const router = useRouter();
   const nsPath = useNsPath();
-  // DQ §5.12: `?dataset=<id>` edits a shared dataset's SQL (a new version).
-  const editing = useSharedDataset(params.get("dataset"));
-  const shareOptions = useSharedDatasetOptions();
-  const [shareSql, setShareSql] = React.useState<string | null>(null);
+  // `?port=<backingAssetId>` edits a Data Product Output Port's live SQL.
+  const editing = useDataProductByPortAsset(params.get("port"));
+  const publishOptions = useDataProductOptions(true);
+  const [publishSql, setPublishSql] = React.useState<string | null>(null);
   const me = useMe();
   const { slug } = useNamespace();
   const cookieName = me
@@ -177,12 +177,12 @@ function QueryPageContent() {
 
   React.useEffect(() => {
     if (!catalog || seeded.current) return;
-    if (params.get("dataset") && !editing.data) return;
+    if (params.get("port") && !editing.port) return;
     seeded.current = true;
     workbench.current?.setSql(
-      editing.data?.sql ?? params.get("sql") ?? starterSql(catalog).sql,
+      editing.port?.sqlDefinition ?? params.get("sql") ?? starterSql(catalog).sql,
     );
-  }, [catalog, params, editing.data]);
+  }, [catalog, params, editing.port]);
 
   // Reopen the tabs this person had in this workspace, as far as the catalog
   // still holds them (a removed table or source simply stays closed).
@@ -220,8 +220,8 @@ function QueryPageContent() {
       })
       .filter((tab): tab is DynamicTab => tab !== null);
     setOpenTabs(tabs);
-    // A link that carries SQL (or a dataset to edit) lands on the editor.
-    const linkedSql = Boolean(params.get("sql") || params.get("dataset"));
+    // A link that carries SQL (or an output port to edit) lands on the editor.
+    const linkedSql = Boolean(params.get("sql") || params.get("port"));
     if (!linkedSql) {
       if (saved.active === WORKSPACE_SCHEMA_TAB_ID) {
         setWorkspaceSchemaMounted(true);
@@ -423,8 +423,11 @@ function QueryPageContent() {
     (activeSourceId !== null &&
       sourceSubtabs[activeSourceId] === "visual-schema");
 
-  const editable = editing.data?.canEdit ? editing.data : null;
-  const canShare = Boolean(editable || shareOptions.data?.canShare);
+  const editablePort =
+    editing.product?.canEdit && editing.port
+      ? { product: editing.product, port: editing.port }
+      : null;
+  const canPublish = Boolean(editablePort || publishOptions.data?.canPublish);
 
   return (
     <div
@@ -522,25 +525,24 @@ function QueryPageContent() {
                   recordRun(run);
                 }}
                 onSaved={() => reloadSaved()}
-                onShare={canShare ? (sql) => setShareSql(sql) : undefined}
+                onShare={canPublish ? (sql) => setPublishSql(sql) : undefined}
                 shareLabel={
-                  editable
-                    ? t("sharedDatasets.share.editButton", {
-                        name: editable.sqlName,
+                  editablePort
+                    ? t("dataProducts.publish.editButton", {
+                        name: editablePort.port.sqlName,
                       })
                     : undefined
                 }
               />
-              <ShareDatasetSheet
-                open={shareSql !== null}
-                sql={shareSql ?? ""}
-                dataset={editable}
-                onClose={() => setShareSql(null)}
-                onShared={(dataset) => {
-                  setShareSql(null);
-                  router.push(
-                    nsPath(`/assets/${dataset.assetId}?tab=definition`),
-                  );
+              <PublishDataProductSheet
+                open={publishSql !== null}
+                onOpenChange={(o) => !o && setPublishSql(null)}
+                sql={publishSql ?? ""}
+                editing={editablePort}
+                onPublished={(product) => {
+                  setPublishSql(null);
+                  refreshCatalog();
+                  router.push(nsPath(`/data-products/${product.id}`));
                 }}
               />
             </div>

@@ -68,12 +68,12 @@ function declarationOf(sourceType: string): QueryDeclaration | undefined {
   return queryDeclarations().get(sourceType.toUpperCase());
 }
 
-/** Source types the CLI can read: the declared ones, and shared datasets. */
+/** Source types the CLI can read: the declared ones, and Data Products. */
 export const QUERYABLE_SOURCE_TYPES: ReadonlySet<string> = new Set([
   ...queryDeclarations().keys(),
-  // Shared datasets (§5.12): not attached, but expanded into views over
-  // their inputs by the API and the job.
-  'SHARED_DATASET',
+  // Governed Data Products (RFC-DP-001): not attached, but expanded into
+  // views over their Input Ports by the API and the query worker.
+  'DATA_PRODUCT',
 ]);
 
 /** Asset kinds the catalog lists: `table` for every source, and what types declare. */
@@ -99,9 +99,9 @@ export function joinsDatabasesInSchema(sourceType: string): boolean {
   );
 }
 
-/** The built-in source of shared datasets (§5.12) and its SQL name. */
-export const SHARED_DATASET_SOURCE_TYPE = 'SHARED_DATASET';
-export const SHARED_DATASET_SQL_NAME = 'shared';
+/** The built-in source of Data Products (RFC-DP-001) and its SQL name. */
+export const DATA_PRODUCT_SOURCE_TYPE = 'DATA_PRODUCT';
+export const DATA_PRODUCT_SQL_NAME = 'products';
 
 /**
  * Lakehouse formats DuckDB reads; Lance, Hudi and Paimon are not among them.
@@ -153,8 +153,8 @@ const RESERVED = new Set([
   'main',
   'information_schema',
   'pg_catalog',
-  // The built-in source of shared datasets (§5.12).
-  SHARED_DATASET_SQL_NAME,
+  // The built-in source of Data Products (RFC-DP-001).
+  DATA_PRODUCT_SQL_NAME,
 ]);
 
 /** A plain lower-case SQL identifier made from any text. */
@@ -194,7 +194,7 @@ export type TableLocation =
     }
   | { kind: 'lakehouse'; format: string; objectKey: string }
   | { kind: 'file'; format: string; objectKey: string }
-  /** A shared dataset (§5.12): its SQL over its inputs, expanded per read. */
+  /** A Data Product Output Port (RFC-DP-001): expanded over its Input Ports per read. */
   | { kind: 'dataset'; datasetId: string }
   /**
    * Read live through the source's API (QC §5.3): the source's own name for
@@ -473,13 +473,16 @@ export function tableAddress(
     }
     return connectorAddress(schema ?? 'main', table, metadata);
   }
-  if (sourceType === SHARED_DATASET_SOURCE_TYPE) {
-    const datasetId = text(metadata.dataset_id);
+  if (sourceType === DATA_PRODUCT_SOURCE_TYPE) {
+    const portId =
+      text(metadata.backing_asset_id) ?? text(metadata.output_port_id);
     return {
-      schema: text(metadata.domain) ?? 'main',
+      schema: text(metadata.product_slug) ?? 'main',
       table: tableName,
-      location: datasetId ? { kind: 'dataset', datasetId } : null,
-      reason: datasetId ? undefined : 'This shared dataset has no definition.',
+      location: portId ? { kind: 'dataset', datasetId: portId } : null,
+      reason: portId
+        ? undefined
+        : 'This Data Product Output Port has no definition.',
     };
   }
   if (address === 'object_storage') {

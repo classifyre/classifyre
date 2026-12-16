@@ -695,7 +695,7 @@ export class IdentityService {
   /**
    * Groups of the workspace's tenant that hold `capability` in `namespaceId`
    * (directly, via an ancestor group, or via tenant-wide grants). Used by
-   * data requests to list eligible data-team routing targets (`dataset.publish`).
+   * data requests to list eligible data-team routing targets (`data_product.publish`).
    */
   async groupsWithCapabilityIn(
     namespaceId: string,

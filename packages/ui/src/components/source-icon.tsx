@@ -38,6 +38,7 @@ import {
   FlaskConical,
   Layers,
   Monitor,
+  Package,
   Settings,
   Share2,
 } from "lucide-react";
@@ -290,8 +291,8 @@ export const SOURCE_ICON_BY_TYPE = {
   ...SOURCE_ICON_BY_INGESTION_TYPE,
   ...SOURCE_ICON_BY_INGESTION_TYPE_LOWERCASE,
   CUSTOM: Settings,
-  // The built-in source of shared datasets (docs/prd/DQ-data-query.md §5.12).
-  SHARED_DATASET: Share2,
+  // The built-in source of governed Data Products (RFC-DP-001).
+  DATA_PRODUCT: Package,
   filesystem: Folder,
   github: simpleIconComponent(siGithub),
   s3: Cloud,

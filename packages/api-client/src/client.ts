@@ -51,7 +51,7 @@ export { DataQueryApi } from "./generated/src/apis/DataQueryApi";
 export { GovernanceApi } from "./generated/src/apis/GovernanceApi";
 export { SQLConnectionsApi } from "./generated/src/apis/SQLConnectionsApi";
 export { AccessRequestsApi } from "./generated/src/apis/AccessRequestsApi";
-export { SharedDatasetsApi } from "./generated/src/apis/SharedDatasetsApi";
+export { DataProductsApi } from "./generated/src/apis/DataProductsApi";
 export { DataRequestsApi } from "./generated/src/apis/DataRequestsApi";
 export type {
   AddDataRequestCommentDto,
@@ -71,7 +71,7 @@ export type {
   DataRequestGroupRefDto,
   DataRequestListItemDto,
   DataRequestListResponseDto,
-  DataRequestLiveDatasetDto,
+  DataRequestLiveProductDto,
   DataRequestOptionsDto,
   DataRequestPermissionsDto,
   DataRequestPinAnchorDto,
@@ -654,24 +654,45 @@ export type {
   CreateAccessRequestDto,
   ApproveAccessRequestDto,
   DenyAccessRequestDto,
-  SharedDatasetActorDto,
-  SharedDatasetGroupDto,
-  SharedDatasetUpstreamDto,
-  SharedDatasetColumnDto,
-  SharedDatasetInputDto,
-  SharedDatasetSummaryDto,
-  SharedDatasetDto,
-  DescribeSharedDatasetDto,
-  SharedDatasetDescriptionDto,
-  SharedDatasetAudienceDto,
-  CreateSharedDatasetDto,
-  UpdateSharedDatasetDto,
-  PromoteSharedDatasetDto,
-  SharedDatasetVersionDto,
-  SharedDatasetBlockDto,
-  SharedDatasetUseDto,
-  BlockSharedDatasetDto,
-  SharedDatasetOptionsDto,
+  AddOutputPortDto,
+  AssetsOverviewDataProductsDto,
+  BlockDataProductInputDto,
+  BreakingSchemaChangeDto,
+  CertificationGateCheckDto,
+  CertificationGateDto,
+  ConsumingDataProductUseDto,
+  CreateDataProductAccessRequestDto,
+  CreateDataProductDto,
+  CreateDataProductGrantDto,
+  DataProductAccessRequestDto,
+  DataProductActorDto,
+  DataProductAudienceInputDto,
+  DataProductColumnDto,
+  DataProductDto,
+  DataProductExistingOptionDto,
+  DataProductGlossaryTermDto,
+  DataProductGrantDto,
+  DataProductGroupDto,
+  DataProductHealthSummaryDto,
+  DataProductInputPortDto,
+  DataProductOptionsDto,
+  DataProductOutputPortDto,
+  DataProductSlaMetadataDto,
+  DataProductSummaryDto,
+  DataProductUpstreamColumnDto,
+  DataProductVersionDto,
+  DecideDataProductAccessRequestDto,
+  ImportOdpsDto,
+  ImportOdpsResultDto,
+  InitialOutputPortInputDto,
+  OdpsExportDto,
+  OutputPortPreviewDto,
+  OutputPortSampleQueryDto,
+  PreviewOutputPortDto,
+  PublishDataProductVersionDto,
+  TransitionDataProductLifecycleDto,
+  UpdateDataProductDto,
+  UpdateOutputPortDto,
   InheritedColumnDto,
   InheritedColumnSourceDto,
   AssetRowsDto,
@@ -755,21 +776,6 @@ export {
   CreateAiProviderConfigDtoProviderEnum,
   UpdateAiProviderConfigDtoProviderEnum,
   RunnerLogEntryDtoLevelEnum,
-  // Harness agent scheduling: the trigger mode is a runtime value, so it has
-  // to be re-exported here (not in the `export type` blocks) for the agents
-  // tab to render a Select over it.
-  AgentConfigDtoTriggerModeEnum,
-  // Chain placement: runtime values, so the agents page can group and order by
-  // them rather than duplicating the chain definition it is meant to reflect.
-  AgentConfigDtoChainEnum,
-  UpdateAgentConfigDtoTriggerModeEnum,
-  // Runtime enums (values, not types) — these must be exported as values or a
-  // consumer can name the type but never construct one.
-  SupervisorGoalDtoKindEnum,
-  SupervisorGoalDtoStatusEnum,
-  SupervisorGoalDtoOriginEnum,
-  CreateSupervisorGoalDtoKindEnum,
-  UpdateSupervisorGoalDtoStatusEnum,
   // Finding enums used by web components
   FindingResponseDtoDetectorTypeEnum,
   FindingResponseDtoSeverityEnum,
@@ -780,7 +786,6 @@ export {
   SearchAssetsFiltersDtoGovernanceEnum,
   SearchAssetsFiltersDtoKindEnum,
   SearchAssetsFiltersDtoQualityEnum,
-  SearchAssetsFiltersDtoDatasetStateEnum,
   UpdateAssetColumnDtoClassificationEnum,
   UpdateAssetColumnDtoAccessEnum,
   UpdateAssetColumnDtoMaskKindEnum,
@@ -1495,7 +1500,7 @@ import { DataQueryApi } from "./generated/src/apis/DataQueryApi";
 import { GovernanceApi } from "./generated/src/apis/GovernanceApi";
 import { SQLConnectionsApi } from "./generated/src/apis/SQLConnectionsApi";
 import { AccessRequestsApi } from "./generated/src/apis/AccessRequestsApi";
-import { SharedDatasetsApi } from "./generated/src/apis/SharedDatasetsApi";
+import { DataProductsApi } from "./generated/src/apis/DataProductsApi";
 import { DataRequestsApi } from "./generated/src/apis/DataRequestsApi";
 import { AIApi } from "./generated/src/apis/AIApi";
 import { AssetsApi } from "./generated/src/apis/AssetsApi";
@@ -2150,7 +2155,7 @@ class ApiClient {
   public governance: GovernanceApi;
   public sqlConnections: SQLConnectionsApi;
   public accessRequests: AccessRequestsApi;
-  public sharedDatasets: SharedDatasetsApi;
+  public dataProducts: DataProductsApi;
   public dataRequests: DataRequestsApi;
   public ai: AIApi;
   public assets: AssetsApi;
@@ -2193,7 +2198,7 @@ class ApiClient {
     this.governance = new GovernanceApi(this.config);
     this.sqlConnections = new SQLConnectionsApi(this.config);
     this.accessRequests = new AccessRequestsApi(this.config);
-    this.sharedDatasets = new SharedDatasetsApi(this.config);
+    this.dataProducts = new DataProductsApi(this.config);
     this.dataRequests = new DataRequestsApi(this.config);
     this.ai = new AIApi(this.config);
     this.assets = new AssetsApi(this.config);

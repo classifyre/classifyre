@@ -283,14 +283,15 @@ export class GovernanceNotifier {
   }
 
   /**
-   * A shared dataset reads a table (DQ §5.12): the table's owners and
-   * stewards hear who shares its columns with whom, and can block it.
+   * A Data Product Output Port reads an Input Port table (RFC-DP-001): the
+   * table's owners and stewards hear who linked it and can block it.
    */
-  async datasetShared(input: {
+  async dataProductInputLinked(input: {
     inputAssetId: string;
     inputName: string;
-    datasetId: string;
-    datasetName: string;
+    dataProductId: string;
+    dataProductName: string;
+    outputPortSqlName: string;
     audience: string;
     actorRef: string | null;
     actorName: string;
@@ -298,59 +299,124 @@ export class GovernanceNotifier {
     await this.send(
       audienceOf(await this.answerFor(input.inputAssetId), input.actorRef),
       {
-        event: NotificationEvent.GOVERNANCE_DATASET_SHARED,
-        title: `${input.inputName} is read by the shared dataset ${input.datasetName}`,
-        message: `${input.actorName} shares columns of ${input.inputName} with ${input.audience}. Its masks and classification carry over; you can block it.`,
+        event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_INPUT_LINKED,
+        title: `${input.inputName} is linked as an Input Port of ${input.dataProductName}`,
+        message: `${input.actorName} exposes columns of ${input.inputName} via ${input.outputPortSqlName} for ${input.audience}. Strict-floor masks and classifications carry over; you can block it anytime.`,
         actionUrl: `/assets/${input.inputAssetId}?tab=governance&step=access`,
         triggeredBy: input.actorRef,
-        metadata: { datasetId: input.datasetId },
+        metadata: {
+          dataProductId: input.dataProductId,
+          outputPortSqlName: input.outputPortSqlName,
+        },
       },
     );
   }
 
-  /** An input's owner blocked or lifted a block: the dataset's owner hears. */
-  async datasetBlocked(input: {
-    datasetId: string;
-    datasetName: string;
+  /** An Input Port owner blocked or lifted a block: the Data Product's owners hear. */
+  async dataProductBlocked(input: {
+    dataProductId: string;
+    dataProductName: string;
+    outputPortSqlName: string;
     inputName: string;
+    ownerRefs: string[];
     blocked: boolean;
     reason: string | null;
     actorRef: string | null;
   }): Promise<void> {
+    const refs = input.ownerRefs.filter((r) => r && r !== input.actorRef);
     await this.send(
-      audienceOf(await this.answerFor(input.datasetId), input.actorRef),
+      { personRefs: refs, groupIds: [] },
       {
         event: input.blocked
-          ? NotificationEvent.GOVERNANCE_DATASET_BLOCKED
-          : NotificationEvent.GOVERNANCE_DATASET_UNBLOCKED,
+          ? NotificationEvent.GOVERNANCE_DATA_PRODUCT_BLOCKED
+          : NotificationEvent.GOVERNANCE_DATA_PRODUCT_UNBLOCKED,
         severity: input.blocked ? 'HIGH' : 'INFO',
         title: input.blocked
-          ? `${input.datasetName} was blocked by the owner of ${input.inputName}`
-          : `${input.datasetName} is no longer blocked by ${input.inputName}`,
+          ? `${input.outputPortSqlName} was blocked by the owner of ${input.inputName}`
+          : `${input.outputPortSqlName} is no longer blocked by ${input.inputName}`,
         message: input.blocked
-          ? (input.reason ?? 'Nobody can read it until the block is lifted.')
-          : 'It can be read again.',
-        actionUrl: `/assets/${input.datasetId}?tab=governance`,
+          ? (input.reason ??
+            'All reads against this Output Port fail closed until the block is lifted.')
+          : 'Reads against this Output Port are allowed again.',
+        actionUrl: `/data-products/${input.dataProductId}?tab=inputs`,
         triggeredBy: input.actorRef,
-        metadata: { datasetId: input.datasetId },
+        metadata: { dataProductId: input.dataProductId },
       },
     );
   }
 
-  /** The owning group lost an input: the dataset's owner hears, once. */
-  async datasetUnavailable(input: {
-    datasetId: string;
-    datasetName: string;
+  /** The owning group lost an Input Port: the Data Product's owners hear, once. */
+  async dataProductUnavailable(input: {
+    dataProductId: string;
+    outputPortSqlName: string;
+    ownerRefs: string[];
     reason: string;
   }): Promise<void> {
-    await this.send(audienceOf(await this.answerFor(input.datasetId)), {
-      event: NotificationEvent.GOVERNANCE_DATASET_UNAVAILABLE,
-      severity: 'HIGH',
-      title: `${input.datasetName} cannot be read`,
-      message: input.reason,
-      actionUrl: `/assets/${input.datasetId}?tab=governance`,
-      metadata: { datasetId: input.datasetId },
-    });
+    await this.send(
+      { personRefs: input.ownerRefs.filter(Boolean), groupIds: [] },
+      {
+        event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_UNAVAILABLE,
+        severity: 'HIGH',
+        title: `${input.outputPortSqlName} cannot be read`,
+        message: input.reason,
+        actionUrl: `/data-products/${input.dataProductId}?tab=inputs`,
+        metadata: { dataProductId: input.dataProductId },
+      },
+    );
+  }
+
+  /** A consumer requested access to a Data Product: its owner and stewards hear. */
+  async dataProductAccessRequested(input: {
+    dataProductId: string;
+    dataProductName: string;
+    requesterRef: string;
+    requesterName: string;
+    groupName: string;
+    reason: string;
+    ownerRefs: string[];
+  }): Promise<void> {
+    const refs = input.ownerRefs.filter((r) => r && r !== input.requesterRef);
+    await this.send(
+      { personRefs: refs, groupIds: [] },
+      {
+        event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_ACCESS_REQUESTED,
+        title: `${input.requesterName} requested access to ${input.dataProductName}`,
+        message: `Group ${input.groupName}: ${input.reason}`,
+        actionUrl: `/data-products/${input.dataProductId}?tab=access`,
+        triggeredBy: input.requesterRef,
+        metadata: { dataProductId: input.dataProductId },
+      },
+    );
+  }
+
+  /** A Data Product access request was approved or denied: the requester hears. */
+  async dataProductAccessDecided(input: {
+    dataProductId: string;
+    dataProductName: string;
+    requesterRef: string;
+    groupName: string;
+    approved: boolean;
+    note: string | null;
+    deciderRef: string | null;
+  }): Promise<void> {
+    await this.send(
+      { personRefs: [input.requesterRef], groupIds: [] },
+      {
+        event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_ACCESS_DECIDED,
+        title: input.approved
+          ? `Access approved for ${input.dataProductName}`
+          : `Access request declined for ${input.dataProductName}`,
+        message: input.approved
+          ? `${input.groupName} now has Data reader access to ${input.dataProductName}.${input.note ? ` Note: ${input.note}` : ''}`
+          : (input.note ?? `Your request for ${input.groupName} was declined.`),
+        actionUrl: `/data-products/${input.dataProductId}`,
+        triggeredBy: input.deciderRef,
+        metadata: {
+          dataProductId: input.dataProductId,
+          approved: input.approved,
+        },
+      },
+    );
   }
 
   /** Someone changed the lifecycle: the others who answer for it hear of it. */

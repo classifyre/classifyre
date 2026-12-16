@@ -64,6 +64,7 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     scans: t("breadcrumb.scans"),
     sources: t("breadcrumb.sources"),
     assets: t("breadcrumb.assets"),
+    "data-products": t("breadcrumb.dataProducts"),
     notifications: t("breadcrumb.notifications"),
     settings: t("breadcrumb.settings"),
     detectors: t("breadcrumb.detectors"),
@@ -152,6 +153,8 @@ function useRecordLabels(segments: string[], nsHref: (path: string) => string) {
         if (previous === "assets") {
           const a = await api.assets.assetsControllerGetAsset({ id: segment });
           set(a.name || a.externalUrl);
+        } else if (previous === "data-products") {
+          set((await api.dataProducts.dataProductsControllerGet({ id: segment })).name);
         } else if (previous === "sources") {
           set((await api.sources.sourcesControllerGetSource({ id: segment })).name);
         } else if (previous === "providers") {

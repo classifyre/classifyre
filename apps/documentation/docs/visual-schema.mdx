@@ -34,7 +34,7 @@ Classifyre uses the same shared Visual Schema engine in three places, each tuned
 | --- | --- | --- | --- | --- |
 | **Query data** (`/query`) | Switch to **Visual Schema** in the top switcher beside **SQL** | Up to **40** tables (up to 8 sources) | Your browser (scoped per person and workspace) | Exploring relationships across sources and generating a starter `SELECT` query |
 | **Source → Data tab** | Open a source, click **Data**, and switch to **Visual Schema** | Up to **40** tables (auto-places ≤ 25 tables, or offers **Place first 25**) | Your browser (scoped per person and workspace) | Inspecting the ER diagram of a single database or bucket source |
-| **Data Requests** (`/cases/:id`) | Create or open a [Data Request](/data-requests/) case | Up to **12** tables (up to 8 sources) | Saved on the server with the case | Specifying a governed shared dataset with filters, comment pins, and team review |
+| **Data Requests** (`/cases/:id`) | Create or open a [Data Request](/data-requests/) case | Up to **12** tables (up to 8 sources) | Saved on the server with the case | Specifying a governed Data Product with filters, comment pins, and team review |
 
 <Callout type="info">
 You do not need query permission on a table to inspect its schema. Anyone with `asset.view` (included in the **Viewer** role) can place locked tables onto the canvas, explore their visible columns and relationships, and hand the diagram to a data team with **Request as dataset**.
@@ -168,5 +168,5 @@ Visual Schema enforces the exact same fail-closed governance rules as [SQL & Mas
 - **Hidden and restricted columns never leak.** Cards only display a count (for example, `2 hidden`). Hidden columns are never listed by name, never included in foreign-key relations or **Find links**, and never emitted in SQL or DBML exports.
 - **Masked columns stay visibly marked.** Columns classified as personal or sensitive show their masking chip (`Redacted`, `Hashed`, `Last 4`, `Empty`, `Identifiers removed`) right on the card and in the catalog preview.
 - **Row-filtered tables protect row counts.** Tables with active [row filters](/data-query/#filtered-rows) show a shield badge and omit estimated row counts so counts cannot reveal filtered-out rows.
-- **Locked tables never expose rows.** You can design joins involving locked tables and hand them off via **Request as dataset**, but running a query still requires a grant or a published [shared dataset](/data-query/#shared-datasets).
+- **Locked tables never expose rows.** You can design joins involving locked tables and hand them off via **Request as dataset**, but running a query still requires a grant or a published [Data Product](/data-products/).
 - **PK/FK metadata comes from scans.** PostgreSQL, MySQL, MSSQL, Oracle, ODBC, and Snowflake scans extract primary keys and column-level foreign keys automatically; sources without declared constraints still work via manual joins and **Find links** heuristics.

@@ -165,7 +165,7 @@ export const AssetListItemDtoSourceTypeEnum = {
     Dynamics365: 'DYNAMICS_365',
     Attio: 'ATTIO',
     DeltaSharing: 'DELTA_SHARING',
-    SharedDataset: 'SHARED_DATASET'
+    DataProduct: 'DATA_PRODUCT'
 } as const;
 export type AssetListItemDtoSourceTypeEnum = typeof AssetListItemDtoSourceTypeEnum[keyof typeof AssetListItemDtoSourceTypeEnum];
 

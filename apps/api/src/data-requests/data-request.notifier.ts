@@ -7,7 +7,7 @@ import {
   NotificationType,
 } from '../types/notification.types';
 import { PrismaService } from '../prisma.service';
-import { SharedDatasetResolver } from '../data-query/shared-dataset-resolver';
+import { DataProductResolver } from '../data-query/data-product-resolver';
 
 /**
  * Notifications for data requests (docs/prd/DR-data-requests.md §4.4).
@@ -23,19 +23,22 @@ export class DataRequestNotifier implements OnModuleInit {
   constructor(
     private readonly moduleRef: ModuleRef,
     private readonly prisma: PrismaService,
-    private readonly resolver: SharedDatasetResolver,
+    private readonly resolver: DataProductResolver,
   ) {}
 
   onModuleInit(): void {
-    this.resolver.onUnavailable(async ({ assetId, reason }) => {
-      const [dataset, requests] = await Promise.all([
-        this.prisma.sharedDataset.findUnique({
-          where: { assetId },
-          select: { domain: true, name: true },
+    this.resolver.onUnavailable(async ({ outputPortId, reason }) => {
+      const [port, requests] = await Promise.all([
+        this.prisma.dataProductOutputPort.findUnique({
+          where: { id: outputPortId },
+          select: {
+            portName: true,
+            dataProduct: { select: { slug: true } },
+          },
         }),
         this.prisma.dataRequest.findMany({
           where: {
-            datasetAssetId: assetId,
+            outputPortId,
             state: {
               notIn: [DataRequestState.DECLINED, DataRequestState.WITHDRAWN],
             },
@@ -47,14 +50,14 @@ export class DataRequestNotifier implements OnModuleInit {
           },
         }),
       ]);
-      if (!dataset || !requests.length) return;
-      const datasetName = `shared.${dataset.domain}.${dataset.name}`;
+      if (!port || !requests.length) return;
+      const productSqlName = `products.${port.dataProduct.slug}.${port.portName}`;
       for (const req of requests) {
-        await this.datasetUnavailable({
+        await this.productUnavailable({
           caseId: req.caseId,
           title: req.case.title,
           requesterRef: req.requesterRef,
-          datasetName,
+          productSqlName,
           reason,
         });
       }
@@ -230,22 +233,22 @@ export class DataRequestNotifier implements OnModuleInit {
     );
   }
 
-  async datasetUnavailable(input: {
+  async productUnavailable(input: {
     caseId: string;
     title: string;
     requesterRef: string;
-    datasetName: string;
+    productSqlName: string;
     reason: string;
   }): Promise<void> {
     await this.send(
       { personRefs: [input.requesterRef] },
       {
-        event: NotificationEvent.GOVERNANCE_DATA_REQUEST_DATASET_UNAVAILABLE,
+        event: NotificationEvent.GOVERNANCE_DATA_REQUEST_PRODUCT_UNAVAILABLE,
         severity: Severity.HIGH,
-        title: `Dataset unavailable: ${input.title}`,
-        message: `${input.datasetName} can no longer be read: ${input.reason}`,
+        title: `Data Product unavailable: ${input.title}`,
+        message: `${input.productSqlName} can no longer be read: ${input.reason}`,
         caseId: input.caseId,
-        metadata: { datasetName: input.datasetName },
+        metadata: { productSqlName: input.productSqlName },
       },
     );
   }

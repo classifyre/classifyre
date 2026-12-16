@@ -92,7 +92,7 @@ function dataRequestToCaseCard(item: DataRequestListItemDto): CaseResponseDto {
         id: item.audienceGroup.id,
         name: item.audienceGroup.name,
       },
-      datasetName: item.datasetName,
+      productSqlName: item.productSqlName,
       deliveredVersion: item.deliveredVersion,
     },
   };
@@ -213,7 +213,7 @@ export function CasesGrid({ kind }: { kind?: CaseKindFilter[] } = {}) {
           const filtered = Array.from(merged.values())
             .filter((c) => {
               if (lower) {
-                const hay = `${c.title} ${c.description ?? ""} ${c.request?.routeGroup?.name ?? ""} ${c.request?.datasetName ?? ""}`.toLowerCase();
+                const hay = `${c.title} ${c.description ?? ""} ${c.request?.routeGroup?.name ?? ""} ${c.request?.productSqlName ?? ""}`.toLowerCase();
                 if (!hay.includes(lower)) return false;
               }
               if (statuses.length > 0 && !statuses.includes(c.status)) return false;

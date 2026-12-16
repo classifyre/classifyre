@@ -221,9 +221,24 @@
       "description": "Create your own SQL connections for BI tools and drivers (PostgreSQL protocol)."
     },
     {
-      "id": "dataset.publish",
+      "id": "data_product.view",
       "scope": "workspace",
-      "description": "Share a query over tables you can read as a dataset other groups read without access to those tables."
+      "description": "Discover and inspect Data Products in the storefront (metadata, Output Port schemas, quality health and sample queries — never rows)."
+    },
+    {
+      "id": "data_product.publish",
+      "scope": "workspace",
+      "description": "Create Data Products, add or edit Output Ports, and publish versions over tables you can read."
+    },
+    {
+      "id": "data_product.manage",
+      "scope": "workspace",
+      "description": "Approve or decline Data Product access requests, manage audience grants, toggle SQL connection exposure, and deprecate or retire Data Products."
+    },
+    {
+      "id": "data_product.certify",
+      "scope": "workspace",
+      "description": "Certify a Data Product once it passes the automated Certification Gate."
     },
     {
       "id": "data.connection.manage",
@@ -290,7 +305,8 @@
         "inquiry.view",
         "glossary.view",
         "entity.view",
-        "agent.view"
+        "agent.view",
+        "data_product.view"
       ]
     },
     {
@@ -312,6 +328,7 @@
         "glossary.view",
         "entity.view",
         "agent.view",
+        "data_product.view",
         "finding.content",
         "agent.use",
         "finding.triage",
@@ -340,6 +357,7 @@
         "glossary.view",
         "entity.view",
         "agent.view",
+        "data_product.view",
         "finding.content",
         "agent.use",
         "glossary.edit",
@@ -365,7 +383,8 @@
         "detector.train",
         "finding.view",
         "finding.content",
-        "asset.view"
+        "asset.view",
+        "data_product.view"
       ]
     },
     {
@@ -415,7 +434,10 @@
         "data.export",
         "data.query",
         "data.connect",
-        "dataset.publish",
+        "data_product.view",
+        "data_product.publish",
+        "data_product.manage",
+        "data_product.certify",
         "data.connection.manage",
         "webhook.view",
         "webhook.manage"
@@ -427,6 +449,7 @@
       "scope": "workspace",
       "capabilities": [
         "workspace.view",
+        "data_product.view",
         "notification.view"
       ]
     },
@@ -452,11 +475,12 @@
       ]
     },
     {
-      "key": "dataset-publisher",
-      "title": "Dataset publisher",
+      "key": "data-product-publisher",
+      "title": "Data product publisher",
       "scope": "workspace",
       "capabilities": [
-        "dataset.publish",
+        "data_product.view",
+        "data_product.publish",
         "notification.view"
       ]
     },
@@ -528,7 +552,10 @@
         "data.export",
         "data.query",
         "data.connect",
-        "dataset.publish",
+        "data_product.view",
+        "data_product.publish",
+        "data_product.manage",
+        "data_product.certify",
         "data.connection.manage",
         "webhook.view",
         "webhook.manage"
@@ -596,7 +623,10 @@
         "data.query",
         "data.unmask",
         "data.connect",
-        "dataset.publish",
+        "data_product.view",
+        "data_product.publish",
+        "data_product.manage",
+        "data_product.certify",
         "data.connection.manage",
         "webhook.view",
         "webhook.manage",
@@ -630,6 +660,7 @@
         "glossary.view",
         "entity.view",
         "agent.view",
+        "data_product.view",
         "finding.content"
       ]
     }

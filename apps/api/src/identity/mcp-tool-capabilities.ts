@@ -35,6 +35,7 @@ export const MCP_GROUP_ACCESS: Record<string, AccessAreaOptions> = {
   // What a person reads is decided per table by the query catalog (grants,
   // ownership), like the REST routes, which also need only workspace.view.
   data: { view: 'workspace.view', change: 'workspace.view' },
+  data_products: { view: 'data_product.view', change: 'data_product.publish' },
 };
 
 export const MCP_TOOL_CAPABILITY_OVERRIDES: Record<string, Capability> = {
@@ -55,10 +56,10 @@ export const MCP_TOOL_CAPABILITY_OVERRIDES: Record<string, Capability> = {
   // only needs to see assets.
   set_asset_owner: 'asset.view',
   update_asset_governance: 'asset.view',
-  // Shared dataset SQL/details need asset.view; publishing or delivering needs dataset.publish.
-  get_shared_dataset: 'asset.view',
-  create_shared_dataset: 'dataset.publish',
-  deliver_data_request: 'dataset.publish',
+  // Requesting access is open to anyone who can view the Data Products storefront;
+  // delivering a Data Request requires publishing capability.
+  request_data_product_access: 'data_product.view',
+  deliver_data_request: 'data_product.publish',
 };
 
 const GROUP_OF_TOOL = new Map<string, string>(
@@ -108,6 +109,10 @@ const MCP_GROUP_ENTITY: Record<string, { type: string; idKeys: string[] }> = {
   entities: { type: 'entities', idKeys: ['entityId', 'idOrKey', 'id'] },
   correlation: { type: 'correlation', idKeys: ['assetId', 'id'] },
   access_requests: { type: 'data-access-request', idKeys: ['id', 'requestId'] },
+  data_products: {
+    type: 'data-products',
+    idKeys: ['dataProductId', 'productId', 'id'],
+  },
 };
 
 export function mcpToolEntity(

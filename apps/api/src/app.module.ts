@@ -29,7 +29,7 @@ import { FindingContentModule } from './finding-content/finding-content.module';
 import { GovernanceModule } from './governance/governance.module';
 import { SqlConnectionsModule } from './sql-connections/sql-connections.module';
 import { AccessRequestsModule } from './access-requests/access-requests.module';
-import { SharedDatasetsModule } from './shared-datasets/shared-datasets.module';
+import { DataProductsModule } from './data-products/data-products.module';
 import { DataRequestsModule } from './data-requests/data-requests.module';
 import { SqlGatewayModule } from './sql-gateway/sql-gateway.module';
 import { WebSocketModule } from './websocket/websocket.module';
@@ -148,7 +148,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     GovernanceModule,
     SqlConnectionsModule,
     AccessRequestsModule,
-    SharedDatasetsModule,
+    DataProductsModule,
     DataRequestsModule,
     SqlGatewayModule,
     DeploymentSettingsModule,

@@ -1609,12 +1609,11 @@
     {
       "id": "data",
       "title": "Data",
-      "description": "Query the tables you may read with SQL, inspect or publish governed shared datasets, and triage or deliver data requests.",
+      "description": "Query the tables you may read with SQL and triage or deliver data requests.",
       "operations": [
         "List the tables you can query, with what is masked or filtered for you",
         "Run one SELECT and read up to 500 rows",
-        "List, inspect, check, comment on, and deliver data requests for a data team",
-        "List, inspect, trace downstream usage of, describe, and create governed shared datasets"
+        "List, inspect, check, comment on, and deliver data requests for a data team"
       ],
       "tools": [
         {
@@ -1722,7 +1721,7 @@
         {
           "name": "create_data_request",
           "title": "Create data request",
-          "description": "Create a new draft data request asking a data-team group for a governed shared dataset. Provide a title, routeGroupId (group with dataset.publish), audienceGroupId (group that should read the dataset), and optionally a canvas spec (tables, joins, filters).",
+          "description": "Create a new draft data request asking a data-team group for a governed Data Product (or a new Output Port on an existing Data Product). Provide a title, routeGroupId (group with data_product.publish), audienceGroupId (group that should read the product), and optionally a canvas spec (tables, joins, filters).",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -1788,7 +1787,7 @@
         {
           "name": "submit_data_request",
           "title": "Submit data request",
-          "description": "Submit a draft data request to its routed data-team group so the team is notified and can claim and deliver a shared dataset.",
+          "description": "Submit a draft data request to its routed data-team group so the team is notified and can claim and deliver a Data Product.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -1803,7 +1802,7 @@
         {
           "name": "add_data_request_comment",
           "title": "Comment on data request",
-          "description": "Post a comment onto a data request (for example, recommending an existing Certified Shared Dataset to reuse instead of creating a duplicate, or sharing a minimization checklist).",
+          "description": "Post a comment onto a data request (for example, recommending an existing Certified Data Product to reuse instead of creating a duplicate, or sharing a minimization checklist).",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -1822,8 +1821,8 @@
         },
         {
           "name": "deliver_data_request",
-          "title": "Deliver shared dataset for data request",
-          "description": "Fulfil a submitted data request by linking an existing Shared Dataset (or delivering a newly created one). The dataset must already be shared with the request audience group.",
+          "title": "Deliver Data Product for data request",
+          "description": "Fulfil a submitted data request by delivering a Data Product Output Port (newly published, newly added to an existing Data Product, or linked from a Certified Data Product). The Data Product must already be granted to the request audience group.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -1834,7 +1833,13 @@
               "required": true
             },
             {
-              "name": "datasetAssetId",
+              "name": "dataProductId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "outputPortId",
               "type": "string",
               "required": true,
               "format": "uuid"
@@ -1845,36 +1850,82 @@
               "required": false
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "data_products",
+      "title": "Data Products",
+      "description": "Discover, inspect, preview, create, extend, request access to, and export Bitol ODPS v1.0 manifests for governed Data Products.",
+      "operations": [
+        "Browse and search Certified Data Products in the storefront (Search-Before-Create)",
+        "Inspect Output Port schemas, strict-floor mask badges, Input Ports and health rollup",
+        "Preview and publish live SQL or governed table Output Ports under products.<slug>.<port>",
+        "Export Bitol ODPS v1.0 YAML manifests linked to Output Port ODCS contracts"
+      ],
+      "tools": [
         {
-          "name": "list_shared_datasets",
-          "title": "List shared datasets",
-          "description": "List every governed shared dataset in the workspace (name, domain, sqlName, description, promoted/certified status, owning group, input tables, and block state). Use this first before creating a new dataset to avoid duplicates.",
-          "readOnly": true,
-          "destructive": false,
-          "idempotent": true,
-          "parameters": []
-        },
-        {
-          "name": "get_shared_dataset",
-          "title": "Get shared dataset",
-          "description": "Read one shared dataset by its assetId, including its live SQL definition, output columns with strict-floor inherited classifications, input tables, audience groups, and blocks.",
+          "name": "list_data_products",
+          "title": "List Data Products",
+          "description": "Browse or search governed Data Products in the workspace storefront by domain, badge (promoted/certified), health status, or search query. Use this first (Search-Before-Create) before proposing a new Data Product.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
           "parameters": [
             {
-              "name": "assetId",
+              "name": "domain",
               "type": "string",
-              "required": true,
-              "format": "uuid"
+              "required": false
+            },
+            {
+              "name": "badge",
+              "type": "enum",
+              "required": false,
+              "enumValues": [
+                "none",
+                "promoted",
+                "certified"
+              ]
+            },
+            {
+              "name": "health",
+              "type": "enum",
+              "required": false,
+              "enumValues": [
+                "healthy",
+                "degraded",
+                "blocked",
+                "unavailable",
+                "retired"
+              ]
+            },
+            {
+              "name": "q",
+              "type": "string",
+              "required": false
             }
           ]
         },
         {
-          "name": "list_shared_dataset_uses",
-          "title": "List shared datasets using a table or source",
-          "description": "List every shared dataset that reads a specific table asset or any table of a source, including owner, 30-day read count, and block status. Use this during quality or source-failure triage to identify degraded downstream shared datasets.",
+          "name": "get_data_product",
+          "title": "Get Data Product",
+          "description": "Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), strict-floor mask badges, health rollup, grants, and Certification Gate status.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "description": "Data Product UUID or slug."
+            }
+          ]
+        },
+        {
+          "name": "list_data_product_uses",
+          "title": "List Consuming Data Products",
+          "description": "List every Data Product and Output Port that reads a given upstream table (asset) or source, including 30-day read counts and upstream owner block status.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
@@ -1897,17 +1948,37 @@
           ]
         },
         {
-          "name": "describe_shared_dataset",
-          "title": "Describe SQL as a shared dataset",
-          "description": "Preview a SQL query as a shared dataset: output columns, strict-floor inherited classifications/masks, input tables, and whether the caller and owning group may publish it.",
+          "name": "preview_data_product_port",
+          "title": "Preview Data Product Output Port",
+          "description": "Dry-run a live_sql or governed_table Output Port definition to inspect auto-derived Input Ports, owning-group read eligibility, and Strict-Floor column masks without saving.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
           "parameters": [
             {
-              "name": "sql",
+              "name": "portType",
+              "type": "enum",
+              "required": false,
+              "enumValues": [
+                "live_sql",
+                "governed_table"
+              ]
+            },
+            {
+              "name": "sqlDefinition",
               "type": "string",
-              "required": true
+              "required": false
+            },
+            {
+              "name": "sourceAssetId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
+            },
+            {
+              "name": "selectedColumns",
+              "type": "string[]",
+              "required": false
             },
             {
               "name": "owningGroupId",
@@ -1917,9 +1988,9 @@
           ]
         },
         {
-          "name": "create_shared_dataset",
-          "title": "Create shared dataset",
-          "description": "Publish a live zero-copy SQL query as a governed shared dataset. Always inherits strict-floor column classifications, masks, and row filters from its input tables and notifies underlying table owners.",
+          "name": "create_data_product",
+          "title": "Create Data Product",
+          "description": "Publish a governed Data Product (with an optional initial live_sql or governed_table Output Port exposed under products.<slug>.<port_name>). Enforces owning-group read access and Strict-Floor Mask Inheritance.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -1928,6 +1999,11 @@
               "name": "name",
               "type": "string",
               "required": true
+            },
+            {
+              "name": "slug",
+              "type": "string",
+              "required": false
             },
             {
               "name": "domain",
@@ -1940,19 +2016,149 @@
               "required": false
             },
             {
-              "name": "sql",
-              "type": "string",
-              "required": true
-            },
-            {
               "name": "owningGroupId",
               "type": "string",
               "required": true
             },
             {
-              "name": "audience",
-              "type": "object[]",
+              "name": "audienceGroupIds",
+              "type": "string[]",
               "required": false
+            },
+            {
+              "name": "portName",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "portType",
+              "type": "enum",
+              "required": false,
+              "enumValues": [
+                "live_sql",
+                "governed_table"
+              ]
+            },
+            {
+              "name": "sqlDefinition",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "sourceAssetId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
+            },
+            {
+              "name": "selectedColumns",
+              "type": "string[]",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "add_data_product_output_port",
+          "title": "Add Output Port to Data Product",
+          "description": "Add a new live_sql or governed_table Output Port (`products.<slug>.<portName>`) to an existing Data Product. Automatically propagates existing Data Product consumer grants to the new port.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "dataProductId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "portName",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "displayName",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "portType",
+              "type": "enum",
+              "required": false,
+              "enumValues": [
+                "live_sql",
+                "governed_table"
+              ]
+            },
+            {
+              "name": "sqlDefinition",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "sourceAssetId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
+            },
+            {
+              "name": "selectedColumns",
+              "type": "string[]",
+              "required": false
+            },
+            {
+              "name": "owningGroupId",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "request_data_product_access",
+          "title": "Request Data Product Access",
+          "description": "Submit a governed access request for one of your groups to receive Data reader access on a Data Product.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "dataProductId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "groupId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "durationDays",
+              "type": "integer",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "export_data_product_odps",
+          "title": "Export Data Product ODPS YAML",
+          "description": "Export the canonical Bitol ODPS v1.0 YAML manifest for a Data Product, linking each Output Port to its Classifyre ODCS contractId.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "dataProductId",
+              "type": "string",
+              "required": true
             }
           ]
         }

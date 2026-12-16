@@ -67,8 +67,10 @@ interface RowState {
   sqlEdited: boolean;
   lastCheck: unknown;
   lastCheckSqlHash: string | null;
-  datasetAssetId: string | null;
-  deliveredVersion: number | null;
+  dataProductId: string | null;
+  outputPortId: string | null;
+  deliveredVersion: string | null;
+  deliveredPortRevision: number | null;
   declineReason: string | null;
   submittedAt: Date | null;
   deliveredAt: Date | null;
@@ -97,8 +99,10 @@ interface RowState {
   deliveries: Array<{
     id: string;
     round: number;
-    datasetAssetId: string;
-    datasetVersion: number;
+    dataProductId: string;
+    outputPortId: string;
+    productVersion: string;
+    portRevision: number;
     sqlSnapshot: string;
     specSnapshot: unknown;
     mode: DataRequestDeliveryMode;
@@ -106,15 +110,23 @@ interface RowState {
     note: string | null;
     createdAt: Date;
   }>;
-  dataset: {
-    assetId: string;
-    domain: string;
+  dataProduct: {
+    id: string;
+    slug: string;
     name: string;
-    version: number;
+    currentVersion: string;
+    lifecycleStatus: string;
+    healthStatus: string;
+  } | null;
+  outputPort: {
+    id: string;
+    portName: string;
+    backingAssetId: string;
+    revision: number;
+    runtimeStatus: string;
     unavailableAt: Date | null;
     unavailableWhy: string | null;
-    blocks: { id: string }[];
-    asset: { governance: { status: string } | null };
+    inputPorts: { isBlocked: boolean }[];
   } | null;
 }
 
@@ -133,8 +145,10 @@ function makeRow(over: Partial<RowState> = {}): RowState {
     sqlEdited: false,
     lastCheck: null,
     lastCheckSqlHash: null,
-    datasetAssetId: null,
+    dataProductId: null,
+    outputPortId: null,
     deliveredVersion: null,
+    deliveredPortRevision: null,
     declineReason: null,
     submittedAt: null,
     deliveredAt: null,
@@ -152,7 +166,8 @@ function makeRow(over: Partial<RowState> = {}): RowState {
       threads: [],
     },
     deliveries: [],
-    dataset: null,
+    dataProduct: null,
+    outputPort: null,
     ...over,
   };
 }
@@ -163,12 +178,16 @@ function setup(
     capabilities?: string[];
     eligibleGroups?: Array<{ id: string; name: string; path?: string }>;
     row?: RowState | null;
-    sharedDataset?: {
-      assetId: string;
-      domain: string;
-      name: string;
-      version: number;
-      sql: string;
+    outputPort?: {
+      id: string;
+      dataProductId: string;
+      slug: string;
+      productName: string;
+      portName: string;
+      backingAssetId: string;
+      currentVersion: string;
+      revision: number;
+      sqlDefinition: string;
       createdBy: string;
     } | null;
     audienceCanQuery?: boolean;
@@ -299,28 +318,43 @@ function setup(
       ...tx.dataRequestDelivery,
       count: jest.fn(() => Promise.resolve(storedRow?.deliveries.length ?? 0)),
     },
-    sharedDataset: {
-      findUnique: jest.fn(({ where }: { where: { assetId: string } }) => {
-        if (
-          !opts.sharedDataset ||
-          opts.sharedDataset.assetId !== where.assetId
-        ) {
-          return Promise.resolve(null);
-        }
-        return Promise.resolve({
-          ...opts.sharedDataset,
-          asset: { governance: { status: 'ACTIVE' } },
-          blocks: [],
-        });
-      }),
+    dataProductOutputPort: {
+      findFirst: jest.fn(
+        ({ where }: { where: { id: string; dataProductId: string } }) => {
+          if (
+            !opts.outputPort ||
+            opts.outputPort.id !== where.id ||
+            opts.outputPort.dataProductId !== where.dataProductId
+          ) {
+            return Promise.resolve(null);
+          }
+          return Promise.resolve({
+            id: opts.outputPort.id,
+            portName: opts.outputPort.portName,
+            backingAssetId: opts.outputPort.backingAssetId,
+            revision: opts.outputPort.revision,
+            sqlDefinition: opts.outputPort.sqlDefinition,
+            createdBy: opts.outputPort.createdBy,
+            dataProduct: {
+              id: opts.outputPort.dataProductId,
+              slug: opts.outputPort.slug,
+              name: opts.outputPort.productName,
+              currentVersion: opts.outputPort.currentVersion,
+              lifecycleStatus: 'active',
+              createdBy: opts.outputPort.createdBy,
+            },
+            inputPorts: [],
+          });
+        },
+      ),
       findMany: jest.fn(() =>
         Promise.resolve(
-          opts.sharedDataset
+          opts.outputPort
             ? [
                 {
-                  assetId: opts.sharedDataset.assetId,
-                  domain: opts.sharedDataset.domain,
-                  name: opts.sharedDataset.name,
+                  id: opts.outputPort.id,
+                  portName: opts.outputPort.portName,
+                  dataProduct: { slug: opts.outputPort.slug },
                 },
               ]
             : [],
@@ -383,17 +417,17 @@ function setup(
     ),
     catalogForGroup: jest.fn((groupId: string) => {
       if (groupId === 'grp-finance') {
-        const ds = opts.sharedDataset;
+        const op = opts.outputPort;
         return Promise.resolve({
-          sources: ds
+          sources: op
             ? [
                 {
-                  id: 'src-shared',
-                  sqlName: 'shared',
+                  id: 'src-products',
+                  sqlName: 'products',
                   tables: [
                     {
-                      assetId: ds.assetId,
-                      sqlName: `shared.${ds.domain}.${ds.name}`,
+                      assetId: op.backingAssetId,
+                      sqlName: `products.${op.slug}.${op.portName}`,
                       canQuery: opts.audienceCanQuery ?? true,
                       location: { kind: 'dataset' },
                       masks: [],
@@ -417,7 +451,7 @@ function setup(
     }),
   };
 
-  const sharedDatasets = {
+  const dataProducts = {
     describeForGroup: jest.fn(() =>
       Promise.resolve({
         columns: [
@@ -480,7 +514,7 @@ function setup(
     directory as never,
     catalog as never,
     resolver as never,
-    sharedDatasets as never,
+    dataProducts as never,
   );
 
   const service = new DataRequestsService(
@@ -504,7 +538,7 @@ function setup(
     prisma,
     tx,
     resolver,
-    sharedDatasets,
+    dataProducts,
     activity,
     threads,
     notifier,
@@ -518,7 +552,7 @@ function setup(
 
 describe('DataRequestsService', () => {
   describe('create', () => {
-    it('rejects a route group that does not hold dataset.publish', async () => {
+    it('rejects a route group that does not hold data_product.publish', async () => {
       const { service, createdCases } = setup({
         eligibleGroups: [{ id: 'grp-data', name: 'Data Team' }],
       });
@@ -797,27 +831,36 @@ describe('DataRequestsService', () => {
   });
 
   describe('deliver', () => {
-    const sharedDataset = {
-      assetId: 'ds-1',
-      domain: 'finance',
-      name: 'monthly_orders',
-      version: 1,
-      sql: GENERATED_SQL,
+    const outputPort = {
+      id: 'port-1',
+      dataProductId: 'dp-1',
+      slug: 'finance_orders',
+      productName: 'Finance Orders',
+      portName: 'monthly_orders',
+      backingAssetId: 'asset-port-1',
+      currentVersion: '1.0.0',
+      revision: 1,
+      sqlDefinition: GENERATED_SQL,
       createdBy: 'user:bob',
     };
 
-    it('refuses delivery if the audience group cannot query the dataset', async () => {
+    it('refuses delivery if the audience group cannot query the output port', async () => {
       const { service, createdDeliveries, notifier } = setup({
         person: { actorRef: 'user:bob', groupIds: ['grp-data'] },
         row: makeRow({ state: DataRequestState.IN_PROGRESS }),
-        sharedDataset,
+        outputPort,
         audienceCanQuery: false,
       });
 
       await expect(
-        service.deliver('case-1', { datasetAssetId: 'ds-1' }),
+        service.deliver('case-1', {
+          dataProductId: 'dp-1',
+          outputPortId: 'port-1',
+        }),
       ).rejects.toThrow(
-        new BadRequestException('Share it with Finance first.'),
+        new BadRequestException(
+          'Grant Finance access to Finance Orders first.',
+        ),
       );
       expect(createdDeliveries).toHaveLength(0);
       expect(notifier.delivered).not.toHaveBeenCalled();
@@ -827,101 +870,119 @@ describe('DataRequestsService', () => {
       const { service, getRow, createdDeliveries, notifier } = setup({
         person: { actorRef: 'user:bob', groupIds: ['grp-data'] },
         row: makeRow({ state: DataRequestState.IN_PROGRESS }),
-        sharedDataset,
+        outputPort,
         audienceCanQuery: true,
       });
 
       const detail = await service.deliver('case-1', {
-        datasetAssetId: 'ds-1',
-        note: 'Published v1',
+        dataProductId: 'dp-1',
+        outputPortId: 'port-1',
+        note: 'Published v1.0.0',
       });
 
       expect(detail.state).toBe(DataRequestState.DELIVERED);
       expect(getRow()!.case.status).toBe(CaseStatus.CLOSED);
-      expect(getRow()!.datasetAssetId).toBe('ds-1');
-      expect(getRow()!.deliveredVersion).toBe(1);
+      expect(getRow()!.dataProductId).toBe('dp-1');
+      expect(getRow()!.outputPortId).toBe('port-1');
+      expect(getRow()!.deliveredVersion).toBe('1.0.0');
       expect(createdDeliveries).toHaveLength(1);
       expect(createdDeliveries[0]).toMatchObject({
         caseId: 'case-1',
         round: 1,
-        datasetAssetId: 'ds-1',
-        datasetVersion: 1,
+        dataProductId: 'dp-1',
+        outputPortId: 'port-1',
+        productVersion: '1.0.0',
+        portRevision: 1,
         mode: DataRequestDeliveryMode.PUBLISHED,
         deliveredBy: 'user:bob',
-        note: 'Published v1',
+        note: 'Published v1.0.0',
       });
       expect(notifier.delivered).toHaveBeenCalledWith(
         expect.objectContaining({
           caseId: 'case-1',
           requesterRef: 'user:alice',
-          datasetName: 'shared.finance.monthly_orders',
+          datasetName: 'products.finance_orders.monthly_orders',
           version: 1,
         }),
       );
     });
 
-    it('allows requester self-serve only when requester created the dataset', async () => {
-      // Requester did NOT create the dataset -> forbidden
+    it('allows requester self-serve only when requester created the output port', async () => {
+      // Requester did NOT create the port -> forbidden
       const denied = setup({
         person: { actorRef: 'user:alice', groupIds: ['grp-finance'] },
         row: makeRow({ state: DataRequestState.SUBMITTED }),
-        sharedDataset: { ...sharedDataset, createdBy: 'user:bob' },
+        outputPort: { ...outputPort, createdBy: 'user:bob' },
         audienceCanQuery: true,
       });
       await expect(
-        denied.service.deliver('case-1', { datasetAssetId: 'ds-1' }),
+        denied.service.deliver('case-1', {
+          dataProductId: 'dp-1',
+          outputPortId: 'port-1',
+        }),
       ).rejects.toThrow(ForbiddenException);
 
-      // Requester created the dataset -> succeeds with SELF_SERVE mode (even from DRAFT)
+      // Requester created the port -> succeeds with SELF_SERVE mode (even from DRAFT)
       const allowed = setup({
         person: { actorRef: 'user:alice', groupIds: ['grp-finance'] },
         row: makeRow({ state: DataRequestState.DRAFT }),
-        sharedDataset: { ...sharedDataset, createdBy: 'user:alice' },
+        outputPort: { ...outputPort, createdBy: 'user:alice' },
         audienceCanQuery: true,
       });
       const detail = await allowed.service.deliver('case-1', {
-        datasetAssetId: 'ds-1',
+        dataProductId: 'dp-1',
+        outputPortId: 'port-1',
       });
       expect(detail.state).toBe(DataRequestState.DELIVERED);
       expect(allowed.createdDeliveries[0]).toMatchObject({
         mode: DataRequestDeliveryMode.SELF_SERVE,
         deliveredBy: 'user:alice',
       });
-      // Self-serve does not self-notify the requester
       expect(allowed.notifier.delivered).not.toHaveBeenCalled();
     });
 
-    it('derives UPDATED when re-delivering the same dataset and LINKED when linking an existing dataset', async () => {
+    it('derives UPDATED when re-delivering the same output port and LINKED when linking an existing one', async () => {
       const updatedCtx = setup({
         person: { actorRef: 'user:bob', groupIds: ['grp-data'] },
         row: makeRow({
           state: DataRequestState.CHANGES_REQUESTED,
-          datasetAssetId: 'ds-1',
-          deliveredVersion: 1,
+          dataProductId: 'dp-1',
+          outputPortId: 'port-1',
+          deliveredVersion: '1.0.0',
+          deliveredPortRevision: 1,
         }),
-        sharedDataset: { ...sharedDataset, version: 2 },
+        outputPort: { ...outputPort, currentVersion: '1.1.0', revision: 2 },
         audienceCanQuery: true,
       });
-      await updatedCtx.service.deliver('case-1', { datasetAssetId: 'ds-1' });
+      await updatedCtx.service.deliver('case-1', {
+        dataProductId: 'dp-1',
+        outputPortId: 'port-1',
+      });
       expect(updatedCtx.createdDeliveries[0]).toMatchObject({
         mode: DataRequestDeliveryMode.UPDATED,
-        datasetVersion: 2,
+        productVersion: '1.1.0',
+        portRevision: 2,
       });
 
       const linkedCtx = setup({
         person: { actorRef: 'user:bob', groupIds: ['grp-data'] },
         row: makeRow({ state: DataRequestState.IN_PROGRESS }),
-        sharedDataset: {
-          ...sharedDataset,
-          version: 3,
-          sql: 'SELECT * FROM lake.sales.orders_v3',
+        outputPort: {
+          ...outputPort,
+          currentVersion: '2.0.0',
+          revision: 3,
+          sqlDefinition: 'SELECT * FROM lake.sales.orders_v3',
         },
         audienceCanQuery: true,
       });
-      await linkedCtx.service.deliver('case-1', { datasetAssetId: 'ds-1' });
+      await linkedCtx.service.deliver('case-1', {
+        dataProductId: 'dp-1',
+        outputPortId: 'port-1',
+      });
       expect(linkedCtx.createdDeliveries[0]).toMatchObject({
         mode: DataRequestDeliveryMode.LINKED,
-        datasetVersion: 3,
+        productVersion: '2.0.0',
+        portRevision: 3,
       });
     });
   });
@@ -1017,8 +1078,8 @@ describe('DataRequestsService', () => {
       expect(first.cached).toBe(false);
       expect(first.sqlHash).toBe(expectedHash);
       expect(first.error).toBeNull();
-      expect(ctx.sharedDatasets.describeForGroup).toHaveBeenCalledTimes(1);
-      expect(ctx.sharedDatasets.describeForGroup).toHaveBeenCalledWith(
+      expect(ctx.dataProducts.describeForGroup).toHaveBeenCalledTimes(1);
+      expect(ctx.dataProducts.describeForGroup).toHaveBeenCalledWith(
         GENERATED_SQL,
         'grp-data',
       );
@@ -1028,7 +1089,7 @@ describe('DataRequestsService', () => {
       const second = await ctx.service.describe('case-1');
       expect(second.cached).toBe(true);
       expect(second.sqlHash).toBe(expectedHash);
-      expect(ctx.sharedDatasets.describeForGroup).toHaveBeenCalledTimes(1);
+      expect(ctx.dataProducts.describeForGroup).toHaveBeenCalledTimes(1);
     });
   });
 });

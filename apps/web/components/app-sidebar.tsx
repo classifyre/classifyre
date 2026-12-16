@@ -37,6 +37,7 @@ import {
   BookOpen,
   ScanSearch,
   ArrowLeft,
+  Package,
   TerminalSquare,
   type LucideIcon,
 } from "lucide-react";
@@ -63,6 +64,12 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/dashboard",
         icon: LayoutDashboard,
         capability: "asset.view",
+      },
+      {
+        titleKey: "nav.dataProducts",
+        href: "/data-products",
+        icon: Package,
+        capability: "data_product.view",
       },
       {
         titleKey: "nav.assets",

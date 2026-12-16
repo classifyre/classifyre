@@ -368,8 +368,8 @@ export class QueryCatalogService {
           classification: true,
         },
       }),
-      this.prisma.sharedDataset.findMany({
-        select: { assetId: true, inputs: true, columns: true },
+      this.prisma.dataProductOutputPort.findMany({
+        select: { backingAssetId: true, inputs: true, columns: true },
       }),
     ]);
     const out = new Map<string, ColumnMask[]>();
@@ -379,13 +379,13 @@ export class QueryCatalogService {
       list.push(mask);
       out.set(assetId, list);
     };
-    const datasetIds = new Set(datasets.map((d) => d.assetId));
+    const portIds = new Set(datasets.map((d) => d.backingAssetId));
     const noted = new Set<string>();
     const noteOf = new Map<string, (typeof notes)[number]>();
     for (const note of notes) {
       noteOf.set(`${note.assetId}\u0000${note.columnName}`, note);
-      // A shared dataset's columns follow their floor, below.
-      if (datasetIds.has(note.assetId)) continue;
+      // A Data Product Output Port's columns follow their inherited strict floor, below.
+      if (portIds.has(note.assetId)) continue;
       noted.add(`${note.assetId}\u0000${note.columnName}`);
       const policy = effectiveColumnPolicy({
         access: note.access,
@@ -398,7 +398,7 @@ export class QueryCatalogService {
       add(note.assetId, toColumnMask(note.columnName, policy));
     }
     for (const [assetId, columns] of derived) {
-      if (datasetIds.has(assetId)) continue;
+      if (portIds.has(assetId)) continue;
       for (const [column, classification] of columns) {
         if (noted.has(`${assetId}\u0000${column}`)) continue;
         const policy = effectiveColumnPolicy({
@@ -409,72 +409,203 @@ export class QueryCatalogService {
         add(assetId, toColumnMask(column, policy));
       }
     }
-    // DQ §5.12: a shared dataset's columns inherit their inputs' strictest
-    // classification as a floor; its own settings can only add to it.
-    const index = floorIndex(derived, notes, (await this.tables()).tables);
-    for (const dataset of datasets) {
-      const floors = columnFloors(
-        parseDatasetColumns(dataset.columns),
-        index(dataset.inputs),
+    // RFC-DP-001: Output Port columns inherit their Input Ports' strictest
+    // classification and mask policy as a strict floor; chained Output Ports
+    // inherit transitively (topological convergence).
+    const cachedTables = (await this.tables()).tables;
+    const effectiveDerived = new Map<string, Map<string, Classification>>(
+      [...derived.entries()].map(([k, v]) => [k, new Map(v)]),
+    );
+    const effectiveNotes = [...notes];
+    const resolvedPorts = new Map<string, ColumnMask[]>();
+    const remaining = [...datasets];
+    for (let pass = 0; pass < datasets.length && remaining.length; pass++) {
+      const unresolved = new Set(remaining.map((p) => p.backingAssetId));
+      const ready = remaining.filter((p) =>
+        p.inputs.every((inp) => !unresolved.has(inp)),
       );
-      for (const [column, { floor, policy: floorPolicy }] of floors) {
-        const note = noteOf.get(`${dataset.assetId}\u0000${column}`);
-        const policy = datasetColumnPolicy({
-          floor,
-          floorPolicy,
-          access: note?.access,
-          maskKind: note?.maskKind,
-          classification: note?.classification,
-        });
-        add(dataset.assetId, toColumnMask(column, policy));
+      const batch = ready.length ? ready : remaining;
+      const index = floorIndex(effectiveDerived, effectiveNotes, cachedTables);
+      for (const port of batch) {
+        const floors = columnFloors(
+          parseDatasetColumns(port.columns),
+          index(port.inputs),
+        );
+        const portMasks: ColumnMask[] = [];
+        const portDerived = new Map<string, Classification>();
+        for (const [column, { floor, policy: floorPolicy }] of floors) {
+          const note = noteOf.get(`${port.backingAssetId}\u0000${column}`);
+          const effectiveClass =
+            note?.classification &&
+            (!floor ||
+              effectiveColumnPolicy({
+                access: null,
+                maskKind: null,
+                classification: note.classification,
+              }).action !== 'clear')
+              ? note.classification
+              : floor;
+          if (effectiveClass) {
+            portDerived.set(column, effectiveClass as Classification);
+          }
+          const policy = datasetColumnPolicy({
+            floor,
+            floorPolicy,
+            access: note?.access,
+            maskKind: note?.maskKind,
+            classification: note?.classification,
+          });
+          if (policy.action !== 'clear') {
+            effectiveNotes.push({
+              assetId: port.backingAssetId,
+              columnName: column,
+              access: policy.action,
+              maskKind: policy.mask ?? null,
+              classification: effectiveClass ?? null,
+            });
+          }
+          const mask = toColumnMask(column, policy);
+          if (mask) portMasks.push(mask);
+        }
+        effectiveDerived.set(port.backingAssetId, portDerived);
+        resolvedPorts.set(port.backingAssetId, portMasks);
       }
+      for (const done of batch) {
+        const idx = remaining.indexOf(done);
+        if (idx >= 0) remaining.splice(idx, 1);
+      }
+    }
+    for (const [assetId, masks] of resolvedPorts) {
+      for (const mask of masks) add(assetId, mask);
     }
     return out;
   }
 
   /**
-   * A shared dataset's output columns with their floor (DQ §5.12): the
-   * strictest classification of the input columns each comes from, and
-   * which ones. For governance and the dataset's pages.
+   * A Data Product Output Port's columns with their inherited strict floor
+   * (RFC-DP-001): the strictest classification and mask policy of the Input
+   * Port columns each comes from.
    */
   async datasetFloors(assetId: string): Promise<Map<string, ColumnFloor>> {
-    const dataset = await this.prisma.sharedDataset.findUnique({
-      where: { assetId },
+    const port = await this.prisma.dataProductOutputPort.findUnique({
+      where: { backingAssetId: assetId },
       select: { inputs: true, columns: true },
     });
-    if (!dataset) return new Map();
-    return this.floorsOf(parseDatasetColumns(dataset.columns), dataset.inputs);
+    if (!port) return new Map();
+    return this.floorsOf(parseDatasetColumns(port.columns), port.inputs);
   }
 
-  /** Floors for dataset columns over these inputs (also before saving one). */
+  /** Floors for Output Port columns over these inputs (including chained ports). */
   async floorsOf(
     columns: readonly DatasetColumn[],
     inputIds: readonly string[],
   ): Promise<Map<string, ColumnFloor>> {
-    const [derived, notes, cached] = await Promise.all([
+    const [derived, cached, allPorts] = await Promise.all([
       this.derivedClassifications(),
-      this.prisma.assetColumnAnnotation.findMany({
-        where: {
-          assetId: { in: [...inputIds] },
-          OR: [
-            { access: { not: null } },
-            { maskKind: { not: null } },
-            { classification: { not: null } },
-          ],
-        },
-        select: {
-          assetId: true,
-          columnName: true,
-          access: true,
-          maskKind: true,
-          classification: true,
-        },
-      }),
       this.tables(),
+      this.prisma.dataProductOutputPort.findMany({
+        select: { backingAssetId: true, inputs: true, columns: true },
+      }),
     ]);
+    // Collect transitive input asset IDs when any input is itself an Output Port.
+    const portByAsset = new Map(allPorts.map((p) => [p.backingAssetId, p]));
+    const needed = new Set<string>(inputIds);
+    const queue = [...inputIds];
+    while (queue.length) {
+      const id = queue.shift()!;
+      const upstream = portByAsset.get(id);
+      if (!upstream) continue;
+      for (const inp of upstream.inputs) {
+        if (!needed.has(inp)) {
+          needed.add(inp);
+          queue.push(inp);
+        }
+      }
+    }
+    const notes = await this.prisma.assetColumnAnnotation.findMany({
+      where: {
+        assetId: { in: [...needed] },
+        OR: [
+          { access: { not: null } },
+          { maskKind: { not: null } },
+          { classification: { not: null } },
+        ],
+      },
+      select: {
+        assetId: true,
+        columnName: true,
+        access: true,
+        maskKind: true,
+        classification: true,
+      },
+    });
+    const effectiveDerived = new Map<string, Map<string, Classification>>(
+      [...derived.entries()].map(([k, v]) => [k, new Map(v)]),
+    );
+    const effectiveNotes = [...notes];
+    const upstreamPorts = [...needed]
+      .map((id) => portByAsset.get(id))
+      .filter((p): p is (typeof allPorts)[number] => Boolean(p));
+    if (upstreamPorts.length) {
+      const noteOf = new Map(
+        notes.map((n) => [`${n.assetId}\u0000${n.columnName}`, n] as const),
+      );
+      const remaining = [...upstreamPorts];
+      for (
+        let pass = 0;
+        pass < upstreamPorts.length && remaining.length;
+        pass++
+      ) {
+        const unresolved = new Set(remaining.map((p) => p.backingAssetId));
+        const ready = remaining.filter((p) =>
+          p.inputs.every((inp) => !unresolved.has(inp)),
+        );
+        const batch = ready.length ? ready : remaining;
+        const index = floorIndex(
+          effectiveDerived,
+          effectiveNotes,
+          cached.tables,
+        );
+        for (const port of batch) {
+          const floors = columnFloors(
+            parseDatasetColumns(port.columns),
+            index(port.inputs),
+          );
+          const portDerived = new Map<string, Classification>();
+          for (const [col, { floor, policy: floorPolicy }] of floors) {
+            const note = noteOf.get(`${port.backingAssetId}\u0000${col}`);
+            const policy = datasetColumnPolicy({
+              floor,
+              floorPolicy,
+              access: note?.access,
+              maskKind: note?.maskKind,
+              classification: note?.classification,
+            });
+            if (floor) portDerived.set(col, floor);
+            if (note?.classification) {
+              portDerived.set(col, note.classification as Classification);
+            }
+            if (policy.action !== 'clear') {
+              effectiveNotes.push({
+                assetId: port.backingAssetId,
+                columnName: col,
+                access: policy.action,
+                maskKind: policy.mask ?? null,
+                classification: note?.classification ?? floor ?? null,
+              });
+            }
+          }
+          effectiveDerived.set(port.backingAssetId, portDerived);
+        }
+        for (const done of batch) {
+          const idx = remaining.indexOf(done);
+          if (idx >= 0) remaining.splice(idx, 1);
+        }
+      }
+    }
     return columnFloors(
       columns,
-      floorIndex(derived, notes, cached.tables)(inputIds),
+      floorIndex(effectiveDerived, effectiveNotes, cached.tables)(inputIds),
     );
   }
 

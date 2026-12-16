@@ -161,12 +161,14 @@ describe('data-requests MCP tools', () => {
 
     await tools.get('deliver_data_request')!.run({
       id: 'case-2',
-      datasetAssetId: '00000000-0000-0000-0000-000000000001',
-      note: 'Linked existing certified dataset',
+      dataProductId: '00000000-0000-0000-0000-000000000001',
+      outputPortId: '00000000-0000-0000-0000-000000000002',
+      note: 'Linked existing certified Data Product',
     });
     expect(deliver).toHaveBeenCalledWith('case-2', {
-      datasetAssetId: '00000000-0000-0000-0000-000000000001',
-      note: 'Linked existing certified dataset',
+      dataProductId: '00000000-0000-0000-0000-000000000001',
+      outputPortId: '00000000-0000-0000-0000-000000000002',
+      note: 'Linked existing certified Data Product',
     });
 
     expect(requirePerson).toHaveBeenCalledTimes(9);

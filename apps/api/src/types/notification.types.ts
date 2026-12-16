@@ -35,12 +35,13 @@ export enum NotificationEvent {
   // Access requests (DQ §5.9): to whoever decides, then to the requester.
   GOVERNANCE_ACCESS_REQUESTED = 'governance.access_requested',
   GOVERNANCE_ACCESS_DECIDED = 'governance.access_decided',
-  // Shared datasets (DQ §5.12): to the owners and stewards of the tables a
-  // dataset reads, and to the dataset's own owner and stewards.
-  GOVERNANCE_DATASET_SHARED = 'governance.dataset_shared',
-  GOVERNANCE_DATASET_BLOCKED = 'governance.dataset_blocked',
-  GOVERNANCE_DATASET_UNBLOCKED = 'governance.dataset_unblocked',
-  GOVERNANCE_DATASET_UNAVAILABLE = 'governance.dataset_unavailable',
+  // Data Products (RFC-DP-001): to Input Port table owners/stewards and Data Product owners/stewards.
+  GOVERNANCE_DATA_PRODUCT_INPUT_LINKED = 'governance.data_product_input_linked',
+  GOVERNANCE_DATA_PRODUCT_BLOCKED = 'governance.data_product_blocked',
+  GOVERNANCE_DATA_PRODUCT_UNBLOCKED = 'governance.data_product_unblocked',
+  GOVERNANCE_DATA_PRODUCT_UNAVAILABLE = 'governance.data_product_unavailable',
+  GOVERNANCE_DATA_PRODUCT_ACCESS_REQUESTED = 'governance.data_product_access_requested',
+  GOVERNANCE_DATA_PRODUCT_ACCESS_DECIDED = 'governance.data_product_access_decided',
   // Data requests (docs/prd/DR-data-requests.md): to the routed data-team group
   // or the requester as the request progresses.
   GOVERNANCE_DATA_REQUEST_SUBMITTED = 'governance.data_request_submitted',
@@ -49,5 +50,5 @@ export enum NotificationEvent {
   GOVERNANCE_DATA_REQUEST_CHANGES_REQUESTED = 'governance.data_request_changes_requested',
   GOVERNANCE_DATA_REQUEST_DECLINED = 'governance.data_request_declined',
   GOVERNANCE_DATA_REQUEST_WITHDRAWN = 'governance.data_request_withdrawn',
-  GOVERNANCE_DATA_REQUEST_DATASET_UNAVAILABLE = 'governance.data_request_dataset_unavailable',
+  GOVERNANCE_DATA_REQUEST_PRODUCT_UNAVAILABLE = 'governance.data_request_product_unavailable',
 }

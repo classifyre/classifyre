@@ -442,10 +442,11 @@ class QuerySession:
         #: Each source table's view reads this binding's relation.
         self._relations: dict[str, _Relation] = {}
         self._tables: dict[TableName, _Table] = {}
+        self._ds_counter: int = 0
         for entry in request.tables:
             dataset = entry.get("dataset")
             if isinstance(dataset, dict):
-                table = self._dataset_table(entry, dataset, len(self._tables))
+                table = self._dataset_table(entry, dataset)
             else:
                 table = self._source_table(entry)
             if table is not None:
@@ -476,7 +477,7 @@ class QuerySession:
         )
 
     def _dataset_table(
-        self, entry: dict[str, Any], dataset: dict[str, Any], index: int
+        self, entry: dict[str, Any], dataset: dict[str, Any]
     ) -> _Table | None:
         name = TableName.of(
             str(entry.get("source") or ""),
@@ -486,10 +487,17 @@ class QuerySession:
         sql = dataset.get("sql")
         if not isinstance(sql, str) or not sql.strip() or name.source in self._bindings:
             return None
+        index = self._ds_counter
+        self._ds_counter += 1
         inputs: dict[TableName, _Table] = {}
         for raw in dataset.get("inputs") or []:
             if isinstance(raw, dict):
-                table = self._source_table(raw)
+                nested = raw.get("dataset")
+                table = (
+                    self._dataset_table(raw, nested)
+                    if isinstance(nested, dict)
+                    else self._source_table(raw)
+                )
                 if table is not None:
                     inputs[table.name] = table
         return _Table(
@@ -679,12 +687,11 @@ class QuerySession:
         self._create_view(conn, target, relation, entry, label=str(entry.name), binding=binding)
 
     def _dataset_relation(self, conn: Any, dataset: _Dataset, target_of: Any, shown: str) -> str:
-        """A shared dataset's SQL over its inputs (§5.12), as a relation.
+        """A Data Product Output Port's SQL over its Input Ports (RFC-DP-001).
 
         Each input becomes a view ``"__ds_<n>"."main"."t<j>"``, masked and
-        filtered for the dataset's owning group; the dataset's SQL is checked
-        against its inputs and rewritten onto those names, which the reader's
-        own SQL can never name (the gate allows only the request's tables).
+        filtered for the port's owning group; chained upstream Output Ports
+        expand recursively into their own hidden catalogs.
         """
         hidden: dict[TableName, tuple[str, str, str]] = {}
         for j, input_name in enumerate(sorted(dataset.inputs, key=str)):
@@ -692,12 +699,15 @@ class QuerySession:
         validated = validate(dataset.sql, dataset.inputs.keys(), rename=hidden)
         for input_name in sorted(validated.tables, key=str):
             catalog, schema, table = hidden[input_name]
-            self._source_view(
-                conn,
-                target_of(catalog, schema, table),
-                dataset.inputs[input_name],
-                dataset=shown,
-            )
+            entry_in = dataset.inputs[input_name]
+            target = target_of(catalog, schema, table)
+            if entry_in.dataset is not None:
+                sub_rel = self._dataset_relation(conn, entry_in.dataset, target_of, shown)
+                self._create_view(
+                    conn, target, sub_rel, entry_in, label=str(entry_in.name), binding=None
+                )
+            else:
+                self._source_view(conn, target, entry_in, dataset=shown)
         return f"({validated.sql}) AS __dataset"
 
     def _create_view(

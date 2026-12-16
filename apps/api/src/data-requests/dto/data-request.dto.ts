@@ -91,7 +91,10 @@ export class RerouteDataRequestDto {
 
 export class DeliverDataRequestDto {
   @ApiProperty()
-  datasetAssetId!: string;
+  dataProductId!: string;
+
+  @ApiProperty()
+  outputPortId!: string;
 
   @ApiPropertyOptional()
   note?: string;
@@ -165,13 +168,19 @@ export class DataRequestDeliveryDto {
   round!: number;
 
   @ApiProperty()
-  datasetAssetId!: string;
-
-  @ApiPropertyOptional({ type: String, nullable: true })
-  datasetName!: string | null;
+  dataProductId!: string;
 
   @ApiProperty()
-  datasetVersion!: number;
+  outputPortId!: string;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  productSqlName!: string | null;
+
+  @ApiProperty()
+  productVersion!: string;
+
+  @ApiProperty()
+  portRevision!: number;
 
   @ApiProperty()
   sqlSnapshot!: string;
@@ -192,36 +201,47 @@ export class DataRequestDeliveryDto {
   createdAt!: Date;
 }
 
-export type LiveDatasetStatus =
-  | 'ok'
-  | 'retired'
-  | 'blocked'
-  | 'unavailable'
-  | 'removed';
+export type LiveDataProductStatus =
+  'ok' | 'degraded' | 'retired' | 'blocked' | 'unavailable' | 'removed';
 
-export class DataRequestLiveDatasetDto {
+export class DataRequestLiveProductDto {
   @ApiPropertyOptional({ type: String, nullable: true })
-  assetId!: string | null;
+  dataProductId!: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  outputPortId!: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  backingAssetId!: string | null;
 
   @ApiPropertyOptional({ type: String, nullable: true })
   sqlName!: string | null;
 
   @ApiPropertyOptional({ type: String, nullable: true })
-  domain!: string | null;
+  productName!: string | null;
 
   @ApiPropertyOptional({ type: String, nullable: true })
-  name!: string | null;
+  productSlug!: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  portName!: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  currentVersion!: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  deliveredVersion!: string | null;
 
   @ApiPropertyOptional({ type: Number, nullable: true })
-  currentVersion!: number | null;
+  currentPortRevision!: number | null;
 
   @ApiPropertyOptional({ type: Number, nullable: true })
-  deliveredVersion!: number | null;
+  deliveredPortRevision!: number | null;
 
   @ApiProperty({
-    enum: ['ok', 'retired', 'blocked', 'unavailable', 'removed'],
+    enum: ['ok', 'degraded', 'retired', 'blocked', 'unavailable', 'removed'],
   })
-  status!: LiveDatasetStatus;
+  status!: LiveDataProductStatus;
 
   @ApiPropertyOptional({ type: String, nullable: true })
   reason!: string | null;
@@ -385,13 +405,16 @@ export class DataRequestListItemDto {
   assignee!: DataRequestActorRefDto | null;
 
   @ApiPropertyOptional({ type: String, nullable: true })
-  datasetAssetId!: string | null;
+  dataProductId!: string | null;
 
   @ApiPropertyOptional({ type: String, nullable: true })
-  datasetName!: string | null;
+  outputPortId!: string | null;
 
-  @ApiPropertyOptional({ type: Number, nullable: true })
-  deliveredVersion!: number | null;
+  @ApiPropertyOptional({ type: String, nullable: true })
+  productSqlName!: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  deliveredVersion!: string | null;
 
   @ApiPropertyOptional({ type: String, nullable: true })
   declineReason!: string | null;
@@ -469,8 +492,8 @@ export class DataRequestDetailDto extends DataRequestListItemDto {
   @ApiPropertyOptional({ type: String, nullable: true })
   lastCheckSqlHash!: string | null;
 
-  @ApiPropertyOptional({ type: DataRequestLiveDatasetDto, nullable: true })
-  dataset!: DataRequestLiveDatasetDto | null;
+  @ApiPropertyOptional({ type: DataRequestLiveProductDto, nullable: true })
+  product!: DataRequestLiveProductDto | null;
 
   @ApiProperty({ type: [DataRequestDeliveryDto] })
   deliveries!: DataRequestDeliveryDto[];

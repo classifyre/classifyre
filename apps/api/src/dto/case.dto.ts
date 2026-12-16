@@ -525,10 +525,10 @@ export class CaseDataRequestSummaryDto {
   audienceGroup!: CaseRequestGroupDto;
 
   @ApiPropertyOptional({ type: String, nullable: true })
-  datasetName?: string | null;
+  productSqlName?: string | null;
 
-  @ApiPropertyOptional({ type: Number, nullable: true })
-  deliveredVersion?: number | null;
+  @ApiPropertyOptional({ type: String, nullable: true })
+  deliveredVersion?: string | null;
 }
 
 export class CaseResponseDto {

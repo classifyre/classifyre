@@ -17,9 +17,10 @@ Name | Type
 `routeGroup` | [DataRequestGroupRefDto](DataRequestGroupRefDto.md)
 `audienceGroup` | [DataRequestGroupRefDto](DataRequestGroupRefDto.md)
 `assignee` | [DataRequestActorRefDto](DataRequestActorRefDto.md)
-`datasetAssetId` | string
-`datasetName` | string
-`deliveredVersion` | number
+`dataProductId` | string
+`outputPortId` | string
+`productSqlName` | string
+`deliveredVersion` | string
 `declineReason` | string
 `submittedAt` | Date
 `deliveredAt` | Date
@@ -45,8 +46,9 @@ const example = {
   "routeGroup": null,
   "audienceGroup": null,
   "assignee": null,
-  "datasetAssetId": null,
-  "datasetName": null,
+  "dataProductId": null,
+  "outputPortId": null,
+  "productSqlName": null,
   "deliveredVersion": null,
   "declineReason": null,
   "submittedAt": null,

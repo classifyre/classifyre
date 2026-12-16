@@ -463,6 +463,17 @@
               "rows"
             ]
           }
+        },
+        {
+          "type": "data_product.health_changed",
+          "description": "A Data Product rolled-up health status changed (e.g. healthy -> degraded/blocked/unavailable).",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "slug": "eu_commercial",
+            "from": "healthy",
+            "to": "degraded"
+          }
         }
       ]
     },
@@ -630,13 +641,23 @@
               "state"
             ]
           }
+        },
+        {
+          "type": "data_product.access_requested",
+          "description": "A consumer requested Data reader access to a Data Product.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "groupId": "finance",
+            "durationDays": 90
+          }
         }
       ]
     },
     {
       "id": "access",
       "title": "Access",
-      "description": "Grants, SQL connections and shared datasets.",
+      "description": "Grants, SQL connections and Data Products.",
       "events": [
         {
           "type": "grant.added",
@@ -684,28 +705,99 @@
           }
         },
         {
-          "type": "dataset.published",
-          "description": "A query was shared as a dataset, or its definition changed.",
-          "viewCapability": "access.view",
-          "subjectType": "asset",
+          "type": "data_product.created",
+          "description": "A governed Data Product was created.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
           "example": {
-            "operation": "shared-datasets.create",
+            "operation": "data-products.create",
             "fields": [
               "name",
-              "sql"
+              "domain"
             ]
           }
         },
         {
-          "type": "dataset.blocked",
-          "description": "A shared dataset was blocked or unblocked.",
-          "viewCapability": "access.view",
-          "subjectType": "asset",
+          "type": "data_product.version_published",
+          "description": "A semantic version release was published for a Data Product.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
           "example": {
-            "operation": "shared-datasets.block",
+            "version": "1.1.0",
+            "changeSummary": "Added customers Output Port"
+          }
+        },
+        {
+          "type": "data_product.certified",
+          "description": "A Data Product passed the Certification Gate and was certified.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "slug": "eu_commercial",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "type": "data_product.retired",
+          "description": "A Data Product was retired and is no longer queryable.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "slug": "eu_commercial"
+          }
+        },
+        {
+          "type": "data_product.output_port_added",
+          "description": "A new Output Port was added to a Data Product.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "portName": "orders",
+            "sqlName": "products.eu_commercial.orders"
+          }
+        },
+        {
+          "type": "data_product.output_port_updated",
+          "description": "An Output Port definition or metadata was updated.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "portName": "orders",
+            "revision": 2
+          }
+        },
+        {
+          "type": "data_product.input_blocked",
+          "description": "An upstream table or source owner blocked a Data Product Input Port.",
+          "viewCapability": "access.view",
+          "subjectType": "data_product",
+          "example": {
+            "operation": "data-products.block",
             "fields": [
-              "blocked"
+              "blockedBy"
             ]
+          }
+        },
+        {
+          "type": "data_product.input_unblocked",
+          "description": "An upstream table or source owner lifted a block on a Data Product Input Port.",
+          "viewCapability": "access.view",
+          "subjectType": "data_product",
+          "example": {
+            "operation": "data-products.unblock",
+            "fields": [
+              "blockedBy"
+            ]
+          }
+        },
+        {
+          "type": "data_product.access_granted",
+          "description": "A group was granted Data reader access to a Data Product.",
+          "viewCapability": "access.view",
+          "subjectType": "data_product",
+          "example": {
+            "groupId": "finance",
+            "role": "data-reader"
           }
         }
       ]

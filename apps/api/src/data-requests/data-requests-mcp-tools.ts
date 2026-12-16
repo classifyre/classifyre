@@ -153,7 +153,7 @@ export function registerDataRequestMcpTools(
     {
       title: 'Create data request',
       description:
-        'Create a new draft data request asking a data-team group for a governed shared dataset. Provide a title, routeGroupId (group with dataset.publish), audienceGroupId (group that should read the dataset), and optionally a canvas spec (tables, joins, filters).',
+        'Create a new draft data request asking a data-team group for a governed Data Product (or a new Output Port on an existing Data Product). Provide a title, routeGroupId (group with data_product.publish), audienceGroupId (group that should read the product), and optionally a canvas spec (tables, joins, filters).',
       inputSchema: z.strictObject({
         title: z.string().trim().min(1).max(200),
         description: z.string().max(4000).optional(),
@@ -189,7 +189,7 @@ export function registerDataRequestMcpTools(
     {
       title: 'Submit data request',
       description:
-        'Submit a draft data request to its routed data-team group so the team is notified and can claim and deliver a shared dataset.',
+        'Submit a draft data request to its routed data-team group so the team is notified and can claim and deliver a Data Product.',
       inputSchema: z.strictObject({
         id: z.string().min(1),
       }),
@@ -212,7 +212,7 @@ export function registerDataRequestMcpTools(
     {
       title: 'Comment on data request',
       description:
-        'Post a comment onto a data request (for example, recommending an existing Certified Shared Dataset to reuse instead of creating a duplicate, or sharing a minimization checklist).',
+        'Post a comment onto a data request (for example, recommending an existing Certified Data Product to reuse instead of creating a duplicate, or sharing a minimization checklist).',
       inputSchema: z.strictObject({
         id: z.string().min(1),
         body: z.string().trim().min(1).max(4000),
@@ -236,12 +236,13 @@ export function registerDataRequestMcpTools(
   server.registerTool(
     'deliver_data_request',
     {
-      title: 'Deliver shared dataset for data request',
+      title: 'Deliver Data Product for data request',
       description:
-        'Fulfil a submitted data request by linking an existing Shared Dataset (or delivering a newly created one). The dataset must already be shared with the request audience group.',
+        'Fulfil a submitted data request by delivering a Data Product Output Port (newly published, newly added to an existing Data Product, or linked from a Certified Data Product). The Data Product must already be granted to the request audience group.',
       inputSchema: z.strictObject({
         id: z.string().min(1),
-        datasetAssetId: z.string().uuid(),
+        dataProductId: z.string().uuid(),
+        outputPortId: z.string().uuid(),
         note: z.string().max(2000).optional(),
       }),
       annotations: {
@@ -254,7 +255,8 @@ export function registerDataRequestMcpTools(
     async (args) => {
       helpers.requirePerson();
       const result = await requireService().deliver(String(args.id), {
-        datasetAssetId: String(args.datasetAssetId),
+        dataProductId: String(args.dataProductId),
+        outputPortId: String(args.outputPortId),
         ...(typeof args.note === 'string' ? { note: args.note } : {}),
       });
       return helpers.jsonResult(result);

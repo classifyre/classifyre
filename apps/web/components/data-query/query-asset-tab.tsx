@@ -61,10 +61,10 @@ import { ColumnAccessChip } from "@/components/governance/column-access-chip";
 import { ClassificationChip } from "@/components/governance/columns-card";
 import { UsageCard } from "@/components/governance/usage-card";
 import {
-  DatasetDefinitionCard,
-  DatasetInputsCard,
-  DatasetOverviewCard,
-} from "@/components/shared-datasets/dataset-cards";
+  OutputPortDefinitionCard,
+  OutputPortInputsCard,
+  OutputPortOverviewCard,
+} from "@/components/data-products/output-port-cards";
 import { useNamespace } from "@/components/namespace-provider";
 import { useTranslation } from "@/hooks/use-translation";
 import { useCan } from "@/hooks/use-me";
@@ -75,7 +75,7 @@ import {
   useAssetQuality,
   useAssetUsage,
 } from "@/lib/governance";
-import { useSharedDataset } from "@/lib/shared-datasets";
+import { useDataProductByPortAsset } from "@/lib/data-products";
 import {
   apiErrorMessage,
   cancelQuery,
@@ -281,10 +281,12 @@ export function QueryAssetTab({
   const quality = useAssetQuality(table.assetId);
   const usage = useAssetUsage(table.assetId, canViewActivity);
 
-  const isDataset =
-    assetDetails?.sourceType === "SHARED_DATASET" ||
-    source.type === "SHARED_DATASET";
-  const dataset = useSharedDataset(isDataset ? table.assetId : null);
+  const isOutputPort =
+    assetDetails?.sourceType === "DATA_PRODUCT" ||
+    source.type === "DATA_PRODUCT";
+  const outputPort = useDataProductByPortAsset(
+    isOutputPort ? table.assetId : null,
+  );
 
   const scope = React.useMemo<DataScope>(
     () => ({
@@ -519,10 +521,10 @@ export function QueryAssetTab({
             />
           )}
 
-          {isDataset && dataset.data && (
-            <DatasetOverviewCard
-              dataset={dataset.data}
-              onChange={dataset.setData}
+          {isOutputPort && outputPort.product && outputPort.port && (
+            <OutputPortOverviewCard
+              product={outputPort.product}
+              port={outputPort.port}
             />
           )}
 
@@ -600,7 +602,7 @@ export function QueryAssetTab({
             </CardContent>
           </Card>
 
-          {!isDataset && (
+          {!isOutputPort && (
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">
@@ -675,7 +677,7 @@ export function QueryAssetTab({
         </div>
       </div>
 
-      {!isDataset &&
+      {!isOutputPort &&
         !assetLoading &&
         assetDetails?.metadata &&
         Object.keys(assetDetails.metadata).length > 0 && (
@@ -705,20 +707,24 @@ export function QueryAssetTab({
       testId: `asset-subtab-overview-${table.assetId}`,
       content: overviewContent,
     },
-    ...(isDataset
+    ...(isOutputPort
       ? [
           {
             value: "definition",
             label: t("dataQuery.objectView.subtabs.definition"),
             icon: <FileCode2 className="h-3.5 w-3.5" />,
             testId: `asset-subtab-definition-${table.assetId}`,
-            content: dataset.data ? (
-              <DatasetDefinitionCard dataset={dataset.data} />
-            ) : (
-              <div className="flex justify-center py-10">
-                <Spinner />
-              </div>
-            ),
+            content:
+              outputPort.product && outputPort.port ? (
+                <OutputPortDefinitionCard
+                  product={outputPort.product}
+                  port={outputPort.port}
+                />
+              ) : (
+                <div className="flex justify-center py-10">
+                  <Spinner />
+                </div>
+              ),
           } satisfies WorkbenchSubtabItem,
         ]
       : []),
@@ -730,14 +736,16 @@ export function QueryAssetTab({
       content: (
         <AssetGovernanceView
           extraSteps={
-            isDataset && dataset.data
+            isOutputPort && outputPort.port
               ? [
                   {
                     id: "inputs",
-                    title: t("sharedDatasets.inputs.step"),
-                    description: t("sharedDatasets.inputs.stepDesc"),
-                    complete: !dataset.data.inputs.some((i) => i.blocked),
-                    content: <DatasetInputsCard dataset={dataset.data} />,
+                    title: t("dataProducts.inputs.step"),
+                    description: t("dataProducts.inputs.stepDesc"),
+                    complete: !outputPort.port.inputs.some((i) => i.blocked),
+                    content: (
+                      <OutputPortInputsCard inputs={outputPort.port.inputs} />
+                    ),
                   },
                 ]
               : []
@@ -760,7 +768,7 @@ export function QueryAssetTab({
         />
       ),
     },
-    ...(!isDataset
+    ...(!isOutputPort
       ? [
           {
             value: "findings",

@@ -38,8 +38,11 @@ export const EVENT_PLAIN_LABELS: Record<string, string> = {
   "case.created": "When a case is opened",
   "case.escalated": "When a case is escalated",
   "inquiry.new_matches": "When a saved question finds new matches",
-  "dataset.published": "When a shared dataset is published",
-  "dataset.blocked": "When a shared dataset is blocked",
+  "data_product.created": "When a Data Product is created",
+  "data_product.version_published": "When a Data Product version is published",
+  "data_product.certified": "When a Data Product is certified",
+  "data_product.input_blocked": "When a Data Product input is blocked",
+  "data_product.access_requested": "When access to a Data Product is requested",
 };
 
 export function plainEventLabel(eventType: string): string {

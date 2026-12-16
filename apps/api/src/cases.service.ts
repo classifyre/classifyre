@@ -97,7 +97,8 @@ type CaseRow = Prisma.CaseGetPayload<{
         deliveredVersion: true;
         spec: true;
         updatedAt: true;
-        dataset: { select: { domain: true; name: true } };
+        dataProduct: { select: { slug: true } };
+        outputPort: { select: { portName: true } };
       };
     };
   };
@@ -178,7 +179,8 @@ const countSelect = {
       deliveredVersion: true,
       spec: true,
       updatedAt: true,
-      dataset: { select: { domain: true, name: true } },
+      dataProduct: { select: { slug: true } },
+      outputPort: { select: { portName: true } },
     },
   },
 } satisfies Prisma.CaseInclude;
@@ -1739,9 +1741,10 @@ export class CasesService {
               name:
                 names.get(`group:${dr.audienceGroupId}`) ?? dr.audienceGroupId,
             },
-            datasetName: dr.dataset
-              ? `shared.${dr.dataset.domain}.${dr.dataset.name}`
-              : null,
+            productSqlName:
+              dr.dataProduct && dr.outputPort
+                ? `products.${dr.dataProduct.slug}.${dr.outputPort.portName}`
+                : null,
             deliveredVersion: dr.deliveredVersion,
           }
         : null,

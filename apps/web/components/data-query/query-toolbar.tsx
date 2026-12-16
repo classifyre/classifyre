@@ -4,8 +4,8 @@ import * as React from "react";
 import {
   BookmarkPlus,
   Loader2,
+  Package,
   Play,
-  Share2,
   Square,
   WandSparkles,
 } from "lucide-react";
@@ -65,7 +65,7 @@ export function QueryToolbar({
   onStop: () => void;
   onFormat: () => void;
   onSave: () => void;
-  /** Share the query as a dataset (DQ §5.12), for whoever may. */
+  /** Publish the query as a Data Product Output Port, for whoever may. */
   onShare?: () => void;
   shareLabel?: string;
 }) {
@@ -123,10 +123,10 @@ export function QueryToolbar({
           variant="ghost"
           onClick={onShare}
           disabled={!canRun}
-          data-testid="share-dataset"
+          data-testid="publish-data-product"
         >
-          <Share2 className="mr-1.5 h-3.5 w-3.5" />
-          {shareLabel ?? t("sharedDatasets.share.button")}
+          <Package className="mr-1.5 h-3.5 w-3.5" />
+          {shareLabel ?? t("dataProducts.publish.button")}
         </Button>
       )}
       <span className="hidden text-[11px] text-muted-foreground lg:inline">

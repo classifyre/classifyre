@@ -22,8 +22,8 @@ import type {
   DataRequestDeliveryDto,
   DataRequestDetailDto,
   DataRequestListItemDto,
-  DataRequestLiveDatasetDto,
-  LiveDatasetStatus,
+  DataRequestLiveProductDto,
+  LiveDataProductStatus,
 } from './dto/data-request.dto';
 
 export function parseSpecSafe(raw: unknown): DataRequestSpec {
@@ -38,8 +38,10 @@ export interface DataRequestListRow {
   audienceGroupId: string;
   assigneeRef: string | null;
   state: DataRequestState;
-  datasetAssetId: string | null;
-  deliveredVersion: number | null;
+  dataProductId: string | null;
+  outputPortId: string | null;
+  deliveredVersion: string | null;
+  deliveredPortRevision: number | null;
   declineReason: string | null;
   submittedAt: Date | null;
   deliveredAt: Date | null;
@@ -53,7 +55,8 @@ export interface DataRequestListRow {
     status: CaseStatus;
     severity: Severity;
   };
-  dataset: { domain: string; name: string } | null;
+  dataProduct: { id: string; slug: string; name: string } | null;
+  outputPort: { id: string; portName: string } | null;
 }
 
 export interface DataRequestDetailRow extends DataRequestListRow {
@@ -78,8 +81,10 @@ export interface DataRequestDetailRow extends DataRequestListRow {
   deliveries: Array<{
     id: string;
     round: number;
-    datasetAssetId: string;
-    datasetVersion: number;
+    dataProductId: string;
+    outputPortId: string;
+    productVersion: string;
+    portRevision: number;
     sqlSnapshot: string;
     specSnapshot: Prisma.JsonValue;
     mode: DataRequestDeliveryMode;
@@ -87,15 +92,23 @@ export interface DataRequestDetailRow extends DataRequestListRow {
     note: string | null;
     createdAt: Date;
   }>;
-  dataset: {
-    assetId: string;
-    domain: string;
+  dataProduct: {
+    id: string;
+    slug: string;
     name: string;
-    version: number;
+    currentVersion: string;
+    lifecycleStatus: string;
+    healthStatus: string;
+  } | null;
+  outputPort: {
+    id: string;
+    portName: string;
+    backingAssetId: string;
+    revision: number;
+    runtimeStatus: string;
     unavailableAt: Date | null;
     unavailableWhy: string | null;
-    blocks: { id: string }[];
-    asset: { governance: { status: string } | null };
+    inputPorts: { isBlocked: boolean }[];
   } | null;
 }
 
@@ -129,10 +142,12 @@ export function mapDataRequestListItem(
           name: names.get(row.assigneeRef) ?? row.assigneeRef,
         }
       : null,
-    datasetAssetId: row.datasetAssetId,
-    datasetName: row.dataset
-      ? `shared.${row.dataset.domain}.${row.dataset.name}`
-      : null,
+    dataProductId: row.dataProductId,
+    outputPortId: row.outputPortId,
+    productSqlName:
+      row.dataProduct && row.outputPort
+        ? `products.${row.dataProduct.slug}.${row.outputPort.portName}`
+        : null,
     deliveredVersion: row.deliveredVersion,
     declineReason: row.declineReason,
     submittedAt: row.submittedAt,
@@ -143,49 +158,76 @@ export function mapDataRequestListItem(
   };
 }
 
-export function computeLiveDataset(
+export function computeLiveProduct(
   row: Pick<
     DataRequestDetailRow,
-    'datasetAssetId' | 'deliveredVersion' | 'dataset'
+    | 'dataProductId'
+    | 'outputPortId'
+    | 'deliveredVersion'
+    | 'deliveredPortRevision'
+    | 'dataProduct'
+    | 'outputPort'
   >,
-): DataRequestLiveDatasetDto | null {
-  if (!row.datasetAssetId && row.deliveredVersion === null) {
+): DataRequestLiveProductDto | null {
+  if (!row.dataProductId && !row.outputPortId && !row.deliveredVersion) {
     return null;
   }
-  if (!row.dataset) {
+  if (!row.dataProduct || !row.outputPort) {
     return {
-      assetId: null,
+      dataProductId: row.dataProduct?.id ?? null,
+      outputPortId: row.outputPort?.id ?? null,
+      backingAssetId: null,
       sqlName: null,
-      domain: null,
-      name: null,
-      currentVersion: null,
+      productName: row.dataProduct?.name ?? null,
+      productSlug: row.dataProduct?.slug ?? null,
+      portName: row.outputPort?.portName ?? null,
+      currentVersion: row.dataProduct?.currentVersion ?? null,
       deliveredVersion: row.deliveredVersion,
+      currentPortRevision: null,
+      deliveredPortRevision: row.deliveredPortRevision,
       status: 'removed',
-      reason: 'The delivered shared dataset was removed.',
+      reason: 'The delivered Data Product or Output Port was removed.',
     };
   }
-  const lifecycle = row.dataset.asset.governance?.status ?? 'DRAFT';
-  let status: LiveDatasetStatus = 'ok';
+  let status: LiveDataProductStatus = 'ok';
   let reason: string | null = null;
-  if (lifecycle === 'RETIRED') {
+  if (row.dataProduct.lifecycleStatus === 'retired') {
     status = 'retired';
-    reason = 'This shared dataset has been retired.';
-  } else if (row.dataset.blocks.length > 0) {
+    reason = 'This Data Product has been retired.';
+  } else if (
+    row.outputPort.runtimeStatus === 'blocked' ||
+    row.outputPort.inputPorts.some((ip) => ip.isBlocked)
+  ) {
     status = 'blocked';
-    reason = 'An owner of an underlying table blocked this dataset.';
-  } else if (row.dataset.unavailableAt) {
+    reason = 'An owner of an upstream Input Port blocked this Output Port.';
+  } else if (
+    row.outputPort.runtimeStatus === 'unavailable' ||
+    row.outputPort.unavailableAt
+  ) {
     status = 'unavailable';
     reason =
-      row.dataset.unavailableWhy ??
-      'The owning group lost access to one of the underlying tables.';
+      row.outputPort.unavailableWhy ??
+      'The owning group lost access to one of the upstream Input Ports.';
+  } else if (
+    row.outputPort.runtimeStatus === 'degraded' ||
+    row.dataProduct.healthStatus === 'degraded'
+  ) {
+    status = 'degraded';
+    reason = 'One or more quality checks or dependencies are degraded.';
   }
+
   return {
-    assetId: row.dataset.assetId,
-    sqlName: `shared.${row.dataset.domain}.${row.dataset.name}`,
-    domain: row.dataset.domain,
-    name: row.dataset.name,
-    currentVersion: row.dataset.version,
+    dataProductId: row.dataProduct.id,
+    outputPortId: row.outputPort.id,
+    backingAssetId: row.outputPort.backingAssetId,
+    sqlName: `products.${row.dataProduct.slug}.${row.outputPort.portName}`,
+    productName: row.dataProduct.name,
+    productSlug: row.dataProduct.slug,
+    portName: row.outputPort.portName,
+    currentVersion: row.dataProduct.currentVersion,
     deliveredVersion: row.deliveredVersion,
+    currentPortRevision: row.outputPort.revision,
+    deliveredPortRevision: row.deliveredPortRevision,
     status,
     reason,
   };
@@ -195,7 +237,7 @@ export function mapDataRequestDetail(
   row: DataRequestDetailRow,
   context: {
     names: Map<string, string>;
-    datasetNameById: Map<string, string>;
+    portSqlNameById: Map<string, string>;
     roles: readonly DataRequestRole[];
     isRequester: boolean;
     isTeam: boolean;
@@ -207,9 +249,11 @@ export function mapDataRequestDetail(
   const deliveries: DataRequestDeliveryDto[] = row.deliveries.map((d) => ({
     id: d.id,
     round: d.round,
-    datasetAssetId: d.datasetAssetId,
-    datasetName: context.datasetNameById.get(d.datasetAssetId) ?? null,
-    datasetVersion: d.datasetVersion,
+    dataProductId: d.dataProductId,
+    outputPortId: d.outputPortId,
+    productSqlName: context.portSqlNameById.get(d.outputPortId) ?? null,
+    productVersion: d.productVersion,
+    portRevision: d.portRevision,
     sqlSnapshot: d.sqlSnapshot,
     specSnapshot: (d.specSnapshot ?? EMPTY_DATA_REQUEST_SPEC) as Record<
       string,
@@ -243,7 +287,7 @@ export function mapDataRequestDetail(
     sqlEdited: row.sqlEdited,
     lastCheck: (row.lastCheck as Record<string, unknown> | null) ?? null,
     lastCheckSqlHash: row.lastCheckSqlHash,
-    dataset: computeLiveDataset(row),
+    product: computeLiveProduct(row),
     deliveries,
     threads,
     permissions: {

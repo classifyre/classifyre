@@ -13,13 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
-import type { DataRequestLiveDatasetDto } from './DataRequestLiveDatasetDto';
+import type { DataRequestLiveProductDto } from './DataRequestLiveProductDto';
 import {
-    DataRequestLiveDatasetDtoFromJSON,
-    DataRequestLiveDatasetDtoFromJSONTyped,
-    DataRequestLiveDatasetDtoToJSON,
-    DataRequestLiveDatasetDtoToJSONTyped,
-} from './DataRequestLiveDatasetDto';
+    DataRequestLiveProductDtoFromJSON,
+    DataRequestLiveProductDtoFromJSONTyped,
+    DataRequestLiveProductDtoToJSON,
+    DataRequestLiveProductDtoToJSONTyped,
+} from './DataRequestLiveProductDto';
 import type { DataRequestGroupRefDto } from './DataRequestGroupRefDto';
 import {
     DataRequestGroupRefDtoFromJSON,
@@ -133,19 +133,25 @@ export interface DataRequestDetailDto {
      * @type {string}
      * @memberof DataRequestDetailDto
      */
-    datasetAssetId?: string | null;
+    dataProductId?: string | null;
     /**
      * 
      * @type {string}
      * @memberof DataRequestDetailDto
      */
-    datasetName?: string | null;
+    outputPortId?: string | null;
     /**
      * 
-     * @type {number}
+     * @type {string}
      * @memberof DataRequestDetailDto
      */
-    deliveredVersion?: number | null;
+    productSqlName?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof DataRequestDetailDto
+     */
+    deliveredVersion?: string | null;
     /**
      * 
      * @type {string}
@@ -220,10 +226,10 @@ export interface DataRequestDetailDto {
     lastCheckSqlHash?: string | null;
     /**
      * 
-     * @type {DataRequestLiveDatasetDto}
+     * @type {DataRequestLiveProductDto}
      * @memberof DataRequestDetailDto
      */
-    dataset?: DataRequestLiveDatasetDto | null;
+    product?: DataRequestLiveProductDto | null;
     /**
      * 
      * @type {Array<DataRequestDeliveryDto>}
@@ -338,8 +344,9 @@ export function DataRequestDetailDtoFromJSONTyped(json: any, ignoreDiscriminator
         'routeGroup': DataRequestGroupRefDtoFromJSON(json['routeGroup']),
         'audienceGroup': DataRequestGroupRefDtoFromJSON(json['audienceGroup']),
         'assignee': json['assignee'] == null ? undefined : DataRequestActorRefDtoFromJSON(json['assignee']),
-        'datasetAssetId': json['datasetAssetId'] == null ? undefined : json['datasetAssetId'],
-        'datasetName': json['datasetName'] == null ? undefined : json['datasetName'],
+        'dataProductId': json['dataProductId'] == null ? undefined : json['dataProductId'],
+        'outputPortId': json['outputPortId'] == null ? undefined : json['outputPortId'],
+        'productSqlName': json['productSqlName'] == null ? undefined : json['productSqlName'],
         'deliveredVersion': json['deliveredVersion'] == null ? undefined : json['deliveredVersion'],
         'declineReason': json['declineReason'] == null ? undefined : json['declineReason'],
         'submittedAt': json['submittedAt'] == null ? undefined : (new Date(json['submittedAt'])),
@@ -353,7 +360,7 @@ export function DataRequestDetailDtoFromJSONTyped(json: any, ignoreDiscriminator
         'sqlEdited': json['sqlEdited'],
         'lastCheck': json['lastCheck'] == null ? undefined : json['lastCheck'],
         'lastCheckSqlHash': json['lastCheckSqlHash'] == null ? undefined : json['lastCheckSqlHash'],
-        'dataset': json['dataset'] == null ? undefined : DataRequestLiveDatasetDtoFromJSON(json['dataset']),
+        'product': json['product'] == null ? undefined : DataRequestLiveProductDtoFromJSON(json['product']),
         'deliveries': ((json['deliveries'] as Array<any>).map(DataRequestDeliveryDtoFromJSON)),
         'threads': ((json['threads'] as Array<any>).map(DataRequestCommentThreadDtoFromJSON)),
         'permissions': DataRequestPermissionsDtoFromJSON(json['permissions']),
@@ -382,8 +389,9 @@ export function DataRequestDetailDtoToJSONTyped(value?: DataRequestDetailDto | n
         'routeGroup': DataRequestGroupRefDtoToJSON(value['routeGroup']),
         'audienceGroup': DataRequestGroupRefDtoToJSON(value['audienceGroup']),
         'assignee': DataRequestActorRefDtoToJSON(value['assignee']),
-        'datasetAssetId': value['datasetAssetId'],
-        'datasetName': value['datasetName'],
+        'dataProductId': value['dataProductId'],
+        'outputPortId': value['outputPortId'],
+        'productSqlName': value['productSqlName'],
         'deliveredVersion': value['deliveredVersion'],
         'declineReason': value['declineReason'],
         'submittedAt': value['submittedAt'] == null ? value['submittedAt'] : value['submittedAt'].toISOString(),
@@ -397,7 +405,7 @@ export function DataRequestDetailDtoToJSONTyped(value?: DataRequestDetailDto | n
         'sqlEdited': value['sqlEdited'],
         'lastCheck': value['lastCheck'],
         'lastCheckSqlHash': value['lastCheckSqlHash'],
-        'dataset': DataRequestLiveDatasetDtoToJSON(value['dataset']),
+        'product': DataRequestLiveProductDtoToJSON(value['product']),
         'deliveries': ((value['deliveries'] as Array<any>).map(DataRequestDeliveryDtoToJSON)),
         'threads': ((value['threads'] as Array<any>).map(DataRequestCommentThreadDtoToJSON)),
         'permissions': DataRequestPermissionsDtoToJSON(value['permissions']),

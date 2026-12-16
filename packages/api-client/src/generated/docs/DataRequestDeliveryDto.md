@@ -8,9 +8,11 @@ Name | Type
 ------------ | -------------
 `id` | string
 `round` | number
-`datasetAssetId` | string
-`datasetName` | string
-`datasetVersion` | number
+`dataProductId` | string
+`outputPortId` | string
+`productSqlName` | string
+`productVersion` | string
+`portRevision` | number
 `sqlSnapshot` | string
 `specSnapshot` | { [key: string]: any; }
 `mode` | string
@@ -27,9 +29,11 @@ import type { DataRequestDeliveryDto } from '@workspace/api-client'
 const example = {
   "id": null,
   "round": null,
-  "datasetAssetId": null,
-  "datasetName": null,
-  "datasetVersion": null,
+  "dataProductId": null,
+  "outputPortId": null,
+  "productSqlName": null,
+  "productVersion": null,
+  "portRevision": null,
   "sqlSnapshot": null,
   "specSnapshot": null,
   "mode": null,

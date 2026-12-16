@@ -286,3 +286,89 @@ export function parseDatasetColumns(value: unknown): DatasetColumn[] {
   }
   return out;
 }
+
+/**
+ * 1:1 identity columns for a `governed_table` Output Port directly exposing an
+ * upstream table Asset (optionally narrowed by `selectedColumns`).
+ */
+export function governedTableColumns(
+  sourceAssetId: string,
+  sourceColumns: readonly { name: string; type: string }[],
+  selectedColumns?: readonly string[] | null,
+): DatasetColumn[] {
+  const allow =
+    selectedColumns && selectedColumns.length
+      ? new Set(selectedColumns.map((c) => c.toLowerCase()))
+      : null;
+  return sourceColumns
+    .filter((col) => !allow || allow.has(col.name.toLowerCase()))
+    .map((col) => ({
+      name: col.name,
+      type: col.type,
+      upstreams: [{ assetId: sourceAssetId, column: col.name }],
+      traced: true,
+      transform: 'IDENTITY',
+    }));
+}
+
+export interface SchemaBreakingChangeSummary {
+  breaking: boolean;
+  removedColumns: string[];
+  typeChangedColumns: { name: string; from: string; to: string }[];
+  addedColumns: string[];
+  recommendedBump: 'major' | 'minor' | 'patch';
+}
+
+/**
+ * SemVer breaking-change detector between a previously published Output Port
+ * column list and a new draft column list (RFC-DP-001 §5.3).
+ */
+export function detectBreakingSchemaChanges(
+  previous: readonly DatasetColumn[],
+  next: readonly DatasetColumn[],
+): SchemaBreakingChangeSummary {
+  const prevByLower = new Map(
+    previous.map((c) => [c.name.toLowerCase(), c] as const),
+  );
+  const nextByLower = new Map(
+    next.map((c) => [c.name.toLowerCase(), c] as const),
+  );
+  const removedColumns: string[] = [];
+  const typeChangedColumns: { name: string; from: string; to: string }[] = [];
+  const addedColumns: string[] = [];
+
+  for (const [key, prev] of prevByLower) {
+    const cur = nextByLower.get(key);
+    if (!cur) {
+      removedColumns.push(prev.name);
+      continue;
+    }
+    const prevType = prev.type.trim().toUpperCase();
+    const curType = cur.type.trim().toUpperCase();
+    if (prevType && curType && prevType !== curType) {
+      typeChangedColumns.push({
+        name: prev.name,
+        from: prev.type,
+        to: cur.type,
+      });
+    }
+  }
+  for (const [key, cur] of nextByLower) {
+    if (!prevByLower.has(key)) {
+      addedColumns.push(cur.name);
+    }
+  }
+  const breaking = removedColumns.length > 0 || typeChangedColumns.length > 0;
+  const recommendedBump = breaking
+    ? 'major'
+    : addedColumns.length > 0
+      ? 'minor'
+      : 'patch';
+  return {
+    breaking,
+    removedColumns,
+    typeChangedColumns,
+    addedColumns,
+    recommendedBump,
+  };
+}

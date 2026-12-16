@@ -267,6 +267,7 @@ export class DataConnectionService {
         ...verifierFields(password),
         scopeSourceIds: scope.sourceIds,
         scopeAssetIds: scope.assetIds,
+        scopeDataProductIds: scope.dataProductIds ?? [],
         revealedAt: new Date(),
         expiresAt: expiry(body.expiresInDays),
       },
@@ -328,6 +329,7 @@ export class DataConnectionService {
         ),
         scopeSourceIds: scope.sourceIds,
         scopeAssetIds: scope.assetIds,
+        scopeDataProductIds: scope.dataProductIds ?? [],
         issuedBy: this.actors.current().ref ?? me,
         expiresAt: expiry(body.expiresInDays),
       },
@@ -606,10 +608,12 @@ export class DataConnectionService {
     const named = rows.map((row) => ({
       sourceIds: [...row.scopeSourceIds, ...splitScoped(row.blocks).sourceIds],
       assetIds: [...row.scopeAssetIds, ...splitScoped(row.blocks).assetIds],
+      dataProductIds: row.scopeDataProductIds ?? [],
     }));
     const names = await this.exposures.names({
       sourceIds: [...new Set(named.flatMap((n) => n.sourceIds))],
       assetIds: [...new Set(named.flatMap((n) => n.assetIds))],
+      dataProductIds: [...new Set(named.flatMap((n) => n.dataProductIds))],
     });
     return rows.map((row) => ({
       id: row.id,
@@ -619,6 +623,7 @@ export class DataConnectionService {
       secretPreview: row.secretPreview,
       status: connectionStatus(row),
       scope: [
+        ...(row.scopeDataProductIds ?? []).map((id) => `data_product:${id}`),
         ...row.scopeSourceIds.map((id) => `source:${id}`),
         ...row.scopeAssetIds.map((id) => `asset:${id}`),
       ].flatMap((key) => {

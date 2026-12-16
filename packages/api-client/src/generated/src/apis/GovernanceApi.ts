@@ -1604,7 +1604,7 @@ export type GovernanceControllerWorkspaceUsageSortEnum = typeof GovernanceContro
  */
 export const GovernanceControllerWorkspaceUsageKindEnum = {
     Raw: 'raw',
-    Shared: 'shared'
+    DataProduct: 'data_product'
 } as const;
 export type GovernanceControllerWorkspaceUsageKindEnum = typeof GovernanceControllerWorkspaceUsageKindEnum[keyof typeof GovernanceControllerWorkspaceUsageKindEnum];
 /**

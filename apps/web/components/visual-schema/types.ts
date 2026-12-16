@@ -41,8 +41,8 @@ export interface VisualSchemaCapabilities {
   showComments: boolean;
   /** Maximum tables allowed on the canvas, or null for unlimited. */
   maxTables: number | null;
-  /** Hide `shared.*` datasets in the catalog rail (true in Data Requests). */
-  hideSharedDatasets?: boolean;
+  /** Hide `products.*` Data Product Output Ports in the catalog rail. */
+  hideDataProducts?: boolean;
   /** Allow placing non-queryable or locked tables for schema inspection. */
   allowLockedTables?: boolean;
 }

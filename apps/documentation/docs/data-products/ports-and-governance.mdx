@@ -1,0 +1,52 @@
+---
+title: Ports, Strict Floor & Governance
+description: How Output Ports, auto-derived Input Ports, strict-floor masking, upstream blocking, health rollups, and product-scoped SQL connections work under the hood.
+---
+
+# Ports, Strict Floor & Governance
+
+## Output Ports & Backing Assets
+
+Every Output Port (`live_sql` or `governed_table`) creates a 1:1 backing asset under the built-in `products` source (`sourceType = DATA_PRODUCT`). This gives every Output Port full data-plane governance:
+
+- Column-level classifications, masks, and glossary terms
+- Row-level access filters
+- Data quality rules and live pass/fail checks
+- Unified audit trail (`data_product:<id>` and `output_port:<backingAssetId>`)
+
+### Chaining Data Products
+
+A `live_sql` Output Port can query another Data Product's Output Port (`SELECT ... FROM products.upstream_slug.port_name`). Classifyre resolves chained ports recursively with cycle detection, enforces each hop's owning-group permissions and upstream blocks, and propagates the strictest column classification floor transitively across every hop.
+
+## Auto-Derived Input Ports & Upstream Kill Switch
+
+Whenever an Output Port is created or updated, Classifyre parses its SQL or source table reference and synchronises **Input Ports** automatically:
+
+- Upstream table and source owners see every consuming Data Product on their **Governance → Access → Consuming Data Products** card, along with 30-day read counts.
+- Clicking **Block** immediately fails closed for every consumer querying that Output Port (via Browser SQL, SQL Gateway, or MCP) and flips the Data Product's health status to **Blocked**.
+
+## Health Rollup
+
+A Data Product's **Health Status** rolls up continuously from its required Output Ports:
+
+1. **Retired** — product lifecycle is `retired`.
+2. **Blocked** — any required port has a blocked Input Port.
+3. **Unavailable** — any required port's owning group lost upstream access or has an invalid definition.
+4. **Degraded** — any required port has failing data quality rules.
+5. **Healthy** — all required ports are live, unblocked, and passing quality checks.
+
+## Roles & Capabilities
+
+| Capability | Purpose |
+| --- | --- |
+| `data_product.view` | Browse the Data Products storefront and inspect product details. |
+| `data_product.publish` | Create Data Products, add/edit Output Ports, and import ODPS YAML. |
+| `data_product.manage` | Manage or delete any Data Product across the workspace. |
+| `data_product.certify` | Award the **Certified** badge once all Certification Gate checks pass. |
+
+The built-in **Data product publisher** (`data-product-publisher`) role grants `data_product.publish` to domain teams without granting workspace admin privileges.
+
+## Product-Scoped SQL Connections & MCP
+
+- Toggle **Open to SQL connections** on the **Access & SQL Gateway** tab to expose a Data Product to BI tools. Consumers can create a personal SQL connection scoped to `data_product:<id>`, restricting their BI credentials strictly to `products.<slug>.*`.
+- AI agents connected over MCP can discover, inspect, preview, and request access to Data Products using `list_data_products`, `get_data_product`, `list_data_product_uses`, `preview_data_product_port`, `create_data_product`, `add_data_product_output_port`, `request_data_product_access`, and `export_data_product_odps`.

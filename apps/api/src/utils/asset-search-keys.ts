@@ -42,8 +42,6 @@ export const ASSET_FILTER_KEYS = [
   'kind',
   'ids',
   'quality',
-  'datasetState',
-  'promoted',
 ] as const;
 
 const KNOWN_SECTIONS = new Set<string>(ASSET_SEARCH_SECTIONS);

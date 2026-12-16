@@ -17,9 +17,10 @@ Name | Type
 `routeGroup` | [DataRequestGroupRefDto](DataRequestGroupRefDto.md)
 `audienceGroup` | [DataRequestGroupRefDto](DataRequestGroupRefDto.md)
 `assignee` | [DataRequestActorRefDto](DataRequestActorRefDto.md)
-`datasetAssetId` | string
-`datasetName` | string
-`deliveredVersion` | number
+`dataProductId` | string
+`outputPortId` | string
+`productSqlName` | string
+`deliveredVersion` | string
 `declineReason` | string
 `submittedAt` | Date
 `deliveredAt` | Date
@@ -32,7 +33,7 @@ Name | Type
 `sqlEdited` | boolean
 `lastCheck` | { [key: string]: any; }
 `lastCheckSqlHash` | string
-`dataset` | [DataRequestLiveDatasetDto](DataRequestLiveDatasetDto.md)
+`product` | [DataRequestLiveProductDto](DataRequestLiveProductDto.md)
 `deliveries` | [Array&lt;DataRequestDeliveryDto&gt;](DataRequestDeliveryDto.md)
 `threads` | [Array&lt;DataRequestCommentThreadDto&gt;](DataRequestCommentThreadDto.md)
 `permissions` | [DataRequestPermissionsDto](DataRequestPermissionsDto.md)
@@ -55,8 +56,9 @@ const example = {
   "routeGroup": null,
   "audienceGroup": null,
   "assignee": null,
-  "datasetAssetId": null,
-  "datasetName": null,
+  "dataProductId": null,
+  "outputPortId": null,
+  "productSqlName": null,
   "deliveredVersion": null,
   "declineReason": null,
   "submittedAt": null,
@@ -70,7 +72,7 @@ const example = {
   "sqlEdited": null,
   "lastCheck": null,
   "lastCheckSqlHash": null,
-  "dataset": null,
+  "product": null,
   "deliveries": null,
   "threads": null,
   "permissions": null,

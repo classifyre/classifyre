@@ -409,7 +409,7 @@ function VisualSchemaWorkspaceInner({
                 catalog={adapter.catalog}
                 loading={adapter.catalogLoading}
                 canEdit={adapter.capabilities.canEdit}
-                hideSharedDatasets={adapter.capabilities.hideSharedDatasets}
+                hideDataProducts={adapter.capabilities.hideDataProducts}
                 allowLockedTables={adapter.capabilities.allowLockedTables}
                 placedAssetIds={placedAssetIds}
                 onAddTables={(tbls) => {

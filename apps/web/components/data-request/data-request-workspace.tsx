@@ -12,18 +12,16 @@ import { Button } from "@workspace/ui/components/button";
 import { useTranslation } from "@/hooks/use-translation";
 import { apiErrorMessage, fetchCatalog, type QueryCatalog } from "@/lib/data-query";
 import {
-  describeDataset,
-  useSharedDataset,
-  useSharedDatasetOptions,
-  type SharedDatasetDto,
-} from "@/lib/shared-datasets";
+  previewOutputPort,
+  useDataProductByPortAsset,
+  useDataProductOptions,
+  type DataProductDto,
+  type DataProductOutputPortDto,
+} from "@/lib/data-products";
 import { useCaseRoomSocket } from "@/components/case-board/hooks/use-board-socket";
 import { useChangedToast } from "@/components/case-board/hooks/use-changed-toast";
 import { CommentComposerPopover } from "@/components/case-board/ui/composer-popover";
-import {
-  ShareDatasetSheet,
-  type ShareDatasetPreset,
-} from "@/components/shared-datasets/share-dataset-sheet";
+import { PublishDataProductSheet } from "@/components/data-products/publish-data-product-sheet";
 import type { VisualSchemaAdapter } from "@/components/visual-schema/types";
 import { VisualSchemaWorkspace } from "@/components/visual-schema/visual-schema-workspace";
 import {
@@ -226,14 +224,14 @@ function DataRequestWorkspaceInner({
   } | null>(null);
   const [postingComment, setPostingComment] = React.useState(false);
 
-  // Pull live SharedDatasetDto when publishing a new version after changes requested
-  const existingDataset = useSharedDataset(
-    publishMode === "team" ? request?.dataset?.assetId : null,
+  // Pull live DataProductDto + OutputPort when publishing a new revision after changes requested
+  const existingPort = useDataProductByPortAsset(
+    publishMode === "team" ? request?.product?.backingAssetId : null,
   );
 
   // Load requester's publish-capable groups so self-serve uses an owning group
   // the requester can actually publish under (not blindly request.audienceGroup.id).
-  const publishOptions = useSharedDatasetOptions();
+  const publishOptions = useDataProductOptions(true);
   const selfServeOwnerId = React.useMemo(() => {
     const groups = publishOptions.data?.groups ?? [];
     if (!groups.length || !request) return null;
@@ -259,9 +257,13 @@ function DataRequestWorkspaceInner({
     }
     let active = true;
     const timer = setTimeout(() => {
-      describeDataset(draftSql, selfServeOwnerId)
+      previewOutputPort({
+        portType: "live_sql",
+        sqlDefinition: draftSql,
+        owningGroupId: selfServeOwnerId,
+      })
         .then((res) => {
-          if (active) setCanPublishNow(Boolean(res.canShare));
+          if (active) setCanPublishNow(Boolean(res.canPublish));
         })
         .catch(() => {
           if (active) setCanPublishNow(false);
@@ -273,7 +275,7 @@ function DataRequestWorkspaceInner({
     };
   }, [request, selfServeOwnerId, draftSql]);
 
-  const preset: ShareDatasetPreset | undefined = React.useMemo(() => {
+  const prefill = React.useMemo(() => {
     if (!request || !publishMode) return undefined;
     if (publishMode === "self_serve") {
       return {
@@ -436,7 +438,7 @@ function DataRequestWorkspaceInner({
         showFilters: true,
         showComments: canComment,
         maxTables: DATA_REQUEST_MAX_TABLES,
-        hideSharedDatasets: true,
+        hideDataProducts: true,
         allowLockedTables: false,
       },
       spec,
@@ -492,13 +494,17 @@ function DataRequestWorkspaceInner({
 
   if (!request) return null;
 
-  const handleShared = async (saved: SharedDatasetDto) => {
+  const handlePublished = async (
+    product: DataProductDto,
+    port: DataProductOutputPortDto,
+  ) => {
     setPublishMode(null);
     try {
       const updated = await api.dataRequests.dataRequestsControllerDeliver({
         id: request.id,
         deliverDataRequestDto: {
-          datasetAssetId: saved.assetId,
+          dataProductId: product.id,
+          outputPortId: port.id,
         },
       });
       hydrate(updated);
@@ -649,13 +655,17 @@ function DataRequestWorkspaceInner({
         onSubmit={submitComment}
       />
 
-      <ShareDatasetSheet
+      <PublishDataProductSheet
         open={Boolean(publishMode)}
+        onOpenChange={(o) => !o && setPublishMode(null)}
         sql={draftSql}
-        dataset={publishMode === "team" ? existingDataset.data : null}
-        preset={preset}
-        onClose={() => setPublishMode(null)}
-        onShared={handleShared}
+        editing={
+          publishMode === "team" && existingPort.product && existingPort.port
+            ? { product: existingPort.product, port: existingPort.port }
+            : null
+        }
+        prefill={prefill}
+        onPublished={(product, port) => void handlePublished(product, port)}
       />
     </div>
   );

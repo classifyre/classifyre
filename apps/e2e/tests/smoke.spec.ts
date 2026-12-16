@@ -492,7 +492,7 @@ test.describe.serial("smoke with sign-in", () => {
     expect(exported.body.code).toBe("EXPORT_NOT_ALLOWED");
   });
 
-  test("a viewer requests a dataset, the data team publishes it, and the viewer queries shared.<domain>.<name>", async () => {
+  test("a viewer requests a Data Product, the data team publishes it, and the viewer queries products.<slug>.<port>", async () => {
     const table = await ordersTable(admin.api);
     const options = await viewer.api.ok<{
       routeGroups: Array<{ id: string; name: string }>;
@@ -534,7 +534,7 @@ test.describe.serial("smoke with sign-in", () => {
     expect(created.state).toBe("DRAFT");
     await viewer.api.ok("POST", `/${SLUG}/data-requests/${created.id}/submit`);
 
-    // 2. smoke-admin sees it in Waiting on you, opens it, and publishes through the sheet.
+    // 2. smoke-admin sees it in Waiting on you, opens it, and publishes a Data Product through the sheet.
     const adminPage = admin.page;
     await adminPage.goto(`/${SLUG}/dashboard/`);
     await expect(adminPage.getByTestId("data-requests-waiting")).toBeVisible({ timeout: 60_000 });
@@ -543,10 +543,12 @@ test.describe.serial("smoke with sign-in", () => {
 
     await expect(adminPage.getByTestId("data-request-workspace")).toBeVisible({ timeout: 60_000 });
     await adminPage.getByTestId("request-publish-btn").click();
-    await expect(adminPage.getByTestId("share-dataset-sheet")).toBeVisible();
-    await adminPage.getByTestId("share-domain").fill("smoke");
-    await adminPage.getByTestId("share-name").fill("orders_by_region");
-    await adminPage.getByTestId("share-submit").click();
+    await expect(adminPage.getByTestId("publish-data-product-sheet")).toBeVisible();
+    await adminPage.getByTestId("dp-name").fill("Orders By Region");
+    await adminPage.getByTestId("dp-slug").fill("orders_by_region");
+    await adminPage.getByTestId("dp-domain").fill("smoke");
+    await adminPage.getByTestId("dp-port-name").fill("main");
+    await adminPage.getByTestId("dp-submit").click();
 
     await expect(adminPage.getByTestId("request-stepper")).toHaveAttribute(
       "data-state",
@@ -554,9 +556,9 @@ test.describe.serial("smoke with sign-in", () => {
       { timeout: 60_000 },
     );
 
-    // 3. smoke-viewer queries shared.smoke.orders_by_region.
+    // 3. smoke-viewer queries products.orders_by_region.main.
     const run = await viewer.api.ok<{ id: string }>("POST", `/${SLUG}/query-runs`, {
-      sql: "SELECT order_id, region, amount FROM shared.smoke.orders_by_region",
+      sql: "SELECT order_id, region, amount FROM products.orders_by_region.main",
     });
     const done = await finished(viewer.api, run.id);
     expect(done.status).toBe("SUCCESS");

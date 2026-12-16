@@ -50,7 +50,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 import { apiErrorMessage } from "@/lib/data-query";
-import { useSharedDatasets } from "@/lib/shared-datasets";
+import { useDataProducts, type DataProductDto } from "@/lib/data-products";
 import { PresenceChips } from "@/components/case-board/ui/presence";
 import { useRequest, useRequestStore } from "./store/request-context";
 
@@ -163,11 +163,39 @@ export function RequestTopBar({
     null,
   );
   const [rerouteGroupId, setRerouteGroupId] = React.useState("");
-  const [linkDatasetId, setLinkDatasetId] = React.useState("");
+  const [linkProductId, setLinkProductId] = React.useState("");
+  const [linkPortId, setLinkPortId] = React.useState("");
+  const [linkProductDetail, setLinkProductDetail] =
+    React.useState<DataProductDto | null>(null);
   const [linkNote, setLinkNote] = React.useState("");
   const [reason, setReason] = React.useState("");
 
-  const datasets = useSharedDatasets();
+  const products = useDataProducts();
+
+  React.useEffect(() => {
+    if (!linkOpen || !linkProductId) {
+      setLinkProductDetail(null);
+      setLinkPortId("");
+      return;
+    }
+    let alive = true;
+    api.dataProducts
+      .dataProductsControllerGet({ id: linkProductId })
+      .then((detail) => {
+        if (!alive) return;
+        setLinkProductDetail(detail);
+        setLinkPortId(detail.outputPorts[0]?.id ?? "");
+      })
+      .catch(() => {
+        if (alive) {
+          setLinkProductDetail(null);
+          setLinkPortId("");
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [linkOpen, linkProductId]);
 
   React.useEffect(() => {
     if (!rerouteOpen) return;
@@ -434,7 +462,7 @@ export function RequestTopBar({
           </Button>
         )}
 
-        {/* Team Publish dataset (creates or updates shared dataset then calls deliver) */}
+        {/* Team Publish Data Product (creates or updates an Output Port then calls deliver) */}
         {actions.has("deliver") && (
           <>
             <Button
@@ -446,7 +474,7 @@ export function RequestTopBar({
               data-testid="request-publish-btn"
             >
               <Share2 className="h-3.5 w-3.5" />
-              {request.dataset?.assetId
+              {request.product?.outputPortId
                 ? t("dataRequest.actions.publishNewVersion")
                 : t("dataRequest.actions.publishDataset")}
             </Button>
@@ -457,7 +485,7 @@ export function RequestTopBar({
               className="h-7 gap-1 text-xs"
               disabled={Boolean(busy)}
               onClick={() => {
-                setLinkDatasetId(datasets.data?.[0]?.assetId ?? "");
+                setLinkProductId(products.data[0]?.id ?? "");
                 setLinkNote("");
                 setLinkOpen(true);
               }}
@@ -548,19 +576,19 @@ export function RequestTopBar({
           </Button>
         )}
 
-        {/* Delivered dataset quick link */}
-        {request.state === "DELIVERED" && request.dataset?.assetId && (
+        {/* Delivered Data Product quick link */}
+        {request.state === "DELIVERED" && request.product?.dataProductId && (
           <Button
             type="button"
             size="sm"
             variant="secondary"
             className="h-7 gap-1 text-xs"
             asChild
-            data-testid="request-open-dataset-btn"
+            data-testid="request-open-product-btn"
           >
-            <Link href={nsPath(`/assets/${request.dataset.assetId}?tab=data`)}>
+            <Link href={nsPath(`/data-products/${request.product.dataProductId}`)}>
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-              {request.dataset.sqlName}
+              {request.product.sqlName}
             </Link>
           </Button>
         )}
@@ -615,7 +643,7 @@ export function RequestTopBar({
         </DialogContent>
       </Dialog>
 
-      {/* Link existing shared dataset dialog */}
+      {/* Link existing Data Product Output Port dialog */}
       <Dialog open={linkOpen} onOpenChange={setLinkOpen}>
         <DialogContent>
           <DialogHeader>
@@ -629,21 +657,38 @@ export function RequestTopBar({
           <div className="space-y-3 py-2">
             <div className="space-y-1">
               <Label>{t("dataRequest.dialogs.datasetLabel")}</Label>
-              <Select value={linkDatasetId} onValueChange={setLinkDatasetId}>
-                <SelectTrigger data-testid="link-dataset-select">
+              <Select value={linkProductId} onValueChange={setLinkProductId}>
+                <SelectTrigger data-testid="link-product-select">
                   <SelectValue
                     placeholder={t("dataRequest.dialogs.datasetPlaceholder")}
                   />
                 </SelectTrigger>
                 <SelectContent>
-                  {(datasets.data ?? []).map((ds) => (
-                    <SelectItem key={ds.assetId} value={ds.assetId}>
-                      {ds.sqlName} (v{ds.version})
+                  {products.data.map((dp) => (
+                    <SelectItem key={dp.id} value={dp.id}>
+                      {dp.name} (products.{dp.slug} · v{dp.currentVersion})
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
+            {linkProductDetail && linkProductDetail.outputPorts.length > 0 && (
+              <div className="space-y-1">
+                <Label>{t("dataProducts.fields.portName")}</Label>
+                <Select value={linkPortId} onValueChange={setLinkPortId}>
+                  <SelectTrigger data-testid="link-port-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {linkProductDetail.outputPorts.map((port) => (
+                      <SelectItem key={port.id} value={port.id}>
+                        {port.sqlName} (rev {port.revision})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="space-y-1">
               <Label>{t("dataRequest.dialogs.noteLabel")}</Label>
               <Textarea
@@ -658,7 +703,7 @@ export function RequestTopBar({
               {t("common.cancel")}
             </Button>
             <Button
-              disabled={!linkDatasetId || Boolean(busy)}
+              disabled={!linkProductId || !linkPortId || Boolean(busy)}
               onClick={() => {
                 setLinkOpen(false);
                 void runAction(
@@ -667,7 +712,8 @@ export function RequestTopBar({
                     api.dataRequests.dataRequestsControllerDeliver({
                       id: request.id,
                       deliverDataRequestDto: {
-                        datasetAssetId: linkDatasetId,
+                        dataProductId: linkProductId,
+                        outputPortId: linkPortId,
                         note: linkNote.trim() || undefined,
                       },
                     }),

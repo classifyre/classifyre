@@ -10,16 +10,15 @@ import {
   MultiSelectValue,
   Spinner,
 } from "@workspace/ui/components";
-import { Database, Table2 } from "lucide-react";
+import { Database, Package, Table2 } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
 import type { DataConnectionReachableSourceDto } from "@/lib/sql-connections";
+import { useDataProducts } from "@/lib/data-products";
 
 /**
- * What a SQL connection is for (DQ §5.7), picked like *Give access* picks a
- * table or a source: a whole source (when the source is open to SQL
- * connections) or single tables, from what you may query and is open.
- * Values are `source:<id>` / `asset:<id>`; none means everything, offered
- * only to admins, owners, stewards and custodians.
+ * What a SQL connection is for (DQ §5.7): whole sources, individual tables,
+ * or entire Data Products (`data_product:<id>`) that are open to SQL
+ * connections.
  */
 export function ScopePicker({
   sources,
@@ -31,6 +30,8 @@ export function ScopePicker({
   onChange: (value: string[]) => void;
 }) {
   const { t } = useTranslation();
+  const { data: products } = useDataProducts();
+  const openProducts = products.filter((p) => p.sqlGatewayOpen && p.canQuery);
   if (!sources) {
     return (
       <div className="flex h-9 items-center">
@@ -38,7 +39,7 @@ export function ScopePicker({
       </div>
     );
   }
-  if (sources.length === 0) {
+  if (sources.length === 0 && openProducts.length === 0) {
     return (
       <p className="rounded-[4px] border border-dashed px-3 py-2 text-xs text-muted-foreground">
         {t("sqlConnections.nothingOpen")}
@@ -56,6 +57,24 @@ export function ScopePicker({
           emptyMessage: t("sqlConnections.scopeEmpty"),
         }}
       >
+        {openProducts.length > 0 && (
+          <MultiSelectGroup heading={t("dataProducts.storefront.title")}>
+            {openProducts.map((product) => (
+              <MultiSelectItem
+                key={product.id}
+                value={`data_product:${product.id}`}
+                badgeLabel={`products.${product.slug}`}
+                keywords={[product.name, product.slug, product.domain]}
+              >
+                <Package className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
+                <span>{product.name}</span>
+                <Badge variant="outline" className="ml-auto font-mono text-[10px]">
+                  products.{product.slug}
+                </Badge>
+              </MultiSelectItem>
+            ))}
+          </MultiSelectGroup>
+        )}
         {sources.map((source) => (
           <MultiSelectGroup key={source.id} heading={source.name}>
             {source.open && (

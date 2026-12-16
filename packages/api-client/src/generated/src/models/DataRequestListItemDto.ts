@@ -105,19 +105,25 @@ export interface DataRequestListItemDto {
      * @type {string}
      * @memberof DataRequestListItemDto
      */
-    datasetAssetId?: string | null;
+    dataProductId?: string | null;
     /**
      * 
      * @type {string}
      * @memberof DataRequestListItemDto
      */
-    datasetName?: string | null;
+    outputPortId?: string | null;
     /**
      * 
-     * @type {number}
+     * @type {string}
      * @memberof DataRequestListItemDto
      */
-    deliveredVersion?: number | null;
+    productSqlName?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof DataRequestListItemDto
+     */
+    deliveredVersion?: string | null;
     /**
      * 
      * @type {string}
@@ -243,8 +249,9 @@ export function DataRequestListItemDtoFromJSONTyped(json: any, ignoreDiscriminat
         'routeGroup': DataRequestGroupRefDtoFromJSON(json['routeGroup']),
         'audienceGroup': DataRequestGroupRefDtoFromJSON(json['audienceGroup']),
         'assignee': json['assignee'] == null ? undefined : DataRequestActorRefDtoFromJSON(json['assignee']),
-        'datasetAssetId': json['datasetAssetId'] == null ? undefined : json['datasetAssetId'],
-        'datasetName': json['datasetName'] == null ? undefined : json['datasetName'],
+        'dataProductId': json['dataProductId'] == null ? undefined : json['dataProductId'],
+        'outputPortId': json['outputPortId'] == null ? undefined : json['outputPortId'],
+        'productSqlName': json['productSqlName'] == null ? undefined : json['productSqlName'],
         'deliveredVersion': json['deliveredVersion'] == null ? undefined : json['deliveredVersion'],
         'declineReason': json['declineReason'] == null ? undefined : json['declineReason'],
         'submittedAt': json['submittedAt'] == null ? undefined : (new Date(json['submittedAt'])),
@@ -277,8 +284,9 @@ export function DataRequestListItemDtoToJSONTyped(value?: DataRequestListItemDto
         'routeGroup': DataRequestGroupRefDtoToJSON(value['routeGroup']),
         'audienceGroup': DataRequestGroupRefDtoToJSON(value['audienceGroup']),
         'assignee': DataRequestActorRefDtoToJSON(value['assignee']),
-        'datasetAssetId': value['datasetAssetId'],
-        'datasetName': value['datasetName'],
+        'dataProductId': value['dataProductId'],
+        'outputPortId': value['outputPortId'],
+        'productSqlName': value['productSqlName'],
         'deliveredVersion': value['deliveredVersion'],
         'declineReason': value['declineReason'],
         'submittedAt': value['submittedAt'] == null ? value['submittedAt'] : value['submittedAt'].toISOString(),

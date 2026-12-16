@@ -113,6 +113,7 @@ export const BUILT_IN_ROLES = [
       // Tuning a detector means seeing what it matched.
       'finding.content',
       'asset.view',
+      'data_product.view',
     ],
   },
   {
@@ -122,15 +123,13 @@ export const BUILT_IN_ROLES = [
     capabilities: WORKSPACE_ADMIN,
   },
   {
-    // Opens a workspace for what Data reader grants give and nothing else: no
-    // findings (their matched content is every value the scans found), no
-    // assets, sources, cases or activity. For people outside the team who
-    // receive one table or shared dataset (an agency, an auditor, a partner
-    // department); the catalog lists only what they may query.
+    // Opens a workspace for the Data Products storefront and what Data reader
+    // grants give — nothing else: no findings (their matched content is every
+    // value the scans found), no raw assets, sources, cases or activity.
     key: 'data-consumer',
     title: 'Data consumer',
     scope: 'workspace',
-    capabilities: ['workspace.view', 'notification.view'],
+    capabilities: ['workspace.view', 'data_product.view', 'notification.view'],
   },
   {
     // Add-on to Viewer (or any role with workspace.view): reading table rows
@@ -155,12 +154,16 @@ export const BUILT_IN_ROLES = [
     ],
   },
   {
-    // Add-on to Data reader (or a role that queries): sharing queries as
-    // datasets (docs/prd/DQ-data-query.md §5.12).
-    key: 'dataset-publisher',
-    title: 'Dataset publisher',
+    // Add-on to Data reader (or a role that queries): publishing and
+    // maintaining governed Data Products (RFC-DP-001).
+    key: 'data-product-publisher',
+    title: 'Data product publisher',
     scope: 'workspace',
-    capabilities: ['dataset.publish', 'notification.view'],
+    capabilities: [
+      'data_product.view',
+      'data_product.publish',
+      'notification.view',
+    ],
   },
   {
     // Add-on: combined with another role, never granted alone in practice.

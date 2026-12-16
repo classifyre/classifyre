@@ -23,13 +23,19 @@ export function PanelCard({
   className,
   style,
   children,
+  "data-testid": testId,
 }: {
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
+  "data-testid"?: string;
 }) {
   return (
-    <div className={cn(panelCardBaseClass, className)} style={style}>
+    <div
+      className={cn(panelCardBaseClass, className)}
+      style={style}
+      data-testid={testId}
+    >
       {children}
     </div>
   );

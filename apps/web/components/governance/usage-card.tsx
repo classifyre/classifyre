@@ -116,7 +116,7 @@ export function UsageCard({
                   list: usage.byChannel
                     .map(
                       (item) =>
-                        `${t(item.channel === "dataset" ? "governance.usage.channel.dataset" : `governance.usage.channel.${asAuditChannel(item.channel)}`)} ${item.reads + item.exports}`,
+                        `${t(item.channel === "data_product" ? "governance.usage.channel.data_product" : `governance.usage.channel.${asAuditChannel(item.channel)}`)} ${item.reads + item.exports}`,
                     )
                     .join(" · "),
                 })}

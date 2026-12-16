@@ -44,19 +44,31 @@ export interface DataRequestDeliveryDto {
      * @type {string}
      * @memberof DataRequestDeliveryDto
      */
-    datasetAssetId: string;
+    dataProductId: string;
     /**
      * 
      * @type {string}
      * @memberof DataRequestDeliveryDto
      */
-    datasetName?: string | null;
+    outputPortId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof DataRequestDeliveryDto
+     */
+    productSqlName?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof DataRequestDeliveryDto
+     */
+    productVersion: string;
     /**
      * 
      * @type {number}
      * @memberof DataRequestDeliveryDto
      */
-    datasetVersion: number;
+    portRevision: number;
     /**
      * 
      * @type {string}
@@ -114,8 +126,10 @@ export type DataRequestDeliveryDtoModeEnum = typeof DataRequestDeliveryDtoModeEn
 export function instanceOfDataRequestDeliveryDto(value: object): value is DataRequestDeliveryDto {
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('round' in value) || value['round'] === undefined) return false;
-    if (!('datasetAssetId' in value) || value['datasetAssetId'] === undefined) return false;
-    if (!('datasetVersion' in value) || value['datasetVersion'] === undefined) return false;
+    if (!('dataProductId' in value) || value['dataProductId'] === undefined) return false;
+    if (!('outputPortId' in value) || value['outputPortId'] === undefined) return false;
+    if (!('productVersion' in value) || value['productVersion'] === undefined) return false;
+    if (!('portRevision' in value) || value['portRevision'] === undefined) return false;
     if (!('sqlSnapshot' in value) || value['sqlSnapshot'] === undefined) return false;
     if (!('specSnapshot' in value) || value['specSnapshot'] === undefined) return false;
     if (!('mode' in value) || value['mode'] === undefined) return false;
@@ -136,9 +150,11 @@ export function DataRequestDeliveryDtoFromJSONTyped(json: any, ignoreDiscriminat
         
         'id': json['id'],
         'round': json['round'],
-        'datasetAssetId': json['datasetAssetId'],
-        'datasetName': json['datasetName'] == null ? undefined : json['datasetName'],
-        'datasetVersion': json['datasetVersion'],
+        'dataProductId': json['dataProductId'],
+        'outputPortId': json['outputPortId'],
+        'productSqlName': json['productSqlName'] == null ? undefined : json['productSqlName'],
+        'productVersion': json['productVersion'],
+        'portRevision': json['portRevision'],
         'sqlSnapshot': json['sqlSnapshot'],
         'specSnapshot': json['specSnapshot'],
         'mode': json['mode'],
@@ -161,9 +177,11 @@ export function DataRequestDeliveryDtoToJSONTyped(value?: DataRequestDeliveryDto
         
         'id': value['id'],
         'round': value['round'],
-        'datasetAssetId': value['datasetAssetId'],
-        'datasetName': value['datasetName'],
-        'datasetVersion': value['datasetVersion'],
+        'dataProductId': value['dataProductId'],
+        'outputPortId': value['outputPortId'],
+        'productSqlName': value['productSqlName'],
+        'productVersion': value['productVersion'],
+        'portRevision': value['portRevision'],
         'sqlSnapshot': value['sqlSnapshot'],
         'specSnapshot': value['specSnapshot'],
         'mode': value['mode'],

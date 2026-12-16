@@ -10,7 +10,7 @@ describe('DataRequestNotifier', () => {
     opts: {
       hasNotifications?: boolean;
       createForReject?: Error;
-      dataset?: { domain: string; name: string } | null;
+      port?: { portName: string; dataProduct: { slug: string } } | null;
       linkedRequests?: Array<{
         caseId: string;
         requesterRef: string;
@@ -19,7 +19,13 @@ describe('DataRequestNotifier', () => {
     } = {},
   ) {
     let unavailableCb:
-      | ((event: { assetId: string; reason: string }) => Promise<void> | void)
+      | ((event: {
+          dataProductId: string;
+          outputPortId: string;
+          backingAssetId: string;
+          owningGroupId: string;
+          reason: string;
+        }) => Promise<void> | void)
       | null = null;
 
     const rejectErr = opts.createForReject;
@@ -39,12 +45,15 @@ describe('DataRequestNotifier', () => {
     };
 
     const prisma = {
-      sharedDataset: {
+      dataProductOutputPort: {
         findUnique: jest.fn(() =>
           Promise.resolve(
-            opts.dataset === undefined
-              ? { domain: 'finance', name: 'monthly_orders' }
-              : opts.dataset,
+            opts.port === undefined
+              ? {
+                  portName: 'monthly_orders',
+                  dataProduct: { slug: 'finance_orders' },
+                }
+              : opts.port,
           ),
         ),
       },
@@ -55,7 +64,15 @@ describe('DataRequestNotifier', () => {
 
     const resolver = {
       onUnavailable: jest.fn(
-        (cb: (event: { assetId: string; reason: string }) => Promise<void>) => {
+        (
+          cb: (event: {
+            dataProductId: string;
+            outputPortId: string;
+            backingAssetId: string;
+            owningGroupId: string;
+            reason: string;
+          }) => Promise<void>,
+        ) => {
           unavailableCb = cb;
         },
       ),
@@ -73,11 +90,16 @@ describe('DataRequestNotifier', () => {
       prisma,
       resolver,
       triggerUnavailable: async (event: {
-        assetId: string;
+        outputPortId: string;
         reason: string;
       }) => {
         if (!unavailableCb) throw new Error('onModuleInit not called');
-        await unavailableCb(event);
+        await unavailableCb({
+          dataProductId: 'dp-1',
+          backingAssetId: 'asset-1',
+          owningGroupId: 'grp-1',
+          ...event,
+        });
       },
     };
   }
@@ -102,14 +124,14 @@ describe('DataRequestNotifier', () => {
     expect(ctx.resolver.onUnavailable).toHaveBeenCalledTimes(1);
 
     await ctx.triggerUnavailable({
-      assetId: 'ds-1',
+      outputPortId: 'port-1',
       reason: 'upstream table removed',
     });
 
     expect(ctx.prisma.dataRequest.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
-          datasetAssetId: 'ds-1',
+          outputPortId: 'port-1',
           state: {
             notIn: [DataRequestState.DECLINED, DataRequestState.WITHDRAWN],
           },
@@ -121,12 +143,12 @@ describe('DataRequestNotifier', () => {
       1,
       expect.objectContaining({
         type: NotificationType.GOVERNANCE,
-        event: NotificationEvent.GOVERNANCE_DATA_REQUEST_DATASET_UNAVAILABLE,
+        event: NotificationEvent.GOVERNANCE_DATA_REQUEST_PRODUCT_UNAVAILABLE,
         severity: Severity.HIGH,
         actionUrl: '/cases/case-1',
         metadata: {
           caseId: 'case-1',
-          datasetName: 'shared.finance.monthly_orders',
+          productSqlName: 'products.finance_orders.monthly_orders',
         },
       }),
       { personRefs: ['user:alice'] },
@@ -140,15 +162,21 @@ describe('DataRequestNotifier', () => {
     );
   });
 
-  it('skips fan-out when the dataset or linked requests are missing', async () => {
-    const missingDs = setup({ dataset: null, linkedRequests: [] });
+  it('skips fan-out when the output port or linked requests are missing', async () => {
+    const missingDs = setup({ port: null, linkedRequests: [] });
     missingDs.notifier.onModuleInit();
-    await missingDs.triggerUnavailable({ assetId: 'ds-gone', reason: 'gone' });
+    await missingDs.triggerUnavailable({
+      outputPortId: 'port-gone',
+      reason: 'gone',
+    });
     expect(missingDs.notifications.createFor).not.toHaveBeenCalled();
 
     const noLinked = setup({ linkedRequests: [] });
     noLinked.notifier.onModuleInit();
-    await noLinked.triggerUnavailable({ assetId: 'ds-1', reason: 'broken' });
+    await noLinked.triggerUnavailable({
+      outputPortId: 'port-1',
+      reason: 'broken',
+    });
     expect(noLinked.notifications.createFor).not.toHaveBeenCalled();
   });
 

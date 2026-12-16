@@ -198,7 +198,8 @@
       "casework": "Casework",
       "pipeline": "Pipeline"
     },
-    "agents": "Agents"
+    "agents": "Agents",
+    "dataProducts": "Data Products"
   },
   "glossary": {
     "title": "Entities & glossary",
@@ -1889,21 +1890,7 @@
       "raw": "Raw assets",
       "rawSub": "{{new}} new · {{updated}} updated",
       "governed": "Governed assets",
-      "governedSub": "{{certified}} certified · {{failing}} failing quality",
-      "shared": "Shared assets",
-      "sharedSub": "{{certified}} certified"
-    },
-    "sharedStatus": {
-      "title": "Status",
-      "lead": "{{count}} shared datasets",
-      "lifecycle": "Lifecycle",
-      "availability": "Can be read now",
-      "promoted": "{{count}} promoted",
-      "locked": "{{count}} locked for you"
-    },
-    "sharedFilter": {
-      "anyAvailability": "Any availability",
-      "promoted": "Promoted"
+      "governedSub": "{{certified}} certified · {{failing}} failing quality"
     },
     "explore": {
       "tab": "Explore",
@@ -4201,7 +4188,8 @@
     "cases": "Cases",
     "investigation": "Investigation",
     "dataRequest": "Data request",
-    "showPath": "Show the full path"
+    "showPath": "Show the full path",
+    "dataProducts": "Data Products"
   },
   "investigations": {
     "page": {
@@ -7247,6 +7235,10 @@
       "description": "See duplicate review’s pairs on a canvas: which documents gather the most copies, which sources they cross, and what else ties them. Filter by pattern, kind of match, score, review state and source, and dive into any document.",
       "ogTitle": "Explore Duplicates | Classifyre",
       "ogDescription": "Every duplicate, or the ones a filter picks, on one canvas — and a way into each document."
+    },
+    "dataProducts": {
+      "title": "Data Products",
+      "description": "Discover, query, and govern versioned Data Products with live SQL and governed table Output Ports."
     }
   },
   "cohorts": {
@@ -7680,13 +7672,17 @@
         "deny": "Access request declined",
         "withdraw": "Access request withdrawn"
       },
-      "shared-datasets": {
-        "create": "Dataset shared",
-        "update": "Dataset changed (new version)",
-        "promote": "Dataset promoted",
-        "unpromote": "Dataset no longer promoted",
-        "block": "Dataset blocked by a table it reads",
-        "unblock": "Dataset block lifted"
+      "data-products": {
+        "create": "Data Product created",
+        "update": "Data Product updated",
+        "remove": "Data Product deleted",
+        "add-output-port": "Output Port added",
+        "update-output-port": "Output Port updated",
+        "remove-output-port": "Output Port removed",
+        "publish-version": "Data Product version published",
+        "lifecycle": "Data Product lifecycle or badge changed",
+        "block-input": "Data Product input blocked",
+        "unblock-input": "Data Product input block lifted"
       }
     },
     "agentAction": "Agent: {{action}}"
@@ -8307,8 +8303,8 @@
         "rest": "the app",
         "mcp": "MCP",
         "sql": "SQL connections",
-        "dataset": "shared datasets",
-        "agent": "Agent"
+        "agent": "Agent",
+        "data_product": "Data Products"
       }
     },
     "totals": {
@@ -8935,119 +8931,6 @@
     "denied": "Request declined",
     "decideFailed": "Could not decide the request"
   },
-  "sharedDatasets": {
-    "badge": "Shared dataset",
-    "promoted": "Promoted",
-    "allDatasets": "All shared datasets",
-    "definitionTab": "Definition",
-    "activityTab": "Activity",
-    "state": {
-      "live": "Live",
-      "blocked": "Blocked",
-      "unavailable": "Cannot be read",
-      "retired": "Retired"
-    },
-    "page": {
-      "emptyLead": "Write a query on the Query data page and choose Share as dataset.",
-      "locked": "You cannot read it yet: open it to request access"
-    },
-    "share": {
-      "button": "Share as dataset",
-      "editButton": "Save as new version of {{name}}",
-      "title": "Share as dataset",
-      "editTitle": "New version of {{name}}",
-      "lead": "Other groups read the result without access to the tables it reads. Masks and classification of those tables carry over and cannot be loosened; their owners are told and can block it.",
-      "whatTitle": "What it is",
-      "domain": "Domain",
-      "name": "Name",
-      "sqlNameHint": "Readers query it as",
-      "description": "Description",
-      "descriptionHint": "What it shows and what it is for. Readers see this first.",
-      "ownTitle": "Who owns it, and what it inherits",
-      "owningGroup": "Owning group",
-      "pickGroup": "Pick a group of yours",
-      "owningGroupHint": "The tables are read with this group's access, checked on every read. You become its owner.",
-      "checking": "Checking the query…",
-      "inputs": "Reads {{count}} table(s)",
-      "youGovern": "You own or steward it",
-      "told": "{{list}} will be told",
-      "ungoverned": "No owner: nobody is told",
-      "groupReads": "group can read",
-      "groupCannot": "group cannot read",
-      "columns": "Columns and what they inherit",
-      "untraced": "Could not trace where {{list}} come(s) from: they take the strictest classification of all tables read. Name those columns explicitly to narrow it.",
-      "floorRule": "A shared dataset can make a column stricter than what it inherits, never show more.",
-      "audienceTitle": "Who reads it",
-      "audiencePlaceholder": "Groups that may read it",
-      "audienceSearch": "Find a group",
-      "audienceEmpty": "No group found",
-      "audienceHint": "Everyone with access to assets can find it; only these groups read it. You can give and remove access later on its Data tab, and others can request it.",
-      "submit": "Share",
-      "saveVersion": "Save version {{version}}",
-      "shared": "{{name}} is shared",
-      "savedVersion": "Version {{version}} saved"
-    },
-    "inherited": {
-      "tag": "From input",
-      "from": "Inherited from {{list}}",
-      "untraced": "Where this column comes from could not be traced: it takes the strictest classification of all tables read",
-      "floorHint": "The least it is guarded: the dataset can be stricter, never looser."
-    },
-    "overview": {
-      "noDescription": "No description yet.",
-      "owner": "Owner",
-      "noOwner": "No owner",
-      "owningGroup": "Owning group",
-      "owningGroupHint": "Its tables are read with this group's access.",
-      "version": "Version",
-      "versionValue": "{{version}}, changed {{date}}",
-      "promoted": "Promoted",
-      "promotedBy": "Promoted by {{name}}",
-      "notPromoted": "Not promoted",
-      "promote": "Promote",
-      "unpromote": "Take back",
-      "reads": "Reads {{count}} table(s)"
-    },
-    "definition": {
-      "title": "Definition",
-      "lead": "The SQL every read runs, live, over its tables as its owning group reads them.",
-      "query": "Query it",
-      "edit": "Edit on the Query data page",
-      "versions": "Versions",
-      "versionsLead": "Every change of the SQL, description or owning group is a version.",
-      "version": "Version {{version}}"
-    },
-    "columns": {
-      "title": "Columns",
-      "lead": "Each column with the table columns it comes from (column lineage) and the classification it inherits.",
-      "name": "Column",
-      "comesFrom": "Comes from",
-      "inherits": "Inherits",
-      "atLeast": "Readers get at least",
-      "readers": "Readers get",
-      "untraced": "not traced"
-    },
-    "inputs": {
-      "step": "Inputs",
-      "stepDesc": "The tables it reads, who answers for them, and whether one blocks it.",
-      "title": "Tables it reads",
-      "lead": "Their owners were told when it was shared and can block it. Their masks and classification carry into its columns.",
-      "answeredBy": "Answered for by {{list}}",
-      "blocks": "Blocks it"
-    },
-    "uses": {
-      "title": "Shared datasets using this",
-      "leadTable": "Saved queries that share columns of this table with other groups. Blocking one stops every read of it until you lift the block.",
-      "leadSource": "Saved queries that share columns of this source's tables with other groups. Blocking one stops every read of it until you lift the block.",
-      "by": "{{owner}} · {{group}}",
-      "reads": "{{count}} read(s) in 30 days",
-      "blocked": "Blocked by {{name}}",
-      "block": "Block",
-      "lift": "Lift block",
-      "reasonHint": "Why (its owner reads this)",
-      "blockConfirm": "Block it"
-    }
-  },
   "dataRequest": {
     "kindLabel": "Data request",
     "form": {
@@ -9060,7 +8943,7 @@
       "priorityLabel": "Priority",
       "routeGroupLabel": "Route to data team",
       "routeGroupPlaceholder": "Pick a data team",
-      "noRouteGroups": "No group holds dataset.publish in this workspace.",
+      "noRouteGroups": "No group holds data_product.publish in this workspace.",
       "audienceGroupLabel": "Share with group",
       "audienceGroupPlaceholder": "Pick your group",
       "noAudienceGroups": "You are not a member of any group in this tenant.",
@@ -9113,7 +8996,7 @@
       "withdraw": "Withdraw",
       "claim": "Claim",
       "reroute": "Reroute",
-      "publishDataset": "Publish dataset",
+      "publishDataset": "Publish Data Product",
       "publishNewVersion": "Publish new version",
       "publishNow": "Publish now",
       "linkExisting": "Link existing",
@@ -9160,13 +9043,14 @@
     },
     "history": {
       "deliveriesTitle": "Deliveries",
-      "noDeliveries": "No dataset delivered yet.",
-      "versionsTitle": "Dataset versions",
-      "openDataset": "Open dataset",
-      "removedDataset": "Removed dataset"
+      "noDeliveries": "No Data Product delivered yet.",
+      "versionsTitle": "Data Product versions",
+      "openDataset": "Open Data Product",
+      "removedDataset": "Removed Output Port"
     },
     "datasetStatus": {
       "ok": "Available",
+      "degraded": "Degraded",
       "retired": "Retired",
       "blocked": "Blocked",
       "unavailable": "Unavailable",
@@ -9174,14 +9058,14 @@
     },
     "dialogs": {
       "rerouteTitle": "Reroute data request",
-      "rerouteBody": "Send this request to another data team holding dataset.publish.",
-      "linkTitle": "Link existing shared dataset",
-      "linkBody": "Pick a shared dataset already readable by {{group}}.",
-      "datasetLabel": "Shared dataset",
-      "datasetPlaceholder": "Choose a dataset",
+      "rerouteBody": "Send this request to another data team holding data_product.publish.",
+      "linkTitle": "Link existing Data Product",
+      "linkBody": "Pick a Data Product Output Port already readable by {{group}}.",
+      "datasetLabel": "Data Product",
+      "datasetPlaceholder": "Choose a Data Product",
       "noteLabel": "Delivery note (optional)",
       "declineTitle": "Decline data request",
-      "declineBody": "Tell the requester why this dataset cannot be provided.",
+      "declineBody": "Tell the requester why this Data Product cannot be provided.",
       "reasonPlaceholder": "Explain why this request is declined…",
       "changesTitle": "Request changes",
       "changesBody": "Explain what should change in the next version. This is also posted as a comment.",
@@ -9476,6 +9360,291 @@
       "open": "Open",
       "markHandled": "Mark handled",
       "dismiss": "Dismiss"
+    }
+  },
+  "dataProducts": {
+    "storefront": {
+      "title": "Data Products",
+      "subtitle": "Versioned, governed Data Products with strict-floor masking, live SQL & table Output Ports, and ODPS v1.0 contracts.",
+      "portfolioKicker": "Portfolio health",
+      "healthTitle": "Health & certification",
+      "noHealthYet": "Publish your first Data Product to track portfolio health.",
+      "searchPlaceholder": "Search Data Products by name, slug, domain, or tag…",
+      "gridView": "Card grid view",
+      "tableView": "Table view",
+      "emptyTitle": "No Data Products yet",
+      "emptyDescription": "Create a Data Product here or publish any SQL query directly from the SQL Workbench.",
+      "createDesc": "Create a new Data Product container. You can add live SQL and governed table Output Ports right away."
+    },
+    "fields": {
+      "name": "Name",
+      "slug": "SQL slug",
+      "domain": "Domain",
+      "portName": "Port name",
+      "displayName": "Display name",
+      "description": "Description",
+      "intendedAudience": "Intended audience",
+      "owningGroup": "Owning group",
+      "owner": "Owner",
+      "stewards": "Stewards",
+      "version": "Version",
+      "ports": "Ports",
+      "tags": "Tags (comma-separated)",
+      "glossaryTerms": "Glossary terms",
+      "updatedAt": "Last updated"
+    },
+    "sla": {
+      "freshnessTarget": "Freshness target",
+      "supportChannel": "Support channel"
+    },
+    "filters": {
+      "allDomains": "All domains",
+      "badge": "Badge",
+      "allBadges": "All badges",
+      "health": "Health",
+      "allHealth": "All health"
+    },
+    "health": {
+      "healthy": "Healthy",
+      "ok": "Healthy",
+      "degraded": "Degraded",
+      "blocked": "Blocked",
+      "unavailable": "Unavailable",
+      "retired": "Retired"
+    },
+    "badge": {
+      "none": "Standard",
+      "promoted": "Promoted",
+      "certified": "Certified",
+      "product": "Data Product"
+    },
+    "lifecycle": {
+      "draft": "Draft",
+      "active": "Active",
+      "deprecated": "Deprecated",
+      "retired": "Retired"
+    },
+    "portType": {
+      "live_sql": "Live SQL",
+      "governed_table": "Governed Table"
+    },
+    "actions": {
+      "newProduct": "New Data Product",
+      "create": "Create Data Product",
+      "publishFromQuery": "Publish from SQL",
+      "importOdps": "Import ODPS YAML",
+      "open": "Open",
+      "connect": "Connect",
+      "requestAccess": "Request access",
+      "lifecycleCertify": "Lifecycle & Certify",
+      "edit": "Edit",
+      "queryInBrowser": "Query in browser"
+    },
+    "card": {
+      "portsCount": "{{count}} output ports",
+      "inputsCount": "{{count}} input ports"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "ports": "Output Ports",
+      "inputs": "Input Ports",
+      "access": "Access & SQL Gateway",
+      "versions": "Versions & Audit"
+    },
+    "detail": {
+      "backToStorefront": "All Data Products",
+      "notFound": "Data Product not found.",
+      "activityTab": "Activity",
+      "confirmDelete": "Delete Data Product \"{{name}}\" and all its Output Ports? This cannot be undone.",
+      "deletedToast": "Deleted Data Product \"{{name}}\"."
+    },
+    "overview": {
+      "purposeKicker": "Contract & scope",
+      "purposeTitle": "Business purpose",
+      "noDescription": "No description provided yet.",
+      "ownershipKicker": "Accountability",
+      "ownershipTitle": "Ownership & SLA"
+    },
+    "ports": {
+      "kicker": "Data contracts",
+      "addButton": "Add Output Port",
+      "addTitle": "Add Output Port",
+      "addSubtitle": "Expose a live SQL view or a governed catalog table under {{name}}.",
+      "empty": "No Output Ports yet. Add a live SQL or governed table port to make this product queryable.",
+      "governance": "Governance",
+      "schemaAndSql": "Schema & SQL",
+      "sourceTable": "Source catalog table",
+      "selectTable": "Choose a queryable table",
+      "projectedColumns": "Projected columns",
+      "sqlDefinition": "SQL definition",
+      "confirmRemove": "Remove Output Port {{name}}?",
+      "removedToast": "Removed Output Port {{name}}."
+    },
+    "portCard": {
+      "parentLabel": "Data Product Output Port",
+      "openProduct": "Open Data Product"
+    },
+    "definition": {
+      "tab": "Definition",
+      "title": "Port definition",
+      "editInQuery": "Edit in SQL Workbench"
+    },
+    "columns": {
+      "kicker": "Strict-floor schema",
+      "title": "Output columns",
+      "name": "Column",
+      "type": "Type",
+      "upstream": "Upstream lineage",
+      "strictFloor": "Inherited floor",
+      "effectiveMask": "Effective protection"
+    },
+    "inherited": {
+      "tag": "Inherited",
+      "floorHint": "Strict-floor protection cannot be weakened below upstream classification.",
+      "from": "Inherited from {{list}}",
+      "untraced": "Column expression could not be traced to a single upstream column (fail-closed)."
+    },
+    "inputs": {
+      "kicker": "Derived dependencies",
+      "title": "Input Ports",
+      "empty": "No upstream Input Ports detected yet.",
+      "step": "Input Ports",
+      "stepDesc": "Upstream tables and Data Products read by this Output Port.",
+      "accessLost": "Group access lost",
+      "answeredBy": "Answered by {{owners}}",
+      "openGovernance": "Open governance"
+    },
+    "uses": {
+      "kicker": "Downstream impact",
+      "title": "Consuming Data Products",
+      "subtitle": "Data Product Output Ports that declare this asset as an Input Port. Blocking takes effect immediately.",
+      "empty": "No Data Products consume this asset yet.",
+      "active": "Active",
+      "meta": "Owner: {{owner}} · Group: {{group}} · {{reads}} reads (30d)",
+      "reasonPrefix": "Blocked reason:",
+      "block": "Block",
+      "unblock": "Unblock",
+      "blockDialogTitle": "Block Data Product input",
+      "blockDialogDesc": "Stop {{name}} from reading this upstream source immediately. Consumers will see a fail-closed blocked status.",
+      "blockReasonLabel": "Reason (shown to product owners)",
+      "blockReasonPlaceholder": "Explain why downstream consumption is paused…",
+      "blockConfirm": "Block input",
+      "blockedToast": "Blocked {{name}}.",
+      "unblockedToast": "Unblocked {{name}}."
+    },
+    "access": {
+      "gatewayKicker": "BI & driver access",
+      "gatewayTitle": "Open to SQL connections",
+      "gatewayDesc": "When enabled, authorised consumers can connect Power BI, Tableau, DBeaver, or psql using a product-scoped SQL connection.",
+      "open": "Open",
+      "closed": "Closed",
+      "gatewayOpened": "Data Product opened to SQL connections.",
+      "gatewayClosed": "Data Product closed to SQL connections.",
+      "grantsKicker": "Consumer audience",
+      "grantsTitle": "Granted groups",
+      "grantGroup": "Grant group",
+      "grantGroupDesc": "Grant data-reader access across all Output Ports of this Data Product.",
+      "grantConfirm": "Grant access",
+      "grantedToast": "Group access granted.",
+      "grantRevoked": "Group grant revoked.",
+      "noGrants": "No audience groups granted yet. Only the owning group can query this product.",
+      "group": "Group",
+      "role": "Role",
+      "expires": "Expires",
+      "noExpiry": "Never",
+      "grantedBy": "Granted by",
+      "revoke": "Revoke",
+      "requestsKicker": "Self-service queue",
+      "requestsTitle": "Access requests",
+      "noRequests": "No access requests yet.",
+      "approve": "Approve",
+      "deny": "Deny",
+      "requestApproved": "Access request approved and group granted.",
+      "requestDenied": "Access request denied.",
+      "requestDialogTitle": "Request access to {{name}}",
+      "requestDialogDesc": "Submit a group access request to the Data Product owner.",
+      "reasonLabel": "Business justification",
+      "durationDays": "Duration (days)",
+      "requestedToast": "Access request submitted."
+    },
+    "versions": {
+      "kicker": "Release history",
+      "title": "Published versions",
+      "publishButton": "Publish version",
+      "publishTitle": "Publish new version",
+      "publishDesc": "Snapshot all current Output Ports and bump SemVer from v{{current}}.",
+      "bumpLabel": "Version bump",
+      "summaryLabel": "Change summary",
+      "summaryPlaceholder": "Added monthly_cohort Output Port, tightened PII masking…",
+      "publishedToast": "Published version v{{version}}.",
+      "empty": "No release snapshots published yet.",
+      "auditKicker": "Immutable trail",
+      "auditTitle": "Product audit log"
+    },
+    "lifecycleDialog": {
+      "title": "Lifecycle & Certification",
+      "subtitle": "Promote this Data Product or certify it once every Certification Gate check passes.",
+      "lifecycleLabel": "Lifecycle state",
+      "badgeLabel": "Trust badge",
+      "gateTitle": "Certification Gate",
+      "gatePassed": "All checks passed",
+      "gateBlocked": "Requirements missing",
+      "updatedToast": "Lifecycle and badge updated."
+    },
+    "edit": {
+      "title": "Edit Data Product metadata",
+      "savedToast": "Data Product metadata updated."
+    },
+    "connect": {
+      "title": "Connect to {{name}}",
+      "subtitle": "Query this Data Product from the browser, BI tools via SQL Gateway, or AI agents via MCP.",
+      "browserSql": "Browser SQL",
+      "biGateway": "BI & SQL Gateway",
+      "mcpAgent": "MCP AI Agent",
+      "browserHint": "Run governed SQL immediately with your session identity and strict-floor masks applied.",
+      "gatewayClosedHint": "SQL Gateway access is currently closed for this Data Product. Ask the owner to enable it on the Access tab.",
+      "biScopedHint": "Create a dedicated SQL connection scoped strictly to products.{{slug}}.* for Power BI, Tableau, or psql.",
+      "createScopedConnection": "Create product-scoped SQL connection",
+      "mcpHint": "Use Classifyre MCP tools to discover and preview Output Ports safely from Claude, Cursor, or custom agents."
+    },
+    "odps": {
+      "exportDesc": "Standards-compliant Bitol Open Data Product Standard v1.0 manifest with embedded ODCS schema contracts.",
+      "importTitle": "Import Bitol ODPS v1.0 YAML",
+      "importDesc": "Validate or import a Data Product and its Output Ports from an ODPS v1.0 YAML manifest.",
+      "validateDryRun": "Validate (dry run)",
+      "importApply": "Import Data Product",
+      "importedToast": "Imported Data Product \"{{name}}\"."
+    },
+    "publish": {
+      "button": "Publish as Data Product",
+      "editButton": "Update port {{name}}",
+      "title": "Publish as Data Product",
+      "subtitle": "Package this SQL query as a governed Data Product Output Port with automatic lineage and strict-floor masking.",
+      "editTitle": "Update Output Port SQL",
+      "editSubtitle": "Save a new revision of this live SQL Output Port.",
+      "modeNew": "New Data Product",
+      "modeAddPort": "Add port to existing",
+      "sqlAddressLabel": "Canonical SQL address",
+      "selectProduct": "Target Data Product",
+      "namePlaceholder": "Revenue Analytics",
+      "domainPlaceholder": "finance",
+      "selectGroup": "Select a group",
+      "owningGroupHint": "The owning group governs upstream permissions. Queries execute with strict-floor enforcement.",
+      "descriptionPlaceholder": "What business question does this Data Product answer?",
+      "audienceLabel": "Initial consumer groups (optional)",
+      "audiencePlaceholder": "Select groups to grant read access",
+      "audienceHint": "Selected groups receive data-reader access immediately.",
+      "previewHeading": "Strict-floor & lineage preview",
+      "breakingWarning": "Breaking schema change detected (recommended {{bump}} bump). Removed columns: {{removed}}",
+      "derivedInputs": "Auto-derived Input Ports",
+      "columnsPreview": "Output schema & strict floor",
+      "readyToPublish": "All upstream inputs verified and ready to publish.",
+      "publishButton": "Publish Data Product",
+      "addPort": "Add Output Port",
+      "savePort": "Save Output Port",
+      "createdToast": "Published Data Product {{name}}.",
+      "addedPortToast": "Added Output Port {{name}}.",
+      "updatedToast": "Updated Output Port {{name}}."
     }
   }
 }

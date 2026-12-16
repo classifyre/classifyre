@@ -198,7 +198,8 @@
       "casework": "Fallarbeit",
       "pipeline": "Pipeline"
     },
-    "agents": "Agenten"
+    "agents": "Agenten",
+    "dataProducts": "Datenprodukte"
   },
   "glossary": {
     "title": "Entitäten & Glossar",
@@ -1889,21 +1890,7 @@
       "raw": "Rohdaten-Assets",
       "rawSub": "{{new}} neu · {{updated}} aktualisiert",
       "governed": "Verwaltete Assets",
-      "governedSub": "{{certified}} zertifiziert · {{failing}} mit Qualitätsfehlern",
-      "shared": "Geteilte Assets",
-      "sharedSub": "{{certified}} zertifiziert"
-    },
-    "sharedStatus": {
-      "title": "Status",
-      "lead": "{{count}} geteilte Datensätze",
-      "lifecycle": "Lebenszyklus",
-      "availability": "Jetzt lesbar",
-      "promoted": "{{count}} hervorgehoben",
-      "locked": "{{count}} für Sie gesperrt"
-    },
-    "sharedFilter": {
-      "anyAvailability": "Jede Verfügbarkeit",
-      "promoted": "Hervorgehoben"
+      "governedSub": "{{certified}} zertifiziert · {{failing}} mit Qualitätsfehlern"
     },
     "explore": {
       "tab": "Erkunden",
@@ -4201,7 +4188,8 @@
     "cases": "Fälle",
     "investigation": "Ermittlung",
     "dataRequest": "Datenanfrage",
-    "showPath": "Ganzen Pfad zeigen"
+    "showPath": "Ganzen Pfad zeigen",
+    "dataProducts": "Datenprodukte"
   },
   "investigations": {
     "page": {
@@ -7247,6 +7235,10 @@
       "description": "Sehen Sie die Paare der Duplikatprüfung auf einer Fläche: welche Dokumente die meisten Kopien sammeln, welche Quellen sie verbinden und was sie sonst zusammenhält. Filtern Sie nach Muster, Art der Übereinstimmung, Wert, Prüfstand und Quelle, und tauchen Sie in jedes Dokument ein.",
       "ogTitle": "Duplikate erkunden | Classifyre",
       "ogDescription": "Alle Duplikate oder die, die ein Filter wählt, auf einer Fläche — und ein Weg in jedes Dokument."
+    },
+    "dataProducts": {
+      "title": "Datenprodukte",
+      "description": "Versionierte Datenprodukte mit Live-SQL- und Governed-Table-Output-Ports entdecken, abfragen und verwalten."
     }
   },
   "cohorts": {
@@ -7680,13 +7672,17 @@
         "deny": "Zugriffsanfrage abgelehnt",
         "withdraw": "Zugriffsanfrage zurückgezogen"
       },
-      "shared-datasets": {
-        "create": "Datensatz geteilt",
-        "update": "Datensatz geändert (neue Version)",
-        "promote": "Datensatz empfohlen",
-        "unpromote": "Empfehlung zurückgenommen",
-        "block": "Datensatz von einer gelesenen Tabelle gesperrt",
-        "unblock": "Sperre des Datensatzes aufgehoben"
+      "data-products": {
+        "create": "Datenprodukt erstellt",
+        "update": "Datenprodukt aktualisiert",
+        "remove": "Datenprodukt gelöscht",
+        "add-output-port": "Output-Port hinzugefügt",
+        "update-output-port": "Output-Port aktualisiert",
+        "remove-output-port": "Output-Port entfernt",
+        "publish-version": "Datenprodukt-Version veröffentlicht",
+        "lifecycle": "Lebenszyklus oder Auszeichnung geändert",
+        "block-input": "Datenprodukt-Eingang gesperrt",
+        "unblock-input": "Datenprodukt-Sperre aufgehoben"
       }
     },
     "agentAction": "Agent: {{action}}"
@@ -8307,8 +8303,8 @@
         "rest": "die App",
         "mcp": "MCP",
         "sql": "SQL-Verbindungen",
-        "dataset": "geteilte Datensätze",
-        "agent": "Agent"
+        "agent": "Agent",
+        "data_product": "Datenprodukte"
       }
     },
     "totals": {
@@ -8935,119 +8931,6 @@
     "denied": "Anfrage abgelehnt",
     "decideFailed": "Anfrage konnte nicht entschieden werden"
   },
-  "sharedDatasets": {
-    "badge": "Geteilter Datensatz",
-    "promoted": "Empfohlen",
-    "allDatasets": "Alle geteilten Datensätze",
-    "definitionTab": "Definition",
-    "activityTab": "Aktivität",
-    "state": {
-      "live": "Aktiv",
-      "blocked": "Gesperrt",
-      "unavailable": "Nicht lesbar",
-      "retired": "Stillgelegt"
-    },
-    "page": {
-      "emptyLead": "Schreiben Sie auf der Seite Daten abfragen eine Abfrage und wählen Sie Als Datensatz teilen.",
-      "locked": "Sie können ihn noch nicht lesen: öffnen Sie ihn, um Zugriff anzufragen"
-    },
-    "share": {
-      "button": "Als Datensatz teilen",
-      "editButton": "Als neue Version von {{name}} speichern",
-      "title": "Als Datensatz teilen",
-      "editTitle": "Neue Version von {{name}}",
-      "lead": "Andere Gruppen lesen das Ergebnis ohne Zugriff auf die gelesenen Tabellen. Deren Masken und Klassifizierung gelten weiter und lassen sich nicht lockern; ihre Verantwortlichen werden informiert und können ihn sperren.",
-      "whatTitle": "Was er ist",
-      "domain": "Bereich",
-      "name": "Name",
-      "sqlNameHint": "Lesende fragen ihn ab als",
-      "description": "Beschreibung",
-      "descriptionHint": "Was er zeigt und wofür er da ist. Lesende sehen das zuerst.",
-      "ownTitle": "Wem er gehört und was er erbt",
-      "owningGroup": "Besitzende Gruppe",
-      "pickGroup": "Eine Ihrer Gruppen wählen",
-      "owningGroupHint": "Die Tabellen werden mit dem Zugriff dieser Gruppe gelesen, bei jedem Lesen geprüft. Sie werden Verantwortliche:r.",
-      "checking": "Abfrage wird geprüft…",
-      "inputs": "Liest {{count}} Tabelle(n)",
-      "youGovern": "Sie sind verantwortlich oder Steward",
-      "told": "{{list}} wird informiert",
-      "ungoverned": "Ohne Verantwortliche: niemand wird informiert",
-      "groupReads": "Gruppe darf lesen",
-      "groupCannot": "Gruppe darf nicht lesen",
-      "columns": "Spalten und was sie erben",
-      "untraced": "Herkunft von {{list}} ließ sich nicht verfolgen: sie erhalten die strengste Klassifizierung aller gelesenen Tabellen. Nennen Sie diese Spalten ausdrücklich, um das einzugrenzen.",
-      "floorRule": "Ein geteilter Datensatz kann eine Spalte strenger machen als geerbt, aber nie mehr zeigen.",
-      "audienceTitle": "Wer ihn liest",
-      "audiencePlaceholder": "Gruppen, die ihn lesen dürfen",
-      "audienceSearch": "Gruppe suchen",
-      "audienceEmpty": "Keine Gruppe gefunden",
-      "audienceHint": "Alle mit Zugriff auf Assets finden ihn; nur diese Gruppen lesen ihn. Zugriff geben und entziehen Sie später auf seinem Daten-Tab, andere können ihn anfragen.",
-      "submit": "Teilen",
-      "saveVersion": "Version {{version}} speichern",
-      "shared": "{{name}} ist geteilt",
-      "savedVersion": "Version {{version}} gespeichert"
-    },
-    "inherited": {
-      "tag": "Aus Eingabe",
-      "from": "Geerbt von {{list}}",
-      "untraced": "Die Herkunft dieser Spalte ließ sich nicht verfolgen: sie erhält die strengste Klassifizierung aller gelesenen Tabellen",
-      "floorHint": "Mindestens so geschützt: der Datensatz kann strenger sein, nie lockerer."
-    },
-    "overview": {
-      "noDescription": "Noch keine Beschreibung.",
-      "owner": "Verantwortlich",
-      "noOwner": "Niemand verantwortlich",
-      "owningGroup": "Besitzende Gruppe",
-      "owningGroupHint": "Seine Tabellen werden mit dem Zugriff dieser Gruppe gelesen.",
-      "version": "Version",
-      "versionValue": "{{version}}, geändert {{date}}",
-      "promoted": "Empfohlen",
-      "promotedBy": "Empfohlen von {{name}}",
-      "notPromoted": "Nicht empfohlen",
-      "promote": "Empfehlen",
-      "unpromote": "Zurücknehmen",
-      "reads": "Liest {{count}} Tabelle(n)"
-    },
-    "definition": {
-      "title": "Definition",
-      "lead": "Das SQL, das jedes Lesen live über seine Tabellen ausführt, so wie die besitzende Gruppe sie liest.",
-      "query": "Abfragen",
-      "edit": "Auf der Seite Daten abfragen bearbeiten",
-      "versions": "Versionen",
-      "versionsLead": "Jede Änderung von SQL, Beschreibung oder besitzender Gruppe ist eine Version.",
-      "version": "Version {{version}}"
-    },
-    "columns": {
-      "title": "Spalten",
-      "lead": "Jede Spalte mit den Tabellenspalten, aus denen sie stammt (Spalten-Lineage), und der geerbten Klassifizierung.",
-      "name": "Spalte",
-      "comesFrom": "Stammt aus",
-      "inherits": "Erbt",
-      "atLeast": "Lesende erhalten mindestens",
-      "readers": "Lesende erhalten",
-      "untraced": "nicht verfolgt"
-    },
-    "inputs": {
-      "step": "Eingaben",
-      "stepDesc": "Die gelesenen Tabellen, wer für sie verantwortlich ist und ob eine ihn sperrt.",
-      "title": "Gelesene Tabellen",
-      "lead": "Ihre Verantwortlichen wurden beim Teilen informiert und können ihn sperren. Ihre Masken und Klassifizierung gehen in seine Spalten über.",
-      "answeredBy": "Verantwortlich: {{list}}",
-      "blocks": "Sperrt ihn"
-    },
-    "uses": {
-      "title": "Geteilte Datensätze, die dies lesen",
-      "leadTable": "Gespeicherte Abfragen, die Spalten dieser Tabelle mit anderen Gruppen teilen. Eine Sperre stoppt jedes Lesen, bis Sie sie aufheben.",
-      "leadSource": "Gespeicherte Abfragen, die Spalten der Tabellen dieser Quelle mit anderen Gruppen teilen. Eine Sperre stoppt jedes Lesen, bis Sie sie aufheben.",
-      "by": "{{owner}} · {{group}}",
-      "reads": "{{count}} Lesezugriff(e) in 30 Tagen",
-      "blocked": "Gesperrt von {{name}}",
-      "block": "Sperren",
-      "lift": "Sperre aufheben",
-      "reasonHint": "Warum (die Verantwortlichen lesen das)",
-      "blockConfirm": "Sperren"
-    }
-  },
   "dataRequest": {
     "kindLabel": "Datenanfrage",
     "form": {
@@ -9060,7 +8943,7 @@
       "priorityLabel": "Priorität",
       "routeGroupLabel": "An Datenteam weiterleiten",
       "routeGroupPlaceholder": "Datenteam wählen",
-      "noRouteGroups": "Keine Gruppe besitzt dataset.publish in diesem Workspace.",
+      "noRouteGroups": "Keine Gruppe besitzt data_product.publish in diesem Workspace.",
       "audienceGroupLabel": "Teilen mit Gruppe",
       "audienceGroupPlaceholder": "Eigene Gruppe wählen",
       "noAudienceGroups": "Sie sind Mitglied keiner Gruppe in diesem Mandanten.",
@@ -9113,7 +8996,7 @@
       "withdraw": "Zurückziehen",
       "claim": "Übernehmen",
       "reroute": "Weiterleiten",
-      "publishDataset": "Dataset veröffentlichen",
+      "publishDataset": "Datenprodukt veröffentlichen",
       "publishNewVersion": "Neue Version veröffentlichen",
       "publishNow": "Jetzt veröffentlichen",
       "linkExisting": "Vorhandenes verknüpfen",
@@ -9160,13 +9043,14 @@
     },
     "history": {
       "deliveriesTitle": "Auslieferungen",
-      "noDeliveries": "Noch kein Dataset ausgeliefert.",
-      "versionsTitle": "Dataset-Versionen",
-      "openDataset": "Dataset öffnen",
-      "removedDataset": "Entferntes Dataset"
+      "noDeliveries": "Noch kein Datenprodukt ausgeliefert.",
+      "versionsTitle": "Datenprodukt-Versionen",
+      "openDataset": "Datenprodukt öffnen",
+      "removedDataset": "Entfernter Output-Port"
     },
     "datasetStatus": {
       "ok": "Verfügbar",
+      "degraded": "Eingeschränkt",
       "retired": "Eingestellt",
       "blocked": "Gesperrt",
       "unavailable": "Nicht verfügbar",
@@ -9174,14 +9058,14 @@
     },
     "dialogs": {
       "rerouteTitle": "Datenanfrage weiterleiten",
-      "rerouteBody": "Leiten Sie diese Anfrage an ein anderes Datenteam mit dataset.publish weiter.",
-      "linkTitle": "Vorhandenes Dataset verknüpfen",
-      "linkBody": "Wählen Sie ein geteiltes Dataset, das {{group}} bereits lesen darf.",
-      "datasetLabel": "Geteiltes Dataset",
-      "datasetPlaceholder": "Dataset auswählen",
+      "rerouteBody": "Diese Anfrage an ein anderes Datenteam mit data_product.publish weiterleiten.",
+      "linkTitle": "Bestehendes Datenprodukt verknüpfen",
+      "linkBody": "Wählen Sie einen Output-Port eines Datenprodukts, der bereits für {{group}} lesbar ist.",
+      "datasetLabel": "Datenprodukt",
+      "datasetPlaceholder": "Datenprodukt auswählen",
       "noteLabel": "Lieferhinweis (optional)",
       "declineTitle": "Datenanfrage ablehnen",
-      "declineBody": "Teilen Sie der anfragenden Person mit, warum dieses Dataset nicht bereitgestellt werden kann.",
+      "declineBody": "Teilen Sie der anfragenden Person mit, warum dieses Datenprodukt nicht bereitgestellt werden kann.",
       "reasonPlaceholder": "Grund für die Ablehnung…",
       "changesTitle": "Änderungen anfragen",
       "changesBody": "Beschreiben Sie, was sich in der nächsten Version ändern soll. Der Text wird auch als Kommentar gespeichert.",
@@ -9476,6 +9360,291 @@
       "open": "Öffnen",
       "markHandled": "Als erledigt markieren",
       "dismiss": "Verwerfen"
+    }
+  },
+  "dataProducts": {
+    "storefront": {
+      "title": "Datenprodukte",
+      "subtitle": "Versionierte, verwaltete Datenprodukte mit Strict-Floor-Maskierung, Live-SQL- & Tabellen-Output-Ports und ODPS-v1.0-Verträgen.",
+      "portfolioKicker": "Portfolio-Status",
+      "healthTitle": "Zustand & Zertifizierung",
+      "noHealthYet": "Veröffentlichen Sie Ihr erstes Datenprodukt, um den Portfolio-Status zu verfolgen.",
+      "searchPlaceholder": "Datenprodukte nach Name, Slug, Domäne oder Tag suchen…",
+      "gridView": "Kartenansicht",
+      "tableView": "Tabellenansicht",
+      "emptyTitle": "Noch keine Datenprodukte",
+      "emptyDescription": "Erstellen Sie hier ein Datenprodukt oder veröffentlichen Sie eine SQL-Abfrage direkt aus der SQL-Workbench.",
+      "createDesc": "Neuen Datenprodukt-Container erstellen. Live-SQL- und Governed-Table-Output-Ports können direkt hinzugefügt werden."
+    },
+    "fields": {
+      "name": "Name",
+      "slug": "SQL-Slug",
+      "domain": "Domäne",
+      "portName": "Port-Name",
+      "displayName": "Anzeigename",
+      "description": "Beschreibung",
+      "intendedAudience": "Zielgruppe",
+      "owningGroup": "Verantwortliche Gruppe",
+      "owner": "Verantwortlich",
+      "stewards": "Stewards",
+      "version": "Version",
+      "ports": "Ports",
+      "tags": "Tags (kommagetrennt)",
+      "glossaryTerms": "Glossarbegriffe",
+      "updatedAt": "Zuletzt aktualisiert"
+    },
+    "sla": {
+      "freshnessTarget": "Aktualitätsziel",
+      "supportChannel": "Support-Kanal"
+    },
+    "filters": {
+      "allDomains": "Alle Domänen",
+      "badge": "Auszeichnung",
+      "allBadges": "Alle Auszeichnungen",
+      "health": "Zustand",
+      "allHealth": "Alle Zustände"
+    },
+    "health": {
+      "healthy": "Gesund",
+      "ok": "Gesund",
+      "degraded": "Eingeschränkt",
+      "blocked": "Gesperrt",
+      "unavailable": "Nicht verfügbar",
+      "retired": "Eingestellt"
+    },
+    "badge": {
+      "none": "Standard",
+      "promoted": "Empfohlen",
+      "certified": "Zertifiziert",
+      "product": "Datenprodukt"
+    },
+    "lifecycle": {
+      "draft": "Entwurf",
+      "active": "Aktiv",
+      "deprecated": "Veraltet",
+      "retired": "Eingestellt"
+    },
+    "portType": {
+      "live_sql": "Live-SQL",
+      "governed_table": "Verwaltete Tabelle"
+    },
+    "actions": {
+      "newProduct": "Neues Datenprodukt",
+      "create": "Datenprodukt erstellen",
+      "publishFromQuery": "Aus SQL veröffentlichen",
+      "importOdps": "ODPS-YAML importieren",
+      "open": "Öffnen",
+      "connect": "Verbinden",
+      "requestAccess": "Zugriff anfragen",
+      "lifecycleCertify": "Lebenszyklus & Zertifizierung",
+      "edit": "Bearbeiten",
+      "queryInBrowser": "Im Browser abfragen"
+    },
+    "card": {
+      "portsCount": "{{count}} Output-Ports",
+      "inputsCount": "{{count}} Input-Ports"
+    },
+    "tabs": {
+      "overview": "Übersicht",
+      "ports": "Output-Ports",
+      "inputs": "Input-Ports",
+      "access": "Zugriff & SQL-Gateway",
+      "versions": "Versionen & Audit"
+    },
+    "detail": {
+      "backToStorefront": "Alle Datenprodukte",
+      "notFound": "Datenprodukt nicht gefunden.",
+      "activityTab": "Aktivität",
+      "confirmDelete": "Datenprodukt „{{name}}“ und alle Output-Ports löschen? Dies kann nicht rückgängig gemacht werden.",
+      "deletedToast": "Datenprodukt „{{name}}“ gelöscht."
+    },
+    "overview": {
+      "purposeKicker": "Vertrag & Umfang",
+      "purposeTitle": "Geschäftszweck",
+      "noDescription": "Noch keine Beschreibung hinterlegt.",
+      "ownershipKicker": "Verantwortlichkeit",
+      "ownershipTitle": "Verantwortung & SLA"
+    },
+    "ports": {
+      "kicker": "Datenverträge",
+      "addButton": "Output-Port hinzufügen",
+      "addTitle": "Output-Port hinzufügen",
+      "addSubtitle": "Live-SQL-Ansicht oder verwaltete Katalogtabelle unter {{name}} bereitstellen.",
+      "empty": "Noch keine Output-Ports. Fügen Sie einen Live-SQL- oder Tabellen-Port hinzu.",
+      "governance": "Governance",
+      "schemaAndSql": "Schema & SQL",
+      "sourceTable": "Quell-Katalogtabelle",
+      "selectTable": "Abfragbare Tabelle auswählen",
+      "projectedColumns": "Projizierte Spalten",
+      "sqlDefinition": "SQL-Definition",
+      "confirmRemove": "Output-Port {{name}} entfernen?",
+      "removedToast": "Output-Port {{name}} entfernt."
+    },
+    "portCard": {
+      "parentLabel": "Datenprodukt-Output-Port",
+      "openProduct": "Datenprodukt öffnen"
+    },
+    "definition": {
+      "tab": "Definition",
+      "title": "Port-Definition",
+      "editInQuery": "In SQL-Workbench bearbeiten"
+    },
+    "columns": {
+      "kicker": "Strict-Floor-Schema",
+      "title": "Ausgabespalten",
+      "name": "Spalte",
+      "type": "Typ",
+      "upstream": "Quell-Lineage",
+      "strictFloor": "Geerbter Schutzgrad",
+      "effectiveMask": "Wirksamer Schutz"
+    },
+    "inherited": {
+      "tag": "Geerbt",
+      "floorHint": "Der Strict-Floor-Schutz kann nicht unter die Quellklassifizierung gesenkt werden.",
+      "from": "Geerbt von {{list}}",
+      "untraced": "Spaltenausdruck konnte keiner einzelnen Quellspalte zugeordnet werden (Fail-Closed)."
+    },
+    "inputs": {
+      "kicker": "Abgeleitete Abhängigkeiten",
+      "title": "Input-Ports",
+      "empty": "Noch keine vorgelagerten Input-Ports erkannt.",
+      "step": "Input-Ports",
+      "stepDesc": "Vorgelagerte Tabellen und Datenprodukte, die dieser Output-Port liest.",
+      "accessLost": "Gruppenzugriff verloren",
+      "answeredBy": "Verantwortet von {{owners}}",
+      "openGovernance": "Governance öffnen"
+    },
+    "uses": {
+      "kicker": "Nachgelagerte Nutzung",
+      "title": "Nutzende Datenprodukte",
+      "subtitle": "Output-Ports von Datenprodukten, die dieses Asset als Input-Port nutzen. Eine Sperre wirkt sofort.",
+      "empty": "Noch keine Datenprodukte nutzen dieses Asset.",
+      "active": "Aktiv",
+      "meta": "Verantwortlich: {{owner}} · Gruppe: {{group}} · {{reads}} Abfragen (30T)",
+      "reasonPrefix": "Sperrgrund:",
+      "block": "Sperren",
+      "unblock": "Freigeben",
+      "blockDialogTitle": "Datenprodukt-Eingang sperren",
+      "blockDialogDesc": "{{name}} sofort vom Lesen dieser Quelle ausschließen. Nutzer sehen einen Fail-Closed-Sperrstatus.",
+      "blockReasonLabel": "Grund (für Produktverantwortliche sichtbar)",
+      "blockReasonPlaceholder": "Erklären Sie, warum die nachgelagerte Nutzung pausiert wird…",
+      "blockConfirm": "Eingang sperren",
+      "blockedToast": "{{name}} gesperrt.",
+      "unblockedToast": "{{name}} freigegeben."
+    },
+    "access": {
+      "gatewayKicker": "BI- & Treiberzugriff",
+      "gatewayTitle": "Für SQL-Verbindungen öffnen",
+      "gatewayDesc": "Wenn aktiviert, können berechtigte Nutzer Power BI, Tableau, DBeaver oder psql über eine produktbezogene SQL-Verbindung nutzen.",
+      "open": "Offen",
+      "closed": "Geschlossen",
+      "gatewayOpened": "Datenprodukt für SQL-Verbindungen geöffnet.",
+      "gatewayClosed": "Datenprodukt für SQL-Verbindungen geschlossen.",
+      "grantsKicker": "Zielgruppe",
+      "grantsTitle": "Berechtigte Gruppen",
+      "grantGroup": "Gruppe berechtigen",
+      "grantGroupDesc": "Data-Reader-Zugriff für alle Output-Ports dieses Datenprodukts gewähren.",
+      "grantConfirm": "Zugriff gewähren",
+      "grantedToast": "Gruppenzugriff gewährt.",
+      "grantRevoked": "Gruppenberechtigung widerrufen.",
+      "noGrants": "Noch keine Zielgruppen berechtigt. Nur die verantwortliche Gruppe kann dieses Produkt abfragen.",
+      "group": "Gruppe",
+      "role": "Rolle",
+      "expires": "Läuft ab",
+      "noExpiry": "Nie",
+      "grantedBy": "Gewährt von",
+      "revoke": "Widerrufen",
+      "requestsKicker": "Self-Service-Warteschlange",
+      "requestsTitle": "Zugriffsanfragen",
+      "noRequests": "Noch keine Zugriffsanfragen.",
+      "approve": "Genehmigen",
+      "deny": "Ablehnen",
+      "requestApproved": "Zugriffsanfrage genehmigt und Gruppe berechtigt.",
+      "requestDenied": "Zugriffsanfrage abgelehnt.",
+      "requestDialogTitle": "Zugriff auf {{name}} anfragen",
+      "requestDialogDesc": "Gruppen-Zugriffsanfrage an die Produktverantwortlichen senden.",
+      "reasonLabel": "Geschäftliche Begründung",
+      "durationDays": "Dauer (Tage)",
+      "requestedToast": "Zugriffsanfrage gesendet."
+    },
+    "versions": {
+      "kicker": "Release-Verlauf",
+      "title": "Veröffentlichte Versionen",
+      "publishButton": "Version veröffentlichen",
+      "publishTitle": "Neue Version veröffentlichen",
+      "publishDesc": "Snapshot aller aktuellen Output-Ports erstellen und SemVer ab v{{current}} erhöhen.",
+      "bumpLabel": "Versionssprung",
+      "summaryLabel": "Änderungszusammenfassung",
+      "summaryPlaceholder": "Output-Port monthly_cohort ergänzt, PII-Maskierung verschärft…",
+      "publishedToast": "Version v{{version}} veröffentlicht.",
+      "empty": "Noch keine Release-Snapshots veröffentlicht.",
+      "auditKicker": "Unveränderliches Protokoll",
+      "auditTitle": "Produkt-Audit-Log"
+    },
+    "lifecycleDialog": {
+      "title": "Lebenszyklus & Zertifizierung",
+      "subtitle": "Empfehlen oder zertifizieren Sie dieses Datenprodukt, sobald alle Zertifizierungsprüfungen bestanden sind.",
+      "lifecycleLabel": "Lebenszyklusstatus",
+      "badgeLabel": "Vertrauensabzeichen",
+      "gateTitle": "Zertifizierungs-Gate",
+      "gatePassed": "Alle Prüfungen bestanden",
+      "gateBlocked": "Anforderungen fehlen",
+      "updatedToast": "Lebenszyklus und Auszeichnung aktualisiert."
+    },
+    "edit": {
+      "title": "Datenprodukt-Metadaten bearbeiten",
+      "savedToast": "Datenprodukt-Metadaten aktualisiert."
+    },
+    "connect": {
+      "title": "Mit {{name}} verbinden",
+      "subtitle": "Dieses Datenprodukt im Browser, über BI-Tools am SQL-Gateway oder per MCP mit KI-Agenten abfragen.",
+      "browserSql": "Browser-SQL",
+      "biGateway": "BI & SQL-Gateway",
+      "mcpAgent": "MCP-KI-Agent",
+      "browserHint": "Sofort verwaltetes SQL mit Ihrer Identität und Strict-Floor-Maskierung ausführen.",
+      "gatewayClosedHint": "Der SQL-Gateway-Zugriff ist derzeit geschlossen. Aktivieren Sie ihn auf dem Tab „Zugriff“.",
+      "biScopedHint": "Erstellen Sie eine dedizierte SQL-Verbindung beschränkt auf products.{{slug}}.* für Power BI, Tableau oder psql.",
+      "createScopedConnection": "Produktbezogene SQL-Verbindung erstellen",
+      "mcpHint": "Nutzen Sie Classifyre-MCP-Tools, um Output-Ports sicher über Claude, Cursor oder eigene Agenten zu erkunden."
+    },
+    "odps": {
+      "exportDesc": "Standardkonformes Bitol-ODPS-v1.0-Manifest mit eingebetteten ODCS-Schemaverträgen.",
+      "importTitle": "Bitol ODPS v1.0 YAML importieren",
+      "importDesc": "Datenprodukt und Output-Ports aus einem ODPS-v1.0-YAML-Manifest prüfen oder importieren.",
+      "validateDryRun": "Prüfen (Testlauf)",
+      "importApply": "Datenprodukt importieren",
+      "importedToast": "Datenprodukt „{{name}}“ importiert."
+    },
+    "publish": {
+      "button": "Als Datenprodukt veröffentlichen",
+      "editButton": "Port {{name}} aktualisieren",
+      "title": "Als Datenprodukt veröffentlichen",
+      "subtitle": "Diese SQL-Abfrage als verwalteten Output-Port mit automatischer Lineage und Strict-Floor-Maskierung veröffentlichen.",
+      "editTitle": "Output-Port-SQL aktualisieren",
+      "editSubtitle": "Neue Revision dieses Live-SQL-Output-Ports speichern.",
+      "modeNew": "Neues Datenprodukt",
+      "modeAddPort": "Port zu bestehendem hinzufügen",
+      "sqlAddressLabel": "Kanonische SQL-Adresse",
+      "selectProduct": "Ziel-Datenprodukt",
+      "namePlaceholder": "Umsatzanalysen",
+      "domainPlaceholder": "finance",
+      "selectGroup": "Gruppe auswählen",
+      "owningGroupHint": "Die verantwortliche Gruppe steuert Quellberechtigungen. Abfragen erzwingen immer den Strict Floor.",
+      "descriptionPlaceholder": "Welche Geschäftsfrage beantwortet dieses Datenprodukt?",
+      "audienceLabel": "Erste Zielgruppen (optional)",
+      "audiencePlaceholder": "Gruppen mit Lesezugriff auswählen",
+      "audienceHint": "Ausgewählte Gruppen erhalten sofort Data-Reader-Zugriff.",
+      "previewHeading": "Strict-Floor- & Lineage-Vorschau",
+      "breakingWarning": "Inkompatible Schemaänderung erkannt (empfohlener {{bump}}-Sprung). Entfernte Spalten: {{removed}}",
+      "derivedInputs": "Automatisch abgeleitete Input-Ports",
+      "columnsPreview": "Ausgabeschema & Strict Floor",
+      "readyToPublish": "Alle Quellen geprüft und bereit zur Veröffentlichung.",
+      "publishButton": "Datenprodukt veröffentlichen",
+      "addPort": "Output-Port hinzufügen",
+      "savePort": "Output-Port speichern",
+      "createdToast": "Datenprodukt {{name}} veröffentlicht.",
+      "addedPortToast": "Output-Port {{name}} hinzugefügt.",
+      "updatedToast": "Output-Port {{name}} aktualisiert."
     }
   }
 }

@@ -1,7 +1,7 @@
 ---
 title: Data Requests
 sidebar_label: Data Requests
-description: Ask a data team for a governed shared dataset on a visual join canvas — without waiting on raw table access.
+description: Ask a data team for a governed Data Product on a visual join canvas — without waiting on raw table access.
 ---
 
 import { Callout, Steps } from "@site/src/components/doc-components"
@@ -9,16 +9,16 @@ import { VisualSchemaDemo } from "@/components/visual-schema/visual-schema-demo"
 
 # Data Requests
 
-**Data Requests** let business users and analysts ask a data team for a governed [shared dataset](/data-query/#shared-datasets) using a visual join canvas, without ever needing raw-table access.
+**Data Requests** let business users and analysts ask a data team for a governed [Data Product](/data-products/) using a visual join canvas, without ever needing raw-table access.
 
-In Classifyre, **Cases** cover two kinds of work: **[Investigations](/investigations/)** (triaging findings, duplicates, and data leaks) and **Data Requests** (turning a business data need into a versioned shared dataset).
+In Classifyre, **Cases** cover two kinds of work: **[Investigations](/investigations/)** (triaging findings, duplicates, and data leaks) and **Data Requests** (turning a business data need into a versioned Data Product).
 
 ---
 
 ## Who it is for
 
 - **Requesters (business users, analysts, and downstream teams)** who need columns joined across sources they cannot query directly. Instead of writing tickets or asking for CSV exports, they sketch the tables, joins, columns, and filters they need and route the request to a data team.
-- **Data teams** (any group holding `dataset.publish`) who review incoming requests, verify permissions against their own access, refine SQL when needed, and publish or link a governed shared dataset.
+- **Data teams** (any group holding `data_product.publish`) who review incoming requests, verify permissions against their own access, refine SQL when needed, and publish or link a governed Data Product.
 - **Self-serve publishers** who already hold publish rights and want to build the SQL visually and deliver the dataset themselves in one step.
 
 ---
@@ -33,8 +33,8 @@ Go to **Cases → New case** and choose **Data request** — or start directly f
 
 ### Pick the data team and audience group
 
-- **Route to (data team)** — choose a group that holds `dataset.publish`. Members of that group receive the request and build the dataset under their group's access.
-- **Audience group** — choose one of your own groups that should receive query access to the delivered shared dataset.
+- **Route to (data team)** — choose a group that holds `data_product.publish`. Members of that group receive the request and build the Data Product under their group's access.
+- **Audience group** — choose one of your own groups that should receive query access to the delivered Data Product.
 
 ### Sketch the dataset on the canvas
 
@@ -58,7 +58,7 @@ Data Requests use Classifyre's shared **[Visual Schema](/visual-schema/)** engin
   caption="Interactive demo: a Data Request combining a queryable table (orders) with a locked, row-filtered table (customers), a masked column (email), a filter, and a pinned comment."
 />
 
-- **Tables** — drag one or multiple selected tables (or click **Generate** on a source) to place up to **12** catalog tables across up to **8** sources. Already-published `shared.*` datasets are excluded; requests are built from governed source tables. Cards show PK/FK icons, masking chips, hidden-column counts, and row-filter shields, and can be color-coded, collapsed, hidden, or resized.
+- **Tables** — drag one or multiple selected tables (or click **Generate** on a source) to place up to **12** catalog tables across up to **8** sources. Already-published `products.*` Output Ports are excluded; requests are built from governed source tables. Cards show PK/FK icons, masking chips, hidden-column counts, and row-filter shields, and can be color-coded, collapsed, hidden, or resized.
 - **Column-to-column joins & Find Links** — drag from a column handle on one card to a column on another, or click **Find links** to wire scanned database foreign keys and inferred `<table_singular>_id` relationships automatically. Choose **INNER**, **LEFT**, **RIGHT**, or **FULL OUTER** joins and cardinality (`1-1`, `1-N`, `N-1`, `N-N`) directly on the edge pill or in the **Properties** and **Relations** tabs. Multiple joins between the same pair of tables combine into one `ON … AND …` clause; disconnected tables are flagged as an error rather than turned into an implicit `CROSS JOIN`.
 - **Layout, multi-select & navigation** — use **Arrange** (ELK Auto-Arrange), marquee **Select** (`S`) and **Pan** (`P`), the collapsible **Minimap**, and right-click context menus that act on a single card or all selected cards at once.
 - **Columns & filters** — tick the columns you want in the output (duplicate names disambiguate deterministically as `<alias>_<column>`), and attach filters on any column using `=`, `!=`, `<`, `<=`, `>`, `>=`, `LIKE`, `ILIKE`, `IN`, `NOT IN`, `IS NULL`, or `IS NOT NULL`. Literal values are validated and formatted according to the column's type.
@@ -77,17 +77,17 @@ Requesters can place **any catalog table** onto the canvas — including locked 
 
 - **Visible to requesters:** table names, column names, column types, and whether a column is masked or hidden.
 - **Never visible to requesters:** table rows or a live data preview of tables they cannot query.
-- **No raw-table grants:** fulfilling a data request never grants the requester access to the underlying tables. Their audience group receives read access only to the delivered `shared.<domain>.<name>` dataset, where every underlying mask and classification is enforced as a strict floor. Row filters work differently: the tables' filters apply to the group that owns the dataset, so if readers should see different rows, set a [row filter](/data-query/#filtered-rows) on the dataset itself.
+- **No raw-table grants:** fulfilling a data request never grants the requester access to the underlying tables. Their audience group receives read access only to the delivered `products.<slug>.<port>` Output Port, where every underlying mask and classification is enforced as a strict floor. Row filters work differently: the tables' filters apply to the group that owns the Data Product, so if readers should see different rows, set a [row filter](/data-query/#filtered-rows) on the Output Port's backing asset itself.
 
 ---
 
 ## Routing & claiming
 
-Data requests always route to a **group** holding `dataset.publish`, never to an individual, so requests do not stall when someone is away.
+Data requests always route to a **group** holding `data_product.publish`, never to an individual, so requests do not stall when someone is away.
 
 - Incoming requests appear under **Cases** (filtered to your team's requests) and in the [notification bell](/notifications/).
 - Any member of the routed group — or a case manager holding `case.manage` — can **Claim** a request, setting themselves (or a teammate) as assignee and moving the request to **In progress**.
-- If a request belongs to another domain team, a team member or case manager can **Reroute** it to a different `dataset.publish` group. Rerouting keeps the current state and notifies the new group.
+- If a request belongs to another domain team, a team member or case manager can **Reroute** it to a different `data_product.publish` group. Rerouting keeps the current state and notifies the new group.
 
 ---
 
@@ -125,7 +125,7 @@ So case lists, filters, and counts work seamlessly across both Investigations an
 | **Draft** | Open | Requester edits spec, submits, publishes self-serve, or withdraws (private to requester) |
 | **Submitted** | Open | Requester edits spec or withdraws; routed team claims, reroutes, edits, delivers, or declines |
 | **In progress** | In progress | Routed team edits spec or SQL, reroutes, delivers, or declines; requester can withdraw |
-| **Delivered** | Closed | Audience group queries the shared dataset; requester can request changes |
+| **Delivered** | Closed | Audience group queries the Data Product; requester can request changes |
 | **Changes requested** | In progress | Requester updates spec or withdraws; routed team claims, edits, delivers a new version, or declines |
 | **Declined** | Closed | Terminal state (decline reason is shown to the requester) |
 | **Withdrawn** | Closed | Terminal state (withdrawn by the requester) |
@@ -150,13 +150,13 @@ The canvas covers common joins and filters cleanly. When a request requires aggr
 - Once SQL is hand-edited, canvas layout moves leave your SQL intact.
 - Choose **Regenerate** at any time to clear the override and return to canvas-generated SQL.
 
-### Publishing or linking a shared dataset
+### Publishing or linking a Data Product
 
 To fulfil a request, the data team can:
 
-- **Publish a new shared dataset** — opens the standard [shared dataset](/data-query/#shared-datasets) sheet prefilled with the request's SQL, owning group (the routed group), and audience group.
-- **Update an existing shared dataset** — publishes a new version of the dataset already linked to the request (for example after a change request).
-- **Link an existing shared dataset** — if an approved shared dataset already answers the question and grants query access to the audience group, link it directly without duplicating SQL.
+- **Publish a new Data Product** — opens the [Publish as Data Product](/data-products/) sheet prefilled with the request's SQL, owning group (the routed group), and audience group.
+- **Add or update an Output Port** — adds a new Output Port or updates the port already linked to the request (for example after a change request).
+- **Link an existing Data Product** — if an approved Data Product Output Port already answers the question and grants query access to the audience group, link it directly without duplicating SQL.
 
 Delivery verifies that the dataset exists and that the requester's audience group can query it, records a delivery snapshot (spec, SQL, delivery mode, and dataset version), moves the request to **Delivered**, and notifies the requester.
 
@@ -166,9 +166,9 @@ If the request cannot be fulfilled, choose **Decline** and provide a written rea
 
 ## Self-serve ("Publish now")
 
-If the requester already holds `dataset.publish` — or owns/stewards every underlying table and can query them — Classifyre shows **Publish now**.
+If the requester already holds `data_product.publish` — or owns/stewards every underlying table and can query them — Classifyre shows **Publish now**.
 
-Self-serve lets data-savvy requesters use the same visual join canvas to build their SQL, publish the shared dataset directly, and immediately close the request as **Delivered** (recorded with delivery mode *Self-serve*), preserving the spec and audit trail without waiting on another team.
+Self-serve lets data-savvy requesters use the same visual join canvas to build their SQL, publish the Data Product directly, and immediately close the request as **Delivered** (recorded with delivery mode *Self-serve*), preserving the spec and audit trail without waiting on another team.
 
 ---
 
@@ -177,13 +177,13 @@ Self-serve lets data-savvy requesters use the same visual join canvas to build t
 Data needs rarely stop at version 1.
 
 - **Requesting changes** — on a delivered request, the requester can click **Request changes** and explain what needs to change. The request moves to **Changes requested**, posts the reason as a comment, and notifies the routed data team.
-- **Versioned deliveries** — when the team updates the shared dataset and delivers again, the request records a new delivery round (`v2`, `v3`, …) with its own spec and SQL snapshot while keeping every earlier delivery intact in the history.
-- **Live dataset status** — every delivered request monitors the linked shared dataset and displays its live state:
+- **Versioned deliveries** — when the team updates the Data Product and delivers again, the request records a new delivery round (`v1.1.0`, `v2.0.0`, …) with its own spec and SQL snapshot while keeping every earlier delivery intact in the history.
+- **Live Data Product status** — every delivered request monitors the linked Data Product Output Port and displays its live state:
   - **Ok** — active and queryable by the audience group.
   - **Retired** — the dataset's governance lifecycle is set to Retired.
-  - **Blocked** — an owner of an underlying source table blocked the shared dataset.
+  - **Blocked** — an owner of an underlying source table blocked the Data Product's Input Port.
   - **Unavailable** — the owning group lost access to one of the underlying tables (the requester is notified automatically).
-  - **Removed** — the shared dataset was deleted.
+  - **Removed** — the Data Product or Output Port was deleted.
 
 ---
 
@@ -212,7 +212,7 @@ AI assistants connected to Classifyre's [MCP connection](/settings/mcp-server/) 
 | `list_data_requests` | Lists requests in the chosen workspace by `scope`: `mine` (created by you, default), `team` (routed to your data-team groups), or `all` (requires `case.view`). |
 | `get_data_request` | Reads one data request by case ID, including its visual join spec, generated or hand-edited SQL, delivery history, and live dataset status. |
 | `create_data_request` | Creates a new draft data request with `title`, optional `description` and `priority`, `routeGroupId`, `audienceGroupId`, and an optional canvas `spec` (tables, joins, filters). |
-| `submit_data_request` | Submits a draft data request to its routed data-team group so the team is notified and can claim and deliver a shared dataset. |
+| `submit_data_request` | Submits a draft data request to its routed data-team group so the team is notified and can claim and deliver a Data Product. |
 
 <Callout type="info">
 Plain-language dataset drafting works through an MCP AI assistant calling `create_data_request` and `submit_data_request` on your behalf. In the Classifyre web app, requests are built directly on the visual join canvas.

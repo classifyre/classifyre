@@ -288,9 +288,10 @@ export class QualityService {
         id: 'test',
         assetId,
         asset,
-      }).catch(
-        (error: unknown): Measured => ({ value: null, error: String(error) }),
-      );
+      }).catch((error: unknown): Measured => ({
+        value: null,
+        error: String(error),
+      }));
       return done(measured);
     }
 

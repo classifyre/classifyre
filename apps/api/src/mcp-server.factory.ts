@@ -8,11 +8,8 @@ import {
   registerDataRequestMcpTools,
   type DataRequestsMcpServer,
 } from './data-requests/data-requests-mcp-tools';
-import { SharedDatasetsService } from './shared-datasets/shared-datasets.service';
-import {
-  registerSharedDatasetMcpTools,
-  type SharedDatasetsMcpServer,
-} from './shared-datasets/shared-datasets-mcp-tools';
+import { DataProductsService } from './data-products/data-products.service';
+import { registerDataProductMcpTools } from './data-products/data-products-mcp-tools';
 import { describeCondition, rowFilterAsSeen } from './data-query/row-filters';
 import {
   CLS_CAPABILITIES,
@@ -490,7 +487,7 @@ export class McpServerFactoryService {
     @Optional() private readonly findingContent?: FindingContentService,
     @Optional() private readonly dataRequests?: DataRequestsService,
     @Optional() private readonly accessRequests?: AccessRequestsService,
-    @Optional() private readonly sharedDatasets?: SharedDatasetsService,
+    @Optional() private readonly dataProducts?: DataProductsService,
   ) {}
 
   /**
@@ -879,11 +876,19 @@ export class McpServerFactoryService {
       { requirePerson, jsonResult },
     );
 
-    registerSharedDatasetMcpTools(
-      server as unknown as SharedDatasetsMcpServer,
-      this.sharedDatasets,
-      { requirePerson, jsonResult },
-    );
+    const getPrincipal = (): Principal => {
+      requirePerson();
+      const cls = ClsServiceManager.getClsService();
+      const principal = cls.isActive()
+        ? cls.get<Principal | undefined>(CLS_PRINCIPAL)
+        : undefined;
+      if (!principal) {
+        throw new ForbiddenException('Sign in to manage Data Products.');
+      }
+      return principal;
+    };
+
+    registerDataProductMcpTools(server, this.dataProducts, getPrincipal);
   }
 
   private registerAccessRequestTools(server: McpServerCompat) {
@@ -941,14 +946,18 @@ export class McpServerFactoryService {
           roleKey: z
             .enum(['data-reader', 'data-reader-unmasked'])
             .optional()
-            .describe('Optional override (may downgrade unmasked to data-reader, never upgrade)'),
+            .describe(
+              'Optional override (may downgrade unmasked to data-reader, never upgrade)',
+            ),
           durationDays: z
             .number()
             .int()
             .min(1)
             .max(365)
             .optional()
-            .describe('Grant duration in days (1-365); defaults to the requested duration'),
+            .describe(
+              'Grant duration in days (1-365); defaults to the requested duration',
+            ),
           note: z
             .string()
             .max(1000)
@@ -3763,7 +3772,9 @@ export class McpServerFactoryService {
         inputSchema: z.strictObject({
           assetId: z.string().uuid(),
           description: z.string().max(4000).nullable().optional(),
-          status: z.enum(['DRAFT', 'ACTIVE', 'DEPRECATED', 'RETIRED']).optional(),
+          status: z
+            .enum(['DRAFT', 'ACTIVE', 'DEPRECATED', 'RETIRED'])
+            .optional(),
         }),
         annotations: { readOnlyHint: false, destructiveHint: false },
       },

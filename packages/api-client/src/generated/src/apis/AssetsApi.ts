@@ -920,7 +920,7 @@ export const SearchAssetsControllerExportAssetsAssetSourceTypeEnum = {
     Dynamics365: 'DYNAMICS_365',
     Attio: 'ATTIO',
     DeltaSharing: 'DELTA_SHARING',
-    SharedDataset: 'SHARED_DATASET'
+    DataProduct: 'DATA_PRODUCT'
 } as const;
 export type SearchAssetsControllerExportAssetsAssetSourceTypeEnum = typeof SearchAssetsControllerExportAssetsAssetSourceTypeEnum[keyof typeof SearchAssetsControllerExportAssetsAssetSourceTypeEnum];
 /**
@@ -1054,6 +1054,6 @@ export const SourceAssetsControllerListSourceAssetsSourceTypesEnum = {
     Dynamics365: 'DYNAMICS_365',
     Attio: 'ATTIO',
     DeltaSharing: 'DELTA_SHARING',
-    SharedDataset: 'SHARED_DATASET'
+    DataProduct: 'DATA_PRODUCT'
 } as const;
 export type SourceAssetsControllerListSourceAssetsSourceTypesEnum = typeof SourceAssetsControllerListSourceAssetsSourceTypesEnum[keyof typeof SourceAssetsControllerListSourceAssetsSourceTypesEnum];

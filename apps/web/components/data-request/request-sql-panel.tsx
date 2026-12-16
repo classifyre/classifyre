@@ -47,9 +47,9 @@ import {
   type QueryRows,
 } from "@/lib/data-query";
 import {
-  useSharedDatasetVersions,
-  type SharedDatasetDescriptionDto,
-} from "@/lib/shared-datasets";
+  useDataProduct,
+  type OutputPortPreviewDto,
+} from "@/lib/data-products";
 import { SqlEditor } from "@/components/data-query/sql-editor";
 import { ResultsGrid } from "@/components/data-query/results-grid";
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
@@ -100,7 +100,7 @@ export function RequestSqlPanel({
   const [previewRows, setPreviewRows] = React.useState<QueryRows | null>(null);
   const [previewError, setPreviewError] = React.useState<string | null>(null);
 
-  const versions = useSharedDatasetVersions(request.dataset?.assetId);
+  const deliveredProduct = useDataProduct(request.product?.dataProductId);
 
   const runPreview = async () => {
     if (!canPreview || !localSql.trim() || previewing) return;
@@ -126,7 +126,7 @@ export function RequestSqlPanel({
 
   const described = (describeResult?.describe ??
     request.lastCheck ??
-    null) as SharedDatasetDescriptionDto | null;
+    null) as OutputPortPreviewDto | null;
 
   return (
     <section
@@ -563,37 +563,39 @@ export function RequestSqlPanel({
         <TabsContent value="history" className="mt-0 min-h-0 flex-1">
           <ScrollArea className="h-full">
             <div className="space-y-4 p-3">
-              {/* Live dataset status banner */}
-              {request.dataset && (
+              {/* Live Data Product status banner */}
+              {request.product && (
                 <div
                   className="rounded-xs border p-2.5 text-xs"
-                  data-testid="live-dataset-status"
+                  data-testid="live-product-status"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono font-semibold">
-                      {request.dataset.sqlName ??
+                      {request.product.sqlName ??
                         t("dataRequest.history.removedDataset")}
                     </span>
                     <Badge
                       variant={
-                        request.dataset.status === "ok"
+                        request.product.status === "ok"
                           ? "outline"
                           : "destructive"
                       }
                       className="text-[10px]"
                     >
-                      {t(`dataRequest.datasetStatus.${request.dataset.status}`)}
+                      {t(`dataRequest.datasetStatus.${request.product.status}`)}
                     </Badge>
                   </div>
-                  {request.dataset.reason && (
+                  {request.product.reason && (
                     <p className="mt-1 text-muted-foreground">
-                      {request.dataset.reason}
+                      {request.product.reason}
                     </p>
                   )}
-                  {request.dataset.assetId &&
-                    request.dataset.status === "ok" && (
+                  {request.product.dataProductId &&
+                    request.product.status === "ok" && (
                       <Link
-                        href={nsPath(`/assets/${request.dataset.assetId}?tab=data`)}
+                        href={nsPath(
+                          `/data-products/${request.product.dataProductId}`,
+                        )}
                         className="mt-1.5 inline-flex items-center gap-1 text-foreground underline underline-offset-2 hover:text-[var(--accent-ink)]"
                       >
                         {t("dataRequest.history.openDataset")}
@@ -623,8 +625,8 @@ export function RequestSqlPanel({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono font-semibold">
-                            v{d.datasetVersion} ·{" "}
-                            {d.datasetName ?? d.datasetAssetId}
+                            v{d.productVersion} ·{" "}
+                            {d.productSqlName ?? d.outputPortId}
                           </span>
                           <Badge variant="secondary" className="text-[10px]">
                             {d.mode}
@@ -644,31 +646,34 @@ export function RequestSqlPanel({
                 )}
               </div>
 
-              {/* Dataset version history */}
-              {versions.data && versions.data.length > 0 && (
-                <div className="space-y-2">
-                  <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t("dataRequest.history.versionsTitle")}
-                  </h4>
-                  <ul className="divide-y rounded-xs border text-xs">
-                    {versions.data.map((v) => (
-                      <li key={v.version} className="space-y-1 px-2.5 py-2">
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono font-semibold">
-                            v{v.version}
-                          </span>
-                          <span className="text-[11px] text-muted-foreground">
-                            {new Date(v.createdAt).toLocaleString()}
-                          </span>
-                        </div>
-                        {v.description && (
-                          <p className="text-muted-foreground">{v.description}</p>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              {/* Data Product version history */}
+              {deliveredProduct.data &&
+                deliveredProduct.data.versions.length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      {t("dataRequest.history.versionsTitle")}
+                    </h4>
+                    <ul className="divide-y rounded-xs border text-xs">
+                      {deliveredProduct.data.versions.map((v) => (
+                        <li key={v.id} className="space-y-1 px-2.5 py-2">
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono font-semibold">
+                              v{v.version}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground">
+                              {new Date(v.publishedAt).toLocaleString()}
+                            </span>
+                          </div>
+                          {v.changeSummary && (
+                            <p className="text-muted-foreground">
+                              {v.changeSummary}
+                            </p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
             </div>
           </ScrollArea>
         </TabsContent>

@@ -19,12 +19,17 @@ function setup(options: {
   canManage?: boolean;
 }) {
   let exposures = options.exposures.map((e) => ({ open: true, ...e }));
-  const dataset = {
-    assetId: 'ds',
-    domain: 'sales',
-    name: 'orders_by_region',
+  const port = {
+    id: 'port-1',
+    dataProductId: 'dp-1',
+    backingAssetId: 'ds',
+    portName: 'orders_by_region',
     inputs: ['orders'],
-    asset: {
+    dataProduct: {
+      slug: 'sales_reporting',
+      lifecycleStatus: (options.status ?? 'DRAFT').toLowerCase(),
+    },
+    backingAsset: {
       sourceId: 'shared',
       governance: options.status ? { status: options.status } : null,
     },
@@ -89,15 +94,16 @@ function setup(options: {
         );
       }),
     },
-    sharedDataset: {
+    dataProductOutputPort: {
       findMany: jest.fn(
         async ({ where }: { where?: { inputs?: { has: string } } } = {}) =>
-          !where?.inputs || dataset.inputs.includes(where.inputs.has)
-            ? [dataset]
+          !where?.inputs || port.inputs.includes(where.inputs.has)
+            ? [port]
             : [],
       ),
-      findUnique: jest.fn(async ({ where }: { where: { assetId: string } }) =>
-        where.assetId === 'ds' ? dataset : null,
+      findUnique: jest.fn(
+        async ({ where }: { where: { backingAssetId: string } }) =>
+          where.backingAssetId === 'ds' ? port : null,
       ),
     },
     asset: {
@@ -150,8 +156,10 @@ describe('ConnectionExposureService and shared datasets (DQ §5.12)', () => {
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ConflictException);
     expect((error as ConflictException).getResponse()).toMatchObject({
-      code: 'DATASETS_READ_TABLE',
-      message: expect.stringContaining('shared.sales.orders_by_region'),
+      code: 'DATA_PRODUCTS_READ_TABLE',
+      message: expect.stringContaining(
+        'products.sales_reporting.orders_by_region',
+      ),
     });
     expect(prisma.dataConnectionExposure.deleteMany).not.toHaveBeenCalled();
   });
@@ -211,7 +219,7 @@ describe('ConnectionExposureService and shared datasets (DQ §5.12)', () => {
       closed.service.setExposure('asset', 'ds', true),
     ).rejects.toMatchObject({
       response: {
-        code: 'DATASET_INPUTS_CLOSED',
+        code: 'OUTPUT_PORT_INPUTS_CLOSED',
         message: expect.stringContaining('shop.public.orders'),
       },
     });

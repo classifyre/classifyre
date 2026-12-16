@@ -117,8 +117,7 @@ export class TenantMcpGatewayService implements OnModuleDestroy {
     createMcpHandler(
       (ctx) => {
         const connection = ctx.authInfo?.extra?.connection as
-          | Connection
-          | undefined;
+          Connection | undefined;
         if (!connection) throw new Error('MCP request was not authorized');
         return this.serverFor(connection.principal, connection.workspaces);
       },

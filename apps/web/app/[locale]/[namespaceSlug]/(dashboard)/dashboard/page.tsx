@@ -52,12 +52,16 @@ function periodOf(value: string | null): number {
  */
 /**
  * The dashboard is about assets: someone who sees none (a Data consumer given
- * one shared dataset) goes to the SQL page instead of a page of refusals.
+ * access to Data Products) goes to the Data Products storefront (or SQL page)
+ * instead of a page of refusals.
  */
 export default function DashboardPage() {
   const me = useMe();
   if (me && !(me.capabilities as string[]).includes("asset.view")) {
-    return <NamespaceRedirect to="/query" />;
+    const target = (me.capabilities as string[]).includes("data_product.view")
+      ? "/data-products"
+      : "/query";
+    return <NamespaceRedirect to={target} />;
   }
   return <DashboardContent />;
 }

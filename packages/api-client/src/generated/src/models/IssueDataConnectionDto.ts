@@ -32,7 +32,7 @@ export interface IssueDataConnectionDto {
      */
     expiresInDays?: number;
     /**
-     * `source:<id>` / `asset:<id>` to narrow it to; empty = everything you may query.
+     * `source:<id>` / `asset:<id>` / `data_product:<id>` to narrow it to; empty = everything you may query.
      * @type {Array<string>}
      * @memberof IssueDataConnectionDto
      */

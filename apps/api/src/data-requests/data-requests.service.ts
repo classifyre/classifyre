@@ -28,7 +28,10 @@ import {
 import { PrismaService } from '../prisma.service';
 import { ActorContextService } from '../identity/actor-context.service';
 import { ActorDirectoryService } from '../identity/actor-directory.service';
-import { AuditTrailService, channelOfRef } from '../identity/audit-trail.service';
+import {
+  AuditTrailService,
+  channelOfRef,
+} from '../identity/audit-trail.service';
 import { ACCESS_POLICY, type AccessPolicy } from '../identity/access-policy';
 import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import type { Capability } from '../identity/capabilities';
@@ -37,10 +40,11 @@ import type { IdentityService } from '../identity/identity.service';
 import {
   DATA_RESOURCE,
   GOVERNANCE_RESOURCE,
-  datasetResource,
+  dataProductResource,
+  outputPortResource,
 } from '../identity/audit-resources';
 import { governedDataScope } from '../governance/governance-filter';
-import { SharedDatasetResolver } from '../data-query/shared-dataset-resolver';
+import { DataProductResolver } from '../data-query/data-product-resolver';
 import { CaseActivityService } from '../case-activity.service';
 import { CaseThreadsService } from '../case-threads.service';
 import {
@@ -102,7 +106,7 @@ export class DataRequestsService {
     private readonly actors: ActorContextService,
     private readonly directory: ActorDirectoryService,
     private readonly audit: AuditTrailService,
-    private readonly resolver: SharedDatasetResolver,
+    private readonly resolver: DataProductResolver,
     private readonly checks: DataRequestChecksService,
     private readonly activity: CaseActivityService,
     private readonly threads: CaseThreadsService,
@@ -238,7 +242,7 @@ export class DataRequestsService {
   }
 
   private async canSelfServe(person: ClsPerson): Promise<boolean> {
-    if (await this.can('dataset.publish')) return true;
+    if (await this.can('data_product.publish')) return true;
     const governed = await governedDataScope(this.prisma, person);
     return governed.assetIds.length > 0 || governed.sourceIds.length > 0;
   }
@@ -324,7 +328,7 @@ export class DataRequestsService {
     const person = this.person();
     const workspaceId = this.workspaceId();
     const [eligible, selfServe, groupNames] = await Promise.all([
-      this.identity.groupsWithCapabilityIn(workspaceId, 'dataset.publish'),
+      this.identity.groupsWithCapabilityIn(workspaceId, 'data_product.publish'),
       this.canSelfServe(person),
       this.resolveNames(person.groupIds.map((id) => `group:${id}`)),
     ]);
@@ -377,7 +381,8 @@ export class DataRequestsService {
       where,
       include: {
         case: true,
-        dataset: { select: { domain: true, name: true } },
+        dataProduct: { select: { id: true, slug: true, name: true } },
+        outputPort: { select: { id: true, portName: true } },
       },
       orderBy: { updatedAt: 'desc' },
     });
@@ -430,11 +435,11 @@ export class DataRequestsService {
 
     const eligible = await this.identity.groupsWithCapabilityIn(
       workspaceId,
-      'dataset.publish',
+      'data_product.publish',
     );
     if (!eligible.some((g) => g.id === routeGroupId)) {
       throw new BadRequestException(
-        'The chosen route group does not hold dataset.publish in this workspace.',
+        'The chosen route group does not hold data_product.publish in this workspace.',
       );
     }
     const audiencePrincipal =
@@ -801,12 +806,12 @@ export class DataRequestsService {
     }
     const eligible = await this.identity.groupsWithCapabilityIn(
       workspaceId,
-      'dataset.publish',
+      'data_product.publish',
     );
     const targetGroup = eligible.find((g) => g.id === groupId);
     if (!targetGroup) {
       throw new BadRequestException(
-        'The target group does not hold dataset.publish in this workspace.',
+        'The target group does not hold data_product.publish in this workspace.',
       );
     }
 
@@ -852,34 +857,49 @@ export class DataRequestsService {
       person,
     );
 
-    const datasetAssetId =
-      typeof dto.datasetAssetId === 'string' ? dto.datasetAssetId.trim() : '';
-    if (!datasetAssetId) {
-      throw new BadRequestException('datasetAssetId is required.');
+    const dataProductId =
+      typeof dto.dataProductId === 'string' ? dto.dataProductId.trim() : '';
+    const outputPortId =
+      typeof dto.outputPortId === 'string' ? dto.outputPortId.trim() : '';
+    if (!dataProductId || !outputPortId) {
+      throw new BadRequestException(
+        'dataProductId and outputPortId are required.',
+      );
     }
 
-    const dataset = await this.prisma.sharedDataset.findUnique({
-      where: { assetId: datasetAssetId },
+    const port = await this.prisma.dataProductOutputPort.findFirst({
+      where: { id: outputPortId, dataProductId },
       include: {
-        asset: { select: { governance: { select: { status: true } } } },
-        blocks: { where: { liftedAt: null }, select: { id: true } },
+        dataProduct: {
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            currentVersion: true,
+            lifecycleStatus: true,
+            createdBy: true,
+          },
+        },
+        inputPorts: { where: { isBlocked: true }, select: { id: true } },
       },
     });
-    if (!dataset) {
-      throw new NotFoundException('Shared dataset not found.');
+    if (!port) {
+      throw new NotFoundException('Data Product Output Port not found.');
     }
 
     const isSelfServe =
       !isTeam &&
       !isManager &&
       isRequester &&
-      dataset.createdBy === person.actorRef;
+      (port.createdBy === person.actorRef ||
+        port.dataProduct.createdBy === person.actorRef);
 
     const action: DataRequestAction =
       isTeam || isManager
         ? row.state === DataRequestState.DRAFT &&
           isRequester &&
-          dataset.createdBy === person.actorRef
+          (port.createdBy === person.actorRef ||
+            port.dataProduct.createdBy === person.actorRef)
           ? 'deliver_self_serve'
           : 'deliver'
         : isSelfServe
@@ -896,9 +916,11 @@ export class DataRequestsService {
       names.get(`group:${row.audienceGroupId}`) ?? row.audienceGroupId;
     const audienceTable = audienceCatalog?.sources
       .flatMap((s) => s.tables)
-      .find((t) => t.assetId === dataset.assetId);
+      .find((t) => t.assetId === port.backingAssetId);
     if (!audienceTable?.canQuery) {
-      throw new BadRequestException(`Share it with ${audienceName} first.`);
+      throw new BadRequestException(
+        `Grant ${audienceName} access to ${port.dataProduct.name} first.`,
+      );
     }
 
     const note =
@@ -910,25 +932,26 @@ export class DataRequestsService {
       where: { caseId },
     });
     const round = prevDeliveries + 1;
-    // Delivery mode is always derived server-side (PRD DR §4.4).
     const mode: DataRequestDeliveryMode =
       action === 'deliver_self_serve'
         ? DataRequestDeliveryMode.SELF_SERVE
-        : row.datasetAssetId === dataset.assetId
+        : row.outputPortId === port.id
           ? DataRequestDeliveryMode.UPDATED
-          : prevDeliveries === 0 && dataset.version === 1
+          : prevDeliveries === 0 && port.revision === 1
             ? DataRequestDeliveryMode.PUBLISHED
             : DataRequestDeliveryMode.LINKED;
 
-    const datasetSqlName = `shared.${dataset.domain}.${dataset.name}`;
+    const productSqlName = `products.${port.dataProduct.slug}.${port.portName}`;
     const now = new Date();
 
     await this.runTransition(
       caseId,
       nextState,
       {
-        datasetAssetId: dataset.assetId,
-        deliveredVersion: dataset.version,
+        dataProductId: port.dataProduct.id,
+        outputPortId: port.id,
+        deliveredVersion: port.dataProduct.currentVersion,
+        deliveredPortRevision: port.revision,
         deliveredAt: now,
         closedAt: now,
       },
@@ -936,9 +959,11 @@ export class DataRequestsService {
       CaseActivityType.REQUEST_DELIVERED,
       {
         round,
-        datasetAssetId: dataset.assetId,
-        datasetName: datasetSqlName,
-        datasetVersion: dataset.version,
+        dataProductId: port.dataProduct.id,
+        outputPortId: port.id,
+        productSqlName,
+        productVersion: port.dataProduct.currentVersion,
+        portRevision: port.revision,
         mode,
         note,
       },
@@ -948,9 +973,11 @@ export class DataRequestsService {
           data: {
             caseId,
             round,
-            datasetAssetId: dataset.assetId,
-            datasetVersion: dataset.version,
-            sqlSnapshot: dataset.sql,
+            dataProductId: port.dataProduct.id,
+            outputPortId: port.id,
+            productVersion: port.dataProduct.currentVersion,
+            portRevision: port.revision,
+            sqlSnapshot: port.sqlDefinition ?? '',
             specSnapshot: row.spec as Prisma.InputJsonValue,
             mode,
             deliveredBy: person.actorRef,
@@ -965,19 +992,24 @@ export class DataRequestsService {
         caseId,
         title: row.case.title,
         requesterRef: row.requesterRef,
-        datasetName: datasetSqlName,
-        version: dataset.version,
+        datasetName: productSqlName,
+        version: port.revision,
         triggeredBy: person.actorRef,
       });
     }
 
-    this.emitChanged(caseId, row.specVersion + 1, 'dataset delivered');
+    this.emitChanged(caseId, row.specVersion + 1, 'data product delivered');
     this.recordAudit(
       'deliver',
       caseId,
       row.case.title,
-      ['datasetAssetId'],
-      [DATA_RESOURCE, GOVERNANCE_RESOURCE, datasetResource(dataset.assetId)],
+      ['dataProductId', 'outputPortId'],
+      [
+        DATA_RESOURCE,
+        GOVERNANCE_RESOURCE,
+        dataProductResource(port.dataProduct.id),
+        outputPortResource(port.backingAssetId),
+      ],
     );
     return this.get(caseId);
   }
@@ -1258,12 +1290,26 @@ export class DataRequestsService {
           },
         },
         deliveries: { orderBy: { round: 'desc' } },
-        dataset: {
-          include: {
-            blocks: { where: { liftedAt: null }, select: { id: true } },
-            asset: {
-              select: { governance: { select: { status: true } } },
-            },
+        dataProduct: {
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            currentVersion: true,
+            lifecycleStatus: true,
+            healthStatus: true,
+          },
+        },
+        outputPort: {
+          select: {
+            id: true,
+            portName: true,
+            backingAssetId: true,
+            revision: true,
+            runtimeStatus: true,
+            unavailableAt: true,
+            unavailableWhy: true,
+            inputPorts: { select: { isBlocked: true } },
           },
         },
       },
@@ -1284,14 +1330,18 @@ export class DataRequestsService {
         this.canSelfServe(person),
       ]);
 
-    const deliveryAssetIds = [
-      ...new Set(row.deliveries.map((d) => d.datasetAssetId)),
+    const deliveryPortIds = [
+      ...new Set(row.deliveries.map((d) => d.outputPortId).filter(Boolean)),
     ];
-    const [deliveryDatasets, names] = await Promise.all([
-      deliveryAssetIds.length
-        ? this.prisma.sharedDataset.findMany({
-            where: { assetId: { in: deliveryAssetIds } },
-            select: { assetId: true, domain: true, name: true },
+    const [deliveryPorts, names] = await Promise.all([
+      deliveryPortIds.length
+        ? this.prisma.dataProductOutputPort.findMany({
+            where: { id: { in: deliveryPortIds } },
+            select: {
+              id: true,
+              portName: true,
+              dataProduct: { select: { slug: true } },
+            },
           })
         : Promise.resolve([]),
       this.resolveNames([
@@ -1303,16 +1353,16 @@ export class DataRequestsService {
       ]),
     ]);
 
-    const datasetNameById = new Map<string, string>(
-      deliveryDatasets.map((d): [string, string] => [
-        d.assetId,
-        `shared.${d.domain}.${d.name}`,
+    const portSqlNameById = new Map<string, string>(
+      deliveryPorts.map((p): [string, string] => [
+        p.id,
+        `products.${p.dataProduct.slug}.${p.portName}`,
       ]),
     );
 
     return mapDataRequestDetail(row, {
       names,
-      datasetNameById,
+      portSqlNameById,
       roles,
       isRequester,
       isTeam,

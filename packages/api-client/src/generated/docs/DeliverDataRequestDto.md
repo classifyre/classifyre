@@ -6,7 +6,8 @@
 
 Name | Type
 ------------ | -------------
-`datasetAssetId` | string
+`dataProductId` | string
+`outputPortId` | string
 `note` | string
 
 ## Example
@@ -16,7 +17,8 @@ import type { DeliverDataRequestDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "datasetAssetId": null,
+  "dataProductId": null,
+  "outputPortId": null,
   "note": null,
 } satisfies DeliverDataRequestDto
 
