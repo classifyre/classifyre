@@ -534,17 +534,6 @@ function QueryPageContent() {
                     : undefined
                 }
               />
-              <PublishDataProductSheet
-                open={publishSql !== null}
-                onOpenChange={(o) => !o && setPublishSql(null)}
-                sql={publishSql ?? ""}
-                editing={editablePort}
-                onPublished={(product) => {
-                  setPublishSql(null);
-                  refreshCatalog();
-                  router.push(nsPath(`/data-products/${product.id}`));
-                }}
-              />
             </div>
 
             {workspaceSchemaMounted && (
@@ -559,11 +548,24 @@ function QueryPageContent() {
                   catalog={catalog}
                   scopeKey="workspace"
                   onOpenInSql={editInQuery}
+                  onPublish={canPublish ? (sql) => setPublishSql(sql) : undefined}
                   onOpenTable={openAssetTab}
                   onRefreshCatalog={refreshCatalog}
                 />
               </div>
             )}
+
+            <PublishDataProductSheet
+              open={publishSql !== null}
+              onOpenChange={(o) => !o && setPublishSql(null)}
+              sql={publishSql ?? ""}
+              editing={editablePort}
+              onPublished={(product) => {
+                setPublishSql(null);
+                refreshCatalog();
+                router.push(nsPath(`/data-products/${product.id}`));
+              }}
+            />
 
             {openTabs.map((tab) => {
               const isActive = activeTabId === tab.id;

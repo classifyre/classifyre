@@ -178,7 +178,7 @@ export class DataRequestsController {
   @Post(':id/deliver')
   @Requires('workspace.view')
   @ApiOperation({
-    summary: 'Deliver a shared dataset to fulfil the data request',
+    summary: 'Deliver a Data Product or Output Port to fulfil the data request',
   })
   @ApiResponse({ status: 201, type: DataRequestDetailDto })
   deliver(

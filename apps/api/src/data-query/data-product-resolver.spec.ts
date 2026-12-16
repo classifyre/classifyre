@@ -253,6 +253,102 @@ describe('DataProductResolver', () => {
     );
   });
 
+  it('fails closed when a product-level asset block exists even if inputPort.isBlocked is false', async () => {
+    const { resolver } = setup({
+      ports: {
+        'backing-2': {
+          id: 'port-2',
+          portName: 'orders_copy',
+          portType: 'live_sql',
+          backingAssetId: 'backing-2',
+          owningGroupId: 'grp-fin',
+          sqlDefinition: 'SELECT id FROM erp.public.orders',
+          selectedColumns: [],
+          inputs: ['asset-orders'],
+          columns: [],
+          runtimeStatus: 'ok',
+          unavailableAt: null,
+          dataProduct: {
+            id: 'dp-1',
+            slug: 'eu_commercial',
+            name: 'EU Commercial',
+            lifecycleStatus: 'active',
+            blocks: [{ scopeType: 'asset', scopeId: 'asset-orders' }],
+          },
+          inputPorts: [
+            {
+              id: 'ip-2',
+              inputKind: 'catalog_asset',
+              sourceAssetId: 'asset-orders',
+              upstreamOutputPortId: null,
+              isBlocked: false,
+              owningGroupHasAccess: true,
+              sourceAsset: { sourceId: 'src-erp' },
+            },
+          ],
+          backingAsset: {
+            name: 'orders_copy',
+            governance: { status: 'ACTIVE' },
+          },
+        },
+      },
+      groupCatalogTables: { 'grp-fin': [ordersTable] },
+    });
+
+    const result = await resolver.resolve(['backing-2']);
+    expect('refused' in result && result.refused.code).toBe(
+      'output_port_blocked',
+    );
+  });
+
+  it('fails closed when a product-level source block covers a newly added table from that source', async () => {
+    const { resolver } = setup({
+      ports: {
+        'backing-3': {
+          id: 'port-3',
+          portName: 'erp_orders',
+          portType: 'live_sql',
+          backingAssetId: 'backing-3',
+          owningGroupId: 'grp-fin',
+          sqlDefinition: 'SELECT id FROM erp.public.orders',
+          selectedColumns: [],
+          inputs: ['asset-orders'],
+          columns: [],
+          runtimeStatus: 'ok',
+          unavailableAt: null,
+          dataProduct: {
+            id: 'dp-1',
+            slug: 'eu_commercial',
+            name: 'EU Commercial',
+            lifecycleStatus: 'active',
+            blocks: [{ scopeType: 'source', scopeId: 'src-erp' }],
+          },
+          inputPorts: [
+            {
+              id: 'ip-3',
+              inputKind: 'catalog_asset',
+              sourceAssetId: 'asset-orders',
+              upstreamOutputPortId: null,
+              isBlocked: false,
+              owningGroupHasAccess: true,
+              sourceAsset: { sourceId: 'src-erp' },
+            },
+          ],
+          backingAsset: {
+            name: 'erp_orders',
+            governance: { status: 'ACTIVE' },
+          },
+        },
+      },
+      groupCatalogTables: { 'grp-fin': [ordersTable] },
+    });
+
+    const result = await resolver.resolve(['backing-3']);
+    expect('refused' in result && result.refused.code).toBe(
+      'output_port_blocked',
+    );
+  });
+
   it('builds safe double-quoted SQL for governedTableSql', () => {
     expect(
       governedTableSql('erp.public.orders', [], ['id', 'order "date"']),

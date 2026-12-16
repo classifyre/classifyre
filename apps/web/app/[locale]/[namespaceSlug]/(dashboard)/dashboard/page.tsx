@@ -30,6 +30,7 @@ import {
 } from "@/components/dashboard/usage-chart-card";
 import { QualityTrendCard } from "@/components/dashboard/quality-trend-card";
 import { WaitingOnYouCard } from "@/components/dashboard/waiting-on-you-card";
+import { DataProductsStrip } from "@/components/dashboard/data-products-strip";
 import { assetsHref, type AssetsLink } from "@/lib/dashboard-links";
 import { useNsPath } from "@/lib/ns-path";
 import { useMe } from "@/hooks/use-me";
@@ -261,6 +262,12 @@ function DashboardContent() {
           {t("dashboard.scope.nothingYours")}
         </p>
       )}
+
+      <DataProductsStrip
+        enabled={Boolean(
+          me && (me.capabilities as string[]).includes("data_product.view"),
+        )}
+      />
 
       <div className="grid min-w-0 auto-rows-[minmax(120px,auto)] grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 xl:grid-cols-12">
         <GovernanceBriefCard

@@ -121,7 +121,7 @@ export class DataRequestNotifier implements OnModuleInit {
         event: NotificationEvent.GOVERNANCE_DATA_REQUEST_SUBMITTED,
         severity: Severity.MEDIUM,
         title: `New data request: ${input.title}`,
-        message: `${input.requesterName} requested a shared dataset routed to your group.`,
+        message: `${input.requesterName} requested a Data Product routed to your group.`,
         caseId: input.caseId,
         metadata: { routeGroupId: input.routeGroupId },
         triggeredBy: input.triggeredBy,

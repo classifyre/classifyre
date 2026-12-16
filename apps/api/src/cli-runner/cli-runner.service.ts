@@ -1270,9 +1270,9 @@ export class CliRunnerService {
           await this.claimSourceForRunnerCreation(tx, sourceId);
 
         if (source.type === AssetType.DATA_PRODUCT) {
-          // Built in (docs/prd/DQ-data-query.md §5.12): nothing to scan.
+          // Built in (docs/prd/DP-data-products.md): nothing to scan.
           throw new BadRequestException(
-            'Shared datasets are saved queries: there is nothing to scan.',
+            'Data Products are live governed outputs: there is nothing to scan.',
           );
         }
         if (source.type === AssetType.SANDBOX) {

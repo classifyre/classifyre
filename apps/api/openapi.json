@@ -1348,7 +1348,7 @@
     },
     "/search/assets/overview": {
       "get": {
-        "description": "Raw scanned assets, governed ones (and the access requests waiting for you), shared datasets — the numbers of the three tabs, in one cheap read.",
+        "description": "Raw scanned assets, governed ones (and the access requests waiting for you), and Data Product Output Ports — in one cheap read.",
         "operationId": "SearchAssetsController_overview",
         "parameters": [],
         "responses": {
@@ -18645,7 +18645,7 @@
             }
           }
         },
-        "summary": "Deliver a shared dataset to fulfil the data request",
+        "summary": "Deliver a Data Product or Output Port to fulfil the data request",
         "tags": [
           "Data requests"
         ]

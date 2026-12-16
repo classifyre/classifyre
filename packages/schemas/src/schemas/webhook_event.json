@@ -79,6 +79,7 @@
         "data_product.retired",
         "data_product.output_port_added",
         "data_product.output_port_updated",
+        "data_product.input_linked",
         "data_product.input_blocked",
         "data_product.input_unblocked",
         "data_product.health_changed",

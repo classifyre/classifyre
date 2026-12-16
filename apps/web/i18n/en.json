@@ -3023,7 +3023,7 @@
       "investigationAction": "Open investigation",
       "investigationNoPermission": "Requires case editing permissions.",
       "dataRequestTitle": "Data request",
-      "dataRequestDescription": "Sketch the tables, joins and columns you need and route the request to a data team for a governed shared dataset.",
+      "dataRequestDescription": "Sketch the tables, joins and columns you need and route the request to a data team for a governed Data Product.",
       "dataRequestAction": "Start data request"
     },
     "detail": {
@@ -3726,6 +3726,14 @@
     "title": "Dashboard",
     "loadError": "The dashboard could not be loaded. Check your connection and try again.",
     "retry": "Try again",
+    "dataProductsStrip": {
+      "label": "Data Products",
+      "certified": "Certified",
+      "healthy": "Healthy",
+      "degraded": "Degraded",
+      "blocked": "Blocked",
+      "openStorefront": "Open storefront"
+    },
     "brief": {
       "label": "Governance brief",
       "mine": "Assets you own or steward",
@@ -7076,12 +7084,12 @@
       "title": "Cases — Investigations, Data Requests & Inquiry Watches",
       "description": "Manage investigations and data requests in one place: collect evidence on the case board, build dataset requests visually and route them to data teams, or run inquiry watches.",
       "ogTitle": "Cases — Investigations & Data Requests | Classifyre",
-      "ogDescription": "Investigations, visual data requests for governed shared datasets, and inquiry watches."
+      "ogDescription": "Investigations, visual data requests for governed Data Products, and inquiry watches."
     },
     "dataRequestNew": {
-      "title": "New Data Request — Ask a Data Team for a Shared Dataset",
+      "title": "New Data Request — Ask a Data Team for a Data Product",
       "description": "Create a new data request case. Choose the data team to route it to, pick your audience group, and sketch the tables, joins and columns you need.",
-      "ogTitle": "New Data Request — Shared Dataset Request | Classifyre",
+      "ogTitle": "New Data Request — Data Product Request | Classifyre",
       "ogDescription": "Route a governed dataset request to a data team and design its SQL visually."
     },
     "duplicates": {
@@ -8013,9 +8021,10 @@
       "viewSql": "SQL",
       "openSourceSchemaHint": "Open Visual Schema for {{name}}",
       "openInSql": "Open in SQL",
-      "requestDataset": "Request as Dataset",
+      "publishDataProduct": "Publish as Data Product",
+      "requestDataset": "Request Data Product",
       "emptySqlHint": "Place and join tables on the canvas to generate SQL.",
-      "lockedTablesWarning": "{{count}} table(s) on the canvas are locked for direct queries. Request this selection as a governed shared dataset instead.",
+      "lockedTablesWarning": "{{count}} table(s) on the canvas are locked for direct queries. Request this selection as a governed Data Product instead.",
       "placeFirstN": "Place first {{count}} of {{total}}"
     },
     "objectView": {
@@ -9076,7 +9085,7 @@
       "withdrawn": "Data request withdrawn.",
       "claimed": "Data request claimed.",
       "rerouted": "Data request rerouted.",
-      "delivered": "Shared dataset delivered.",
+      "delivered": "Data Product delivered.",
       "declined": "Data request declined.",
       "changesRequested": "Changes requested.",
       "conflictReloaded": "Updated elsewhere — reloaded latest version."

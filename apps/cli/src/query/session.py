@@ -442,7 +442,7 @@ class QuerySession:
         #: Each source table's view reads this binding's relation.
         self._relations: dict[str, _Relation] = {}
         self._tables: dict[TableName, _Table] = {}
-        self._ds_counter: int = 0
+        self._dataset_index: int = 0
         for entry in request.tables:
             dataset = entry.get("dataset")
             if isinstance(dataset, dict):
@@ -487,8 +487,8 @@ class QuerySession:
         sql = dataset.get("sql")
         if not isinstance(sql, str) or not sql.strip() or name.source in self._bindings:
             return None
-        index = self._ds_counter
-        self._ds_counter += 1
+        index = self._dataset_index
+        self._dataset_index += 1
         inputs: dict[TableName, _Table] = {}
         for raw in dataset.get("inputs") or []:
             if isinstance(raw, dict):
@@ -699,15 +699,22 @@ class QuerySession:
         validated = validate(dataset.sql, dataset.inputs.keys(), rename=hidden)
         for input_name in sorted(validated.tables, key=str):
             catalog, schema, table = hidden[input_name]
-            entry_in = dataset.inputs[input_name]
+            input_table = dataset.inputs[input_name]
             target = target_of(catalog, schema, table)
-            if entry_in.dataset is not None:
-                sub_rel = self._dataset_relation(conn, entry_in.dataset, target_of, shown)
+            if input_table.dataset is not None:
+                upstream_relation = self._dataset_relation(
+                    conn, input_table.dataset, target_of, shown
+                )
                 self._create_view(
-                    conn, target, sub_rel, entry_in, label=str(entry_in.name), binding=None
+                    conn,
+                    target,
+                    upstream_relation,
+                    input_table,
+                    label=str(input_table.name),
+                    binding=None,
                 )
             else:
-                self._source_view(conn, target, entry_in, dataset=shown)
+                self._source_view(conn, target, input_table, dataset=shown)
         return f"({validated.sql}) AS __dataset"
 
     def _create_view(

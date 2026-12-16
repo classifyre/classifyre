@@ -11,6 +11,7 @@ import {
   Copy,
   FilePlus2,
   Lock,
+  Package,
   Redo2,
   TerminalSquare,
   Undo2,
@@ -49,6 +50,7 @@ export interface QuerySchemaTabProps {
   /** When provided, auto-generates that source's tables on first empty open (up to 25). */
   autoPopulateSourceId?: string;
   onOpenInSql?: (sql: string) => void;
+  onPublish?: (sql: string) => void;
   onOpenTable?: (table: QueryCatalogTable, source: QueryCatalogSource) => void;
   onRefreshCatalog?: () => void;
 }
@@ -58,6 +60,7 @@ export function QuerySchemaTab({
   scopeKey,
   autoPopulateSourceId,
   onOpenInSql,
+  onPublish,
   onOpenTable,
   onRefreshCatalog,
 }: QuerySchemaTabProps) {
@@ -326,6 +329,20 @@ export function QuerySchemaTab({
         >
           <TerminalSquare className="h-3.5 w-3.5" />
           {t("dataQuery.schema.openInSql")}
+        </Button>
+      )}
+      {onPublish && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-8 gap-1 text-xs"
+          disabled={!sql || hasErrors}
+          onClick={() => onPublish(sql)}
+          data-testid="vs-publish-data-product-btn"
+        >
+          <Package className="h-3.5 w-3.5" />
+          {t("dataQuery.schema.publishDataProduct")}
         </Button>
       )}
       <Button

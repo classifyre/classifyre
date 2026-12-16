@@ -384,7 +384,7 @@ export class AssetsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Raw scanned assets, governed ones (and the access requests waiting for you), shared datasets — the numbers of the three tabs, in one cheap read.
+     * Raw scanned assets, governed ones (and the access requests waiting for you), and Data Product Output Ports — in one cheap read.
      * The assets page cards
      */
     async searchAssetsControllerOverviewRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AssetsOverviewDto>> {
@@ -406,7 +406,7 @@ export class AssetsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Raw scanned assets, governed ones (and the access requests waiting for you), shared datasets — the numbers of the three tabs, in one cheap read.
+     * Raw scanned assets, governed ones (and the access requests waiting for you), and Data Product Output Ports — in one cheap read.
      * The assets page cards
      */
     async searchAssetsControllerOverview(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AssetsOverviewDto> {

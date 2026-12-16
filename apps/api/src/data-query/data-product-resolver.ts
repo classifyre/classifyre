@@ -228,6 +228,13 @@ export class DataProductResolver {
             slug: true,
             name: true,
             lifecycleStatus: true,
+            blocks: {
+              where: { liftedAt: null },
+              select: {
+                scopeType: true,
+                scopeId: true,
+              },
+            },
           },
         },
         inputPorts: {
@@ -239,6 +246,9 @@ export class DataProductResolver {
             upstreamOutputPortId: true,
             isBlocked: true,
             owningGroupHasAccess: true,
+            sourceAsset: {
+              select: { sourceId: true },
+            },
           },
         },
         backingAsset: {
@@ -271,11 +281,37 @@ export class DataProductResolver {
       };
     }
 
-    if (row.inputPorts.some((ip) => ip.isBlocked)) {
+    const inputAssetIds = row.inputs.length
+      ? row.inputs
+      : row.inputPorts
+          .map((ip) => ip.sourceAssetId)
+          .filter((id): id is string => Boolean(id));
+
+    const activeBlocks = row.dataProduct.blocks ?? [];
+    const blockedAssetIds = new Set(
+      activeBlocks.filter((b) => b.scopeType === 'asset').map((b) => b.scopeId),
+    );
+    const blockedSourceIds = new Set(
+      activeBlocks
+        .filter((b) => b.scopeType === 'source')
+        .map((b) => b.scopeId),
+    );
+
+    const blockedMessage = `${sqlName} is blocked by an owner of one of its Input Ports.`;
+    if (
+      row.inputPorts.some((ip) => ip.isBlocked) ||
+      inputAssetIds.some((id) => blockedAssetIds.has(id)) ||
+      (blockedSourceIds.size > 0 &&
+        row.inputPorts.some(
+          (ip) =>
+            ip.sourceAsset?.sourceId &&
+            blockedSourceIds.has(ip.sourceAsset.sourceId),
+        ))
+    ) {
       return {
         refused: {
           code: 'output_port_blocked',
-          message: `${sqlName} is blocked by an owner of one of its Input Ports.`,
+          message: blockedMessage,
         },
       };
     }
@@ -288,12 +324,6 @@ export class DataProductResolver {
     }
     const catalog = groupCatalogs.get(row.owningGroupId) ?? null;
 
-    const inputAssetIds = row.inputs.length
-      ? row.inputs
-      : row.inputPorts
-          .map((ip) => ip.sourceAssetId)
-          .filter((id): id is string => Boolean(id));
-
     const inputs: OutputPortInput[] = [];
     const missing: string[] = [];
     const inputAccessUpdates: { id: string; hasAccess: boolean }[] = [];
@@ -305,6 +335,14 @@ export class DataProductResolver {
 
     for (const inputId of inputAssetIds) {
       const found = catalog ? findTable(catalog, inputId) : null;
+      if (found && blockedSourceIds.has(found.source.id)) {
+        return {
+          refused: {
+            code: 'output_port_blocked',
+            message: blockedMessage,
+          },
+        };
+      }
       const ipRow = inputPortByAsset.get(inputId);
       if (found && found.table.canQuery && found.table.location) {
         let nested: ResolvedOutputPort | undefined;

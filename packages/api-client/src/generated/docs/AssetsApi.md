@@ -352,7 +352,7 @@ No authorization required
 
 The assets page cards
 
-Raw scanned assets, governed ones (and the access requests waiting for you), shared datasets — the numbers of the three tabs, in one cheap read.
+Raw scanned assets, governed ones (and the access requests waiting for you), and Data Product Output Ports — in one cheap read.
 
 ### Example
 

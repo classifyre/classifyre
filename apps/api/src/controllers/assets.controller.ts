@@ -185,7 +185,7 @@ export class SearchAssetsController {
   @ApiOperation({
     summary: 'The assets page cards',
     description:
-      'Raw scanned assets, governed ones (and the access requests waiting for you), shared datasets — the numbers of the three tabs, in one cheap read.',
+      'Raw scanned assets, governed ones (and the access requests waiting for you), and Data Product Output Ports — in one cheap read.',
   })
   @ApiOkResponse({ type: AssetsOverviewDto })
   async overview(): Promise<AssetsOverviewDto> {

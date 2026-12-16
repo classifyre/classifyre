@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowUpRight,
   Database,
@@ -87,12 +87,19 @@ const USAGE_DAYS = 30;
 export function DataProductStorefront() {
   const { t } = useTranslation();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const href = useNsPath();
 
-  const [query, setQuery] = useState("");
-  const [domain, setDomain] = useState<string>("ALL");
-  const [badge, setBadge] = useState<string>("ALL");
-  const [health, setHealth] = useState<string>("ALL");
+  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
+  const [domain, setDomain] = useState<string>(
+    () => searchParams.get("domain") ?? "ALL",
+  );
+  const [badge, setBadge] = useState<string>(
+    () => searchParams.get("badge") ?? "ALL",
+  );
+  const [health, setHealth] = useState<string>(
+    () => searchParams.get("health") ?? "ALL",
+  );
   const [view, setView] = useState<"grid" | "table">("grid");
   const [usageSort, setUsageSort] = useState<UsageSort>("used");
 

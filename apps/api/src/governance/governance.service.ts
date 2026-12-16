@@ -1754,9 +1754,9 @@ export class GovernanceService {
           'Showing more of this column needs you to read it in clear: Data reader, unmasked, on this table or its source, or its owner or steward role.',
       });
     }
-    // DQ §5.12: a shared dataset's column never shows more than what its
-    // inputs give it (its floor), whoever asks: removing an inherited mask is
-    // the input owner's call, not the dataset's.
+    // DP (RFC-DP-001 §4.2): a Data Product Output Port column never shows more
+    // than what its inputs give it (its floor), whoever asks: removing an
+    // inherited mask is the input owner's call, not the product's.
     if (column.inherited) {
       const floorPolicy = inheritedPolicy(
         column.inherited.floor,
@@ -1776,7 +1776,7 @@ export class GovernanceService {
             column.inherited.from
               .map((u) => `${u.table}.${u.column}`)
               .join(', ') || 'the tables it reads'
-          }, classified ${column.inherited.floor ?? 'none'}: a shared dataset can make it stricter, never show more.`,
+          }, classified ${column.inherited.floor ?? 'none'}: a Data Product can make it stricter, never show more.`,
         });
       }
     }

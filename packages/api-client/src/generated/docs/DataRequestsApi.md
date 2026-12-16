@@ -9,7 +9,7 @@ All URIs are relative to *http://localhost*
 | [**dataRequestsControllerClaim**](DataRequestsApi.md#datarequestscontrollerclaim) | **POST** /data-requests/{id}/claim | Claim a data request for a team member |
 | [**dataRequestsControllerCreate**](DataRequestsApi.md#datarequestscontrollercreate) | **POST** /data-requests | Create a new draft data request case |
 | [**dataRequestsControllerDecline**](DataRequestsApi.md#datarequestscontrollerdecline) | **POST** /data-requests/{id}/decline | Decline a data request with a reason |
-| [**dataRequestsControllerDeliver**](DataRequestsApi.md#datarequestscontrollerdeliver) | **POST** /data-requests/{id}/deliver | Deliver a shared dataset to fulfil the data request |
+| [**dataRequestsControllerDeliver**](DataRequestsApi.md#datarequestscontrollerdeliver) | **POST** /data-requests/{id}/deliver | Deliver a Data Product or Output Port to fulfil the data request |
 | [**dataRequestsControllerDescribe**](DataRequestsApi.md#datarequestscontrollerdescribe) | **POST** /data-requests/{id}/describe | Describe SQL lineage and floors as the routed group (cached by SQL hash) |
 | [**dataRequestsControllerGet**](DataRequestsApi.md#datarequestscontrollerget) | **GET** /data-requests/{id} | Get a data request with spec, deliveries, and live dataset status |
 | [**dataRequestsControllerGetCommentEntries**](DataRequestsApi.md#datarequestscontrollergetcommententries) | **GET** /data-requests/{id}/comments/{threadId}/entries | List entries on a data request comment pin |
@@ -364,7 +364,7 @@ No authorization required
 
 > DataRequestDetailDto dataRequestsControllerDeliver(id, deliverDataRequestDto)
 
-Deliver a shared dataset to fulfil the data request
+Deliver a Data Product or Output Port to fulfil the data request
 
 ### Example
 

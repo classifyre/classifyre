@@ -15,7 +15,34 @@ import type { StatusTone } from "@workspace/ui/lib/status-tone";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 
-export const HEALTH_TONE: Record<string, StatusTone> = {
+export type DataProductHealthStatus =
+  | "healthy"
+  | "degraded"
+  | "blocked"
+  | "unavailable"
+  | "retired";
+
+export type OutputPortRuntimeStatus =
+  | "ok"
+  | "degraded"
+  | "blocked"
+  | "unavailable"
+  | "retired";
+
+export type DataProductLifecycleStatus =
+  | "draft"
+  | "active"
+  | "deprecated"
+  | "retired";
+
+export type DataProductBadge = "none" | "promoted" | "certified";
+
+export type DataProductPortType = "live_sql" | "governed_table";
+
+export const HEALTH_TONE: Record<
+  DataProductHealthStatus | OutputPortRuntimeStatus,
+  StatusTone
+> = {
   healthy: "done",
   ok: "done",
   degraded: "changed",
@@ -24,16 +51,27 @@ export const HEALTH_TONE: Record<string, StatusTone> = {
   retired: "archived",
 };
 
-export const LIFECYCLE_TONE: Record<string, StatusTone> = {
+export const LIFECYCLE_TONE: Record<DataProductLifecycleStatus, StatusTone> = {
   draft: "idle",
   active: "done",
   deprecated: "changed",
   retired: "archived",
 };
 
+function isHealthKey(
+  value: string,
+): value is DataProductHealthStatus | OutputPortRuntimeStatus {
+  return value in HEALTH_TONE;
+}
+
+function isLifecycleKey(value: string): value is DataProductLifecycleStatus {
+  return value in LIFECYCLE_TONE;
+}
+
 export function DataProductHealthPill({ status }: { status: string }) {
   const { t } = useTranslation();
   const key = status.toLowerCase();
+  const tone: StatusTone = isHealthKey(key) ? HEALTH_TONE[key] : "neutral";
   const Icon =
     key === "healthy" || key === "ok"
       ? CheckCircle2
@@ -41,7 +79,7 @@ export function DataProductHealthPill({ status }: { status: string }) {
         ? Ban
         : AlertTriangle;
   return (
-    <ToneBadge tone={HEALTH_TONE[key] ?? "neutral"} data-testid="dp-health-pill">
+    <ToneBadge tone={tone} data-testid="dp-health-pill">
       <Icon className="mr-1 inline h-3 w-3" aria-hidden />
       {t(`dataProducts.health.${key}` as TranslationKey)}
     </ToneBadge>
@@ -72,8 +110,9 @@ export function DataProductBadgePill({ badge }: { badge: string }) {
 export function DataProductLifecycleBadge({ status }: { status: string }) {
   const { t } = useTranslation();
   const key = status.toLowerCase();
+  const tone: StatusTone = isLifecycleKey(key) ? LIFECYCLE_TONE[key] : "idle";
   return (
-    <ToneBadge tone={LIFECYCLE_TONE[key] ?? "idle"}>
+    <ToneBadge tone={tone}>
       {t(`dataProducts.lifecycle.${key}` as TranslationKey)}
     </ToneBadge>
   );

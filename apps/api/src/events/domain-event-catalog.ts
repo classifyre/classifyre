@@ -673,6 +673,18 @@ export const DOMAIN_EVENTS = [
     example: { portName: 'orders', revision: 2 },
   },
   {
+    type: 'data_product.input_linked',
+    category: 'access',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description:
+      'An upstream table or Output Port was linked as an Input Port of a Data Product.',
+    example: {
+      outputPortSqlName: 'products.eu_commercial.orders',
+      inputName: 'erp.public.orders',
+    },
+  },
+  {
     type: 'data_product.input_blocked',
     category: 'access',
     viewCapability: 'access.view',

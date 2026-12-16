@@ -387,7 +387,7 @@ export class DataRequestsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Deliver a shared dataset to fulfil the data request
+     * Deliver a Data Product or Output Port to fulfil the data request
      */
     async dataRequestsControllerDeliverRaw(requestParameters: DataRequestsControllerDeliverRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataRequestDetailDto>> {
         if (requestParameters['id'] == null) {
@@ -426,7 +426,7 @@ export class DataRequestsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Deliver a shared dataset to fulfil the data request
+     * Deliver a Data Product or Output Port to fulfil the data request
      */
     async dataRequestsControllerDeliver(requestParameters: DataRequestsControllerDeliverRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataRequestDetailDto> {
         const response = await this.dataRequestsControllerDeliverRaw(requestParameters, initOverrides);

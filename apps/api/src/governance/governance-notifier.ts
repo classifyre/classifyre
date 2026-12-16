@@ -323,26 +323,22 @@ export class GovernanceNotifier {
     reason: string | null;
     actorRef: string | null;
   }): Promise<void> {
-    const refs = input.ownerRefs.filter((r) => r && r !== input.actorRef);
-    await this.send(
-      { personRefs: refs, groupIds: [] },
-      {
-        event: input.blocked
-          ? NotificationEvent.GOVERNANCE_DATA_PRODUCT_BLOCKED
-          : NotificationEvent.GOVERNANCE_DATA_PRODUCT_UNBLOCKED,
-        severity: input.blocked ? 'HIGH' : 'INFO',
-        title: input.blocked
-          ? `${input.outputPortSqlName} was blocked by the owner of ${input.inputName}`
-          : `${input.outputPortSqlName} is no longer blocked by ${input.inputName}`,
-        message: input.blocked
-          ? (input.reason ??
-            'All reads against this Output Port fail closed until the block is lifted.')
-          : 'Reads against this Output Port are allowed again.',
-        actionUrl: `/data-products/${input.dataProductId}?tab=inputs`,
-        triggeredBy: input.actorRef,
-        metadata: { dataProductId: input.dataProductId },
-      },
-    );
+    await this.send(audienceOf(input.ownerRefs, input.actorRef), {
+      event: input.blocked
+        ? NotificationEvent.GOVERNANCE_DATA_PRODUCT_BLOCKED
+        : NotificationEvent.GOVERNANCE_DATA_PRODUCT_UNBLOCKED,
+      severity: input.blocked ? 'HIGH' : 'INFO',
+      title: input.blocked
+        ? `${input.outputPortSqlName} was blocked by the owner of ${input.inputName}`
+        : `${input.outputPortSqlName} is no longer blocked by ${input.inputName}`,
+      message: input.blocked
+        ? (input.reason ??
+          'All reads against this Output Port fail closed until the block is lifted.')
+        : 'Reads against this Output Port are allowed again.',
+      actionUrl: `/data-products/${input.dataProductId}?tab=inputs`,
+      triggeredBy: input.actorRef,
+      metadata: { dataProductId: input.dataProductId },
+    });
   }
 
   /** The owning group lost an Input Port: the Data Product's owners hear, once. */
@@ -352,17 +348,14 @@ export class GovernanceNotifier {
     ownerRefs: string[];
     reason: string;
   }): Promise<void> {
-    await this.send(
-      { personRefs: input.ownerRefs.filter(Boolean), groupIds: [] },
-      {
-        event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_UNAVAILABLE,
-        severity: 'HIGH',
-        title: `${input.outputPortSqlName} cannot be read`,
-        message: input.reason,
-        actionUrl: `/data-products/${input.dataProductId}?tab=inputs`,
-        metadata: { dataProductId: input.dataProductId },
-      },
-    );
+    await this.send(audienceOf(input.ownerRefs), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_UNAVAILABLE,
+      severity: 'HIGH',
+      title: `${input.outputPortSqlName} cannot be read`,
+      message: input.reason,
+      actionUrl: `/data-products/${input.dataProductId}?tab=inputs`,
+      metadata: { dataProductId: input.dataProductId },
+    });
   }
 
   /** A consumer requested access to a Data Product: its owner and stewards hear. */
@@ -375,18 +368,14 @@ export class GovernanceNotifier {
     reason: string;
     ownerRefs: string[];
   }): Promise<void> {
-    const refs = input.ownerRefs.filter((r) => r && r !== input.requesterRef);
-    await this.send(
-      { personRefs: refs, groupIds: [] },
-      {
-        event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_ACCESS_REQUESTED,
-        title: `${input.requesterName} requested access to ${input.dataProductName}`,
-        message: `Group ${input.groupName}: ${input.reason}`,
-        actionUrl: `/data-products/${input.dataProductId}?tab=access`,
-        triggeredBy: input.requesterRef,
-        metadata: { dataProductId: input.dataProductId },
-      },
-    );
+    await this.send(audienceOf(input.ownerRefs, input.requesterRef), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_ACCESS_REQUESTED,
+      title: `${input.requesterName} requested access to ${input.dataProductName}`,
+      message: `Group ${input.groupName}: ${input.reason}`,
+      actionUrl: `/data-products/${input.dataProductId}?tab=access`,
+      triggeredBy: input.requesterRef,
+      metadata: { dataProductId: input.dataProductId },
+    });
   }
 
   /** A Data Product access request was approved or denied: the requester hears. */
@@ -399,24 +388,21 @@ export class GovernanceNotifier {
     note: string | null;
     deciderRef: string | null;
   }): Promise<void> {
-    await this.send(
-      { personRefs: [input.requesterRef], groupIds: [] },
-      {
-        event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_ACCESS_DECIDED,
-        title: input.approved
-          ? `Access approved for ${input.dataProductName}`
-          : `Access request declined for ${input.dataProductName}`,
-        message: input.approved
-          ? `${input.groupName} now has Data reader access to ${input.dataProductName}.${input.note ? ` Note: ${input.note}` : ''}`
-          : (input.note ?? `Your request for ${input.groupName} was declined.`),
-        actionUrl: `/data-products/${input.dataProductId}`,
-        triggeredBy: input.deciderRef,
-        metadata: {
-          dataProductId: input.dataProductId,
-          approved: input.approved,
-        },
+    await this.send(audienceOf([input.requesterRef]), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_ACCESS_DECIDED,
+      title: input.approved
+        ? `Access approved for ${input.dataProductName}`
+        : `Access request declined for ${input.dataProductName}`,
+      message: input.approved
+        ? `${input.groupName} now has Data reader access to ${input.dataProductName}.${input.note ? ` Note: ${input.note}` : ''}`
+        : (input.note ?? `Your request for ${input.groupName} was declined.`),
+      actionUrl: `/data-products/${input.dataProductId}`,
+      triggeredBy: input.deciderRef,
+      metadata: {
+        dataProductId: input.dataProductId,
+        approved: input.approved,
       },
-    );
+    });
   }
 
   /** Someone changed the lifecycle: the others who answer for it hear of it. */

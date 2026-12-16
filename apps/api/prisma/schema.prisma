@@ -597,6 +597,7 @@ model DataProduct {
 
   outputPorts    DataProductOutputPort[]
   inputPorts     DataProductInputPort[]
+  blocks         DataProductBlock[]
   versions       DataProductVersion[]
   grants         DataProductGrant[]
   accessRequests DataProductAccessRequest[]
@@ -693,6 +694,28 @@ model DataProductInputPort {
   @@index([dataProductId])
   @@index([upstreamOutputPortId])
   @@map("data_product_input_ports")
+}
+
+/// Product-level upstream block imposed by an input table or source owner.
+/// Persists independently of Output Port edits or port additions so blocks
+/// survive edits and cannot be bypassed by adding or re-adding an Input Port.
+model DataProductBlock {
+  id            String      @id @default(uuid())
+  dataProductId String      @map("data_product_id")
+  /// `asset` | `source`
+  scopeType     String      @map("scope_type")
+  scopeId       String      @map("scope_id")
+  reason        String?     @db.Text
+  blockedBy     String?     @map("blocked_by")
+  blockedAt     DateTime    @default(now()) @map("blocked_at")
+  liftedBy      String?     @map("lifted_by")
+  liftedAt      DateTime?   @map("lifted_at")
+
+  dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
+
+  @@index([dataProductId])
+  @@index([scopeType, scopeId])
+  @@map("data_product_blocks")
 }
 
 /// Immutable semantic version snapshot of a Data Product and its Bitol ODPS manifest.

@@ -151,7 +151,10 @@ const sidebars: SidebarsConfig = {
       type: "category",
       label: "Data Products",
       link: { type: "doc", id: "data-products/index" },
-      items: ["data-products/ports-and-governance"],
+      items: [
+        "data-products/ports-and-governance",
+        "data-products/odps-and-contracts",
+      ],
     },
     {
       type: "doc",

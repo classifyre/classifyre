@@ -44,6 +44,7 @@ import {
   type Classification,
 } from '../governance/governance-rules';
 import { GovernanceNotifier } from '../governance/governance-notifier';
+import { QualityService } from '../governance/quality.service';
 import {
   QueryCatalogService,
   type CatalogTable,
@@ -153,6 +154,7 @@ export class DataProductsService implements OnModuleInit {
     private readonly notifier: GovernanceNotifier,
     @Inject(ACCESS_POLICY) private readonly policy: AccessPolicy,
     @Optional() private readonly events?: DomainEventsService,
+    @Optional() private readonly quality?: QualityService,
   ) {}
 
   onModuleInit(): void {
@@ -185,6 +187,16 @@ export class DataProductsService implements OnModuleInit {
         });
       },
     );
+
+    this.quality?.onEvaluationFinished(async (assetIds) => {
+      await this.recomputeHealthForBackingAssets(assetIds);
+    });
+
+    this.access.onGrantChanged(async (event) => {
+      if (event.subjectType === 'group') {
+        await this.reconcileOwningGroupAccess(event.subjectId);
+      }
+    });
   }
 
   // ── Identity helpers ────────────────────────────────────────────────────
@@ -1518,9 +1530,17 @@ export class DataProductsService implements OnModuleInit {
             .map((ip) => ip.sourceAssetId)
             .filter((id): id is string => Boolean(id)),
         );
-        for (const inputId of prepared.inputIds) {
-          if (existingByAsset.has(inputId)) continue;
+        const newInputIds = prepared.inputIds.filter(
+          (inputId) => !existingByAsset.has(inputId),
+        );
+        const activeBlocks = await this.activeBlocksForInputs(
+          tx,
+          row.id,
+          newInputIds,
+        );
+        for (const inputId of newInputIds) {
           const meta = prepared.inputKinds.get(inputId);
+          const block = activeBlocks.get(inputId);
           await tx.dataProductInputPort.create({
             data: {
               dataProductId: row.id,
@@ -1529,6 +1549,16 @@ export class DataProductsService implements OnModuleInit {
               sourceAssetId: inputId,
               upstreamOutputPortId: meta?.upstreamPortId ?? null,
               derivationMode: 'auto_derived',
+              ...(block
+                ? {
+                    isBlocked: true,
+                    blockedScopeType: block.scopeType,
+                    blockedScopeId: block.scopeId,
+                    blockedBy: block.blockedBy,
+                    blockedAt: block.blockedAt,
+                    blockedReason: block.reason,
+                  }
+                : {}),
             },
           });
         }
@@ -2256,16 +2286,45 @@ export class DataProductsService implements OnModuleInit {
 
     const actorRef = this.actors.current().ref ?? null;
     const reason = body.reason?.trim().slice(0, 2000) || null;
-    await this.prisma.dataProductInputPort.updateMany({
-      where: { id: { in: matching.map((m) => m.id) } },
-      data: {
-        isBlocked: true,
-        blockedScopeType: target.scopeType,
-        blockedScopeId: target.id,
-        blockedBy: actorRef,
-        blockedAt: new Date(),
-        blockedReason: reason,
-      },
+    const blockedAt = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      const existingBlock = await tx.dataProductBlock.findFirst({
+        where: {
+          dataProductId: row.id,
+          scopeType: target.scopeType,
+          scopeId: target.id,
+          liftedAt: null,
+        },
+        select: { id: true },
+      });
+      if (existingBlock) {
+        await tx.dataProductBlock.update({
+          where: { id: existingBlock.id },
+          data: { blockedBy: actorRef, blockedAt, reason },
+        });
+      } else {
+        await tx.dataProductBlock.create({
+          data: {
+            dataProductId: row.id,
+            scopeType: target.scopeType,
+            scopeId: target.id,
+            blockedBy: actorRef,
+            blockedAt,
+            reason,
+          },
+        });
+      }
+      await tx.dataProductInputPort.updateMany({
+        where: { id: { in: matching.map((m) => m.id) } },
+        data: {
+          isBlocked: true,
+          blockedScopeType: target.scopeType,
+          blockedScopeId: target.id,
+          blockedBy: actorRef,
+          blockedAt,
+          blockedReason: reason,
+        },
+      });
     });
 
     await this.recomputeHealth(row.id);
@@ -2342,25 +2401,79 @@ export class DataProductsService implements OnModuleInit {
       );
     }
 
-    const whereUnblock: Prisma.DataProductInputPortWhereInput =
+    const actorRef = this.actors.current().ref ?? null;
+    const liftedAt = new Date();
+    const affectedAssetIds =
       scopeType === 'source'
-        ? {
-            dataProductId: row.id,
-            blockedScopeType: 'source',
-            blockedScopeId: target.id,
-          }
-        : { id: ip.id };
+        ? (
+            await this.prisma.asset.findMany({
+              where: { sourceId: target.id },
+              select: { id: true },
+            })
+          ).map((a) => a.id)
+        : [target.id];
 
-    await this.prisma.dataProductInputPort.updateMany({
-      where: whereUnblock,
-      data: {
-        isBlocked: false,
-        blockedScopeType: null,
-        blockedScopeId: null,
-        blockedBy: null,
-        blockedAt: null,
-        blockedReason: null,
-      },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.dataProductBlock.updateMany({
+        where: {
+          dataProductId: row.id,
+          scopeType,
+          scopeId: target.id,
+          liftedAt: null,
+        },
+        data: {
+          liftedBy: actorRef,
+          liftedAt,
+        },
+      });
+
+      const affectedPorts = await tx.dataProductInputPort.findMany({
+        where: {
+          dataProductId: row.id,
+          OR: [
+            { id: ip.id },
+            ...(affectedAssetIds.length
+              ? [{ sourceAssetId: { in: affectedAssetIds } }]
+              : []),
+            { blockedScopeType: scopeType, blockedScopeId: target.id },
+          ],
+        },
+        select: { id: true, sourceAssetId: true },
+      });
+
+      const remaining = await this.activeBlocksForInputs(
+        tx,
+        row.id,
+        affectedPorts
+          .map((p) => p.sourceAssetId)
+          .filter((id): id is string => Boolean(id)),
+      );
+
+      for (const portRow of affectedPorts) {
+        const stillBlocked = portRow.sourceAssetId
+          ? remaining.get(portRow.sourceAssetId)
+          : undefined;
+        await tx.dataProductInputPort.update({
+          where: { id: portRow.id },
+          data: stillBlocked
+            ? {
+                isBlocked: true,
+                blockedScopeType: stillBlocked.scopeType,
+                blockedScopeId: stillBlocked.scopeId,
+                blockedBy: stillBlocked.blockedBy,
+                blockedAt: stillBlocked.blockedAt,
+                blockedReason: stillBlocked.reason,
+              }
+            : {
+                isBlocked: false,
+                blockedScopeType: null,
+                blockedScopeId: null,
+                blockedBy: null,
+                blockedAt: null,
+                blockedReason: null,
+              },
+        });
+      }
     });
 
     await this.recomputeHealth(row.id);
@@ -2630,14 +2743,28 @@ export class DataProductsService implements OnModuleInit {
     const product = await this.prisma.dataProduct.findUnique({
       where: { id: productId },
       include: {
+        blocks: { where: { liftedAt: null } },
         outputPorts: {
           include: {
-            inputPorts: { where: { derivationMode: 'auto_derived' } },
+            inputPorts: {
+              where: { derivationMode: 'auto_derived' },
+              include: { sourceAsset: { select: { sourceId: true } } },
+            },
           },
         },
       },
     });
     if (!product) return;
+
+    const activeBlocks = product.blocks ?? [];
+    const blockedAssetIds = new Set(
+      activeBlocks.filter((b) => b.scopeType === 'asset').map((b) => b.scopeId),
+    );
+    const blockedSourceIds = new Set(
+      activeBlocks
+        .filter((b) => b.scopeType === 'source')
+        .map((b) => b.scopeId),
+    );
 
     const backingIds = product.outputPorts.map((op) => op.backingAssetId);
     const [failingQualityAssets, existingInputAssets] = await Promise.all([
@@ -2675,7 +2802,17 @@ export class DataProductsService implements OnModuleInit {
       ports: product.outputPorts.map((op) => ({
         id: op.id,
         isRequiredForHealth: op.isRequiredForHealth,
-        hasBlockedInput: op.inputPorts.some((ip) => ip.isBlocked),
+        hasBlockedInput:
+          op.inputPorts.some(
+            (ip) =>
+              ip.isBlocked ||
+              (ip.sourceAssetId
+                ? blockedAssetIds.has(ip.sourceAssetId)
+                : false) ||
+              (ip.sourceAsset?.sourceId
+                ? blockedSourceIds.has(ip.sourceAsset.sourceId)
+                : false),
+          ) || op.inputs.some((id) => blockedAssetIds.has(id)),
         hasUnavailableInput:
           Boolean(op.unavailableAt) ||
           op.inputPorts.some((ip) => !ip.owningGroupHasAccess),
@@ -2720,7 +2857,159 @@ export class DataProductsService implements OnModuleInit {
     }
   }
 
+  /**
+   * Recompute health for every Data Product owning any of the given Output Port
+   * backing Assets (triggered when ODCS quality runs finish or rules change).
+   */
+  async recomputeHealthForBackingAssets(
+    backingAssetIds: readonly string[],
+  ): Promise<void> {
+    if (!backingAssetIds.length) return;
+    const ports = await this.prisma.dataProductOutputPort.findMany({
+      where: { backingAssetId: { in: [...new Set(backingAssetIds)] } },
+      select: { dataProductId: true },
+    });
+    const productIds = [...new Set(ports.map((p) => p.dataProductId))];
+    for (const productId of productIds) {
+      await this.recomputeHealth(productId);
+    }
+  }
+
+  /**
+   * Re-verify owning-group read access across all Output Ports owned by
+   * `groupId` (triggered whenever a group IAM grant is added or removed) and
+   * recompute affected Data Product health rollups.
+   */
+  async reconcileOwningGroupAccess(groupId: string): Promise<void> {
+    const ports = await this.prisma.dataProductOutputPort.findMany({
+      where: { owningGroupId: groupId },
+      include: {
+        inputPorts: { where: { derivationMode: 'auto_derived' } },
+      },
+    });
+    if (!ports.length) return;
+
+    const catalog = await this.resolver.catalogForGroup(groupId);
+    const queryable = new Set<string>(
+      catalog
+        ? catalog.sources.flatMap((s) =>
+            s.tables
+              .filter((t) => t.canQuery && Boolean(t.location))
+              .map((t) => t.assetId),
+          )
+        : [],
+    );
+
+    const now = new Date();
+    const productIds = new Set<string>();
+    for (const port of ports) {
+      productIds.add(port.dataProductId);
+      let anyMissing = false;
+      for (const ip of port.inputPorts) {
+        if (!ip.sourceAssetId) continue;
+        const hasAccess = queryable.has(ip.sourceAssetId);
+        if (!hasAccess) anyMissing = true;
+        if (hasAccess !== ip.owningGroupHasAccess) {
+          await this.prisma.dataProductInputPort.update({
+            where: { id: ip.id },
+            data: { owningGroupHasAccess: hasAccess, lastCheckedAt: now },
+          });
+        }
+      }
+      if (anyMissing && !port.unavailableAt) {
+        await this.prisma.dataProductOutputPort.update({
+          where: { id: port.id },
+          data: {
+            unavailableAt: now,
+            unavailableWhy:
+              'The owning group no longer has read access to one or more Input Ports.',
+          },
+        });
+      } else if (!anyMissing && port.unavailableAt) {
+        await this.prisma.dataProductOutputPort.update({
+          where: { id: port.id },
+          data: {
+            unavailableAt: null,
+            unavailableWhy: null,
+          },
+        });
+      }
+    }
+
+    for (const productId of productIds) {
+      await this.recomputeHealth(productId);
+    }
+  }
+
   // ── Internal helpers ────────────────────────────────────────────────────
+
+  private async activeBlocksForInputs(
+    tx: Pick<Prisma.TransactionClient, 'dataProductBlock' | 'asset'>,
+    productId: string,
+    inputIds: readonly string[],
+  ): Promise<
+    Map<
+      string,
+      {
+        scopeType: string;
+        scopeId: string;
+        blockedBy: string | null;
+        blockedAt: Date;
+        reason: string | null;
+      }
+    >
+  > {
+    const out = new Map<
+      string,
+      {
+        scopeType: string;
+        scopeId: string;
+        blockedBy: string | null;
+        blockedAt: Date;
+        reason: string | null;
+      }
+    >();
+    if (!inputIds.length) return out;
+    const blocks = await tx.dataProductBlock.findMany({
+      where: { dataProductId: productId, liftedAt: null },
+      orderBy: { blockedAt: 'desc' },
+    });
+    if (!blocks.length) return out;
+    const assetBlocks = new Map<string, (typeof blocks)[number]>();
+    const sourceBlocks = new Map<string, (typeof blocks)[number]>();
+    for (const b of blocks) {
+      if (b.scopeType === 'asset' && !assetBlocks.has(b.scopeId)) {
+        assetBlocks.set(b.scopeId, b);
+      } else if (b.scopeType === 'source' && !sourceBlocks.has(b.scopeId)) {
+        sourceBlocks.set(b.scopeId, b);
+      }
+    }
+    const sourceOf = new Map<string, string>();
+    if (sourceBlocks.size) {
+      const assets = await tx.asset.findMany({
+        where: { id: { in: [...inputIds] } },
+        select: { id: true, sourceId: true },
+      });
+      for (const a of assets) sourceOf.set(a.id, a.sourceId);
+    }
+    for (const inputId of inputIds) {
+      const match =
+        assetBlocks.get(inputId) ??
+        (sourceOf.has(inputId)
+          ? sourceBlocks.get(sourceOf.get(inputId)!)
+          : undefined);
+      if (match) {
+        out.set(inputId, {
+          scopeType: match.scopeType,
+          scopeId: match.scopeId,
+          blockedBy: match.blockedBy,
+          blockedAt: match.blockedAt,
+          reason: match.reason,
+        });
+      }
+    }
+    return out;
+  }
 
   private async findProductOrThrow(idOrSlug: string) {
     const row = await this.prisma.dataProduct.findFirst({
@@ -2739,13 +3028,7 @@ export class DataProductsService implements OnModuleInit {
     },
     person: ClsPerson,
   ): Promise<boolean> {
-    if (await this.can('data_product.manage')) return true;
-    if (
-      product.ownerUserRef === person.actorRef ||
-      product.stewardUserRefs.includes(person.actorRef)
-    ) {
-      return true;
-    }
+    if (await this.mayManageProduct(product, person)) return true;
     return (
       (await this.can('data_product.publish')) &&
       person.groupIds.includes(product.owningGroupId)
@@ -2843,8 +3126,14 @@ export class DataProductsService implements OnModuleInit {
       },
     });
 
+    const activeBlocks = await this.activeBlocksForInputs(
+      tx,
+      params.productId,
+      params.prepared.inputIds,
+    );
     for (const inputId of params.prepared.inputIds) {
       const meta = params.prepared.inputKinds.get(inputId);
+      const block = activeBlocks.get(inputId);
       await tx.dataProductInputPort.create({
         data: {
           dataProductId: params.productId,
@@ -2853,6 +3142,16 @@ export class DataProductsService implements OnModuleInit {
           sourceAssetId: inputId,
           upstreamOutputPortId: meta?.upstreamPortId ?? null,
           derivationMode: 'auto_derived',
+          ...(block
+            ? {
+                isBlocked: true,
+                blockedScopeType: block.scopeType,
+                blockedScopeId: block.scopeId,
+                blockedBy: block.blockedBy,
+                blockedAt: block.blockedAt,
+                blockedReason: block.reason,
+              }
+            : {}),
         },
       });
     }
@@ -3184,6 +3483,33 @@ export class DataProductsService implements OnModuleInit {
     const expiresAt = input.expiresAt ? new Date(input.expiresAt) : null;
     const actorRef = this.actors.current().ref ?? null;
 
+    const ports = await this.prisma.dataProductOutputPort.findMany({
+      where: { dataProductId: productId },
+      select: { backingAssetId: true },
+    });
+
+    const compiledGrantIds: string[] = [];
+    const wsId = ports.length ? this.workspaceId() : null;
+    try {
+      for (const port of ports) {
+        const grantId = await this.compileGrantToPort(
+          principal,
+          { groupId: input.groupId, role, expiresAt },
+          port.backingAssetId,
+        );
+        if (grantId) compiledGrantIds.push(grantId);
+      }
+    } catch (error) {
+      // Best-effort rollback of any port IAM grants created before the failure
+      // so the Data Product never ends up partially granted.
+      if (wsId) {
+        for (const id of compiledGrantIds) {
+          await this.access.removeGrant(principal, id, wsId).catch(() => {});
+        }
+      }
+      throw error;
+    }
+
     const grant = await this.prisma.dataProductGrant.upsert({
       where: {
         dataProductId_groupId_role: {
@@ -3205,14 +3531,6 @@ export class DataProductsService implements OnModuleInit {
       },
     });
 
-    const ports = await this.prisma.dataProductOutputPort.findMany({
-      where: { dataProductId: productId },
-      select: { backingAssetId: true },
-    });
-    for (const port of ports) {
-      await this.compileGrantToPort(principal, grant, port.backingAssetId);
-    }
-
     return grant.id;
   }
 
@@ -3220,9 +3538,9 @@ export class DataProductsService implements OnModuleInit {
     principal: Principal,
     grant: { groupId: string; role: string; expiresAt: Date | null },
     backingAssetId: string,
-  ): Promise<void> {
+  ): Promise<string | undefined> {
     try {
-      await this.access.addGrant(
+      const view = await this.access.addGrant(
         principal,
         {
           subjectType: 'group',
@@ -3236,10 +3554,12 @@ export class DataProductsService implements OnModuleInit {
         },
         await this.ownerHoldings(),
       );
+      return view?.id;
     } catch (error) {
       this.logger.warn(
         `Could not compile Data Product grant for group ${grant.groupId} on port asset ${backingAssetId}: ${error instanceof Error ? error.message : String(error)}`,
       );
+      throw error;
     }
   }
 
@@ -3537,6 +3857,18 @@ export class DataProductsService implements OnModuleInit {
         audience,
         actorRef: actor.id ?? null,
         actorName,
+      });
+      void this.events?.record({
+        type: 'data_product.input_linked',
+        actor,
+        channel: 'rest',
+        subject: { id: dataProductId, name: dataProductName },
+        data: {
+          dataProductId,
+          outputPortSqlName,
+          inputAssetId: inputId,
+          inputName: table?.sqlName ?? inputId,
+        },
       });
     }
   }

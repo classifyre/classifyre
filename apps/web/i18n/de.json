@@ -3023,7 +3023,7 @@
       "investigationAction": "Ermittlung eröffnen",
       "investigationNoPermission": "Erfordert Berechtigung zum Bearbeiten von Fällen.",
       "dataRequestTitle": "Datenanfrage",
-      "dataRequestDescription": "Skizzieren Sie die benötigten Tabellen, Joins und Spalten und leiten Sie die Anfrage für einen geteilten Datensatz an ein Datenteam weiter.",
+      "dataRequestDescription": "Skizzieren Sie die benötigten Tabellen, Joins und Spalten und leiten Sie die Anfrage für ein gesteuertes Datenprodukt an ein Datenteam weiter.",
       "dataRequestAction": "Datenanfrage starten"
     },
     "detail": {
@@ -3726,6 +3726,14 @@
     "title": "Dashboard",
     "loadError": "Das Dashboard konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
     "retry": "Erneut versuchen",
+    "dataProductsStrip": {
+      "label": "Datenprodukte",
+      "certified": "Zertifiziert",
+      "healthy": "Gesund",
+      "degraded": "Eingeschränkt",
+      "blocked": "Gesperrt",
+      "openStorefront": "Übersicht öffnen"
+    },
     "brief": {
       "label": "Governance-Überblick",
       "mine": "Assets, für die Sie Owner oder Steward sind",
@@ -7076,12 +7084,12 @@
       "title": "Fälle — Ermittlungen, Datenanfragen & Anfrage-Beobachtungen",
       "description": "Verwalten Sie Ermittlungen und Datenanfragen an einem Ort: sammeln Sie Belege auf dem Fall-Board, gestalten Sie Datenanfragen visuell für Datenteams oder starten Sie Anfrage-Beobachtungen.",
       "ogTitle": "Fälle — Ermittlungen & Datenanfragen | Classifyre",
-      "ogDescription": "Ermittlungen, visuelle Datenanfragen für verwaltete geteilte Datensätze und Anfrage-Beobachtungen."
+      "ogDescription": "Ermittlungen, visuelle Datenanfragen für gesteuerte Datenprodukte und Anfrage-Beobachtungen."
     },
     "dataRequestNew": {
-      "title": "Neue Datenanfrage — geteilten Datensatz beim Datenteam anfordern",
+      "title": "Neue Datenanfrage — Datenprodukt beim Datenteam anfordern",
       "description": "Erstellen Sie einen neuen Datenanfrage-Fall. Wählen Sie das zuständige Datenteam und Ihre Zielgruppe und skizzieren Sie die benötigten Tabellen, Joins und Spalten.",
-      "ogTitle": "Neue Datenanfrage — Anfrage für geteilten Datensatz | Classifyre",
+      "ogTitle": "Neue Datenanfrage — Datenprodukt-Anfrage | Classifyre",
       "ogDescription": "Leiten Sie eine verwaltete Datenanfrage an ein Datenteam weiter und entwerfen Sie das SQL visuell."
     },
     "duplicates": {
@@ -8013,9 +8021,10 @@
       "viewSql": "SQL",
       "openSourceSchemaHint": "Visuelles Schema für {{name}} öffnen",
       "openInSql": "In SQL öffnen",
-      "requestDataset": "Als Dataset anfragen",
+      "publishDataProduct": "Als Datenprodukt veröffentlichen",
+      "requestDataset": "Datenprodukt anfragen",
       "emptySqlHint": "Tabellen auf dem Canvas platzieren und verbinden, um SQL zu erzeugen.",
-      "lockedTablesWarning": "{{count}} Tabelle(n) auf dem Canvas sind für direkte Abfragen gesperrt. Fragen Sie diese Auswahl stattdessen als verwaltetes geteiltes Dataset an.",
+      "lockedTablesWarning": "{{count}} Tabelle(n) auf dem Canvas sind für direkte Abfragen gesperrt. Fragen Sie diese Auswahl stattdessen als gesteuertes Datenprodukt an.",
       "placeFirstN": "Erste {{count}} von {{total}} platzieren"
     },
     "objectView": {
@@ -9076,7 +9085,7 @@
       "withdrawn": "Datenanfrage zurückgezogen.",
       "claimed": "Datenanfrage übernommen.",
       "rerouted": "Datenanfrage weitergeleitet.",
-      "delivered": "Geteiltes Dataset ausgeliefert.",
+      "delivered": "Datenprodukt ausgeliefert.",
       "declined": "Datenanfrage abgelehnt.",
       "changesRequested": "Änderungen angefragt.",
       "conflictReloaded": "Anderweitig geändert — neueste Version geladen."

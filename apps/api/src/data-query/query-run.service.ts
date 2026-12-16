@@ -1467,8 +1467,9 @@ export class QueryRunService {
 
   /**
    * A read of a Data Product Output Port reached its Input Ports (RFC-DP-001):
-   * one event per upstream input tagged with both the Data Product and Output
-   * Port so upstream table owners see accurate usage attribution.
+   * walks transitively across chained Data Products and records one event per
+   * upstream input tagged with every Data Product and Output Port in the chain
+   * so upstream table owners see accurate usage attribution.
    */
   private async auditDatasetInputs(
     assetIds: string[],
@@ -1480,44 +1481,106 @@ export class QueryRunService {
       connectionId: string | null;
     },
   ): Promise<void> {
-    const ports = await this.prisma.dataProductOutputPort.findMany({
-      where: { backingAssetId: { in: assetIds } },
-      select: {
-        id: true,
-        backingAssetId: true,
-        dataProductId: true,
-        portName: true,
-        inputs: true,
-        dataProduct: { select: { slug: true } },
-      },
-    });
-    if (!ports.length) return;
-    const tables = await this.tablesFor(ports.flatMap((p) => p.inputs));
-    for (const port of ports) {
-      const via = `products.${port.dataProduct.slug}.${port.portName}`;
-      for (const inputId of port.inputs) {
-        void this.audit.record({
-          actor: context.actor,
-          channel: context.channel,
-          capability: context.isExport ? 'data.export' : 'data.query',
-          operation: context.isExport
-            ? `query-runs.export-table.${context.format}`
-            : 'query-runs.read-table',
-          entityType: 'asset',
-          entityId: inputId,
-          entityName: tables.get(inputId)?.sqlName ?? null,
-          resources: [
-            ...tableReadResources({
-              assetId: inputId,
-              sourceId: tables.get(inputId)?.sourceId,
-              connectionId: context.connectionId,
-            }),
-            dataProductResource(port.dataProductId),
-            outputPortResource(port.backingAssetId),
-          ],
-          fields: [],
-          changes: [{ field: 'via', to: via }],
-        });
+    type PortRow = {
+      id: string;
+      backingAssetId: string;
+      dataProductId: string;
+      portName: string;
+      inputs: string[];
+      dataProduct: { slug: string };
+    };
+
+    const portsByBacking = new Map<string, PortRow>();
+    const seen = new Set<string>(assetIds);
+    let frontier = [...seen];
+    while (frontier.length) {
+      const rows = await this.prisma.dataProductOutputPort.findMany({
+        where: { backingAssetId: { in: frontier } },
+        select: {
+          id: true,
+          backingAssetId: true,
+          dataProductId: true,
+          portName: true,
+          inputs: true,
+          dataProduct: { select: { slug: true } },
+        },
+      });
+      const next: string[] = [];
+      for (const row of rows) {
+        portsByBacking.set(row.backingAssetId, row);
+        for (const inputId of row.inputs) {
+          if (!seen.has(inputId)) {
+            seen.add(inputId);
+            next.push(inputId);
+          }
+        }
+      }
+      frontier = next;
+    }
+    if (!portsByBacking.size) return;
+
+    const allInputIds = [
+      ...new Set([...portsByBacking.values()].flatMap((p) => p.inputs)),
+    ];
+    const tables = await this.tablesFor(allInputIds);
+
+    for (const rootId of new Set(assetIds)) {
+      const root = portsByBacking.get(rootId);
+      if (!root) continue;
+      const loggedForRoot = new Set<string>();
+      const queue: { port: PortRow; chain: PortRow[] }[] = [
+        { port: root, chain: [root] },
+      ];
+      while (queue.length) {
+        const current = queue.shift()!;
+        for (const inputId of current.port.inputs) {
+          if (loggedForRoot.has(inputId)) continue;
+          loggedForRoot.add(inputId);
+          const via = current.chain
+            .map((p) => `products.${p.dataProduct.slug}.${p.portName}`)
+            .join(' -> ');
+          const chainResources = [
+            ...new Set(
+              current.chain.flatMap((p) => [
+                dataProductResource(p.dataProductId),
+                outputPortResource(p.backingAssetId),
+              ]),
+            ),
+          ];
+          void this.audit.record({
+            actor: context.actor,
+            channel: context.channel,
+            capability: context.isExport ? 'data.export' : 'data.query',
+            operation: context.isExport
+              ? `query-runs.export-table.${context.format}`
+              : 'query-runs.read-table',
+            entityType: 'asset',
+            entityId: inputId,
+            entityName: tables.get(inputId)?.sqlName ?? null,
+            resources: [
+              ...tableReadResources({
+                assetId: inputId,
+                sourceId: tables.get(inputId)?.sourceId,
+                connectionId: context.connectionId,
+              }),
+              ...chainResources,
+            ],
+            fields: [],
+            changes: [{ field: 'via', to: via }],
+          });
+          const upstreamPort = portsByBacking.get(inputId);
+          if (
+            upstreamPort &&
+            !current.chain.some(
+              (p) => p.backingAssetId === upstreamPort.backingAssetId,
+            )
+          ) {
+            queue.push({
+              port: upstreamPort,
+              chain: [...current.chain, upstreamPort],
+            });
+          }
+        }
       }
     }
   }

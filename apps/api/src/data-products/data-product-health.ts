@@ -1,13 +1,34 @@
+export const DATA_PRODUCT_LIFECYCLE_STATUSES = [
+  'draft',
+  'active',
+  'deprecated',
+  'retired',
+] as const;
 export type DataProductLifecycleStatus =
-  'draft' | 'active' | 'deprecated' | 'retired';
+  (typeof DATA_PRODUCT_LIFECYCLE_STATUSES)[number];
 
-export type DataProductBadge = 'none' | 'promoted' | 'certified';
+export const DATA_PRODUCT_BADGES = ['none', 'promoted', 'certified'] as const;
+export type DataProductBadge = (typeof DATA_PRODUCT_BADGES)[number];
 
+export const DATA_PRODUCT_HEALTH_STATUSES = [
+  'healthy',
+  'degraded',
+  'blocked',
+  'unavailable',
+  'retired',
+] as const;
 export type DataProductHealthStatus =
-  'healthy' | 'degraded' | 'blocked' | 'unavailable' | 'retired';
+  (typeof DATA_PRODUCT_HEALTH_STATUSES)[number];
 
+export const OUTPUT_PORT_RUNTIME_STATUSES = [
+  'ok',
+  'degraded',
+  'blocked',
+  'unavailable',
+  'retired',
+] as const;
 export type OutputPortRuntimeStatus =
-  'ok' | 'degraded' | 'blocked' | 'unavailable' | 'retired';
+  (typeof OUTPUT_PORT_RUNTIME_STATUSES)[number];
 
 export interface PortHealthInput {
   id: string;

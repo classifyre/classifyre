@@ -767,6 +767,16 @@
           }
         },
         {
+          "type": "data_product.input_linked",
+          "description": "An upstream table or Output Port was linked as an Input Port of a Data Product.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "outputPortSqlName": "products.eu_commercial.orders",
+            "inputName": "erp.public.orders"
+          }
+        },
+        {
           "type": "data_product.input_blocked",
           "description": "An upstream table or source owner blocked a Data Product Input Port.",
           "viewCapability": "access.view",
