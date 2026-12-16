@@ -5,6 +5,12 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [0.10.12] - 2026-12-16
+
+### Security
+
+- Container images now apply the latest Debian security fixes on every build and no longer ship the npm tool bundled with Node, which cleans up dozens of reported vulnerabilities.
+
 ## [0.10.10] - 2026-12-15
 
 ### Changed
