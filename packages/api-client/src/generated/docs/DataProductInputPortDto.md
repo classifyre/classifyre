@@ -10,6 +10,7 @@ Name | Type
 `outputPortId` | string
 `outputPortName` | string
 `inputKind` | string
+`consent` | [DataProductInputConsentDto](DataProductInputConsentDto.md)
 `assetId` | string
 `sqlName` | string
 `name` | string
@@ -35,6 +36,7 @@ const example = {
   "outputPortId": null,
   "outputPortName": null,
   "inputKind": null,
+  "consent": null,
   "assetId": null,
   "sqlName": null,
   "name": null,

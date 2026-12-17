@@ -11,11 +11,11 @@ Name | Type
 `description` | string
 `portType` | string
 `sqlDefinition` | string
-`sourceAssetId` | string
-`selectedColumns` | Array&lt;string&gt;
+`spec` | object
 `isRequiredForHealth` | boolean
 `owningGroupId` | string
 `sampleQueries` | [Array&lt;OutputPortSampleQueryDto&gt;](OutputPortSampleQueryDto.md)
+`context` | [DataProductContextDto](DataProductContextDto.md)
 
 ## Example
 
@@ -29,11 +29,11 @@ const example = {
   "description": null,
   "portType": null,
   "sqlDefinition": null,
-  "sourceAssetId": null,
-  "selectedColumns": null,
+  "spec": null,
   "isRequiredForHealth": null,
   "owningGroupId": null,
   "sampleQueries": null,
+  "context": null,
 } satisfies AddOutputPortDto
 
 console.log(example)

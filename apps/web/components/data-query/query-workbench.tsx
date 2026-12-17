@@ -60,7 +60,6 @@ export function QueryWorkbench({
   onRunFinished,
   onSaved,
   onShare,
-  shareLabel,
   fill = false,
   ref,
 }: {
@@ -74,7 +73,6 @@ export function QueryWorkbench({
   onSaved?: () => void;
   /** Share the SQL as it stands as a dataset (DQ §5.12). */
   onShare?: (sql: string) => void;
-  shareLabel?: string;
   /**
    * Fill the parent's height: editor and toolbar stay fixed, the result grid
    * takes the rest and is the only thing that scrolls.
@@ -253,7 +251,6 @@ export function QueryWorkbench({
           onFormat={() => void format()}
           onSave={() => setSaveOpen(true)}
           onShare={onShare ? () => onShare(sql) : undefined}
-          shareLabel={shareLabel}
         />
       </div>
 

@@ -286,7 +286,7 @@ const de: LandingCopy = {
         "Standard- & eigene Detektoren",
         "Gruppenrechte & Zeilenfilter",
         "Mehrstufige Spaltenmaskierung",
-        "Datenanfragen & Audit-Log",
+        "Datenprodukte & Audit-Log",
       ],
       rightLabel: "Kontrollierte Nutzung",
       rightTools: [
@@ -415,24 +415,24 @@ const de: LandingCopy = {
       },
       {
         id: "share",
-        step: "Datenanfragen & geteilte Datasets",
+        step: "Datenprodukte",
         title:
-          "Gewünschten Datensatz visuell skizzieren. Verwaltetes Dataset erhalten.",
+          "Benötigte Daten skizzieren. Als Datenprodukt veröffentlichen.",
         body: [
-          "Fachabteilungen stellen Datenanfragen auf einem visuellen Join-Canvas zusammen – sie platzieren Katalogtabellen (auch gesperrte, mit Spalten ohne Zeilenansicht), verbinden Joins, wählen Felder und setzen Filter, während gültiges SQL live entsteht. Anfragen werden an eine Datenteam-Gruppe geroutet, dort geprüft, bei Bedarf im SQL verfeinert und veröffentlicht – oder per Alltagssprache über einen MCP-KI-Assistenten angelegt.",
-          "Jede Auslieferung veröffentlicht oder verknüpft ein verwaltetes geteiltes Dataset für die anfragende Gruppe und vererbt automatisch alle Masken, Klassifizierungen und Zeilenfilter der Quelltabellen als verbindliche Untergrenze. Vor dem Anlegen prüft die Triage zuerst auf ein bestehendes ähnliches Shared Dataset und stoppt so Daten-Wildwuchs – bei Änderungen erzeugt jede neue Auslieferung eine neue Dataset-Version im selben Fall.",
+          "Beginnen Sie mit Ihren Tabellen, verwalteten Assets oder anderen Datenprodukten und verbinden Sie sie auf einem visuellen Canvas, während gültiges SQL live entsteht. Auch Tabellen, die Sie nicht abfragen dürfen, lassen sich platzieren: Sie sehen die Spalten, nicht die Zeilen. Vorschlagen kann jeder; ein veröffentlichendes Team übernimmt das Datenprodukt, verfeinert bei Bedarf das SQL und veröffentlicht es.",
+          "Eine verwaltete Tabelle zu nutzen braucht die Freigabe ihrer Verantwortlichen; sie erfolgt automatisch, wenn Sie oder Ihr Team bereits für die Tabelle verantwortlich sind. Masken und Klassifizierungen aller Quelltabellen werden vererbt und können nur strenger werden. Nutzende erhalten eine einzige SQL-Adresse, für Power BI, Excel, ODBC und KI-Agenten über MCP.",
         ],
         facts: [
           "Visueller Join-Canvas mit Live-SQL",
-          "Prüfen vor Erstellen stoppt Daten-Wildwuchs",
-          "Versionierte Datasets & Änderungsanfragen",
+          "Freigabe durch die Tabellenverantwortlichen eingebaut",
+          "Offene Standards: ODPS- und ODCS-Dateien",
           "Quellmasken automatisch als Untergrenze",
         ],
-        href: docs.dataRequests,
-        linkLabel: "So funktionieren Datenanfragen",
+        href: docs.dataProducts,
+        linkLabel: "So funktionieren Datenprodukte",
         media: "share",
         caption:
-          "Tabellen auf dem Anfrage-Canvas verknüpft, SQL live erzeugt, an das Finance-Datenteam geroutet und als v1 eines verwalteten Datasets ausgeliefert.",
+          "Tabellen auf dem Canvas verknüpft, SQL live erzeugt, von den Verantwortlichen der Kundentabelle freigegeben und als Datenprodukt veröffentlicht.",
       },
       {
         id: "govern",
@@ -671,7 +671,7 @@ const de: LandingCopy = {
       },
       {
         q: "Wie skaliert Data Governance bei hunderten Datasets und KI-Anfragen?",
-        a: "Classifyre ersetzt manuelle Ticket-Staus durch Data Governance nach dem Ausnahmeprinzip: Persönliche Automatisierte Agenten mit den Live-Rechten ihres Owners können routinemäßige maskierte Zugriffsanfragen auf Basis harter DuckDB-Masken und Zeilenfilter automatisch freigeben und Klartext- oder Restricted-Anfragen an einen Menschen eskalieren. Bei neuen Datenanfragen prüfen Agenten zuerst bestehende zertifizierte Shared Datasets, damit Teams Live-Ansichten wiederverwenden statt Kopien anzuhäufen. Bei defekten Quellen oder ODCS-Qualitätsverstößen verfolgt die nicht-destruktive Triage betroffene Shared Datasets und legt eine Empfehlung im Dashboard ab – startend im Nur-Lesen-Trockenlauf, getrennt im Agent-Kanal protokolliert und ohne jemals in Quelldatenbanken zu schreiben.",
+        a: "Classifyre ersetzt manuelle Ticket-Staus durch Data Governance nach dem Ausnahmeprinzip: Persönliche Automatisierte Agenten mit den Live-Rechten ihres Owners können routinemäßige maskierte Zugriffsanfragen auf Basis harter DuckDB-Masken und Zeilenfilter automatisch freigeben und Klartext- oder Restricted-Anfragen an einen Menschen eskalieren. Wird ein neues Datenprodukt vorgeschlagen, prüfen Agenten zuerst die bestehenden zertifizierten, damit Teams Live-Ansichten wiederverwenden statt Kopien anzuhäufen. Bei defekten Quellen oder ODCS-Qualitätsverstößen verfolgt die nicht-destruktive Triage betroffene Shared Datasets und legt eine Empfehlung im Dashboard ab – startend im Nur-Lesen-Trockenlauf, getrennt im Agent-Kanal protokolliert und ohne jemals in Quelldatenbanken zu schreiben.",
         href: "/de/automatisierte-data-governance/",
         linkLabel: "Automatisierte Data Governance ansehen",
       },

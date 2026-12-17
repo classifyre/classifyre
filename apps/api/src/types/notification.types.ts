@@ -42,13 +42,7 @@ export enum NotificationEvent {
   GOVERNANCE_DATA_PRODUCT_UNAVAILABLE = 'governance.data_product_unavailable',
   GOVERNANCE_DATA_PRODUCT_ACCESS_REQUESTED = 'governance.data_product_access_requested',
   GOVERNANCE_DATA_PRODUCT_ACCESS_DECIDED = 'governance.data_product_access_decided',
-  // Data requests (docs/prd/DR-data-requests.md): to the routed data-team group
-  // or the requester as the request progresses.
-  GOVERNANCE_DATA_REQUEST_SUBMITTED = 'governance.data_request_submitted',
-  GOVERNANCE_DATA_REQUEST_ASSIGNED = 'governance.data_request_assigned',
-  GOVERNANCE_DATA_REQUEST_DELIVERED = 'governance.data_request_delivered',
-  GOVERNANCE_DATA_REQUEST_CHANGES_REQUESTED = 'governance.data_request_changes_requested',
-  GOVERNANCE_DATA_REQUEST_DECLINED = 'governance.data_request_declined',
-  GOVERNANCE_DATA_REQUEST_WITHDRAWN = 'governance.data_request_withdrawn',
-  GOVERNANCE_DATA_REQUEST_PRODUCT_UNAVAILABLE = 'governance.data_request_product_unavailable',
+  GOVERNANCE_DATA_PRODUCT_CONSENT_REQUESTED = 'governance.data_product_consent_requested',
+  GOVERNANCE_DATA_PRODUCT_CONSENT_DECIDED = 'governance.data_product_consent_decided',
+  GOVERNANCE_DATA_PRODUCT_CLAIMED = 'governance.data_product_claimed',
 }

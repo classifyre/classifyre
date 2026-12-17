@@ -93,7 +93,7 @@ export interface ConsumingDataProductUseDto {
      * @type {DataProductGroupDto}
      * @memberof ConsumingDataProductUseDto
      */
-    owningGroup: DataProductGroupDto;
+    owningGroup: DataProductGroupDto | null;
     /**
      * 
      * @type {boolean}

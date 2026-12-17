@@ -14,13 +14,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import {
-  CaseKind,
-  CaseStatus,
-  DataRequestState,
-  InquiryStatus,
-  Severity,
-} from '@prisma/client';
+import { CaseStatus, InquiryStatus, Severity } from '@prisma/client';
 import { CaseCleanupResultDto, CaseFindingFilterDto } from './case-cleanup.dto';
 import { CaseHypothesisRuleDto } from './case-hypothesis-rules.dto';
 
@@ -165,12 +159,6 @@ export class QueryCasesDto {
   @IsString()
   @MaxLength(200)
   search?: string;
-
-  @ApiPropertyOptional({ enum: CaseKind, isArray: true })
-  @IsOptional()
-  @IsArray()
-  @IsEnum(CaseKind, { each: true })
-  kind?: CaseKind[];
 
   @ApiPropertyOptional({ enum: CaseStatus, isArray: true })
   @IsOptional()
@@ -506,37 +494,9 @@ export class CaseThumbnailDto {
   updatedAt!: Date;
 }
 
-export class CaseRequestGroupDto {
-  @ApiProperty()
-  id!: string;
-
-  @ApiProperty()
-  name!: string;
-}
-
-export class CaseDataRequestSummaryDto {
-  @ApiProperty({ enum: DataRequestState })
-  state!: DataRequestState;
-
-  @ApiProperty({ type: CaseRequestGroupDto })
-  routeGroup!: CaseRequestGroupDto;
-
-  @ApiProperty({ type: CaseRequestGroupDto })
-  audienceGroup!: CaseRequestGroupDto;
-
-  @ApiPropertyOptional({ type: String, nullable: true })
-  productSqlName?: string | null;
-
-  @ApiPropertyOptional({ type: String, nullable: true })
-  deliveredVersion?: string | null;
-}
-
 export class CaseResponseDto {
   @ApiProperty()
   id!: string;
-
-  @ApiProperty({ enum: CaseKind })
-  kind!: CaseKind;
 
   @ApiProperty()
   title!: string;
@@ -639,14 +599,6 @@ export class CaseResponseDto {
       'Hypothesis rules: which hypothesis, with which stance, the answers of each watch are linked to',
   })
   hypothesisRules?: CaseHypothesisRuleDto[];
-
-  @ApiPropertyOptional({
-    type: CaseDataRequestSummaryDto,
-    nullable: true,
-    description:
-      'Present on DATA_REQUEST cases: state, routing, and delivered dataset summary',
-  })
-  request?: CaseDataRequestSummaryDto | null;
 
   @ApiPropertyOptional({
     type: CaseCleanupResultDto,

@@ -13,6 +13,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  */
 const componentTestDoubles: Array<{ find: string; replacement: string }> = [
   {
+    find: "next/navigation.js",
+    replacement: path.resolve(
+      __dirname,
+      "tests/component-mocks/next-navigation.mock.ts",
+    ),
+  },
+  {
     find: "next/navigation",
     replacement: path.resolve(
       __dirname,

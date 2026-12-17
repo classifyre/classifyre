@@ -99,7 +99,7 @@ export function registerDataProductMcpTools(
     {
       title: 'Get Data Product',
       description:
-        'Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), strict-floor mask badges, health rollup, grants, and Certification Gate status.',
+        'Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), inherited masks, what each input owner approved, health, grants, certification checks, and `context`: the instructions, constraints and verified sample queries to follow when you query it.',
       inputSchema: {
         id: z.string().min(1).describe('Data Product UUID or slug.'),
       },
@@ -154,12 +154,10 @@ export function registerDataProductMcpTools(
     {
       title: 'Preview Data Product Output Port',
       description:
-        'Dry-run a live_sql or governed_table Output Port definition to inspect auto-derived Input Ports, owning-group read eligibility, and Strict-Floor column masks without saving.',
+        'Dry-run the SQL of an Output Port without saving: the Input Ports it reads, whether their owners have to approve first (and why not, when not), whether the owning group can read them, and the masks its columns inherit.',
       inputSchema: {
-        portType: z.enum(['live_sql', 'governed_table']).optional(),
-        sqlDefinition: z.string().optional(),
-        sourceAssetId: z.string().uuid().optional(),
-        selectedColumns: z.array(z.string()).optional(),
+        sqlDefinition: z.string(),
+        dataProductId: z.string().uuid().optional(),
         owningGroupId: z.string().optional(),
       },
       annotations: {
@@ -173,19 +171,14 @@ export function registerDataProductMcpTools(
       try {
         return ok(
           await requireService().previewPort({
-            portType: args.portType as
-              'live_sql' | 'governed_table' | undefined,
             sqlDefinition:
               typeof args.sqlDefinition === 'string'
                 ? args.sqlDefinition
                 : undefined,
-            sourceAssetId:
-              typeof args.sourceAssetId === 'string'
-                ? args.sourceAssetId
+            dataProductId:
+              typeof args.dataProductId === 'string'
+                ? args.dataProductId
                 : undefined,
-            selectedColumns: Array.isArray(args.selectedColumns)
-              ? (args.selectedColumns as string[])
-              : undefined,
             owningGroupId:
               typeof args.owningGroupId === 'string'
                 ? args.owningGroupId
@@ -203,19 +196,16 @@ export function registerDataProductMcpTools(
     {
       title: 'Create Data Product',
       description:
-        'Publish a governed Data Product (with an optional initial live_sql or governed_table Output Port exposed under products.<slug>.<port_name>). Enforces owning-group read access and Strict-Floor Mask Inheritance.',
+        'Create a governed Data Product, with an optional first Output Port exposed under products.<slug>.<port_name>. Leave out owningGroupId to propose it: any publishing team can then claim and build it. With SQL the port goes live at once, unless the owner of a governed input has to approve first: then it stays a draft and the owner is asked.',
       inputSchema: {
         name: z.string().min(1).max(120),
         slug: z.string().max(63).optional(),
         domain: z.string().min(1).max(63),
         description: z.string().max(4000).optional(),
-        owningGroupId: z.string().min(1),
+        owningGroupId: z.string().min(1).optional(),
         audienceGroupIds: z.array(z.string()).optional(),
         portName: z.string().max(63).optional(),
-        portType: z.enum(['live_sql', 'governed_table']).optional(),
         sqlDefinition: z.string().max(100_000).optional(),
-        sourceAssetId: z.string().uuid().optional(),
-        selectedColumns: z.array(z.string()).optional(),
       },
       annotations: {
         readOnlyHint: false,
@@ -226,9 +216,7 @@ export function registerDataProductMcpTools(
     },
     async (args) => {
       try {
-        const hasInitial =
-          typeof args.sqlDefinition === 'string' ||
-          typeof args.sourceAssetId === 'string';
+        const hasInitial = typeof args.sqlDefinition === 'string';
         const audience = Array.isArray(args.audienceGroupIds)
           ? (args.audienceGroupIds as string[]).map((groupId) => ({
               groupId,
@@ -241,27 +229,20 @@ export function registerDataProductMcpTools(
           domain: String(args.domain),
           description:
             typeof args.description === 'string' ? args.description : undefined,
-          owningGroupId: String(args.owningGroupId),
+          owningGroupId:
+            typeof args.owningGroupId === 'string'
+              ? args.owningGroupId
+              : undefined,
           audience,
           ...(hasInitial
             ? {
                 initialPort: {
                   portName:
                     typeof args.portName === 'string' ? args.portName : 'main',
-                  portType:
-                    (args.portType as 'live_sql' | 'governed_table') ??
-                    (args.sourceAssetId ? 'governed_table' : 'live_sql'),
                   sqlDefinition:
                     typeof args.sqlDefinition === 'string'
                       ? args.sqlDefinition
                       : undefined,
-                  sourceAssetId:
-                    typeof args.sourceAssetId === 'string'
-                      ? args.sourceAssetId
-                      : undefined,
-                  selectedColumns: Array.isArray(args.selectedColumns)
-                    ? (args.selectedColumns as string[])
-                    : undefined,
                 },
               }
             : {}),
@@ -278,16 +259,13 @@ export function registerDataProductMcpTools(
     {
       title: 'Add Output Port to Data Product',
       description:
-        'Add a new live_sql or governed_table Output Port (`products.<slug>.<portName>`) to an existing Data Product. Automatically propagates existing Data Product consumer grants to the new port.',
+        'Add an Output Port (`products.<slug>.<portName>`) to an existing Data Product. With SQL it goes live and gets the existing consumer grants, unless an input owner has to approve first: then it stays a draft and the owner is asked.',
       inputSchema: {
         dataProductId: z.string().min(1),
         portName: z.string().min(1).max(63),
         displayName: z.string().max(120).optional(),
         description: z.string().max(4000).optional(),
-        portType: z.enum(['live_sql', 'governed_table']).optional(),
         sqlDefinition: z.string().max(100_000).optional(),
-        sourceAssetId: z.string().uuid().optional(),
-        selectedColumns: z.array(z.string()).optional(),
         owningGroupId: z.string().optional(),
       },
       annotations: {
@@ -312,20 +290,10 @@ export function registerDataProductMcpTools(
               typeof args.description === 'string'
                 ? args.description
                 : undefined,
-            portType:
-              (args.portType as 'live_sql' | 'governed_table') ??
-              (args.sourceAssetId ? 'governed_table' : 'live_sql'),
             sqlDefinition:
               typeof args.sqlDefinition === 'string'
                 ? args.sqlDefinition
                 : undefined,
-            sourceAssetId:
-              typeof args.sourceAssetId === 'string'
-                ? args.sourceAssetId
-                : undefined,
-            selectedColumns: Array.isArray(args.selectedColumns)
-              ? (args.selectedColumns as string[])
-              : undefined,
             owningGroupId:
               typeof args.owningGroupId === 'string'
                 ? args.owningGroupId
@@ -381,7 +349,7 @@ export function registerDataProductMcpTools(
     {
       title: 'Export Data Product ODPS YAML',
       description:
-        'Export the canonical Bitol ODPS v1.0 YAML manifest for a Data Product, linking each Output Port to its Classifyre ODCS contractId.',
+        'Export the canonical Bitol ODPS v1.1.0 YAML document of a Data Product, linking each Output Port to its ODCS contract.',
       inputSchema: {
         dataProductId: z.string().min(1),
       },

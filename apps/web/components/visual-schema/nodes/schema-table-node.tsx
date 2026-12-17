@@ -8,7 +8,6 @@ import {
   ExternalLink,
   EyeOff,
   Lock,
-  MessageSquarePlus,
   Shield,
   Sparkles,
   Trash2,
@@ -61,7 +60,6 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
     canEdit,
     showColumnSelection,
     showFilters,
-    showComments,
     hasError,
     isHiddenRevealed,
     selectedTableIds,
@@ -81,7 +79,7 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
     onSetHidden,
     onRemoveTables,
     onInspectTableData,
-    onPinComment,
+    renderTableBadge,
     lineage,
   } = useSchemaTableActions();
 
@@ -137,15 +135,16 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
 
   const fullCardMarks = (
     <>
-      {isLocked && (
+      {renderTableBadge?.(table.assetId)}
+      {isLocked && !renderTableBadge && (
         <Tooltip>
           <TooltipTrigger asChild>
             <Lock
               className="h-3 w-3 shrink-0 text-[var(--cb-amber)]"
-              aria-label={t("dataRequest.rail.lockedHint")}
+              aria-label={t("visualSchema.rail.lockedHint")}
             />
           </TooltipTrigger>
-          <TooltipContent>{t("dataRequest.rail.lockedHint")}</TooltipContent>
+          <TooltipContent>{t("visualSchema.rail.lockedHint")}</TooltipContent>
         </Tooltip>
       )}
       {hasRowFilter && (
@@ -162,7 +161,7 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
       {isMissing && (
         <AlertTriangle
           className="h-3 w-3 shrink-0 text-destructive"
-          aria-label={t("dataRequest.canvas.tableMissing")}
+          aria-label={t("visualSchema.canvas.tableMissing")}
         />
       )}
     </>
@@ -170,16 +169,17 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
 
   const compactMarks = (
     <>
-      {isLocked && (
+      {renderTableBadge?.(table.assetId)}
+      {isLocked && !renderTableBadge && (
         <Lock
           className="h-3.5 w-3.5 shrink-0 text-[var(--cb-amber)]"
-          aria-label={t("dataRequest.rail.lockedHint")}
+          aria-label={t("visualSchema.rail.lockedHint")}
         />
       )}
       {isMissing && (
         <AlertTriangle
           className="h-3.5 w-3.5 shrink-0 text-destructive"
-          aria-label={t("dataRequest.canvas.tableMissing")}
+          aria-label={t("visualSchema.canvas.tableMissing")}
         />
       )}
     </>
@@ -200,21 +200,6 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
           data-testid={`vs-open-data-${table.alias}`}
         >
           <ExternalLink className="h-3 w-3" />
-        </button>
-      )}
-      {showComments && onPinComment && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onPinComment({ tableId: table.id }, { x: e.clientX, y: e.clientY });
-          }}
-          className="rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-          title={t("dataRequest.canvas.pinComment")}
-          aria-label={`Comment on ${table.sqlName}`}
-          data-testid={`comment-table-${table.alias}`}
-        >
-          <MessageSquarePlus className="h-3.5 w-3.5" />
         </button>
       )}
       {showFilters && (
@@ -249,7 +234,7 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
     showColumnSelection && canEdit && columns.length > 0 ? (
       <div className="flex items-center justify-between border-b border-border/40 bg-muted/15 px-2.5 py-1 text-[10px] text-muted-foreground">
         <span className="font-mono tabular-nums">
-          {keepSet.size}/{columns.length} {t("dataRequest.canvas.columnsKept")}
+          {keepSet.size}/{columns.length} {t("visualSchema.canvas.columnsKept")}
         </span>
         <button
           type="button"
@@ -263,8 +248,8 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
           className="font-mono font-semibold text-[var(--accent-ink)] hover:underline"
         >
           {allSelected
-            ? t("dataRequest.canvas.selectNone")
-            : t("dataRequest.canvas.selectAll")}
+            ? t("visualSchema.canvas.selectNone")
+            : t("visualSchema.canvas.selectAll")}
         </button>
       </div>
     ) : null;
@@ -307,13 +292,13 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
         isMissing && "opacity-65 grayscale",
         isHiddenRevealed && "border-dashed opacity-50",
       )}
-      testId={`request-table-node-${table.alias}`}
+      testId={`schema-table-node-${table.alias}`}
       dataAttributes={{ "data-table-id": table.id }}
       toolbar={toolbar}
       empty={
         isMissing
-          ? t("dataRequest.canvas.tableMissing")
-          : t("dataRequest.rail.noColumns")
+          ? t("visualSchema.canvas.tableMissing")
+          : t("visualSchema.rail.noColumns")
       }
       footer={
         hiddenColumns > 0 ? (
@@ -359,29 +344,7 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
           />
         ) : null
       }
-      columnTrail={(col) => (
-        <>
-          {lineage?.trail(table.assetId, col.name)}
-          {showComments && onPinComment && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onPinComment(
-                  { tableId: table.id, column: col.name },
-                  { x: e.clientX, y: e.clientY },
-                );
-              }}
-              className="hidden shrink-0 rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground group-hover:inline-flex"
-              title={`${table.alias}.${col.name}`}
-              aria-label={`Comment on ${table.alias}.${col.name}`}
-              data-testid={`comment-col-${table.alias}-${col.name}`}
-            >
-              <MessageSquarePlus className="h-3 w-3" />
-            </button>
-          )}
-        </>
-      )}
+      columnTrail={(col) => lineage?.trail(table.assetId, col.name)}
       connectable={() => canEdit && !isMissing}
       handleClassName={(col) =>
         cn(
@@ -438,12 +401,12 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
                 <ContextMenuItem
                   onClick={() => onSetTablesAllColumns(targetIds, true)}
                 >
-                  {t("dataRequest.canvas.selectAll")}
+                  {t("visualSchema.canvas.selectAll")}
                 </ContextMenuItem>
                 <ContextMenuItem
                   onClick={() => onSetTablesAllColumns(targetIds, false)}
                 >
-                  {t("dataRequest.canvas.selectNone")}
+                  {t("visualSchema.canvas.selectNone")}
                 </ContextMenuItem>
               </>
             )}
@@ -474,17 +437,6 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
           <ContextMenuItem onClick={() => onInspectTableData(catalogTable)}>
             <ExternalLink className="mr-2 h-3.5 w-3.5" />
             {t("visualSchema.node.openData")}
-          </ContextMenuItem>
-        )}
-
-        {showComments && onPinComment && (
-          <ContextMenuItem
-            onClick={() =>
-              onPinComment({ tableId: table.id }, { x: 240, y: 200 })
-            }
-          >
-            <MessageSquarePlus className="mr-2 h-3.5 w-3.5" />
-            {t("dataRequest.canvas.pinComment")}
           </ContextMenuItem>
         )}
 

@@ -188,7 +188,7 @@ const enTension = {
       "Built-in & Custom Detectors",
       "Group Access & Row Filters",
       "Multi-Level Column Masking",
-      "Data Requests & Audit Trail",
+      "Data Products & Audit Trail",
     ],
     rightLabel: "Governed consumption",
     rightTools: [
@@ -318,23 +318,23 @@ const enJourney = {
     },
     {
       id: "share",
-      step: "Data requests & shared datasets",
-      title: "Sketch the dataset you need. Receive a governed shared dataset.",
+      step: "Data Products",
+      title: "Sketch the data you need. Publish it as a Data Product.",
       body: [
-        "Business users build dataset requests on a visual join canvas — placing catalog tables (including locked tables, seeing columns without exposing rows), connecting joins, ticking fields, and adding filters while valid SQL writes itself live. Requests route to a data-team group to check, refine in SQL if needed, and publish — or open via plain-language prompts through an MCP AI assistant.",
-        "Each delivery publishes or links a governed shared dataset for the requesting group, automatically inheriting every underlying table's masks, classifications, and row filters as a strict floor. Automated triage checks for an existing similar Shared Dataset before creating a new one, stopping dataset sprawl — and when needs change, requesters ask for updates on the same case so each delivery creates a new dataset version.",
+        "Start from your tables, from governed assets or from other Data Products, and join them on a visual canvas while valid SQL writes itself. You can place tables you cannot query: you see their columns, not their rows. Anyone can propose a Data Product; a publishing team claims it, refines the SQL if needed, and publishes it.",
+        "Using a governed table needs its owner’s approval, which is automatic if you or your team already answer for that table. The masks and classifications of every source table carry over and can only get stricter. Consumers get one SQL address, for Power BI, Excel, ODBC and AI agents over MCP.",
       ],
       facts: [
         "Visual join canvas with live SQL",
-        "Search-before-create stops dataset sprawl",
-        "Versioned shared datasets & change requests",
+        "The table owner’s approval is built in",
+        "Open standards: ODPS and ODCS files",
         "Source masks inherited as a strict floor",
       ],
-      href: docs.dataRequests,
-      linkLabel: "How data requests work",
+      href: docs.dataProducts,
+      linkLabel: "How Data Products work",
       media: "share",
       caption:
-        "Tables joined on the request canvas, SQL generated live, routed to the Finance data team, and delivered as v1 of a governed shared dataset.",
+        "Tables joined on the canvas, SQL generated live, approved by the owner of the customer table, and published as a Data Product.",
     },
     {
       id: "govern",
@@ -676,7 +676,7 @@ const enFaq = {
     },
     {
       q: "How does governance scale when we have hundreds of datasets and AI requests?",
-      a: "Classifyre replaces manual ticket queues with approve-by-exception governance: personal Automated Agents acting strictly on their owner's live permissions can auto-approve routine masked access requests backed by engine-enforced DuckDB masks and row filters, escalating unmasked or Restricted requests to a human owner. On incoming Data Requests, agents check existing Certified Shared Datasets first before creating new ones so teams reuse live views instead of multiplying copies. When sources break or ODCS quality rules fail, agents run non-destructive triage that traces downstream Shared Datasets and posts a review brief on your Dashboard — starting in read-only dry-run mode, logging every action under the Agent channel, and never writing back to source databases.",
+      a: "Classifyre replaces manual ticket queues with approve-by-exception governance: personal Automated Agents acting strictly on their owner's live permissions can auto-approve routine masked access requests backed by engine-enforced DuckDB masks and row filters, escalating unmasked or Restricted requests to a human owner. When someone proposes a Data Product, agents check the existing certified ones first so teams reuse live views instead of multiplying copies. When sources break or ODCS quality rules fail, agents run non-destructive triage that traces downstream Shared Datasets and posts a review brief on your Dashboard — starting in read-only dry-run mode, logging every action under the Agent channel, and never writing back to source databases.",
       href: "/automated-data-governance/",
       linkLabel: "See approve-by-exception governance",
     },

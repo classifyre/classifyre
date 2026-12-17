@@ -5,22 +5,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
-  Bot,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Copy,
-  Database,
   Download,
+  FileArchive,
   FileCode2,
-  GitBranch,
   History,
   KeyRound,
   Loader2,
-  Package,
   Pencil,
-  Plug,
+  PencilRuler,
   Plus,
   ShieldCheck,
   Sparkles,
@@ -72,15 +69,7 @@ import {
   panelHeadingClass,
 } from "@/components/panel-card";
 import { AuditEventList } from "@/components/audit-history";
-import {
-  ConnectionSecretDialog,
-  CreateConnectionDialog,
-} from "@/components/sql-connections/connections-panel";
-import { SqlEndpointNotice } from "@/components/sql-connections/endpoint-notice";
-import {
-  useSqlEndpoint,
-  type DataConnectionSecretDto,
-} from "@/lib/sql-connections";
+import { ConnectToolButton } from "@/components/sql-connections/connect-tool-button";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 import { formatDate, formatRelative } from "@/lib/date";
@@ -89,6 +78,7 @@ import {
   apiErrorMessage,
   decideDataProductAccessRequest,
   deleteDataProduct,
+  downloadDataProductBundle,
   exportDataProductOdps,
   fetchWorkspaceGroups,
   publishDataProductVersion,
@@ -109,7 +99,11 @@ import {
   OutputPortTypeBadge,
 } from "./data-product-badges";
 import { OutputPortColumnsTable, OutputPortInputsCard } from "./output-port-cards";
-import { AddOutputPortSheet } from "./add-output-port-sheet";
+import { ClaimProductButton } from "./claim-product-dialog";
+import {
+  productPath,
+  PublishDataProductSheet,
+} from "./publish-data-product-sheet";
 
 export function DataProductDetail({ id }: { id: string }) {
   const { t } = useTranslation();
@@ -118,7 +112,6 @@ export function DataProductDetail({ id }: { id: string }) {
 
   const { data: product, loading, error, reload, setData } = useDataProduct(id);
   const [addPortOpen, setAddPortOpen] = useState(false);
-  const [connectOpen, setConnectOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [certifyOpen, setCertifyOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -154,6 +147,12 @@ export function DataProductDetail({ id }: { id: string }) {
   const pendingRequests = product.accessRequests.filter(
     (r) => r.status === "PENDING",
   );
+
+  const proposed = product.lifecycleStatus === "proposed";
+  /** Readers get something from it: at least one port is live. */
+  const served = product.outputPorts.some((port) => port.isPublished);
+  const buildHref = (portId: string) =>
+    href(`/data-products/${product.id}/build?port=${portId}`);
 
   const handleToggleSqlGateway = async (checked: boolean) => {
     setBusy(true);
@@ -260,20 +259,25 @@ export function DataProductDetail({ id }: { id: string }) {
               </span>
               <DataProductLifecycleBadge status={product.lifecycleStatus} />
               <DataProductBadgePill badge={product.badge} />
-              <DataProductHealthPill status={product.healthStatus} />
+              {served && <DataProductHealthPill status={product.healthStatus} />}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              onClick={() => setConnectOpen(true)}
-              data-testid="dp-connect-btn"
-            >
-              <Plug className="mr-1.5 size-4" aria-hidden />
-              {t("dataProducts.actions.connect")}
-            </Button>
-            {!product.canQuery && (
+            {product.canClaim && (
+              <ClaimProductButton product={product} onClaimed={setData} />
+            )}
+            {served && (
+              <ConnectToolButton
+                scope={{
+                  kind: "product",
+                  productId: product.id,
+                  name: product.name,
+                  open: product.sqlGatewayOpen,
+                }}
+              />
+            )}
+            {served && !product.canQuery && (
               <Button
                 size="sm"
                 variant="outline"
@@ -284,7 +288,7 @@ export function DataProductDetail({ id }: { id: string }) {
                 {t("dataProducts.actions.requestAccess")}
               </Button>
             )}
-            {(product.canEdit || product.canCertify) && (
+            {!proposed && (product.canEdit || product.canCertify) && (
               <Button
                 size="sm"
                 variant="outline"
@@ -313,7 +317,7 @@ export function DataProductDetail({ id }: { id: string }) {
               data-testid="dp-export-odps-btn"
             >
               <FileCode2 className="mr-1.5 size-4" aria-hidden />
-              ODPS YAML
+              {t("dataProducts.odps.button")}
             </Button>
             {product.canManage && (
               <Button
@@ -330,6 +334,17 @@ export function DataProductDetail({ id }: { id: string }) {
         </div>
       </div>
 
+      {proposed && (
+        <Alert data-testid="dp-proposal-note">
+          <AlertDescription>
+            {t("dataProducts.proposal.note", {
+              name: product.createdBy?.name ?? product.owner.name,
+              when: formatRelative(product.createdAt),
+            })}
+          </AlertDescription>
+        </Alert>
+      )}
+
       <Tabs defaultValue="overview" urlParam="tab">
         <TabsList>
           <TabsTrigger value="overview">
@@ -339,7 +354,7 @@ export function DataProductDetail({ id }: { id: string }) {
             {t("dataProducts.tabs.ports")} ({product.outputPorts.length})
           </TabsTrigger>
           <TabsTrigger value="inputs">
-            {t("dataProducts.tabs.inputs")} ({product.inputPorts.length})
+            {t("dataProducts.tabs.inputs")} ({product.inputPortCount})
           </TabsTrigger>
           <TabsTrigger value="access">
             {t("dataProducts.tabs.access")}
@@ -428,7 +443,8 @@ export function DataProductDetail({ id }: { id: string }) {
                     {t("dataProducts.fields.owningGroup")}
                   </dt>
                   <dd className="mt-0.5 font-medium">
-                    {product.owningGroup.name}
+                    {product.owningGroup?.name ??
+                      t("dataProducts.proposal.noTeamYet")}
                   </dd>
                 </div>
                 {product.stewards.length > 0 && (
@@ -471,6 +487,32 @@ export function DataProductDetail({ id }: { id: string }) {
             </PanelCard>
           </div>
 
+          {(product.context.instructions ||
+            (product.context.constraints?.length ?? 0) > 0) && (
+            <PanelCard className="space-y-3" data-testid="dp-context">
+              <div>
+                <p className={microLabelClass}>
+                  {t("dataProducts.context.kicker")}
+                </p>
+                <h3 className={panelHeadingClass}>
+                  {t("dataProducts.context.title")}
+                </h3>
+              </div>
+              {product.context.instructions && (
+                <p className="whitespace-pre-wrap text-sm leading-relaxed">
+                  {product.context.instructions}
+                </p>
+              )}
+              {(product.context.constraints?.length ?? 0) > 0 && (
+                <ul className="list-disc space-y-1 pl-5 text-sm">
+                  {product.context.constraints?.map((constraint) => (
+                    <li key={constraint}>{constraint}</li>
+                  ))}
+                </ul>
+              )}
+            </PanelCard>
+          )}
+
           <PanelCard className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -506,40 +548,60 @@ export function DataProductDetail({ id }: { id: string }) {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-semibold">{port.displayName}</span>
-                        <OutputPortTypeBadge portType={port.portType} />
+                        <OutputPortTypeBadge />
                         <DataProductHealthPill status={port.runtimeStatus} />
                       </div>
-                      <span className="font-mono text-[11px] text-muted-foreground">
-                        {port.columnCount} cols · {port.maskedColumnCount} masked
-                      </span>
+                      {port.isPublished && (
+                        <span className="font-mono text-[11px] text-muted-foreground">
+                          {t("dataProducts.ports.columnCounts", {
+                            count: port.columnCount,
+                            masked: port.maskedColumnCount,
+                          })}
+                        </span>
+                      )}
                     </div>
                     <code className="block rounded bg-muted px-2 py-1 font-mono text-xs">
-                      SELECT * FROM {port.sqlName} LIMIT 50
+                      {port.sqlName}
                     </code>
                     <div className="flex flex-wrap items-center justify-end gap-2">
-                      <Button variant="ghost" size="sm" asChild>
-                        <Link
-                          href={href(
-                            `/assets/${port.backingAssetId}?tab=governance`,
-                          )}
-                        >
-                          {t("dataProducts.ports.governance")}
-                          <ArrowUpRight className="ml-1 size-3.5" aria-hidden />
-                        </Link>
-                      </Button>
-                      <Button size="sm" variant="outline" asChild>
-                        <Link
-                          href={href(
-                            `/query?sql=${encodeURIComponent(`SELECT * FROM ${port.sqlName} LIMIT 50`)}`,
-                          )}
-                        >
-                          <TerminalSquare
-                            className="mr-1.5 size-3.5"
-                            aria-hidden
-                          />
-                          {t("dataProducts.actions.queryInBrowser")}
-                        </Link>
-                      </Button>
+                      {product.canEdit && (
+                        <Button size="sm" variant="outline" asChild>
+                          <Link
+                            href={buildHref(port.id)}
+                            data-testid={`dp-open-builder-${port.portName}`}
+                          >
+                            <PencilRuler className="mr-1.5 size-3.5" aria-hidden />
+                            {t("dataProducts.builder.open")}
+                          </Link>
+                        </Button>
+                      )}
+                      {port.isPublished && (
+                        <>
+                          <Button variant="ghost" size="sm" asChild>
+                            <Link
+                              href={href(
+                                `/assets/${port.backingAssetId}?tab=governance`,
+                              )}
+                            >
+                              {t("dataProducts.ports.governance")}
+                              <ArrowUpRight className="ml-1 size-3.5" aria-hidden />
+                            </Link>
+                          </Button>
+                          <Button size="sm" variant="outline" asChild>
+                            <Link
+                              href={href(
+                                `/query?sql=${encodeURIComponent(`SELECT * FROM ${port.sqlName} LIMIT 50`)}`,
+                              )}
+                            >
+                              <TerminalSquare
+                                className="mr-1.5 size-3.5"
+                                aria-hidden
+                              />
+                              {t("dataProducts.actions.queryInBrowser")}
+                            </Link>
+                          </Button>
+                        </>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -581,7 +643,7 @@ export function DataProductDetail({ id }: { id: string }) {
                           <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs">
                             {port.sqlName}
                           </code>
-                          <OutputPortTypeBadge portType={port.portType} />
+                          <OutputPortTypeBadge />
                           <DataProductHealthPill status={port.runtimeStatus} />
                         </div>
                         {port.description && (
@@ -590,9 +652,24 @@ export function DataProductDetail({ id }: { id: string }) {
                           </p>
                         )}
                         <p className="font-mono text-[11px] text-muted-foreground">
-                          rev {port.revision} · {port.columnCount} cols ·{" "}
-                          {port.maskedColumnCount} masked · {port.inputCount}{" "}
-                          inputs · {port.owningGroup.name}
+                          {port.isPublished
+                            ? `rev ${port.revision} · ${t(
+                                "dataProducts.ports.columnCounts",
+                                {
+                                  count: port.columnCount,
+                                  masked: port.maskedColumnCount,
+                                },
+                              )} · `
+                            : ""}
+                          {t("dataProducts.card.inputsCount", {
+                            count: port.isPublished
+                              ? port.inputCount
+                              : (port.draft?.inputs.length ?? 0),
+                          })}{" "}
+                          · {port.owningGroup?.name ?? "—"}
+                          {port.hasUnpublishedChanges &&
+                            port.isPublished &&
+                            ` · ${t("dataProducts.ports.unpublishedChanges")}`}
                         </p>
                       </div>
 
@@ -611,26 +688,31 @@ export function DataProductDetail({ id }: { id: string }) {
                           )}
                           {t("dataProducts.ports.schemaAndSql")}
                         </Button>
-                        {product.canEdit && port.portType === "live_sql" && (
+                        {product.canEdit && (
                           <Button size="sm" variant="outline" asChild>
                             <Link
-                              href={href(`/query?port=${port.backingAssetId}`)}
+                              href={buildHref(port.id)}
                             >
-                              <Pencil className="mr-1 size-3.5" aria-hidden />
-                              {t("dataProducts.definition.editInQuery")}
+                              <PencilRuler
+                                className="mr-1 size-3.5"
+                                aria-hidden
+                              />
+                              {t("dataProducts.builder.open")}
                             </Link>
                           </Button>
                         )}
-                        <Button size="sm" variant="outline" asChild>
-                          <Link
-                            href={href(
-                              `/assets/${port.backingAssetId}?tab=governance`,
-                            )}
-                          >
-                            {t("dataProducts.ports.governance")}
-                            <ArrowUpRight className="ml-1 size-3.5" />
-                          </Link>
-                        </Button>
+                        {port.isPublished && (
+                          <Button size="sm" variant="outline" asChild>
+                            <Link
+                              href={href(
+                                `/assets/${port.backingAssetId}?tab=governance`,
+                              )}
+                            >
+                              {t("dataProducts.ports.governance")}
+                              <ArrowUpRight className="ml-1 size-3.5" />
+                            </Link>
+                          </Button>
+                        )}
                         {product.canEdit && (
                           <Button
                             size="sm"
@@ -652,12 +734,14 @@ export function DataProductDetail({ id }: { id: string }) {
 
                     {expanded && (
                       <div className="space-y-3 border-t border-border pt-3">
-                        {port.sqlDefinition && (
+                        {(port.sqlDefinition || port.draft?.sql) && (
                           <pre className="overflow-x-auto rounded-[6px] border-2 border-border bg-muted/40 p-3 font-mono text-xs">
-                            {port.sqlDefinition}
+                            {port.sqlDefinition ?? port.draft?.sql}
                           </pre>
                         )}
-                        <OutputPortColumnsTable columns={port.columns} />
+                        {port.isPublished && (
+                          <OutputPortColumnsTable columns={port.columns} />
+                        )}
                       </div>
                     )}
                   </PanelCard>
@@ -669,7 +753,13 @@ export function DataProductDetail({ id }: { id: string }) {
 
         {/* INPUT PORTS TAB */}
         <TabsContent value="inputs" className="mt-4">
-          <OutputPortInputsCard inputs={product.inputPorts} />
+          <OutputPortInputsCard
+            inputs={
+              served
+                ? product.inputPorts
+                : product.outputPorts.flatMap((port) => port.draft?.inputs ?? [])
+            }
+          />
         </TabsContent>
 
         {/* ACCESS & SQL GATEWAY TAB */}
@@ -929,17 +1019,14 @@ export function DataProductDetail({ id }: { id: string }) {
       </Tabs>
 
       {/* Modals & Sheets */}
-      <AddOutputPortSheet
-        product={product}
+      <PublishDataProductSheet
+        target={product}
         open={addPortOpen}
         onOpenChange={setAddPortOpen}
-        onAdded={setData}
-      />
-
-      <ConnectProductDialog
-        product={product}
-        open={connectOpen}
-        onOpenChange={setConnectOpen}
+        onPublished={(updated, added) => {
+          setData(updated);
+          if (added) router.push(href(productPath(updated, added)));
+        }}
       />
 
       <RequestAccessDialog
@@ -983,132 +1070,6 @@ export function DataProductDetail({ id }: { id: string }) {
         onGranted={reload}
       />
     </div>
-  );
-}
-
-function ConnectProductDialog({
-  product,
-  open,
-  onOpenChange,
-}: {
-  product: DataProductDto;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const { t } = useTranslation();
-  const href = useNsPath();
-  const endpoint = useSqlEndpoint();
-  const [creatingSql, setCreatingSql] = useState(false);
-  const [secret, setSecret] = useState<DataConnectionSecretDto | null>(null);
-  const firstPort = product.outputPorts[0];
-  const sampleSql = firstPort
-    ? `SELECT * FROM ${firstPort.sqlName} LIMIT 50`
-    : `-- Add an Output Port first`;
-
-  return (
-    <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl" data-testid="dp-connect-dialog">
-          <DialogHeader>
-            <DialogTitle>
-              {t("dataProducts.connect.title", { name: product.name })}
-            </DialogTitle>
-            <DialogDescription>
-              {t("dataProducts.connect.subtitle")}
-            </DialogDescription>
-          </DialogHeader>
-
-          <Tabs defaultValue="browser">
-            <TabsList>
-              <TabsTrigger value="browser">
-                <TerminalSquare className="mr-1.5 size-3.5" />
-                {t("dataProducts.connect.browserSql")}
-              </TabsTrigger>
-              <TabsTrigger value="bi">
-                <Database className="mr-1.5 size-3.5" />
-                {t("dataProducts.connect.biGateway")}
-              </TabsTrigger>
-              <TabsTrigger value="mcp">
-                <Bot className="mr-1.5 size-3.5" />
-                {t("dataProducts.connect.mcpAgent")}
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="browser" className="mt-3 space-y-3">
-              <p className="text-xs text-muted-foreground">
-                {t("dataProducts.connect.browserHint")}
-              </p>
-              <pre className="overflow-x-auto rounded-[6px] border border-border bg-muted/40 p-3 font-mono text-xs">
-                {sampleSql}
-              </pre>
-              {firstPort && (
-                <Button size="sm" asChild>
-                  <Link
-                    href={href(
-                      `/query?sql=${encodeURIComponent(sampleSql)}`,
-                    )}
-                  >
-                    <TerminalSquare className="mr-1.5 size-3.5" />
-                    {t("dataProducts.actions.queryInBrowser")}
-                  </Link>
-                </Button>
-              )}
-            </TabsContent>
-
-            <TabsContent value="bi" className="mt-3 space-y-3">
-              <SqlEndpointNotice endpoint={endpoint} />
-              {!product.sqlGatewayOpen ? (
-                <Alert>
-                  <AlertDescription>
-                    {t("dataProducts.connect.gatewayClosedHint")}
-                  </AlertDescription>
-                </Alert>
-              ) : (
-                <div className="space-y-3">
-                  <p className="text-xs text-muted-foreground">
-                    {t("dataProducts.connect.biScopedHint", {
-                      slug: product.slug,
-                    })}
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => setCreatingSql(true)}
-                    data-testid="dp-create-scoped-sql-btn"
-                  >
-                    <Plus className="mr-1.5 size-4" />
-                    {t("dataProducts.connect.createScopedConnection")}
-                  </Button>
-                </div>
-              )}
-            </TabsContent>
-
-            <TabsContent value="mcp" className="mt-3 space-y-3">
-              <p className="text-xs text-muted-foreground">
-                {t("dataProducts.connect.mcpHint")}
-              </p>
-              <pre className="overflow-x-auto rounded-[6px] border border-border bg-muted/40 p-3 font-mono text-xs">
-{`get_data_product({ id: "${product.slug}" })
-${firstPort ? `preview_data_product_port({ productId: "${product.slug}", portName: "${firstPort.portName}", limit: 20 })` : ""}`}
-              </pre>
-            </TabsContent>
-          </Tabs>
-        </DialogContent>
-      </Dialog>
-
-      <CreateConnectionDialog
-        open={creatingSql}
-        onOpenChange={setCreatingSql}
-        canConnectAll={false}
-        initialScope={[`data_product:${product.id}`]}
-        onCreated={(created) => {
-          setSecret(created);
-        }}
-      />
-      <ConnectionSecretDialog
-        secret={secret}
-        onClose={() => setSecret(null)}
-      />
-    </>
   );
 }
 
@@ -1421,6 +1382,8 @@ function EditMetadataDialog({
     product.slaMetadata?.supportChannel ?? "",
   );
   const [tagsText, setTagsText] = useState(product.tags.join(", "));
+  const [instructions, setInstructions] = useState("");
+  const [constraintsText, setConstraintsText] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -1432,6 +1395,8 @@ function EditMetadataDialog({
       setFreshnessTarget(product.slaMetadata?.freshnessTarget ?? "");
       setSupportChannel(product.slaMetadata?.supportChannel ?? "");
       setTagsText(product.tags.join(", "));
+      setInstructions(product.context.instructions ?? "");
+      setConstraintsText((product.context.constraints ?? []).join("\n"));
     }
   }, [open, product]);
 
@@ -1447,6 +1412,13 @@ function EditMetadataDialog({
           ...product.slaMetadata,
           freshnessTarget: freshnessTarget.trim() || undefined,
           supportChannel: supportChannel.trim() || undefined,
+        },
+        context: {
+          instructions: instructions.trim() || undefined,
+          constraints: constraintsText
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean),
         },
         tags: tagsText
           .split(",")
@@ -1517,6 +1489,33 @@ function EditMetadataDialog({
             </div>
           </div>
           <div className="space-y-1">
+            <Label htmlFor="dp-context-instructions">
+              {t("dataProducts.context.instructions")}
+            </Label>
+            <Textarea
+              id="dp-context-instructions"
+              rows={3}
+              value={instructions}
+              placeholder={t("dataProducts.context.instructionsPlaceholder")}
+              onChange={(e) => setInstructions(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="dp-context-constraints">
+              {t("dataProducts.context.constraints")}
+            </Label>
+            <Textarea
+              id="dp-context-constraints"
+              rows={3}
+              value={constraintsText}
+              placeholder={t("dataProducts.context.constraintsPlaceholder")}
+              onChange={(e) => setConstraintsText(e.target.value)}
+            />
+            <p className="text-[11px] text-muted-foreground">
+              {t("dataProducts.context.hint")}
+            </p>
+          </div>
+          <div className="space-y-1">
             <Label>{t("dataProducts.fields.tags")}</Label>
             <Input
               value={tagsText}
@@ -1585,7 +1584,9 @@ function OdpsExportDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl" data-testid="dp-odps-export-dialog">
         <DialogHeader>
-          <DialogTitle>Bitol ODPS v1.0 YAML — {product.name}</DialogTitle>
+          <DialogTitle>
+            {t("dataProducts.odps.exportTitle", { name: product.name })}
+          </DialogTitle>
           <DialogDescription>
             {t("dataProducts.odps.exportDesc")}
           </DialogDescription>
@@ -1604,11 +1605,27 @@ function OdpsExportDialog({
             ) : (
               <Copy className="mr-1.5 size-4" />
             )}
-            {copied ? "Copied" : "Copy"}
+            {t(copied ? "dataProducts.odps.copied" : "dataProducts.odps.copy")}
           </Button>
-          <Button onClick={handleDownload} disabled={!yaml}>
+          <Button
+            variant="outline"
+            onClick={handleDownload}
+            disabled={!yaml}
+          >
             <Download className="mr-1.5 size-4" />
             {product.slug}.odps.yaml
+          </Button>
+          <Button
+            onClick={() =>
+              void downloadDataProductBundle(product).catch(async (err) =>
+                toast.error(await apiErrorMessage(err)),
+              )
+            }
+            disabled={!yaml}
+            data-testid="dp-download-bundle"
+          >
+            <FileArchive className="mr-1.5 size-4" />
+            {t("dataProducts.odps.bundle")}
           </Button>
         </DialogFooter>
       </DialogContent>

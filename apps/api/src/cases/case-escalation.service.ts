@@ -36,10 +36,7 @@ const NOTIFY_QUIET_MS = 60 * 60_000;
 
 /** What made findings escalate, as the timeline tells it. */
 export type EscalationTrigger =
-  | 'ARRIVAL'
-  | 'ATTACHED'
-  | 'RULE_ADDED'
-  | 'RULE_UPDATED';
+  'ARRIVAL' | 'ATTACHED' | 'RULE_ADDED' | 'RULE_UPDATED';
 
 /** The finding fields an escalation reads and names. */
 export interface EscalationCandidate {
@@ -389,9 +386,9 @@ export class CaseEscalationService {
       if (recent) return;
       const found = await this.prisma.case.findUnique({
         where: { id: caseId },
-        select: { title: true, severity: true, kind: true },
+        select: { title: true, severity: true },
       });
-      if (!found || found.kind === 'DATA_REQUEST') return;
+      if (!found) return;
       const rules = [
         ...new Set(hits.map((h) => describeRule(h.rule, false))),
       ].slice(0, 3);

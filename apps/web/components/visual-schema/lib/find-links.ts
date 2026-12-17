@@ -1,10 +1,10 @@
 import type {
-  DataRequestCardinality,
-  DataRequestJoin,
-  DataRequestJoinEndpoint,
-  DataRequestJoinOrigin,
-  DataRequestTable,
-} from "@workspace/schemas/data-request";
+  VisualQueryCardinality,
+  VisualQueryJoin,
+  VisualQueryJoinEndpoint,
+  VisualQueryJoinOrigin,
+  VisualQueryTable,
+} from "@workspace/schemas/visual-query";
 import type {
   QueryCatalog,
   QueryCatalogTable,
@@ -12,10 +12,10 @@ import type {
 import { indexCatalogByAsset } from "./catalog-helpers";
 
 export interface SuggestedLink {
-  left: DataRequestJoinEndpoint;
-  right: DataRequestJoinEndpoint;
-  cardinality: DataRequestCardinality;
-  origin: DataRequestJoinOrigin;
+  left: VisualQueryJoinEndpoint;
+  right: VisualQueryJoinEndpoint;
+  cardinality: VisualQueryCardinality;
+  origin: VisualQueryJoinOrigin;
   constraintName?: string;
 }
 
@@ -39,7 +39,7 @@ function singularize(word: string): string {
   return lower;
 }
 
-function tableLeafName(table: DataRequestTable, catalogTable?: QueryCatalogTable): string {
+function tableLeafName(table: VisualQueryTable, catalogTable?: QueryCatalogTable): string {
   const raw = catalogTable?.table || table.sqlName.split(".").pop() || table.sqlName;
   return raw.toLowerCase();
 }
@@ -128,8 +128,8 @@ function resolvePrimaryKeyColumn(
  * `catalog.sources[].tables[].columns`. Never references hidden/restricted columns.
  */
 export function findLinks(
-  tables: readonly DataRequestTable[],
-  existingJoins: readonly DataRequestJoin[],
+  tables: readonly VisualQueryTable[],
+  existingJoins: readonly VisualQueryJoin[],
   catalog: QueryCatalog | null,
   scopeTableIds?: ReadonlySet<string>,
 ): SuggestedLink[] {
@@ -137,7 +137,7 @@ export function findLinks(
 
   const catalogByAsset = indexCatalogByAsset(catalog);
 
-  const tablesByAsset = new Map<string, DataRequestTable[]>();
+  const tablesByAsset = new Map<string, VisualQueryTable[]>();
   for (const tbl of tables) {
     const list = tablesByAsset.get(tbl.assetId) ?? [];
     list.push(tbl);

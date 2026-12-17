@@ -1507,7 +1507,9 @@ export class QueryRunService {
       });
       const next: string[] = [];
       for (const row of rows) {
-        portsByBacking.set(row.backingAssetId, row);
+        const { backingAssetId } = row;
+        if (!backingAssetId) continue;
+        portsByBacking.set(backingAssetId, { ...row, backingAssetId });
         for (const inputId of row.inputs) {
           if (!seen.has(inputId)) {
             seen.add(inputId);

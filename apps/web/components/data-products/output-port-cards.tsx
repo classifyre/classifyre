@@ -39,6 +39,11 @@ import {
   OutputPortTypeBadge,
 } from "./data-product-badges";
 import { InheritedTag } from "./inherited-tag";
+import {
+  InputConsentBadge,
+  inputKindKey,
+  useConsentWhy,
+} from "./input-consent";
 
 function effectivePolicyForFloor(floor: string | null) {
   if (floor === "secret") return { action: "hide" as const };
@@ -80,7 +85,7 @@ export function OutputPortOverviewCard({
             <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs">
               {port.sqlName}
             </code>
-            <OutputPortTypeBadge portType={port.portType} />
+            <OutputPortTypeBadge />
             <DataProductBadgePill badge={product.badge} />
             <DataProductLifecycleBadge status={product.lifecycleStatus} />
             <DataProductHealthPill status={port.runtimeStatus} />
@@ -126,7 +131,9 @@ export function OutputPortOverviewCard({
           <span className={microLabelClass}>
             {t("dataProducts.fields.owningGroup")}
           </span>
-          <p className="mt-0.5 font-medium">{port.owningGroup.name}</p>
+          <p className="mt-0.5 font-medium">
+            {port.owningGroup?.name ?? "—"}
+          </p>
         </div>
         <div>
           <span className={microLabelClass}>
@@ -248,14 +255,16 @@ export function OutputPortDefinitionCard({
             <h3 className="font-serif text-base font-black uppercase tracking-[0.06em]">
               {t("dataProducts.definition.title")}
             </h3>
-            <OutputPortTypeBadge portType={port.portType} />
+            <OutputPortTypeBadge />
           </div>
           <div className="flex items-center gap-2">
-            {product.canEdit && port.portType === "live_sql" && (
+            {product.canEdit && (
               <Button size="sm" variant="outline" asChild>
-                <Link href={href(`/query?port=${port.backingAssetId}`)}>
+                <Link
+                  href={href(`/data-products/${product.id}/build?port=${port.id}`)}
+                >
                   <Pencil className="mr-1.5 size-3.5" aria-hidden />
-                  {t("dataProducts.definition.editInQuery")}
+                  {t("dataProducts.builder.open")}
                 </Link>
               </Button>
             )}
@@ -299,7 +308,6 @@ export function OutputPortInputsCard({
   inputs: DataProductInputPortDto[];
 }) {
   const { t } = useTranslation();
-  const href = useNsPath();
 
   return (
     <PanelCard className="space-y-3">
@@ -311,62 +319,70 @@ export function OutputPortInputsCard({
         </h3>
       </div>
 
-      {inputs.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {t("dataProducts.inputs.empty")}
-        </p>
-      ) : (
-        <div className="divide-y divide-border rounded-[6px] border-2 border-border">
-          {inputs.map((inp) => (
-            <div
-              key={inp.id ?? `${inp.outputPortId ?? ""}:${inp.assetId}`}
-              className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs"
-            >
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    href={href(`/assets/${inp.assetId}?tab=governance`)}
-                    className="font-mono font-semibold underline-offset-4 hover:underline"
-                  >
-                    {inp.sqlName}
-                  </Link>
-                  <ToneBadge tone="neutral">{inp.sourceName}</ToneBadge>
-                  {inp.outputPortName && (
-                    <ToneBadge tone="idle">→ {inp.outputPortName}</ToneBadge>
-                  )}
-                  {inp.blocked && (
-                    <ToneBadge tone="error">
-                      <Ban className="mr-1 inline h-3 w-3" aria-hidden />
-                      {t("dataProducts.health.blocked")}
-                    </ToneBadge>
-                  )}
-                  {inp.groupCanQuery === false && (
-                    <ToneBadge tone="error">
-                      {t("dataProducts.inputs.accessLost")}
-                    </ToneBadge>
-                  )}
-                </div>
-                {inp.answeredBy.length > 0 && (
-                  <p className="text-muted-foreground">
-                    {t("dataProducts.inputs.answeredBy", {
-                      owners: inp.answeredBy.map((a) => a.name).join(", "),
-                    })}
-                  </p>
-                )}
-                {inp.blocked && inp.blockedReason && (
-                  <p className="text-destructive">{inp.blockedReason}</p>
-                )}
-              </div>
-              <Button variant="ghost" size="sm" asChild>
-                <Link href={href(`/assets/${inp.assetId}?tab=governance`)}>
-                  {t("dataProducts.inputs.openGovernance")}
-                  <ArrowUpRight className="ml-1 size-3.5" aria-hidden />
-                </Link>
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
+      <OutputPortInputsList inputs={inputs} />
     </PanelCard>
+  );
+}
+
+/** The tables a port reads, whether it may, and why. */
+export function OutputPortInputsList({
+  inputs,
+}: {
+  inputs: DataProductInputPortDto[];
+}) {
+  const { t } = useTranslation();
+  const href = useNsPath();
+  const why = useConsentWhy();
+
+  if (inputs.length === 0) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        {t("dataProducts.inputs.empty")}
+      </p>
+    );
+  }
+  return (
+    <ul
+      className="divide-y divide-border rounded-[6px] border-2 border-border"
+      data-testid="dp-inputs"
+    >
+      {inputs.map((input) => (
+        <li
+          key={input.id ?? `${input.outputPortId ?? ""}:${input.assetId}`}
+          className="space-y-1 p-3 text-xs"
+          data-testid={`dp-input-${input.sqlName}`}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={href(`/assets/${input.assetId}?tab=governance`)}
+              className="min-w-0 break-all font-mono font-semibold underline-offset-4 hover:underline"
+            >
+              {input.sqlName}
+            </Link>
+            <ToneBadge tone="neutral">{t(inputKindKey(input.inputKind))}</ToneBadge>
+            <InputConsentBadge consent={input.consent} />
+            {input.outputPortName && (
+              <ToneBadge tone="idle">→ {input.outputPortName}</ToneBadge>
+            )}
+            {input.blocked && (
+              <ToneBadge tone="error">
+                <Ban className="mr-1 inline h-3 w-3" aria-hidden />
+                {t("dataProducts.health.blocked")}
+              </ToneBadge>
+            )}
+            {input.groupCanQuery === false &&
+              input.consent.status === "not_required" && (
+                <ToneBadge tone="error">
+                  {t("dataProducts.inputs.accessLost")}
+                </ToneBadge>
+              )}
+          </div>
+          <p className="text-muted-foreground">{why(input.consent)}</p>
+          {input.blocked && input.blockedReason && (
+            <p className="text-destructive">{input.blockedReason}</p>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

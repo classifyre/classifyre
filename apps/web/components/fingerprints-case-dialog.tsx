@@ -88,7 +88,7 @@ export function FingerprintsCaseDialog({
     setCaseId("");
     setSelectedIds(new Set(preselected ?? assetIds));
     api.cases
-      .casesControllerList({ kind: ["INVESTIGATION"] })
+      .casesControllerList({})
       .then((r) => setCases(r.items ?? []))
       .catch(() => setCases([]));
   }, [open, assetIds, preselected]);

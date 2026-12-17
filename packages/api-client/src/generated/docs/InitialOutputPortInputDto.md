@@ -11,8 +11,7 @@ Name | Type
 `description` | string
 `portType` | string
 `sqlDefinition` | string
-`sourceAssetId` | string
-`selectedColumns` | Array&lt;string&gt;
+`spec` | object
 `isRequiredForHealth` | boolean
 
 ## Example
@@ -27,8 +26,7 @@ const example = {
   "description": null,
   "portType": null,
   "sqlDefinition": null,
-  "sourceAssetId": null,
-  "selectedColumns": null,
+  "spec": null,
   "isRequiredForHealth": null,
 } satisfies InitialOutputPortInputDto
 

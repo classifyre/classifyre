@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { PanelCard, microLabelClass } from "@/components/panel-card";
 import { useTranslation } from "@/hooks/use-translation";
-import { useDataProducts } from "@/lib/data-products";
+import { isServedProduct, useDataProducts } from "@/lib/data-products";
 import { useNsPath } from "@/lib/ns-path";
 
 /**
@@ -39,6 +39,7 @@ function DataProductsStripInner() {
   let blocked = 0;
 
   for (const product of products) {
+    if (!isServedProduct(product)) continue;
     if (product.badge === "certified") certified += 1;
     if (product.healthStatus === "healthy") healthy += 1;
     else if (product.healthStatus === "degraded") degraded += 1;

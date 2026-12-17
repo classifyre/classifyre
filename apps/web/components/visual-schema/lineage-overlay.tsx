@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Compass, X } from "lucide-react";
 import type { Edge } from "@xyflow/react";
-import type { DataRequestTable } from "@workspace/schemas/data-request";
+import type { VisualQueryTable } from "@workspace/schemas/visual-query";
 import {
   columnKey,
   columnPath,
@@ -57,7 +57,7 @@ export interface LineageState {
   links: ExploreColumnLink[];
 }
 
-export function useLineageState(tables: readonly DataRequestTable[]): LineageState {
+export function useLineageState(tables: readonly VisualQueryTable[]): LineageState {
   const [on, setOn] = React.useState(true);
   const [selected, setSelected] = React.useState<LineageColumn | null>(null);
   const [isolate, setIsolate] = React.useState(false);
@@ -107,17 +107,17 @@ export function useLineageOverlay({
 }: {
   state: LineageState;
   /** The tables drawn now. */
-  tables: readonly DataRequestTable[];
+  tables: readonly VisualQueryTable[];
   catalogByAsset: Map<string, QueryCatalogTable>;
   /** Where a table stands now, dragging included. */
-  positions: (table: DataRequestTable) => { x: number; y: number };
+  positions: (table: VisualQueryTable) => { x: number; y: number };
 }) {
   const words = useExploreWords();
   const { links, selected, select, isolate } = state;
 
   // A table per asset (the first, when one is placed twice) and the names its card draws.
   const tableByAsset = React.useMemo(() => {
-    const out = new Map<string, { table: DataRequestTable; names: Map<string, string> }>();
+    const out = new Map<string, { table: VisualQueryTable; names: Map<string, string> }>();
     for (const table of tables) {
       if (out.has(table.assetId)) continue;
       const catalogTable = catalogByAsset.get(table.assetId);
@@ -234,7 +234,7 @@ export function LineageTrace({
   tables,
 }: {
   state: LineageState;
-  tables: readonly DataRequestTable[];
+  tables: readonly VisualQueryTable[];
 }) {
   const { t } = useTranslation();
   const nsPath = useNsPath();

@@ -40,7 +40,13 @@ import {
   type ValidRule,
 } from './quality-rules';
 import { GovernanceNotifier } from './governance-notifier';
-import { fromContract, toContract, type ContractPlan } from './odcs';
+import {
+  contractIdOf,
+  fromContract,
+  toContract,
+  type ContractInput,
+  type ContractPlan,
+} from './odcs';
 import { parse as parseYaml } from 'yaml';
 import { CLS_SLUG } from '../namespace/namespace.constants';
 import {
@@ -1222,7 +1228,10 @@ export class GovernanceService {
   // ── ODCS contract (G-4, R10) ────────────────────────────────────────────────
 
   /** The asset as an ODCS v3.2 contract object (GOV §5.5). */
-  async exportContract(assetId: string): Promise<{
+  async exportContract(
+    assetId: string,
+    server?: ContractInput['server'],
+  ): Promise<{
     name: string;
     contract: Record<string, unknown>;
   }> {
@@ -1266,7 +1275,7 @@ export class GovernanceService {
       ? (this.cls.get<string | undefined>(CLS_SLUG) ?? null)
       : null;
     const contract = toContract({
-      id: asset.urn ?? `asset:${assetId}`,
+      id: contractIdOf({ id: assetId, urn: asset.urn }),
       version: `1.${changes}.0`,
       name: asset.name,
       domain: slug,
@@ -1318,8 +1327,34 @@ export class GovernanceService {
       })),
       qualityScore: quality.score,
       url: null,
+      ...(server ? { server } : {}),
     });
     return { name: asset.name, contract };
+  }
+
+  /** Id and current version of each asset's contract, as an export has them. */
+  async contractRefs(
+    assetIds: readonly string[],
+  ): Promise<Map<string, { id: string; version: string }>> {
+    const assets = await this.prisma.asset.findMany({
+      where: { id: { in: [...new Set(assetIds)] } },
+      select: { id: true, urn: true },
+    });
+    return new Map(
+      await Promise.all(
+        assets.map(async (asset) => {
+          const changes = await this.prisma.auditEvent.count({
+            where: {
+              resources: { hasEvery: [`asset:${asset.id}`, 'governance'] },
+            },
+          });
+          return [
+            asset.id,
+            { id: contractIdOf(asset), version: `1.${changes}.0` },
+          ] as const;
+        }),
+      ),
+    );
   }
 
   /**

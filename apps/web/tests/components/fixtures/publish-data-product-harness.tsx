@@ -20,7 +20,7 @@ export function PublishDataProductHarness({
           open
           onOpenChange={() => undefined}
           sql={sql}
-          onPublished={(_product, port) => setPublished(port.sqlName)}
+          onPublished={(_product, port) => setPublished(port?.sqlName ?? null)}
         />
       </div>
     </NamespaceProvider>

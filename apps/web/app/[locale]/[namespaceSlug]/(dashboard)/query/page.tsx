@@ -24,17 +24,19 @@ import {
 } from "@/components/data-query/query-workbench";
 import { useNsPath } from "@/lib/ns-path";
 import { useMe } from "@/hooks/use-me";
+import { useRemainingViewportHeight } from "@/hooks/use-remaining-viewport-height";
 import { useNamespace } from "@/components/namespace-provider";
 import {
   queryTabsCookieName,
   readQueryTabs,
   writeQueryTabs,
 } from "@/lib/query-tabs-cookie";
-import { PublishDataProductSheet } from "@/components/data-products/publish-data-product-sheet";
+import type { VisualQuerySpec } from "@workspace/schemas/visual-query";
 import {
-  useDataProductByPortAsset,
-  useDataProductOptions,
-} from "@/lib/data-products";
+  productPath,
+  PublishDataProductSheet,
+} from "@/components/data-products/publish-data-product-sheet";
+import { useDataProductOptions } from "@/lib/data-products";
 import {
   fetchCatalog,
   fetchRecentRuns,
@@ -69,37 +71,6 @@ type DynamicTab =
   | { kind: "schema"; id: string; title: string; sourceId?: string };
 
 /**
- * Computes the exact remaining viewport height from the IDE container's top
- * edge so the workbench and right sidebar scroll strictly inside themselves
- * regardless of banners or workspace tabs rendered above.
- */
-function useRemainingViewportHeight(
-  ref: React.RefObject<HTMLDivElement | null>,
-): number | null {
-  const [height, setHeight] = React.useState<number | null>(null);
-
-  React.useLayoutEffect(() => {
-    const update = () => {
-      const node = ref.current;
-      if (!node) return;
-      const top = node.getBoundingClientRect().top;
-      setHeight(Math.max(480, Math.floor(window.innerHeight - top)));
-    };
-    update();
-    window.addEventListener("resize", update);
-    const observer =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
-    if (observer && document.body) observer.observe(document.body);
-    return () => {
-      window.removeEventListener("resize", update);
-      observer?.disconnect();
-    };
-  }, [ref]);
-
-  return height;
-}
-
-/**
  * SQL over the workspace's tables (docs/prd/DQ-data-query.md): a classic
  * database GUI workbench — pinned SQL Query tab plus closable Source and
  * Table/Asset tabs on the left, and an independently scrollable hierarchical
@@ -131,10 +102,11 @@ function QueryPageContent() {
   const { t } = useTranslation();
   const router = useRouter();
   const nsPath = useNsPath();
-  // `?port=<backingAssetId>` edits a Data Product Output Port's live SQL.
-  const editing = useDataProductByPortAsset(params.get("port"));
   const publishOptions = useDataProductOptions(true);
-  const [publishSql, setPublishSql] = React.useState<string | null>(null);
+  /** What a Data Product starts from: the editor's SQL or the canvas. */
+  const [productFrom, setProductFrom] = React.useState<
+    { sql: string } | { spec: VisualQuerySpec } | null
+  >(null);
   const me = useMe();
   const { slug } = useNamespace();
   const cookieName = me
@@ -177,12 +149,11 @@ function QueryPageContent() {
 
   React.useEffect(() => {
     if (!catalog || seeded.current) return;
-    if (params.get("port") && !editing.port) return;
     seeded.current = true;
     workbench.current?.setSql(
-      editing.port?.sqlDefinition ?? params.get("sql") ?? starterSql(catalog).sql,
+      params.get("sql") ?? starterSql(catalog).sql,
     );
-  }, [catalog, params, editing.port]);
+  }, [catalog, params]);
 
   // Reopen the tabs this person had in this workspace, as far as the catalog
   // still holds them (a removed table or source simply stays closed).
@@ -220,8 +191,8 @@ function QueryPageContent() {
       })
       .filter((tab): tab is DynamicTab => tab !== null);
     setOpenTabs(tabs);
-    // A link that carries SQL (or an output port to edit) lands on the editor.
-    const linkedSql = Boolean(params.get("sql") || params.get("port"));
+    // A link that carries SQL lands on the editor.
+    const linkedSql = Boolean(params.get("sql"));
     if (!linkedSql) {
       if (saved.active === WORKSPACE_SCHEMA_TAB_ID) {
         setWorkspaceSchemaMounted(true);
@@ -423,11 +394,10 @@ function QueryPageContent() {
     (activeSourceId !== null &&
       sourceSubtabs[activeSourceId] === "visual-schema");
 
-  const editablePort =
-    editing.product?.canEdit && editing.port
-      ? { product: editing.product, port: editing.port }
-      : null;
-  const canPublish = Boolean(editablePort || publishOptions.data?.canPublish);
+  // Anyone who sees Data Products may propose one from here.
+  const canStartProduct = Boolean(
+    publishOptions.data?.canPublish || publishOptions.data?.canPropose,
+  );
 
   return (
     <div
@@ -525,13 +495,8 @@ function QueryPageContent() {
                   recordRun(run);
                 }}
                 onSaved={() => reloadSaved()}
-                onShare={canPublish ? (sql) => setPublishSql(sql) : undefined}
-                shareLabel={
-                  editablePort
-                    ? t("dataProducts.publish.editButton", {
-                        name: editablePort.port.sqlName,
-                      })
-                    : undefined
+                onShare={
+                  canStartProduct ? (sql) => setProductFrom({ sql }) : undefined
                 }
               />
             </div>
@@ -548,7 +513,11 @@ function QueryPageContent() {
                   catalog={catalog}
                   scopeKey="workspace"
                   onOpenInSql={editInQuery}
-                  onPublish={canPublish ? (sql) => setPublishSql(sql) : undefined}
+                  onStartProduct={
+                    canStartProduct
+                      ? (spec) => setProductFrom({ spec })
+                      : undefined
+                  }
                   onOpenTable={openAssetTab}
                   onRefreshCatalog={refreshCatalog}
                 />
@@ -556,14 +525,14 @@ function QueryPageContent() {
             )}
 
             <PublishDataProductSheet
-              open={publishSql !== null}
-              onOpenChange={(o) => !o && setPublishSql(null)}
-              sql={publishSql ?? ""}
-              editing={editablePort}
-              onPublished={(product) => {
-                setPublishSql(null);
+              open={productFrom !== null}
+              onOpenChange={(open) => !open && setProductFrom(null)}
+              sql={productFrom && "sql" in productFrom ? productFrom.sql : ""}
+              spec={productFrom && "spec" in productFrom ? productFrom.spec : null}
+              onPublished={(product, port) => {
+                setProductFrom(null);
                 refreshCatalog();
-                router.push(nsPath(`/data-products/${product.id}`));
+                router.push(nsPath(productPath(product, port)));
               }}
             />
 
@@ -601,6 +570,11 @@ function QueryPageContent() {
                       scopeKey={tab.sourceId ? `source:${tab.sourceId}` : "workspace"}
                       autoPopulateSourceId={tab.sourceId}
                       onOpenInSql={editInQuery}
+                      onStartProduct={
+                        canStartProduct
+                          ? (spec) => setProductFrom({ spec })
+                          : undefined
+                      }
                       onOpenTable={openAssetTab}
                       onRefreshCatalog={refreshCatalog}
                     />
@@ -632,7 +606,7 @@ function QueryPageContent() {
         </section>
 
         <aside
-          aria-label={t("dataRequest.rail.title")}
+          aria-label={t("visualSchema.rail.title")}
           aria-hidden={isVisualSchemaActive}
           data-testid="query-outer-sidebar"
           className={cn(

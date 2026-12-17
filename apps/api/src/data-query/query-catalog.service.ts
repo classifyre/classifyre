@@ -368,9 +368,7 @@ export class QueryCatalogService {
           classification: true,
         },
       }),
-      this.prisma.dataProductOutputPort.findMany({
-        select: { backingAssetId: true, inputs: true, columns: true },
-      }),
+      this.publishedPorts(),
     ]);
     const out = new Map<string, ColumnMask[]>();
     const add = (assetId: string, mask: ColumnMask | null) => {
@@ -495,6 +493,17 @@ export class QueryCatalogService {
     return this.floorsOf(parseDatasetColumns(port.columns), port.inputs);
   }
 
+  /** Output Ports with a published version; a draft has no table yet. */
+  private async publishedPorts() {
+    const rows = await this.prisma.dataProductOutputPort.findMany({
+      where: { backingAssetId: { not: null } },
+      select: { backingAssetId: true, inputs: true, columns: true },
+    });
+    return rows.flatMap(({ backingAssetId, ...row }) =>
+      backingAssetId ? [{ ...row, backingAssetId }] : [],
+    );
+  }
+
   /** Floors for Output Port columns over these inputs (including chained ports). */
   async floorsOf(
     columns: readonly DatasetColumn[],
@@ -503,9 +512,7 @@ export class QueryCatalogService {
     const [derived, cached, allPorts] = await Promise.all([
       this.derivedClassifications(),
       this.tables(),
-      this.prisma.dataProductOutputPort.findMany({
-        select: { backingAssetId: true, inputs: true, columns: true },
-      }),
+      this.publishedPorts(),
     ]);
     // Collect transitive input asset IDs when any input is itself an Output Port.
     const portByAsset = new Map(allPorts.map((p) => [p.backingAssetId, p]));

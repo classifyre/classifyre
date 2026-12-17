@@ -179,11 +179,6 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: "doc",
-      id: "data-requests",
-      label: "Data Requests",
-    },
-    {
-      type: "doc",
       id: "notifications",
       label: "Notifications",
     },

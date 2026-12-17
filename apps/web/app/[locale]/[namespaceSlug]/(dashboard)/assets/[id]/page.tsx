@@ -265,7 +265,7 @@ export default function AssetDetailPage() {
               {isOutputPort ? (
                 outputPort.product && outputPort.port && (
                   <>
-                    <OutputPortTypeBadge portType={outputPort.port.portType} />
+                    <OutputPortTypeBadge />
                     <DataProductBadgePill badge={outputPort.product.badge} />
                     <DataProductHealthPill
                       status={outputPort.port.runtimeStatus}

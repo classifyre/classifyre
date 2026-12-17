@@ -9,11 +9,11 @@ Name | Type
 `displayName` | string
 `description` | string
 `sqlDefinition` | string
-`selectedColumns` | Array&lt;string&gt;
 `owningGroupId` | string
 `isRequiredForHealth` | boolean
 `sqlGatewayOverride` | boolean
 `sampleQueries` | [Array&lt;OutputPortSampleQueryDto&gt;](OutputPortSampleQueryDto.md)
+`context` | [DataProductContextDto](DataProductContextDto.md)
 
 ## Example
 
@@ -25,11 +25,11 @@ const example = {
   "displayName": null,
   "description": null,
   "sqlDefinition": null,
-  "selectedColumns": null,
   "owningGroupId": null,
   "isRequiredForHealth": null,
   "sqlGatewayOverride": null,
   "sampleQueries": null,
+  "context": null,
 } satisfies UpdateOutputPortDto
 
 console.log(example)

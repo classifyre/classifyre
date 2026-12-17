@@ -123,21 +123,6 @@ export const AGENT_ACTION_GROUPS: readonly AgentActionGroupDef[] = [
     ],
   },
   {
-    id: 'data_requests',
-    title: 'Data requests',
-    description:
-      'Inspect incoming requests for governed Data Products, check SQL & mask floors, comment with reuse guidance, or link an existing Data Product.',
-    readCapability: 'workspace.view',
-    writeCapability: 'workspace.view',
-    readTools: [
-      'list_data_requests',
-      'get_data_request',
-      'check_data_request',
-      'describe_data_request',
-    ],
-    writeTools: ['add_data_request_comment', 'deliver_data_request'],
-  },
-  {
     id: 'data_products',
     title: 'Data Products',
     description:
@@ -268,29 +253,26 @@ export const AGENT_TEMPLATES: readonly AgentTemplateDef[] = [
     ].join('\n'),
   },
   {
-    id: 'data-request-triage',
-    name: 'Data Request Triage',
+    id: 'data-product-proposal-triage',
+    name: 'Data Product Proposal Triage',
     category: 'GOVERNANCE',
     summary:
-      'Checks existing Certified Data Products first to prevent sprawl, audits sensitive columns and strict-floor masks, and links a matching Data Product or prepares a review brief.',
+      'Checks whether an existing Certified Data Product already covers a proposal, looks at the sensitive columns it would read, and prepares a brief for the team that claims it.',
     description:
-      'Search-before-create triage for incoming Data Requests: checks existing Certified Data Products for reuse, inspects strict-floor masks, and comments or flags for review.',
-    eventTypes: ['data_request.submitted'],
+      'Search-before-create triage for proposed Data Products: finds products to reuse, inspects what the inputs hold, and flags the result for review.',
+    eventTypes: ['data_product.proposed'],
     defaultScopeType: 'WORKSPACE',
     defaultToolGroups: [
-      'data_requests:write',
       'data_products:read',
       'assets_governance:read',
       'findings:read',
     ],
     instructions: [
-      'When a new data request is submitted:',
-      '1. Call get_data_request (and check_data_request if SQL exists) to inspect the requested tables, columns, purpose, and target audience group.',
-      '2. Search before creating: call list_data_products (and get_data_product on close matches) to check if an existing Certified or Promoted Data Product (or one of its Output Ports) already covers the same source tables and business need.',
-      '3. If a suitable existing Data Product Output Port is found:',
-      '   - Post a short comment via add_data_request_comment naming the existing Data Product and Output Port sqlName (`products.<slug>.<port>`) and explaining how it covers the request.',
-      '   - If the Data Product is already granted to the audience group and covers the full request, link it with deliver_data_request; otherwise call flag_for_human_review recommending that the owner grant access and link it instead of creating a duplicate.',
-      '4. If no existing Data Product fits, inspect every referenced table with get_asset_governance and list_asset_finding_summaries, then call flag_for_human_review with a concise minimization checklist: safe columns, masked/restricted columns, whether to add an Output Port to an existing Data Product, and whether a row filter is recommended.',
+      'When a Data Product is proposed:',
+      '1. Call get_data_product to read its purpose, its draft Output Ports and SQL, its inputs, and which input owners still have to approve.',
+      '2. Search before creating: call list_data_products (and get_data_product on close matches) to check if an existing Certified or Promoted Data Product already covers the same source tables and business need.',
+      '3. If one does, call flag_for_human_review naming its Output Port sqlName (`products.<slug>.<port>`), how it covers the proposal, and whether the proposer can already read it or should request access.',
+      '4. If none fits, inspect every input with get_asset_governance and list_asset_finding_summaries, then call flag_for_human_review with a concise minimization checklist: columns safe to publish, columns that stay masked, columns to leave out, owners whose approval is needed, and whether the data belongs in an Output Port of an existing Data Product.',
     ].join('\n'),
   },
   {

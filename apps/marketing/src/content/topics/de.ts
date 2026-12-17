@@ -153,7 +153,7 @@ const immuta: TopicCopy = {
     },
     {
       title: "100 % Apache-2.0 Open Source vs. kommerzielle SaaS-Lizenz",
-      body: "Alle Funktionen in Classifyre – SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Datenanfragen, Datenprodukte und Audit-Log – sind Apache-2.0 ohne Nutzerlizenzen. Immuta erfordert einen kommerziellen Lizenzvertrag.",
+      body: "Alle Funktionen in Classifyre – SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Datenprodukte und Audit-Log – sind Apache-2.0 ohne Nutzerlizenzen. Immuta erfordert einen kommerziellen Lizenzvertrag.",
       href: docs.deployment,
       linkLabel: "Selbst betriebenes Deployment",
     },
@@ -266,7 +266,7 @@ const immuta: TopicCopy = {
           us: { level: "native", label: "Persönlicher TLS-Endpunkt" },
         },
         {
-          dimension: "Datenanfragen in Alltagssprache & geteilte Datenprodukte",
+          dimension: "Visuell gebaute Datenprodukte",
           them: {
             level: "supported",
             label: "Marketplace / Zugriffs-Workflows",
@@ -379,7 +379,7 @@ const immuta: TopicCopy = {
       {
         aspect: "Datenprodukte & Teilen",
         them: "Marketplace-Zugriffsprozesse auf angebundenen Plattformen",
-        us: "Datenanfragen, Freigabeprozess und Live-Shared-Datasets mit vererbter Masken-Untergrenze",
+        us: "Datenprodukte mit eingebauter Freigabe und vererbten Masken",
       },
       {
         aspect: "Lizenz & Kosten",
@@ -545,7 +545,7 @@ const unity: TopicCopy = {
           {
             step: "03 · SQL, BI & Datenprodukte",
             detail:
-              "Persönliche Power-BI-, Excel-, ODBC- und SQL-Verbindungen plus Datenanfragen & Delta-Datenprodukte",
+              "Persönliche Power-BI-, Excel-, ODBC- und SQL-Verbindungen plus Datenprodukte & Delta-Quellen",
           },
         ],
         takeaway:
@@ -596,7 +596,7 @@ const unity: TopicCopy = {
           us: { level: "native", label: "Integriertes TLS-Postgres-Gateway" },
         },
         {
-          dimension: "Datenanfragen & verwaltete Datenprodukte",
+          dimension: "Verwaltete Datenprodukte",
           them: { level: "native", label: "Zugriffsanfragen & Delta Sharing" },
           us: { level: "native", label: "Anfragen & Live-/Delta-Shares" },
         },
@@ -791,10 +791,10 @@ const salesforce: TopicCopy = {
       linkLabel: "Visuelles Schema",
     },
     {
-      title: "Datensatz aus einer gesperrten Tabelle anfragen",
-      body: "Im Demo-Workspace kann ein Vertriebler der Region West die Supportfälle nicht öffnen, sieht aber, welche Spalten es gibt. Er wählt die benötigten Spalten aus, verknüpft sie mit Accounts und schickt die Anfrage an ein Datenteam. Dieses veröffentlicht einen Datensatz mit 51 Fällen aus der Region West. Angefragt war auch der Falltext. Darin hatte Classifyre aber AWS-Schlüssel gefunden, deshalb verbirgt der Datensatz diese Spalte.",
-      href: docs.dataRequests,
-      linkLabel: "Datenanfragen",
+      title: "Datenprodukt aus einer gesperrten Tabelle vorschlagen",
+      body: "Im Demo-Workspace kann ein Vertriebler der Region West die Supportfälle nicht öffnen, sieht aber, welche Spalten es gibt. Er wählt die benötigten Spalten aus, verknüpft sie mit Accounts und schlägt ein Datenprodukt vor. Ein Datenteam übernimmt und veröffentlicht es mit 51 Fällen aus der Region West. Gewünscht war auch der Falltext. Darin hatte Classifyre aber AWS-Schlüssel gefunden, deshalb bleibt diese Spalte verborgen.",
+      href: docs.dataProducts,
+      linkLabel: "Datenprodukte",
     },
     {
       title: "Auch Kopien innerhalb von Salesforce finden",
@@ -1453,8 +1453,8 @@ const deltaSharing: TopicCopy = {
     {
       title: "Zeilenfilter und Spaltenmaskierung bei jedem Lesezugriff",
       body: "Delta Sharing kennt im Protokoll weder Zeilen- noch Spaltensicherheit; Databricks lehnt das direkte Teilen von Tabellen mit Zeilenfiltern oder Spaltenmasken ab und verlangt dynamische Views auf Anbieterkosten. Classifyre erzwingt automatische PII- und Secret-Maskierung (geschwärzt, letzte vier Stellen, deterministischer Hash, NULL oder Freitext-Bereinigung) sowie Fail-Closed-Zeilenfilter direkt in der Abfrage-Engine – und Shared Datasets erben diese als verbindliche Untergrenze, die nicht einmal ein Mandanten-Admin abschwächen kann.",
-      href: docs.sharedDatasets,
-      linkLabel: "Wie Shared Datasets funktionieren",
+      href: docs.dataProducts,
+      linkLabel: "So funktionieren Datenprodukte",
     },
     {
       title: "Heute selbst gehostet produktionsreif – kein Demo-YAML-Server",
@@ -1834,7 +1834,7 @@ const deltaSharing: TopicCopy = {
         label: "Classifyre Code-Audit (Dez 2026)",
         href: "/de/blog/articles/delta-sharing-opensharing-source-code-audit/",
       },
-      { label: "Classifyre-Doku: Shared Datasets", href: docs.sharedDatasets },
+      { label: "Classifyre-Doku: Datenprodukte", href: docs.dataProducts },
       { label: "Classifyre-Doku: SQL-Verbindungen", href: docs.sqlConnections },
       {
         label: "Classifyre-Doku: Delta Sharing als Quelle",
@@ -1926,9 +1926,9 @@ const automatedGovernance: TopicCopy = {
     },
     {
       title: "Prüfen vor Erstellen: Daten-Wildwuchs stoppen",
-      body: "In wachsenden Unternehmen entstehen schnell fünf fast identische Versionen von customers. Bei jeder neuen Datenanfrage sucht der Agent zuerst in den bestehenden zertifizierten Shared Datasets, empfiehlt oder verknüpft die vorhandene Zero-Copy-Live-Ansicht und prüft die vererbten Masken-Untergrenzen, bevor ein Duplikat entsteht.",
-      href: docs.sharedDatasets,
-      linkLabel: "Shared Datasets & Untergrenzen",
+      body: "In wachsenden Unternehmen entstehen schnell fünf fast identische Versionen von customers. Bei jedem vorgeschlagenen Datenprodukt sucht der Agent zuerst in den bestehenden zertifizierten, empfiehlt das passende und prüft die vererbten Masken, bevor ein Duplikat entsteht.",
+      href: docs.dataProducts,
+      linkLabel: "Datenprodukte",
     },
     {
       title:
@@ -1971,7 +1971,7 @@ const automatedGovernance: TopicCopy = {
   detail: {
     title: "So funktioniert der schrittweise Rollout in der Praxis",
     paragraphs: [
-      "Starten Sie ohne Risiko im Trockenlauf (Dry Run). Wählen Sie eine fertige Vorlage — Access Request Reviewer, Data Request Triage, Data Quality Watchdog, Failed Scan Auto-Fixer oder Finding Spike Triage — formulieren Sie Ihre Regeln in klarem Deutsch oder Englisch und testen Sie im Nur-Lese-Modus auf echtem Workspace-Kontext. Alle Schreib-Tools bleiben dabei deaktiviert.",
+      "Starten Sie ohne Risiko im Trockenlauf (Dry Run). Wählen Sie eine fertige Vorlage — Access Request Reviewer, Data Product Proposal Triage, Data Quality Watchdog, Failed Scan Auto-Fixer oder Finding Spike Triage — formulieren Sie Ihre Regeln in klarem Deutsch oder Englisch und testen Sie im Nur-Lese-Modus auf echtem Workspace-Kontext. Alle Schreib-Tools bleiben dabei deaktiviert.",
       "Im nächsten Schritt aktivieren Sie nur Lesebereiche: Bei jedem passenden Ereignis prüft der Agent Masken, bestehende Datasets, Lineage oder Scan-Logs und legt eine kompakte Empfehlung unter Dashboard → Wartet auf Sie ab. So behalten Menschen jede finale Entscheidung und verkürzen die Prüfzeit von zwanzig Minuten auf wenige Sekunden.",
       "Sobald das Team den Regeln vertraut, schalten Sie Handeln gezielt nur für Bereiche frei, für die Sie selbst Rechte besitzen — etwa maskierte 90-Tage-Freigaben auf eigene Tabellen, Kommentare oder Verknüpfung passender zertifizierter Shared Datasets oder sichere Korrekturen an Scan-Konfigurationen nach bestandenem Verbindungstest. Jeder Lauf ist stündlich gedeckelt, nach Token und Kosten erfasst und im zentralen Aktivitätsprotokoll getrennt sichtbar.",
     ],
@@ -1992,8 +1992,8 @@ const automatedGovernance: TopicCopy = {
       a: "Nein. Jeder Agent gehört strikt der angemeldeten Person, die ihn erstellt hat (selbst ein Workspace-Admin kann keinen Agenten im Namen einer anderen Person anlegen oder ändern). Bei jedem Lauf prüft Classifyre live die aktuellen IAM-Rollen und Asset-Verantwortlichkeiten des Owners; fallen Rechte oder Eigentümerschaft weg, stoppt der Agent sofort. Destruktive Aktionen wie Quellen löschen oder Befunde leeren sind hart gesperrt.",
     },
     {
-      q: "Wie verhindert „Prüfen vor Erstellen“ doppelte Shared Datasets?",
-      a: "Reicht eine Fachabteilung eine Datenanfrage ein, durchsucht der Data-Request-Triage-Agent zuerst die vorhandenen Shared Datasets im Workspace. Deckt ein bestehendes zertifiziertes Shared Dataset die gewünschten Tabellen und Spalten bereits ab, kommentiert der Agent direkt mit dessen Namen und empfiehlt oder verknüpft die bestehende Zero-Copy-Live-Ansicht statt einer neuen Kopie.",
+      q: "Wie verhindert „Prüfen vor Erstellen“ doppelte Datenprodukte?",
+      a: "Schlägt jemand ein Datenprodukt vor, durchsucht der Agent „Data Product Proposal Triage“ zuerst die vorhandenen Datenprodukte im Workspace. Deckt ein zertifiziertes die gewünschten Tabellen und Spalten bereits ab, legt der Agent dem Team einen Hinweis mit dessen Namen ins Dashboard, statt dass ein Duplikat entsteht.",
     },
     {
       q: "Verändert die Qualitäts- oder Quellen-Triage jemals unsere produktiven Quelldatenbanken?",

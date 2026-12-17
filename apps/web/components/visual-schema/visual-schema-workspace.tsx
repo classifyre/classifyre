@@ -409,7 +409,6 @@ function VisualSchemaWorkspaceInner({
                 catalog={adapter.catalog}
                 loading={adapter.catalogLoading}
                 canEdit={adapter.capabilities.canEdit}
-                hideDataProducts={adapter.capabilities.hideDataProducts}
                 allowLockedTables={adapter.capabilities.allowLockedTables}
                 placedAssetIds={placedAssetIds}
                 onAddTables={(tbls) => {
@@ -418,6 +417,8 @@ function VisualSchemaWorkspaceInner({
                 onGenerateSource={(src) => void handleGenerateSource(src)}
                 onRefresh={adapter.onRefreshCatalog}
                 onCollapse={() => setRailOpen(false)}
+                sections={extensions?.railSections}
+                renderTableBadge={extensions?.renderTableBadge}
                 testId={extensions?.railTestId}
               />
             </ResizablePanel>

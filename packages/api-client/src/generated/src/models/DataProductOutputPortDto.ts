@@ -20,6 +20,13 @@ import {
     DataProductColumnDtoToJSON,
     DataProductColumnDtoToJSONTyped,
 } from './DataProductColumnDto';
+import type { DataProductContextDto } from './DataProductContextDto';
+import {
+    DataProductContextDtoFromJSON,
+    DataProductContextDtoFromJSONTyped,
+    DataProductContextDtoToJSON,
+    DataProductContextDtoToJSONTyped,
+} from './DataProductContextDto';
 import type { DataProductGroupDto } from './DataProductGroupDto';
 import {
     DataProductGroupDtoFromJSON,
@@ -41,6 +48,13 @@ import {
     OutputPortSampleQueryDtoToJSON,
     OutputPortSampleQueryDtoToJSONTyped,
 } from './OutputPortSampleQueryDto';
+import type { OutputPortDraftDto } from './OutputPortDraftDto';
+import {
+    OutputPortDraftDtoFromJSON,
+    OutputPortDraftDtoFromJSONTyped,
+    OutputPortDraftDtoToJSON,
+    OutputPortDraftDtoToJSONTyped,
+} from './OutputPortDraftDto';
 
 /**
  * 
@@ -85,11 +99,29 @@ export interface DataProductOutputPortDto {
      */
     portType: DataProductOutputPortDtoPortTypeEnum;
     /**
-     * 1:1 backing Asset UUID holding data-plane governance.
+     * 1:1 backing Asset UUID holding data-plane governance; null until the port is published.
      * @type {string}
      * @memberof DataProductOutputPortDto
      */
-    backingAssetId: string;
+    backingAssetId: string | null;
+    /**
+     * Readers can query it.
+     * @type {boolean}
+     * @memberof DataProductOutputPortDto
+     */
+    isPublished: boolean;
+    /**
+     * The draft differs from what readers get.
+     * @type {boolean}
+     * @memberof DataProductOutputPortDto
+     */
+    hasUnpublishedChanges: boolean;
+    /**
+     * 
+     * @type {OutputPortDraftDto}
+     * @memberof DataProductOutputPortDto
+     */
+    draft: OutputPortDraftDto | null;
     /**
      * Canonical 3-part SQL address: products.<slug>.<portName>.
      * @type {string}
@@ -101,25 +133,13 @@ export interface DataProductOutputPortDto {
      * @type {DataProductGroupDto}
      * @memberof DataProductOutputPortDto
      */
-    owningGroup: DataProductGroupDto;
+    owningGroup: DataProductGroupDto | null;
     /**
      * 
      * @type {string}
      * @memberof DataProductOutputPortDto
      */
     sqlDefinition: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof DataProductOutputPortDto
-     */
-    sourceAssetId: string | null;
-    /**
-     * 
-     * @type {Array<string>}
-     * @memberof DataProductOutputPortDto
-     */
-    selectedColumns: Array<string>;
     /**
      * 
      * @type {number}
@@ -194,6 +214,12 @@ export interface DataProductOutputPortDto {
     sampleQueries: Array<OutputPortSampleQueryDto>;
     /**
      * 
+     * @type {DataProductContextDto}
+     * @memberof DataProductOutputPortDto
+     */
+    context: DataProductContextDto;
+    /**
+     * 
      * @type {Date}
      * @memberof DataProductOutputPortDto
      */
@@ -211,8 +237,7 @@ export interface DataProductOutputPortDto {
  * @export
  */
 export const DataProductOutputPortDtoPortTypeEnum = {
-    LiveSql: 'live_sql',
-    GovernedTable: 'governed_table'
+    LiveSql: 'live_sql'
 } as const;
 export type DataProductOutputPortDtoPortTypeEnum = typeof DataProductOutputPortDtoPortTypeEnum[keyof typeof DataProductOutputPortDtoPortTypeEnum];
 
@@ -220,6 +245,7 @@ export type DataProductOutputPortDtoPortTypeEnum = typeof DataProductOutputPortD
  * @export
  */
 export const DataProductOutputPortDtoRuntimeStatusEnum = {
+    Draft: 'draft',
     Ok: 'ok',
     Degraded: 'degraded',
     Blocked: 'blocked',
@@ -240,11 +266,12 @@ export function instanceOfDataProductOutputPortDto(value: object): value is Data
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('portType' in value) || value['portType'] === undefined) return false;
     if (!('backingAssetId' in value) || value['backingAssetId'] === undefined) return false;
+    if (!('isPublished' in value) || value['isPublished'] === undefined) return false;
+    if (!('hasUnpublishedChanges' in value) || value['hasUnpublishedChanges'] === undefined) return false;
+    if (!('draft' in value) || value['draft'] === undefined) return false;
     if (!('sqlName' in value) || value['sqlName'] === undefined) return false;
     if (!('owningGroup' in value) || value['owningGroup'] === undefined) return false;
     if (!('sqlDefinition' in value) || value['sqlDefinition'] === undefined) return false;
-    if (!('sourceAssetId' in value) || value['sourceAssetId'] === undefined) return false;
-    if (!('selectedColumns' in value) || value['selectedColumns'] === undefined) return false;
     if (!('revision' in value) || value['revision'] === undefined) return false;
     if (!('isRequiredForHealth' in value) || value['isRequiredForHealth'] === undefined) return false;
     if (!('sqlGatewayOverride' in value) || value['sqlGatewayOverride'] === undefined) return false;
@@ -257,6 +284,7 @@ export function instanceOfDataProductOutputPortDto(value: object): value is Data
     if (!('columns' in value) || value['columns'] === undefined) return false;
     if (!('inputs' in value) || value['inputs'] === undefined) return false;
     if (!('sampleQueries' in value) || value['sampleQueries'] === undefined) return false;
+    if (!('context' in value) || value['context'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     return true;
@@ -279,11 +307,12 @@ export function DataProductOutputPortDtoFromJSONTyped(json: any, ignoreDiscrimin
         'description': json['description'],
         'portType': json['portType'],
         'backingAssetId': json['backingAssetId'],
+        'isPublished': json['isPublished'],
+        'hasUnpublishedChanges': json['hasUnpublishedChanges'],
+        'draft': OutputPortDraftDtoFromJSON(json['draft']),
         'sqlName': json['sqlName'],
         'owningGroup': DataProductGroupDtoFromJSON(json['owningGroup']),
         'sqlDefinition': json['sqlDefinition'],
-        'sourceAssetId': json['sourceAssetId'],
-        'selectedColumns': json['selectedColumns'],
         'revision': json['revision'],
         'isRequiredForHealth': json['isRequiredForHealth'],
         'sqlGatewayOverride': json['sqlGatewayOverride'],
@@ -296,6 +325,7 @@ export function DataProductOutputPortDtoFromJSONTyped(json: any, ignoreDiscrimin
         'columns': ((json['columns'] as Array<any>).map(DataProductColumnDtoFromJSON)),
         'inputs': ((json['inputs'] as Array<any>).map(DataProductInputPortDtoFromJSON)),
         'sampleQueries': ((json['sampleQueries'] as Array<any>).map(OutputPortSampleQueryDtoFromJSON)),
+        'context': DataProductContextDtoFromJSON(json['context']),
         'createdAt': (new Date(json['createdAt'])),
         'updatedAt': (new Date(json['updatedAt'])),
     };
@@ -319,11 +349,12 @@ export function DataProductOutputPortDtoToJSONTyped(value?: DataProductOutputPor
         'description': value['description'],
         'portType': value['portType'],
         'backingAssetId': value['backingAssetId'],
+        'isPublished': value['isPublished'],
+        'hasUnpublishedChanges': value['hasUnpublishedChanges'],
+        'draft': OutputPortDraftDtoToJSON(value['draft']),
         'sqlName': value['sqlName'],
         'owningGroup': DataProductGroupDtoToJSON(value['owningGroup']),
         'sqlDefinition': value['sqlDefinition'],
-        'sourceAssetId': value['sourceAssetId'],
-        'selectedColumns': value['selectedColumns'],
         'revision': value['revision'],
         'isRequiredForHealth': value['isRequiredForHealth'],
         'sqlGatewayOverride': value['sqlGatewayOverride'],
@@ -336,6 +367,7 @@ export function DataProductOutputPortDtoToJSONTyped(value?: DataProductOutputPor
         'columns': ((value['columns'] as Array<any>).map(DataProductColumnDtoToJSON)),
         'inputs': ((value['inputs'] as Array<any>).map(DataProductInputPortDtoToJSON)),
         'sampleQueries': ((value['sampleQueries'] as Array<any>).map(OutputPortSampleQueryDtoToJSON)),
+        'context': DataProductContextDtoToJSON(value['context']),
         'createdAt': value['createdAt'].toISOString(),
         'updatedAt': value['updatedAt'].toISOString(),
     };

@@ -560,7 +560,6 @@ export class InquiryMatchingService {
       where: {
         inquiryId: q.id,
         case: {
-          kind: 'INVESTIGATION',
           status: { notIn: ['CLOSED', 'ARCHIVED'] },
         },
         OR: [
@@ -652,7 +651,6 @@ export class InquiryMatchingService {
         where: {
           inquiryId,
           case: {
-            kind: 'INVESTIGATION',
             status: { notIn: ['CLOSED', 'ARCHIVED'] },
           },
         },

@@ -3,10 +3,10 @@
 import * as React from "react";
 import { Filter, Plus, Trash2 } from "lucide-react";
 import {
-  DATA_REQUEST_FILTER_OPS,
-  type DataRequestFilter,
-  type DataRequestFilterOp,
-} from "@workspace/schemas/data-request";
+  VISUAL_QUERY_FILTER_OPS,
+  type VisualQueryFilter,
+  type VisualQueryFilterOp,
+} from "@workspace/schemas/visual-query";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import {
@@ -27,9 +27,9 @@ import { useTranslation } from "@/hooks/use-translation";
 export interface SchemaFilterPopoverProps {
   tableId: string;
   columns: ReadonlyArray<{ name: string; type?: string | null }>;
-  filters: readonly DataRequestFilter[];
+  filters: readonly VisualQueryFilter[];
   canEdit: boolean;
-  onAdd: (filter: DataRequestFilter) => void;
+  onAdd: (filter: VisualQueryFilter) => void;
   onRemove: (indexOrId: number | string) => void;
 }
 
@@ -44,7 +44,7 @@ export function SchemaFilterPopover({
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
   const [column, setColumn] = React.useState(columns[0]?.name ?? "");
-  const [op, setOp] = React.useState<DataRequestFilterOp>("=");
+  const [op, setOp] = React.useState<VisualQueryFilterOp>("=");
   const [rawValue, setRawValue] = React.useState("");
 
   React.useEffect(() => {
@@ -85,7 +85,7 @@ export function SchemaFilterPopover({
               ? "bg-accent text-accent-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
-          title={t("dataRequest.filters.title")}
+          title={t("visualSchema.filters.title")}
           data-testid={`table-filters-${tableId}`}
         >
           <Filter className="h-3 w-3" />
@@ -99,7 +99,7 @@ export function SchemaFilterPopover({
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("dataRequest.filters.title")}
+            {t("visualSchema.filters.title")}
           </span>
           <span className="font-mono text-[10px] text-muted-foreground">
             {filters.length}
@@ -139,7 +139,7 @@ export function SchemaFilterPopover({
           </ul>
         ) : (
           <p className="text-xs text-muted-foreground">
-            {t("dataRequest.filters.empty")}
+            {t("visualSchema.filters.empty")}
           </p>
         )}
 
@@ -160,13 +160,13 @@ export function SchemaFilterPopover({
               </Select>
               <Select
                 value={op}
-                onValueChange={(v) => setOp(v as DataRequestFilterOp)}
+                onValueChange={(v) => setOp(v as VisualQueryFilterOp)}
               >
                 <SelectTrigger className="h-7 font-mono text-xs" data-testid="filter-op">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {DATA_REQUEST_FILTER_OPS.map((item) => (
+                  {VISUAL_QUERY_FILTER_OPS.map((item) => (
                     <SelectItem
                       key={item}
                       value={item}
@@ -184,8 +184,8 @@ export function SchemaFilterPopover({
                 onChange={(e) => setRawValue(e.target.value)}
                 placeholder={
                   isList
-                    ? t("dataRequest.filters.listPlaceholder")
-                    : t("dataRequest.filters.valuePlaceholder")
+                    ? t("visualSchema.filters.listPlaceholder")
+                    : t("visualSchema.filters.valuePlaceholder")
                 }
                 className="h-7 font-mono text-xs"
                 data-testid="filter-value"
@@ -199,7 +199,7 @@ export function SchemaFilterPopover({
               data-testid="filter-add"
             >
               <Plus className="mr-1 h-3 w-3" />
-              {t("dataRequest.filters.add")}
+              {t("visualSchema.filters.add")}
             </Button>
           </form>
         )}

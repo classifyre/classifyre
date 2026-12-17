@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  ArrayMaxSize,
   IsArray,
   IsBoolean,
   IsIn,
@@ -65,6 +66,70 @@ export class DataProductColumnDto {
   transform: string | null;
 }
 
+export class DataProductInputConsentDto {
+  @ApiProperty({
+    enum: ['not_required', 'auto_approved', 'pending', 'approved', 'rejected'],
+  })
+  status: string;
+
+  @ApiProperty({
+    enum: [
+      'ungoverned',
+      'person_role',
+      'group_role',
+      'awaiting_owner',
+      'owner_decision',
+      'existing_use',
+    ],
+    description: 'Why the status is what it is.',
+  })
+  reason: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    enum: ['OWNER', 'STEWARD', 'CUSTODIAN', 'OWNING_GROUP'],
+    description: 'The role an automatic approval rests on.',
+  })
+  basisRole: string | null;
+
+  @ApiProperty({
+    type: DataProductActorDto,
+    nullable: true,
+    description: 'Who holds that role.',
+  })
+  basis: DataProductActorDto | null;
+
+  @ApiProperty({
+    type: [DataProductActorDto],
+    description: 'Who can answer: owners and stewards.',
+  })
+  deciders: DataProductActorDto[];
+
+  @ApiProperty({ type: DataProductActorDto, nullable: true })
+  requestedBy: DataProductActorDto | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'Null while the owner has not been asked yet.',
+  })
+  requestedAt: Date | null;
+
+  @ApiProperty({ type: DataProductActorDto, nullable: true })
+  decidedBy: DataProductActorDto | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  decidedAt: Date | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  note: string | null;
+
+  @ApiProperty({ description: 'The caller can approve or reject it.' })
+  canDecide: boolean;
+}
+
 export class DataProductInputPortDto {
   @ApiPropertyOptional()
   id?: string;
@@ -76,9 +141,17 @@ export class DataProductInputPortDto {
   outputPortName?: string | null;
 
   @ApiProperty({
-    enum: ['catalog_asset', 'upstream_output_port', 'declared_external'],
+    enum: [
+      'catalog_asset',
+      'governed_asset',
+      'upstream_output_port',
+      'declared_external',
+    ],
   })
   inputKind: string;
+
+  @ApiProperty({ type: DataProductInputConsentDto })
+  consent: DataProductInputConsentDto;
 
   @ApiProperty()
   assetId: string;
@@ -124,6 +197,27 @@ export class DataProductInputPortDto {
   blockedAt?: Date | null;
 }
 
+export class DataProductContextDto {
+  @ApiPropertyOptional({
+    description: 'How to use the data, for people and AI agents.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  instructions?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'What not to do with the data.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsString({ each: true })
+  @MaxLength(1000, { each: true })
+  constraints?: string[];
+}
+
 export class OutputPortSampleQueryDto {
   @ApiProperty()
   @IsString()
@@ -134,6 +228,28 @@ export class OutputPortSampleQueryDto {
   @IsString()
   @MaxLength(10_000)
   sql: string;
+}
+
+export class OutputPortDraftDto {
+  @ApiProperty({
+    type: Object,
+    description: 'The canvas: tables, joins and groups (visual query spec).',
+  })
+  spec: Record<string, unknown>;
+
+  @ApiProperty()
+  sql: string;
+
+  @ApiProperty({
+    description: 'The SQL was edited by hand and wins over the canvas.',
+  })
+  sqlEdited: boolean;
+
+  @ApiProperty({ description: 'Send back as baseVersion when saving.' })
+  version: number;
+
+  @ApiProperty({ type: [DataProductInputPortDto] })
+  inputs: DataProductInputPortDto[];
 }
 
 export class DataProductOutputPortDto {
@@ -152,30 +268,38 @@ export class DataProductOutputPortDto {
   @ApiProperty()
   description: string;
 
-  @ApiProperty({ enum: ['live_sql', 'governed_table'] })
+  @ApiProperty({ enum: ['live_sql'] })
   portType: string;
 
   @ApiProperty({
-    description: '1:1 backing Asset UUID holding data-plane governance.',
+    type: String,
+    nullable: true,
+    description:
+      '1:1 backing Asset UUID holding data-plane governance; null until the port is published.',
   })
-  backingAssetId: string;
+  backingAssetId: string | null;
+
+  @ApiProperty({ description: 'Readers can query it.' })
+  isPublished: boolean;
+
+  @ApiProperty({
+    description: 'The draft differs from what readers get.',
+  })
+  hasUnpublishedChanges: boolean;
+
+  @ApiProperty({ type: OutputPortDraftDto, nullable: true })
+  draft: OutputPortDraftDto | null;
 
   @ApiProperty({
     description: 'Canonical 3-part SQL address: products.<slug>.<portName>.',
   })
   sqlName: string;
 
-  @ApiProperty({ type: DataProductGroupDto })
-  owningGroup: DataProductGroupDto;
+  @ApiProperty({ type: DataProductGroupDto, nullable: true })
+  owningGroup: DataProductGroupDto | null;
 
   @ApiProperty({ type: String, nullable: true })
   sqlDefinition: string | null;
-
-  @ApiProperty({ type: String, nullable: true })
-  sourceAssetId: string | null;
-
-  @ApiProperty({ type: [String] })
-  selectedColumns: string[];
 
   @ApiProperty()
   revision: number;
@@ -187,7 +311,7 @@ export class DataProductOutputPortDto {
   sqlGatewayOverride: boolean | null;
 
   @ApiProperty({
-    enum: ['ok', 'degraded', 'blocked', 'unavailable', 'retired'],
+    enum: ['draft', 'ok', 'degraded', 'blocked', 'unavailable', 'retired'],
   })
   runtimeStatus: string;
 
@@ -214,6 +338,9 @@ export class DataProductOutputPortDto {
 
   @ApiProperty({ type: [OutputPortSampleQueryDto] })
   sampleQueries: OutputPortSampleQueryDto[];
+
+  @ApiProperty({ type: DataProductContextDto })
+  context: DataProductContextDto;
 
   @ApiProperty({ type: String, format: 'date-time' })
   createdAt: Date;
@@ -299,10 +426,16 @@ export class DataProductSummaryDto {
   @ApiProperty({ type: DataProductActorDto })
   owner: DataProductActorDto;
 
-  @ApiProperty({ type: DataProductGroupDto })
-  owningGroup: DataProductGroupDto;
+  @ApiProperty({
+    type: DataProductGroupDto,
+    nullable: true,
+    description: 'Null while it is only proposed.',
+  })
+  owningGroup: DataProductGroupDto | null;
 
-  @ApiProperty({ enum: ['draft', 'active', 'deprecated', 'retired'] })
+  @ApiProperty({
+    enum: ['proposed', 'draft', 'active', 'deprecated', 'retired'],
+  })
   lifecycleStatus: string;
 
   @ApiProperty({ enum: ['none', 'promoted', 'certified'] })
@@ -444,6 +577,9 @@ export class DataProductDto extends DataProductSummaryDto {
   @ApiProperty({ type: DataProductSlaMetadataDto })
   slaMetadata: DataProductSlaMetadataDto;
 
+  @ApiProperty({ type: DataProductContextDto })
+  context: DataProductContextDto;
+
   @ApiProperty({ type: [DataProductActorDto] })
   stewards: DataProductActorDto[];
 
@@ -485,6 +621,11 @@ export class DataProductDto extends DataProductSummaryDto {
 
   @ApiProperty()
   canCertify: boolean;
+
+  @ApiProperty({
+    description: 'It is proposed, and the caller can take it on for a group.',
+  })
+  canClaim: boolean;
 }
 
 export class DataProductAudienceInputDto {
@@ -524,32 +665,27 @@ export class InitialOutputPortInputDto {
   @MaxLength(4000)
   description?: string;
 
-  @ApiPropertyOptional({
-    enum: ['live_sql', 'governed_table'],
-    default: 'live_sql',
-  })
+  @ApiPropertyOptional({ enum: ['live_sql'], default: 'live_sql' })
   @IsOptional()
-  @IsIn(['live_sql', 'governed_table'])
-  portType?: 'live_sql' | 'governed_table';
+  @IsIn(['live_sql'])
+  portType?: 'live_sql';
 
-  @ApiPropertyOptional({ description: 'Required when portType is live_sql.' })
+  @ApiPropertyOptional({
+    description:
+      'Publishes the port when nobody has to approve first. Leave it out to start an empty draft.',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(100_000)
   sqlDefinition?: string;
 
   @ApiPropertyOptional({
-    description: 'Required when portType is governed_table.',
+    type: Object,
+    description: 'The canvas the SQL came from (visual query spec).',
   })
   @IsOptional()
-  @IsUUID()
-  sourceAssetId?: string;
-
-  @ApiPropertyOptional({ type: [String] })
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  selectedColumns?: string[];
+  @IsObject()
+  spec?: Record<string, unknown>;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -588,14 +724,24 @@ export class CreateDataProductDto {
   @MaxLength(1000)
   intendedAudience?: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional({
+    description:
+      'The group that builds it. Without one the Data Product is a proposal any publishing team can claim.',
+  })
+  @IsOptional()
   @IsString()
-  owningGroupId: string;
+  owningGroupId?: string;
 
   @ApiPropertyOptional({ type: DataProductSlaMetadataDto })
   @IsOptional()
   @IsObject()
   slaMetadata?: DataProductSlaMetadataDto;
+
+  @ApiPropertyOptional({ type: DataProductContextDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => DataProductContextDto)
+  context?: DataProductContextDto;
 
   @ApiPropertyOptional({ type: [String] })
   @IsOptional()
@@ -657,6 +803,12 @@ export class UpdateDataProductDto {
   @IsObject()
   slaMetadata?: DataProductSlaMetadataDto;
 
+  @ApiPropertyOptional({ type: DataProductContextDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => DataProductContextDto)
+  context?: DataProductContextDto;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -710,6 +862,12 @@ export class AddOutputPortDto extends InitialOutputPortInputDto {
   @ValidateNested({ each: true })
   @Type(() => OutputPortSampleQueryDto)
   sampleQueries?: OutputPortSampleQueryDto[];
+
+  @ApiPropertyOptional({ type: DataProductContextDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => DataProductContextDto)
+  context?: DataProductContextDto;
 }
 
 export class UpdateOutputPortDto {
@@ -731,12 +889,6 @@ export class UpdateOutputPortDto {
   @MaxLength(100_000)
   sqlDefinition?: string;
 
-  @ApiPropertyOptional({ type: [String] })
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  selectedColumns?: string[];
-
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -757,16 +909,166 @@ export class UpdateOutputPortDto {
   @ValidateNested({ each: true })
   @Type(() => OutputPortSampleQueryDto)
   sampleQueries?: OutputPortSampleQueryDto[];
+
+  @ApiPropertyOptional({ type: DataProductContextDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => DataProductContextDto)
+  context?: DataProductContextDto;
+}
+
+export class SaveOutputPortDraftDto {
+  @ApiProperty({
+    description:
+      'The draft version this edit started from. An older one is refused with 409.',
+  })
+  @IsInt()
+  @Min(0)
+  baseVersion: number;
+
+  @ApiProperty({ type: Object, description: 'Visual query spec.' })
+  @IsObject()
+  spec: Record<string, unknown>;
+
+  @ApiProperty()
+  @IsString()
+  @MaxLength(100_000)
+  sql: string;
+
+  @ApiProperty()
+  @IsBoolean()
+  sqlEdited: boolean;
+}
+
+export class SavedOutputPortDraftDto {
+  @ApiProperty()
+  version: number;
+
+  @ApiProperty({ type: [DataProductInputPortDto] })
+  inputs: DataProductInputPortDto[];
+}
+
+export class ClaimDataProductDto {
+  @ApiProperty({ description: 'A group of yours that will build it.' })
+  @IsString()
+  owningGroupId: string;
+}
+
+export class RequestInputConsentDto {
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'Defaults to every input that still needs approval.',
+  })
+  @IsOptional()
+  @IsArray()
+  @IsUUID(undefined, { each: true })
+  assetIds?: string[];
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  note?: string;
+}
+
+export class DecideInputConsentDto {
+  @ApiProperty({ enum: ['approve', 'reject'] })
+  @IsIn(['approve', 'reject'])
+  decision: 'approve' | 'reject';
+
+  @ApiPropertyOptional({ description: 'Required when rejecting.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  note?: string;
+}
+
+export class DataProductConsentRequestDto {
+  @ApiProperty()
+  dataProductId: string;
+
+  @ApiProperty()
+  dataProductName: string;
+
+  @ApiProperty()
+  dataProductSlug: string;
+
+  @ApiProperty({ type: DataProductGroupDto, nullable: true })
+  owningGroup: DataProductGroupDto | null;
+
+  @ApiProperty()
+  assetId: string;
+
+  @ApiProperty()
+  inputName: string;
+
+  @ApiProperty({ type: DataProductInputConsentDto })
+  consent: DataProductInputConsentDto;
+}
+
+export class DataProductProposalDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  domain: string;
+
+  @ApiProperty()
+  description: string;
+
+  @ApiProperty({ type: DataProductActorDto })
+  proposedBy: DataProductActorDto;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  createdAt: Date;
+}
+
+export class DataProductPendingDecisionsDto {
+  @ApiProperty({
+    type: [DataProductConsentRequestDto],
+    description: 'Tables you answer for that a Data Product asks to use.',
+  })
+  consents: DataProductConsentRequestDto[];
+
+  @ApiProperty({
+    type: [DataProductProposalDto],
+    description: 'Proposals no team has claimed, when you can publish.',
+  })
+  proposals: DataProductProposalDto[];
+}
+
+export class DataProductInputOptionDto {
+  @ApiProperty()
+  assetId: string;
+
+  @ApiProperty({
+    enum: ['catalog_asset', 'governed_asset', 'upstream_output_port'],
+  })
+  kind: string;
+
+  @ApiProperty({ type: DataProductInputConsentDto })
+  consent: DataProductInputConsentDto;
+
+  @ApiProperty()
+  blocked: boolean;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    enum: ['you_cannot_query', 'group_cannot_query'],
+    description: 'Why a table nobody owns cannot be used as it is.',
+  })
+  problem: string | null;
 }
 
 export class PreviewOutputPortDto {
-  @ApiPropertyOptional({
-    enum: ['live_sql', 'governed_table'],
-    default: 'live_sql',
-  })
+  @ApiPropertyOptional({ enum: ['live_sql'], default: 'live_sql' })
   @IsOptional()
-  @IsIn(['live_sql', 'governed_table'])
-  portType?: 'live_sql' | 'governed_table';
+  @IsIn(['live_sql'])
+  portType?: 'live_sql';
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -774,16 +1076,12 @@ export class PreviewOutputPortDto {
   @MaxLength(100_000)
   sqlDefinition?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    description: 'The Data Product it is for: answers already given count.',
+  })
   @IsOptional()
   @IsUUID()
-  sourceAssetId?: string;
-
-  @ApiPropertyOptional({ type: [String] })
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  selectedColumns?: string[];
+  dataProductId?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -826,14 +1124,30 @@ export class OutputPortPreviewDto {
   @ApiProperty({ type: [String] })
   untraced: string[];
 
-  @ApiProperty()
+  @ApiProperty({ description: 'No problem, and no approval is missing.' })
   canPublish: boolean;
+
+  @ApiProperty({ description: 'An owner has to approve an input first.' })
+  needsConsent: boolean;
 
   @ApiProperty({ type: [String] })
   problems: string[];
 
   @ApiPropertyOptional({ type: BreakingSchemaChangeDto, nullable: true })
   breakingChanges?: BreakingSchemaChangeDto | null;
+}
+
+export class PublishOutputPortResultDto {
+  @ApiProperty({
+    description: 'False when owners were asked and the port stays a draft.',
+  })
+  published: boolean;
+
+  @ApiProperty({ type: [String] })
+  waitingFor: string[];
+
+  @ApiProperty({ type: DataProductDto })
+  product: DataProductDto;
 }
 
 export class PublishDataProductVersionDto {
@@ -958,8 +1272,8 @@ export class ConsumingDataProductUseDto {
   @ApiProperty({ type: DataProductActorDto })
   owner: DataProductActorDto;
 
-  @ApiProperty({ type: DataProductGroupDto })
-  owningGroup: DataProductGroupDto;
+  @ApiProperty({ type: DataProductGroupDto, nullable: true })
+  owningGroup: DataProductGroupDto | null;
 
   @ApiProperty()
   blocked: boolean;
@@ -993,13 +1307,18 @@ export class DataProductExistingOptionDto {
   @ApiProperty()
   domain: string;
 
-  @ApiProperty()
-  owningGroupId: string;
+  @ApiProperty({ type: String, nullable: true })
+  owningGroupId: string | null;
 }
 
 export class DataProductOptionsDto {
   @ApiProperty()
   canPublish: boolean;
+
+  @ApiProperty({
+    description: 'May propose a Data Product for a team to build.',
+  })
+  canPropose: boolean;
 
   @ApiProperty()
   viaRole: boolean;
@@ -1023,7 +1342,7 @@ export class OdpsExportDto {
 }
 
 export class ImportOdpsDto {
-  @ApiProperty({ description: 'Bitol ODPS v1.0 YAML document.' })
+  @ApiProperty({ description: 'Bitol ODPS v1.1.0 (or v1.0.0) YAML document.' })
   @IsString()
   @MaxLength(200_000)
   yaml: string;

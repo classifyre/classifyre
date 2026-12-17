@@ -27,7 +27,6 @@ import {
   DialogHeader,
   DialogTitle,
   EmptyState,
-  Input,
   Label,
   Select,
   SelectContent,
@@ -68,9 +67,8 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 import {
   apiErrorMessage,
-  createDataProduct,
   importDataProductOdps,
-  sqlWord,
+  isServedProduct,
   useDataProductOptions,
   useDataProducts,
   type DataProductSummaryDto,
@@ -81,10 +79,19 @@ import {
   DataProductHealthPill,
   DataProductLifecycleBadge,
 } from "./data-product-badges";
+import {
+  productPath,
+  PublishDataProductSheet,
+} from "./publish-data-product-sheet";
 
 const USAGE_DAYS = 30;
 
-export function DataProductStorefront() {
+export function DataProductStorefront({
+  startNew = false,
+}: {
+  /** `/data-products/new`: open with the form for a new product. */
+  startNew?: boolean;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -100,16 +107,20 @@ export function DataProductStorefront() {
   const [health, setHealth] = useState<string>(
     () => searchParams.get("health") ?? "ALL",
   );
+  const [lifecycle, setLifecycle] = useState<string>(
+    () => searchParams.get("lifecycle") ?? "ALL",
+  );
   const [view, setView] = useState<"grid" | "table">("grid");
   const [usageSort, setUsageSort] = useState<UsageSort>("used");
 
-  const [createOpen, setCreateOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(startNew);
   const [importOpen, setImportOpen] = useState(false);
 
   const { data: products, loading, error, reload } = useDataProducts({
     domain: domain === "ALL" ? undefined : domain,
     badge: badge === "ALL" ? undefined : badge,
     health: health === "ALL" ? undefined : health,
+    lifecycle: lifecycle === "ALL" ? undefined : lifecycle,
     q: query.trim() || undefined,
   });
   const { data: allProducts, reload: reloadAll } = useDataProducts();
@@ -134,6 +145,8 @@ export function DataProductStorefront() {
   const healthSegments = useMemo<RailSegment[]>(() => {
     const counts = { healthy: 0, degraded: 0, blocked: 0, unavailable: 0 };
     for (const p of allProducts) {
+      // Nothing is served yet: no health to count.
+      if (!isServedProduct(p)) continue;
       if (p.healthStatus === "healthy") counts.healthy++;
       else if (p.healthStatus === "degraded") counts.degraded++;
       else if (p.healthStatus === "blocked") counts.blocked++;
@@ -177,6 +190,7 @@ export function DataProductStorefront() {
   );
 
   const canPublish = Boolean(options?.canPublish);
+  const canStart = canPublish || Boolean(options?.canPropose);
 
   return (
     <div className="space-y-6" data-testid="data-products-storefront">
@@ -187,25 +201,29 @@ export function DataProductStorefront() {
         />
         <div className="flex flex-wrap items-center gap-2">
           {canPublish && (
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setImportOpen(true)}
-                data-testid="dp-import-odps-btn"
-              >
-                <FileUp className="mr-1.5 size-4" aria-hidden />
-                {t("dataProducts.actions.importOdps")}
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => setCreateOpen(true)}
-                data-testid="dp-new-btn"
-              >
-                <Plus className="mr-1.5 size-4" aria-hidden />
-                {t("dataProducts.actions.newProduct")}
-              </Button>
-            </>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setImportOpen(true)}
+              data-testid="dp-import-odps-btn"
+            >
+              <FileUp className="mr-1.5 size-4" aria-hidden />
+              {t("dataProducts.actions.importOdps")}
+            </Button>
+          )}
+          {canStart && (
+            <Button
+              size="sm"
+              onClick={() => setCreateOpen(true)}
+              data-testid="dp-new-btn"
+            >
+              <Plus className="mr-1.5 size-4" aria-hidden />
+              {t(
+                canPublish
+                  ? "dataProducts.actions.newProduct"
+                  : "dataProducts.proposal.proposeProduct",
+              )}
+            </Button>
           )}
           <Button variant="outline" size="sm" asChild>
             <Link href={href("/query")}>
@@ -332,6 +350,23 @@ export function DataProductStorefront() {
             </SelectItem>
           </SelectContent>
         </Select>
+        <Select value={lifecycle} onValueChange={setLifecycle}>
+          <SelectTrigger className="w-[170px]" data-testid="dp-filter-lifecycle">
+            <SelectValue placeholder={t("dataProducts.filters.lifecycle")} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">
+              {t("dataProducts.filters.allLifecycles")}
+            </SelectItem>
+            {(
+              ["proposed", "draft", "active", "deprecated", "retired"] as const
+            ).map((status) => (
+              <SelectItem key={status} value={status}>
+                {t(`dataProducts.lifecycle.${status}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <ToggleGroup
           type="single"
           variant="outline"
@@ -372,7 +407,7 @@ export function DataProductStorefront() {
           title={t("dataProducts.storefront.emptyTitle")}
           description={t("dataProducts.storefront.emptyDescription")}
           action={
-            canPublish
+            canStart
               ? {
                   label: t("dataProducts.actions.newProduct"),
                   onClick: () => setCreateOpen(true),
@@ -423,7 +458,9 @@ export function DataProductStorefront() {
                     <DataProductBadgePill badge={p.badge} />
                   </TableCell>
                   <TableCell>
-                    <DataProductHealthPill status={p.healthStatus} />
+                    {isServedProduct(p) && (
+  <DataProductHealthPill status={p.healthStatus} />
+)}
                   </TableCell>
                   <TableCell className="font-mono text-xs">
                     {p.outputPortCount} out · {p.inputPortCount} in
@@ -439,16 +476,15 @@ export function DataProductStorefront() {
         </PanelCard>
       )}
 
-      <CreateShellProductDialog
+      <PublishDataProductSheet
         open={createOpen}
-        onOpenChange={setCreateOpen}
-        domains={domains}
-        groups={options?.groups ?? []}
-        onCreated={(created) => {
-          reload();
-          reloadAll();
-          router.push(href(`/data-products/${created.id}`));
+        onOpenChange={(open) => {
+          setCreateOpen(open);
+          if (!open && startNew) router.replace(href("/data-products"));
         }}
+        onPublished={(product, port) =>
+          router.push(href(productPath(product, port)))
+        }
       />
 
       <ImportOdpsDialog
@@ -479,7 +515,9 @@ function ProductCard({ product }: { product: DataProductSummaryDto }) {
           <span className={microLabelClass}>{product.domain}</span>
           <div className="flex flex-wrap items-center gap-1.5">
             <DataProductBadgePill badge={product.badge} />
-            <DataProductHealthPill status={product.healthStatus} />
+            {isServedProduct(product) && (
+              <DataProductHealthPill status={product.healthStatus} />
+            )}
           </div>
         </div>
 
@@ -540,187 +578,6 @@ function ProductCard({ product }: { product: DataProductSummaryDto }) {
         </div>
       </div>
     </PanelCard>
-  );
-}
-
-function CreateShellProductDialog({
-  open,
-  onOpenChange,
-  domains,
-  groups,
-  onCreated,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  domains: string[];
-  groups: { id: string; name: string }[];
-  onCreated: (product: { id: string }) => void;
-}) {
-  const { t } = useTranslation();
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
-  const [slugTouched, setSlugTouched] = useState(false);
-  const [domain, setDomain] = useState("");
-  const [description, setDescription] = useState("");
-  const [intendedAudience, setIntendedAudience] = useState("");
-  const [owningGroupId, setOwningGroupId] = useState(groups[0]?.id ?? "");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const effectiveGroupId = owningGroupId || groups[0]?.id || "";
-  const ready = Boolean(name.trim() && domain.trim() && effectiveGroupId);
-
-  const handleSubmit = async () => {
-    if (!ready) return;
-    setSaving(true);
-    setError(null);
-    try {
-      const created = await createDataProduct({
-        name: name.trim(),
-        slug: sqlWord(slug || name) || undefined,
-        domain: domain.trim(),
-        description: description.trim() || undefined,
-        intendedAudience: intendedAudience.trim() || undefined,
-        owningGroupId: effectiveGroupId,
-      });
-      toast.success(
-        t("dataProducts.publish.createdToast", { name: created.name }),
-      );
-      setName("");
-      setSlug("");
-      setSlugTouched(false);
-      setDomain("");
-      setDescription("");
-      setIntendedAudience("");
-      onOpenChange(false);
-      onCreated(created);
-    } catch (err) {
-      setError(await apiErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-testid="create-dp-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("dataProducts.actions.newProduct")}</DialogTitle>
-          <DialogDescription>
-            {t("dataProducts.storefront.createDesc")}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="new-dp-name">
-                {t("dataProducts.fields.name")} *
-              </Label>
-              <Input
-                id="new-dp-name"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (!slugTouched) setSlug(sqlWord(e.target.value));
-                }}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="new-dp-slug">
-                {t("dataProducts.fields.slug")}
-              </Label>
-              <Input
-                id="new-dp-slug"
-                className="font-mono"
-                value={slug}
-                onChange={(e) => {
-                  setSlugTouched(true);
-                  setSlug(sqlWord(e.target.value));
-                }}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="new-dp-domain">
-                {t("dataProducts.fields.domain")} *
-              </Label>
-              <Input
-                id="new-dp-domain"
-                list="storefront-domains-list"
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
-              />
-              <datalist id="storefront-domains-list">
-                {domains.map((d) => (
-                  <option key={d} value={d} />
-                ))}
-              </datalist>
-            </div>
-            <div className="space-y-1">
-              <Label>{t("dataProducts.fields.owningGroup")} *</Label>
-              <Select
-                value={effectiveGroupId}
-                onValueChange={setOwningGroupId}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {groups.map((g) => (
-                    <SelectItem key={g.id} value={g.id}>
-                      {g.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <Label htmlFor="new-dp-desc">
-              {t("dataProducts.fields.description")}
-            </Label>
-            <Textarea
-              id="new-dp-desc"
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </div>
-
-          <div className="space-y-1">
-            <Label htmlFor="new-dp-audience">
-              {t("dataProducts.fields.intendedAudience")}
-            </Label>
-            <Input
-              id="new-dp-audience"
-              value={intendedAudience}
-              onChange={(e) => setIntendedAudience(e.target.value)}
-            />
-          </div>
-
-          {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            disabled={!ready || saving}
-            onClick={() => void handleSubmit()}
-          >
-            {saving && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-            {t("dataProducts.actions.create")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
 
@@ -793,7 +650,7 @@ function ImportOdpsDialog({
             </Select>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="odps-yaml-input">ODPS v1.0 YAML</Label>
+            <Label htmlFor="odps-yaml-input">ODPS YAML</Label>
             <Textarea
               id="odps-yaml-input"
               rows={10}
@@ -803,7 +660,7 @@ function ImportOdpsDialog({
                 setYaml(e.target.value);
                 setResult(null);
               }}
-              placeholder={"apiVersion: v1.0.0\nkind: DataProduct\n..."}
+              placeholder={"apiVersion: v1.1.0\nkind: DataProduct\n..."}
             />
           </div>
 

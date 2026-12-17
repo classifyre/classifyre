@@ -44,23 +44,17 @@ export interface InitialOutputPortInputDto {
      */
     portType?: InitialOutputPortInputDtoPortTypeEnum;
     /**
-     * Required when portType is live_sql.
+     * Publishes the port when nobody has to approve first. Leave it out to start an empty draft.
      * @type {string}
      * @memberof InitialOutputPortInputDto
      */
     sqlDefinition?: string;
     /**
-     * Required when portType is governed_table.
-     * @type {string}
+     * The canvas the SQL came from (visual query spec).
+     * @type {object}
      * @memberof InitialOutputPortInputDto
      */
-    sourceAssetId?: string;
-    /**
-     * 
-     * @type {Array<string>}
-     * @memberof InitialOutputPortInputDto
-     */
-    selectedColumns?: Array<string>;
+    spec?: object;
     /**
      * 
      * @type {boolean}
@@ -74,8 +68,7 @@ export interface InitialOutputPortInputDto {
  * @export
  */
 export const InitialOutputPortInputDtoPortTypeEnum = {
-    LiveSql: 'live_sql',
-    GovernedTable: 'governed_table'
+    LiveSql: 'live_sql'
 } as const;
 export type InitialOutputPortInputDtoPortTypeEnum = typeof InitialOutputPortInputDtoPortTypeEnum[keyof typeof InitialOutputPortInputDtoPortTypeEnum];
 
@@ -102,8 +95,7 @@ export function InitialOutputPortInputDtoFromJSONTyped(json: any, ignoreDiscrimi
         'description': json['description'] == null ? undefined : json['description'],
         'portType': json['portType'] == null ? undefined : json['portType'],
         'sqlDefinition': json['sqlDefinition'] == null ? undefined : json['sqlDefinition'],
-        'sourceAssetId': json['sourceAssetId'] == null ? undefined : json['sourceAssetId'],
-        'selectedColumns': json['selectedColumns'] == null ? undefined : json['selectedColumns'],
+        'spec': json['spec'] == null ? undefined : json['spec'],
         'isRequiredForHealth': json['isRequiredForHealth'] == null ? undefined : json['isRequiredForHealth'],
     };
 }
@@ -124,8 +116,7 @@ export function InitialOutputPortInputDtoToJSONTyped(value?: InitialOutputPortIn
         'description': value['description'],
         'portType': value['portType'],
         'sqlDefinition': value['sqlDefinition'],
-        'sourceAssetId': value['sourceAssetId'],
-        'selectedColumns': value['selectedColumns'],
+        'spec': value['spec'],
         'isRequiredForHealth': value['isRequiredForHealth'],
     };
 }

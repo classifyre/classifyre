@@ -30,7 +30,6 @@ import { GovernanceModule } from './governance/governance.module';
 import { SqlConnectionsModule } from './sql-connections/sql-connections.module';
 import { AccessRequestsModule } from './access-requests/access-requests.module';
 import { DataProductsModule } from './data-products/data-products.module';
-import { DataRequestsModule } from './data-requests/data-requests.module';
 import { SqlGatewayModule } from './sql-gateway/sql-gateway.module';
 import { WebSocketModule } from './websocket/websocket.module';
 import { SchedulerModule } from './scheduler/scheduler.module';
@@ -149,7 +148,6 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     SqlConnectionsModule,
     AccessRequestsModule,
     DataProductsModule,
-    DataRequestsModule,
     SqlGatewayModule,
     DeploymentSettingsModule,
     WebSocketModule,

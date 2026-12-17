@@ -20,6 +20,13 @@ import {
     DataProductActorDtoToJSON,
     DataProductActorDtoToJSONTyped,
 } from './DataProductActorDto';
+import type { DataProductInputConsentDto } from './DataProductInputConsentDto';
+import {
+    DataProductInputConsentDtoFromJSON,
+    DataProductInputConsentDtoFromJSONTyped,
+    DataProductInputConsentDtoToJSON,
+    DataProductInputConsentDtoToJSONTyped,
+} from './DataProductInputConsentDto';
 
 /**
  * 
@@ -51,6 +58,12 @@ export interface DataProductInputPortDto {
      * @memberof DataProductInputPortDto
      */
     inputKind: DataProductInputPortDtoInputKindEnum;
+    /**
+     * 
+     * @type {DataProductInputConsentDto}
+     * @memberof DataProductInputPortDto
+     */
+    consent: DataProductInputConsentDto;
     /**
      * 
      * @type {string}
@@ -137,6 +150,7 @@ export interface DataProductInputPortDto {
  */
 export const DataProductInputPortDtoInputKindEnum = {
     CatalogAsset: 'catalog_asset',
+    GovernedAsset: 'governed_asset',
     UpstreamOutputPort: 'upstream_output_port',
     DeclaredExternal: 'declared_external'
 } as const;
@@ -158,6 +172,7 @@ export type DataProductInputPortDtoGroupRowsEnum = typeof DataProductInputPortDt
  */
 export function instanceOfDataProductInputPortDto(value: object): value is DataProductInputPortDto {
     if (!('inputKind' in value) || value['inputKind'] === undefined) return false;
+    if (!('consent' in value) || value['consent'] === undefined) return false;
     if (!('assetId' in value) || value['assetId'] === undefined) return false;
     if (!('sqlName' in value) || value['sqlName'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
@@ -185,6 +200,7 @@ export function DataProductInputPortDtoFromJSONTyped(json: any, ignoreDiscrimina
         'outputPortId': json['outputPortId'] == null ? undefined : json['outputPortId'],
         'outputPortName': json['outputPortName'] == null ? undefined : json['outputPortName'],
         'inputKind': json['inputKind'],
+        'consent': DataProductInputConsentDtoFromJSON(json['consent']),
         'assetId': json['assetId'],
         'sqlName': json['sqlName'],
         'name': json['name'],
@@ -216,6 +232,7 @@ export function DataProductInputPortDtoToJSONTyped(value?: DataProductInputPortD
         'outputPortId': value['outputPortId'],
         'outputPortName': value['outputPortName'],
         'inputKind': value['inputKind'],
+        'consent': DataProductInputConsentDtoToJSON(value['consent']),
         'assetId': value['assetId'],
         'sqlName': value['sqlName'],
         'name': value['name'],

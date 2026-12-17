@@ -1,66 +1,126 @@
 import { parse, stringify } from 'yaml';
+import { ODPS_VERSION, validateOdps } from '../standards/bitol';
 
-export interface OdpsTeamMember {
-  username: string;
-  role: 'owner' | 'steward';
+/**
+ * A Data Product as a Bitol Open Data Product Standard v1.1.0 document, and
+ * back. The product document holds identity, ports, lineage and guidance; the
+ * columns, servers, quality and access of each port live in its ODCS
+ * contract, which `contractId` names.
+ */
+
+interface CustomProperty {
+  property: string;
+  value: unknown;
 }
 
-export interface OdpsSupportEntry {
-  channel: string;
-  url?: string;
-}
-
-export interface OdpsInputPort {
-  id: string;
-  name: string;
-  type: 'catalog_asset' | 'upstream_output_port' | 'declared_external';
-  contractId?: string;
-  externalRefUri?: string;
-}
-
-export interface OdpsOutputPort {
-  id: string;
-  name: string;
-  displayName?: string;
-  description?: string;
-  type:
-    'sql_dataset' | 'governed_table' | 'materialized_table' | 'external_share';
-  version: string;
-  contractId: string;
-  server: {
-    type: 'postgresql';
-    environment: string;
-    schema: string;
-    table: string;
-  };
-  customProperties?: { property: string; value: unknown }[];
+export interface OdpsContext {
+  instructions?: string;
+  verifiedStatements?: { question: string; answer?: string }[];
+  constraints?: { constraint: string }[];
 }
 
 export interface OdpsManifest {
-  apiVersion: 'v1.0.0';
+  apiVersion: typeof ODPS_VERSION;
   kind: 'DataProduct';
   id: string;
   name: string;
   status: string;
   domain: string;
   version: string;
-  description: {
-    purpose: string;
-    limitations?: string;
-    usage?: string;
-  };
+  deprecated?: boolean;
+  description: { purpose: string; limitations: string; usage?: string };
   tags?: string[];
-  team?: OdpsTeamMember[];
-  support?: OdpsSupportEntry[];
-  inputPorts: OdpsInputPort[];
-  outputPorts: OdpsOutputPort[];
-  customProperties?: { property: string; value: unknown }[];
+  context?: OdpsContext;
+  team: { members: { username: string; name?: string; role: string }[] };
+  support?: { channel: string; url: string; tool: string }[];
+  inputPorts: { id: string; name: string; contractId?: string }[];
+  outputPorts: {
+    id: string;
+    name: string;
+    description?: string;
+    type: 'sql';
+    version: string;
+    contractId: string;
+    inputContracts?: { id: string; version: string }[];
+    context?: OdpsContext;
+    customProperties: CustomProperty[];
+  }[];
+  managementPorts?: {
+    name: string;
+    content: 'discoverability' | 'observability' | 'control';
+    type: 'rest';
+    url: string;
+    description: string;
+  }[];
+  customProperties: CustomProperty[];
 }
 
-/**
- * Build a canonical Bitol ODPS v1.0 manifest for a Data Product (RFC-DP-001 §9),
- * linking each Output Port's `contractId` directly to its backing Asset ODCS UUID.
- */
+/** Guidance for people and AI agents, as people write it in Classifyre. */
+export interface DataProductGuidance {
+  instructions?: string;
+  constraints?: string[];
+}
+
+export function parseGuidance(value: unknown): DataProductGuidance {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const raw = value as Record<string, unknown>;
+  const instructions =
+    typeof raw.instructions === 'string' ? raw.instructions.trim() : '';
+  const constraints = Array.isArray(raw.constraints)
+    ? raw.constraints.flatMap((c) =>
+        typeof c === 'string' && c.trim() ? [c.trim()] : [],
+      )
+    : [];
+  return {
+    ...(instructions ? { instructions } : {}),
+    ...(constraints.length ? { constraints } : {}),
+  };
+}
+
+function contextOf(
+  guidance: DataProductGuidance,
+  samples: readonly { title: string; sql: string }[] = [],
+): OdpsContext | null {
+  const context: OdpsContext = {
+    ...(guidance.instructions ? { instructions: guidance.instructions } : {}),
+    ...(samples.length
+      ? {
+          verifiedStatements: samples.map((s) => ({
+            question: s.title,
+            answer: s.sql,
+          })),
+        }
+      : {}),
+    ...(guidance.constraints?.length
+      ? {
+          constraints: guidance.constraints.map((constraint) => ({
+            constraint,
+          })),
+        }
+      : {}),
+  };
+  return Object.keys(context).length ? context : null;
+}
+
+/** `support` needs an address; a channel without one stays a custom property. */
+function supportUrl(channel: string): { url: string; tool: string } | null {
+  if (/^https?:\/\/\S+$/i.test(channel)) {
+    const host = channel.toLowerCase();
+    return {
+      url: channel,
+      tool: host.includes('slack.com')
+        ? 'slack'
+        : host.includes('teams.microsoft.com')
+          ? 'teams'
+          : 'other',
+    };
+  }
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(channel)) {
+    return { url: `mailto:${channel}`, tool: 'email' };
+  }
+  return null;
+}
+
 export function buildOdpsManifest(input: {
   id: string;
   slug: string;
@@ -72,112 +132,112 @@ export function buildOdpsManifest(input: {
   version: string;
   description: string;
   intendedAudience?: string;
-  slaMetadata?: Record<string, unknown>;
+  supportChannel?: string | null;
+  guidance?: DataProductGuidance;
   tags: string[];
-  ownerName: string;
-  stewardNames: string[];
-  inputPorts: {
-    id: string;
-    name: string;
-    inputKind: string;
-    sourceAssetId?: string | null;
-    externalRefUri?: string | null;
-  }[];
+  owner: { ref: string; name: string };
+  stewards: { ref: string; name: string }[];
+  /** Page of the product in the app; null when the app's address is unknown. */
+  url: string | null;
+  inputPorts: { id: string; name: string; contractId?: string | null }[];
   outputPorts: {
     id: string;
     portName: string;
     displayName: string;
     description: string;
-    portType: string;
     revision: number;
-    backingAssetId: string;
-    sqlDefinition?: string | null;
-    sourceAssetSqlName?: string | null;
-    selectedColumns?: string[];
+    contractId: string;
+    inputContracts: { id: string; version: string }[];
+    guidance?: DataProductGuidance;
+    sampleQueries: { title: string; sql: string }[];
+    sqlDefinition: string;
   }[];
 }): OdpsManifest {
-  const supportChannel =
-    typeof input.slaMetadata?.supportChannel === 'string' &&
-    input.slaMetadata.supportChannel.trim()
-      ? input.slaMetadata.supportChannel.trim()
-      : null;
-
+  const channel = input.supportChannel?.trim() || null;
+  const support = channel ? supportUrl(channel) : null;
+  const context = contextOf(input.guidance ?? {});
   return {
-    apiVersion: 'v1.0.0',
+    apiVersion: ODPS_VERSION,
     kind: 'DataProduct',
     id: input.id,
     name: input.name,
     status: input.lifecycleStatus,
     domain: input.domain,
     version: input.version,
+    ...(input.lifecycleStatus === 'deprecated' ? { deprecated: true } : {}),
     description: {
       purpose: input.description || input.name,
       ...(input.intendedAudience ? { usage: input.intendedAudience } : {}),
       limitations:
-        'Live SQL execution bounded by workspace query limits; PII columns deterministically masked under strict-floor inheritance.',
+        'Read as live SQL within the query limits of the workspace. Sensitive columns are masked.',
     },
     ...(input.tags.length ? { tags: input.tags } : {}),
-    team: [
-      { username: input.ownerName, role: 'owner' },
-      ...input.stewardNames.map((username) => ({
-        username,
-        role: 'steward' as const,
-      })),
-    ],
-    ...(supportChannel ? { support: [{ channel: supportChannel }] } : {}),
-    inputPorts: input.inputPorts.map((ip, idx) => ({
-      id: ip.id || `ip-${idx + 1}`,
+    ...(context ? { context } : {}),
+    team: {
+      members: [
+        { ...input.owner, role: 'owner' },
+        ...input.stewards.map((s) => ({ ...s, role: 'steward' })),
+      ].map(({ ref, name, role }) => ({ username: ref, name, role })),
+    },
+    ...(channel && support ? { support: [{ channel, ...support }] } : {}),
+    inputPorts: input.inputPorts.map((ip) => ({
+      id: ip.id,
       name: ip.name,
-      type:
-        ip.inputKind === 'upstream_output_port'
-          ? 'upstream_output_port'
-          : ip.inputKind === 'declared_external'
-            ? 'declared_external'
-            : 'catalog_asset',
-      ...(ip.sourceAssetId ? { contractId: ip.sourceAssetId } : {}),
-      ...(ip.externalRefUri ? { externalRefUri: ip.externalRefUri } : {}),
+      ...(ip.contractId ? { contractId: ip.contractId } : {}),
     })),
-    outputPorts: input.outputPorts.map((op, idx) => ({
-      id: op.id || `op-${idx + 1}`,
-      name: op.portName,
-      displayName: op.displayName,
-      ...(op.description ? { description: op.description } : {}),
-      type: op.portType === 'governed_table' ? 'governed_table' : 'sql_dataset',
-      version: String(op.revision),
-      contractId: op.backingAssetId,
-      server: {
-        type: 'postgresql',
-        environment: 'prod',
-        schema: `products.${input.slug}`,
-        table: op.portName,
-      },
-      customProperties: [
-        ...(op.sqlDefinition
-          ? [{ property: 'classifyre.sqlDefinition', value: op.sqlDefinition }]
-          : []),
-        ...(op.sourceAssetSqlName
-          ? [
-              {
-                property: 'classifyre.sourceAsset',
-                value: op.sourceAssetSqlName,
-              },
-            ]
-          : []),
-        ...(op.selectedColumns?.length
-          ? [
-              {
-                property: 'classifyre.selectedColumns',
-                value: op.selectedColumns,
-              },
-            ]
-          : []),
-      ],
-    })),
+    outputPorts: input.outputPorts.map((op) => {
+      const portContext = contextOf(op.guidance ?? {}, op.sampleQueries);
+      return {
+        id: op.id,
+        name: op.portName,
+        ...(op.description ? { description: op.description } : {}),
+        type: 'sql' as const,
+        version: `1.${op.revision}.0`,
+        contractId: op.contractId,
+        ...(op.inputContracts.length
+          ? { inputContracts: op.inputContracts }
+          : {}),
+        ...(portContext ? { context: portContext } : {}),
+        customProperties: [
+          { property: 'classifyre.displayName', value: op.displayName },
+          { property: 'classifyre.sqlDefinition', value: op.sqlDefinition },
+        ],
+      };
+    }),
+    ...(input.url
+      ? {
+          managementPorts: [
+            {
+              name: 'catalog',
+              content: 'discoverability' as const,
+              type: 'rest' as const,
+              url: input.url,
+              description: 'The Data Product in Classifyre.',
+            },
+            {
+              name: 'health',
+              content: 'observability' as const,
+              type: 'rest' as const,
+              url: `${input.url}?tab=overview`,
+              description: 'Health, quality and lineage.',
+            },
+            {
+              name: 'access',
+              content: 'control' as const,
+              type: 'rest' as const,
+              url: `${input.url}?tab=access`,
+              description: 'Access requests and grants.',
+            },
+          ],
+        }
+      : {}),
     customProperties: [
       { property: 'classifyre.slug', value: input.slug },
       { property: 'classifyre.badge', value: input.badge },
       { property: 'classifyre.healthStatus', value: input.healthStatus },
-      { property: 'classifyre.strictFloorMasking', value: true },
+      ...(channel && !support
+        ? [{ property: 'classifyre.supportChannel', value: channel }]
+        : []),
     ],
   };
 }
@@ -192,18 +252,42 @@ export interface ParsedOdpsImport {
   domain: string;
   description: string;
   intendedAudience: string;
+  guidance: DataProductGuidance;
   tags: string[];
   supportChannel?: string;
   outputPorts: {
     portName: string;
     displayName: string;
     description: string;
-    portType: 'live_sql' | 'governed_table';
+    guidance: DataProductGuidance;
+    sampleQueries: { title: string; sql: string }[];
     sqlDefinition?: string;
-    sourceAssetSqlName?: string;
-    selectedColumns?: string[];
   }[];
   warnings: string[];
+  /** What the official schema has against the document. */
+  problems: string[];
+}
+
+const text = (value: unknown): string =>
+  typeof value === 'string' ? value.trim() : '';
+
+const mappings = (value: unknown): Record<string, unknown>[] =>
+  Array.isArray(value)
+    ? value.filter(
+        (v): v is Record<string, unknown> =>
+          Boolean(v) && typeof v === 'object' && !Array.isArray(v),
+      )
+    : [];
+
+const customProperty = (owner: Record<string, unknown>, name: string) =>
+  mappings(owner.customProperties).find((p) => p.property === name)?.value;
+
+function guidanceFrom(value: unknown): DataProductGuidance {
+  const context = (value ?? {}) as Record<string, unknown>;
+  return parseGuidance({
+    instructions: context.instructions,
+    constraints: mappings(context.constraints).map((c) => c.constraint),
+  });
 }
 
 export function parseOdpsYaml(rawYaml: string): ParsedOdpsImport {
@@ -215,117 +299,68 @@ export function parseOdpsYaml(rawYaml: string): ParsedOdpsImport {
       `Invalid ODPS YAML syntax: ${err instanceof Error ? err.message : String(err)}`,
     );
   }
-  if (!doc || typeof doc !== 'object') {
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) {
     throw new Error('ODPS document must be a YAML mapping.');
   }
   const obj = doc as Record<string, unknown>;
   if (obj.kind && obj.kind !== 'DataProduct') {
-    const kindStr =
+    const kind =
       typeof obj.kind === 'string' ? obj.kind : JSON.stringify(obj.kind);
-    throw new Error(`Expected kind: DataProduct, got "${kindStr}".`);
+    throw new Error(`Expected kind: DataProduct, got "${kind}".`);
   }
-  const name = typeof obj.name === 'string' ? obj.name.trim() : '';
+  const name = text(obj.name);
   if (!name) throw new Error('ODPS manifest is missing a required "name".');
-  const domain =
-    typeof obj.domain === 'string' && obj.domain.trim()
-      ? obj.domain.trim()
-      : 'general';
 
-  const descObj =
+  const description = (
     obj.description && typeof obj.description === 'object'
-      ? (obj.description as Record<string, unknown>)
-      : null;
-  const description =
-    typeof obj.description === 'string'
-      ? obj.description.trim()
-      : typeof descObj?.purpose === 'string'
-        ? descObj.purpose.trim()
-        : '';
-  const intendedAudience =
-    typeof descObj?.usage === 'string' ? descObj.usage.trim() : '';
-
-  const tags = Array.isArray(obj.tags)
-    ? obj.tags.filter(
-        (t): t is string => typeof t === 'string' && Boolean(t.trim()),
-      )
-    : [];
-
-  const customProps = Array.isArray(obj.customProperties)
-    ? (obj.customProperties as Record<string, unknown>[])
-    : [];
-  const slugProp = customProps.find((p) => p?.property === 'classifyre.slug');
-  const slug =
-    typeof slugProp?.value === 'string' && slugProp.value.trim()
-      ? slugProp.value.trim()
-      : undefined;
-
-  const supportArr = Array.isArray(obj.support)
-    ? (obj.support as Record<string, unknown>[])
-    : [];
+      ? obj.description
+      : {}
+  ) as Record<string, unknown>;
+  const slug = text(customProperty(obj, 'classifyre.slug'));
   const supportChannel =
-    typeof supportArr[0]?.channel === 'string'
-      ? supportArr[0].channel.trim()
-      : undefined;
+    text(mappings(obj.support)[0]?.channel) ||
+    text(customProperty(obj, 'classifyre.supportChannel'));
 
   const warnings: string[] = [];
-  const rawPorts = Array.isArray(obj.outputPorts)
-    ? (obj.outputPorts as Record<string, unknown>[])
-    : [];
   const outputPorts: ParsedOdpsImport['outputPorts'] = [];
-
-  for (const raw of rawPorts) {
-    if (!raw || typeof raw !== 'object') continue;
-    const portName = typeof raw.name === 'string' ? raw.name.trim() : '';
+  for (const raw of mappings(obj.outputPorts)) {
+    const portName = text(raw.name);
     if (!portName) {
       warnings.push('Skipped an Output Port missing a name.');
       continue;
     }
-    const portProps = Array.isArray(raw.customProperties)
-      ? (raw.customProperties as Record<string, unknown>[])
-      : [];
-    const propOf = (key: string) =>
-      portProps.find((p) => p?.property === key)?.value;
-    const sqlDefinition =
-      typeof propOf('classifyre.sqlDefinition') === 'string'
-        ? (propOf('classifyre.sqlDefinition') as string)
-        : undefined;
-    const sourceAssetSqlName =
-      typeof propOf('classifyre.sourceAsset') === 'string'
-        ? (propOf('classifyre.sourceAsset') as string)
-        : undefined;
-    const selectedColumns = Array.isArray(propOf('classifyre.selectedColumns'))
-      ? (propOf('classifyre.selectedColumns') as unknown[]).filter(
-          (c): c is string => typeof c === 'string',
-        )
-      : undefined;
-    const portType: 'live_sql' | 'governed_table' =
-      raw.type === 'governed_table' || (!sqlDefinition && sourceAssetSqlName)
-        ? 'governed_table'
-        : 'live_sql';
+    const sqlDefinition = text(customProperty(raw, 'classifyre.sqlDefinition'));
     outputPorts.push({
       portName,
       displayName:
-        typeof raw.displayName === 'string' && raw.displayName.trim()
-          ? raw.displayName.trim()
-          : portName,
-      description:
-        typeof raw.description === 'string' ? raw.description.trim() : '',
-      portType,
+        text(customProperty(raw, 'classifyre.displayName')) || portName,
+      description: text(raw.description),
+      guidance: guidanceFrom(raw.context),
+      sampleQueries: mappings(
+        (raw.context as Record<string, unknown> | undefined)
+          ?.verifiedStatements,
+      ).flatMap((s) =>
+        text(s.question) && text(s.answer)
+          ? [{ title: text(s.question), sql: text(s.answer) }]
+          : [],
+      ),
       ...(sqlDefinition ? { sqlDefinition } : {}),
-      ...(sourceAssetSqlName ? { sourceAssetSqlName } : {}),
-      ...(selectedColumns?.length ? { selectedColumns } : {}),
     });
   }
 
   return {
     name,
     ...(slug ? { slug } : {}),
-    domain,
-    description,
-    intendedAudience,
-    tags,
+    domain: text(obj.domain) || 'general',
+    description: text(description.purpose),
+    intendedAudience: text(description.usage),
+    guidance: guidanceFrom(obj.context),
+    tags: Array.isArray(obj.tags)
+      ? obj.tags.flatMap((t) => (text(t) ? [text(t)] : []))
+      : [],
     ...(supportChannel ? { supportChannel } : {}),
     outputPorts,
     warnings,
+    problems: validateOdps(doc),
   };
 }

@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { DataProductContextDto } from './DataProductContextDto';
+import {
+    DataProductContextDtoFromJSON,
+    DataProductContextDtoFromJSONTyped,
+    DataProductContextDtoToJSON,
+    DataProductContextDtoToJSONTyped,
+} from './DataProductContextDto';
 import type { DataProductVersionDto } from './DataProductVersionDto';
 import {
     DataProductVersionDtoFromJSON,
@@ -134,11 +141,11 @@ export interface DataProductDto {
      */
     owner: DataProductActorDto;
     /**
-     * 
+     * Null while it is only proposed.
      * @type {DataProductGroupDto}
      * @memberof DataProductDto
      */
-    owningGroup: DataProductGroupDto;
+    owningGroup: DataProductGroupDto | null;
     /**
      * 
      * @type {string}
@@ -225,6 +232,12 @@ export interface DataProductDto {
     slaMetadata: DataProductSlaMetadataDto;
     /**
      * 
+     * @type {DataProductContextDto}
+     * @memberof DataProductDto
+     */
+    context: DataProductContextDto;
+    /**
+     * 
      * @type {Array<DataProductActorDto>}
      * @memberof DataProductDto
      */
@@ -307,6 +320,12 @@ export interface DataProductDto {
      * @memberof DataProductDto
      */
     canCertify: boolean;
+    /**
+     * It is proposed, and the caller can take it on for a group.
+     * @type {boolean}
+     * @memberof DataProductDto
+     */
+    canClaim: boolean;
 }
 
 
@@ -314,6 +333,7 @@ export interface DataProductDto {
  * @export
  */
 export const DataProductDtoLifecycleStatusEnum = {
+    Proposed: 'proposed',
     Draft: 'draft',
     Active: 'active',
     Deprecated: 'deprecated',
@@ -369,6 +389,7 @@ export function instanceOfDataProductDto(value: object): value is DataProductDto
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     if (!('intendedAudience' in value) || value['intendedAudience'] === undefined) return false;
     if (!('slaMetadata' in value) || value['slaMetadata'] === undefined) return false;
+    if (!('context' in value) || value['context'] === undefined) return false;
     if (!('stewards' in value) || value['stewards'] === undefined) return false;
     if (!('promotedAt' in value) || value['promotedAt'] === undefined) return false;
     if (!('certifiedAt' in value) || value['certifiedAt'] === undefined) return false;
@@ -383,6 +404,7 @@ export function instanceOfDataProductDto(value: object): value is DataProductDto
     if (!('canEdit' in value) || value['canEdit'] === undefined) return false;
     if (!('canManage' in value) || value['canManage'] === undefined) return false;
     if (!('canCertify' in value) || value['canCertify'] === undefined) return false;
+    if (!('canClaim' in value) || value['canClaim'] === undefined) return false;
     return true;
 }
 
@@ -417,6 +439,7 @@ export function DataProductDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'updatedAt': (new Date(json['updatedAt'])),
         'intendedAudience': json['intendedAudience'],
         'slaMetadata': DataProductSlaMetadataDtoFromJSON(json['slaMetadata']),
+        'context': DataProductContextDtoFromJSON(json['context']),
         'stewards': ((json['stewards'] as Array<any>).map(DataProductActorDtoFromJSON)),
         'promotedAt': (json['promotedAt'] == null ? null : new Date(json['promotedAt'])),
         'certifiedAt': (json['certifiedAt'] == null ? null : new Date(json['certifiedAt'])),
@@ -431,6 +454,7 @@ export function DataProductDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'canEdit': json['canEdit'],
         'canManage': json['canManage'],
         'canCertify': json['canCertify'],
+        'canClaim': json['canClaim'],
     };
 }
 
@@ -466,6 +490,7 @@ export function DataProductDtoToJSONTyped(value?: DataProductDto | null, ignoreD
         'updatedAt': value['updatedAt'].toISOString(),
         'intendedAudience': value['intendedAudience'],
         'slaMetadata': DataProductSlaMetadataDtoToJSON(value['slaMetadata']),
+        'context': DataProductContextDtoToJSON(value['context']),
         'stewards': ((value['stewards'] as Array<any>).map(DataProductActorDtoToJSON)),
         'promotedAt': value['promotedAt'] == null ? value['promotedAt'] : value['promotedAt'].toISOString(),
         'certifiedAt': value['certifiedAt'] == null ? value['certifiedAt'] : value['certifiedAt'].toISOString(),
@@ -480,6 +505,7 @@ export function DataProductDtoToJSONTyped(value?: DataProductDto | null, ignoreD
         'canEdit': value['canEdit'],
         'canManage': value['canManage'],
         'canCertify': value['canCertify'],
+        'canClaim': value['canClaim'],
     };
 }
 

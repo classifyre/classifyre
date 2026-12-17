@@ -1,7 +1,8 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import type { Principal } from '../identity/identity.service';
 import type { ClsPerson } from '../identity/iam-access-policy';
-import { DataProductsService } from './data-products.service';
+import { validateOdps } from '../standards/bitol';
+import { countInputs, DataProductsService } from './data-products.service';
 
 describe('DataProductsService', () => {
   const principal = {
@@ -20,6 +21,8 @@ describe('DataProductsService', () => {
 
   function createHarness(opts?: {
     capabilities?: string[];
+    /** Consent each input has; a table not named here needs none. */
+    consents?: Record<string, string>;
     blocks?: Array<{
       id: string;
       dataProductId: string;
@@ -56,12 +59,16 @@ describe('DataProductsService', () => {
         ),
       },
       dataProduct: {
+        create: jest.fn(() => Promise.resolve({})),
         update: jest.fn(() => Promise.resolve({})),
+        updateMany: jest.fn(() => Promise.resolve({ count: 1 })),
       },
       dataProductOutputPort: {
         create: jest.fn(() => Promise.resolve({})),
         update: jest.fn(() => Promise.resolve({})),
+        updateMany: jest.fn(() => Promise.resolve({ count: 1 })),
       },
+      dataProductVersion: { create: jest.fn(() => Promise.resolve({})) },
       dataProductInputPort: {
         findFirst: jest.fn((): Promise<unknown> => Promise.resolve(null)),
         findMany: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
@@ -185,12 +192,15 @@ describe('DataProductsService', () => {
         findFirst: jest.fn(),
         findUnique: jest.fn(),
         update: tx.dataProduct.update,
+        updateMany: tx.dataProduct.updateMany,
       },
       dataProductOutputPort: {
         findUnique: jest.fn(),
         findFirst: jest.fn(),
         findMany: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
+        create: tx.dataProductOutputPort.create,
         update: tx.dataProductOutputPort.update,
+        updateMany: tx.dataProductOutputPort.updateMany,
       },
       dataProductInputPort: tx.dataProductInputPort,
       dataProductBlock: tx.dataProductBlock,
@@ -228,6 +238,8 @@ describe('DataProductsService', () => {
     const audit = { record: jest.fn(() => Promise.resolve()) };
     const catalog = {
       invalidate: jest.fn(),
+      requestPrincipal: jest.fn(() => Promise.resolve({ person })),
+      floorsOf: jest.fn(() => Promise.resolve(new Map())),
       catalog: jest.fn(() =>
         Promise.resolve({
           sources: [
@@ -351,6 +363,54 @@ describe('DataProductsService', () => {
       dataProductUnavailable: jest.fn(() => Promise.resolve()),
       dataProductAccessRequested: jest.fn(() => Promise.resolve()),
       dataProductAccessDecided: jest.fn(() => Promise.resolve()),
+      dataProductClaimed: jest.fn(() => Promise.resolve()),
+    };
+    const consents = {
+      evaluate: jest.fn((_product: unknown, ids: readonly string[]) =>
+        Promise.resolve(
+          new Map(
+            ids.map((assetId) => {
+              const status = opts?.consents?.[assetId] ?? 'not_required';
+              return [
+                assetId,
+                {
+                  assetId,
+                  kind:
+                    status === 'not_required'
+                      ? 'catalog_asset'
+                      : 'governed_asset',
+                  status,
+                  reason:
+                    status === 'not_required' ? 'ungoverned' : 'awaiting_owner',
+                  basisRole: null,
+                  basisRef: null,
+                  subject: { assetId, roles: [], upstreamProduct: null },
+                  row: null,
+                },
+              ] as const;
+            }),
+          ),
+        ),
+      ),
+      record: jest.fn(() => Promise.resolve(new Map())),
+      mayDecide: jest.fn(() => Promise.resolve(true)),
+      assertGroupChange: jest.fn(() => Promise.resolve()),
+      decide: jest.fn(() => Promise.resolve()),
+      pendingFor: jest.fn(() => Promise.resolve([])),
+      givenTo: jest.fn(() => Promise.resolve([])),
+    };
+    const shown = consents.evaluate;
+    const governance = {
+      contractRefs: jest.fn((ids: string[]) =>
+        Promise.resolve(
+          new Map(
+            ids.map((id) => [id, { id: `asset:${id}`, version: '1.2.0' }]),
+          ),
+        ),
+      ),
+      exportContract: jest.fn(() =>
+        Promise.resolve({ name: 'orders', contract: { kind: 'DataContract' } }),
+      ),
     };
     const policy = {
       check: jest.fn((_actor: unknown, cap: string) =>
@@ -381,6 +441,8 @@ describe('DataProductsService', () => {
       resolver as never,
       access as never,
       notifier as never,
+      { ...consents, shown } as never,
+      governance as never,
       policy as never,
       events as never,
       quality as never,
@@ -393,6 +455,9 @@ describe('DataProductsService', () => {
       resolver,
       access,
       notifier,
+      consents,
+      governance,
+      runs,
       events,
       quality,
       createdInputPorts,
@@ -489,9 +554,7 @@ describe('DataProductsService', () => {
 
       await h.service.addOutputPort(principal, 'dp-1', {
         portName: 'orders_v2',
-        portType: 'governed_table',
-        sourceAssetId: 'asset-orders',
-        selectedColumns: ['id'],
+        sqlDefinition: 'SELECT id FROM erp.public.orders',
       });
 
       expect(h.createdInputPorts).toHaveLength(1);
@@ -543,8 +606,6 @@ describe('DataProductsService', () => {
             backingAssetId: 'backing-1',
             owningGroupId: 'grp-data',
             sqlDefinition: 'SELECT 1',
-            sourceAssetId: null,
-            selectedColumns: [],
             inputs: [],
             revision: 1,
           },
@@ -649,6 +710,353 @@ describe('DataProductsService', () => {
           blockedReason: 'Source block still active',
         }),
       });
+    });
+  });
+
+  /** A product of the team with one port; `port` says how far it is. */
+  const productRow = (port: Record<string, unknown> = {}, over = {}) => ({
+    id: 'dp-1',
+    slug: 'eu_commercial',
+    name: 'EU Commercial',
+    description: '',
+    ownerUserRef: 'user:alice',
+    stewardUserRefs: [],
+    owningGroupId: 'grp-data',
+    lifecycleStatus: 'draft',
+    currentVersion: '0.0.0',
+    sqlGatewayOpen: false,
+    createdBy: 'user:zoe',
+    outputPorts: [
+      {
+        id: 'port-1',
+        portName: 'main',
+        displayName: 'Main',
+        description: '',
+        backingAssetId: null,
+        owningGroupId: 'grp-data',
+        isRequiredForHealth: true,
+        sampleQueries: [],
+        sqlDefinition: null,
+        inputs: [],
+        revision: 1,
+        draftVersion: 4,
+        draft: {
+          spec: { tables: [], joins: [], groups: [] },
+          sql: 'SELECT id FROM erp.public.orders',
+          sqlEdited: true,
+          inputs: ['asset-orders'],
+        },
+        ...port,
+      },
+    ],
+    ...over,
+  });
+
+  const open = (
+    h: ReturnType<typeof createHarness>,
+    row: ReturnType<typeof productRow>,
+  ) => {
+    h.prisma.dataProduct.findFirst.mockResolvedValue(row);
+    jest.spyOn(h.service, 'recomputeHealth').mockResolvedValue();
+    jest.spyOn(h.service, 'get').mockResolvedValue({ id: row.id } as never);
+  };
+
+  describe('drafts', () => {
+    it('counts the tables a first draft plans to read, once each', () => {
+      const draft = (inputs: string[]) => ({ inputs });
+      expect(
+        countInputs(
+          ['a', null],
+          [
+            { backingAssetId: 'port-1', draft: draft(['a', 'not-yet-live']) },
+            { backingAssetId: null, draft: draft(['a', 'b']) },
+          ],
+        ),
+      ).toBe(2);
+    });
+
+    const body = {
+      spec: { tables: [], joins: [], groups: [] },
+      sql: `SELECT 'erp.public.invoices' AS note, id FROM erp.public.orders`,
+      sqlEdited: true,
+      baseVersion: 4,
+    };
+
+    it('hand-written SQL decides the inputs, not what a string mentions', async () => {
+      const h = createHarness();
+      open(h, productRow());
+      const saved = await h.service.saveDraft('dp-1', 'port-1', body);
+      expect(saved.version).toBe(5);
+      expect(saved.inputs.map((i) => i.assetId)).toEqual(['asset-orders']);
+      expect(h.tx.dataProductOutputPort.updateMany).toHaveBeenCalledWith({
+        where: { id: 'port-1', draftVersion: 4 },
+        data: expect.objectContaining({ draftVersion: 5 }),
+      });
+      // Nobody is asked while someone is still drawing.
+      expect(h.consents.record).toHaveBeenCalledWith(
+        expect.anything(),
+        ['asset-orders'],
+        person,
+      );
+    });
+
+    it('refuses to write over a draft someone else saved', async () => {
+      const h = createHarness();
+      open(h, productRow());
+      h.tx.dataProductOutputPort.updateMany.mockResolvedValue({ count: 0 });
+      await expect(
+        h.service.saveDraft('dp-1', 'port-1', body as never),
+      ).rejects.toMatchObject({ response: { code: 'DRAFT_CHANGED' } });
+      expect(h.consents.record).not.toHaveBeenCalled();
+    });
+
+    it('is closed to people outside the team', async () => {
+      const h = createHarness({ capabilities: ['data_product.view'] });
+      open(
+        h,
+        productRow({}, { ownerUserRef: 'user:bob', owningGroupId: 'grp-x' }),
+      );
+      await expect(
+        h.service.saveDraft('dp-1', 'port-1', body as never),
+      ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('publishing a draft', () => {
+    it('goes live when no owner has to be asked, and releases 1.0.0', async () => {
+      const h = createHarness();
+      open(h, productRow());
+      const result = await h.service.publishPort(principal, 'dp-1', 'port-1');
+      expect(result).toMatchObject({ published: true, waitingFor: [] });
+      expect(h.tx.dataProductOutputPort.updateMany).toHaveBeenCalledWith({
+        where: { id: 'port-1', backingAssetId: null },
+        data: expect.objectContaining({
+          inputs: ['asset-orders'],
+          sqlDefinition: 'SELECT id FROM erp.public.orders',
+        }),
+      });
+      expect(h.tx.dataProduct.update).toHaveBeenCalledWith({
+        where: { id: 'dp-1' },
+        data: expect.objectContaining({
+          lifecycleStatus: 'active',
+          currentVersion: '1.0.0',
+        }),
+      });
+    });
+
+    it('asks the owners instead, and leaves the port a draft', async () => {
+      const h = createHarness({ consents: { 'asset-orders': 'pending' } });
+      open(h, productRow());
+      const result = await h.service.publishPort(principal, 'dp-1', 'port-1');
+      expect(result).toMatchObject({
+        published: false,
+        waitingFor: ['erp.public.orders'],
+      });
+      expect(h.consents.record).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'dp-1' }),
+        ['asset-orders'],
+        person,
+        { ask: true },
+      );
+      expect(h.tx.asset.create).not.toHaveBeenCalled();
+    });
+
+    it('a change to a live port waits too: readers keep the version they have', async () => {
+      const h = createHarness({ consents: { 'asset-invoices': 'pending' } });
+      h.runs.describe.mockResolvedValue({
+        description: {
+          columns: [{ name: 'id', type: 'INTEGER' }],
+          tables: ['erp.public.invoices'],
+          lineage: [],
+        },
+      });
+      open(
+        h,
+        productRow(
+          {
+            backingAssetId: 'backing-1',
+            sqlDefinition: 'SELECT id FROM erp.public.orders',
+            inputs: ['asset-orders'],
+            draft: {
+              spec: { tables: [], joins: [], groups: [] },
+              sql: 'SELECT id FROM erp.public.invoices',
+              sqlEdited: true,
+              inputs: ['asset-invoices'],
+            },
+          },
+          { lifecycleStatus: 'active', currentVersion: '1.0.0' },
+        ),
+      );
+      const result = await h.service.publishPort(principal, 'dp-1', 'port-1');
+      expect(result.published).toBe(false);
+      expect(h.tx.dataProductOutputPort.update).not.toHaveBeenCalled();
+    });
+
+    it('refuses an input its owner said no to', async () => {
+      const h = createHarness({ consents: { 'asset-orders': 'rejected' } });
+      open(h, productRow());
+      await expect(
+        h.service.publishPort(principal, 'dp-1', 'port-1'),
+      ).rejects.toMatchObject({
+        response: { problems: [expect.stringMatching(/does not allow/)] },
+      });
+    });
+
+    it('needs a claiming team, and something to publish', async () => {
+      const h = createHarness();
+      open(h, productRow({}, { lifecycleStatus: 'proposed' }));
+      await expect(
+        h.service.publishPort(principal, 'dp-1', 'port-1'),
+      ).rejects.toThrow(/claim/);
+      open(h, productRow({ draft: null }));
+      await expect(
+        h.service.publishPort(principal, 'dp-1', 'port-1'),
+      ).rejects.toThrow(/no SQL/);
+    });
+  });
+
+  describe('proposals', () => {
+    it('anyone who sees Data Products may propose one, without a team', async () => {
+      const h = createHarness({ capabilities: ['data_product.view'] });
+      open(h, productRow());
+      await h.service.create(principal, {
+        name: 'Churn',
+        domain: 'sales',
+        initialPort: { sqlDefinition: 'SELECT id FROM erp.public.orders' },
+      });
+      expect(h.tx.dataProduct.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          lifecycleStatus: 'proposed',
+          owningGroupId: null,
+        }),
+      });
+      expect(h.tx.asset.create).not.toHaveBeenCalled();
+      // No team yet: owners are not bothered.
+      expect(h.consents.record).not.toHaveBeenCalled();
+      expect(h.recordedEvents.map((e) => e.type)).toContain(
+        'data_product.proposed',
+      );
+    });
+
+    it('a claim makes the claimer the owner and tells the proposer', async () => {
+      const h = createHarness();
+      open(
+        h,
+        productRow(
+          { owningGroupId: null },
+          {
+            lifecycleStatus: 'proposed',
+            owningGroupId: null,
+            ownerUserRef: 'user:zoe',
+          },
+        ),
+      );
+      await h.service.claim('dp-1', { owningGroupId: 'grp-data' });
+      expect(h.tx.dataProduct.updateMany).toHaveBeenCalledWith({
+        where: { id: 'dp-1', lifecycleStatus: 'proposed' },
+        data: expect.objectContaining({
+          lifecycleStatus: 'draft',
+          owningGroupId: 'grp-data',
+          ownerUserRef: 'user:alice',
+        }),
+      });
+      expect(h.notifier.dataProductClaimed).toHaveBeenCalledWith(
+        expect.objectContaining({ proposerRef: 'user:zoe' }),
+      );
+    });
+
+    it('two teams claim at once: the second one is told', async () => {
+      const h = createHarness();
+      open(h, productRow({}, { lifecycleStatus: 'proposed' }));
+      h.tx.dataProduct.updateMany.mockResolvedValue({ count: 0 });
+      await expect(
+        h.service.claim('dp-1', { owningGroupId: 'grp-data' }),
+      ).rejects.toThrow(/not a proposal anymore/);
+      expect(h.notifier.dataProductClaimed).not.toHaveBeenCalled();
+    });
+
+    it('is not for people without the publisher role, or for other groups', async () => {
+      const viewer = createHarness({ capabilities: ['data_product.view'] });
+      open(viewer, productRow({}, { lifecycleStatus: 'proposed' }));
+      await expect(
+        viewer.service.claim('dp-1', { owningGroupId: 'grp-data' }),
+      ).rejects.toThrow(ForbiddenException);
+      const h = createHarness();
+      open(h, productRow({}, { lifecycleStatus: 'proposed' }));
+      await expect(
+        h.service.claim('dp-1', { owningGroupId: 'grp-other' }),
+      ).rejects.toThrow(/group you belong to/);
+    });
+  });
+
+  describe('standards', () => {
+    it('exports only published ports, as valid ODPS', async () => {
+      const h = createHarness();
+      const port = {
+        id: 'port-1',
+        portName: 'main',
+        displayName: 'Main',
+        description: '',
+        revision: 2,
+        backingAssetId: 'backing-1',
+        sqlDefinition: 'SELECT 1',
+        sampleQueries: [],
+        context: {},
+        inputs: [
+          { id: 'ip-1', assetId: 'asset-orders', sqlName: 'erp.public.orders' },
+        ],
+        draft: null,
+      };
+      jest.spyOn(h.service, 'get').mockResolvedValue({
+        id: 'dp-1',
+        slug: 'eu_commercial',
+        name: 'EU Commercial',
+        domain: 'sales',
+        lifecycleStatus: 'active',
+        badge: 'none',
+        healthStatus: 'healthy',
+        currentVersion: '1.1.0',
+        description: '',
+        intendedAudience: '',
+        slaMetadata: {},
+        context: {},
+        tags: [],
+        owner: { ref: 'user:alice', name: 'Alice' },
+        stewards: [],
+        outputPorts: [
+          port,
+          { ...port, id: 'p2', portName: 'wip', backingAssetId: null },
+        ],
+      } as never);
+      const { manifest } = await h.service.exportOdps('dp-1');
+      expect(validateOdps(manifest)).toEqual([]);
+      expect(manifest.outputPorts).toEqual([
+        expect.objectContaining({
+          name: 'main',
+          version: '1.2.0',
+          contractId: 'asset:backing-1',
+          inputContracts: [{ id: 'asset:asset-orders', version: '1.2.0' }],
+        }),
+      ]);
+      const bundle = await h.service.exportBundle('dp-1');
+      expect(bundle.fileName).toBe('eu_commercial.zip');
+      const names = bundle.content.toString('latin1');
+      expect(names).toContain('product.odps.yaml');
+      expect(names).toContain('contracts/main.odcs.yaml');
+      expect(names).not.toContain('contracts/wip.odcs.yaml');
+    });
+
+    it('refuses to import a document the official schema rejects', async () => {
+      const h = createHarness();
+      h.prisma.dataProduct.findUnique.mockResolvedValue(null);
+      const result = await h.service.importOdps(principal, {
+        yaml: 'apiVersion: v1.1.0\nkind: DataProduct\nid: p\nname: Sales\ndomain: sales\nstatus: active\nteam:\n  - username: olga\n',
+        owningGroupId: 'grp-data',
+        dryRun: false,
+      });
+      expect(result.valid).toBe(false);
+      expect(result.problems.join()).toMatch(/Not valid ODPS: team/);
+      expect(h.tx.dataProduct.create).not.toHaveBeenCalled();
     });
   });
 

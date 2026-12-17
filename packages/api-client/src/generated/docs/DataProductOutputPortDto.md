@@ -13,11 +13,12 @@ Name | Type
 `description` | string
 `portType` | string
 `backingAssetId` | string
+`isPublished` | boolean
+`hasUnpublishedChanges` | boolean
+`draft` | [OutputPortDraftDto](OutputPortDraftDto.md)
 `sqlName` | string
 `owningGroup` | [DataProductGroupDto](DataProductGroupDto.md)
 `sqlDefinition` | string
-`sourceAssetId` | string
-`selectedColumns` | Array&lt;string&gt;
 `revision` | number
 `isRequiredForHealth` | boolean
 `sqlGatewayOverride` | boolean
@@ -30,6 +31,7 @@ Name | Type
 `columns` | [Array&lt;DataProductColumnDto&gt;](DataProductColumnDto.md)
 `inputs` | [Array&lt;DataProductInputPortDto&gt;](DataProductInputPortDto.md)
 `sampleQueries` | [Array&lt;OutputPortSampleQueryDto&gt;](OutputPortSampleQueryDto.md)
+`context` | [DataProductContextDto](DataProductContextDto.md)
 `createdAt` | Date
 `updatedAt` | Date
 
@@ -47,11 +49,12 @@ const example = {
   "description": null,
   "portType": null,
   "backingAssetId": null,
+  "isPublished": null,
+  "hasUnpublishedChanges": null,
+  "draft": null,
   "sqlName": null,
   "owningGroup": null,
   "sqlDefinition": null,
-  "sourceAssetId": null,
-  "selectedColumns": null,
   "revision": null,
   "isRequiredForHealth": null,
   "sqlGatewayOverride": null,
@@ -64,6 +67,7 @@ const example = {
   "columns": null,
   "inputs": null,
   "sampleQueries": null,
+  "context": null,
   "createdAt": null,
   "updatedAt": null,
 } satisfies DataProductOutputPortDto

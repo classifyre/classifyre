@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import type { DataRequestTable } from "@workspace/schemas/data-request";
+import type { VisualQueryTable } from "@workspace/schemas/visual-query";
 import type {
   QueryCatalog,
   QueryCatalogSource,
@@ -89,7 +89,7 @@ export function addTablesWithCapToast(
       | "visualSchema.toast.truncatedTables",
     params?: Record<string, string | number>,
   ) => string,
-): DataRequestTable[] {
+): VisualQueryTable[] {
   if (tables.length === 0) return [];
   const cap = adapter.capabilities.maxTables;
   if (cap !== null) {

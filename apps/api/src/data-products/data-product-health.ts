@@ -1,4 +1,5 @@
 export const DATA_PRODUCT_LIFECYCLE_STATUSES = [
+  'proposed',
   'draft',
   'active',
   'deprecated',

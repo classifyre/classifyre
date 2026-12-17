@@ -5,24 +5,35 @@ import { api } from "@workspace/api-client";
 import type {
   AddOutputPortDto,
   BlockDataProductInputDto,
+  ClaimDataProductDto,
   ConsumingDataProductUseDto,
   CreateDataProductAccessRequestDto,
   CreateDataProductDto,
   CreateDataProductGrantDto,
   DataProductAccessRequestDto,
+  DataProductConsentRequestDto,
   DataProductDto,
   DataProductGrantDto,
   DataProductGroupDto,
+  DataProductInputConsentDto,
+  DataProductInputOptionDto,
+  DataProductInputPortDto,
   DataProductOptionsDto,
   DataProductOutputPortDto,
+  DataProductPendingDecisionsDto,
   DataProductSummaryDto,
   DecideDataProductAccessRequestDto,
+  DecideInputConsentDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
   OdpsExportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
   PublishDataProductVersionDto,
+  PublishOutputPortResultDto,
+  RequestInputConsentDto,
+  SavedOutputPortDraftDto,
+  SaveOutputPortDraftDto,
   TransitionDataProductLifecycleDto,
   UpdateDataProductDto,
   UpdateOutputPortDto,
@@ -31,24 +42,35 @@ import type {
 export type {
   AddOutputPortDto,
   BlockDataProductInputDto,
+  ClaimDataProductDto,
   ConsumingDataProductUseDto,
   CreateDataProductAccessRequestDto,
   CreateDataProductDto,
   CreateDataProductGrantDto,
   DataProductAccessRequestDto,
+  DataProductConsentRequestDto,
   DataProductDto,
   DataProductGrantDto,
   DataProductGroupDto,
+  DataProductInputConsentDto,
+  DataProductInputOptionDto,
+  DataProductInputPortDto,
   DataProductOptionsDto,
   DataProductOutputPortDto,
+  DataProductPendingDecisionsDto,
   DataProductSummaryDto,
   DecideDataProductAccessRequestDto,
+  DecideInputConsentDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
   OdpsExportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
   PublishDataProductVersionDto,
+  PublishOutputPortResultDto,
+  RequestInputConsentDto,
+  SavedOutputPortDraftDto,
+  SaveOutputPortDraftDto,
   TransitionDataProductLifecycleDto,
   UpdateDataProductDto,
   UpdateOutputPortDto,
@@ -80,6 +102,16 @@ export interface DataProductListFilters {
   lifecycle?: string;
   glossaryTermId?: string;
   q?: string;
+}
+
+/** Whether readers can get anything from it: not a proposal or a first draft. */
+export function isServedProduct(
+  product: Pick<DataProductSummaryDto, "lifecycleStatus">,
+): boolean {
+  return (
+    product.lifecycleStatus !== "proposed" &&
+    product.lifecycleStatus !== "draft"
+  );
 }
 
 export function useDataProducts(filters?: DataProductListFilters) {
@@ -428,6 +460,161 @@ export function importDataProductOdps(
   return api.dataProducts.dataProductsControllerImportOdps({
     importOdpsDto: body,
   });
+}
+
+/** The product's contract files as one ZIP: the ODPS file and its ODCS contracts. */
+export async function downloadDataProductBundle(
+  product: Pick<DataProductDto, "id" | "slug">,
+): Promise<void> {
+  const response = await api.dataProducts.dataProductsControllerExportBundleRaw({
+    id: product.id,
+  });
+  const url = URL.createObjectURL(await response.raw.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${product.slug}-contracts.zip`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+// ── Drafts, proposals and approvals ─────────────────────────────────────────
+
+export function fetchDataProduct(id: string): Promise<DataProductDto> {
+  return api.dataProducts.dataProductsControllerGet({ id });
+}
+
+export function saveOutputPortDraft(
+  id: string,
+  portId: string,
+  body: SaveOutputPortDraftDto,
+): Promise<SavedOutputPortDraftDto> {
+  return api.dataProducts.dataProductsControllerSaveDraft({
+    id,
+    portId,
+    saveOutputPortDraftDto: body,
+  });
+}
+
+export function publishOutputPort(
+  id: string,
+  portId: string,
+): Promise<PublishOutputPortResultDto> {
+  return api.dataProducts.dataProductsControllerPublishPort({ id, portId });
+}
+
+export function claimDataProduct(
+  id: string,
+  body: ClaimDataProductDto,
+): Promise<DataProductDto> {
+  return api.dataProducts.dataProductsControllerClaim({
+    id,
+    claimDataProductDto: body,
+  });
+}
+
+export function requestInputConsent(
+  id: string,
+  body: RequestInputConsentDto,
+): Promise<DataProductDto> {
+  return api.dataProducts.dataProductsControllerRequestConsent({
+    id,
+    requestInputConsentDto: body,
+  });
+}
+
+export function decideInputConsent(
+  id: string,
+  assetId: string,
+  body: DecideInputConsentDto,
+): Promise<unknown> {
+  return api.dataProducts.dataProductsControllerDecideConsent({
+    id,
+    assetId,
+    decideInputConsentDto: body,
+  });
+}
+
+/** Every table a product may start from, and what its owner's consent says. */
+export function useDataProductInputOptions(
+  productId: string | null | undefined,
+) {
+  const [data, setData] = useState<ReadonlyMap<
+    string,
+    DataProductInputOptionDto
+  > | null>(null);
+  const [tick, setTick] = useState(0);
+  const reload = useCallback(() => setTick((t) => t + 1), []);
+
+  useEffect(() => {
+    if (!productId) return;
+    let alive = true;
+    api.dataProducts
+      .dataProductsControllerInputOptions({ productId })
+      .then((rows) => {
+        if (alive) setData(new Map(rows.map((row) => [row.assetId, row])));
+      })
+      .catch(() => {
+        // The canvas works without the marks; saving still says the state.
+        if (alive) setData((current) => current ?? new Map());
+      });
+    return () => {
+      alive = false;
+    };
+  }, [productId, tick]);
+
+  return { data, reload };
+}
+
+/** Data Products that asked to use this table, or a table of this source. */
+export function useInputConsents(
+  scopeType: "asset" | "source",
+  scopeId: string | null | undefined,
+) {
+  const [data, setData] = useState<DataProductConsentRequestDto[]>([]);
+  const [tick, setTick] = useState(0);
+  const reload = useCallback(() => setTick((t) => t + 1), []);
+
+  useEffect(() => {
+    if (!scopeId) return;
+    let alive = true;
+    api.dataProducts
+      .dataProductsControllerInputConsents({ scopeType, scopeId })
+      .then((rows) => {
+        if (alive) setData(rows);
+      })
+      .catch(() => {
+        if (alive) setData([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [scopeType, scopeId, tick]);
+
+  return { data, reload };
+}
+
+/** What waits for this person: tables to approve, proposals to take on. */
+export function usePendingProductDecisions() {
+  const [data, setData] = useState<DataProductPendingDecisionsDto | null>(null);
+  const [tick, setTick] = useState(0);
+  const reload = useCallback(() => setTick((t) => t + 1), []);
+
+  useEffect(() => {
+    let alive = true;
+    api.dataProducts
+      .dataProductsControllerPendingDecisions()
+      .then((next) => {
+        if (alive) setData(next);
+      })
+      .catch(() => {
+        if (alive) setData({ consents: [], proposals: [] });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [tick]);
+
+  return { data, reload };
 }
 
 /** List workspace groups via the governance principals directory. */

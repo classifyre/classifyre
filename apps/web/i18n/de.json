@@ -2990,41 +2990,10 @@
     "search": "Fälle suchen…",
     "noInvestigations": "Keine Fälle gefunden",
     "noInvestigationsHint": "Filter anpassen, um die Suche zu erweitern.",
-    "noDataRequests": "Keine Datenanfragen gefunden",
-    "noDataRequestsHint": "Starten Sie eine neue Datenanfrage, um ein Datenteam um einen geteilten Datensatz zu bitten.",
     "loading": "Fälle werden geladen…",
-    "kind": {
-      "INVESTIGATION": "Ermittlung",
-      "DATA_REQUEST": "Datenanfrage"
-    },
-    "requestStates": {
-      "DRAFT": "Entwurf",
-      "SUBMITTED": "Eingereicht",
-      "IN_PROGRESS": "In Bearbeitung",
-      "CHANGES_REQUESTED": "Änderungen angefordert",
-      "DELIVERED": "Geliefert",
-      "DECLINED": "Abgelehnt",
-      "WITHDRAWN": "Zurückgezogen"
-    },
     "page": {
       "newCase": "Neuer Fall",
-      "newDataRequest": "Neue Datenanfrage",
-      "tabAll": "Alle",
-      "tabInvestigations": "Ermittlungen",
-      "tabDataRequests": "Datenanfragen",
       "tabInquiries": "Anfragen"
-    },
-    "newPicker": {
-      "back": "Zurück zu Fällen",
-      "title": "Neuer Fall",
-      "description": "Wählen Sie, welche Art von Fall Sie eröffnen möchten.",
-      "investigationTitle": "Ermittlung",
-      "investigationDescription": "Sammeln Sie Belege, verknüpfen Sie Anfrage-Beobachtungen, ordnen Sie Hypothesen und dokumentieren Sie ein Ergebnis auf dem Fall-Board.",
-      "investigationAction": "Ermittlung eröffnen",
-      "investigationNoPermission": "Erfordert Berechtigung zum Bearbeiten von Fällen.",
-      "dataRequestTitle": "Datenanfrage",
-      "dataRequestDescription": "Skizzieren Sie die benötigten Tabellen, Joins und Spalten und leiten Sie die Anfrage für ein gesteuertes Datenprodukt an ein Datenteam weiter.",
-      "dataRequestAction": "Datenanfrage starten"
     },
     "detail": {
       "notFound": "Fall nicht gefunden oder keine Berechtigung zur Ansicht.",
@@ -3111,10 +3080,6 @@
       "updatedAt": "Aktualisiert {{when}}",
       "newMatches": "Neue Treffer: {{count}}",
       "newMatchesHint": "Neue Treffer in den verknüpften Beobachtungen, bereit für den Fall",
-      "routedTo": "Weitergeleitet an {{group}}",
-      "deliveredVersion": "{{dataset}} · v{{version}}",
-      "emptyRequestCanvas": "Noch keine Tabellen auf der Zeichenfläche",
-      "requester": "Angefragt von {{who}}",
       "stats": {
         "assets": "Assets",
         "findings": "Befunde",
@@ -3800,18 +3765,16 @@
       "allClear": "Gerade wartet nichts auf Sie.",
       "requests": "Zu entscheidende Zugriffsanfragen",
       "noRequests": "Niemand wartet auf Ihre Entscheidung.",
-      "dataRequests": "Datenanfragen",
-      "dataRequestsTeam": "Wartet auf meine Gruppen",
-      "dataRequestsMine": "Neuigkeiten zu meinen Anfragen",
-      "dataRequestsRequestedBy": "von {{who}}",
-      "noDataRequests": "Keine Datenanfragen erfordern Ihre Aufmerksamkeit.",
       "failing": "Qualitätsfehler",
       "rulesFailing": "{{count}} fehlgeschlagen",
       "unfinished": "Unvollständige Governance",
       "governFirst": "Zuerst verwalten",
       "reads": "{{reads}} Lesezugriffe · {{readers}} Leser",
       "seeAll": "Alle anzeigen",
-      "agentReviews": "Von Ihren Agenten markiert"
+      "agentReviews": "Von Ihren Agenten markiert",
+      "consents": "Datenprodukte, die Ihre Tabellen nutzen möchten",
+      "proposals": "Vorgeschlagene Datenprodukte ohne Team",
+      "proposedBy": "vorgeschlagen von {{name}}, {{when}}"
     },
     "missing": {
       "owner": "Kein Owner",
@@ -4195,9 +4158,9 @@
     "new": "Neu",
     "cases": "Fälle",
     "investigation": "Ermittlung",
-    "dataRequest": "Datenanfrage",
     "showPath": "Ganzen Pfad zeigen",
-    "dataProducts": "Datenprodukte"
+    "dataProducts": "Datenprodukte",
+    "build": "Entwerfen"
   },
   "investigations": {
     "page": {
@@ -7081,16 +7044,10 @@
       "ogDescription": "Titel, Schweregrad, Anfrage-Beobachtungen und Belege — starten Sie einen neuen Ermittlungsfall."
     },
     "cases": {
-      "title": "Fälle — Ermittlungen, Datenanfragen & Anfrage-Beobachtungen",
-      "description": "Verwalten Sie Ermittlungen und Datenanfragen an einem Ort: sammeln Sie Belege auf dem Fall-Board, gestalten Sie Datenanfragen visuell für Datenteams oder starten Sie Anfrage-Beobachtungen.",
-      "ogTitle": "Fälle — Ermittlungen & Datenanfragen | Classifyre",
-      "ogDescription": "Ermittlungen, visuelle Datenanfragen für gesteuerte Datenprodukte und Anfrage-Beobachtungen."
-    },
-    "dataRequestNew": {
-      "title": "Neue Datenanfrage — Datenprodukt beim Datenteam anfordern",
-      "description": "Erstellen Sie einen neuen Datenanfrage-Fall. Wählen Sie das zuständige Datenteam und Ihre Zielgruppe und skizzieren Sie die benötigten Tabellen, Joins und Spalten.",
-      "ogTitle": "Neue Datenanfrage — Datenprodukt-Anfrage | Classifyre",
-      "ogDescription": "Leiten Sie eine verwaltete Datenanfrage an ein Datenteam weiter und entwerfen Sie das SQL visuell."
+      "title": "Fälle — Ermittlungen & Anfrage-Beobachtungen",
+      "description": "Verwalten Sie Ermittlungen an einem Ort: sammeln Sie Belege auf dem Fall-Board und lassen Sie sich neue Funde durch Anfrage-Beobachtungen bringen.",
+      "ogTitle": "Fälle — Ermittlungen | Classifyre",
+      "ogDescription": "Ermittlungen mit Belegen auf dem Fall-Board und Anfrage-Beobachtungen."
     },
     "duplicates": {
       "title": "Duplikatprüfung — Kopien über alle Quellen hinweg finden",
@@ -7246,7 +7203,7 @@
     },
     "dataProducts": {
       "title": "Datenprodukte",
-      "description": "Versionierte Datenprodukte mit Live-SQL- und Governed-Table-Output-Ports entdecken, abfragen und verwalten."
+      "description": "Verwaltete Datenprodukte finden, abfragen und bauen."
     }
   },
   "cohorts": {
@@ -8021,11 +7978,11 @@
       "viewSql": "SQL",
       "openSourceSchemaHint": "Visuelles Schema für {{name}} öffnen",
       "openInSql": "In SQL öffnen",
-      "publishDataProduct": "Als Datenprodukt veröffentlichen",
-      "requestDataset": "Datenprodukt anfragen",
       "emptySqlHint": "Tabellen auf dem Canvas platzieren und verbinden, um SQL zu erzeugen.",
-      "lockedTablesWarning": "{{count}} Tabelle(n) auf dem Canvas sind für direkte Abfragen gesperrt. Fragen Sie diese Auswahl stattdessen als gesteuertes Datenprodukt an.",
-      "placeFirstN": "Erste {{count}} von {{total}} platzieren"
+      "lockedTablesWarning": "{{count}} Tabelle(n) auf dem Canvas können Sie nicht abfragen. Ein Datenprodukt kann sie trotzdem nutzen, wenn die Verantwortlichen zustimmen.",
+      "placeFirstN": "Erste {{count}} von {{total}} platzieren",
+      "startProduct": "Datenprodukt beginnen",
+      "tooManyForProduct": "Ein Datenprodukt-Canvas fasst bis zu {{max}} Tabellen. Entfernen Sie zuerst einige."
     },
     "objectView": {
       "subtabs": {
@@ -8940,157 +8897,6 @@
     "denied": "Anfrage abgelehnt",
     "decideFailed": "Anfrage konnte nicht entschieden werden"
   },
-  "dataRequest": {
-    "kindLabel": "Datenanfrage",
-    "form": {
-      "title": "Neue Datenanfrage",
-      "subtitle": "Beschreiben Sie das benötigte Dataset und leiten Sie die Anfrage an ein Datenteam weiter. Tabellen und Joins gestalten Sie im nächsten Schritt auf dem Canvas.",
-      "nameLabel": "Titel",
-      "namePlaceholder": "Q3-Umsatz nach Region",
-      "purposeLabel": "Zweck",
-      "purposePlaceholder": "Beschreiben Sie, welche Entscheidung oder Auswertung dieses Dataset unterstützt.",
-      "priorityLabel": "Priorität",
-      "routeGroupLabel": "An Datenteam weiterleiten",
-      "routeGroupPlaceholder": "Datenteam wählen",
-      "noRouteGroups": "Keine Gruppe besitzt data_product.publish in diesem Workspace.",
-      "audienceGroupLabel": "Teilen mit Gruppe",
-      "audienceGroupPlaceholder": "Eigene Gruppe wählen",
-      "noAudienceGroups": "Sie sind Mitglied keiner Gruppe in diesem Mandanten.",
-      "submit": "Entwurf erstellen",
-      "created": "Entwurf der Datenanfrage erstellt.",
-      "preloadedFromSchema": "Aus dem Visuellen Schema: {{tables}} Tabelle(n), {{joins}} Join(s)"
-    },
-    "rail": {
-      "title": "Katalog",
-      "searchPlaceholder": "Tabellen oder Spalten suchen…",
-      "empty": "Keine passenden Tabellen.",
-      "lockedHint": "Sie können diese Tabelle nicht direkt abfragen, sie aber trotzdem platzieren, damit das Datenteam das Dataset erstellt.",
-      "addToCanvas": "Zum Canvas hinzufügen",
-      "noColumns": "Keine Spalten verfügbar."
-    },
-    "canvas": {
-      "undo": "Rückgängig",
-      "redo": "Wiederholen",
-      "pinComment": "Kommentar anheften",
-      "saving": "Speichert…",
-      "unsaved": "Ungespeichert",
-      "saved": "Gespeichert",
-      "emptyTitle": "Dataset entwerfen",
-      "emptyHint": "Ziehen Sie Tabellen aus dem Katalog oder klicken Sie auf + und verbinden Sie Spalten für Joins.",
-      "columnsKept": "ausgewählt",
-      "selectAll": "Alle",
-      "selectNone": "Keine",
-      "tableMissing": "Tabelle existiert nicht mehr im Katalog.",
-      "commentTitle": "Kommentar",
-      "commentPlaceholder": "Notiz für das Datenteam oder die anfragende Person…",
-      "postComment": "Anheften",
-      "replyPlaceholder": "Antwort schreiben…",
-      "reply": "Antworten",
-      "resolveComment": "Erledigen",
-      "reopenComment": "Wieder öffnen"
-    },
-    "filters": {
-      "title": "Filter",
-      "empty": "Noch keine Filter für diese Tabelle.",
-      "valuePlaceholder": "Wert",
-      "listPlaceholder": "Kommagetrennte Werte",
-      "add": "Filter hinzufügen"
-    },
-    "topBar": {
-      "forAudience": "für {{group}}",
-      "declinedReason": "Abgelehnt"
-    },
-    "actions": {
-      "submit": "Einreichen",
-      "withdraw": "Zurückziehen",
-      "claim": "Übernehmen",
-      "reroute": "Weiterleiten",
-      "publishDataset": "Datenprodukt veröffentlichen",
-      "publishNewVersion": "Neue Version veröffentlichen",
-      "publishNow": "Jetzt veröffentlichen",
-      "linkExisting": "Vorhandenes verknüpfen",
-      "deliver": "Ausliefern",
-      "decline": "Ablehnen",
-      "requestChanges": "Änderungen anfragen"
-    },
-    "panel": {
-      "tabSql": "SQL",
-      "tabChecks": "Prüfungen",
-      "tabPreview": "Vorschau",
-      "tabHistory": "Verlauf",
-      "sqlEditedBanner": "SQL manuell bearbeitet — Joins dienen nun als Notiz",
-      "regenerate": "Aus Canvas neu erzeugen",
-      "regenConfirmTitle": "SQL aus dem Canvas neu erzeugen?",
-      "regenConfirmBody": "Das manuell bearbeitete SQL wird durch SQL aus den aktuellen Tabellen, Joins und Filtern ersetzt.",
-      "regenerated": "SQL aus dem Canvas neu erzeugt.",
-      "saveSql": "SQL speichern",
-      "sqlUnsavedHint": "Ungespeicherte SQL-Änderungen",
-      "sqlTeamHint": "Strg/Cmd+Enter speichert manuell bearbeitetes SQL",
-      "groupCanRun": "{{group}} kann diese Abfrage ausführen",
-      "checkHasProblems": "Prüfung meldet Probleme"
-    },
-    "checks": {
-      "heading": "Geprüft als {{group}}",
-      "subheading": "Rechte, Masken und vererbte Untergrenzen werden aus Sicht des Datenteams geprüft.",
-      "runDescribe": "Vollständig prüfen",
-      "inputsTitle": "Quelltabellen",
-      "noTables": "Platzieren Sie Tabellen auf dem Canvas, um den Zugriff zu prüfen.",
-      "missing": "Fehlt",
-      "readable": "Lesbar",
-      "blocked": "Kein Zugriff",
-      "requestAccessForGroup": "Zugriff für {{group}} anfragen",
-      "maskedList": "Maskiert: {{cols}}",
-      "hiddenCount": "{{count}} verborgen",
-      "describeFailed": "Abfrage konnte nicht als Datenteam beschrieben werden.",
-      "outputColumnsTitle": "Ausgabespalten ({{count}})",
-      "untraced": "Nicht zurückverfolgt"
-    },
-    "preview": {
-      "hint": "Die Vorschau läuft mit Ihren Rechten (nur Datenteam). Anfragende sehen niemals Rohzeilen.",
-      "run": "Vorschau ausführen",
-      "empty": "Führen Sie eine Vorschau aus, um Ergebniszeilen zu prüfen."
-    },
-    "history": {
-      "deliveriesTitle": "Auslieferungen",
-      "noDeliveries": "Noch kein Datenprodukt ausgeliefert.",
-      "versionsTitle": "Datenprodukt-Versionen",
-      "openDataset": "Datenprodukt öffnen",
-      "removedDataset": "Entfernter Output-Port"
-    },
-    "datasetStatus": {
-      "ok": "Verfügbar",
-      "degraded": "Eingeschränkt",
-      "retired": "Eingestellt",
-      "blocked": "Gesperrt",
-      "unavailable": "Nicht verfügbar",
-      "removed": "Entfernt"
-    },
-    "dialogs": {
-      "rerouteTitle": "Datenanfrage weiterleiten",
-      "rerouteBody": "Diese Anfrage an ein anderes Datenteam mit data_product.publish weiterleiten.",
-      "linkTitle": "Bestehendes Datenprodukt verknüpfen",
-      "linkBody": "Wählen Sie einen Output-Port eines Datenprodukts, der bereits für {{group}} lesbar ist.",
-      "datasetLabel": "Datenprodukt",
-      "datasetPlaceholder": "Datenprodukt auswählen",
-      "noteLabel": "Lieferhinweis (optional)",
-      "declineTitle": "Datenanfrage ablehnen",
-      "declineBody": "Teilen Sie der anfragenden Person mit, warum dieses Datenprodukt nicht bereitgestellt werden kann.",
-      "reasonPlaceholder": "Grund für die Ablehnung…",
-      "changesTitle": "Änderungen anfragen",
-      "changesBody": "Beschreiben Sie, was sich in der nächsten Version ändern soll. Der Text wird auch als Kommentar gespeichert.",
-      "changesPlaceholder": "Spalten, Filter oder Joins beschreiben, die angepasst werden sollen…"
-    },
-    "toast": {
-      "submitted": "Datenanfrage eingereicht.",
-      "withdrawn": "Datenanfrage zurückgezogen.",
-      "claimed": "Datenanfrage übernommen.",
-      "rerouted": "Datenanfrage weitergeleitet.",
-      "delivered": "Datenprodukt ausgeliefert.",
-      "declined": "Datenanfrage abgelehnt.",
-      "changesRequested": "Änderungen angefragt.",
-      "conflictReloaded": "Anderweitig geändert — neueste Version geladen."
-    }
-  },
   "visualSchema": {
     "color": {
       "label": "Kartenfarbe",
@@ -9161,7 +8967,13 @@
       "onCanvas": "Auf Canvas platziert",
       "tableCount": "{{count}} Tabellen",
       "addSelected": "{{count}} hinzufügen",
-      "multiSelectHint": "Cmd/Strg+Klick für Mehrfachauswahl"
+      "multiSelectHint": "Cmd/Strg+Klick für Mehrfachauswahl",
+      "title": "Katalog",
+      "searchPlaceholder": "Tabellen oder Spalten suchen…",
+      "empty": "Keine passenden Tabellen.",
+      "addToCanvas": "Zum Canvas hinzufügen",
+      "noColumns": "Keine Spalten verfügbar.",
+      "lockedHint": "Sie können diese Tabelle selbst noch nicht abfragen."
     },
     "inspector": {
       "properties": "Eigenschaften",
@@ -9213,6 +9025,23 @@
     "lineage": {
       "openInExplore": "In Erkunden öffnen",
       "close": "Schließen"
+    },
+    "canvas": {
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "emptyHint": "Ziehen Sie Tabellen aus dem Katalog oder klicken Sie auf + und verbinden Sie Spalten für Joins.",
+      "columnsKept": "ausgewählt",
+      "selectAll": "Alle",
+      "selectNone": "Keine",
+      "tableMissing": "Tabelle existiert nicht mehr im Katalog.",
+      "emptyTitle": "Beginnen Sie mit einer Tabelle"
+    },
+    "filters": {
+      "title": "Filter",
+      "empty": "Noch keine Filter für diese Tabelle.",
+      "valuePlaceholder": "Wert",
+      "listPlaceholder": "Kommagetrennte Werte",
+      "add": "Filter hinzufügen"
     }
   },
   "agents": {
@@ -9374,7 +9203,7 @@
   "dataProducts": {
     "storefront": {
       "title": "Datenprodukte",
-      "subtitle": "Versionierte, verwaltete Datenprodukte mit Strict-Floor-Maskierung, Live-SQL- & Tabellen-Output-Ports und ODPS-v1.0-Verträgen.",
+      "subtitle": "Daten, die sofort nutzbar sind: eine Adresse, ein Vertrag und Masken, die bestehen bleiben. Gebaut aus Ihren Tabellen oder anderen Datenprodukten.",
       "portfolioKicker": "Portfolio-Status",
       "healthTitle": "Zustand & Zertifizierung",
       "noHealthYet": "Veröffentlichen Sie Ihr erstes Datenprodukt, um den Portfolio-Status zu verfolgen.",
@@ -9382,15 +9211,13 @@
       "gridView": "Kartenansicht",
       "tableView": "Tabellenansicht",
       "emptyTitle": "Noch keine Datenprodukte",
-      "emptyDescription": "Erstellen Sie hier ein Datenprodukt oder veröffentlichen Sie eine SQL-Abfrage direkt aus der SQL-Workbench.",
-      "createDesc": "Neuen Datenprodukt-Container erstellen. Live-SQL- und Governed-Table-Output-Ports können direkt hinzugefügt werden."
+      "emptyDescription": "Beginnen Sie hier und entwerfen Sie es auf dem Canvas, oder starten Sie mit einer Abfrage in der SQL-Workbench."
     },
     "fields": {
       "name": "Name",
       "slug": "SQL-Slug",
       "domain": "Domäne",
       "portName": "Port-Name",
-      "displayName": "Anzeigename",
       "description": "Beschreibung",
       "intendedAudience": "Zielgruppe",
       "owningGroup": "Verantwortliche Gruppe",
@@ -9411,7 +9238,9 @@
       "badge": "Auszeichnung",
       "allBadges": "Alle Auszeichnungen",
       "health": "Zustand",
-      "allHealth": "Alle Zustände"
+      "allHealth": "Alle Zustände",
+      "lifecycle": "Lebenszyklus",
+      "allLifecycles": "Alle Lebenszyklen"
     },
     "health": {
       "healthy": "Gesund",
@@ -9419,7 +9248,8 @@
       "degraded": "Eingeschränkt",
       "blocked": "Gesperrt",
       "unavailable": "Nicht verfügbar",
-      "retired": "Eingestellt"
+      "retired": "Eingestellt",
+      "draft": "Entwurf"
     },
     "badge": {
       "none": "Standard",
@@ -9431,19 +9261,17 @@
       "draft": "Entwurf",
       "active": "Aktiv",
       "deprecated": "Veraltet",
-      "retired": "Eingestellt"
+      "retired": "Eingestellt",
+      "proposed": "Vorgeschlagen"
     },
     "portType": {
-      "live_sql": "Live-SQL",
-      "governed_table": "Verwaltete Tabelle"
+      "live_sql": "Live-SQL"
     },
     "actions": {
       "newProduct": "Neues Datenprodukt",
-      "create": "Datenprodukt erstellen",
       "publishFromQuery": "Aus SQL veröffentlichen",
-      "importOdps": "ODPS-YAML importieren",
+      "importOdps": "ODPS-Datei importieren",
       "open": "Öffnen",
-      "connect": "Verbinden",
       "requestAccess": "Zugriff anfragen",
       "lifecycleCertify": "Lebenszyklus & Zertifizierung",
       "edit": "Bearbeiten",
@@ -9478,16 +9306,13 @@
       "kicker": "Datenverträge",
       "addButton": "Output-Port hinzufügen",
       "addTitle": "Output-Port hinzufügen",
-      "addSubtitle": "Live-SQL-Ansicht oder verwaltete Katalogtabelle unter {{name}} bereitstellen.",
-      "empty": "Noch keine Output-Ports. Fügen Sie einen Live-SQL- oder Tabellen-Port hinzu.",
+      "empty": "Noch keine Output-Ports. Fügen Sie einen hinzu, um zu entwerfen, was Nutzende erhalten.",
       "governance": "Governance",
       "schemaAndSql": "Schema & SQL",
-      "sourceTable": "Quell-Katalogtabelle",
-      "selectTable": "Abfragbare Tabelle auswählen",
-      "projectedColumns": "Projizierte Spalten",
-      "sqlDefinition": "SQL-Definition",
       "confirmRemove": "Output-Port {{name}} entfernen?",
-      "removedToast": "Output-Port {{name}} entfernt."
+      "removedToast": "Output-Port {{name}} entfernt.",
+      "columnCounts": "{{count}} Spalten · {{masked}} maskiert",
+      "unpublishedChanges": "unveröffentlichte Änderungen"
     },
     "portCard": {
       "parentLabel": "Datenprodukt-Output-Port",
@@ -9495,8 +9320,7 @@
     },
     "definition": {
       "tab": "Definition",
-      "title": "Port-Definition",
-      "editInQuery": "In SQL-Workbench bearbeiten"
+      "title": "Port-Definition"
     },
     "columns": {
       "kicker": "Strict-Floor-Schema",
@@ -9519,9 +9343,7 @@
       "empty": "Noch keine vorgelagerten Input-Ports erkannt.",
       "step": "Input-Ports",
       "stepDesc": "Vorgelagerte Tabellen und Datenprodukte, die dieser Output-Port liest.",
-      "accessLost": "Gruppenzugriff verloren",
-      "answeredBy": "Verantwortet von {{owners}}",
-      "openGovernance": "Governance öffnen"
+      "accessLost": "Gruppenzugriff verloren"
     },
     "uses": {
       "kicker": "Nachgelagerte Nutzung",
@@ -9604,33 +9426,22 @@
       "title": "Datenprodukt-Metadaten bearbeiten",
       "savedToast": "Datenprodukt-Metadaten aktualisiert."
     },
-    "connect": {
-      "title": "Mit {{name}} verbinden",
-      "subtitle": "Dieses Datenprodukt im Browser, über BI-Tools am SQL-Gateway oder per MCP mit KI-Agenten abfragen.",
-      "browserSql": "Browser-SQL",
-      "biGateway": "BI & SQL-Gateway",
-      "mcpAgent": "MCP-KI-Agent",
-      "browserHint": "Sofort verwaltetes SQL mit Ihrer Identität und Strict-Floor-Maskierung ausführen.",
-      "gatewayClosedHint": "Der SQL-Gateway-Zugriff ist derzeit geschlossen. Aktivieren Sie ihn auf dem Tab „Zugriff“.",
-      "biScopedHint": "Erstellen Sie eine dedizierte SQL-Verbindung beschränkt auf products.{{slug}}.* für Power BI, Tableau oder psql.",
-      "createScopedConnection": "Produktbezogene SQL-Verbindung erstellen",
-      "mcpHint": "Nutzen Sie Classifyre-MCP-Tools, um Output-Ports sicher über Claude, Cursor oder eigene Agenten zu erkunden."
-    },
     "odps": {
-      "exportDesc": "Standardkonformes Bitol-ODPS-v1.0-Manifest mit eingebetteten ODCS-Schemaverträgen.",
-      "importTitle": "Bitol ODPS v1.0 YAML importieren",
-      "importDesc": "Datenprodukt und Output-Ports aus einem ODPS-v1.0-YAML-Manifest prüfen oder importieren.",
+      "exportDesc": "Bitol Open Data Product Standard v1.1.0. Jeder Output-Port hat einen eigenen Datenvertrag (ODCS v3.2.0), im ZIP zusammen mit dem Produkt.",
+      "importTitle": "ODPS-Datei importieren",
+      "importDesc": "Prüft die Datei gegen ODPS v1.1.0 und legt das Datenprodukt an. Ports, denen SQL oder eine Freigabe fehlt, beginnen als Entwurf.",
       "validateDryRun": "Prüfen (Testlauf)",
       "importApply": "Datenprodukt importieren",
-      "importedToast": "Datenprodukt „{{name}}“ importiert."
+      "importedToast": "Datenprodukt „{{name}}“ importiert.",
+      "button": "Standarddateien",
+      "exportTitle": "{{name}} als ODPS v1.1.0",
+      "bundle": "Produkt und Verträge (ZIP)",
+      "copy": "Kopieren",
+      "copied": "Kopiert"
     },
     "publish": {
       "button": "Als Datenprodukt veröffentlichen",
-      "editButton": "Port {{name}} aktualisieren",
-      "title": "Als Datenprodukt veröffentlichen",
       "subtitle": "Diese SQL-Abfrage als verwalteten Output-Port mit automatischer Lineage und Strict-Floor-Maskierung veröffentlichen.",
-      "editTitle": "Output-Port-SQL aktualisieren",
-      "editSubtitle": "Neue Revision dieses Live-SQL-Output-Ports speichern.",
       "modeNew": "Neues Datenprodukt",
       "modeAddPort": "Port zu bestehendem hinzufügen",
       "sqlAddressLabel": "Kanonische SQL-Adresse",
@@ -9645,15 +9456,146 @@
       "audienceHint": "Ausgewählte Gruppen erhalten sofort Data-Reader-Zugriff.",
       "previewHeading": "Strict-Floor- & Lineage-Vorschau",
       "breakingWarning": "Inkompatible Schemaänderung erkannt (empfohlener {{bump}}-Sprung). Entfernte Spalten: {{removed}}",
-      "derivedInputs": "Automatisch abgeleitete Input-Ports",
       "columnsPreview": "Ausgabeschema & Strict Floor",
       "readyToPublish": "Alle Quellen geprüft und bereit zur Veröffentlichung.",
       "publishButton": "Datenprodukt veröffentlichen",
       "addPort": "Output-Port hinzufügen",
-      "savePort": "Output-Port speichern",
       "createdToast": "Datenprodukt {{name}} veröffentlicht.",
-      "addedPortToast": "Output-Port {{name}} hinzugefügt.",
-      "updatedToast": "Output-Port {{name}} aktualisiert."
+      "startSubtitle": "Benennen Sie es zuerst. Danach holen Sie im Builder Tabellen hinein und verbinden sie.",
+      "startDrafting": "Entwurf beginnen",
+      "askApproval": "Speichern und Freigabe anfragen",
+      "startedToast": "Entwurf {{name}} erstellt.",
+      "waitingToast": "{{name}} ist als Entwurf gespeichert, bis die Verantwortlichen der Tabellen zustimmen.",
+      "proposedToast": "{{name}} vorgeschlagen.",
+      "needsConsent": "Für einige Tabellen fehlt noch die Freigabe. Sie wird beim Veröffentlichen angefragt.",
+      "inClear": "im Klartext"
+    },
+    "builder": {
+      "open": "Builder öffnen",
+      "publish": "Veröffentlichen",
+      "ask": "Freigabe anfragen ({{count}})",
+      "askedToast": "Die Verantwortlichen wurden gefragt.",
+      "publishedToast": "{{name}} ist live.",
+      "waitingToast": "Noch nicht veröffentlicht. Freigabe steht aus für: {{tables}}",
+      "conflict": "Jemand anderes hat diesen Entwurf gespeichert. Laden Sie neu, um damit weiterzuarbeiten; Ihre letzten Änderungen sind nicht gespeichert.",
+      "reload": "Neu laden",
+      "notSaved": "Der Entwurf konnte nicht gespeichert werden, deshalb wurde nichts veröffentlicht.",
+      "readOnly": "Nur lesen",
+      "save": {
+        "saved": "Entwurf gespeichert",
+        "unsaved": "Nicht gespeichert",
+        "saving": "Speichert…",
+        "conflict": "Von jemand anderem geändert",
+        "error": "Nicht gespeichert. Die nächste Änderung versucht es erneut."
+      },
+      "noPort": "Dieses Datenprodukt hat noch keinen Output-Port. Fügen Sie einen hinzu, um mit dem Entwurf zu beginnen.",
+      "emptySql": "Ziehen Sie eine Tabelle hinein und verbinden Sie sie, oder schreiben Sie das SQL hier.",
+      "handSql": "Dieses SQL ist von Hand geschrieben. Änderungen auf dem Canvas ändern es nicht mehr.",
+      "rebuild": "Aus Canvas neu erzeugen",
+      "rebuildTitle": "Von Hand geschriebenes SQL ersetzen?",
+      "rebuildDesc": "Das SQL wird aus den Tabellen und Joins auf dem Canvas neu erzeugt. Ihre eigenen Änderungen daran gehen verloren.",
+      "inputsTab": "Inputs",
+      "outputTab": "Output",
+      "try": "Ausprobieren",
+      "tryHint": "Läuft mit Ihren eigenen Rechten. Nutzende sehen die Masken oben.",
+      "rail": {
+        "catalog_asset": "Katalog",
+        "catalog_asset_hint": "Tabellen ohne Verantwortliche. Frei nutzbar; erkannte personenbezogene Daten bleiben maskiert.",
+        "governed_asset": "Verwaltete Assets",
+        "governed_asset_hint": "Tabellen mit Verantwortlichen. Diese müssen zustimmen, außer Sie gehören dazu.",
+        "upstream_output_port": "Datenprodukte",
+        "upstream_output_port_hint": "Output-Ports anderer Datenprodukte."
+      }
+    },
+    "consent": {
+      "title": "Nutzung in Datenprodukten",
+      "status": {
+        "not_required": "Keine Freigabe nötig",
+        "auto_approved": "Automatisch freigegeben",
+        "pending": "Wartet auf Freigabe",
+        "approved": "Freigegeben",
+        "rejected": "Abgelehnt"
+      },
+      "role": {
+        "OWNER": "verantwortlich",
+        "STEWARD": "Steward",
+        "CUSTODIAN": "Custodian",
+        "OWNING_GROUP": "verantwortliches Team"
+      },
+      "why": {
+        "ungoverned": "Für diese Tabelle ist niemand verantwortlich, also muss niemand zustimmen. Es gelten die Grundmasken.",
+        "person_role": "{{name}} hat bereits eine Rolle für diese Tabelle ({{role}}).",
+        "group_role": "Das Team {{name}} hat bereits eine Rolle für diese Tabelle ({{role}}).",
+        "existing_use": "War schon in Nutzung, bevor es Freigaben gab.",
+        "approved": "{{name}} hat das {{when}} freigegeben.",
+        "rejected": "{{name}} hat das {{when}} abgelehnt.",
+        "waiting": "Angefragt {{when}}. Entscheiden können: {{names}}",
+        "notAsked": "Noch niemand wurde gefragt. Entscheiden können: {{names}}"
+      },
+      "blocked": "Die verantwortliche Person hat diese Tabelle für Datenprodukte gesperrt.",
+      "problem": {
+        "you_cannot_query": "Sie können diese Tabelle selbst nicht abfragen.",
+        "group_cannot_query": "Das Team {{team}} kann diese Tabelle nicht abfragen."
+      },
+      "askedBy": "{{name}} hat {{when}} für {{team}} angefragt.",
+      "approve": "Freigeben",
+      "reject": "Ablehnen",
+      "withdraw": "Zurückziehen",
+      "approvedToast": "{{product}} darf {{table}} nutzen.",
+      "rejectedToast": "{{product}} darf {{table}} nicht nutzen.",
+      "rejectTitle": "Nutzung nicht erlauben?",
+      "rejectDesc": "{{product}} darf {{table}} nicht lesen. Falls es das schon tut, liefert es seinen Nutzenden nichts mehr, bis Sie es wieder freigeben.",
+      "noteLabel": "Grund (für das Team des Datenprodukts sichtbar)"
+    },
+    "inputKind": {
+      "catalog_asset": "Katalog",
+      "governed_asset": "Verwaltetes Asset",
+      "upstream_output_port": "Datenprodukt",
+      "declared_external": "Extern"
+    },
+    "context": {
+      "kicker": "Für KI-Agenten und Menschen",
+      "title": "So werden diese Daten genutzt",
+      "instructions": "Hinweise für KI-Agenten und Nutzende",
+      "instructionsPlaceholder": "Beträge sind netto in Euro. Bestellungen über customer_id mit Kunden verbinden.",
+      "constraints": "Einschränkungen, eine pro Zeile",
+      "constraintsPlaceholder": "Nicht für Entscheidungen über einzelne Personen",
+      "hint": "Agenten erhalten das über MCP zusammen mit den Spalten. Es steht auch in der exportierten Standarddatei."
+    },
+    "proposal": {
+      "proposeProduct": "Datenprodukt vorschlagen",
+      "propose": "Vorschlagen",
+      "noTeam": "Noch kein Team, nur vorschlagen",
+      "noTeamYet": "Noch kein Team",
+      "hint": "Ein veröffentlichendes Team kann es übernehmen. Bis dahin können Sie die Abfrage entwerfen.",
+      "note": "{{name}} hat das {{when}} vorgeschlagen. Es geht live, sobald ein Team es übernimmt und veröffentlicht.",
+      "waiting": "Wartet auf ein Team, das es übernimmt",
+      "claim": "Übernehmen",
+      "claimTitle": "{{name}} übernehmen",
+      "claimDesc": "Sie werden verantwortlich und das Team veröffentlicht es. Die vorschlagende Person wird benachrichtigt.",
+      "claimedToast": "Sie sind jetzt für {{name}} verantwortlich."
     }
+  },
+  "connect": {
+    "intro": "Nutzen Sie diese Daten in einem anderen Werkzeug. Jeder Lesezugriff behält Ihre Rechte, die Masken und das Protokoll.",
+    "sqlTab": "SQL",
+    "mcpTab": "KI-Agent (MCP)",
+    "productClosed": "Dieses Datenprodukt ist nicht für SQL-Verbindungen geöffnet.",
+    "mcp": {
+      "intro": "Geben Sie Claude, Cursor oder Ihrem eigenen Agenten diese Adresse und ein persönliches Token. Er kann lesen, was Sie lesen dürfen, mit denselben Masken.",
+      "endpoint": "Adresse des MCP-Servers",
+      "askLabel": "Dann fragen Sie Ihren Agenten",
+      "ask": {
+        "workspace": "Liste im Classifyre-Workspace „{{workspace}}“ die Tabellen auf, die ich abfragen darf (list_queryable_tables), und beschreibe, was sie enthalten.",
+        "asset": "Zeige mir im Classifyre-Workspace „{{workspace}}“ mit query_data die ersten Zeilen von {{name}} und erkläre die Spalten.",
+        "source": "Liste im Classifyre-Workspace „{{workspace}}“ die Tabellen von {{name}} auf, die ich abfragen darf (list_queryable_tables), und beschreibe, was sie enthalten.",
+        "product": "Lies im Classifyre-Workspace „{{workspace}}“ das Datenprodukt „{{name}}“ mit get_data_product, beachte seine Hinweise und zeige mir eine Vorschau jedes Output-Ports."
+      },
+      "token": "Persönliches Token holen",
+      "docs": "So verbinden Sie einen Agenten",
+      "copy": "Kopieren: {{label}}",
+      "copied": "Kopiert"
+    },
+    "productAccess": "Auf dem Tab „Zugriff“ öffnen"
   }
 }

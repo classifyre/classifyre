@@ -8,8 +8,7 @@ Name | Type
 ------------ | -------------
 `portType` | string
 `sqlDefinition` | string
-`sourceAssetId` | string
-`selectedColumns` | Array&lt;string&gt;
+`dataProductId` | string
 `owningGroupId` | string
 `existingPortId` | string
 
@@ -22,8 +21,7 @@ import type { PreviewOutputPortDto } from '@workspace/api-client'
 const example = {
   "portType": null,
   "sqlDefinition": null,
-  "sourceAssetId": null,
-  "selectedColumns": null,
+  "dataProductId": null,
   "owningGroupId": null,
   "existingPortId": null,
 } satisfies PreviewOutputPortDto

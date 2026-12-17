@@ -17,22 +17,31 @@ import * as runtime from '../runtime';
 import type {
   AddOutputPortDto,
   BlockDataProductInputDto,
+  ClaimDataProductDto,
   ConsumingDataProductUseDto,
   CreateDataProductAccessRequestDto,
   CreateDataProductDto,
   CreateDataProductGrantDto,
   DataProductAccessRequestDto,
+  DataProductConsentRequestDto,
   DataProductDto,
   DataProductGrantDto,
+  DataProductInputOptionDto,
   DataProductOptionsDto,
+  DataProductPendingDecisionsDto,
   DataProductSummaryDto,
   DecideDataProductAccessRequestDto,
+  DecideInputConsentDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
   OdpsExportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
   PublishDataProductVersionDto,
+  PublishOutputPortResultDto,
+  RequestInputConsentDto,
+  SaveOutputPortDraftDto,
+  SavedOutputPortDraftDto,
   TransitionDataProductLifecycleDto,
   UpdateDataProductDto,
   UpdateOutputPortDto,
@@ -42,6 +51,8 @@ import {
     AddOutputPortDtoToJSON,
     BlockDataProductInputDtoFromJSON,
     BlockDataProductInputDtoToJSON,
+    ClaimDataProductDtoFromJSON,
+    ClaimDataProductDtoToJSON,
     ConsumingDataProductUseDtoFromJSON,
     ConsumingDataProductUseDtoToJSON,
     CreateDataProductAccessRequestDtoFromJSON,
@@ -52,16 +63,24 @@ import {
     CreateDataProductGrantDtoToJSON,
     DataProductAccessRequestDtoFromJSON,
     DataProductAccessRequestDtoToJSON,
+    DataProductConsentRequestDtoFromJSON,
+    DataProductConsentRequestDtoToJSON,
     DataProductDtoFromJSON,
     DataProductDtoToJSON,
     DataProductGrantDtoFromJSON,
     DataProductGrantDtoToJSON,
+    DataProductInputOptionDtoFromJSON,
+    DataProductInputOptionDtoToJSON,
     DataProductOptionsDtoFromJSON,
     DataProductOptionsDtoToJSON,
+    DataProductPendingDecisionsDtoFromJSON,
+    DataProductPendingDecisionsDtoToJSON,
     DataProductSummaryDtoFromJSON,
     DataProductSummaryDtoToJSON,
     DecideDataProductAccessRequestDtoFromJSON,
     DecideDataProductAccessRequestDtoToJSON,
+    DecideInputConsentDtoFromJSON,
+    DecideInputConsentDtoToJSON,
     ImportOdpsDtoFromJSON,
     ImportOdpsDtoToJSON,
     ImportOdpsResultDtoFromJSON,
@@ -74,6 +93,14 @@ import {
     PreviewOutputPortDtoToJSON,
     PublishDataProductVersionDtoFromJSON,
     PublishDataProductVersionDtoToJSON,
+    PublishOutputPortResultDtoFromJSON,
+    PublishOutputPortResultDtoToJSON,
+    RequestInputConsentDtoFromJSON,
+    RequestInputConsentDtoToJSON,
+    SaveOutputPortDraftDtoFromJSON,
+    SaveOutputPortDraftDtoToJSON,
+    SavedOutputPortDraftDtoFromJSON,
+    SavedOutputPortDraftDtoToJSON,
     TransitionDataProductLifecycleDtoFromJSON,
     TransitionDataProductLifecycleDtoToJSON,
     UpdateDataProductDtoFromJSON,
@@ -101,6 +128,11 @@ export interface DataProductsControllerByPortAssetRequest {
     assetId: string;
 }
 
+export interface DataProductsControllerClaimRequest {
+    id: string;
+    claimDataProductDto: ClaimDataProductDto;
+}
+
 export interface DataProductsControllerCreateRequest {
     createDataProductDto: CreateDataProductDto;
 }
@@ -109,6 +141,16 @@ export interface DataProductsControllerDecideAccessRequestRequest {
     id: string;
     requestId: string;
     decideDataProductAccessRequestDto: DecideDataProductAccessRequestDto;
+}
+
+export interface DataProductsControllerDecideConsentRequest {
+    id: string;
+    assetId: string;
+    decideInputConsentDto: DecideInputConsentDto;
+}
+
+export interface DataProductsControllerExportBundleRequest {
+    id: string;
 }
 
 export interface DataProductsControllerExportOdpsRequest {
@@ -123,6 +165,15 @@ export interface DataProductsControllerImportOdpsRequest {
     importOdpsDto: ImportOdpsDto;
 }
 
+export interface DataProductsControllerInputConsentsRequest {
+    scopeType: DataProductsControllerInputConsentsScopeTypeEnum;
+    scopeId: string;
+}
+
+export interface DataProductsControllerInputOptionsRequest {
+    productId?: string;
+}
+
 export interface DataProductsControllerListRequest {
     domain?: string;
     badge?: string;
@@ -134,6 +185,11 @@ export interface DataProductsControllerListRequest {
 
 export interface DataProductsControllerPreviewPortRequest {
     previewOutputPortDto: PreviewOutputPortDto;
+}
+
+export interface DataProductsControllerPublishPortRequest {
+    id: string;
+    portId: string;
 }
 
 export interface DataProductsControllerPublishVersionRequest {
@@ -158,6 +214,17 @@ export interface DataProductsControllerRemoveOutputPortRequest {
 export interface DataProductsControllerRequestAccessRequest {
     id: string;
     createDataProductAccessRequestDto: CreateDataProductAccessRequestDto;
+}
+
+export interface DataProductsControllerRequestConsentRequest {
+    id: string;
+    requestInputConsentDto: RequestInputConsentDto;
+}
+
+export interface DataProductsControllerSaveDraftRequest {
+    id: string;
+    portId: string;
+    saveOutputPortDraftDto: SaveOutputPortDraftDto;
 }
 
 export interface DataProductsControllerTransitionLifecycleRequest {
@@ -239,7 +306,7 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Add a live_sql or governed_table Output Port
+     * Add an Output Port: published when it has SQL and nobody has to approve first, else a draft
      */
     async dataProductsControllerAddOutputPortRaw(requestParameters: DataProductsControllerAddOutputPortRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductDto>> {
         if (requestParameters['id'] == null) {
@@ -278,7 +345,7 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Add a live_sql or governed_table Output Port
+     * Add an Output Port: published when it has SQL and nobody has to approve first, else a draft
      */
     async dataProductsControllerAddOutputPort(requestParameters: DataProductsControllerAddOutputPortRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductDto> {
         const response = await this.dataProductsControllerAddOutputPortRaw(requestParameters, initOverrides);
@@ -370,7 +437,54 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Create a Data Product (supports 1-click inline first Output Port)
+     * Take a proposed Data Product on for a group
+     */
+    async dataProductsControllerClaimRaw(requestParameters: DataProductsControllerClaimRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling dataProductsControllerClaim().'
+            );
+        }
+
+        if (requestParameters['claimDataProductDto'] == null) {
+            throw new runtime.RequiredError(
+                'claimDataProductDto',
+                'Required parameter "claimDataProductDto" was null or undefined when calling dataProductsControllerClaim().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/{id}/claim`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ClaimDataProductDtoToJSON(requestParameters['claimDataProductDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DataProductDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Take a proposed Data Product on for a group
+     */
+    async dataProductsControllerClaim(requestParameters: DataProductsControllerClaimRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductDto> {
+        const response = await this.dataProductsControllerClaimRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Create a Data Product, or propose one by leaving out the owning group
      */
     async dataProductsControllerCreateRaw(requestParameters: DataProductsControllerCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductDto>> {
         if (requestParameters['createDataProductDto'] == null) {
@@ -401,7 +515,7 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Create a Data Product (supports 1-click inline first Output Port)
+     * Create a Data Product, or propose one by leaving out the owning group
      */
     async dataProductsControllerCreate(requestParameters: DataProductsControllerCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductDto> {
         const response = await this.dataProductsControllerCreateRaw(requestParameters, initOverrides);
@@ -464,7 +578,99 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Export Bitol ODPS v1.0 YAML manifest linking each Output Port ODCS contractId
+     * An owner or steward allows or refuses the use of a table
+     */
+    async dataProductsControllerDecideConsentRaw(requestParameters: DataProductsControllerDecideConsentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductConsentRequestDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling dataProductsControllerDecideConsent().'
+            );
+        }
+
+        if (requestParameters['assetId'] == null) {
+            throw new runtime.RequiredError(
+                'assetId',
+                'Required parameter "assetId" was null or undefined when calling dataProductsControllerDecideConsent().'
+            );
+        }
+
+        if (requestParameters['decideInputConsentDto'] == null) {
+            throw new runtime.RequiredError(
+                'decideInputConsentDto',
+                'Required parameter "decideInputConsentDto" was null or undefined when calling dataProductsControllerDecideConsent().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/{id}/input-consents/{assetId}/decide`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"assetId"}}`, encodeURIComponent(String(requestParameters['assetId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: DecideInputConsentDtoToJSON(requestParameters['decideInputConsentDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DataProductConsentRequestDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * An owner or steward allows or refuses the use of a table
+     */
+    async dataProductsControllerDecideConsent(requestParameters: DataProductsControllerDecideConsentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductConsentRequestDto> {
+        const response = await this.dataProductsControllerDecideConsentRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Download the ODPS document and the ODCS contract of every published port as a ZIP
+     */
+    async dataProductsControllerExportBundleRaw(requestParameters: DataProductsControllerExportBundleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling dataProductsControllerExportBundle().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/{id}/bundle`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.BlobApiResponse(response);
+    }
+
+    /**
+     * Download the ODPS document and the ODCS contract of every published port as a ZIP
+     */
+    async dataProductsControllerExportBundle(requestParameters: DataProductsControllerExportBundleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
+        const response = await this.dataProductsControllerExportBundleRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port
      */
     async dataProductsControllerExportOdpsRaw(requestParameters: DataProductsControllerExportOdpsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OdpsExportDto>> {
         if (requestParameters['id'] == null) {
@@ -493,7 +699,7 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Export Bitol ODPS v1.0 YAML manifest linking each Output Port ODCS contractId
+     * Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port
      */
     async dataProductsControllerExportOdps(requestParameters: DataProductsControllerExportOdpsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OdpsExportDto> {
         const response = await this.dataProductsControllerExportOdpsRaw(requestParameters, initOverrides);
@@ -538,7 +744,7 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Dry-run or apply a Bitol ODPS v1.0 YAML Data Product manifest (live strict-floor enforcement)
+     * Dry-run or apply a Bitol ODPS v1.1.0 YAML Data Product manifest, checked against the official schema
      */
     async dataProductsControllerImportOdpsRaw(requestParameters: DataProductsControllerImportOdpsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ImportOdpsResultDto>> {
         if (requestParameters['importOdpsDto'] == null) {
@@ -569,10 +775,94 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Dry-run or apply a Bitol ODPS v1.0 YAML Data Product manifest (live strict-floor enforcement)
+     * Dry-run or apply a Bitol ODPS v1.1.0 YAML Data Product manifest, checked against the official schema
      */
     async dataProductsControllerImportOdps(requestParameters: DataProductsControllerImportOdpsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ImportOdpsResultDto> {
         const response = await this.dataProductsControllerImportOdpsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Data Products that asked to use a table or source, and the answer
+     */
+    async dataProductsControllerInputConsentsRaw(requestParameters: DataProductsControllerInputConsentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<DataProductConsentRequestDto>>> {
+        if (requestParameters['scopeType'] == null) {
+            throw new runtime.RequiredError(
+                'scopeType',
+                'Required parameter "scopeType" was null or undefined when calling dataProductsControllerInputConsents().'
+            );
+        }
+
+        if (requestParameters['scopeId'] == null) {
+            throw new runtime.RequiredError(
+                'scopeId',
+                'Required parameter "scopeId" was null or undefined when calling dataProductsControllerInputConsents().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['scopeType'] != null) {
+            queryParameters['scopeType'] = requestParameters['scopeType'];
+        }
+
+        if (requestParameters['scopeId'] != null) {
+            queryParameters['scopeId'] = requestParameters['scopeId'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/input-consents`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(DataProductConsentRequestDtoFromJSON));
+    }
+
+    /**
+     * Data Products that asked to use a table or source, and the answer
+     */
+    async dataProductsControllerInputConsents(requestParameters: DataProductsControllerInputConsentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<DataProductConsentRequestDto>> {
+        const response = await this.dataProductsControllerInputConsentsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * What each visible table needs before a Data Product can use it: nothing, an approval already given, or an owner who is asked
+     */
+    async dataProductsControllerInputOptionsRaw(requestParameters: DataProductsControllerInputOptionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<DataProductInputOptionDto>>> {
+        const queryParameters: any = {};
+
+        if (requestParameters['productId'] != null) {
+            queryParameters['productId'] = requestParameters['productId'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/input-options`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(DataProductInputOptionDtoFromJSON));
+    }
+
+    /**
+     * What each visible table needs before a Data Product can use it: nothing, an approval already given, or an owner who is asked
+     */
+    async dataProductsControllerInputOptions(requestParameters: DataProductsControllerInputOptionsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<DataProductInputOptionDto>> {
+        const response = await this.dataProductsControllerInputOptionsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -659,6 +949,35 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Approvals waiting for the caller, and proposals a team of theirs can claim
+     */
+    async dataProductsControllerPendingDecisionsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductPendingDecisionsDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/pending-decisions`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DataProductPendingDecisionsDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Approvals waiting for the caller, and proposals a team of theirs can claim
+     */
+    async dataProductsControllerPendingDecisions(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductPendingDecisionsDto> {
+        const response = await this.dataProductsControllerPendingDecisionsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Pre-flight Output Port check: auto-derived Input Ports, owning-group access, strict-floor column preview, and breaking-change check
      */
     async dataProductsControllerPreviewPortRaw(requestParameters: DataProductsControllerPreviewPortRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OutputPortPreviewDto>> {
@@ -694,6 +1013,51 @@ export class DataProductsApi extends runtime.BaseAPI {
      */
     async dataProductsControllerPreviewPort(requestParameters: DataProductsControllerPreviewPortRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OutputPortPreviewDto> {
         const response = await this.dataProductsControllerPreviewPortRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Publish the draft of an Output Port, or ask the owners whose approval is missing
+     */
+    async dataProductsControllerPublishPortRaw(requestParameters: DataProductsControllerPublishPortRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PublishOutputPortResultDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling dataProductsControllerPublishPort().'
+            );
+        }
+
+        if (requestParameters['portId'] == null) {
+            throw new runtime.RequiredError(
+                'portId',
+                'Required parameter "portId" was null or undefined when calling dataProductsControllerPublishPort().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/{id}/output-ports/{portId}/publish`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"portId"}}`, encodeURIComponent(String(requestParameters['portId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PublishOutputPortResultDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Publish the draft of an Output Port, or ask the owners whose approval is missing
+     */
+    async dataProductsControllerPublishPort(requestParameters: DataProductsControllerPublishPortRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PublishOutputPortResultDto> {
+        const response = await this.dataProductsControllerPublishPortRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -914,6 +1278,108 @@ export class DataProductsApi extends runtime.BaseAPI {
      */
     async dataProductsControllerRequestAccess(requestParameters: DataProductsControllerRequestAccessRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductAccessRequestDto> {
         const response = await this.dataProductsControllerRequestAccessRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Ask the owners of governed inputs for approval
+     */
+    async dataProductsControllerRequestConsentRaw(requestParameters: DataProductsControllerRequestConsentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling dataProductsControllerRequestConsent().'
+            );
+        }
+
+        if (requestParameters['requestInputConsentDto'] == null) {
+            throw new runtime.RequiredError(
+                'requestInputConsentDto',
+                'Required parameter "requestInputConsentDto" was null or undefined when calling dataProductsControllerRequestConsent().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/{id}/input-consents/request`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: RequestInputConsentDtoToJSON(requestParameters['requestInputConsentDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DataProductDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Ask the owners of governed inputs for approval
+     */
+    async dataProductsControllerRequestConsent(requestParameters: DataProductsControllerRequestConsentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductDto> {
+        const response = await this.dataProductsControllerRequestConsentRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Save the canvas and SQL of an Output Port; readers keep the published version
+     */
+    async dataProductsControllerSaveDraftRaw(requestParameters: DataProductsControllerSaveDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SavedOutputPortDraftDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling dataProductsControllerSaveDraft().'
+            );
+        }
+
+        if (requestParameters['portId'] == null) {
+            throw new runtime.RequiredError(
+                'portId',
+                'Required parameter "portId" was null or undefined when calling dataProductsControllerSaveDraft().'
+            );
+        }
+
+        if (requestParameters['saveOutputPortDraftDto'] == null) {
+            throw new runtime.RequiredError(
+                'saveOutputPortDraftDto',
+                'Required parameter "saveOutputPortDraftDto" was null or undefined when calling dataProductsControllerSaveDraft().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/{id}/output-ports/{portId}/draft`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"portId"}}`, encodeURIComponent(String(requestParameters['portId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SaveOutputPortDraftDtoToJSON(requestParameters['saveOutputPortDraftDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SavedOutputPortDraftDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Save the canvas and SQL of an Output Port; readers keep the published version
+     */
+    async dataProductsControllerSaveDraft(requestParameters: DataProductsControllerSaveDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SavedOutputPortDraftDto> {
+        const response = await this.dataProductsControllerSaveDraftRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1164,6 +1630,14 @@ export class DataProductsApi extends runtime.BaseAPI {
 
 }
 
+/**
+ * @export
+ */
+export const DataProductsControllerInputConsentsScopeTypeEnum = {
+    Asset: 'asset',
+    Source: 'source'
+} as const;
+export type DataProductsControllerInputConsentsScopeTypeEnum = typeof DataProductsControllerInputConsentsScopeTypeEnum[keyof typeof DataProductsControllerInputConsentsScopeTypeEnum];
 /**
  * @export
  */

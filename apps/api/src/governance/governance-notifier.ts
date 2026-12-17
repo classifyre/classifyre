@@ -405,6 +405,76 @@ export class GovernanceNotifier {
     });
   }
 
+  /** A Data Product asks to use a governed table: whoever decides hears. */
+  async dataProductConsentRequested(input: {
+    dataProductId: string;
+    dataProductName: string;
+    inputAssetId: string;
+    inputName: string;
+    isPort: boolean;
+    ownerRefs: string[];
+    actorRef: string | null;
+    actorName: string;
+    note: string | null;
+  }): Promise<void> {
+    await this.send(audienceOf(input.ownerRefs, input.actorRef), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_CONSENT_REQUESTED,
+      title: `${input.dataProductName} asks to use ${input.inputName}`,
+      message: `${input.actorName} needs your approval before the Data Product can read it. Masks stay on and nobody gets the table itself.${input.note ? ` Note: ${input.note}` : ''}`,
+      actionUrl: `/assets/${input.inputAssetId}?tab=governance&step=access`,
+      triggeredBy: input.actorRef,
+      metadata: {
+        dataProductId: input.dataProductId,
+        inputAssetId: input.inputAssetId,
+      },
+    });
+  }
+
+  /** An owner answered: the team building the Data Product hears. */
+  async dataProductConsentDecided(input: {
+    dataProductId: string;
+    dataProductName: string;
+    inputName: string;
+    approved: boolean;
+    note: string | null;
+    ownerRefs: string[];
+    deciderRef: string | null;
+  }): Promise<void> {
+    await this.send(audienceOf(input.ownerRefs, input.deciderRef), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_CONSENT_DECIDED,
+      title: input.approved
+        ? `${input.dataProductName} may use ${input.inputName}`
+        : `${input.dataProductName} may not use ${input.inputName}`,
+      message:
+        input.note ??
+        'The table can be read by this Data Product once it is published.',
+      actionUrl: `/data-products/${input.dataProductId}?tab=inputs`,
+      triggeredBy: input.deciderRef,
+      metadata: {
+        dataProductId: input.dataProductId,
+        approved: input.approved,
+      },
+    });
+  }
+
+  /** A team took a proposal on: whoever proposed it hears. */
+  async dataProductClaimed(input: {
+    dataProductId: string;
+    dataProductName: string;
+    proposerRef: string;
+    groupName: string;
+    actorRef: string | null;
+  }): Promise<void> {
+    await this.send(audienceOf([input.proposerRef], input.actorRef), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_CLAIMED,
+      title: `${input.groupName} is building ${input.dataProductName}`,
+      message: 'Your proposal now has a team.',
+      actionUrl: `/data-products/${input.dataProductId}`,
+      triggeredBy: input.actorRef,
+      metadata: { dataProductId: input.dataProductId },
+    });
+  }
+
   /** Someone changed the lifecycle: the others who answer for it hear of it. */
   async statusChanged(input: {
     assetId: string;

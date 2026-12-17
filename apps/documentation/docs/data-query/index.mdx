@@ -195,7 +195,7 @@ If you want to see how tables connect before writing SQL — or build a multi-ta
 
 - **Workspace-wide or per-source** — on **Query data**, place up to **40** tables from up to **8** sources; your layout is saved automatically in your browser per workspace. On a source's **Data** tab, sources with up to 25 tables auto-place on first open (larger sources offer **Place first 25**).
 - **PK/FK awareness & Find Links** — cards show primary keys, foreign keys, masking chips, hidden-column counts, and row-filter shields. Click **Find links** to auto-wire scanned database foreign keys or inferred `<table_singular>_id` relationships, and **Arrange** to tidy the layout.
-- **Live SQL handoff** — tick columns on the cards to generate DuckDB SQL live, then click **Open in SQL** to load the query into the editor, **Copy SQL**, or **Request as dataset** if your diagram includes locked tables you cannot query directly.
+- **Live SQL handoff** — tick columns on the cards to generate DuckDB SQL live, then click **Open in SQL** to load the query into the editor, **Copy SQL**, or **Start a Data Product**, which can also use locked tables once their owners agree.
 - **Export & import** — export the canvas as PNG, SVG, DBML, or JSON (and re-import JSON later).
 
 See the full **[Visual Schema guide](/visual-schema/)** for an interactive demo, keyboard shortcuts, and governance details.
@@ -368,10 +368,10 @@ It is the Query data page's own path: your grants, masks, row filters, limits an
 
 Any SQL query can be packaged as a **Data Product Output Port** directly from the SQL Workbench using **Publish as Data Product**. Consumers query published ports under `products.<slug>.<port>` without needing raw access to the underlying tables, while Classifyre enforces strict-floor column masks, upstream owner blocks, and full audit trails.
 
-See **[Data Products](/data-products/)** and **[Ports, Strict Floor & Governance](/data-products/ports-and-governance/)** for full details on multi-port contracts, certification gates, product-scoped SQL connections, and Bitol ODPS v1.0 YAML export/import.
+See **[Data Products](/data-products/)** and **[Ports & Governance](/data-products/ports-and-governance/)** for how approvals, inherited masks, SQL connections, and the ODPS and ODCS files work.
 
 <Callout type="info">
-Need a Data Product built from tables you cannot query directly? Open a **[Data Request](/data-requests/)** under **Cases**: place catalog tables on a visual join canvas, pick columns and filters while SQL generates live, and route the request to a data team to review and publish for your group.
+No team that publishes Data Products, or tables you cannot query? You can still [propose a Data Product](/data-products/#propose-one-without-a-team): draft it on the canvas, and a team claims and publishes it.
 </Callout>
 
 ## Settings

@@ -35,7 +35,7 @@ const L = {
       reuse: {
         num: "02",
         label: "Reuse before create",
-        event: "data_request.submitted",
+        event: "data_product.proposed",
       },
       quality: {
         num: "03",
@@ -85,23 +85,23 @@ const L = {
     },
     reuse: {
       ruleStrip:
-        "Agent: Data Request Triage · Search-before-create enabled · Zero-copy Shared Datasets",
-      incomingLabel: "INCOMING DATA REQUEST",
+        "Agent: Data Product Proposal Triage · Search before create",
+      incomingLabel: "PROPOSED DATA PRODUCT",
       incomingTitle: "EU Customer Directory & Country Breakdown for BI",
       incomingMeta:
-        "From: Lukas Weber → Routed: /data-platform · Audience: /bi-analysts",
+        "Proposed by Lukas Weber · No team yet",
       incomingCols: ["shop.public.customers.id", "email (masked)", "country"],
-      scanLabel: "SEARCH BEFORE CREATE · list_shared_datasets()",
+      scanLabel: "SEARCH BEFORE CREATE · list_data_products()",
       matchBadge: "CERTIFIED MATCH FOUND",
-      matchName: "shared.sales.customers_eu_metrics",
+      matchName: "products.customers_eu.metrics",
       matchMeta:
         "Zero-copy live SQL view · Inherited floor: email hashed · name excluded",
       matchAudience: "Already shared with /bi-analysts (data-reader)",
-      outcomeTitle: "Duplicate prevented — comment posted & reuse recommended",
+      outcomeTitle: "Duplicate prevented: reuse recommended",
       outcomeBody:
-        "Instead of creating a 6th copy of customers, the agent comments on the request with shared.sales.customers_eu_metrics and links or flags it for owner sign-off.",
+        "Instead of creating a 6th copy of customers, the agent puts a note on the team’s dashboard that products.customers_eu.metrics already covers the proposal.",
       auditStrip:
-        "Channel: Agent · data-requests.comment · 0 duplicate tables created",
+        "Channel: Agent · flag_for_human_review · 0 duplicate tables created",
     },
     quality: {
       ruleStrip:
@@ -109,13 +109,13 @@ const L = {
       odcsLabel: "ODCS QUALITY BREACH · 1-QUERY CHECK",
       odcsTitle: "Country code must be AT (eu_country_only_at)",
       odcsStat: "4,389 invalid rows · threshold 0 · severity HIGH",
-      lineageLabel: "DOWNSTREAM IMPACT · list_shared_dataset_uses()",
-      impacted: "shared.sales.customers_eu_metrics",
+      lineageLabel: "DOWNSTREAM IMPACT · list_data_product_uses()",
+      impacted: "products.customers_eu.metrics",
       impactedNote:
         "Reads shop.public.customers unfiltered · flagged degraded in review brief",
       reviewLabel: "Dashboard → Waiting on you · Reversible recommendation",
       reviewBody:
-        "Upstream scan succeeded cleanly — data content drift, not pipeline outage. Review country contract or block downstream Shared Dataset. Zero source tables modified.",
+        "Upstream scan succeeded cleanly — data content drift, not pipeline outage. Review country contract or block the Data Product input. Zero source tables modified.",
       scanLabel: "FAILED SCAN AUTO-FIXER · scan.failed",
       scanSteps: [
         "1. Read run logs: Lab · Broken ERP timed out on port 5439",
@@ -136,7 +136,7 @@ const L = {
       reuse: {
         num: "02",
         label: "Wiederverwenden statt kopieren",
-        event: "data_request.submitted",
+        event: "data_product.proposed",
       },
       quality: {
         num: "03",
@@ -185,23 +185,23 @@ const L = {
     },
     reuse: {
       ruleStrip:
-        "Agent: Data Request Triage · Search-before-create aktiv · Zero-Copy Shared Datasets",
-      incomingLabel: "EINGEHENDE DATENANFRAGE",
+        "Agent: Data Product Proposal Triage · Prüfen vor Erstellen",
+      incomingLabel: "VORGESCHLAGENES DATENPRODUKT",
       incomingTitle: "EU-Kundenverzeichnis & Länderverteilung für BI",
       incomingMeta:
-        "Von: Lukas Weber → Geroutet: /data-platform · Zielgruppe: /bi-analysts",
+        "Vorgeschlagen von Lukas Weber · Noch kein Team",
       incomingCols: ["shop.public.customers.id", "email (maskiert)", "country"],
-      scanLabel: "PRÜFEN VOR ERSTELLEN · list_shared_datasets()",
+      scanLabel: "PRÜFEN VOR ERSTELLEN · list_data_products()",
       matchBadge: "ZERTIFIZIERTER TREFFER",
-      matchName: "shared.sales.customers_eu_metrics",
+      matchName: "products.customers_eu.metrics",
       matchMeta:
         "Zero-Copy Live-SQL-View · Vererbte Untergrenze: email gehasht · name ausgeschlossen",
       matchAudience: "Bereits für /bi-analysts freigegeben (data-reader)",
-      outcomeTitle: "Duplikat verhindert — Kommentar gesetzt & Reuse empfohlen",
+      outcomeTitle: "Duplikat verhindert: Wiederverwendung empfohlen",
       outcomeBody:
-        "Statt einer 6. Kopie von customers kommentiert der Agent direkt mit shared.sales.customers_eu_metrics und verknüpft oder eskaliert zur kurzen Prüfung.",
+        "Statt einer 6. Kopie von customers legt der Agent dem Team einen Hinweis ins Dashboard, dass products.customers_eu.metrics den Vorschlag bereits abdeckt.",
       auditStrip:
-        "Kanal: Agent · data-requests.comment · 0 doppelte Tabellen erzeugt",
+        "Kanal: Agent · flag_for_human_review · 0 doppelte Tabellen erzeugt",
     },
     quality: {
       ruleStrip:
@@ -209,13 +209,13 @@ const L = {
       odcsLabel: "ODCS-QUALITÄTSVERSTOSS · 1-QUERY-CHECK",
       odcsTitle: "Ländercode muss AT sein (eu_country_only_at)",
       odcsStat: "4.389 ungültige Zeilen · Schwellwert 0 · Schwere HOCH",
-      lineageLabel: "AUSWIRKUNG · list_shared_dataset_uses()",
-      impacted: "shared.sales.customers_eu_metrics",
+      lineageLabel: "AUSWIRKUNG · list_data_product_uses()",
+      impacted: "products.customers_eu.metrics",
       impactedNote:
         "Liest shop.public.customers ungefiltert · im Prüfbericht als beeinträchtigt markiert",
       reviewLabel: "Dashboard → Wartet auf Sie · Reversibler Vorschlag",
       reviewBody:
-        "Quell-Scan lief sauber durch — Dateninhalt statt Pipeline-Ausfall. Vertrag prüfen oder Shared Dataset vorübergehend sperren. Keine Quelltabellen verändert.",
+        "Quell-Scan lief sauber durch — Dateninhalt statt Pipeline-Ausfall. Vertrag prüfen oder Input des Datenprodukts vorübergehend sperren. Keine Quelltabellen verändert.",
       scanLabel: "FAILED SCAN AUTO-FIXER · scan.failed",
       scanSteps: [
         "1. Run-Logs gelesen: Lab · Broken ERP Timeout auf Port 5439",

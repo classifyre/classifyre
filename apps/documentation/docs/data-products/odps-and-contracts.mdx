@@ -1,43 +1,41 @@
 ---
 title: ODPS & Data Contracts
-description: Export and import Bitol ODPS v1.0 YAML manifests linked to Classifyre ODCS contracts, detect breaking schema changes, and chain Data Products safely.
+description: Export and import Bitol ODPS v1.1.0 files with ODCS v3.2.0 data contracts, and see how versions and breaking changes work.
 ---
 
 # ODPS & Data Contracts
 
-Classifyre Data Products speak open standards natively: every Data Product exports a canonical **Bitol Open Data Product Standard (ODPS) v1.0** YAML manifest, and every Output Port links directly to its **Open Data Contract Standard (ODCS)** backing asset contract (`contractId`).
+Classifyre writes two open formats of the Bitol project (Linux Foundation AI & Data):
 
-## Exporting ODPS v1.0 YAML
+- **ODPS v1.1.0** (Open Data Product Standard) for the Data Product
+- **ODCS v3.2.0** (Open Data Contract Standard) for each Output Port
 
-1. Open any Data Product in the **Data Products** storefront.
-2. Click **ODPS YAML** in the header (or call `GET /data-products/:id/odps`, or use the `export_data_product_odps` MCP tool).
-3. The exported manifest includes:
-   - `apiVersion: v1.0.0`, `kind: DataProduct`, semantic `version`, `domain`, `status`, `description`, `tags`, `team`, and `support` metadata.
-   - All auto-derived `inputPorts` (catalog tables and chained upstream Output Ports).
-   - All `outputPorts` with PostgreSQL SQL Gateway connection coordinates (`products.<slug>.<port>`), port revision, and each port's Classifyre ODCS `contractId`.
+Exported files are checked against the official schemas.
 
-## Importing ODPS v1.0 YAML (Dry-Run & Apply)
+## Export
 
-1. Open **Data Products** and click **Import ODPS YAML** (or call `POST /data-products/import-odps` with `dryRun: true | false`).
-2. Run **Dry-run** first to validate the manifest, inspect auto-derived Input Ports, verify owning-group read access, and preview inherited strict-floor column masks.
-3. Click **Import** to create or update the Data Product and its Output Ports.
+Open a Data Product and click **Standard files**. You can copy or download the product file alone, or **Product and contracts (ZIP)**: the product plus one contract for each published port. The product file refers to each contract by its ID.
 
-> **Security invariant:** Importing an ODPS manifest never weakens upstream security. Classifyre always recomputes owning-group eligibility and strict-floor column masks live from the workspace's catalog and classifications.
+| Where | How |
+| --- | --- |
+| Product file | `GET /data-products/:id/odps`, MCP tool `export_data_product_odps` |
+| ZIP | `GET /data-products/:id/bundle` |
+| Contract of a port | **Contract** on the port's **Governance** tab |
 
-## Semantic Versioning & Breaking-Change Detection
+The product file has the description, owner and team, support channel, lifecycle status, input and output ports, and the instructions and limits for AI agents. Anything the standard has no field for is a custom property.
 
-Every Output Port edit automatically compares its projected column names and types against the previous definition:
+## Import
 
-- **Patch (`1.0.1`)**: metadata, description, SLA, glossary terms, or non-breaking SQL adjustments.
-- **Minor (`1.1.0`)**: adding a new Output Port or adding new columns to an existing Output Port.
-- **Major (`2.0.0`)**: removing an Output Port, removing or renaming a column, or changing a column's type.
+On **Data Products**, click **Import ODPS file**. **Validate (dry run)** checks the file against the standard and shows what would be created. A file that does not follow ODPS v1.1.0 is refused, with the place of the problem.
 
-Cutting a release via **Publish version** writes an immutable version snapshot and canonical ODPS manifest to version history.
+Import never gives access: rights, masks and approvals always come from your workspace. A port whose SQL is missing, or whose tables still need an owner's approval, is created as a draft.
 
-## Chaining Data Products
+## Versions and breaking changes
 
-A `live_sql` Output Port can query an upstream Data Product's Output Port (`products.<upstream_slug>.<upstream_port>`). Classifyre enforces:
+A Data Product is at version `1.0.0` when it is first published. Classifyre compares each change with the published version and suggests:
 
-- **Cycle prevention**: circular dependencies between Data Products are rejected (`400`) on save and preview.
-- **Transitive strict-floor inheritance**: column masks and classifications carry through every link in the chain and can only become stricter.
-- **Transitive upstream blocks & audit attribution**: blocking an upstream table immediately stops reads through all downstream chained Data Products, and every read is attributed in the audit log back to all upstream tables in the chain.
+- **Patch**: descriptions, tags, support details
+- **Minor**: a new port or a new column
+- **Major**: a port or column was removed or renamed, or changed its type
+
+**Publish version** on the **Versions & Audit** tab stores a snapshot with its ODPS file.

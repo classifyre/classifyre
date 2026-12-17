@@ -1,4 +1,5 @@
 import { parse, stringify } from 'yaml';
+import { validateOdcs } from '../standards/bitol';
 import { fromContract, logicalType, toContract } from './odcs';
 import { compileQuality, ident, literal, readCsvRow } from './quality-sql';
 import { RuleError, validateRule, validSchedule } from './quality-rules';
@@ -306,12 +307,51 @@ describe('ODCS contracts (GOV §5.5)', () => {
     expect(contract.schema[0].quality[0]).toMatchObject({
       type: 'custom',
       engine: 'classifyre',
-      mustBe: 0,
+      implementation: expect.stringContaining('"mustBe":0'),
     });
     expect(contract.slaProperties).toEqual([
       expect.objectContaining({ property: 'latency', value: 24, unit: 'h' }),
       expect.objectContaining({ property: 'retention', value: '10 y' }),
     ]);
+  });
+
+  it('writes what the official ODCS v3.2.0 schema accepts', () => {
+    const server = {
+      host: 'sql.example.com',
+      port: 5432,
+      database: 'acme',
+      schema: 'products.eu_commercial',
+    };
+    expect(validateOdcs(parse(stringify(toContract(input))))).toEqual([]);
+    expect(validateOdcs(toContract({ ...input, server }))).toEqual([]);
+    expect(
+      validateOdcs(toContract({ ...input, members: [], rules: [], terms: [] })),
+    ).toEqual([]);
+  });
+
+  it('still reads contracts whose own checks keep the comparison outside', () => {
+    const plan = fromContract({
+      kind: 'DataContract',
+      schema: [
+        {
+          quality: [
+            {
+              id: 'fresh',
+              type: 'custom',
+              engine: 'classifyre',
+              mustBeLessThan: 24,
+              implementation: '{"type":"metadata","metric":"freshness"}',
+            },
+          ],
+        },
+      ],
+    });
+    expect(plan.rules[0]).toMatchObject({
+      type: 'metadata',
+      metric: 'freshness',
+      operator: 'mustBeLessThan',
+      threshold: 24,
+    });
   });
 
   it('reads back what it wrote, through YAML', () => {
@@ -343,6 +383,11 @@ describe('ODCS contracts (GOV §5.5)', () => {
       ['no-pii-notes', 'detector', 'openFindings', null],
       ['fresh', 'metadata', 'freshness', null],
       ['email-filled', 'library', 'nullValues', 'email'],
+    ]);
+    expect(plan.rules.map((r) => [r.operator, r.threshold])).toEqual([
+      ['mustBe', 0],
+      ['mustBeLessOrEqualTo', 24],
+      ['mustBeLessThan', 5],
     ]);
     expect(plan.legalBasis).toBe('CONTRACT');
     expect(plan.skipped).toEqual([]);

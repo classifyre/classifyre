@@ -17,8 +17,9 @@ export function useRouter() {
   };
 }
 
+/** Set by `mount(…, { hooksConfig: { pathname } })`, see `playwright/index.tsx`. */
 export function usePathname(): string {
-  return "/";
+  return (window as { __ctPathname?: string }).__ctPathname ?? "/";
 }
 
 export function useSearchParams(): URLSearchParams {

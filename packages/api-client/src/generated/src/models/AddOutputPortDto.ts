@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { DataProductContextDto } from './DataProductContextDto';
+import {
+    DataProductContextDtoFromJSON,
+    DataProductContextDtoFromJSONTyped,
+    DataProductContextDtoToJSON,
+    DataProductContextDtoToJSONTyped,
+} from './DataProductContextDto';
 import type { OutputPortSampleQueryDto } from './OutputPortSampleQueryDto';
 import {
     OutputPortSampleQueryDtoFromJSON,
@@ -52,23 +59,17 @@ export interface AddOutputPortDto {
      */
     portType?: AddOutputPortDtoPortTypeEnum;
     /**
-     * Required when portType is live_sql.
+     * Publishes the port when nobody has to approve first. Leave it out to start an empty draft.
      * @type {string}
      * @memberof AddOutputPortDto
      */
     sqlDefinition?: string;
     /**
-     * Required when portType is governed_table.
-     * @type {string}
+     * The canvas the SQL came from (visual query spec).
+     * @type {object}
      * @memberof AddOutputPortDto
      */
-    sourceAssetId?: string;
-    /**
-     * 
-     * @type {Array<string>}
-     * @memberof AddOutputPortDto
-     */
-    selectedColumns?: Array<string>;
+    spec?: object;
     /**
      * 
      * @type {boolean}
@@ -87,6 +88,12 @@ export interface AddOutputPortDto {
      * @memberof AddOutputPortDto
      */
     sampleQueries?: Array<OutputPortSampleQueryDto>;
+    /**
+     * 
+     * @type {DataProductContextDto}
+     * @memberof AddOutputPortDto
+     */
+    context?: DataProductContextDto;
 }
 
 
@@ -94,8 +101,7 @@ export interface AddOutputPortDto {
  * @export
  */
 export const AddOutputPortDtoPortTypeEnum = {
-    LiveSql: 'live_sql',
-    GovernedTable: 'governed_table'
+    LiveSql: 'live_sql'
 } as const;
 export type AddOutputPortDtoPortTypeEnum = typeof AddOutputPortDtoPortTypeEnum[keyof typeof AddOutputPortDtoPortTypeEnum];
 
@@ -122,11 +128,11 @@ export function AddOutputPortDtoFromJSONTyped(json: any, ignoreDiscriminator: bo
         'description': json['description'] == null ? undefined : json['description'],
         'portType': json['portType'] == null ? undefined : json['portType'],
         'sqlDefinition': json['sqlDefinition'] == null ? undefined : json['sqlDefinition'],
-        'sourceAssetId': json['sourceAssetId'] == null ? undefined : json['sourceAssetId'],
-        'selectedColumns': json['selectedColumns'] == null ? undefined : json['selectedColumns'],
+        'spec': json['spec'] == null ? undefined : json['spec'],
         'isRequiredForHealth': json['isRequiredForHealth'] == null ? undefined : json['isRequiredForHealth'],
         'owningGroupId': json['owningGroupId'] == null ? undefined : json['owningGroupId'],
         'sampleQueries': json['sampleQueries'] == null ? undefined : ((json['sampleQueries'] as Array<any>).map(OutputPortSampleQueryDtoFromJSON)),
+        'context': json['context'] == null ? undefined : DataProductContextDtoFromJSON(json['context']),
     };
 }
 
@@ -146,11 +152,11 @@ export function AddOutputPortDtoToJSONTyped(value?: AddOutputPortDto | null, ign
         'description': value['description'],
         'portType': value['portType'],
         'sqlDefinition': value['sqlDefinition'],
-        'sourceAssetId': value['sourceAssetId'],
-        'selectedColumns': value['selectedColumns'],
+        'spec': value['spec'],
         'isRequiredForHealth': value['isRequiredForHealth'],
         'owningGroupId': value['owningGroupId'],
         'sampleQueries': value['sampleQueries'] == null ? undefined : ((value['sampleQueries'] as Array<any>).map(OutputPortSampleQueryDtoToJSON)),
+        'context': DataProductContextDtoToJSON(value['context']),
     };
 }
 

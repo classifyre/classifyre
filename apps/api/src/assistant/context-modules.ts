@@ -39,8 +39,8 @@ const NAVIGATION_MAP = [
   '  /detectors — custom detector list; /detectors/new — create a detector; /detectors/{id} — detector detail (test, train, tune)',
   '  /fingerprints — correlation / duplicates graph and tuning panel',
   '  /dashboard — governance dashboard: governed vs ungoverned, quality, usage, what waits on you',
-  '  /cases — case list (investigations and data requests); /cases/{id} — case detail (board or data request canvas)',
-  '  /cases/new — choose investigation or data request; /cases/new/investigation — create an investigation; /cases/new/data-request — create a data request',
+  '  /cases — case list; /cases/{id} — case detail (board); /cases/new — create a case',
+  '  /data-products — Data Products and proposals; /data-products/new — create or propose one; /data-products/{id} — a product; /data-products/{id}/build — its canvas and SQL',
   '  /cases/inquiries/new — create an inquiry; /cases/inquiries/{id} — inquiry detail and matches',
 ].join('\n');
 

@@ -45,17 +45,14 @@ import {
 } from "@/lib/data-query";
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
 import type { ColumnAction, MaskKind } from "@/lib/column-access";
-import {
-  LEGACY_REQUEST_TABLE_DRAG_MIME,
-  SCHEMA_DRAG_MIME,
-} from "./types";
+import { SCHEMA_DRAG_MIME, type SchemaRailSection } from "./types";
 import { indexFkColumnsByAsset } from "./lib/catalog-helpers";
 
 export type SchemaCatalogMode = "schema" | "explorer";
 
 export interface SchemaCatalogRailProps {
   /**
-   * - `"schema"` (default): Visual Schema & Data Request catalog — supports drag-to-canvas,
+   * - `"schema"` (default): Visual Schema catalog — supports drag-to-canvas,
    *   multi-select, `+` add-to-canvas button, and source auto-generation.
    * - `"explorer"`: Data Query sidebar catalog — clicking a table opens a query/data tab
    *   (or inserts SQL), with Copy and Details actions instead of `+`, plus an optional
@@ -65,7 +62,6 @@ export interface SchemaCatalogRailProps {
   catalog: QueryCatalog | null;
   loading?: boolean;
   canEdit?: boolean;
-  hideDataProducts?: boolean;
   allowLockedTables?: boolean;
   /** Render the top "Catalog" title bar with refresh/collapse controls (default true). */
   showHeader?: boolean;
@@ -87,17 +83,27 @@ export interface SchemaCatalogRailProps {
   onCollapse?: () => void;
   loadingFallback?: React.ReactNode;
   className?: string;
+  /** Named groups of tables; a source appears in each group it has tables in. */
+  sections?: SchemaRailSection[];
+  /** A mark after the table's name, e.g. whether a Data Product may use it. */
+  renderTableBadge?: (assetId: string) => React.ReactNode;
   testId?: string;
 }
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
+
+/** Most Data Products call their port "main": the product tells them apart. */
+function railTableName(table: QueryCatalogTable): string {
+  return table.sqlName.startsWith("products.")
+    ? table.sqlName.slice("products.".length)
+    : table.table || table.name;
+}
 
 export function SchemaCatalogRail({
   mode = "schema",
   catalog,
   loading = false,
   canEdit = false,
-  hideDataProducts = false,
   allowLockedTables = false,
   showHeader = true,
   showOnlyQueryableToggle = true,
@@ -117,6 +123,8 @@ export function SchemaCatalogRail({
   onCollapse,
   loadingFallback,
   className,
+  sections,
+  renderTableBadge,
   testId,
 }: SchemaCatalogRailProps) {
   const { t } = useTranslation();
@@ -149,7 +157,6 @@ export function SchemaCatalogRail({
   const sources = React.useMemo(() => {
     const raw = catalog?.sources ?? [];
     const filtered = raw
-      .filter((s) => !hideDataProducts || s.sqlName.toLowerCase() !== "products")
       .map((source) => {
         const tables = source.tables.filter((table) => {
           if (onlyQueryable && !table.canQuery) return false;
@@ -168,7 +175,28 @@ export function SchemaCatalogRail({
     return isSchemaMode
       ? filtered
       : filtered.sort((a, b) => a.name.localeCompare(b.name));
-  }, [catalog, hideDataProducts, needle, onlyQueryable, isSchemaMode]);
+  }, [catalog, needle, onlyQueryable, isSchemaMode]);
+
+  // Without sections the rail is one unnamed group.
+  const groups = React.useMemo(
+    () =>
+      sections
+        ? sections.map((section) => ({
+            key: section.key,
+            label: section.label,
+            hint: section.hint,
+            sources: sources
+              .map((source) => ({
+                ...source,
+                tables: source.tables.filter((table) =>
+                  section.includes(table, source),
+                ),
+              }))
+              .filter((source) => source.tables.length > 0),
+          }))
+        : [{ key: "all", label: "", hint: undefined, sources }],
+    [sections, sources],
+  );
 
   const totalTables = React.useMemo(
     () => sources.reduce((sum, s) => sum + s.tables.length, 0),
@@ -252,7 +280,7 @@ export function SchemaCatalogRail({
   };
 
   const resolvedTestId =
-    testId ?? (isSchemaMode ? "request-catalog-rail" : "query-catalog");
+    testId ?? (isSchemaMode ? "schema-catalog-rail" : "query-catalog");
 
   return (
     <aside
@@ -267,7 +295,7 @@ export function SchemaCatalogRail({
         {showHeader && (
           <div className="flex items-center justify-between gap-1">
             <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              {t("dataRequest.rail.title")}
+              {t("visualSchema.rail.title")}
             </span>
             <div className="flex items-center gap-0.5">
               {onRefresh && (
@@ -300,10 +328,10 @@ export function SchemaCatalogRail({
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("dataRequest.rail.searchPlaceholder")}
+            placeholder={t("visualSchema.rail.searchPlaceholder")}
             className="h-8 pl-8 text-xs"
             data-testid={
-              isSchemaMode ? "request-catalog-search" : "query-catalog-search"
+              isSchemaMode ? "schema-catalog-search" : "query-catalog-search"
             }
           />
         </div>
@@ -339,16 +367,40 @@ export function SchemaCatalogRail({
             )
           ) : sources.length === 0 ? (
             <p className="px-2 py-4 text-xs text-muted-foreground">
-              {t("dataRequest.rail.empty")}
+              {t("visualSchema.rail.empty")}
             </p>
           ) : (
-            sources.map((source) => {
-              const collapsed = needle ? false : collapsedSources.has(source.id);
+            groups.map((group) => (
+              <section
+                key={group.key}
+                aria-label={group.label}
+                className="min-w-0 space-y-1"
+                data-testid={group.label ? `rail-section-${group.key}` : undefined}
+              >
+                {group.label && (
+                  <h3
+                    className="flex items-center justify-between gap-2 px-1.5 pb-0.5 pt-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+                    title={group.hint}
+                  >
+                    {group.label}
+                    <span className="tabular-nums">
+                      {group.sources.reduce((n, s) => n + s.tables.length, 0)}
+                    </span>
+                  </h3>
+                )}
+                {group.label && group.sources.length === 0 && (
+                  <p className="px-1.5 pb-1 text-[11px] text-muted-foreground">
+                    {group.hint ?? t("visualSchema.rail.empty")}
+                  </p>
+                )}
+                {group.sources.map((source) => {
+              const groupKey = `${group.key}:${source.id}`;
+              const collapsed = needle ? false : collapsedSources.has(groupKey);
               const fullSource = fullSourceById.get(source.id) ?? source;
               const isSourceActive = !isSchemaMode && activeSourceId === source.id;
 
               return (
-                <div key={source.id} className="min-w-0 space-y-0.5">
+                <div key={groupKey} className="min-w-0 space-y-0.5">
                   <div
                     role={!isSchemaMode && onOpenSource ? "button" : undefined}
                     tabIndex={!isSchemaMode && onOpenSource ? 0 : undefined}
@@ -377,7 +429,7 @@ export function SchemaCatalogRail({
                       type="button"
                       onClick={(e) => {
                         if (!isSchemaMode && onOpenSource) e.stopPropagation();
-                        toggleSource(source.id);
+                        toggleSource(groupKey);
                       }}
                       className={cn(
                         "flex min-w-0 items-center gap-1.5 text-left text-xs font-medium",
@@ -592,10 +644,6 @@ export function SchemaCatalogRail({
                                 SCHEMA_DRAG_MIME,
                                 JSON.stringify({ assetIds: ids }),
                               );
-                              e.dataTransfer.setData(
-                                LEGACY_REQUEST_TABLE_DRAG_MIME,
-                                JSON.stringify({ assetId: table.assetId }),
-                              );
                               e.dataTransfer.effectAllowed = "copy";
                             }}
                             className={cn(
@@ -624,7 +672,7 @@ export function SchemaCatalogRail({
                                   toggleTableExpand(table.assetId);
                                 }}
                                 className="shrink-0 rounded-xs p-0.5 text-muted-foreground hover:bg-muted"
-                                aria-label={table.name}
+                                aria-label={railTableName(table)}
                               >
                                 {expanded ? (
                                   <ChevronDown className="h-3 w-3" />
@@ -640,7 +688,7 @@ export function SchemaCatalogRail({
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <span className="min-w-0 flex-1 truncate font-mono text-[11px]">
-                                    {table.table || table.name}
+                                    {railTableName(table)}
                                   </span>
                                 </TooltipTrigger>
                                 <TooltipContent
@@ -650,13 +698,14 @@ export function SchemaCatalogRail({
                                   {table.sqlName}
                                 </TooltipContent>
                               </Tooltip>
+                              {renderTableBadge?.(table.assetId)}
                               {onCanvas && (
                                 <Check
                                   className="h-3 w-3 shrink-0 text-[var(--accent-ink)]"
                                   aria-label={t("visualSchema.rail.onCanvas")}
                                 />
                               )}
-                              {locked && (
+                              {locked && !renderTableBadge && (
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <Lock
@@ -665,7 +714,7 @@ export function SchemaCatalogRail({
                                     />
                                   </TooltipTrigger>
                                   <TooltipContent>
-                                    {t("dataRequest.rail.lockedHint")}
+                                    {t("visualSchema.rail.lockedHint")}
                                   </TooltipContent>
                                 </Tooltip>
                               )}
@@ -677,7 +726,7 @@ export function SchemaCatalogRail({
                                     onAddTables([table]);
                                   }}
                                   className="shrink-0 rounded-xs p-0.5 text-muted-foreground opacity-75 hover:bg-accent hover:text-accent-foreground group-hover:opacity-100"
-                                  title={t("dataRequest.rail.addToCanvas")}
+                                  title={t("visualSchema.rail.addToCanvas")}
                                   aria-label={`Add ${table.sqlName}`}
                                   data-testid={`add-table-${table.sqlName}`}
                                 >
@@ -758,7 +807,7 @@ export function SchemaCatalogRail({
                                 )}
                                 {table.columns.length === 0 ? (
                                   <li className="text-[10px] text-muted-foreground">
-                                    {t("dataRequest.rail.noColumns")}
+                                    {t("visualSchema.rail.noColumns")}
                                   </li>
                                 ) : (
                                   table.columns.map((col) => {
@@ -890,7 +939,9 @@ export function SchemaCatalogRail({
                   )}
                 </div>
               );
-            })
+                })}
+              </section>
+            ))
           )}
         </div>
       </ScrollArea>

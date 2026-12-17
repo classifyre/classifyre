@@ -114,7 +114,6 @@ describe("query-schema-store", () => {
           type: "INNER" as const,
         },
       ],
-      pins: [],
       groups: [],
     };
 

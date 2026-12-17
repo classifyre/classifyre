@@ -7,35 +7,48 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
+  Res,
 } from '@nestjs/common';
 import {
   ApiOkResponse,
   ApiOperation,
+  ApiProduces,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import type { FastifyReply } from 'fastify';
 import { Requires, SignedInOnly } from '../identity/access.decorators';
 import { DataProductsService } from './data-products.service';
 import {
   AddOutputPortDto,
   BlockDataProductInputDto,
+  ClaimDataProductDto,
   ConsumingDataProductUseDto,
   CreateDataProductAccessRequestDto,
   CreateDataProductDto,
   CreateDataProductGrantDto,
   DataProductAccessRequestDto,
+  DataProductConsentRequestDto,
   DataProductDto,
   DataProductGrantDto,
+  DataProductInputOptionDto,
   DataProductOptionsDto,
+  DataProductPendingDecisionsDto,
   DataProductSummaryDto,
   DecideDataProductAccessRequestDto,
+  DecideInputConsentDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
   OdpsExportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
   PublishDataProductVersionDto,
+  PublishOutputPortResultDto,
+  RequestInputConsentDto,
+  SaveOutputPortDraftDto,
+  SavedOutputPortDraftDto,
   TransitionDataProductLifecycleDto,
   UpdateDataProductDto,
   UpdateOutputPortDto,
@@ -102,6 +115,47 @@ export class DataProductsController {
     return this.products.usesOf(scopeType, scopeId);
   }
 
+  @Get('input-options')
+  @Requires('data_product.view')
+  @ApiOperation({
+    summary:
+      'What each visible table needs before a Data Product can use it: nothing, an approval already given, or an owner who is asked',
+  })
+  @ApiQuery({ name: 'productId', required: false })
+  @ApiOkResponse({ type: [DataProductInputOptionDto] })
+  inputOptions(
+    @Query('productId') productId?: string,
+  ): Promise<DataProductInputOptionDto[]> {
+    return this.products.inputOptions(productId || undefined);
+  }
+
+  @Get('pending-decisions')
+  @Requires('workspace.view')
+  @ApiOperation({
+    summary:
+      'Approvals waiting for the caller, and proposals a team of theirs can claim',
+  })
+  @ApiOkResponse({ type: DataProductPendingDecisionsDto })
+  pendingDecisions(): Promise<DataProductPendingDecisionsDto> {
+    return this.products.pendingDecisions();
+  }
+
+  @Get('input-consents')
+  @Requires('workspace.view')
+  @ApiOperation({
+    summary:
+      'Data Products that asked to use a table or source, and the answer',
+  })
+  @ApiQuery({ name: 'scopeType', enum: ['asset', 'source'] })
+  @ApiQuery({ name: 'scopeId', type: String })
+  @ApiOkResponse({ type: [DataProductConsentRequestDto] })
+  inputConsents(
+    @Query('scopeType') scopeType: string,
+    @Query('scopeId') scopeId: string,
+  ): Promise<DataProductConsentRequestDto[]> {
+    return this.products.consentsOf(scopeType, scopeId);
+  }
+
   @Get('by-port-asset/:assetId')
   @Requires('data_product.view')
   @ApiOperation({
@@ -132,7 +186,7 @@ export class DataProductsController {
   @Requires('data_product.publish')
   @ApiOperation({
     summary:
-      'Dry-run or apply a Bitol ODPS v1.0 YAML Data Product manifest (live strict-floor enforcement)',
+      'Dry-run or apply a Bitol ODPS v1.1.0 YAML Data Product manifest, checked against the official schema',
   })
   @ApiOkResponse({ type: ImportOdpsResultDto })
   importOdps(@Body() body: ImportOdpsDto): Promise<ImportOdpsResultDto> {
@@ -143,7 +197,7 @@ export class DataProductsController {
   @Requires('workspace.view')
   @ApiOperation({
     summary:
-      'Create a Data Product (supports 1-click inline first Output Port)',
+      'Create a Data Product, or propose one by leaving out the owning group',
   })
   @ApiOkResponse({ type: DataProductDto })
   create(@Body() body: CreateDataProductDto): Promise<DataProductDto> {
@@ -183,7 +237,10 @@ export class DataProductsController {
 
   @Post(':id/output-ports')
   @Requires('workspace.view')
-  @ApiOperation({ summary: 'Add a live_sql or governed_table Output Port' })
+  @ApiOperation({
+    summary:
+      'Add an Output Port: published when it has SQL and nobody has to approve first, else a draft',
+  })
   @ApiOkResponse({ type: DataProductDto })
   addOutputPort(
     @Param('id') id: string,
@@ -217,6 +274,75 @@ export class DataProductsController {
     @Param('portId', new ParseUUIDPipe()) portId: string,
   ): Promise<DataProductDto> {
     return this.products.removeOutputPort(id, portId);
+  }
+
+  @Put(':id/output-ports/:portId/draft')
+  @Requires('workspace.view')
+  @ApiOperation({
+    summary:
+      'Save the canvas and SQL of an Output Port; readers keep the published version',
+  })
+  @ApiOkResponse({ type: SavedOutputPortDraftDto })
+  saveDraft(
+    @Param('id') id: string,
+    @Param('portId', new ParseUUIDPipe()) portId: string,
+    @Body() body: SaveOutputPortDraftDto,
+  ): Promise<SavedOutputPortDraftDto> {
+    return this.products.saveDraft(id, portId, body);
+  }
+
+  @Post(':id/output-ports/:portId/publish')
+  @Requires('workspace.view')
+  @ApiOperation({
+    summary:
+      'Publish the draft of an Output Port, or ask the owners whose approval is missing',
+  })
+  @ApiOkResponse({ type: PublishOutputPortResultDto })
+  publishPort(
+    @Param('id') id: string,
+    @Param('portId', new ParseUUIDPipe()) portId: string,
+  ): Promise<PublishOutputPortResultDto> {
+    return this.products.publishPort(
+      this.products.currentPrincipal(),
+      id,
+      portId,
+    );
+  }
+
+  @Post(':id/claim')
+  @Requires('data_product.publish')
+  @ApiOperation({ summary: 'Take a proposed Data Product on for a group' })
+  @ApiOkResponse({ type: DataProductDto })
+  claim(
+    @Param('id') id: string,
+    @Body() body: ClaimDataProductDto,
+  ): Promise<DataProductDto> {
+    return this.products.claim(id, body);
+  }
+
+  @Post(':id/input-consents/request')
+  @Requires('workspace.view')
+  @ApiOperation({ summary: 'Ask the owners of governed inputs for approval' })
+  @ApiOkResponse({ type: DataProductDto })
+  requestConsent(
+    @Param('id') id: string,
+    @Body() body: RequestInputConsentDto,
+  ): Promise<DataProductDto> {
+    return this.products.requestConsent(id, body);
+  }
+
+  @Post(':id/input-consents/:assetId/decide')
+  @Requires('workspace.view')
+  @ApiOperation({
+    summary: 'An owner or steward allows or refuses the use of a table',
+  })
+  @ApiOkResponse({ type: DataProductConsentRequestDto })
+  decideConsent(
+    @Param('id') id: string,
+    @Param('assetId', new ParseUUIDPipe()) assetId: string,
+    @Body() body: DecideInputConsentDto,
+  ): Promise<DataProductConsentRequestDto> {
+    return this.products.decideConsent(id, assetId, body);
   }
 
   @Post(':id/publish-version')
@@ -332,10 +458,29 @@ export class DataProductsController {
   @Requires('data_product.view')
   @ApiOperation({
     summary:
-      'Export Bitol ODPS v1.0 YAML manifest linking each Output Port ODCS contractId',
+      'Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port',
   })
   @ApiOkResponse({ type: OdpsExportDto })
   exportOdps(@Param('id') id: string): Promise<OdpsExportDto> {
     return this.products.exportOdps(id);
+  }
+
+  @Get(':id/bundle')
+  @Requires('data_product.view')
+  @ApiOperation({
+    summary:
+      'Download the ODPS document and the ODCS contract of every published port as a ZIP',
+  })
+  @ApiProduces('application/zip')
+  @ApiOkResponse({ schema: { type: 'string', format: 'binary' } })
+  async exportBundle(
+    @Param('id') id: string,
+    @Res() reply: FastifyReply,
+  ): Promise<void> {
+    const { fileName, content } = await this.products.exportBundle(id);
+    await reply
+      .header('Content-Type', 'application/zip')
+      .header('Content-Disposition', `attachment; filename="${fileName}"`)
+      .send(content);
   }
 }

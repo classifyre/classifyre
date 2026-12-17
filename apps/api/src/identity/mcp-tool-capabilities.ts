@@ -56,10 +56,11 @@ export const MCP_TOOL_CAPABILITY_OVERRIDES: Record<string, Capability> = {
   // only needs to see assets.
   set_asset_owner: 'asset.view',
   update_asset_governance: 'asset.view',
-  // Requesting access is open to anyone who can view the Data Products storefront;
-  // delivering a Data Request requires publishing capability.
+  // Anyone who sees the Data Products storefront may ask for access, or
+  // propose one without a team; DataProductsService checks the publisher role
+  // when an owning group is named.
+  create_data_product: 'data_product.view',
   request_data_product_access: 'data_product.view',
-  deliver_data_request: 'data_product.publish',
 };
 
 const GROUP_OF_TOOL = new Map<string, string>(

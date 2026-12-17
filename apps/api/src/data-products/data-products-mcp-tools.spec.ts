@@ -149,15 +149,12 @@ describe('data-products MCP tools', () => {
     );
 
     await tools.get('preview_data_product_port')!.run({
-      portType: 'live_sql',
       sqlDefinition: 'SELECT id FROM erp.public.orders',
       owningGroupId: 'grp-data',
     });
     expect(previewPort).toHaveBeenCalledWith({
-      portType: 'live_sql',
       sqlDefinition: 'SELECT id FROM erp.public.orders',
-      sourceAssetId: undefined,
-      selectedColumns: undefined,
+      dataProductId: undefined,
       owningGroupId: 'grp-data',
     });
 
@@ -178,27 +175,20 @@ describe('data-products MCP tools', () => {
       audience: [{ groupId: 'grp-analysts', role: 'data-reader' }],
       initialPort: {
         portName: 'customers',
-        portType: 'live_sql',
         sqlDefinition: 'SELECT id FROM crm.public.customers',
-        sourceAssetId: undefined,
-        selectedColumns: undefined,
       },
     });
 
     await tools.get('add_data_product_output_port')!.run({
       dataProductId: 'dp-2',
       portName: 'orders',
-      sourceAssetId: '00000000-0000-0000-0000-000000000009',
-      selectedColumns: ['id', 'total'],
+      sqlDefinition: 'SELECT id, total FROM crm.public.orders',
     });
     expect(addOutputPort).toHaveBeenCalledWith(principal, 'dp-2', {
       portName: 'orders',
       displayName: undefined,
       description: undefined,
-      portType: 'governed_table',
-      sqlDefinition: undefined,
-      sourceAssetId: '00000000-0000-0000-0000-000000000009',
-      selectedColumns: ['id', 'total'],
+      sqlDefinition: 'SELECT id, total FROM crm.public.orders',
       owningGroupId: undefined,
     });
 

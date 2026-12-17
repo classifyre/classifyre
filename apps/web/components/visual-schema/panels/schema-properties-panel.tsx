@@ -13,11 +13,11 @@ import {
   Trash2,
 } from "lucide-react";
 import {
-  DATA_REQUEST_CARDINALITIES,
-  DATA_REQUEST_JOIN_TYPES,
-  type DataRequestCardinality,
-  type DataRequestJoinType,
-} from "@workspace/schemas/data-request";
+  VISUAL_QUERY_CARDINALITIES,
+  VISUAL_QUERY_JOIN_TYPES,
+  type VisualQueryCardinality,
+  type VisualQueryJoinType,
+} from "@workspace/schemas/visual-query";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Checkbox } from "@workspace/ui/components/checkbox";
@@ -135,13 +135,13 @@ export function SchemaPropertiesPanel({
               {!catalogTable && (
                 <div className="flex items-center gap-1.5 text-destructive">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                  <span>{t("dataRequest.canvas.tableMissing")}</span>
+                  <span>{t("visualSchema.canvas.tableMissing")}</span>
                 </div>
               )}
               {isLocked && (
                 <div className="flex items-center gap-1.5 text-foreground">
                   <Lock className="h-3.5 w-3.5 shrink-0 text-[var(--cb-amber)]" />
-                  <span>{t("dataRequest.rail.lockedHint")}</span>
+                  <span>{t("visualSchema.rail.lockedHint")}</span>
                 </div>
               )}
               {hasRowFilter && (
@@ -209,7 +209,7 @@ export function SchemaPropertiesPanel({
             <div className="space-y-1.5 border-t border-border/50 pt-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {t("dataRequest.filters.title")} ({selectedTable.filters.length})
+                  {t("visualSchema.filters.title")} ({selectedTable.filters.length})
                 </span>
                 <SchemaFilterPopover
                   tableId={selectedTable.id}
@@ -350,7 +350,7 @@ export function SchemaPropertiesPanel({
               value={selectedJoin.type}
               onValueChange={(v) =>
                 adapter.updateJoin(selectedJoin.id, {
-                  type: v as DataRequestJoinType,
+                  type: v as VisualQueryJoinType,
                 })
               }
             >
@@ -358,7 +358,7 @@ export function SchemaPropertiesPanel({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {DATA_REQUEST_JOIN_TYPES.map((jt) => (
+                {VISUAL_QUERY_JOIN_TYPES.map((jt) => (
                   <SelectItem key={jt} value={jt} className="font-mono text-xs">
                     {jt === "FULL" ? "FULL OUTER JOIN" : `${jt} JOIN`}
                   </SelectItem>
@@ -377,7 +377,7 @@ export function SchemaPropertiesPanel({
               onValueChange={(v) =>
                 adapter.updateJoin(selectedJoin.id, {
                   cardinality:
-                    v === "none" ? undefined : (v as DataRequestCardinality),
+                    v === "none" ? undefined : (v as VisualQueryCardinality),
                 })
               }
             >
@@ -388,7 +388,7 @@ export function SchemaPropertiesPanel({
                 <SelectItem value="none" className="font-mono text-xs">
                   {t("visualSchema.properties.cardinalityNone")}
                 </SelectItem>
-                {DATA_REQUEST_CARDINALITIES.map((c) => (
+                {VISUAL_QUERY_CARDINALITIES.map((c) => (
                   <SelectItem key={c} value={c} className="font-mono text-xs">
                     {c}
                   </SelectItem>

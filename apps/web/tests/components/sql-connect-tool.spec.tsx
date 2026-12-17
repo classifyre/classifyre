@@ -15,6 +15,9 @@ type Endpoint = {
   directTls?: boolean;
 };
 
+/** The workspace settings are only loaded on a workspace route. */
+const IN_WORKSPACE = { hooksConfig: { pathname: "/shop/query" } };
+
 const GUIDE = "/docs/sql-connections/#making-the-endpoint-reachable";
 
 /** Answers the SQL endpoint (after `delayMs`) and the lists the dialog reads. */
@@ -23,7 +26,27 @@ async function mockSql(
   endpoint: Endpoint,
   delayMs = 0,
   items: unknown[] = [],
+  mcpEnabled = false,
 ) {
+  await page.route("**/instance-settings", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: 1,
+        mcpEnabled,
+        language: "ENGLISH",
+        timezone: "AUTOMATIC",
+        timeFormat: "AUTOMATIC",
+        aiProviderConfigId: null,
+        agentAiProviderConfigId: null,
+        hfTokenSet: false,
+        hfTokenInstanceSet: false,
+        createdAt: "2026-12-01T09:00:00.000Z",
+        updatedAt: "2026-12-01T09:00:00.000Z",
+      }),
+    }),
+  );
   await page.route("**/data-connections/endpoint", async (route) => {
     if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs));
     await route.fulfill({
@@ -64,7 +87,7 @@ test("the button is not drawn while the endpoint loads, so it never flashes", as
   page,
 }) => {
   await mockSql(page, { enabled: false, configured: false, host: null }, 600);
-  await mount(<ConnectToolHarness />);
+  await mount(<ConnectToolHarness />, IN_WORKSPACE);
   const button = page.getByTestId("connect-tool");
   // Sampled without retrying (`toHaveCount` retries until it is true, which a
   // button drawn first and taken back would also become): at no moment before
@@ -80,12 +103,47 @@ test("the button is not drawn while the endpoint loads, so it never flashes", as
   expect(await button.count()).toBe(0);
 });
 
+test("gateway off but MCP on: the window offers the agent's address only", async ({
+  mount,
+  page,
+}) => {
+  await mockSql(page, { enabled: false, configured: false, host: null }, 0, [], true);
+  await mount(<ConnectToolHarness />, IN_WORKSPACE);
+  await page.getByTestId("connect-tool").click();
+  const dialog = page.getByTestId("connect-tool-dialog");
+  await expect(dialog.getByTestId("connect-tab-sql")).toHaveCount(0);
+  await expect(dialog.getByTestId("mcp-connect-endpoint")).toContainText(/^http.*\/mcp\/$/);
+  await expect(dialog.getByTestId("mcp-connect-prompt")).toContainText("shop");
+});
+
+test("a Data Product closed to SQL says so and still offers MCP", async ({ mount, page }) => {
+  await mockSql(
+    page,
+    { enabled: true, configured: true, host: "sql.example.com" },
+    0,
+    [],
+    true,
+  );
+  await mount(
+    <ConnectToolHarness
+      scope={{ kind: "product", productId: "dp-1", name: "Revenue", open: false }}
+    />,
+    IN_WORKSPACE,
+  );
+  await page.getByTestId("connect-tool").click();
+  const dialog = page.getByTestId("connect-tool-dialog");
+  await expect(dialog).toContainText("This Data Product is not open to SQL connections.");
+  await dialog.getByTestId("connect-tab-mcp").click();
+  await expect(dialog.getByTestId("mcp-connect-prompt")).toContainText("get_data_product");
+  await expect(dialog.getByTestId("mcp-connect-prompt")).toContainText("Revenue");
+});
+
 test("gateway on with a public host: the button, no warning", async ({
   mount,
   page,
 }) => {
   await mockSql(page, { enabled: true, configured: true, host: "sql.example.com" });
-  await mount(<ConnectToolHarness />);
+  await mount(<ConnectToolHarness />, IN_WORKSPACE);
   await expect(page.getByTestId("connect-tool")).toBeVisible();
   await expect(page.getByTestId("connect-tool-unconfigured")).toHaveCount(0);
   await page.getByTestId("connect-tool").click();
@@ -121,7 +179,7 @@ test("an address that needs direct TLS: the dialog says so and every string has 
     0,
     [CONNECTION],
   );
-  await mount(<ConnectToolHarness />);
+  await mount(<ConnectToolHarness />, IN_WORKSPACE);
   await page.getByTestId("connect-tool").click();
   const details = page.getByTestId("sql-connect-details");
   await expect(details.getByTestId("sql-direct-tls")).toBeVisible();
@@ -147,7 +205,7 @@ test("an ordinary address says nothing about direct TLS", async ({ mount, page }
     0,
     [CONNECTION],
   );
-  await mount(<ConnectToolHarness />);
+  await mount(<ConnectToolHarness />, IN_WORKSPACE);
   await page.getByTestId("connect-tool").click();
   const details = page.getByTestId("sql-connect-details");
   await expect(details).toBeVisible();
@@ -160,7 +218,7 @@ test("gateway on without a public host: the button stays and says what is missin
   page,
 }) => {
   await mockSql(page, { enabled: true, configured: false, host: null });
-  await mount(<ConnectToolHarness />);
+  await mount(<ConnectToolHarness />, IN_WORKSPACE);
   await expect(page.getByTestId("connect-tool")).toBeVisible();
   await expect(page.getByTestId("connect-tool-unconfigured")).toBeVisible();
   await page.getByTestId("connect-tool").click();

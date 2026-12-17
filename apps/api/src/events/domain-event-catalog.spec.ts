@@ -149,7 +149,7 @@ describe('domain event catalogue', () => {
           op.slice(0, op.lastIndexOf('.')),
           op.slice(op.lastIndexOf('.') + 1),
         ];
-        // `data-requests.${operation}` is built from the action name.
+        // Some services build the operation from the action name.
         const literal =
           sources.includes(`'${op}'`) ||
           (sources.includes(`\`${prefix}.\${`) &&

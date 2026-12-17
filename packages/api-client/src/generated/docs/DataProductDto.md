@@ -27,6 +27,7 @@ Name | Type
 `updatedAt` | Date
 `intendedAudience` | string
 `slaMetadata` | [DataProductSlaMetadataDto](DataProductSlaMetadataDto.md)
+`context` | [DataProductContextDto](DataProductContextDto.md)
 `stewards` | [Array&lt;DataProductActorDto&gt;](DataProductActorDto.md)
 `promotedAt` | Date
 `certifiedAt` | Date
@@ -41,6 +42,7 @@ Name | Type
 `canEdit` | boolean
 `canManage` | boolean
 `canCertify` | boolean
+`canClaim` | boolean
 
 ## Example
 
@@ -70,6 +72,7 @@ const example = {
   "updatedAt": null,
   "intendedAudience": null,
   "slaMetadata": null,
+  "context": null,
   "stewards": null,
   "promotedAt": null,
   "certifiedAt": null,
@@ -84,6 +87,7 @@ const example = {
   "canEdit": null,
   "canManage": null,
   "canCertify": null,
+  "canClaim": null,
 } satisfies DataProductDto
 
 console.log(example)

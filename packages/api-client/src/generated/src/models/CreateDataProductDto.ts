@@ -20,6 +20,13 @@ import {
     DataProductAudienceInputDtoToJSON,
     DataProductAudienceInputDtoToJSONTyped,
 } from './DataProductAudienceInputDto';
+import type { DataProductContextDto } from './DataProductContextDto';
+import {
+    DataProductContextDtoFromJSON,
+    DataProductContextDtoFromJSONTyped,
+    DataProductContextDtoToJSON,
+    DataProductContextDtoToJSONTyped,
+} from './DataProductContextDto';
 import type { DataProductSlaMetadataDto } from './DataProductSlaMetadataDto';
 import {
     DataProductSlaMetadataDtoFromJSON,
@@ -72,17 +79,23 @@ export interface CreateDataProductDto {
      */
     intendedAudience?: string;
     /**
-     * 
+     * The group that builds it. Without one the Data Product is a proposal any publishing team can claim.
      * @type {string}
      * @memberof CreateDataProductDto
      */
-    owningGroupId: string;
+    owningGroupId?: string;
     /**
      * 
      * @type {DataProductSlaMetadataDto}
      * @memberof CreateDataProductDto
      */
     slaMetadata?: DataProductSlaMetadataDto;
+    /**
+     * 
+     * @type {DataProductContextDto}
+     * @memberof CreateDataProductDto
+     */
+    context?: DataProductContextDto;
     /**
      * 
      * @type {Array<string>}
@@ -115,7 +128,6 @@ export interface CreateDataProductDto {
 export function instanceOfCreateDataProductDto(value: object): value is CreateDataProductDto {
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('domain' in value) || value['domain'] === undefined) return false;
-    if (!('owningGroupId' in value) || value['owningGroupId'] === undefined) return false;
     return true;
 }
 
@@ -134,8 +146,9 @@ export function CreateDataProductDtoFromJSONTyped(json: any, ignoreDiscriminator
         'domain': json['domain'],
         'description': json['description'] == null ? undefined : json['description'],
         'intendedAudience': json['intendedAudience'] == null ? undefined : json['intendedAudience'],
-        'owningGroupId': json['owningGroupId'],
+        'owningGroupId': json['owningGroupId'] == null ? undefined : json['owningGroupId'],
         'slaMetadata': json['slaMetadata'] == null ? undefined : DataProductSlaMetadataDtoFromJSON(json['slaMetadata']),
+        'context': json['context'] == null ? undefined : DataProductContextDtoFromJSON(json['context']),
         'tags': json['tags'] == null ? undefined : json['tags'],
         'glossaryTermIds': json['glossaryTermIds'] == null ? undefined : json['glossaryTermIds'],
         'audience': json['audience'] == null ? undefined : ((json['audience'] as Array<any>).map(DataProductAudienceInputDtoFromJSON)),
@@ -161,6 +174,7 @@ export function CreateDataProductDtoToJSONTyped(value?: CreateDataProductDto | n
         'intendedAudience': value['intendedAudience'],
         'owningGroupId': value['owningGroupId'],
         'slaMetadata': DataProductSlaMetadataDtoToJSON(value['slaMetadata']),
+        'context': DataProductContextDtoToJSON(value['context']),
         'tags': value['tags'],
         'glossaryTermIds': value['glossaryTermIds'],
         'audience': value['audience'] == null ? undefined : ((value['audience'] as Array<any>).map(DataProductAudienceInputDtoToJSON)),

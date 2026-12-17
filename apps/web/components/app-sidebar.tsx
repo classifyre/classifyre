@@ -87,7 +87,7 @@ const NAV_GROUPS: NavGroup[] = [
         titleKey: "nav.cases",
         href: "/cases",
         icon: Briefcase,
-        capability: "workspace.view",
+        capability: "case.view",
       },
       {
         titleKey: "nav.findings",

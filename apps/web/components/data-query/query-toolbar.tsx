@@ -54,7 +54,6 @@ export function QueryToolbar({
   onFormat,
   onSave,
   onShare,
-  shareLabel,
 }: {
   busy: boolean;
   canRun: boolean;
@@ -67,7 +66,6 @@ export function QueryToolbar({
   onSave: () => void;
   /** Publish the query as a Data Product Output Port, for whoever may. */
   onShare?: () => void;
-  shareLabel?: string;
 }) {
   const { t } = useTranslation();
   const timings = run?.timings ?? undefined;
@@ -126,7 +124,7 @@ export function QueryToolbar({
           data-testid="publish-data-product"
         >
           <Package className="mr-1.5 h-3.5 w-3.5" />
-          {shareLabel ?? t("dataProducts.publish.button")}
+          {t("dataProducts.publish.button")}
         </Button>
       )}
       <span className="hidden text-[11px] text-muted-foreground lg:inline">

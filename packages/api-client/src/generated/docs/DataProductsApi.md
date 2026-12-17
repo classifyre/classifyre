@@ -5,22 +5,31 @@ All URIs are relative to *http://localhost*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**dataProductsControllerAddGrant**](DataProductsApi.md#dataproductscontrolleraddgrant) | **POST** /data-products/{id}/grants | Grant a group Data reader access across all Output Ports of this Data Product |
-| [**dataProductsControllerAddOutputPort**](DataProductsApi.md#dataproductscontrolleraddoutputport) | **POST** /data-products/{id}/output-ports | Add a live_sql or governed_table Output Port |
+| [**dataProductsControllerAddOutputPort**](DataProductsApi.md#dataproductscontrolleraddoutputport) | **POST** /data-products/{id}/output-ports | Add an Output Port: published when it has SQL and nobody has to approve first, else a draft |
 | [**dataProductsControllerBlockInput**](DataProductsApi.md#dataproductscontrollerblockinput) | **POST** /data-products/{id}/blocks | Upstream table/source owner blocks a Data Product Input Port immediately |
 | [**dataProductsControllerByPortAsset**](DataProductsApi.md#dataproductscontrollerbyportasset) | **GET** /data-products/by-port-asset/{assetId} | Look up the parent Data Product for an Output Port backing Asset |
-| [**dataProductsControllerCreate**](DataProductsApi.md#dataproductscontrollercreate) | **POST** /data-products | Create a Data Product (supports 1-click inline first Output Port) |
+| [**dataProductsControllerClaim**](DataProductsApi.md#dataproductscontrollerclaim) | **POST** /data-products/{id}/claim | Take a proposed Data Product on for a group |
+| [**dataProductsControllerCreate**](DataProductsApi.md#dataproductscontrollercreate) | **POST** /data-products | Create a Data Product, or propose one by leaving out the owning group |
 | [**dataProductsControllerDecideAccessRequest**](DataProductsApi.md#dataproductscontrollerdecideaccessrequest) | **POST** /data-products/{id}/access-requests/{requestId}/decide | Approve or deny a Data Product access request |
-| [**dataProductsControllerExportOdps**](DataProductsApi.md#dataproductscontrollerexportodps) | **GET** /data-products/{id}/odps | Export Bitol ODPS v1.0 YAML manifest linking each Output Port ODCS contractId |
+| [**dataProductsControllerDecideConsent**](DataProductsApi.md#dataproductscontrollerdecideconsent) | **POST** /data-products/{id}/input-consents/{assetId}/decide | An owner or steward allows or refuses the use of a table |
+| [**dataProductsControllerExportBundle**](DataProductsApi.md#dataproductscontrollerexportbundle) | **GET** /data-products/{id}/bundle | Download the ODPS document and the ODCS contract of every published port as a ZIP |
+| [**dataProductsControllerExportOdps**](DataProductsApi.md#dataproductscontrollerexportodps) | **GET** /data-products/{id}/odps | Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port |
 | [**dataProductsControllerGet**](DataProductsApi.md#dataproductscontrollerget) | **GET** /data-products/{id} | Get full Data Product specification and ports |
-| [**dataProductsControllerImportOdps**](DataProductsApi.md#dataproductscontrollerimportodps) | **POST** /data-products/import-odps | Dry-run or apply a Bitol ODPS v1.0 YAML Data Product manifest (live strict-floor enforcement) |
+| [**dataProductsControllerImportOdps**](DataProductsApi.md#dataproductscontrollerimportodps) | **POST** /data-products/import-odps | Dry-run or apply a Bitol ODPS v1.1.0 YAML Data Product manifest, checked against the official schema |
+| [**dataProductsControllerInputConsents**](DataProductsApi.md#dataproductscontrollerinputconsents) | **GET** /data-products/input-consents | Data Products that asked to use a table or source, and the answer |
+| [**dataProductsControllerInputOptions**](DataProductsApi.md#dataproductscontrollerinputoptions) | **GET** /data-products/input-options | What each visible table needs before a Data Product can use it: nothing, an approval already given, or an owner who is asked |
 | [**dataProductsControllerList**](DataProductsApi.md#dataproductscontrollerlist) | **GET** /data-products | List Data Products in the workspace storefront |
 | [**dataProductsControllerOptions**](DataProductsApi.md#dataproductscontrolleroptions) | **GET** /data-products/options | Publishing capabilities, eligible owning groups, domains, and editable Data Products |
+| [**dataProductsControllerPendingDecisions**](DataProductsApi.md#dataproductscontrollerpendingdecisions) | **GET** /data-products/pending-decisions | Approvals waiting for the caller, and proposals a team of theirs can claim |
 | [**dataProductsControllerPreviewPort**](DataProductsApi.md#dataproductscontrollerpreviewport) | **POST** /data-products/preview-port | Pre-flight Output Port check: auto-derived Input Ports, owning-group access, strict-floor column preview, and breaking-change check |
+| [**dataProductsControllerPublishPort**](DataProductsApi.md#dataproductscontrollerpublishport) | **POST** /data-products/{id}/output-ports/{portId}/publish | Publish the draft of an Output Port, or ask the owners whose approval is missing |
 | [**dataProductsControllerPublishVersion**](DataProductsApi.md#dataproductscontrollerpublishversion) | **POST** /data-products/{id}/publish-version | Cut an immutable SemVer release and ODPS snapshot |
 | [**dataProductsControllerRemove**](DataProductsApi.md#dataproductscontrollerremove) | **DELETE** /data-products/{id} | Delete a Draft, Deprecated, or Retired Data Product |
 | [**dataProductsControllerRemoveGrant**](DataProductsApi.md#dataproductscontrollerremovegrant) | **DELETE** /data-products/{id}/grants/{grantId} | Revoke a group grant from a Data Product |
 | [**dataProductsControllerRemoveOutputPort**](DataProductsApi.md#dataproductscontrollerremoveoutputport) | **DELETE** /data-products/{id}/output-ports/{portId} | Remove an Output Port from a Data Product |
 | [**dataProductsControllerRequestAccess**](DataProductsApi.md#dataproductscontrollerrequestaccess) | **POST** /data-products/{id}/access-requests | Request Data reader access to a Data Product |
+| [**dataProductsControllerRequestConsent**](DataProductsApi.md#dataproductscontrollerrequestconsent) | **POST** /data-products/{id}/input-consents/request | Ask the owners of governed inputs for approval |
+| [**dataProductsControllerSaveDraft**](DataProductsApi.md#dataproductscontrollersavedraft) | **PUT** /data-products/{id}/output-ports/{portId}/draft | Save the canvas and SQL of an Output Port; readers keep the published version |
 | [**dataProductsControllerTransitionLifecycle**](DataProductsApi.md#dataproductscontrollertransitionlifecycle) | **POST** /data-products/{id}/lifecycle | Transition Data Product lifecycle or badge (runs Certification Gate for Certified) |
 | [**dataProductsControllerUnblockInput**](DataProductsApi.md#dataproductscontrollerunblockinput) | **DELETE** /data-products/{id}/blocks/{inputPortId} | Lift an upstream owner block on an Input Port |
 | [**dataProductsControllerUpdate**](DataProductsApi.md#dataproductscontrollerupdate) | **PATCH** /data-products/{id} | Update Data Product metadata, SLA, glossary terms, or SQL gateway toggle |
@@ -101,7 +110,7 @@ No authorization required
 
 > DataProductDto dataProductsControllerAddOutputPort(id, addOutputPortDto)
 
-Add a live_sql or governed_table Output Port
+Add an Output Port: published when it has SQL and nobody has to approve first, else a draft
 
 ### Example
 
@@ -298,11 +307,79 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## dataProductsControllerClaim
+
+> DataProductDto dataProductsControllerClaim(id, claimDataProductDto)
+
+Take a proposed Data Product on for a group
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerClaimRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // ClaimDataProductDto
+    claimDataProductDto: ...,
+  } satisfies DataProductsControllerClaimRequest;
+
+  try {
+    const data = await api.dataProductsControllerClaim(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **claimDataProductDto** | [ClaimDataProductDto](ClaimDataProductDto.md) |  | |
+
+### Return type
+
+[**DataProductDto**](DataProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## dataProductsControllerCreate
 
 > DataProductDto dataProductsControllerCreate(createDataProductDto)
 
-Create a Data Product (supports 1-click inline first Output Port)
+Create a Data Product, or propose one by leaving out the owning group
 
 ### Example
 
@@ -434,11 +511,147 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## dataProductsControllerDecideConsent
+
+> DataProductConsentRequestDto dataProductsControllerDecideConsent(id, assetId, decideInputConsentDto)
+
+An owner or steward allows or refuses the use of a table
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerDecideConsentRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // string
+    assetId: assetId_example,
+    // DecideInputConsentDto
+    decideInputConsentDto: ...,
+  } satisfies DataProductsControllerDecideConsentRequest;
+
+  try {
+    const data = await api.dataProductsControllerDecideConsent(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **assetId** | `string` |  | [Defaults to `undefined`] |
+| **decideInputConsentDto** | [DecideInputConsentDto](DecideInputConsentDto.md) |  | |
+
+### Return type
+
+[**DataProductConsentRequestDto**](DataProductConsentRequestDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## dataProductsControllerExportBundle
+
+> Blob dataProductsControllerExportBundle(id)
+
+Download the ODPS document and the ODCS contract of every published port as a ZIP
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerExportBundleRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+  } satisfies DataProductsControllerExportBundleRequest;
+
+  try {
+    const data = await api.dataProductsControllerExportBundle(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+**Blob**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/zip`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## dataProductsControllerExportOdps
 
 > OdpsExportDto dataProductsControllerExportOdps(id)
 
-Export Bitol ODPS v1.0 YAML manifest linking each Output Port ODCS contractId
+Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port
 
 ### Example
 
@@ -568,7 +781,7 @@ No authorization required
 
 > ImportOdpsResultDto dataProductsControllerImportOdps(importOdpsDto)
 
-Dry-run or apply a Bitol ODPS v1.0 YAML Data Product manifest (live strict-floor enforcement)
+Dry-run or apply a Bitol ODPS v1.1.0 YAML Data Product manifest, checked against the official schema
 
 ### Example
 
@@ -618,6 +831,139 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## dataProductsControllerInputConsents
+
+> Array&lt;DataProductConsentRequestDto&gt; dataProductsControllerInputConsents(scopeType, scopeId)
+
+Data Products that asked to use a table or source, and the answer
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerInputConsentsRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // 'asset' | 'source'
+    scopeType: scopeType_example,
+    // string
+    scopeId: scopeId_example,
+  } satisfies DataProductsControllerInputConsentsRequest;
+
+  try {
+    const data = await api.dataProductsControllerInputConsents(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **scopeType** | `asset`, `source` |  | [Defaults to `undefined`] [Enum: asset, source] |
+| **scopeId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**Array&lt;DataProductConsentRequestDto&gt;**](DataProductConsentRequestDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## dataProductsControllerInputOptions
+
+> Array&lt;DataProductInputOptionDto&gt; dataProductsControllerInputOptions(productId)
+
+What each visible table needs before a Data Product can use it: nothing, an approval already given, or an owner who is asked
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerInputOptionsRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string (optional)
+    productId: productId_example,
+  } satisfies DataProductsControllerInputOptionsRequest;
+
+  try {
+    const data = await api.dataProductsControllerInputOptions(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **productId** | `string` |  | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**Array&lt;DataProductInputOptionDto&gt;**](DataProductInputOptionDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: `application/json`
 
 
@@ -766,6 +1112,63 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## dataProductsControllerPendingDecisions
+
+> DataProductPendingDecisionsDto dataProductsControllerPendingDecisions()
+
+Approvals waiting for the caller, and proposals a team of theirs can claim
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerPendingDecisionsRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  try {
+    const data = await api.dataProductsControllerPendingDecisions();
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**DataProductPendingDecisionsDto**](DataProductPendingDecisionsDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## dataProductsControllerPreviewPort
 
 > OutputPortPreviewDto dataProductsControllerPreviewPort(previewOutputPortDto)
@@ -820,6 +1223,74 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## dataProductsControllerPublishPort
+
+> PublishOutputPortResultDto dataProductsControllerPublishPort(id, portId)
+
+Publish the draft of an Output Port, or ask the owners whose approval is missing
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerPublishPortRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // string
+    portId: portId_example,
+  } satisfies DataProductsControllerPublishPortRequest;
+
+  try {
+    const data = await api.dataProductsControllerPublishPort(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **portId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**PublishOutputPortResultDto**](PublishOutputPortResultDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: `application/json`
 
 
@@ -1149,6 +1620,145 @@ example().catch(console.error);
 ### Return type
 
 [**DataProductAccessRequestDto**](DataProductAccessRequestDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## dataProductsControllerRequestConsent
+
+> DataProductDto dataProductsControllerRequestConsent(id, requestInputConsentDto)
+
+Ask the owners of governed inputs for approval
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerRequestConsentRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // RequestInputConsentDto
+    requestInputConsentDto: ...,
+  } satisfies DataProductsControllerRequestConsentRequest;
+
+  try {
+    const data = await api.dataProductsControllerRequestConsent(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **requestInputConsentDto** | [RequestInputConsentDto](RequestInputConsentDto.md) |  | |
+
+### Return type
+
+[**DataProductDto**](DataProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## dataProductsControllerSaveDraft
+
+> SavedOutputPortDraftDto dataProductsControllerSaveDraft(id, portId, saveOutputPortDraftDto)
+
+Save the canvas and SQL of an Output Port; readers keep the published version
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerSaveDraftRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // string
+    portId: portId_example,
+    // SaveOutputPortDraftDto
+    saveOutputPortDraftDto: ...,
+  } satisfies DataProductsControllerSaveDraftRequest;
+
+  try {
+    const data = await api.dataProductsControllerSaveDraft(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **portId** | `string` |  | [Defaults to `undefined`] |
+| **saveOutputPortDraftDto** | [SaveOutputPortDraftDto](SaveOutputPortDraftDto.md) |  | |
+
+### Return type
+
+[**SavedOutputPortDraftDto**](SavedOutputPortDraftDto.md)
 
 ### Authorization
 

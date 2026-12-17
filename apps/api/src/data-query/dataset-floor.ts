@@ -287,30 +287,6 @@ export function parseDatasetColumns(value: unknown): DatasetColumn[] {
   return out;
 }
 
-/**
- * 1:1 identity columns for a `governed_table` Output Port directly exposing an
- * upstream table Asset (optionally narrowed by `selectedColumns`).
- */
-export function governedTableColumns(
-  sourceAssetId: string,
-  sourceColumns: readonly { name: string; type: string }[],
-  selectedColumns?: readonly string[] | null,
-): DatasetColumn[] {
-  const allow =
-    selectedColumns && selectedColumns.length
-      ? new Set(selectedColumns.map((c) => c.toLowerCase()))
-      : null;
-  return sourceColumns
-    .filter((col) => !allow || allow.has(col.name.toLowerCase()))
-    .map((col) => ({
-      name: col.name,
-      type: col.type,
-      upstreams: [{ assetId: sourceAssetId, column: col.name }],
-      traced: true,
-      transform: 'IDENTITY',
-    }));
-}
-
 export interface SchemaBreakingChangeSummary {
   breaking: boolean;
   removedColumns: string[];

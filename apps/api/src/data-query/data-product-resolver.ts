@@ -10,7 +10,11 @@ import {
   type CatalogTable,
   type QueryCatalog,
 } from './query-catalog.service';
-import { groupPrincipal, type DataPrincipal } from './data-principal';
+import {
+  groupPrincipal,
+  withConsentedAssets,
+  type DataPrincipal,
+} from './data-principal';
 import { parseDatasetColumns, type DatasetColumn } from './dataset-floor';
 import {
   CLS_CONNECTION_SCOPE,
@@ -24,6 +28,7 @@ export interface OutputPortRefusal {
     | 'output_port_not_found'
     | 'data_product_retired'
     | 'output_port_blocked'
+    | 'output_port_consent_refused'
     | 'output_port_inputs_unavailable'
     | 'output_port_inputs_closed'
     | 'cyclic_data_product_dependency';
@@ -113,20 +118,18 @@ export function resolvedHasMasks(
   );
 }
 
-/** Build deterministic projection SQL for a `governed_table` Output Port. */
-export function governedTableSql(
-  sourceSqlName: string,
-  columns: readonly DatasetColumn[],
-  selectedColumns?: readonly string[] | null,
-): string {
-  const names =
-    selectedColumns && selectedColumns.length
-      ? selectedColumns
-      : columns.map((c) => c.name);
-  const projection = names.length
-    ? names.map((c) => `"${c.replace(/"/g, '""')}"`).join(', ')
-    : '*';
-  return `SELECT ${projection} FROM ${sourceSqlName}`;
+/**
+ * Whether an owner said no to this input. Asking again does not reopen it:
+ * the earlier answer (`decidedAt`) stands until the owner gives a new one.
+ */
+export function consentRefused(answer: {
+  status: string;
+  decidedAt?: Date | null;
+}): boolean {
+  return (
+    answer.status === 'rejected' ||
+    (answer.status === 'pending' && Boolean(answer.decidedAt))
+  );
 }
 
 /** Told when an Output Port's owning group has lost an Input Port (notify once). */
@@ -139,10 +142,11 @@ export type UnavailablePortListener = (event: {
 }) => Promise<void> | void;
 
 /**
- * Expands Data Product Output Ports (`live_sql`, `governed_table`, and chained
- * upstream Output Ports) on every read (RFC-DP-001): checks retirement, Input
- * Port upstream owner blocks, live owning-group read rights, and SQL connection
- * exposure before returning the execution plan for the DuckDB worker.
+ * Expands Data Product Output Ports (and the upstream Output Ports they are
+ * built on) on every read (RFC-DP-001): checks retirement, Input Port upstream
+ * owner blocks, that the product may read each input (its owning group can, or
+ * the table's owner consented), and SQL connection exposure before returning
+ * the execution plan for the DuckDB worker.
  */
 @Injectable()
 export class DataProductResolver {
@@ -176,10 +180,18 @@ export class DataProductResolver {
     return groupPrincipal({ groupId, ...access });
   }
 
-  /** The catalog as a group sees it (null when the group is gone). */
-  async catalogForGroup(groupId: string): Promise<QueryCatalog | null> {
+  /**
+   * The catalog as a group sees it (null when the group is gone), with the
+   * tables consented to one of its Data Products when `consented` names them.
+   */
+  async catalogForGroup(
+    groupId: string,
+    consented: readonly string[] = [],
+  ): Promise<QueryCatalog | null> {
     const principal = await this.principalForGroup(groupId);
-    return principal ? this.catalog.catalog(principal) : null;
+    return principal
+      ? this.catalog.catalog(withConsentedAssets(principal, consented))
+      : null;
   }
 
   async resolve(
@@ -235,6 +247,9 @@ export class DataProductResolver {
                 scopeId: true,
               },
             },
+            inputConsents: {
+              select: { assetId: true, status: true, decidedAt: true },
+            },
           },
         },
         inputPorts: {
@@ -259,7 +274,7 @@ export class DataProductResolver {
         },
       },
     });
-    if (!row) {
+    if (!row || !row.owningGroupId) {
       return {
         refused: {
           code: 'output_port_not_found',
@@ -267,11 +282,12 @@ export class DataProductResolver {
         },
       };
     }
+    const owningGroupId = row.owningGroupId;
 
     const sqlName = `products.${row.dataProduct.slug}.${row.portName}`;
     if (
       row.dataProduct.lifecycleStatus === 'retired' ||
-      row.backingAsset.governance?.status === 'RETIRED'
+      row.backingAsset?.governance?.status === 'RETIRED'
     ) {
       return {
         refused: {
@@ -316,13 +332,32 @@ export class DataProductResolver {
       };
     }
 
-    if (!groupCatalogs.has(row.owningGroupId)) {
+    // Consent is the product's, not the group's: a catalog per pair, so one
+    // product's tables never open for another one of the same team.
+    const answers = (row.dataProduct.inputConsents ?? []).filter((c) =>
+      inputAssetIds.includes(c.assetId),
+    );
+    if (answers.some(consentRefused)) {
+      return {
+        refused: {
+          code: 'output_port_consent_refused',
+          message: `${sqlName} cannot be read: an owner does not allow it to use one of its tables.`,
+        },
+      };
+    }
+    const consented = answers
+      .filter((c) => c.status === 'approved' || c.status === 'auto_approved')
+      .map((c) => c.assetId);
+    const catalogKey = consented.length
+      ? `${owningGroupId}:${row.dataProduct.id}:${row.id}`
+      : owningGroupId;
+    if (!groupCatalogs.has(catalogKey)) {
       groupCatalogs.set(
-        row.owningGroupId,
-        await this.catalogForGroup(row.owningGroupId),
+        catalogKey,
+        await this.catalogForGroup(owningGroupId, consented),
       );
     }
-    const catalog = groupCatalogs.get(row.owningGroupId) ?? null;
+    const catalog = groupCatalogs.get(catalogKey) ?? null;
 
     const inputs: OutputPortInput[] = [];
     const missing: string[] = [];
@@ -387,12 +422,12 @@ export class DataProductResolver {
     if (!catalog || missing.length) {
       const reason = !catalog
         ? 'Its owning group no longer exists in this workspace.'
-        : `Its owning group can no longer query ${missing.join(', ')}.`;
+        : `It may no longer read ${missing.join(', ')}.`;
       await this.markUnavailable(
         row.dataProduct.id,
         row.id,
-        row.backingAssetId,
-        row.owningGroupId,
+        backingAssetId,
+        owningGroupId,
         row.unavailableAt,
         reason,
       );
@@ -433,20 +468,13 @@ export class DataProductResolver {
     }
 
     const columns = parseDatasetColumns(row.columns);
-    const sql =
-      row.portType === 'governed_table'
-        ? governedTableSql(
-            inputs[0]?.table.sqlName ?? '',
-            columns,
-            row.selectedColumns,
-          )
-        : (row.sqlDefinition ?? '');
+    const sql = row.sqlDefinition ?? '';
 
     if (!sql.trim()) {
       return {
         refused: {
           code: 'output_port_not_found',
-          message: `${sqlName} has no SQL or governed table definition.`,
+          message: `${sqlName} has no SQL definition.`,
         },
       };
     }
@@ -455,7 +483,7 @@ export class DataProductResolver {
       port: {
         outputPortId: row.id,
         dataProductId: row.dataProduct.id,
-        assetId: row.backingAssetId,
+        assetId: backingAssetId,
         sqlName,
         sql,
         columns: columns.map((c) => c.name),

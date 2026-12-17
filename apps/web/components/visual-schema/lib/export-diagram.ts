@@ -1,6 +1,6 @@
 import { getNodesBounds, getViewportForBounds, type Node } from "@xyflow/react";
 import { toPng, toSvg } from "html-to-image";
-import type { DataRequestSpec } from "@workspace/schemas/data-request";
+import type { VisualQuerySpec } from "@workspace/schemas/visual-query";
 import {
   createVisualSchemaSpecSchema,
   VISUAL_SCHEMA_MAX_JOINS,
@@ -91,7 +91,7 @@ export async function exportDiagramSvg({
 }
 
 export function exportSpecJson(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   filename = "visual-schema.json",
 ): void {
   const payload = JSON.stringify({ version: 1, spec }, null, 2);
@@ -100,14 +100,14 @@ export function exportSpecJson(
 }
 
 /**
- * Strictly validate imported JSON via `createVisualSchemaSpecSchema` (z.strictObject),
+ * Strictly validate imported JSON via `createVisualSchemaSpecSchema`,
  * supporting both `{ version: 1, spec }` envelopes and raw specs up to the caller's
  * table/join capacity (defaulting to 40 tables / 160 joins for Data Query exports).
  */
 export function parseImportedSpecJson(
   rawText: string,
   options?: { maxTables?: number | null; maxJoins?: number },
-): { ok: true; spec: DataRequestSpec } | { ok: false; error: string } {
+): { ok: true; spec: VisualQuerySpec } | { ok: false; error: string } {
   try {
     const parsed: unknown = JSON.parse(rawText);
     const candidate =
@@ -117,12 +117,16 @@ export function parseImportedSpecJson(
       (parsed as Record<string, unknown>).spec !== undefined
         ? (parsed as Record<string, unknown>).spec
         : parsed;
+    // Files exported before comment pins were removed still carry them.
+    if (candidate && typeof candidate === "object" && "pins" in candidate) {
+      delete (candidate as Record<string, unknown>).pins;
+    }
     const maxTables =
       options?.maxTables === null
         ? VISUAL_SCHEMA_MAX_TABLES
         : (options?.maxTables ?? VISUAL_SCHEMA_MAX_TABLES);
     const maxJoins = options?.maxJoins ?? VISUAL_SCHEMA_MAX_JOINS;
-    const schema = createVisualSchemaSpecSchema(maxTables, maxJoins);
+    const schema = createVisualSchemaSpecSchema(maxTables, maxJoins).strict();
     const res = schema.safeParse(candidate);
     if (!res.success) {
       return {

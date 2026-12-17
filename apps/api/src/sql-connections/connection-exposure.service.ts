@@ -299,7 +299,12 @@ export class ConnectionExposureService {
         },
       },
     });
-    const live = ports.filter(
+    const published = ports.flatMap(({ backingAssetId, backingAsset, ...p }) =>
+      backingAssetId && backingAsset
+        ? [{ ...p, backingAssetId, backingAsset }]
+        : [],
+    );
+    const live = published.filter(
       (p) =>
         !WINDING_DOWN.has(p.dataProduct.lifecycleStatus.toLowerCase()) &&
         !WINDING_DOWN.has(
@@ -481,8 +486,8 @@ export class ConnectionExposureService {
               slug: string;
               sqlGatewayOpen: boolean;
               outputPorts: Array<{
-                backingAssetId: string;
-                backingAsset: { sourceId: string };
+                backingAssetId: string | null;
+                backingAsset: { sourceId: string } | null;
               }>;
             }>,
           ),
@@ -512,11 +517,14 @@ export class ConnectionExposureService {
         .filter(
           (p) =>
             !p.sqlGatewayOpen &&
-            !p.outputPorts.some((op) =>
-              isOpenToConnections(open, {
-                assetId: op.backingAssetId,
-                sourceId: op.backingAsset.sourceId,
-              }),
+            !p.outputPorts.some(
+              (op) =>
+                op.backingAssetId &&
+                op.backingAsset &&
+                isOpenToConnections(open, {
+                  assetId: op.backingAssetId,
+                  sourceId: op.backingAsset.sourceId,
+                }),
             ),
         )
         .map((p) => p.name),

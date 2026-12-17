@@ -32,17 +32,11 @@ export interface PreviewOutputPortDto {
      */
     sqlDefinition?: string;
     /**
-     * 
+     * The Data Product it is for: answers already given count.
      * @type {string}
      * @memberof PreviewOutputPortDto
      */
-    sourceAssetId?: string;
-    /**
-     * 
-     * @type {Array<string>}
-     * @memberof PreviewOutputPortDto
-     */
-    selectedColumns?: Array<string>;
+    dataProductId?: string;
     /**
      * 
      * @type {string}
@@ -62,8 +56,7 @@ export interface PreviewOutputPortDto {
  * @export
  */
 export const PreviewOutputPortDtoPortTypeEnum = {
-    LiveSql: 'live_sql',
-    GovernedTable: 'governed_table'
+    LiveSql: 'live_sql'
 } as const;
 export type PreviewOutputPortDtoPortTypeEnum = typeof PreviewOutputPortDtoPortTypeEnum[keyof typeof PreviewOutputPortDtoPortTypeEnum];
 
@@ -87,8 +80,7 @@ export function PreviewOutputPortDtoFromJSONTyped(json: any, ignoreDiscriminator
         
         'portType': json['portType'] == null ? undefined : json['portType'],
         'sqlDefinition': json['sqlDefinition'] == null ? undefined : json['sqlDefinition'],
-        'sourceAssetId': json['sourceAssetId'] == null ? undefined : json['sourceAssetId'],
-        'selectedColumns': json['selectedColumns'] == null ? undefined : json['selectedColumns'],
+        'dataProductId': json['dataProductId'] == null ? undefined : json['dataProductId'],
         'owningGroupId': json['owningGroupId'] == null ? undefined : json['owningGroupId'],
         'existingPortId': json['existingPortId'] == null ? undefined : json['existingPortId'],
     };
@@ -107,8 +99,7 @@ export function PreviewOutputPortDtoToJSONTyped(value?: PreviewOutputPortDto | n
         
         'portType': value['portType'],
         'sqlDefinition': value['sqlDefinition'],
-        'sourceAssetId': value['sourceAssetId'],
-        'selectedColumns': value['selectedColumns'],
+        'dataProductId': value['dataProductId'],
         'owningGroupId': value['owningGroupId'],
         'existingPortId': value['existingPortId'],
     };

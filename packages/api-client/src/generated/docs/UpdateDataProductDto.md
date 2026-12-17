@@ -11,6 +11,7 @@ Name | Type
 `description` | string
 `intendedAudience` | string
 `slaMetadata` | [DataProductSlaMetadataDto](DataProductSlaMetadataDto.md)
+`context` | [DataProductContextDto](DataProductContextDto.md)
 `ownerUserRef` | string
 `stewardUserRefs` | Array&lt;string&gt;
 `owningGroupId` | string
@@ -30,6 +31,7 @@ const example = {
   "description": null,
   "intendedAudience": null,
   "slaMetadata": null,
+  "context": null,
   "ownerUserRef": null,
   "stewardUserRefs": null,
   "owningGroupId": null,

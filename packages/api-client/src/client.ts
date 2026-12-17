@@ -52,39 +52,6 @@ export { GovernanceApi } from "./generated/src/apis/GovernanceApi";
 export { SQLConnectionsApi } from "./generated/src/apis/SQLConnectionsApi";
 export { AccessRequestsApi } from "./generated/src/apis/AccessRequestsApi";
 export { DataProductsApi } from "./generated/src/apis/DataProductsApi";
-export { DataRequestsApi } from "./generated/src/apis/DataRequestsApi";
-export type {
-  AddDataRequestCommentDto,
-  AddDataRequestCommentReplyDto,
-  AddDataRequestCommentResponseDto,
-  CaseDataRequestSummaryDto,
-  CaseworkCaseKindBreakdownDto,
-  ClaimDataRequestDto,
-  CreateDataRequestDto,
-  DataRequestActorRefDto,
-  DataRequestCheckResultDto,
-  DataRequestCheckTableDto,
-  DataRequestCommentThreadDto,
-  DataRequestDeliveryDto,
-  DataRequestDescribeResultDto,
-  DataRequestDetailDto,
-  DataRequestGroupRefDto,
-  DataRequestListItemDto,
-  DataRequestListResponseDto,
-  DataRequestLiveProductDto,
-  DataRequestOptionsDto,
-  DataRequestPermissionsDto,
-  DataRequestPinAnchorDto,
-  DataRequestPinDto,
-  DeclineDataRequestDto,
-  DeliverDataRequestDto,
-  RequestChangesDto,
-  RerouteDataRequestDto,
-  ResolveDataRequestCommentDto,
-  ResolveDataRequestCommentResponseDto,
-  UpdateDataRequestSpecDto,
-  UpdateDataRequestSqlDto,
-} from "./generated/src/models";
 export { AIApi } from "./generated/src/apis/AIApi";
 export { WorkerQueuesApi } from "./generated/src/apis/WorkerQueuesApi";
 export { IdentityApi } from "./generated/src/apis/IdentityApi";
@@ -657,6 +624,19 @@ export type {
   AddOutputPortDto,
   AssetsOverviewDataProductsDto,
   BlockDataProductInputDto,
+  ClaimDataProductDto,
+  DataProductConsentRequestDto,
+  DataProductContextDto,
+  DataProductInputConsentDto,
+  DataProductInputOptionDto,
+  DataProductPendingDecisionsDto,
+  DataProductProposalDto,
+  DecideInputConsentDto,
+  OutputPortDraftDto,
+  PublishOutputPortResultDto,
+  RequestInputConsentDto,
+  SavedOutputPortDraftDto,
+  SaveOutputPortDraftDto,
   BreakingSchemaChangeDto,
   CertificationGateCheckDto,
   CertificationGateDto,
@@ -1501,7 +1481,6 @@ import { GovernanceApi } from "./generated/src/apis/GovernanceApi";
 import { SQLConnectionsApi } from "./generated/src/apis/SQLConnectionsApi";
 import { AccessRequestsApi } from "./generated/src/apis/AccessRequestsApi";
 import { DataProductsApi } from "./generated/src/apis/DataProductsApi";
-import { DataRequestsApi } from "./generated/src/apis/DataRequestsApi";
 import { AIApi } from "./generated/src/apis/AIApi";
 import { AssetsApi } from "./generated/src/apis/AssetsApi";
 import { HealthApi } from "./generated/src/apis/HealthApi";
@@ -2156,7 +2135,6 @@ class ApiClient {
   public sqlConnections: SQLConnectionsApi;
   public accessRequests: AccessRequestsApi;
   public dataProducts: DataProductsApi;
-  public dataRequests: DataRequestsApi;
   public ai: AIApi;
   public assets: AssetsApi;
   public health: HealthApi;
@@ -2199,7 +2177,6 @@ class ApiClient {
     this.sqlConnections = new SQLConnectionsApi(this.config);
     this.accessRequests = new AccessRequestsApi(this.config);
     this.dataProducts = new DataProductsApi(this.config);
-    this.dataRequests = new DataRequestsApi(this.config);
     this.ai = new AIApi(this.config);
     this.assets = new AssetsApi(this.config);
     this.health = new HealthApi(this.config);

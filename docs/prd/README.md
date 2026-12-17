@@ -47,7 +47,7 @@ These PRDs turn the findings of [palantir-use-case-gap-analysis.md](../../palant
 | [QC · Query connectors](QC-query-connectors.md) | QC0–QC3 built 2026-11-21 (interface, connector runtime, Meilisearch, Neo4j, lab joins on skaffold); QC4 built 2026-11-22 (custom sources: `tables()`/`scan()`, tried on the live Firmenbuch); QC5 proposed |
 | [BIC · BI clients over SQL connections](BIC-bi-client-compatibility.md) | BIC0–BIC2 built and run 2026-11-21 (30/30 checks); BIC3 open |
 | [SG · Native Postgres catalog sidecar and query-path efficiency](SG-sql-gateway-native-catalog.md) | Implemented (SG0–SG4 code & local tests), 2026-11-25; live k3d `bi-smoke.sh` & §8.3 benchmarks pending |
-| [DR · Data requests](DR-data-requests.md) | In progress, 2026-11-24 |
+| [DR · Data requests](DR-data-requests.md) | Removed 2026-12-17; proposing a [Data Product](DP-data-products.md) replaces it |
 | All others | Proposed, 2026-09-30 |
 
 Update this table as PRDs move to *Accepted*, *In progress* and *Shipped*.

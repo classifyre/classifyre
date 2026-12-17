@@ -10,6 +10,7 @@ Name | Type
 `inputs` | [Array&lt;DataProductInputPortDto&gt;](DataProductInputPortDto.md)
 `untraced` | Array&lt;string&gt;
 `canPublish` | boolean
+`needsConsent` | boolean
 `problems` | Array&lt;string&gt;
 `breakingChanges` | [BreakingSchemaChangeDto](BreakingSchemaChangeDto.md)
 
@@ -24,6 +25,7 @@ const example = {
   "inputs": null,
   "untraced": null,
   "canPublish": null,
+  "needsConsent": null,
   "problems": null,
   "breakingChanges": null,
 } satisfies OutputPortPreviewDto

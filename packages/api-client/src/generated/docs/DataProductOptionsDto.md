@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `canPublish` | boolean
+`canPropose` | boolean
 `viaRole` | boolean
 `groups` | [Array&lt;DataProductGroupDto&gt;](DataProductGroupDto.md)
 `domains` | Array&lt;string&gt;
@@ -20,6 +21,7 @@ import type { DataProductOptionsDto } from '@workspace/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "canPublish": null,
+  "canPropose": null,
   "viaRole": null,
   "groups": null,
   "domains": null,

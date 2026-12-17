@@ -25,8 +25,10 @@ import {
   blockDataProductInput,
   unblockDataProductInput,
   useDataProductUses,
+  useInputConsents,
   type ConsumingDataProductUseDto,
 } from "@/lib/data-products";
+import { ConsentRequestList } from "./input-consent";
 
 /**
  * Mounted on upstream Table and Source Governance tabs (Access step):
@@ -42,7 +44,11 @@ export function ConsumingDataProductsCard({
 }) {
   const { t } = useTranslation();
   const href = useNsPath();
-  const { data: uses, loading, setData } = useDataProductUses(
+  const { data: uses, loading, reload, setData } = useDataProductUses(
+    scopeType,
+    scopeId,
+  );
+  const { data: consents, reload: reloadConsents } = useInputConsents(
     scopeType,
     scopeId,
   );
@@ -109,6 +115,19 @@ export function ConsumingDataProductsCard({
         </div>
       </div>
 
+      {consents.length > 0 && (
+        <div className="mt-4 space-y-2">
+          <p className={microLabelClass}>{t("dataProducts.consent.title")}</p>
+          <ConsentRequestList
+            requests={consents}
+            onDecided={() => {
+              reloadConsents();
+              reload();
+            }}
+          />
+        </div>
+      )}
+
       {loading ? (
         <div className="mt-4 space-y-2">
           <Skeleton className="h-12 w-full" />
@@ -152,7 +171,7 @@ export function ConsumingDataProductsCard({
                 <p className="text-xs text-muted-foreground">
                   {t("dataProducts.uses.meta", {
                     owner: use.owner.name,
-                    group: use.owningGroup.name,
+                    group: use.owningGroup?.name ?? "—",
                     reads: use.reads30d.toLocaleString(),
                   })}
                 </p>

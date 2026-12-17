@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import {
-  EMPTY_DATA_REQUEST_SPEC,
-  generateRequestSql,
+  EMPTY_VISUAL_QUERY_SPEC,
+  generateVisualQuerySql,
   suggestTableAlias,
-  type DataRequestJoin,
-  type DataRequestSpec,
-  type DataRequestTable,
-} from "@workspace/schemas/data-request";
+  type VisualQueryJoin,
+  type VisualQuerySpec,
+  type VisualQueryTable,
+} from "@workspace/schemas/visual-query";
 import type { QueryCatalog, QueryCatalogTable } from "@/lib/data-query";
 import { VisualSchemaWorkspace } from "@/components/visual-schema/visual-schema-workspace";
 import {
@@ -82,11 +82,11 @@ const SAMPLE_CATALOG: QueryCatalog = {
 };
 
 export function VisualSchemaHarness({ dark = false }: { dark?: boolean }) {
-  const [spec, setSpec] = React.useState<DataRequestSpec>(EMPTY_DATA_REQUEST_SPEC);
-  const [undoStack, setUndoStack] = React.useState<DataRequestSpec[]>([]);
-  const [redoStack, setRedoStack] = React.useState<DataRequestSpec[]>([]);
+  const [spec, setSpec] = React.useState<VisualQuerySpec>(EMPTY_VISUAL_QUERY_SPEC);
+  const [undoStack, setUndoStack] = React.useState<VisualQuerySpec[]>([]);
+  const [redoStack, setRedoStack] = React.useState<VisualQuerySpec[]>([]);
 
-  const commit = React.useCallback((updater: (prev: DataRequestSpec) => DataRequestSpec) => {
+  const commit = React.useCallback((updater: (prev: VisualQuerySpec) => VisualQuerySpec) => {
     setSpec((prev) => {
       const next = updater(prev);
       setUndoStack((u) => [...u.slice(-49), prev]);
@@ -95,7 +95,7 @@ export function VisualSchemaHarness({ dark = false }: { dark?: boolean }) {
     });
   }, []);
 
-  const diagnostics = React.useMemo(() => generateRequestSql(spec).diagnostics, [spec]);
+  const diagnostics = React.useMemo(() => generateVisualQuerySql(spec).diagnostics, [spec]);
 
   const adapter: VisualSchemaAdapter = React.useMemo(
     () => ({
@@ -113,14 +113,14 @@ export function VisualSchemaHarness({ dark = false }: { dark?: boolean }) {
       canUndo: undoStack.length > 0,
       canRedo: redoStack.length > 0,
       addTables: (tables: QueryCatalogTable[], positions?: Array<{ x: number; y: number }>) => {
-        const added: DataRequestTable[] = [];
+        const added: VisualQueryTable[] = [];
         commit((prev) => {
           const taken = new Set(prev.tables.map((t) => t.alias.toLowerCase()));
           const nextTables = [...prev.tables];
           tables.forEach((tbl, i) => {
             const alias = suggestTableAlias(tbl.sqlName, taken);
             taken.add(alias);
-            const entry: DataRequestTable = {
+            const entry: VisualQueryTable = {
               id: `t_${nextTables.length + 1}`,
               assetId: tbl.assetId,
               sqlName: tbl.sqlName,
@@ -252,7 +252,7 @@ export function VisualSchemaHarness({ dark = false }: { dark?: boolean }) {
         }));
       },
       addJoin: (left, right, options) => {
-        const join: DataRequestJoin = {
+        const join: VisualQueryJoin = {
           id: `j_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           left,
           right,
@@ -267,7 +267,7 @@ export function VisualSchemaHarness({ dark = false }: { dark?: boolean }) {
         return join;
       },
       addJoins: (batch) => {
-        const created: DataRequestJoin[] = batch.map((b, idx) => ({
+        const created: VisualQueryJoin[] = batch.map((b, idx) => ({
           id: `j_${Date.now()}_${idx}`,
           left: b.left,
           right: b.right,

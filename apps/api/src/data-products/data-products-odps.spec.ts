@@ -1,95 +1,137 @@
+import { parse, stringify } from 'yaml';
+import { validateOdps } from '../standards/bitol';
 import {
   buildOdpsManifest,
   parseOdpsYaml,
   serializeOdpsYaml,
 } from './data-products-odps';
 
-describe('Bitol ODPS v1.0 <-> ODCS interop', () => {
-  it('round-trips a multi-port Data Product manifest with ODCS contractIds', () => {
-    const manifest = buildOdpsManifest({
-      id: '9c4d1f2e-6a8b-4d7c-9e1a-2f5b8c3d0e41',
-      slug: 'eu_commercial',
-      name: 'EU Commercial Reporting',
-      domain: 'finance',
-      lifecycleStatus: 'active',
-      badge: 'certified',
-      healthStatus: 'healthy',
-      version: '1.2.0',
-      description: 'Consolidated EU orders and masked customer dimension.',
-      intendedAudience: 'Controlling and BI analysts',
-      slaMetadata: { supportChannel: '#data-finance' },
-      tags: ['certified', 'power-bi'],
-      ownerName: 'Anna Bauer',
-      stewardNames: ['Markus Huber'],
-      inputPorts: [
-        {
-          id: 'ip-1',
-          name: 'postgres_erp.public.orders',
-          inputKind: 'catalog_asset',
-          sourceAssetId: '11111111-aaaa-4bbb-8ccc-000000000001',
-        },
-      ],
-      outputPorts: [
-        {
-          id: 'op-1',
-          portName: 'orders',
-          displayName: 'EU Orders',
-          description: 'Live zero-copy orders',
-          portType: 'live_sql',
-          revision: 3,
-          backingAssetId: '22222222-aaaa-4bbb-8ccc-000000000001',
-          sqlDefinition:
-            'SELECT order_id, amount FROM postgres_erp.public.orders',
-        },
-        {
-          id: 'op-2',
-          portName: 'cost_centers',
-          displayName: 'Cost Centers',
-          description: 'Directly published finance table',
-          portType: 'governed_table',
-          revision: 1,
-          backingAssetId: '22222222-aaaa-4bbb-8ccc-000000000002',
-          sourceAssetSqlName: 'postgres_erp.public.cost_centers',
-          selectedColumns: ['code', 'name'],
-        },
-      ],
-    });
-
-    expect(manifest.apiVersion).toBe('v1.0.0');
-    expect(manifest.kind).toBe('DataProduct');
-    expect(manifest.outputPorts[0].server.schema).toBe(
-      'products.eu_commercial',
-    );
-    expect(manifest.outputPorts[0].contractId).toBe(
-      '22222222-aaaa-4bbb-8ccc-000000000001',
-    );
-
-    const yaml = serializeOdpsYaml(manifest);
-    const parsed = parseOdpsYaml(yaml);
-    expect(parsed.name).toBe('EU Commercial Reporting');
-    expect(parsed.slug).toBe('eu_commercial');
-    expect(parsed.domain).toBe('finance');
-    expect(parsed.supportChannel).toBe('#data-finance');
-    expect(parsed.outputPorts).toHaveLength(2);
-    expect(parsed.outputPorts[0]).toMatchObject({
+const input = (): Parameters<typeof buildOdpsManifest>[0] => ({
+  id: '0f1c2d3e-0000-4000-8000-000000000001',
+  slug: 'eu_commercial',
+  name: 'EU Commercial',
+  domain: 'finance',
+  lifecycleStatus: 'active',
+  badge: 'certified',
+  healthStatus: 'healthy',
+  version: '1.2.0',
+  description: 'Orders of the EU shops.',
+  intendedAudience: 'Finance analysts',
+  supportChannel: 'https://acme.slack.com/archives/C1',
+  guidance: {
+    instructions: 'Amounts are gross.',
+    constraints: ['Do not join on email.'],
+  },
+  tags: ['eu'],
+  owner: { ref: 'user:olga', name: 'Olga' },
+  stewards: [{ ref: 'user:stan', name: 'Stan' }],
+  url: 'https://classifyre.example.com/acme/data-products/p1',
+  inputPorts: [
+    { id: 'ip1', name: 'erp.public.orders', contractId: 'asset:orders' },
+  ],
+  outputPorts: [
+    {
+      id: 'op1',
       portName: 'orders',
-      portType: 'live_sql',
-      sqlDefinition: 'SELECT order_id, amount FROM postgres_erp.public.orders',
-    });
-    expect(parsed.outputPorts[1]).toMatchObject({
-      portName: 'cost_centers',
-      portType: 'governed_table',
-      sourceAssetSqlName: 'postgres_erp.public.cost_centers',
-      selectedColumns: ['code', 'name'],
-    });
+      displayName: 'Orders',
+      description: 'One row per order.',
+      revision: 3,
+      contractId: 'classifyre://products/eu_commercial/orders',
+      inputContracts: [{ id: 'asset:orders', version: '1.4.0' }],
+      sampleQueries: [
+        {
+          title: 'How many orders?',
+          sql: 'SELECT count(*) FROM products.eu_commercial.orders',
+        },
+      ],
+      sqlDefinition: 'SELECT id FROM erp.public.orders',
+    },
+  ],
+});
+
+describe('Bitol ODPS v1.1.0', () => {
+  it('exports a document the official schema accepts', () => {
+    const manifest = buildOdpsManifest(input());
+    expect(validateOdps(parse(serializeOdpsYaml(manifest)))).toEqual([]);
+    expect(manifest.apiVersion).toBe('v1.1.0');
+    expect(manifest.outputPorts[0].context?.verifiedStatements).toHaveLength(1);
+    expect(manifest.managementPorts?.map((p) => p.content)).toEqual([
+      'discoverability',
+      'observability',
+      'control',
+    ]);
   });
 
-  it('rejects non-DataProduct kinds or missing names', () => {
-    expect(() => parseOdpsYaml('kind: SomethingElse\nname: Foo')).toThrow(
-      /Expected kind: DataProduct/,
+  it.each([
+    [
+      'a proposal without ports',
+      { lifecycleStatus: 'proposed', outputPorts: [], inputPorts: [] },
+    ],
+    ['a deprecated product', { lifecycleStatus: 'deprecated' }],
+    ['a support channel without an address', { supportChannel: '#data-help' }],
+    ['a support mailbox', { supportChannel: 'data@example.com' }],
+    [
+      'next to nothing',
+      {
+        description: '',
+        intendedAudience: '',
+        supportChannel: null,
+        guidance: {},
+        tags: [],
+        stewards: [],
+        url: null,
+      },
+    ],
+  ])('stays valid for %s', (_name, over) => {
+    expect(validateOdps(buildOdpsManifest({ ...input(), ...over }))).toEqual(
+      [],
     );
-    expect(() => parseOdpsYaml('kind: DataProduct\ndomain: sales')).toThrow(
-      /missing a required "name"/,
+  });
+
+  it('round-trips what Classifyre knows', () => {
+    const parsed = parseOdpsYaml(serializeOdpsYaml(buildOdpsManifest(input())));
+    expect(parsed).toMatchObject({
+      name: 'EU Commercial',
+      slug: 'eu_commercial',
+      domain: 'finance',
+      description: 'Orders of the EU shops.',
+      intendedAudience: 'Finance analysts',
+      supportChannel: 'https://acme.slack.com/archives/C1',
+      guidance: input().guidance,
+      tags: ['eu'],
+      problems: [],
+      warnings: [],
+      outputPorts: [
+        {
+          portName: 'orders',
+          displayName: 'Orders',
+          description: 'One row per order.',
+          sqlDefinition: 'SELECT id FROM erp.public.orders',
+          sampleQueries: input().outputPorts[0].sampleQueries,
+        },
+      ],
+    });
+    const plain = parseOdpsYaml(
+      serializeOdpsYaml(
+        buildOdpsManifest({ ...input(), supportChannel: '#data-help' }),
+      ),
     );
+    expect(plain.supportChannel).toBe('#data-help');
+  });
+
+  it('says where a document breaks the standard', () => {
+    const doc = {
+      ...buildOdpsManifest(input()),
+      team: [{ username: 'olga' }],
+    };
+    expect(parseOdpsYaml(stringify(doc)).problems.join()).toMatch(/team/);
+  });
+
+  it('rejects non-DataProduct kinds and missing names', () => {
+    expect(() => parseOdpsYaml('kind: DataContract\nname: x')).toThrow(
+      /DataProduct/,
+    );
+    expect(() => parseOdpsYaml('kind: DataProduct')).toThrow(/name/);
+    expect(() => parseOdpsYaml('- a')).toThrow(/mapping/);
   });
 });

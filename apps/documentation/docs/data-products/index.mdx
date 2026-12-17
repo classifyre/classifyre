@@ -1,52 +1,106 @@
 ---
 title: Data Products
-description: Package governed SQL views and catalog tables into versioned, discoverable Data Products with strict-floor masking, certification gates, and Bitol ODPS v1.0 contracts.
+description: Draft a Data Product from your tables, governed assets and other Data Products, get the owners' approval, and publish it with masks, a contract and one SQL address.
 ---
+
+import { Callout, Steps } from "@site/src/components/doc-components"
+import { VisualSchemaDemo } from "@/components/visual-schema/visual-schema-demo"
 
 # Data Products
 
-**Data Products** are versioned, governed data packages that teams publish for downstream analytics, BI tools, and AI agents. Every Data Product lives in the top-level **Data Products** storefront, owns one or more **Output Ports** queryable under the reserved `products` SQL namespace (`products.<slug>.<port>`), and automatically derives its **Input Ports** from upstream tables and other Data Products.
+A **Data Product** is data that is ready to use: it has a name, an owner, a contract and one SQL address, and its masks stay on wherever it is read. Every Data Product lives on the **Data Products** page, has one or more **Output Ports** (`products.<slug>.<port>`), and reads from **Input Ports**: your tables and other Data Products.
 
-## Why Data Products
+## Draft and publish one
 
-- **Single governed storefront**: Consumers browse by domain, certification badge, and live health rollup without hunting through raw schemas.
-- **Multi-port contracts**: Combine `live_sql` views and direct `governed_table` projections under one versioned product (`v1.0.0`, `v1.1.0`, `v2.0.0`).
-- **Strict-floor mask inheritance**: Column protections are computed transitively from upstream sources and can never be weakened below the upstream floor.
-- **Upstream owner kill switch**: Any upstream table or source owner sees every consuming Data Product on their Governance tab and can **Block** an Input Port immediately (fail-closed).
-- **Product-scoped SQL connections**: Open a Data Product to the SQL Gateway so Power BI, Tableau, DBeaver, or `psql` can connect with credentials scoped strictly to `products.<slug>.*`.
-- **Standards-native**: Export and import Bitol **ODPS v1.0** YAML manifests with embedded **ODCS** schema contracts.
+<Steps>
 
-## Publishing a Data Product
+### Start it
 
-### 1-click from the SQL Workbench
+On **Data Products**, click **New Data Product**. Give it a name, a domain and an owning group, and click **Start drafting**. You can also start in the SQL workbench: **Publish as Data Product** takes the query you wrote, and **Start a Data Product** takes the diagram from [Visual Schema](/visual-schema/).
 
-1. Write and test your query in **SQL**.
-2. Click **Publish as Data Product** in the query toolbar.
-3. Choose **New Data Product** (or **Add port to existing**), set the product **Name**, **Domain**, **Port name** (default `main`), and **Owning group**.
-4. Review the live **Strict-floor & lineage preview** showing derived Input Ports and inherited column masks.
-5. Click **Publish Data Product**. The Output Port is immediately queryable at `products.<slug>.<port>`.
+### Pull in tables
 
-### From the Data Products storefront
+The builder is the workbench canvas. The list beside it has three groups:
 
-Click **New Data Product** on `/data-products` to create a product container, then open **Output Ports → Add Output Port** to add either:
+| Group | What it is | Approval |
+| --- | --- | --- |
+| **Catalog** | Tables without an owner | Not needed. Detected personal data stays masked. |
+| **Governed assets** | Tables that have an owner, steward or owning group | Needed, see [below](#when-an-owner-has-to-agree) |
+| **Data Products** | Output Ports of other Data Products | Needed, in the same way |
 
-- **Governed Table**: project columns directly from any governed catalog table.
-- **Live SQL**: define a governed cross-source SQL view, including chaining from another Data Product's Output Port.
+Drag a table in, or click **+**. A table you only add and do not join is saved as an input too.
 
-### Via Data Requests
+### Join them, or write the SQL
 
-When a consumer submits a **Data Request**, the routed data team can deliver by publishing a new Data Product, adding an Output Port to an existing product, or linking an already-published Output Port.
+Connect columns to join tables, tick the columns to keep, and add filters. The **SQL** tab shows the query as it is built. You can also edit it by hand, for example to group rows. From then on the SQL decides what the port reads and the canvas no longer changes it. **Rebuild from canvas** goes back.
 
-## Trust Badges & Certification Gate
+Drafts are saved as you work. If someone else changes the same draft, you are asked to reload instead of overwriting their work.
 
-Data Products progress through three trust tiers:
+<VisualSchemaDemo
+  scene="data-product"
+  height={430}
+  caption="Two tables joined for a Data Product: orders with a filter, and customers with a masked column."
+/>
+
+### Check what consumers get
+
+The **Output** tab lists the columns with the mask each one inherits, and **Try it** runs the query with your own rights. The **Inputs** tab shows every input with its approval and the reason for it.
+
+### Publish
+
+**Publish** makes the port live. If an owner still has to agree, they are asked and the port stays a draft until they do. A port that is already live keeps serving its last published version in the meantime.
+
+</Steps>
+
+## When an owner has to agree
+
+Using a governed table in a Data Product needs the consent of the people who answer for it. Every input has a status and a reason:
+
+| Status | Why |
+| --- | --- |
+| **No approval needed** | Nobody owns the table. |
+| **Approved automatically** | You, or the Data Product's owning group, already are the table's owner, steward, custodian or owning group. |
+| **Waiting for approval** | An owner, steward or custodian has been asked, or will be asked when you publish. |
+| **Approved** | Someone who answers for the table agreed. Their name and the date are shown. |
+| **Rejected** | They did not agree, with their note. |
+
+The people who can decide are notified. They decide on the table's **Governance** tab or on their dashboard, under **Waiting on you**. They can take an approval back at any time, which stops the port for its readers right away. Every request and decision is in the **Activity** of the table and of the Data Product.
+
+<Callout type="info">
+An owner's approval is enough. The owning group does not need its own [Data reader](/data-query/) access to a table that its owner approved for the Data Product. Consumers never get access to the table itself, only to the Output Port.
+</Callout>
+
+## Propose one without a team
+
+Anyone who can see Data Products can propose one: choose **No team yet, propose it** as the owning group, and draft it on the canvas. A member of a publishing group can then **Claim** it, which makes them its owner, and publish it. Proposals have the **Proposed** status; filter for it on the Data Products page.
+
+## Use a Data Product
+
+**Connect** opens the same window as on a table or a source:
+
+- **SQL**: the connection details for Power BI, Excel, Tableau, DBeaver, `psql`, JDBC or ODBC. The product must be open to SQL connections (**Access & SQL Gateway** tab).
+- **AI agent (MCP)**: the address of the [MCP server](/settings/mcp-server/), a link to your personal token, and a first question to ask.
+
+Whoever edits a product can add **instructions for AI agents and consumers** and **limits** ("not for decisions about single people"). Agents receive them together with the columns.
+
+No access yet? Click **Request access** on the product.
+
+## Lifecycle and badges
+
+| Lifecycle | Meaning |
+| --- | --- |
+| **Proposed** | An idea without a team. Not readable. |
+| **Draft** | A team works on it. Nothing is live yet. |
+| **Active** | At least one port was published. |
+| **Deprecated** | Still readable; consumers should move on. |
+| **Retired** | No longer readable. |
 
 | Badge | Meaning |
 | --- | --- |
-| **Standard** (`none`) | Published product with automatic lineage and strict-floor enforcement. |
-| **Promoted** (`promoted`) | Highlighted by its owner or steward as recommended for team use. |
-| **Certified** (`certified`) | Verified by a holder of `data_product.certify` once every **Certification Gate** check passes: active lifecycle, description & intended audience present, at least one Output Port, all required Output Ports healthy, and no blocked or failing Input Ports. |
+| **Standard** | No recommendation. |
+| **Promoted** | Recommended by its owner or a steward. |
+| **Certified** | Confirmed by someone who may certify, once every check passes: active, described, all required ports healthy, no blocked inputs. |
 
-## Standards Interoperability (Bitol ODPS v1.0)
+## Open standards
 
-Open any Data Product and click **ODPS YAML** to export a standards-compliant Bitol ODPS v1.0 manifest with embedded ODCS column contracts. Click **Import ODPS YAML** on the storefront to dry-run validate or import an ODPS v1.0 manifest into your workspace.
+Every Data Product can be exported as a Bitol **ODPS v1.1.0** file, and every Output Port has an **ODCS v3.2.0** data contract. See [ODPS & Data Contracts](/data-products/odps-and-contracts/).

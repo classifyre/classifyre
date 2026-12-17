@@ -60,11 +60,17 @@ export interface OutputPortPreviewDto {
      */
     untraced: Array<string>;
     /**
-     * 
+     * No problem, and no approval is missing.
      * @type {boolean}
      * @memberof OutputPortPreviewDto
      */
     canPublish: boolean;
+    /**
+     * An owner has to approve an input first.
+     * @type {boolean}
+     * @memberof OutputPortPreviewDto
+     */
+    needsConsent: boolean;
     /**
      * 
      * @type {Array<string>}
@@ -87,6 +93,7 @@ export function instanceOfOutputPortPreviewDto(value: object): value is OutputPo
     if (!('inputs' in value) || value['inputs'] === undefined) return false;
     if (!('untraced' in value) || value['untraced'] === undefined) return false;
     if (!('canPublish' in value) || value['canPublish'] === undefined) return false;
+    if (!('needsConsent' in value) || value['needsConsent'] === undefined) return false;
     if (!('problems' in value) || value['problems'] === undefined) return false;
     return true;
 }
@@ -105,6 +112,7 @@ export function OutputPortPreviewDtoFromJSONTyped(json: any, ignoreDiscriminator
         'inputs': ((json['inputs'] as Array<any>).map(DataProductInputPortDtoFromJSON)),
         'untraced': json['untraced'],
         'canPublish': json['canPublish'],
+        'needsConsent': json['needsConsent'],
         'problems': json['problems'],
         'breakingChanges': json['breakingChanges'] == null ? undefined : BreakingSchemaChangeDtoFromJSON(json['breakingChanges']),
     };
@@ -125,6 +133,7 @@ export function OutputPortPreviewDtoToJSONTyped(value?: OutputPortPreviewDto | n
         'inputs': ((value['inputs'] as Array<any>).map(DataProductInputPortDtoToJSON)),
         'untraced': value['untraced'],
         'canPublish': value['canPublish'],
+        'needsConsent': value['needsConsent'],
         'problems': value['problems'],
         'breakingChanges': BreakingSchemaChangeDtoToJSON(value['breakingChanges']),
     };

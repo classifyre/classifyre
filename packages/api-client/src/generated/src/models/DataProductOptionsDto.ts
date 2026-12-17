@@ -41,6 +41,12 @@ export interface DataProductOptionsDto {
      */
     canPublish: boolean;
     /**
+     * May propose a Data Product for a team to build.
+     * @type {boolean}
+     * @memberof DataProductOptionsDto
+     */
+    canPropose: boolean;
+    /**
      * 
      * @type {boolean}
      * @memberof DataProductOptionsDto
@@ -71,6 +77,7 @@ export interface DataProductOptionsDto {
  */
 export function instanceOfDataProductOptionsDto(value: object): value is DataProductOptionsDto {
     if (!('canPublish' in value) || value['canPublish'] === undefined) return false;
+    if (!('canPropose' in value) || value['canPropose'] === undefined) return false;
     if (!('viaRole' in value) || value['viaRole'] === undefined) return false;
     if (!('groups' in value) || value['groups'] === undefined) return false;
     if (!('domains' in value) || value['domains'] === undefined) return false;
@@ -89,6 +96,7 @@ export function DataProductOptionsDtoFromJSONTyped(json: any, ignoreDiscriminato
     return {
         
         'canPublish': json['canPublish'],
+        'canPropose': json['canPropose'],
         'viaRole': json['viaRole'],
         'groups': ((json['groups'] as Array<any>).map(DataProductGroupDtoFromJSON)),
         'domains': json['domains'],
@@ -108,6 +116,7 @@ export function DataProductOptionsDtoToJSONTyped(value?: DataProductOptionsDto |
     return {
         
         'canPublish': value['canPublish'],
+        'canPropose': value['canPropose'],
         'viaRole': value['viaRole'],
         'groups': ((value['groups'] as Array<any>).map(DataProductGroupDtoToJSON)),
         'domains': value['domains'],

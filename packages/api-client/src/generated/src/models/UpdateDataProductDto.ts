@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { DataProductContextDto } from './DataProductContextDto';
+import {
+    DataProductContextDtoFromJSON,
+    DataProductContextDtoFromJSONTyped,
+    DataProductContextDtoToJSON,
+    DataProductContextDtoToJSONTyped,
+} from './DataProductContextDto';
 import type { DataProductSlaMetadataDto } from './DataProductSlaMetadataDto';
 import {
     DataProductSlaMetadataDtoFromJSON,
@@ -57,6 +64,12 @@ export interface UpdateDataProductDto {
      * @memberof UpdateDataProductDto
      */
     slaMetadata?: DataProductSlaMetadataDto;
+    /**
+     * 
+     * @type {DataProductContextDto}
+     * @memberof UpdateDataProductDto
+     */
+    context?: DataProductContextDto;
     /**
      * 
      * @type {string}
@@ -117,6 +130,7 @@ export function UpdateDataProductDtoFromJSONTyped(json: any, ignoreDiscriminator
         'description': json['description'] == null ? undefined : json['description'],
         'intendedAudience': json['intendedAudience'] == null ? undefined : json['intendedAudience'],
         'slaMetadata': json['slaMetadata'] == null ? undefined : DataProductSlaMetadataDtoFromJSON(json['slaMetadata']),
+        'context': json['context'] == null ? undefined : DataProductContextDtoFromJSON(json['context']),
         'ownerUserRef': json['ownerUserRef'] == null ? undefined : json['ownerUserRef'],
         'stewardUserRefs': json['stewardUserRefs'] == null ? undefined : json['stewardUserRefs'],
         'owningGroupId': json['owningGroupId'] == null ? undefined : json['owningGroupId'],
@@ -142,6 +156,7 @@ export function UpdateDataProductDtoToJSONTyped(value?: UpdateDataProductDto | n
         'description': value['description'],
         'intendedAudience': value['intendedAudience'],
         'slaMetadata': DataProductSlaMetadataDtoToJSON(value['slaMetadata']),
+        'context': DataProductContextDtoToJSON(value['context']),
         'ownerUserRef': value['ownerUserRef'],
         'stewardUserRefs': value['stewardUserRefs'],
         'owningGroupId': value['owningGroupId'],

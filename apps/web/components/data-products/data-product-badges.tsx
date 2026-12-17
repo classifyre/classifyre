@@ -6,9 +6,9 @@ import {
   CheckCircle2,
   Code2,
   Package,
+  PencilRuler,
   ShieldCheck,
   Sparkles,
-  Table2,
 } from "lucide-react";
 import { ToneBadge } from "@workspace/ui/components";
 import type { StatusTone } from "@workspace/ui/lib/status-tone";
@@ -16,6 +16,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 
 export type DataProductHealthStatus =
+  | "draft"
   | "healthy"
   | "degraded"
   | "blocked"
@@ -23,6 +24,7 @@ export type DataProductHealthStatus =
   | "retired";
 
 export type OutputPortRuntimeStatus =
+  | "draft"
   | "ok"
   | "degraded"
   | "blocked"
@@ -30,6 +32,7 @@ export type OutputPortRuntimeStatus =
   | "retired";
 
 export type DataProductLifecycleStatus =
+  | "proposed"
   | "draft"
   | "active"
   | "deprecated"
@@ -37,12 +40,11 @@ export type DataProductLifecycleStatus =
 
 export type DataProductBadge = "none" | "promoted" | "certified";
 
-export type DataProductPortType = "live_sql" | "governed_table";
-
 export const HEALTH_TONE: Record<
   DataProductHealthStatus | OutputPortRuntimeStatus,
   StatusTone
 > = {
+  draft: "idle",
   healthy: "done",
   ok: "done",
   degraded: "changed",
@@ -52,6 +54,7 @@ export const HEALTH_TONE: Record<
 };
 
 export const LIFECYCLE_TONE: Record<DataProductLifecycleStatus, StatusTone> = {
+  proposed: "changed",
   draft: "idle",
   active: "done",
   deprecated: "changed",
@@ -75,7 +78,9 @@ export function DataProductHealthPill({ status }: { status: string }) {
   const Icon =
     key === "healthy" || key === "ok"
       ? CheckCircle2
-      : key === "blocked"
+      : key === "draft"
+        ? PencilRuler
+        : key === "blocked"
         ? Ban
         : AlertTriangle;
   return (
@@ -118,16 +123,8 @@ export function DataProductLifecycleBadge({ status }: { status: string }) {
   );
 }
 
-export function OutputPortTypeBadge({ portType }: { portType: string }) {
+export function OutputPortTypeBadge() {
   const { t } = useTranslation();
-  if (portType === "governed_table") {
-    return (
-      <ToneBadge tone="active">
-        <Table2 className="mr-1 inline h-3 w-3" aria-hidden />
-        {t("dataProducts.portType.governed_table")}
-      </ToneBadge>
-    );
-  }
   return (
     <ToneBadge tone="fresh">
       <Code2 className="mr-1 inline h-3 w-3" aria-hidden />

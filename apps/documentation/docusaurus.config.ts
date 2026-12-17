@@ -195,6 +195,7 @@ const config: Config = {
       "@docusaurus/plugin-client-redirects",
       {
         redirects: [
+          { from: "/data-requests", to: "/data-products/" },
           {
             from: "/how-it-works/connections-and-fingerprints",
             to: "/how-it-works/duplicates-and-similarity/",

@@ -48,7 +48,7 @@ export interface DataProductExistingOptionDto {
      * @type {string}
      * @memberof DataProductExistingOptionDto
      */
-    owningGroupId: string;
+    owningGroupId: string | null;
 }
 
 /**

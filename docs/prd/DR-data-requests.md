@@ -2,7 +2,7 @@
 
 |                  |                                                                                                                                                                                                 |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**       | In progress, 2026-11-24                                                                                                                                                                         |
+| **Status**       | **Removed 2026-12-17**, replaced by proposed [Data Products](DP-data-products.md). Kept for history                                                                                                                                                                         |
 | **Size**         | L (5 phases)                                                                                                                                                                                    |
 | **Depends on**   | [DQ](DQ-data-query.md) §5.12 shared datasets (versions, owning and audience groups, `describe`, publish rights), §5.9 access requests (approval pattern); [IAM](IAM-access-management.md) groups |
 | **Fulfils**      | DQ §5.13, "a business user's request turned into a first SQL"                                                                                                                                  |

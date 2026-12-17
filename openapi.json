@@ -5196,21 +5196,6 @@
             }
           },
           {
-            "name": "kind",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "INVESTIGATION",
-                  "DATA_REQUEST"
-                ]
-              }
-            }
-          },
-          {
             "name": "status",
             "required": false,
             "in": "query",
@@ -17440,7 +17425,7 @@
             }
           }
         },
-        "summary": "Create a Data Product (supports 1-click inline first Output Port)",
+        "summary": "Create a Data Product, or propose one by leaving out the owning group",
         "tags": [
           "data-products"
         ]
@@ -17509,6 +17494,108 @@
           }
         },
         "summary": "List Data Products consuming an upstream table or source (with 30d reads and block controls)",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/input-options": {
+      "get": {
+        "operationId": "DataProductsController_inputOptions",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DataProductInputOptionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "What each visible table needs before a Data Product can use it: nothing, an approval already given, or an owner who is asked",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/pending-decisions": {
+      "get": {
+        "operationId": "DataProductsController_pendingDecisions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataProductPendingDecisionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approvals waiting for the caller, and proposals a team of theirs can claim",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/input-consents": {
+      "get": {
+        "operationId": "DataProductsController_inputConsents",
+        "parameters": [
+          {
+            "name": "scopeType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "asset",
+                "source"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "scopeId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DataProductConsentRequestDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Data Products that asked to use a table or source, and the answer",
         "tags": [
           "data-products"
         ]
@@ -17603,7 +17690,7 @@
             }
           }
         },
-        "summary": "Dry-run or apply a Bitol ODPS v1.0 YAML Data Product manifest (live strict-floor enforcement)",
+        "summary": "Dry-run or apply a Bitol ODPS v1.1.0 YAML Data Product manifest, checked against the official schema",
         "tags": [
           "data-products"
         ]
@@ -17736,7 +17823,7 @@
             }
           }
         },
-        "summary": "Add a live_sql or governed_table Output Port",
+        "summary": "Add an Output Port: published when it has SQL and nobody has to approve first, else a draft",
         "tags": [
           "data-products"
         ]
@@ -17823,6 +17910,225 @@
           }
         },
         "summary": "Remove an Output Port from a Data Product",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/output-ports/{portId}/draft": {
+      "put": {
+        "operationId": "DataProductsController_saveDraft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "portId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOutputPortDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedOutputPortDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Save the canvas and SQL of an Output Port; readers keep the published version",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/output-ports/{portId}/publish": {
+      "post": {
+        "operationId": "DataProductsController_publishPort",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "portId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishOutputPortResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publish the draft of an Output Port, or ask the owners whose approval is missing",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/claim": {
+      "post": {
+        "operationId": "DataProductsController_claim",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimDataProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataProductDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Take a proposed Data Product on for a group",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/input-consents/request": {
+      "post": {
+        "operationId": "DataProductsController_requestConsent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestInputConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataProductDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ask the owners of governed inputs for approval",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/input-consents/{assetId}/decide": {
+      "post": {
+        "operationId": "DataProductsController_decideConsent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assetId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideInputConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataProductConsentRequestDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "An owner or steward allows or refuses the use of a table",
         "tags": [
           "data-products"
         ]
@@ -18197,103 +18503,15 @@
             }
           }
         },
-        "summary": "Export Bitol ODPS v1.0 YAML manifest linking each Output Port ODCS contractId",
+        "summary": "Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port",
         "tags": [
           "data-products"
         ]
       }
     },
-    "/data-requests/options": {
+    "/data-products/{id}/bundle": {
       "get": {
-        "operationId": "DataRequestsController_options",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestOptionsDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "List eligible route groups, caller audience groups, and self-serve hint",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests": {
-      "get": {
-        "operationId": "DataRequestsController_list",
-        "parameters": [
-          {
-            "name": "scope",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "enum": [
-                "mine",
-                "team",
-                "all"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestListResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "List data requests (mine, team, or all)",
-        "tags": [
-          "Data requests"
-        ]
-      },
-      "post": {
-        "operationId": "DataRequestsController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateDataRequestDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Create a new draft data request case",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}": {
-      "get": {
-        "operationId": "DataRequestsController_get",
+        "operationId": "DataProductsController_exportBundle",
         "parameters": [
           {
             "name": "id",
@@ -18308,604 +18526,18 @@
           "200": {
             "description": "",
             "content": {
-              "application/json": {
+              "application/zip": {
                 "schema": {
-                  "$ref": "#/components/schemas/DataRequestDetailDto"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
           }
         },
-        "summary": "Get a data request with spec, deliveries, and live dataset status",
+        "summary": "Download the ODPS document and the ODCS contract of every published port as a ZIP",
         "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/spec": {
-      "put": {
-        "operationId": "DataRequestsController_updateSpec",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateDataRequestSpecDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Update the visual join canvas spec (optimistic concurrency)",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/sql": {
-      "put": {
-        "operationId": "DataRequestsController_updateSql",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateDataRequestSqlDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Hand-edit or regenerate the request SQL (data team only)",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/check": {
-      "post": {
-        "operationId": "DataRequestsController_check",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestCheckResultDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Fast static check of the request SQL against the routed group catalog",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/describe": {
-      "post": {
-        "operationId": "DataRequestsController_describe",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestDescribeResultDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Describe SQL lineage and floors as the routed group (cached by SQL hash)",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/submit": {
-      "post": {
-        "operationId": "DataRequestsController_submit",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Submit a draft data request to the routed group",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/withdraw": {
-      "post": {
-        "operationId": "DataRequestsController_withdraw",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Withdraw an open data request",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/claim": {
-      "post": {
-        "operationId": "DataRequestsController_claim",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClaimDataRequestDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Claim a data request for a team member",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/reroute": {
-      "post": {
-        "operationId": "DataRequestsController_reroute",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RerouteDataRequestDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Reroute a data request to another data-team group",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/deliver": {
-      "post": {
-        "operationId": "DataRequestsController_deliver",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DeliverDataRequestDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Deliver a Data Product or Output Port to fulfil the data request",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/request-changes": {
-      "post": {
-        "operationId": "DataRequestsController_requestChanges",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestChangesDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Request changes on a delivered data request",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/decline": {
-      "post": {
-        "operationId": "DataRequestsController_decline",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DeclineDataRequestDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataRequestDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Decline a data request with a reason",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/comments": {
-      "post": {
-        "operationId": "DataRequestsController_addComment",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddDataRequestCommentDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AddDataRequestCommentResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Pin a discussion comment onto the request canvas",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/comments/{threadId}/entries": {
-      "get": {
-        "operationId": "DataRequestsController_getCommentEntries",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "threadId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ThreadEntriesResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "List entries on a data request comment pin",
-        "tags": [
-          "Data requests"
-        ]
-      },
-      "post": {
-        "operationId": "DataRequestsController_replyComment",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "threadId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddDataRequestCommentReplyDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ThreadResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Reply to a data request comment pin",
-        "tags": [
-          "Data requests"
-        ]
-      }
-    },
-    "/data-requests/{id}/comments/{threadId}/resolve": {
-      "patch": {
-        "operationId": "DataRequestsController_resolveComment",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "threadId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResolveDataRequestCommentDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResolveDataRequestCommentResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Resolve or reopen a data request comment pin",
-        "tags": [
-          "Data requests"
+          "data-products"
         ]
       }
     },
@@ -28082,57 +27714,6 @@
           "updatedAt"
         ]
       },
-      "CaseRequestGroupDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "CaseDataRequestSummaryDto": {
-        "type": "object",
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "SUBMITTED",
-              "IN_PROGRESS",
-              "CHANGES_REQUESTED",
-              "DELIVERED",
-              "DECLINED",
-              "WITHDRAWN"
-            ]
-          },
-          "routeGroup": {
-            "$ref": "#/components/schemas/CaseRequestGroupDto"
-          },
-          "audienceGroup": {
-            "$ref": "#/components/schemas/CaseRequestGroupDto"
-          },
-          "productSqlName": {
-            "type": "string",
-            "nullable": true
-          },
-          "deliveredVersion": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "state",
-          "routeGroup",
-          "audienceGroup"
-        ]
-      },
       "CaseCleanupResultDto": {
         "type": "object",
         "properties": {
@@ -28158,13 +27739,6 @@
         "properties": {
           "id": {
             "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "INVESTIGATION",
-              "DATA_REQUEST"
-            ]
           },
           "title": {
             "type": "string"
@@ -28283,16 +27857,6 @@
               "$ref": "#/components/schemas/CaseHypothesisRuleDto"
             }
           },
-          "request": {
-            "nullable": true,
-            "description": "Present on DATA_REQUEST cases: state, routing, and delivered dataset summary",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CaseDataRequestSummaryDto"
-              }
-            ]
-          },
           "cleanup": {
             "description": "On an update that switched a clean-up rule on: what it took out right away",
             "allOf": [
@@ -28304,7 +27868,6 @@
         },
         "required": [
           "id",
-          "kind",
           "title",
           "status",
           "severity",
@@ -30228,33 +29791,11 @@
           "archived"
         ]
       },
-      "CaseworkCaseKindBreakdownDto": {
-        "type": "object",
-        "properties": {
-          "investigations": {
-            "type": "number"
-          },
-          "dataRequests": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "investigations",
-          "dataRequests"
-        ]
-      },
       "CaseworkCaseDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "INVESTIGATION",
-              "DATA_REQUEST"
-            ]
           },
           "title": {
             "type": "string"
@@ -30296,7 +29837,6 @@
         },
         "required": [
           "id",
-          "kind",
           "title",
           "status",
           "severity",
@@ -30311,9 +29851,6 @@
           "byStatus": {
             "$ref": "#/components/schemas/CaseworkCaseStatusBreakdownDto"
           },
-          "byKind": {
-            "$ref": "#/components/schemas/CaseworkCaseKindBreakdownDto"
-          },
           "total": {
             "type": "number"
           },
@@ -30327,7 +29864,6 @@
         },
         "required": [
           "byStatus",
-          "byKind",
           "total",
           "recent"
         ]
@@ -31283,16 +30819,7 @@
               "HYPOTHESIS_RULE_UPDATED",
               "HYPOTHESIS_RULE_REMOVED",
               "FINDINGS_AUTO_LINKED",
-              "THREAD_EVIDENCE_REMOVED",
-              "REQUEST_SUBMITTED",
-              "REQUEST_CLAIMED",
-              "REQUEST_REROUTED",
-              "REQUEST_SQL_EDITED",
-              "REQUEST_DELIVERED",
-              "REQUEST_CHANGES_REQUESTED",
-              "REQUEST_DECLINED",
-              "REQUEST_WITHDRAWN",
-              "REQUEST_REOPENED"
+              "THREAD_EVIDENCE_REMOVED"
             ]
           },
           "actor": {
@@ -45127,11 +44654,19 @@
             "$ref": "#/components/schemas/DataProductActorDto"
           },
           "owningGroup": {
-            "$ref": "#/components/schemas/DataProductGroupDto"
+            "nullable": true,
+            "description": "Null while it is only proposed.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductGroupDto"
+              }
+            ]
           },
           "lifecycleStatus": {
             "type": "string",
             "enum": [
+              "proposed",
               "draft",
               "active",
               "deprecated",
@@ -45230,7 +44765,8 @@
             "type": "string"
           },
           "owningGroupId": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -45246,6 +44782,10 @@
         "properties": {
           "canPublish": {
             "type": "boolean"
+          },
+          "canPropose": {
+            "type": "boolean",
+            "description": "May propose a Data Product for a team to build."
           },
           "viaRole": {
             "type": "boolean"
@@ -45271,6 +44811,7 @@
         },
         "required": [
           "canPublish",
+          "canPropose",
           "viaRole",
           "groups",
           "domains",
@@ -45308,7 +44849,13 @@
             "$ref": "#/components/schemas/DataProductActorDto"
           },
           "owningGroup": {
-            "$ref": "#/components/schemas/DataProductGroupDto"
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductGroupDto"
+              }
+            ]
           },
           "blocked": {
             "type": "boolean"
@@ -45357,6 +44904,245 @@
           "canBlock"
         ]
       },
+      "DataProductInputConsentDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_required",
+              "auto_approved",
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "ungoverned",
+              "person_role",
+              "group_role",
+              "awaiting_owner",
+              "owner_decision",
+              "existing_use"
+            ],
+            "description": "Why the status is what it is."
+          },
+          "basisRole": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "OWNER",
+              "STEWARD",
+              "CUSTODIAN",
+              "OWNING_GROUP"
+            ],
+            "description": "The role an automatic approval rests on."
+          },
+          "basis": {
+            "nullable": true,
+            "description": "Who holds that role.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductActorDto"
+              }
+            ]
+          },
+          "deciders": {
+            "description": "Who can answer: owners and stewards.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductActorDto"
+            }
+          },
+          "requestedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductActorDto"
+              }
+            ]
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Null while the owner has not been asked yet."
+          },
+          "decidedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductActorDto"
+              }
+            ]
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "canDecide": {
+            "type": "boolean",
+            "description": "The caller can approve or reject it."
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "basisRole",
+          "basis",
+          "deciders",
+          "requestedBy",
+          "requestedAt",
+          "decidedBy",
+          "decidedAt",
+          "note",
+          "canDecide"
+        ]
+      },
+      "DataProductInputOptionDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "catalog_asset",
+              "governed_asset",
+              "upstream_output_port"
+            ]
+          },
+          "consent": {
+            "$ref": "#/components/schemas/DataProductInputConsentDto"
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "problem": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "you_cannot_query",
+              "group_cannot_query"
+            ],
+            "description": "Why a table nobody owns cannot be used as it is."
+          }
+        },
+        "required": [
+          "assetId",
+          "kind",
+          "consent",
+          "blocked",
+          "problem"
+        ]
+      },
+      "DataProductConsentRequestDto": {
+        "type": "object",
+        "properties": {
+          "dataProductId": {
+            "type": "string"
+          },
+          "dataProductName": {
+            "type": "string"
+          },
+          "dataProductSlug": {
+            "type": "string"
+          },
+          "owningGroup": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductGroupDto"
+              }
+            ]
+          },
+          "assetId": {
+            "type": "string"
+          },
+          "inputName": {
+            "type": "string"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/DataProductInputConsentDto"
+          }
+        },
+        "required": [
+          "dataProductId",
+          "dataProductName",
+          "dataProductSlug",
+          "owningGroup",
+          "assetId",
+          "inputName",
+          "consent"
+        ]
+      },
+      "DataProductProposalDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "proposedBy": {
+            "$ref": "#/components/schemas/DataProductActorDto"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "domain",
+          "description",
+          "proposedBy",
+          "createdAt"
+        ]
+      },
+      "DataProductPendingDecisionsDto": {
+        "type": "object",
+        "properties": {
+          "consents": {
+            "description": "Tables you answer for that a Data Product asks to use.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductConsentRequestDto"
+            }
+          },
+          "proposals": {
+            "description": "Proposals no team has claimed, when you can publish.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductProposalDto"
+            }
+          }
+        },
+        "required": [
+          "consents",
+          "proposals"
+        ]
+      },
       "DataProductSlaMetadataDto": {
         "type": "object",
         "properties": {
@@ -45373,6 +45159,155 @@
             "type": "number"
           }
         }
+      },
+      "DataProductContextDto": {
+        "type": "object",
+        "properties": {
+          "instructions": {
+            "type": "string",
+            "description": "How to use the data, for people and AI agents."
+          },
+          "constraints": {
+            "description": "What not to do with the data.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DataProductInputPortDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "outputPortId": {
+            "type": "string",
+            "nullable": true
+          },
+          "outputPortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "inputKind": {
+            "type": "string",
+            "enum": [
+              "catalog_asset",
+              "governed_asset",
+              "upstream_output_port",
+              "declared_external"
+            ]
+          },
+          "consent": {
+            "$ref": "#/components/schemas/DataProductInputConsentDto"
+          },
+          "assetId": {
+            "type": "string"
+          },
+          "sqlName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "answeredBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductActorDto"
+            }
+          },
+          "groupCanQuery": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "groupRows": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "all",
+              "filtered",
+              "none"
+            ]
+          },
+          "youGovern": {
+            "type": "boolean"
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "blockedReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "blockedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductActorDto"
+              }
+            ]
+          },
+          "blockedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "inputKind",
+          "consent",
+          "assetId",
+          "sqlName",
+          "name",
+          "sourceId",
+          "sourceName",
+          "answeredBy",
+          "groupCanQuery",
+          "groupRows",
+          "youGovern",
+          "blocked"
+        ]
+      },
+      "OutputPortDraftDto": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "object",
+            "description": "The canvas: tables, joins and groups (visual query spec)."
+          },
+          "sql": {
+            "type": "string"
+          },
+          "sqlEdited": {
+            "type": "boolean",
+            "description": "The SQL was edited by hand and wins over the canvas."
+          },
+          "version": {
+            "type": "number",
+            "description": "Send back as baseVersion when saving."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductInputPortDto"
+            }
+          }
+        },
+        "required": [
+          "spec",
+          "sql",
+          "sqlEdited",
+          "version",
+          "inputs"
+        ]
       },
       "DataProductUpstreamColumnDto": {
         "type": "object",
@@ -45436,101 +45371,6 @@
           "transform"
         ]
       },
-      "DataProductInputPortDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "outputPortId": {
-            "type": "string",
-            "nullable": true
-          },
-          "outputPortName": {
-            "type": "string",
-            "nullable": true
-          },
-          "inputKind": {
-            "type": "string",
-            "enum": [
-              "catalog_asset",
-              "upstream_output_port",
-              "declared_external"
-            ]
-          },
-          "assetId": {
-            "type": "string"
-          },
-          "sqlName": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "sourceId": {
-            "type": "string"
-          },
-          "sourceName": {
-            "type": "string"
-          },
-          "answeredBy": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DataProductActorDto"
-            }
-          },
-          "groupCanQuery": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "groupRows": {
-            "type": "string",
-            "nullable": true,
-            "enum": [
-              "all",
-              "filtered",
-              "none"
-            ]
-          },
-          "youGovern": {
-            "type": "boolean"
-          },
-          "blocked": {
-            "type": "boolean"
-          },
-          "blockedReason": {
-            "type": "string",
-            "nullable": true
-          },
-          "blockedBy": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DataProductActorDto"
-              }
-            ]
-          },
-          "blockedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        },
-        "required": [
-          "inputKind",
-          "assetId",
-          "sqlName",
-          "name",
-          "sourceId",
-          "sourceName",
-          "answeredBy",
-          "groupCanQuery",
-          "groupRows",
-          "youGovern",
-          "blocked"
-        ]
-      },
       "OutputPortSampleQueryDto": {
         "type": "object",
         "properties": {
@@ -45567,34 +45407,47 @@
           "portType": {
             "type": "string",
             "enum": [
-              "live_sql",
-              "governed_table"
+              "live_sql"
             ]
           },
           "backingAssetId": {
             "type": "string",
-            "description": "1:1 backing Asset UUID holding data-plane governance."
+            "nullable": true,
+            "description": "1:1 backing Asset UUID holding data-plane governance; null until the port is published."
+          },
+          "isPublished": {
+            "type": "boolean",
+            "description": "Readers can query it."
+          },
+          "hasUnpublishedChanges": {
+            "type": "boolean",
+            "description": "The draft differs from what readers get."
+          },
+          "draft": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OutputPortDraftDto"
+              }
+            ]
           },
           "sqlName": {
             "type": "string",
             "description": "Canonical 3-part SQL address: products.<slug>.<portName>."
           },
           "owningGroup": {
-            "$ref": "#/components/schemas/DataProductGroupDto"
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductGroupDto"
+              }
+            ]
           },
           "sqlDefinition": {
             "type": "string",
             "nullable": true
-          },
-          "sourceAssetId": {
-            "type": "string",
-            "nullable": true
-          },
-          "selectedColumns": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           },
           "revision": {
             "type": "number"
@@ -45609,6 +45462,7 @@
           "runtimeStatus": {
             "type": "string",
             "enum": [
+              "draft",
               "ok",
               "degraded",
               "blocked",
@@ -45650,6 +45504,9 @@
               "$ref": "#/components/schemas/OutputPortSampleQueryDto"
             }
           },
+          "context": {
+            "$ref": "#/components/schemas/DataProductContextDto"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -45667,11 +45524,12 @@
           "description",
           "portType",
           "backingAssetId",
+          "isPublished",
+          "hasUnpublishedChanges",
+          "draft",
           "sqlName",
           "owningGroup",
           "sqlDefinition",
-          "sourceAssetId",
-          "selectedColumns",
           "revision",
           "isRequiredForHealth",
           "sqlGatewayOverride",
@@ -45684,6 +45542,7 @@
           "columns",
           "inputs",
           "sampleQueries",
+          "context",
           "createdAt",
           "updatedAt"
         ]
@@ -45892,11 +45751,19 @@
             "$ref": "#/components/schemas/DataProductActorDto"
           },
           "owningGroup": {
-            "$ref": "#/components/schemas/DataProductGroupDto"
+            "nullable": true,
+            "description": "Null while it is only proposed.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductGroupDto"
+              }
+            ]
           },
           "lifecycleStatus": {
             "type": "string",
             "enum": [
+              "proposed",
               "draft",
               "active",
               "deprecated",
@@ -45961,6 +45828,9 @@
           },
           "slaMetadata": {
             "$ref": "#/components/schemas/DataProductSlaMetadataDto"
+          },
+          "context": {
+            "$ref": "#/components/schemas/DataProductContextDto"
           },
           "stewards": {
             "type": "array",
@@ -46032,6 +45902,10 @@
           },
           "canCertify": {
             "type": "boolean"
+          },
+          "canClaim": {
+            "type": "boolean",
+            "description": "It is proposed, and the caller can take it on for a group."
           }
         },
         "required": [
@@ -46056,6 +45930,7 @@
           "updatedAt",
           "intendedAudience",
           "slaMetadata",
+          "context",
           "stewards",
           "promotedAt",
           "certifiedAt",
@@ -46069,7 +45944,8 @@
           "createdAt",
           "canEdit",
           "canManage",
-          "canCertify"
+          "canCertify",
+          "canClaim"
         ]
       },
       "PreviewOutputPortDto": {
@@ -46078,22 +45954,16 @@
           "portType": {
             "type": "string",
             "enum": [
-              "live_sql",
-              "governed_table"
+              "live_sql"
             ],
             "default": "live_sql"
           },
           "sqlDefinition": {
             "type": "string"
           },
-          "sourceAssetId": {
-            "type": "string"
-          },
-          "selectedColumns": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "dataProductId": {
+            "type": "string",
+            "description": "The Data Product it is for: answers already given count."
           },
           "owningGroupId": {
             "type": "string"
@@ -46167,7 +46037,12 @@
             }
           },
           "canPublish": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "No problem, and no approval is missing."
+          },
+          "needsConsent": {
+            "type": "boolean",
+            "description": "An owner has to approve an input first."
           },
           "problems": {
             "type": "array",
@@ -46190,6 +46065,7 @@
           "inputs",
           "untraced",
           "canPublish",
+          "needsConsent",
           "problems"
         ]
       },
@@ -46198,7 +46074,7 @@
         "properties": {
           "yaml": {
             "type": "string",
-            "description": "Bitol ODPS v1.0 YAML document."
+            "description": "Bitol ODPS v1.1.0 (or v1.0.0) YAML document."
           },
           "owningGroupId": {
             "type": "string",
@@ -46307,24 +46183,17 @@
           "portType": {
             "type": "string",
             "enum": [
-              "live_sql",
-              "governed_table"
+              "live_sql"
             ],
             "default": "live_sql"
           },
           "sqlDefinition": {
             "type": "string",
-            "description": "Required when portType is live_sql."
+            "description": "Publishes the port when nobody has to approve first. Leave it out to start an empty draft."
           },
-          "sourceAssetId": {
-            "type": "string",
-            "description": "Required when portType is governed_table."
-          },
-          "selectedColumns": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "spec": {
+            "type": "object",
+            "description": "The canvas the SQL came from (visual query spec)."
           },
           "isRequiredForHealth": {
             "type": "boolean"
@@ -46351,10 +46220,14 @@
             "type": "string"
           },
           "owningGroupId": {
-            "type": "string"
+            "type": "string",
+            "description": "The group that builds it. Without one the Data Product is a proposal any publishing team can claim."
           },
           "slaMetadata": {
             "$ref": "#/components/schemas/DataProductSlaMetadataDto"
+          },
+          "context": {
+            "$ref": "#/components/schemas/DataProductContextDto"
           },
           "tags": {
             "type": "array",
@@ -46385,8 +46258,7 @@
         },
         "required": [
           "name",
-          "domain",
-          "owningGroupId"
+          "domain"
         ]
       },
       "UpdateDataProductDto": {
@@ -46406,6 +46278,9 @@
           },
           "slaMetadata": {
             "$ref": "#/components/schemas/DataProductSlaMetadataDto"
+          },
+          "context": {
+            "$ref": "#/components/schemas/DataProductContextDto"
           },
           "ownerUserRef": {
             "type": "string"
@@ -46452,24 +46327,17 @@
           "portType": {
             "type": "string",
             "enum": [
-              "live_sql",
-              "governed_table"
+              "live_sql"
             ],
             "default": "live_sql"
           },
           "sqlDefinition": {
             "type": "string",
-            "description": "Required when portType is live_sql."
+            "description": "Publishes the port when nobody has to approve first. Leave it out to start an empty draft."
           },
-          "sourceAssetId": {
-            "type": "string",
-            "description": "Required when portType is governed_table."
-          },
-          "selectedColumns": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "spec": {
+            "type": "object",
+            "description": "The canvas the SQL came from (visual query spec)."
           },
           "isRequiredForHealth": {
             "type": "boolean"
@@ -46483,6 +46351,9 @@
             "items": {
               "$ref": "#/components/schemas/OutputPortSampleQueryDto"
             }
+          },
+          "context": {
+            "$ref": "#/components/schemas/DataProductContextDto"
           }
         }
       },
@@ -46497,12 +46368,6 @@
           },
           "sqlDefinition": {
             "type": "string"
-          },
-          "selectedColumns": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           },
           "owningGroupId": {
             "type": "string"
@@ -46519,8 +46384,123 @@
             "items": {
               "$ref": "#/components/schemas/OutputPortSampleQueryDto"
             }
+          },
+          "context": {
+            "$ref": "#/components/schemas/DataProductContextDto"
           }
         }
+      },
+      "SaveOutputPortDraftDto": {
+        "type": "object",
+        "properties": {
+          "baseVersion": {
+            "type": "number",
+            "description": "The draft version this edit started from. An older one is refused with 409."
+          },
+          "spec": {
+            "type": "object",
+            "description": "Visual query spec."
+          },
+          "sql": {
+            "type": "string"
+          },
+          "sqlEdited": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "baseVersion",
+          "spec",
+          "sql",
+          "sqlEdited"
+        ]
+      },
+      "SavedOutputPortDraftDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductInputPortDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "inputs"
+        ]
+      },
+      "PublishOutputPortResultDto": {
+        "type": "object",
+        "properties": {
+          "published": {
+            "type": "boolean",
+            "description": "False when owners were asked and the port stays a draft."
+          },
+          "waitingFor": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "product": {
+            "$ref": "#/components/schemas/DataProductDto"
+          }
+        },
+        "required": [
+          "published",
+          "waitingFor",
+          "product"
+        ]
+      },
+      "ClaimDataProductDto": {
+        "type": "object",
+        "properties": {
+          "owningGroupId": {
+            "type": "string",
+            "description": "A group of yours that will build it."
+          }
+        },
+        "required": [
+          "owningGroupId"
+        ]
+      },
+      "RequestInputConsentDto": {
+        "type": "object",
+        "properties": {
+          "assetIds": {
+            "description": "Defaults to every input that still needs approval.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "DecideInputConsentDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "Required when rejecting."
+          }
+        },
+        "required": [
+          "decision"
+        ]
       },
       "PublishDataProductVersionDto": {
         "type": "object",
@@ -46662,975 +46642,6 @@
         "required": [
           "yaml",
           "manifest"
-        ]
-      },
-      "DataRequestGroupRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "DataRequestOptionsDto": {
-        "type": "object",
-        "properties": {
-          "routeGroups": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DataRequestGroupRefDto"
-            }
-          },
-          "audienceGroups": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DataRequestGroupRefDto"
-            }
-          },
-          "canSelfServe": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "routeGroups",
-          "audienceGroups",
-          "canSelfServe"
-        ]
-      },
-      "DataRequestActorRefDto": {
-        "type": "object",
-        "properties": {
-          "ref": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "ref",
-          "name"
-        ]
-      },
-      "DataRequestListItemDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "INVESTIGATION",
-              "DATA_REQUEST"
-            ]
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "OPEN",
-              "IN_PROGRESS",
-              "CLOSED",
-              "ARCHIVED"
-            ]
-          },
-          "priority": {
-            "type": "string",
-            "enum": [
-              "CRITICAL",
-              "HIGH",
-              "MEDIUM",
-              "LOW",
-              "INFO"
-            ]
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "SUBMITTED",
-              "IN_PROGRESS",
-              "CHANGES_REQUESTED",
-              "DELIVERED",
-              "DECLINED",
-              "WITHDRAWN"
-            ]
-          },
-          "requester": {
-            "$ref": "#/components/schemas/DataRequestActorRefDto"
-          },
-          "routeGroup": {
-            "$ref": "#/components/schemas/DataRequestGroupRefDto"
-          },
-          "audienceGroup": {
-            "$ref": "#/components/schemas/DataRequestGroupRefDto"
-          },
-          "assignee": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DataRequestActorRefDto"
-              }
-            ]
-          },
-          "dataProductId": {
-            "type": "string",
-            "nullable": true
-          },
-          "outputPortId": {
-            "type": "string",
-            "nullable": true
-          },
-          "productSqlName": {
-            "type": "string",
-            "nullable": true
-          },
-          "deliveredVersion": {
-            "type": "string",
-            "nullable": true
-          },
-          "declineReason": {
-            "type": "string",
-            "nullable": true
-          },
-          "submittedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "deliveredAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "closedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "title",
-          "status",
-          "priority",
-          "state",
-          "requester",
-          "routeGroup",
-          "audienceGroup",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "DataRequestListResponseDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DataRequestListItemDto"
-            }
-          },
-          "total": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "items",
-          "total"
-        ]
-      },
-      "CreateDataRequestDto": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "priority": {
-            "type": "string",
-            "enum": [
-              "CRITICAL",
-              "HIGH",
-              "MEDIUM",
-              "LOW",
-              "INFO"
-            ],
-            "default": "MEDIUM"
-          },
-          "routeGroupId": {
-            "type": "string"
-          },
-          "audienceGroupId": {
-            "type": "string"
-          },
-          "spec": {
-            "type": "object",
-            "additionalProperties": true
-          }
-        },
-        "required": [
-          "title",
-          "routeGroupId",
-          "audienceGroupId"
-        ]
-      },
-      "DataRequestLiveProductDto": {
-        "type": "object",
-        "properties": {
-          "dataProductId": {
-            "type": "string",
-            "nullable": true
-          },
-          "outputPortId": {
-            "type": "string",
-            "nullable": true
-          },
-          "backingAssetId": {
-            "type": "string",
-            "nullable": true
-          },
-          "sqlName": {
-            "type": "string",
-            "nullable": true
-          },
-          "productName": {
-            "type": "string",
-            "nullable": true
-          },
-          "productSlug": {
-            "type": "string",
-            "nullable": true
-          },
-          "portName": {
-            "type": "string",
-            "nullable": true
-          },
-          "currentVersion": {
-            "type": "string",
-            "nullable": true
-          },
-          "deliveredVersion": {
-            "type": "string",
-            "nullable": true
-          },
-          "currentPortRevision": {
-            "type": "number",
-            "nullable": true
-          },
-          "deliveredPortRevision": {
-            "type": "number",
-            "nullable": true
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "ok",
-              "degraded",
-              "retired",
-              "blocked",
-              "unavailable",
-              "removed"
-            ]
-          },
-          "reason": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "status"
-        ]
-      },
-      "DataRequestDeliveryDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "round": {
-            "type": "number"
-          },
-          "dataProductId": {
-            "type": "string"
-          },
-          "outputPortId": {
-            "type": "string"
-          },
-          "productSqlName": {
-            "type": "string",
-            "nullable": true
-          },
-          "productVersion": {
-            "type": "string"
-          },
-          "portRevision": {
-            "type": "number"
-          },
-          "sqlSnapshot": {
-            "type": "string"
-          },
-          "specSnapshot": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "PUBLISHED",
-              "LINKED",
-              "UPDATED",
-              "SELF_SERVE"
-            ]
-          },
-          "deliveredBy": {
-            "$ref": "#/components/schemas/DataRequestActorRefDto"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "round",
-          "dataProductId",
-          "outputPortId",
-          "productVersion",
-          "portRevision",
-          "sqlSnapshot",
-          "specSnapshot",
-          "mode",
-          "deliveredBy",
-          "createdAt"
-        ]
-      },
-      "DataRequestCommentThreadDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "createdBy": {
-            "type": "string",
-            "nullable": true
-          },
-          "resolvedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "resolvedBy": {
-            "type": "string",
-            "nullable": true
-          },
-          "entryCount": {
-            "type": "number"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "entryCount",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "DataRequestPermissionsDto": {
-        "type": "object",
-        "properties": {
-          "isRequester": {
-            "type": "boolean"
-          },
-          "isTeam": {
-            "type": "boolean"
-          },
-          "isManager": {
-            "type": "boolean"
-          },
-          "canEditSpec": {
-            "type": "boolean"
-          },
-          "canEditSql": {
-            "type": "boolean"
-          },
-          "canPreview": {
-            "type": "boolean"
-          },
-          "canSelfServe": {
-            "type": "boolean"
-          },
-          "allowedActions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "isRequester",
-          "isTeam",
-          "isManager",
-          "canEditSpec",
-          "canEditSql",
-          "canPreview",
-          "canSelfServe",
-          "allowedActions"
-        ]
-      },
-      "DataRequestDetailDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "INVESTIGATION",
-              "DATA_REQUEST"
-            ]
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "OPEN",
-              "IN_PROGRESS",
-              "CLOSED",
-              "ARCHIVED"
-            ]
-          },
-          "priority": {
-            "type": "string",
-            "enum": [
-              "CRITICAL",
-              "HIGH",
-              "MEDIUM",
-              "LOW",
-              "INFO"
-            ]
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "SUBMITTED",
-              "IN_PROGRESS",
-              "CHANGES_REQUESTED",
-              "DELIVERED",
-              "DECLINED",
-              "WITHDRAWN"
-            ]
-          },
-          "requester": {
-            "$ref": "#/components/schemas/DataRequestActorRefDto"
-          },
-          "routeGroup": {
-            "$ref": "#/components/schemas/DataRequestGroupRefDto"
-          },
-          "audienceGroup": {
-            "$ref": "#/components/schemas/DataRequestGroupRefDto"
-          },
-          "assignee": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DataRequestActorRefDto"
-              }
-            ]
-          },
-          "dataProductId": {
-            "type": "string",
-            "nullable": true
-          },
-          "outputPortId": {
-            "type": "string",
-            "nullable": true
-          },
-          "productSqlName": {
-            "type": "string",
-            "nullable": true
-          },
-          "deliveredVersion": {
-            "type": "string",
-            "nullable": true
-          },
-          "declineReason": {
-            "type": "string",
-            "nullable": true
-          },
-          "submittedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "deliveredAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "closedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "spec": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "specVersion": {
-            "type": "number"
-          },
-          "draftSql": {
-            "type": "string"
-          },
-          "sqlEdited": {
-            "type": "boolean"
-          },
-          "lastCheck": {
-            "type": "object",
-            "additionalProperties": true,
-            "nullable": true
-          },
-          "lastCheckSqlHash": {
-            "type": "string",
-            "nullable": true
-          },
-          "product": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DataRequestLiveProductDto"
-              }
-            ]
-          },
-          "deliveries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DataRequestDeliveryDto"
-            }
-          },
-          "threads": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DataRequestCommentThreadDto"
-            }
-          },
-          "permissions": {
-            "$ref": "#/components/schemas/DataRequestPermissionsDto"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "title",
-          "status",
-          "priority",
-          "state",
-          "requester",
-          "routeGroup",
-          "audienceGroup",
-          "createdAt",
-          "updatedAt",
-          "spec",
-          "specVersion",
-          "draftSql",
-          "sqlEdited",
-          "deliveries",
-          "threads",
-          "permissions"
-        ]
-      },
-      "UpdateDataRequestSpecDto": {
-        "type": "object",
-        "properties": {
-          "spec": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "baseVersion": {
-            "type": "number"
-          },
-          "clientId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "spec",
-          "baseVersion"
-        ]
-      },
-      "UpdateDataRequestSqlDto": {
-        "type": "object",
-        "properties": {
-          "sql": {
-            "type": "string"
-          },
-          "regenerate": {
-            "type": "boolean"
-          },
-          "baseVersion": {
-            "type": "number"
-          },
-          "clientId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "baseVersion"
-        ]
-      },
-      "DataRequestCheckTableDto": {
-        "type": "object",
-        "properties": {
-          "assetId": {
-            "type": "string",
-            "nullable": true
-          },
-          "sqlName": {
-            "type": "string"
-          },
-          "sourceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "exists": {
-            "type": "boolean"
-          },
-          "groupCanQuery": {
-            "type": "boolean"
-          },
-          "maskedColumns": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "hiddenColumnCount": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "sqlName",
-          "exists",
-          "groupCanQuery",
-          "maskedColumns",
-          "hiddenColumnCount"
-        ]
-      },
-      "DataRequestCheckResultDto": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "sql": {
-            "type": "string"
-          },
-          "routeGroup": {
-            "$ref": "#/components/schemas/DataRequestGroupRefDto"
-          },
-          "precheckError": {
-            "type": "object",
-            "additionalProperties": true,
-            "nullable": true
-          },
-          "diagnostics": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
-          "tables": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DataRequestCheckTableDto"
-            }
-          },
-          "problems": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "ok",
-          "sql",
-          "routeGroup",
-          "diagnostics",
-          "tables",
-          "problems"
-        ]
-      },
-      "DataRequestDescribeResultDto": {
-        "type": "object",
-        "properties": {
-          "cached": {
-            "type": "boolean"
-          },
-          "sqlHash": {
-            "type": "string"
-          },
-          "describe": {
-            "type": "object",
-            "additionalProperties": true,
-            "nullable": true
-          },
-          "error": {
-            "type": "object",
-            "additionalProperties": true,
-            "nullable": true
-          },
-          "check": {
-            "$ref": "#/components/schemas/DataRequestCheckResultDto"
-          }
-        },
-        "required": [
-          "cached",
-          "sqlHash",
-          "check"
-        ]
-      },
-      "ClaimDataRequestDto": {
-        "type": "object",
-        "properties": {
-          "assigneeRef": {
-            "type": "string"
-          }
-        }
-      },
-      "RerouteDataRequestDto": {
-        "type": "object",
-        "properties": {
-          "groupId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "groupId"
-        ]
-      },
-      "DeliverDataRequestDto": {
-        "type": "object",
-        "properties": {
-          "dataProductId": {
-            "type": "string"
-          },
-          "outputPortId": {
-            "type": "string"
-          },
-          "note": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "dataProductId",
-          "outputPortId"
-        ]
-      },
-      "RequestChangesDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason"
-        ]
-      },
-      "DeclineDataRequestDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason"
-        ]
-      },
-      "AddDataRequestCommentDto": {
-        "type": "object",
-        "properties": {
-          "body": {
-            "type": "string"
-          },
-          "anchor": {
-            "type": "object",
-            "additionalProperties": true,
-            "nullable": true
-          },
-          "x": {
-            "type": "number"
-          },
-          "y": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "body"
-        ]
-      },
-      "DataRequestPinAnchorDto": {
-        "type": "object",
-        "properties": {
-          "tableId": {
-            "type": "string"
-          },
-          "column": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "tableId"
-        ]
-      },
-      "DataRequestPinDto": {
-        "type": "object",
-        "properties": {
-          "threadId": {
-            "type": "string"
-          },
-          "anchor": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DataRequestPinAnchorDto"
-              }
-            ]
-          },
-          "x": {
-            "type": "number"
-          },
-          "y": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "threadId",
-          "x",
-          "y"
-        ]
-      },
-      "AddDataRequestCommentResponseDto": {
-        "type": "object",
-        "properties": {
-          "thread": {
-            "$ref": "#/components/schemas/DataRequestCommentThreadDto"
-          },
-          "pin": {
-            "$ref": "#/components/schemas/DataRequestPinDto"
-          },
-          "specVersion": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "thread",
-          "pin",
-          "specVersion"
-        ]
-      },
-      "AddDataRequestCommentReplyDto": {
-        "type": "object",
-        "properties": {
-          "body": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "body"
-        ]
-      },
-      "ResolveDataRequestCommentDto": {
-        "type": "object",
-        "properties": {
-          "resolved": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "resolved"
-        ]
-      },
-      "ResolveDataRequestCommentResponseDto": {
-        "type": "object",
-        "properties": {
-          "changed": {
-            "type": "boolean"
-          },
-          "caseId": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "changed",
-          "caseId",
-          "title"
         ]
       },
       "RunnerLimitDto": {

@@ -13,6 +13,7 @@ Name | Type
 `intendedAudience` | string
 `owningGroupId` | string
 `slaMetadata` | [DataProductSlaMetadataDto](DataProductSlaMetadataDto.md)
+`context` | [DataProductContextDto](DataProductContextDto.md)
 `tags` | Array&lt;string&gt;
 `glossaryTermIds` | Array&lt;string&gt;
 `audience` | [Array&lt;DataProductAudienceInputDto&gt;](DataProductAudienceInputDto.md)
@@ -32,6 +33,7 @@ const example = {
   "intendedAudience": null,
   "owningGroupId": null,
   "slaMetadata": null,
+  "context": null,
   "tags": null,
   "glossaryTermIds": null,
   "audience": null,

@@ -1,16 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  AlertTriangle,
-  CheckCircle2,
-  GitBranch,
   Loader2,
   Package,
   Plus,
-  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
+import type { VisualQuerySpec } from "@workspace/schemas/visual-query";
 import {
   Alert,
   AlertDescription,
@@ -34,7 +31,6 @@ import {
   SheetHeader,
   SheetTitle,
   Textarea,
-  ToneBadge,
 } from "@workspace/ui/components";
 import { useTranslation } from "@/hooks/use-translation";
 import {
@@ -42,57 +38,56 @@ import {
   apiErrorMessage,
   createDataProduct,
   fetchWorkspaceGroups,
-  previewOutputPort,
   productSqlName,
   sqlWord,
-  updateOutputPort,
   useDataProductOptions,
   type DataProductDto,
   type DataProductGroupDto,
   type DataProductOutputPortDto,
-  type OutputPortPreviewDto,
 } from "@/lib/data-products";
-import { InheritedTag } from "./inherited-tag";
+import { OutputPortInputsList } from "./output-port-cards";
+import { OutputPreview, useOutputPreview } from "./output-preview";
 import { tileActiveClass, tileIdleClass } from "@/components/panel-card";
 
 export interface PublishDataProductSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** SQL definition from the query editor (for live_sql mode). */
-  sql: string;
-  /** Optional pre-fill (e.g. from Data Request title/domain/description/groups). */
-  prefill?: {
-    name?: string;
-    domain?: string;
-    description?: string;
-    portName?: string;
-    owningGroupId?: string;
-    audienceGroupIds?: string[];
-    lockOwner?: boolean;
-  };
-  /** When editing an existing Output Port from `/query?port=<assetId>`. */
-  editing?: {
-    product: DataProductDto;
-    port: DataProductOutputPortDto;
-  } | null;
-  onPublished: (product: DataProductDto, port: DataProductOutputPortDto) => void;
+  /** SQL to publish, from the SQL editor. Without it the port starts empty. */
+  sql?: string;
+  /** A canvas to start drafting from, from the workbench's Visual Schema. */
+  spec?: VisualQuerySpec | null;
+  /** Add the port to this product instead of letting the person choose. */
+  target?: Pick<DataProductDto, "id" | "slug" | "name"> | null;
+  /** The port is a draft when it has no SQL, no team, or waits for an owner. */
+  onPublished: (product: DataProductDto, port?: DataProductOutputPortDto) => void;
+}
+
+/** Where to go after the sheet: a draft is worked on, a live port is shown. */
+export function productPath(
+  product: Pick<DataProductDto, "id">,
+  port?: Pick<DataProductOutputPortDto, "id" | "isPublished">,
+): string {
+  return port && !port.isPublished
+    ? `/data-products/${product.id}/build?port=${port.id}`
+    : `/data-products/${product.id}`;
 }
 
 type PublishMode = "new_product" | "add_port";
 
+/** Radix selects cannot hold an empty value. */
+const NO_TEAM = "none";
+
 /**
- * 1-click Publish as Data Product sheet opened from `/query` and Data Requests.
- * Supports:
- * 1. Creating a new Data Product + its first `live_sql` Output Port atomically
- * 2. Adding a new `live_sql` Output Port to an existing Data Product you own/manage
- * 3. Editing an existing `live_sql` Output Port (with breaking-change detection)
+ * Start or publish a Data Product, or add an output port to one. Opened from
+ * the storefront, from a product, and from the SQL workbench with its SQL or
+ * canvas. Someone without a publishing team proposes it instead.
  */
 export function PublishDataProductSheet({
   open,
   onOpenChange,
-  sql,
-  prefill,
-  editing,
+  sql = "",
+  spec = null,
+  target = null,
   onPublished,
 }: PublishDataProductSheetProps) {
   const { t } = useTranslation();
@@ -106,82 +101,42 @@ export function PublishDataProductSheet({
   const [domain, setDomain] = useState("");
   const [portName, setPortName] = useState("main");
   const [description, setDescription] = useState("");
-  const [intendedAudience, setIntendedAudience] = useState("");
   const [owningGroupId, setOwningGroupId] = useState("");
   const [targetProductId, setTargetProductId] = useState("");
   const [audienceGroupIds, setAudienceGroupIds] = useState<string[]>([]);
   const [allGroups, setAllGroups] = useState<DataProductGroupDto[]>([]);
 
-  const [preview, setPreview] = useState<OutputPortPreviewDto | null>(null);
-  const [previewLoading, setPreviewLoading] = useState(false);
-  const [previewError, setPreviewError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Guard so async prop/option refreshes never clobber user typing.
-  const filledFor = useRef<string | null>(null);
+  const drafting = !sql.trim();
+  const canPublish = Boolean(options?.canPublish && options.groups.length);
 
   useEffect(() => {
-    if (!open) {
-      filledFor.current = null;
-      return;
-    }
-    const key = editing
-      ? `edit:${editing.port.id}`
-      : `new:${prefill?.name ?? ""}:${prefill?.domain ?? ""}`;
-    if (filledFor.current === key) return;
-    filledFor.current = key;
-
+    if (!open) return;
+    setMode(target ? "add_port" : "new_product");
+    setName("");
+    setSlug("");
+    setSlugTouched(false);
+    setDomain("");
+    setPortName(target ? "" : "main");
+    setDescription("");
+    setOwningGroupId("");
+    setTargetProductId(target?.id ?? "");
+    setAudienceGroupIds([]);
     setSubmitError(null);
-    if (editing) {
-      setName(editing.product.name);
-      setSlug(editing.product.slug);
-      setSlugTouched(true);
-      setDomain(editing.product.domain);
-      setPortName(editing.port.portName);
-      setDescription(editing.port.description || editing.product.description);
-      setIntendedAudience(editing.product.intendedAudience);
-      setOwningGroupId(editing.port.owningGroup.id);
-      setTargetProductId(editing.product.id);
-      setAudienceGroupIds([]);
-    } else {
-      setMode("new_product");
-      const initName = prefill?.name ?? "";
-      setName(initName);
-      setSlug(sqlWord(initName));
-      setSlugTouched(false);
-      setDomain(prefill?.domain ?? "");
-      setPortName(prefill?.portName ?? "main");
-      setDescription(prefill?.description ?? "");
-      setIntendedAudience("");
-      if (prefill?.owningGroupId) setOwningGroupId(prefill.owningGroupId);
-      setAudienceGroupIds(prefill?.audienceGroupIds ?? []);
-    }
-  }, [
-    open,
-    editing,
-    prefill?.name,
-    prefill?.domain,
-    prefill?.description,
-    prefill?.portName,
-    prefill?.owningGroupId,
-    prefill?.audienceGroupIds,
-  ]);
+    // Only opening the sheet empties it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
-  // Seed default owning group + target product once options arrive.
-  useEffect(() => {
-    if (!open || !options) return;
-    if (!owningGroupId && options.groups.length > 0) {
-      setOwningGroupId(options.groups[0]!.id);
-    }
-    if (!targetProductId && options.editableProducts.length > 0) {
-      setTargetProductId(options.editableProducts[0]!.id);
-    }
-  }, [open, options, owningGroupId, targetProductId]);
+  // What the person has not chosen yet: their first team and first product.
+  const teamId = owningGroupId || (canPublish ? options!.groups[0]!.id : NO_TEAM);
+  const proposing = mode === "new_product" && teamId === NO_TEAM;
+  const productId = targetProductId || options?.editableProducts[0]?.id || "";
 
   // Fetch workspace groups for audience picker when sheet opens.
   useEffect(() => {
-    if (!open || editing) return;
+    if (!open) return;
     let alive = true;
     fetchWorkspaceGroups()
       .then((groups) => {
@@ -193,133 +148,88 @@ export function PublishDataProductSheet({
     return () => {
       alive = false;
     };
-  }, [open, editing, options?.groups]);
+  }, [open, options?.groups]);
 
-  // Debounced live Output Port preview (Strict-Floor + Input Ports + breaking changes).
-  const activeOwningGroupId =
-    mode === "add_port" && !editing
-      ? options?.editableProducts.find((p) => p.id === targetProductId)
-          ?.owningGroupId || owningGroupId
-      : owningGroupId;
+  const selectedTarget =
+    target ?? options?.editableProducts.find((p) => p.id === productId);
+  const existing = options?.editableProducts.find((p) => p.id === productId);
+  const output = useOutputPreview({
+    enabled: open,
+    sql,
+    productId: mode === "add_port" ? productId || undefined : undefined,
+    owningGroupId:
+      mode === "add_port"
+        ? (existing?.owningGroupId ?? undefined)
+        : proposing
+          ? undefined
+          : teamId,
+  });
 
-  useEffect(() => {
-    if (!open || !sql.trim()) {
-      setPreview(null);
-      return;
-    }
-    let alive = true;
-    setPreviewLoading(true);
-    setPreviewError(null);
-    const timer = setTimeout(() => {
-      previewOutputPort({
-        portType: "live_sql",
-        sqlDefinition: sql,
-        owningGroupId: activeOwningGroupId || undefined,
-        existingPortId: editing?.port.id,
-      })
-        .then((res) => {
-          if (alive) setPreview(res);
-        })
-        .catch(async (err) => {
-          if (alive) {
-            setPreview(null);
-            setPreviewError(await apiErrorMessage(err));
-          }
-        })
-        .finally(() => {
-          if (alive) setPreviewLoading(false);
-        });
-    }, 250);
-    return () => {
-      alive = false;
-      clearTimeout(timer);
-    };
-  }, [open, sql, activeOwningGroupId, editing?.port.id]);
-
-  const selectedTarget = options?.editableProducts.find(
-    (p) => p.id === targetProductId,
-  );
-  const resolvedSlug = editing
-    ? editing.product.slug
-    : mode === "add_port"
-      ? selectedTarget?.slug ?? "product"
+  const resolvedSlug =
+    mode === "add_port"
+      ? (selectedTarget?.slug ?? "product")
       : slug || sqlWord(name) || "product";
   const resolvedSqlName = productSqlName(resolvedSlug, portName || "main");
 
+  // SQL that an owner still has to agree to is kept as a draft, and a proposal
+  // always is one: only SQL that cannot work at all stops the button.
+  const sqlReady =
+    drafting ||
+    proposing ||
+    (!output.loading &&
+      Boolean(output.preview?.canPublish || output.preview?.needsConsent));
   const canSubmit =
     !saving &&
-    !previewLoading &&
-    Boolean(sql.trim()) &&
-    (preview ? preview.canPublish : false) &&
-    (editing
-      ? true
-      : mode === "new_product"
-        ? Boolean(name.trim() && domain.trim() && owningGroupId)
-        : Boolean(targetProductId && portName.trim()));
+    sqlReady &&
+    Boolean(portName.trim()) &&
+    (mode === "new_product"
+      ? Boolean(name.trim() && domain.trim() && options)
+      : Boolean(productId));
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
     setSaving(true);
     setSubmitError(null);
+    const port = {
+      portName: sqlWord(portName) || "main",
+      displayName: portName.trim(),
+      description: description.trim() || undefined,
+      ...(drafting ? { spec: spec ?? undefined } : { sqlDefinition: sql }),
+    };
     try {
-      let updated: DataProductDto;
-      let targetPort: DataProductOutputPortDto | undefined;
-      if (editing) {
-        updated = await updateOutputPort(editing.product.id, editing.port.id, {
-          description: description.trim() || undefined,
-          sqlDefinition: sql,
-          owningGroupId: owningGroupId || undefined,
-        });
-        targetPort = updated.outputPorts.find((p) => p.id === editing.port.id);
-        toast.success(
-          t("dataProducts.publish.updatedToast", { name: resolvedSqlName }),
-        );
-      } else if (mode === "add_port") {
-        const cleanPort = sqlWord(portName) || "main";
-        updated = await addOutputPort(targetProductId, {
-          portName: cleanPort,
-          displayName: portName.trim(),
-          description: description.trim() || undefined,
-          portType: "live_sql",
-          sqlDefinition: sql,
-          owningGroupId: owningGroupId || undefined,
-        });
-        targetPort = updated.outputPorts.find((p) => p.portName === cleanPort);
-        toast.success(
-          t("dataProducts.publish.addedPortToast", { name: resolvedSqlName }),
-        );
-      } else {
-        const cleanSlug = sqlWord(slug || name);
-        const cleanPort = sqlWord(portName) || "main";
-        updated = await createDataProduct({
-          name: name.trim(),
-          slug: cleanSlug || undefined,
-          domain: domain.trim(),
-          description: description.trim() || undefined,
-          intendedAudience: intendedAudience.trim() || undefined,
-          owningGroupId,
-          audience: audienceGroupIds.map((groupId) => ({
-            groupId,
-            role: "data-reader",
-          })),
-          initialPort: {
-            portName: cleanPort,
-            displayName: portName.trim() || name.trim(),
-            description: description.trim() || undefined,
-            portType: "live_sql",
-            sqlDefinition: sql,
-          },
-        });
-        targetPort = updated.outputPorts[0];
-        toast.success(
-          t("dataProducts.publish.createdToast", {
-            name: targetPort?.sqlName ?? resolvedSqlName,
-          }),
-        );
-      }
-      if (targetPort) {
-        onPublished(updated, targetPort);
-      }
+      const updated =
+        mode === "add_port"
+          ? await addOutputPort(productId, port)
+          : await createDataProduct({
+              name: name.trim(),
+              slug: sqlWord(slug || name) || undefined,
+              domain: domain.trim(),
+              description: description.trim() || undefined,
+              owningGroupId: proposing ? undefined : teamId,
+              audience: proposing
+                ? undefined
+                : audienceGroupIds.map((groupId) => ({
+                    groupId,
+                    role: "data-reader",
+                  })),
+              initialPort: port,
+            });
+      const added = updated.outputPorts.find(
+        (p) => p.portName === port.portName,
+      );
+      toast.success(
+        t(
+          proposing
+            ? "dataProducts.publish.proposedToast"
+            : added?.isPublished
+              ? "dataProducts.publish.createdToast"
+              : drafting
+                ? "dataProducts.publish.startedToast"
+                : "dataProducts.publish.waitingToast",
+          { name: added?.sqlName ?? resolvedSqlName },
+        ),
+      );
+      onPublished(updated, added);
       onOpenChange(false);
     } catch (err) {
       setSubmitError(await apiErrorMessage(err));
@@ -339,19 +249,23 @@ export function PublishDataProductSheet({
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2 font-serif uppercase tracking-[0.06em]">
             <Package className="size-4" aria-hidden />
-            {editing
-              ? t("dataProducts.publish.editTitle")
-              : t("dataProducts.publish.title")}
+            {t(
+              mode === "add_port"
+                ? "dataProducts.ports.addTitle"
+                : "dataProducts.actions.newProduct",
+            )}
           </SheetTitle>
           <SheetDescription>
-            {editing
-              ? t("dataProducts.publish.editSubtitle")
-              : t("dataProducts.publish.subtitle")}
+            {t(
+              drafting
+                ? "dataProducts.publish.startSubtitle"
+                : "dataProducts.publish.subtitle",
+            )}
           </SheetDescription>
         </SheetHeader>
 
         <div className="flex-1 space-y-4 px-4 pb-4">
-          {!editing && (options?.editableProducts.length ?? 0) > 0 && (
+          {!target && (options?.editableProducts.length ?? 0) > 0 && (
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -391,13 +305,13 @@ export function PublishDataProductSheet({
             </code>
           </div>
 
-          {!editing && mode === "add_port" && (
+          {!target && mode === "add_port" && (
             <div className="space-y-1.5">
               <Label htmlFor="dp-target-product">
                 {t("dataProducts.publish.selectProduct")}
               </Label>
               <Select
-                value={targetProductId}
+                value={productId}
                 onValueChange={setTargetProductId}
               >
                 <SelectTrigger id="dp-target-product" data-testid="dp-target-product">
@@ -414,7 +328,7 @@ export function PublishDataProductSheet({
             </div>
           )}
 
-          {!editing && mode === "new_product" && (
+          {mode === "new_product" && (
             <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
@@ -487,7 +401,7 @@ export function PublishDataProductSheet({
             </>
           )}
 
-          {!editing && mode === "add_port" && (
+          {mode === "add_port" && (
             <div className="space-y-1.5">
               <Label htmlFor="dp-port-name">
                 {t("dataProducts.fields.portName")} *
@@ -503,36 +417,43 @@ export function PublishDataProductSheet({
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <Label htmlFor="dp-owning-group">
-              {t("dataProducts.fields.owningGroup")} *
-            </Label>
-            <Select
-              value={owningGroupId}
-              onValueChange={setOwningGroupId}
-              disabled={
-                Boolean(prefill?.lockOwner) ||
-                loadingOptions ||
-                (options?.groups.length ?? 0) === 0
-              }
-            >
-              <SelectTrigger id="dp-owning-group" data-testid="dp-owning-group">
-                <SelectValue
-                  placeholder={t("dataProducts.publish.selectGroup")}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {(options?.groups ?? []).map((g) => (
-                  <SelectItem key={g.id} value={g.id}>
-                    {g.name}
+          {mode === "new_product" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="dp-owning-group">
+                {t("dataProducts.fields.owningGroup")}
+              </Label>
+              <Select
+                value={teamId}
+                onValueChange={setOwningGroupId}
+                disabled={loadingOptions}
+              >
+                <SelectTrigger
+                  id="dp-owning-group"
+                  data-testid="dp-owning-group"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {canPublish &&
+                    options?.groups.map((g) => (
+                      <SelectItem key={g.id} value={g.id}>
+                        {g.name}
+                      </SelectItem>
+                    ))}
+                  <SelectItem value={NO_TEAM}>
+                    {t("dataProducts.proposal.noTeam")}
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-[11px] text-muted-foreground">
-              {t("dataProducts.publish.owningGroupHint")}
-            </p>
-          </div>
+                </SelectContent>
+              </Select>
+              <p className="text-[11px] text-muted-foreground">
+                {t(
+                  proposing
+                    ? "dataProducts.proposal.hint"
+                    : "dataProducts.publish.owningGroupHint",
+                )}
+              </p>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="dp-description">
@@ -548,7 +469,7 @@ export function PublishDataProductSheet({
             />
           </div>
 
-          {!editing && mode === "new_product" && (
+          {mode === "new_product" && !proposing && (
             <div className="space-y-1.5">
               <Label>{t("dataProducts.publish.audienceLabel")}</Label>
               <MultiSelect
@@ -574,109 +495,15 @@ export function PublishDataProductSheet({
             </div>
           )}
 
-          {/* Live Preview: Strict-Floor columns & Input Ports */}
-          <div className="space-y-2 rounded-[6px] border-2 border-border p-3">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                <ShieldCheck className="size-3.5" aria-hidden />
-                {t("dataProducts.publish.previewHeading")}
-              </span>
-              {previewLoading && (
-                <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
-              )}
+          {!drafting && (
+            <div className="rounded-[6px] border-2 border-border p-3">
+              <OutputPreview {...output}>
+                {output.preview && output.preview.inputs.length > 0 && (
+                  <OutputPortInputsList inputs={output.preview.inputs} />
+                )}
+              </OutputPreview>
             </div>
-
-            {previewError && (
-              <Alert variant="destructive">
-                <AlertDescription>{previewError}</AlertDescription>
-              </Alert>
-            )}
-
-            {preview?.breakingChanges?.breaking && (
-              <Alert variant="destructive" data-testid="dp-breaking-warning">
-                <AlertTriangle className="size-4" />
-                <AlertDescription>
-                  {t("dataProducts.publish.breakingWarning", {
-                    bump: preview.breakingChanges.recommendedBump,
-                    removed: preview.breakingChanges.removedColumns.join(", "),
-                  })}
-                </AlertDescription>
-              </Alert>
-            )}
-
-            {preview && preview.problems.length > 0 && (
-              <Alert variant="destructive" data-testid="dp-preview-problems">
-                <AlertDescription>
-                  <ul className="list-disc space-y-1 pl-4 text-xs">
-                    {preview.problems.map((p, idx) => (
-                      <li key={idx}>{p}</li>
-                    ))}
-                  </ul>
-                </AlertDescription>
-              </Alert>
-            )}
-
-            {preview && preview.inputs.length > 0 && (
-              <div className="space-y-1">
-                <p className="flex items-center gap-1 text-[11px] font-semibold">
-                  <GitBranch className="size-3" aria-hidden />
-                  {t("dataProducts.publish.derivedInputs")} (
-                  {preview.inputs.length})
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {preview.inputs.map((inp) => (
-                    <ToneBadge
-                      key={inp.assetId}
-                      tone={
-                        inp.blocked || inp.groupCanQuery === false
-                          ? "error"
-                          : "neutral"
-                      }
-                    >
-                      {inp.sqlName}
-                    </ToneBadge>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {preview && preview.columns.length > 0 && (
-              <div className="space-y-1 pt-1">
-                <p className="text-[11px] font-semibold">
-                  {t("dataProducts.publish.columnsPreview")} (
-                  {preview.columns.length})
-                </p>
-                <div className="max-h-40 divide-y divide-border overflow-y-auto rounded border border-border text-xs">
-                  {preview.columns.map((col) => (
-                    <div
-                      key={col.name}
-                      className="flex items-center justify-between gap-2 px-2 py-1"
-                    >
-                      <span className="truncate font-mono">{col.name}</span>
-                      {col.floor ? (
-                        <InheritedTag
-                          floor={col.floor}
-                          from={col.from}
-                          traced={col.traced}
-                        />
-                      ) : (
-                        <span className="text-[10px] text-muted-foreground">
-                          clear
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {preview?.canPublish && (
-              <p className="flex items-center gap-1.5 text-xs text-accent-ink">
-                <CheckCircle2 className="size-3.5" aria-hidden />
-                {t("dataProducts.publish.readyToPublish")}
-              </p>
-            )}
-          </div>
+          )}
 
           {submitError && (
             <Alert variant="destructive">
@@ -695,11 +522,17 @@ export function PublishDataProductSheet({
             data-testid="dp-submit"
           >
             {saving && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-            {editing
-              ? t("dataProducts.publish.savePort")
-              : mode === "add_port"
-                ? t("dataProducts.publish.addPort")
-                : t("dataProducts.publish.publishButton")}
+            {t(
+              proposing
+                ? "dataProducts.proposal.propose"
+                : drafting
+                  ? "dataProducts.publish.startDrafting"
+                  : output.preview?.needsConsent
+                    ? "dataProducts.publish.askApproval"
+                    : mode === "add_port"
+                      ? "dataProducts.publish.addPort"
+                      : "dataProducts.publish.publishButton",
+            )}
           </Button>
         </SheetFooter>
       </SheetContent>

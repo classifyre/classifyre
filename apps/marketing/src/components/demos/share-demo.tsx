@@ -11,13 +11,13 @@ import {
 } from "@site/src/components/demos/timeline";
 
 /**
- * Visual data-request canvas flow:
+ * Data Product builder flow:
  * 1. Two catalog table cards (`crm.public.customers` and `lake.sales.orders`)
  *    appear with column lists (no rows exposed) and ticked output fields.
  * 2. A string connector links `customers.id` ↔ `orders.customer_id` (INNER JOIN).
  * 3. Deterministic SQL writes itself live on the SQL tape below the canvas.
- * 4. The request routes to the Finance data team and lands as a case-file
- *    stamp ("Delivered v1") pointing to the governed shared dataset.
+ * 4. The owner of the customers table approves the use, and the port goes live
+ *    with a case-file stamp ("Live v1").
  */
 
 const SQL_LINES = [
@@ -28,12 +28,12 @@ const SQL_LINES = [
   "WHERE o.status = 'paid'",
 ] as const;
 
-const DATASET_NAME = "shared.sales.customer_orders";
+const DATASET_NAME = "products.customer_revenue.main";
 const CPS = 54;
 
 const L = {
   en: {
-    title: "Cases · Data request · Customer revenue",
+    title: "Data Products · Customer revenue",
     columnsOnly: "locked · columns only",
     joinBadge: "INNER",
     joinAria:
@@ -41,13 +41,13 @@ const L = {
     maskedTag: "hashed",
     filterTag: "= 'paid'",
     sqlTape: "Live SQL · generated from canvas",
-    routed: "Routed to Finance data team",
+    routed: "Approved by the owner of customers",
     audience: "Audience · Regional sales",
     floor: "Inherited floor: c.email hashed · full_name excluded",
-    delivered: "Delivered v1",
+    delivered: "Live v1",
   },
   de: {
-    title: "Fälle · Datenanfrage · Kundenumsatz",
+    title: "Datenprodukte · Kundenumsatz",
     columnsOnly: "gesperrt · nur Spalten",
     joinBadge: "INNER",
     joinAria:
@@ -55,10 +55,10 @@ const L = {
     maskedTag: "gehasht",
     filterTag: "= 'paid'",
     sqlTape: "Live-SQL · vom Canvas erzeugt",
-    routed: "An Finance-Datenteam geroutet",
+    routed: "Freigegeben von den Verantwortlichen für customers",
     audience: "Zielgruppe · Vertrieb Regionen",
     floor: "Vererbte Untergrenze: c.email gehasht · full_name ausgeschlossen",
-    delivered: "Ausgeliefert v1",
+    delivered: "Live v1",
   },
 } as const;
 

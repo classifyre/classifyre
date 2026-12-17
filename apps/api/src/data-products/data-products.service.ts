@@ -11,7 +11,14 @@ import {
 } from '@nestjs/common';
 import { AssetType, DetectorType, FindingStatus, Prisma } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
+import {
+  EMPTY_VISUAL_QUERY_SPEC,
+  VisualQuerySpecSchema,
+  type VisualQuerySpec,
+} from '@workspace/schemas/visual-query';
 import { ClsService } from 'nestjs-cls';
+import { CLS_SLUG } from '../namespace/namespace.constants';
+import { stringify as toYaml } from 'yaml';
 import { PrismaService } from '../prisma.service';
 import { ActorContextService } from '../identity/actor-context.service';
 import { ActorDirectoryService } from '../identity/actor-directory.service';
@@ -43,6 +50,7 @@ import {
   holdsRole,
   type Classification,
 } from '../governance/governance-rules';
+import { GovernanceService } from '../governance/governance.service';
 import { GovernanceNotifier } from '../governance/governance-notifier';
 import { QualityService } from '../governance/quality.service';
 import {
@@ -53,18 +61,24 @@ import {
 import { QueryRunService } from '../data-query/query-run.service';
 import {
   DataProductResolver,
-  governedTableSql,
+  consentRefused,
 } from '../data-query/data-product-resolver';
+import { withConsentedAssets } from '../data-query/data-principal';
+import {
+  extractThreePartNames,
+  stripLiteralsAndComments,
+} from '../data-query/sql-precheck';
 import { DATA_PRODUCT_SQL_NAME, sqlIdentifier } from '../data-query/sql-names';
 import {
   datasetColumns,
   detectBreakingSchemaChanges,
-  governedTableColumns,
   parseDatasetColumns,
   type DatasetColumn,
   type DescribedLineage,
   type SchemaBreakingChangeSummary,
 } from '../data-query/dataset-floor';
+import { zipFiles } from '../standards/zip';
+import { publicAppUrl } from '../tenant-integrations/webhooks/webhook-config';
 import { DomainEventsService } from '../events/domain-events.service';
 import { groupRowsOf, rowProblems } from './data-product-input-rows';
 import {
@@ -76,34 +90,50 @@ import {
   type ProductHealthSummary,
 } from './data-product-health';
 import {
+  DataProductConsentsService,
+  type ConsentProduct,
+  type ConsentState,
+} from './data-product-consents.service';
+import { CONSENT_GIVEN, deciders } from './data-product-consent-rules';
+import {
   buildOdpsManifest,
+  parseGuidance,
   parseOdpsYaml,
   serializeOdpsYaml,
 } from './data-products-odps';
 import type {
   AddOutputPortDto,
   BlockDataProductInputDto,
+  ClaimDataProductDto,
   ConsumingDataProductUseDto,
   CreateDataProductAccessRequestDto,
   CreateDataProductDto,
   CreateDataProductGrantDto,
   DataProductAccessRequestDto,
   DataProductColumnDto,
+  DataProductConsentRequestDto,
   DataProductDto,
   DataProductGrantDto,
+  DataProductInputConsentDto,
+  DataProductInputOptionDto,
   DataProductInputPortDto,
   DataProductOptionsDto,
   DataProductOutputPortDto,
+  DataProductPendingDecisionsDto,
   DataProductSlaMetadataDto,
   DataProductSummaryDto,
   DecideDataProductAccessRequestDto,
+  DecideInputConsentDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
-  InitialOutputPortInputDto,
   OdpsExportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
   PublishDataProductVersionDto,
+  PublishOutputPortResultDto,
+  RequestInputConsentDto,
+  SaveOutputPortDraftDto,
+  SavedOutputPortDraftDto,
   TransitionDataProductLifecycleDto,
   UpdateDataProductDto,
   UpdateOutputPortDto,
@@ -114,28 +144,42 @@ const SLUG_MAX = 63;
 const DESCRIPTION_MAX = 4000;
 const SQL_MAX = 100_000;
 
+/** The version of a Data Product nothing was published from yet. */
+const UNRELEASED = '0.0.0';
+
+type PortInputKind = 'catalog_asset' | 'upstream_output_port';
+
 interface PreparedPort {
-  portType: 'live_sql' | 'governed_table';
-  sqlDefinition: string | null;
-  sourceAssetId: string | null;
-  selectedColumns: string[];
+  sqlDefinition: string;
   inputIds: string[];
-  inputKinds: Map<
-    string,
-    { kind: 'catalog_asset' | 'upstream_output_port'; upstreamPortId?: string }
-  >;
+  inputKinds: Map<string, { kind: PortInputKind; upstreamPortId?: string }>;
   inputNames: string[];
   columns: DatasetColumn[];
   lineage: DescribedLineage[];
   sqlOf: Map<string, string>;
+  /** Inputs whose owner has to agree first: not ready to go live. */
+  waitingFor: string[];
+}
+
+/** What is being worked on for a port, next to what readers get. */
+interface PortDraft {
+  spec: VisualQuerySpec;
+  sql: string;
+  sqlEdited: boolean;
+  /** Asset ids of the tables it would read. */
+  inputs: string[];
 }
 
 /**
  * Governed Data Products (RFC-DP-001): multi-port consumption packages
- * exposing 1..N Output Ports (`live_sql` | `governed_table`) under
- * `products.<slug>.<port_name>` with auto-derived Input Ports, strict-floor
- * mask inheritance, unified product grants, certification gate, health rollup,
- * upstream owner Block controls, and Bitol ODPS v1.0 ↔ ODCS interoperability.
+ * exposing 1..N live SQL Output Ports under `products.<slug>.<port_name>` with
+ * auto-derived Input Ports, owner consent, strict-floor mask inheritance,
+ * unified product grants, certification gate, health rollup, upstream owner
+ * Block controls, and Bitol ODPS ↔ ODCS interoperability.
+ *
+ * A port has a live part readers query (backing asset, SQL) and a draft part
+ * (canvas, SQL). Saving a draft never touches what readers get; publishing
+ * does, once the owner of every governed input agreed.
  */
 @Injectable()
 export class DataProductsService implements OnModuleInit {
@@ -152,6 +196,8 @@ export class DataProductsService implements OnModuleInit {
     private readonly resolver: DataProductResolver,
     private readonly access: AccessManagementService,
     private readonly notifier: GovernanceNotifier,
+    private readonly consents: DataProductConsentsService,
+    private readonly governance: GovernanceService,
     @Inject(ACCESS_POLICY) private readonly policy: AccessPolicy,
     @Optional() private readonly events?: DomainEventsService,
     @Optional() private readonly quality?: QualityService,
@@ -299,6 +345,7 @@ export class DataProductsService implements OnModuleInit {
     if (!person) {
       return {
         canPublish: false,
+        canPropose: false,
         viaRole: false,
         groups: [],
         domains: [],
@@ -338,7 +385,9 @@ export class DataProductsService implements OnModuleInit {
           canManageAll ||
           p.ownerUserRef === person.actorRef ||
           p.stewardUserRefs.includes(person.actorRef) ||
-          (viaRole && person.groupIds.includes(p.owningGroupId)),
+          (viaRole &&
+            p.owningGroupId !== null &&
+            person.groupIds.includes(p.owningGroupId)),
       )
       .map((p) => ({
         id: p.id,
@@ -352,6 +401,7 @@ export class DataProductsService implements OnModuleInit {
       canPublish:
         viaRole ||
         Boolean(governed?.assetIds.length || governed?.sourceIds.length),
+      canPropose: await this.can('data_product.view'),
       viaRole,
       groups: person.groupIds
         .map((id) => ({ id, name: names.get(`group:${id}`) ?? id }))
@@ -397,7 +447,12 @@ export class DataProductsService implements OnModuleInit {
         where,
         include: {
           outputPorts: {
-            select: { id: true, backingAssetId: true, runtimeStatus: true },
+            select: {
+              id: true,
+              backingAssetId: true,
+              runtimeStatus: true,
+              draft: true,
+            },
           },
           inputPorts: {
             where: { derivationMode: 'auto_derived' },
@@ -421,15 +476,10 @@ export class DataProductsService implements OnModuleInit {
     );
     const names = await this.names([
       ...rows.map((r) => r.ownerUserRef),
-      ...rows.map((r) => `group:${r.owningGroupId}`),
+      ...rows.map((r) => (r.owningGroupId ? `group:${r.owningGroupId}` : '')),
     ]);
 
     return rows.map((row) => {
-      const uniqueInputs = new Set(
-        row.inputPorts
-          .map((ip) => ip.sourceAssetId)
-          .filter((id): id is string => Boolean(id)),
-      );
       return {
         id: row.id,
         slug: row.slug,
@@ -440,10 +490,7 @@ export class DataProductsService implements OnModuleInit {
           ref: row.ownerUserRef,
           name: names.get(row.ownerUserRef) ?? row.ownerUserRef,
         },
-        owningGroup: {
-          id: row.owningGroupId,
-          name: names.get(`group:${row.owningGroupId}`) ?? row.owningGroupId,
-        },
+        owningGroup: groupOf(row.owningGroupId, names),
         lifecycleStatus: row.lifecycleStatus,
         badge: row.badge,
         currentVersion: row.currentVersion,
@@ -455,9 +502,14 @@ export class DataProductsService implements OnModuleInit {
         sqlGatewayOpen: row.sqlGatewayOpen,
         tags: row.tags,
         outputPortCount: row.outputPorts.length,
-        inputPortCount: uniqueInputs.size,
-        canQuery: row.outputPorts.some((op) =>
-          queryableAssets.has(op.backingAssetId),
+        inputPortCount: countInputs(
+          row.inputPorts.map((ip) => ip.sourceAssetId),
+          row.outputPorts,
+        ),
+        canQuery: row.outputPorts.some(
+          (op) =>
+            op.backingAssetId !== null &&
+            queryableAssets.has(op.backingAssetId),
         ),
         glossaryTerms: row.glossaryTerms.map((gt) => ({
           id: gt.glossaryTerm.id,
@@ -533,6 +585,7 @@ export class DataProductsService implements OnModuleInit {
     >();
     await Promise.all(
       row.outputPorts.map(async (op) => {
+        if (!op.backingAssetId) return;
         floorMaps.set(
           op.backingAssetId,
           await this.catalog.datasetFloors(op.backingAssetId),
@@ -543,9 +596,11 @@ export class DataProductsService implements OnModuleInit {
     const allRefs: string[] = [
       row.ownerUserRef,
       ...row.stewardUserRefs,
-      `group:${row.owningGroupId}`,
+      row.owningGroupId ? `group:${row.owningGroupId}` : '',
       row.createdBy ?? '',
-      ...row.outputPorts.map((op) => `group:${op.owningGroupId}`),
+      ...row.outputPorts.map((op) =>
+        op.owningGroupId ? `group:${op.owningGroupId}` : '',
+      ),
       ...row.grants.map((g) => `group:${g.groupId}`),
       ...row.grants.map((g) => g.grantedBy ?? ''),
       ...row.accessRequests.map((r) => r.requesterRef),
@@ -558,9 +613,18 @@ export class DataProductsService implements OnModuleInit {
 
     const outputPorts: DataProductOutputPortDto[] = [];
     const allInputPortDtos: DataProductInputPortDto[] = [];
+    const drafts = new Map(
+      row.outputPorts.map((op) => [op.id, parsePortDraft(op.draft)]),
+    );
+    const consents = await this.consentViews(row, [
+      ...row.inputPorts.flatMap((ip) => ip.sourceAssetId ?? []),
+      ...[...drafts.values()].flatMap((draft) => draft?.inputs ?? []),
+    ]);
 
     for (const op of row.outputPorts) {
-      const floors = floorMaps.get(op.backingAssetId) ?? new Map();
+      const floors =
+        (op.backingAssetId ? floorMaps.get(op.backingAssetId) : undefined) ??
+        new Map();
       const parsedCols = parseDatasetColumns(op.columns);
       const colDtos = parsedCols.map((c) =>
         this.columnView(c, floors.get(c.name), sqlOf),
@@ -571,11 +635,15 @@ export class DataProductsService implements OnModuleInit {
         groupCatalog: null,
         person,
         names,
+        consents,
         outputPortName: op.portName,
       });
       allInputPortDtos.push(...portInputs);
+      const draft = drafts.get(op.id) ?? null;
 
-      const catTable = catalogTableById.get(op.backingAssetId);
+      const catTable = op.backingAssetId
+        ? catalogTableById.get(op.backingAssetId)
+        : undefined;
       const maskedCount =
         catTable?.masks?.length ??
         colDtos.filter((c) => c.floor !== null).length;
@@ -588,14 +656,28 @@ export class DataProductsService implements OnModuleInit {
         description: op.description,
         portType: op.portType,
         backingAssetId: op.backingAssetId,
+        isPublished: op.backingAssetId !== null,
+        hasUnpublishedChanges:
+          op.backingAssetId === null ||
+          (draft !== null && draft.sql.trim() !== (op.sqlDefinition ?? '')),
+        draft: draft
+          ? {
+              spec: draft.spec as unknown as Record<string, unknown>,
+              sql: draft.sql,
+              sqlEdited: draft.sqlEdited,
+              version: op.draftVersion,
+              inputs: await this.previewInputViews(draft.inputs, {
+                tables: tables.tables,
+                sources: tables.sources,
+                groupCatalog: null,
+                person,
+                consents,
+              }),
+            }
+          : null,
         sqlName: `products.${row.slug}.${op.portName}`,
-        owningGroup: {
-          id: op.owningGroupId,
-          name: names.get(`group:${op.owningGroupId}`) ?? op.owningGroupId,
-        },
+        owningGroup: groupOf(op.owningGroupId, names),
         sqlDefinition: op.sqlDefinition,
-        sourceAssetId: op.sourceAssetId,
-        selectedColumns: op.selectedColumns,
         revision: op.revision,
         isRequiredForHealth: op.isRequiredForHealth,
         sqlGatewayOverride: op.sqlGatewayOverride,
@@ -608,6 +690,7 @@ export class DataProductsService implements OnModuleInit {
         columns: colDtos,
         inputs: portInputs,
         sampleQueries: parseSampleQueries(op.sampleQueries),
+        context: parseGuidance(op.context),
         createdAt: op.createdAt,
         updatedAt: op.updatedAt,
       });
@@ -617,7 +700,7 @@ export class DataProductsService implements OnModuleInit {
       ownerUserRef: row.ownerUserRef,
       description: row.description,
       healthStatus: row.healthStatus,
-      ports: row.outputPorts.map((op) => ({
+      ports: row.outputPorts.filter(isLive).map((op) => ({
         portName: op.portName,
         hasVerifiedLineage:
           op.inputs.length > 0 && op.inputs.every((id) => tableById.has(id)),
@@ -627,8 +710,11 @@ export class DataProductsService implements OnModuleInit {
     const canEdit = person ? await this.mayEditProduct(row, person) : false;
     const canManage = person ? await this.mayManageProduct(row, person) : false;
     const canCertify = person ? await this.can('data_product.certify') : false;
-
-    const uniqueInputs = new Set(allInputPortDtos.map((i) => i.assetId));
+    const canClaim =
+      person !== undefined &&
+      row.lifecycleStatus === 'proposed' &&
+      person.groupIds.length > 0 &&
+      (await this.can('data_product.publish'));
 
     return {
       id: row.id,
@@ -638,6 +724,7 @@ export class DataProductsService implements OnModuleInit {
       description: row.description,
       intendedAudience: row.intendedAudience,
       slaMetadata: (row.slaMetadata ?? {}) as DataProductSlaMetadataDto,
+      context: parseGuidance(row.context),
       owner: {
         ref: row.ownerUserRef,
         name: names.get(row.ownerUserRef) ?? row.ownerUserRef,
@@ -646,10 +733,7 @@ export class DataProductsService implements OnModuleInit {
         ref,
         name: names.get(ref) ?? ref,
       })),
-      owningGroup: {
-        id: row.owningGroupId,
-        name: names.get(`group:${row.owningGroupId}`) ?? row.owningGroupId,
-      },
+      owningGroup: groupOf(row.owningGroupId, names),
       lifecycleStatus: row.lifecycleStatus,
       badge: row.badge,
       promotedAt: row.promotedAt,
@@ -660,7 +744,10 @@ export class DataProductsService implements OnModuleInit {
       sqlGatewayOpen: row.sqlGatewayOpen,
       tags: row.tags,
       outputPortCount: outputPorts.length,
-      inputPortCount: uniqueInputs.size,
+      inputPortCount: countInputs(
+        allInputPortDtos.map((i) => i.assetId),
+        row.outputPorts,
+      ),
       canQuery: outputPorts.some((op) => op.canQuery),
       glossaryTerms: row.glossaryTerms.map((gt) => ({
         id: gt.glossaryTerm.id,
@@ -728,184 +815,56 @@ export class DataProductsService implements OnModuleInit {
       canEdit,
       canManage,
       canCertify,
+      canClaim,
     };
   }
 
-  // ── Pre-Flight Preview & Data Request Describe ──────────────────────────
+  // ── Pre-flight preview ──────────────────────────────────────────────────
 
   async previewPort(
     input: PreviewOutputPortDto,
   ): Promise<OutputPortPreviewDto> {
     const person = this.person();
-    const portType = input.portType ?? 'live_sql';
-    const groupId = input.owningGroupId?.trim() || null;
-
-    const tables = await this.catalog.tables();
-    const sqlOf = new Map(tables.tables.map((t) => [t.assetId, t.sqlName]));
-    const problems: string[] = [];
-
-    let inputIds: string[] = [];
-    let columns: DatasetColumn[] = [];
-
-    if (portType === 'governed_table') {
-      if (!input.sourceAssetId) {
-        throw new BadRequestException(
-          'Select a source table for a Governed Table Output Port.',
-        );
-      }
-      const sourceTable = tables.tables.find(
-        (t) => t.assetId === input.sourceAssetId,
-      );
-      if (!sourceTable) {
-        throw new NotFoundException('No queryable table has this asset id.');
-      }
-      inputIds = [sourceTable.assetId];
-      columns = governedTableColumns(
-        sourceTable.assetId,
-        sourceTable.columns ?? [],
-        input.selectedColumns,
-      );
-      if (!columns.length) {
-        problems.push(
-          'The selected source table has no recorded columns (or none matched the column projection).',
-        );
-      }
-    } else {
-      const sql = this.validateSql(input.sqlDefinition);
-      const described = await this.runs.describe(sql);
-      if ('error' in described) {
-        throw new BadRequestException({
-          statusCode: 400,
-          error: 'Bad Request',
-          code: described.error.code,
-          message: described.error.message,
-        });
-      }
-      const resolved = await this.resolveInputTables(
-        described.description.tables,
-        tables.tables,
-        input.existingPortId,
-      );
-      inputIds = resolved.inputIds;
-      problems.push(...resolved.problems);
-      const bySql = new Map(tables.tables.map((t) => [t.sqlName, t.assetId]));
-      columns = datasetColumns(
-        described.description.columns,
-        described.description.lineage,
-        (name) => bySql.get(name),
-      );
-    }
-
-    const groupCatalog = groupId
-      ? await this.resolver.catalogForGroup(groupId)
+    const product = input.dataProductId
+      ? await this.findProductOrThrow(input.dataProductId)
       : null;
-    if (groupId && !groupCatalog) {
-      problems.push(
-        "The owning group is not a group of this workspace's tenant.",
-      );
-    }
-
-    const inputDtos = await this.previewInputViews(inputIds, {
-      tables: tables.tables,
-      sources: tables.sources,
-      groupCatalog: groupId ? (groupCatalog ?? emptyCatalog()) : null,
-      person,
-    });
-    problems.push(
-      ...(await this.publishProblems(inputIds, inputDtos, groupId)),
+    const groupId =
+      input.owningGroupId?.trim() || product?.owningGroupId || null;
+    const { prepared, inputs, problems } = await this.inspectPort(
+      input.sqlDefinition,
+      { product, owningGroupId: groupId, person },
+      input.existingPortId,
     );
-
-    const floors = await this.catalog.floorsOf(columns, inputIds);
+    const floors = await this.catalog.floorsOf(
+      prepared.columns,
+      prepared.inputIds,
+    );
 
     let breakingChanges: SchemaBreakingChangeSummary | null = null;
     if (input.existingPortId) {
       const existing = await this.prisma.dataProductOutputPort.findUnique({
         where: { id: input.existingPortId },
-        select: { columns: true },
+        select: { columns: true, backingAssetId: true },
       });
-      if (existing) {
+      if (existing?.backingAssetId) {
         breakingChanges = detectBreakingSchemaChanges(
           parseDatasetColumns(existing.columns),
-          columns,
+          prepared.columns,
         );
       }
     }
 
+    const needsConsent = prepared.waitingFor.length > 0;
     return {
-      columns: columns.map((c) =>
-        this.columnView(c, floors.get(c.name), sqlOf),
+      columns: prepared.columns.map((c) =>
+        this.columnView(c, floors.get(c.name), prepared.sqlOf),
       ),
-      inputs: inputDtos,
-      untraced: columns.filter((c) => !c.traced).map((c) => c.name),
-      canPublish: problems.length === 0,
+      inputs,
+      untraced: prepared.columns.filter((c) => !c.traced).map((c) => c.name),
+      canPublish: problems.length === 0 && !needsConsent,
+      needsConsent,
       problems,
       breakingChanges,
-    };
-  }
-
-  /**
-   * Describe SQL under a specific routed group's principal (used by Data Requests
-   * so requesters without raw table access still see lineage & strict-floor preview).
-   */
-  async describeForGroup(
-    sqlInput: unknown,
-    groupId: string,
-  ): Promise<OutputPortPreviewDto> {
-    const sql = this.validateSql(sqlInput);
-    const person = this.person();
-    const principal = await this.resolver.principalForGroup(groupId);
-    if (!principal) {
-      throw new BadRequestException(
-        "The routed group is not a group of this workspace's tenant.",
-      );
-    }
-    const described = await this.runs.describe(sql, { principal });
-    if ('error' in described) {
-      throw new BadRequestException({
-        statusCode: 400,
-        error: 'Bad Request',
-        code: described.error.code,
-        message: described.error.message,
-      });
-    }
-    const tables = await this.catalog.tables();
-    const { inputIds, problems } = await this.resolveInputTables(
-      described.description.tables,
-      tables.tables,
-    );
-    const groupCatalog = await this.catalog.catalog(principal);
-    const inputDtos = await this.previewInputViews(inputIds, {
-      tables: tables.tables,
-      sources: tables.sources,
-      groupCatalog,
-      person,
-    });
-    const bySql = new Map(tables.tables.map((t) => [t.sqlName, t.assetId]));
-    const columns = datasetColumns(
-      described.description.columns,
-      described.description.lineage,
-      (name) => bySql.get(name),
-    );
-    const floors = await this.catalog.floorsOf(columns, inputIds);
-    const sqlOf = new Map(tables.tables.map((t) => [t.assetId, t.sqlName]));
-
-    const missing = inputDtos.filter((i) => i.groupCanQuery === false);
-    if (missing.length) {
-      problems.push(
-        `The routed group cannot query ${missing.map((m) => m.sqlName).join(', ')}: give it access first.`,
-      );
-    }
-    problems.push(...rowProblems(inputDtos.filter((i) => i.groupCanQuery)));
-
-    return {
-      columns: columns.map((c) =>
-        this.columnView(c, floors.get(c.name), sqlOf),
-      ),
-      inputs: inputDtos,
-      untraced: columns.filter((c) => !c.traced).map((c) => c.name),
-      canPublish: problems.length === 0,
-      problems,
-      breakingChanges: null,
     };
   }
 
@@ -923,7 +882,9 @@ export class DataProductsService implements OnModuleInit {
     const intendedAudience = (body.intendedAudience ?? '')
       .trim()
       .slice(0, 1000);
-    const owningGroupId = this.validateGroupId(body.owningGroupId);
+    const owningGroupId = body.owningGroupId?.trim()
+      ? this.validateGroupId(body.owningGroupId)
+      : null;
     const tags = normalizeTags(body.tags);
 
     if (
@@ -937,10 +898,22 @@ export class DataProductsService implements OnModuleInit {
       );
     }
 
-    if (!person.groupIds.includes(owningGroupId)) {
+    if (owningGroupId && !person.groupIds.includes(owningGroupId)) {
       throw new ForbiddenException('Pick an owning group you belong to.');
     }
+    if (!owningGroupId && !(await this.can('data_product.view'))) {
+      throw new ForbiddenException(
+        'Proposing a Data Product needs the right to see Data Products here.',
+      );
+    }
 
+    /** The first port as a draft: no SQL yet, no team yet, or not approved. */
+    let initialDraft: {
+      portName: string;
+      displayName: string;
+      description: string;
+      draft: PortDraft;
+    } | null = null;
     let preparedInitial: {
       portName: string;
       displayName: string;
@@ -954,27 +927,45 @@ export class DataProductsService implements OnModuleInit {
         body.initialPort.portName?.trim() || 'main',
         'port name',
       );
-      const prepared = await this.preparePort(
-        body.initialPort,
-        owningGroupId,
-        person,
+      const displayName =
+        body.initialPort.displayName?.trim() ||
+        body.initialPort.portName?.trim() ||
+        name;
+      const portDescription = this.validateDescription(
+        body.initialPort.description ?? description,
       );
-      preparedInitial = {
-        portName,
-        displayName:
-          body.initialPort.displayName?.trim() ||
-          body.initialPort.portName?.trim() ||
-          name,
-        description: this.validateDescription(
-          body.initialPort.description ?? description,
-        ),
-        isRequiredForHealth: body.initialPort.isRequiredForHealth ?? true,
-        prepared,
-      };
-    } else if (!(await this.can('data_product.publish'))) {
-      throw new ForbiddenException(
-        'Creating an empty Data Product requires the Data product publisher role.',
-      );
+      const sql = body.initialPort.sqlDefinition?.trim() ?? '';
+      if (owningGroupId && !sql) await this.assertMayPublish();
+      const prepared =
+        owningGroupId && sql
+          ? await this.preparePort(sql, {
+              product: null,
+              owningGroupId,
+              person,
+            })
+          : null;
+      if (prepared && !prepared.waitingFor.length) {
+        preparedInitial = {
+          portName,
+          displayName,
+          description: portDescription,
+          isRequiredForHealth: body.initialPort.isRequiredForHealth ?? true,
+          prepared,
+        };
+      } else {
+        initialDraft = {
+          portName,
+          displayName,
+          description: portDescription,
+          draft: await this.portDraft({
+            spec: body.initialPort.spec,
+            sql,
+            sqlEdited: Boolean(sql),
+          }),
+        };
+      }
+    } else if (owningGroupId) {
+      await this.assertMayPublish();
     }
 
     const source = await this.systemSource();
@@ -993,12 +984,17 @@ export class DataProductsService implements OnModuleInit {
           description,
           intendedAudience,
           slaMetadata: (body.slaMetadata ?? {}) as Prisma.InputJsonValue,
+          context: parseGuidance(body.context) as Prisma.InputJsonValue,
           ownerUserRef: person.actorRef,
           stewardUserRefs: [],
           owningGroupId,
-          lifecycleStatus: 'draft',
+          lifecycleStatus: !owningGroupId
+            ? 'proposed'
+            : preparedInitial
+              ? 'active'
+              : 'draft',
           badge: 'none',
-          currentVersion: '1.0.0',
+          currentVersion: preparedInitial ? '1.0.0' : UNRELEASED,
           healthStatus: 'healthy',
           healthSummary: {
             totalPorts: preparedInitial ? 1 : 0,
@@ -1024,7 +1020,18 @@ export class DataProductsService implements OnModuleInit {
         });
       }
 
-      if (preparedInitial) {
+      if (initialDraft) {
+        await tx.dataProductOutputPort.create({
+          data: draftPortData({
+            dataProductId: productId,
+            owningGroupId,
+            actorRef,
+            ...initialDraft,
+          }),
+        });
+      }
+
+      if (preparedInitial && owningGroupId) {
         const createdPort = await this.insertOutputPortTx(tx, {
           productId,
           slug,
@@ -1042,32 +1049,40 @@ export class DataProductsService implements OnModuleInit {
         initialPortId = createdPort.portId;
       }
 
-      await tx.dataProductVersion.create({
-        data: {
-          dataProductId: productId,
-          version: '1.0.0',
-          changeSummary: preparedInitial
-            ? `Initial release with Output Port "${preparedInitial.portName}".`
-            : 'Initial Data Product created.',
-          portsSnapshot: {
-            outputPorts: preparedInitial
-              ? [
-                  {
-                    id: initialPortId,
-                    portName: preparedInitial.portName,
-                    portType: preparedInitial.prepared.portType,
-                    revision: 1,
-                    columns: preparedInitial.prepared.columns,
-                    inputs: preparedInitial.prepared.inputIds,
-                  },
-                ]
-              : [],
-          } as unknown as Prisma.InputJsonValue,
-          odpsManifest: {},
-          publishedBy: actorRef,
-        },
-      });
+      if (preparedInitial && initialPortId) {
+        await tx.dataProductVersion.create({
+          data: firstVersionData(
+            productId,
+            {
+              id: initialPortId,
+              portName: preparedInitial.portName,
+              prepared: preparedInitial.prepared,
+            },
+            actorRef,
+          ),
+        });
+      }
     });
+
+    const consentProduct: ConsentProduct = {
+      id: productId,
+      slug,
+      name,
+      ownerUserRef: person.actorRef,
+      stewardUserRefs: [],
+      owningGroupId,
+    };
+    const draftInputs = initialDraft?.draft.inputs ?? [];
+    if (owningGroupId) {
+      // SQL handed over for publishing asks the owners at once; a started
+      // canvas only writes down what needs no question.
+      await this.consents.record(
+        consentProduct,
+        preparedInitial?.prepared.inputIds ?? draftInputs,
+        person,
+        { ask: Boolean(initialDraft?.draft.sql) },
+      );
+    }
 
     if (preparedInitial && initialBackingAssetId) {
       await this.writeLineage(
@@ -1091,24 +1106,29 @@ export class DataProductsService implements OnModuleInit {
     await this.recomputeHealth(productId);
 
     this.recordAudit(
-      'data-products.create',
+      owningGroupId ? 'data-products.create' : 'data-products.propose',
       productId,
       `products.${slug}`,
       [
         { field: 'name', to: name },
         { field: 'domain', to: domain },
         { field: 'owningGroup', to: owningGroupId },
-        ...(preparedInitial
-          ? [{ field: 'initialPort', to: preparedInitial.portName }]
+        ...(preparedInitial || initialDraft
+          ? [
+              {
+                field: 'initialPort',
+                to: (preparedInitial ?? initialDraft)!.portName,
+              },
+            ]
           : []),
       ],
-      preparedInitial?.prepared.inputIds ?? [],
+      preparedInitial?.prepared.inputIds ?? draftInputs,
       initialBackingAssetId ? [initialBackingAssetId] : [],
       source.id,
     );
 
     void this.events?.record({
-      type: 'data_product.created',
+      type: owningGroupId ? 'data_product.created' : 'data_product.proposed',
       actor: this.actors.current(),
       channel: 'rest',
       subject: { id: productId, name },
@@ -1192,6 +1212,10 @@ export class DataProductsService implements OnModuleInit {
       updates.slaMetadata = body.slaMetadata as Prisma.InputJsonValue;
       changes.push({ field: 'slaMetadata', to: 'updated' });
     }
+    if (body.context !== undefined) {
+      updates.context = parseGuidance(body.context) as Prisma.InputJsonValue;
+      changes.push({ field: 'context', to: 'updated' });
+    }
     if (body.ownerUserRef !== undefined && body.ownerUserRef.trim()) {
       updates.ownerUserRef = body.ownerUserRef.trim();
       changes.push({
@@ -1208,6 +1232,10 @@ export class DataProductsService implements OnModuleInit {
     }
     if (body.owningGroupId !== undefined) {
       const next = this.validateGroupId(body.owningGroupId);
+      if (row.lifecycleStatus === 'proposed') {
+        throw new BadRequestException('Claim the proposal for a group first.');
+      }
+      await this.consents.assertGroupChange(row, next, person);
       updates.owningGroupId = next;
       changes.push({ field: 'owningGroup', from: row.owningGroupId, to: next });
     }
@@ -1277,7 +1305,9 @@ export class DataProductsService implements OnModuleInit {
         'Retire an active or certified Data Product before deleting it.',
       );
     }
-    const backingAssetIds = row.outputPorts.map((op) => op.backingAssetId);
+    const backingAssetIds = row.outputPorts.flatMap(
+      (op) => op.backingAssetId ?? [],
+    );
     await this.prisma.$transaction(async (tx) => {
       await tx.dataProduct.delete({ where: { id: row.id } });
       if (backingAssetIds.length) {
@@ -1318,32 +1348,128 @@ export class DataProductsService implements OnModuleInit {
         `Output Port "products.${row.slug}.${portName}" already exists.`,
       );
     }
-    const owningGroupId = this.validateGroupId(
-      body.owningGroupId ?? row.owningGroupId,
-    );
-    if (!person.groupIds.includes(owningGroupId)) {
+    const sql = body.sqlDefinition?.trim() ?? '';
+    const groupInput = body.owningGroupId ?? row.owningGroupId;
+    const owningGroupId = groupInput ? this.validateGroupId(groupInput) : null;
+    if (
+      owningGroupId &&
+      owningGroupId !== row.owningGroupId &&
+      !person.groupIds.includes(owningGroupId)
+    ) {
       throw new ForbiddenException('Pick an owning group you belong to.');
     }
+    const displayName = body.displayName?.trim() || portName;
+    const description = this.validateDescription(body.description);
+    const prepared =
+      sql && owningGroupId
+        ? await this.preparePort(sql, { product: row, owningGroupId, person })
+        : null;
 
-    const prepared = await this.preparePort(body, owningGroupId, person);
+    if (!prepared || prepared.waitingFor.length || !owningGroupId) {
+      const draft = await this.portDraft({
+        spec: body.spec,
+        sql,
+        sqlEdited: Boolean(sql),
+      });
+      const actorRef = this.actors.current().ref ?? person.actorRef;
+      await this.prisma.dataProductOutputPort.create({
+        data: draftPortData({
+          dataProductId: row.id,
+          portName,
+          displayName,
+          description,
+          owningGroupId,
+          draft,
+          context: body.context,
+          sampleQueries: body.sampleQueries,
+          actorRef,
+        }),
+      });
+      if (owningGroupId) {
+        await this.consents.record(row, draft.inputs, person, {
+          ask: Boolean(sql),
+        });
+      }
+      this.recordAudit(
+        'data-products.output-port.draft',
+        row.id,
+        `products.${row.slug}.${portName}`,
+        [{ field: 'outputPort', to: portName }],
+        draft.inputs,
+      );
+      return this.get(row.id);
+    }
+
+    await this.launchPort(principal, row, person, {
+      portName,
+      displayName,
+      description,
+      owningGroupId,
+      isRequiredForHealth: body.isRequiredForHealth ?? true,
+      sampleQueries: body.sampleQueries ?? [],
+      context: body.context,
+      prepared,
+    });
+    return this.get(row.id);
+  }
+
+  /** Put a port live for the first time, with everything readers need. */
+  private async launchPort(
+    principal: Principal,
+    row: ProductRow,
+    person: ClsPerson,
+    port: {
+      /** The draft port it was designed on; a new one otherwise. */
+      portId?: string;
+      portName: string;
+      displayName: string;
+      description: string;
+      owningGroupId: string;
+      isRequiredForHealth: boolean;
+      sampleQueries: { title: string; sql: string }[];
+      /** Guidance to start with; a draft port keeps what it has. */
+      context?: unknown;
+      prepared: PreparedPort;
+    },
+  ): Promise<void> {
+    const { prepared, portName } = port;
     const source = await this.systemSource();
     const actorRef = this.actors.current().ref ?? person.actorRef;
+    // First the answers, then the port: a reader must never find it refused.
+    await this.consents.record(row, prepared.inputIds, person);
 
     const created = await this.prisma.$transaction(async (tx) => {
-      return this.insertOutputPortTx(tx, {
+      const inserted = await this.insertOutputPortTx(tx, {
         productId: row.id,
         slug: row.slug,
         sourceId: source.id,
-        portName,
-        displayName: body.displayName?.trim() || portName,
-        description: this.validateDescription(body.description),
-        owningGroupId,
-        isRequiredForHealth: body.isRequiredForHealth ?? true,
-        sampleQueries: body.sampleQueries ?? [],
-        prepared,
         person,
         actorRef,
+        ...port,
       });
+      const firstRelease = row.currentVersion === UNRELEASED;
+      if (row.lifecycleStatus === 'draft' || firstRelease) {
+        await tx.dataProduct.update({
+          where: { id: row.id },
+          data: {
+            ...(row.lifecycleStatus === 'draft'
+              ? { lifecycleStatus: 'active' }
+              : {}),
+            ...(firstRelease ? { currentVersion: '1.0.0' } : {}),
+            updatedBy: actorRef,
+          },
+        });
+      }
+      if (firstRelease) {
+        await tx.dataProductVersion.create({
+          data: firstVersionData(
+            row.id,
+            { id: inserted.portId, portName, prepared },
+            actorRef,
+          ),
+        });
+      }
+      return inserted;
     });
 
     await this.writeLineage(created.backingAssetId, source.id, prepared);
@@ -1371,7 +1497,6 @@ export class DataProductsService implements OnModuleInit {
       sqlName,
       [
         { field: 'outputPort', to: portName },
-        { field: 'portType', to: prepared.portType },
         { field: 'inputs', to: prepared.inputNames.join(', ') },
       ],
       prepared.inputIds,
@@ -1399,8 +1524,6 @@ export class DataProductsService implements OnModuleInit {
       sqlName,
       new Map(),
     );
-
-    return this.get(row.id);
   }
 
   async updateOutputPort(
@@ -1422,46 +1545,59 @@ export class DataProductsService implements OnModuleInit {
       );
     }
 
+    const live = isLive(port) ? port : null;
     const nextOwningGroupId =
       body.owningGroupId === undefined
         ? port.owningGroupId
         : this.validateGroupId(body.owningGroupId);
+    if (nextOwningGroupId && nextOwningGroupId !== port.owningGroupId) {
+      if (!person.groupIds.includes(nextOwningGroupId)) {
+        throw new ForbiddenException('Pick an owning group you belong to.');
+      }
+      await this.consents.assertGroupChange(
+        { ...row, owningGroupId: port.owningGroupId },
+        nextOwningGroupId,
+        person,
+      );
+    }
     const nextSql =
       body.sqlDefinition === undefined
         ? port.sqlDefinition
         : this.validateSql(body.sqlDefinition);
-    const nextSelectedColumns =
-      body.selectedColumns === undefined
-        ? port.selectedColumns
-        : body.selectedColumns;
-
-    const definitionChanged =
-      nextOwningGroupId !== port.owningGroupId ||
-      (port.portType === 'live_sql' && nextSql !== port.sqlDefinition) ||
-      (port.portType === 'governed_table' &&
-        JSON.stringify(nextSelectedColumns) !==
-          JSON.stringify(port.selectedColumns));
-
-    let prepared: PreparedPort | null = null;
-    if (definitionChanged) {
-      if (
-        nextOwningGroupId !== port.owningGroupId &&
-        !person.groupIds.includes(nextOwningGroupId)
-      ) {
-        throw new ForbiddenException('Pick an owning group you belong to.');
-      }
-      prepared = await this.preparePort(
-        {
-          portType: port.portType as 'live_sql' | 'governed_table',
-          sqlDefinition: nextSql ?? undefined,
-          sourceAssetId: port.sourceAssetId ?? undefined,
-          selectedColumns: nextSelectedColumns,
-        },
-        nextOwningGroupId,
-        person,
-        port.id,
+    if (!live && body.sqlDefinition !== undefined) {
+      throw new BadRequestException(
+        'This Output Port is a draft: save its draft, then publish it.',
       );
     }
+
+    const definitionChanged =
+      live !== null &&
+      (nextOwningGroupId !== port.owningGroupId ||
+        nextSql !== port.sqlDefinition);
+
+    let prepared: PreparedPort | null = null;
+    if (definitionChanged && nextOwningGroupId) {
+      prepared = await this.preparePort(
+        nextSql,
+        { product: row, owningGroupId: nextOwningGroupId, person },
+        port.id,
+      );
+      if (prepared.waitingFor.length) {
+        // Readers keep the current version; the change waits as a draft.
+        await this.storeDraft(port, {
+          ...(parsePortDraft(port.draft) ?? { spec: EMPTY_VISUAL_QUERY_SPEC }),
+          sql: prepared.sqlDefinition,
+          sqlEdited: true,
+          inputs: prepared.inputIds,
+        });
+        await this.consents.record(row, prepared.inputIds, person, {
+          ask: true,
+        });
+        return this.get(row.id);
+      }
+      await this.consents.record(row, prepared.inputIds, person);
+    }
+    const draft = parsePortDraft(port.draft);
 
     const actorRef = this.actors.current().ref ?? person.actorRef;
     const nextRevision = definitionChanged ? port.revision + 1 : port.revision;
@@ -1484,6 +1620,9 @@ export class DataProductsService implements OnModuleInit {
           ...(body.isRequiredForHealth !== undefined
             ? { isRequiredForHealth: body.isRequiredForHealth }
             : {}),
+          ...(body.context !== undefined
+            ? { context: parseGuidance(body.context) as Prisma.InputJsonValue }
+            : {}),
           ...(body.sqlGatewayOverride !== undefined
             ? { sqlGatewayOverride: body.sqlGatewayOverride }
             : {}),
@@ -1499,7 +1638,18 @@ export class DataProductsService implements OnModuleInit {
           ...(prepared
             ? {
                 sqlDefinition: prepared.sqlDefinition,
-                selectedColumns: prepared.selectedColumns,
+                // The canvas stays what it was; its SQL is now the live one.
+                ...(draft && draft.sql.trim() !== prepared.sqlDefinition
+                  ? {
+                      draft: {
+                        ...draft,
+                        sql: prepared.sqlDefinition,
+                        sqlEdited: true,
+                        inputs: prepared.inputIds,
+                      },
+                      draftVersion: { increment: 1 },
+                    }
+                  : {}),
                 inputs: prepared.inputIds,
                 columns: prepared.columns as unknown as Prisma.InputJsonValue,
                 lineage: prepared.lineage as unknown as Prisma.InputJsonValue,
@@ -1511,7 +1661,7 @@ export class DataProductsService implements OnModuleInit {
         },
       });
 
-      if (prepared) {
+      if (prepared && live) {
         // Reconcile auto_derived Input Ports while PRESERVING isBlocked flags on unchanged inputs!
         const existingInputs = await tx.dataProductInputPort.findMany({
           where: { outputPortId: port.id, derivationMode: 'auto_derived' },
@@ -1564,20 +1714,16 @@ export class DataProductsService implements OnModuleInit {
         }
 
         await tx.asset.update({
-          where: { id: port.backingAssetId },
+          where: { id: live.backingAssetId },
           data: {
-            checksum: checksum(
-              prepared.sqlDefinition ??
-                `${prepared.sourceAssetId}:${prepared.selectedColumns.join(',')}`,
-            ),
+            checksum: checksum(prepared.sqlDefinition),
             status: 'UPDATED',
             metadata: this.outputPortAssetMetadata({
               productId: row.id,
               slug: row.slug,
               portId: port.id,
-              backingAssetId: port.backingAssetId,
+              backingAssetId: live.backingAssetId,
               portName: port.portName,
-              portType: prepared.portType,
               columns: prepared.columns,
             }),
           },
@@ -1586,8 +1732,8 @@ export class DataProductsService implements OnModuleInit {
     });
 
     const source = await this.systemSource();
-    if (prepared) {
-      await this.writeLineage(port.backingAssetId, source.id, prepared);
+    if (prepared && live) {
+      await this.writeLineage(live.backingAssetId, source.id, prepared);
       this.catalog.invalidate();
       const added = prepared.inputIds.filter((id) => !port.inputs.includes(id));
       if (added.length) {
@@ -1620,7 +1766,7 @@ export class DataProductsService implements OnModuleInit {
         },
       ],
       prepared?.inputIds ?? port.inputs,
-      [port.backingAssetId],
+      live ? [live.backingAssetId] : [],
       source.id,
     );
 
@@ -1659,6 +1805,7 @@ export class DataProductsService implements OnModuleInit {
     }
     await this.prisma.$transaction(async (tx) => {
       await tx.dataProductOutputPort.delete({ where: { id: port.id } });
+      if (!port.backingAssetId) return;
       await tx.edge.deleteMany({
         where: { toType: 'asset', toId: port.backingAssetId },
       });
@@ -1676,6 +1823,520 @@ export class DataProductsService implements OnModuleInit {
     return this.get(row.id);
   }
 
+  // ── Drafts, proposals and owner consent ─────────────────────────────────
+
+  /** Save the canvas and SQL of a port. What readers get does not change. */
+  async saveDraft(
+    productId: string,
+    portId: string,
+    body: SaveOutputPortDraftDto,
+  ): Promise<SavedOutputPortDraftDto> {
+    const { row, port, person } = await this.editablePort(productId, portId);
+    if (row.lifecycleStatus === 'retired') {
+      throw new ConflictException('This Data Product is retired.');
+    }
+    const draft = await this.portDraft(body);
+    const version = await this.storeDraft(port, draft, body.baseVersion);
+    if (row.owningGroupId) {
+      await this.consents.record(row, draft.inputs, person);
+    }
+    const tables = await this.catalog.tables();
+    return {
+      version,
+      inputs: await this.previewInputViews(draft.inputs, {
+        tables: tables.tables,
+        sources: tables.sources,
+        groupCatalog: null,
+        person,
+        consents: await this.consentViews(row, draft.inputs),
+      }),
+    };
+  }
+
+  /**
+   * Publish a port's draft. When an owner has not agreed yet they are asked,
+   * and the draft stays a draft: readers keep what they have.
+   */
+  async publishPort(
+    principal: Principal,
+    productId: string,
+    portId: string,
+  ): Promise<PublishOutputPortResultDto> {
+    const { row, port, person } = await this.editablePort(productId, portId);
+    if (!row.owningGroupId || row.lifecycleStatus === 'proposed') {
+      throw new BadRequestException(
+        'A team has to claim this proposal before it can be published.',
+      );
+    }
+    if (row.lifecycleStatus === 'retired') {
+      throw new ConflictException('This Data Product is retired.');
+    }
+    const draft = parsePortDraft(port.draft);
+    if (!draft?.sql.trim()) {
+      throw new BadRequestException(
+        'There is no SQL to publish yet: join tables on the canvas or write the query.',
+      );
+    }
+    const owningGroupId = port.owningGroupId ?? row.owningGroupId;
+    const prepared = await this.preparePort(
+      draft.sql,
+      { product: row, owningGroupId, person },
+      port.id,
+    );
+    if (prepared.waitingFor.length) {
+      await this.consents.record(row, prepared.inputIds, person, { ask: true });
+      return {
+        published: false,
+        waitingFor: prepared.waitingFor.map(
+          (id) => prepared.sqlOf.get(id) ?? id,
+        ),
+        product: await this.get(row.id),
+      };
+    }
+    if (isLive(port)) {
+      return {
+        published: true,
+        waitingFor: [],
+        product: await this.updateOutputPort(row.id, port.id, {
+          sqlDefinition: draft.sql,
+        }),
+      };
+    }
+    await this.launchPort(principal, row, person, {
+      portId: port.id,
+      portName: port.portName,
+      displayName: port.displayName,
+      description: port.description || row.description,
+      owningGroupId,
+      isRequiredForHealth: port.isRequiredForHealth,
+      sampleQueries: parseSampleQueries(port.sampleQueries),
+      prepared,
+    });
+    return {
+      published: true,
+      waitingFor: [],
+      product: await this.get(row.id),
+    };
+  }
+
+  /** A publishing team takes a proposal on; the proposer stays named. */
+  async claim(
+    productId: string,
+    body: ClaimDataProductDto,
+  ): Promise<DataProductDto> {
+    const row = await this.findProductOrThrow(productId);
+    const person = this.person();
+    const owningGroupId = this.validateGroupId(body.owningGroupId);
+    await this.assertMayPublish();
+    if (!person.groupIds.includes(owningGroupId)) {
+      throw new ForbiddenException('Pick an owning group you belong to.');
+    }
+    const actorRef = this.actors.current().ref ?? person.actorRef;
+    // Two teams may press the button at once: only one gets it.
+    const claimed = await this.prisma.dataProduct.updateMany({
+      where: { id: row.id, lifecycleStatus: 'proposed' },
+      data: {
+        lifecycleStatus: 'draft',
+        owningGroupId,
+        ownerUserRef: person.actorRef,
+        updatedBy: actorRef,
+      },
+    });
+    if (!claimed.count) {
+      throw new ConflictException(
+        'This Data Product is not a proposal anymore.',
+      );
+    }
+    await this.prisma.dataProductOutputPort.updateMany({
+      where: { dataProductId: row.id, owningGroupId: null },
+      data: { owningGroupId },
+    });
+    const inputs = draftInputsOf(row.outputPorts);
+    await this.consents.record(
+      { ...row, owningGroupId, ownerUserRef: person.actorRef },
+      inputs,
+      person,
+    );
+    this.recordAudit(
+      'data-products.claim',
+      row.id,
+      `products.${row.slug}`,
+      [
+        { field: 'owningGroup', to: owningGroupId },
+        { field: 'owner', from: row.ownerUserRef, to: person.actorRef },
+      ],
+      inputs,
+    );
+    void this.events?.record({
+      type: 'data_product.claimed',
+      actor: this.actors.current(),
+      channel: 'rest',
+      subject: { id: row.id, name: row.name },
+      data: { dataProductId: row.id, slug: row.slug, owningGroupId },
+    });
+    const names = await this.names([`group:${owningGroupId}`]);
+    await this.notifier.dataProductClaimed({
+      dataProductId: row.id,
+      dataProductName: row.name,
+      proposerRef: row.createdBy ?? row.ownerUserRef,
+      groupName: names.get(`group:${owningGroupId}`) ?? owningGroupId,
+      actorRef,
+    });
+    return this.get(row.id);
+  }
+
+  /** Ask the owners now, without publishing; asks again after a no. */
+  async requestConsent(
+    productId: string,
+    body: RequestInputConsentDto,
+  ): Promise<DataProductDto> {
+    const row = await this.findProductOrThrow(productId);
+    const person = this.person();
+    if (!(await this.mayEditProduct(row, person))) {
+      throw new ForbiddenException(
+        'Only the team of this Data Product can ask for approval.',
+      );
+    }
+    if (!row.owningGroupId) {
+      throw new BadRequestException(
+        'A team has to claim this proposal before owners are asked.',
+      );
+    }
+    const inputs = [
+      ...new Set([
+        ...draftInputsOf(row.outputPorts),
+        ...row.outputPorts.flatMap((op) => op.inputs),
+      ]),
+    ];
+    const asked = body.assetIds?.length
+      ? inputs.filter((id) => body.assetIds!.includes(id))
+      : inputs;
+    if (!asked.length) {
+      throw new BadRequestException('This Data Product reads no such table.');
+    }
+    await this.consents.record(row, asked, person, {
+      ask: true,
+      note: body.note,
+    });
+    return this.get(row.id);
+  }
+
+  async decideConsent(
+    productId: string,
+    assetId: string,
+    body: DecideInputConsentDto,
+  ): Promise<DataProductConsentRequestDto> {
+    const row = await this.findProductOrThrow(productId);
+    const person = this.person();
+    await this.consents.decide(
+      row,
+      assetId,
+      person,
+      body.decision,
+      body.note ?? null,
+    );
+    await this.reconcileProductAccess(row.id);
+    const [view] = await this.consentRequestViews([{ product: row, assetId }]);
+    return view;
+  }
+
+  /** What every Data Product asked (or was told) about a table or source. */
+  async consentsOf(
+    scopeType: unknown,
+    scopeId: unknown,
+  ): Promise<DataProductConsentRequestDto[]> {
+    const target = await this.inputTarget(scopeType, scopeId);
+    const rows = await this.prisma.dataProductInputConsent.findMany({
+      where:
+        target.scopeType === 'asset'
+          ? { assetId: target.id }
+          : { asset: { sourceId: target.id } },
+      include: { dataProduct: true },
+      orderBy: { requestedAt: 'desc' },
+      take: 200,
+    });
+    return this.consentRequestViews(
+      rows.map((r) => ({ product: r.dataProduct, assetId: r.assetId })),
+    );
+  }
+
+  /** What waits for this person: tables they answer for, and proposals. */
+  async pendingDecisions(): Promise<DataProductPendingDecisionsDto> {
+    const person = this.optionalPerson();
+    if (!person) return { consents: [], proposals: [] };
+    const [rows, proposals] = await Promise.all([
+      this.consents.pendingFor(person),
+      person.groupIds.length && (await this.can('data_product.publish'))
+        ? this.prisma.dataProduct.findMany({
+            where: { lifecycleStatus: 'proposed' },
+            orderBy: { createdAt: 'asc' },
+            take: 100,
+          })
+        : Promise.resolve([]),
+    ]);
+    const names = await this.names(
+      proposals.map((p) => p.createdBy ?? p.ownerUserRef),
+    );
+    return {
+      consents: await this.consentRequestViews(
+        rows.map((r) => ({ product: r.dataProduct, assetId: r.assetId })),
+      ),
+      proposals: proposals.map((p) => {
+        const ref = p.createdBy ?? p.ownerUserRef;
+        return {
+          id: p.id,
+          name: p.name,
+          domain: p.domain,
+          description: p.description,
+          proposedBy: { ref, name: names.get(ref) ?? ref },
+          createdAt: p.createdAt,
+        };
+      }),
+    };
+  }
+
+  /** For the builder's list: what each visible table needs before it is used. */
+  async inputOptions(productId?: string): Promise<DataProductInputOptionDto[]> {
+    const person = this.person();
+    const product = productId ? await this.findProductOrThrow(productId) : null;
+    const catalog = await this.catalog.catalog();
+    const tables = catalog.sources.flatMap((s) => s.tables);
+    const ids = tables.map((t) => t.assetId);
+    const owningGroupId = product?.owningGroupId ?? null;
+    const [states, blocks, groupCatalog] = await Promise.all([
+      this.consents.evaluate(
+        { id: product?.id ?? null, owningGroupId },
+        ids,
+        person,
+      ),
+      product
+        ? this.activeBlocksForInputs(this.prisma, product.id, ids)
+        : Promise.resolve(new Map<string, unknown>()),
+      owningGroupId
+        ? this.resolver.catalogForGroup(owningGroupId)
+        : Promise.resolve(null),
+    ]);
+    const views = await this.consentDtos(states, person);
+    const groupReads = new Set(
+      (groupCatalog?.sources ?? []).flatMap((s) =>
+        s.tables.filter((t) => t.canQuery).map((t) => t.assetId),
+      ),
+    );
+    return tables.flatMap((table) => {
+      const state = states.get(table.assetId);
+      const consent = views.get(table.assetId);
+      if (!state || !consent) return [];
+      const free = state.status === 'not_required';
+      return [
+        {
+          assetId: table.assetId,
+          kind: state.kind,
+          consent,
+          blocked: blocks.has(table.assetId),
+          problem: !free
+            ? null
+            : !table.canQuery
+              ? 'you_cannot_query'
+              : owningGroupId && !groupReads.has(table.assetId)
+                ? 'group_cannot_query'
+                : null,
+        },
+      ];
+    });
+  }
+
+  private async editablePort(productId: string, portId: string) {
+    const row = await this.findProductOrThrow(productId);
+    const port = row.outputPorts.find((op) => op.id === portId);
+    if (!port) {
+      throw new NotFoundException(
+        'No Output Port has this id on this Data Product.',
+      );
+    }
+    const person = this.person();
+    if (!(await this.mayEditProduct(row, person))) {
+      throw new ForbiddenException(
+        'Only the Data Product owner, a steward, its team, or a workspace manager can edit Output Ports.',
+      );
+    }
+    return { row, port, person };
+  }
+
+  private async assertMayPublish(): Promise<void> {
+    if (await this.can('data_product.publish')) return;
+    throw new ForbiddenException(
+      'Building a Data Product for a group requires the Data product publisher role. You can propose it instead.',
+    );
+  }
+
+  /**
+   * A draft as it is stored. Hand-written SQL decides what the port reads;
+   * otherwise the tables on the canvas do, joined or not.
+   */
+  private async portDraft(input: {
+    spec?: unknown;
+    sql: string;
+    sqlEdited: boolean;
+  }): Promise<PortDraft> {
+    const parsed = VisualQuerySpecSchema.safeParse(input.spec ?? {});
+    if (!parsed.success) {
+      throw new BadRequestException('The canvas could not be read.');
+    }
+    const sql = (input.sql ?? '').trim();
+    if (sql.length > SQL_MAX) {
+      throw new BadRequestException(
+        `SQL definition must be at most ${SQL_MAX} characters.`,
+      );
+    }
+    const { tables } = await this.catalog.tables();
+    const known = new Set(tables.map((t) => t.assetId));
+    const bySql = new Map(
+      tables.map((t) => [t.sqlName.toLowerCase(), t.assetId]),
+    );
+    const inputs =
+      input.sqlEdited && sql
+        ? extractThreePartNames(
+            stripLiteralsAndComments(sql).toLowerCase(),
+          ).flatMap((name) => bySql.get(name) ?? [])
+        : parsed.data.tables.map((t) => t.assetId);
+    return {
+      spec: parsed.data,
+      sql,
+      sqlEdited: input.sqlEdited,
+      inputs: [...new Set(inputs)].filter((id) => known.has(id)),
+    };
+  }
+
+  /** Writes a draft over the version it started from, or refuses with 409. */
+  private async storeDraft(
+    port: { id: string; draftVersion: number },
+    draft: PortDraft,
+    baseVersion = port.draftVersion,
+  ): Promise<number> {
+    const saved = await this.prisma.dataProductOutputPort.updateMany({
+      where: { id: port.id, draftVersion: baseVersion },
+      data: {
+        draft: draft as unknown as Prisma.InputJsonValue,
+        draftVersion: baseVersion + 1,
+        updatedBy: this.actors.current().ref ?? null,
+      },
+    });
+    if (!saved.count) {
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        code: 'DRAFT_CHANGED',
+        message:
+          'Someone else saved this draft in the meantime. Reload it to see their version.',
+      });
+    }
+    return baseVersion + 1;
+  }
+
+  private async consentViews(
+    product: ConsentProduct,
+    assetIds: readonly string[],
+  ): Promise<Map<string, ConsentView>> {
+    const person = this.optionalPerson() ?? null;
+    return this.viewsOf(
+      await this.consents.shown(product, assetIds, person),
+      person,
+    );
+  }
+
+  private async viewsOf(
+    states: ReadonlyMap<string, ConsentState>,
+    person: ClsPerson | null,
+  ): Promise<Map<string, ConsentView>> {
+    const dtos = await this.consentDtos(states, person);
+    return new Map(
+      [...states].map(([id, state]) => [
+        id,
+        { kind: state.kind, consent: dtos.get(id)! },
+      ]),
+    );
+  }
+
+  private async consentDtos(
+    states: ReadonlyMap<string, ConsentState>,
+    person: ClsPerson | null,
+  ): Promise<Map<string, DataProductInputConsentDto>> {
+    const names = await this.names(
+      [...states.values()].flatMap((s) => [
+        ...deciders(s.subject),
+        s.basisRef ?? '',
+        s.row?.requestedBy ?? '',
+        s.row?.decidedBy ?? '',
+      ]),
+    );
+    const actor = (ref: string | null | undefined) =>
+      ref ? { ref, name: names.get(ref) ?? ref } : null;
+    const out = new Map<string, DataProductInputConsentDto>();
+    for (const [assetId, s] of states) {
+      // An answer on record counts only while the state rests on it.
+      const row = s.row && s.row.status === s.status ? s.row : null;
+      const answered = row !== null && row.status !== 'pending';
+      out.set(assetId, {
+        status: s.status,
+        reason: s.reason,
+        basisRole: s.basisRole,
+        basis: actor(s.basisRef),
+        deciders: deciders(s.subject).map((ref) => actor(ref)!),
+        requestedBy: actor(row?.requestedBy),
+        requestedAt: row?.requestedAt ?? null,
+        decidedBy: answered ? actor(row.decidedBy) : null,
+        decidedAt: answered ? row.decidedAt : null,
+        note: row?.note ?? null,
+        canDecide:
+          s.row !== null && (await this.consents.mayDecide(s.subject, person)),
+      });
+    }
+    return out;
+  }
+
+  private async consentRequestViews(
+    items: { product: ConsentProduct; assetId: string }[],
+  ): Promise<DataProductConsentRequestDto[]> {
+    if (!items.length) return [];
+    const tables = await this.catalog.tables();
+    const nameOf = new Map(tables.tables.map((t) => [t.assetId, t.sqlName]));
+    const names = await this.names(
+      items.map(({ product }) =>
+        product.owningGroupId ? `group:${product.owningGroupId}` : '',
+      ),
+    );
+    const byProduct = new Map<string, typeof items>();
+    for (const item of items) {
+      byProduct.set(item.product.id, [
+        ...(byProduct.get(item.product.id) ?? []),
+        item,
+      ]);
+    }
+    const views = new Map<string, ConsentView>();
+    for (const [id, group] of byProduct) {
+      const found = await this.consentViews(
+        group[0].product,
+        group.map((i) => i.assetId),
+      );
+      for (const [assetId, view] of found) views.set(`${id}:${assetId}`, view);
+    }
+    return items.flatMap(({ product, assetId }) => {
+      const view = views.get(`${product.id}:${assetId}`);
+      if (!view) return [];
+      return [
+        {
+          dataProductId: product.id,
+          dataProductName: product.name,
+          dataProductSlug: product.slug,
+          owningGroup: groupOf(product.owningGroupId, names),
+          assetId,
+          inputName: nameOf.get(assetId) ?? assetId,
+          consent: view.consent,
+        },
+      ];
+    });
+  }
+
   // ── Versioning & Lifecycle / Certification Gate ─────────────────────────
 
   async publishVersion(
@@ -1689,6 +2350,12 @@ export class DataProductsService implements OnModuleInit {
         'Only the Data Product owner, a steward, or a workspace manager can publish versions.',
       );
     }
+    const livePorts = row.outputPorts.filter(isLive);
+    if (!livePorts.length) {
+      throw new BadRequestException(
+        'Publish at least one Output Port before releasing a version.',
+      );
+    }
     const nextVersion = bumpSemver(row.currentVersion, body.bump ?? 'minor');
     const odps = await this.exportOdps(row.id, nextVersion);
     const actorRef = this.actors.current().ref ?? person.actorRef;
@@ -1700,7 +2367,7 @@ export class DataProductsService implements OnModuleInit {
           version: nextVersion,
           changeSummary: (body.changeSummary ?? '').trim().slice(0, 2000),
           portsSnapshot: {
-            outputPorts: row.outputPorts.map((op) => ({
+            outputPorts: livePorts.map((op) => ({
               id: op.id,
               portName: op.portName,
               portType: op.portType,
@@ -1750,6 +2417,23 @@ export class DataProductsService implements OnModuleInit {
 
     const nextLifecycle = (body.lifecycleStatus ??
       row.lifecycleStatus) as DataProductLifecycleStatus;
+    if (
+      row.lifecycleStatus === 'proposed' &&
+      nextLifecycle !== 'proposed' &&
+      nextLifecycle !== 'retired'
+    ) {
+      throw new BadRequestException('A team has to claim this proposal first.');
+    }
+    const livePorts = row.outputPorts.filter(isLive);
+    if (
+      nextLifecycle === 'active' &&
+      row.lifecycleStatus !== 'active' &&
+      !livePorts.length
+    ) {
+      throw new BadRequestException(
+        'Publish at least one Output Port first: that makes the Data Product active.',
+      );
+    }
     const nextBadge = (
       nextLifecycle === 'retired' && body.badge === undefined
         ? 'none'
@@ -1787,9 +2471,9 @@ export class DataProductsService implements OnModuleInit {
       }
     }
 
-    if (nextBadge === 'promoted' && row.outputPorts.length === 0) {
+    if (nextBadge === 'promoted' && livePorts.length === 0) {
       throw new BadRequestException(
-        'Add at least one Output Port before promoting a Data Product.',
+        'Publish at least one Output Port before promoting a Data Product.',
       );
     }
 
@@ -1798,8 +2482,11 @@ export class DataProductsService implements OnModuleInit {
         ? 'active'
         : nextLifecycle;
 
-    const govStatus = effectiveLifecycle.toUpperCase() as
-      'DRAFT' | 'ACTIVE' | 'DEPRECATED' | 'RETIRED';
+    const govStatus = (
+      effectiveLifecycle === 'proposed'
+        ? 'DRAFT'
+        : effectiveLifecycle.toUpperCase()
+    ) as 'DRAFT' | 'ACTIVE' | 'DEPRECATED' | 'RETIRED';
 
     await this.prisma.$transaction(async (tx) => {
       await tx.dataProduct.update({
@@ -1824,7 +2511,7 @@ export class DataProductsService implements OnModuleInit {
             : {}),
         },
       });
-      for (const op of row.outputPorts) {
+      for (const op of livePorts) {
         await tx.assetGovernance.upsert({
           where: { assetId: op.backingAssetId },
           create: {
@@ -1947,7 +2634,9 @@ export class DataProductsService implements OnModuleInit {
     // Revoke compiled IAM grants on all Output Port backing assets
     const wsId = this.workspaceId();
     const portScopes = new Set(
-      row.outputPorts.map((op) => resourceScopeId(wsId, op.backingAssetId)),
+      row.outputPorts
+        .filter(isLive)
+        .map((op) => resourceScopeId(wsId, op.backingAssetId)),
     );
     try {
       const wsGrants = await this.access.workspaceGrants(principal, wsId);
@@ -2133,7 +2822,7 @@ export class DataProductsService implements OnModuleInit {
     const inputPorts = await this.prisma.dataProductInputPort.findMany({
       where: {
         sourceAssetId: { in: assetIds },
-        outputPortId: { not: null },
+        outputPort: { backingAssetId: { not: null } },
       },
       include: {
         dataProduct: {
@@ -2208,7 +2897,7 @@ export class DataProductsService implements OnModuleInit {
     const seenPort = new Set<string>();
     const out: ConsumingDataProductUseDto[] = [];
     for (const ip of inputPorts) {
-      if (!ip.outputPort) continue;
+      if (!ip.outputPort?.backingAssetId) continue;
       if (target.scopeType === 'source' && seenPort.has(ip.outputPort.id)) {
         continue;
       }
@@ -2230,10 +2919,7 @@ export class DataProductsService implements OnModuleInit {
             names.get(ip.dataProduct.ownerUserRef) ??
             ip.dataProduct.ownerUserRef,
         },
-        owningGroup: {
-          id: groupId,
-          name: names.get(`group:${groupId}`) ?? groupId,
-        },
+        owningGroup: groupOf(groupId, names),
         blocked: ip.isBlocked,
         blockedReason: ip.blockedReason,
         blockedBy: ip.blockedBy
@@ -2518,30 +3204,24 @@ export class DataProductsService implements OnModuleInit {
     return this.usesOf(target.scopeType, target.id);
   }
 
-  // ── Bitol ODPS v1.0 ↔ ODCS Export & Import ──────────────────────────────
+  // ── Bitol ODPS ↔ ODCS Export & Import ───────────────────────────────────
 
   async exportOdps(
     productId: string,
     versionOverride?: string,
   ): Promise<OdpsExportDto> {
     const product = await this.get(productId);
-    const tables = await this.catalog.tables();
-    const sqlOf = new Map(tables.tables.map((t) => [t.assetId, t.sqlName]));
-
-    const seenInputs = new Map<
-      string,
-      { id: string; name: string; inputKind: string; sourceAssetId: string }
-    >();
-    for (const ip of product.inputPorts) {
-      if (!seenInputs.has(ip.assetId)) {
-        seenInputs.set(ip.assetId, {
-          id: ip.id ?? ip.assetId,
-          name: ip.sqlName,
-          inputKind: ip.inputKind,
-          sourceAssetId: ip.assetId,
-        });
-      }
-    }
+    const livePorts = product.outputPorts.filter(isLive);
+    // A proposal has no live port yet: its draft inputs are what it is about.
+    const inputs = new Map(
+      product.outputPorts
+        .flatMap((op) => (isLive(op) ? op.inputs : (op.draft?.inputs ?? [])))
+        .map((ip) => [ip.assetId, ip]),
+    );
+    const refs = await this.governance.contractRefs([
+      ...inputs.keys(),
+      ...livePorts.map((op) => op.backingAssetId),
+    ]);
 
     const manifest = buildOdpsManifest({
       id: product.id,
@@ -2554,24 +3234,28 @@ export class DataProductsService implements OnModuleInit {
       version: versionOverride ?? product.currentVersion,
       description: product.description,
       intendedAudience: product.intendedAudience,
-      slaMetadata: product.slaMetadata as Record<string, unknown>,
+      supportChannel: product.slaMetadata.supportChannel ?? null,
+      guidance: product.context,
       tags: product.tags,
-      ownerName: product.owner.name,
-      stewardNames: product.stewards.map((s) => s.name),
-      inputPorts: [...seenInputs.values()],
-      outputPorts: product.outputPorts.map((op) => ({
+      owner: product.owner,
+      stewards: product.stewards,
+      url: this.productUrl(product.id),
+      inputPorts: [...inputs.values()].map((ip) => ({
+        id: ip.id ?? ip.assetId,
+        name: ip.sqlName,
+        contractId: refs.get(ip.assetId)?.id ?? null,
+      })),
+      outputPorts: livePorts.map((op) => ({
         id: op.id,
         portName: op.portName,
         displayName: op.displayName,
         description: op.description,
-        portType: op.portType,
         revision: op.revision,
-        backingAssetId: op.backingAssetId,
-        sqlDefinition: op.sqlDefinition,
-        sourceAssetSqlName: op.sourceAssetId
-          ? (sqlOf.get(op.sourceAssetId) ?? null)
-          : null,
-        selectedColumns: op.selectedColumns,
+        contractId: refs.get(op.backingAssetId)?.id ?? op.backingAssetId,
+        inputContracts: op.inputs.flatMap((ip) => refs.get(ip.assetId) ?? []),
+        guidance: op.context,
+        sampleQueries: op.sampleQueries,
+        sqlDefinition: op.sqlDefinition ?? '',
       })),
     });
 
@@ -2579,6 +3263,46 @@ export class DataProductsService implements OnModuleInit {
       yaml: serializeOdpsYaml(manifest),
       manifest: manifest as unknown as Record<string, unknown>,
     };
+  }
+
+  /** The product and the contract of every published port, as one ZIP. */
+  async exportBundle(
+    productId: string,
+  ): Promise<{ fileName: string; content: Buffer }> {
+    const product = await this.get(productId);
+    const { yaml } = await this.exportOdps(productId);
+    const files = [{ name: 'product.odps.yaml', content: yaml }];
+    const host = process.env.SQL_GATEWAY_PUBLIC_HOST?.trim();
+    for (const port of product.outputPorts.filter(isLive)) {
+      const { contract } = await this.governance.exportContract(
+        port.backingAssetId,
+        host
+          ? {
+              host,
+              port: Number(process.env.SQL_GATEWAY_PUBLIC_PORT) || 5432,
+              database: this.workspaceSlug() ?? '',
+              schema: `products.${product.slug}`,
+            }
+          : undefined,
+      );
+      files.push({
+        name: `contracts/${port.portName}.odcs.yaml`,
+        content: toYaml(contract, { lineWidth: 0 }),
+      });
+    }
+    return { fileName: `${product.slug}.zip`, content: zipFiles(files) };
+  }
+
+  private workspaceSlug(): string | null {
+    return this.cls.isActive()
+      ? (this.cls.get<string | undefined>(CLS_SLUG) ?? null)
+      : null;
+  }
+
+  private productUrl(productId: string): string | null {
+    const base = publicAppUrl();
+    const slug = this.workspaceSlug();
+    return base && slug ? `${base}/${slug}/data-products/${productId}` : null;
   }
 
   async importOdps(
@@ -2608,7 +3332,7 @@ export class DataProductsService implements OnModuleInit {
     const slug = this.validateSlug(parsed.slug || parsed.name, 'slug');
     const domain = this.validateSlug(parsed.domain, 'domain');
     const dryRun = body.dryRun !== false;
-    const problems: string[] = [];
+    const problems = parsed.problems.map((p) => `Not valid ODPS: ${p}`);
     const warnings = [...parsed.warnings];
 
     const existing = await this.prisma.dataProduct.findUnique({
@@ -2619,76 +3343,30 @@ export class DataProductsService implements OnModuleInit {
       problems.push(`Data Product slug "products.${slug}" already exists.`);
     }
 
-    const tables = await this.catalog.tables();
-    const assetBySql = new Map(
-      tables.tables.map((t) => [t.sqlName, t.assetId]),
-    );
-
-    const resolvedPorts: AddOutputPortDto[] = [];
     for (const op of parsed.outputPorts) {
-      if (op.portType === 'governed_table') {
-        const assetId = op.sourceAssetSqlName
-          ? assetBySql.get(op.sourceAssetSqlName.toLowerCase())
-          : undefined;
-        if (!assetId) {
-          problems.push(
-            `Output Port "${op.portName}": could not resolve source table "${op.sourceAssetSqlName ?? ''}".`,
-          );
-          continue;
-        }
+      if (!op.sqlDefinition) {
+        warnings.push(
+          `Output Port "${op.portName}" has no SQL: it is added as a draft.`,
+        );
+        continue;
+      }
+      try {
         const preview = await this.previewPort({
-          portType: 'governed_table',
-          sourceAssetId: assetId,
-          selectedColumns: op.selectedColumns,
+          sqlDefinition: op.sqlDefinition,
           owningGroupId,
         });
-        if (!preview.canPublish) {
-          problems.push(
-            ...preview.problems.map((p) => `Port "${op.portName}": ${p}`),
-          );
-          continue;
-        }
-        resolvedPorts.push({
-          portName: op.portName,
-          displayName: op.displayName,
-          description: op.description,
-          portType: 'governed_table',
-          sourceAssetId: assetId,
-          selectedColumns: op.selectedColumns,
-          owningGroupId,
-        });
-      } else {
-        if (!op.sqlDefinition) {
+        problems.push(
+          ...preview.problems.map((p) => `Port "${op.portName}": ${p}`),
+        );
+        if (preview.needsConsent) {
           warnings.push(
-            `Output Port "${op.portName}" has no classifyre.sqlDefinition property; skipped.`,
-          );
-          continue;
-        }
-        try {
-          const preview = await this.previewPort({
-            portType: 'live_sql',
-            sqlDefinition: op.sqlDefinition,
-            owningGroupId,
-          });
-          if (!preview.canPublish) {
-            problems.push(
-              ...preview.problems.map((p) => `Port "${op.portName}": ${p}`),
-            );
-            continue;
-          }
-          resolvedPorts.push({
-            portName: op.portName,
-            displayName: op.displayName,
-            description: op.description,
-            portType: 'live_sql',
-            sqlDefinition: op.sqlDefinition,
-            owningGroupId,
-          });
-        } catch (err) {
-          problems.push(
-            `Port "${op.portName}": ${err instanceof Error ? err.message : String(err)}`,
+            `Output Port "${op.portName}" is added as a draft: the owners of its inputs are asked first.`,
           );
         }
+      } catch (err) {
+        problems.push(
+          `Port "${op.portName}": ${err instanceof Error ? err.message : String(err)}`,
+        );
       }
     }
 
@@ -2701,12 +3379,11 @@ export class DataProductsService implements OnModuleInit {
         domain,
         warnings,
         problems,
-        portCount: resolvedPorts.length,
+        portCount: parsed.outputPorts.length,
         product: null,
       };
     }
 
-    const [firstPort, ...restPorts] = resolvedPorts;
     const created = await this.create(principal, {
       name: parsed.name,
       slug,
@@ -2715,25 +3392,29 @@ export class DataProductsService implements OnModuleInit {
       intendedAudience: parsed.intendedAudience,
       owningGroupId,
       tags: parsed.tags,
+      context: parsed.guidance,
       slaMetadata: parsed.supportChannel
         ? { supportChannel: parsed.supportChannel }
         : undefined,
-      initialPort: firstPort,
     });
-    for (const extra of restPorts) {
-      await this.addOutputPort(principal, created.id, extra);
+    for (const { guidance, ...port } of parsed.outputPorts) {
+      await this.addOutputPort(principal, created.id, {
+        ...port,
+        owningGroupId,
+        context: guidance,
+      });
     }
-    const finalProduct = await this.get(created.id);
+    const product = await this.get(created.id);
     return {
       dryRun: false,
       valid: true,
-      name: finalProduct.name,
-      slug: finalProduct.slug,
-      domain: finalProduct.domain,
+      name: product.name,
+      slug: product.slug,
+      domain: product.domain,
       warnings,
       problems: [],
-      portCount: finalProduct.outputPorts.length,
-      product: finalProduct,
+      portCount: product.outputPorts.length,
+      product,
     };
   }
 
@@ -2744,6 +3425,9 @@ export class DataProductsService implements OnModuleInit {
       where: { id: productId },
       include: {
         blocks: { where: { liftedAt: null } },
+        inputConsents: {
+          select: { assetId: true, status: true, decidedAt: true },
+        },
         outputPorts: {
           include: {
             inputPorts: {
@@ -2766,7 +3450,14 @@ export class DataProductsService implements OnModuleInit {
         .map((b) => b.scopeId),
     );
 
-    const backingIds = product.outputPorts.map((op) => op.backingAssetId);
+    // Drafts have no readers: they neither help nor hurt the product's health.
+    const livePorts = product.outputPorts.filter(isLive);
+    const refusedInputs = new Set(
+      (product.inputConsents ?? [])
+        .filter(consentRefused)
+        .map((c) => c.assetId),
+    );
+    const backingIds = livePorts.map((op) => op.backingAssetId);
     const [failingQualityAssets, existingInputAssets] = await Promise.all([
       backingIds.length
         ? this.prisma.finding.findMany({
@@ -2779,13 +3470,11 @@ export class DataProductsService implements OnModuleInit {
             select: { assetId: true },
           })
         : Promise.resolve([]),
-      product.outputPorts.flatMap((op) => op.inputs).length
+      livePorts.flatMap((op) => op.inputs).length
         ? this.prisma.asset.findMany({
             where: {
               id: {
-                in: [
-                  ...new Set(product.outputPorts.flatMap((op) => op.inputs)),
-                ],
+                in: [...new Set(livePorts.flatMap((op) => op.inputs))],
               },
               status: { not: 'DELETED' },
             },
@@ -2799,7 +3488,7 @@ export class DataProductsService implements OnModuleInit {
 
     const computed = computeProductHealth({
       lifecycleStatus: product.lifecycleStatus,
-      ports: product.outputPorts.map((op) => ({
+      ports: livePorts.map((op) => ({
         id: op.id,
         isRequiredForHealth: op.isRequiredForHealth,
         hasBlockedInput:
@@ -2815,7 +3504,8 @@ export class DataProductsService implements OnModuleInit {
           ) || op.inputs.some((id) => blockedAssetIds.has(id)),
         hasUnavailableInput:
           Boolean(op.unavailableAt) ||
-          op.inputPorts.some((ip) => !ip.owningGroupHasAccess),
+          op.inputPorts.some((ip) => !ip.owningGroupHasAccess) ||
+          op.inputs.some((id) => refusedInputs.has(id)),
         hasFailingQuality: failingSet.has(op.backingAssetId),
         hasMissingSource:
           op.inputs.length > 0 && op.inputs.some((id) => !existingSet.has(id)),
@@ -2881,33 +3571,66 @@ export class DataProductsService implements OnModuleInit {
    * recompute affected Data Product health rollups.
    */
   async reconcileOwningGroupAccess(groupId: string): Promise<void> {
+    await this.reconcilePorts({ owningGroupId: groupId });
+  }
+
+  /** The same for one Data Product, after an owner answered or took it back. */
+  async reconcileProductAccess(productId: string): Promise<void> {
+    await this.reconcilePorts({ dataProductId: productId });
+    this.catalog.invalidate();
+    await this.recomputeHealth(productId);
+  }
+
+  private async reconcilePorts(
+    where: Prisma.DataProductOutputPortWhereInput,
+  ): Promise<void> {
     const ports = await this.prisma.dataProductOutputPort.findMany({
-      where: { owningGroupId: groupId },
+      where: { ...where, backingAssetId: { not: null } },
       include: {
         inputPorts: { where: { derivationMode: 'auto_derived' } },
+        dataProduct: {
+          select: {
+            inputConsents: {
+              where: { status: { in: [...CONSENT_GIVEN] } },
+              select: { assetId: true },
+            },
+          },
+        },
       },
     });
     if (!ports.length) return;
 
-    const catalog = await this.resolver.catalogForGroup(groupId);
-    const queryable = new Set<string>(
-      catalog
-        ? catalog.sources.flatMap((s) =>
+    const queryableBy = new Map<string, Set<string>>();
+    for (const groupId of new Set(
+      ports.flatMap((port) => port.owningGroupId ?? []),
+    )) {
+      const catalog = await this.resolver.catalogForGroup(groupId);
+      queryableBy.set(
+        groupId,
+        new Set(
+          (catalog?.sources ?? []).flatMap((s) =>
             s.tables
               .filter((t) => t.canQuery && Boolean(t.location))
               .map((t) => t.assetId),
-          )
-        : [],
-    );
+          ),
+        ),
+      );
+    }
 
     const now = new Date();
     const productIds = new Set<string>();
     for (const port of ports) {
       productIds.add(port.dataProductId);
       let anyMissing = false;
+      const queryable = queryableBy.get(port.owningGroupId ?? '');
+      const consented = new Set(
+        (port.dataProduct?.inputConsents ?? []).map((c) => c.assetId),
+      );
       for (const ip of port.inputPorts) {
         if (!ip.sourceAssetId) continue;
-        const hasAccess = queryable.has(ip.sourceAssetId);
+        const hasAccess =
+          Boolean(queryable?.has(ip.sourceAssetId)) ||
+          consented.has(ip.sourceAssetId);
         if (!hasAccess) anyMissing = true;
         if (hasAccess !== ip.owningGroupHasAccess) {
           await this.prisma.dataProductInputPort.update({
@@ -2922,7 +3645,7 @@ export class DataProductsService implements OnModuleInit {
           data: {
             unavailableAt: now,
             unavailableWhy:
-              'The owning group no longer has read access to one or more Input Ports.',
+              'It may no longer read one or more of its Input Ports.',
           },
         });
       } else if (!anyMissing && port.unavailableAt) {
@@ -3024,14 +3747,15 @@ export class DataProductsService implements OnModuleInit {
     product: {
       ownerUserRef: string;
       stewardUserRefs: string[];
-      owningGroupId: string;
+      owningGroupId: string | null;
     },
     person: ClsPerson,
   ): Promise<boolean> {
     if (await this.mayManageProduct(product, person)) return true;
     return (
-      (await this.can('data_product.publish')) &&
-      person.groupIds.includes(product.owningGroupId)
+      product.owningGroupId !== null &&
+      person.groupIds.includes(product.owningGroupId) &&
+      (await this.can('data_product.publish'))
     );
   }
 
@@ -3050,6 +3774,8 @@ export class DataProductsService implements OnModuleInit {
     tx: Prisma.TransactionClient,
     params: {
       productId: string;
+      /** A draft port to publish; a new one otherwise. */
+      portId?: string;
       slug: string;
       sourceId: string;
       portName: string;
@@ -3058,13 +3784,14 @@ export class DataProductsService implements OnModuleInit {
       owningGroupId: string;
       isRequiredForHealth: boolean;
       sampleQueries?: { title: string; sql: string }[];
+      context?: unknown;
       prepared: PreparedPort;
       person: ClsPerson;
       actorRef: string;
     },
   ): Promise<{ portId: string; backingAssetId: string }> {
     const backingAssetId = randomUUID();
-    const portId = randomUUID();
+    const portId = params.portId ?? randomUUID();
     const sqlName = `products.${params.slug}.${params.portName}`;
     const defaultSamples =
       params.sampleQueries && params.sampleQueries.length
@@ -3080,10 +3807,7 @@ export class DataProductsService implements OnModuleInit {
       data: {
         id: backingAssetId,
         hash: backingAssetId,
-        checksum: checksum(
-          params.prepared.sqlDefinition ??
-            `${params.prepared.sourceAssetId}:${params.prepared.selectedColumns.join(',')}`,
-        ),
+        checksum: checksum(params.prepared.sqlDefinition),
         name: params.portName,
         externalUrl: `classifyre://data-products/${params.productId}/ports/${portId}`,
         urn: `classifyre://products/${params.slug}/${params.portName}`,
@@ -3097,34 +3821,50 @@ export class DataProductsService implements OnModuleInit {
           portId,
           backingAssetId,
           portName: params.portName,
-          portType: params.prepared.portType,
           columns: params.prepared.columns,
         }),
       },
     });
 
-    await tx.dataProductOutputPort.create({
-      data: {
-        id: portId,
-        dataProductId: params.productId,
-        portName: params.portName,
-        displayName: params.displayName,
-        description: params.description,
-        portType: params.prepared.portType,
-        backingAssetId,
-        owningGroupId: params.owningGroupId,
-        sqlDefinition: params.prepared.sqlDefinition,
-        sourceAssetId: params.prepared.sourceAssetId,
-        selectedColumns: params.prepared.selectedColumns,
-        inputs: params.prepared.inputIds,
-        columns: params.prepared.columns as unknown as Prisma.InputJsonValue,
-        lineage: params.prepared.lineage as unknown as Prisma.InputJsonValue,
-        isRequiredForHealth: params.isRequiredForHealth,
-        sampleQueries: defaultSamples,
-        createdBy: params.actorRef,
-        updatedBy: params.actorRef,
-      },
-    });
+    const portData = {
+      displayName: params.displayName,
+      description: params.description,
+      portType: 'live_sql',
+      backingAssetId,
+      owningGroupId: params.owningGroupId,
+      sqlDefinition: params.prepared.sqlDefinition,
+      inputs: params.prepared.inputIds,
+      columns: params.prepared.columns as unknown as Prisma.InputJsonValue,
+      lineage: params.prepared.lineage as unknown as Prisma.InputJsonValue,
+      isRequiredForHealth: params.isRequiredForHealth,
+      sampleQueries: defaultSamples,
+      ...(params.context !== undefined
+        ? { context: parseGuidance(params.context) as Prisma.InputJsonValue }
+        : {}),
+      runtimeStatus: 'ok',
+      updatedBy: params.actorRef,
+    };
+    if (params.portId) {
+      const launched = await tx.dataProductOutputPort.updateMany({
+        where: { id: portId, backingAssetId: null },
+        data: portData,
+      });
+      if (!launched.count) {
+        throw new ConflictException(
+          'Someone else just published this Output Port.',
+        );
+      }
+    } else {
+      await tx.dataProductOutputPort.create({
+        data: {
+          id: portId,
+          dataProductId: params.productId,
+          portName: params.portName,
+          createdBy: params.actorRef,
+          ...portData,
+        },
+      });
+    }
 
     const activeBlocks = await this.activeBlocksForInputs(
       tx,
@@ -3179,123 +3919,160 @@ export class DataProductsService implements OnModuleInit {
     return { portId, backingAssetId };
   }
 
-  private async preparePort(
-    input: InitialOutputPortInputDto,
-    owningGroupId: string,
-    person: ClsPerson,
+  /**
+   * Run the checks for one SQL definition: what it reads and returns, what
+   * speaks against publishing it, and whose approval is missing. The SQL is
+   * described with every table the person can see, so that a missing right
+   * is told as such; describing returns columns, never rows.
+   */
+  private async inspectPort(
+    sqlInput: unknown,
+    context: {
+      product: ConsentProduct | null;
+      owningGroupId: string | null;
+      person: ClsPerson;
+    },
     existingPortId?: string,
-  ): Promise<PreparedPort> {
-    const portType = input.portType ?? 'live_sql';
-    const tables = await this.catalog.tables();
-    const sqlOf = new Map(tables.tables.map((t) => [t.assetId, t.sqlName]));
-
-    let sqlDefinition: string | null = null;
-    let sourceAssetId: string | null = null;
-    let selectedColumns: string[] = [];
-    let inputIds: string[] = [];
-    let inputKinds = new Map<
-      string,
-      {
-        kind: 'catalog_asset' | 'upstream_output_port';
-        upstreamPortId?: string;
-      }
-    >();
-    let columns: DatasetColumn[] = [];
-    let lineage: DescribedLineage[] = [];
-    const problems: string[] = [];
-
-    if (portType === 'governed_table') {
-      if (!input.sourceAssetId) {
-        throw new BadRequestException(
-          'Select a source table for a Governed Table Output Port.',
-        );
-      }
-      const sourceTable = tables.tables.find(
-        (t) => t.assetId === input.sourceAssetId,
-      );
-      if (!sourceTable) {
-        throw new NotFoundException('No queryable table has this asset id.');
-      }
-      sourceAssetId = sourceTable.assetId;
-      selectedColumns = input.selectedColumns ?? [];
-      inputIds = [sourceTable.assetId];
-      const upstreamPort = await this.prisma.dataProductOutputPort.findUnique({
-        where: { backingAssetId: sourceTable.assetId },
-        select: { id: true },
+  ): Promise<{
+    prepared: PreparedPort;
+    inputs: DataProductInputPortDto[];
+    problems: string[];
+  }> {
+    const sqlDefinition = this.validateSql(sqlInput);
+    const { person, owningGroupId } = context;
+    const [tables, mine, self] = await Promise.all([
+      this.catalog.tables(),
+      this.catalog.catalog(),
+      this.catalog.requestPrincipal(),
+    ]);
+    const visible = mine.sources.flatMap((s) => s.tables);
+    const described = await this.runs.describe(sqlDefinition, {
+      principal: withConsentedAssets(
+        self,
+        visible.map((t) => t.assetId),
+      ),
+    });
+    if ('error' in described) {
+      throw new BadRequestException({
+        statusCode: 400,
+        error: 'Bad Request',
+        code: described.error.code,
+        message: described.error.message,
       });
-      inputKinds.set(sourceTable.assetId, {
-        kind: upstreamPort ? 'upstream_output_port' : 'catalog_asset',
-        ...(upstreamPort ? { upstreamPortId: upstreamPort.id } : {}),
-      });
-      columns = governedTableColumns(
-        sourceTable.assetId,
-        sourceTable.columns ?? [],
-        selectedColumns,
-      );
-      if (!columns.length) {
-        problems.push(
-          'The selected source table has no recorded columns (or none matched selectedColumns).',
-        );
-      }
-      lineage = [
-        {
-          table: sourceTable.sqlName,
-          fields: columns.map((c) => ({
-            downstream: c.name,
-            upstreams: [c.name],
-            transform: 'IDENTITY',
-            type: 'IDENTITY',
-          })),
-        },
-      ];
-      sqlDefinition = governedTableSql(
-        sourceTable.sqlName,
-        columns,
-        selectedColumns,
-      );
-    } else {
-      sqlDefinition = this.validateSql(input.sqlDefinition);
-      const described = await this.runs.describe(sqlDefinition);
-      if ('error' in described) {
-        throw new BadRequestException({
-          statusCode: 400,
-          error: 'Bad Request',
-          code: described.error.code,
-          message: described.error.message,
-        });
-      }
-      const resolved = await this.resolveInputTables(
-        described.description.tables,
-        tables.tables,
-        existingPortId,
-      );
-      inputIds = resolved.inputIds;
-      inputKinds = resolved.inputKinds;
-      problems.push(...resolved.problems);
-      const bySql = new Map(tables.tables.map((t) => [t.sqlName, t.assetId]));
-      columns = datasetColumns(
-        described.description.columns,
-        described.description.lineage,
-        (name) => bySql.get(name),
-      );
-      lineage = described.description.lineage;
     }
-
+    const { inputIds, inputKinds, problems } = await this.resolveInputTables(
+      described.description.tables,
+      tables.tables,
+      existingPortId,
+    );
+    const sqlOf = new Map(tables.tables.map((t) => [t.assetId, t.sqlName]));
+    const bySql = new Map(tables.tables.map((t) => [t.sqlName, t.assetId]));
+    const columns = datasetColumns(
+      described.description.columns,
+      described.description.lineage,
+      (name) => bySql.get(name),
+    );
     if (!inputIds.length) {
       problems.push('An Output Port must read at least one table.');
     }
 
-    const groupCatalog = await this.resolver.catalogForGroup(owningGroupId);
-    const inputDtos = await this.previewInputViews(inputIds, {
+    const consents = await this.viewsOf(
+      await this.consents.evaluate(
+        { id: context.product?.id ?? null, owningGroupId },
+        inputIds,
+        person,
+      ),
+      person,
+    );
+    const statusOf = (id: string) =>
+      consents.get(id)?.consent.status ?? 'not_required';
+    const asked = inputIds.filter((id) => statusOf(id) !== 'not_required');
+    // As the group will read them once the owners agreed: a table that stays
+    // unreadable then (no row rule, nothing to mask it) is told now.
+    const groupCatalog = owningGroupId
+      ? await this.resolver.catalogForGroup(owningGroupId, asked)
+      : null;
+    if (owningGroupId && !groupCatalog) {
+      problems.push(
+        "The owning group is not a group of this workspace's tenant.",
+      );
+    }
+    const inputs = await this.previewInputViews(inputIds, {
       tables: tables.tables,
       sources: tables.sources,
-      groupCatalog: groupCatalog ?? emptyCatalog(),
+      groupCatalog: owningGroupId ? (groupCatalog ?? emptyCatalog()) : null,
       person,
+      consents,
     });
-    problems.push(
-      ...(await this.publishProblems(inputIds, inputDtos, owningGroupId)),
-    );
 
+    if (
+      inputs.some((input) => !input.youGovern) &&
+      !(await this.can('data_product.publish'))
+    ) {
+      problems.push(
+        'Publishing a Data Product needs the Data product publisher role, or owning or stewarding every Input Port table.',
+      );
+    }
+    const readable = new Set(
+      visible.filter((t) => t.canQuery).map((t) => t.assetId),
+    );
+    const notMine = inputs.filter(
+      (input) =>
+        statusOf(input.assetId) === 'not_required' &&
+        !readable.has(input.assetId),
+    );
+    if (notMine.length) {
+      problems.push(
+        `You cannot query ${notMine.map((i) => i.sqlName).join(', ')}. Nobody owns it, so nobody can approve it: you need read access yourself.`,
+      );
+    }
+    const refused = inputs.filter((i) => statusOf(i.assetId) === 'rejected');
+    if (refused.length) {
+      problems.push(
+        `The owner does not allow the use of ${refused.map((i) => i.sqlName).join(', ')}. Remove it, or ask again.`,
+      );
+    }
+    if (owningGroupId && groupCatalog) {
+      const missing = inputs.filter((input) => input.groupCanQuery === false);
+      if (missing.length) {
+        problems.push(
+          `The owning group cannot query ${missing.map((m) => m.sqlName).join(', ')}: give it access first.`,
+        );
+      }
+      problems.push(...rowProblems(inputs.filter((i) => i.groupCanQuery)));
+    }
+
+    return {
+      prepared: {
+        sqlDefinition,
+        inputIds,
+        inputKinds,
+        inputNames: inputIds.map((id) => sqlOf.get(id) ?? id),
+        columns,
+        lineage: described.description.lineage,
+        sqlOf,
+        waitingFor: inputIds.filter((id) => statusOf(id) === 'pending'),
+      },
+      inputs,
+      problems,
+    };
+  }
+
+  /** {@link inspectPort}, refusing on any problem; missing consent is not one. */
+  private async preparePort(
+    sql: unknown,
+    context: {
+      product: ConsentProduct | null;
+      owningGroupId: string;
+      person: ClsPerson;
+    },
+    existingPortId?: string,
+  ): Promise<PreparedPort> {
+    const { prepared, problems } = await this.inspectPort(
+      sql,
+      context,
+      existingPortId,
+    );
     if (problems.length) {
       throw new ForbiddenException({
         statusCode: 403,
@@ -3305,19 +4082,7 @@ export class DataProductsService implements OnModuleInit {
         problems,
       });
     }
-
-    return {
-      portType,
-      sqlDefinition,
-      sourceAssetId,
-      selectedColumns,
-      inputIds,
-      inputKinds,
-      inputNames: inputIds.map((id) => sqlOf.get(id) ?? id),
-      columns,
-      lineage,
-      sqlOf,
-    };
+    return prepared;
   }
 
   /**
@@ -3366,7 +4131,7 @@ export class DataProductsService implements OnModuleInit {
         where: { backingAssetId: { in: portAssetIds } },
         select: { id: true, backingAssetId: true },
       });
-      const byAsset = new Map(
+      const byAsset = new Map<string | null, string>(
         upstreamPorts.map((p) => [p.backingAssetId, p.id] as const),
       );
       for (const aid of portAssetIds) {
@@ -3434,46 +4199,6 @@ export class DataProductsService implements OnModuleInit {
     return false;
   }
 
-  private async publishProblems(
-    inputIds: string[],
-    inputs: DataProductInputPortDto[],
-    groupId: string | null,
-  ): Promise<string[]> {
-    const problems: string[] = [];
-    if (
-      !(await this.can('data_product.publish')) &&
-      inputs.some((input) => !input.youGovern)
-    ) {
-      problems.push(
-        'Publishing a Data Product needs the Data product publisher role, or owning or stewarding every Input Port table.',
-      );
-    }
-    const mine = await this.catalog.catalog();
-    const queryable = new Set(
-      mine.sources.flatMap((s) =>
-        s.tables.filter((t) => t.canQuery).map((t) => t.assetId),
-      ),
-    );
-    const notMine = inputIds.filter((id) => !queryable.has(id));
-    if (notMine.length) {
-      problems.push(
-        'You can only include Input Port tables you can query yourself.',
-      );
-    }
-    if (groupId) {
-      const missing = inputs.filter((input) => input.groupCanQuery === false);
-      if (missing.length) {
-        problems.push(
-          `The owning group cannot query ${missing.map((m) => m.sqlName).join(', ')}: give it access first.`,
-        );
-      }
-      problems.push(
-        ...rowProblems(inputs.filter((input) => input.groupCanQuery)),
-      );
-    }
-    return problems;
-  }
-
   private async grantGroupInternal(
     principal: Principal,
     productId: string,
@@ -3483,10 +4208,13 @@ export class DataProductsService implements OnModuleInit {
     const expiresAt = input.expiresAt ? new Date(input.expiresAt) : null;
     const actorRef = this.actors.current().ref ?? null;
 
-    const ports = await this.prisma.dataProductOutputPort.findMany({
-      where: { dataProductId: productId },
-      select: { backingAssetId: true },
-    });
+    // A draft port gets its grants when it is published.
+    const ports = (
+      await this.prisma.dataProductOutputPort.findMany({
+        where: { dataProductId: productId },
+        select: { backingAssetId: true },
+      })
+    ).filter(isLive);
 
     const compiledGrantIds: string[] = [];
     const wsId = ports.length ? this.workspaceId() : null;
@@ -3576,14 +4304,16 @@ export class DataProductsService implements OnModuleInit {
     productId: string,
     open: boolean,
   ): Promise<void> {
-    const ports = await this.prisma.dataProductOutputPort.findMany({
-      where: { dataProductId: productId },
-      select: {
-        backingAssetId: true,
-        sqlGatewayOverride: true,
-        inputs: true,
-      },
-    });
+    const ports = (
+      await this.prisma.dataProductOutputPort.findMany({
+        where: { dataProductId: productId },
+        select: {
+          backingAssetId: true,
+          sqlGatewayOverride: true,
+          inputs: true,
+        },
+      })
+    ).filter(isLive);
     const actorRef = this.actors.current().ref ?? null;
     for (const port of ports) {
       const effectiveOpen =
@@ -3646,6 +4376,7 @@ export class DataProductsService implements OnModuleInit {
       sources: { id: string; name: string }[];
       groupCatalog: QueryCatalog | null;
       person?: ClsPerson;
+      consents: ReadonlyMap<string, ConsentView>;
     },
   ): Promise<DataProductInputPortDto[]> {
     if (!inputIds.length) return [];
@@ -3696,10 +4427,8 @@ export class DataProductsService implements OnModuleInit {
       : null;
     const sourceName = new Map(context.sources.map((s) => [s.id, s.name]));
     return tables.map((table) => ({
-      inputKind:
-        table.location?.kind === 'dataset'
-          ? 'upstream_output_port'
-          : 'catalog_asset',
+      inputKind: context.consents.get(table.assetId)?.kind ?? 'catalog_asset',
+      consent: context.consents.get(table.assetId)?.consent ?? NO_CONSENT,
       assetId: table.assetId,
       sqlName: table.sqlName,
       name: table.name,
@@ -3740,6 +4469,7 @@ export class DataProductsService implements OnModuleInit {
       groupCatalog: QueryCatalog | null;
       person?: ClsPerson;
       names: Map<string, string>;
+      consents: ReadonlyMap<string, ConsentView>;
       outputPortName: string;
     },
   ): Promise<DataProductInputPortDto[]> {
@@ -3758,7 +4488,6 @@ export class DataProductsService implements OnModuleInit {
           id: ip.id,
           outputPortId: ip.outputPortId,
           outputPortName: context.outputPortName,
-          inputKind: ip.inputKind,
           groupCanQuery: ip.owningGroupHasAccess,
           blocked: ip.isBlocked,
           blockedReason: ip.blockedReason,
@@ -3911,7 +4640,7 @@ export class DataProductsService implements OnModuleInit {
             origin: 'SOURCE_DERIVED' as const,
             confidence: 0.9,
             ...(fields.length ? { fieldMappings: fields } : {}),
-            evidence: { sql: prepared.sqlDefinition ?? '' },
+            evidence: { sql: prepared.sqlDefinition },
             viaType: 'data_product_output',
             viaId: backingAssetId,
             assertedBySourceId: sourceId,
@@ -3928,7 +4657,6 @@ export class DataProductsService implements OnModuleInit {
     portId: string;
     backingAssetId: string;
     portName: string;
-    portType: string;
     columns: DatasetColumn[];
   }): Prisma.InputJsonValue {
     return {
@@ -3937,7 +4665,7 @@ export class DataProductsService implements OnModuleInit {
       output_port_id: input.portId,
       backing_asset_id: input.backingAssetId,
       port_name: input.portName,
-      port_type: input.portType,
+      port_type: 'live_sql',
       table_name: input.portName,
       table_type: 'DATA_PRODUCT_OUTPUT',
       columns: input.columns.map((c) => ({ name: c.name, type: c.type })),
@@ -4039,6 +4767,125 @@ export class DataProductsService implements OnModuleInit {
     }
     return value.trim();
   }
+}
+
+type ProductRow = Prisma.DataProductGetPayload<{
+  include: { outputPorts: true };
+}>;
+
+interface ConsentView {
+  kind: string;
+  consent: DataProductInputConsentDto;
+}
+
+const NO_CONSENT: DataProductInputConsentDto = {
+  status: 'not_required',
+  reason: 'ungoverned',
+  basisRole: null,
+  basis: null,
+  deciders: [],
+  requestedBy: null,
+  requestedAt: null,
+  decidedBy: null,
+  decidedAt: null,
+  note: null,
+  canDecide: false,
+};
+
+/** Published: there is a table readers query. */
+function isLive<T extends { backingAssetId: string | null }>(
+  port: T,
+): port is T & { backingAssetId: string } {
+  return port.backingAssetId !== null;
+}
+
+function groupOf(
+  id: string | null,
+  names: ReadonlyMap<string, string>,
+): { id: string; name: string } | null {
+  return id ? { id, name: names.get(`group:${id}`) ?? id } : null;
+}
+
+function parsePortDraft(value: Prisma.JsonValue | undefined): PortDraft | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const spec = VisualQuerySpecSchema.safeParse(value.spec ?? {});
+  return {
+    spec: spec.success ? spec.data : EMPTY_VISUAL_QUERY_SPEC,
+    sql: typeof value.sql === 'string' ? value.sql : '',
+    sqlEdited: value.sqlEdited === true,
+    inputs: Array.isArray(value.inputs)
+      ? value.inputs.filter((id): id is string => typeof id === 'string')
+      : [],
+  };
+}
+
+function draftInputsOf(
+  ports: readonly { draft: Prisma.JsonValue }[],
+): string[] {
+  return [
+    ...new Set(ports.flatMap((op) => parsePortDraft(op.draft)?.inputs ?? [])),
+  ];
+}
+
+/** The tables a product reads: its live ports', and what a first draft plans. */
+export function countInputs(
+  live: readonly (string | null)[],
+  ports: readonly { backingAssetId: string | null; draft: Prisma.JsonValue }[],
+): number {
+  return new Set([
+    ...live.filter((id) => id !== null),
+    ...draftInputsOf(ports.filter((port) => !isLive(port))),
+  ]).size;
+}
+
+function draftPortData(input: {
+  dataProductId: string;
+  portName: string;
+  displayName: string;
+  description: string;
+  owningGroupId: string | null;
+  draft: PortDraft;
+  context?: unknown;
+  sampleQueries?: { title: string; sql: string }[];
+  actorRef: string;
+}): Prisma.DataProductOutputPortUncheckedCreateInput {
+  const { draft, actorRef, context, sampleQueries, ...rest } = input;
+  return {
+    ...rest,
+    context: parseGuidance(context) as Prisma.InputJsonValue,
+    sampleQueries: sampleQueries ?? [],
+    draft: draft as unknown as Prisma.InputJsonValue,
+    draftVersion: 1,
+    runtimeStatus: 'draft',
+    createdBy: actorRef,
+    updatedBy: actorRef,
+  };
+}
+
+function firstVersionData(
+  dataProductId: string,
+  port: { id: string; portName: string; prepared: PreparedPort },
+  publishedBy: string,
+): Prisma.DataProductVersionUncheckedCreateInput {
+  return {
+    dataProductId,
+    version: '1.0.0',
+    changeSummary: `Initial release with Output Port "${port.portName}".`,
+    portsSnapshot: {
+      outputPorts: [
+        {
+          id: port.id,
+          portName: port.portName,
+          portType: 'live_sql',
+          revision: 1,
+          columns: port.prepared.columns,
+          inputs: port.prepared.inputIds,
+        },
+      ],
+    } as unknown as Prisma.InputJsonValue,
+    odpsManifest: {},
+    publishedBy,
+  };
 }
 
 function checksum(input: string): string {

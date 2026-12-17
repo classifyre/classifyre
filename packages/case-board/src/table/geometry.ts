@@ -1,6 +1,6 @@
 /**
  * The table card's measures and handle ids, shared by every canvas that
- * draws a table with its columns: Visual Schema, Data Requests and Explore's
+ * draws a table with its columns: Visual Schema, the Data Product builder and Explore's
  * column lineage. Pure: no React.
  */
 

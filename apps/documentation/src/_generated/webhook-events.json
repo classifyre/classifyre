@@ -480,7 +480,7 @@
     {
       "id": "requests",
       "title": "Requests",
-      "description": "Access requests and data requests as they progress.",
+      "description": "Access requests as they progress.",
       "events": [
         {
           "type": "access_request.created",
@@ -547,99 +547,32 @@
           }
         },
         {
-          "type": "data_request.created",
-          "description": "A data request was drafted.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
+          "type": "data_product.proposed",
+          "description": "Someone proposed a Data Product; no team owns it yet.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
           "example": {
-            "operation": "data-requests.create",
-            "fields": [
-              "spec"
-            ]
+            "slug": "eu_commercial"
           }
         },
         {
-          "type": "data_request.submitted",
-          "description": "A data request was submitted to the data team.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
+          "type": "data_product.claimed",
+          "description": "A team took a proposed Data Product on.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
           "example": {
-            "operation": "data-requests.submit",
-            "fields": [
-              "state"
-            ]
+            "slug": "eu_commercial",
+            "owningGroupId": "finance"
           }
         },
         {
-          "type": "data_request.claimed",
-          "description": "Someone of the data team took a data request.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
+          "type": "data_product.consent_requested",
+          "description": "A Data Product asked the owner of a governed table (or of another Data Product) to use it.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
           "example": {
-            "operation": "data-requests.claim",
-            "fields": [
-              "assigneeRef"
-            ]
-          }
-        },
-        {
-          "type": "data_request.rerouted",
-          "description": "A data request was sent to another group.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
-          "example": {
-            "operation": "data-requests.reroute",
-            "fields": [
-              "groupId"
-            ]
-          }
-        },
-        {
-          "type": "data_request.delivered",
-          "description": "A data request was delivered.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
-          "example": {
-            "operation": "data-requests.deliver",
-            "fields": [
-              "state"
-            ]
-          }
-        },
-        {
-          "type": "data_request.changes_requested",
-          "description": "The data team asked for changes to a data request.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
-          "example": {
-            "operation": "data-requests.request-changes",
-            "fields": [
-              "reason"
-            ]
-          }
-        },
-        {
-          "type": "data_request.declined",
-          "description": "A data request was declined.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
-          "example": {
-            "operation": "data-requests.decline",
-            "fields": [
-              "reason"
-            ]
-          }
-        },
-        {
-          "type": "data_request.withdrawn",
-          "description": "A data request was withdrawn by the requester.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
-          "example": {
-            "operation": "data-requests.withdraw",
-            "fields": [
-              "state"
-            ]
+            "inputName": "erp.public.orders",
+            "status": "pending"
           }
         },
         {
@@ -774,6 +707,18 @@
           "example": {
             "outputPortSqlName": "products.eu_commercial.orders",
             "inputName": "erp.public.orders"
+          }
+        },
+        {
+          "type": "data_product.consent_decided",
+          "description": "A Data Product may or may not use a table: an owner decided, or it was approved automatically.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "inputName": "erp.public.orders",
+            "status": "auto_approved",
+            "reason": "person_role",
+            "basisRole": "STEWARD"
           }
         },
         {

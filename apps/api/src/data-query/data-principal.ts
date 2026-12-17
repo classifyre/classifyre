@@ -40,3 +40,24 @@ export function groupPrincipal(input: {
     resourceGrants: (capability) => input.resourceGrants[capability] ?? NONE,
   };
 }
+
+/**
+ * The same principal, also reading `assetIds` as an ordinary Data reader: the
+ * tables whose owners agreed that one Data Product uses them (design
+ * 2026-12-17). Masks and row rules still apply; nothing is read in clear for it.
+ */
+export function withConsentedAssets(
+  principal: DataPrincipal,
+  assetIds: readonly string[],
+): DataPrincipal {
+  if (!assetIds.length) return principal;
+  return {
+    ...principal,
+    resourceGrants: (capability) => {
+      const own = principal.resourceGrants(capability);
+      return capability === 'data.query'
+        ? { ...own, assetIds: [...new Set([...own.assetIds, ...assetIds])] }
+        : own;
+    },
+  };
+}

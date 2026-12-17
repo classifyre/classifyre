@@ -20,7 +20,7 @@ import { mapValues } from '../runtime';
  */
 export interface ImportOdpsDto {
     /**
-     * Bitol ODPS v1.0 YAML document.
+     * Bitol ODPS v1.1.0 (or v1.0.0) YAML document.
      * @type {string}
      * @memberof ImportOdpsDto
      */

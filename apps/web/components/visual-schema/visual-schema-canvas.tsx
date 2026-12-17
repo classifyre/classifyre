@@ -21,7 +21,6 @@ import "@workspace/case-board/board.css";
 import "./visual-schema.css";
 import { TableProperties } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalogTable } from "@/lib/data-query";
 import { EdgeMarkers } from "@workspace/case-board/components/markers";
@@ -49,7 +48,6 @@ import {
 } from "./schema-table-actions-context";
 import {
   colHandleId,
-  LEGACY_REQUEST_TABLE_DRAG_MIME,
   parseColHandleId,
   SCHEMA_DRAG_MIME,
   snapSchemaCoord,
@@ -140,14 +138,6 @@ export function VisualSchemaCanvas({
       },
     }),
     [rf, duration],
-  );
-
-  const nodeTypes = React.useMemo<NodeTypes>(
-    () => ({
-      ...BASE_NODE_TYPES,
-      ...(extensions?.extraNodeTypes ?? {}),
-    }),
-    [extensions?.extraNodeTypes],
   );
 
   const catalogByAsset = React.useMemo(
@@ -285,7 +275,7 @@ export function VisualSchemaCanvas({
       onSetHidden: adapter.setTablesHidden,
       onRemoveTables: adapter.removeTables,
       onInspectTableData: extensions?.onInspectTableData,
-      onPinComment: extensions?.onPinComment,
+      renderTableBadge: extensions?.renderTableBadge,
       lineage: lineage.actions,
     }),
     [
@@ -294,7 +284,7 @@ export function VisualSchemaCanvas({
       handleSetTablesAllColumns,
       onFindLinks,
       extensions?.onInspectTableData,
-      extensions?.onPinComment,
+      extensions?.renderTableBadge,
     ],
   );
 
@@ -324,14 +314,13 @@ export function VisualSchemaCanvas({
           canEdit: capabilities.canEdit,
           showColumnSelection: capabilities.showColumnSelection,
           showFilters: capabilities.showFilters,
-          showComments: capabilities.showComments,
           hasError: errorTableIds.has(table.id),
           isHiddenRevealed: Boolean(table.hidden),
           selectedTableIds,
         },
       };
     });
-    return [...tableNodes, ...(extensions?.extraNodes ?? [])].map((node) => ({
+    return tableNodes.map((node) => ({
       ...node,
       measured: sizes[node.id] ?? node.measured,
     }));
@@ -347,7 +336,6 @@ export function VisualSchemaCanvas({
     joinedColsByTable,
     fkColumnsByAsset,
     errorTableIds,
-    extensions?.extraNodes,
     lineage.hiddenTableIds,
   ]);
 
@@ -490,10 +478,7 @@ export function VisualSchemaCanvas({
   const onDragOver = React.useCallback(
     (event: React.DragEvent) => {
       if (!capabilities.canEdit) return;
-      if (
-        event.dataTransfer.types.includes(SCHEMA_DRAG_MIME) ||
-        event.dataTransfer.types.includes(LEGACY_REQUEST_TABLE_DRAG_MIME)
-      ) {
+      if (event.dataTransfer.types.includes(SCHEMA_DRAG_MIME)) {
         event.preventDefault();
         event.dataTransfer.dropEffect = "copy";
       }
@@ -504,17 +489,11 @@ export function VisualSchemaCanvas({
   const onDrop = React.useCallback(
     (event: React.DragEvent) => {
       if (!capabilities.canEdit) return;
-      const rawMulti = event.dataTransfer.getData(SCHEMA_DRAG_MIME);
-      const rawLegacy = event.dataTransfer.getData(LEGACY_REQUEST_TABLE_DRAG_MIME);
-      const raw = rawMulti || rawLegacy;
+      const raw = event.dataTransfer.getData(SCHEMA_DRAG_MIME);
       if (!raw) return;
       event.preventDefault();
       try {
-        const parsed = JSON.parse(raw) as {
-          assetIds?: string[];
-          assetId?: string;
-        };
-        const ids = parsed.assetIds ?? (parsed.assetId ? [parsed.assetId] : []);
+        const ids = (JSON.parse(raw) as { assetIds?: string[] }).assetIds ?? [];
         const picked: QueryCatalogTable[] = [];
         for (const id of ids) {
           const tbl = catalogByAsset.get(id);
@@ -547,7 +526,6 @@ export function VisualSchemaCanvas({
   );
 
   // Keyboard shortcuts
-  const onEscape = extensions?.onEscape;
   React.useEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
@@ -606,7 +584,6 @@ export function VisualSchemaCanvas({
         }
         if (key === "escape") {
           onSelectionChange([], null);
-          onEscape?.();
           return;
         }
         if ((e.key === "Delete" || e.key === "Backspace") && capabilities.canEdit) {
@@ -631,7 +608,6 @@ export function VisualSchemaCanvas({
     selectedTableIds,
     selectedJoinId,
     onSelectionChange,
-    onEscape,
     rf,
     duration,
   ]);
@@ -707,14 +683,11 @@ export function VisualSchemaCanvas({
     <div
       ref={wrapperRef}
       tabIndex={0}
-      className={cn(
-        "visual-schema relative h-full w-full bg-background outline-none",
-        extensions?.paneClassName,
-      )}
+      className="visual-schema relative h-full w-full bg-background outline-none"
       style={{ position: "relative", width: "100%", height: "100%" }}
       onDragOver={onDragOver}
       onDrop={onDrop}
-      data-testid={extensions?.canvasTestId ?? "request-canvas"}
+      data-testid={extensions?.canvasTestId ?? "schema-canvas"}
       data-interaction-mode={interactionMode}
     >
       <EdgeMarkers />
@@ -725,7 +698,7 @@ export function VisualSchemaCanvas({
         }
         nodes={nodes}
         edges={allEdges}
-        nodeTypes={nodeTypes}
+        nodeTypes={BASE_NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         connectionMode={ConnectionMode.Loose}
         snapToGrid
@@ -741,16 +714,7 @@ export function VisualSchemaCanvas({
           if (lineage.onEdgeClick(edge)) return;
           onSelectionChange([], edge.id);
         }}
-        onPaneClick={(event) => {
-          onSelectionChange([], null);
-          if (extensions?.onPaneClick) {
-            const flowPos = rf.screenToFlowPosition({
-              x: event.clientX,
-              y: event.clientY,
-            });
-            extensions.onPaneClick(event, flowPos);
-          }
-        }}
+        onPaneClick={() => onSelectionChange([], null)}
         fitView={visibleTables.length > 0}
         fitViewOptions={{ padding: "10%", maxZoom: 1 }}
         proOptions={{ hideAttribution: true }}
@@ -826,15 +790,15 @@ export function VisualSchemaCanvas({
       {spec.tables.length === 0 && (
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center p-6"
-          data-testid="request-canvas-empty"
+          data-testid="schema-canvas-empty"
         >
           <div className="max-w-sm rounded-xs border border-dashed border-border bg-card px-5 py-4 text-center">
             <TableProperties className="mx-auto mb-2 h-6 w-6 text-foreground" />
             <p className="text-sm font-medium">
-              {t("dataRequest.canvas.emptyTitle")}
+              {t("visualSchema.canvas.emptyTitle")}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {t("dataRequest.canvas.emptyHint")}
+              {t("visualSchema.canvas.emptyHint")}
             </p>
           </div>
         </div>

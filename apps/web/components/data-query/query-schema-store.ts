@@ -1,17 +1,15 @@
 import { createStore } from "zustand/vanilla";
 import {
-  DATA_REQUEST_MAX_TABLES,
-  DataRequestSpecSchema,
-  EMPTY_DATA_REQUEST_SPEC,
-  generateRequestSql,
-  type DataRequestFilter,
-  type DataRequestJoin,
-  type DataRequestJoinEndpoint,
-  type DataRequestSpec,
-  type DataRequestTable,
-  type RequestSqlDiagnostic,
+  EMPTY_VISUAL_QUERY_SPEC,
+  generateVisualQuerySql,
+  type VisualQueryFilter,
+  type VisualQueryJoin,
+  type VisualQueryJoinEndpoint,
+  type VisualQuerySpec,
+  type VisualQueryTable,
+  type VisualQuerySqlDiagnostic,
   type SchemaTableColor,
-} from "@workspace/schemas/data-request";
+} from "@workspace/schemas/visual-query";
 import type { QueryCatalog, QueryCatalogTable } from "@/lib/data-query";
 import type { JoinPatch } from "@/components/visual-schema/types";
 import {
@@ -19,7 +17,6 @@ import {
   addJoinsToSpec,
   addTablesToSpec,
   buildCatalogLookup,
-  makeSpecId,
   moveTablesInSpec,
   removeFilterInSpec,
   removeJoinFromSpec,
@@ -60,20 +57,20 @@ export function querySchemaStorageKey(
  * caller (e.g. columns hidden or restricted by governance since last visit).
  */
 export function sanitizeSpecAgainstCatalog(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   catalog: QueryCatalog | null,
-): DataRequestSpec {
+): VisualQuerySpec {
   if (!catalog) return spec;
   return sanitizeSpec(spec, catalog, { dropMissingTables: true });
 }
 
 export interface QuerySchemaState {
   catalog: QueryCatalog | null;
-  spec: DataRequestSpec;
+  spec: VisualQuerySpec;
   sql: string;
-  diagnostics: RequestSqlDiagnostic[];
-  undoStack: DataRequestSpec[];
-  redoStack: DataRequestSpec[];
+  diagnostics: VisualQuerySqlDiagnostic[];
+  undoStack: VisualQuerySpec[];
+  redoStack: VisualQuerySpec[];
   initialized: boolean;
 
   setCatalog: (catalog: QueryCatalog | null) => void;
@@ -81,7 +78,7 @@ export interface QuerySchemaState {
   addTables: (
     tables: QueryCatalogTable[],
     positions?: Array<{ x: number; y: number }>,
-  ) => DataRequestTable[];
+  ) => VisualQueryTable[];
   removeTables: (tableIds: string[]) => void;
   moveTables: (updates: Record<string, { x: number; y: number }>) => void;
   resizeTable: (tableId: string, height: number) => void;
@@ -96,31 +93,31 @@ export interface QuerySchemaState {
   toggleColumn: (tableId: string, column: string) => void;
   setTableColumns: (tableId: string, columns: string[]) => void;
   setTablesColumns: (updates: Record<string, string[]>) => void;
-  addFilter: (tableId: string, filter: DataRequestFilter) => void;
+  addFilter: (tableId: string, filter: VisualQueryFilter) => void;
   removeFilter: (tableId: string, indexOrId: number | string) => void;
   addJoin: (
-    left: DataRequestJoinEndpoint,
-    right: DataRequestJoinEndpoint,
+    left: VisualQueryJoinEndpoint,
+    right: VisualQueryJoinEndpoint,
     options?: JoinPatch,
-  ) => DataRequestJoin | null;
+  ) => VisualQueryJoin | null;
   addJoins: (
     joins: Array<{
-      left: DataRequestJoinEndpoint;
-      right: DataRequestJoinEndpoint;
+      left: VisualQueryJoinEndpoint;
+      right: VisualQueryJoinEndpoint;
       options?: JoinPatch;
     }>,
-  ) => DataRequestJoin[];
+  ) => VisualQueryJoin[];
   updateJoin: (joinId: string, patch: JoinPatch) => void;
   removeJoin: (joinId: string) => void;
   removeTableJoins: (tableIds: string[]) => void;
   applyLayout: (positions: Record<string, { x: number; y: number }>) => void;
   clearCanvas: () => void;
-  importSpec: (nextSpec: DataRequestSpec) => DataRequestSpec | null;
+  importSpec: (nextSpec: VisualQuerySpec) => VisualQuerySpec | null;
   undo: () => void;
   redo: () => void;
 }
 
-function loadFromStorage(storageKey: string | null): DataRequestSpec | null {
+function loadFromStorage(storageKey: string | null): VisualQuerySpec | null {
   if (!storageKey || typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(storageKey);
@@ -132,7 +129,7 @@ function loadFromStorage(storageKey: string | null): DataRequestSpec | null {
   }
 }
 
-function saveToStorage(storageKey: string | null, spec: DataRequestSpec): void {
+function saveToStorage(storageKey: string | null, spec: VisualQuerySpec): void {
   if (!storageKey || typeof window === "undefined") return;
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(spec));
@@ -144,24 +141,35 @@ function saveToStorage(storageKey: string | null, spec: DataRequestSpec): void {
 export function createQuerySchemaStore(options: {
   storageKey?: string | null;
   initialCatalog?: QueryCatalog | null;
+  /** A canvas kept on the server; it wins over the browser's own copy. */
+  initialSpec?: VisualQuerySpec | null;
+  maxTables?: number;
+  /**
+   * Drop tables and columns this person cannot see. A canvas several people
+   * work on keeps them, or opening it would delete a colleague's tables.
+   */
+  prune?: boolean;
 } = {}) {
   const storageKey = options.storageKey ?? null;
-  const restored = loadFromStorage(storageKey);
+  const maxTables = options.maxTables ?? QUERY_SCHEMA_MAX_TABLES;
+  const prune = (spec: VisualQuerySpec, catalog: QueryCatalog | null) =>
+    options.prune === false ? spec : sanitizeSpecAgainstCatalog(spec, catalog);
+  const restored = options.initialSpec ?? loadFromStorage(storageKey);
   const initialCatalog = options.initialCatalog ?? null;
   const startSpec = restored
-    ? sanitizeSpecAgainstCatalog(restored, initialCatalog)
-    : EMPTY_DATA_REQUEST_SPEC;
-  const initialGen = generateRequestSql(
+    ? prune(restored, initialCatalog)
+    : EMPTY_VISUAL_QUERY_SPEC;
+  const initialGen = generateVisualQuerySql(
     startSpec,
     buildCatalogLookup(initialCatalog),
-    { maxTables: QUERY_SCHEMA_MAX_TABLES },
+    { maxTables },
   );
 
   return createStore<QuerySchemaState>((set, get) => {
-    const commitSpec = (nextSpec: DataRequestSpec, recordUndo = true) => {
+    const commitSpec = (nextSpec: VisualQuerySpec, recordUndo = true) => {
       const s = get();
-      const gen = generateRequestSql(nextSpec, buildCatalogLookup(s.catalog), {
-        maxTables: QUERY_SCHEMA_MAX_TABLES,
+      const gen = generateVisualQuerySql(nextSpec, buildCatalogLookup(s.catalog), {
+        maxTables,
       });
       set({
         spec: nextSpec,
@@ -186,9 +194,9 @@ export function createQuerySchemaStore(options: {
 
       setCatalog: (catalog) => {
         const s = get();
-        const sanitized = sanitizeSpecAgainstCatalog(s.spec, catalog);
-        const gen = generateRequestSql(sanitized, buildCatalogLookup(catalog), {
-          maxTables: QUERY_SCHEMA_MAX_TABLES,
+        const sanitized = prune(s.spec, catalog);
+        const gen = generateVisualQuerySql(sanitized, buildCatalogLookup(catalog), {
+          maxTables,
         });
         set({
           catalog,
@@ -205,7 +213,7 @@ export function createQuerySchemaStore(options: {
 
       addTables: (tables, positions) => {
         const res = addTablesToSpec(get().spec, tables, {
-          maxTables: QUERY_SCHEMA_MAX_TABLES,
+          maxTables,
           positions,
           colStepX: 320,
           colStepY: 280,
@@ -317,7 +325,7 @@ export function createQuerySchemaStore(options: {
         if (!parsed.success) return null;
         const sanitized = sanitizeSpec(parsed.data, s.catalog, {
           dropMissingTables: true,
-          maxTables: QUERY_SCHEMA_MAX_TABLES,
+          maxTables,
           maxJoins: VISUAL_SCHEMA_MAX_JOINS,
         });
         commitSpec(sanitized);
@@ -328,8 +336,8 @@ export function createQuerySchemaStore(options: {
         const s = get();
         if (s.undoStack.length === 0) return;
         const previous = s.undoStack[s.undoStack.length - 1]!;
-        const gen = generateRequestSql(previous, buildCatalogLookup(s.catalog), {
-          maxTables: QUERY_SCHEMA_MAX_TABLES,
+        const gen = generateVisualQuerySql(previous, buildCatalogLookup(s.catalog), {
+          maxTables,
         });
         set({
           spec: previous,
@@ -345,8 +353,8 @@ export function createQuerySchemaStore(options: {
         const s = get();
         if (s.redoStack.length === 0) return;
         const next = s.redoStack[s.redoStack.length - 1]!;
-        const gen = generateRequestSql(next, buildCatalogLookup(s.catalog), {
-          maxTables: QUERY_SCHEMA_MAX_TABLES,
+        const gen = generateVisualQuerySql(next, buildCatalogLookup(s.catalog), {
+          maxTables,
         });
         set({
           spec: next,
@@ -362,57 +370,3 @@ export function createQuerySchemaStore(options: {
 }
 
 export type QuerySchemaStoreApi = ReturnType<typeof createQuerySchemaStore>;
-
-const DRAFT_PREFIX = "classifyre:dr-draft:";
-
-/**
- * Stash a Visual Schema spec briefly in sessionStorage for the
- * Data Query -> New Data Request handoff (?draft=<token>).
- */
-export function saveDataRequestDraft(spec: DataRequestSpec): string | null {
-  if (typeof window === "undefined") return null;
-  const cappedTables = spec.tables.slice(0, DATA_REQUEST_MAX_TABLES);
-  const keptIds = new Set(cappedTables.map((t) => t.id));
-  const candidate: DataRequestSpec = {
-    tables: cappedTables,
-    joins: spec.joins.filter(
-      (j) => keptIds.has(j.left.tableId) && keptIds.has(j.right.tableId),
-    ),
-    pins: [],
-    groups: spec.groups ?? [],
-  };
-  const parsed = DataRequestSpecSchema.safeParse(candidate);
-  if (!parsed.success) return null;
-  const token = makeSpecId("draft");
-  try {
-    window.sessionStorage.setItem(
-      `${DRAFT_PREFIX}${token}`,
-      JSON.stringify(parsed.data),
-    );
-    return token;
-  } catch {
-    return null;
-  }
-}
-
-export function loadDataRequestDraft(token: string | null): DataRequestSpec | null {
-  if (!token || typeof window === "undefined") return null;
-  const key = `${DRAFT_PREFIX}${token}`;
-  try {
-    const raw = window.sessionStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = DataRequestSpecSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearDataRequestDraft(token: string | null): void {
-  if (!token || typeof window === "undefined") return;
-  try {
-    window.sessionStorage.removeItem(`${DRAFT_PREFIX}${token}`);
-  } catch {
-    // ignore
-  }
-}

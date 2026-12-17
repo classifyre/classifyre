@@ -85,11 +85,11 @@ export interface DataProductSummaryDto {
      */
     owner: DataProductActorDto;
     /**
-     * 
+     * Null while it is only proposed.
      * @type {DataProductGroupDto}
      * @memberof DataProductSummaryDto
      */
-    owningGroup: DataProductGroupDto;
+    owningGroup: DataProductGroupDto | null;
     /**
      * 
      * @type {string}
@@ -169,6 +169,7 @@ export interface DataProductSummaryDto {
  * @export
  */
 export const DataProductSummaryDtoLifecycleStatusEnum = {
+    Proposed: 'proposed',
     Draft: 'draft',
     Active: 'active',
     Deprecated: 'deprecated',

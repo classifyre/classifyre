@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { DataProductContextDto } from './DataProductContextDto';
+import {
+    DataProductContextDtoFromJSON,
+    DataProductContextDtoFromJSONTyped,
+    DataProductContextDtoToJSON,
+    DataProductContextDtoToJSONTyped,
+} from './DataProductContextDto';
 import type { OutputPortSampleQueryDto } from './OutputPortSampleQueryDto';
 import {
     OutputPortSampleQueryDtoFromJSON,
@@ -47,12 +54,6 @@ export interface UpdateOutputPortDto {
     sqlDefinition?: string;
     /**
      * 
-     * @type {Array<string>}
-     * @memberof UpdateOutputPortDto
-     */
-    selectedColumns?: Array<string>;
-    /**
-     * 
      * @type {string}
      * @memberof UpdateOutputPortDto
      */
@@ -75,6 +76,12 @@ export interface UpdateOutputPortDto {
      * @memberof UpdateOutputPortDto
      */
     sampleQueries?: Array<OutputPortSampleQueryDto>;
+    /**
+     * 
+     * @type {DataProductContextDto}
+     * @memberof UpdateOutputPortDto
+     */
+    context?: DataProductContextDto;
 }
 
 /**
@@ -97,11 +104,11 @@ export function UpdateOutputPortDtoFromJSONTyped(json: any, ignoreDiscriminator:
         'displayName': json['displayName'] == null ? undefined : json['displayName'],
         'description': json['description'] == null ? undefined : json['description'],
         'sqlDefinition': json['sqlDefinition'] == null ? undefined : json['sqlDefinition'],
-        'selectedColumns': json['selectedColumns'] == null ? undefined : json['selectedColumns'],
         'owningGroupId': json['owningGroupId'] == null ? undefined : json['owningGroupId'],
         'isRequiredForHealth': json['isRequiredForHealth'] == null ? undefined : json['isRequiredForHealth'],
         'sqlGatewayOverride': json['sqlGatewayOverride'] == null ? undefined : json['sqlGatewayOverride'],
         'sampleQueries': json['sampleQueries'] == null ? undefined : ((json['sampleQueries'] as Array<any>).map(OutputPortSampleQueryDtoFromJSON)),
+        'context': json['context'] == null ? undefined : DataProductContextDtoFromJSON(json['context']),
     };
 }
 
@@ -119,11 +126,11 @@ export function UpdateOutputPortDtoToJSONTyped(value?: UpdateOutputPortDto | nul
         'displayName': value['displayName'],
         'description': value['description'],
         'sqlDefinition': value['sqlDefinition'],
-        'selectedColumns': value['selectedColumns'],
         'owningGroupId': value['owningGroupId'],
         'isRequiredForHealth': value['isRequiredForHealth'],
         'sqlGatewayOverride': value['sqlGatewayOverride'],
         'sampleQueries': value['sampleQueries'] == null ? undefined : ((value['sampleQueries'] as Array<any>).map(OutputPortSampleQueryDtoToJSON)),
+        'context': DataProductContextDtoToJSON(value['context']),
     };
 }
 

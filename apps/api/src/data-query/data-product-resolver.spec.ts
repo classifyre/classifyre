@@ -1,7 +1,7 @@
+import type { DataPrincipal } from './data-principal';
 import {
   DataProductResolver,
   collectLeafSources,
-  governedTableSql,
 } from './data-product-resolver';
 
 describe('DataProductResolver', () => {
@@ -23,9 +23,13 @@ describe('DataProductResolver', () => {
       },
     };
     const catalog = {
-      catalog: jest.fn((principal: { person?: { actorRef: string } }) => {
+      catalog: jest.fn((principal: DataPrincipal) => {
         const groupId = principal.person?.actorRef.replace(/^group:/, '') ?? '';
-        const tables = opts.groupCatalogTables?.[groupId] ?? [];
+        const granted = principal.resourceGrants('data.query').assetIds;
+        const tables = (opts.groupCatalogTables?.[groupId] ?? []).map((t) => ({
+          ...t,
+          canQuery: t.canQuery || granted.includes(t.assetId),
+        }));
         return Promise.resolve({
           canQueryAll: false,
           limits: { maxRows: 1000, timeoutSeconds: 60, exportMaxRows: 10000 },
@@ -89,17 +93,16 @@ describe('DataProductResolver', () => {
     masks: [{ column: 'email', action: 'mask', mask: 'hash' }],
   };
 
-  it('expands a governed_table Output Port with deterministic SQL projection and prehashed tracking', async () => {
+  it('expands an Output Port and tracks columns that arrive hashed', async () => {
     const { resolver } = setup({
       ports: {
         'backing-1': {
           id: 'port-1',
           portName: 'orders',
-          portType: 'governed_table',
+          portType: 'live_sql',
           backingAssetId: 'backing-1',
           owningGroupId: 'grp-fin',
-          sqlDefinition: null,
-          selectedColumns: ['id', 'email'],
+          sqlDefinition: 'SELECT id, email FROM erp.public.orders',
           inputs: ['asset-orders'],
           columns: [
             {
@@ -144,7 +147,7 @@ describe('DataProductResolver', () => {
     if ('ports' in result) {
       expect(result.ports[0].sqlName).toBe('products.eu_commercial.orders');
       expect(result.ports[0].sql).toBe(
-        'SELECT "id", "email" FROM erp.public.orders',
+        'SELECT id, email FROM erp.public.orders',
       );
       expect(result.ports[0].prehashed).toEqual(['email']);
       expect(collectLeafSources(result.ports).size).toBe(1);
@@ -161,7 +164,6 @@ describe('DataProductResolver', () => {
           backingAssetId: 'backing-1',
           owningGroupId: 'grp-fin',
           sqlDefinition: 'SELECT id FROM erp.public.orders',
-          selectedColumns: [],
           inputs: ['asset-orders'],
           columns: [],
           runtimeStatus: 'blocked',
@@ -208,7 +210,6 @@ describe('DataProductResolver', () => {
           backingAssetId: 'backing-1',
           owningGroupId: 'grp-fin',
           sqlDefinition: 'SELECT id FROM erp.public.orders',
-          selectedColumns: [],
           inputs: ['asset-orders'],
           columns: [],
           runtimeStatus: 'ok',
@@ -263,7 +264,6 @@ describe('DataProductResolver', () => {
           backingAssetId: 'backing-2',
           owningGroupId: 'grp-fin',
           sqlDefinition: 'SELECT id FROM erp.public.orders',
-          selectedColumns: [],
           inputs: ['asset-orders'],
           columns: [],
           runtimeStatus: 'ok',
@@ -311,7 +311,6 @@ describe('DataProductResolver', () => {
           backingAssetId: 'backing-3',
           owningGroupId: 'grp-fin',
           sqlDefinition: 'SELECT id FROM erp.public.orders',
-          selectedColumns: [],
           inputs: ['asset-orders'],
           columns: [],
           runtimeStatus: 'ok',
@@ -349,9 +348,96 @@ describe('DataProductResolver', () => {
     );
   });
 
-  it('builds safe double-quoted SQL for governedTableSql', () => {
-    expect(
-      governedTableSql('erp.public.orders', [], ['id', 'order "date"']),
-    ).toBe('SELECT "id", "order ""date""" FROM erp.public.orders');
+  describe('consent', () => {
+    const port = (id: string, productId: string, consents: string[]) => ({
+      id,
+      portName: id,
+      portType: 'live_sql',
+      backingAssetId: `backing-${id}`,
+      owningGroupId: 'grp-fin',
+      sqlDefinition: 'SELECT id FROM erp.public.orders',
+      inputs: ['asset-orders'],
+      columns: [],
+      runtimeStatus: 'ok',
+      unavailableAt: null,
+      dataProduct: {
+        id: productId,
+        slug: productId,
+        name: productId,
+        lifecycleStatus: 'active',
+        blocks: [] as { scopeType: string; scopeId: string }[],
+        inputConsents: consents.map((assetId) => ({
+          assetId,
+          status: 'approved',
+          decidedAt: null as Date | null,
+        })),
+      },
+      inputPorts: [],
+      backingAsset: { name: id, governance: { status: 'ACTIVE' } },
+    });
+    const locked = { 'grp-fin': [{ ...ordersTable, canQuery: false }] };
+
+    it('opens a table its owner agreed to, for that product only', async () => {
+      const { resolver } = setup({
+        ports: {
+          'backing-a': port('a', 'dp-a', ['asset-orders']),
+          'backing-b': port('b', 'dp-b', []),
+        },
+        groupCatalogTables: locked,
+      });
+      const first = await resolver.resolve(['backing-a']);
+      expect('ports' in first).toBe(true);
+      if ('ports' in first) {
+        // Read as an ordinary Data reader: the masks stay on.
+        expect(first.ports[0].inputs[0].table.masks).toHaveLength(1);
+      }
+      const both = await resolver.resolve(['backing-a', 'backing-b']);
+      expect('refused' in both && both.refused.code).toBe(
+        'output_port_inputs_unavailable',
+      );
+    });
+
+    it.each(['rejected', 'pending'])(
+      'stops reading after an owner said no, also while asked again (%s)',
+      async (status) => {
+        const refused = port('a', 'dp-a', ['asset-orders']);
+        refused.dataProduct.inputConsents[0].status = status;
+        refused.dataProduct.inputConsents[0].decidedAt = new Date();
+        const { resolver } = setup({
+          ports: { 'backing-a': refused },
+          // The team could read the table on its own: the answer still holds.
+          groupCatalogTables: { 'grp-fin': [ordersTable] },
+        });
+        const result = await resolver.resolve(['backing-a']);
+        expect('refused' in result && result.refused.code).toBe(
+          'output_port_consent_refused',
+        );
+      },
+    );
+
+    it('keeps a live port running while a table that became governed is first asked about', async () => {
+      const asked = port('a', 'dp-a', ['asset-orders']);
+      asked.dataProduct.inputConsents[0].status = 'pending';
+      const { resolver } = setup({
+        ports: { 'backing-a': asked },
+        groupCatalogTables: { 'grp-fin': [ordersTable] },
+      });
+      expect('ports' in (await resolver.resolve(['backing-a']))).toBe(true);
+    });
+
+    it('never outweighs a block', async () => {
+      const blocked = port('a', 'dp-a', ['asset-orders']);
+      blocked.dataProduct.blocks = [
+        { scopeType: 'asset', scopeId: 'asset-orders' },
+      ];
+      const { resolver } = setup({
+        ports: { 'backing-a': blocked },
+        groupCatalogTables: locked,
+      });
+      const result = await resolver.resolve(['backing-a']);
+      expect('refused' in result && result.refused.code).toBe(
+        'output_port_blocked',
+      );
+    });
   });
 });
