@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
-  ArrowUpRight,
+  Archive,
   Check,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Copy,
   Download,
   FileArchive,
@@ -17,20 +15,24 @@ import {
   KeyRound,
   Loader2,
   Pencil,
-  PencilRuler,
   Plus,
   ShieldCheck,
   Sparkles,
   Tag,
-  TerminalSquare,
-  Trash2,
-  UserPlus,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
   Alert,
   AlertDescription,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   Badge,
   Button,
   Dialog,
@@ -39,7 +41,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
   Label,
   Select,
   SelectContent,
@@ -47,13 +48,6 @@ import {
   SelectTrigger,
   SelectValue,
   Skeleton,
-  Switch,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
   Tabs,
   TabsContent,
   TabsList,
@@ -61,65 +55,124 @@ import {
   Textarea,
   ToneBadge,
 } from "@workspace/ui/components";
+import { cn } from "@workspace/ui/lib/utils";
 import { DetailBackButton } from "@/components/detail-back-button";
 import { PageTitle } from "@/components/page-title";
 import {
   PanelCard,
   microLabelClass,
   panelHeadingClass,
+  tileActiveClass,
+  tileIdleClass,
+  tileMutedText,
 } from "@/components/panel-card";
-import { AuditEventList } from "@/components/audit-history";
 import { ConnectToolButton } from "@/components/sql-connections/connect-tool-button";
+import { useCan } from "@/hooks/use-me";
+import { useTermHref } from "@/components/glossary/glossary-ui";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 import { formatDate, formatRelative } from "@/lib/date";
 import {
-  addDataProductGrant,
+  editPath,
+  portNamed,
+  readProductPage,
+  writeProductPage,
+  type ProductPageState,
+  type ProductTab,
+} from "@/lib/data-product-paths";
+import {
   apiErrorMessage,
-  decideDataProductAccessRequest,
-  deleteDataProduct,
   downloadDataProductBundle,
   exportDataProductOdps,
-  fetchWorkspaceGroups,
   publishDataProductVersion,
-  removeDataProductGrant,
   removeOutputPort,
-  requestDataProductAccess,
   transitionDataProductLifecycle,
-  updateDataProduct,
   useDataProduct,
   type DataProductDto,
-  type DataProductGroupDto,
   type DataProductOutputPortDto,
 } from "@/lib/data-products";
+import { productInputs } from "@/lib/product-canvas-layout";
 import {
   DataProductBadgePill,
   DataProductHealthPill,
   DataProductLifecycleBadge,
-  OutputPortTypeBadge,
 } from "./data-product-badges";
-import { OutputPortColumnsTable, OutputPortInputsCard } from "./output-port-cards";
 import { ClaimProductButton } from "./claim-product-dialog";
-import {
-  productPath,
-  PublishDataProductSheet,
-} from "./publish-data-product-sheet";
+import { OutputPortInputsCard } from "./output-port-cards";
+import { OutputPortView } from "./output-port-view";
+import { ProductAccessTab } from "./product-access-tab";
+import { ProductActivityTab } from "./product-activity-tab";
+import { ProductCanvas } from "./product-canvas";
+import { RequestProductAccessDialog } from "./request-product-access-dialog";
+
+/** The open tab, port and view, kept in the URL so each can be linked to. */
+function useProductPage() {
+  const query = useSearchParams().toString();
+  const [page, setPage] = useState<ProductPageState>(() =>
+    readProductPage(query),
+  );
+  useEffect(() => setPage(readProductPage(query)), [query]);
+  const latest = useRef(page);
+  latest.current = page;
+  const go = useCallback((next: Partial<ProductPageState>) => {
+    const state = { ...latest.current, ...next };
+    latest.current = state;
+    setPage(state);
+    const url = new URL(window.location.href);
+    url.search = writeProductPage(url.search, state);
+    window.history.replaceState(null, "", url);
+  }, []);
+  return { page, go };
+}
+
+/** A product without ports: what one is for, and adding the first. */
+function NoPorts({ canEdit, addHref }: { canEdit: boolean; addHref: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-[4px] border-2 border-dashed border-border px-6 py-10 text-center">
+      <p className="text-sm text-muted-foreground">
+        {t("dataProducts.ports.empty")}
+      </p>
+      {canEdit && (
+        <Button size="sm" asChild>
+          <Link href={addHref} data-testid="dp-add-first-port-btn">
+            <Plus className="mr-1.5 size-4" aria-hidden />
+            {t("dataProducts.ports.addButton")}
+          </Link>
+        </Button>
+      )}
+    </div>
+  );
+}
 
 export function DataProductDetail({ id }: { id: string }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const termHref = useTermHref();
   const href = useNsPath();
 
-  const { data: product, loading, error, reload, setData } = useDataProduct(id);
-  const [addPortOpen, setAddPortOpen] = useState(false);
+  const { data, loading, error, reload, setData } = useDataProduct(id);
+  const product = data;
+  const { page, go } = useProductPage();
+  const canViewActivity = useCan("activity.view");
   const [requestOpen, setRequestOpen] = useState(false);
   const [certifyOpen, setCertifyOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
+  const [retireOpen, setRetireOpen] = useState(false);
+  /** The port someone asked to remove, until they confirm. */
+  const [removing, setRemoving] = useState<DataProductOutputPortDto | null>(
+    null,
+  );
   const [odpsOpen, setOdpsOpen] = useState(false);
   const [versionOpen, setVersionOpen] = useState(false);
-  const [grantOpen, setGrantOpen] = useState(false);
-  const [expandedPortId, setExpandedPortId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const openPort = useCallback(
+    (port: DataProductOutputPortDto) =>
+      go({ tab: "ports", port: port.portName }),
+    [go],
+  );
+  const inputs = useMemo(
+    () => productInputs(data?.outputPorts ?? []),
+    [data?.outputPorts],
+  );
 
   if (loading && !product) {
     return (
@@ -149,34 +202,13 @@ export function DataProductDetail({ id }: { id: string }) {
   );
 
   const proposed = product.lifecycleStatus === "proposed";
+  const retired = product.lifecycleStatus === "retired";
   /** Readers get something from it: at least one port is live. */
   const served = product.outputPorts.some((port) => port.isPublished);
-  const buildHref = (portId: string) =>
-    href(`/data-products/${product.id}/build?port=${portId}`);
-
-  const handleToggleSqlGateway = async (checked: boolean) => {
-    setBusy(true);
-    try {
-      const updated = await updateDataProduct(product.id, {
-        sqlGatewayOpen: checked,
-      });
-      setData(updated);
-      toast.success(
-        checked
-          ? t("dataProducts.access.gatewayOpened")
-          : t("dataProducts.access.gatewayClosed"),
-      );
-    } catch (err) {
-      toast.error(await apiErrorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const port = portNamed(product.outputPorts, page.port);
+  const addPortHref = href(`/data-products/new?product=${product.id}`);
 
   const handleRemovePort = async (port: DataProductOutputPortDto) => {
-    if (!window.confirm(t("dataProducts.ports.confirmRemove", { name: port.sqlName }))) {
-      return;
-    }
     setBusy(true);
     try {
       const updated = await removeOutputPort(product.id, port.id);
@@ -189,71 +221,52 @@ export function DataProductDetail({ id }: { id: string }) {
     }
   };
 
-  const handleRevokeGrant = async (grantId: string) => {
+  const handleRetire = async () => {
     setBusy(true);
     try {
-      await removeDataProductGrant(product.id, grantId);
-      reload();
-      toast.success(t("dataProducts.access.grantRevoked"));
-    } catch (err) {
-      toast.error(await apiErrorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleDecideRequest = async (
-    requestId: string,
-    decision: "approve" | "deny",
-  ) => {
-    setBusy(true);
-    try {
-      const updated = await decideDataProductAccessRequest(
-        product.id,
-        requestId,
-        { decision },
+      setData(
+        await transitionDataProductLifecycle(product.id, {
+          lifecycleStatus: "retired",
+        }),
       );
-      setData(updated);
       toast.success(
-        decision === "approve"
-          ? t("dataProducts.access.requestApproved")
-          : t("dataProducts.access.requestDenied"),
+        t("dataProducts.detail.retiredToast", { name: product.name }),
       );
     } catch (err) {
       toast.error(await apiErrorMessage(err));
     } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!window.confirm(t("dataProducts.detail.confirmDelete", { name: product.name }))) {
-      return;
-    }
-    setBusy(true);
-    try {
-      await deleteDataProduct(product.id);
-      toast.success(t("dataProducts.detail.deletedToast", { name: product.name }));
-      router.push(href("/data-products"));
-    } catch (err) {
-      toast.error(await apiErrorMessage(err));
       setBusy(false);
     }
   };
 
   return (
     <div className="space-y-6" data-testid="data-product-detail">
-      <div className="space-y-3">
-        <DetailBackButton fallbackHref="/data-products" />
-
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-1 basis-96 items-start gap-4">
+          <DetailBackButton
+            fallbackHref="/data-products"
+            className="shrink-0"
+          />
+          <div className="min-w-0 space-y-2">
             <PageTitle title={product.name} description={product.description} />
             <div className="flex flex-wrap items-center gap-2">
               <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs font-semibold">
                 products.{product.slug}
               </code>
-              <ToneBadge tone="neutral">{product.domain}</ToneBadge>
+              {product.domains.map((domain) => (
+                <Link
+                  key={domain.id}
+                  href={termHref(domain.key)}
+                  title={t("dataProducts.domains.openTerm", {
+                    name: domain.term,
+                  })}
+                  data-testid={`dp-domain-${domain.key}`}
+                >
+                  <ToneBadge tone="neutral" className="hover:underline">
+                    {domain.term}
+                  </ToneBadge>
+                </Link>
+              ))}
               <span className="font-mono text-xs text-muted-foreground">
                 v{product.currentVersion}
               </span>
@@ -262,75 +275,73 @@ export function DataProductDetail({ id }: { id: string }) {
               {served && <DataProductHealthPill status={product.healthStatus} />}
             </div>
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {product.canClaim && (
-              <ClaimProductButton product={product} onClaimed={setData} />
-            )}
-            {served && (
-              <ConnectToolButton
-                scope={{
-                  kind: "product",
-                  productId: product.id,
-                  name: product.name,
-                  open: product.sqlGatewayOpen,
-                }}
-              />
-            )}
-            {served && !product.canQuery && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setRequestOpen(true)}
-                data-testid="dp-request-access-btn"
-              >
-                <KeyRound className="mr-1.5 size-4" aria-hidden />
-                {t("dataProducts.actions.requestAccess")}
-              </Button>
-            )}
-            {!proposed && (product.canEdit || product.canCertify) && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setCertifyOpen(true)}
-                data-testid="dp-lifecycle-btn"
-              >
-                <ShieldCheck className="mr-1.5 size-4" aria-hidden />
-                {t("dataProducts.actions.lifecycleCertify")}
-              </Button>
-            )}
-            {product.canEdit && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setEditOpen(true)}
-                data-testid="dp-edit-btn"
-              >
-                <Pencil className="mr-1.5 size-4" aria-hidden />
-                {t("dataProducts.actions.edit")}
-              </Button>
-            )}
+        <div className="flex flex-wrap items-center gap-2">
+          {product.canClaim && (
+            <ClaimProductButton product={product} onClaimed={setData} />
+          )}
+          {served && (
+            <ConnectToolButton
+              scope={{
+                kind: "product",
+                productId: product.id,
+                name: product.name,
+                open: product.sqlGatewayOpen,
+              }}
+            />
+          )}
+          {served && !product.canQuery && (
             <Button
               size="sm"
               variant="outline"
-              onClick={() => setOdpsOpen(true)}
-              data-testid="dp-export-odps-btn"
+              onClick={() => setRequestOpen(true)}
+              data-testid="dp-request-access-btn"
             >
-              <FileCode2 className="mr-1.5 size-4" aria-hidden />
-              {t("dataProducts.odps.button")}
+              <KeyRound className="mr-1.5 size-4" aria-hidden />
+              {t("dataProducts.actions.requestAccess")}
             </Button>
-            {product.canManage && (
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={busy}
-                onClick={() => void handleDelete()}
-                data-testid="dp-delete-btn"
-              >
-                <Trash2 className="size-4 text-destructive" aria-hidden />
-              </Button>
-            )}
-          </div>
+          )}
+          {!proposed && (product.canEdit || product.canCertify) && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setCertifyOpen(true)}
+              data-testid="dp-lifecycle-btn"
+            >
+              <ShieldCheck className="mr-1.5 size-4" aria-hidden />
+              {t("dataProducts.actions.lifecycleCertify")}
+            </Button>
+          )}
+          {product.canEdit && !retired && (
+            <Button size="sm" variant="outline" asChild>
+              <Link href={href(editPath(product))} data-testid="dp-edit-btn">
+                <Pencil className="mr-1.5 size-4" aria-hidden />
+                {t("dataProducts.actions.edit")}
+              </Link>
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setOdpsOpen(true)}
+            data-testid="dp-export-odps-btn"
+          >
+            <FileCode2 className="mr-1.5 size-4" aria-hidden />
+            {t("dataProducts.odps.button")}
+          </Button>
+          {product.canManage && !retired && (
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => setRetireOpen(true)}
+              data-testid="dp-retire-btn"
+            >
+              <Archive className="mr-1.5 size-4" aria-hidden />
+              {t("dataProducts.actions.retire")}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -345,18 +356,18 @@ export function DataProductDetail({ id }: { id: string }) {
         </Alert>
       )}
 
-      <Tabs defaultValue="overview" urlParam="tab">
+      <Tabs
+        value={page.tab}
+        onValueChange={(tab) => go({ tab: tab as ProductTab })}
+      >
         <TabsList>
           <TabsTrigger value="overview">
             {t("dataProducts.tabs.overview")}
           </TabsTrigger>
-          <TabsTrigger value="ports">
+          <TabsTrigger value="ports" data-testid="dp-tab-ports">
             {t("dataProducts.tabs.ports")} ({product.outputPorts.length})
           </TabsTrigger>
-          <TabsTrigger value="inputs">
-            {t("dataProducts.tabs.inputs")} ({product.inputPortCount})
-          </TabsTrigger>
-          <TabsTrigger value="access">
+          <TabsTrigger value="access" data-testid="dp-tab-access">
             {t("dataProducts.tabs.access")}
             {pendingRequests.length > 0 && (
               <Badge variant="destructive" className="ml-1.5 px-1.5 py-0 text-[10px]">
@@ -364,13 +375,23 @@ export function DataProductDetail({ id }: { id: string }) {
               </Badge>
             )}
           </TabsTrigger>
+          {canViewActivity && (
+            <TabsTrigger value="activity" data-testid="dp-tab-activity">
+              {t("dataProducts.tabs.activity")}
+            </TabsTrigger>
+          )}
           <TabsTrigger value="versions">
             {t("dataProducts.tabs.versions")} ({product.versions.length})
           </TabsTrigger>
         </TabsList>
 
-        {/* OVERVIEW TAB */}
         <TabsContent value="overview" className="mt-4 space-y-4">
+          {product.outputPorts.length === 0 ? (
+            <NoPorts canEdit={product.canEdit} addHref={addPortHref} />
+          ) : (
+            <ProductCanvas product={product} onOpenPort={openPort} />
+          )}
+
           <div className="grid gap-4 lg:grid-cols-3">
             <PanelCard className="space-y-4 lg:col-span-2">
               <div>
@@ -513,445 +534,83 @@ export function DataProductDetail({ id }: { id: string }) {
             </PanelCard>
           )}
 
-          <PanelCard className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className={microLabelClass}>
-                  {t("dataProducts.ports.kicker")}
-                </p>
-                <h3 className={panelHeadingClass}>
-                  {t("dataProducts.tabs.ports")} ({product.outputPorts.length})
-                </h3>
-              </div>
-              {product.canEdit && (
-                <Button
-                  size="sm"
-                  onClick={() => setAddPortOpen(true)}
-                  data-testid="dp-add-port-btn"
-                >
-                  <Plus className="mr-1.5 size-4" aria-hidden />
-                  {t("dataProducts.ports.addButton")}
-                </Button>
-              )}
-            </div>
-            {product.outputPorts.length === 0 ? (
-              <p className="rounded-[6px] border border-dashed border-border py-6 text-center text-sm text-muted-foreground">
-                {t("dataProducts.ports.empty")}
-              </p>
-            ) : (
-              <div className="grid gap-3 md:grid-cols-2">
-                {product.outputPorts.map((port) => (
-                  <div
-                    key={port.id}
-                    className="space-y-2 rounded-[6px] border-2 border-border p-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-semibold">{port.displayName}</span>
-                        <OutputPortTypeBadge />
-                        <DataProductHealthPill status={port.runtimeStatus} />
-                      </div>
-                      {port.isPublished && (
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          {t("dataProducts.ports.columnCounts", {
-                            count: port.columnCount,
-                            masked: port.maskedColumnCount,
-                          })}
-                        </span>
-                      )}
-                    </div>
-                    <code className="block rounded bg-muted px-2 py-1 font-mono text-xs">
-                      {port.sqlName}
-                    </code>
-                    <div className="flex flex-wrap items-center justify-end gap-2">
-                      {product.canEdit && (
-                        <Button size="sm" variant="outline" asChild>
-                          <Link
-                            href={buildHref(port.id)}
-                            data-testid={`dp-open-builder-${port.portName}`}
-                          >
-                            <PencilRuler className="mr-1.5 size-3.5" aria-hidden />
-                            {t("dataProducts.builder.open")}
-                          </Link>
-                        </Button>
-                      )}
-                      {port.isPublished && (
-                        <>
-                          <Button variant="ghost" size="sm" asChild>
-                            <Link
-                              href={href(
-                                `/assets/${port.backingAssetId}?tab=governance`,
-                              )}
-                            >
-                              {t("dataProducts.ports.governance")}
-                              <ArrowUpRight className="ml-1 size-3.5" aria-hidden />
-                            </Link>
-                          </Button>
-                          <Button size="sm" variant="outline" asChild>
-                            <Link
-                              href={href(
-                                `/query?sql=${encodeURIComponent(`SELECT * FROM ${port.sqlName} LIMIT 50`)}`,
-                              )}
-                            >
-                              <TerminalSquare
-                                className="mr-1.5 size-3.5"
-                                aria-hidden
-                              />
-                              {t("dataProducts.actions.queryInBrowser")}
-                            </Link>
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </PanelCard>
+          {inputs.length > 0 && <OutputPortInputsCard inputs={inputs} />}
         </TabsContent>
 
-        {/* OUTPUT PORTS TAB */}
-        <TabsContent value="ports" className="mt-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className={panelHeadingClass}>
-              {t("dataProducts.tabs.ports")} ({product.outputPorts.length})
-            </h2>
-            {product.canEdit && (
-              <Button size="sm" onClick={() => setAddPortOpen(true)}>
-                <Plus className="mr-1.5 size-4" aria-hidden />
-                {t("dataProducts.ports.addButton")}
-              </Button>
-            )}
-          </div>
-
-          {product.outputPorts.length === 0 ? (
-            <PanelCard>
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                {t("dataProducts.ports.empty")}
-              </p>
-            </PanelCard>
+        <TabsContent value="ports" className="mt-4 space-y-3">
+          {!port ? (
+            <NoPorts canEdit={product.canEdit} addHref={addPortHref} />
           ) : (
-            <div className="space-y-3">
-              {product.outputPorts.map((port) => {
-                const expanded = expandedPortId === port.id;
-                return (
-                  <PanelCard key={port.id} className="space-y-3">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-semibold">{port.displayName}</h3>
-                          <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs">
-                            {port.sqlName}
-                          </code>
-                          <OutputPortTypeBadge />
-                          <DataProductHealthPill status={port.runtimeStatus} />
-                        </div>
-                        {port.description && (
-                          <p className="text-xs text-muted-foreground">
-                            {port.description}
-                          </p>
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <div
+                  role="group"
+                  aria-label={t("dataProducts.tabs.ports")}
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  {product.outputPorts.map((one) => {
+                    const active = one.id === port.id;
+                    return (
+                      <button
+                        key={one.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => openPort(one)}
+                        className={cn(
+                          "flex cursor-pointer items-center gap-2 rounded-[4px] border-2 px-3 py-1.5 font-mono text-xs font-semibold",
+                          active ? tileActiveClass : tileIdleClass,
                         )}
-                        <p className="font-mono text-[11px] text-muted-foreground">
-                          {port.isPublished
-                            ? `rev ${port.revision} · ${t(
-                                "dataProducts.ports.columnCounts",
-                                {
-                                  count: port.columnCount,
-                                  masked: port.maskedColumnCount,
-                                },
-                              )} · `
-                            : ""}
-                          {t("dataProducts.card.inputsCount", {
-                            count: port.isPublished
-                              ? port.inputCount
-                              : (port.draft?.inputs.length ?? 0),
-                          })}{" "}
-                          · {port.owningGroup?.name ?? "—"}
-                          {port.hasUnpublishedChanges &&
-                            port.isPublished &&
-                            ` · ${t("dataProducts.ports.unpublishedChanges")}`}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() =>
-                            setExpandedPortId(expanded ? null : port.id)
-                          }
-                        >
-                          {expanded ? (
-                            <ChevronUp className="mr-1 size-3.5" />
-                          ) : (
-                            <ChevronDown className="mr-1 size-3.5" />
-                          )}
-                          {t("dataProducts.ports.schemaAndSql")}
-                        </Button>
-                        {product.canEdit && (
-                          <Button size="sm" variant="outline" asChild>
-                            <Link
-                              href={buildHref(port.id)}
-                            >
-                              <PencilRuler
-                                className="mr-1 size-3.5"
-                                aria-hidden
-                              />
-                              {t("dataProducts.builder.open")}
-                            </Link>
-                          </Button>
+                        data-testid={`dp-port-tab-${one.portName}`}
+                      >
+                        {one.portName}
+                        {!one.isPublished && (
+                          <span className={tileMutedText(active)}>
+                            {t("dataProducts.health.draft")}
+                          </span>
                         )}
-                        {port.isPublished && (
-                          <Button size="sm" variant="outline" asChild>
-                            <Link
-                              href={href(
-                                `/assets/${port.backingAssetId}?tab=governance`,
-                              )}
-                            >
-                              {t("dataProducts.ports.governance")}
-                              <ArrowUpRight className="ml-1 size-3.5" />
-                            </Link>
-                          </Button>
-                        )}
-                        {product.canEdit && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            disabled={busy}
-                            onClick={() => void handleRemovePort(port)}
-                          >
-                            <Trash2 className="size-3.5 text-destructive" />
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-
-                    {port.unavailableWhy && (
-                      <Alert variant="destructive">
-                        <AlertDescription>{port.unavailableWhy}</AlertDescription>
-                      </Alert>
-                    )}
-
-                    {expanded && (
-                      <div className="space-y-3 border-t border-border pt-3">
-                        {(port.sqlDefinition || port.draft?.sql) && (
-                          <pre className="overflow-x-auto rounded-[6px] border-2 border-border bg-muted/40 p-3 font-mono text-xs">
-                            {port.sqlDefinition ?? port.draft?.sql}
-                          </pre>
-                        )}
-                        {port.isPublished && (
-                          <OutputPortColumnsTable columns={port.columns} />
-                        )}
-                      </div>
-                    )}
-                  </PanelCard>
-                );
-              })}
-            </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                {product.canEdit && (
+                  <Button size="sm" variant="outline" className="ml-auto" asChild>
+                    <Link href={addPortHref} data-testid="dp-add-port-btn">
+                      <Plus className="mr-1.5 size-4" aria-hidden />
+                      {t("dataProducts.ports.addButton")}
+                    </Link>
+                  </Button>
+                )}
+              </div>
+              <OutputPortView
+                key={port.id}
+                product={product}
+                port={port}
+                view={page.view}
+                onViewChange={(view) => go({ view })}
+                onOpenAccess={() => go({ tab: "access" })}
+                onRemove={() => setRemoving(port)}
+                onChanged={reload}
+                busy={busy}
+              />
+            </>
           )}
         </TabsContent>
 
-        {/* INPUT PORTS TAB */}
-        <TabsContent value="inputs" className="mt-4">
-          <OutputPortInputsCard
-            inputs={
-              served
-                ? product.inputPorts
-                : product.outputPorts.flatMap((port) => port.draft?.inputs ?? [])
-            }
+        <TabsContent value="access" className="mt-4">
+          <ProductAccessTab
+            product={product}
+            onUpdated={setData}
+            onReload={reload}
+            onRequestAccess={() => setRequestOpen(true)}
           />
         </TabsContent>
 
-        {/* ACCESS & SQL GATEWAY TAB */}
-        <TabsContent value="access" className="mt-4 space-y-4">
-          <PanelCard className="flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-1">
-              <p className={microLabelClass}>
-                {t("dataProducts.access.gatewayKicker")}
-              </p>
-              <h3 className={panelHeadingClass}>
-                {t("dataProducts.access.gatewayTitle")}
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                {t("dataProducts.access.gatewayDesc")}
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <Switch
-                checked={product.sqlGatewayOpen}
-                disabled={!product.canEdit || busy}
-                onCheckedChange={(v) => void handleToggleSqlGateway(v)}
-                data-testid="dp-sql-gateway-switch"
-              />
-              <span className="text-xs font-semibold">
-                {product.sqlGatewayOpen
-                  ? t("dataProducts.access.open")
-                  : t("dataProducts.access.closed")}
-              </span>
-            </div>
-          </PanelCard>
+        {canViewActivity && (
+          <TabsContent value="activity" className="mt-4">
+            <ProductActivityTab product={product} />
+          </TabsContent>
+        )}
 
-          <PanelCard className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className={microLabelClass}>
-                  {t("dataProducts.access.grantsKicker")}
-                </p>
-                <h3 className={panelHeadingClass}>
-                  {t("dataProducts.access.grantsTitle")} ({product.grants.length})
-                </h3>
-              </div>
-              {product.canEdit && (
-                <Button
-                  size="sm"
-                  onClick={() => setGrantOpen(true)}
-                  data-testid="dp-grant-group-btn"
-                >
-                  <UserPlus className="mr-1.5 size-4" aria-hidden />
-                  {t("dataProducts.access.grantGroup")}
-                </Button>
-              )}
-            </div>
-
-            {product.grants.length === 0 ? (
-              <p className="rounded-[6px] border border-dashed border-border py-5 text-center text-xs text-muted-foreground">
-                {t("dataProducts.access.noGrants")}
-              </p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("dataProducts.access.group")}</TableHead>
-                    <TableHead>{t("dataProducts.access.role")}</TableHead>
-                    <TableHead>{t("dataProducts.access.expires")}</TableHead>
-                    <TableHead>{t("dataProducts.access.grantedBy")}</TableHead>
-                    {product.canEdit && <TableHead />}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {product.grants.map((grant) => (
-                    <TableRow key={grant.id}>
-                      <TableCell className="font-medium">
-                        {grant.group.name}
-                      </TableCell>
-                      <TableCell>
-                        <ToneBadge tone="neutral">{grant.role}</ToneBadge>
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {grant.expiresAt
-                          ? formatDate(grant.expiresAt)
-                          : t("dataProducts.access.noExpiry")}
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {grant.grantedBy?.name ?? "—"}
-                      </TableCell>
-                      {product.canEdit && (
-                        <TableCell className="text-right">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            disabled={busy}
-                            onClick={() => void handleRevokeGrant(grant.id)}
-                          >
-                            {t("dataProducts.access.revoke")}
-                          </Button>
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </PanelCard>
-
-          <PanelCard className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className={microLabelClass}>
-                  {t("dataProducts.access.requestsKicker")}
-                </p>
-                <h3 className={panelHeadingClass}>
-                  {t("dataProducts.access.requestsTitle")} (
-                  {product.accessRequests.length})
-                </h3>
-              </div>
-              {!product.canQuery && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setRequestOpen(true)}
-                >
-                  <KeyRound className="mr-1.5 size-4" aria-hidden />
-                  {t("dataProducts.actions.requestAccess")}
-                </Button>
-              )}
-            </div>
-
-            {product.accessRequests.length === 0 ? (
-              <p className="rounded-[6px] border border-dashed border-border py-5 text-center text-xs text-muted-foreground">
-                {t("dataProducts.access.noRequests")}
-              </p>
-            ) : (
-              <div className="divide-y divide-border rounded-[6px] border-2 border-border">
-                {product.accessRequests.map((req) => (
-                  <div
-                    key={req.id}
-                    className="flex flex-wrap items-center justify-between gap-3 p-3 text-xs"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold">
-                          {req.requester.name}
-                        </span>
-                        <ToneBadge tone="neutral">{req.group.name}</ToneBadge>
-                        <ToneBadge
-                          tone={
-                            req.status === "APPROVED"
-                              ? "done"
-                              : req.status === "DENIED"
-                                ? "error"
-                                : "changed"
-                          }
-                        >
-                          {req.status}
-                        </ToneBadge>
-                        <span className="text-muted-foreground">
-                          {req.durationDays}d · {formatRelative(req.createdAt)}
-                        </span>
-                      </div>
-                      <p className="text-muted-foreground">{req.reason}</p>
-                    </div>
-                    {product.canEdit && req.status === "PENDING" && (
-                      <div className="flex items-center gap-2">
-                        <Button
-                          size="sm"
-                          disabled={busy}
-                          onClick={() =>
-                            void handleDecideRequest(req.id, "approve")
-                          }
-                        >
-                          {t("dataProducts.access.approve")}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busy}
-                          onClick={() =>
-                            void handleDecideRequest(req.id, "deny")
-                          }
-                        >
-                          {t("dataProducts.access.deny")}
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </PanelCard>
-        </TabsContent>
-
-        {/* VERSIONS & AUDIT TAB */}
         <TabsContent value="versions" className="mt-4 space-y-4">
           <PanelCard className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1003,33 +662,11 @@ export function DataProductDetail({ id }: { id: string }) {
               </div>
             )}
           </PanelCard>
-
-          <PanelCard className="space-y-3">
-            <div>
-              <p className={microLabelClass}>
-                {t("dataProducts.versions.auditKicker")}
-              </p>
-              <h3 className={panelHeadingClass}>
-                {t("dataProducts.versions.auditTitle")}
-              </h3>
-            </div>
-            <AuditEventList filter={{ resource: `data_product:${product.id}` }} />
-          </PanelCard>
         </TabsContent>
       </Tabs>
 
       {/* Modals & Sheets */}
-      <PublishDataProductSheet
-        target={product}
-        open={addPortOpen}
-        onOpenChange={setAddPortOpen}
-        onPublished={(updated, added) => {
-          setData(updated);
-          if (added) router.push(href(productPath(updated, added)));
-        }}
-      />
-
-      <RequestAccessDialog
+      <RequestProductAccessDialog
         product={product}
         open={requestOpen}
         onOpenChange={setRequestOpen}
@@ -1043,11 +680,26 @@ export function DataProductDetail({ id }: { id: string }) {
         onUpdated={setData}
       />
 
-      <EditMetadataDialog
-        product={product}
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        onUpdated={setData}
+      <ConfirmDialog
+        open={retireOpen}
+        onOpenChange={setRetireOpen}
+        title={t("dataProducts.detail.retireTitle", { name: product.name })}
+        description={t("dataProducts.detail.retireDesc")}
+        action={t("dataProducts.actions.retire")}
+        onConfirm={() => void handleRetire()}
+        testId="dp-retire-confirm"
+      />
+
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title={t("dataProducts.ports.confirmRemove", {
+          name: removing?.sqlName ?? "",
+        })}
+        description={t("dataProducts.ports.confirmRemoveDesc")}
+        action={t("dataProducts.ports.removeAction")}
+        onConfirm={() => removing && void handleRemovePort(removing)}
+        testId="dp-remove-port-confirm"
       />
 
       <OdpsExportDialog
@@ -1062,133 +714,44 @@ export function DataProductDetail({ id }: { id: string }) {
         onOpenChange={setVersionOpen}
         onPublished={setData}
       />
-
-      <GrantGroupDialog
-        product={product}
-        open={grantOpen}
-        onOpenChange={setGrantOpen}
-        onGranted={reload}
-      />
     </div>
   );
 }
 
-function RequestAccessDialog({
-  product,
+/** Asks before something other people would notice. */
+function ConfirmDialog({
   open,
   onOpenChange,
-  onRequested,
+  title,
+  description,
+  action,
+  onConfirm,
+  testId,
 }: {
-  product: DataProductDto;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onRequested: () => void;
+  title: string;
+  description: string;
+  action: string;
+  onConfirm: () => void;
+  testId: string;
 }) {
   const { t } = useTranslation();
-  const [groups, setGroups] = useState<DataProductGroupDto[]>([]);
-  const [groupId, setGroupId] = useState("");
-  const [reason, setReason] = useState("");
-  const [durationDays, setDurationDays] = useState(90);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    fetchWorkspaceGroups()
-      .then((mapped) => {
-        setGroups(mapped);
-        if (!groupId && mapped[0]) setGroupId(mapped[0].id);
-      })
-      .catch(() => setGroups([]));
-  }, [open, groupId]);
-
-  const handleSubmit = async () => {
-    if (!groupId || !reason.trim()) return;
-    setSaving(true);
-    try {
-      await requestDataProductAccess(product.id, {
-        groupId,
-        reason: reason.trim(),
-        durationDays,
-      });
-      toast.success(t("dataProducts.access.requestedToast"));
-      setReason("");
-      onOpenChange(false);
-      onRequested();
-    } catch (err) {
-      toast.error(await apiErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  };
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {t("dataProducts.access.requestDialogTitle", {
-              name: product.name,
-            })}
-          </DialogTitle>
-          <DialogDescription>
-            {t("dataProducts.access.requestDialogDesc")}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <div className="space-y-1">
-            <Label>{t("dataProducts.access.group")} *</Label>
-            <Select value={groupId} onValueChange={setGroupId}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {groups.map((g) => (
-                  <SelectItem key={g.id} value={g.id}>
-                    {g.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="dp-req-reason">
-              {t("dataProducts.access.reasonLabel")} *
-            </Label>
-            <Textarea
-              id="dp-req-reason"
-              rows={3}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="dp-req-days">
-              {t("dataProducts.access.durationDays")}
-            </Label>
-            <Input
-              id="dp-req-days"
-              type="number"
-              min={1}
-              max={365}
-              value={durationDays}
-              onChange={(e) => setDurationDays(Number(e.target.value) || 90)}
-            />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            disabled={!groupId || !reason.trim() || saving}
-            onClick={() => void handleSubmit()}
-          >
-            {saving && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-            {t("dataProducts.actions.requestAccess")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle className="break-words">{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm} data-testid={testId}>
+            {action}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
@@ -1357,190 +920,6 @@ function LifecycleCertifyDialog({
   );
 }
 
-function EditMetadataDialog({
-  product,
-  open,
-  onOpenChange,
-  onUpdated,
-}: {
-  product: DataProductDto;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onUpdated: (updated: DataProductDto) => void;
-}) {
-  const { t } = useTranslation();
-  const [name, setName] = useState(product.name);
-  const [domain, setDomain] = useState(product.domain);
-  const [description, setDescription] = useState(product.description);
-  const [intendedAudience, setIntendedAudience] = useState(
-    product.intendedAudience,
-  );
-  const [freshnessTarget, setFreshnessTarget] = useState(
-    product.slaMetadata?.freshnessTarget ?? "",
-  );
-  const [supportChannel, setSupportChannel] = useState(
-    product.slaMetadata?.supportChannel ?? "",
-  );
-  const [tagsText, setTagsText] = useState(product.tags.join(", "));
-  const [instructions, setInstructions] = useState("");
-  const [constraintsText, setConstraintsText] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      setName(product.name);
-      setDomain(product.domain);
-      setDescription(product.description);
-      setIntendedAudience(product.intendedAudience);
-      setFreshnessTarget(product.slaMetadata?.freshnessTarget ?? "");
-      setSupportChannel(product.slaMetadata?.supportChannel ?? "");
-      setTagsText(product.tags.join(", "));
-      setInstructions(product.context.instructions ?? "");
-      setConstraintsText((product.context.constraints ?? []).join("\n"));
-    }
-  }, [open, product]);
-
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      const updated = await updateDataProduct(product.id, {
-        name: name.trim(),
-        domain: domain.trim(),
-        description: description.trim(),
-        intendedAudience: intendedAudience.trim(),
-        slaMetadata: {
-          ...product.slaMetadata,
-          freshnessTarget: freshnessTarget.trim() || undefined,
-          supportChannel: supportChannel.trim() || undefined,
-        },
-        context: {
-          instructions: instructions.trim() || undefined,
-          constraints: constraintsText
-            .split("\n")
-            .map((line) => line.trim())
-            .filter(Boolean),
-        },
-        tags: tagsText
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-      });
-      onUpdated(updated);
-      toast.success(t("dataProducts.edit.savedToast"));
-      onOpenChange(false);
-    } catch (err) {
-      toast.error(await apiErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("dataProducts.edit.title")}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label>{t("dataProducts.fields.name")}</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div className="space-y-1">
-              <Label>{t("dataProducts.fields.domain")}</Label>
-              <Input
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="space-y-1">
-            <Label>{t("dataProducts.fields.description")}</Label>
-            <Textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1">
-            <Label>{t("dataProducts.fields.intendedAudience")}</Label>
-            <Input
-              value={intendedAudience}
-              onChange={(e) => setIntendedAudience(e.target.value)}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label>{t("dataProducts.sla.freshnessTarget")}</Label>
-              <Input
-                value={freshnessTarget}
-                placeholder="Daily by 07:00 UTC"
-                onChange={(e) => setFreshnessTarget(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label>{t("dataProducts.sla.supportChannel")}</Label>
-              <Input
-                value={supportChannel}
-                placeholder="#data-finance"
-                onChange={(e) => setSupportChannel(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="dp-context-instructions">
-              {t("dataProducts.context.instructions")}
-            </Label>
-            <Textarea
-              id="dp-context-instructions"
-              rows={3}
-              value={instructions}
-              placeholder={t("dataProducts.context.instructionsPlaceholder")}
-              onChange={(e) => setInstructions(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="dp-context-constraints">
-              {t("dataProducts.context.constraints")}
-            </Label>
-            <Textarea
-              id="dp-context-constraints"
-              rows={3}
-              value={constraintsText}
-              placeholder={t("dataProducts.context.constraintsPlaceholder")}
-              onChange={(e) => setConstraintsText(e.target.value)}
-            />
-            <p className="text-[11px] text-muted-foreground">
-              {t("dataProducts.context.hint")}
-            </p>
-          </div>
-          <div className="space-y-1">
-            <Label>{t("dataProducts.fields.tags")}</Label>
-            <Input
-              value={tagsText}
-              placeholder="finance, executive, revenue"
-              onChange={(e) => setTagsText(e.target.value)}
-            />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            disabled={!name.trim() || !domain.trim() || saving}
-            onClick={() => void handleSave()}
-          >
-            {saving && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-            {t("common.save")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function OdpsExportDialog({
   product,
   open,
@@ -1582,7 +961,10 @@ function OdpsExportDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl" data-testid="dp-odps-export-dialog">
+      <DialogContent
+        className="sm:max-w-3xl"
+        data-testid="dp-odps-export-dialog"
+      >
         <DialogHeader>
           <DialogTitle>
             {t("dataProducts.odps.exportTitle", { name: product.name })}
@@ -1594,11 +976,11 @@ function OdpsExportDialog({
         {loading ? (
           <Skeleton className="h-64 w-full" />
         ) : (
-          <pre className="max-h-[420px] overflow-auto rounded-[6px] border-2 border-border bg-muted/40 p-3 font-mono text-xs">
+          <pre className="max-h-[min(420px,50dvh)] min-w-0 overflow-auto rounded-[6px] border-2 border-border bg-muted/40 p-3 font-mono text-xs">
             {yaml}
           </pre>
         )}
-        <DialogFooter>
+        <DialogFooter className="sm:flex-wrap">
           <Button variant="outline" onClick={() => void handleCopy()} disabled={!yaml}>
             {copied ? (
               <Check className="mr-1.5 size-4" />
@@ -1716,92 +1098,6 @@ function PublishVersionDialog({
           <Button disabled={saving} onClick={() => void handlePublish()}>
             {saving && <Loader2 className="mr-1.5 size-4 animate-spin" />}
             {t("dataProducts.versions.publishButton")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function GrantGroupDialog({
-  product,
-  open,
-  onOpenChange,
-  onGranted,
-}: {
-  product: DataProductDto;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onGranted: () => void;
-}) {
-  const { t } = useTranslation();
-  const [groups, setGroups] = useState<DataProductGroupDto[]>([]);
-  const [groupId, setGroupId] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    fetchWorkspaceGroups()
-      .then((list) => {
-        const grantedIds = new Set(product.grants.map((g) => g.group.id));
-        const available = list.filter((g) => !grantedIds.has(g.id));
-        setGroups(available);
-        setGroupId(available[0]?.id ?? "");
-      })
-      .catch(() => setGroups([]));
-  }, [open, product.grants]);
-
-  const handleGrant = async () => {
-    if (!groupId) return;
-    setSaving(true);
-    try {
-      await addDataProductGrant(product.id, { groupId, role: "data-reader" });
-      toast.success(t("dataProducts.access.grantedToast"));
-      onOpenChange(false);
-      onGranted();
-    } catch (err) {
-      toast.error(await apiErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("dataProducts.access.grantGroup")}</DialogTitle>
-          <DialogDescription>
-            {t("dataProducts.access.grantGroupDesc")}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <div className="space-y-1">
-            <Label>{t("dataProducts.access.group")}</Label>
-            <Select value={groupId} onValueChange={setGroupId}>
-              <SelectTrigger>
-                <SelectValue placeholder={t("dataProducts.publish.selectGroup")} />
-              </SelectTrigger>
-              <SelectContent>
-                {groups.map((g) => (
-                  <SelectItem key={g.id} value={g.id}>
-                    {g.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            disabled={!groupId || saving}
-            onClick={() => void handleGrant()}
-          >
-            {saving && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-            {t("dataProducts.access.grantConfirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

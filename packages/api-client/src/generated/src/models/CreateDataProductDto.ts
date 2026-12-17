@@ -61,11 +61,11 @@ export interface CreateDataProductDto {
      */
     slug?: string;
     /**
-     * 
-     * @type {string}
+     * Ids of the domains it belongs to, the main one first: at least one, from `GET data-products/options` or `POST data-products/domains`.
+     * @type {Array<string>}
      * @memberof CreateDataProductDto
      */
-    domain: string;
+    domainIds: Array<string>;
     /**
      * 
      * @type {string}
@@ -127,7 +127,7 @@ export interface CreateDataProductDto {
  */
 export function instanceOfCreateDataProductDto(value: object): value is CreateDataProductDto {
     if (!('name' in value) || value['name'] === undefined) return false;
-    if (!('domain' in value) || value['domain'] === undefined) return false;
+    if (!('domainIds' in value) || value['domainIds'] === undefined) return false;
     return true;
 }
 
@@ -143,7 +143,7 @@ export function CreateDataProductDtoFromJSONTyped(json: any, ignoreDiscriminator
         
         'name': json['name'],
         'slug': json['slug'] == null ? undefined : json['slug'],
-        'domain': json['domain'],
+        'domainIds': json['domainIds'],
         'description': json['description'] == null ? undefined : json['description'],
         'intendedAudience': json['intendedAudience'] == null ? undefined : json['intendedAudience'],
         'owningGroupId': json['owningGroupId'] == null ? undefined : json['owningGroupId'],
@@ -169,7 +169,7 @@ export function CreateDataProductDtoToJSONTyped(value?: CreateDataProductDto | n
         
         'name': value['name'],
         'slug': value['slug'],
-        'domain': value['domain'],
+        'domainIds': value['domainIds'],
         'description': value['description'],
         'intendedAudience': value['intendedAudience'],
         'owningGroupId': value['owningGroupId'],

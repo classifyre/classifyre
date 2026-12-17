@@ -105,3 +105,14 @@ export function governanceResources(target: {
     ...(target.sourceId ? [sourceResource(target.sourceId)] : []),
   ];
 }
+
+const MAX_RESOURCES = 100;
+
+/** The `resource` filter of GET /audit-events: one entry, or several by comma. */
+export function resourceList(value: string | undefined): string[] {
+  const entries = (value ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return [...new Set(entries)].slice(0, MAX_RESOURCES);
+}

@@ -20,6 +20,8 @@ import type {
   QueryCatalogTable,
 } from "@/lib/data-query";
 
+import type { SuggestedLink } from "./lib/find-links";
+
 // The table card's measures and handle ids are shared with Explore's column
 // lineage; re-exported so existing imports keep working.
 export {
@@ -113,6 +115,8 @@ export interface VisualSchemaAdapter {
       options?: JoinPatch;
     }>,
   ) => VisualQueryJoin[];
+  /** Turn suggested links down (link keys); without it none are suggested. */
+  dismissLinks?: (keys: string[]) => void;
   updateJoin: (joinId: string, patch: JoinPatch) => void;
   removeJoin: (joinId: string) => void;
   removeTableJoins: (tableIds: string[]) => void;
@@ -152,10 +156,24 @@ export type SchemaRelationFlowEdge = Edge<
   "schema-relation"
 >;
 
+/** A link the canvas found and asks about, drawn until it is answered. */
+export interface SchemaSuggestedEdgeData extends Record<string, unknown> {
+  link: SuggestedLink;
+  onAccept: (link: SuggestedLink) => void;
+  onDismiss: (link: SuggestedLink) => void;
+}
+
+export type SchemaSuggestedFlowEdge = Edge<
+  SchemaSuggestedEdgeData,
+  "schema-suggested"
+>;
+
 export interface VisualSchemaExtensions {
   topLeftSlot?: React.ReactNode;
   rightTabs?: VisualSchemaRightTab[];
   defaultRightTab?: string;
+  /** Start with the inspector closed, where the canvas has little room. */
+  inspectorClosed?: boolean;
   /** Fixed footer rendered below the inspector tabs, visible across all tabs. */
   inspectorFooter?: React.ReactNode;
   onInspectTableData?: (table: QueryCatalogTable) => void;

@@ -3,12 +3,20 @@
  *
  * Playwright CT renders outside the Next app router, where `useRouter()` and
  * friends throw ("invariant expected app router to be mounted"). Mounted
- * components only need inert navigation (nothing under test navigates), so
- * this returns no-op implementations with a fixed root pathname.
+ * components only need inert navigation, so nothing navigates and the pathname
+ * is fixed. `window.__ctPushed` keeps the last path a component went to.
  */
+type CtWindow = {
+  __ctPathname?: string;
+  __ctSearch?: string;
+  __ctPushed?: string;
+};
+
 export function useRouter() {
   return {
-    push: () => {},
+    push: (path: string) => {
+      (window as CtWindow).__ctPushed = path;
+    },
     replace: () => {},
     back: () => {},
     forward: () => {},
@@ -19,11 +27,12 @@ export function useRouter() {
 
 /** Set by `mount(…, { hooksConfig: { pathname } })`, see `playwright/index.tsx`. */
 export function usePathname(): string {
-  return (window as { __ctPathname?: string }).__ctPathname ?? "/";
+  return (window as CtWindow).__ctPathname ?? "/";
 }
 
+/** Set by `mount(…, { hooksConfig: { search } })`. */
 export function useSearchParams(): URLSearchParams {
-  return new URLSearchParams();
+  return new URLSearchParams((window as CtWindow).__ctSearch);
 }
 
 export function useParams(): Record<string, string> {

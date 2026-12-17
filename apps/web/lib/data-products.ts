@@ -13,15 +13,20 @@ import type {
   DataProductAccessRequestDto,
   DataProductConsentRequestDto,
   DataProductDto,
+  DataProductGlossaryTermDto,
   DataProductGrantDto,
   DataProductGroupDto,
   DataProductInputConsentDto,
   DataProductInputOptionDto,
   DataProductInputPortDto,
+  DataProductInputSuggestionDto,
+  DataProductInputSuggestionReasonDto,
+  DataProductInputSuggestionsDto,
   DataProductOptionsDto,
   DataProductOutputPortDto,
   DataProductPendingDecisionsDto,
   DataProductSummaryDto,
+  DataProductUsageDto,
   DecideDataProductAccessRequestDto,
   DecideInputConsentDto,
   ImportOdpsDto,
@@ -34,6 +39,7 @@ import type {
   RequestInputConsentDto,
   SavedOutputPortDraftDto,
   SaveOutputPortDraftDto,
+  SuggestDataProductInputsDto,
   TransitionDataProductLifecycleDto,
   UpdateDataProductDto,
   UpdateOutputPortDto,
@@ -50,15 +56,20 @@ export type {
   DataProductAccessRequestDto,
   DataProductConsentRequestDto,
   DataProductDto,
+  DataProductGlossaryTermDto,
   DataProductGrantDto,
   DataProductGroupDto,
   DataProductInputConsentDto,
   DataProductInputOptionDto,
   DataProductInputPortDto,
+  DataProductInputSuggestionDto,
+  DataProductInputSuggestionReasonDto,
+  DataProductInputSuggestionsDto,
   DataProductOptionsDto,
   DataProductOutputPortDto,
   DataProductPendingDecisionsDto,
   DataProductSummaryDto,
+  DataProductUsageDto,
   DecideDataProductAccessRequestDto,
   DecideInputConsentDto,
   ImportOdpsDto,
@@ -71,6 +82,7 @@ export type {
   RequestInputConsentDto,
   SavedOutputPortDraftDto,
   SaveOutputPortDraftDto,
+  SuggestDataProductInputsDto,
   TransitionDataProductLifecycleDto,
   UpdateDataProductDto,
   UpdateOutputPortDto,
@@ -314,6 +326,15 @@ export function previewOutputPort(
   });
 }
 
+/** What a product could read, by its words and by what is already picked. */
+export function suggestDataProductInputs(
+  body: SuggestDataProductInputsDto,
+): Promise<DataProductInputSuggestionsDto> {
+  return api.dataProducts.dataProductsControllerSuggestInputs({
+    suggestDataProductInputsDto: body,
+  });
+}
+
 export function createDataProduct(
   body: CreateDataProductDto,
 ): Promise<DataProductDto> {
@@ -332,8 +353,13 @@ export function updateDataProduct(
   });
 }
 
-export function deleteDataProduct(id: string): Promise<void> {
-  return api.dataProducts.dataProductsControllerRemove({ id });
+/** A domain by this name: the one there is, or a new glossary term. */
+export function createDataProductDomain(
+  name: string,
+): Promise<DataProductGlossaryTermDto> {
+  return api.dataProducts.dataProductsControllerCreateDomain({
+    createDataProductDomainDto: { name },
+  });
 }
 
 export function addOutputPort(
@@ -536,6 +562,7 @@ export function decideInputConsent(
 
 /** Every table a product may start from, and what its owner's consent says. */
 export function useDataProductInputOptions(
+  /** Undefined for a product that does not exist yet; null to wait. */
   productId: string | null | undefined,
 ) {
   const [data, setData] = useState<ReadonlyMap<
@@ -546,7 +573,7 @@ export function useDataProductInputOptions(
   const reload = useCallback(() => setTick((t) => t + 1), []);
 
   useEffect(() => {
-    if (!productId) return;
+    if (productId === null) return;
     let alive = true;
     api.dataProducts
       .dataProductsControllerInputOptions({ productId })

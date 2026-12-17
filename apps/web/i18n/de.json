@@ -3691,14 +3691,6 @@
     "title": "Dashboard",
     "loadError": "Das Dashboard konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
     "retry": "Erneut versuchen",
-    "dataProductsStrip": {
-      "label": "Datenprodukte",
-      "certified": "Zertifiziert",
-      "healthy": "Gesund",
-      "degraded": "Eingeschränkt",
-      "blocked": "Gesperrt",
-      "openStorefront": "Übersicht öffnen"
-    },
     "brief": {
       "label": "Governance-Überblick",
       "mine": "Assets, für die Sie Owner oder Steward sind",
@@ -3717,14 +3709,6 @@
       "failing": "{{count}} verwaltete Assets mit fehlschlagender Regel",
       "allPassing": "Alle Regeln bestehen",
       "howTo": "Regeln im Governance-Tab eines Assets hinzufügen"
-    },
-    "incoming": {
-      "label": "Eingehend",
-      "requests": "Zugriffsanfragen, die jetzt auf Sie warten",
-      "readsToday": "Lesezugriffe heute",
-      "readsPeriod": "Lesezugriffe in {{days}} Tagen",
-      "exports": "{{count}} Exporte",
-      "change": "{{change}} gegenüber den {{days}} Tagen davor"
     },
     "scope": {
       "label": "Wessen Assets",
@@ -3793,6 +3777,15 @@
       "updatedHint": "Aus einem vorab aggregierten Index gelesen, der sich automatisch aktualisiert, sobald neue Befunde eintreffen – deshalb lädt diese Seite sofort, statt Millionen Zeilen zu zählen.",
       "never": "Noch nicht erstellt",
       "refresh": "Statistiken jetzt neu berechnen"
+    },
+    "dataProducts": {
+      "label": "Datenprodukte",
+      "served": "Bereit zur Nutzung",
+      "healthy": "In Ordnung",
+      "attention": "Brauchen Aufmerksamkeit",
+      "certified": "{{count}} zertifiziert",
+      "drafts": "Entwürfe: {{count}}",
+      "proposed": "Vorgeschlagen: {{count}}"
     }
   },
   "explore": {
@@ -9042,6 +9035,25 @@
       "valuePlaceholder": "Wert",
       "listPlaceholder": "Kommagetrennte Werte",
       "add": "Filter hinzufügen"
+    },
+    "suggested": {
+      "title": "Diese Tabellen scheinen zusammenzuhängen. Verknüpfen?",
+      "more": "und {{count}} weitere",
+      "accept": "Verknüpfen",
+      "acceptAll": "Alle {{count}} verknüpfen",
+      "review": "Einzeln auswählen",
+      "dismiss": "Jetzt nicht",
+      "badge": "Mögliche Verknüpfungen: {{count}}",
+      "linkOne": "{{columns}} verknüpfen",
+      "dismissOne": "{{columns}} nicht verknüpfen"
+    },
+    "upstream": {
+      "toggle": "Herkunft der Datenprodukte",
+      "show": "Zeigen, woraus die Datenprodukte entstanden sind",
+      "hide": "Ausblenden, woraus die Datenprodukte entstanden sind",
+      "product": "Datenprodukt",
+      "notScanned": "Noch nicht gescannt",
+      "open": "{{name}} in neuem Tab öffnen"
     }
   },
   "agents": {
@@ -9204,9 +9216,6 @@
     "storefront": {
       "title": "Datenprodukte",
       "subtitle": "Daten, die sofort nutzbar sind: eine Adresse, ein Vertrag und Masken, die bestehen bleiben. Gebaut aus Ihren Tabellen oder anderen Datenprodukten.",
-      "portfolioKicker": "Portfolio-Status",
-      "healthTitle": "Zustand & Zertifizierung",
-      "noHealthYet": "Veröffentlichen Sie Ihr erstes Datenprodukt, um den Portfolio-Status zu verfolgen.",
       "searchPlaceholder": "Datenprodukte nach Name, Slug, Domäne oder Tag suchen…",
       "gridView": "Kartenansicht",
       "tableView": "Tabellenansicht",
@@ -9216,7 +9225,6 @@
     "fields": {
       "name": "Name",
       "slug": "SQL-Slug",
-      "domain": "Domäne",
       "portName": "Port-Name",
       "description": "Beschreibung",
       "intendedAudience": "Zielgruppe",
@@ -9227,7 +9235,8 @@
       "ports": "Ports",
       "tags": "Tags (kommagetrennt)",
       "glossaryTerms": "Glossarbegriffe",
-      "updatedAt": "Zuletzt aktualisiert"
+      "updatedAt": "Zuletzt aktualisiert",
+      "domains": "Domänen"
     },
     "sla": {
       "freshnessTarget": "Aktualitätsziel",
@@ -9240,7 +9249,8 @@
       "health": "Zustand",
       "allHealth": "Alle Zustände",
       "lifecycle": "Lebenszyklus",
-      "allLifecycles": "Alle Lebenszyklen"
+      "allLifecycles": "Alle Lebenszyklen",
+      "needsAttention": "Braucht Aufmerksamkeit"
     },
     "health": {
       "healthy": "Gesund",
@@ -9271,29 +9281,29 @@
       "newProduct": "Neues Datenprodukt",
       "publishFromQuery": "Aus SQL veröffentlichen",
       "importOdps": "ODPS-Datei importieren",
-      "open": "Öffnen",
       "requestAccess": "Zugriff anfragen",
       "lifecycleCertify": "Lebenszyklus & Zertifizierung",
       "edit": "Bearbeiten",
-      "queryInBrowser": "Im Browser abfragen"
+      "queryInBrowser": "Im Browser abfragen",
+      "retire": "Außer Betrieb nehmen"
     },
     "card": {
-      "portsCount": "{{count}} Output-Ports",
-      "inputsCount": "{{count}} Input-Ports"
+      "portsCount": "Ausgaben: {{count}}",
+      "inputsCount": "Eingaben: {{count}}",
+      "gatewayOpen": "SQL offen"
     },
     "tabs": {
       "overview": "Übersicht",
       "ports": "Output-Ports",
-      "inputs": "Input-Ports",
-      "access": "Zugriff & SQL-Gateway",
-      "versions": "Versionen & Audit"
+      "access": "Zugriff",
+      "versions": "Versionen",
+      "activity": "Aktivität"
     },
     "detail": {
-      "backToStorefront": "Alle Datenprodukte",
       "notFound": "Datenprodukt nicht gefunden.",
-      "activityTab": "Aktivität",
-      "confirmDelete": "Datenprodukt „{{name}}“ und alle Output-Ports löschen? Dies kann nicht rückgängig gemacht werden.",
-      "deletedToast": "Datenprodukt „{{name}}“ gelöscht."
+      "retireTitle": "{{name}} außer Betrieb nehmen?",
+      "retireDesc": "Es kann nicht mehr gelesen werden und verschwindet aus der Liste. Verlauf, Angaben und SQL-Adresse bleiben. Über den Lebenszyklus-Filter bleibt es auffindbar.",
+      "retiredToast": "{{name}} ist außer Betrieb."
     },
     "overview": {
       "purposeKicker": "Vertrag & Umfang",
@@ -9303,24 +9313,24 @@
       "ownershipTitle": "Verantwortung & SLA"
     },
     "ports": {
-      "kicker": "Datenverträge",
       "addButton": "Output-Port hinzufügen",
       "addTitle": "Output-Port hinzufügen",
       "empty": "Noch keine Output-Ports. Fügen Sie einen hinzu, um zu entwerfen, was Nutzende erhalten.",
-      "governance": "Governance",
-      "schemaAndSql": "Schema & SQL",
       "confirmRemove": "Output-Port {{name}} entfernen?",
       "removedToast": "Output-Port {{name}} entfernt.",
       "columnCounts": "{{count}} Spalten · {{masked}} maskiert",
-      "unpublishedChanges": "unveröffentlichte Änderungen"
+      "unpublishedChanges": "unveröffentlichte Änderungen",
+      "remove": "Output-Port {{name}} entfernen",
+      "confirmRemoveDesc": "Abfragen und Berichte, die ihn lesen, funktionieren danach nicht mehr. Das lässt sich nicht rückgängig machen.",
+      "removeAction": "Port entfernen"
     },
     "portCard": {
       "parentLabel": "Datenprodukt-Output-Port",
       "openProduct": "Datenprodukt öffnen"
     },
     "definition": {
-      "tab": "Definition",
-      "title": "Port-Definition"
+      "title": "Port-Definition",
+      "noSql": "Noch kein Entwurf. Öffnen Sie den Builder, um Tabellen hinzuzufügen."
     },
     "columns": {
       "kicker": "Strict-Floor-Schema",
@@ -9364,11 +9374,8 @@
       "unblockedToast": "{{name}} freigegeben."
     },
     "access": {
-      "gatewayKicker": "BI- & Treiberzugriff",
       "gatewayTitle": "Für SQL-Verbindungen öffnen",
       "gatewayDesc": "Wenn aktiviert, können berechtigte Nutzer Power BI, Tableau, DBeaver oder psql über eine produktbezogene SQL-Verbindung nutzen.",
-      "open": "Offen",
-      "closed": "Geschlossen",
       "gatewayOpened": "Datenprodukt für SQL-Verbindungen geöffnet.",
       "gatewayClosed": "Datenprodukt für SQL-Verbindungen geschlossen.",
       "grantsKicker": "Zielgruppe",
@@ -9396,7 +9403,14 @@
       "requestDialogDesc": "Gruppen-Zugriffsanfrage an die Produktverantwortlichen senden.",
       "reasonLabel": "Geschäftliche Begründung",
       "durationDays": "Dauer (Tage)",
-      "requestedToast": "Zugriffsanfrage gesendet."
+      "requestedToast": "Zugriffsanfrage gesendet.",
+      "lockedPort": "Sie haben noch keinen Zugriff auf dieses Datenprodukt. Eine Anfrage gilt für alle Output-Ports.",
+      "onProduct": "Zugriff wird auf dem Datenprodukt {{name}} vergeben und gilt für alle Output-Ports.",
+      "openTab": "Zugriff verwalten",
+      "portsTitle": "Einzelne Ports",
+      "portsDesc": "Zugriff, der nur zu einem Port gehört: Gruppen, die ihn direkt am Port erhalten haben, Anfragen nach maskierten Spalten im Klartext und SQL-Verbindungen, die ihn lesen.",
+      "portOnly": "Nur dieser Port",
+      "portDetails": "Anfragen und Verbindungen"
     },
     "versions": {
       "kicker": "Release-Verlauf",
@@ -9408,9 +9422,7 @@
       "summaryLabel": "Änderungszusammenfassung",
       "summaryPlaceholder": "Output-Port monthly_cohort ergänzt, PII-Maskierung verschärft…",
       "publishedToast": "Version v{{version}} veröffentlicht.",
-      "empty": "Noch keine Release-Snapshots veröffentlicht.",
-      "auditKicker": "Unveränderliches Protokoll",
-      "auditTitle": "Produkt-Audit-Log"
+      "empty": "Noch keine Release-Snapshots veröffentlicht."
     },
     "lifecycleDialog": {
       "title": "Lebenszyklus & Zertifizierung",
@@ -9423,8 +9435,15 @@
       "updatedToast": "Lebenszyklus und Auszeichnung aktualisiert."
     },
     "edit": {
-      "title": "Datenprodukt-Metadaten bearbeiten",
-      "savedToast": "Datenprodukt-Metadaten aktualisiert."
+      "stepBasics": "Name, Domänen, Beschreibung",
+      "basicsDesc": "Die SQL-Adresse bleibt gleich, damit bestehende Abfragen weiter funktionieren.",
+      "usage": "Verwendung",
+      "stepUsage": "Zielgruppe, Support, Agenten",
+      "saveDetails": "Angaben speichern",
+      "detailsSaved": "Angaben gespeichert",
+      "savedToast": "Angaben gespeichert.",
+      "publishPort": "{{name}} veröffentlichen",
+      "versionNote": "Gelesen wird derzeit Version {{version}}. Der Entwurf ersetzt sie beim Veröffentlichen als neue Version."
     },
     "odps": {
       "exportDesc": "Bitol Open Data Product Standard v1.1.0. Jeder Output-Port hat einen eigenen Datenvertrag (ODCS v3.2.0), im ZIP zusammen mit dem Produkt.",
@@ -9441,28 +9460,23 @@
     },
     "publish": {
       "button": "Als Datenprodukt veröffentlichen",
-      "subtitle": "Diese SQL-Abfrage als verwalteten Output-Port mit automatischer Lineage und Strict-Floor-Maskierung veröffentlichen.",
       "modeNew": "Neues Datenprodukt",
       "modeAddPort": "Port zu bestehendem hinzufügen",
-      "sqlAddressLabel": "Kanonische SQL-Adresse",
+      "sqlAddressLabel": "SQL-Adresse",
       "selectProduct": "Ziel-Datenprodukt",
       "namePlaceholder": "Umsatzanalysen",
-      "domainPlaceholder": "finance",
       "selectGroup": "Gruppe auswählen",
-      "owningGroupHint": "Die verantwortliche Gruppe steuert Quellberechtigungen. Abfragen erzwingen immer den Strict Floor.",
+      "owningGroupHint": "Diese Gruppe ist für das Produkt verantwortlich. Abfragen laufen mit ihrem Zugriff, Masken bleiben erhalten.",
       "descriptionPlaceholder": "Welche Geschäftsfrage beantwortet dieses Datenprodukt?",
       "audienceLabel": "Erste Zielgruppen (optional)",
       "audiencePlaceholder": "Gruppen mit Lesezugriff auswählen",
-      "audienceHint": "Ausgewählte Gruppen erhalten sofort Data-Reader-Zugriff.",
-      "previewHeading": "Strict-Floor- & Lineage-Vorschau",
+      "previewHeading": "Eingaben und Masken",
       "breakingWarning": "Inkompatible Schemaänderung erkannt (empfohlener {{bump}}-Sprung). Entfernte Spalten: {{removed}}",
-      "columnsPreview": "Ausgabeschema & Strict Floor",
+      "columnsPreview": "Ausgabespalten",
       "readyToPublish": "Alle Quellen geprüft und bereit zur Veröffentlichung.",
       "publishButton": "Datenprodukt veröffentlichen",
       "addPort": "Output-Port hinzufügen",
       "createdToast": "Datenprodukt {{name}} veröffentlicht.",
-      "startSubtitle": "Benennen Sie es zuerst. Danach holen Sie im Builder Tabellen hinein und verbinden sie.",
-      "startDrafting": "Entwurf beginnen",
       "askApproval": "Speichern und Freigabe anfragen",
       "startedToast": "Entwurf {{name}} erstellt.",
       "waitingToast": "{{name}} ist als Entwurf gespeichert, bis die Verantwortlichen der Tabellen zustimmen.",
@@ -9490,12 +9504,10 @@
       },
       "noPort": "Dieses Datenprodukt hat noch keinen Output-Port. Fügen Sie einen hinzu, um mit dem Entwurf zu beginnen.",
       "emptySql": "Ziehen Sie eine Tabelle hinein und verbinden Sie sie, oder schreiben Sie das SQL hier.",
-      "handSql": "Dieses SQL ist von Hand geschrieben. Änderungen auf dem Canvas ändern es nicht mehr.",
       "rebuild": "Aus Canvas neu erzeugen",
-      "rebuildTitle": "Von Hand geschriebenes SQL ersetzen?",
+      "rebuildTitle": "Eigenes SQL ersetzen?",
       "rebuildDesc": "Das SQL wird aus den Tabellen und Joins auf dem Canvas neu erzeugt. Ihre eigenen Änderungen daran gehen verloren.",
       "inputsTab": "Inputs",
-      "outputTab": "Output",
       "try": "Ausprobieren",
       "tryHint": "Läuft mit Ihren eigenen Rechten. Nutzende sehen die Masken oben.",
       "rail": {
@@ -9574,6 +9586,112 @@
       "claimTitle": "{{name}} übernehmen",
       "claimDesc": "Sie werden verantwortlich und das Team veröffentlicht es. Die vorschlagende Person wird benachrichtigt.",
       "claimedToast": "Sie sind jetzt für {{name}} verantwortlich."
+    },
+    "canvas": {
+      "label": "Eingaben und Output-Ports von {{name}}",
+      "openInput": "{{name}} öffnen",
+      "openPort": "Output-Port {{name}} öffnen",
+      "notPublished": "Entwurf, noch nicht veröffentlicht",
+      "moreColumns": "+{{count}} weitere Spalten"
+    },
+    "activity": {
+      "description": "Lesezugriffe und Änderungen an diesem Produkt und allen Output-Ports.",
+      "filter": "Output-Port",
+      "all": "Produkt und alle Ports"
+    },
+    "create": {
+      "stepsLabel": "Schritte eines Datenprodukts",
+      "subtitle": "Zweck beschreiben, dann Daten auf der Arbeitsfläche auswählen und verbinden.",
+      "basics": "Grundlagen",
+      "stepBasics": "Name, Adresse und Verantwortliche",
+      "basicsDesc": "Das Produkt wird über seinen Namen gefunden und unter seiner SQL-Adresse gelesen.",
+      "basicsPortDesc": "Ein Produkt kann mehrere Ausgaben haben, jede mit eigener Adresse und eigener Abfrage.",
+      "portNameHint": "Der letzte Teil der SQL-Adresse.",
+      "descriptionHint": "Hilft auch, im nächsten Schritt passende Daten zu finden.",
+      "suggested": "Vorschläge",
+      "design": "Entwurf",
+      "stepDesign": "Daten auswählen und verbinden",
+      "designDesc": "Vorgeschlagene Tabellen oder solche aus dem Katalog hineinziehen, verknüpfen und Spalten wählen. Arbeitsfläche und SQL folgen einander.",
+      "access": "Zugriff",
+      "stepAccess": "Wer es lesen darf",
+      "accessDesc": "Zugriff gilt für das ganze Produkt mit allen Ausgaben. Das lässt sich später ändern.",
+      "review": "Prüfung",
+      "stepReview": "Spalten, Masken, Freigaben",
+      "reviewDesc": "Was beim Lesen ankommt und wessen Freigabe noch fehlt.",
+      "nothingYet": "Noch nichts zu prüfen. Füge im Entwurf eine Tabelle hinzu oder speichere den Entwurf und mach später weiter.",
+      "saveDraft": "Entwurf speichern",
+      "needsName": "Zuerst Name und Domäne eingeben.",
+      "needsPortName": "Zuerst einen Port-Namen eingeben.",
+      "needsTables": "Zum Veröffentlichen eine Tabelle hinzufügen.",
+      "savedWithProblems": "{{name}} ist gespeichert, aber nicht alles hat geklappt: {{problems}}",
+      "needsLinks": "Zum Veröffentlichen die Tabellen verknüpfen."
+    },
+    "suggest": {
+      "description": "Gefunden über Name und Beschreibung und über Verbindungen zu den Tabellen auf der Arbeitsfläche. Hineinziehen oder hinzufügen.",
+      "askAi": "KI fragen",
+      "aiUnavailable": "Die KI hat nicht geantwortet. Die Liste bleibt unverändert.",
+      "byAi": "Von KI sortiert und erklärt.",
+      "columns": "{{source}}, Spalten: {{count}}",
+      "add": "{{name}} hinzufügen",
+      "loading": "Passende Daten werden gesucht…",
+      "failed": "Vorschläge konnten nicht geladen werden. Der Katalog rechts funktioniert weiterhin.",
+      "none": "Noch nichts Passendes. Eine Tabelle aus dem Katalog hinzufügen oder das Produkt ausführlicher beschreiben.",
+      "needsText": "Unter Grundlagen einen Namen oder eine Beschreibung eingeben, um passende Daten zu sehen.",
+      "reason": {
+        "words": "Passt zu {{terms}}",
+        "search": "Ähnliche Bedeutung",
+        "foreign_key": "Fremdschlüssel mit {{via}}",
+        "lineage": "Gleicher Datenfluss wie {{via}}",
+        "key_column": "{{terms}} auch in {{via}}"
+      },
+      "more": "{{count}} weitere anzeigen"
+    },
+    "sort": {
+      "label": "Sortieren nach",
+      "used": "Meistgenutzt",
+      "rising": "Im Aufwind",
+      "newest": "Neueste",
+      "name": "Name"
+    },
+    "usage": {
+      "column": "Zugriffe",
+      "none": "Keine Zugriffe in den letzten 30 Tagen",
+      "notServed": "Noch nicht veröffentlicht",
+      "summary": "Zugriffe in {{days}} Tagen, Lesende: {{readers}}",
+      "trend": "{{reads}} Zugriffe in {{days}} Tagen, {{previous}} in den Tagen davor"
+    },
+    "domains": {
+      "placeholder": "Domänen auswählen",
+      "hint": "Begriffe aus dem Glossar. Die erste ist die Hauptdomäne.",
+      "search": "Domänen suchen",
+      "searchOrCreate": "Suchen oder neue Domäne eingeben",
+      "empty": "Keine Domäne gefunden.",
+      "emptyCreate": "Noch keine Domänen. Namen eingeben, um eine anzulegen.",
+      "create": "„{{name}}“ anlegen",
+      "created": "Domäne {{name}} steht jetzt im Glossar.",
+      "openTerm": "{{name}} im Glossar öffnen"
+    },
+    "sqlMap": {
+      "empty": "Noch kein SQL vorhanden.",
+      "syntax": "Dieses SQL ist noch unvollständig: {{detail}}.",
+      "not_select": "Die Arbeitsfläche zeigt nur SELECT-Abfragen.",
+      "with": "Die Arbeitsfläche kann WITH nicht darstellen.",
+      "set": "Die Arbeitsfläche kann {{detail}} nicht darstellen.",
+      "subquery": "Die Arbeitsfläche kann keine Abfrage in einer Abfrage darstellen.",
+      "from": "Die Arbeitsfläche kann diesen Teil von FROM nicht darstellen: {{detail}}.",
+      "table": "Keine Tabelle {{detail}} im Katalog.",
+      "column": "Keine Spalte {{detail}} in diesen Tabellen.",
+      "ambiguous": "{{detail}} gibt es in mehreren Tabellen. Bitte die Tabelle davor schreiben.",
+      "join": "Die Arbeitsfläche kann diesen Join nicht darstellen: {{detail}}.",
+      "unlinked": "{{detail}} ist nicht mit den anderen Tabellen verbunden.",
+      "condition": "Die Arbeitsfläche kann diese Bedingung nicht darstellen: {{detail}}.",
+      "too_many": "Das sind mehr Tabellen, als auf die Arbeitsfläche passen.",
+      "staysTyped": "Der Port liefert das SQL so, wie es geschrieben ist.",
+      "mapped": "Die Arbeitsfläche zeigt dieses SQL. Beide lassen sich ändern.",
+      "mappedComments": "Die Arbeitsfläche zeigt dieses SQL. Kommentare gehen verloren, sobald sich die Arbeitsfläche ändert.",
+      "kept": "Steht auch in diesem SQL und bleibt bei Änderungen auf der Arbeitsfläche erhalten:",
+      "groupByKept": "GROUP BY die übrigen Spalten",
+      "remove": "{{name}} entfernen"
     }
   },
   "connect": {

@@ -7,6 +7,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Requires } from './access.decorators';
+import { resourceList } from './audit-resources';
 import { ActorDirectoryService } from './actor-directory.service';
 import {
   AuditEventSortBy,
@@ -49,7 +50,7 @@ export class AuditController {
     name: 'resource',
     required: false,
     description:
-      'Only events that touched this: `data` (SQL reads and data-reader grants), `source:<id>` or `asset:<id>`.',
+      'Only events that touched this: `data` (SQL reads and data-reader grants), `source:<id>`, `asset:<id>` or `data_product:<id>`. Several, separated by commas, return the events of any of them.',
   })
   @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'before', required: false })
@@ -114,7 +115,7 @@ export class AuditController {
         : undefined,
       capability: dto.capability,
       operation: dto.operation,
-      resource: resource || undefined,
+      resources: resourceList(resource),
       search: dto.search,
       before: dto.before,
       limit: dto.page?.limit,

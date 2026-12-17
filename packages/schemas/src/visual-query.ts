@@ -75,6 +75,8 @@ export const VisualQueryTableSchema = z.strictObject({
   height: z.number().finite().min(120).max(960).optional(),
   collapsed: z.boolean().optional(),
   hidden: z.boolean().optional(),
+  /** Output names of kept columns that are not called what the column is. */
+  names: z.record(z.string().min(1).max(255), z.string().min(1).max(255)).optional(),
 });
 export type VisualQueryTable = z.infer<typeof VisualQueryTableSchema>;
 
@@ -106,11 +108,40 @@ export const VisualQueryGroupSchema = z.strictObject({
 });
 export type VisualQueryGroup = z.infer<typeof VisualQueryGroupSchema>;
 
+/**
+ * Links that were suggested between two columns and turned down, as keys
+ * (`<table id>:<column><-><table id>:<column>`): not asked about again. They
+ * never reach the SQL.
+ */
+export const VisualQueryDismissedLinksSchema = z
+  .array(z.string().min(1).max(700))
+  .max(400)
+  .optional();
+
+/**
+ * What a query says beyond tables, links, kept columns and filters: SQL the
+ * canvas does not draw but keeps. Every piece names tables by their alias.
+ */
+export const VisualQueryExtrasSchema = z.strictObject({
+  distinct: z.boolean().optional(),
+  /** Computed columns, each with its output name: `sum(o.total) AS revenue`. */
+  select: z.array(z.string().min(1).max(4000)).max(200).optional(),
+  /** Conditions every row must meet, besides the filters. */
+  where: z.array(z.string().min(1).max(4000)).max(100).optional(),
+  /** Group by every kept column, whichever they are. */
+  groupByKept: z.boolean().optional(),
+  /** Everything after that: `HAVING … ORDER BY … LIMIT …`. */
+  tail: z.string().min(1).max(8000).optional(),
+});
+export type VisualQueryExtras = z.infer<typeof VisualQueryExtrasSchema>;
+
 /** Keys it does not know (comment pins of older exports) are dropped. */
 export const VisualQuerySpecSchema = z.object({
   tables: z.array(VisualQueryTableSchema).max(VISUAL_QUERY_MAX_TABLES + 4).default([]),
   joins: z.array(VisualQueryJoinSchema).max(VISUAL_QUERY_MAX_JOINS).default([]),
   groups: z.array(VisualQueryGroupSchema).max(VISUAL_QUERY_MAX_GROUPS).default([]),
+  dismissedLinks: VisualQueryDismissedLinksSchema,
+  extras: VisualQueryExtrasSchema.optional(),
 });
 export type VisualQuerySpec = z.infer<typeof VisualQuerySpecSchema>;
 
@@ -267,6 +298,19 @@ const SQL_RESERVED_WORDS = new Set([
   "with",
 ]);
 
+/** Words that cannot be a table alias or a bare column name. */
+export function isReservedSqlWord(word: string): boolean {
+  return SQL_RESERVED_WORDS.has(word.toLowerCase());
+}
+
+/** The name a kept column goes by in the result, when it is not its own. */
+export function outputNameOf(table: VisualQueryTable, column: string): string | undefined {
+  if (!table.names) return undefined;
+  const key = column.toLowerCase();
+  const name = Object.entries(table.names).find(([col]) => col.toLowerCase() === key)?.[1];
+  return name && name !== column ? name : undefined;
+}
+
 function resolveLookup(
   lookup: VisualQueryTableLookup | undefined,
   assetId: string,
@@ -342,7 +386,7 @@ function classifyColumnType(rawType?: string | null): "number" | "boolean" | "st
   return "string";
 }
 
-function formatSqlLiteral(
+export function formatSqlLiteral(
   value: string | number | boolean,
   rawType?: string | null,
 ): { literal: string } | { error: string } {
@@ -603,7 +647,8 @@ export function generateVisualQuerySql(
     const knownCols = knownColsByTable.get(table.id);
     for (const col of table.keep) {
       const key = col.toLowerCase();
-      columnCounts.set(key, (columnCounts.get(key) ?? 0) + 1);
+      // A renamed column does not take its own name.
+      if (!outputNameOf(table, col)) columnCounts.set(key, (columnCounts.get(key) ?? 0) + 1);
       if (knownCols && !knownCols.has(key)) {
         diagnostics.push({
           level: "warning",
@@ -617,11 +662,16 @@ export function generateVisualQuerySql(
   }
 
   const selectItems: string[] = [];
+  const keptRefs: string[] = [];
   for (const table of spec.tables) {
     const alias = table.alias.trim().toLowerCase();
     for (const col of table.keep) {
       const ref = `${alias}.${quoteSqlIdent(col)}`;
-      if ((columnCounts.get(col.toLowerCase()) ?? 0) > 1) {
+      keptRefs.push(ref);
+      const name = outputNameOf(table, col);
+      if (name) {
+        selectItems.push(`${ref} AS ${quoteSqlIdent(name)}`);
+      } else if ((columnCounts.get(col.toLowerCase()) ?? 0) > 1) {
         const outAlias = `${alias}_${col}`;
         selectItems.push(`${ref} AS ${quoteSqlIdent(outAlias)}`);
       } else {
@@ -629,6 +679,8 @@ export function generateVisualQuerySql(
       }
     }
   }
+
+  selectItems.push(...(spec.extras?.select ?? []));
 
   if (selectItems.length === 0) {
     diagnostics.push({
@@ -730,12 +782,14 @@ export function generateVisualQuerySql(
     }
   }
 
+  whereItems.push(...(spec.extras?.where ?? []));
+
   if (diagnostics.some((d) => d.level === "error")) {
     return { sql: "", diagnostics };
   }
 
   const lines: string[] = [
-    "SELECT",
+    spec.extras?.distinct ? "SELECT DISTINCT" : "SELECT",
     selectItems.map((item) => `  ${item}`).join(",\n"),
     `FROM ${resolvedSqlName.get(root.id)!} ${root.alias.trim().toLowerCase()}`,
   ];
@@ -759,6 +813,11 @@ export function generateVisualQuerySql(
       lines.push(idx === 0 ? `  ${clause}` : `  AND ${clause}`);
     });
   }
+
+  if (spec.extras?.groupByKept && keptRefs.length > 0) {
+    lines.push(`GROUP BY ${keptRefs.join(", ")}`);
+  }
+  if (spec.extras?.tail) lines.push(spec.extras.tail);
 
   return {
     sql: lines.join("\n"),

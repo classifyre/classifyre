@@ -64,7 +64,7 @@ export function ScopePicker({
                 key={product.id}
                 value={`data_product:${product.id}`}
                 badgeLabel={`products.${product.slug}`}
-                keywords={[product.name, product.slug, product.domain]}
+                keywords={[product.name, product.slug, ...product.domains.map((d) => d.term)]}
               >
                 <Package className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
                 <span>{product.name}</span>

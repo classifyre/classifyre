@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `name` | string
-`domain` | string
+`domainIds` | Array&lt;string&gt;
 `description` | string
 `intendedAudience` | string
 `slaMetadata` | [DataProductSlaMetadataDto](DataProductSlaMetadataDto.md)
@@ -27,7 +27,7 @@ import type { UpdateDataProductDto } from '@workspace/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "name": null,
-  "domain": null,
+  "domainIds": null,
   "description": null,
   "intendedAudience": null,
   "slaMetadata": null,

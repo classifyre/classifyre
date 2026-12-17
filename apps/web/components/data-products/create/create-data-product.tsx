@@ -1,0 +1,633 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { Loader2, Package, Plus } from "lucide-react";
+import { toast } from "sonner";
+import {
+  EMPTY_VISUAL_QUERY_SPEC,
+  VisualQuerySpecSchema,
+} from "@workspace/schemas/visual-query";
+import {
+  Alert,
+  AlertDescription,
+  Input,
+  Label,
+  MultiSelect,
+  MultiSelectContent,
+  MultiSelectItem,
+  MultiSelectTrigger,
+  MultiSelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components";
+import { DetailBackButton } from "@/components/detail-back-button";
+import {
+  GovernanceSteps,
+  type GovernanceStep,
+} from "@/components/governance/governance-steps";
+import { PageTitle } from "@/components/page-title";
+import { tileActiveClass, tileIdleClass } from "@/components/panel-card";
+import { StickyActionToolbar } from "@/components/sticky-action-toolbar";
+import { useTranslation } from "@/hooks/use-translation";
+import { productPath } from "@/lib/data-product-paths";
+import { readDataProductStart } from "@/lib/data-product-start";
+import {
+  addDataProductGrant,
+  addOutputPort,
+  apiErrorMessage,
+  createDataProduct,
+  fetchWorkspaceGroups,
+  productSqlName,
+  publishOutputPort,
+  saveOutputPortDraft,
+  sqlWord,
+  useDataProductInputOptions,
+  useDataProductOptions,
+  type DataProductDto,
+  type DataProductGlossaryTermDto,
+  type DataProductGroupDto,
+  type DataProductOutputPortDto,
+} from "@/lib/data-products";
+import { fetchCatalog, type QueryCatalog } from "@/lib/data-query";
+import { useNsPath } from "@/lib/ns-path";
+import { OutputPortInputsList } from "../output-port-cards";
+import { OutputPreview, useOutputPreview } from "../output-preview";
+import {
+  DescriptionField,
+  NameAndDomains,
+  SqlAddress,
+} from "../editor/basics-fields";
+import { PortDesigner } from "../editor/port-designer";
+import { StepCard, StepSection } from "../editor/step-card";
+import { usePortDesign } from "../editor/use-port-design";
+
+/** Radix selects cannot hold an empty value. */
+const NO_TEAM = "none";
+
+type Intent = "draft" | "publish";
+
+/**
+ * `/data-products/new`: start or publish a Data Product, or add an output port
+ * to one (`?product=`), on one page with the same stepper as a new source.
+ * Query data opens it with its SQL or canvas (`?from=`). Someone without a
+ * publishing team proposes the product instead.
+ */
+export function CreateDataProduct({
+  productId: givenProductId = null,
+  startId = null,
+}: {
+  productId?: string | null;
+  startId?: string | null;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const href = useNsPath();
+  const { data: options, loading: loadingOptions } = useDataProductOptions(true);
+
+  const [start] = React.useState(() => readDataProductStart(startId));
+  const givenSql = start && "sql" in start ? start.sql.trim() : "";
+
+  const [addingPort, setAddingPort] = React.useState(Boolean(givenProductId));
+  const [name, setName] = React.useState("");
+  const [slug, setSlug] = React.useState("");
+  const [slugTouched, setSlugTouched] = React.useState(false);
+  const [domains, setDomains] = React.useState<DataProductGlossaryTermDto[]>([]);
+  const [portName, setPortName] = React.useState(givenProductId ? "" : "main");
+  const [description, setDescription] = React.useState("");
+  const [owningGroupId, setOwningGroupId] = React.useState("");
+  const [targetProductId, setTargetProductId] = React.useState(
+    givenProductId ?? "",
+  );
+  const [audience, setAudience] = React.useState<string[]>([]);
+  const [groups, setGroups] = React.useState<DataProductGroupDto[]>([]);
+  const [saving, setSaving] = React.useState<Intent | null>(null);
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
+
+  // ── The canvas ────────────────────────────────────────────────────────────
+  const [catalog, setCatalog] = React.useState<QueryCatalog | null>(null);
+  const [catalogFailed, setCatalogFailed] = React.useState(false);
+  const loadCatalog = React.useCallback(() => {
+    fetchCatalog()
+      .then((next) => {
+        setCatalog(next);
+        setCatalogFailed(false);
+      })
+      .catch(() => setCatalogFailed(true));
+  }, []);
+  React.useEffect(loadCatalog, [loadCatalog]);
+
+  const [given] = React.useState(() => {
+    const spec = VisualQuerySpecSchema.safeParse(
+      start && "spec" in start ? start.spec : {},
+    );
+    return {
+      spec: spec.success ? spec.data : EMPTY_VISUAL_QUERY_SPEC,
+      sql: givenSql,
+      sqlEdited: Boolean(givenSql),
+    };
+  });
+  const design = usePortDesign(catalog, given);
+  const { spec, errors: canvasErrors } = design;
+
+  // ── What the choices mean ─────────────────────────────────────────────────
+  const canPublish = Boolean(options?.canPublish && options.groups.length);
+  // What the person has not chosen yet: their first team and first product.
+  const teamId = owningGroupId || (canPublish ? options!.groups[0]!.id : NO_TEAM);
+  const proposing = !addingPort && Boolean(options) && teamId === NO_TEAM;
+  const targetId = targetProductId || options?.editableProducts[0]?.id || "";
+  const target = options?.editableProducts.find((p) => p.id === targetId);
+
+  const sql = canvasErrors.length === 0 ? design.sql.trim() : "";
+  const { data: inputOptions, reload: reloadInputOptions } =
+    useDataProductInputOptions(
+      addingPort ? targetId || null : undefined,
+    );
+  const output = useOutputPreview({
+    enabled: true,
+    sql,
+    productId: addingPort ? targetId || undefined : undefined,
+    owningGroupId: addingPort
+      ? (target?.owningGroupId ?? undefined)
+      : proposing || teamId === NO_TEAM
+        ? undefined
+        : teamId,
+  });
+
+  const sqlName = productSqlName(
+    addingPort ? (target?.slug ?? "product") : slug || sqlWord(name) || "product",
+    portName || "main",
+  );
+  const named = addingPort
+    ? Boolean(targetId && portName.trim())
+    : Boolean(name.trim() && domains.length && portName.trim());
+  // SQL that an owner still has to agree to is kept as a draft: only SQL that
+  // cannot work at all stops the button.
+  const sqlReady =
+    Boolean(sql) &&
+    !output.loading &&
+    Boolean(output.preview?.canPublish || output.preview?.needsConsent);
+
+  React.useEffect(() => {
+    fetchWorkspaceGroups()
+      .then(setGroups)
+      .catch(() => setGroups([]));
+  }, []);
+  const audienceGroups = groups.length > 0 ? groups : (options?.groups ?? []);
+
+  // ── Saving ────────────────────────────────────────────────────────────────
+  const submit = async (intent: Intent) => {
+    if (saving || !named || !options) return;
+    setSaving(intent);
+    setSubmitError(null);
+    const port = {
+      portName: sqlWord(portName) || "main",
+      displayName: portName.trim(),
+      description: description.trim() || undefined,
+      spec,
+    };
+    let product: DataProductDto;
+    try {
+      product = addingPort
+        ? await addOutputPort(targetId, port)
+        : await createDataProduct({
+            name: name.trim(),
+            slug: sqlWord(slug || name) || undefined,
+            domainIds: domains.map((d) => d.id),
+            description: description.trim() || undefined,
+            owningGroupId: proposing ? undefined : teamId,
+            initialPort: port,
+          });
+    } catch (err) {
+      setSubmitError(await apiErrorMessage(err));
+      setSaving(null);
+      return;
+    }
+
+    // It exists from here on: what goes wrong now is shown on the product, as
+    // trying again would only say that the name is taken.
+    const problems: string[] = [];
+    const attempt = async (step: () => Promise<void>) => {
+      try {
+        await step();
+      } catch (err) {
+        problems.push(await apiErrorMessage(err));
+      }
+    };
+    const findPort = (): DataProductOutputPortDto | undefined =>
+      product.outputPorts.find((p) => p.portName === port.portName);
+
+    if (!addingPort && !proposing) {
+      for (const groupId of audience) {
+        await attempt(async () => {
+          await addDataProductGrant(product.id, {
+            groupId,
+            role: "data-reader",
+          });
+        });
+      }
+    }
+    let waitingFor: string[] = [];
+    const added = findPort();
+    if (added && (sql || spec.tables.length > 0)) {
+      await attempt(async () => {
+        await saveOutputPortDraft(product.id, added.id, {
+          spec,
+          sql,
+          sqlEdited: design.typed !== null,
+          baseVersion: added.draft?.version ?? 0,
+        });
+        if (intent === "publish" && !proposing && sql) {
+          const result = await publishOutputPort(product.id, added.id);
+          product = result.product;
+          waitingFor = result.waitingFor;
+        }
+      });
+    }
+
+    const saved = findPort();
+    if (problems.length > 0) {
+      toast.error(
+        t("dataProducts.create.savedWithProblems", {
+          name: sqlName,
+          problems: problems.join(" "),
+        }),
+      );
+    } else {
+      toast.success(
+        t(
+          proposing
+            ? "dataProducts.publish.proposedToast"
+            : saved?.isPublished
+              ? "dataProducts.publish.createdToast"
+              : waitingFor.length > 0
+                ? "dataProducts.publish.waitingToast"
+                : "dataProducts.publish.startedToast",
+          { name: saved?.sqlName ?? sqlName },
+        ),
+      );
+    }
+    router.push(href(productPath(product, saved)));
+  };
+
+  // ── Steps ─────────────────────────────────────────────────────────────────
+  const portNameField = (
+    <div className="space-y-1.5">
+      <Label htmlFor="dp-port-name">{t("dataProducts.fields.portName")} *</Label>
+      <Input
+        id="dp-port-name"
+        data-testid="dp-port-name"
+        className="font-mono"
+        value={portName}
+        placeholder={addingPort ? "monthly_summary" : "main"}
+        onChange={(e) => setPortName(sqlWord(e.target.value))}
+      />
+      <p className="text-[11px] text-muted-foreground">
+        {t("dataProducts.create.portNameHint")}
+      </p>
+    </div>
+  );
+
+  const basics = (
+    <StepCard
+      title={t("dataProducts.create.basics")}
+      description={t(
+        addingPort
+          ? "dataProducts.create.basicsPortDesc"
+          : "dataProducts.create.basicsDesc",
+      )}
+    >
+      {!givenProductId && (options?.editableProducts.length ?? 0) > 0 && (
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              [false, Package, "modeNew", "dp-mode-new"],
+              [true, Plus, "modeAddPort", "dp-mode-add-port"],
+            ] as const
+          ).map(([value, Icon, label, testId]) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={addingPort === value}
+              onClick={() => setAddingPort(value)}
+              className={`cursor-pointer rounded-[4px] border-2 px-3 py-2 text-left text-xs font-semibold ${
+                addingPort === value ? tileActiveClass : tileIdleClass
+              }`}
+              data-testid={testId}
+            >
+              <Icon className="mb-1 size-4" aria-hidden />
+              {t(`dataProducts.publish.${label}`)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {addingPort ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {!givenProductId && (
+            <div className="space-y-1.5">
+              <Label htmlFor="dp-target-product">
+                {t("dataProducts.publish.selectProduct")}
+              </Label>
+              <Select value={targetId} onValueChange={setTargetProductId}>
+                <SelectTrigger
+                  id="dp-target-product"
+                  data-testid="dp-target-product"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(options?.editableProducts ?? []).map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name} ({p.domains.map((d) => d.term).join(", ")})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          {portNameField}
+        </div>
+      ) : (
+        <NameAndDomains
+          name={name}
+          onNameChange={(next) => {
+            setName(next);
+            if (!slugTouched) setSlug(sqlWord(next));
+          }}
+          domains={domains}
+          onDomainsChange={setDomains}
+          options={options}
+        />
+      )}
+
+      <DescriptionField
+        value={description}
+        onChange={setDescription}
+        hint={t("dataProducts.create.descriptionHint")}
+      />
+
+      {!addingPort && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="dp-slug">{t("dataProducts.fields.slug")}</Label>
+            <Input
+              id="dp-slug"
+              data-testid="dp-slug"
+              className="font-mono"
+              value={slug}
+              placeholder="revenue_analytics"
+              onChange={(e) => {
+                setSlugTouched(true);
+                setSlug(sqlWord(e.target.value));
+              }}
+            />
+          </div>
+          {portNameField}
+        </div>
+      )}
+
+      <SqlAddress sqlName={sqlName} />
+
+      {!addingPort && (
+        <div className="space-y-1.5">
+          <Label htmlFor="dp-owning-group">
+            {t("dataProducts.fields.owningGroup")}
+          </Label>
+          <Select
+            value={teamId}
+            onValueChange={setOwningGroupId}
+            disabled={loadingOptions}
+          >
+            <SelectTrigger
+              id="dp-owning-group"
+              className="sm:w-1/2"
+              data-testid="dp-owning-group"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {canPublish &&
+                options?.groups.map((g) => (
+                  <SelectItem key={g.id} value={g.id}>
+                    {g.name}
+                  </SelectItem>
+                ))}
+              <SelectItem value={NO_TEAM}>
+                {t("dataProducts.proposal.noTeam")}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-[11px] text-muted-foreground">
+            {t(
+              proposing
+                ? "dataProducts.proposal.hint"
+                : "dataProducts.publish.owningGroupHint",
+            )}
+          </p>
+        </div>
+      )}
+    </StepCard>
+  );
+
+  const designStep = (
+    <StepSection
+      title={t("dataProducts.create.design")}
+      description={t("dataProducts.create.designDesc")}
+    >
+      <PortDesigner
+        design={design}
+        catalog={catalog}
+        catalogFailed={catalogFailed}
+        onRefreshCatalog={() => {
+          loadCatalog();
+          reloadInputOptions();
+        }}
+        about={{
+          name: addingPort ? portName : name,
+          description,
+          productId: addingPort ? targetId || undefined : undefined,
+        }}
+        ownSlug={addingPort ? target?.slug : undefined}
+        inputOptions={inputOptions}
+        teamName={
+          options?.groups.find(
+            (g) => g.id === (addingPort ? target?.owningGroupId : teamId),
+          )?.name ?? null
+        }
+        editorPath="data-product://new.sql"
+      />
+    </StepSection>
+  );
+
+  const review = (
+    <StepCard
+      title={t("dataProducts.create.review")}
+      description={t("dataProducts.create.reviewDesc")}
+    >
+      {canvasErrors.length > 0 && spec.tables.length > 0 && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            <ul className="list-disc space-y-1 pl-4 text-xs">
+              {canvasErrors.map((d, index) => (
+                <li key={`${d.code}-${index}`}>{d.message}</li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+      {sql ? (
+        <OutputPreview {...output}>
+          {output.preview && output.preview.inputs.length > 0 && (
+            <OutputPortInputsList inputs={output.preview.inputs} />
+          )}
+        </OutputPreview>
+      ) : (
+        canvasErrors.length === 0 && (
+          <p className="rounded-[4px] border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+            {t("dataProducts.create.nothingYet")}
+          </p>
+        )
+      )}
+    </StepCard>
+  );
+
+  const steps: GovernanceStep[] = [
+    {
+      id: "basics",
+      title: t("dataProducts.create.basics"),
+      description: t("dataProducts.create.stepBasics"),
+      complete: named,
+      content: basics,
+    },
+    {
+      id: "design",
+      title: t("dataProducts.create.design"),
+      description: t("dataProducts.create.stepDesign"),
+      complete: Boolean(sql),
+      content: designStep,
+    },
+    ...(addingPort || proposing
+      ? []
+      : [
+          {
+            id: "access",
+            title: t("dataProducts.create.access"),
+            description: t("dataProducts.create.stepAccess"),
+            complete: audience.length > 0,
+            content: (
+              <StepCard
+                title={t("dataProducts.create.access")}
+                description={t("dataProducts.create.accessDesc")}
+              >
+                <div className="space-y-1.5">
+                  <Label>{t("dataProducts.publish.audienceLabel")}</Label>
+                  <MultiSelect values={audience} onValuesChange={setAudience}>
+                    <MultiSelectTrigger className="w-full">
+                      <MultiSelectValue
+                        placeholder={t("dataProducts.publish.audiencePlaceholder")}
+                      />
+                    </MultiSelectTrigger>
+                    <MultiSelectContent>
+                      {audienceGroups.map((g) => (
+                        <MultiSelectItem key={g.id} value={g.id}>
+                          {g.name}
+                        </MultiSelectItem>
+                      ))}
+                    </MultiSelectContent>
+                  </MultiSelect>
+                </div>
+              </StepCard>
+            ),
+          } satisfies GovernanceStep,
+        ]),
+    {
+      id: "review",
+      title: t("dataProducts.create.review"),
+      description: t("dataProducts.create.stepReview"),
+      complete: proposing ? named : named && sqlReady,
+      content: review,
+    },
+  ];
+
+  const spinner = (intent: Intent) =>
+    saving === intent ? (
+      <Loader2 className="mr-1.5 size-4 animate-spin" aria-hidden />
+    ) : undefined;
+
+  return (
+    <div data-testid="create-data-product">
+      <div className="mb-6 flex items-start gap-4">
+        <DetailBackButton
+          fallbackHref={
+            givenProductId
+              ? `/data-products/${givenProductId}`
+              : "/data-products"
+          }
+        />
+        <PageTitle
+          title={t(
+            addingPort
+              ? "dataProducts.ports.addTitle"
+              : proposing
+                ? "dataProducts.proposal.proposeProduct"
+                : "dataProducts.actions.newProduct",
+          )}
+          description={t("dataProducts.create.subtitle")}
+        />
+      </div>
+      <GovernanceSteps
+        steps={steps}
+        label={t("dataProducts.create.stepsLabel")}
+        footer={
+          <StickyActionToolbar
+            onTest={proposing ? undefined : () => void submit("draft")}
+            testLabel={t("dataProducts.create.saveDraft")}
+            testIcon={spinner("draft")}
+            testTestId="dp-save-draft"
+            onSaveAndRun={() => void submit("publish")}
+            saveAndRunLabel={t(
+              proposing
+                ? "dataProducts.proposal.propose"
+                : output.preview?.needsConsent
+                  ? "dataProducts.publish.askApproval"
+                  : addingPort
+                    ? "dataProducts.publish.addPort"
+                    : "dataProducts.publish.publishButton",
+            )}
+            runIcon={spinner("publish")}
+            saveAndRunTestId="dp-submit"
+            isBusy={saving !== null}
+            disabled={!named || !options}
+            saveAndRunDisabled={!proposing && !sqlReady}
+            hint={
+              !named
+                ? t(
+                    addingPort
+                      ? "dataProducts.create.needsPortName"
+                      : "dataProducts.create.needsName",
+                  )
+                : !proposing && !sql
+                  ? spec.tables.length === 0
+                    ? t("dataProducts.create.needsTables")
+                    : canvasErrors.some((d) => d.code === "disconnected_table")
+                      ? t("dataProducts.create.needsLinks")
+                      : canvasErrors[0]?.message
+                  : undefined
+            }
+            notice={
+              submitError ? (
+                <Alert variant="destructive">
+                  <AlertDescription>{submitError}</AlertDescription>
+                </Alert>
+              ) : undefined
+            }
+          />
+        }
+      />
+    </div>
+  );
+}

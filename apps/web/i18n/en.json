@@ -3691,14 +3691,6 @@
     "title": "Dashboard",
     "loadError": "The dashboard could not be loaded. Check your connection and try again.",
     "retry": "Try again",
-    "dataProductsStrip": {
-      "label": "Data Products",
-      "certified": "Certified",
-      "healthy": "Healthy",
-      "degraded": "Degraded",
-      "blocked": "Blocked",
-      "openStorefront": "Open storefront"
-    },
     "brief": {
       "label": "Governance brief",
       "mine": "Assets you own or steward",
@@ -3717,14 +3709,6 @@
       "failing": "{{count}} governed assets failing a rule",
       "allPassing": "Every rule passes",
       "howTo": "Add rules on an asset's Governance tab"
-    },
-    "incoming": {
-      "label": "Incoming",
-      "requests": "Access requests waiting for you now",
-      "readsToday": "Reads today",
-      "readsPeriod": "Reads in {{days}} days",
-      "exports": "{{count}} exports",
-      "change": "{{change}} vs the {{days}} days before"
     },
     "scope": {
       "label": "Whose assets",
@@ -3793,6 +3777,15 @@
       "updatedHint": "Read from a pre-aggregated index that refreshes automatically as findings arrive, which is why this page loads instantly instead of counting millions of rows.",
       "never": "Not yet built",
       "refresh": "Rebuild statistics now"
+    },
+    "dataProducts": {
+      "label": "Data Products",
+      "served": "Ready to use",
+      "healthy": "Healthy",
+      "attention": "Need attention",
+      "certified": "{{count}} certified",
+      "drafts": "Drafts: {{count}}",
+      "proposed": "Proposed: {{count}}"
     }
   },
   "explore": {
@@ -9042,6 +9035,25 @@
       "valuePlaceholder": "Value",
       "listPlaceholder": "Comma-separated values",
       "add": "Add filter"
+    },
+    "suggested": {
+      "title": "These tables look connected. Link them?",
+      "more": "and {{count}} more",
+      "accept": "Link them",
+      "acceptAll": "Link all {{count}}",
+      "review": "Choose one by one",
+      "dismiss": "Not now",
+      "badge": "Possible links: {{count}}",
+      "linkOne": "Link {{columns}}",
+      "dismissOne": "Do not link {{columns}}"
+    },
+    "upstream": {
+      "toggle": "Data Product lineage",
+      "show": "Show what the Data Products were built from",
+      "hide": "Hide what the Data Products were built from",
+      "product": "Data Product",
+      "notScanned": "Not scanned yet",
+      "open": "Open {{name}} in a new tab"
     }
   },
   "agents": {
@@ -9204,9 +9216,6 @@
     "storefront": {
       "title": "Data Products",
       "subtitle": "Data that is ready to use: one address, one contract, and masks that stay on. Built from your tables or from other Data Products.",
-      "portfolioKicker": "Portfolio health",
-      "healthTitle": "Health & certification",
-      "noHealthYet": "Publish your first Data Product to track portfolio health.",
       "searchPlaceholder": "Search Data Products by name, slug, domain, or tag…",
       "gridView": "Card grid view",
       "tableView": "Table view",
@@ -9216,7 +9225,6 @@
     "fields": {
       "name": "Name",
       "slug": "SQL slug",
-      "domain": "Domain",
       "portName": "Port name",
       "description": "Description",
       "intendedAudience": "Intended audience",
@@ -9227,7 +9235,8 @@
       "ports": "Ports",
       "tags": "Tags (comma-separated)",
       "glossaryTerms": "Glossary terms",
-      "updatedAt": "Last updated"
+      "updatedAt": "Last updated",
+      "domains": "Domains"
     },
     "sla": {
       "freshnessTarget": "Freshness target",
@@ -9240,7 +9249,8 @@
       "health": "Health",
       "allHealth": "All health",
       "lifecycle": "Lifecycle",
-      "allLifecycles": "All lifecycles"
+      "allLifecycles": "All lifecycles",
+      "needsAttention": "Needs attention"
     },
     "health": {
       "healthy": "Healthy",
@@ -9271,29 +9281,29 @@
       "newProduct": "New Data Product",
       "publishFromQuery": "Publish from SQL",
       "importOdps": "Import ODPS file",
-      "open": "Open",
       "requestAccess": "Request access",
       "lifecycleCertify": "Lifecycle & Certify",
       "edit": "Edit",
-      "queryInBrowser": "Query in browser"
+      "queryInBrowser": "Query in browser",
+      "retire": "Retire"
     },
     "card": {
-      "portsCount": "{{count}} output ports",
-      "inputsCount": "{{count}} input ports"
+      "portsCount": "Outputs: {{count}}",
+      "inputsCount": "Inputs: {{count}}",
+      "gatewayOpen": "SQL open"
     },
     "tabs": {
       "overview": "Overview",
-      "ports": "Output Ports",
-      "inputs": "Input Ports",
-      "access": "Access & SQL Gateway",
-      "versions": "Versions & Audit"
+      "ports": "Output ports",
+      "access": "Access",
+      "versions": "Versions",
+      "activity": "Activity"
     },
     "detail": {
-      "backToStorefront": "All Data Products",
       "notFound": "Data Product not found.",
-      "activityTab": "Activity",
-      "confirmDelete": "Delete Data Product \"{{name}}\" and all its Output Ports? This cannot be undone.",
-      "deletedToast": "Deleted Data Product \"{{name}}\"."
+      "retireTitle": "Retire {{name}}?",
+      "retireDesc": "Nobody can read it any more and it leaves the list. Its history, its terms and its SQL address stay. The Lifecycle filter “Retired” still finds it.",
+      "retiredToast": "{{name}} is retired."
     },
     "overview": {
       "purposeKicker": "Contract & scope",
@@ -9303,24 +9313,24 @@
       "ownershipTitle": "Ownership & SLA"
     },
     "ports": {
-      "kicker": "Data contracts",
       "addButton": "Add Output Port",
       "addTitle": "Add Output Port",
       "empty": "No output ports yet. Add one to draft what consumers get.",
-      "governance": "Governance",
-      "schemaAndSql": "Schema & SQL",
       "confirmRemove": "Remove Output Port {{name}}?",
       "removedToast": "Removed Output Port {{name}}.",
       "columnCounts": "{{count}} columns · {{masked}} masked",
-      "unpublishedChanges": "unpublished changes"
+      "unpublishedChanges": "unpublished changes",
+      "remove": "Remove output port {{name}}",
+      "confirmRemoveDesc": "Queries and reports that read it stop working. This cannot be undone.",
+      "removeAction": "Remove port"
     },
     "portCard": {
       "parentLabel": "Data Product Output Port",
       "openProduct": "Open Data Product"
     },
     "definition": {
-      "tab": "Definition",
-      "title": "Port definition"
+      "title": "Port definition",
+      "noSql": "Nothing drafted yet. Open the builder to pull in tables."
     },
     "columns": {
       "kicker": "Strict-floor schema",
@@ -9364,11 +9374,8 @@
       "unblockedToast": "Unblocked {{name}}."
     },
     "access": {
-      "gatewayKicker": "BI & driver access",
       "gatewayTitle": "Open to SQL connections",
       "gatewayDesc": "When enabled, authorised consumers can connect Power BI, Tableau, DBeaver, or psql using a product-scoped SQL connection.",
-      "open": "Open",
-      "closed": "Closed",
       "gatewayOpened": "Data Product opened to SQL connections.",
       "gatewayClosed": "Data Product closed to SQL connections.",
       "grantsKicker": "Consumer audience",
@@ -9396,7 +9403,14 @@
       "requestDialogDesc": "Submit a group access request to the Data Product owner.",
       "reasonLabel": "Business justification",
       "durationDays": "Duration (days)",
-      "requestedToast": "Access request submitted."
+      "requestedToast": "Access request submitted.",
+      "lockedPort": "You have no access to this Data Product yet. One request covers all its output ports.",
+      "onProduct": "Access is given on the Data Product {{name}} and covers all its output ports.",
+      "openTab": "Manage access",
+      "portsTitle": "Single ports",
+      "portsDesc": "Access that belongs to one port only: groups that got it on the port itself, requests for masked columns in clear, and SQL connections that read it.",
+      "portOnly": "Only this port",
+      "portDetails": "Requests and connections"
     },
     "versions": {
       "kicker": "Release history",
@@ -9408,9 +9422,7 @@
       "summaryLabel": "Change summary",
       "summaryPlaceholder": "Added monthly_cohort Output Port, tightened PII masking…",
       "publishedToast": "Published version v{{version}}.",
-      "empty": "No release snapshots published yet.",
-      "auditKicker": "Immutable trail",
-      "auditTitle": "Product audit log"
+      "empty": "No release snapshots published yet."
     },
     "lifecycleDialog": {
       "title": "Lifecycle & Certification",
@@ -9423,8 +9435,15 @@
       "updatedToast": "Lifecycle and badge updated."
     },
     "edit": {
-      "title": "Edit Data Product metadata",
-      "savedToast": "Data Product metadata updated."
+      "stepBasics": "Name, domains, description",
+      "basicsDesc": "The SQL address stays the same, so nothing that reads it breaks.",
+      "usage": "How to use it",
+      "stepUsage": "Audience, support, agents",
+      "saveDetails": "Save details",
+      "detailsSaved": "Details saved",
+      "savedToast": "Details saved.",
+      "publishPort": "Publish {{name}}",
+      "versionNote": "People read version {{version}} now. Your draft replaces it once you publish, as a new version."
     },
     "odps": {
       "exportDesc": "Bitol Open Data Product Standard v1.1.0. Each output port has its own data contract (ODCS v3.2.0), in the ZIP with the product.",
@@ -9441,28 +9460,23 @@
     },
     "publish": {
       "button": "Publish as Data Product",
-      "subtitle": "Package this SQL query as a governed Data Product Output Port with automatic lineage and strict-floor masking.",
       "modeNew": "New Data Product",
       "modeAddPort": "Add port to existing",
-      "sqlAddressLabel": "Canonical SQL address",
+      "sqlAddressLabel": "SQL address",
       "selectProduct": "Target Data Product",
       "namePlaceholder": "Revenue Analytics",
-      "domainPlaceholder": "finance",
       "selectGroup": "Select a group",
-      "owningGroupHint": "The owning group governs upstream permissions. Queries execute with strict-floor enforcement.",
+      "owningGroupHint": "This group answers for the product. Its queries run with the access of the group, and masks stay on.",
       "descriptionPlaceholder": "What business question does this Data Product answer?",
       "audienceLabel": "Initial consumer groups (optional)",
       "audiencePlaceholder": "Select groups to grant read access",
-      "audienceHint": "Selected groups receive data-reader access immediately.",
-      "previewHeading": "Strict-floor & lineage preview",
+      "previewHeading": "Inputs and masks",
       "breakingWarning": "Breaking schema change detected (recommended {{bump}} bump). Removed columns: {{removed}}",
-      "columnsPreview": "Output schema & strict floor",
+      "columnsPreview": "Output columns",
       "readyToPublish": "All upstream inputs verified and ready to publish.",
       "publishButton": "Publish Data Product",
       "addPort": "Add Output Port",
       "createdToast": "Published Data Product {{name}}.",
-      "startSubtitle": "Name it first. Then pull in tables and join them in the builder.",
-      "startDrafting": "Start drafting",
       "askApproval": "Save and ask for approval",
       "startedToast": "Draft {{name}} created.",
       "waitingToast": "{{name}} is saved as a draft until the table owners approve.",
@@ -9490,12 +9504,10 @@
       },
       "noPort": "This Data Product has no output port yet. Add one to start drafting.",
       "emptySql": "Drag a table in and join it, or write the SQL here.",
-      "handSql": "This SQL is written by hand. Changes on the canvas no longer change it.",
       "rebuild": "Rebuild from canvas",
-      "rebuildTitle": "Replace the hand-written SQL?",
+      "rebuildTitle": "Replace your SQL?",
       "rebuildDesc": "The SQL is written again from the tables and joins on the canvas. Your own changes to it are lost.",
       "inputsTab": "Inputs",
-      "outputTab": "Output",
       "try": "Try it",
       "tryHint": "Runs with your own rights. Consumers see the masks above.",
       "rail": {
@@ -9574,6 +9586,112 @@
       "claimTitle": "Claim {{name}}",
       "claimDesc": "You become its owner and the team publishes it. The person who proposed it is told.",
       "claimedToast": "You now own {{name}}."
+    },
+    "canvas": {
+      "label": "Inputs and output ports of {{name}}",
+      "openInput": "Open {{name}}",
+      "openPort": "Open output port {{name}}",
+      "notPublished": "Draft, not published yet",
+      "moreColumns": "+{{count}} more columns"
+    },
+    "activity": {
+      "description": "Reads and changes of this product and all its output ports.",
+      "filter": "Output port",
+      "all": "Product and all ports"
+    },
+    "create": {
+      "stepsLabel": "Steps of a Data Product",
+      "subtitle": "Say what it is for, then pick and join its data on the canvas.",
+      "basics": "Basics",
+      "stepBasics": "Name, address and owner",
+      "basicsDesc": "People find the product by its name and read it at its SQL address.",
+      "basicsPortDesc": "A product can serve several outputs. Each has its own address and its own query.",
+      "portNameHint": "The last part of the SQL address.",
+      "descriptionHint": "Also used to find matching data in the next step.",
+      "suggested": "Suggested",
+      "design": "Design",
+      "stepDesign": "Pick and join its data",
+      "designDesc": "Drag in suggested tables or any from the catalog, link them and choose the columns. Canvas and SQL follow each other.",
+      "access": "Access",
+      "stepAccess": "Who may read it",
+      "accessDesc": "Access is given to the whole product, for every output it has. You can change this later.",
+      "review": "Review",
+      "stepReview": "Columns, masks, approvals",
+      "reviewDesc": "What people get when they read it, and whose approval is still missing.",
+      "nothingYet": "Nothing to review yet. Add a table in Design, or save a draft and go on later.",
+      "saveDraft": "Save draft",
+      "needsName": "Enter a name and a domain first.",
+      "needsPortName": "Enter a port name first.",
+      "needsTables": "Add a table to publish.",
+      "savedWithProblems": "{{name}} is saved, but not everything worked: {{problems}}",
+      "needsLinks": "Link the tables to publish."
+    },
+    "suggest": {
+      "description": "Found by the name and description, and by what is connected to the tables on the canvas. Drag one in, or add it.",
+      "askAi": "Ask AI",
+      "aiUnavailable": "AI gave no answer. The list is unchanged.",
+      "byAi": "Sorted and explained by AI.",
+      "columns": "{{source}}, columns: {{count}}",
+      "add": "Add {{name}}",
+      "loading": "Looking for matching data…",
+      "failed": "Suggestions did not load. The catalog on the right still works.",
+      "none": "Nothing matches yet. Add a table from the catalog, or describe the product in more words.",
+      "needsText": "Enter a name or description in Basics to see matching data.",
+      "reason": {
+        "words": "Matches {{terms}}",
+        "search": "Similar meaning",
+        "foreign_key": "Foreign key with {{via}}",
+        "lineage": "Same data flow as {{via}}",
+        "key_column": "Shares {{terms}} with {{via}}"
+      },
+      "more": "Show {{count}} more"
+    },
+    "sort": {
+      "label": "Sort by",
+      "used": "Most used",
+      "rising": "Rising",
+      "newest": "Newest",
+      "name": "Name"
+    },
+    "usage": {
+      "column": "Reads",
+      "none": "No reads in the last 30 days",
+      "notServed": "Not published yet",
+      "summary": "reads in {{days}} days, readers: {{readers}}",
+      "trend": "{{reads}} reads in {{days}} days, {{previous}} in the days before"
+    },
+    "domains": {
+      "placeholder": "Select domains",
+      "hint": "Terms of your glossary. The first one is the main domain.",
+      "search": "Search domains",
+      "searchOrCreate": "Search, or type a new domain",
+      "empty": "No domain found.",
+      "emptyCreate": "No domains yet. Type a name to create one.",
+      "create": "Create “{{name}}”",
+      "created": "Domain {{name}} is in the glossary.",
+      "openTerm": "Open {{name}} in the glossary"
+    },
+    "sqlMap": {
+      "empty": "There is no SQL yet.",
+      "syntax": "This SQL is not complete yet: {{detail}}.",
+      "not_select": "The canvas shows SELECT queries only.",
+      "with": "The canvas cannot show WITH.",
+      "set": "The canvas cannot show {{detail}}.",
+      "subquery": "The canvas cannot show a query inside a query.",
+      "from": "The canvas cannot show this part of FROM: {{detail}}.",
+      "table": "No table {{detail}} in the catalog.",
+      "column": "No column {{detail}} in these tables.",
+      "ambiguous": "{{detail}} is in more than one table. Write the table in front of it.",
+      "join": "The canvas cannot show this join: {{detail}}.",
+      "unlinked": "{{detail}} is not joined to the other tables.",
+      "condition": "The canvas cannot show this condition: {{detail}}.",
+      "too_many": "These are more tables than fit on the canvas.",
+      "staysTyped": "The port serves the SQL as you wrote it.",
+      "mapped": "The canvas shows this SQL. Change either one.",
+      "mappedComments": "The canvas shows this SQL. Your comments are lost once you change the canvas.",
+      "kept": "Also in this SQL, and kept when you change the canvas:",
+      "groupByKept": "GROUP BY the other columns",
+      "remove": "Remove {{name}}"
     }
   },
   "connect": {

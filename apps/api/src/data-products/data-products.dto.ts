@@ -380,6 +380,13 @@ export class DataProductGlossaryTermDto {
   term: string;
 }
 
+export class CreateDataProductDomainDto {
+  @ApiProperty({ description: 'As people say it: "Customer service".' })
+  @IsString()
+  @MaxLength(120)
+  name: string;
+}
+
 export class DataProductSlaMetadataDto {
   @ApiPropertyOptional()
   @IsOptional()
@@ -407,6 +414,26 @@ export class DataProductSlaMetadataDto {
   reviewCycleDays?: number;
 }
 
+export class DataProductUsageDto {
+  @ApiProperty({ description: 'Length of the period, in days.' })
+  days: number;
+
+  @ApiProperty({ description: 'Reads and exports of all Output Ports.' })
+  reads: number;
+
+  @ApiProperty({ description: 'People who read it, each counted once.' })
+  readers: number;
+
+  @ApiProperty({ description: 'Reads and exports in the period before.' })
+  previous: number;
+
+  @ApiProperty({
+    type: [Number],
+    description: 'Reads and exports a day, oldest first.',
+  })
+  perDay: number[];
+}
+
 export class DataProductSummaryDto {
   @ApiProperty()
   id: string;
@@ -417,8 +444,11 @@ export class DataProductSummaryDto {
   @ApiProperty()
   name: string;
 
-  @ApiProperty()
-  domain: string;
+  @ApiProperty({
+    type: [DataProductGlossaryTermDto],
+    description: 'Glossary terms of the "Domains" scheme, the main one first.',
+  })
+  domains: DataProductGlossaryTermDto[];
 
   @ApiProperty()
   description: string;
@@ -471,6 +501,12 @@ export class DataProductSummaryDto {
 
   @ApiProperty({ type: [DataProductGlossaryTermDto] })
   glossaryTerms: DataProductGlossaryTermDto[];
+
+  @ApiProperty({ type: DataProductUsageDto })
+  usage: DataProductUsageDto;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  createdAt: Date;
 
   @ApiProperty({ type: String, format: 'date-time' })
   updatedAt: Date;
@@ -610,9 +646,6 @@ export class DataProductDto extends DataProductSummaryDto {
   @ApiProperty({ type: DataProductActorDto, nullable: true })
   createdBy: DataProductActorDto | null;
 
-  @ApiProperty({ type: String, format: 'date-time' })
-  createdAt: Date;
-
   @ApiProperty()
   canEdit: boolean;
 
@@ -707,10 +740,15 @@ export class CreateDataProductDto {
   @MaxLength(63)
   slug?: string;
 
-  @ApiProperty()
-  @IsString()
-  @MaxLength(63)
-  domain: string;
+  @ApiProperty({
+    type: [String],
+    description:
+      'Ids of the domains it belongs to, the main one first: at least one, from `GET data-products/options` or `POST data-products/domains`.',
+  })
+  @IsArray()
+  @IsString({ each: true })
+  @ArrayMaxSize(10)
+  domainIds: string[];
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -780,11 +818,15 @@ export class UpdateDataProductDto {
   @MaxLength(120)
   name?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'Ids of the domains it belongs to, the main one first.',
+  })
   @IsOptional()
-  @IsString()
-  @MaxLength(63)
-  domain?: string;
+  @IsArray()
+  @IsString({ each: true })
+  @ArrayMaxSize(10)
+  domainIds?: string[];
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -1013,8 +1055,11 @@ export class DataProductProposalDto {
   @ApiProperty()
   name: string;
 
-  @ApiProperty()
-  domain: string;
+  @ApiProperty({
+    type: [DataProductGlossaryTermDto],
+    description: 'Glossary terms of the "Domains" scheme, the main one first.',
+  })
+  domains: DataProductGlossaryTermDto[];
 
   @ApiProperty()
   description: string;
@@ -1062,6 +1107,103 @@ export class DataProductInputOptionDto {
     description: 'Why a table nobody owns cannot be used as it is.',
   })
   problem: string | null;
+}
+
+export class SuggestDataProductInputsDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  name?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  description?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'Assets already chosen: what they link to is suggested.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(40)
+  @IsString({ each: true })
+  pickedAssetIds?: string[];
+
+  @ApiPropertyOptional({
+    description: 'The Data Product it is for: its own ports are left out.',
+  })
+  @IsOptional()
+  @IsUUID()
+  productId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Let the AI provider sort and explain the suggestions. It only sees their names and columns, and cannot add any.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  useAi?: boolean;
+}
+
+export class DataProductInputSuggestionReasonDto {
+  @ApiProperty({
+    enum: ['words', 'search', 'foreign_key', 'lineage', 'key_column'],
+  })
+  kind: string;
+
+  @ApiPropertyOptional({
+    description: 'SQL name of the table it is connected to.',
+  })
+  via?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'The words or the column that matched.',
+  })
+  terms?: string[];
+}
+
+export class DataProductInputSuggestionDto {
+  @ApiProperty()
+  assetId: string;
+
+  @ApiProperty()
+  sqlName: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  sourceName: string;
+
+  @ApiProperty()
+  sourceType: string;
+
+  @ApiProperty()
+  columnCount: number;
+
+  @ApiProperty({ type: [DataProductInputSuggestionReasonDto] })
+  reasons: DataProductInputSuggestionReasonDto[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: "The AI provider's explanation, when it was asked.",
+  })
+  note: string | null;
+}
+
+export class DataProductInputSuggestionsDto {
+  @ApiProperty({ type: [DataProductInputSuggestionDto] })
+  suggestions: DataProductInputSuggestionDto[];
+
+  @ApiProperty({
+    description: 'The AI provider sorted them. False when it did not answer.',
+  })
+  byAi: boolean;
 }
 
 export class PreviewOutputPortDto {
@@ -1304,8 +1446,11 @@ export class DataProductExistingOptionDto {
   @ApiProperty()
   name: string;
 
-  @ApiProperty()
-  domain: string;
+  @ApiProperty({
+    type: [DataProductGlossaryTermDto],
+    description: 'Glossary terms of the "Domains" scheme, the main one first.',
+  })
+  domains: DataProductGlossaryTermDto[];
 
   @ApiProperty({ type: String, nullable: true })
   owningGroupId: string | null;
@@ -1326,8 +1471,14 @@ export class DataProductOptionsDto {
   @ApiProperty({ type: [DataProductGroupDto] })
   groups: DataProductGroupDto[];
 
-  @ApiProperty({ type: [String] })
-  domains: string[];
+  @ApiProperty({
+    type: [DataProductGlossaryTermDto],
+    description: 'The domains there are: terms of the "Domains" scheme.',
+  })
+  domains: DataProductGlossaryTermDto[];
+
+  @ApiProperty({ description: 'May start a new domain.' })
+  canCreateDomain: boolean;
 
   @ApiProperty({ type: [DataProductExistingOptionDto] })
   editableProducts: DataProductExistingOptionDto[];
@@ -1375,8 +1526,11 @@ export class ImportOdpsResultDto {
   @ApiProperty()
   slug: string;
 
-  @ApiProperty()
-  domain: string;
+  @ApiProperty({
+    type: [String],
+    description: 'Names; one the glossary does not know yet is started.',
+  })
+  domains: string[];
 
   @ApiProperty({ type: [String] })
   warnings: string[];

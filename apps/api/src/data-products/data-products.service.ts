@@ -50,6 +50,7 @@ import {
   holdsRole,
   type Classification,
 } from '../governance/governance-rules';
+import { GovernanceInsightsService } from '../governance/governance-insights.service';
 import { GovernanceService } from '../governance/governance.service';
 import { GovernanceNotifier } from '../governance/governance-notifier';
 import { QualityService } from '../governance/quality.service';
@@ -94,6 +95,13 @@ import {
   type ConsentProduct,
   type ConsentState,
 } from './data-product-consents.service';
+import { productUsage } from './product-usage';
+import {
+  DataProductDomainsService,
+  TERM_LINKS,
+  TERM_ROLE,
+  splitTerms,
+} from './data-product-domains.service';
 import { CONSENT_GIVEN, deciders } from './data-product-consent-rules';
 import {
   buildOdpsManifest,
@@ -113,6 +121,7 @@ import type {
   DataProductColumnDto,
   DataProductConsentRequestDto,
   DataProductDto,
+  DataProductGlossaryTermDto,
   DataProductGrantDto,
   DataProductInputConsentDto,
   DataProductInputOptionDto,
@@ -139,6 +148,8 @@ import type {
   UpdateOutputPortDto,
 } from './data-products.dto';
 
+/** The period a product's usage is told for. */
+const USAGE_DAYS = 30;
 const NAME_MAX = 120;
 const SLUG_MAX = 63;
 const DESCRIPTION_MAX = 4000;
@@ -181,6 +192,34 @@ interface PortDraft {
  * (canvas, SQL). Saving a draft never touches what readers get; publishing
  * does, once the owner of every governed input agreed.
  */
+/** The rows that link a product to its domains and to what it is about. */
+function termLinks(
+  dataProductId: string,
+  domainIds: readonly string[],
+  termIds: readonly string[],
+): Prisma.DataProductGlossaryTermCreateManyInput[] {
+  const domains = [...new Set(domainIds)];
+  // A term is linked once; being a domain says more.
+  const terms = [...new Set(termIds)].filter((id) => !domains.includes(id));
+  return [
+    ...domains.map((glossaryTermId, position) => ({
+      dataProductId,
+      glossaryTermId,
+      role: TERM_ROLE.domain,
+      position,
+    })),
+    ...terms.map((glossaryTermId, position) => ({
+      dataProductId,
+      glossaryTermId,
+      role: TERM_ROLE.term,
+      position,
+    })),
+  ];
+}
+
+const domainNames = (domains: readonly DataProductGlossaryTermDto[]) =>
+  domains.map((d) => d.term).join(', ');
+
 @Injectable()
 export class DataProductsService implements OnModuleInit {
   private readonly logger = new Logger(DataProductsService.name);
@@ -198,9 +237,11 @@ export class DataProductsService implements OnModuleInit {
     private readonly notifier: GovernanceNotifier,
     private readonly consents: DataProductConsentsService,
     private readonly governance: GovernanceService,
+    private readonly domains: DataProductDomainsService,
     @Inject(ACCESS_POLICY) private readonly policy: AccessPolicy,
     @Optional() private readonly events?: DomainEventsService,
     @Optional() private readonly quality?: QualityService,
+    @Optional() private readonly insights?: GovernanceInsightsService,
   ) {}
 
   onModuleInit(): void {
@@ -349,6 +390,7 @@ export class DataProductsService implements OnModuleInit {
         viaRole: false,
         groups: [],
         domains: [],
+        canCreateDomain: false,
         editableProducts: [],
       };
     }
@@ -357,26 +399,23 @@ export class DataProductsService implements OnModuleInit {
       ? null
       : await governedDataScope(this.prisma, person);
     const canManageAll = await this.can('data_product.manage');
-    const [names, domainRows, products] = await Promise.all([
+    const [names, domains, products, canCreateDomain] = await Promise.all([
       this.names(person.groupIds.map((id) => `group:${id}`)),
-      this.prisma.dataProduct.findMany({
-        distinct: ['domain'],
-        select: { domain: true },
-        orderBy: { domain: 'asc' },
-      }),
+      this.domains.list(),
       this.prisma.dataProduct.findMany({
         where: { lifecycleStatus: { not: 'retired' } },
         select: {
           id: true,
           slug: true,
           name: true,
-          domain: true,
+          glossaryTerms: TERM_LINKS,
           owningGroupId: true,
           ownerUserRef: true,
           stewardUserRefs: true,
         },
-        orderBy: [{ domain: 'asc' }, { name: 'asc' }],
+        orderBy: { name: 'asc' },
       }),
+      this.mayCreateDomain(),
     ]);
 
     const editableProducts = products
@@ -393,7 +432,7 @@ export class DataProductsService implements OnModuleInit {
         id: p.id,
         slug: p.slug,
         name: p.name,
-        domain: p.domain,
+        domains: splitTerms(p.glossaryTerms).domains,
         owningGroupId: p.owningGroupId,
       }));
 
@@ -406,12 +445,46 @@ export class DataProductsService implements OnModuleInit {
       groups: person.groupIds
         .map((id) => ({ id, name: names.get(`group:${id}`) ?? id }))
         .sort((a, b) => a.name.localeCompare(b.name)),
-      domains: domainRows.map((d) => d.domain),
+      domains,
+      canCreateDomain,
       editableProducts,
     };
   }
 
+  private async mayCreateDomain(): Promise<boolean> {
+    return (
+      (await this.can('data_product.publish')) ||
+      (await this.can('glossary.edit'))
+    );
+  }
+
+  /** A domain started from a Data Product: it is a glossary term from then on. */
+  async createDomain(name: string): Promise<DataProductGlossaryTermDto> {
+    const person = this.person();
+    if (!(await this.mayCreateDomain())) {
+      throw new ForbiddenException(
+        'Starting a domain requires the Data product publisher role or the right to edit the glossary.',
+      );
+    }
+    return this.domains.ensure(name, {
+      actor: this.actors.current().ref ?? person.actorRef,
+      approved: await this.can('glossary.approve'),
+    });
+  }
+
+  /** Domains by name, for callers that have no ids: missing ones are started. */
+  async domainIdsFor(names: readonly string[]): Promise<string[]> {
+    const ids: string[] = [];
+    for (const name of names) {
+      const known = await this.domains.find(name);
+      ids.push((known ?? (await this.createDomain(name))).id);
+    }
+    return ids;
+  }
+
+  /** The storefront. Retired products are left out unless asked for. */
   async list(filters?: {
+    /** Id or key of a domain, or several separated by commas. */
     domain?: string;
     badge?: string;
     health?: string;
@@ -420,11 +493,42 @@ export class DataProductsService implements OnModuleInit {
     q?: string;
   }): Promise<DataProductSummaryDto[]> {
     const where: Prisma.DataProductWhereInput = {};
-    if (filters?.domain?.trim()) where.domain = filters.domain.trim();
+    const domains = (filters?.domain ?? '')
+      .split(',')
+      .map((d) => d.trim())
+      .filter(Boolean);
+    const inDomains: Prisma.DataProductWhereInput | null = domains.length
+      ? {
+          glossaryTerms: {
+            some: {
+              role: TERM_ROLE.domain,
+              glossaryTerm: {
+                OR: [{ id: { in: domains } }, { key: { in: domains } }],
+              },
+            },
+          },
+        }
+      : null;
+    if (inDomains) where.AND = [inDomains];
     if (filters?.badge?.trim()) where.badge = filters.badge.trim();
-    if (filters?.health?.trim()) where.healthStatus = filters.health.trim();
+    const health = (filters?.health ?? '')
+      .split(',')
+      .map((h) => h.trim())
+      .filter(Boolean);
+    if (health.length) where.healthStatus = { in: health };
     if (filters?.lifecycle?.trim()) {
       where.lifecycleStatus = filters.lifecycle.trim();
+    } else if (health.length) {
+      // Nobody reads a draft yet: it has no health to speak of.
+      where.lifecycleStatus = {
+        notIn: [
+          'proposed',
+          'draft',
+          ...(health.includes('retired') ? [] : ['retired']),
+        ],
+      };
+    } else {
+      where.lifecycleStatus = { not: 'retired' };
     }
     if (filters?.glossaryTermId?.trim()) {
       where.glossaryTerms = {
@@ -436,7 +540,13 @@ export class DataProductsService implements OnModuleInit {
       where.OR = [
         { name: { contains: q, mode: 'insensitive' } },
         { slug: { contains: q, mode: 'insensitive' } },
-        { domain: { contains: q, mode: 'insensitive' } },
+        {
+          glossaryTerms: {
+            some: {
+              glossaryTerm: { term: { contains: q, mode: 'insensitive' } },
+            },
+          },
+        },
         { description: { contains: q, mode: 'insensitive' } },
         { tags: { has: q.toLowerCase() } },
       ];
@@ -458,11 +568,7 @@ export class DataProductsService implements OnModuleInit {
             where: { derivationMode: 'auto_derived' },
             select: { sourceAssetId: true },
           },
-          glossaryTerms: {
-            include: {
-              glossaryTerm: { select: { id: true, key: true, term: true } },
-            },
-          },
+          glossaryTerms: TERM_LINKS,
         },
         orderBy: [{ badge: 'desc' }, { updatedAt: 'desc' }],
       }),
@@ -474,17 +580,25 @@ export class DataProductsService implements OnModuleInit {
         s.tables.filter((t) => t.canQuery).map((t) => t.assetId),
       ),
     );
-    const names = await this.names([
-      ...rows.map((r) => r.ownerUserRef),
-      ...rows.map((r) => (r.owningGroupId ? `group:${r.owningGroupId}` : '')),
+    const portAssets = (row: (typeof rows)[number]) =>
+      row.outputPorts.flatMap((op) => op.backingAssetId ?? []);
+    const [names, reads] = await Promise.all([
+      this.names([
+        ...rows.map((r) => r.ownerUserRef),
+        ...rows.map((r) => (r.owningGroupId ? `group:${r.owningGroupId}` : '')),
+      ]),
+      this.insights?.readsOf(rows.flatMap(portAssets), USAGE_DAYS * 2) ?? [],
     ]);
+    const now = new Date();
 
     return rows.map((row) => {
       return {
+        usage: productUsage(portAssets(row), reads, USAGE_DAYS, now),
+        createdAt: row.createdAt,
         id: row.id,
         slug: row.slug,
         name: row.name,
-        domain: row.domain,
+        ...splitTerms(row.glossaryTerms),
         description: row.description,
         owner: {
           ref: row.ownerUserRef,
@@ -511,11 +625,6 @@ export class DataProductsService implements OnModuleInit {
             op.backingAssetId !== null &&
             queryableAssets.has(op.backingAssetId),
         ),
-        glossaryTerms: row.glossaryTerms.map((gt) => ({
-          id: gt.glossaryTerm.id,
-          key: gt.glossaryTerm.key,
-          term: gt.glossaryTerm.term,
-        })),
         updatedAt: row.updatedAt,
       };
     });
@@ -557,11 +666,7 @@ export class DataProductsService implements OnModuleInit {
         grants: { orderBy: { createdAt: 'desc' } },
         accessRequests: { orderBy: { createdAt: 'desc' } },
         versions: { orderBy: { publishedAt: 'desc' } },
-        glossaryTerms: {
-          include: {
-            glossaryTerm: { select: { id: true, key: true, term: true } },
-          },
-        },
+        glossaryTerms: TERM_LINKS,
       },
     });
     if (!row) throw new NotFoundException('No Data Product has this id.');
@@ -609,7 +714,11 @@ export class DataProductsService implements OnModuleInit {
       ...row.versions.map((v) => v.publishedBy ?? ''),
       ...row.inputPorts.map((ip) => ip.blockedBy ?? ''),
     ];
-    const names = await this.names(allRefs);
+    const portAssets = row.outputPorts.flatMap((op) => op.backingAssetId ?? []);
+    const [names, reads] = await Promise.all([
+      this.names(allRefs),
+      this.insights?.readsOf(portAssets, USAGE_DAYS * 2) ?? [],
+    ]);
 
     const outputPorts: DataProductOutputPortDto[] = [];
     const allInputPortDtos: DataProductInputPortDto[] = [];
@@ -717,10 +826,11 @@ export class DataProductsService implements OnModuleInit {
       (await this.can('data_product.publish'));
 
     return {
+      usage: productUsage(portAssets, reads, USAGE_DAYS, new Date()),
       id: row.id,
       slug: row.slug,
       name: row.name,
-      domain: row.domain,
+      ...splitTerms(row.glossaryTerms),
       description: row.description,
       intendedAudience: row.intendedAudience,
       slaMetadata: (row.slaMetadata ?? {}) as DataProductSlaMetadataDto,
@@ -749,11 +859,6 @@ export class DataProductsService implements OnModuleInit {
         row.outputPorts,
       ),
       canQuery: outputPorts.some((op) => op.canQuery),
-      glossaryTerms: row.glossaryTerms.map((gt) => ({
-        id: gt.glossaryTerm.id,
-        key: gt.glossaryTerm.key,
-        term: gt.glossaryTerm.term,
-      })),
       outputPorts,
       inputPorts: allInputPortDtos,
       grants: row.grants.map((g) => ({
@@ -868,7 +973,8 @@ export class DataProductsService implements OnModuleInit {
     };
   }
 
-  // ── Create / Update / Delete Data Product ───────────────────────────────
+  // ── Create / Update Data Product ────────────────────────────────────────
+  // There is no delete: a product is retired, which keeps its history.
 
   async create(
     principal: Principal,
@@ -877,7 +983,7 @@ export class DataProductsService implements OnModuleInit {
     const person = this.person();
     const name = this.validateDisplayName(body.name, 'Data Product name');
     const slug = this.validateSlug(body.slug?.trim() || name, 'slug');
-    const domain = this.validateSlug(body.domain, 'domain');
+    const domains = await this.domains.resolve(body.domainIds);
     const description = this.validateDescription(body.description);
     const intendedAudience = (body.intendedAudience ?? '')
       .trim()
@@ -980,7 +1086,6 @@ export class DataProductsService implements OnModuleInit {
           id: productId,
           slug,
           name,
-          domain,
           description,
           intendedAudience,
           slaMetadata: (body.slaMetadata ?? {}) as Prisma.InputJsonValue,
@@ -1010,15 +1115,13 @@ export class DataProductsService implements OnModuleInit {
         },
       });
 
-      if (body.glossaryTermIds?.length) {
-        await tx.dataProductGlossaryTerm.createMany({
-          data: [...new Set(body.glossaryTermIds)].map((glossaryTermId) => ({
-            dataProductId: productId,
-            glossaryTermId,
-          })),
-          skipDuplicates: true,
-        });
-      }
+      await tx.dataProductGlossaryTerm.createMany({
+        data: termLinks(
+          productId,
+          domains.map((d) => d.id),
+          body.glossaryTermIds ?? [],
+        ),
+      });
 
       if (initialDraft) {
         await tx.dataProductOutputPort.create({
@@ -1111,7 +1214,7 @@ export class DataProductsService implements OnModuleInit {
       `products.${slug}`,
       [
         { field: 'name', to: name },
-        { field: 'domain', to: domain },
+        { field: 'domains', to: domainNames(domains) },
         { field: 'owningGroup', to: owningGroupId },
         ...(preparedInitial || initialDraft
           ? [
@@ -1135,7 +1238,7 @@ export class DataProductsService implements OnModuleInit {
       data: {
         dataProductId: productId,
         slug,
-        domain,
+        domains: domains.map((d) => d.term),
         outputPorts: preparedInitial ? [preparedInitial.portName] : [],
       },
     });
@@ -1189,12 +1292,25 @@ export class DataProductsService implements OnModuleInit {
         changes.push({ field: 'name', from: row.name, to: next });
       }
     }
-    if (body.domain !== undefined) {
-      const next = this.validateSlug(body.domain, 'domain');
-      if (next !== row.domain) {
-        updates.domain = next;
-        changes.push({ field: 'domain', from: row.domain, to: next });
-      }
+    const linked =
+      body.domainIds !== undefined || body.glossaryTermIds !== undefined
+        ? splitTerms(
+            await this.prisma.dataProductGlossaryTerm.findMany({
+              where: { dataProductId: row.id },
+              ...TERM_LINKS,
+            }),
+          )
+        : null;
+    const domains =
+      body.domainIds !== undefined
+        ? await this.domains.resolve(body.domainIds)
+        : (linked?.domains ?? []);
+    if (linked && domainNames(domains) !== domainNames(linked.domains)) {
+      changes.push({
+        field: 'domains',
+        from: domainNames(linked.domains),
+        to: domainNames(domains),
+      });
     }
     if (body.description !== undefined) {
       const next = this.validateDescription(body.description);
@@ -1254,19 +1370,17 @@ export class DataProductsService implements OnModuleInit {
 
     await this.prisma.$transaction(async (tx) => {
       await tx.dataProduct.update({ where: { id: row.id }, data: updates });
-      if (body.glossaryTermIds !== undefined) {
+      if (linked) {
         await tx.dataProductGlossaryTerm.deleteMany({
           where: { dataProductId: row.id },
         });
-        if (body.glossaryTermIds.length) {
-          await tx.dataProductGlossaryTerm.createMany({
-            data: [...new Set(body.glossaryTermIds)].map((glossaryTermId) => ({
-              dataProductId: row.id,
-              glossaryTermId,
-            })),
-            skipDuplicates: true,
-          });
-        }
+        await tx.dataProductGlossaryTerm.createMany({
+          data: termLinks(
+            row.id,
+            domains.map((d) => d.id),
+            body.glossaryTermIds ?? linked.glossaryTerms.map((g) => g.id),
+          ),
+        });
       }
     });
 
@@ -1287,45 +1401,6 @@ export class DataProductsService implements OnModuleInit {
       );
     }
     return this.get(row.id);
-  }
-
-  async remove(productId: string): Promise<{ deleted: boolean }> {
-    const row = await this.findProductOrThrow(productId);
-    const person = this.person();
-    if (!(await this.mayManageProduct(row, person))) {
-      throw new ForbiddenException(
-        'Only the Data Product owner, a steward, or a workspace manager can delete it.',
-      );
-    }
-    if (
-      row.lifecycleStatus !== 'retired' &&
-      (row.lifecycleStatus === 'active' || row.badge === 'certified')
-    ) {
-      throw new ConflictException(
-        'Retire an active or certified Data Product before deleting it.',
-      );
-    }
-    const backingAssetIds = row.outputPorts.flatMap(
-      (op) => op.backingAssetId ?? [],
-    );
-    await this.prisma.$transaction(async (tx) => {
-      await tx.dataProduct.delete({ where: { id: row.id } });
-      if (backingAssetIds.length) {
-        await tx.edge.deleteMany({
-          where: { toType: 'asset', toId: { in: backingAssetIds } },
-        });
-        await tx.asset.deleteMany({ where: { id: { in: backingAssetIds } } });
-      }
-    });
-    this.catalog.invalidate();
-    this.recordAudit(
-      'data-products.delete',
-      row.id,
-      `products.${row.slug}`,
-      [{ field: 'deleted', to: row.name }],
-      [],
-    );
-    return { deleted: true };
   }
 
   // ── Output Ports CRUD ───────────────────────────────────────────────────
@@ -2069,6 +2144,7 @@ export class DataProductsService implements OnModuleInit {
       person.groupIds.length && (await this.can('data_product.publish'))
         ? this.prisma.dataProduct.findMany({
             where: { lifecycleStatus: 'proposed' },
+            include: { glossaryTerms: TERM_LINKS },
             orderBy: { createdAt: 'asc' },
             take: 100,
           })
@@ -2086,7 +2162,7 @@ export class DataProductsService implements OnModuleInit {
         return {
           id: p.id,
           name: p.name,
-          domain: p.domain,
+          domains: splitTerms(p.glossaryTerms).domains,
           description: p.description,
           proposedBy: { ref, name: names.get(ref) ?? ref },
           createdAt: p.createdAt,
@@ -2193,12 +2269,13 @@ export class DataProductsService implements OnModuleInit {
     const bySql = new Map(
       tables.map((t) => [t.sqlName.toLowerCase(), t.assetId]),
     );
+    const named = extractThreePartNames(
+      stripLiteralsAndComments(sql).toLowerCase(),
+    ).flatMap((name) => bySql.get(name) ?? []);
     const inputs =
       input.sqlEdited && sql
-        ? extractThreePartNames(
-            stripLiteralsAndComments(sql).toLowerCase(),
-          ).flatMap((name) => bySql.get(name) ?? [])
-        : parsed.data.tables.map((t) => t.assetId);
+        ? named
+        : [...parsed.data.tables.map((t) => t.assetId), ...named];
     return {
       spec: parsed.data,
       sql,
@@ -3227,7 +3304,7 @@ export class DataProductsService implements OnModuleInit {
       id: product.id,
       slug: product.slug,
       name: product.name,
-      domain: product.domain,
+      domains: product.domains.map((d) => d.term),
       lifecycleStatus: product.lifecycleStatus,
       badge: product.badge,
       healthStatus: product.healthStatus,
@@ -3330,7 +3407,6 @@ export class DataProductsService implements OnModuleInit {
     }
 
     const slug = this.validateSlug(parsed.slug || parsed.name, 'slug');
-    const domain = this.validateSlug(parsed.domain, 'domain');
     const dryRun = body.dryRun !== false;
     const problems = parsed.problems.map((p) => `Not valid ODPS: ${p}`);
     const warnings = [...parsed.warnings];
@@ -3376,7 +3452,7 @@ export class DataProductsService implements OnModuleInit {
         valid: problems.length === 0,
         name: parsed.name,
         slug,
-        domain,
+        domains: parsed.domains,
         warnings,
         problems,
         portCount: parsed.outputPorts.length,
@@ -3387,7 +3463,7 @@ export class DataProductsService implements OnModuleInit {
     const created = await this.create(principal, {
       name: parsed.name,
       slug,
-      domain,
+      domainIds: await this.domainIdsFor(parsed.domains),
       description: parsed.description,
       intendedAudience: parsed.intendedAudience,
       owningGroupId,
@@ -3410,7 +3486,7 @@ export class DataProductsService implements OnModuleInit {
       valid: true,
       name: product.name,
       slug: product.slug,
-      domain: product.domain,
+      domains: product.domains.map((d) => d.term),
       warnings,
       problems: [],
       portCount: product.outputPorts.length,
@@ -4723,7 +4799,7 @@ export class DataProductsService implements OnModuleInit {
     if (typeof value !== 'string' || !value.trim()) {
       throw new BadRequestException(`Provide a ${what}.`);
     }
-    const id = sqlIdentifier(value.trim(), what === 'domain' ? 'data' : 'dp');
+    const id = sqlIdentifier(value.trim(), 'dp');
     if (id.length > SLUG_MAX) {
       throw new BadRequestException(
         `${what} must be at most ${SLUG_MAX} characters.`,

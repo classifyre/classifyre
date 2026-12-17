@@ -31,11 +31,11 @@ import {
   readQueryTabs,
   writeQueryTabs,
 } from "@/lib/query-tabs-cookie";
-import type { VisualQuerySpec } from "@workspace/schemas/visual-query";
 import {
-  productPath,
-  PublishDataProductSheet,
-} from "@/components/data-products/publish-data-product-sheet";
+  dataProductStartPath,
+  readDataProductStart,
+  type DataProductStart,
+} from "@/lib/data-product-start";
 import { useDataProductOptions } from "@/lib/data-products";
 import {
   fetchCatalog,
@@ -103,10 +103,12 @@ function QueryPageContent() {
   const router = useRouter();
   const nsPath = useNsPath();
   const publishOptions = useDataProductOptions(true);
-  /** What a Data Product starts from: the editor's SQL or the canvas. */
-  const [productFrom, setProductFrom] = React.useState<
-    { sql: string } | { spec: VisualQuerySpec } | null
-  >(null);
+  const startProduct = (start: DataProductStart) => {
+    const { path, query } = dataProductStartPath(start);
+    // Coming back opens the same SQL again, not the starter query.
+    if ("sql" in start) window.history.replaceState(null, "", `?${query}`);
+    router.push(nsPath(path));
+  };
   const me = useMe();
   const { slug } = useNamespace();
   const cookieName = me
@@ -150,8 +152,10 @@ function QueryPageContent() {
   React.useEffect(() => {
     if (!catalog || seeded.current) return;
     seeded.current = true;
+    const start = readDataProductStart(params.get("from"));
     workbench.current?.setSql(
-      params.get("sql") ?? starterSql(catalog).sql,
+      params.get("sql") ??
+        (start && "sql" in start ? start.sql : starterSql(catalog).sql),
     );
   }, [catalog, params]);
 
@@ -192,7 +196,7 @@ function QueryPageContent() {
       .filter((tab): tab is DynamicTab => tab !== null);
     setOpenTabs(tabs);
     // A link that carries SQL lands on the editor.
-    const linkedSql = Boolean(params.get("sql"));
+    const linkedSql = Boolean(params.get("sql") ?? params.get("from"));
     if (!linkedSql) {
       if (saved.active === WORKSPACE_SCHEMA_TAB_ID) {
         setWorkspaceSchemaMounted(true);
@@ -496,7 +500,7 @@ function QueryPageContent() {
                 }}
                 onSaved={() => reloadSaved()}
                 onShare={
-                  canStartProduct ? (sql) => setProductFrom({ sql }) : undefined
+                  canStartProduct ? (sql) => startProduct({ sql }) : undefined
                 }
               />
             </div>
@@ -515,7 +519,7 @@ function QueryPageContent() {
                   onOpenInSql={editInQuery}
                   onStartProduct={
                     canStartProduct
-                      ? (spec) => setProductFrom({ spec })
+                      ? (spec) => startProduct({ spec })
                       : undefined
                   }
                   onOpenTable={openAssetTab}
@@ -523,18 +527,6 @@ function QueryPageContent() {
                 />
               </div>
             )}
-
-            <PublishDataProductSheet
-              open={productFrom !== null}
-              onOpenChange={(open) => !open && setProductFrom(null)}
-              sql={productFrom && "sql" in productFrom ? productFrom.sql : ""}
-              spec={productFrom && "spec" in productFrom ? productFrom.spec : null}
-              onPublished={(product, port) => {
-                setProductFrom(null);
-                refreshCatalog();
-                router.push(nsPath(productPath(product, port)));
-              }}
-            />
 
             {openTabs.map((tab) => {
               const isActive = activeTabId === tab.id;
@@ -572,7 +564,7 @@ function QueryPageContent() {
                       onOpenInSql={editInQuery}
                       onStartProduct={
                         canStartProduct
-                          ? (spec) => setProductFrom({ spec })
+                          ? (spec) => startProduct({ spec })
                           : undefined
                       }
                       onOpenTable={openAssetTab}

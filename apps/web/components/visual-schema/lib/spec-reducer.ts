@@ -4,10 +4,13 @@ import {
   VISUAL_QUERY_MAX_GROUPS,
   VISUAL_QUERY_MAX_JOINS,
   VISUAL_QUERY_MAX_TABLES,
+  VisualQueryDismissedLinksSchema,
+  VisualQueryExtrasSchema,
   VisualQueryGroupSchema,
   VisualQueryJoinSchema,
   VisualQueryTableSchema,
   suggestTableAlias,
+  type VisualQueryExtras,
   type VisualQueryFilter,
   type VisualQueryJoin,
   type VisualQueryJoinEndpoint,
@@ -17,6 +20,8 @@ import {
   type SchemaTableColor,
 } from "@workspace/schemas/visual-query";
 import { snapSchemaCoord, type JoinPatch } from "../types";
+import { linkKeyTables } from "./link-key";
+import { mentionsAlias, renameAliasIn } from "./sql-tokens";
 
 export const VISUAL_SCHEMA_MAX_TABLES = 40;
 export const VISUAL_SCHEMA_MAX_JOINS = 160;
@@ -50,6 +55,8 @@ export function createVisualSchemaSpecSchema(
       .array(VisualQueryGroupSchema)
       .max(VISUAL_QUERY_MAX_GROUPS)
       .default([]),
+    dismissedLinks: VisualQueryDismissedLinksSchema,
+    extras: VisualQueryExtrasSchema.optional(),
   });
 }
 
@@ -121,19 +128,75 @@ export function addTablesToSpec(
   };
 }
 
+/** Without what is empty, so that a canvas without extras has none. */
+export function withExtras(
+  spec: VisualQuerySpec,
+  extras: VisualQueryExtras | undefined,
+): VisualQuerySpec {
+  const { extras: _, ...rest } = spec;
+  const kept: VisualQueryExtras = {
+    ...(extras?.distinct ? { distinct: true } : {}),
+    ...(extras?.select?.length ? { select: extras.select } : {}),
+    ...(extras?.where?.length ? { where: extras.where } : {}),
+    ...(extras?.groupByKept ? { groupByKept: true } : {}),
+    ...(extras?.tail ? { tail: extras.tail } : {}),
+  };
+  return Object.keys(kept).length ? { ...rest, extras: kept } : rest;
+}
+
+/** The kept SQL that does not read from these tables. */
+function extrasWithout(
+  extras: VisualQueryExtras | undefined,
+  aliases: readonly string[],
+): VisualQueryExtras | undefined {
+  if (!extras) return undefined;
+  const stays = (text: string) => !aliases.some((alias) => mentionsAlias(text, alias));
+  return {
+    ...extras,
+    select: extras.select?.filter(stays),
+    where: extras.where?.filter(stays),
+    tail: extras.tail && stays(extras.tail) ? extras.tail : undefined,
+  };
+}
+
 export function removeTablesFromSpec(
   spec: VisualQuerySpec,
   tableIds: readonly string[],
 ): VisualQuerySpec | null {
   const ids = new Set(tableIds);
   if (ids.size === 0) return null;
+  const left = withExtras(
+    spec,
+    extrasWithout(
+      spec.extras,
+      spec.tables.filter((t) => ids.has(t.id)).map((t) => t.alias),
+    ),
+  );
   return {
-    ...spec,
+    ...left,
     tables: spec.tables.filter((t) => !ids.has(t.id)),
     joins: spec.joins.filter(
       (j) => !ids.has(j.left.tableId) && !ids.has(j.right.tableId),
     ),
+    ...(spec.dismissedLinks
+      ? {
+          dismissedLinks: spec.dismissedLinks.filter(
+            (key) => !linkKeyTables(key).some((id) => ids.has(id)),
+          ),
+        }
+      : {}),
   };
+}
+
+/** Links that were suggested and turned down: they are not asked about again. */
+export function dismissLinksInSpec(
+  spec: VisualQuerySpec,
+  keys: readonly string[],
+): VisualQuerySpec | null {
+  const known = new Set(spec.dismissedLinks);
+  const added = keys.filter((key) => !known.has(key));
+  if (added.length === 0) return null;
+  return { ...spec, dismissedLinks: [...known, ...added] };
 }
 
 export function moveTablesInSpec(
@@ -238,8 +301,20 @@ export function renameTableAliasInSpec(
     (t) => t.id !== tableId && t.alias.toLowerCase() === clean,
   );
   if (clash) return null;
+  const before = spec.tables.find((t) => t.id === tableId)?.alias;
+  const { extras } = spec;
+  const renamed = (text: string) =>
+    before ? renameAliasIn(text, before, clean) : text;
   return {
-    ...spec,
+    ...withExtras(
+      spec,
+      extras && {
+        ...extras,
+        select: extras.select?.map(renamed),
+        where: extras.where?.map(renamed),
+        tail: extras.tail ? renamed(extras.tail) : undefined,
+      },
+    ),
     tables: spec.tables.map((t) =>
       t.id === tableId ? { ...t, alias: clean } : t,
     ),
@@ -482,9 +557,25 @@ export function sanitizeSpecAgainstCatalog(
     keptJoins = keptJoins.slice(0, options.maxJoins);
   }
 
+  const extras = withExtras(
+    spec,
+    extrasWithout(
+      spec.extras,
+      spec.tables.filter((t) => !keptTableIds.has(t.id)).map((t) => t.alias),
+    ),
+  ).extras;
+
   return {
     tables: keptTables,
     joins: keptJoins,
     groups: spec.groups ?? [],
+    ...(extras ? { extras } : {}),
+    ...(spec.dismissedLinks
+      ? {
+          dismissedLinks: spec.dismissedLinks.filter((key) =>
+            linkKeyTables(key).every((id) => keptTableIds.has(id)),
+          ),
+        }
+      : {}),
   };
 }

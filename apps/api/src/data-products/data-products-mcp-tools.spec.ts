@@ -27,6 +27,7 @@ function register(
       | 'addOutputPort'
       | 'requestAccess'
       | 'exportOdps'
+      | 'domainIdsFor'
     >
   >,
   principal: Principal = {
@@ -117,6 +118,7 @@ describe('data-products MCP tools', () => {
       addOutputPort,
       requestAccess,
       exportOdps,
+      domainIdsFor: jest.fn().mockResolvedValue(['dom-sales']),
     });
 
     const listRes = await tools.get('list_data_products')!.run({
@@ -160,7 +162,7 @@ describe('data-products MCP tools', () => {
 
     await tools.get('create_data_product')!.run({
       name: 'CRM Safe',
-      domain: 'sales',
+      domains: ['Sales'],
       owningGroupId: 'grp-data',
       audienceGroupIds: ['grp-analysts'],
       portName: 'customers',
@@ -169,7 +171,7 @@ describe('data-products MCP tools', () => {
     expect(create).toHaveBeenCalledWith(principal, {
       name: 'CRM Safe',
       slug: undefined,
-      domain: 'sales',
+      domainIds: ['dom-sales'],
       description: undefined,
       owningGroupId: 'grp-data',
       audience: [{ groupId: 'grp-analysts', role: 'data-reader' }],

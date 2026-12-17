@@ -9,7 +9,7 @@ Name | Type
 `id` | string
 `slug` | string
 `name` | string
-`domain` | string
+`domains` | [Array&lt;DataProductGlossaryTermDto&gt;](DataProductGlossaryTermDto.md)
 `owningGroupId` | string
 
 ## Example
@@ -22,7 +22,7 @@ const example = {
   "id": null,
   "slug": null,
   "name": null,
-  "domain": null,
+  "domains": null,
   "owningGroupId": null,
 } satisfies DataProductExistingOptionDto
 

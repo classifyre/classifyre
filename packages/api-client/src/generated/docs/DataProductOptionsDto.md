@@ -10,7 +10,8 @@ Name | Type
 `canPropose` | boolean
 `viaRole` | boolean
 `groups` | [Array&lt;DataProductGroupDto&gt;](DataProductGroupDto.md)
-`domains` | Array&lt;string&gt;
+`domains` | [Array&lt;DataProductGlossaryTermDto&gt;](DataProductGlossaryTermDto.md)
+`canCreateDomain` | boolean
 `editableProducts` | [Array&lt;DataProductExistingOptionDto&gt;](DataProductExistingOptionDto.md)
 
 ## Example
@@ -25,6 +26,7 @@ const example = {
   "viaRole": null,
   "groups": null,
   "domains": null,
+  "canCreateDomain": null,
   "editableProducts": null,
 } satisfies DataProductOptionsDto
 

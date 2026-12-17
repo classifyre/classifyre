@@ -66,6 +66,7 @@ export function useQuerySchemaAdapter(
       removeFilter: actions.removeFilter,
       addJoin: actions.addJoin,
       addJoins: actions.addJoins,
+      dismissLinks: actions.dismissLinks,
       updateJoin: actions.updateJoin,
       removeJoin: actions.removeJoin,
       removeTableJoins: actions.removeTableJoins,

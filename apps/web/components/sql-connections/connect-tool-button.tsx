@@ -175,7 +175,7 @@ export function ConnectToolButton({
         )}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl" data-testid="connect-tool-dialog">
+        <DialogContent className="sm:max-w-2xl" data-testid="connect-tool-dialog">
           <DialogHeader>
             <DialogTitle>
               {scope

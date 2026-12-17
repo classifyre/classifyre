@@ -215,3 +215,36 @@ test("VisualSchema light and dark themes render distinct readable token contrast
 
   expect(pageErrors).toEqual([]);
 });
+
+test("possible links are drawn and asked about; a no leaves a badge", async ({
+  mount,
+}) => {
+  const component = await mount(<VisualSchemaHarness />);
+  for (const table of ["orders", "customers"]) {
+    await component.getByTestId(`add-table-shop.public.${table}`).click();
+  }
+  const prompt = component.getByTestId("schema-links-prompt");
+  await expect(prompt).toContainText("These tables look connected");
+  await expect(prompt).toContainText("customer_id");
+  await expect(component.getByTestId("schema-suggested-link")).toHaveCount(1);
+
+  await component.getByTestId("schema-links-dismiss").click();
+  await expect(prompt).toHaveCount(0);
+  await expect(component.getByTestId("schema-suggested-link")).toHaveCount(0);
+
+  // The badge leads to the list, where it can still be added.
+  await component.getByTestId("schema-links-badge").click();
+  await component.getByTestId("vs-add-all-suggestions").click();
+  await expect(component.getByTestId("schema-links-badge")).toHaveCount(0);
+  await expect(component.locator('[data-testid^="join-edge-"]')).toHaveCount(1);
+});
+
+test("a possible link can be accepted from the prompt", async ({ mount }) => {
+  const component = await mount(<VisualSchemaHarness />);
+  for (const table of ["orders", "customers"]) {
+    await component.getByTestId(`add-table-shop.public.${table}`).click();
+  }
+  await component.getByTestId("schema-links-accept").click();
+  await expect(component.locator('[data-testid^="join-edge-"]')).toHaveCount(1);
+  await expect(component.getByTestId("schema-links-prompt")).toHaveCount(0);
+});

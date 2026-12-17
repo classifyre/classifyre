@@ -125,7 +125,8 @@ export function buildOdpsManifest(input: {
   id: string;
   slug: string;
   name: string;
-  domain: string;
+  /** Names, the main one first. ODPS holds one. */
+  domains: string[];
   lifecycleStatus: string;
   badge: string;
   healthStatus: string;
@@ -162,7 +163,7 @@ export function buildOdpsManifest(input: {
     id: input.id,
     name: input.name,
     status: input.lifecycleStatus,
-    domain: input.domain,
+    domain: input.domains[0] ?? 'General',
     version: input.version,
     ...(input.lifecycleStatus === 'deprecated' ? { deprecated: true } : {}),
     description: {
@@ -235,6 +236,9 @@ export function buildOdpsManifest(input: {
       { property: 'classifyre.slug', value: input.slug },
       { property: 'classifyre.badge', value: input.badge },
       { property: 'classifyre.healthStatus', value: input.healthStatus },
+      ...(input.domains.length > 1
+        ? [{ property: 'classifyre.domains', value: input.domains }]
+        : []),
       ...(channel && !support
         ? [{ property: 'classifyre.supportChannel', value: channel }]
         : []),
@@ -249,7 +253,8 @@ export function serializeOdpsYaml(manifest: OdpsManifest): string {
 export interface ParsedOdpsImport {
   name: string;
   slug?: string;
-  domain: string;
+  /** Names, the main one first. */
+  domains: string[];
   description: string;
   intendedAudience: string;
   guidance: DataProductGuidance;
@@ -288,6 +293,16 @@ function guidanceFrom(value: unknown): DataProductGuidance {
     instructions: context.instructions,
     constraints: mappings(context.constraints).map((c) => c.constraint),
   });
+}
+
+/** Our own export lists every domain; the standard's field names one. */
+function domainsOf(doc: Record<string, unknown>): string[] {
+  const listed = customProperty(doc, 'classifyre.domains');
+  const names = [
+    text(doc.domain),
+    ...(Array.isArray(listed) ? listed.map(text) : []),
+  ].filter(Boolean);
+  return names.length ? [...new Set(names)] : ['General'];
 }
 
 export function parseOdpsYaml(rawYaml: string): ParsedOdpsImport {
@@ -351,7 +366,7 @@ export function parseOdpsYaml(rawYaml: string): ParsedOdpsImport {
   return {
     name,
     ...(slug ? { slug } : {}),
-    domain: text(obj.domain) || 'general',
+    domains: domainsOf(obj),
     description: text(description.purpose),
     intendedAudience: text(description.usage),
     guidance: guidanceFrom(obj.context),

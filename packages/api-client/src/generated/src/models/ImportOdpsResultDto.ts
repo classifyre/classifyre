@@ -52,11 +52,11 @@ export interface ImportOdpsResultDto {
      */
     slug: string;
     /**
-     * 
-     * @type {string}
+     * Names; one the glossary does not know yet is started.
+     * @type {Array<string>}
      * @memberof ImportOdpsResultDto
      */
-    domain: string;
+    domains: Array<string>;
     /**
      * 
      * @type {Array<string>}
@@ -91,7 +91,7 @@ export function instanceOfImportOdpsResultDto(value: object): value is ImportOdp
     if (!('valid' in value) || value['valid'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('slug' in value) || value['slug'] === undefined) return false;
-    if (!('domain' in value) || value['domain'] === undefined) return false;
+    if (!('domains' in value) || value['domains'] === undefined) return false;
     if (!('warnings' in value) || value['warnings'] === undefined) return false;
     if (!('problems' in value) || value['problems'] === undefined) return false;
     if (!('portCount' in value) || value['portCount'] === undefined) return false;
@@ -112,7 +112,7 @@ export function ImportOdpsResultDtoFromJSONTyped(json: any, ignoreDiscriminator:
         'valid': json['valid'],
         'name': json['name'],
         'slug': json['slug'],
-        'domain': json['domain'],
+        'domains': json['domains'],
         'warnings': json['warnings'],
         'problems': json['problems'],
         'portCount': json['portCount'],
@@ -135,7 +135,7 @@ export function ImportOdpsResultDtoToJSONTyped(value?: ImportOdpsResultDto | nul
         'valid': value['valid'],
         'name': value['name'],
         'slug': value['slug'],
-        'domain': value['domain'],
+        'domains': value['domains'],
         'warnings': value['warnings'],
         'problems': value['problems'],
         'portCount': value['portCount'],

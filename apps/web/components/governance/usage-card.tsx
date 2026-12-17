@@ -12,6 +12,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { ActorChip } from "@/components/actor-chip";
 import { asAuditChannel } from "@/lib/audit-channel";
 import type { AssetUsageDto } from "@/lib/governance";
+import { DayBars } from "./day-bars";
 
 /**
  * Who uses a table (GOV §5.3): reads and exports per day over the last
@@ -36,10 +37,6 @@ export function UsageCard({
     );
   }
   if (!usage) return null;
-  const peak = Math.max(
-    1,
-    ...usage.perDay.map((day) => day.reads + day.exports),
-  );
   return (
     <Card data-testid="usage-card">
       <CardHeader>
@@ -67,26 +64,14 @@ export function UsageCard({
         </div>
         {usage.reads + usage.exports > 0 ? (
           <>
-            <div
-              className="flex h-12 items-end gap-px"
-              role="img"
-              aria-label={t("governance.usage.chart", { days: usage.days })}
-            >
-              {usage.perDay.map((day) => (
-                <div
-                  key={day.day}
-                  title={`${day.day}: ${day.reads} / ${day.exports}`}
-                  className="flex-1 rounded-t-sm bg-accent-ink/70"
-                  style={{
-                    height: `${Math.max(
-                      day.reads + day.exports > 0 ? 8 : 2,
-                      ((day.reads + day.exports) / peak) * 100,
-                    )}%`,
-                    opacity: day.reads + day.exports > 0 ? 1 : 0.25,
-                  }}
-                />
-              ))}
-            </div>
+            <DayBars
+              className="h-12"
+              label={t("governance.usage.chart", { days: usage.days })}
+              days={usage.perDay.map((day) => ({
+                value: day.reads + day.exports,
+                title: `${day.day}: ${day.reads} / ${day.exports}`,
+              }))}
+            />
             {usage.topReaders.length > 0 && (
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold">

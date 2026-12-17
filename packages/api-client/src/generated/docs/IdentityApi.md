@@ -44,7 +44,7 @@ async function example() {
     capability: capability_example,
     // string (optional)
     operation: operation_example,
-    // string | Only events that touched this: `data` (SQL reads and data-reader grants), `source:<id>` or `asset:<id>`. (optional)
+    // string | Only events that touched this: `data` (SQL reads and data-reader grants), `source:<id>`, `asset:<id>` or `data_product:<id>`. Several, separated by commas, return the events of any of them. (optional)
     resource: resource_example,
     // string (optional)
     search: search_example,
@@ -83,7 +83,7 @@ example().catch(console.error);
 | **channel** | `rest`, `mcp`, `sql`, `agent` |  | [Optional] [Defaults to `undefined`] [Enum: rest, mcp, sql, agent] |
 | **capability** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **operation** | `string` |  | [Optional] [Defaults to `undefined`] |
-| **resource** | `string` | Only events that touched this: &#x60;data&#x60; (SQL reads and data-reader grants), &#x60;source:&lt;id&gt;&#x60; or &#x60;asset:&lt;id&gt;&#x60;. | [Optional] [Defaults to `undefined`] |
+| **resource** | `string` | Only events that touched this: &#x60;data&#x60; (SQL reads and data-reader grants), &#x60;source:&lt;id&gt;&#x60;, &#x60;asset:&lt;id&gt;&#x60; or &#x60;data_product:&lt;id&gt;&#x60;. Several, separated by commas, return the events of any of them. | [Optional] [Defaults to `undefined`] |
 | **search** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **before** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **limit** | `number` |  | [Optional] [Defaults to `undefined`] |

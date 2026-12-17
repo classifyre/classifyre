@@ -76,8 +76,11 @@ export interface AuditEventQuery {
   channel?: AuditChannel;
   capability?: string;
   operation?: string;
-  /** One `audit_events.resources` entry: `data`, `source:<id>`, `asset:<id>`. */
-  resource?: string;
+  /**
+   * Entries of `audit_events.resources` (`data`, `source:<id>`, `asset:<id>`):
+   * events that touched any of them.
+   */
+  resources?: string[];
   search?: string;
   /** Return events older than this id's event (keyset paging). */
   before?: string;
@@ -213,7 +216,9 @@ export class AuditTrailService {
       ...(query.channel ? { channel: query.channel } : {}),
       ...(query.capability ? { capability: query.capability } : {}),
       ...(query.operation ? { operation: query.operation } : {}),
-      ...(query.resource ? { resources: { has: query.resource } } : {}),
+      ...(query.resources?.length
+        ? { resources: { hasSome: query.resources } }
+        : {}),
       ...(needle
         ? {
             OR: [

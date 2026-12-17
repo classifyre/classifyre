@@ -10,6 +10,7 @@ import type {
   QueryCatalogTable,
 } from "@/lib/data-query";
 import { indexCatalogByAsset } from "./catalog-helpers";
+import { linkKey } from "./link-key";
 
 export interface SuggestedLink {
   left: VisualQueryJoinEndpoint;
@@ -93,17 +94,6 @@ function typesCompatible(a?: string | null, b?: string | null): boolean {
   return false;
 }
 
-function pairKey(
-  aTableId: string,
-  aCol: string,
-  bTableId: string,
-  bCol: string,
-): string {
-  const left = `${aTableId}:${aCol.toLowerCase()}`;
-  const right = `${bTableId}:${bCol.toLowerCase()}`;
-  return left < right ? `${left}<->${right}` : `${right}<->${left}`;
-}
-
 function resolvePrimaryKeyColumn(
   targetCatalog: QueryCatalogTable,
 ): { name: string; type: string } | null {
@@ -146,9 +136,7 @@ export function findLinks(
 
   const seenPairs = new Set<string>();
   for (const j of existingJoins) {
-    seenPairs.add(
-      pairKey(j.left.tableId, j.left.column, j.right.tableId, j.right.column),
-    );
+    seenPairs.add(linkKey(j));
   }
 
   const suggestions: SuggestedLink[] = [];
@@ -158,12 +146,7 @@ export function findLinks(
   const pushUnique = (candidate: SuggestedLink) => {
     if (candidate.left.tableId === candidate.right.tableId) return;
     if (!inScope(candidate.left.tableId, candidate.right.tableId)) return;
-    const key = pairKey(
-      candidate.left.tableId,
-      candidate.left.column,
-      candidate.right.tableId,
-      candidate.right.column,
-    );
+    const key = linkKey(candidate);
     if (seenPairs.has(key)) return;
     seenPairs.add(key);
     suggestions.push(candidate);

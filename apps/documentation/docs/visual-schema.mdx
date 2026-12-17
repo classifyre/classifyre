@@ -87,6 +87,12 @@ Each table card displays the source and table name, an editable SQL alias (used 
 
 ---
 
+## Suggested links
+
+When two tables on the canvas look connected, Classifyre draws a dashed line between them and asks whether to link them. Choose to link them, or decline. Declined links are not asked about again, but a badge on the canvas keeps count of them and opens the **Relations** tab. Declining is saved with the diagram. If you remove a table and add it again, its links are suggested again.
+
+The suggestions come from the same checks as [Find links](#how-find-links-works).
+
 ## Joins, cardinality, and Find Links
 
 Edges connect exact column rows (`from.column` → `to.column`) and stay legible even when cards move:
@@ -116,6 +122,7 @@ Edges connect exact column rows (`from.column` → `to.column`) and stay legible
 - **Arrange** — run hierarchical **ELK Auto-Arrange** to untangle overlapping cards into a clean left-to-right flow.
 - **Find links** — discover and wire missing relationships across all tables on the canvas.
 - **Column lineage** — draw which column of one table is computed from which column of another, for the tables on the canvas; the button counts the links. On by default wherever there is any. The lines are read-only: they are never joins and never reach the SQL. Click a column with lineage to light its path both ways and read its trace (with **Show path only** and **Open in Explore**). See [Column-Level Lineage](/sources/lineage/column-level/#in-visual-schema).
+- **Data Product lineage** — shown when a [Data Product](/data-products/) is on the canvas: draws what it was built from, step by step back to the first tables. On by default. The dashed cards are read-only and never reach the SQL.
 - **Clear** — empty the canvas (with undo support).
 - **Export / Import** — export the diagram or load a previously saved JSON spec.
 - **Pan / Select dock** — switch between dragging the viewport (**Pan**) and marquee-selecting multiple cards (**Select**), plus zoom controls, fit view, and a collapsible **Minimap**.

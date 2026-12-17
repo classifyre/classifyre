@@ -4,6 +4,8 @@ import type { ClsPerson } from '../identity/iam-access-policy';
 import { validateOdps } from '../standards/bitol';
 import { countInputs, DataProductsService } from './data-products.service';
 
+const DOMAIN = { id: 'dom-sales', key: 'sales', term: 'Sales' };
+
 describe('DataProductsService', () => {
   const principal = {
     kind: 'person',
@@ -67,6 +69,10 @@ describe('DataProductsService', () => {
         create: jest.fn(() => Promise.resolve({})),
         update: jest.fn(() => Promise.resolve({})),
         updateMany: jest.fn(() => Promise.resolve({ count: 1 })),
+      },
+      dataProductGlossaryTerm: {
+        createMany: jest.fn(() => Promise.resolve({ count: 1 })),
+        deleteMany: jest.fn(() => Promise.resolve({ count: 1 })),
       },
       dataProductVersion: { create: jest.fn(() => Promise.resolve({})) },
       dataProductInputPort: {
@@ -188,8 +194,12 @@ describe('DataProductsService', () => {
           ]),
         ),
       },
+      dataProductGlossaryTerm: {
+        findMany: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
+      },
       dataProduct: {
         findFirst: jest.fn(),
+        findMany: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
         findUnique: jest.fn(),
         update: tx.dataProduct.update,
         updateMany: tx.dataProduct.updateMany,
@@ -412,6 +422,18 @@ describe('DataProductsService', () => {
         Promise.resolve({ name: 'orders', contract: { kind: 'DataContract' } }),
       ),
     };
+    const domains = {
+      list: jest.fn(() => Promise.resolve([DOMAIN])),
+      resolve: jest.fn((ids: string[]) =>
+        Promise.resolve(ids.map((id) => ({ ...DOMAIN, id }))),
+      ),
+      find: jest.fn((name: string) =>
+        Promise.resolve(name.toLowerCase() === 'sales' ? DOMAIN : null),
+      ),
+      ensure: jest.fn((term: string) =>
+        Promise.resolve({ id: 'dom-new', key: 'new', term }),
+      ),
+    };
     const policy = {
       check: jest.fn((_actor: unknown, cap: string) =>
         Promise.resolve({ allow: caps.has(cap) }),
@@ -443,6 +465,7 @@ describe('DataProductsService', () => {
       notifier as never,
       { ...consents, shown } as never,
       governance as never,
+      domains as never,
       policy as never,
       events as never,
       quality as never,
@@ -456,6 +479,7 @@ describe('DataProductsService', () => {
       access,
       notifier,
       consents,
+      domains,
       governance,
       runs,
       events,
@@ -915,13 +939,130 @@ describe('DataProductsService', () => {
     });
   });
 
+  describe('domains', () => {
+    it('links the domains in the order picked, apart from its glossary terms', async () => {
+      const h = createHarness();
+      open(h, productRow());
+      await h.service.create(principal, {
+        name: 'Churn',
+        domainIds: ['dom-service', 'dom-sales'],
+        glossaryTermIds: ['term-churn', 'dom-sales'],
+        owningGroupId: 'grp-data',
+      });
+      expect(h.tx.dataProductGlossaryTerm.createMany).toHaveBeenCalledWith({
+        data: [
+          expect.objectContaining({
+            glossaryTermId: 'dom-service',
+            role: 'domain',
+            position: 0,
+          }),
+          expect.objectContaining({
+            glossaryTermId: 'dom-sales',
+            role: 'domain',
+            position: 1,
+          }),
+          expect.objectContaining({
+            glossaryTermId: 'term-churn',
+            role: 'term',
+          }),
+        ],
+      });
+    });
+
+    it('changing only the glossary terms keeps the domains', async () => {
+      const h = createHarness();
+      open(h, productRow());
+      h.prisma.dataProductGlossaryTerm.findMany.mockResolvedValue([
+        { role: 'domain', glossaryTerm: DOMAIN },
+      ]);
+      await h.service.update('dp-1', { glossaryTermIds: ['term-churn'] });
+      expect(h.tx.dataProductGlossaryTerm.createMany).toHaveBeenCalledWith({
+        data: [
+          expect.objectContaining({
+            glossaryTermId: DOMAIN.id,
+            role: 'domain',
+          }),
+          expect.objectContaining({
+            glossaryTermId: 'term-churn',
+            role: 'term',
+          }),
+        ],
+      });
+    });
+
+    it('a publisher starts one as a draft; only an approver starts it approved', async () => {
+      const publisher = createHarness({
+        capabilities: ['data_product.view', 'data_product.publish'],
+      });
+      await publisher.service.createDomain('Customer service');
+      expect(publisher.domains.ensure).toHaveBeenCalledWith(
+        'Customer service',
+        { actor: 'user:alice', approved: false },
+      );
+      const approver = createHarness({
+        capabilities: ['glossary.edit', 'glossary.approve'],
+      });
+      await approver.service.createDomain('Customer service');
+      expect(approver.domains.ensure).toHaveBeenCalledWith('Customer service', {
+        actor: 'user:alice',
+        approved: true,
+      });
+    });
+
+    it('someone who only looks at Data Products cannot start one', async () => {
+      const h = createHarness({ capabilities: ['data_product.view'] });
+      await expect(h.service.createDomain('Mine')).rejects.toThrow(
+        ForbiddenException,
+      );
+      // Naming one that exists is fine.
+      await expect(h.service.domainIdsFor(['sales'])).resolves.toEqual([
+        DOMAIN.id,
+      ]);
+      await expect(h.service.domainIdsFor(['Mine'])).rejects.toThrow(
+        ForbiddenException,
+      );
+    });
+  });
+
+  describe('retired products', () => {
+    it('are left out of the list unless asked for', async () => {
+      const h = createHarness();
+      const where = () =>
+        (
+          h.prisma.dataProduct.findMany.mock.calls.at(-1) as unknown as [
+            { where: Record<string, unknown> },
+          ]
+        )[0].where;
+      await h.service.list();
+      expect(where().lifecycleStatus).toEqual({ not: 'retired' });
+      await h.service.list({ lifecycle: 'retired' });
+      expect(where().lifecycleStatus).toBe('retired');
+      await h.service.list({ domain: 'sales,service' });
+      expect(where().AND).toEqual([
+        {
+          glossaryTerms: {
+            some: {
+              role: 'domain',
+              glossaryTerm: {
+                OR: [
+                  { id: { in: ['sales', 'service'] } },
+                  { key: { in: ['sales', 'service'] } },
+                ],
+              },
+            },
+          },
+        },
+      ]);
+    });
+  });
+
   describe('proposals', () => {
     it('anyone who sees Data Products may propose one, without a team', async () => {
       const h = createHarness({ capabilities: ['data_product.view'] });
       open(h, productRow());
       await h.service.create(principal, {
         name: 'Churn',
-        domain: 'sales',
+        domainIds: ['dom-sales'],
         initialPort: { sqlDefinition: 'SELECT id FROM erp.public.orders' },
       });
       expect(h.tx.dataProduct.create).toHaveBeenCalledWith({
@@ -1011,7 +1152,7 @@ describe('DataProductsService', () => {
         id: 'dp-1',
         slug: 'eu_commercial',
         name: 'EU Commercial',
-        domain: 'sales',
+        domains: [{ id: 'dom-sales', key: 'sales', term: 'Sales' }],
         lifecycleStatus: 'active',
         badge: 'none',
         healthStatus: 'healthy',

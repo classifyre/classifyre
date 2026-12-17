@@ -9,7 +9,7 @@ Name | Type
 `id` | string
 `slug` | string
 `name` | string
-`domain` | string
+`domains` | [Array&lt;DataProductGlossaryTermDto&gt;](DataProductGlossaryTermDto.md)
 `description` | string
 `owner` | [DataProductActorDto](DataProductActorDto.md)
 `owningGroup` | [DataProductGroupDto](DataProductGroupDto.md)
@@ -24,6 +24,8 @@ Name | Type
 `inputPortCount` | number
 `canQuery` | boolean
 `glossaryTerms` | [Array&lt;DataProductGlossaryTermDto&gt;](DataProductGlossaryTermDto.md)
+`usage` | [DataProductUsageDto](DataProductUsageDto.md)
+`createdAt` | Date
 `updatedAt` | Date
 
 ## Example
@@ -36,7 +38,7 @@ const example = {
   "id": null,
   "slug": null,
   "name": null,
-  "domain": null,
+  "domains": null,
   "description": null,
   "owner": null,
   "owningGroup": null,
@@ -51,6 +53,8 @@ const example = {
   "inputPortCount": null,
   "canQuery": null,
   "glossaryTerms": null,
+  "usage": null,
+  "createdAt": null,
   "updatedAt": null,
 } satisfies DataProductSummaryDto
 

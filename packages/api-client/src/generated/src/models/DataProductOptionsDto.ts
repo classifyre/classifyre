@@ -27,6 +27,13 @@ import {
     DataProductExistingOptionDtoToJSON,
     DataProductExistingOptionDtoToJSONTyped,
 } from './DataProductExistingOptionDto';
+import type { DataProductGlossaryTermDto } from './DataProductGlossaryTermDto';
+import {
+    DataProductGlossaryTermDtoFromJSON,
+    DataProductGlossaryTermDtoFromJSONTyped,
+    DataProductGlossaryTermDtoToJSON,
+    DataProductGlossaryTermDtoToJSONTyped,
+} from './DataProductGlossaryTermDto';
 
 /**
  * 
@@ -59,11 +66,17 @@ export interface DataProductOptionsDto {
      */
     groups: Array<DataProductGroupDto>;
     /**
-     * 
-     * @type {Array<string>}
+     * The domains there are: terms of the "Domains" scheme.
+     * @type {Array<DataProductGlossaryTermDto>}
      * @memberof DataProductOptionsDto
      */
-    domains: Array<string>;
+    domains: Array<DataProductGlossaryTermDto>;
+    /**
+     * May start a new domain.
+     * @type {boolean}
+     * @memberof DataProductOptionsDto
+     */
+    canCreateDomain: boolean;
     /**
      * 
      * @type {Array<DataProductExistingOptionDto>}
@@ -81,6 +94,7 @@ export function instanceOfDataProductOptionsDto(value: object): value is DataPro
     if (!('viaRole' in value) || value['viaRole'] === undefined) return false;
     if (!('groups' in value) || value['groups'] === undefined) return false;
     if (!('domains' in value) || value['domains'] === undefined) return false;
+    if (!('canCreateDomain' in value) || value['canCreateDomain'] === undefined) return false;
     if (!('editableProducts' in value) || value['editableProducts'] === undefined) return false;
     return true;
 }
@@ -99,7 +113,8 @@ export function DataProductOptionsDtoFromJSONTyped(json: any, ignoreDiscriminato
         'canPropose': json['canPropose'],
         'viaRole': json['viaRole'],
         'groups': ((json['groups'] as Array<any>).map(DataProductGroupDtoFromJSON)),
-        'domains': json['domains'],
+        'domains': ((json['domains'] as Array<any>).map(DataProductGlossaryTermDtoFromJSON)),
+        'canCreateDomain': json['canCreateDomain'],
         'editableProducts': ((json['editableProducts'] as Array<any>).map(DataProductExistingOptionDtoFromJSON)),
     };
 }
@@ -119,7 +134,8 @@ export function DataProductOptionsDtoToJSONTyped(value?: DataProductOptionsDto |
         'canPropose': value['canPropose'],
         'viaRole': value['viaRole'],
         'groups': ((value['groups'] as Array<any>).map(DataProductGroupDtoToJSON)),
-        'domains': value['domains'],
+        'domains': ((value['domains'] as Array<any>).map(DataProductGlossaryTermDtoToJSON)),
+        'canCreateDomain': value['canCreateDomain'],
         'editableProducts': ((value['editableProducts'] as Array<any>).map(DataProductExistingOptionDtoToJSON)),
     };
 }

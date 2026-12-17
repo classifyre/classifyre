@@ -227,6 +227,37 @@ export class GovernanceInsightsService {
     };
   }
 
+  /**
+   * Reads and exports of these assets, by day and person, over the last
+   * `days` days: what a Data Product adds up over its ports.
+   */
+  async readsOf(
+    assetIds: readonly string[],
+    days: number,
+  ): Promise<
+    { assetId: string; day: Date; person: string | null; count: number }[]
+  > {
+    if (!assetIds.length) return [];
+    const since = new Date(Date.now() - days * 86_400_000);
+    const rows = await this.prisma.$queryRaw<
+      { asset_id: string; day: Date; person: string | null; count: bigint }[]
+    >`
+      SELECT entity_id AS asset_id, date_trunc('day', occurred_at) AS day,
+             split_part(actor, '@', 1) AS person, count(*) AS count
+        FROM audit_events
+       WHERE entity_type = 'asset'
+         AND entity_id = ANY(${[...assetIds]}::text[])
+         AND (operation = ${READ} OR operation LIKE ${`${EXPORT_PREFIX}%`})
+         AND occurred_at >= ${since}
+       GROUP BY 1, 2, 3`;
+    return rows.map((row) => ({
+      assetId: row.asset_id,
+      day: row.day,
+      person: row.person || null,
+      count: Number(row.count),
+    }));
+  }
+
   /** Who asked for *Mine* and has nothing to answer for gets *All*. */
   private async scopeSql(
     person: GovernancePerson | null,

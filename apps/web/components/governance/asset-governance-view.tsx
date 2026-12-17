@@ -67,6 +67,7 @@ export function AssetGovernanceView({
   reloadAll,
   sourceHref,
   extraSteps = [],
+  accessElsewhere,
 }: {
   governance: AssetGovernanceDto | null;
   loading: boolean;
@@ -84,6 +85,8 @@ export function AssetGovernanceView({
   sourceHref?: string;
   /** Steps of its own kind, after Ownership (a Data Product Output Port's Inputs). */
   extraSteps?: GovernanceStep[];
+  /** Says where access is managed when not here: a port's, on its Data Product. */
+  accessElsewhere?: ReactNode;
 }) {
   const { t } = useTranslation();
   const canViewActivity = useCan("activity.view");
@@ -231,18 +234,20 @@ export function AssetGovernanceView({
             complete: true,
             content: (
               <div className="space-y-4">
-                <div className="grid items-start gap-4 lg:grid-cols-2">
-                  <AccessCard
-                    target={{
-                      type: "asset",
-                      id: assetId,
-                      name: t("sqlConnections.thisTable"),
-                    }}
-                  />
-                  <AccessRequestsCard
-                    filter={{ scopeType: "asset", scopeId: assetId }}
-                  />
-                </div>
+                {accessElsewhere ?? (
+                  <div className="grid items-start gap-4 lg:grid-cols-2">
+                    <AccessCard
+                      target={{
+                        type: "asset",
+                        id: assetId,
+                        name: t("sqlConnections.thisTable"),
+                      }}
+                    />
+                    <AccessRequestsCard
+                      filter={{ scopeType: "asset", scopeId: assetId }}
+                    />
+                  </div>
+                )}
                 <ConsumingDataProductsCard scopeType="asset" scopeId={assetId} />
               </div>
             ),

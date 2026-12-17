@@ -1,29 +1,27 @@
 "use client";
 
-import { Suspense } from "react";
-import dynamic from "next/dynamic";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { editPath } from "@/lib/data-product-paths";
+import { useNsPath } from "@/lib/ns-path";
 import { useRouteId } from "@/lib/use-route-id";
 
-// React Flow measures the DOM: the canvas is client-only.
-const DataProductBuilder = dynamic(
-  () =>
-    import("@/components/data-products/builder/data-product-builder").then(
-      (m) => m.DataProductBuilder,
-    ),
-  { ssr: false },
-);
-
-function BuildPage() {
+/** The builder is the edit page now; links to it from mails still work. */
+function ToEditPage() {
   const id = useRouteId();
   const port = useSearchParams().get("port");
-  return id ? <DataProductBuilder id={id} portId={port} /> : null;
+  const router = useRouter();
+  const href = useNsPath();
+  useEffect(() => {
+    if (id) router.replace(href(editPath({ id }, port ? { id: port } : undefined)));
+  }, [id, port, router, href]);
+  return null;
 }
 
 export default function DataProductBuildPage() {
   return (
     <Suspense>
-      <BuildPage />
+      <ToEditPage />
     </Suspense>
   );
 }

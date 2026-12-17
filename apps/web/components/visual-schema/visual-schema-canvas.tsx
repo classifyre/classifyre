@@ -29,7 +29,12 @@ import { ExploreColumnEdge } from "@workspace/case-board/explore";
 import { CanvasFloatingToolbar } from "./canvas-floating-toolbar";
 import { CanvasZoomDock } from "./canvas-zoom-dock";
 import { SchemaRelationEdge } from "./edges/schema-relation-edge";
+import { SchemaSuggestedEdge } from "./edges/schema-suggested-edge";
+import { SuggestedLinksPrompt } from "./suggested-links-prompt";
+import { findLinks, type SuggestedLink } from "./lib/find-links";
+import { linkKey } from "./lib/link-key";
 import {
+  addSuggestedJoins,
   addTablesWithCapToast,
   indexCatalogByAsset,
   indexFkColumnsByAsset,
@@ -43,6 +48,13 @@ import {
 import { useLineageOverlay, type LineageState } from "./lineage-overlay";
 import { SchemaTableNode } from "./nodes/schema-table-node";
 import {
+  UpstreamAssetNode,
+  UpstreamEdge,
+  isUpstreamId,
+  upstreamFlow,
+  useUpstream,
+} from "./upstream-lineage";
+import {
   SchemaTableActionsProvider,
   type SchemaTableActions,
 } from "./schema-table-actions-context";
@@ -55,6 +67,7 @@ import {
   VISUAL_SCHEMA_GRID_SNAP,
   type CanvasInteractionMode,
   type SchemaRelationFlowEdge,
+  type SchemaSuggestedFlowEdge,
   type SchemaTableFlowNode,
   type VisualSchemaAdapter,
   type VisualSchemaExtensions,
@@ -62,12 +75,16 @@ import {
 
 const BASE_NODE_TYPES: NodeTypes = {
   "schema-table": SchemaTableNode,
+  "upstream-asset": UpstreamAssetNode,
 };
 
 const EDGE_TYPES = {
   "schema-relation": SchemaRelationEdge,
+  "schema-suggested": SchemaSuggestedEdge,
   // Column lineage, read-only, drawn as Explore draws it.
   "explore-column": ExploreColumnEdge,
+  // What a Data Product was built from.
+  upstream: UpstreamEdge,
 };
 
 export interface VisualSchemaCanvasHandle {
@@ -86,6 +103,8 @@ export interface VisualSchemaCanvasProps {
   onArrangeConnected: () => void;
   onArrangeGrid: () => void;
   onExportDbml?: () => void;
+  /** Show the Relations tab: where suggested links are listed. */
+  onOpenRelations?: () => void;
   /** Column lineage over the tables (the workspace holds it for the inspector). */
   lineage: LineageState;
 }
@@ -101,6 +120,7 @@ export function VisualSchemaCanvas({
   onArrangeConnected,
   onArrangeGrid,
   onExportDbml,
+  onOpenRelations,
   lineage: lineageState,
 }: VisualSchemaCanvasProps) {
   const { t } = useTranslation();
@@ -184,6 +204,37 @@ export function VisualSchemaCanvas({
     catalogByAsset,
     positions: positionOf,
   });
+
+  // Where the Data Products on the canvas come from, drawn to its left.
+  const [showUpstream, setShowUpstream] = React.useState(true);
+  const products = React.useMemo(
+    () =>
+      visibleTables.filter((table) => table.sqlName.startsWith("products.")),
+    [visibleTables],
+  );
+  const upstreamGraph = useUpstream(
+    products.map((table) => table.assetId),
+    showUpstream,
+  );
+  const upstream = React.useMemo(
+    () =>
+      upstreamFlow(
+        upstreamGraph,
+        products.map((table) => ({ assetId: table.assetId, y: table.y })),
+        Math.min(...visibleTables.map((table) => table.x)),
+        new Map(visibleTables.map((table) => [table.assetId, table.id])),
+      ),
+    [upstreamGraph, products, visibleTables],
+  );
+  // The path is drawn beside the tables, often out of view: bring it in.
+  const upstreamIds = upstream.nodes.map((node) => node.id).join(",");
+  React.useEffect(() => {
+    if (!upstreamIds) return;
+    const frame = requestAnimationFrame(
+      () => void rf.fitView({ padding: "8.3%", maxZoom: 1, duration }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [upstreamIds, rf, duration]);
 
   const joinedColsByTable = React.useMemo(() => {
     const map = new Map<string, Set<string>>();
@@ -320,7 +371,7 @@ export function VisualSchemaCanvas({
         },
       };
     });
-    return tableNodes.map((node) => ({
+    return [...upstream.nodes, ...tableNodes].map((node) => ({
       ...node,
       measured: sizes[node.id] ?? node.measured,
     }));
@@ -337,6 +388,7 @@ export function VisualSchemaCanvas({
     fkColumnsByAsset,
     errorTableIds,
     lineage.hiddenTableIds,
+    upstream.nodes,
   ]);
 
   const edges: SchemaRelationFlowEdge[] = React.useMemo(() => {
@@ -391,9 +443,72 @@ export function VisualSchemaCanvas({
     lineage.hiddenTableIds,
   ]);
 
+  // Links the tables could have, asked about until someone answers.
+  const suggested = React.useMemo(() => {
+    if (!capabilities.canEdit || !adapter.dismissLinks) return [];
+    return findLinks(visibleTables, spec.joins, catalog);
+  }, [
+    capabilities.canEdit,
+    adapter.dismissLinks,
+    visibleTables,
+    spec.joins,
+    catalog,
+  ]);
+  const openLinks = React.useMemo(() => {
+    const dismissed = new Set(spec.dismissedLinks);
+    return suggested.filter((link) => !dismissed.has(linkKey(link)));
+  }, [suggested, spec.dismissedLinks]);
+
+  const acceptLinks = React.useCallback(
+    (links: SuggestedLink[]) => addSuggestedJoins(adapter, links),
+    [adapter],
+  );
+  const dismissLinks = React.useCallback(
+    (links: SuggestedLink[]) => adapter.dismissLinks?.(links.map(linkKey)),
+    [adapter],
+  );
+
+  const suggestedEdges = React.useMemo<SchemaSuggestedFlowEdge[]>(() => {
+    const leftEdgeOf = (tableId: string) =>
+      dragPositions[tableId]?.x ?? visibleTableById.get(tableId)?.x ?? 0;
+    return openLinks.map((link) => {
+      const leftIsLeft =
+        leftEdgeOf(link.left.tableId) <= leftEdgeOf(link.right.tableId);
+      return {
+        id: `suggested:${linkKey(link)}`,
+        type: "schema-suggested",
+        source: link.left.tableId,
+        target: link.right.tableId,
+        sourceHandle: colHandleId(leftIsLeft ? "r" : "l", link.left.column),
+        targetHandle: colHandleId(leftIsLeft ? "l" : "r", link.right.column),
+        selectable: false,
+        hidden:
+          lineage.hiddenTableIds.has(link.left.tableId) ||
+          lineage.hiddenTableIds.has(link.right.tableId),
+        data: {
+          link,
+          onAccept: (one) => acceptLinks([one]),
+          onDismiss: (one) => dismissLinks([one]),
+        },
+      };
+    });
+  }, [
+    openLinks,
+    dragPositions,
+    visibleTableById,
+    lineage.hiddenTableIds,
+    acceptLinks,
+    dismissLinks,
+  ]);
+
   const allEdges = React.useMemo(
-    () => [...(edges as Edge[]), ...lineage.edges],
-    [edges, lineage.edges],
+    () => [
+      ...upstream.edges,
+      ...(edges as Edge[]),
+      ...suggestedEdges,
+      ...lineage.edges,
+    ],
+    [edges, suggestedEdges, lineage.edges, upstream.edges],
   );
 
   const onNodesChange = React.useCallback(
@@ -711,7 +826,13 @@ export function VisualSchemaCanvas({
         onNodesChange={onNodesChange}
         onConnect={onConnect}
         onEdgeClick={(_event, edge) => {
-          if (lineage.onEdgeClick(edge)) return;
+          if (
+            lineage.onEdgeClick(edge) ||
+            edge.type === "schema-suggested" ||
+            isUpstreamId(edge.id)
+          ) {
+            return;
+          }
           onSelectionChange([], edge.id);
         }}
         onPaneClick={() => onSelectionChange([], null)}
@@ -751,6 +872,14 @@ export function VisualSchemaCanvas({
             onExportDbml={onExportDbml}
             onImportJson={(f) => void handleImportJson(f)}
             lineage={lineage.toolbar}
+            upstream={
+              products.length > 0
+                ? {
+                    on: showUpstream,
+                    onToggle: () => setShowUpstream((on) => !on),
+                  }
+                : undefined
+            }
           />
         </Panel>
 
@@ -763,6 +892,20 @@ export function VisualSchemaCanvas({
             onToggleMinimap={() => setShowMinimap((v) => !v)}
           />
         </Panel>
+
+        {suggested.length > 0 && (
+          // Above the zoom dock, which is 58px from the bottom.
+          <Panel position="bottom-center" className="z-20 !mb-[4.25rem]">
+            <SuggestedLinksPrompt
+              open={openLinks}
+              total={suggested.length}
+              nameOf={(id) => visibleTableById.get(id)?.alias ?? "?"}
+              onAccept={() => acceptLinks(openLinks)}
+              onDismiss={() => dismissLinks(openLinks)}
+              onReview={() => onOpenRelations?.()}
+            />
+          </Panel>
+        )}
 
         {showMinimap && (
           <MiniMap

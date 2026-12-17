@@ -23,14 +23,13 @@ import {
 } from "@/lib/governance";
 import { GovernanceBriefCard } from "@/components/dashboard/governance-brief-card";
 import { QualityBriefCard } from "@/components/dashboard/quality-brief-card";
-import { IncomingCard } from "@/components/dashboard/incoming-card";
+import { DataProductsCard } from "@/components/dashboard/data-products-card";
 import {
   UsageChartCard,
   type UsageSort,
 } from "@/components/dashboard/usage-chart-card";
 import { QualityTrendCard } from "@/components/dashboard/quality-trend-card";
 import { WaitingOnYouCard } from "@/components/dashboard/waiting-on-you-card";
-import { DataProductsStrip } from "@/components/dashboard/data-products-strip";
 import { assetsHref, type AssetsLink } from "@/lib/dashboard-links";
 import { useNsPath } from "@/lib/ns-path";
 import { useMe } from "@/hooks/use-me";
@@ -72,6 +71,9 @@ function DashboardContent() {
   const { namespace } = useNamespace();
   const me = useMe();
   const signedIn = me !== null && me.actor.kind !== "visitor";
+  const seesProducts = Boolean(
+    (me?.capabilities as string[] | undefined)?.includes("data_product.view"),
+  );
   const { searchParams, setParams } = useUrlParams();
   const [scope, setScope] = useState<DashboardScope>(() =>
     searchParams.get("scope") === "all" ? "all" : "mine",
@@ -130,11 +132,6 @@ function DashboardContent() {
   // Every card's links carry the scope and source shown.
   const link: AssetsLink = (drill) =>
     nsPath(assetsHref(drill, effectiveScope, sourceId));
-
-  const showRequests = () =>
-    document
-      .getElementById("waiting-on-you")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   if (dashboard.loading && !data) {
     return (
@@ -263,25 +260,20 @@ function DashboardContent() {
         </p>
       )}
 
-      <DataProductsStrip
-        enabled={Boolean(
-          me && (me.capabilities as string[]).includes("data_product.view"),
-        )}
-      />
-
       <div className="grid min-w-0 auto-rows-[minmax(120px,auto)] grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 xl:grid-cols-12">
         <GovernanceBriefCard
           totals={data?.totals}
           scope={effectiveScope}
           link={link}
         />
-        <QualityBriefCard dashboard={data} link={link} />
-        <IncomingCard
-          requestsForMe={overview.data?.governance.requestsForMe}
-          usage={usage.data}
-          days={days}
-          onShowRequests={showRequests}
+        <QualityBriefCard
+          dashboard={data}
+          link={link}
+          className={seesProducts ? "xl:col-span-4" : "xl:col-span-7"}
         />
+        {seesProducts && (
+          <DataProductsCard className="sm:col-span-2 xl:col-span-3" />
+        )}
 
         <UsageChartCard
           usage={usage.data}

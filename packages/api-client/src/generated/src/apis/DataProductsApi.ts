@@ -20,13 +20,16 @@ import type {
   ClaimDataProductDto,
   ConsumingDataProductUseDto,
   CreateDataProductAccessRequestDto,
+  CreateDataProductDomainDto,
   CreateDataProductDto,
   CreateDataProductGrantDto,
   DataProductAccessRequestDto,
   DataProductConsentRequestDto,
   DataProductDto,
+  DataProductGlossaryTermDto,
   DataProductGrantDto,
   DataProductInputOptionDto,
+  DataProductInputSuggestionsDto,
   DataProductOptionsDto,
   DataProductPendingDecisionsDto,
   DataProductSummaryDto,
@@ -42,6 +45,7 @@ import type {
   RequestInputConsentDto,
   SaveOutputPortDraftDto,
   SavedOutputPortDraftDto,
+  SuggestDataProductInputsDto,
   TransitionDataProductLifecycleDto,
   UpdateDataProductDto,
   UpdateOutputPortDto,
@@ -57,6 +61,8 @@ import {
     ConsumingDataProductUseDtoToJSON,
     CreateDataProductAccessRequestDtoFromJSON,
     CreateDataProductAccessRequestDtoToJSON,
+    CreateDataProductDomainDtoFromJSON,
+    CreateDataProductDomainDtoToJSON,
     CreateDataProductDtoFromJSON,
     CreateDataProductDtoToJSON,
     CreateDataProductGrantDtoFromJSON,
@@ -67,10 +73,14 @@ import {
     DataProductConsentRequestDtoToJSON,
     DataProductDtoFromJSON,
     DataProductDtoToJSON,
+    DataProductGlossaryTermDtoFromJSON,
+    DataProductGlossaryTermDtoToJSON,
     DataProductGrantDtoFromJSON,
     DataProductGrantDtoToJSON,
     DataProductInputOptionDtoFromJSON,
     DataProductInputOptionDtoToJSON,
+    DataProductInputSuggestionsDtoFromJSON,
+    DataProductInputSuggestionsDtoToJSON,
     DataProductOptionsDtoFromJSON,
     DataProductOptionsDtoToJSON,
     DataProductPendingDecisionsDtoFromJSON,
@@ -101,6 +111,8 @@ import {
     SaveOutputPortDraftDtoToJSON,
     SavedOutputPortDraftDtoFromJSON,
     SavedOutputPortDraftDtoToJSON,
+    SuggestDataProductInputsDtoFromJSON,
+    SuggestDataProductInputsDtoToJSON,
     TransitionDataProductLifecycleDtoFromJSON,
     TransitionDataProductLifecycleDtoToJSON,
     UpdateDataProductDtoFromJSON,
@@ -135,6 +147,10 @@ export interface DataProductsControllerClaimRequest {
 
 export interface DataProductsControllerCreateRequest {
     createDataProductDto: CreateDataProductDto;
+}
+
+export interface DataProductsControllerCreateDomainRequest {
+    createDataProductDomainDto: CreateDataProductDomainDto;
 }
 
 export interface DataProductsControllerDecideAccessRequestRequest {
@@ -197,10 +213,6 @@ export interface DataProductsControllerPublishVersionRequest {
     publishDataProductVersionDto: PublishDataProductVersionDto;
 }
 
-export interface DataProductsControllerRemoveRequest {
-    id: string;
-}
-
 export interface DataProductsControllerRemoveGrantRequest {
     id: string;
     grantId: string;
@@ -225,6 +237,10 @@ export interface DataProductsControllerSaveDraftRequest {
     id: string;
     portId: string;
     saveOutputPortDraftDto: SaveOutputPortDraftDto;
+}
+
+export interface DataProductsControllerSuggestInputsRequest {
+    suggestDataProductInputsDto: SuggestDataProductInputsDto;
 }
 
 export interface DataProductsControllerTransitionLifecycleRequest {
@@ -519,6 +535,45 @@ export class DataProductsApi extends runtime.BaseAPI {
      */
     async dataProductsControllerCreate(requestParameters: DataProductsControllerCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductDto> {
         const response = await this.dataProductsControllerCreateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Start a domain, a glossary term of the \"Domains\" scheme, or get the one with this name
+     */
+    async dataProductsControllerCreateDomainRaw(requestParameters: DataProductsControllerCreateDomainRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductGlossaryTermDto>> {
+        if (requestParameters['createDataProductDomainDto'] == null) {
+            throw new runtime.RequiredError(
+                'createDataProductDomainDto',
+                'Required parameter "createDataProductDomainDto" was null or undefined when calling dataProductsControllerCreateDomain().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/domains`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CreateDataProductDomainDtoToJSON(requestParameters['createDataProductDomainDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DataProductGlossaryTermDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Start a domain, a glossary term of the \"Domains\" scheme, or get the one with this name
+     */
+    async dataProductsControllerCreateDomain(requestParameters: DataProductsControllerCreateDomainRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductGlossaryTermDto> {
+        const response = await this.dataProductsControllerCreateDomainRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1109,42 +1164,6 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Delete a Draft, Deprecated, or Retired Data Product
-     */
-    async dataProductsControllerRemoveRaw(requestParameters: DataProductsControllerRemoveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        if (requestParameters['id'] == null) {
-            throw new runtime.RequiredError(
-                'id',
-                'Required parameter "id" was null or undefined when calling dataProductsControllerRemove().'
-            );
-        }
-
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-
-        let urlPath = `/data-products/{id}`;
-        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
-
-        const response = await this.request({
-            path: urlPath,
-            method: 'DELETE',
-            headers: headerParameters,
-            query: queryParameters,
-        }, initOverrides);
-
-        return new runtime.VoidApiResponse(response);
-    }
-
-    /**
-     * Delete a Draft, Deprecated, or Retired Data Product
-     */
-    async dataProductsControllerRemove(requestParameters: DataProductsControllerRemoveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
-        await this.dataProductsControllerRemoveRaw(requestParameters, initOverrides);
-    }
-
-    /**
      * Revoke a group grant from a Data Product
      */
     async dataProductsControllerRemoveGrantRaw(requestParameters: DataProductsControllerRemoveGrantRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<DataProductGrantDto>>> {
@@ -1380,6 +1399,45 @@ export class DataProductsApi extends runtime.BaseAPI {
      */
     async dataProductsControllerSaveDraft(requestParameters: DataProductsControllerSaveDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SavedOutputPortDraftDto> {
         const response = await this.dataProductsControllerSaveDraftRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Tables and Data Products a Data Product could be built from, with the reasons: its name and description, foreign keys, lineage and key columns. Only what the caller can see.
+     */
+    async dataProductsControllerSuggestInputsRaw(requestParameters: DataProductsControllerSuggestInputsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductInputSuggestionsDto>> {
+        if (requestParameters['suggestDataProductInputsDto'] == null) {
+            throw new runtime.RequiredError(
+                'suggestDataProductInputsDto',
+                'Required parameter "suggestDataProductInputsDto" was null or undefined when calling dataProductsControllerSuggestInputs().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/suggest-inputs`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SuggestDataProductInputsDtoToJSON(requestParameters['suggestDataProductInputsDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DataProductInputSuggestionsDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Tables and Data Products a Data Product could be built from, with the reasons: its name and description, foreign keys, lineage and key columns. Only what the caller can see.
+     */
+    async dataProductsControllerSuggestInputs(requestParameters: DataProductsControllerSuggestInputsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductInputSuggestionsDto> {
+        const response = await this.dataProductsControllerSuggestInputsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

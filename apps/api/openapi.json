@@ -9105,7 +9105,7 @@
             "name": "resource",
             "required": false,
             "in": "query",
-            "description": "Only events that touched this: `data` (SQL reads and data-reader grants), `source:<id>` or `asset:<id>`.",
+            "description": "Only events that touched this: `data` (SQL reads and data-reader grants), `source:<id>`, `asset:<id>` or `data_product:<id>`. Several, separated by commas, return the events of any of them.",
             "schema": {
               "type": "string"
             }
@@ -17335,6 +17335,7 @@
             "name": "domain",
             "required": false,
             "in": "query",
+            "description": "Id or key of a domain, or several separated by commas",
             "schema": {
               "type": "string"
             }
@@ -17359,6 +17360,7 @@
             "name": "lifecycle",
             "required": false,
             "in": "query",
+            "description": "Without it, retired Data Products are left out",
             "schema": {
               "type": "string"
             }
@@ -17453,6 +17455,38 @@
         ]
       }
     },
+    "/data-products/domains": {
+      "post": {
+        "operationId": "DataProductsController_createDomain",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDataProductDomainDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataProductGlossaryTermDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start a domain, a glossary term of the \"Domains\" scheme, or get the one with this name",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
     "/data-products/uses": {
       "get": {
         "operationId": "DataProductsController_uses",
@@ -17528,6 +17562,38 @@
           }
         },
         "summary": "What each visible table needs before a Data Product can use it: nothing, an approval already given, or an owner who is asked",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/suggest-inputs": {
+      "post": {
+        "operationId": "DataProductsController_suggestInputs",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestDataProductInputsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataProductInputSuggestionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tables and Data Products a Data Product could be built from, with the reasons: its name and description, foreign keys, lineage and key columns. Only what the caller can see.",
         "tags": [
           "data-products"
         ]
@@ -17761,28 +17827,6 @@
           }
         },
         "summary": "Update Data Product metadata, SLA, glossary terms, or SQL gateway toggle",
-        "tags": [
-          "data-products"
-        ]
-      },
-      "delete": {
-        "operationId": "DataProductsController_remove",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Delete a Draft, Deprecated, or Retired Data Product",
         "tags": [
           "data-products"
         ]
@@ -44552,6 +44596,25 @@
           }
         }
       },
+      "DataProductGlossaryTermDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "term"
+        ]
+      },
       "DataProductActorDto": {
         "type": "object",
         "properties": {
@@ -44613,23 +44676,39 @@
           "updatedAt"
         ]
       },
-      "DataProductGlossaryTermDto": {
+      "DataProductUsageDto": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string"
+          "days": {
+            "type": "number",
+            "description": "Length of the period, in days."
           },
-          "key": {
-            "type": "string"
+          "reads": {
+            "type": "number",
+            "description": "Reads and exports of all Output Ports."
           },
-          "term": {
-            "type": "string"
+          "readers": {
+            "type": "number",
+            "description": "People who read it, each counted once."
+          },
+          "previous": {
+            "type": "number",
+            "description": "Reads and exports in the period before."
+          },
+          "perDay": {
+            "description": "Reads and exports a day, oldest first.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           }
         },
         "required": [
-          "id",
-          "key",
-          "term"
+          "days",
+          "reads",
+          "readers",
+          "previous",
+          "perDay"
         ]
       },
       "DataProductSummaryDto": {
@@ -44644,8 +44723,12 @@
           "name": {
             "type": "string"
           },
-          "domain": {
-            "type": "string"
+          "domains": {
+            "description": "Glossary terms of the \"Domains\" scheme, the main one first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductGlossaryTermDto"
+            }
           },
           "description": {
             "type": "string"
@@ -44722,6 +44805,13 @@
               "$ref": "#/components/schemas/DataProductGlossaryTermDto"
             }
           },
+          "usage": {
+            "$ref": "#/components/schemas/DataProductUsageDto"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time"
@@ -44731,7 +44821,7 @@
           "id",
           "slug",
           "name",
-          "domain",
+          "domains",
           "description",
           "owner",
           "owningGroup",
@@ -44746,6 +44836,8 @@
           "inputPortCount",
           "canQuery",
           "glossaryTerms",
+          "usage",
+          "createdAt",
           "updatedAt"
         ]
       },
@@ -44761,8 +44853,12 @@
           "name": {
             "type": "string"
           },
-          "domain": {
-            "type": "string"
+          "domains": {
+            "description": "Glossary terms of the \"Domains\" scheme, the main one first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductGlossaryTermDto"
+            }
           },
           "owningGroupId": {
             "type": "string",
@@ -44773,7 +44869,7 @@
           "id",
           "slug",
           "name",
-          "domain",
+          "domains",
           "owningGroupId"
         ]
       },
@@ -44797,10 +44893,15 @@
             }
           },
           "domains": {
+            "description": "The domains there are: terms of the \"Domains\" scheme.",
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/DataProductGlossaryTermDto"
             }
+          },
+          "canCreateDomain": {
+            "type": "boolean",
+            "description": "May start a new domain."
           },
           "editableProducts": {
             "type": "array",
@@ -44815,7 +44916,20 @@
           "viaRole",
           "groups",
           "domains",
+          "canCreateDomain",
           "editableProducts"
+        ]
+      },
+      "CreateDataProductDomainDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "As people say it: \"Customer service\"."
+          }
+        },
+        "required": [
+          "name"
         ]
       },
       "ConsumingDataProductUseDto": {
@@ -45047,6 +45161,124 @@
           "problem"
         ]
       },
+      "SuggestDataProductInputsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "pickedAssetIds": {
+            "description": "Assets already chosen: what they link to is suggested.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "productId": {
+            "type": "string",
+            "description": "The Data Product it is for: its own ports are left out."
+          },
+          "useAi": {
+            "type": "boolean",
+            "description": "Let the AI provider sort and explain the suggestions. It only sees their names and columns, and cannot add any."
+          }
+        }
+      },
+      "DataProductInputSuggestionReasonDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "words",
+              "search",
+              "foreign_key",
+              "lineage",
+              "key_column"
+            ]
+          },
+          "via": {
+            "type": "string",
+            "description": "SQL name of the table it is connected to."
+          },
+          "terms": {
+            "description": "The words or the column that matched.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "DataProductInputSuggestionDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "sqlName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string"
+          },
+          "columnCount": {
+            "type": "number"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductInputSuggestionReasonDto"
+            }
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "description": "The AI provider's explanation, when it was asked."
+          }
+        },
+        "required": [
+          "assetId",
+          "sqlName",
+          "name",
+          "sourceName",
+          "sourceType",
+          "columnCount",
+          "reasons",
+          "note"
+        ]
+      },
+      "DataProductInputSuggestionsDto": {
+        "type": "object",
+        "properties": {
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductInputSuggestionDto"
+            }
+          },
+          "byAi": {
+            "type": "boolean",
+            "description": "The AI provider sorted them. False when it did not answer."
+          }
+        },
+        "required": [
+          "suggestions",
+          "byAi"
+        ]
+      },
       "DataProductConsentRequestDto": {
         "type": "object",
         "properties": {
@@ -45097,8 +45329,12 @@
           "name": {
             "type": "string"
           },
-          "domain": {
-            "type": "string"
+          "domains": {
+            "description": "Glossary terms of the \"Domains\" scheme, the main one first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductGlossaryTermDto"
+            }
           },
           "description": {
             "type": "string"
@@ -45114,7 +45350,7 @@
         "required": [
           "id",
           "name",
-          "domain",
+          "domains",
           "description",
           "proposedBy",
           "createdAt"
@@ -45741,8 +45977,12 @@
           "name": {
             "type": "string"
           },
-          "domain": {
-            "type": "string"
+          "domains": {
+            "description": "Glossary terms of the \"Domains\" scheme, the main one first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductGlossaryTermDto"
+            }
           },
           "description": {
             "type": "string"
@@ -45819,6 +46059,13 @@
               "$ref": "#/components/schemas/DataProductGlossaryTermDto"
             }
           },
+          "usage": {
+            "$ref": "#/components/schemas/DataProductUsageDto"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time"
@@ -45890,10 +46137,6 @@
               }
             ]
           },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
           "canEdit": {
             "type": "boolean"
           },
@@ -45912,7 +46155,7 @@
           "id",
           "slug",
           "name",
-          "domain",
+          "domains",
           "description",
           "owner",
           "owningGroup",
@@ -45927,6 +46170,8 @@
           "inputPortCount",
           "canQuery",
           "glossaryTerms",
+          "usage",
+          "createdAt",
           "updatedAt",
           "intendedAudience",
           "slaMetadata",
@@ -45941,7 +46186,6 @@
           "versions",
           "certificationGate",
           "createdBy",
-          "createdAt",
           "canEdit",
           "canManage",
           "canCertify",
@@ -46106,8 +46350,12 @@
           "slug": {
             "type": "string"
           },
-          "domain": {
-            "type": "string"
+          "domains": {
+            "description": "Names; one the glossary does not know yet is started.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "warnings": {
             "type": "array",
@@ -46139,7 +46387,7 @@
           "valid",
           "name",
           "slug",
-          "domain",
+          "domains",
           "warnings",
           "problems",
           "portCount"
@@ -46210,8 +46458,12 @@
             "type": "string",
             "description": "SQL-safe slug (auto-derived from name if omitted)."
           },
-          "domain": {
-            "type": "string"
+          "domainIds": {
+            "description": "Ids of the domains it belongs to, the main one first: at least one, from `GET data-products/options` or `POST data-products/domains`.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "description": {
             "type": "string"
@@ -46258,7 +46510,7 @@
         },
         "required": [
           "name",
-          "domain"
+          "domainIds"
         ]
       },
       "UpdateDataProductDto": {
@@ -46267,8 +46519,12 @@
           "name": {
             "type": "string"
           },
-          "domain": {
-            "type": "string"
+          "domainIds": {
+            "description": "Ids of the domains it belongs to, the main one first.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "description": {
             "type": "string"

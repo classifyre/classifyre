@@ -2,7 +2,7 @@
 
 import { useNsPath } from "@/lib/ns-path";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useRouteId } from "@/lib/use-route-id";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
@@ -51,18 +51,8 @@ import { UsageCard } from "@/components/governance/usage-card";
 import { GovernanceBadge } from "@/components/governance/governance-badge";
 import { QualityChip } from "@/components/governance/quality-chip";
 import { ActorChip } from "@/components/actor-chip";
-import { AuditEventList } from "@/components/audit-history";
 import { useDataProductByPortAsset } from "@/lib/data-products";
-import {
-  DataProductBadgePill,
-  DataProductHealthPill,
-  OutputPortTypeBadge,
-} from "@/components/data-products/data-product-badges";
-import {
-  OutputPortDefinitionCard,
-  OutputPortInputsCard,
-  OutputPortOverviewCard,
-} from "@/components/data-products/output-port-cards";
+import { pathForPortAsset } from "@/lib/data-product-paths";
 
 // Monaco and the results grid: client-only, loaded when the Data tab opens.
 const AssetDataTab = dynamic(
@@ -87,6 +77,7 @@ export default function AssetDetailPage() {
   const router = useRouter();
   const { t } = useTranslation();
   const assetId = useRouteId();
+  const assetTabParam = useSearchParams().get("tab");
 
   const [assetDetails, setAssetDetails] = useState<AssetListItemDto | null>(
     null,
@@ -188,7 +179,16 @@ export default function AssetDetailPage() {
   // Backing asset of a Data Product Output Port (`sourceType === "DATA_PRODUCT"`).
   const isOutputPort = assetDetails?.sourceType === "DATA_PRODUCT";
   const outputPort = useDataProductByPortAsset(isOutputPort ? assetId : null);
-  const canViewActivity = useCan("activity.view");
+  // A port is managed inside its Data Product: open it there. Someone who may
+  // not see the product stays here, on the plain asset.
+  const portHref =
+    outputPort.product && outputPort.port
+      ? pathForPortAsset(outputPort.product, outputPort.port, assetTabParam)
+      : null;
+  useEffect(() => {
+    if (portHref) router.replace(nsPath(portHref));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [portHref]);
 
   const sourceId = sourceMeta?.id || assetDetails?.sourceId;
   const sourceLabel = sourceMeta?.name || t("assets.detail.unknownSource");
@@ -213,7 +213,7 @@ export default function AssetDetailPage() {
 
   useEntityDocumentTitle(assetLabel !== assetId ? assetLabel : null);
 
-  if (loading) {
+  if (loading || (isOutputPort && (outputPort.loading || portHref))) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <Spinner size="lg" label={t("assets.detail.loading")} />
@@ -262,22 +262,8 @@ export default function AssetDetailPage() {
               <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
                 {t("assets.detail.title")}
               </h1>
-              {isOutputPort ? (
-                outputPort.product && outputPort.port && (
-                  <>
-                    <OutputPortTypeBadge />
-                    <DataProductBadgePill badge={outputPort.product.badge} />
-                    <DataProductHealthPill
-                      status={outputPort.port.runtimeStatus}
-                    />
-                  </>
-                )
-              ) : (
-                <>
-                  <AssetKindBadge kind={assetDetails.assetType} />
-                  <Badge variant="outline">{assetDetails.sourceType}</Badge>
-                </>
-              )}
+              <AssetKindBadge kind={assetDetails.assetType} />
+              <Badge variant="outline">{assetDetails.sourceType}</Badge>
               {governance.data && (
                 <GovernanceBadge status={governance.data.status} />
               )}
@@ -313,34 +299,17 @@ export default function AssetDetailPage() {
             </p>
           </div>
         </div>
-        {isOutputPort ? (
+        {sourceId && (
           <Button size="sm" asChild>
-            <Link
-              href={nsPath(
-                outputPort.product
-                  ? `/data-products/${outputPort.product.id}`
-                  : "/data-products",
-              )}
-            >
-              {outputPort.product
-                ? t("dataProducts.portCard.openProduct")
-                : t("dataProducts.storefront.title")}
+            <Link href={nsPath(`/sources/${sourceId}`)}>
+              {t("assets.detail.openSource")}
             </Link>
           </Button>
-        ) : (
-          sourceId && (
-            <Button size="sm" asChild>
-              <Link href={nsPath(`/sources/${sourceId}`)}>
-                {t("assets.detail.openSource")}
-              </Link>
-            </Button>
-          )
         )}
       </div>
 
       {lockedFilters && (
         <Tabs
-          key={isOutputPort ? "output-port" : "asset"}
           value={tab}
           onValueChange={setTab}
           urlParam="tab"
@@ -350,19 +319,12 @@ export default function AssetDetailPage() {
             <TabsTrigger value="overview" data-testid="asset-overview-tab">
               {t("governance.overviewTab")}
             </TabsTrigger>
-            {isOutputPort && (
-              <TabsTrigger value="definition" data-testid="port-definition-tab">
-                {t("dataProducts.definition.tab")}
-              </TabsTrigger>
-            )}
             <TabsTrigger value="governance" data-testid="asset-governance-tab">
               {t("governance.tab")}
             </TabsTrigger>
-            {!isOutputPort && (
-              <TabsTrigger value="findings">
-                {t("correlation.findingsTab")}
-              </TabsTrigger>
-            )}
+            <TabsTrigger value="findings">
+              {t("correlation.findingsTab")}
+            </TabsTrigger>
             <TabsTrigger
               value="connections"
               data-testid="asset-connections-tab"
@@ -372,11 +334,6 @@ export default function AssetDetailPage() {
             <TabsTrigger value="data" data-testid="asset-data-tab-trigger">
               {t("dataQuery.assetTab")}
             </TabsTrigger>
-            {isOutputPort && canViewActivity && (
-              <TabsTrigger value="activity" data-testid="port-activity-tab">
-                {t("dataProducts.detail.activityTab")}
-              </TabsTrigger>
-            )}
           </TabsList>
           <TabsContent value="overview" className="space-y-4">
             <div className="grid gap-4 lg:grid-cols-3">
@@ -388,13 +345,6 @@ export default function AssetDetailPage() {
                     onOpen={() => setTab("governance")}
                   />
                 )}
-                {isOutputPort && outputPort.product && outputPort.port && (
-                  <OutputPortOverviewCard
-                    product={outputPort.product}
-                    port={outputPort.port}
-                  />
-                )}
-                {!isOutputPort && (
                 <Card className="lg:col-span-2">
                   <CardHeader>
                     <CardTitle>{t("assets.detail.metadata")}</CardTitle>
@@ -470,7 +420,6 @@ export default function AssetDetailPage() {
                     </div>
                   </CardContent>
                 </Card>
-                )}
               </div>
               <div className="space-y-4">
                 {(usage.data || usage.loading) && (
@@ -478,45 +427,13 @@ export default function AssetDetailPage() {
                 )}
               </div>
             </div>
-            {!isOutputPort &&
-              assetDetails.metadata &&
+            {assetDetails.metadata &&
               Object.keys(assetDetails.metadata).length > 0 && (
                 <AssetMetadataCard metadata={assetDetails.metadata} />
               )}
           </TabsContent>
-          {isOutputPort && (
-            <TabsContent value="definition" className="space-y-4">
-              {outputPort.product && outputPort.port ? (
-                <OutputPortDefinitionCard
-                  product={outputPort.product}
-                  port={outputPort.port}
-                />
-              ) : (
-                <Spinner />
-              )}
-            </TabsContent>
-          )}
           <TabsContent value="governance" className="space-y-4">
             <AssetGovernanceView
-              extraSteps={
-                isOutputPort && outputPort.port
-                  ? [
-                      {
-                        id: "inputs",
-                        title: t("dataProducts.inputs.step"),
-                        description: t("dataProducts.inputs.stepDesc"),
-                        complete: !outputPort.port.inputs.some(
-                          (i) => i.blocked,
-                        ),
-                        content: (
-                          <OutputPortInputsCard
-                            inputs={outputPort.port.inputs}
-                          />
-                        ),
-                      },
-                    ]
-                  : []
-              }
               governance={governance.data}
               loading={governance.loading}
               onChange={governance.setData}
@@ -534,11 +451,6 @@ export default function AssetDetailPage() {
               sourceHref={sourceId ? nsPath(`/sources/${sourceId}`) : undefined}
             />
           </TabsContent>
-          {isOutputPort && canViewActivity && (
-            <TabsContent value="activity" className="space-y-4">
-              <AuditEventList filter={{ resource: `output_port:${assetDetails.id}` }} />
-            </TabsContent>
-          )}
           <TabsContent value="findings" className="space-y-4">
             <Suspense>
               <FindingsTable lockedFilters={lockedFilters} />

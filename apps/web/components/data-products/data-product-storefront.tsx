@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowUpRight,
   Database,
   FileUp,
   GitBranch,
@@ -12,6 +11,7 @@ import {
   List,
   Loader2,
   Package,
+  Plug,
   Plus,
   TerminalSquare,
 } from "lucide-react";
@@ -28,6 +28,11 @@ import {
   DialogTitle,
   EmptyState,
   Label,
+  MultiSelect,
+  MultiSelectContent,
+  MultiSelectItem,
+  MultiSelectTrigger,
+  MultiSelectValue,
   Select,
   SelectContent,
   SelectItem,
@@ -45,24 +50,10 @@ import {
   ToggleGroupItem,
   ToneBadge,
 } from "@workspace/ui/components";
-import { SearchAssetsFiltersDtoKindEnum } from "@workspace/api-client";
 import { PageTitle } from "@/components/page-title";
-import {
-  PanelCard,
-  microLabelClass,
-  panelHeadingClass,
-} from "@/components/panel-card";
+import { PanelCard, microLabelClass } from "@/components/panel-card";
+import { DayBars } from "@/components/governance/day-bars";
 import { SearchInput } from "@/components/search-input";
-import {
-  RailLegend,
-  SegmentRail,
-  type RailSegment,
-} from "@/components/dashboard/segment-rail";
-import {
-  UsageChartCard,
-  type UsageSort,
-} from "@/components/dashboard/usage-chart-card";
-import { useGovernanceUsage } from "@/lib/governance";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 import {
@@ -75,31 +66,29 @@ import {
   type ImportOdpsResultDto,
 } from "@/lib/data-products";
 import {
+  asProductSort,
+  PRODUCT_SORTS,
+  sortDataProducts,
+  type ProductSort,
+} from "@/lib/sort-data-products";
+import {
   DataProductBadgePill,
   DataProductHealthPill,
   DataProductLifecycleBadge,
 } from "./data-product-badges";
-import {
-  productPath,
-  PublishDataProductSheet,
-} from "./publish-data-product-sheet";
 
-const USAGE_DAYS = 30;
+/** The dashboard counts and links to these together. */
+const NEEDS_ATTENTION = "degraded,blocked,unavailable";
 
-export function DataProductStorefront({
-  startNew = false,
-}: {
-  /** `/data-products/new`: open with the form for a new product. */
-  startNew?: boolean;
-}) {
+export function DataProductStorefront() {
   const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const href = useNsPath();
 
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
-  const [domain, setDomain] = useState<string>(
-    () => searchParams.get("domain") ?? "ALL",
+  const [domains, setDomains] = useState<string[]>(
+    () => searchParams.get("domain")?.split(",").filter(Boolean) ?? [],
   );
   const [badge, setBadge] = useState<string>(
     () => searchParams.get("badge") ?? "ALL",
@@ -111,86 +100,28 @@ export function DataProductStorefront({
     () => searchParams.get("lifecycle") ?? "ALL",
   );
   const [view, setView] = useState<"grid" | "table">("grid");
-  const [usageSort, setUsageSort] = useState<UsageSort>("used");
+  const [sort, setSort] = useState<ProductSort>(() =>
+    asProductSort(searchParams.get("sort")),
+  );
 
-  const [createOpen, setCreateOpen] = useState(startNew);
   const [importOpen, setImportOpen] = useState(false);
 
   const { data: products, loading, error, reload } = useDataProducts({
-    domain: domain === "ALL" ? undefined : domain,
+    domain: domains.length ? domains.join(",") : undefined,
     badge: badge === "ALL" ? undefined : badge,
     health: health === "ALL" ? undefined : health,
     lifecycle: lifecycle === "ALL" ? undefined : lifecycle,
     q: query.trim() || undefined,
   });
-  const { data: allProducts, reload: reloadAll } = useDataProducts();
   const { data: options } = useDataProductOptions(true);
-
-  const usage = useGovernanceUsage({
-    scope: "all",
-    days: USAGE_DAYS,
-    sort: usageSort,
-    kind: SearchAssetsFiltersDtoKindEnum.DataProduct,
-  });
-
-  const domains = useMemo(() => {
-    const set = new Set<string>();
-    for (const p of allProducts) {
-      if (p.domain) set.add(p.domain);
-    }
-    for (const d of options?.domains ?? []) set.add(d);
-    return [...set].sort();
-  }, [allProducts, options?.domains]);
-
-  const healthSegments = useMemo<RailSegment[]>(() => {
-    const counts = { healthy: 0, degraded: 0, blocked: 0, unavailable: 0 };
-    for (const p of allProducts) {
-      // Nothing is served yet: no health to count.
-      if (!isServedProduct(p)) continue;
-      if (p.healthStatus === "healthy") counts.healthy++;
-      else if (p.healthStatus === "degraded") counts.degraded++;
-      else if (p.healthStatus === "blocked") counts.blocked++;
-      else counts.unavailable++;
-    }
-    return [
-      {
-        key: "healthy",
-        label: t("dataProducts.health.healthy"),
-        count: counts.healthy,
-        className: "bg-accent text-accent-foreground",
-      },
-      {
-        key: "degraded",
-        label: t("dataProducts.health.degraded"),
-        count: counts.degraded,
-        className: "bg-amber-400 text-foreground",
-      },
-      {
-        key: "blocked",
-        label: t("dataProducts.health.blocked"),
-        count: counts.blocked,
-        className: "bg-destructive text-destructive-foreground",
-      },
-      {
-        key: "unavailable",
-        label: t("dataProducts.health.unavailable"),
-        count: counts.unavailable,
-        className: "bg-muted text-foreground",
-      },
-    ];
-  }, [allProducts, t]);
-
-  const certifiedCount = useMemo(
-    () => allProducts.filter((p) => p.badge === "certified").length,
-    [allProducts],
-  );
-  const promotedCount = useMemo(
-    () => allProducts.filter((p) => p.badge === "promoted").length,
-    [allProducts],
-  );
 
   const canPublish = Boolean(options?.canPublish);
   const canStart = canPublish || Boolean(options?.canPropose);
+  const newHref = href("/data-products/new");
+  const sorted = useMemo(
+    () => sortDataProducts(products, sort),
+    [products, sort],
+  );
 
   return (
     <div className="space-y-6" data-testid="data-products-storefront">
@@ -212,17 +143,15 @@ export function DataProductStorefront({
             </Button>
           )}
           {canStart && (
-            <Button
-              size="sm"
-              onClick={() => setCreateOpen(true)}
-              data-testid="dp-new-btn"
-            >
-              <Plus className="mr-1.5 size-4" aria-hidden />
-              {t(
-                canPublish
-                  ? "dataProducts.actions.newProduct"
-                  : "dataProducts.proposal.proposeProduct",
-              )}
+            <Button size="sm" asChild data-testid="dp-new-btn">
+              <Link href={newHref}>
+                <Plus className="mr-1.5 size-4" aria-hidden />
+                {t(
+                  canPublish
+                    ? "dataProducts.actions.newProduct"
+                    : "dataProducts.proposal.proposeProduct",
+                )}
+              </Link>
             </Button>
           )}
           <Button variant="outline" size="sm" asChild>
@@ -234,83 +163,39 @@ export function DataProductStorefront({
         </div>
       </div>
 
-      {/* Storefront Insights Strip */}
-      <div className="grid gap-4 xl:grid-cols-2">
-        <PanelCard className="flex flex-col justify-between space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className={microLabelClass}>
-                {t("dataProducts.storefront.portfolioKicker")}
-              </p>
-              <h2 className={panelHeadingClass}>
-                {t("dataProducts.storefront.healthTitle")}
-              </h2>
-            </div>
-            <div className="flex items-center gap-2">
-              <ToneBadge tone="done">
-                {certifiedCount} {t("dataProducts.badge.certified")}
-              </ToneBadge>
-              <ToneBadge tone="fresh">
-                {promotedCount} {t("dataProducts.badge.promoted")}
-              </ToneBadge>
-            </div>
-          </div>
-          {allProducts.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              {t("dataProducts.storefront.noHealthYet")}
-            </p>
-          ) : (
-            <div className="space-y-4">
-              <SegmentRail
-                segments={healthSegments}
-                label={t("dataProducts.storefront.healthTitle")}
-                testId="dp-health-rail"
-              />
-              <RailLegend
-                segments={healthSegments}
-                testIdPrefix="dp-health-legend"
-                columns="grid-cols-2 sm:grid-cols-4"
-              />
-            </div>
-          )}
-        </PanelCard>
-
-        <UsageChartCard
-          part="trend"
-          usage={usage.data}
-          loading={usage.loading}
-          days={USAGE_DAYS}
-          sort={usageSort}
-          onSortChange={setUsageSort}
-        />
-      </div>
-
       {/* Filters & View Switcher */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-[220px] flex-1">
+        <div className="min-w-[200px] flex-1">
           <SearchInput
             value={query}
             onChange={setQuery}
             placeholder={t("dataProducts.storefront.searchPlaceholder")}
           />
         </div>
-        <Select value={domain} onValueChange={setDomain}>
-          <SelectTrigger className="w-[170px]" data-testid="dp-filter-domain">
-            <SelectValue placeholder={t("dataProducts.fields.domain")} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">
-              {t("dataProducts.filters.allDomains")}
-            </SelectItem>
-            {domains.map((d) => (
-              <SelectItem key={d} value={d}>
-                {d}
-              </SelectItem>
+        <MultiSelect values={domains} onValuesChange={setDomains}>
+          <MultiSelectTrigger
+            className="w-[190px]"
+            data-testid="dp-filter-domain"
+          >
+            <MultiSelectValue
+              placeholder={t("dataProducts.filters.allDomains")}
+            />
+          </MultiSelectTrigger>
+          <MultiSelectContent
+            search={{
+              placeholder: t("dataProducts.domains.search"),
+              emptyMessage: t("dataProducts.domains.empty"),
+            }}
+          >
+            {(options?.domains ?? []).map((d) => (
+              <MultiSelectItem key={d.id} value={d.key} keywords={[d.term]}>
+                {d.term}
+              </MultiSelectItem>
             ))}
-          </SelectContent>
-        </Select>
+          </MultiSelectContent>
+        </MultiSelect>
         <Select value={badge} onValueChange={setBadge}>
-          <SelectTrigger className="w-[160px]" data-testid="dp-filter-badge">
+          <SelectTrigger className="w-[148px]" data-testid="dp-filter-badge">
             <SelectValue placeholder={t("dataProducts.filters.badge")} />
           </SelectTrigger>
           <SelectContent>
@@ -329,7 +214,7 @@ export function DataProductStorefront({
           </SelectContent>
         </Select>
         <Select value={health} onValueChange={setHealth}>
-          <SelectTrigger className="w-[160px]" data-testid="dp-filter-health">
+          <SelectTrigger className="w-[148px]" data-testid="dp-filter-health">
             <SelectValue placeholder={t("dataProducts.filters.health")} />
           </SelectTrigger>
           <SelectContent>
@@ -338,6 +223,9 @@ export function DataProductStorefront({
             </SelectItem>
             <SelectItem value="healthy">
               {t("dataProducts.health.healthy")}
+            </SelectItem>
+            <SelectItem value={NEEDS_ATTENTION}>
+              {t("dataProducts.filters.needsAttention")}
             </SelectItem>
             <SelectItem value="degraded">
               {t("dataProducts.health.degraded")}
@@ -351,7 +239,7 @@ export function DataProductStorefront({
           </SelectContent>
         </Select>
         <Select value={lifecycle} onValueChange={setLifecycle}>
-          <SelectTrigger className="w-[170px]" data-testid="dp-filter-lifecycle">
+          <SelectTrigger className="w-[148px]" data-testid="dp-filter-lifecycle">
             <SelectValue placeholder={t("dataProducts.filters.lifecycle")} />
           </SelectTrigger>
           <SelectContent>
@@ -363,6 +251,25 @@ export function DataProductStorefront({
             ).map((status) => (
               <SelectItem key={status} value={status}>
                 {t(`dataProducts.lifecycle.${status}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          value={sort}
+          onValueChange={(next) => setSort(asProductSort(next))}
+        >
+          <SelectTrigger
+            className="w-[148px]"
+            aria-label={t("dataProducts.sort.label")}
+            data-testid="dp-sort"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PRODUCT_SORTS.map((option) => (
+              <SelectItem key={option} value={option}>
+                {t(`dataProducts.sort.${option}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -398,7 +305,7 @@ export function DataProductStorefront({
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-48 w-full rounded-[10px]" />
+            <Skeleton key={idx} className="h-56 w-full rounded-[4px]" />
           ))}
         </div>
       ) : products.length === 0 ? (
@@ -410,7 +317,7 @@ export function DataProductStorefront({
             canStart
               ? {
                   label: t("dataProducts.actions.newProduct"),
-                  onClick: () => setCreateOpen(true),
+                  onClick: () => router.push(newHref),
                   testId: "dp-empty-new-btn",
                 }
               : undefined
@@ -421,7 +328,7 @@ export function DataProductStorefront({
           className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
           data-testid="dp-card-grid"
         >
-          {products.map((p) => (
+          {sorted.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
         </div>
@@ -431,7 +338,8 @@ export function DataProductStorefront({
             <TableHeader>
               <TableRow>
                 <TableHead>{t("dataProducts.fields.name")}</TableHead>
-                <TableHead>{t("dataProducts.fields.domain")}</TableHead>
+                <TableHead>{t("dataProducts.usage.column")}</TableHead>
+                <TableHead>{t("dataProducts.fields.domains")}</TableHead>
                 <TableHead>{t("dataProducts.filters.badge")}</TableHead>
                 <TableHead>{t("dataProducts.filters.health")}</TableHead>
                 <TableHead>{t("dataProducts.fields.ports")}</TableHead>
@@ -440,7 +348,7 @@ export function DataProductStorefront({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {products.map((p) => (
+              {sorted.map((p) => (
                 <TableRow key={p.id}>
                   <TableCell>
                     <Link
@@ -453,14 +361,19 @@ export function DataProductStorefront({
                       products.{p.slug}
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{p.domain}</TableCell>
+                  <TableCell className="min-w-44">
+                    <ProductUsage product={p} />
+                  </TableCell>
+                  <TableCell className="text-xs">
+                    {p.domains.map((d) => d.term).join(", ")}
+                  </TableCell>
                   <TableCell>
                     <DataProductBadgePill badge={p.badge} />
                   </TableCell>
                   <TableCell>
                     {isServedProduct(p) && (
-  <DataProductHealthPill status={p.healthStatus} />
-)}
+                      <DataProductHealthPill status={p.healthStatus} />
+                    )}
                   </TableCell>
                   <TableCell className="font-mono text-xs">
                     {p.outputPortCount} out · {p.inputPortCount} in
@@ -476,26 +389,55 @@ export function DataProductStorefront({
         </PanelCard>
       )}
 
-      <PublishDataProductSheet
-        open={createOpen}
-        onOpenChange={(open) => {
-          setCreateOpen(open);
-          if (!open && startNew) router.replace(href("/data-products"));
-        }}
-        onPublished={(product, port) =>
-          router.push(href(productPath(product, port)))
-        }
-      />
-
       <ImportOdpsDialog
         open={importOpen}
         onOpenChange={setImportOpen}
         groups={options?.groups ?? []}
         onImported={(productId) => {
           reload();
-          reloadAll();
           router.push(href(`/data-products/${productId}`));
         }}
+      />
+    </div>
+  );
+}
+
+/** Who reads it: the count, the people, and the shape of the last 30 days. */
+function ProductUsage({ product }: { product: DataProductSummaryDto }) {
+  const { t } = useTranslation();
+  const { usage } = product;
+  if (!usage || usage.reads === 0) {
+    return (
+      <p className="text-xs text-muted-foreground" data-testid="dp-usage">
+        {t(
+          isServedProduct(product)
+            ? "dataProducts.usage.none"
+            : "dataProducts.usage.notServed",
+        )}
+      </p>
+    );
+  }
+  return (
+    <div className="flex items-end justify-between gap-4" data-testid="dp-usage">
+      <div className="min-w-0">
+        <p className="font-serif text-2xl font-black leading-none tabular-nums">
+          {usage.reads.toLocaleString()}
+        </p>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {t("dataProducts.usage.summary", {
+            days: usage.days,
+            readers: usage.readers,
+          })}
+        </p>
+      </div>
+      <DayBars
+        className="h-9 w-28 shrink-0"
+        label={t("dataProducts.usage.trend", {
+          reads: usage.reads,
+          days: usage.days,
+          previous: usage.previous,
+        })}
+        days={usage.perDay.map((value) => ({ value }))}
       />
     </div>
   );
@@ -507,75 +449,70 @@ function ProductCard({ product }: { product: DataProductSummaryDto }) {
 
   return (
     <PanelCard
-      className="flex flex-col justify-between gap-4 transition-colors hover:border-foreground"
+      className="relative flex flex-col gap-4 transition-colors focus-within:border-foreground hover:border-foreground"
       data-testid={`dp-card-${product.slug}`}
     >
-      <div className="space-y-2.5">
+      <div className="flex-1 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className={microLabelClass}>{product.domain}</span>
+          <span className={microLabelClass}>
+            {product.domains.map((d) => d.term).join(", ")}
+          </span>
           <div className="flex flex-wrap items-center gap-1.5">
             <DataProductBadgePill badge={product.badge} />
             {isServedProduct(product) && (
               <DataProductHealthPill status={product.healthStatus} />
             )}
+            {product.lifecycleStatus !== "active" && (
+              <DataProductLifecycleBadge status={product.lifecycleStatus} />
+            )}
           </div>
         </div>
 
         <div>
+          {/* The whole card opens the product. */}
           <Link
             href={href(`/data-products/${product.id}`)}
-            className="font-serif text-lg font-black uppercase tracking-[0.04em] underline-offset-4 hover:underline"
+            className="font-serif text-lg font-black uppercase tracking-[0.04em] underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:underline"
           >
             {product.name}
           </Link>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
-            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]">
-              products.{product.slug}
-            </code>
-            <span className="font-mono text-[11px] text-muted-foreground">
-              v{product.currentVersion}
-            </span>
-            <DataProductLifecycleBadge status={product.lifecycleStatus} />
+          <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+            <code className="break-all">products.{product.slug}</code>
+            <span>v{product.currentVersion}</span>
           </div>
         </div>
 
         {product.description && (
-          <p className="line-clamp-2 text-xs text-muted-foreground">
+          <p className="line-clamp-2 text-sm text-muted-foreground">
             {product.description}
           </p>
         )}
       </div>
 
-      <div className="space-y-3 border-t border-border pt-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1 font-mono">
-            <Database className="size-3.5" aria-hidden />
-            {t("dataProducts.card.portsCount", {
-              count: product.outputPortCount,
-            })}
-          </span>
-          <span className="flex items-center gap-1 font-mono">
-            <GitBranch className="size-3.5" aria-hidden />
-            {t("dataProducts.card.inputsCount", {
-              count: product.inputPortCount,
-            })}
-          </span>
-          <span className="truncate">{product.owner.name}</span>
-        </div>
+      <div className="border-t border-border pt-3">
+        <ProductUsage product={product} />
+      </div>
 
-        <div className="flex items-center justify-between gap-2">
-          {product.sqlGatewayOpen ? (
-            <ToneBadge tone="active">SQL Gateway</ToneBadge>
-          ) : (
-            <span />
-          )}
-          <Button variant="outline" size="sm" asChild>
-            <Link href={href(`/data-products/${product.id}`)}>
-              {t("dataProducts.actions.open")}
-              <ArrowUpRight className="ml-1 size-3.5" aria-hidden />
-            </Link>
-          </Button>
-        </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <GitBranch className="size-3.5" aria-hidden />
+          {t("dataProducts.card.inputsCount", {
+            count: product.inputPortCount,
+          })}
+        </span>
+        <span className="flex items-center gap-1">
+          <Database className="size-3.5" aria-hidden />
+          {t("dataProducts.card.portsCount", {
+            count: product.outputPortCount,
+          })}
+        </span>
+        {product.sqlGatewayOpen && (
+          <span className="flex items-center gap-1">
+            <Plug className="size-3.5" aria-hidden />
+            {t("dataProducts.card.gatewayOpen")}
+          </span>
+        )}
+        <span className="ml-auto truncate">{product.owner.name}</span>
       </div>
     </PanelCard>
   );
@@ -626,7 +563,7 @@ function ImportOdpsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl" data-testid="import-odps-dialog">
+      <DialogContent className="sm:max-w-2xl" data-testid="import-odps-dialog">
         <DialogHeader>
           <DialogTitle>{t("dataProducts.odps.importTitle")}</DialogTitle>
           <DialogDescription>
@@ -668,7 +605,7 @@ function ImportOdpsDialog({
             <div className="space-y-2 rounded-[6px] border-2 border-border p-3 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-semibold">
-                  {result.name} ({result.domain}) · {result.portCount} ports
+                  {result.name} ({result.domains.join(", ")}) · {result.portCount} ports
                 </span>
                 <ToneBadge tone={result.valid ? "done" : "error"}>
                   {result.valid ? "Valid" : "Invalid"}

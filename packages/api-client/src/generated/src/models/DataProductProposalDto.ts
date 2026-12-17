@@ -20,6 +20,13 @@ import {
     DataProductActorDtoToJSON,
     DataProductActorDtoToJSONTyped,
 } from './DataProductActorDto';
+import type { DataProductGlossaryTermDto } from './DataProductGlossaryTermDto';
+import {
+    DataProductGlossaryTermDtoFromJSON,
+    DataProductGlossaryTermDtoFromJSONTyped,
+    DataProductGlossaryTermDtoToJSON,
+    DataProductGlossaryTermDtoToJSONTyped,
+} from './DataProductGlossaryTermDto';
 
 /**
  * 
@@ -40,11 +47,11 @@ export interface DataProductProposalDto {
      */
     name: string;
     /**
-     * 
-     * @type {string}
+     * Glossary terms of the "Domains" scheme, the main one first.
+     * @type {Array<DataProductGlossaryTermDto>}
      * @memberof DataProductProposalDto
      */
-    domain: string;
+    domains: Array<DataProductGlossaryTermDto>;
     /**
      * 
      * @type {string}
@@ -71,7 +78,7 @@ export interface DataProductProposalDto {
 export function instanceOfDataProductProposalDto(value: object): value is DataProductProposalDto {
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
-    if (!('domain' in value) || value['domain'] === undefined) return false;
+    if (!('domains' in value) || value['domains'] === undefined) return false;
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('proposedBy' in value) || value['proposedBy'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
@@ -90,7 +97,7 @@ export function DataProductProposalDtoFromJSONTyped(json: any, ignoreDiscriminat
         
         'id': json['id'],
         'name': json['name'],
-        'domain': json['domain'],
+        'domains': ((json['domains'] as Array<any>).map(DataProductGlossaryTermDtoFromJSON)),
         'description': json['description'],
         'proposedBy': DataProductActorDtoFromJSON(json['proposedBy']),
         'createdAt': (new Date(json['createdAt'])),
@@ -110,7 +117,7 @@ export function DataProductProposalDtoToJSONTyped(value?: DataProductProposalDto
         
         'id': value['id'],
         'name': value['name'],
-        'domain': value['domain'],
+        'domains': ((value['domains'] as Array<any>).map(DataProductGlossaryTermDtoToJSON)),
         'description': value['description'],
         'proposedBy': DataProductActorDtoToJSON(value['proposedBy']),
         'createdAt': value['createdAt'].toISOString(),

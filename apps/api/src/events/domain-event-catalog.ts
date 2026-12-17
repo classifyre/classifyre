@@ -565,7 +565,7 @@ export const DOMAIN_EVENTS = [
     viewCapability: 'data_product.view',
     subjectType: 'data_product',
     description: 'A governed Data Product was created.',
-    example: { operation: 'data-products.create', fields: ['name', 'domain'] },
+    example: { operation: 'data-products.create', fields: ['name', 'domains'] },
   },
   {
     type: 'data_product.version_published',

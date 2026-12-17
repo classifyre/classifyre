@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { DataProductGlossaryTermDto } from './DataProductGlossaryTermDto';
+import {
+    DataProductGlossaryTermDtoFromJSON,
+    DataProductGlossaryTermDtoFromJSONTyped,
+    DataProductGlossaryTermDtoToJSON,
+    DataProductGlossaryTermDtoToJSONTyped,
+} from './DataProductGlossaryTermDto';
+
 /**
  * 
  * @export
@@ -38,11 +46,11 @@ export interface DataProductExistingOptionDto {
      */
     name: string;
     /**
-     * 
-     * @type {string}
+     * Glossary terms of the "Domains" scheme, the main one first.
+     * @type {Array<DataProductGlossaryTermDto>}
      * @memberof DataProductExistingOptionDto
      */
-    domain: string;
+    domains: Array<DataProductGlossaryTermDto>;
     /**
      * 
      * @type {string}
@@ -58,7 +66,7 @@ export function instanceOfDataProductExistingOptionDto(value: object): value is 
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('slug' in value) || value['slug'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
-    if (!('domain' in value) || value['domain'] === undefined) return false;
+    if (!('domains' in value) || value['domains'] === undefined) return false;
     if (!('owningGroupId' in value) || value['owningGroupId'] === undefined) return false;
     return true;
 }
@@ -76,7 +84,7 @@ export function DataProductExistingOptionDtoFromJSONTyped(json: any, ignoreDiscr
         'id': json['id'],
         'slug': json['slug'],
         'name': json['name'],
-        'domain': json['domain'],
+        'domains': ((json['domains'] as Array<any>).map(DataProductGlossaryTermDtoFromJSON)),
         'owningGroupId': json['owningGroupId'],
     };
 }
@@ -95,7 +103,7 @@ export function DataProductExistingOptionDtoToJSONTyped(value?: DataProductExist
         'id': value['id'],
         'slug': value['slug'],
         'name': value['name'],
-        'domain': value['domain'],
+        'domains': ((value['domains'] as Array<any>).map(DataProductGlossaryTermDtoToJSON)),
         'owningGroupId': value['owningGroupId'],
     };
 }

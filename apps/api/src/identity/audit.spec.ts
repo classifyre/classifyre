@@ -13,7 +13,12 @@ import { AccessArea, Requires } from './access.decorators';
 import type { Actor } from './actor';
 import { parseActorRef } from './actor-ref';
 import { AuditInterceptor, routeEntity } from './audit.interceptor';
-import type { AuditEventInput, AuditTrailService } from './audit-trail.service';
+import { resourceList } from './audit-resources';
+import {
+  AuditTrailService as Trail,
+  type AuditEventInput,
+  type AuditTrailService,
+} from './audit-trail.service';
 import { mcpToolEntity } from './mcp-tool-capabilities';
 
 describe('actor references', () => {
@@ -151,6 +156,37 @@ describe('routeEntity', () => {
         'ws-1',
       ),
     ).toEqual({ entityType: 'workspaces', entityId: 'SCAN' });
+  });
+});
+
+describe('the resource filter', () => {
+  it('reads one entry, or several by comma', () => {
+    expect(resourceList(undefined)).toEqual([]);
+    expect(resourceList('data')).toEqual(['data']);
+    expect(resourceList('data_product:p1, asset:a1,,asset:a1')).toEqual([
+      'data_product:p1',
+      'asset:a1',
+    ]);
+  });
+
+  it('returns events that touched any of them', async () => {
+    const wheres: unknown[] = [];
+    const prisma = {
+      auditEvent: {
+        findMany: ({ where }: { where: unknown }) => {
+          wheres.push(where);
+          return Promise.resolve([]);
+        },
+        count: () => Promise.resolve(0),
+      },
+    };
+    const trail = new Trail(prisma as never, {} as never);
+    await trail.list({ resources: ['data_product:p1', 'asset:a1'] });
+    await trail.list({ resources: [] });
+    expect(wheres).toEqual([
+      { resources: { hasSome: ['data_product:p1', 'asset:a1'] } },
+      {},
+    ]);
   });
 });
 

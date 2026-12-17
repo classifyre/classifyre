@@ -1,0 +1,1 @@
+A Data Product can now belong to several domains, and domains are terms of your glossary with their own definition and relations. Pick them from a list or create a new one while you build the product. Domains you already used were moved to the glossary.

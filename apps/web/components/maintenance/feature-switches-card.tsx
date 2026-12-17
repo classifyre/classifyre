@@ -402,7 +402,7 @@ export function FeatureSwitchesCard() {
           if (!open) setPending(null);
         }}
       >
-        <AlertDialogContent className="max-w-xl rounded-[6px]">
+        <AlertDialogContent className="sm:max-w-xl rounded-[6px]">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-serif text-lg font-black uppercase tracking-[0.06em]">
               {t("features.off.title", { name: dialogName })}

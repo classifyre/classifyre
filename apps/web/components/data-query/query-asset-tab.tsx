@@ -60,6 +60,14 @@ import { AssetGovernanceSummary } from "@/components/governance/governance-summa
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
 import { ClassificationChip } from "@/components/governance/columns-card";
 import { UsageCard } from "@/components/governance/usage-card";
+import { portPath } from "@/lib/data-product-paths";
+import type {
+  DataProductDto,
+  DataProductOutputPortDto,
+} from "@/lib/data-products";
+import { RequestProductAccessDialog } from "@/components/data-products/request-product-access-dialog";
+import { AccessOnProductNote } from "@/components/data-products/access-on-product-note";
+import { PortBadges } from "@/components/data-products/port-badges";
 import {
   OutputPortDefinitionCard,
   OutputPortInputsCard,
@@ -130,6 +138,9 @@ export function QueryAssetTab({
   onOpenSource,
   onRunFinished,
   onReloadCatalog,
+  view,
+  onViewChange,
+  inProduct,
 }: {
   table: QueryCatalogTable;
   source: QueryCatalogSource;
@@ -137,6 +148,18 @@ export function QueryAssetTab({
   onOpenSource: (source: QueryCatalogSource) => void;
   onRunFinished?: (run: QueryRun) => void;
   onReloadCatalog?: () => void;
+  /** The open sub-tab, when the page keeps it (a product keeps it in the URL). */
+  view?: string;
+  onViewChange?: (view: string) => void;
+  /** Shown on the Data Product's own page, which already loaded it. */
+  inProduct?: {
+    product: DataProductDto;
+    port: DataProductOutputPortDto;
+    /** Buttons that manage the port. */
+    actions?: React.ReactNode;
+    onChanged: () => void;
+    onOpenAccess: () => void;
+  };
 }) {
   const { t } = useTranslation();
   const { nsHref } = useNamespace();
@@ -145,7 +168,10 @@ export function QueryAssetTab({
   const canManageAccess = useCan("access.manage");
   const canManageSql = useCan("data.connection.manage");
 
-  const [subtab, setSubtab] = React.useState("data");
+  const [ownSubtab, setOwnSubtab] = React.useState("data");
+  const subtab = view ?? ownSubtab;
+  const setSubtab = onViewChange ?? setOwnSubtab;
+  const [requestOpen, setRequestOpen] = React.useState(false);
   const [showSql, setShowSql] = React.useState(false);
 
   const querySql = React.useMemo(
@@ -284,9 +310,17 @@ export function QueryAssetTab({
   const isOutputPort =
     assetDetails?.sourceType === "DATA_PRODUCT" ||
     source.type === "DATA_PRODUCT";
-  const outputPort = useDataProductByPortAsset(
-    isOutputPort ? table.assetId : null,
+  const loadedPort = useDataProductByPortAsset(
+    isOutputPort && !inProduct ? table.assetId : null,
   );
+  const outputPort = inProduct ?? loadedPort;
+  const product = outputPort.product;
+  // People get a port through its Data Product, so nothing here gives, asks
+  // for or opens access to the port alone. Someone who may not see the
+  // product keeps the plain table controls.
+  const accessOnProduct =
+    isOutputPort &&
+    (Boolean(product) || (!inProduct && loadedPort.loading));
 
   const scope = React.useMemo<DataScope>(
     () => ({
@@ -338,7 +372,18 @@ export function QueryAssetTab({
         title={t("dataQuery.assetLockedTitle")}
         locked
         actions={
-          canManageAccess ? (
+          accessOnProduct ? (
+            product && (
+              <Button
+                size="sm"
+                onClick={() => setRequestOpen(true)}
+                data-testid="port-request-product-access"
+              >
+                <KeyRound className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+                {t("dataProducts.actions.requestAccess")}
+              </Button>
+            )
+          ) : canManageAccess ? (
             <GiveDataAccessButton
               scope={scope}
               access={access}
@@ -347,9 +392,15 @@ export function QueryAssetTab({
           ) : undefined
         }
       >
-        {table.reason ?? t("dataQuery.assetLocked")}
+        {accessOnProduct
+          ? t("dataProducts.access.lockedPort")
+          : (table.reason ?? t("dataQuery.assetLocked"))}
       </DataNotice>
-      <RequestAccess target={{ scopeType: "asset", scopeId: table.assetId }} />
+      {!accessOnProduct && (
+        <RequestAccess
+          target={{ scopeType: "asset", scopeId: table.assetId }}
+        />
+      )}
     </div>
   ) : (
     <div
@@ -521,7 +572,7 @@ export function QueryAssetTab({
             />
           )}
 
-          {isOutputPort && outputPort.product && outputPort.port && (
+          {!inProduct && outputPort.product && outputPort.port && (
             <OutputPortOverviewCard
               product={outputPort.product}
               port={outputPort.port}
@@ -735,6 +786,14 @@ export function QueryAssetTab({
       testId: `asset-subtab-governance-${table.assetId}`,
       content: (
         <AssetGovernanceView
+          accessElsewhere={
+            accessOnProduct && product ? (
+              <AccessOnProductNote
+                product={product}
+                onOpenAccess={inProduct?.onOpenAccess}
+              />
+            ) : undefined
+          }
           extraSteps={
             isOutputPort && outputPort.port
               ? [
@@ -808,7 +867,7 @@ export function QueryAssetTab({
         <ExploreWorkspace mode="asset" assetId={table.assetId} />
       ),
     },
-    ...(canViewAccess
+    ...(canViewAccess && !accessOnProduct
       ? [
           {
             value: "access",
@@ -842,15 +901,30 @@ export function QueryAssetTab({
     <Table2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
   );
 
-  return (
+  const shell = (
     <WorkbenchObjectShell
       testId={`query-asset-tab-${table.assetId}`}
       icon={headerIcon}
-      title={table.table}
-      titleHref={nsHref(`/assets/${table.assetId}`)}
-      titleHint={t("dataQuery.objectView.openFullAsset")}
+      title={inProduct ? inProduct.port.displayName : table.table}
+      titleHref={
+        inProduct
+          ? undefined
+          : nsHref(
+              product && outputPort.port
+                ? portPath(product, outputPort.port)
+                : `/assets/${table.assetId}`,
+            )
+      }
+      titleHint={
+        product
+          ? t("dataProducts.portCard.openProduct")
+          : t("dataQuery.objectView.openFullAsset")
+      }
       sqlName={table.sqlName}
       badges={
+        inProduct ? (
+          <PortBadges port={inProduct.port} />
+        ) : (
         <button
           type="button"
           onClick={() => onOpenSource(source)}
@@ -863,17 +937,20 @@ export function QueryAssetTab({
           <SourceIcon source={source.type} size="sm" />
           <span className="max-w-[10rem] truncate">{source.name}</span>
         </button>
+        )
       }
       actions={
         <div className="flex flex-wrap items-center gap-1.5">
-          {table.canQuery && masked && (
+          {inProduct?.actions}
+          {!accessOnProduct && table.canQuery && masked && (
             <RequestAccess
               target={{ scopeType: "asset", scopeId: table.assetId }}
               unmasked
               compact
             />
           )}
-          {table.queryable &&
+          {!accessOnProduct &&
+            table.queryable &&
             gatewayAvailable &&
             canChangeExposure &&
             exposure &&
@@ -887,7 +964,16 @@ export function QueryAssetTab({
             )}
           {table.canQuery && (
             <ConnectToolButton
-              scope={scope}
+              scope={
+                product
+                  ? {
+                      kind: "product",
+                      productId: product.id,
+                      name: product.name,
+                      open: product.sqlGatewayOpen,
+                    }
+                  : scope
+              }
               canGovernExposure={canGovernExposure}
               onExposureChanged={() => void connections.reload()}
             />
@@ -895,8 +981,25 @@ export function QueryAssetTab({
         </div>
       }
       tabs={tabs}
-      activeTab={subtab}
+      activeTab={tabs.some((tab) => tab.value === subtab) ? subtab : "data"}
       onTabChange={setSubtab}
     />
+  );
+
+  return (
+    <>
+      {shell}
+      {accessOnProduct && product && (
+        <RequestProductAccessDialog
+          product={product}
+          open={requestOpen}
+          onOpenChange={setRequestOpen}
+          onRequested={() => {
+            if (inProduct) inProduct.onChanged();
+            else loadedPort.reload();
+          }}
+        />
+      )}
+    </>
   );
 }

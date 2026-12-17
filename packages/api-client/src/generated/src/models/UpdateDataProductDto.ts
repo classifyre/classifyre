@@ -41,11 +41,11 @@ export interface UpdateDataProductDto {
      */
     name?: string;
     /**
-     * 
-     * @type {string}
+     * Ids of the domains it belongs to, the main one first.
+     * @type {Array<string>}
      * @memberof UpdateDataProductDto
      */
-    domain?: string;
+    domainIds?: Array<string>;
     /**
      * 
      * @type {string}
@@ -126,7 +126,7 @@ export function UpdateDataProductDtoFromJSONTyped(json: any, ignoreDiscriminator
     return {
         
         'name': json['name'] == null ? undefined : json['name'],
-        'domain': json['domain'] == null ? undefined : json['domain'],
+        'domainIds': json['domainIds'] == null ? undefined : json['domainIds'],
         'description': json['description'] == null ? undefined : json['description'],
         'intendedAudience': json['intendedAudience'] == null ? undefined : json['intendedAudience'],
         'slaMetadata': json['slaMetadata'] == null ? undefined : DataProductSlaMetadataDtoFromJSON(json['slaMetadata']),
@@ -152,7 +152,7 @@ export function UpdateDataProductDtoToJSONTyped(value?: UpdateDataProductDto | n
     return {
         
         'name': value['name'],
-        'domain': value['domain'],
+        'domainIds': value['domainIds'],
         'description': value['description'],
         'intendedAudience': value['intendedAudience'],
         'slaMetadata': DataProductSlaMetadataDtoToJSON(value['slaMetadata']),

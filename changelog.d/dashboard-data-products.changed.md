@@ -1,0 +1,1 @@
+The dashboard now has a Data Products card that shows how many are ready to use, healthy, in need of attention, certified and in draft. It replaces the Incoming card; access requests still wait for you under “Waiting on you”.

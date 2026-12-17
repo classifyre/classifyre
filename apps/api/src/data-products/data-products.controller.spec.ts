@@ -22,7 +22,9 @@ describe('DataProductsController', () => {
       create: jest.fn().mockResolvedValue({ id: 'dp-1' }),
       get: jest.fn().mockResolvedValue({ id: 'dp-1' }),
       update: jest.fn().mockResolvedValue({ id: 'dp-1' }),
-      remove: jest.fn().mockResolvedValue({ deleted: true }),
+      createDomain: jest
+        .fn()
+        .mockResolvedValue({ id: 'dom-1', key: 'sales', term: 'Sales' }),
       addOutputPort: jest.fn().mockResolvedValue({ id: 'dp-1' }),
       updateOutputPort: jest.fn().mockResolvedValue({ id: 'dp-1' }),
       removeOutputPort: jest.fn().mockResolvedValue({ id: 'dp-1' }),
@@ -38,6 +40,7 @@ describe('DataProductsController', () => {
     };
     const controller = new DataProductsController(
       service as unknown as DataProductsService,
+      {} as never,
     );
     return { controller, service };
   }
@@ -97,12 +100,12 @@ describe('DataProductsController', () => {
 
     await controller.create({
       name: 'Commercial',
-      domain: 'sales',
+      domainIds: ['dom-1'],
       owningGroupId: 'grp-1',
     });
     expect(service.create).toHaveBeenCalledWith(principal, {
       name: 'Commercial',
-      domain: 'sales',
+      domainIds: ['dom-1'],
       owningGroupId: 'grp-1',
     });
 
@@ -114,8 +117,8 @@ describe('DataProductsController', () => {
       description: 'Updated',
     });
 
-    await controller.remove('dp-1');
-    expect(service.remove).toHaveBeenCalledWith('dp-1');
+    await controller.createDomain({ name: 'Sales' });
+    expect(service.createDomain).toHaveBeenCalledWith('Sales');
 
     await controller.addOutputPort('dp-1', {
       portName: 'orders',

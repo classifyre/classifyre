@@ -34,13 +34,6 @@ import {
     DataProductGroupDtoToJSON,
     DataProductGroupDtoToJSONTyped,
 } from './DataProductGroupDto';
-import type { DataProductSlaMetadataDto } from './DataProductSlaMetadataDto';
-import {
-    DataProductSlaMetadataDtoFromJSON,
-    DataProductSlaMetadataDtoFromJSONTyped,
-    DataProductSlaMetadataDtoToJSON,
-    DataProductSlaMetadataDtoToJSONTyped,
-} from './DataProductSlaMetadataDto';
 import type { DataProductAccessRequestDto } from './DataProductAccessRequestDto';
 import {
     DataProductAccessRequestDtoFromJSON,
@@ -55,13 +48,6 @@ import {
     DataProductOutputPortDtoToJSON,
     DataProductOutputPortDtoToJSONTyped,
 } from './DataProductOutputPortDto';
-import type { DataProductActorDto } from './DataProductActorDto';
-import {
-    DataProductActorDtoFromJSON,
-    DataProductActorDtoFromJSONTyped,
-    DataProductActorDtoToJSON,
-    DataProductActorDtoToJSONTyped,
-} from './DataProductActorDto';
 import type { DataProductGrantDto } from './DataProductGrantDto';
 import {
     DataProductGrantDtoFromJSON,
@@ -90,6 +76,27 @@ import {
     DataProductGlossaryTermDtoToJSON,
     DataProductGlossaryTermDtoToJSONTyped,
 } from './DataProductGlossaryTermDto';
+import type { DataProductUsageDto } from './DataProductUsageDto';
+import {
+    DataProductUsageDtoFromJSON,
+    DataProductUsageDtoFromJSONTyped,
+    DataProductUsageDtoToJSON,
+    DataProductUsageDtoToJSONTyped,
+} from './DataProductUsageDto';
+import type { DataProductSlaMetadataDto } from './DataProductSlaMetadataDto';
+import {
+    DataProductSlaMetadataDtoFromJSON,
+    DataProductSlaMetadataDtoFromJSONTyped,
+    DataProductSlaMetadataDtoToJSON,
+    DataProductSlaMetadataDtoToJSONTyped,
+} from './DataProductSlaMetadataDto';
+import type { DataProductActorDto } from './DataProductActorDto';
+import {
+    DataProductActorDtoFromJSON,
+    DataProductActorDtoFromJSONTyped,
+    DataProductActorDtoToJSON,
+    DataProductActorDtoToJSONTyped,
+} from './DataProductActorDto';
 import type { DataProductHealthSummaryDto } from './DataProductHealthSummaryDto';
 import {
     DataProductHealthSummaryDtoFromJSON,
@@ -123,11 +130,11 @@ export interface DataProductDto {
      */
     name: string;
     /**
-     * 
-     * @type {string}
+     * Glossary terms of the "Domains" scheme, the main one first.
+     * @type {Array<DataProductGlossaryTermDto>}
      * @memberof DataProductDto
      */
-    domain: string;
+    domains: Array<DataProductGlossaryTermDto>;
     /**
      * 
      * @type {string}
@@ -214,6 +221,18 @@ export interface DataProductDto {
     glossaryTerms: Array<DataProductGlossaryTermDto>;
     /**
      * 
+     * @type {DataProductUsageDto}
+     * @memberof DataProductDto
+     */
+    usage: DataProductUsageDto;
+    /**
+     * 
+     * @type {Date}
+     * @memberof DataProductDto
+     */
+    createdAt: Date;
+    /**
+     * 
      * @type {Date}
      * @memberof DataProductDto
      */
@@ -298,12 +317,6 @@ export interface DataProductDto {
     createdBy: DataProductActorDto | null;
     /**
      * 
-     * @type {Date}
-     * @memberof DataProductDto
-     */
-    createdAt: Date;
-    /**
-     * 
      * @type {boolean}
      * @memberof DataProductDto
      */
@@ -371,7 +384,7 @@ export function instanceOfDataProductDto(value: object): value is DataProductDto
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('slug' in value) || value['slug'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
-    if (!('domain' in value) || value['domain'] === undefined) return false;
+    if (!('domains' in value) || value['domains'] === undefined) return false;
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('owner' in value) || value['owner'] === undefined) return false;
     if (!('owningGroup' in value) || value['owningGroup'] === undefined) return false;
@@ -386,6 +399,8 @@ export function instanceOfDataProductDto(value: object): value is DataProductDto
     if (!('inputPortCount' in value) || value['inputPortCount'] === undefined) return false;
     if (!('canQuery' in value) || value['canQuery'] === undefined) return false;
     if (!('glossaryTerms' in value) || value['glossaryTerms'] === undefined) return false;
+    if (!('usage' in value) || value['usage'] === undefined) return false;
+    if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     if (!('intendedAudience' in value) || value['intendedAudience'] === undefined) return false;
     if (!('slaMetadata' in value) || value['slaMetadata'] === undefined) return false;
@@ -400,7 +415,6 @@ export function instanceOfDataProductDto(value: object): value is DataProductDto
     if (!('versions' in value) || value['versions'] === undefined) return false;
     if (!('certificationGate' in value) || value['certificationGate'] === undefined) return false;
     if (!('createdBy' in value) || value['createdBy'] === undefined) return false;
-    if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('canEdit' in value) || value['canEdit'] === undefined) return false;
     if (!('canManage' in value) || value['canManage'] === undefined) return false;
     if (!('canCertify' in value) || value['canCertify'] === undefined) return false;
@@ -421,7 +435,7 @@ export function DataProductDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'id': json['id'],
         'slug': json['slug'],
         'name': json['name'],
-        'domain': json['domain'],
+        'domains': ((json['domains'] as Array<any>).map(DataProductGlossaryTermDtoFromJSON)),
         'description': json['description'],
         'owner': DataProductActorDtoFromJSON(json['owner']),
         'owningGroup': DataProductGroupDtoFromJSON(json['owningGroup']),
@@ -436,6 +450,8 @@ export function DataProductDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'inputPortCount': json['inputPortCount'],
         'canQuery': json['canQuery'],
         'glossaryTerms': ((json['glossaryTerms'] as Array<any>).map(DataProductGlossaryTermDtoFromJSON)),
+        'usage': DataProductUsageDtoFromJSON(json['usage']),
+        'createdAt': (new Date(json['createdAt'])),
         'updatedAt': (new Date(json['updatedAt'])),
         'intendedAudience': json['intendedAudience'],
         'slaMetadata': DataProductSlaMetadataDtoFromJSON(json['slaMetadata']),
@@ -450,7 +466,6 @@ export function DataProductDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'versions': ((json['versions'] as Array<any>).map(DataProductVersionDtoFromJSON)),
         'certificationGate': CertificationGateDtoFromJSON(json['certificationGate']),
         'createdBy': DataProductActorDtoFromJSON(json['createdBy']),
-        'createdAt': (new Date(json['createdAt'])),
         'canEdit': json['canEdit'],
         'canManage': json['canManage'],
         'canCertify': json['canCertify'],
@@ -472,7 +487,7 @@ export function DataProductDtoToJSONTyped(value?: DataProductDto | null, ignoreD
         'id': value['id'],
         'slug': value['slug'],
         'name': value['name'],
-        'domain': value['domain'],
+        'domains': ((value['domains'] as Array<any>).map(DataProductGlossaryTermDtoToJSON)),
         'description': value['description'],
         'owner': DataProductActorDtoToJSON(value['owner']),
         'owningGroup': DataProductGroupDtoToJSON(value['owningGroup']),
@@ -487,6 +502,8 @@ export function DataProductDtoToJSONTyped(value?: DataProductDto | null, ignoreD
         'inputPortCount': value['inputPortCount'],
         'canQuery': value['canQuery'],
         'glossaryTerms': ((value['glossaryTerms'] as Array<any>).map(DataProductGlossaryTermDtoToJSON)),
+        'usage': DataProductUsageDtoToJSON(value['usage']),
+        'createdAt': value['createdAt'].toISOString(),
         'updatedAt': value['updatedAt'].toISOString(),
         'intendedAudience': value['intendedAudience'],
         'slaMetadata': DataProductSlaMetadataDtoToJSON(value['slaMetadata']),
@@ -501,7 +518,6 @@ export function DataProductDtoToJSONTyped(value?: DataProductDto | null, ignoreD
         'versions': ((value['versions'] as Array<any>).map(DataProductVersionDtoToJSON)),
         'certificationGate': CertificationGateDtoToJSON(value['certificationGate']),
         'createdBy': DataProductActorDtoToJSON(value['createdBy']),
-        'createdAt': value['createdAt'].toISOString(),
         'canEdit': value['canEdit'],
         'canManage': value['canManage'],
         'canCertify': value['canCertify'],

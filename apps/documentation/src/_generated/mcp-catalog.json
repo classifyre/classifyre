@@ -1676,7 +1676,8 @@
             {
               "name": "domain",
               "type": "string",
-              "required": false
+              "required": false,
+              "description": "Key or id of a domain (a glossary term of the \"domains\" scheme)."
             },
             {
               "name": "badge",
@@ -1793,9 +1794,10 @@
               "required": false
             },
             {
-              "name": "domain",
-              "type": "string",
-              "required": true
+              "name": "domains",
+              "type": "string[]",
+              "required": true,
+              "description": "Names of the business domains it belongs to, the main one first. Reuse the existing ones: list_glossary_terms with scheme \"domains\". A name the glossary does not know starts a new domain."
             },
             {
               "name": "description",

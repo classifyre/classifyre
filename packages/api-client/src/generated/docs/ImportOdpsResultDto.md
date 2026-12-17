@@ -10,7 +10,7 @@ Name | Type
 `valid` | boolean
 `name` | string
 `slug` | string
-`domain` | string
+`domains` | Array&lt;string&gt;
 `warnings` | Array&lt;string&gt;
 `problems` | Array&lt;string&gt;
 `portCount` | number
@@ -27,7 +27,7 @@ const example = {
   "valid": null,
   "name": null,
   "slug": null,
-  "domain": null,
+  "domains": null,
   "warnings": null,
   "problems": null,
   "portCount": null,

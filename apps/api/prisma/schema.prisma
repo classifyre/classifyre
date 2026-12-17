@@ -569,7 +569,6 @@ model DataProduct {
   /// SQL-safe identifier: `products.<slug>.<port_name>`.
   slug             String                    @unique
   name             String
-  domain           String
   description      String                    @default("") @db.Text
   intendedAudience String                    @default("") @map("intended_audience") @db.Text
   slaMetadata      Json                      @default("{}") @map("sla_metadata") @db.JsonB
@@ -607,7 +606,6 @@ model DataProduct {
   glossaryTerms  DataProductGlossaryTerm[]
   inputConsents  DataProductInputConsent[]
 
-  @@index([domain])
   @@index([owningGroupId])
   @@index([lifecycleStatus, badge, healthStatus], map: "data_products_lifecycle_badge_health_idx")
   @@map("data_products")
@@ -815,11 +813,16 @@ model DataProductAccessRequest {
 model DataProductGlossaryTerm {
   dataProductId  String       @map("data_product_id")
   glossaryTermId String       @map("glossary_term_id")
+  /// `domain` (a term of the "domains" scheme) | `term`
+  role           String       @default("term")
+  /// The order domains were picked in; the first is the main one.
+  position       Int          @default(0)
 
   dataProduct  DataProduct  @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
   glossaryTerm GlossaryTerm @relation(fields: [glossaryTermId], references: [id], onDelete: Cascade)
 
   @@id([dataProductId, glossaryTermId])
+  @@index([glossaryTermId, role], map: "data_product_glossary_terms_term_role_idx")
   @@map("data_product_glossary_terms")
 }
 

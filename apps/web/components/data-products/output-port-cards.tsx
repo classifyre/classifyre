@@ -25,6 +25,7 @@ import {
 import { PanelCard, microLabelClass } from "@/components/panel-card";
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
 import { useTranslation } from "@/hooks/use-translation";
+import { editPath } from "@/lib/data-product-paths";
 import { useNsPath } from "@/lib/ns-path";
 import type {
   DataProductColumnDto,
@@ -145,9 +146,11 @@ export function OutputPortOverviewCard({
         </div>
         <div>
           <span className={microLabelClass}>
-            {t("dataProducts.fields.domain")}
+            {t("dataProducts.fields.domains")}
           </span>
-          <p className="mt-0.5 font-mono">{product.domain}</p>
+          <p className="mt-0.5">
+            {product.domains.map((d) => d.term).join(", ")}
+          </p>
         </div>
       </div>
     </PanelCard>
@@ -245,6 +248,7 @@ export function OutputPortDefinitionCard({
 }) {
   const { t } = useTranslation();
   const href = useNsPath();
+  const sql = port.sqlDefinition ?? port.draft?.sql;
 
   return (
     <div className="space-y-4">
@@ -261,32 +265,39 @@ export function OutputPortDefinitionCard({
             {product.canEdit && (
               <Button size="sm" variant="outline" asChild>
                 <Link
-                  href={href(`/data-products/${product.id}/build?port=${port.id}`)}
+                  href={href(editPath(product, port))}
                 >
                   <Pencil className="mr-1.5 size-3.5" aria-hidden />
                   {t("dataProducts.builder.open")}
                 </Link>
               </Button>
             )}
-            <Button size="sm" asChild>
-              <Link
-                href={href(
-                  `/query?sql=${encodeURIComponent(`SELECT * FROM ${port.sqlName} LIMIT 50`)}`,
-                )}
-              >
-                <TerminalSquare className="mr-1.5 size-3.5" aria-hidden />
-                {t("dataProducts.actions.queryInBrowser")}
-              </Link>
-            </Button>
+            {port.isPublished && (
+              <Button size="sm" asChild>
+                <Link
+                  href={href(
+                    `/query?sql=${encodeURIComponent(`SELECT * FROM ${port.sqlName} LIMIT 50`)}`,
+                  )}
+                >
+                  <TerminalSquare className="mr-1.5 size-3.5" aria-hidden />
+                  {t("dataProducts.actions.queryInBrowser")}
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
-        {port.sqlDefinition && (
+        {sql ? (
           <pre className="overflow-x-auto rounded-[6px] border-2 border-border bg-muted/40 p-3 font-mono text-xs leading-relaxed">
-            {port.sqlDefinition}
+            {sql}
           </pre>
+        ) : (
+          <p className="rounded-[6px] border border-dashed border-border py-6 text-center text-sm text-muted-foreground">
+            {t("dataProducts.definition.noSql")}
+          </p>
         )}
       </PanelCard>
 
+      {port.isPublished && (
       <PanelCard className="space-y-3">
         <div>
           <p className={microLabelClass}>
@@ -298,6 +309,7 @@ export function OutputPortDefinitionCard({
         </div>
         <OutputPortColumnsTable columns={port.columns} />
       </PanelCard>
+      )}
     </div>
   );
 }

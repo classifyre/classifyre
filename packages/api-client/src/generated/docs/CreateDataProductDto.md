@@ -8,7 +8,7 @@ Name | Type
 ------------ | -------------
 `name` | string
 `slug` | string
-`domain` | string
+`domainIds` | Array&lt;string&gt;
 `description` | string
 `intendedAudience` | string
 `owningGroupId` | string
@@ -28,7 +28,7 @@ import type { CreateDataProductDto } from '@workspace/api-client'
 const example = {
   "name": null,
   "slug": null,
-  "domain": null,
+  "domainIds": null,
   "description": null,
   "intendedAudience": null,
   "owningGroupId": null,

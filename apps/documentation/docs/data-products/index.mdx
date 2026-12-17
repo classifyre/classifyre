@@ -16,11 +16,32 @@ A **Data Product** is data that is ready to use: it has a name, an owner, a cont
 
 ### Start it
 
-On **Data Products**, click **New Data Product**. Give it a name, a domain and an owning group, and click **Start drafting**. You can also start in the SQL workbench: **Publish as Data Product** takes the query you wrote, and **Start a Data Product** takes the diagram from [Visual Schema](/visual-schema/).
+On **Data Products**, click **New Data Product**. The page has four steps, and the list beside them shows which ones are done:
 
-### Pull in tables
+| Step | What you do |
+| --- | --- |
+| **Basics** | Name, [domains](#domains), description, SQL address and owning group |
+| **Design** | Pick tables and Data Products and join them on the canvas |
+| **Access** | Choose the groups that may read the product |
+| **Review** | Check the columns, masks and missing approvals |
 
-The builder is the workbench canvas. The list beside it has three groups:
+Then click **Publish Data Product**, or **Save draft** to go on later. **Edit** on a Data Product opens the same page, filled in. You can also start in the SQL workbench: **Publish as Data Product** takes the query you wrote, and **Start a Data Product** takes the diagram from [Visual Schema](/visual-schema/).
+
+### Start from suggested data
+
+The **Suggested** tab beside the canvas lists tables and Data Products that match the name and description. Drag one onto the canvas, or click **+**. From then on the tab also lists what is connected to it. Every suggestion says why it is there:
+
+- words of the name or description match the table or its columns
+- it has a similar meaning ([semantic search](/settings/embeddings/) must be on)
+- a foreign key connects it to a table on the canvas
+- it belongs to the same data flow (lineage)
+- it shares a key column with a table on the canvas
+
+This works without AI. If the workspace has an AI provider, **Ask AI** sorts the same list and explains each entry. It only lists tables you can see in the catalog.
+
+### Pull in more tables
+
+The catalog on the other side of the canvas has three groups:
 
 | Group | What it is | Approval |
 | --- | --- | --- |
@@ -30,9 +51,13 @@ The builder is the workbench canvas. The list beside it has three groups:
 
 Drag a table in, or click **+**. A table you only add and do not join is saved as an input too.
 
+When you add a Data Product, the canvas also draws what it was built from, step by step back to the first tables. This is on by default; the **Data Product lineage** button turns it off. These cards are only there to look at: they are not part of your query.
+
 ### Join them, or write the SQL
 
-Connect columns to join tables, tick the columns to keep, and add filters. The **SQL** tab shows the query as it is built. You can also edit it by hand, for example to group rows. From then on the SQL decides what the port reads and the canvas no longer changes it. **Rebuild from canvas** goes back.
+Connect columns to join tables, or accept a [suggested link](/visual-schema/#suggested-links). Tick the columns to keep, and add filters. The **SQL** tab shows the query as it is built. You can also type the SQL. The canvas follows: it shows the tables, joins, columns and filters you wrote. Parts without a place on a card, such as a sum, an `OR` condition, `GROUP BY` or `ORDER BY`, are listed under the SQL and stay in it when you go on with the canvas.
+
+Some SQL cannot be drawn: `WITH`, `UNION` and a query inside a query. The **SQL** tab then says why, and the port serves the SQL exactly as you typed it. **Rebuild from canvas** replaces it with what the canvas shows.
 
 Drafts are saved as you work. If someone else changes the same draft, you are asked to reload instead of overwriting their work.
 
@@ -44,13 +69,21 @@ Drafts are saved as you work. If someone else changes the same draft, you are as
 
 ### Check what consumers get
 
-The **Output** tab lists the columns with the mask each one inherits, and **Try it** runs the query with your own rights. The **Inputs** tab shows every input with its approval and the reason for it.
+The **Review** step lists the columns with the mask each one inherits. While you edit a product, **Try it** runs the query with your own rights, and the **Inputs** tab beside the canvas shows every input with its approval and the reason for it.
 
 ### Publish
 
-**Publish** makes the port live. If an owner still has to agree, they are asked and the port stays a draft until they do. A port that is already live keeps serving its last published version in the meantime.
+**Publish** makes the port live. If an owner still has to agree, they are asked and the port stays a draft until they do. A port that is already live keeps serving its last published version in the meantime. Every time you publish, the product gets a new version.
+
+Name, domains, description and the notes for readers are not part of the draft: **Save details** changes them right away.
 
 </Steps>
+
+## Domains
+
+A domain says which part of the business a Data Product belongs to. Domains are terms of the **Domains** vocabulary in your glossary, so they can have a definition, a parent and relations like any other term. A product can have several; the first is its main domain.
+
+Type a name that does not exist yet to create the domain from the picker. If you may not approve glossary terms, it starts as a draft there. A domain that a product uses cannot be deleted from the glossary.
 
 ## When an owner has to agree
 
@@ -74,11 +107,27 @@ An owner's approval is enough. The owning group does not need its own [Data read
 
 Anyone who can see Data Products can propose one: choose **No team yet, propose it** as the owning group, and draft it on the canvas. A member of a publishing group can then **Claim** it, which makes them its owner, and publish it. Proposals have the **Proposed** status; filter for it on the Data Products page.
 
+## Find and open one
+
+The **Data Products** page shows on every card how often the product was read in the last 30 days, by how many readers, and the days it was read on. Sort by **Most used**, **Rising** (the biggest gain over the 30 days before), **Newest** or **Name**.
+
+A Data Product has these tabs:
+
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | A drawing of the inputs and the Output Ports they feed. Click a port to open it. |
+| **Output ports** | Each port as a table is shown in Query data: its data, columns, definition, governance and connections |
+| **Access** | SQL connections, the groups that read the product, and requests |
+| **Activity** | Every event of the product and of all its ports, or of one port |
+| **Versions** | The published versions |
+
+Access is given to the product and covers all its ports. Opening a port from the assets list leads to the same place.
+
 ## Use a Data Product
 
 **Connect** opens the same window as on a table or a source:
 
-- **SQL**: the connection details for Power BI, Excel, Tableau, DBeaver, `psql`, JDBC or ODBC. The product must be open to SQL connections (**Access & SQL Gateway** tab).
+- **SQL**: the connection details for Power BI, Excel, Tableau, DBeaver, `psql`, JDBC or ODBC. The product must be open to SQL connections (**Access** tab).
 - **AI agent (MCP)**: the address of the [MCP server](/settings/mcp-server/), a link to your personal token, and a first question to ask.
 
 Whoever edits a product can add **instructions for AI agents and consumers** and **limits** ("not for decisions about single people"). Agents receive them together with the columns.
@@ -93,7 +142,9 @@ No access yet? Click **Request access** on the product.
 | **Draft** | A team works on it. Nothing is live yet. |
 | **Active** | At least one port was published. |
 | **Deprecated** | Still readable; consumers should move on. |
-| **Retired** | No longer readable. |
+| **Retired** | No longer readable, and not in the list unless you filter for it. |
+
+Data Products are not deleted. **Retire** takes one out of use and out of the list, and keeps its history, its terms and its SQL address.
 
 | Badge | Meaning |
 | --- | --- |

@@ -80,10 +80,13 @@ const STATUS_TONE: Record<string, string> = {
 export function ConnectionsPanel({
   scope,
   target,
+  withExposure = true,
 }: {
   scope: ConnectionsScope;
   /** On a table's or source's Governance tab: what issuing and blocking apply to. */
   target?: { type: "asset" | "source"; id: string; name: string };
+  /** Off where opening and closing happens elsewhere: a Data Product's port. */
+  withExposure?: boolean;
 }) {
   const { t } = useTranslation();
   const { data, loading, error, reload } = useDataConnections(scope);
@@ -133,8 +136,10 @@ export function ConnectionsPanel({
   const exposure = data?.exposure;
   return (
     <div className="space-y-3" data-testid="sql-connections-panel">
-      {target && <SqlEndpointNotice endpoint={endpoint} compact />}
-      {target && exposure && (
+      {target && withExposure && (
+        <SqlEndpointNotice endpoint={endpoint} compact />
+      )}
+      {target && withExposure && exposure && (
         <ExposureSwitch
           target={target}
           exposure={exposure}
@@ -607,7 +612,7 @@ export function ConnectionSecretDialog({
   const endpoint = useSqlEndpoint();
   return (
   <Dialog open={Boolean(secret)} onOpenChange={(open) => !open && onClose()}>
-    <DialogContent className="max-w-2xl" data-testid="sql-connection-secret">
+    <DialogContent className="sm:max-w-2xl" data-testid="sql-connection-secret">
       <DialogHeader>
         <DialogTitle>
           {t("sqlConnections.secretTitle", {

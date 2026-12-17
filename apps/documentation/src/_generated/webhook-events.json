@@ -646,7 +646,7 @@
             "operation": "data-products.create",
             "fields": [
               "name",
-              "domain"
+              "domains"
             ]
           }
         },

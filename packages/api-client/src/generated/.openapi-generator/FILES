@@ -194,6 +194,7 @@ docs/CreateCaseEventDto.md
 docs/CreateCustomDetectorDto.md
 docs/CreateDataConnectionDto.md
 docs/CreateDataProductAccessRequestDto.md
+docs/CreateDataProductDomainDto.md
 docs/CreateDataProductDto.md
 docs/CreateDataProductGrantDto.md
 docs/CreateDetectorNotebookExecutionDto.md
@@ -248,6 +249,9 @@ docs/DataProductHealthSummaryDto.md
 docs/DataProductInputConsentDto.md
 docs/DataProductInputOptionDto.md
 docs/DataProductInputPortDto.md
+docs/DataProductInputSuggestionDto.md
+docs/DataProductInputSuggestionReasonDto.md
+docs/DataProductInputSuggestionsDto.md
 docs/DataProductOptionsDto.md
 docs/DataProductOutputPortDto.md
 docs/DataProductPendingDecisionsDto.md
@@ -255,6 +259,7 @@ docs/DataProductProposalDto.md
 docs/DataProductSlaMetadataDto.md
 docs/DataProductSummaryDto.md
 docs/DataProductUpstreamColumnDto.md
+docs/DataProductUsageDto.md
 docs/DataProductVersionDto.md
 docs/DataProductsApi.md
 docs/DataQueryApi.md
@@ -663,6 +668,7 @@ docs/SourcesControllerUpdateStatusRequest.md
 docs/SplitPairResponseDto.md
 docs/StartRunnerDto.md
 docs/StopRunnerResponseDto.md
+docs/SuggestDataProductInputsDto.md
 docs/TenantAdminDto.md
 docs/TenantDto.md
 docs/TenantEventDto.md
@@ -992,6 +998,7 @@ src/models/CreateCaseEventDto.ts
 src/models/CreateCustomDetectorDto.ts
 src/models/CreateDataConnectionDto.ts
 src/models/CreateDataProductAccessRequestDto.ts
+src/models/CreateDataProductDomainDto.ts
 src/models/CreateDataProductDto.ts
 src/models/CreateDataProductGrantDto.ts
 src/models/CreateDetectorNotebookExecutionDto.ts
@@ -1043,6 +1050,9 @@ src/models/DataProductHealthSummaryDto.ts
 src/models/DataProductInputConsentDto.ts
 src/models/DataProductInputOptionDto.ts
 src/models/DataProductInputPortDto.ts
+src/models/DataProductInputSuggestionDto.ts
+src/models/DataProductInputSuggestionReasonDto.ts
+src/models/DataProductInputSuggestionsDto.ts
 src/models/DataProductOptionsDto.ts
 src/models/DataProductOutputPortDto.ts
 src/models/DataProductPendingDecisionsDto.ts
@@ -1050,6 +1060,7 @@ src/models/DataProductProposalDto.ts
 src/models/DataProductSlaMetadataDto.ts
 src/models/DataProductSummaryDto.ts
 src/models/DataProductUpstreamColumnDto.ts
+src/models/DataProductUsageDto.ts
 src/models/DataProductVersionDto.ts
 src/models/DataQuerySettingsDto.ts
 src/models/DecideDataProductAccessRequestDto.ts
@@ -1433,6 +1444,7 @@ src/models/SourcesControllerUpdateStatusRequest.ts
 src/models/SplitPairResponseDto.ts
 src/models/StartRunnerDto.ts
 src/models/StopRunnerResponseDto.ts
+src/models/SuggestDataProductInputsDto.ts
 src/models/TenantAdminDto.ts
 src/models/TenantDto.ts
 src/models/TenantEventDto.ts

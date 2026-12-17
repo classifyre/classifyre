@@ -34,6 +34,13 @@ import {
     DataProductGlossaryTermDtoToJSON,
     DataProductGlossaryTermDtoToJSONTyped,
 } from './DataProductGlossaryTermDto';
+import type { DataProductUsageDto } from './DataProductUsageDto';
+import {
+    DataProductUsageDtoFromJSON,
+    DataProductUsageDtoFromJSONTyped,
+    DataProductUsageDtoToJSON,
+    DataProductUsageDtoToJSONTyped,
+} from './DataProductUsageDto';
 import type { DataProductHealthSummaryDto } from './DataProductHealthSummaryDto';
 import {
     DataProductHealthSummaryDtoFromJSON,
@@ -67,11 +74,11 @@ export interface DataProductSummaryDto {
      */
     name: string;
     /**
-     * 
-     * @type {string}
+     * Glossary terms of the "Domains" scheme, the main one first.
+     * @type {Array<DataProductGlossaryTermDto>}
      * @memberof DataProductSummaryDto
      */
-    domain: string;
+    domains: Array<DataProductGlossaryTermDto>;
     /**
      * 
      * @type {string}
@@ -158,6 +165,18 @@ export interface DataProductSummaryDto {
     glossaryTerms: Array<DataProductGlossaryTermDto>;
     /**
      * 
+     * @type {DataProductUsageDto}
+     * @memberof DataProductSummaryDto
+     */
+    usage: DataProductUsageDto;
+    /**
+     * 
+     * @type {Date}
+     * @memberof DataProductSummaryDto
+     */
+    createdAt: Date;
+    /**
+     * 
      * @type {Date}
      * @memberof DataProductSummaryDto
      */
@@ -207,7 +226,7 @@ export function instanceOfDataProductSummaryDto(value: object): value is DataPro
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('slug' in value) || value['slug'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
-    if (!('domain' in value) || value['domain'] === undefined) return false;
+    if (!('domains' in value) || value['domains'] === undefined) return false;
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('owner' in value) || value['owner'] === undefined) return false;
     if (!('owningGroup' in value) || value['owningGroup'] === undefined) return false;
@@ -222,6 +241,8 @@ export function instanceOfDataProductSummaryDto(value: object): value is DataPro
     if (!('inputPortCount' in value) || value['inputPortCount'] === undefined) return false;
     if (!('canQuery' in value) || value['canQuery'] === undefined) return false;
     if (!('glossaryTerms' in value) || value['glossaryTerms'] === undefined) return false;
+    if (!('usage' in value) || value['usage'] === undefined) return false;
+    if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     return true;
 }
@@ -239,7 +260,7 @@ export function DataProductSummaryDtoFromJSONTyped(json: any, ignoreDiscriminato
         'id': json['id'],
         'slug': json['slug'],
         'name': json['name'],
-        'domain': json['domain'],
+        'domains': ((json['domains'] as Array<any>).map(DataProductGlossaryTermDtoFromJSON)),
         'description': json['description'],
         'owner': DataProductActorDtoFromJSON(json['owner']),
         'owningGroup': DataProductGroupDtoFromJSON(json['owningGroup']),
@@ -254,6 +275,8 @@ export function DataProductSummaryDtoFromJSONTyped(json: any, ignoreDiscriminato
         'inputPortCount': json['inputPortCount'],
         'canQuery': json['canQuery'],
         'glossaryTerms': ((json['glossaryTerms'] as Array<any>).map(DataProductGlossaryTermDtoFromJSON)),
+        'usage': DataProductUsageDtoFromJSON(json['usage']),
+        'createdAt': (new Date(json['createdAt'])),
         'updatedAt': (new Date(json['updatedAt'])),
     };
 }
@@ -272,7 +295,7 @@ export function DataProductSummaryDtoToJSONTyped(value?: DataProductSummaryDto |
         'id': value['id'],
         'slug': value['slug'],
         'name': value['name'],
-        'domain': value['domain'],
+        'domains': ((value['domains'] as Array<any>).map(DataProductGlossaryTermDtoToJSON)),
         'description': value['description'],
         'owner': DataProductActorDtoToJSON(value['owner']),
         'owningGroup': DataProductGroupDtoToJSON(value['owningGroup']),
@@ -287,6 +310,8 @@ export function DataProductSummaryDtoToJSONTyped(value?: DataProductSummaryDto |
         'inputPortCount': value['inputPortCount'],
         'canQuery': value['canQuery'],
         'glossaryTerms': ((value['glossaryTerms'] as Array<any>).map(DataProductGlossaryTermDtoToJSON)),
+        'usage': DataProductUsageDtoToJSON(value['usage']),
+        'createdAt': value['createdAt'].toISOString(),
         'updatedAt': value['updatedAt'].toISOString(),
     };
 }

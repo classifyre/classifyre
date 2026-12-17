@@ -1,0 +1,57 @@
+"use client";
+
+import * as React from "react";
+import { TooltipProvider } from "@workspace/ui/components";
+import { CreateDataProduct } from "@/components/data-products/create/create-data-product";
+import { DataProductDetail } from "@/components/data-products/data-product-detail";
+import { DataProductStorefront } from "@/components/data-products/data-product-storefront";
+import { NamespaceProvider } from "@/components/namespace-provider";
+
+function Page({ children }: { children: React.ReactNode }) {
+  return (
+    <NamespaceProvider slug="shop">
+      <TooltipProvider>
+        <div style={{ width: 1240, padding: 16 }}>{children}</div>
+      </TooltipProvider>
+    </NamespaceProvider>
+  );
+}
+
+export function CreateDataProductHarness({
+  productId,
+  sql,
+}: {
+  productId?: string;
+  /** Handed over from Query data. */
+  sql?: string;
+}) {
+  const [startId] = React.useState(() => {
+    if (!sql) return null;
+    window.sessionStorage.setItem(
+      "classifyre:data-product-start:ct",
+      JSON.stringify({ sql }),
+    );
+    return "ct";
+  });
+  return (
+    <Page>
+      <CreateDataProduct productId={productId} startId={startId} />
+    </Page>
+  );
+}
+
+export function DataProductDetailHarness() {
+  return (
+    <Page>
+      <DataProductDetail id="dp-1" />
+    </Page>
+  );
+}
+
+export function DataProductStorefrontHarness() {
+  return (
+    <Page>
+      <DataProductStorefront />
+    </Page>
+  );
+}

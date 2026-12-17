@@ -10,7 +10,7 @@ const input = (): Parameters<typeof buildOdpsManifest>[0] => ({
   id: '0f1c2d3e-0000-4000-8000-000000000001',
   slug: 'eu_commercial',
   name: 'EU Commercial',
-  domain: 'finance',
+  domains: ['Finance', 'Sales'],
   lifecycleStatus: 'active',
   badge: 'certified',
   healthStatus: 'healthy',
@@ -93,7 +93,7 @@ describe('Bitol ODPS v1.1.0', () => {
     expect(parsed).toMatchObject({
       name: 'EU Commercial',
       slug: 'eu_commercial',
-      domain: 'finance',
+      domains: ['Finance', 'Sales'],
       description: 'Orders of the EU shops.',
       intendedAudience: 'Finance analysts',
       supportChannel: 'https://acme.slack.com/archives/C1',

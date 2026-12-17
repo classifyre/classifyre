@@ -1,0 +1,1 @@
+SQL you type for a Data Product now appears on the canvas, so you can switch between the two. Sums, groupings and other parts that have no place on a card are kept when you go on with the canvas, and the editor tells you when a query cannot be drawn.

@@ -9,7 +9,7 @@ Name | Type
 `id` | string
 `slug` | string
 `name` | string
-`domain` | string
+`domains` | [Array&lt;DataProductGlossaryTermDto&gt;](DataProductGlossaryTermDto.md)
 `description` | string
 `owner` | [DataProductActorDto](DataProductActorDto.md)
 `owningGroup` | [DataProductGroupDto](DataProductGroupDto.md)
@@ -24,6 +24,8 @@ Name | Type
 `inputPortCount` | number
 `canQuery` | boolean
 `glossaryTerms` | [Array&lt;DataProductGlossaryTermDto&gt;](DataProductGlossaryTermDto.md)
+`usage` | [DataProductUsageDto](DataProductUsageDto.md)
+`createdAt` | Date
 `updatedAt` | Date
 `intendedAudience` | string
 `slaMetadata` | [DataProductSlaMetadataDto](DataProductSlaMetadataDto.md)
@@ -38,7 +40,6 @@ Name | Type
 `versions` | [Array&lt;DataProductVersionDto&gt;](DataProductVersionDto.md)
 `certificationGate` | [CertificationGateDto](CertificationGateDto.md)
 `createdBy` | [DataProductActorDto](DataProductActorDto.md)
-`createdAt` | Date
 `canEdit` | boolean
 `canManage` | boolean
 `canCertify` | boolean
@@ -54,7 +55,7 @@ const example = {
   "id": null,
   "slug": null,
   "name": null,
-  "domain": null,
+  "domains": null,
   "description": null,
   "owner": null,
   "owningGroup": null,
@@ -69,6 +70,8 @@ const example = {
   "inputPortCount": null,
   "canQuery": null,
   "glossaryTerms": null,
+  "usage": null,
+  "createdAt": null,
   "updatedAt": null,
   "intendedAudience": null,
   "slaMetadata": null,
@@ -83,7 +86,6 @@ const example = {
   "versions": null,
   "certificationGate": null,
   "createdBy": null,
-  "createdAt": null,
   "canEdit": null,
   "canManage": null,
   "canCertify": null,

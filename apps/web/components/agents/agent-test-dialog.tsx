@@ -73,7 +73,7 @@ export function AgentTestDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl rounded-[6px] border-2">
+      <DialogContent className="sm:max-w-2xl rounded-[6px] border-2">
         <DialogHeader>
           <DialogTitle>
             {t("agents.test.title", { name: agent?.name ?? "" })}

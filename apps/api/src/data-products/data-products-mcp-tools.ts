@@ -65,7 +65,12 @@ export function registerDataProductMcpTools(
       description:
         'Browse or search governed Data Products in the workspace storefront by domain, badge (promoted/certified), health status, or search query. Use this first (Search-Before-Create) before proposing a new Data Product.',
       inputSchema: {
-        domain: z.string().optional(),
+        domain: z
+          .string()
+          .optional()
+          .describe(
+            'Key or id of a domain (a glossary term of the "domains" scheme).',
+          ),
         badge: z.enum(['none', 'promoted', 'certified']).optional(),
         health: z
           .enum(['healthy', 'degraded', 'blocked', 'unavailable', 'retired'])
@@ -200,7 +205,13 @@ export function registerDataProductMcpTools(
       inputSchema: {
         name: z.string().min(1).max(120),
         slug: z.string().max(63).optional(),
-        domain: z.string().min(1).max(63),
+        domains: z
+          .array(z.string().min(1).max(120))
+          .min(1)
+          .max(10)
+          .describe(
+            'Names of the business domains it belongs to, the main one first. Reuse the existing ones: list_glossary_terms with scheme "domains". A name the glossary does not know starts a new domain.',
+          ),
         description: z.string().max(4000).optional(),
         owningGroupId: z.string().min(1).optional(),
         audienceGroupIds: z.array(z.string()).optional(),
@@ -226,7 +237,9 @@ export function registerDataProductMcpTools(
         const created = await requireService().create(getPrincipal(), {
           name: String(args.name),
           slug: typeof args.slug === 'string' ? args.slug : undefined,
-          domain: String(args.domain),
+          domainIds: await requireService().domainIdsFor(
+            (args.domains as string[]).map(String),
+          ),
           description:
             typeof args.description === 'string' ? args.description : undefined,
           owningGroupId:

@@ -8,7 +8,7 @@ Name | Type
 ------------ | -------------
 `id` | string
 `name` | string
-`domain` | string
+`domains` | [Array&lt;DataProductGlossaryTermDto&gt;](DataProductGlossaryTermDto.md)
 `description` | string
 `proposedBy` | [DataProductActorDto](DataProductActorDto.md)
 `createdAt` | Date
@@ -22,7 +22,7 @@ import type { DataProductProposalDto } from '@workspace/api-client'
 const example = {
   "id": null,
   "name": null,
-  "domain": null,
+  "domains": null,
   "description": null,
   "proposedBy": null,
   "createdAt": null,

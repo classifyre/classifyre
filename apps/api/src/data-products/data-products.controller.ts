@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -21,19 +22,23 @@ import {
 import type { FastifyReply } from 'fastify';
 import { Requires, SignedInOnly } from '../identity/access.decorators';
 import { DataProductsService } from './data-products.service';
+import { InputSuggestionsService } from './input-suggestions.service';
 import {
   AddOutputPortDto,
   BlockDataProductInputDto,
   ClaimDataProductDto,
   ConsumingDataProductUseDto,
   CreateDataProductAccessRequestDto,
+  CreateDataProductDomainDto,
   CreateDataProductDto,
   CreateDataProductGrantDto,
   DataProductAccessRequestDto,
   DataProductConsentRequestDto,
   DataProductDto,
+  DataProductGlossaryTermDto,
   DataProductGrantDto,
   DataProductInputOptionDto,
+  DataProductInputSuggestionsDto,
   DataProductOptionsDto,
   DataProductPendingDecisionsDto,
   DataProductSummaryDto,
@@ -49,6 +54,7 @@ import {
   RequestInputConsentDto,
   SaveOutputPortDraftDto,
   SavedOutputPortDraftDto,
+  SuggestDataProductInputsDto,
   TransitionDataProductLifecycleDto,
   UpdateDataProductDto,
   UpdateOutputPortDto,
@@ -58,15 +64,26 @@ import {
 @Controller('data-products')
 @SignedInOnly()
 export class DataProductsController {
-  constructor(private readonly products: DataProductsService) {}
+  constructor(
+    private readonly products: DataProductsService,
+    private readonly suggestions: InputSuggestionsService,
+  ) {}
 
   @Get()
   @Requires('data_product.view')
   @ApiOperation({ summary: 'List Data Products in the workspace storefront' })
-  @ApiQuery({ name: 'domain', required: false })
+  @ApiQuery({
+    name: 'domain',
+    required: false,
+    description: 'Id or key of a domain, or several separated by commas',
+  })
   @ApiQuery({ name: 'badge', required: false })
   @ApiQuery({ name: 'health', required: false })
-  @ApiQuery({ name: 'lifecycle', required: false })
+  @ApiQuery({
+    name: 'lifecycle',
+    required: false,
+    description: 'Without it, retired Data Products are left out',
+  })
   @ApiQuery({ name: 'glossaryTermId', required: false })
   @ApiQuery({ name: 'q', required: false })
   @ApiOkResponse({ type: [DataProductSummaryDto] })
@@ -99,6 +116,20 @@ export class DataProductsController {
     return this.products.options();
   }
 
+  @Post('domains')
+  @HttpCode(200)
+  @Requires('data_product.view')
+  @ApiOperation({
+    summary:
+      'Start a domain, a glossary term of the "Domains" scheme, or get the one with this name',
+  })
+  @ApiOkResponse({ type: DataProductGlossaryTermDto })
+  createDomain(
+    @Body() body: CreateDataProductDomainDto,
+  ): Promise<DataProductGlossaryTermDto> {
+    return this.products.createDomain(body.name);
+  }
+
   @Get('uses')
   @Requires('workspace.view')
   @ApiOperation({
@@ -127,6 +158,20 @@ export class DataProductsController {
     @Query('productId') productId?: string,
   ): Promise<DataProductInputOptionDto[]> {
     return this.products.inputOptions(productId || undefined);
+  }
+
+  @Post('suggest-inputs')
+  @HttpCode(200)
+  @Requires('data_product.view')
+  @ApiOperation({
+    summary:
+      'Tables and Data Products a Data Product could be built from, with the reasons: its name and description, foreign keys, lineage and key columns. Only what the caller can see.',
+  })
+  @ApiOkResponse({ type: DataProductInputSuggestionsDto })
+  suggestInputs(
+    @Body() body: SuggestDataProductInputsDto,
+  ): Promise<DataProductInputSuggestionsDto> {
+    return this.suggestions.suggest(body);
   }
 
   @Get('pending-decisions')
@@ -224,15 +269,6 @@ export class DataProductsController {
     @Body() body: UpdateDataProductDto,
   ): Promise<DataProductDto> {
     return this.products.update(id, body);
-  }
-
-  @Delete(':id')
-  @Requires('workspace.view')
-  @ApiOperation({
-    summary: 'Delete a Draft, Deprecated, or Retired Data Product',
-  })
-  remove(@Param('id') id: string): Promise<{ deleted: boolean }> {
-    return this.products.remove(id);
   }
 
   @Post(':id/output-ports')

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useViewportStore, type NodeProps } from "@xyflow/react";
 import { TableCard, TableCardFooter } from "@workspace/case-board/table";
+import { UpstreamHandles } from "../upstream-lineage";
 import {
   AlertTriangle,
   ExternalLink,
@@ -370,7 +371,10 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
     <ContextMenu>
       <ContextMenuTrigger asChild>
         {/* The card does not forward props; the trigger needs an element that does. */}
-        <div>{cardBody}</div>
+        <div>
+          <UpstreamHandles />
+          {cardBody}
+        </div>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-52">
         {canEdit && (

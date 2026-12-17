@@ -14,6 +14,8 @@ An Output Port is a live SQL query with an address: `products.<slug>.<port>`. It
 - data quality rules
 - an activity log
 
+You work with them on the product's **Output ports** tab. The port's entry in the assets list opens that tab.
+
 Each port has one draft. Publishing a draft replaces what readers get; until then they keep the version that was published last.
 
 ## Inherited masks
@@ -22,7 +24,7 @@ Classifyre traces every output column back to the columns it comes from, through
 
 ## Input Ports
 
-The inputs of a port are the tables its SQL reads, or, in a draft without hand-written SQL, the tables on its canvas. For each one Classifyre keeps:
+The inputs of a port are the tables its SQL reads. In a draft, tables that are on the canvas and not joined yet count too. For each one Classifyre keeps:
 
 - **Kind**: catalog table, governed asset, or Output Port of another Data Product
 - **Approval**: the status, the reason, who asked, who decided and when ([what they mean](/data-products/#when-an-owner-has-to-agree))
@@ -58,7 +60,7 @@ Both take effect with the next query, in the browser, over SQL connections and o
 | --- | --- |
 | `data_product.view` | See Data Products, propose one, and draft your own proposal |
 | `data_product.publish` | Build and publish Data Products for your group, claim proposals, import ODPS files |
-| `data_product.manage` | Manage or delete any Data Product in the workspace |
+| `data_product.manage` | Manage or retire any Data Product in the workspace |
 | `data_product.certify` | Give the **Certified** badge |
 
 The built-in **Data product publisher** role gives a team `data_product.publish` without making it a workspace admin. Approving the use of a table needs no role in the workspace: its owner, stewards and custodians decide.

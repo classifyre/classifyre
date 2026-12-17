@@ -281,6 +281,12 @@ export function VisualSchemaHarness({ dark = false }: { dark?: boolean }) {
         commit((prev) => ({ ...prev, joins: [...prev.joins, ...created] }));
         return created;
       },
+      dismissLinks: (keys) => {
+        commit((prev) => ({
+          ...prev,
+          dismissedLinks: [...(prev.dismissedLinks ?? []), ...keys],
+        }));
+      },
       updateJoin: (joinId, patch) => {
         commit((prev) => ({
           ...prev,

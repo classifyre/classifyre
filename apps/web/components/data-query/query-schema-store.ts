@@ -2,6 +2,7 @@ import { createStore } from "zustand/vanilla";
 import {
   EMPTY_VISUAL_QUERY_SPEC,
   generateVisualQuerySql,
+  type VisualQueryExtras,
   type VisualQueryFilter,
   type VisualQueryJoin,
   type VisualQueryJoinEndpoint,
@@ -17,6 +18,7 @@ import {
   addJoinsToSpec,
   addTablesToSpec,
   buildCatalogLookup,
+  dismissLinksInSpec,
   moveTablesInSpec,
   removeFilterInSpec,
   removeJoinFromSpec,
@@ -36,6 +38,7 @@ import {
   VISUAL_SCHEMA_MAX_JOINS,
   VISUAL_SCHEMA_MAX_TABLES,
   VisualSchemaSpecSchema,
+  withExtras,
 } from "@/components/visual-schema/lib/spec-reducer";
 
 export const QUERY_SCHEMA_MAX_TABLES = VISUAL_SCHEMA_MAX_TABLES;
@@ -107,12 +110,17 @@ export interface QuerySchemaState {
       options?: JoinPatch;
     }>,
   ) => VisualQueryJoin[];
+  dismissLinks: (keys: string[]) => void;
   updateJoin: (joinId: string, patch: JoinPatch) => void;
   removeJoin: (joinId: string) => void;
   removeTableJoins: (tableIds: string[]) => void;
   applyLayout: (positions: Record<string, { x: number; y: number }>) => void;
   clearCanvas: () => void;
   importSpec: (nextSpec: VisualQuerySpec) => VisualQuerySpec | null;
+  /** The canvas a query typed by hand stands for. */
+  applySpec: (nextSpec: VisualQuerySpec, recordUndo?: boolean) => void;
+  /** The SQL the canvas keeps but does not draw. */
+  setExtras: (extras: VisualQueryExtras | undefined) => void;
   undo: () => void;
   redo: () => void;
 }
@@ -296,6 +304,11 @@ export function createQuerySchemaStore(options: {
         return res.created;
       },
 
+      dismissLinks: (keys) => {
+        const next = dismissLinksInSpec(get().spec, keys);
+        if (next) commitSpec(next);
+      },
+
       updateJoin: (joinId, patch) => {
         commitSpec(updateJoinInSpec(get().spec, joinId, patch));
       },
@@ -316,7 +329,12 @@ export function createQuerySchemaStore(options: {
       clearCanvas: () => {
         const s = get();
         if (s.spec.tables.length === 0 && s.spec.joins.length === 0) return;
-        commitSpec({ ...s.spec, tables: [], joins: [] });
+        commitSpec({
+          ...withExtras(s.spec, undefined),
+          tables: [],
+          joins: [],
+          dismissedLinks: undefined,
+        });
       },
 
       importSpec: (nextSpec) => {
@@ -331,6 +349,10 @@ export function createQuerySchemaStore(options: {
         commitSpec(sanitized);
         return sanitized;
       },
+
+      applySpec: (nextSpec, recordUndo = true) => commitSpec(nextSpec, recordUndo),
+
+      setExtras: (extras) => commitSpec(withExtras(get().spec, extras)),
 
       undo: () => {
         const s = get();
