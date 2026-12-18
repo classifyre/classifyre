@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Code2, Lightbulb, RefreshCw, X } from "lucide-react";
+import { Code2, Lightbulb, RefreshCw, Sparkles, X } from "lucide-react";
 import {
   VISUAL_QUERY_MAX_TABLES,
   type VisualQueryExtras,
@@ -33,7 +33,9 @@ import { VisualSchemaWorkspace } from "@/components/visual-schema/visual-schema-
 import { useTranslation } from "@/hooks/use-translation";
 import type { DataProductInputOptionDto } from "@/lib/data-products";
 import type { QueryCatalog } from "@/lib/data-query";
+import { useOptionalAssistantWorkflow } from "@/components/assistant-workflow-provider";
 import { InputConsentMark } from "../input-consent";
+import { PortAssistantTab } from "./port-assistant-tab";
 import { SuggestedTab } from "./suggested-tab";
 import type { PortDesign } from "./use-port-design";
 
@@ -54,6 +56,7 @@ export function PortDesigner({
   teamName = null,
   extraTabs = [],
   editorPath,
+  header,
 }: {
   design: PortDesign;
   catalog: QueryCatalog | null;
@@ -69,19 +72,31 @@ export function PortDesigner({
   teamName?: string | null;
   extraTabs?: VisualSchemaRightTab[];
   editorPath: string;
+  /** Above the canvas, in the same frame: which port is open. */
+  header?: React.ReactNode;
 }) {
   const { t } = useTranslation();
+  const assistant = useOptionalAssistantWorkflow();
+  const aiEnabled = Boolean(assistant?.active);
+  const setDocked = assistant?.setDocked;
+  React.useEffect(() => {
+    if (!canEdit || !setDocked) return;
+    setDocked(true);
+    return () => setDocked(false);
+  }, [canEdit, setDocked]);
+
   const { store, spec } = design;
   const adapter = useQuerySchemaAdapter(store, catalog, {
     canEdit,
     maxTables: VISUAL_QUERY_MAX_TABLES,
     onRefreshCatalog,
   });
-  const [firstTab] = React.useState(() =>
+  const [initialFallbackTab] = React.useState(() =>
     canEdit && spec.tables.length === 0 && design.typed === null
       ? "suggested"
       : "sql",
   );
+  const defaultTab = canEdit && aiEnabled ? "ai" : initialFallbackTab;
 
   const railSections = React.useMemo<SchemaRailSection[]>(() => {
     const kindOf = (assetId: string, sqlName: string) =>
@@ -127,59 +142,71 @@ export function PortDesigner({
 
   return (
     <div
-      className="h-[min(78vh,820px)] min-h-[480px] overflow-hidden rounded-[4px] border-2 border-border"
+      className="flex h-[min(78vh,820px)] min-h-[480px] flex-col overflow-hidden rounded-[4px] border-2 border-border"
       data-testid="dp-designer"
     >
-      {!catalog ? (
-        <Skeleton className="h-full w-full rounded-none" />
-      ) : (
-        <VisualSchemaWorkspace
-          adapter={adapter}
-          extensions={{
-            topLeftSlot: canEdit ? (
-              <QuerySchemaHistoryBar adapter={adapter} />
-            ) : undefined,
-            defaultRightTab: firstTab,
-            railSections,
-            renderTableBadge,
-            rightTabs: [
-              ...(canEdit
-                ? [
-                    {
-                      value: "suggested",
-                      label: t("dataProducts.create.suggested"),
-                      icon: <Lightbulb className="size-3.5" aria-hidden />,
-                      testId: "dp-tab-suggested",
-                      content: (
-                        <SuggestedTab
-                          {...about}
-                          catalog={catalog}
-                          tables={spec.tables}
-                          onAdd={(table) => adapter.addTables([table])}
-                        />
-                      ),
-                    },
-                  ]
-                : []),
-              {
-                value: "sql",
-                label: t("dataQuery.schema.viewSql"),
-                icon: <Code2 className="size-3.5" aria-hidden />,
-                testId: "dp-tab-sql",
-                content: (
-                  <SqlTab
-                    design={design}
-                    catalog={catalog}
-                    canEdit={canEdit}
-                    editorPath={editorPath}
-                  />
-                ),
-              },
-              ...extraTabs,
-            ],
-          }}
-        />
-      )}
+      {header}
+      <div className="min-h-0 flex-1">
+        {!catalog ? (
+          <Skeleton className="h-full w-full rounded-none" />
+        ) : (
+          <VisualSchemaWorkspace
+            adapter={adapter}
+            extensions={{
+              topLeftSlot: canEdit ? (
+                <QuerySchemaHistoryBar adapter={adapter} />
+              ) : undefined,
+              defaultRightTab: defaultTab,
+              railSections,
+              renderTableBadge,
+              rightTabs: [
+                ...(canEdit
+                  ? [
+                      {
+                        value: "ai",
+                        label: t("dataProducts.aiTab.label"),
+                        icon: <Sparkles className="size-3.5" aria-hidden />,
+                        testId: "dp-tab-ai",
+                        content: (
+                          <PortAssistantTab hasSql={Boolean(design.sql.trim())} />
+                        ),
+                      },
+                      {
+                        value: "suggested",
+                        label: t("dataProducts.create.suggested"),
+                        icon: <Lightbulb className="size-3.5" aria-hidden />,
+                        testId: "dp-tab-suggested",
+                        content: (
+                          <SuggestedTab
+                            {...about}
+                            catalog={catalog}
+                            tables={spec.tables}
+                            onAdd={(table) => adapter.addTables([table])}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
+                {
+                  value: "sql",
+                  label: t("dataQuery.schema.viewSql"),
+                  icon: <Code2 className="size-3.5" aria-hidden />,
+                  testId: "dp-tab-sql",
+                  content: (
+                    <SqlTab
+                      design={design}
+                      catalog={catalog}
+                      canEdit={canEdit}
+                      editorPath={editorPath}
+                    />
+                  ),
+                },
+                ...extraTabs,
+              ],
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -202,7 +229,10 @@ function SqlTab({
   const failed = mapping && !mapping.ok && mapping.reason !== "empty";
 
   return (
-    <div className="flex h-full flex-col gap-2.5 p-3" data-testid="dp-builder-sql">
+    <div
+      className="flex h-full flex-col gap-2.5 p-3"
+      data-testid="dp-builder-sql"
+    >
       {failed && (
         <div
           className="space-y-1.5 rounded-[4px] border border-[var(--cb-amber)]/50 bg-[var(--cb-amber-soft)]/40 px-2.5 py-1.5 text-xs"
@@ -318,7 +348,13 @@ function KeptSql({
     list?.filter((_, i) => i !== index);
   const rows: { key: string; text: string; rest: VisualQueryExtras }[] = [
     ...(extras.distinct
-      ? [{ key: "distinct", text: "DISTINCT", rest: { ...extras, distinct: undefined } }]
+      ? [
+          {
+            key: "distinct",
+            text: "DISTINCT",
+            rest: { ...extras, distinct: undefined },
+          },
+        ]
       : []),
     ...(extras.select ?? []).map((text, i) => ({
       key: `select-${i}`,
@@ -340,11 +376,20 @@ function KeptSql({
         ]
       : []),
     ...(extras.tail
-      ? [{ key: "tail", text: extras.tail, rest: { ...extras, tail: undefined } }]
+      ? [
+          {
+            key: "tail",
+            text: extras.tail,
+            rest: { ...extras, tail: undefined },
+          },
+        ]
       : []),
   ];
   return (
-    <div className="max-h-[35%] shrink-0 space-y-1.5 overflow-y-auto" data-testid="dp-kept-sql">
+    <div
+      className="max-h-[35%] shrink-0 space-y-1.5 overflow-y-auto"
+      data-testid="dp-kept-sql"
+    >
       <p className="text-[11px] text-muted-foreground">
         {t("dataProducts.sqlMap.kept")}
       </p>

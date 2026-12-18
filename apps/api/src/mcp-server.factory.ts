@@ -4,6 +4,7 @@ import { GovernanceService } from './governance/governance.service';
 import { QueryCatalogService } from './data-query/query-catalog.service';
 import { QueryRunService } from './data-query/query-run.service';
 import { DataProductsService } from './data-products/data-products.service';
+import { InputSuggestionsService } from './data-products/input-suggestions.service';
 import { registerDataProductMcpTools } from './data-products/data-products-mcp-tools';
 import { describeCondition, rowFilterAsSeen } from './data-query/row-filters';
 import {
@@ -313,6 +314,28 @@ function createdIdOf(result: unknown): string | null {
   }
 }
 
+/** How many of the words a table's names, columns or glossary terms contain. */
+function countWordHits(
+  words: readonly string[],
+  table: {
+    sqlName: string;
+    name: string;
+    terms?: { term: string }[];
+    columns: { name: string; term?: { term: string } }[];
+  },
+): number {
+  if (!words.length) return 0;
+  const text = [
+    table.sqlName,
+    table.name,
+    ...(table.terms ?? []).map((term) => term.term),
+    ...table.columns.flatMap((column) => [column.name, column.term?.term]),
+  ]
+    .join('\n')
+    .toLowerCase();
+  return words.filter((word) => text.includes(word)).length;
+}
+
 function jsonResult(payload: unknown) {
   let bounded = payload;
   let truncated = false;
@@ -482,6 +505,7 @@ export class McpServerFactoryService {
     @Optional() private readonly findingContent?: FindingContentService,
     @Optional() private readonly accessRequests?: AccessRequestsService,
     @Optional() private readonly dataProducts?: DataProductsService,
+    @Optional() private readonly inputSuggestions?: InputSuggestionsService,
   ) {}
 
   /**
@@ -742,13 +766,15 @@ export class McpServerFactoryService {
       {
         title: 'List Queryable Tables',
         description:
-          'The tables you may query with query_data, named as SQL needs them (`source.schema.table`), with their columns as you see them: masked columns say how, hidden ones are only counted, and a row filter says which rows you read. Tables you cannot query are left out; ask for access in the app.',
+          'The tables you may query with query_data, named as SQL needs them (`source.schema.table`), with their glossary terms and their columns as you see them: masked columns say how, hidden ones are only counted, and a row filter says which rows you read. Tables you cannot query are left out; ask for access in the app. To find tables by meaning, use suggest_data_product_inputs.',
         inputSchema: z.strictObject({
           search: z
             .string()
             .max(200)
             .optional()
-            .describe('Only tables whose SQL name or name contains this'),
+            .describe(
+              'Words to look for in table names, column names and glossary terms; the tables with most of them first',
+            ),
         }),
         annotations: { readOnlyHint: true, idempotentHint: true },
       },
@@ -756,44 +782,50 @@ export class McpServerFactoryService {
         requirePerson();
         if (!this.queryCatalog) throw new NotFoundException('SQL is off');
         const catalog = await this.queryCatalog.publicCatalog();
-        const needle = (search ?? '').trim().toLowerCase();
-        const tables = catalog.sources.flatMap((source) =>
-          source.tables
-            .filter((table) => table.canQuery)
-            .filter(
-              (table) =>
-                !needle ||
-                table.sqlName.includes(needle) ||
-                table.name.toLowerCase().includes(needle),
-            )
-            .map((table) => ({
-              sqlName: table.sqlName,
-              name: table.name,
-              assetId: table.assetId,
-              source: source.name,
-              columns: table.columns.map((column) => ({
-                name: column.name,
-                type: column.type,
-                ...(column.access && !column.inClear
-                  ? { access: column.access, mask: column.mask }
-                  : {}),
-              })),
-              ...(table.hiddenColumns
-                ? { hiddenColumns: table.hiddenColumns }
-                : {}),
-              ...(table.rowFilter
-                ? {
-                    rowFilter: table.rowFilter.anyOf.length
-                      ? rowFilterAsSeen(table.rowFilter, table.masks)
-                          .anyOf.map((conditions) =>
-                            conditions.map(describeCondition).join(' and '),
-                          )
-                          .join('; or ')
-                      : 'no rows are shared with you',
-                  }
+        const words = (search ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+        const tables = catalog.sources
+          .flatMap((source) =>
+            source.tables
+              .filter((table) => table.canQuery)
+              .map((table) => ({ source, table })),
+          )
+          .map((entry) => ({
+            ...entry,
+            hits: countWordHits(words, entry.table),
+          }))
+          .filter((entry) => !words.length || entry.hits > 0)
+          .sort((a, b) => b.hits - a.hits)
+          .map(({ source, table }) => ({
+            sqlName: table.sqlName,
+            name: table.name,
+            assetId: table.assetId,
+            source: source.name,
+            ...(table.terms?.length
+              ? { terms: table.terms.map((term) => term.term) }
+              : {}),
+            columns: table.columns.map((column) => ({
+              name: column.name,
+              type: column.type,
+              ...(column.term ? { term: column.term.term } : {}),
+              ...(column.access && !column.inClear
+                ? { access: column.access, mask: column.mask }
                 : {}),
             })),
-        );
+            ...(table.hiddenColumns
+              ? { hiddenColumns: table.hiddenColumns }
+              : {}),
+            ...(table.rowFilter
+              ? {
+                  rowFilter: table.rowFilter.anyOf.length
+                    ? rowFilterAsSeen(table.rowFilter, table.masks)
+                        .anyOf.map((conditions) =>
+                          conditions.map(describeCondition).join(' and '),
+                        )
+                        .join('; or ')
+                    : 'no rows are shared with you',
+                }
+              : {}),
+          }));
         return jsonResult({ limits: catalog.limits, tables });
       },
     );
@@ -876,7 +908,10 @@ export class McpServerFactoryService {
       return principal;
     };
 
-    registerDataProductMcpTools(server, this.dataProducts, getPrincipal);
+    registerDataProductMcpTools(server, this.dataProducts, getPrincipal, {
+      suggestions: this.inputSuggestions,
+      catalog: this.queryCatalog,
+    });
   }
 
   private registerAccessRequestTools(server: McpServerCompat) {

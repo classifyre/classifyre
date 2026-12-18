@@ -155,7 +155,9 @@ function QueryPageContent() {
     const start = readDataProductStart(params.get("from"));
     workbench.current?.setSql(
       params.get("sql") ??
-        (start && "sql" in start ? start.sql : starterSql(catalog).sql),
+        (start && "sql" in start && start.sql
+          ? start.sql
+          : starterSql(catalog).sql),
     );
   }, [catalog, params]);
 

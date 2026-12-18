@@ -4,7 +4,7 @@ import {
   QueryGuiHarness,
 } from "./fixtures/query-gui-harness";
 
-test("renders hierarchical folders, opens source & asset tabs, preloads 200-row SQL, and edits in main query tab", async ({
+test("renders hierarchical folders, opens source & asset tabs, reads rows only on Data, and edits in main query tab", async ({
   mount,
   page,
 }) => {
@@ -167,7 +167,8 @@ test("renders hierarchical folders, opens source & asset tabs, preloads 200-row 
   // The explorer rows carry only Copy: no Insert, no Run.
   await expect(component.getByTestId(/^catalog-(insert|run)-/)).toHaveCount(0);
 
-  // 4. Clicking a table opens a closable Asset tab and preloads SELECT * ... LIMIT 200.
+  // 4. Clicking a table opens a closable Asset tab on its overview. Its first
+  // 200 rows are read when Data, the last tab, is opened.
   await component.getByTestId("catalog-table-shop_pg.public.orders").click();
   await expect(
     component.getByRole("tab", { name: "orders" }),
@@ -180,6 +181,13 @@ test("renders hierarchical folders, opens source & asset tabs, preloads 200-row 
   await expect(assetTab.getByTestId("asset-source-badge")).toContainText(
     "Shop Postgres",
   );
+
+  const views = assetTab.locator('[data-testid^="asset-subtab-"]');
+  await expect(views.first()).toHaveText("Overview");
+  await expect(views.first()).toHaveAttribute("data-state", "active");
+  await expect(views.last()).toHaveText("Data");
+  expect(startedSqls).toEqual([]);
+  await component.getByTestId("asset-subtab-data-asset-orders").click();
 
   // The SQL preview is hidden until asked for.
   await expect(component.getByTestId("asset-sql-preview")).toHaveCount(0);

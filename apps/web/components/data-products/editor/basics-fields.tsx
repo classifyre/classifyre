@@ -7,6 +7,7 @@ import type {
   DataProductOptionsDto,
 } from "@/lib/data-products";
 import { DomainPicker } from "../domain-picker";
+import { GlossaryTermsPicker } from "../glossary-terms-picker";
 
 /** What a Data Product is called and which domains it belongs to. */
 export function NameAndDomains({
@@ -101,6 +102,35 @@ export function SqlAddress({ sqlName }: { sqlName: string }) {
       >
         {sqlName}
       </code>
+    </div>
+  );
+}
+
+/** Glossary concepts and entities this Data Product is about. */
+export function GlossaryTermsField({
+  value,
+  onChange,
+  disabled = false,
+}: {
+  value: DataProductGlossaryTermDto[];
+  onChange: (next: DataProductGlossaryTermDto[]) => void;
+  disabled?: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor="dp-glossary-terms">
+        {t("dataProducts.fields.glossaryTerms")}
+      </Label>
+      <GlossaryTermsPicker
+        id="dp-glossary-terms"
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+      />
+      <p className="text-[11px] text-muted-foreground">
+        {t("dataProducts.glossaryTerms.hint")}
+      </p>
     </div>
   );
 }

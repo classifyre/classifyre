@@ -4,6 +4,7 @@ import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 import Link from "next/link";
 import {
+  BookOpen,
   Check,
   ChevronDown,
   ChevronRight,
@@ -166,7 +167,14 @@ export function SchemaCatalogRail({
             table.name.toLowerCase().includes(needle) ||
             source.name.toLowerCase().includes(needle) ||
             source.sqlName.toLowerCase().includes(needle) ||
-            table.columns.some((c) => c.name.toLowerCase().includes(needle))
+            (table.terms ?? []).some((term) =>
+              term.term.toLowerCase().includes(needle),
+            ) ||
+            table.columns.some(
+              (c) =>
+                c.name.toLowerCase().includes(needle) ||
+                Boolean(c.term?.term.toLowerCase().includes(needle)),
+            )
           );
         });
         return { ...source, tables };
@@ -805,6 +813,22 @@ export function SchemaCatalogRail({
                                         t("dataQuery.notQueryable"))}
                                   </li>
                                 )}
+                                {table.terms && table.terms.length > 0 && (
+                                  <li className="flex flex-wrap items-center gap-1 pb-1">
+                                    <BookOpen
+                                      className="size-2.5 shrink-0 text-muted-foreground"
+                                      aria-hidden
+                                    />
+                                    {table.terms.map((term) => (
+                                      <span
+                                        key={term.id}
+                                        className="rounded-[3px] border border-border/70 bg-background px-1 py-px text-[9px] font-medium text-foreground/85"
+                                      >
+                                        {term.term}
+                                      </span>
+                                    ))}
+                                  </li>
+                                )}
                                 {table.columns.length === 0 ? (
                                   <li className="text-[10px] text-muted-foreground">
                                     {t("visualSchema.rail.noColumns")}
@@ -843,6 +867,14 @@ export function SchemaCatalogRail({
                                             {col.name}
                                           </TooltipContent>
                                         </Tooltip>
+                                        {col.term && (
+                                          <span
+                                            className="max-w-[5rem] shrink-0 truncate rounded-[3px] border border-border/70 bg-muted/60 px-1 py-px text-[9px] font-medium text-foreground/85"
+                                            title={col.term.term}
+                                          >
+                                            {col.term.term}
+                                          </span>
+                                        )}
                                         {typeLabel && (
                                           <span
                                             className="max-w-[5.5rem] shrink-0 truncate font-mono text-[10px] text-muted-foreground"

@@ -7640,7 +7640,23 @@
         "publish-version": "Data Product version published",
         "lifecycle": "Data Product lifecycle or badge changed",
         "block-input": "Data Product input blocked",
-        "unblock-input": "Data Product input block lifted"
+        "unblock-input": "Data Product input block lifted",
+        "propose": "Data Product proposed",
+        "claim": "Data Product claimed",
+        "certify": "Data Product certified",
+        "retire": "Data Product retired",
+        "version": {
+          "publish": "Version published",
+          "main": "Main version changed",
+          "serve": "Version made readable again",
+          "retire": "Version retired"
+        },
+        "output-port": {
+          "create": "Output Port published",
+          "update": "Output Port changed",
+          "delete": "Output Port removed",
+          "draft": "Output Port drafted"
+        }
       }
     },
     "agentAction": "Agent: {{action}}"
@@ -7987,7 +8003,8 @@
         "findings": "Findings",
         "connections": "Connections",
         "access": "Access",
-        "definition": "Definition"
+        "definition": "Definition",
+        "activity": "Activity"
       },
       "showSql": "Show SQL",
       "hideSql": "Hide SQL",
@@ -9301,7 +9318,6 @@
     },
     "detail": {
       "notFound": "Data Product not found.",
-      "retireTitle": "Retire {{name}}?",
       "retireDesc": "Nobody can read it any more and it leaves the list. Its history, its terms and its SQL address stay. The Lifecycle filter “Retired” still finds it.",
       "retiredToast": "{{name}} is retired."
     },
@@ -9322,7 +9338,8 @@
       "unpublishedChanges": "unpublished changes",
       "remove": "Remove output port {{name}}",
       "confirmRemoveDesc": "Queries and reports that read it stop working. This cannot be undone.",
-      "removeAction": "Remove port"
+      "removeAction": "Remove port",
+      "draftTab": "{{name}} (draft)"
     },
     "portCard": {
       "parentLabel": "Data Product Output Port",
@@ -9348,12 +9365,17 @@
       "untraced": "Column expression could not be traced to a single upstream column (fail-closed)."
     },
     "inputs": {
-      "kicker": "Derived dependencies",
       "title": "Input Ports",
       "empty": "No upstream Input Ports detected yet.",
       "step": "Input Ports",
       "stepDesc": "Upstream tables and Data Products read by this Output Port.",
-      "accessLost": "Group access lost"
+      "accessLost": "Group access lost",
+      "description": "The tables and Data Products it reads, and whether their owners agreed.",
+      "table": "Table",
+      "kind": "Kind",
+      "readBy": "Read by port",
+      "approval": "Approval",
+      "why": "Why"
     },
     "uses": {
       "kicker": "Downstream impact",
@@ -9413,26 +9435,119 @@
       "portDetails": "Requests and connections"
     },
     "versions": {
-      "kicker": "Release history",
-      "title": "Published versions",
-      "publishButton": "Publish version",
-      "publishTitle": "Publish new version",
-      "publishDesc": "Snapshot all current Output Ports and bump SemVer from v{{current}}.",
-      "bumpLabel": "Version bump",
-      "summaryLabel": "Change summary",
-      "summaryPlaceholder": "Added monthly_cohort Output Port, tightened PII masking…",
-      "publishedToast": "Published version v{{version}}.",
-      "empty": "No release snapshots published yet."
+      "title": "Versions",
+      "intro": "Readers get v{{version}}. An older version is retired when a new one replaces it, unless you keep it at its own address.",
+      "introNone": "Publish an output port to make the first version.",
+      "empty": "No version yet. The first one is made when you publish an output port.",
+      "version": "Version",
+      "whatChanged": "What changed",
+      "published": "Published",
+      "readsDays": "Reads, {{days}} days",
+      "people": "People: {{count}}",
+      "lastRead": "Last read",
+      "never": "Never",
+      "actions": "Actions",
+      "actionsFor": "Actions for v{{version}}",
+      "next": "Next version",
+      "theNext": "the new version",
+      "unpublishedIn": "Unpublished changes in {{ports}}",
+      "unpublishedNote": "Unpublished changes in {{ports}}. Readers still get v{{version}}.",
+      "seeChanges": "See changes",
+      "notYet": "Not published. Readers still get v{{version}}.",
+      "notYetFirst": "Not published yet. Nobody can read it.",
+      "editDraft": "Edit the draft",
+      "noSummary": "No description",
+      "see": "See what is in it",
+      "makeMain": "Make it the main version",
+      "makeMainConfirm": "Make main version",
+      "makeMainTitle": "Make v{{version}} the main version?",
+      "makeMainDesc": "Everyone who reads the product gets v{{version}} right away. Your unpublished changes stay. Output ports that v{{version}} does not have stay as they are.",
+      "mainToast": "v{{version}} is the main version now.",
+      "serve": "Make it readable again",
+      "keptToast": "v{{version}} can be read at its own address.",
+      "retire": "Retire version",
+      "retireTitle": "Retire v{{version}}?",
+      "retireDesc": "Queries that use its own address stop working. You can make it readable again later.",
+      "retiredToast": "v{{version}} is retired.",
+      "neverRead": "Nobody has read v{{version}} in the past year.",
+      "readsNote": "Reads of v{{version}} in the last {{days}} days: {{reads}}. People: {{readers}}. Last read: {{when}}.",
+      "publishButton": "Publish next version",
+      "publishNumber": "Publish v{{version}}",
+      "publishTitle": "Publish v{{version}}",
+      "publishTitleOpen": "Publish the next version",
+      "publishDesc": "Your drafts become what readers get. Removed or retyped columns make it a major version.",
+      "publishedToast": "Published v{{version}}.",
+      "nothingChanged": "Nothing changed since the last version.",
+      "port": "Output port",
+      "forReaders": "What changes for readers",
+      "newPort": "New output port",
+      "sameColumns": "Same columns, different SQL",
+      "addedColumns": "New columns: {{columns}}.",
+      "removedColumns": "Removed columns: {{columns}}.",
+      "retypedColumns": "Changed types: {{columns}}.",
+      "removedPorts": "Removed output ports: {{ports}}.",
+      "breaking": "Breaks queries",
+      "waitingFor": "Needs the approval of the owner of {{tables}}",
+      "askOwners": "Ask the owners",
+      "summaryLabel": "What changed",
+      "summaryPlaceholder": "Leaves out cancelled orders",
+      "contents": "Contents",
+      "reads": "Reads",
+      "sqlNotKept": "Published before versions kept their SQL, so it cannot be served again.",
+      "noPorts": "No output ports were published with it.",
+      "publishedOn": "Published {{when}} by {{name}}.",
+      "draftDesc": "What the drafts say now. It becomes the next version when you publish it.",
+      "ownReads": "At its own address",
+      "mainReads": "While it was the main version, {{from}} to {{to}}",
+      "mainReadsNow": "As the main version, since {{from}}",
+      "neverServed": "Nobody could read this version yet.",
+      "state": {
+        "draft": "Draft",
+        "main": "Main",
+        "available": "Available",
+        "retired": "Retired"
+      },
+      "change": {
+        "added": "New",
+        "changed": "Changed"
+      },
+      "choice": {
+        "label": "The version readers get now",
+        "title": "What happens to v{{current}}?",
+        "retire": "Retire v{{current}}",
+        "retireHint": "Everyone gets v{{next}} at the same address. You can bring v{{current}} back later.",
+        "keep": "Keep v{{current}} readable",
+        "keepHint": "Everyone gets v{{next}}. Who still needs v{{current}} adds {{address}} to the table name.",
+        "beside": "Leave v{{current}} as the main version",
+        "besideHint": "Only who adds {{address}} to the table name gets v{{next}}. Make it the main version when it is ready."
+      }
     },
     "lifecycleDialog": {
       "title": "Lifecycle & Certification",
-      "subtitle": "Promote this Data Product or certify it once every Certification Gate check passes.",
+      "subtitle": "Where this Data Product stands, and who vouches for it.",
       "lifecycleLabel": "Lifecycle state",
       "badgeLabel": "Trust badge",
       "gateTitle": "Certification Gate",
-      "gatePassed": "All checks passed",
-      "gateBlocked": "Requirements missing",
-      "updatedToast": "Lifecycle and badge updated."
+      "updatedToast": "Lifecycle and badge updated.",
+      "stage": {
+        "draft": "Being built. Nothing to rely on yet.",
+        "active": "In use and maintained.",
+        "deprecated": "Still readable. Readers should move on.",
+        "retired": "Nobody can read it any more."
+      },
+      "trust": {
+        "none": "No one vouches for it yet.",
+        "promoted": "Its team recommends it.",
+        "certified": "Checked, and safe to build on."
+      },
+      "claimFirst": "A team has to claim it first.",
+      "publishFirst": "Publish an output port first.",
+      "checksOpen": "Open checks: {{count}}. Overview lists them.",
+      "needsCertifier": "Only a certifier can give this badge.",
+      "gateCount": "{{passed}} of {{total}} checks passed",
+      "checkPassed": "Passed",
+      "checkOpen": "Open",
+      "needsOwner": "Only its owners can change this."
     },
     "edit": {
       "stepBasics": "Name, domains, description",
@@ -9670,6 +9785,33 @@
       "create": "Create “{{name}}”",
       "created": "Domain {{name}} is in the glossary.",
       "openTerm": "Open {{name}} in the glossary"
+    },
+    "glossaryTerms": {
+      "placeholder": "Select glossary terms or entities",
+      "hint": "Concepts and entities from the glossary that this Data Product is about.",
+      "search": "Search glossary terms",
+      "searchOrCreate": "Search, or type a new term",
+      "empty": "No glossary term found.",
+      "emptyCreate": "No terms found. Type a name to create one.",
+      "create": "Create “{{name}}”",
+      "created": "Term {{name}} is in the glossary."
+    },
+    "aiTab": {
+      "label": "AI",
+      "placeholder": "Describe what this Data Product should answer or change…",
+      "enableTitle": "Enable AI Assistant",
+      "enableDesc": "Connect an AI model in Settings to search tables by meaning, write SQL directly onto the canvas, and guide Data Product creation with your access rights.",
+      "openSettings": "Configure AI in Settings",
+      "askAdmin": "Ask a workspace or instance administrator to configure an AI provider in Settings.",
+      "noAccess": "Your role does not include access to the AI Assistant in this workspace.",
+      "prompts": {
+        "build": "Suggest tables and draft a SQL query for this product",
+        "findTables": "Which tables can I combine here?",
+        "guide": "Guide me through creating a Data Product step by step",
+        "refine": "Suggest improvements to this SQL query",
+        "explain": "Explain what this query returns and which columns are masked",
+        "addFilter": "Help me filter or aggregate these results"
+      }
     },
     "sqlMap": {
       "empty": "There is no SQL yet.",

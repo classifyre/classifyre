@@ -20,16 +20,20 @@ All URIs are relative to *http://localhost*
 | [**dataProductsControllerInputConsents**](DataProductsApi.md#dataproductscontrollerinputconsents) | **GET** /data-products/input-consents | Data Products that asked to use a table or source, and the answer |
 | [**dataProductsControllerInputOptions**](DataProductsApi.md#dataproductscontrollerinputoptions) | **GET** /data-products/input-options | What each visible table needs before a Data Product can use it: nothing, an approval already given, or an owner who is asked |
 | [**dataProductsControllerList**](DataProductsApi.md#dataproductscontrollerlist) | **GET** /data-products | List Data Products in the workspace storefront |
+| [**dataProductsControllerMakeMainVersion**](DataProductsApi.md#dataproductscontrollermakemainversion) | **POST** /data-products/{id}/versions/{versionId}/main | Make a version the one products.&lt;slug&gt;.&lt;port&gt; gives |
+| [**dataProductsControllerNextVersion**](DataProductsApi.md#dataproductscontrollernextversion) | **GET** /data-products/{id}/versions/next | What the next version would be, and what it would change |
 | [**dataProductsControllerOptions**](DataProductsApi.md#dataproductscontrolleroptions) | **GET** /data-products/options | Publishing capabilities, eligible owning groups, domains, and editable Data Products |
 | [**dataProductsControllerPendingDecisions**](DataProductsApi.md#dataproductscontrollerpendingdecisions) | **GET** /data-products/pending-decisions | Approvals waiting for the caller, and proposals a team of theirs can claim |
 | [**dataProductsControllerPreviewPort**](DataProductsApi.md#dataproductscontrollerpreviewport) | **POST** /data-products/preview-port | Pre-flight Output Port check: auto-derived Input Ports, owning-group access, strict-floor column preview, and breaking-change check |
 | [**dataProductsControllerPublishPort**](DataProductsApi.md#dataproductscontrollerpublishport) | **POST** /data-products/{id}/output-ports/{portId}/publish | Publish the draft of an Output Port, or ask the owners whose approval is missing |
-| [**dataProductsControllerPublishVersion**](DataProductsApi.md#dataproductscontrollerpublishversion) | **POST** /data-products/{id}/publish-version | Cut an immutable SemVer release and ODPS snapshot |
+| [**dataProductsControllerPublishVersion**](DataProductsApi.md#dataproductscontrollerpublishversion) | **POST** /data-products/{id}/publish-version | Publish the changed drafts as the next version, or ask the owners whose approval is missing |
 | [**dataProductsControllerRemoveGrant**](DataProductsApi.md#dataproductscontrollerremovegrant) | **DELETE** /data-products/{id}/grants/{grantId} | Revoke a group grant from a Data Product |
 | [**dataProductsControllerRemoveOutputPort**](DataProductsApi.md#dataproductscontrollerremoveoutputport) | **DELETE** /data-products/{id}/output-ports/{portId} | Remove an Output Port from a Data Product |
 | [**dataProductsControllerRequestAccess**](DataProductsApi.md#dataproductscontrollerrequestaccess) | **POST** /data-products/{id}/access-requests | Request Data reader access to a Data Product |
 | [**dataProductsControllerRequestConsent**](DataProductsApi.md#dataproductscontrollerrequestconsent) | **POST** /data-products/{id}/input-consents/request | Ask the owners of governed inputs for approval |
+| [**dataProductsControllerRetireVersion**](DataProductsApi.md#dataproductscontrollerretireversion) | **POST** /data-products/{id}/versions/{versionId}/retire | Close the own address of a version |
 | [**dataProductsControllerSaveDraft**](DataProductsApi.md#dataproductscontrollersavedraft) | **PUT** /data-products/{id}/output-ports/{portId}/draft | Save the canvas and SQL of an Output Port; readers keep the published version |
+| [**dataProductsControllerServeVersion**](DataProductsApi.md#dataproductscontrollerserveversion) | **POST** /data-products/{id}/versions/{versionId}/serve | Make a retired version readable again, at its own address |
 | [**dataProductsControllerSuggestInputs**](DataProductsApi.md#dataproductscontrollersuggestinputs) | **POST** /data-products/suggest-inputs | Tables and Data Products a Data Product could be built from, with the reasons: its name and description, foreign keys, lineage and key columns. Only what the caller can see. |
 | [**dataProductsControllerTransitionLifecycle**](DataProductsApi.md#dataproductscontrollertransitionlifecycle) | **POST** /data-products/{id}/lifecycle | Transition Data Product lifecycle or badge (runs Certification Gate for Certified) |
 | [**dataProductsControllerUnblockInput**](DataProductsApi.md#dataproductscontrollerunblockinput) | **DELETE** /data-products/{id}/blocks/{inputPortId} | Lift an upstream owner block on an Input Port |
@@ -1121,6 +1125,142 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## dataProductsControllerMakeMainVersion
+
+> DataProductDto dataProductsControllerMakeMainVersion(id, versionId, makeMainVersionDto)
+
+Make a version the one products.&lt;slug&gt;.&lt;port&gt; gives
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerMakeMainVersionRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // string
+    versionId: versionId_example,
+    // MakeMainVersionDto
+    makeMainVersionDto: ...,
+  } satisfies DataProductsControllerMakeMainVersionRequest;
+
+  try {
+    const data = await api.dataProductsControllerMakeMainVersion(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **versionId** | `string` |  | [Defaults to `undefined`] |
+| **makeMainVersionDto** | [MakeMainVersionDto](MakeMainVersionDto.md) |  | |
+
+### Return type
+
+[**DataProductDto**](DataProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## dataProductsControllerNextVersion
+
+> NextVersionDto dataProductsControllerNextVersion(id)
+
+What the next version would be, and what it would change
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerNextVersionRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+  } satisfies DataProductsControllerNextVersionRequest;
+
+  try {
+    const data = await api.dataProductsControllerNextVersion(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**NextVersionDto**](NextVersionDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## dataProductsControllerOptions
 
 > DataProductOptionsDto dataProductsControllerOptions()
@@ -1370,9 +1510,9 @@ No authorization required
 
 ## dataProductsControllerPublishVersion
 
-> DataProductDto dataProductsControllerPublishVersion(id, publishDataProductVersionDto)
+> PublishOutputPortResultDto dataProductsControllerPublishVersion(id, publishDataProductVersionDto)
 
-Cut an immutable SemVer release and ODPS snapshot
+Publish the changed drafts as the next version, or ask the owners whose approval is missing
 
 ### Example
 
@@ -1416,7 +1556,7 @@ example().catch(console.error);
 
 ### Return type
 
-[**DataProductDto**](DataProductDto.md)
+[**PublishOutputPortResultDto**](PublishOutputPortResultDto.md)
 
 ### Authorization
 
@@ -1708,6 +1848,74 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## dataProductsControllerRetireVersion
+
+> DataProductDto dataProductsControllerRetireVersion(id, versionId)
+
+Close the own address of a version
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerRetireVersionRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // string
+    versionId: versionId_example,
+  } satisfies DataProductsControllerRetireVersionRequest;
+
+  try {
+    const data = await api.dataProductsControllerRetireVersion(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **versionId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**DataProductDto**](DataProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## dataProductsControllerSaveDraft
 
 > SavedOutputPortDraftDto dataProductsControllerSaveDraft(id, portId, saveOutputPortDraftDto)
@@ -1768,6 +1976,74 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## dataProductsControllerServeVersion
+
+> DataProductDto dataProductsControllerServeVersion(id, versionId)
+
+Make a retired version readable again, at its own address
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerServeVersionRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // string
+    versionId: versionId_example,
+  } satisfies DataProductsControllerServeVersionRequest;
+
+  try {
+    const data = await api.dataProductsControllerServeVersion(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **versionId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**DataProductDto**](DataProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: `application/json`
 
 

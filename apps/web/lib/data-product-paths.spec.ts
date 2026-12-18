@@ -2,8 +2,10 @@ import {
   pathForPortAsset,
   portNamed,
   portPath,
+  portsInOrder,
   productPath,
   readProductPage,
+  versionPath,
   writeProductPage,
 } from "./data-product-paths";
 
@@ -30,7 +32,7 @@ describe("data product paths", () => {
       "/data-products/dp-1?tab=ports&port=main",
     );
     expect(pathForPortAsset(product, main, "activity")).toBe(
-      "/data-products/dp-1?tab=activity",
+      "/data-products/dp-1?tab=ports&port=main&view=activity",
     );
   });
 
@@ -38,13 +40,34 @@ describe("data product paths", () => {
     expect(readProductPage("tab=inputs&view=nope")).toEqual({
       tab: "overview",
       port: null,
-      view: "data",
+      view: "overview",
+      version: null,
     });
-    const state = { tab: "ports", port: "main", view: "definition" } as const;
+    const state = {
+      tab: "ports",
+      port: "main",
+      view: "definition",
+      version: null,
+    } as const;
     const query = writeProductPage("keep=1", state);
     expect(query).toBe("keep=1&tab=ports&port=main&view=definition");
     expect(readProductPage(query)).toEqual(state);
-    expect(writeProductPage(query, { ...state, tab: "overview" })).toBe("keep=1");
+    // Also what opens by itself is named, and the rest goes.
+    expect(writeProductPage(query, { ...state, tab: "overview" })).toBe(
+      "keep=1&tab=overview",
+    );
+    expect(
+      writeProductPage(query, { ...state, tab: "versions", version: "1.0.0" }),
+    ).toBe("keep=1&tab=versions&version=1.0.0");
+    expect(versionPath(product, "1.0.0")).toBe(
+      "/data-products/dp-1?tab=versions&version=1.0.0",
+    );
+  });
+
+  it("puts live ports before drafts, in their own order", () => {
+    const draft = { portName: "a", isPublished: false };
+    const last = { portName: "z", isPublished: true };
+    expect(portsInOrder([draft, main, last])).toEqual([main, last, draft]);
   });
 
   it("falls back to the first port when the named one is gone", () => {

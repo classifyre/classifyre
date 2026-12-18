@@ -1,5 +1,5 @@
 import { AuditChangeDto } from './audit.dto';
-import { Controller, Get, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
 import {
   ApiOkResponse,
   ApiOperation,
@@ -21,6 +21,16 @@ import {
   AuditTrailService,
   type AuditChannel,
 } from './audit-trail.service';
+
+/** A time from the query; a wrong one is refused, not silently left out. */
+function moment(value: string | undefined, name: string): Date | undefined {
+  if (!value?.trim()) return undefined;
+  const at = new Date(value);
+  if (Number.isNaN(at.getTime())) {
+    throw new BadRequestException(`"${name}" must be an ISO 8601 time.`);
+  }
+  return at;
+}
 
 @ApiTags('Identity')
 @Requires('workspace.view')
@@ -53,6 +63,16 @@ export class AuditController {
       'Only events that touched this: `data` (SQL reads and data-reader grants), `source:<id>`, `asset:<id>` or `data_product:<id>`. Several, separated by commas, return the events of any of them.',
   })
   @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({
+    name: 'since',
+    required: false,
+    description: 'Only events from this time on (ISO 8601).',
+  })
+  @ApiQuery({
+    name: 'until',
+    required: false,
+    description: 'Only events before this time (ISO 8601).',
+  })
   @ApiQuery({ name: 'before', required: false })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'skip', required: false, type: Number })
@@ -73,6 +93,8 @@ export class AuditController {
     @Query('skip') skip?: string,
     @Query('sortBy') sortBy?: string,
     @Query('sortOrder') sortOrder?: string,
+    @Query('since') since?: string,
+    @Query('until') until?: string,
   ): Promise<AuditEventsResponseDto> {
     const page = Math.min(
       Math.max(skip ? Number(skip) : 0, 0),
@@ -117,6 +139,8 @@ export class AuditController {
       operation: dto.operation,
       resources: resourceList(resource),
       search: dto.search,
+      since: moment(since, 'since'),
+      until: moment(until, 'until'),
       before: dto.before,
       limit: dto.page?.limit,
       skip: dto.page?.skip,

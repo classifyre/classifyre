@@ -299,6 +299,11 @@ export class DataProductConsentsService {
         'Only an owner or a steward of this table (or its source) can decide whether a Data Product uses it.',
       );
     }
+    if (decision !== 'approve' && decision !== 'reject') {
+      throw new BadRequestException(
+        'Decision must be either "approve" or "reject".',
+      );
+    }
     const reason = note?.trim().slice(0, 2000) || null;
     if (decision === 'reject' && !reason) {
       throw new BadRequestException(

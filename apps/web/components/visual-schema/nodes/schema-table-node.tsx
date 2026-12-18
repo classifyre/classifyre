@@ -6,6 +6,7 @@ import { TableCard, TableCardFooter } from "@workspace/case-board/table";
 import { UpstreamHandles } from "../upstream-lineage";
 import {
   AlertTriangle,
+  BookOpen,
   ExternalLink,
   EyeOff,
   Lock,
@@ -108,6 +109,7 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
       access: undefined,
       mask: undefined,
       inClear: undefined,
+      term: undefined,
     }));
   }, [catalogTable, table.keep, joinedColumns]);
 
@@ -231,7 +233,39 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
     </>
   );
 
-  const toolbar =
+  const tableTerms = catalogTable?.terms ?? [];
+  const termsStrip =
+    tableTerms.length > 0 ? (
+      <div
+        className="flex flex-wrap items-center gap-1 border-b border-border/40 bg-muted/20 px-2 py-1"
+        data-testid={`vs-table-terms-${table.alias}`}
+      >
+        <BookOpen className="size-2.5 shrink-0 text-muted-foreground" aria-hidden />
+        {tableTerms.slice(0, 3).map((term) => (
+          <span
+            key={term.id}
+            title={term.term}
+            className="max-w-[96px] truncate rounded-[3px] border border-border/70 bg-background px-1.5 py-px text-[9px] font-medium text-foreground/90"
+          >
+            {term.term}
+          </span>
+        ))}
+        {tableTerms.length > 3 && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="rounded-[3px] bg-muted px-1 py-px font-mono text-[9px] text-muted-foreground">
+                +{tableTerms.length - 3}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {tableTerms.map((term) => term.term).join(", ")}
+            </TooltipContent>
+          </Tooltip>
+        )}
+      </div>
+    ) : null;
+
+  const selectionBar =
     showColumnSelection && canEdit && columns.length > 0 ? (
       <div className="flex items-center justify-between border-b border-border/40 bg-muted/15 px-2.5 py-1 text-[10px] text-muted-foreground">
         <span className="font-mono tabular-nums">
@@ -253,6 +287,14 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
             : t("visualSchema.canvas.selectAll")}
         </button>
       </div>
+    ) : null;
+
+  const toolbar =
+    termsStrip || selectionBar ? (
+      <>
+        {termsStrip}
+        {selectionBar}
+      </>
     ) : null;
 
   type Column = (typeof cardColumns)[number];
@@ -336,13 +378,30 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
           : undefined
       }
       columnBadges={(col) =>
-        col.access ? (
-          <ColumnAccessChip
-            action={col.access as ColumnAction}
-            mask={col.mask as MaskKind | undefined}
-            inClear={col.inClear}
-            compact
-          />
+        col.term || col.access ? (
+          <span className="inline-flex shrink-0 items-center gap-1">
+            {col.term && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span
+                    className="max-w-[74px] truncate rounded-[3px] border border-border/70 bg-muted/60 px-1 py-px text-[9px] font-medium text-foreground/85"
+                    data-testid={`col-term-${table.alias}-${col.name}`}
+                  >
+                    {col.term.term}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{col.term.term}</TooltipContent>
+              </Tooltip>
+            )}
+            {col.access && (
+              <ColumnAccessChip
+                action={col.access as ColumnAction}
+                mask={col.mask as MaskKind | undefined}
+                inClear={col.inClear}
+                compact
+              />
+            )}
+          </span>
         ) : null
       }
       columnTrail={(col) => lineage?.trail(table.assetId, col.name)}

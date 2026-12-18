@@ -83,7 +83,6 @@ import { publicAppUrl } from '../tenant-integrations/webhooks/webhook-config';
 import { DomainEventsService } from '../events/domain-events.service';
 import { groupRowsOf, rowProblems } from './data-product-input-rows';
 import {
-  bumpSemver,
   computeProductHealth,
   evaluateCertificationGate,
   type DataProductBadge,
@@ -97,11 +96,22 @@ import {
 } from './data-product-consents.service';
 import { productUsage } from './product-usage';
 import {
+  compareVersions,
+  nextVersion,
+  parseVersionPorts,
+  sameSql,
+  versionPortName,
+  versionState,
+  type VersionBump,
+  type VersionPort,
+} from './product-versions';
+import {
   DataProductDomainsService,
   TERM_LINKS,
   TERM_ROLE,
   splitTerms,
 } from './data-product-domains.service';
+import { termsOfAssets, type TermRef } from '../glossary/asset-terms';
 import { CONSENT_GIVEN, deciders } from './data-product-consent-rules';
 import {
   buildOdpsManifest,
@@ -131,10 +141,13 @@ import type {
   DataProductPendingDecisionsDto,
   DataProductSlaMetadataDto,
   DataProductSummaryDto,
+  DataProductVersionDto,
   DecideDataProductAccessRequestDto,
   DecideInputConsentDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
+  MakeMainVersionDto,
+  NextVersionDto,
   OdpsExportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
@@ -150,6 +163,8 @@ import type {
 
 /** The period a product's usage is told for. */
 const USAGE_DAYS = 30;
+/** How far back the last read of a version is looked for. */
+const LAST_READ_DAYS = 365;
 const NAME_MAX = 120;
 const SLUG_MAX = 63;
 const DESCRIPTION_MAX = 4000;
@@ -170,6 +185,42 @@ interface PreparedPort {
   sqlOf: Map<string, string>;
   /** Inputs whose owner has to agree first: not ready to go live. */
   waitingFor: string[];
+}
+
+/** An Output Port as a release puts it in front of readers. */
+interface PortRelease {
+  /** The port as it is; null for one that is added with its SQL. */
+  port: PortRow | null;
+  portName: string;
+  displayName: string;
+  description: string;
+  owningGroupId: string;
+  isRequiredForHealth: boolean;
+  sampleQueries: { title: string; sql: string }[];
+  /** Guidance to start with; a port that exists keeps what it has. */
+  context?: unknown;
+  prepared: PreparedPort;
+  /** What its canvas opens with afterwards; left alone when not given. */
+  draft?: PortDraft;
+}
+
+interface ReleaseInput {
+  changes: PortRelease[];
+  /** A live port that goes away with this version. */
+  removed?: PortRow & { backingAssetId: string };
+  /** Bring this version back instead of making a new one. */
+  restore?: VersionRow;
+  bump?: VersionBump;
+  changeSummary?: string;
+  previous?: 'retire' | 'keep';
+  makeMain?: boolean;
+}
+
+/** A table readers got, and what it reads. */
+interface ReleasedTable {
+  backingAssetId: string;
+  prepared: PreparedPort;
+  isNew: boolean;
 }
 
 /** What is being worked on for a port, next to what readers get. */
@@ -482,6 +533,11 @@ export class DataProductsService implements OnModuleInit {
     return ids;
   }
 
+  /** Glossary terms by name or key; a term there is not is refused by name. */
+  termIdsFor(names: readonly string[]): Promise<string[]> {
+    return this.domains.termIds(names);
+  }
+
   /** The storefront. Retired products are left out unless asked for. */
   async list(filters?: {
     /** Id or key of a domain, or several separated by commas. */
@@ -562,6 +618,7 @@ export class DataProductsService implements OnModuleInit {
               backingAssetId: true,
               runtimeStatus: true,
               draft: true,
+              versionId: true,
             },
           },
           inputPorts: {
@@ -592,6 +649,7 @@ export class DataProductsService implements OnModuleInit {
     const now = new Date();
 
     return rows.map((row) => {
+      const ports = row.outputPorts.filter(isPort);
       return {
         usage: productUsage(portAssets(row), reads, USAGE_DAYS, now),
         createdAt: row.createdAt,
@@ -609,18 +667,15 @@ export class DataProductsService implements OnModuleInit {
         badge: row.badge,
         currentVersion: row.currentVersion,
         healthStatus: row.healthStatus,
-        healthSummary: parseHealthSummary(
-          row.healthSummary,
-          row.outputPorts.length,
-        ),
+        healthSummary: parseHealthSummary(row.healthSummary, ports.length),
         sqlGatewayOpen: row.sqlGatewayOpen,
         tags: row.tags,
-        outputPortCount: row.outputPorts.length,
+        outputPortCount: ports.length,
         inputPortCount: countInputs(
           row.inputPorts.map((ip) => ip.sourceAssetId),
-          row.outputPorts,
+          ports,
         ),
-        canQuery: row.outputPorts.some(
+        canQuery: ports.some(
           (op) =>
             op.backingAssetId !== null &&
             queryableAssets.has(op.backingAssetId),
@@ -630,12 +685,14 @@ export class DataProductsService implements OnModuleInit {
     });
   }
 
-  async getByOutputPortAssetId(
-    backingAssetId: string,
-  ): Promise<{ product: DataProductDto; port: DataProductOutputPortDto }> {
+  /** The port is null for the table of a version whose port is gone. */
+  async getByOutputPortAssetId(backingAssetId: string): Promise<{
+    product: DataProductDto;
+    port: DataProductOutputPortDto | null;
+  }> {
     const portRow = await this.prisma.dataProductOutputPort.findUnique({
       where: { backingAssetId },
-      select: { id: true, dataProductId: true },
+      select: { dataProductId: true },
     });
     if (!portRow) {
       throw new NotFoundException(
@@ -643,13 +700,13 @@ export class DataProductsService implements OnModuleInit {
       );
     }
     const product = await this.get(portRow.dataProductId);
-    const port = product.outputPorts.find((p) => p.id === portRow.id);
-    if (!port) {
-      throw new NotFoundException(
-        'No Data Product Output Port has this asset id.',
-      );
-    }
-    return { product, port };
+    const ofVersion = product.versions
+      .flatMap((version) => version.ports)
+      .find((port) => port.assetId === backingAssetId);
+    const port = product.outputPorts.find(
+      (p) => p.backingAssetId === backingAssetId || p.id === ofVersion?.id,
+    );
+    return { product, port: port ?? null };
   }
 
   async get(idOrSlug: string): Promise<DataProductDto> {
@@ -670,6 +727,8 @@ export class DataProductsService implements OnModuleInit {
       },
     });
     if (!row) throw new NotFoundException('No Data Product has this id.');
+    /** The ports themselves, without the copies that serve a version. */
+    const ports = row.outputPorts.filter(isPort);
 
     const [catalog, tables] = await Promise.all([
       this.catalog.catalog(),
@@ -689,7 +748,7 @@ export class DataProductsService implements OnModuleInit {
       Awaited<ReturnType<QueryCatalogService['datasetFloors']>>
     >();
     await Promise.all(
-      row.outputPorts.map(async (op) => {
+      ports.map(async (op) => {
         if (!op.backingAssetId) return;
         floorMaps.set(
           op.backingAssetId,
@@ -715,22 +774,23 @@ export class DataProductsService implements OnModuleInit {
       ...row.inputPorts.map((ip) => ip.blockedBy ?? ''),
     ];
     const portAssets = row.outputPorts.flatMap((op) => op.backingAssetId ?? []);
-    const [names, reads] = await Promise.all([
+    const [names, reads, versions] = await Promise.all([
       this.names(allRefs),
       this.insights?.readsOf(portAssets, USAGE_DAYS * 2) ?? [],
+      this.versionViews(row, sqlOf),
     ]);
 
     const outputPorts: DataProductOutputPortDto[] = [];
     const allInputPortDtos: DataProductInputPortDto[] = [];
     const drafts = new Map(
-      row.outputPorts.map((op) => [op.id, parsePortDraft(op.draft)]),
+      ports.map((op) => [op.id, parsePortDraft(op.draft)]),
     );
     const consents = await this.consentViews(row, [
       ...row.inputPorts.flatMap((ip) => ip.sourceAssetId ?? []),
       ...[...drafts.values()].flatMap((draft) => draft?.inputs ?? []),
     ]);
 
-    for (const op of row.outputPorts) {
+    for (const op of ports) {
       const floors =
         (op.backingAssetId ? floorMaps.get(op.backingAssetId) : undefined) ??
         new Map();
@@ -766,9 +826,7 @@ export class DataProductsService implements OnModuleInit {
         portType: op.portType,
         backingAssetId: op.backingAssetId,
         isPublished: op.backingAssetId !== null,
-        hasUnpublishedChanges:
-          op.backingAssetId === null ||
-          (draft !== null && draft.sql.trim() !== (op.sqlDefinition ?? '')),
+        hasUnpublishedChanges: isChanged(op, row.versions),
         draft: draft
           ? {
               spec: draft.spec as unknown as Record<string, unknown>,
@@ -809,7 +867,7 @@ export class DataProductsService implements OnModuleInit {
       ownerUserRef: row.ownerUserRef,
       description: row.description,
       healthStatus: row.healthStatus,
-      ports: row.outputPorts.filter(isLive).map((op) => ({
+      ports: ports.filter(isLive).map((op) => ({
         portName: op.portName,
         hasVerifiedLineage:
           op.inputs.length > 0 && op.inputs.every((id) => tableById.has(id)),
@@ -856,7 +914,7 @@ export class DataProductsService implements OnModuleInit {
       outputPortCount: outputPorts.length,
       inputPortCount: countInputs(
         allInputPortDtos.map((i) => i.assetId),
-        row.outputPorts,
+        ports,
       ),
       canQuery: outputPorts.some((op) => op.canQuery),
       outputPorts,
@@ -895,18 +953,11 @@ export class DataProductsService implements OnModuleInit {
         decisionNote: r.decisionNote,
         createdAt: r.createdAt,
       })),
-      versions: row.versions.map((v) => ({
-        id: v.id,
-        version: v.version,
-        changeSummary: v.changeSummary,
-        portsSnapshot: (v.portsSnapshot ?? {}) as Record<string, unknown>,
-        publishedBy: v.publishedBy
-          ? {
-              ref: v.publishedBy,
-              name: names.get(v.publishedBy) ?? v.publishedBy,
-            }
+      versions: versions.map(({ publishedBy, ...version }) => ({
+        ...version,
+        publishedBy: publishedBy
+          ? { ref: publishedBy, name: names.get(publishedBy) ?? publishedBy }
           : null,
-        publishedAt: v.publishedAt,
       })),
       certificationGate,
       createdBy: row.createdBy
@@ -984,6 +1035,7 @@ export class DataProductsService implements OnModuleInit {
     const name = this.validateDisplayName(body.name, 'Data Product name');
     const slug = this.validateSlug(body.slug?.trim() || name, 'slug');
     const domains = await this.domains.resolve(body.domainIds);
+    const about = await this.domains.terms(body.glossaryTermIds);
     const description = this.validateDescription(body.description);
     const intendedAudience = (body.intendedAudience ?? '')
       .trim()
@@ -1119,7 +1171,7 @@ export class DataProductsService implements OnModuleInit {
         data: termLinks(
           productId,
           domains.map((d) => d.id),
-          body.glossaryTermIds ?? [],
+          about.map((t) => t.id),
         ),
       });
 
@@ -1159,6 +1211,8 @@ export class DataProductsService implements OnModuleInit {
             {
               id: initialPortId,
               portName: preparedInitial.portName,
+              displayName: preparedInitial.displayName,
+              description: preparedInitial.description,
               prepared: preparedInitial.prepared,
             },
             actorRef,
@@ -1312,6 +1366,17 @@ export class DataProductsService implements OnModuleInit {
         to: domainNames(domains),
       });
     }
+    const about =
+      body.glossaryTermIds !== undefined
+        ? await this.domains.terms(body.glossaryTermIds)
+        : (linked?.glossaryTerms ?? []);
+    if (linked && domainNames(about) !== domainNames(linked.glossaryTerms)) {
+      changes.push({
+        field: 'glossaryTerms',
+        from: domainNames(linked.glossaryTerms),
+        to: domainNames(about),
+      });
+    }
     if (body.description !== undefined) {
       const next = this.validateDescription(body.description);
       if (next !== row.description) {
@@ -1378,7 +1443,7 @@ export class DataProductsService implements OnModuleInit {
           data: termLinks(
             row.id,
             domains.map((d) => d.id),
-            body.glossaryTermIds ?? linked.glossaryTerms.map((g) => g.id),
+            about.map((t) => t.id),
           ),
         });
       }
@@ -1475,130 +1540,729 @@ export class DataProductsService implements OnModuleInit {
       return this.get(row.id);
     }
 
-    await this.launchPort(principal, row, person, {
-      portName,
-      displayName,
-      description,
-      owningGroupId,
-      isRequiredForHealth: body.isRequiredForHealth ?? true,
-      sampleQueries: body.sampleQueries ?? [],
-      context: body.context,
-      prepared,
+    await this.release(principal, row, person, {
+      changes: [
+        {
+          port: null,
+          portName,
+          displayName,
+          description,
+          owningGroupId,
+          isRequiredForHealth: body.isRequiredForHealth ?? true,
+          sampleQueries: body.sampleQueries ?? [],
+          context: body.context,
+          prepared,
+        },
+      ],
+      changeSummary: `Added Output Port "${portName}".`,
     });
     return this.get(row.id);
   }
 
-  /** Put a port live for the first time, with everything readers need. */
-  private async launchPort(
+  /**
+   * Give readers something else: changed or added ports, one port less, or an
+   * earlier version again. Whatever `products.<slug>.<port>` returns is always
+   * a version, so this is the only way to change it. The version it replaces
+   * is retired, or kept at its own address (`<port>_v1_0_0`).
+   */
+  private async release(
     principal: Principal,
     row: ProductRow,
     person: ClsPerson,
-    port: {
-      /** The draft port it was designed on; a new one otherwise. */
-      portId?: string;
-      portName: string;
-      displayName: string;
-      description: string;
-      owningGroupId: string;
-      isRequiredForHealth: boolean;
-      sampleQueries: { title: string; sql: string }[];
-      /** Guidance to start with; a draft port keeps what it has. */
-      context?: unknown;
-      prepared: PreparedPort;
-    },
-  ): Promise<void> {
-    const { prepared, portName } = port;
+    input: ReleaseInput,
+  ): Promise<string> {
+    const { changes, removed, restore } = input;
     const source = await this.systemSource();
     const actorRef = this.actors.current().ref ?? person.actorRef;
-    // First the answers, then the port: a reader must never find it refused.
-    await this.consents.record(row, prepared.inputIds, person);
+    const versions = await this.prisma.dataProductVersion.findMany({
+      where: { dataProductId: row.id },
+    });
+    const main = versions.find((v) => v.version === row.currentVersion);
+    const makeMain = !main || input.makeMain !== false;
+    const live = row.outputPorts.filter(isPort).filter(isLive);
+    const changedIds = new Set(changes.map((change) => change.port?.id));
+    const breaking =
+      Boolean(removed) ||
+      changes.some(
+        ({ port, prepared }) =>
+          port &&
+          isLive(port) &&
+          detectBreakingSchemaChanges(
+            parseDatasetColumns(port.columns),
+            prepared.columns,
+          ).breaking,
+      );
+    const version =
+      restore?.version ??
+      nextVersion(
+        versions.map((v) => v.version),
+        breaking ? 'major' : (input.bump ?? 'minor'),
+      );
 
-    const created = await this.prisma.$transaction(async (tx) => {
-      const inserted = await this.insertOutputPortTx(tx, {
-        productId: row.id,
-        slug: row.slug,
-        sourceId: source.id,
-        person,
-        actorRef,
-        ...port,
-      });
-      const firstRelease = row.currentVersion === UNRELEASED;
-      if (row.lifecycleStatus === 'draft' || firstRelease) {
+    // First the answers, then the ports: a reader must never find one refused.
+    for (const { prepared } of changes) {
+      await this.consents.record(row, prepared.inputIds, person);
+    }
+    const unchanged = live.filter(
+      (op) => !changedIds.has(op.id) && op.id !== removed?.id,
+    );
+    const copies =
+      !makeMain || input.previous === 'keep'
+        ? await this.releasesOf(live)
+        : new Map<string, PortRelease>();
+    const withIds = changes.map((change) => ({
+      ...change,
+      id: change.port?.id ?? randomUUID(),
+    }));
+    const snapshot = versionSnapshot([
+      ...unchanged.map((op) =>
+        snapshotOf({
+          id: op.id,
+          portName: op.portName,
+          displayName: op.displayName,
+          description: op.description,
+          revision: op.revision,
+          sql: op.sqlDefinition,
+          columns: parseDatasetColumns(op.columns),
+          inputs: op.inputs,
+        }),
+      ),
+      ...withIds.map((change) =>
+        snapshotOf({
+          id: change.id,
+          portName: change.portName,
+          displayName: change.displayName,
+          description: change.description,
+          revision:
+            change.port && isLive(change.port) ? change.port.revision + 1 : 1,
+          sql: change.prepared.sqlDefinition,
+          columns: change.prepared.columns,
+          inputs: change.prepared.inputIds,
+        }),
+      ),
+    ]);
+
+    const context = { row, person, actorRef, sourceId: source.id };
+    const now = new Date();
+    const tables = await this.prisma
+      .$transaction(async (tx) => {
+        const out: ReleasedTable[] = [];
+        if (makeMain && main && main.version !== version) {
+          if (input.previous === 'keep') {
+            out.push(
+              ...(await this.keepVersionTx(tx, context, main, [
+                ...copies.values(),
+              ])),
+            );
+          } else {
+            await this.retireVersionTx(tx, row, main);
+          }
+          await tx.dataProductVersion.update({
+            where: { id: main.id },
+            data: {
+              mainUntil: now,
+              status: input.previous === 'keep' ? 'served' : 'retired',
+            },
+          });
+        }
+        if (makeMain) {
+          for (const change of withIds) {
+            if (change.port && isLive(change.port)) {
+              await this.applyPortTx(tx, row, change.port, {
+                prepared: change.prepared,
+                owningGroupId: change.owningGroupId,
+                draft: change.draft,
+                actorRef,
+              });
+              out.push({
+                backingAssetId: change.port.backingAssetId,
+                prepared: change.prepared,
+                isNew: false,
+              });
+              continue;
+            }
+            const { backingAssetId } = await this.insertOutputPortTx(tx, {
+              ...change,
+              portId: change.id,
+              launchesDraft: change.port !== null,
+              productId: row.id,
+              slug: row.slug,
+              sourceId: source.id,
+              person,
+              actorRef,
+            });
+            out.push({
+              backingAssetId,
+              prepared: change.prepared,
+              isNew: true,
+            });
+          }
+          if (removed) {
+            await tx.dataProductOutputPort.delete({
+              where: { id: removed.id },
+            });
+            await tx.edge.deleteMany({
+              where: { toType: 'asset', toId: removed.backingAssetId },
+            });
+            await tx.asset.delete({ where: { id: removed.backingAssetId } });
+          }
+        }
+        const served = restore
+          ? await tx.dataProductVersion.update({
+              where: { id: restore.id },
+              data: { status: 'served', mainSince: now, mainUntil: null },
+            })
+          : await tx.dataProductVersion.create({
+              data: {
+                dataProductId: row.id,
+                version,
+                status: 'served',
+                mainSince: makeMain ? now : null,
+                changeSummary: (input.changeSummary ?? '')
+                  .trim()
+                  .slice(0, 2000),
+                portsSnapshot: snapshot,
+                publishedBy: actorRef,
+              },
+            });
+        if (!makeMain) {
+          out.push(
+            ...(await this.keepVersionTx(tx, context, served, [
+              ...unchanged.map((op) => copies.get(op.id)!),
+              ...changes,
+            ])),
+          );
+        }
         await tx.dataProduct.update({
           where: { id: row.id },
           data: {
             ...(row.lifecycleStatus === 'draft'
               ? { lifecycleStatus: 'active' }
               : {}),
-            ...(firstRelease ? { currentVersion: '1.0.0' } : {}),
+            ...(makeMain ? { currentVersion: version } : {}),
             updatedBy: actorRef,
           },
         });
-      }
-      if (firstRelease) {
-        await tx.dataProductVersion.create({
-          data: firstVersionData(
-            row.id,
-            { id: inserted.portId, portName, prepared },
-            actorRef,
+        return out;
+      })
+      .catch((error: unknown) => {
+        throw isTaken(error)
+          ? new ConflictException(
+              'Someone else just published this Data Product, or one of its ports already has that address. Reload it and try again.',
+            )
+          : error;
+      });
+
+    await this.afterRelease(principal, row, source.id, tables);
+    if (makeMain) {
+      // The release stands, whatever becomes of its description.
+      await this.exportOdps(row.id, version)
+        .then(({ manifest }) =>
+          this.prisma.dataProductVersion.update({
+            where: {
+              dataProductId_version: { dataProductId: row.id, version },
+            },
+            data: { odpsManifest: manifest as Prisma.InputJsonValue },
+          }),
+        )
+        .catch((error: unknown) =>
+          this.logger.warn(
+            `Could not store the ODPS manifest of ${row.slug} ${version}: ${error instanceof Error ? error.message : String(error)}`,
           ),
-        });
-      }
-      return inserted;
-    });
-
-    await this.writeLineage(created.backingAssetId, source.id, prepared);
-    this.catalog.invalidate();
-
-    // Propagate all existing unified DataProductGrants to the new Output Port
-    const grants = await this.prisma.dataProductGrant.findMany({
-      where: { dataProductId: row.id },
-    });
-    for (const grant of grants) {
-      await this.compileGrantToPort(principal, grant, created.backingAssetId);
+        );
     }
 
-    // Apply SQL gateway cascade if product is opened
-    if (row.sqlGatewayOpen) {
-      await this.syncSqlGatewayExposure(row.id, true);
-    }
-
-    await this.recomputeHealth(row.id);
-
-    const sqlName = `products.${row.slug}.${portName}`;
+    this.tellRelease(row, source.id, withIds, tables);
     this.recordAudit(
-      'data-products.output-port.create',
+      restore ? 'data-products.version.main' : 'data-products.version.publish',
       row.id,
-      sqlName,
+      `products.${row.slug}`,
       [
-        { field: 'outputPort', to: portName },
-        { field: 'inputs', to: prepared.inputNames.join(', ') },
+        {
+          field: 'version',
+          from: main?.version ?? null,
+          to: version,
+        },
       ],
-      prepared.inputIds,
-      [created.backingAssetId],
-      source.id,
+      [],
     );
+    if (!restore) {
+      void this.events?.record({
+        type: 'data_product.version_published',
+        actor: this.actors.current(),
+        channel: 'rest',
+        subject: { id: row.id, name: row.name },
+        data: {
+          dataProductId: row.id,
+          version,
+          changeSummary: input.changeSummary ?? '',
+        },
+      });
+    }
+    for (const change of withIds) {
+      const before = change.port?.inputs ?? [];
+      const added = change.prepared.inputIds.filter(
+        (id) => !before.includes(id),
+      );
+      if (!added.length) continue;
+      await this.tellInputOwners(
+        added,
+        row.id,
+        row.name,
+        `products.${row.slug}.${change.portName}`,
+        new Map(),
+      );
+    }
+    return version;
+  }
 
-    void this.events?.record({
-      type: 'data_product.output_port_added',
-      actor: this.actors.current(),
-      channel: 'rest',
-      subject: { id: row.id, name: row.name },
-      data: {
-        dataProductId: row.id,
-        outputPortId: created.portId,
+  /** Live ports as they are, to be copied without asking anything again. */
+  private async releasesOf(
+    ports: readonly (PortRow & { backingAssetId: string })[],
+  ): Promise<Map<string, PortRelease>> {
+    if (!ports.length) return new Map();
+    const [inputs, tables] = await Promise.all([
+      this.prisma.dataProductInputPort.findMany({
+        where: {
+          outputPortId: { in: ports.map((op) => op.id) },
+          derivationMode: 'auto_derived',
+        },
+      }),
+      this.catalog.tables(),
+    ]);
+    const sqlOf = new Map(tables.tables.map((t) => [t.assetId, t.sqlName]));
+    return new Map(
+      ports.map((op) => [
+        op.id,
+        portRelease(op, op.owningGroupId ?? '', {
+          sqlDefinition: op.sqlDefinition ?? '',
+          inputIds: op.inputs,
+          inputKinds: new Map(
+            inputs
+              .filter((ip) => ip.outputPortId === op.id && ip.sourceAssetId)
+              .map((ip) => [
+                ip.sourceAssetId!,
+                {
+                  kind: ip.inputKind as PortInputKind,
+                  ...(ip.upstreamOutputPortId
+                    ? { upstreamPortId: ip.upstreamOutputPortId }
+                    : {}),
+                },
+              ]),
+          ),
+          inputNames: op.inputs.map((id) => sqlOf.get(id) ?? id),
+          columns: parseDatasetColumns(op.columns),
+          lineage: (op.lineage ?? []) as unknown as DescribedLineage[],
+          sqlOf,
+          waitingFor: [],
+        }),
+      ]),
+    );
+  }
+
+  /** Serve a version at its own address, next to the main one. */
+  private async keepVersionTx(
+    tx: Prisma.TransactionClient,
+    context: {
+      row: ProductRow;
+      person: ClsPerson;
+      actorRef: string;
+      sourceId: string;
+    },
+    version: Pick<VersionRow, 'id' | 'version'>,
+    ports: readonly PortRelease[],
+  ): Promise<ReleasedTable[]> {
+    const { row, person, actorRef, sourceId } = context;
+    const copies = row.outputPorts.filter((op) => op.versionId === version.id);
+    const out: ReleasedTable[] = [];
+    for (const port of ports) {
+      const portName = versionPortName(port.portName, version.version);
+      if (portName.length > SLUG_MAX) {
+        throw new BadRequestException(
+          `"${portName}" is too long for an address. Retire the version instead, or rename the Output Port.`,
+        );
+      }
+      const copy = copies.find((op) => op.portName === portName);
+      if (copy && isLive(copy)) {
+        await this.applyPortTx(tx, row, copy, {
+          prepared: port.prepared,
+          owningGroupId: port.owningGroupId,
+          actorRef,
+        });
+        if (port.port?.backingAssetId) {
+          await this.renewProtectionTx(
+            tx,
+            port.port.backingAssetId,
+            copy.backingAssetId,
+          );
+        }
+        out.push({
+          backingAssetId: copy.backingAssetId,
+          prepared: port.prepared,
+          isNew: false,
+        });
+        continue;
+      }
+      const { backingAssetId } = await this.insertOutputPortTx(tx, {
         portName,
-        sqlName,
+        displayName: port.displayName,
+        description: port.description,
+        owningGroupId: port.owningGroupId,
+        isRequiredForHealth: port.isRequiredForHealth,
+        prepared: port.prepared,
+        context: port.port?.context ?? port.context,
+        sqlGatewayOverride: port.port?.sqlGatewayOverride ?? null,
+        protectedLike: port.port?.backingAssetId ?? null,
+        versionId: version.id,
+        productId: row.id,
+        slug: row.slug,
+        sourceId,
+        person,
+        actorRef,
+      });
+      out.push({ backingAssetId, prepared: port.prepared, isNew: true });
+    }
+    return out;
+  }
+
+  /** Close the addresses of a version: its tables stay, unreadable. */
+  private async retireVersionTx(
+    tx: Prisma.TransactionClient,
+    row: ProductRow,
+    version: Pick<VersionRow, 'id' | 'version'>,
+  ): Promise<void> {
+    for (const copy of row.outputPorts.filter(
+      (op) => op.versionId === version.id,
+    )) {
+      if (!isLive(copy)) continue;
+      await tx.asset.update({
+        where: { id: copy.backingAssetId },
+        data: {
+          metadata: this.outputPortAssetMetadata({
+            productId: row.id,
+            slug: row.slug,
+            portId: copy.id,
+            backingAssetId: copy.backingAssetId,
+            portName: copy.portName,
+            columns: parseDatasetColumns(copy.columns),
+            retiredVersion: version.version,
+          }),
+        },
+      });
+    }
+  }
+
+  /** Put another definition behind the table readers already query. */
+  private async applyPortTx(
+    tx: Prisma.TransactionClient,
+    row: Pick<ProductRow, 'id' | 'slug'>,
+    port: PortRow & { backingAssetId: string },
+    next: {
+      prepared: PreparedPort;
+      owningGroupId: string;
+      draft?: PortDraft;
+      actorRef: string;
+    },
+  ): Promise<void> {
+    const { prepared } = next;
+    await tx.dataProductOutputPort.update({
+      where: { id: port.id },
+      data: {
+        owningGroupId: next.owningGroupId,
+        revision: { increment: 1 },
+        sqlDefinition: prepared.sqlDefinition,
+        ...(next.draft
+          ? {
+              draft: next.draft as unknown as Prisma.InputJsonValue,
+              draftVersion: { increment: 1 },
+            }
+          : {}),
+        inputs: prepared.inputIds,
+        columns: prepared.columns as unknown as Prisma.InputJsonValue,
+        lineage: prepared.lineage as unknown as Prisma.InputJsonValue,
+        unavailableAt: null,
+        unavailableWhy: null,
+        runtimeStatus: 'ok',
+        updatedBy: next.actorRef,
       },
     });
 
-    await this.tellInputOwners(
-      prepared.inputIds,
-      row.id,
-      row.name,
-      sqlName,
-      new Map(),
+    // Reconcile auto_derived Input Ports while PRESERVING isBlocked flags on unchanged inputs!
+    const existingInputs = await tx.dataProductInputPort.findMany({
+      where: { outputPortId: port.id, derivationMode: 'auto_derived' },
+    });
+    const keepSet = new Set(prepared.inputIds);
+    const removeIds = existingInputs
+      .filter((ip) => !ip.sourceAssetId || !keepSet.has(ip.sourceAssetId))
+      .map((ip) => ip.id);
+    if (removeIds.length) {
+      await tx.dataProductInputPort.deleteMany({
+        where: { id: { in: removeIds } },
+      });
+    }
+    const existingByAsset = new Set(
+      existingInputs.flatMap((ip) => ip.sourceAssetId ?? []),
     );
+    await this.createInputPortsTx(tx, row.id, port.id, {
+      ...prepared,
+      inputIds: prepared.inputIds.filter((id) => !existingByAsset.has(id)),
+    });
+
+    await tx.asset.update({
+      where: { id: port.backingAssetId },
+      data: {
+        checksum: checksum(prepared.sqlDefinition),
+        status: 'UPDATED',
+        metadata: this.outputPortAssetMetadata({
+          productId: row.id,
+          slug: row.slug,
+          portId: port.id,
+          backingAssetId: port.backingAssetId,
+          portName: port.portName,
+          columns: prepared.columns,
+        }),
+      },
+    });
+  }
+
+  /** What a port reads, with the owners' blocks that already hold for it. */
+  private async createInputPortsTx(
+    tx: Prisma.TransactionClient,
+    productId: string,
+    outputPortId: string,
+    prepared: Pick<PreparedPort, 'inputIds' | 'inputKinds'>,
+  ): Promise<void> {
+    const activeBlocks = await this.activeBlocksForInputs(
+      tx,
+      productId,
+      prepared.inputIds,
+    );
+    for (const inputId of prepared.inputIds) {
+      const meta = prepared.inputKinds.get(inputId);
+      const block = activeBlocks.get(inputId);
+      await tx.dataProductInputPort.create({
+        data: {
+          dataProductId: productId,
+          outputPortId,
+          inputKind: meta?.kind ?? 'catalog_asset',
+          sourceAssetId: inputId,
+          upstreamOutputPortId: meta?.upstreamPortId ?? null,
+          derivationMode: 'auto_derived',
+          ...(block
+            ? {
+                isBlocked: true,
+                blockedScopeType: block.scopeType,
+                blockedScopeId: block.scopeId,
+                blockedBy: block.blockedBy,
+                blockedAt: block.blockedAt,
+                blockedReason: block.reason,
+              }
+            : {}),
+        },
+      });
+    }
+  }
+
+  /**
+   * A version's own table starts out governed like the port it came from:
+   * the same owners, column masks and row rules, or it would show what the
+   * port hides.
+   */
+  private async copyProtectionTx(
+    tx: Prisma.TransactionClient,
+    fromAssetId: string,
+    toAssetId: string,
+  ): Promise<void> {
+    const [roles, about, columns, rows] = await Promise.all([
+      tx.governanceRole.findMany({
+        where: { scopeType: 'ASSET', scopeId: fromAssetId, dateOut: null },
+      }),
+      tx.assetGovernance.findUnique({ where: { assetId: fromAssetId } }),
+      tx.assetColumnAnnotation.findMany({ where: { assetId: fromAssetId } }),
+      tx.assetRowPolicy.findUnique({
+        where: { assetId: fromAssetId },
+        include: { rules: true },
+      }),
+    ]);
+    if (roles.length) {
+      await tx.governanceRole.createMany({
+        data: roles.map(({ role, principalRef, assignedBy }) => ({
+          scopeType: 'ASSET' as const,
+          scopeId: toAssetId,
+          role,
+          principalRef,
+          assignedBy,
+        })),
+      });
+    }
+    if (about) {
+      await tx.assetGovernance.create({
+        data: { ...about, assetId: toAssetId },
+      });
+    }
+    if (columns.length) {
+      await tx.assetColumnAnnotation.createMany({
+        data: columns.map((column) => ({ ...column, assetId: toAssetId })),
+      });
+    }
+    if (rows) await this.copyRowsTx(tx, rows, toAssetId);
+  }
+
+  /**
+   * A version that comes back hides what the port hides by now, not only what
+   * it hid when the version was last served. What is hidden on the version's
+   * own table stays hidden.
+   */
+  private async renewProtectionTx(
+    tx: Prisma.TransactionClient,
+    fromAssetId: string,
+    toAssetId: string,
+  ): Promise<void> {
+    const [columns, own, rows] = await Promise.all([
+      tx.assetColumnAnnotation.findMany({
+        where: {
+          assetId: fromAssetId,
+          // Either decides what people see of the column.
+          OR: [{ access: { not: null } }, { classification: { not: null } }],
+        },
+      }),
+      tx.assetColumnAnnotation.findMany({ where: { assetId: toAssetId } }),
+      tx.assetRowPolicy.findUnique({
+        where: { assetId: fromAssetId },
+        include: { rules: true },
+      }),
+    ]);
+    const hidden = new Set(
+      own
+        .filter(
+          (c) =>
+            c.access === 'hide' ||
+            (c.access === null && c.classification === 'secret'),
+        )
+        .map((c) => c.columnName),
+    );
+    const renewed = columns.filter((c) => !hidden.has(c.columnName));
+    if (renewed.length) {
+      await tx.assetColumnAnnotation.deleteMany({
+        where: {
+          assetId: toAssetId,
+          columnName: { in: renewed.map((c) => c.columnName) },
+        },
+      });
+      await tx.assetColumnAnnotation.createMany({
+        data: renewed.map((column) => ({ ...column, assetId: toAssetId })),
+      });
+    }
+    if (rows) {
+      await tx.assetRowRule.deleteMany({ where: { assetId: toAssetId } });
+      await tx.assetRowPolicy.deleteMany({ where: { assetId: toAssetId } });
+      await this.copyRowsTx(tx, rows, toAssetId);
+    }
+  }
+
+  private async copyRowsTx(
+    tx: Prisma.TransactionClient,
+    rows: Prisma.AssetRowPolicyGetPayload<{ include: { rules: true } }>,
+    toAssetId: string,
+  ): Promise<void> {
+    await tx.assetRowPolicy.create({
+      data: { assetId: toAssetId, updatedBy: rows.updatedBy },
+    });
+    if (!rows.rules.length) return;
+    await tx.assetRowRule.createMany({
+      data: rows.rules.map((rule) => ({
+        assetId: toAssetId,
+        principalRef: rule.principalRef,
+        conditions: rule.conditions as Prisma.InputJsonValue,
+        createdBy: rule.createdBy,
+        updatedBy: rule.updatedBy,
+      })),
+    });
+  }
+
+  /** Lineage, grants and SQL connections of the tables readers got. */
+  private async afterRelease(
+    principal: Principal,
+    row: ProductRow,
+    sourceId: string,
+    tables: readonly ReleasedTable[],
+  ): Promise<void> {
+    for (const table of tables) {
+      await this.writeLineage(table.backingAssetId, sourceId, table.prepared);
+    }
+    this.catalog.invalidate();
+
+    const added = tables.filter((table) => table.isNew);
+    if (added.length) {
+      // Who may read the product may read every table of it.
+      const grants = await this.prisma.dataProductGrant.findMany({
+        where: { dataProductId: row.id },
+      });
+      for (const grant of grants) {
+        for (const table of added) {
+          await this.compileGrantToPort(principal, grant, table.backingAssetId);
+        }
+      }
+      if (
+        row.sqlGatewayOpen ||
+        row.outputPorts.some((op) => op.sqlGatewayOverride)
+      ) {
+        await this.syncSqlGatewayExposure(row.id, row.sqlGatewayOpen);
+      }
+    }
+    await this.recomputeHealth(row.id);
+  }
+
+  private tellRelease(
+    row: ProductRow,
+    sourceId: string,
+    changes: readonly (PortRelease & { id: string })[],
+    tables: readonly ReleasedTable[],
+  ): void {
+    for (const change of changes) {
+      const sqlName = `products.${row.slug}.${change.portName}`;
+      const isNew = !change.port || !isLive(change.port);
+      const assetId = tables.find(
+        (table) => table.prepared === change.prepared,
+      )?.backingAssetId;
+      const revision = isNew ? 1 : (change.port?.revision ?? 0) + 1;
+      this.recordAudit(
+        isNew
+          ? 'data-products.output-port.create'
+          : 'data-products.output-port.update',
+        row.id,
+        sqlName,
+        isNew
+          ? [
+              { field: 'outputPort', to: change.portName },
+              { field: 'inputs', to: change.prepared.inputNames.join(', ') },
+            ]
+          : [
+              {
+                field: 'revision',
+                from: String(change.port?.revision),
+                to: String(revision),
+              },
+            ],
+        change.prepared.inputIds,
+        assetId ? [assetId] : [],
+        sourceId,
+      );
+      void this.events?.record({
+        type: isNew
+          ? 'data_product.output_port_added'
+          : 'data_product.output_port_updated',
+        actor: this.actors.current(),
+        channel: 'rest',
+        subject: { id: row.id, name: row.name },
+        data: {
+          dataProductId: row.id,
+          outputPortId: change.id,
+          portName: change.portName,
+          ...(isNew ? { sqlName } : { revision }),
+        },
+      });
+    }
   }
 
   async updateOutputPort(
@@ -1607,7 +2271,7 @@ export class DataProductsService implements OnModuleInit {
     body: UpdateOutputPortDto,
   ): Promise<DataProductDto> {
     const row = await this.findProductOrThrow(productId);
-    const port = row.outputPorts.find((op) => op.id === portId);
+    const port = row.outputPorts.find((op) => op.id === portId && isPort(op));
     if (!port) {
       throw new NotFoundException(
         'No Output Port has this id on this Data Product.',
@@ -1645,10 +2309,9 @@ export class DataProductsService implements OnModuleInit {
       );
     }
 
+    const sqlChanged = live !== null && !sameSql(nextSql, port.sqlDefinition);
     const definitionChanged =
-      live !== null &&
-      (nextOwningGroupId !== port.owningGroupId ||
-        nextSql !== port.sqlDefinition);
+      live !== null && (nextOwningGroupId !== port.owningGroupId || sqlChanged);
 
     let prepared: PreparedPort | null = null;
     if (definitionChanged && nextOwningGroupId) {
@@ -1672,12 +2335,29 @@ export class DataProductsService implements OnModuleInit {
       }
       await this.consents.record(row, prepared.inputIds, person);
     }
-    const draft = parsePortDraft(port.draft);
-
     const actorRef = this.actors.current().ref ?? person.actorRef;
     const nextRevision = definitionChanged ? port.revision + 1 : port.revision;
+    if (sqlChanged && prepared && nextOwningGroupId) {
+      // Readers get something else: that is a version.
+      await this.release(this.currentPrincipal(), row, person, {
+        changes: [
+          {
+            ...portRelease(port, nextOwningGroupId, prepared),
+            draft: draftOf(prepared, port.draft),
+          },
+        ],
+      });
+      prepared = null;
+    }
 
     await this.prisma.$transaction(async (tx) => {
+      if (prepared && live && nextOwningGroupId) {
+        await this.applyPortTx(tx, row, live, {
+          prepared,
+          owningGroupId: nextOwningGroupId,
+          actorRef,
+        });
+      }
       await tx.dataProductOutputPort.update({
         where: { id: port.id },
         data: {
@@ -1708,118 +2388,15 @@ export class DataProductsService implements OnModuleInit {
               }
             : {}),
           owningGroupId: nextOwningGroupId,
-          revision: nextRevision,
           updatedBy: actorRef,
-          ...(prepared
-            ? {
-                sqlDefinition: prepared.sqlDefinition,
-                // The canvas stays what it was; its SQL is now the live one.
-                ...(draft && draft.sql.trim() !== prepared.sqlDefinition
-                  ? {
-                      draft: {
-                        ...draft,
-                        sql: prepared.sqlDefinition,
-                        sqlEdited: true,
-                        inputs: prepared.inputIds,
-                      },
-                      draftVersion: { increment: 1 },
-                    }
-                  : {}),
-                inputs: prepared.inputIds,
-                columns: prepared.columns as unknown as Prisma.InputJsonValue,
-                lineage: prepared.lineage as unknown as Prisma.InputJsonValue,
-                unavailableAt: null,
-                unavailableWhy: null,
-                runtimeStatus: 'ok',
-              }
-            : {}),
         },
       });
-
-      if (prepared && live) {
-        // Reconcile auto_derived Input Ports while PRESERVING isBlocked flags on unchanged inputs!
-        const existingInputs = await tx.dataProductInputPort.findMany({
-          where: { outputPortId: port.id, derivationMode: 'auto_derived' },
-        });
-        const keepSet = new Set(prepared.inputIds);
-        const removeIds = existingInputs
-          .filter((ip) => !ip.sourceAssetId || !keepSet.has(ip.sourceAssetId))
-          .map((ip) => ip.id);
-        if (removeIds.length) {
-          await tx.dataProductInputPort.deleteMany({
-            where: { id: { in: removeIds } },
-          });
-        }
-        const existingByAsset = new Set(
-          existingInputs
-            .map((ip) => ip.sourceAssetId)
-            .filter((id): id is string => Boolean(id)),
-        );
-        const newInputIds = prepared.inputIds.filter(
-          (inputId) => !existingByAsset.has(inputId),
-        );
-        const activeBlocks = await this.activeBlocksForInputs(
-          tx,
-          row.id,
-          newInputIds,
-        );
-        for (const inputId of newInputIds) {
-          const meta = prepared.inputKinds.get(inputId);
-          const block = activeBlocks.get(inputId);
-          await tx.dataProductInputPort.create({
-            data: {
-              dataProductId: row.id,
-              outputPortId: port.id,
-              inputKind: meta?.kind ?? 'catalog_asset',
-              sourceAssetId: inputId,
-              upstreamOutputPortId: meta?.upstreamPortId ?? null,
-              derivationMode: 'auto_derived',
-              ...(block
-                ? {
-                    isBlocked: true,
-                    blockedScopeType: block.scopeType,
-                    blockedScopeId: block.scopeId,
-                    blockedBy: block.blockedBy,
-                    blockedAt: block.blockedAt,
-                    blockedReason: block.reason,
-                  }
-                : {}),
-            },
-          });
-        }
-
-        await tx.asset.update({
-          where: { id: live.backingAssetId },
-          data: {
-            checksum: checksum(prepared.sqlDefinition),
-            status: 'UPDATED',
-            metadata: this.outputPortAssetMetadata({
-              productId: row.id,
-              slug: row.slug,
-              portId: port.id,
-              backingAssetId: live.backingAssetId,
-              portName: port.portName,
-              columns: prepared.columns,
-            }),
-          },
-        });
-      }
     });
 
     const source = await this.systemSource();
     if (prepared && live) {
       await this.writeLineage(live.backingAssetId, source.id, prepared);
       this.catalog.invalidate();
-      const added = prepared.inputIds.filter((id) => !port.inputs.includes(id));
-      if (added.length) {
-        await this.tellInputOwners(
-          added,
-          row.id,
-          row.name,
-          `products.${row.slug}.${port.portName}`,
-          new Map(),
-        );
-      }
     }
 
     if (body.sqlGatewayOverride !== undefined) {
@@ -1827,6 +2404,8 @@ export class DataProductsService implements OnModuleInit {
     }
 
     await this.recomputeHealth(row.id);
+    // The release told about the new SQL already.
+    if (sqlChanged) return this.get(row.id);
 
     const sqlName = `products.${row.slug}.${port.portName}`;
     this.recordAudit(
@@ -1866,7 +2445,7 @@ export class DataProductsService implements OnModuleInit {
     portId: string,
   ): Promise<DataProductDto> {
     const row = await this.findProductOrThrow(productId);
-    const port = row.outputPorts.find((op) => op.id === portId);
+    const port = row.outputPorts.find((op) => op.id === portId && isPort(op));
     if (!port) {
       throw new NotFoundException(
         'No Output Port has this id on this Data Product.',
@@ -1878,16 +2457,18 @@ export class DataProductsService implements OnModuleInit {
         'Only the Data Product owner, a steward, or a workspace manager can remove Output Ports.',
       );
     }
-    await this.prisma.$transaction(async (tx) => {
-      await tx.dataProductOutputPort.delete({ where: { id: port.id } });
-      if (!port.backingAssetId) return;
-      await tx.edge.deleteMany({
-        where: { toType: 'asset', toId: port.backingAssetId },
+    if (isLive(port)) {
+      await this.release(this.currentPrincipal(), row, person, {
+        changes: [],
+        removed: port,
+        changeSummary: `Removed Output Port "${port.portName}".`,
       });
-      await tx.asset.delete({ where: { id: port.backingAssetId } });
-    });
-    this.catalog.invalidate();
-    await this.recomputeHealth(row.id);
+    } else {
+      await this.prisma.dataProductOutputPort.delete({
+        where: { id: port.id },
+      });
+      await this.recomputeHealth(row.id);
+    }
     this.recordAudit(
       'data-products.output-port.delete',
       row.id,
@@ -1937,7 +2518,7 @@ export class DataProductsService implements OnModuleInit {
     productId: string,
     portId: string,
   ): Promise<PublishOutputPortResultDto> {
-    const { row, port, person } = await this.editablePort(productId, portId);
+    const { row, port } = await this.editablePort(productId, portId);
     if (!row.owningGroupId || row.lifecycleStatus === 'proposed') {
       throw new BadRequestException(
         'A team has to claim this proposal before it can be published.',
@@ -1952,46 +2533,14 @@ export class DataProductsService implements OnModuleInit {
         'There is no SQL to publish yet: join tables on the canvas or write the query.',
       );
     }
-    const owningGroupId = port.owningGroupId ?? row.owningGroupId;
-    const prepared = await this.preparePort(
-      draft.sql,
-      { product: row, owningGroupId, person },
-      port.id,
-    );
-    if (prepared.waitingFor.length) {
-      await this.consents.record(row, prepared.inputIds, person, { ask: true });
-      return {
-        published: false,
-        waitingFor: prepared.waitingFor.map(
-          (id) => prepared.sqlOf.get(id) ?? id,
-        ),
-        product: await this.get(row.id),
-      };
-    }
-    if (isLive(port)) {
+    if (isLive(port) && sameSql(draft.sql, port.sqlDefinition)) {
       return {
         published: true,
         waitingFor: [],
-        product: await this.updateOutputPort(row.id, port.id, {
-          sqlDefinition: draft.sql,
-        }),
+        product: await this.get(row.id),
       };
     }
-    await this.launchPort(principal, row, person, {
-      portId: port.id,
-      portName: port.portName,
-      displayName: port.displayName,
-      description: port.description || row.description,
-      owningGroupId,
-      isRequiredForHealth: port.isRequiredForHealth,
-      sampleQueries: parseSampleQueries(port.sampleQueries),
-      prepared,
-    });
-    return {
-      published: true,
-      waitingFor: [],
-      product: await this.get(row.id),
-    };
+    return this.publishVersion(principal, row.id, { portIds: [port.id] });
   }
 
   /** A publishing team takes a proposal on; the proposer stays named. */
@@ -2223,7 +2772,7 @@ export class DataProductsService implements OnModuleInit {
 
   private async editablePort(productId: string, portId: string) {
     const row = await this.findProductOrThrow(productId);
-    const port = row.outputPorts.find((op) => op.id === portId);
+    const port = row.outputPorts.find((op) => op.id === portId && isPort(op));
     if (!port) {
       throw new NotFoundException(
         'No Output Port has this id on this Data Product.',
@@ -2416,72 +2965,453 @@ export class DataProductsService implements OnModuleInit {
 
   // ── Versioning & Lifecycle / Certification Gate ─────────────────────────
 
-  async publishVersion(
-    productId: string,
-    body: PublishDataProductVersionDto,
-  ): Promise<DataProductDto> {
+  /** Every version, newest first, with what it holds and who reads it. */
+  private async versionViews(
+    row: ProductRow & { versions: VersionRow[] },
+    sqlOf: ReadonlyMap<string, string>,
+  ): Promise<
+    (Omit<DataProductVersionDto, 'publishedBy'> & {
+      publishedBy: string | null;
+    })[]
+  > {
+    const ports = row.outputPorts.filter(isPort).filter(isLive);
+    const copiesOf = (version: VersionRow) =>
+      row.outputPorts
+        .filter((op) => op.versionId === version.id)
+        .filter(isLive);
+    const reads =
+      (await this.insights?.readsInWindows(
+        row.versions.flatMap((version) => [
+          ...(version.mainSince
+            ? ports.map((op) => ({
+                key: version.id,
+                assetId: op.backingAssetId,
+                since: version.mainSince!,
+                until: version.mainUntil,
+              }))
+            : []),
+          ...copiesOf(version).map((op) => ({
+            key: version.id,
+            assetId: op.backingAssetId,
+            since: new Date(0),
+            until: null,
+          })),
+        ]),
+        LAST_READ_DAYS,
+      )) ?? [];
+    const now = new Date();
+    return [...row.versions]
+      .sort((a, b) => compareVersions(b.version, a.version))
+      .map((version) => {
+        const own = reads.filter((read) => read.key === version.id);
+        const snapshot = parseVersionPorts(version.portsSnapshot);
+        const copies = new Map(
+          copiesOf(version).map((op) => [op.portName, op]),
+        );
+        const state = versionState(version, row.currentVersion);
+        return {
+          id: version.id,
+          version: version.version,
+          state,
+          changeSummary: version.changeSummary,
+          ports: snapshot.map((port) => {
+            const copy = copies.get(
+              versionPortName(port.portName, version.version),
+            );
+            return {
+              id: port.id,
+              portName: port.portName,
+              displayName: port.displayName,
+              sqlName:
+                copy && state !== 'retired'
+                  ? `products.${row.slug}.${copy.portName}`
+                  : null,
+              assetId: copy?.backingAssetId ?? null,
+              sql: port.sql,
+              columns: port.columns.map(({ name, type }) => ({ name, type })),
+              inputs: port.inputs.map((id) => ({
+                assetId: id,
+                sqlName: sqlOf.get(id) ?? id,
+              })),
+            };
+          }),
+          canServe:
+            snapshot.length > 0 && snapshot.every((port) => port.sql !== null),
+          mainSince: version.mainSince,
+          mainUntil: version.mainUntil,
+          usage: productUsage(
+            [version.id],
+            own.map((read) => ({ ...read, assetId: read.key })),
+            USAGE_DAYS,
+            now,
+          ),
+          lastReadAt: own.reduce<Date | null>(
+            (last, read) => (!last || read.last > last ? read.last : last),
+            null,
+          ),
+          publishedBy: version.publishedBy,
+          publishedAt: version.publishedAt,
+        };
+      });
+  }
+
+  private async editableProduct(productId: string) {
     const row = await this.findProductOrThrow(productId);
     const person = this.person();
     if (!(await this.mayEditProduct(row, person))) {
       throw new ForbiddenException(
-        'Only the Data Product owner, a steward, or a workspace manager can publish versions.',
+        'Only the Data Product owner, a steward, its team, or a workspace manager can change its versions.',
       );
     }
-    const livePorts = row.outputPorts.filter(isLive);
-    if (!livePorts.length) {
+    return { row, person };
+  }
+
+  /** A product whose team may put something in front of readers. */
+  private assertReleasable(
+    row: ProductRow,
+  ): asserts row is ProductRow & { owningGroupId: string } {
+    if (!row.owningGroupId || row.lifecycleStatus === 'proposed') {
       throw new BadRequestException(
-        'Publish at least one Output Port before releasing a version.',
+        'A team has to claim this proposal before it can be published.',
       );
     }
-    const nextVersion = bumpSemver(row.currentVersion, body.bump ?? 'minor');
-    const odps = await this.exportOdps(row.id, nextVersion);
-    const actorRef = this.actors.current().ref ?? person.actorRef;
+    if (row.lifecycleStatus === 'retired') {
+      throw new ConflictException('This Data Product is retired.');
+    }
+  }
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.dataProductVersion.create({
-        data: {
-          dataProductId: row.id,
-          version: nextVersion,
-          changeSummary: (body.changeSummary ?? '').trim().slice(0, 2000),
-          portsSnapshot: {
-            outputPorts: livePorts.map((op) => ({
-              id: op.id,
-              portName: op.portName,
-              portType: op.portType,
-              revision: op.revision,
-              columns: op.columns,
-              inputs: op.inputs,
-            })),
-          },
-          odpsManifest: odps.manifest as unknown as Prisma.InputJsonValue,
-          publishedBy: actorRef,
-        },
-      });
-      await tx.dataProduct.update({
-        where: { id: row.id },
-        data: { currentVersion: nextVersion, updatedBy: actorRef },
-      });
+  /** The ports whose draft would make the next version. */
+  private async changedPorts(
+    row: ProductRow,
+  ): Promise<{ port: PortRow; draft: PortDraft }[]> {
+    const versions = await this.prisma.dataProductVersion.findMany({
+      where: { dataProductId: row.id },
+      select: { version: true, portsSnapshot: true },
     });
+    return row.outputPorts.filter(isPort).flatMap((port) => {
+      const draft = parsePortDraft(port.draft);
+      return draft?.sql.trim() && isChanged(port, versions)
+        ? [{ port, draft }]
+        : [];
+    });
+  }
 
-    this.recordAudit(
-      'data-products.version.publish',
-      row.id,
-      `products.${row.slug}`,
-      [{ field: 'version', from: row.currentVersion, to: nextVersion }],
-      [],
+  /** What publishing now would give: the number, and what changes per port. */
+  async nextVersion(productId: string): Promise<NextVersionDto> {
+    const { row, person } = await this.editableProduct(productId);
+    const [changed, versions] = await Promise.all([
+      this.changedPorts(row),
+      this.prisma.dataProductVersion.findMany({
+        where: { dataProductId: row.id },
+        select: { version: true },
+      }),
+    ]);
+    const ports: NextVersionDto['ports'] = [];
+    for (const { port, draft } of changed) {
+      const live = isLive(port);
+      try {
+        const { prepared, problems } = await this.inspectPort(
+          draft.sql,
+          {
+            product: row,
+            owningGroupId: port.owningGroupId ?? row.owningGroupId,
+            person,
+          },
+          port.id,
+        );
+        ports.push({
+          id: port.id,
+          portName: port.portName,
+          isNew: !live,
+          changes: live
+            ? detectBreakingSchemaChanges(
+                parseDatasetColumns(port.columns),
+                prepared.columns,
+              )
+            : null,
+          problems,
+          waitingFor: prepared.waitingFor.map(
+            (id) => prepared.sqlOf.get(id) ?? id,
+          ),
+        });
+      } catch (error) {
+        // One broken draft must not hide what the others would change.
+        if (!(error instanceof BadRequestException)) throw error;
+        ports.push({
+          id: port.id,
+          portName: port.portName,
+          isNew: !live,
+          changes: null,
+          problems: [error.message],
+          waitingFor: [],
+        });
+      }
+    }
+    const breaking = ports.some((port) => port.changes?.breaking);
+    const bump = breaking ? 'major' : 'minor';
+    return {
+      version: nextVersion(
+        versions.map((v) => v.version),
+        bump,
+      ),
+      bump,
+      breaking,
+      ports,
+    };
+  }
+
+  /**
+   * Publish the drafts of one or more ports as the next version. While an
+   * owner still has to agree they are asked, and nothing changes for readers.
+   */
+  async publishVersion(
+    principal: Principal,
+    productId: string,
+    body: PublishDataProductVersionDto,
+  ): Promise<PublishOutputPortResultDto> {
+    const { row, person } = await this.editableProduct(productId);
+    this.assertReleasable(row);
+    const wanted = body.portIds ? new Set(body.portIds) : null;
+    const changed = (await this.changedPorts(row)).filter(
+      ({ port }) => !wanted || wanted.has(port.id),
     );
-    void this.events?.record({
-      type: 'data_product.version_published',
-      actor: this.actors.current(),
-      channel: 'rest',
-      subject: { id: row.id, name: row.name },
-      data: {
-        dataProductId: row.id,
-        version: nextVersion,
-        changeSummary: body.changeSummary ?? '',
-      },
+    if (!changed.length) {
+      throw new BadRequestException(
+        'Nothing changed since the last version. Edit an Output Port first.',
+      );
+    }
+    const changes: PortRelease[] = [];
+    for (const { port, draft } of changed) {
+      const owningGroupId = port.owningGroupId ?? row.owningGroupId;
+      const prepared = await this.preparePort(
+        draft.sql,
+        { product: row, owningGroupId, person },
+        port.id,
+      );
+      changes.push({
+        ...portRelease(port, owningGroupId, prepared),
+        description: port.description || row.description,
+      });
+    }
+    const waiting = changes.filter(
+      ({ prepared }) => prepared.waitingFor.length,
+    );
+    if (waiting.length) {
+      for (const { prepared } of waiting) {
+        await this.consents.record(row, prepared.inputIds, person, {
+          ask: true,
+        });
+      }
+      return {
+        published: false,
+        waitingFor: [
+          ...new Set(
+            waiting.flatMap(({ prepared }) =>
+              prepared.waitingFor.map((id) => prepared.sqlOf.get(id) ?? id),
+            ),
+          ),
+        ],
+        product: await this.get(row.id),
+      };
+    }
+    await this.release(principal, row, person, {
+      changes,
+      bump: body.bump,
+      changeSummary: body.changeSummary,
+      previous: body.previous,
+      makeMain: body.makeMain,
+    });
+    return {
+      published: true,
+      waitingFor: [],
+      product: await this.get(row.id),
+    };
+  }
+
+  private async findVersion(row: ProductRow, versionId: string) {
+    const version = await this.prisma.dataProductVersion.findFirst({
+      where: { id: versionId, dataProductId: row.id },
+    });
+    if (!version) {
+      throw new NotFoundException('This Data Product has no such version.');
+    }
+    return version;
+  }
+
+  /**
+   * The ports of an earlier version, checked again as if published today:
+   * its tables may be gone, or no longer open to this team.
+   */
+  private async versionReleases(
+    row: ProductRow & { owningGroupId: string },
+    version: VersionRow,
+    person: ClsPerson,
+  ): Promise<PortRelease[]> {
+    const ports = parseVersionPorts(version.portsSnapshot);
+    if (!ports.length || ports.some((port) => port.sql === null)) {
+      throw new ConflictException(
+        `The SQL of version ${version.version} was not kept, so it cannot be served again.`,
+      );
+    }
+    const out: PortRelease[] = [];
+    for (const snapshot of ports) {
+      const port =
+        row.outputPorts.find((op) => op.id === snapshot.id && isPort(op)) ??
+        null;
+      const owningGroupId = port?.owningGroupId ?? row.owningGroupId;
+      const prepared = await this.preparePort(
+        snapshot.sql,
+        { product: row, owningGroupId, person },
+        port?.id,
+      );
+      if (prepared.waitingFor.length) {
+        await this.consents.record(row, prepared.inputIds, person, {
+          ask: true,
+        });
+        throw new ConflictException(
+          `An owner has to agree first: ${prepared.waitingFor.map((id) => prepared.sqlOf.get(id) ?? id).join(', ')}. They have been asked.`,
+        );
+      }
+      out.push({
+        port,
+        portName: snapshot.portName,
+        displayName: port?.displayName ?? snapshot.displayName,
+        description: port?.description ?? snapshot.description,
+        owningGroupId,
+        isRequiredForHealth: port?.isRequiredForHealth ?? true,
+        sampleQueries: port ? parseSampleQueries(port.sampleQueries) : [],
+        prepared,
+      });
+    }
+    return out;
+  }
+
+  /**
+   * Make a version the one `products.<slug>.<port>` gives. Ports it did not
+   * have stay as they are; ports that are gone since do not come back.
+   */
+  async makeMainVersion(
+    principal: Principal,
+    productId: string,
+    versionId: string,
+    body: MakeMainVersionDto,
+  ): Promise<DataProductDto> {
+    const { row, person } = await this.editableProduct(productId);
+    this.assertReleasable(row);
+    const version = await this.findVersion(row, versionId);
+    if (version.version === row.currentVersion) return this.get(row.id);
+    const versions = await this.prisma.dataProductVersion.findMany({
+      where: { dataProductId: row.id },
+      select: { version: true, portsSnapshot: true },
+    });
+    const releases = (await this.versionReleases(row, version, person)).filter(
+      ({ port }) => port !== null,
+    );
+    if (!releases.length) {
+      throw new ConflictException(
+        `None of the Output Ports of version ${version.version} exist anymore.`,
+      );
+    }
+    await this.release(principal, row, person, {
+      changes: releases
+        .filter(
+          ({ port, prepared }) =>
+            !port ||
+            !isLive(port) ||
+            !sameSql(port.sqlDefinition, prepared.sqlDefinition),
+        )
+        .map((release) => ({
+          ...release,
+          // Work in progress is kept; a canvas that only showed what was
+          // live shows what is live now.
+          ...(release.port && !isChanged(release.port, versions)
+            ? { draft: draftOf(release.prepared, release.port.draft) }
+            : {}),
+        })),
+      restore: version,
+      previous: body.previous,
     });
     return this.get(row.id);
+  }
+
+  /** Let a version be read at its own address, next to the main one. */
+  async serveVersion(
+    principal: Principal,
+    productId: string,
+    versionId: string,
+  ): Promise<DataProductDto> {
+    const { row, person } = await this.editableProduct(productId);
+    this.assertReleasable(row);
+    const version = await this.findVersion(row, versionId);
+    if (version.version === row.currentVersion) {
+      throw new ConflictException('This is the main version already.');
+    }
+    if (version.status === 'served') return this.get(row.id);
+    const releases = await this.versionReleases(row, version, person);
+    for (const { prepared } of releases) {
+      await this.consents.record(row, prepared.inputIds, person);
+    }
+    const source = await this.systemSource();
+    const actorRef = this.actors.current().ref ?? person.actorRef;
+    const tables = await this.prisma.$transaction(async (tx) => {
+      const out = await this.keepVersionTx(
+        tx,
+        { row, person, actorRef, sourceId: source.id },
+        version,
+        releases,
+      );
+      await tx.dataProductVersion.update({
+        where: { id: version.id },
+        data: { status: 'served' },
+      });
+      return out;
+    });
+    await this.afterRelease(principal, row, source.id, tables);
+    this.recordVersionState(row, version.version, 'retired', 'available');
+    return this.get(row.id);
+  }
+
+  /** Close a version's own address. The main version cannot be retired. */
+  async retireVersion(
+    productId: string,
+    versionId: string,
+  ): Promise<DataProductDto> {
+    const { row } = await this.editableProduct(productId);
+    const version = await this.findVersion(row, versionId);
+    if (version.version === row.currentVersion) {
+      throw new ConflictException(
+        'This is the main version: make another one main first, or retire the Data Product.',
+      );
+    }
+    if (version.status !== 'retired') {
+      await this.prisma.$transaction(async (tx) => {
+        await this.retireVersionTx(tx, row, version);
+        await tx.dataProductVersion.update({
+          where: { id: version.id },
+          data: { status: 'retired' },
+        });
+      });
+      this.catalog.invalidate();
+      this.recordVersionState(row, version.version, 'available', 'retired');
+    }
+    return this.get(row.id);
+  }
+
+  private recordVersionState(
+    row: ProductRow,
+    version: string,
+    from: string,
+    to: string,
+  ): void {
+    this.recordAudit(
+      to === 'retired'
+        ? 'data-products.version.retire'
+        : 'data-products.version.serve',
+      row.id,
+      `products.${row.slug}`,
+      [{ field: `version ${version}`, from, to }],
+      [],
+    );
   }
 
   async transitionLifecycle(
@@ -2612,6 +3542,7 @@ export class DataProductsService implements OnModuleInit {
     });
 
     await this.recomputeHealth(row.id);
+    this.catalog.invalidate();
 
     this.recordAudit(
       nextBadge === 'certified' && row.badge !== 'certified'
@@ -2755,7 +3686,7 @@ export class DataProductsService implements OnModuleInit {
         'You can only request access for a group you belong to.',
       );
     }
-    const reason = body.reason.trim();
+    const reason = typeof body?.reason === 'string' ? body.reason.trim() : '';
     if (!reason) {
       throw new BadRequestException('Provide a brief business reason.');
     }
@@ -2836,6 +3767,11 @@ export class DataProductsService implements OnModuleInit {
       );
     }
 
+    if (body?.decision !== 'approve' && body?.decision !== 'deny') {
+      throw new BadRequestException(
+        'Decision must be either "approve" or "deny".',
+      );
+    }
     const approved = body.decision === 'approve';
     const actorRef = this.actors.current().ref ?? person.actorRef;
     const durationDays = body.durationDays ?? req.durationDays;
@@ -2899,7 +3835,10 @@ export class DataProductsService implements OnModuleInit {
     const inputPorts = await this.prisma.dataProductInputPort.findMany({
       where: {
         sourceAssetId: { in: assetIds },
-        outputPort: { backingAssetId: { not: null } },
+        outputPort: {
+          backingAssetId: { not: null },
+          NOT: { version: { is: { status: 'retired' } } },
+        },
       },
       include: {
         dataProduct: {
@@ -3562,31 +4501,38 @@ export class DataProductsService implements OnModuleInit {
     const failingSet = new Set(failingQualityAssets.map((f) => f.assetId));
     const existingSet = new Set(existingInputAssets.map((a) => a.id));
 
-    const computed = computeProductHealth({
-      lifecycleStatus: product.lifecycleStatus,
-      ports: livePorts.map((op) => ({
-        id: op.id,
-        isRequiredForHealth: op.isRequiredForHealth,
-        hasBlockedInput:
-          op.inputPorts.some(
-            (ip) =>
-              ip.isBlocked ||
-              (ip.sourceAssetId
-                ? blockedAssetIds.has(ip.sourceAssetId)
-                : false) ||
-              (ip.sourceAsset?.sourceId
-                ? blockedSourceIds.has(ip.sourceAsset.sourceId)
-                : false),
-          ) || op.inputs.some((id) => blockedAssetIds.has(id)),
-        hasUnavailableInput:
-          Boolean(op.unavailableAt) ||
-          op.inputPorts.some((ip) => !ip.owningGroupHasAccess) ||
-          op.inputs.some((id) => refusedInputs.has(id)),
-        hasFailingQuality: failingSet.has(op.backingAssetId),
-        hasMissingSource:
-          op.inputs.length > 0 && op.inputs.some((id) => !existingSet.has(id)),
-      })),
-    });
+    const healthOf = (ports: typeof livePorts) =>
+      computeProductHealth({
+        lifecycleStatus: product.lifecycleStatus,
+        ports: ports.map((op) => ({
+          id: op.id,
+          isRequiredForHealth: op.isRequiredForHealth,
+          hasBlockedInput:
+            op.inputPorts.some(
+              (ip) =>
+                ip.isBlocked ||
+                (ip.sourceAssetId
+                  ? blockedAssetIds.has(ip.sourceAssetId)
+                  : false) ||
+                (ip.sourceAsset?.sourceId
+                  ? blockedSourceIds.has(ip.sourceAsset.sourceId)
+                  : false),
+            ) || op.inputs.some((id) => blockedAssetIds.has(id)),
+          hasUnavailableInput:
+            Boolean(op.unavailableAt) ||
+            op.inputPorts.some((ip) => !ip.owningGroupHasAccess) ||
+            op.inputs.some((id) => refusedInputs.has(id)),
+          hasFailingQuality: failingSet.has(op.backingAssetId),
+          hasMissingSource:
+            op.inputs.length > 0 &&
+            op.inputs.some((id) => !existingSet.has(id)),
+        })),
+      });
+    const computed = healthOf(livePorts.filter(isPort));
+    // An older version that broke is told on its own, not as the product's.
+    const ofVersions = healthOf(
+      livePorts.filter((op) => !isPort(op)),
+    ).portStatuses;
 
     const previousHealth = product.healthStatus;
     await this.prisma.$transaction(async (tx) => {
@@ -3598,7 +4544,10 @@ export class DataProductsService implements OnModuleInit {
             computed.healthSummary as unknown as Prisma.InputJsonValue,
         },
       });
-      for (const [portId, runtimeStatus] of computed.portStatuses) {
+      for (const [portId, runtimeStatus] of [
+        ...computed.portStatuses,
+        ...ofVersions,
+      ]) {
         await tx.dataProductOutputPort.update({
           where: { id: portId },
           data: { runtimeStatus },
@@ -3850,8 +4799,14 @@ export class DataProductsService implements OnModuleInit {
     tx: Prisma.TransactionClient,
     params: {
       productId: string;
-      /** A draft port to publish; a new one otherwise. */
       portId?: string;
+      /** The port is there as a draft and goes live now. */
+      launchesDraft?: boolean;
+      /** The version this copy serves at its own address. */
+      versionId?: string;
+      /** Its owners, masks and row rules hold for the new table as well. */
+      protectedLike?: string | null;
+      sqlGatewayOverride?: boolean | null;
       slug: string;
       sourceId: string;
       portName: string;
@@ -3917,10 +4872,14 @@ export class DataProductsService implements OnModuleInit {
       ...(params.context !== undefined
         ? { context: parseGuidance(params.context) as Prisma.InputJsonValue }
         : {}),
+      ...(params.versionId ? { versionId: params.versionId } : {}),
+      ...(params.sqlGatewayOverride != null
+        ? { sqlGatewayOverride: params.sqlGatewayOverride }
+        : {}),
       runtimeStatus: 'ok',
       updatedBy: params.actorRef,
     };
-    if (params.portId) {
+    if (params.launchesDraft) {
       const launched = await tx.dataProductOutputPort.updateMany({
         where: { id: portId, backingAssetId: null },
         data: portData,
@@ -3942,34 +4901,16 @@ export class DataProductsService implements OnModuleInit {
       });
     }
 
-    const activeBlocks = await this.activeBlocksForInputs(
+    await this.createInputPortsTx(
       tx,
       params.productId,
-      params.prepared.inputIds,
+      portId,
+      params.prepared,
     );
-    for (const inputId of params.prepared.inputIds) {
-      const meta = params.prepared.inputKinds.get(inputId);
-      const block = activeBlocks.get(inputId);
-      await tx.dataProductInputPort.create({
-        data: {
-          dataProductId: params.productId,
-          outputPortId: portId,
-          inputKind: meta?.kind ?? 'catalog_asset',
-          sourceAssetId: inputId,
-          upstreamOutputPortId: meta?.upstreamPortId ?? null,
-          derivationMode: 'auto_derived',
-          ...(block
-            ? {
-                isBlocked: true,
-                blockedScopeType: block.scopeType,
-                blockedScopeId: block.scopeId,
-                blockedBy: block.blockedBy,
-                blockedAt: block.blockedAt,
-                blockedReason: block.reason,
-              }
-            : {}),
-        },
-      });
+
+    if (params.protectedLike) {
+      await this.copyProtectionTx(tx, params.protectedLike, backingAssetId);
+      return { portId, backingAssetId };
     }
 
     // Backing Asset is born governed by the Data Product owner
@@ -4280,6 +5221,9 @@ export class DataProductsService implements OnModuleInit {
     productId: string,
     input: CreateDataProductGrantDto,
   ): Promise<string> {
+    if (typeof input?.groupId !== 'string' || !input.groupId.trim()) {
+      throw new BadRequestException('Provide a groupId to grant access to.');
+    }
     const role = input.role ?? 'data-reader';
     const expiresAt = input.expiresAt ? new Date(input.expiresAt) : null;
     const actorRef = this.actors.current().ref ?? null;
@@ -4502,7 +5446,11 @@ export class DataProductsService implements OnModuleInit {
         )
       : null;
     const sourceName = new Map(context.sources.map((s) => [s.id, s.name]));
+    const terms = (await this.can('glossary.view'))
+      ? await termsOfAssets(this.prisma, inputIds)
+      : new Map<string, TermRef[]>();
     return tables.map((table) => ({
+      terms: terms.get(table.assetId) ?? [],
       inputKind: context.consents.get(table.assetId)?.kind ?? 'catalog_asset',
       consent: context.consents.get(table.assetId)?.consent ?? NO_CONSENT,
       assetId: table.assetId,
@@ -4734,6 +5682,8 @@ export class DataProductsService implements OnModuleInit {
     backingAssetId: string;
     portName: string;
     columns: DatasetColumn[];
+    /** Set when the version it serves is retired: nobody can read it then. */
+    retiredVersion?: string;
   }): Prisma.InputJsonValue {
     return {
       data_product_id: input.productId,
@@ -4745,6 +5695,9 @@ export class DataProductsService implements OnModuleInit {
       table_name: input.portName,
       table_type: 'DATA_PRODUCT_OUTPUT',
       columns: input.columns.map((c) => ({ name: c.name, type: c.type })),
+      ...(input.retiredVersion
+        ? { retired_version: input.retiredVersion }
+        : {}),
     };
   }
 
@@ -4848,6 +5801,8 @@ export class DataProductsService implements OnModuleInit {
 type ProductRow = Prisma.DataProductGetPayload<{
   include: { outputPorts: true };
 }>;
+type PortRow = ProductRow['outputPorts'][number];
+type VersionRow = Prisma.DataProductVersionGetPayload<object>;
 
 interface ConsentView {
   kind: string;
@@ -4874,6 +5829,78 @@ function isLive<T extends { backingAssetId: string | null }>(
 ): port is T & { backingAssetId: string } {
   return port.backingAssetId !== null;
 }
+
+/** A port of the product, not the copy that serves one of its versions. */
+function isPort(port: { versionId?: string | null }): boolean {
+  return !port.versionId;
+}
+
+/** Its draft says something readers have in no version yet. */
+function isChanged(
+  port: Pick<PortRow, 'id' | 'backingAssetId' | 'draft' | 'sqlDefinition'>,
+  versions: readonly Pick<VersionRow, 'version' | 'portsSnapshot'>[],
+): boolean {
+  const draft = parsePortDraft(port.draft);
+  const published = [...versions]
+    .sort((a, b) => compareVersions(b.version, a.version))
+    .slice(0, 1)
+    .flatMap((v) => parseVersionPorts(v.portsSnapshot))
+    .find((p) => p.id === port.id)?.sql;
+  if (draft && published && sameSql(draft.sql, published)) return false;
+  if (port.backingAssetId === null) return true;
+  return draft !== null && !sameSql(draft.sql, port.sqlDefinition);
+}
+
+/** A name or number someone else took in the meantime. */
+function isTaken(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2002'
+  );
+}
+
+function portRelease(
+  port: PortRow,
+  owningGroupId: string,
+  prepared: PreparedPort,
+): PortRelease {
+  return {
+    port,
+    portName: port.portName,
+    displayName: port.displayName,
+    description: port.description,
+    owningGroupId,
+    isRequiredForHealth: port.isRequiredForHealth,
+    sampleQueries: parseSampleQueries(port.sampleQueries),
+    prepared,
+  };
+}
+
+/** A port's draft after its SQL was written somewhere else. */
+function draftOf(
+  prepared: PreparedPort,
+  draft: Prisma.JsonValue,
+): PortDraft | undefined {
+  const now = parsePortDraft(draft);
+  if (!now || sameSql(now.sql, prepared.sqlDefinition)) return undefined;
+  return {
+    ...now,
+    sql: prepared.sqlDefinition,
+    sqlEdited: true,
+    inputs: prepared.inputIds,
+  };
+}
+
+function snapshotOf(port: Omit<VersionPort, 'portType'>): VersionPort {
+  return { ...port, portType: 'live_sql' };
+}
+
+const versionSnapshot = (ports: VersionPort[]) =>
+  ({
+    outputPorts: [...ports].sort((a, b) =>
+      a.portName.localeCompare(b.portName),
+    ),
+  }) as unknown as Prisma.InputJsonValue;
 
 function groupOf(
   id: string | null,
@@ -4940,25 +5967,30 @@ function draftPortData(input: {
 
 function firstVersionData(
   dataProductId: string,
-  port: { id: string; portName: string; prepared: PreparedPort },
+  port: {
+    id: string;
+    portName: string;
+    displayName: string;
+    description: string;
+    prepared: PreparedPort;
+  },
   publishedBy: string,
 ): Prisma.DataProductVersionUncheckedCreateInput {
+  const { prepared, ...about } = port;
   return {
     dataProductId,
     version: '1.0.0',
+    mainSince: new Date(),
     changeSummary: `Initial release with Output Port "${port.portName}".`,
-    portsSnapshot: {
-      outputPorts: [
-        {
-          id: port.id,
-          portName: port.portName,
-          portType: 'live_sql',
-          revision: 1,
-          columns: port.prepared.columns,
-          inputs: port.prepared.inputIds,
-        },
-      ],
-    } as unknown as Prisma.InputJsonValue,
+    portsSnapshot: versionSnapshot([
+      snapshotOf({
+        ...about,
+        revision: 1,
+        sql: prepared.sqlDefinition,
+        columns: prepared.columns,
+        inputs: prepared.inputIds,
+      }),
+    ]),
     odpsManifest: {},
     publishedBy,
   };

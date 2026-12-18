@@ -13,13 +13,17 @@ export const PRODUCT_TABS = [
 ] as const;
 export type ProductTab = (typeof PRODUCT_TABS)[number];
 
-/** What an output port shows, the same as a table in Query data. */
+/**
+ * What an output port shows, the same as a table in Query data. Its rows come
+ * last: opening them runs a query.
+ */
 export const PORT_VIEWS = [
-  "data",
   "overview",
   "definition",
   "governance",
   "connections",
+  "activity",
+  "data",
 ] as const;
 export type PortView = (typeof PORT_VIEWS)[number];
 
@@ -61,9 +65,25 @@ export function pathForPortAsset(
   port: Pick<DataProductOutputPortDto, "portName">,
   assetTab: string | null,
 ): string {
-  if (assetTab === "activity") return `/data-products/${product.id}?tab=activity`;
   const view = PORT_VIEWS.find((known) => known === assetTab);
   return portPath(product, port, view);
+}
+
+/** One version of a product; `draft` is the one that is not published yet. */
+export const DRAFT_VERSION = "draft";
+export function versionPath(product: ProductId, version: string): string {
+  const query = new URLSearchParams({ tab: "versions", version });
+  return `/data-products/${product.id}?${query.toString()}`;
+}
+
+/** Live ports first: a draft has nothing to read yet. */
+export function portsInOrder<T extends { isPublished: boolean }>(
+  ports: readonly T[],
+): T[] {
+  return [
+    ...ports.filter((port) => port.isPublished),
+    ...ports.filter((port) => !port.isPublished),
+  ];
 }
 
 export interface ProductPageState {
@@ -71,6 +91,8 @@ export interface ProductPageState {
   /** A port's SQL name; it may no longer exist (see `portNamed`). */
   port: string | null;
   view: PortView;
+  /** The version whose details are open. */
+  version: string | null;
 }
 
 export function readProductPage(query: string): ProductPageState {
@@ -78,11 +100,12 @@ export function readProductPage(query: string): ProductPageState {
   return {
     tab: PRODUCT_TABS.find((tab) => tab === params.get("tab")) ?? "overview",
     port: params.get("port"),
-    view: PORT_VIEWS.find((view) => view === params.get("view")) ?? "data",
+    view: PORT_VIEWS.find((view) => view === params.get("view")) ?? "overview",
+    version: params.get("version"),
   };
 }
 
-/** The same, as query parameters; what is the default stays out of the URL. */
+/** The same, as query parameters, so that every tab can be linked to. */
 export function writeProductPage(
   query: string,
   state: ProductPageState,
@@ -91,9 +114,10 @@ export function writeProductPage(
   const onPorts = state.tab === "ports";
   const set = (key: string, value: string | null) =>
     value === null ? params.delete(key) : params.set(key, value);
-  set("tab", state.tab === "overview" ? null : state.tab);
+  set("tab", state.tab);
   set("port", onPorts ? state.port : null);
-  set("view", onPorts && state.view !== "data" ? state.view : null);
+  set("view", onPorts && state.port ? state.view : null);
+  set("version", state.tab === "versions" ? state.version : null);
   return params.toString();
 }
 

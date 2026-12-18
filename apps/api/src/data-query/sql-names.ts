@@ -476,13 +476,17 @@ export function tableAddress(
   if (sourceType === DATA_PRODUCT_SOURCE_TYPE) {
     const portId =
       text(metadata.backing_asset_id) ?? text(metadata.output_port_id);
+    const retired = text(metadata.retired_version);
     return {
       schema: text(metadata.product_slug) ?? 'main',
       table: tableName,
-      location: portId ? { kind: 'dataset', datasetId: portId } : null,
-      reason: portId
-        ? undefined
-        : 'This Data Product Output Port has no definition.',
+      location:
+        portId && !retired ? { kind: 'dataset', datasetId: portId } : null,
+      reason: retired
+        ? `Version ${retired} of this Data Product is retired.`
+        : portId
+          ? undefined
+          : 'This Data Product Output Port has no definition.',
     };
   }
   if (address === 'object_storage') {

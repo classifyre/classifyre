@@ -13,6 +13,7 @@ import {
   type AssistantUiAction,
   type AssistantPageContext,
   RUN_NOTEBOOK_TOOL,
+  SAVE_DATA_PRODUCT_TOOL,
 } from "@workspace/api-client";
 import { assistantContexts } from "@workspace/schemas/assistant";
 import {
@@ -23,6 +24,7 @@ import { toast } from "sonner";
 import { usePathname, useRouter } from "next/navigation";
 import { useInstanceSettings } from "@/components/instance-settings-provider";
 import { useTranslation } from "@/hooks/use-translation";
+import { dataProductStartPath } from "@/lib/data-product-start";
 import { nsPath } from "@/lib/ns-path";
 
 type AssistantAttachment = Extract<
@@ -70,6 +72,11 @@ export type AssistantPageBridge = {
     mode: "cell" | "all" | "test_connection" | "preview_extract";
     cellId?: string;
   }) => Promise<string>;
+  /**
+   * Saves the Data Product form (draft or publish) from the browser on confirm,
+   * returning a plain-language summary of the outcome for the assistant.
+   */
+  saveDataProduct?: (input: { intent: "draft" | "publish" }) => Promise<string>;
 };
 
 type AssistantThread = {
@@ -80,12 +87,37 @@ type AssistantThread = {
   uploadedFiles: AssistantParsedUpload[];
 };
 
-type AssistantWorkflowContextValue = {
+export type AssistantWorkflowContextValue = {
   active: boolean;
+  providerConfigured: boolean;
+  canUseAgent: boolean;
   open: boolean;
   setOpen: (open: boolean) => void;
+  docked: boolean;
+  setDocked: (docked: boolean) => void;
   bridge: AssistantPageBridge | null;
   registerBridge: (bridge: AssistantPageBridge | null) => void;
+  title: string;
+  messages: readonly AssistantTranscriptMessage[];
+  pendingConfirmation: AssistantPendingConfirmation | null;
+  input: string;
+  setInput: (value: string) => void;
+  submitting: boolean;
+  uploadingFile: boolean;
+  uploadedFiles: readonly { id: string; label: string }[];
+  supportsUpload: boolean;
+  mentions: readonly AssistantMention[];
+  threads: readonly { id: string; title: string }[];
+  activeThreadId: string;
+  sendMessage: (
+    content: string,
+    confirmationDecision?: "confirm" | "cancel" | null,
+  ) => Promise<void>;
+  confirmPending: () => Promise<void>;
+  cancelConfirmation: () => void;
+  startThread: () => void;
+  setActiveThreadId: (id: string) => void;
+  triggerUpload: () => void;
 };
 
 /**
@@ -168,6 +200,9 @@ export function AssistantWorkflowProvider({
   const pathname = usePathname();
   const [bridge, setBridge] = React.useState<AssistantPageBridge | null>(null);
   const [open, setOpen] = React.useState(false);
+  const [docked, setDocked] = React.useState(false);
+  /** Keeps the active conversation when handing off from global chat into DP designer. */
+  const preserveThreadForContextRef = React.useRef<string | null>(null);
   // Several conversations per context. One long thread that drifts from "write
   // extract()" to "why does the token fail" makes both harder for the model, so
   // starting a fresh one is a button rather than a page reload.
@@ -264,6 +299,10 @@ export function AssistantWorkflowProvider({
       return;
     }
     prevContextKeyRef.current = contextKey;
+    if (preserveThreadForContextRef.current === contextKey) {
+      preserveThreadForContextRef.current = null;
+      return;
+    }
     const fresh = newThread();
     setThreads([fresh]);
     setActiveThreadId(fresh.id);
@@ -309,6 +348,22 @@ export function AssistantWorkflowProvider({
           if (action.route.startsWith("/") && !action.route.startsWith("//")) {
             router.push(nsPath(action.route));
           }
+          continue;
+        }
+
+        // Hand off a natural-language draft from global chat straight into the
+        // Data Product designer while keeping this exact conversation thread.
+        if (action.type === "start_data_product") {
+          const { path } = dataProductStartPath({
+            name: action.name,
+            description: action.description,
+            domains: action.domains,
+            glossaryTerms: action.glossaryTerms,
+            sql: action.sql,
+          });
+          preserveThreadForContextRef.current = "data-product.create";
+          setOpen(false);
+          router.push(nsPath(path));
           continue;
         }
 
@@ -488,8 +543,35 @@ export function AssistantWorkflowProvider({
       await sendMessage(`Result of the run you asked for:\n\n${outcome}`);
       return;
     }
+    if (pending?.tool === SAVE_DATA_PRODUCT_TOOL && bridge?.saveDataProduct) {
+      setPendingConfirmation(null);
+      setSubmitting(true);
+      let outcome: string;
+      try {
+        outcome = await bridge.saveDataProduct({
+          intent: pending.input?.intent === "publish" ? "publish" : "draft",
+        });
+      } catch (error) {
+        outcome = `Could not save the Data Product: ${
+          error instanceof Error ? error.message : "unknown error"
+        }`;
+      } finally {
+        setSubmitting(false);
+      }
+      await sendMessage(`Result of saving the Data Product:\n\n${outcome}`);
+      return;
+    }
     await sendMessage("Confirm", "confirm");
   }, [bridge, pendingConfirmation, sendMessage, setPendingConfirmation]);
+
+  const cancelConfirmation = React.useCallback(() => {
+    setPendingConfirmation(null);
+    toast("Assistant action cancelled");
+  }, [setPendingConfirmation]);
+
+  const triggerUpload = React.useCallback(() => {
+    uploadInputRef.current?.click();
+  }, []);
 
   const handleFileUpload = React.useCallback(
     async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -531,20 +613,9 @@ export function AssistantWorkflowProvider({
 
   // Provider assignment is the Assistant enablement switch. Pages with a
   // bridge can veto via canOpen; pages without one use the global context.
+  const providerConfigured = Boolean(settings.aiProviderConfigId);
   const active =
-    (bridge ? bridge.canOpen : true) &&
-    !!settings.aiProviderConfigId &&
-    canUseAgent;
-  const contextValue = React.useMemo<AssistantWorkflowContextValue>(
-    () => ({
-      active,
-      open,
-      setOpen,
-      bridge,
-      registerBridge,
-    }),
-    [active, bridge, open, registerBridge],
-  );
+    (bridge ? bridge.canOpen : true) && providerConfigured && canUseAgent;
 
   const contextMeta = React.useMemo(() => {
     if (!active) {
@@ -558,7 +629,7 @@ export function AssistantWorkflowProvider({
     "Use the assistant to patch the current page and confirm MCP actions.";
 
   React.useEffect(() => {
-    if (!open || !active) {
+    if ((!open && !docked) || !active) {
       return;
     }
 
@@ -576,44 +647,123 @@ export function AssistantWorkflowProvider({
         },
       ];
     });
-  }, [active, introMessage, open, setMessages]);
+  }, [active, docked, introMessage, open, setMessages]);
 
   // Recomputed on every render (so every keystroke) rather than memoized: the
   // bridge reads live page state, and a memo keyed on anything cheaper than
   // "the notebook" would hand the menu stale cells.
-  const mentions = open && active ? (bridge?.getMentions?.() ?? []) : [];
+  const mentions =
+    (open || docked) && active ? (bridge?.getMentions?.() ?? []) : [];
 
   // Chat-side uploads exist so the assistant can read a spreadsheet you are
   // asking questions *about*. On a source page that is the wrong door: the
   // page's own uploader puts the file where the connector will find it.
   const supportsUpload =
     bridge?.contextKey !== "source.create" &&
-    bridge?.contextKey !== "source.edit";
+    bridge?.contextKey !== "source.edit" &&
+    bridge?.contextKey !== "data-product.create" &&
+    bridge?.contextKey !== "data-product.edit";
+
+  const formattedUploads = React.useMemo(
+    () =>
+      supportsUpload
+        ? uploadedFiles.map((file, index) => ({
+            id: `${file.fileName}-${index}`,
+            label: `${file.fileName} · ${formatBytes(file.bytes)}`,
+          }))
+        : [],
+    [supportsUpload, uploadedFiles],
+  );
+
+  const threadList = React.useMemo(
+    () =>
+      threads.map((thread) => ({
+        id: thread.id,
+        title: thread.title,
+      })),
+    [threads],
+  );
+
+  const title = contextMeta?.title ?? "Assistant";
+
+  const contextValue = React.useMemo<AssistantWorkflowContextValue>(
+    () => ({
+      active,
+      providerConfigured,
+      canUseAgent,
+      open,
+      setOpen,
+      docked,
+      setDocked,
+      bridge,
+      registerBridge,
+      title,
+      messages,
+      pendingConfirmation,
+      input,
+      setInput,
+      submitting,
+      uploadingFile,
+      uploadedFiles: formattedUploads,
+      supportsUpload,
+      mentions,
+      threads: threadList,
+      activeThreadId,
+      sendMessage,
+      confirmPending,
+      cancelConfirmation,
+      startThread,
+      setActiveThreadId,
+      triggerUpload,
+    }),
+    [
+      active,
+      providerConfigured,
+      canUseAgent,
+      open,
+      docked,
+      bridge,
+      registerBridge,
+      title,
+      messages,
+      pendingConfirmation,
+      input,
+      submitting,
+      uploadingFile,
+      formattedUploads,
+      supportsUpload,
+      mentions,
+      threadList,
+      activeThreadId,
+      sendMessage,
+      confirmPending,
+      cancelConfirmation,
+      startThread,
+      triggerUpload,
+    ],
+  );
 
   return (
     <AssistantWorkflowContext.Provider value={contextValue}>
       {children}
-      {active && open ? (
+      <input
+        ref={uploadInputRef}
+        type="file"
+        accept=".csv,.tsv,.txt,.md,.log,.json,.xlsx,text/plain,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        className="hidden"
+        onChange={(event) => void handleFileUpload(event)}
+      />
+      {active && open && !docked ? (
         // Anchored to the bottom-right; on narrow viewports it stretches to
         // fill the screen. Fixed placement (no drag/resize) means it can never
         // open off-screen.
         <div className="fixed inset-x-3 bottom-3 top-16 z-[60] flex flex-col sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-auto sm:h-[min(680px,calc(100dvh-6rem))] sm:w-[min(440px,calc(100vw-2rem))]">
-          <input
-            ref={uploadInputRef}
-            type="file"
-            accept=".csv,.tsv,.txt,.md,.log,.json,.xlsx,text/plain,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            className="hidden"
-            onChange={(event) => void handleFileUpload(event)}
-          />
           <AssistantWorkflowPanel
-            title={contextMeta?.title ?? "Assistant"}
+            title={title}
             messages={messages}
             pendingConfirmation={pendingConfirmation}
             onConfirm={() => void confirmPending()}
-            onCancelConfirmation={() => {
-              setPendingConfirmation(null);
-              toast("Assistant action cancelled");
-            }}
+            onCancelConfirmation={cancelConfirmation}
             input={input}
             onInputChange={setInput}
             onSend={() => void sendMessage(input)}
@@ -625,22 +775,11 @@ export function AssistantWorkflowProvider({
                 ? "Describe what you want built. Type @ to reference a cell, an uploaded file or a detector…"
                 : "Assistant is unavailable for this page."
             }
-            uploadedFiles={
-              supportsUpload
-                ? uploadedFiles.map((file, index) => ({
-                    id: `${file.fileName}-${index}`,
-                    label: `${file.fileName} · ${formatBytes(file.bytes)}`,
-                  }))
-                : []
-            }
+            uploadedFiles={formattedUploads}
             // A source page has its own uploader, whose files the connector can
             // actually read. A second button here uploaded into the chat
             // instead, which looked identical and did something else.
-            onUploadClick={
-              supportsUpload
-                ? () => uploadInputRef.current?.click()
-                : undefined
-            }
+            onUploadClick={supportsUpload ? triggerUpload : undefined}
             uploadDisabled={!active || submitting || uploadingFile}
             uploadingFile={uploadingFile}
             footerNote={
@@ -648,10 +787,7 @@ export function AssistantWorkflowProvider({
             }
             onClose={() => setOpen(false)}
             mentions={mentions}
-            threads={threads.map((thread) => ({
-              id: thread.id,
-              title: thread.title,
-            }))}
+            threads={threadList}
             activeThreadId={activeThreadId}
             onNewThread={startThread}
             onSelectThread={setActiveThreadId}
@@ -673,7 +809,8 @@ export function AssistantFab() {
   const { t } = useTranslation();
 
   // `context.active` already accounts for provider assignment + demo mode.
-  if (!context.active || context.open) {
+  // Hide when the assistant is already docked inline on the page.
+  if (!context.active || context.open || context.docked) {
     return null;
   }
 
@@ -694,6 +831,10 @@ export function AssistantFab() {
   );
 }
 
+export function useOptionalAssistantWorkflow(): AssistantWorkflowContextValue | null {
+  return React.useContext(AssistantWorkflowContext);
+}
+
 export function useAssistantWorkflow() {
   const value = React.useContext(AssistantWorkflowContext);
 
@@ -707,9 +848,11 @@ export function useAssistantWorkflow() {
 }
 
 export function useRegisterAssistantBridge(bridge: AssistantPageBridge | null) {
-  const { registerBridge } = useAssistantWorkflow();
+  const ctx = useOptionalAssistantWorkflow();
+  const registerBridge = ctx?.registerBridge;
 
   React.useEffect(() => {
+    if (!registerBridge) return;
     registerBridge(bridge);
     return () => registerBridge(null);
   }, [bridge, registerBridge]);

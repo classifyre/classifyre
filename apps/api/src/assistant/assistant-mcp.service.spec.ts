@@ -52,4 +52,9 @@ describe('AssistantMcpService', () => {
     expect(String(result.result)).toMatch(/case\.\w+ capability/);
     expect(called).toEqual([]);
   });
+
+  it('lists only the tools the person asking may use', async () => {
+    const tools = await service().listTools();
+    expect(tools.map((tool) => tool.name)).toEqual(['get_case']);
+  });
 });

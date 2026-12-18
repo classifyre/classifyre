@@ -117,6 +117,9 @@ function service(input: {
   const actors = { current: () => ({ ref: 'user:zephyr', id: 'user:zephyr' }) };
   const caps = new Set(input.capabilities ?? ['data.query', 'asset.view']);
   const policy = {
+    check: jest.fn((_actor: unknown, capability: string) =>
+      Promise.resolve({ allow: caps.has(capability) }),
+    ),
     capabilities: jest.fn().mockResolvedValue(caps),
     resourceGrants: (capability: string) =>
       capability === 'data.unmask'
@@ -912,5 +915,56 @@ describe('QueryCatalogService findings about a whole table (GOV §5.1)', () => {
     const reopened = await table(svc);
     expect(reopened.canQuery).toBe(true);
     expect(masked(reopened)).toHaveLength(4);
+  });
+});
+
+describe('tables of Data Products', () => {
+  it('lists the ones of a retired product as not queryable, and says why', async () => {
+    const asset = (id: string, slug: string) => ({
+      id,
+      name: `${slug}.main`,
+      sourceId: 's-dp',
+      assetType: 'table',
+      metadata: {
+        product_slug: slug,
+        port_name: 'main',
+        output_port_id: `port-${id}`,
+        backing_asset_id: id,
+      },
+    });
+    const prisma = {
+      source: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: 's-dp',
+            name: 'Data products',
+            type: 'DATA_PRODUCT',
+            sqlName: 'products',
+          },
+        ]),
+      },
+      asset: {
+        findMany: jest
+          .fn()
+          .mockResolvedValue([asset('live', 'sales'), asset('gone', 'old')]),
+      },
+      dataProductOutputPort: {
+        findMany: jest.fn().mockResolvedValue([{ backingAssetId: 'gone' }]),
+      },
+    };
+    const svc = new QueryCatalogService(
+      prisma as never,
+      { isActive: () => false, get: () => undefined } as never,
+      {} as never,
+      {} as never,
+    );
+    const { tables } = await svc.tables();
+    const of = (id: string) => tables.find((t) => t.assetId === id);
+    expect(of('live')?.queryable).toBe(true);
+    expect(of('gone')).toMatchObject({
+      queryable: false,
+      location: null,
+      reason: 'This Data Product is retired.',
+    });
   });
 });

@@ -4,22 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  Archive,
   Check,
-  CheckCircle2,
   Copy,
   Download,
   FileArchive,
   FileCode2,
-  History,
   KeyRound,
-  Loader2,
   Pencil,
   Plus,
   ShieldCheck,
-  Sparkles,
   Tag,
-  XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -41,18 +35,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Skeleton,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-  Textarea,
   ToneBadge,
 } from "@workspace/ui/components";
 import { cn } from "@workspace/ui/lib/utils";
@@ -62,9 +49,6 @@ import {
   PanelCard,
   microLabelClass,
   panelHeadingClass,
-  tileActiveClass,
-  tileIdleClass,
-  tileMutedText,
 } from "@/components/panel-card";
 import { ConnectToolButton } from "@/components/sql-connections/connect-tool-button";
 import { useCan } from "@/hooks/use-me";
@@ -73,8 +57,10 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 import { formatDate, formatRelative } from "@/lib/date";
 import {
+  DRAFT_VERSION,
   editPath,
   portNamed,
+  portsInOrder,
   readProductPage,
   writeProductPage,
   type ProductPageState,
@@ -84,25 +70,29 @@ import {
   apiErrorMessage,
   downloadDataProductBundle,
   exportDataProductOdps,
-  publishDataProductVersion,
   removeOutputPort,
-  transitionDataProductLifecycle,
   useDataProduct,
   type DataProductDto,
   type DataProductOutputPortDto,
 } from "@/lib/data-products";
-import { productInputs } from "@/lib/product-canvas-layout";
+import { inputsOfPort } from "@/lib/product-canvas-layout";
+import { changedPorts } from "@/lib/product-versions";
+import { CertificationCard } from "./certification-card";
 import {
   DataProductBadgePill,
   DataProductHealthPill,
   DataProductLifecycleBadge,
 } from "./data-product-badges";
 import { ClaimProductButton } from "./claim-product-dialog";
+import { LifecycleDialog } from "./lifecycle-dialog";
 import { OutputPortInputsCard } from "./output-port-cards";
+import { OutputPortTabs } from "./output-port-tabs";
 import { OutputPortView } from "./output-port-view";
 import { ProductAccessTab } from "./product-access-tab";
 import { ProductActivityTab } from "./product-activity-tab";
 import { ProductCanvas } from "./product-canvas";
+import { ProductVersionsTab } from "./product-versions-tab";
+import { PublishVersionDialog } from "./publish-version-dialog";
 import { RequestProductAccessDialog } from "./request-product-access-dialog";
 
 /** The open tab, port and view, kept in the URL so each can be linked to. */
@@ -156,7 +146,6 @@ export function DataProductDetail({ id }: { id: string }) {
   const canViewActivity = useCan("activity.view");
   const [requestOpen, setRequestOpen] = useState(false);
   const [certifyOpen, setCertifyOpen] = useState(false);
-  const [retireOpen, setRetireOpen] = useState(false);
   /** The port someone asked to remove, until they confirm. */
   const [removing, setRemoving] = useState<DataProductOutputPortDto | null>(
     null,
@@ -166,13 +155,35 @@ export function DataProductDetail({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const openPort = useCallback(
     (port: DataProductOutputPortDto) =>
-      go({ tab: "ports", port: port.portName }),
+      go({ tab: "ports", port: port.portName, view: "overview" }),
     [go],
   );
   const inputs = useMemo(
-    () => productInputs(data?.outputPorts ?? []),
+    () => (data?.outputPorts ?? []).flatMap(inputsOfPort),
     [data?.outputPorts],
   );
+  const ports = useMemo(
+    () => portsInOrder(data?.outputPorts ?? []),
+    [data?.outputPorts],
+  );
+  const port = portNamed(ports, page.port);
+
+  // The URL names what is open, also what opened by itself.
+  const loaded = data !== null;
+  const shownPort = port?.portName ?? null;
+  const shownView = port && !port.isPublished ? "definition" : page.view;
+  useEffect(() => {
+    if (!loaded) return;
+    const url = new URL(window.location.href);
+    const search = writeProductPage(url.search, {
+      ...page,
+      port: shownPort,
+      view: shownView,
+    });
+    if (search === url.searchParams.toString()) return;
+    url.search = search;
+    window.history.replaceState(null, "", url);
+  }, [loaded, page, shownPort, shownView]);
 
   if (loading && !product) {
     return (
@@ -205,7 +216,10 @@ export function DataProductDetail({ id }: { id: string }) {
   const retired = product.lifecycleStatus === "retired";
   /** Readers get something from it: at least one port is live. */
   const served = product.outputPorts.some((port) => port.isPublished);
-  const port = portNamed(product.outputPorts, page.port);
+  const showsGate =
+    !retired && !proposed && product.certificationGate.checks.length > 0;
+  const unpublished =
+    product.canEdit && served && !retired ? changedPorts(product) : [];
   const addPortHref = href(`/data-products/new?product=${product.id}`);
 
   const handleRemovePort = async (port: DataProductOutputPortDto) => {
@@ -214,24 +228,6 @@ export function DataProductDetail({ id }: { id: string }) {
       const updated = await removeOutputPort(product.id, port.id);
       setData(updated);
       toast.success(t("dataProducts.ports.removedToast", { name: port.sqlName }));
-    } catch (err) {
-      toast.error(await apiErrorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleRetire = async () => {
-    setBusy(true);
-    try {
-      setData(
-        await transitionDataProductLifecycle(product.id, {
-          lifecycleStatus: "retired",
-        }),
-      );
-      toast.success(
-        t("dataProducts.detail.retiredToast", { name: product.name }),
-      );
     } catch (err) {
       toast.error(await apiErrorMessage(err));
     } finally {
@@ -302,7 +298,9 @@ export function DataProductDetail({ id }: { id: string }) {
               {t("dataProducts.actions.requestAccess")}
             </Button>
           )}
-          {!proposed && (product.canEdit || product.canCertify) && (
+          {(proposed
+            ? product.canManage
+            : product.canEdit || product.canCertify) && (
             <Button
               size="sm"
               variant="outline"
@@ -330,18 +328,6 @@ export function DataProductDetail({ id }: { id: string }) {
             <FileCode2 className="mr-1.5 size-4" aria-hidden />
             {t("dataProducts.odps.button")}
           </Button>
-          {product.canManage && !retired && (
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={busy}
-              onClick={() => setRetireOpen(true)}
-              data-testid="dp-retire-btn"
-            >
-              <Archive className="mr-1.5 size-4" aria-hidden />
-              {t("dataProducts.actions.retire")}
-            </Button>
-          )}
         </div>
       </div>
 
@@ -354,6 +340,36 @@ export function DataProductDetail({ id }: { id: string }) {
             })}
           </AlertDescription>
         </Alert>
+      )}
+
+      {unpublished.length > 0 && page.tab !== "versions" && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[4px] border-2 border-border bg-muted/40 px-4 py-2.5 text-sm"
+          data-testid="dp-unpublished"
+        >
+          <p className="min-w-0">
+            {t("dataProducts.versions.unpublishedNote", {
+              ports: unpublished.map((one) => one.portName).join(", "),
+              version: product.currentVersion,
+            })}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => go({ tab: "versions", version: DRAFT_VERSION })}
+            >
+              {t("dataProducts.versions.seeChanges")}
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => setVersionOpen(true)}
+              data-testid="dp-unpublished-publish"
+            >
+              {t("dataProducts.versions.publishButton")}
+            </Button>
+          </div>
+        </div>
       )}
 
       <Tabs
@@ -393,7 +409,9 @@ export function DataProductDetail({ id }: { id: string }) {
           )}
 
           <div className="grid gap-4 lg:grid-cols-3">
-            <PanelCard className="space-y-4 lg:col-span-2">
+            <PanelCard
+              className={cn("space-y-4", !showsGate && "lg:col-span-2")}
+            >
               <div>
                 <p className={microLabelClass}>
                   {t("dataProducts.overview.purposeKicker")}
@@ -432,8 +450,9 @@ export function DataProductDetail({ id }: { id: string }) {
                     {product.glossaryTerms.map((term) => (
                       <Link
                         key={term.id}
-                        href={href(`/glossary?term=${encodeURIComponent(term.key)}`)}
+                        href={termHref(term.key)}
                         className="rounded border border-border px-2 py-0.5 text-xs hover:bg-muted"
+                        data-testid={`dp-term-${term.key}`}
                       >
                         {term.term}
                       </Link>
@@ -506,6 +525,9 @@ export function DataProductDetail({ id }: { id: string }) {
                 </div>
               </dl>
             </PanelCard>
+            {showsGate && (
+              <CertificationCard gate={product.certificationGate} />
+            )}
           </div>
 
           {(product.context.instructions ||
@@ -537,50 +559,25 @@ export function DataProductDetail({ id }: { id: string }) {
           {inputs.length > 0 && <OutputPortInputsCard inputs={inputs} />}
         </TabsContent>
 
-        <TabsContent value="ports" className="mt-4 space-y-3">
+        <TabsContent value="ports" className="mt-4">
           {!port ? (
             <NoPorts canEdit={product.canEdit} addHref={addPortHref} />
           ) : (
-            <>
-              <div className="flex flex-wrap items-center gap-2">
-                <div
-                  role="group"
-                  aria-label={t("dataProducts.tabs.ports")}
-                  className="flex flex-wrap items-center gap-2"
-                >
-                  {product.outputPorts.map((one) => {
-                    const active = one.id === port.id;
-                    return (
-                      <button
-                        key={one.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => openPort(one)}
-                        className={cn(
-                          "flex cursor-pointer items-center gap-2 rounded-[4px] border-2 px-3 py-1.5 font-mono text-xs font-semibold",
-                          active ? tileActiveClass : tileIdleClass,
-                        )}
-                        data-testid={`dp-port-tab-${one.portName}`}
-                      >
-                        {one.portName}
-                        {!one.isPublished && (
-                          <span className={tileMutedText(active)}>
-                            {t("dataProducts.health.draft")}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+            <div className="flex h-[calc(100dvh-9rem)] min-h-[560px] flex-col overflow-hidden rounded-[4px] border-2 border-border bg-background">
+              <OutputPortTabs
+                ports={ports}
+                activeId={port.id}
+                onOpen={openPort}
+              >
                 {product.canEdit && (
-                  <Button size="sm" variant="outline" className="ml-auto" asChild>
+                  <Button size="sm" variant="ghost" className="h-8" asChild>
                     <Link href={addPortHref} data-testid="dp-add-port-btn">
                       <Plus className="mr-1.5 size-4" aria-hidden />
                       {t("dataProducts.ports.addButton")}
                     </Link>
                   </Button>
                 )}
-              </div>
+              </OutputPortTabs>
               <OutputPortView
                 key={port.id}
                 product={product}
@@ -592,7 +589,7 @@ export function DataProductDetail({ id }: { id: string }) {
                 onChanged={reload}
                 busy={busy}
               />
-            </>
+            </div>
           )}
         </TabsContent>
 
@@ -611,57 +608,15 @@ export function DataProductDetail({ id }: { id: string }) {
           </TabsContent>
         )}
 
-        <TabsContent value="versions" className="mt-4 space-y-4">
-          <PanelCard className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className={microLabelClass}>
-                  {t("dataProducts.versions.kicker")}
-                </p>
-                <h3 className={panelHeadingClass}>
-                  {t("dataProducts.versions.title")} (v{product.currentVersion})
-                </h3>
-              </div>
-              {product.canEdit && (
-                <Button
-                  size="sm"
-                  onClick={() => setVersionOpen(true)}
-                  data-testid="dp-publish-version-btn"
-                >
-                  <History className="mr-1.5 size-4" aria-hidden />
-                  {t("dataProducts.versions.publishButton")}
-                </Button>
-              )}
-            </div>
-
-            {product.versions.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
-                {t("dataProducts.versions.empty")}
-              </p>
-            ) : (
-              <div className="divide-y divide-border rounded-[6px] border-2 border-border">
-                {product.versions.map((ver) => (
-                  <div
-                    key={ver.id}
-                    className="flex flex-wrap items-start justify-between gap-2 p-3 text-xs"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <ToneBadge tone="fresh">v{ver.version}</ToneBadge>
-                        <span className="font-medium">
-                          {ver.changeSummary || "Release snapshot"}
-                        </span>
-                      </div>
-                      <p className="text-muted-foreground">
-                        {ver.publishedBy?.name ?? "System"} ·{" "}
-                        {formatDate(ver.publishedAt)}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </PanelCard>
+        <TabsContent value="versions" className="mt-4">
+          <ProductVersionsTab
+            product={product}
+            openVersion={page.version}
+            onOpenVersion={(version) => go({ version })}
+            onPublish={() => setVersionOpen(true)}
+            onUpdated={setData}
+            canViewActivity={canViewActivity}
+          />
         </TabsContent>
       </Tabs>
 
@@ -673,21 +628,11 @@ export function DataProductDetail({ id }: { id: string }) {
         onRequested={reload}
       />
 
-      <LifecycleCertifyDialog
+      <LifecycleDialog
         product={product}
         open={certifyOpen}
         onOpenChange={setCertifyOpen}
         onUpdated={setData}
-      />
-
-      <ConfirmDialog
-        open={retireOpen}
-        onOpenChange={setRetireOpen}
-        title={t("dataProducts.detail.retireTitle", { name: product.name })}
-        description={t("dataProducts.detail.retireDesc")}
-        action={t("dataProducts.actions.retire")}
-        onConfirm={() => void handleRetire()}
-        testId="dp-retire-confirm"
       />
 
       <ConfirmDialog
@@ -752,171 +697,6 @@ function ConfirmDialog({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
-}
-
-function LifecycleCertifyDialog({
-  product,
-  open,
-  onOpenChange,
-  onUpdated,
-}: {
-  product: DataProductDto;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onUpdated: (updated: DataProductDto) => void;
-}) {
-  const { t } = useTranslation();
-  const [lifecycleStatus, setLifecycleStatus] = useState<string>(
-    product.lifecycleStatus,
-  );
-  const [badge, setBadge] = useState<string>(product.badge);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (open) {
-      setLifecycleStatus(product.lifecycleStatus);
-      setBadge(product.badge);
-      setError(null);
-    }
-  }, [open, product.lifecycleStatus, product.badge]);
-
-  const handleSave = async () => {
-    setSaving(true);
-    setError(null);
-    try {
-      const updated = await transitionDataProductLifecycle(product.id, {
-        lifecycleStatus: lifecycleStatus as
-          | "draft"
-          | "active"
-          | "deprecated"
-          | "retired",
-        badge: badge as "none" | "promoted" | "certified",
-      });
-      onUpdated(updated);
-      toast.success(t("dataProducts.lifecycleDialog.updatedToast"));
-      onOpenChange(false);
-    } catch (err) {
-      setError(await apiErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-testid="dp-lifecycle-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("dataProducts.lifecycleDialog.title")}</DialogTitle>
-          <DialogDescription>
-            {t("dataProducts.lifecycleDialog.subtitle")}
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label>{t("dataProducts.lifecycleDialog.lifecycleLabel")}</Label>
-              <Select
-                value={lifecycleStatus}
-                onValueChange={setLifecycleStatus}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="draft">
-                    {t("dataProducts.lifecycle.draft")}
-                  </SelectItem>
-                  <SelectItem value="active">
-                    {t("dataProducts.lifecycle.active")}
-                  </SelectItem>
-                  <SelectItem value="deprecated">
-                    {t("dataProducts.lifecycle.deprecated")}
-                  </SelectItem>
-                  <SelectItem value="retired">
-                    {t("dataProducts.lifecycle.retired")}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <Label>{t("dataProducts.lifecycleDialog.badgeLabel")}</Label>
-              <Select value={badge} onValueChange={setBadge}>
-                <SelectTrigger data-testid="dp-badge-select">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">
-                    {t("dataProducts.badge.none")}
-                  </SelectItem>
-                  <SelectItem value="promoted">
-                    {t("dataProducts.badge.promoted")}
-                  </SelectItem>
-                  <SelectItem
-                    value="certified"
-                    disabled={!product.canCertify || !product.certificationGate.passed}
-                  >
-                    {t("dataProducts.badge.certified")}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Certification Gate Checklist */}
-          <div className="space-y-2 rounded-[6px] border-2 border-border p-3">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                <Sparkles className="size-3.5" aria-hidden />
-                {t("dataProducts.lifecycleDialog.gateTitle")}
-              </span>
-              <ToneBadge
-                tone={product.certificationGate.passed ? "done" : "changed"}
-              >
-                {product.certificationGate.passed
-                  ? t("dataProducts.lifecycleDialog.gatePassed")
-                  : t("dataProducts.lifecycleDialog.gateBlocked")}
-              </ToneBadge>
-            </div>
-            <ul className="space-y-1.5 text-xs">
-              {product.certificationGate.checks.map((chk) => (
-                <li key={chk.key} className="flex items-start gap-2">
-                  {chk.passed ? (
-                    <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-accent-ink" />
-                  ) : (
-                    <XCircle className="mt-0.5 size-3.5 shrink-0 text-destructive" />
-                  )}
-                  <span>{chk.message}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-        </div>
-
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            disabled={saving}
-            onClick={() => void handleSave()}
-            data-testid="dp-lifecycle-save"
-          >
-            {saving && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-            {t("common.save")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
 
@@ -1015,92 +795,3 @@ function OdpsExportDialog({
   );
 }
 
-function PublishVersionDialog({
-  product,
-  open,
-  onOpenChange,
-  onPublished,
-}: {
-  product: DataProductDto;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onPublished: (updated: DataProductDto) => void;
-}) {
-  const { t } = useTranslation();
-  const [bump, setBump] = useState<"major" | "minor" | "patch">("minor");
-  const [summary, setSummary] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const handlePublish = async () => {
-    setSaving(true);
-    try {
-      const updated = await publishDataProductVersion(product.id, {
-        bump,
-        changeSummary: summary.trim() || undefined,
-      });
-      onPublished(updated);
-      toast.success(
-        t("dataProducts.versions.publishedToast", {
-          version: updated.currentVersion,
-        }),
-      );
-      setSummary("");
-      onOpenChange(false);
-    } catch (err) {
-      toast.error(await apiErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("dataProducts.versions.publishTitle")}</DialogTitle>
-          <DialogDescription>
-            {t("dataProducts.versions.publishDesc", {
-              current: product.currentVersion,
-            })}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <div className="space-y-1">
-            <Label>{t("dataProducts.versions.bumpLabel")}</Label>
-            <Select
-              value={bump}
-              onValueChange={(v) => setBump(v as "major" | "minor" | "patch")}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="patch">Patch (bug fix / metadata)</SelectItem>
-                <SelectItem value="minor">Minor (additive columns / ports)</SelectItem>
-                <SelectItem value="major">Major (breaking schema change)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1">
-            <Label>{t("dataProducts.versions.summaryLabel")}</Label>
-            <Textarea
-              rows={3}
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-              placeholder={t("dataProducts.versions.summaryPlaceholder")}
-            />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("common.cancel")}
-          </Button>
-          <Button disabled={saving} onClick={() => void handlePublish()}>
-            {saving && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-            {t("dataProducts.versions.publishButton")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}

@@ -298,7 +298,7 @@ export interface DataProductDto {
      */
     accessRequests: Array<DataProductAccessRequestDto>;
     /**
-     * 
+     * Newest first.
      * @type {Array<DataProductVersionDto>}
      * @memberof DataProductDto
      */

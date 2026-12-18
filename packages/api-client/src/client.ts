@@ -665,7 +665,14 @@ export type {
   DataProductSummaryDto,
   DataProductUpstreamColumnDto,
   DataProductUsageDto,
+  DataProductVersionColumnDto,
   DataProductVersionDto,
+  DataProductVersionInputDto,
+  DataProductVersionPortDto,
+  MakeMainVersionDto,
+  NextVersionDto,
+  NextVersionPortDto,
+  RetypedColumnDto,
   DecideDataProductAccessRequestDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
@@ -1040,6 +1047,8 @@ export type AssistantContextKey =
   | "inquiry.manage"
   | "case.create"
   | "case.manage"
+  | "data-product.create"
+  | "data-product.edit"
   | "app.global";
 
 export type AssistantChatMessage = {
@@ -1073,8 +1082,9 @@ export type AssistantPendingConfirmation = {
   runtime?: "mcp" | "client";
 };
 
-/** The one operation the assistant proposes that the browser executes. */
+/** Operations the assistant proposes that the browser executes on confirm. */
 export const RUN_NOTEBOOK_TOOL = "run_notebook";
+export const SAVE_DATA_PRODUCT_TOOL = "save_data_product";
 
 export type AssistantFieldPatch = {
   path: string;
@@ -1128,6 +1138,19 @@ export type AssistantUiAction =
         enabled?: boolean;
         config?: Record<string, unknown>;
       }>;
+    }
+  | {
+      type: "set_sql";
+      sql: string;
+      summary?: string;
+    }
+  | {
+      type: "start_data_product";
+      name?: string;
+      description?: string;
+      domains?: string[];
+      glossaryTerms?: string[];
+      sql?: string;
     }
   | {
       type: "attach_result";

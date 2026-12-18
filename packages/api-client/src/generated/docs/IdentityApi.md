@@ -12,7 +12,7 @@ All URIs are relative to *http://localhost*
 
 ## auditControllerList
 
-> AuditEventsResponseDto auditControllerList(entityType, entityId, actor, channel, capability, operation, resource, search, before, limit, skip, sortBy, sortOrder)
+> AuditEventsResponseDto auditControllerList(entityType, entityId, actor, channel, capability, operation, resource, search, before, limit, skip, sortBy, sortOrder, since, until)
 
 Changes made in this workspace, newest first
 
@@ -58,6 +58,10 @@ async function example() {
     sortBy: sortBy_example,
     // 'ASC' | 'DESC' (optional)
     sortOrder: sortOrder_example,
+    // string | Only events from this time on (ISO 8601). (optional)
+    since: since_example,
+    // string | Only events before this time (ISO 8601). (optional)
+    until: until_example,
   } satisfies AuditControllerListRequest;
 
   try {
@@ -90,6 +94,8 @@ example().catch(console.error);
 | **skip** | `number` |  | [Optional] [Defaults to `undefined`] |
 | **sortBy** | `OCCURRED_AT`, `ACTOR`, `OPERATION`, `ENTITY_TYPE`, `CAPABILITY` |  | [Optional] [Defaults to `undefined`] [Enum: OCCURRED_AT, ACTOR, OPERATION, ENTITY_TYPE, CAPABILITY] |
 | **sortOrder** | `ASC`, `DESC` |  | [Optional] [Defaults to `undefined`] [Enum: ASC, DESC] |
+| **since** | `string` | Only events from this time on (ISO 8601). | [Optional] [Defaults to `undefined`] |
+| **until** | `string` | Only events before this time (ISO 8601). | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 

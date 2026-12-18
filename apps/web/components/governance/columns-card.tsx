@@ -248,7 +248,7 @@ function ColumnDialog({
           </div>
           <div className="space-y-1.5">
             <Label>{t("governance.columns.term")}</Label>
-            <TermPicker value={term} onChange={setTerm} kind="CONCEPT" />
+            <TermPicker value={term} onChange={setTerm} />
           </div>
           <div className="flex items-center justify-between gap-3">
             <div>

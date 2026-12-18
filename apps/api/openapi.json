@@ -9168,6 +9168,24 @@
               ],
               "type": "string"
             }
+          },
+          {
+            "name": "since",
+            "required": false,
+            "in": "query",
+            "description": "Only events from this time on (ISO 8601).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "required": false,
+            "in": "query",
+            "description": "Only events before this time (ISO 8601).",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -18207,13 +18225,171 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "$ref": "#/components/schemas/PublishOutputPortResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publish the changed drafts as the next version, or ask the owners whose approval is missing",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/versions/next": {
+      "get": {
+        "operationId": "DataProductsController_nextVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextVersionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What the next version would be, and what it would change",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/versions/{versionId}/main": {
+      "post": {
+        "operationId": "DataProductsController_makeMainVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MakeMainVersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
                   "$ref": "#/components/schemas/DataProductDto"
                 }
               }
             }
           }
         },
-        "summary": "Cut an immutable SemVer release and ODPS snapshot",
+        "summary": "Make a version the one products.<slug>.<port> gives",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/versions/{versionId}/serve": {
+      "post": {
+        "operationId": "DataProductsController_serveVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataProductDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Make a retired version readable again, at its own address",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/versions/{versionId}/retire": {
+      "post": {
+        "operationId": "DataProductsController_retireVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataProductDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Close the own address of a version",
         "tags": [
           "data-products"
         ]
@@ -39694,6 +39870,25 @@
           "exportMaxRows"
         ]
       },
+      "QueryTermDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "term"
+        ]
+      },
       "QueryColumnDto": {
         "type": "object",
         "properties": {
@@ -39734,6 +39929,14 @@
           "inClear": {
             "type": "boolean",
             "description": "Masked or hidden for others; you read it in clear (data.unmask, or you own or steward the table)."
+          },
+          "term": {
+            "description": "The glossary term this column carries.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QueryTermDto"
+              }
+            ]
           }
         },
         "required": [
@@ -39787,6 +39990,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/QueryColumnDto"
+            }
+          },
+          "terms": {
+            "description": "The glossary terms the table is about.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueryTermDto"
             }
           },
           "queryable": {
@@ -45453,6 +45663,13 @@
           "sourceName": {
             "type": "string"
           },
+          "terms": {
+            "description": "The glossary terms the table is about.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductGlossaryTermDto"
+            }
+          },
           "answeredBy": {
             "type": "array",
             "items": {
@@ -45890,6 +46107,88 @@
           "createdAt"
         ]
       },
+      "DataProductVersionColumnDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ]
+      },
+      "DataProductVersionInputDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "sqlName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetId",
+          "sqlName"
+        ]
+      },
+      "DataProductVersionPortDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Output Port id; the port may be gone."
+          },
+          "portName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "sqlName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Its own address, `products.<slug>.<port>_v1_0_0`; null when it has none."
+          },
+          "assetId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The table behind its own address; stays after the version is retired."
+          },
+          "sql": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null in versions from before they kept their SQL."
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductVersionColumnDto"
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductVersionInputDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "portName",
+          "displayName",
+          "sqlName",
+          "assetId",
+          "sql",
+          "columns",
+          "inputs"
+        ]
+      },
       "DataProductVersionDto": {
         "type": "object",
         "properties": {
@@ -45899,11 +46198,47 @@
           "version": {
             "type": "string"
           },
+          "state": {
+            "type": "string",
+            "enum": [
+              "main",
+              "available",
+              "retired"
+            ],
+            "description": "`main`: what `products.<slug>.<port>` gives. `available`: can be read at its own address. `retired`: cannot be read."
+          },
           "changeSummary": {
             "type": "string"
           },
-          "portsSnapshot": {
-            "type": "object"
+          "ports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductVersionPortDto"
+            }
+          },
+          "canServe": {
+            "type": "boolean",
+            "description": "Its SQL is known, so it can be made main or available again."
+          },
+          "mainSince": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When it last became the main version."
+          },
+          "mainUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "usage": {
+            "$ref": "#/components/schemas/DataProductUsageDto"
+          },
+          "lastReadAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Last read or export of this version, within a year."
           },
           "publishedBy": {
             "nullable": true,
@@ -45922,8 +46257,14 @@
         "required": [
           "id",
           "version",
+          "state",
           "changeSummary",
-          "portsSnapshot",
+          "ports",
+          "canServe",
+          "mainSince",
+          "mainUntil",
+          "usage",
+          "lastReadAt",
           "publishedBy",
           "publishedAt"
         ]
@@ -46120,6 +46461,7 @@
             }
           },
           "versions": {
+            "description": "Newest first.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DataProductVersionDto"
@@ -46218,6 +46560,25 @@
           }
         }
       },
+      "RetypedColumnDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "from",
+          "to"
+        ]
+      },
       "BreakingSchemaChangeDto": {
         "type": "object",
         "properties": {
@@ -46233,7 +46594,7 @@
           "typeChangedColumns": {
             "type": "array",
             "items": {
-              "type": "object"
+              "$ref": "#/components/schemas/RetypedColumnDto"
             }
           },
           "addedColumns": {
@@ -46761,6 +47122,27 @@
       "PublishDataProductVersionDto": {
         "type": "object",
         "properties": {
+          "previous": {
+            "type": "string",
+            "enum": [
+              "retire",
+              "keep"
+            ],
+            "default": "retire",
+            "description": "What happens to the version that stops being the main one: `retire`, or `keep` it readable at its own address."
+          },
+          "portIds": {
+            "description": "Ports whose draft goes into it; all changed ones if left out.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "makeMain": {
+            "type": "boolean",
+            "default": true,
+            "description": "False publishes it next to the main version, at its own address."
+          },
           "bump": {
             "type": "string",
             "enum": [
@@ -46768,10 +47150,103 @@
               "minor",
               "patch"
             ],
-            "default": "minor"
+            "default": "minor",
+            "description": "Removed or retyped columns always make it a major version."
           },
           "changeSummary": {
             "type": "string"
+          }
+        }
+      },
+      "NextVersionPortDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "portName": {
+            "type": "string"
+          },
+          "isNew": {
+            "type": "boolean",
+            "description": "Readers do not have this port yet."
+          },
+          "changes": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BreakingSchemaChangeDto"
+              }
+            ]
+          },
+          "problems": {
+            "description": "Why it cannot be published as it is.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "waitingFor": {
+            "description": "Tables whose owner has to agree first.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "portName",
+          "isNew",
+          "changes",
+          "problems",
+          "waitingFor"
+        ]
+      },
+      "NextVersionDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "The number it gets unless you raise it."
+          },
+          "bump": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor"
+            ]
+          },
+          "breaking": {
+            "type": "boolean",
+            "description": "Columns were removed or changed their type."
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NextVersionPortDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "bump",
+          "breaking",
+          "ports"
+        ]
+      },
+      "MakeMainVersionDto": {
+        "type": "object",
+        "properties": {
+          "previous": {
+            "type": "string",
+            "enum": [
+              "retire",
+              "keep"
+            ],
+            "default": "retire",
+            "description": "What happens to the version that stops being the main one: `retire`, or `keep` it readable at its own address."
           }
         }
       },

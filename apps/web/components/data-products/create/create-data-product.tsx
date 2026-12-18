@@ -58,11 +58,17 @@ import { OutputPortInputsList } from "../output-port-cards";
 import { OutputPreview, useOutputPreview } from "../output-preview";
 import {
   DescriptionField,
+  GlossaryTermsField,
   NameAndDomains,
   SqlAddress,
 } from "../editor/basics-fields";
 import { PortDesigner } from "../editor/port-designer";
 import { StepCard, StepSection } from "../editor/step-card";
+import {
+  resolveDomains,
+  resolveGlossaryTerms,
+  useDataProductAssistant,
+} from "../editor/use-data-product-assistant";
 import { usePortDesign } from "../editor/use-port-design";
 
 /** Radix selects cannot hold an empty value. */
@@ -89,15 +95,29 @@ export function CreateDataProduct({
   const { data: options, loading: loadingOptions } = useDataProductOptions(true);
 
   const [start] = React.useState(() => readDataProductStart(startId));
-  const givenSql = start && "sql" in start ? start.sql.trim() : "";
+  const givenSql =
+    start && "sql" in start && typeof start.sql === "string"
+      ? start.sql.trim()
+      : "";
+  const initialName =
+    start && "name" in start && typeof start.name === "string"
+      ? start.name.trim()
+      : "";
+  const initialDescription =
+    start && "description" in start && typeof start.description === "string"
+      ? start.description.trim()
+      : "";
 
   const [addingPort, setAddingPort] = React.useState(Boolean(givenProductId));
-  const [name, setName] = React.useState("");
-  const [slug, setSlug] = React.useState("");
+  const [name, setName] = React.useState(initialName);
+  const [slug, setSlug] = React.useState(initialName ? sqlWord(initialName) : "");
   const [slugTouched, setSlugTouched] = React.useState(false);
   const [domains, setDomains] = React.useState<DataProductGlossaryTermDto[]>([]);
+  const [glossaryTerms, setGlossaryTerms] = React.useState<
+    DataProductGlossaryTermDto[]
+  >([]);
   const [portName, setPortName] = React.useState(givenProductId ? "" : "main");
-  const [description, setDescription] = React.useState("");
+  const [description, setDescription] = React.useState(initialDescription);
   const [owningGroupId, setOwningGroupId] = React.useState("");
   const [targetProductId, setTargetProductId] = React.useState(
     givenProductId ?? "",
@@ -178,9 +198,40 @@ export function CreateDataProduct({
   }, []);
   const audienceGroups = groups.length > 0 ? groups : (options?.groups ?? []);
 
+  // Resolve domains & glossary terms handed off by global chat (`start_data_product`).
+  const appliedStartDomainsRef = React.useRef(false);
+  React.useEffect(() => {
+    if (appliedStartDomainsRef.current || !options?.domains.length) return;
+    if (start && "domains" in start && Array.isArray(start.domains) && start.domains.length) {
+      appliedStartDomainsRef.current = true;
+      const matched = resolveDomains(start.domains, options.domains);
+      if (matched?.length) setDomains(matched);
+    }
+  }, [options?.domains, start]);
+
+  const appliedStartTermsRef = React.useRef(false);
+  React.useEffect(() => {
+    if (appliedStartTermsRef.current) return;
+    if (
+      start &&
+      "glossaryTerms" in start &&
+      Array.isArray(start.glossaryTerms) &&
+      start.glossaryTerms.length
+    ) {
+      appliedStartTermsRef.current = true;
+      void resolveGlossaryTerms(start.glossaryTerms, []).then((matched) => {
+        if (matched?.length) setGlossaryTerms(matched);
+      });
+    }
+  }, [start]);
+
   // ── Saving ────────────────────────────────────────────────────────────────
-  const submit = async (intent: Intent) => {
-    if (saving || !named || !options) return;
+  const submit = async (intent: Intent): Promise<string> => {
+    if (saving || !named || !options) {
+      return !named
+        ? "Cannot save yet: name, at least one domain, and port name are required."
+        : "Cannot save right now.";
+    }
     setSaving(intent);
     setSubmitError(null);
     const port = {
@@ -197,14 +248,18 @@ export function CreateDataProduct({
             name: name.trim(),
             slug: sqlWord(slug || name) || undefined,
             domainIds: domains.map((d) => d.id),
+            glossaryTermIds: glossaryTerms.length
+              ? glossaryTerms.map((term) => term.id)
+              : undefined,
             description: description.trim() || undefined,
             owningGroupId: proposing ? undefined : teamId,
             initialPort: port,
           });
     } catch (err) {
-      setSubmitError(await apiErrorMessage(err));
+      const msg = await apiErrorMessage(err);
+      setSubmitError(msg);
       setSaving(null);
-      return;
+      return `Failed to create Data Product: ${msg}`;
     }
 
     // It exists from here on: what goes wrong now is shown on the product, as
@@ -271,7 +326,69 @@ export function CreateDataProduct({
       );
     }
     router.push(href(productPath(product, saved)));
+    if (problems.length > 0) {
+      return `Saved ${saved?.sqlName ?? sqlName} with issues: ${problems.join(" ")}`;
+    }
+    if (waitingFor.length > 0) {
+      return `Saved ${saved?.sqlName ?? sqlName} as draft; waiting for upstream owner consent on: ${waitingFor.join(", ")}.`;
+    }
+    return proposing
+      ? `Proposed Data Product "${product.name}" (${product.slug}).`
+      : saved?.isPublished
+        ? `Published Data Product "${product.name}" at ${saved.sqlName}.`
+        : `Saved Data Product "${product.name}" as draft.`;
   };
+
+  // ── Assistant bridge ──────────────────────────────────────────────────────
+  const missingFields = [
+    ...(!addingPort && !name.trim() ? ["name"] : []),
+    ...(!addingPort && domains.length === 0 ? ["domains"] : []),
+    ...(!portName.trim() ? ["portName"] : []),
+    ...(!proposing && !sql ? ["sql"] : []),
+  ];
+
+  useDataProductAssistant({
+    contextKey: "data-product.create",
+    entityId: addingPort ? targetId || null : null,
+    canEdit: true,
+    values: {
+      name,
+      slug,
+      portName,
+      description,
+      domains,
+      glossaryTerms,
+      sql: design.sql,
+      owningGroupId: proposing ? "" : teamId,
+    },
+    missingFields,
+    errors: canvasErrors.map((d) => d.message),
+    preview: output.preview,
+    options,
+    design,
+    onPatchField: async (path, value) => {
+      if (path === "name" && typeof value === "string") {
+        setName(value);
+        if (!slugTouched) setSlug(sqlWord(value));
+      } else if (path === "slug" && typeof value === "string") {
+        setSlugTouched(true);
+        setSlug(sqlWord(value));
+      } else if (path === "portName" && typeof value === "string") {
+        setPortName(sqlWord(value));
+      } else if (path === "description" && typeof value === "string") {
+        setDescription(value);
+      } else if (path === "domains") {
+        const matched = resolveDomains(value, options?.domains ?? []);
+        if (matched) setDomains(matched);
+      } else if (path === "glossaryTerms") {
+        const matched = await resolveGlossaryTerms(value, glossaryTerms);
+        if (matched) setGlossaryTerms(matched);
+      } else if (path === "owningGroupId" && typeof value === "string") {
+        setOwningGroupId(value);
+      }
+    },
+    onSaveDataProduct: ({ intent }) => submit(intent),
+  });
 
   // ── Steps ─────────────────────────────────────────────────────────────────
   const portNameField = (
@@ -369,6 +486,13 @@ export function CreateDataProduct({
         onChange={setDescription}
         hint={t("dataProducts.create.descriptionHint")}
       />
+
+      {!addingPort && (
+        <GlossaryTermsField
+          value={glossaryTerms}
+          onChange={setGlossaryTerms}
+        />
+      )}
 
       {!addingPort && (
         <div className="grid gap-4 sm:grid-cols-2">

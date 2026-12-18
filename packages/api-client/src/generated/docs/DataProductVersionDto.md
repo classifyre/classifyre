@@ -8,8 +8,14 @@ Name | Type
 ------------ | -------------
 `id` | string
 `version` | string
+`state` | string
 `changeSummary` | string
-`portsSnapshot` | object
+`ports` | [Array&lt;DataProductVersionPortDto&gt;](DataProductVersionPortDto.md)
+`canServe` | boolean
+`mainSince` | Date
+`mainUntil` | Date
+`usage` | [DataProductUsageDto](DataProductUsageDto.md)
+`lastReadAt` | Date
 `publishedBy` | [DataProductActorDto](DataProductActorDto.md)
 `publishedAt` | Date
 
@@ -22,8 +28,14 @@ import type { DataProductVersionDto } from '@workspace/api-client'
 const example = {
   "id": null,
   "version": null,
+  "state": null,
   "changeSummary": null,
-  "portsSnapshot": null,
+  "ports": null,
+  "canServe": null,
+  "mainSince": null,
+  "mainUntil": null,
+  "usage": null,
+  "lastReadAt": null,
   "publishedBy": null,
   "publishedAt": null,
 } satisfies DataProductVersionDto

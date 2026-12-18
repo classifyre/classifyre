@@ -27,10 +27,15 @@ import type {
   DataProductPendingDecisionsDto,
   DataProductSummaryDto,
   DataProductUsageDto,
+  DataProductVersionDto,
+  DataProductVersionPortDto,
   DecideDataProductAccessRequestDto,
   DecideInputConsentDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
+  MakeMainVersionDto,
+  NextVersionDto,
+  NextVersionPortDto,
   OdpsExportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
@@ -70,10 +75,15 @@ export type {
   DataProductPendingDecisionsDto,
   DataProductSummaryDto,
   DataProductUsageDto,
+  DataProductVersionDto,
+  DataProductVersionPortDto,
   DecideDataProductAccessRequestDto,
   DecideInputConsentDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
+  MakeMainVersionDto,
+  NextVersionDto,
+  NextVersionPortDto,
   OdpsExportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
@@ -243,7 +253,11 @@ export function useDataProductByPortAsset(assetId: string | null | undefined) {
 
   const port =
     data?.outputPorts.find((p) => p.backingAssetId === assetId) ?? null;
-  return { product: data, port, loading, reload };
+  /** Set when the table serves an older version at its own address. */
+  const version =
+    data?.versions.find((v) => v.ports.some((p) => p.assetId === assetId)) ??
+    null;
+  return { product: data, port, version, loading, reload };
 }
 
 export function useDataProductOptions(enabled = true) {
@@ -397,10 +411,44 @@ export function removeOutputPort(
 export function publishDataProductVersion(
   id: string,
   body: PublishDataProductVersionDto,
-): Promise<DataProductDto> {
+): Promise<PublishOutputPortResultDto> {
   return api.dataProducts.dataProductsControllerPublishVersion({
     id,
     publishDataProductVersionDto: body,
+  });
+}
+
+/** What publishing the drafts now would give. */
+export function fetchNextVersion(id: string): Promise<NextVersionDto> {
+  return api.dataProducts.dataProductsControllerNextVersion({ id });
+}
+
+export function makeMainVersion(
+  id: string,
+  versionId: string,
+  body: MakeMainVersionDto,
+): Promise<DataProductDto> {
+  return api.dataProducts.dataProductsControllerMakeMainVersion({
+    id,
+    versionId,
+    makeMainVersionDto: body,
+  });
+}
+
+export function serveVersion(
+  id: string,
+  versionId: string,
+): Promise<DataProductDto> {
+  return api.dataProducts.dataProductsControllerServeVersion({ id, versionId });
+}
+
+export function retireVersion(
+  id: string,
+  versionId: string,
+): Promise<DataProductDto> {
+  return api.dataProducts.dataProductsControllerRetireVersion({
+    id,
+    versionId,
   });
 }
 

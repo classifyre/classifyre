@@ -58,8 +58,8 @@ const NO_SOURCE: QueryCatalogSource = {
 };
 
 /**
- * An output port the way Query data opens a table: its rows, columns,
- * definition, governance and connections. Access is not here: it is given on
+ * An output port the way Query data opens a table: its columns, definition,
+ * governance, connections, activity and rows. Access is not here: it is given on
  * the product.
  */
 export function OutputPortView({
@@ -131,13 +131,16 @@ export function OutputPortView({
   ) : null;
 
   return (
-    <div className="space-y-3" data-testid={`dp-port-${port.portName}`}>
+    <div
+      className="flex min-h-0 flex-1 flex-col"
+      data-testid={`dp-port-${port.portName}`}
+    >
       {port.unavailableWhy && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="m-3 w-auto">
           <AlertDescription>{port.unavailableWhy}</AlertDescription>
         </Alert>
       )}
-      <div className="h-[calc(100dvh-9rem)] min-h-[560px] overflow-hidden rounded-[4px] border-2 border-border bg-background">
+      <div className="min-h-0 flex-1">
         {!table ? (
           <WorkbenchObjectShell
             icon={<FileCode2 className="size-4" />}

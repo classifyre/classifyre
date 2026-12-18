@@ -9,17 +9,12 @@ import {
   SelectValue,
 } from "@workspace/ui/components";
 import { AuditEventList } from "@/components/audit-history";
+import { assetResources } from "@/components/asset-activity";
 import { PanelCard, panelHeadingClass } from "@/components/panel-card";
 import { useTranslation } from "@/hooks/use-translation";
 import type { DataProductDto } from "@/lib/data-products";
 
 const ALL = "all";
-
-/** Reads of a port are filed under its table, reads through it under the port. */
-const portResources = (assetId: string) => [
-  `asset:${assetId}`,
-  `output_port:${assetId}`,
-];
 
 /** Who did what with the product and every one of its ports. */
 export function ProductActivityTab({ product }: { product: DataProductDto }) {
@@ -29,7 +24,15 @@ export function ProductActivityTab({ product }: { product: DataProductDto }) {
   const resource = useMemo(() => {
     const ports = product.outputPorts.flatMap((one) =>
       one.backingAssetId && (port === ALL || port === one.id)
-        ? portResources(one.backingAssetId)
+        ? [
+            one.backingAssetId,
+            // Older versions of it that have, or had, their own address.
+            ...product.versions.flatMap((version) =>
+              version.ports.flatMap((old) =>
+                old.id === one.id ? (old.assetId ?? []) : [],
+              ),
+            ),
+          ].flatMap(assetResources)
         : [],
     );
     return port === ALL ? [`data_product:${product.id}`, ...ports] : ports;

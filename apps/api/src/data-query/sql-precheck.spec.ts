@@ -66,3 +66,20 @@ describe('SQL pre-check (before a job is started)', () => {
     expect(names).toEqual(['shop.public.orders']);
   });
 });
+
+it('says why a table the person sees cannot be queried', () => {
+  const refuse = (name: string) =>
+    precheckSql(
+      `SELECT * FROM ${name}`,
+      allowed,
+      sources,
+      new Map([['shop.public.old', 'This Data Product is retired.']]),
+    )?.message;
+  expect(refuse('shop.public.old')).toBe(
+    'You cannot query shop.public.old. This Data Product is retired.',
+  );
+  // Anything else gives nothing away.
+  expect(refuse('shop.public.secret')).toBe(
+    'The table shop.public.secret does not exist or you cannot query it.',
+  );
+});

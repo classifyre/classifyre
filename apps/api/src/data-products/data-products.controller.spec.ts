@@ -29,6 +29,10 @@ describe('DataProductsController', () => {
       updateOutputPort: jest.fn().mockResolvedValue({ id: 'dp-1' }),
       removeOutputPort: jest.fn().mockResolvedValue({ id: 'dp-1' }),
       publishVersion: jest.fn().mockResolvedValue({ id: 'dp-1' }),
+      nextVersion: jest.fn().mockResolvedValue({ version: '1.1.0' }),
+      makeMainVersion: jest.fn().mockResolvedValue({ id: 'dp-1' }),
+      serveVersion: jest.fn().mockResolvedValue({ id: 'dp-1' }),
+      retireVersion: jest.fn().mockResolvedValue({ id: 'dp-1' }),
       transitionLifecycle: jest.fn().mockResolvedValue({ id: 'dp-1' }),
       addGrant: jest.fn().mockResolvedValue([]),
       removeGrant: jest.fn().mockResolvedValue([]),
@@ -140,9 +144,23 @@ describe('DataProductsController', () => {
     expect(service.removeOutputPort).toHaveBeenCalledWith('dp-1', 'port-1');
 
     await controller.publishVersion('dp-1', { bump: 'minor' });
-    expect(service.publishVersion).toHaveBeenCalledWith('dp-1', {
+    expect(service.publishVersion).toHaveBeenCalledWith(principal, 'dp-1', {
       bump: 'minor',
     });
+
+    await controller.nextVersion('dp-1');
+    expect(service.nextVersion).toHaveBeenCalledWith('dp-1');
+    await controller.makeMainVersion('dp-1', 'v-1', { previous: 'keep' });
+    expect(service.makeMainVersion).toHaveBeenCalledWith(
+      principal,
+      'dp-1',
+      'v-1',
+      { previous: 'keep' },
+    );
+    await controller.serveVersion('dp-1', 'v-1');
+    expect(service.serveVersion).toHaveBeenCalledWith(principal, 'dp-1', 'v-1');
+    await controller.retireVersion('dp-1', 'v-1');
+    expect(service.retireVersion).toHaveBeenCalledWith('dp-1', 'v-1');
 
     await controller.transitionLifecycle('dp-1', { badge: 'certified' });
     expect(service.transitionLifecycle).toHaveBeenCalledWith('dp-1', {

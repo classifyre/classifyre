@@ -32,10 +32,10 @@ Import never gives access: rights, masks and approvals always come from your wor
 
 ## Versions and breaking changes
 
-A Data Product is at version `1.0.0` when it is first published. Classifyre compares each change with the published version and suggests:
+A Data Product is at version `1.0.0` when it is first published. Classifyre compares each change with the main version and picks the next number:
 
 - **Patch**: descriptions, tags, support details
 - **Minor**: a new port or a new column
 - **Major**: a port or column was removed or renamed, or changed its type
 
-**Publish version** on the **Versions & Audit** tab stores a snapshot with its ODPS file.
+Each version keeps its SQL, columns, inputs and ODPS file. [Versions](/data-products/#versions) describes how to publish one, keep an older one readable, or go back.

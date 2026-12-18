@@ -7640,7 +7640,23 @@
         "publish-version": "Datenprodukt-Version veröffentlicht",
         "lifecycle": "Lebenszyklus oder Auszeichnung geändert",
         "block-input": "Datenprodukt-Eingang gesperrt",
-        "unblock-input": "Datenprodukt-Sperre aufgehoben"
+        "unblock-input": "Datenprodukt-Sperre aufgehoben",
+        "propose": "Datenprodukt vorgeschlagen",
+        "claim": "Datenprodukt übernommen",
+        "certify": "Datenprodukt zertifiziert",
+        "retire": "Datenprodukt eingestellt",
+        "version": {
+          "publish": "Version veröffentlicht",
+          "main": "Hauptversion gewechselt",
+          "serve": "Version wieder lesbar gemacht",
+          "retire": "Version eingestellt"
+        },
+        "output-port": {
+          "create": "Output-Port veröffentlicht",
+          "update": "Output-Port geändert",
+          "delete": "Output-Port entfernt",
+          "draft": "Output-Port entworfen"
+        }
       }
     },
     "agentAction": "Agent: {{action}}"
@@ -7987,7 +8003,8 @@
         "findings": "Befunde",
         "connections": "Verbindungen",
         "access": "Zugriff",
-        "definition": "Definition"
+        "definition": "Definition",
+        "activity": "Aktivität"
       },
       "showSql": "SQL anzeigen",
       "hideSql": "SQL ausblenden",
@@ -9301,7 +9318,6 @@
     },
     "detail": {
       "notFound": "Datenprodukt nicht gefunden.",
-      "retireTitle": "{{name}} außer Betrieb nehmen?",
       "retireDesc": "Es kann nicht mehr gelesen werden und verschwindet aus der Liste. Verlauf, Angaben und SQL-Adresse bleiben. Über den Lebenszyklus-Filter bleibt es auffindbar.",
       "retiredToast": "{{name}} ist außer Betrieb."
     },
@@ -9322,7 +9338,8 @@
       "unpublishedChanges": "unveröffentlichte Änderungen",
       "remove": "Output-Port {{name}} entfernen",
       "confirmRemoveDesc": "Abfragen und Berichte, die ihn lesen, funktionieren danach nicht mehr. Das lässt sich nicht rückgängig machen.",
-      "removeAction": "Port entfernen"
+      "removeAction": "Port entfernen",
+      "draftTab": "{{name}} (Entwurf)"
     },
     "portCard": {
       "parentLabel": "Datenprodukt-Output-Port",
@@ -9348,12 +9365,17 @@
       "untraced": "Spaltenausdruck konnte keiner einzelnen Quellspalte zugeordnet werden (Fail-Closed)."
     },
     "inputs": {
-      "kicker": "Abgeleitete Abhängigkeiten",
       "title": "Input-Ports",
       "empty": "Noch keine vorgelagerten Input-Ports erkannt.",
       "step": "Input-Ports",
       "stepDesc": "Vorgelagerte Tabellen und Datenprodukte, die dieser Output-Port liest.",
-      "accessLost": "Gruppenzugriff verloren"
+      "accessLost": "Gruppenzugriff verloren",
+      "description": "Die Tabellen und Datenprodukte, die es liest, und ob deren Eigentümer zugestimmt haben.",
+      "table": "Tabelle",
+      "kind": "Art",
+      "readBy": "Gelesen von Port",
+      "approval": "Zustimmung",
+      "why": "Warum"
     },
     "uses": {
       "kicker": "Nachgelagerte Nutzung",
@@ -9413,26 +9435,119 @@
       "portDetails": "Anfragen und Verbindungen"
     },
     "versions": {
-      "kicker": "Release-Verlauf",
-      "title": "Veröffentlichte Versionen",
-      "publishButton": "Version veröffentlichen",
-      "publishTitle": "Neue Version veröffentlichen",
-      "publishDesc": "Snapshot aller aktuellen Output-Ports erstellen und SemVer ab v{{current}} erhöhen.",
-      "bumpLabel": "Versionssprung",
-      "summaryLabel": "Änderungszusammenfassung",
-      "summaryPlaceholder": "Output-Port monthly_cohort ergänzt, PII-Maskierung verschärft…",
-      "publishedToast": "Version v{{version}} veröffentlicht.",
-      "empty": "Noch keine Release-Snapshots veröffentlicht."
+      "title": "Versionen",
+      "intro": "Lesende erhalten v{{version}}. Eine ältere Version wird eingestellt, sobald eine neue sie ersetzt, außer Sie behalten sie unter ihrer eigenen Adresse.",
+      "introNone": "Veröffentlichen Sie einen Output-Port, dann entsteht die erste Version.",
+      "empty": "Noch keine Version. Die erste entsteht, wenn Sie einen Output-Port veröffentlichen.",
+      "version": "Version",
+      "whatChanged": "Was sich geändert hat",
+      "published": "Veröffentlicht",
+      "readsDays": "Lesezugriffe, {{days}} Tage",
+      "people": "Personen: {{count}}",
+      "lastRead": "Zuletzt gelesen",
+      "never": "Nie",
+      "actions": "Aktionen",
+      "actionsFor": "Aktionen für v{{version}}",
+      "next": "Nächste Version",
+      "theNext": "der neuen Version",
+      "unpublishedIn": "Unveröffentlichte Änderungen in {{ports}}",
+      "unpublishedNote": "Unveröffentlichte Änderungen in {{ports}}. Lesende erhalten weiter v{{version}}.",
+      "seeChanges": "Änderungen ansehen",
+      "notYet": "Nicht veröffentlicht. Lesende erhalten weiter v{{version}}.",
+      "notYetFirst": "Noch nicht veröffentlicht. Niemand kann sie lesen.",
+      "editDraft": "Entwurf bearbeiten",
+      "noSummary": "Keine Beschreibung",
+      "see": "Inhalt ansehen",
+      "makeMain": "Zur Hauptversion machen",
+      "makeMainConfirm": "Zur Hauptversion machen",
+      "makeMainTitle": "v{{version}} zur Hauptversion machen?",
+      "makeMainDesc": "Alle, die das Datenprodukt lesen, erhalten sofort v{{version}}. Ihre unveröffentlichten Änderungen bleiben. Output-Ports, die v{{version}} nicht hat, bleiben wie sie sind.",
+      "mainToast": "v{{version}} ist jetzt die Hauptversion.",
+      "serve": "Wieder lesbar machen",
+      "keptToast": "v{{version}} ist unter ihrer eigenen Adresse lesbar.",
+      "retire": "Version einstellen",
+      "retireTitle": "v{{version}} einstellen?",
+      "retireDesc": "Abfragen an ihre eigene Adresse funktionieren dann nicht mehr. Sie können sie später wieder lesbar machen.",
+      "retiredToast": "v{{version}} ist eingestellt.",
+      "neverRead": "Niemand hat v{{version}} im letzten Jahr gelesen.",
+      "readsNote": "Lesezugriffe auf v{{version}} in den letzten {{days}} Tagen: {{reads}}. Personen: {{readers}}. Zuletzt gelesen: {{when}}.",
+      "publishButton": "Nächste Version veröffentlichen",
+      "publishNumber": "v{{version}} veröffentlichen",
+      "publishTitle": "v{{version}} veröffentlichen",
+      "publishTitleOpen": "Nächste Version veröffentlichen",
+      "publishDesc": "Ihre Entwürfe werden zu dem, was Lesende erhalten. Entfernte Spalten oder geänderte Typen erhöhen die erste Stelle der Versionsnummer.",
+      "publishedToast": "v{{version}} veröffentlicht.",
+      "nothingChanged": "Seit der letzten Version hat sich nichts geändert.",
+      "port": "Output-Port",
+      "forReaders": "Was sich für Lesende ändert",
+      "newPort": "Neuer Output-Port",
+      "sameColumns": "Gleiche Spalten, anderes SQL",
+      "addedColumns": "Neue Spalten: {{columns}}.",
+      "removedColumns": "Entfernte Spalten: {{columns}}.",
+      "retypedColumns": "Geänderte Typen: {{columns}}.",
+      "removedPorts": "Entfernte Output-Ports: {{ports}}.",
+      "breaking": "Abfragen brechen",
+      "waitingFor": "Braucht die Zustimmung der Eigentümer von {{tables}}",
+      "askOwners": "Eigentümer fragen",
+      "summaryLabel": "Was sich geändert hat",
+      "summaryPlaceholder": "Stornierte Bestellungen fehlen jetzt",
+      "contents": "Inhalt",
+      "reads": "Liest",
+      "sqlNotKept": "Veröffentlicht, bevor Versionen ihr SQL behielten. Sie kann nicht wieder bereitgestellt werden.",
+      "noPorts": "Mit ihr wurden keine Output-Ports veröffentlicht.",
+      "publishedOn": "Veröffentlicht am {{when}} von {{name}}.",
+      "draftDesc": "Der aktuelle Stand der Entwürfe. Beim Veröffentlichen wird daraus die nächste Version.",
+      "ownReads": "Unter ihrer eigenen Adresse",
+      "mainReads": "Als sie Hauptversion war, {{from}} bis {{to}}",
+      "mainReadsNow": "Als Hauptversion, seit {{from}}",
+      "neverServed": "Diese Version konnte noch niemand lesen.",
+      "state": {
+        "draft": "Entwurf",
+        "main": "Haupt",
+        "available": "Verfügbar",
+        "retired": "Eingestellt"
+      },
+      "change": {
+        "added": "Neu",
+        "changed": "Geändert"
+      },
+      "choice": {
+        "label": "Die Version, die Lesende jetzt erhalten",
+        "title": "Was passiert mit v{{current}}?",
+        "retire": "v{{current}} einstellen",
+        "retireHint": "Alle erhalten v{{next}} unter derselben Adresse. Sie können v{{current}} später zurückholen.",
+        "keep": "v{{current}} lesbar lassen",
+        "keepHint": "Alle erhalten v{{next}}. Wer v{{current}} noch braucht, hängt {{address}} an den Tabellennamen an.",
+        "beside": "v{{current}} als Hauptversion lassen",
+        "besideHint": "Nur wer {{address}} an den Tabellennamen anhängt, erhält v{{next}}. Machen Sie sie zur Hauptversion, wenn sie so weit ist."
+      }
     },
     "lifecycleDialog": {
       "title": "Lebenszyklus & Zertifizierung",
-      "subtitle": "Empfehlen oder zertifizieren Sie dieses Datenprodukt, sobald alle Zertifizierungsprüfungen bestanden sind.",
+      "subtitle": "Wo dieses Datenprodukt steht und wer dafür einsteht.",
       "lifecycleLabel": "Lebenszyklusstatus",
       "badgeLabel": "Vertrauensabzeichen",
       "gateTitle": "Zertifizierungs-Gate",
-      "gatePassed": "Alle Prüfungen bestanden",
-      "gateBlocked": "Anforderungen fehlen",
-      "updatedToast": "Lebenszyklus und Auszeichnung aktualisiert."
+      "updatedToast": "Lebenszyklus und Auszeichnung aktualisiert.",
+      "stage": {
+        "draft": "In Arbeit. Noch nichts, worauf man sich verlässt.",
+        "active": "In Benutzung und gepflegt.",
+        "deprecated": "Noch lesbar. Lesende sollten umsteigen.",
+        "retired": "Niemand kann es mehr lesen."
+      },
+      "trust": {
+        "none": "Noch steht niemand dafür ein.",
+        "promoted": "Das Team empfiehlt es.",
+        "certified": "Geprüft. Darauf kann man aufbauen."
+      },
+      "claimFirst": "Erst muss ein Team es übernehmen.",
+      "publishFirst": "Veröffentlichen Sie erst einen Output-Port.",
+      "checksOpen": "Offene Prüfungen: {{count}}. Die Übersicht zeigt sie.",
+      "needsCertifier": "Dieses Abzeichen vergeben nur Personen mit dem Recht zu zertifizieren.",
+      "gateCount": "{{passed}} von {{total}} Prüfungen bestanden",
+      "checkPassed": "Bestanden",
+      "checkOpen": "Offen",
+      "needsOwner": "Das können nur die Eigentümer ändern."
     },
     "edit": {
       "stepBasics": "Name, Domänen, Beschreibung",
@@ -9670,6 +9785,33 @@
       "create": "„{{name}}“ anlegen",
       "created": "Domäne {{name}} steht jetzt im Glossar.",
       "openTerm": "{{name}} im Glossar öffnen"
+    },
+    "glossaryTerms": {
+      "placeholder": "Glossarbegriffe oder Entitäten auswählen",
+      "hint": "Konzepte und Entitäten aus dem Glossar, um die es in diesem Datenprodukt geht.",
+      "search": "Glossarbegriffe suchen",
+      "searchOrCreate": "Suchen oder neuen Begriff eingeben",
+      "empty": "Kein Glossarbegriff gefunden.",
+      "emptyCreate": "Keine Begriffe gefunden. Namen eingeben, um einen anzulegen.",
+      "create": "„{{name}}“ anlegen",
+      "created": "Begriff {{name}} steht jetzt im Glossar."
+    },
+    "aiTab": {
+      "label": "KI",
+      "placeholder": "Beschreiben Sie, was dieses Datenprodukt beantworten oder ändern soll…",
+      "enableTitle": "KI-Assistenten aktivieren",
+      "enableDesc": "Verbinden Sie in den Einstellungen ein KI-Modell, um Tabellen nach Bedeutung zu finden, SQL direkt auf der Arbeitsfläche zu schreiben und Datenprodukte mit Ihren Zugriffsrechten zu erstellen.",
+      "openSettings": "KI in den Einstellungen einrichten",
+      "askAdmin": "Bitten Sie eine Administratorin oder einen Administrator, einen KI-Anbieter in den Einstellungen einzurichten.",
+      "noAccess": "Ihre Rolle enthält in diesem Arbeitsbereich keinen Zugriff auf den KI-Assistenten.",
+      "prompts": {
+        "build": "Tabellen vorschlagen und eine SQL-Abfrage für dieses Produkt entwerfen",
+        "findTables": "Welche Tabellen kann ich hier verbinden?",
+        "guide": "Führe mich Schritt für Schritt durch das Erstellen eines Datenprodukts",
+        "refine": "Verbesserungen für diese SQL-Abfrage vorschlagen",
+        "explain": "Erkläre, was diese Abfrage liefert und welche Spalten maskiert sind",
+        "addFilter": "Hilf mir, diese Ergebnisse zu filtern oder zu aggregieren"
+      }
     },
     "sqlMap": {
       "empty": "Noch kein SQL vorhanden.",

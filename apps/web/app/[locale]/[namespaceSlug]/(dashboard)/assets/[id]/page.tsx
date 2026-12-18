@@ -26,6 +26,7 @@ import {
 } from "@workspace/ui/components";
 import { FindingsTable } from "@/components/findings-table";
 import dynamic from "next/dynamic";
+import { AssetActivity } from "@/components/asset-activity";
 import { AssetMetadataCard } from "@/components/asset-metadata-card";
 import { AssetKindBadge } from "@/components/asset-kind-badge";
 import { ReferencingFindingsPanel } from "@/components/referencing-findings-panel";
@@ -52,7 +53,7 @@ import { GovernanceBadge } from "@/components/governance/governance-badge";
 import { QualityChip } from "@/components/governance/quality-chip";
 import { ActorChip } from "@/components/actor-chip";
 import { useDataProductByPortAsset } from "@/lib/data-products";
-import { pathForPortAsset } from "@/lib/data-product-paths";
+import { pathForPortAsset, versionPath } from "@/lib/data-product-paths";
 
 // Monaco and the results grid: client-only, loaded when the Data tab opens.
 const AssetDataTab = dynamic(
@@ -110,7 +111,8 @@ export default function AssetDetailPage() {
   const columns = useAssetColumns(assetId);
   const quality = useAssetQuality(assetId);
   const [tab, setTab] = useState("overview");
-  const usage = useAssetUsage(assetId, useCan("activity.view"));
+  const canViewActivity = useCan("activity.view");
+  const usage = useAssetUsage(assetId, canViewActivity);
   const owner = governance.data?.roles.find(
     (role: { role: string }) => role.role === "OWNER",
   );
@@ -184,11 +186,22 @@ export default function AssetDetailPage() {
   const portHref =
     outputPort.product && outputPort.port
       ? pathForPortAsset(outputPort.product, outputPort.port, assetTabParam)
-      : null;
+      : outputPort.product && outputPort.version
+        ? versionPath(outputPort.product, outputPort.version.version)
+        : null;
   useEffect(() => {
     if (portHref) router.replace(nsPath(portHref));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [portHref]);
+
+  // The tab that opens by itself is in the URL too, like one that is picked.
+  const shown = Boolean(assetDetails) && !outputPort.loading && !portHref;
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!shown || url.searchParams.has("tab")) return;
+    url.searchParams.set("tab", "overview");
+    window.history.replaceState(null, "", url);
+  }, [shown]);
 
   const sourceId = sourceMeta?.id || assetDetails?.sourceId;
   const sourceLabel = sourceMeta?.name || t("assets.detail.unknownSource");
@@ -331,6 +344,11 @@ export default function AssetDetailPage() {
             >
               {t("explore.assetTab")}
             </TabsTrigger>
+            {canViewActivity && (
+              <TabsTrigger value="activity" data-testid="asset-activity-tab">
+                {t("dataQuery.objectView.subtabs.activity")}
+              </TabsTrigger>
+            )}
             <TabsTrigger value="data" data-testid="asset-data-tab-trigger">
               {t("dataQuery.assetTab")}
             </TabsTrigger>
@@ -474,6 +492,11 @@ export default function AssetDetailPage() {
           <TabsContent value="connections" className="space-y-4">
             <ExploreWorkspace mode="asset" assetId={assetDetails.id} />
           </TabsContent>
+          {canViewActivity && (
+            <TabsContent value="activity">
+              <AssetActivity assetIds={[assetDetails.id]} />
+            </TabsContent>
+          )}
           <TabsContent value="data" className="space-y-4">
             <AssetDataTab
               catalog={queryCatalog}

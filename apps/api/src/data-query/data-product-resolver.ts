@@ -266,6 +266,7 @@ export class DataProductResolver {
             },
           },
         },
+        version: { select: { version: true, status: true } },
         backingAsset: {
           select: {
             name: true,
@@ -293,6 +294,15 @@ export class DataProductResolver {
         refused: {
           code: 'data_product_retired',
           message: `${sqlName} is retired and no longer shared.`,
+        },
+      };
+    }
+
+    if (row.version?.status === 'retired') {
+      return {
+        refused: {
+          code: 'data_product_retired',
+          message: `${sqlName} is retired: it was version ${row.version.version} of this Data Product. Read the main version instead.`,
         },
       };
     }

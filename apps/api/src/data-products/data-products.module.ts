@@ -28,6 +28,6 @@ import { DataProductsService } from './data-products.service';
     AiProviderConfigService,
     MaskedConfigCryptoService,
   ],
-  exports: [DataProductsService],
+  exports: [DataProductsService, InputSuggestionsService],
 })
 export class DataProductsModule {}

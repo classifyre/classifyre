@@ -6,6 +6,9 @@
 
 Name | Type
 ------------ | -------------
+`previous` | string
+`portIds` | Array&lt;string&gt;
+`makeMain` | boolean
 `bump` | string
 `changeSummary` | string
 
@@ -16,6 +19,9 @@ import type { PublishDataProductVersionDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
+  "previous": null,
+  "portIds": null,
+  "makeMain": null,
   "bump": null,
   "changeSummary": null,
 } satisfies PublishDataProductVersionDto

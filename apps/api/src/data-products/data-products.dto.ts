@@ -130,6 +130,17 @@ export class DataProductInputConsentDto {
   canDecide: boolean;
 }
 
+export class DataProductGlossaryTermDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  key: string;
+
+  @ApiProperty()
+  term: string;
+}
+
 export class DataProductInputPortDto {
   @ApiPropertyOptional()
   id?: string;
@@ -167,6 +178,12 @@ export class DataProductInputPortDto {
 
   @ApiProperty()
   sourceName: string;
+
+  @ApiPropertyOptional({
+    type: [DataProductGlossaryTermDto],
+    description: 'The glossary terms the table is about.',
+  })
+  terms?: DataProductGlossaryTermDto[];
 
   @ApiProperty({ type: [DataProductActorDto] })
   answeredBy: DataProductActorDto[];
@@ -369,17 +386,6 @@ export class DataProductHealthSummaryDto {
   updatedAt: string;
 }
 
-export class DataProductGlossaryTermDto {
-  @ApiProperty()
-  id: string;
-
-  @ApiProperty()
-  key: string;
-
-  @ApiProperty()
-  term: string;
-}
-
 export class CreateDataProductDomainDto {
   @ApiProperty({ description: 'As people say it: "Customer service".' })
   @IsString()
@@ -567,6 +573,62 @@ export class DataProductAccessRequestDto {
   createdAt: Date;
 }
 
+export class DataProductVersionColumnDto {
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  type: string;
+}
+
+export class DataProductVersionInputDto {
+  @ApiProperty()
+  assetId: string;
+
+  @ApiProperty()
+  sqlName: string;
+}
+
+export class DataProductVersionPortDto {
+  @ApiProperty({ description: 'Output Port id; the port may be gone.' })
+  id: string;
+
+  @ApiProperty()
+  portName: string;
+
+  @ApiProperty()
+  displayName: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Its own address, `products.<slug>.<port>_v1_0_0`; null when it has none.',
+  })
+  sqlName: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'The table behind its own address; stays after the version is retired.',
+  })
+  assetId: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Null in versions from before they kept their SQL.',
+  })
+  sql: string | null;
+
+  @ApiProperty({ type: [DataProductVersionColumnDto] })
+  columns: DataProductVersionColumnDto[];
+
+  @ApiProperty({ type: [DataProductVersionInputDto] })
+  inputs: DataProductVersionInputDto[];
+}
+
 export class DataProductVersionDto {
   @ApiProperty()
   id: string;
@@ -574,11 +636,45 @@ export class DataProductVersionDto {
   @ApiProperty()
   version: string;
 
+  @ApiProperty({
+    enum: ['main', 'available', 'retired'],
+    description:
+      '`main`: what `products.<slug>.<port>` gives. `available`: can be read at its own address. `retired`: cannot be read.',
+  })
+  state: string;
+
   @ApiProperty()
   changeSummary: string;
 
-  @ApiProperty({ type: Object })
-  portsSnapshot: Record<string, unknown>;
+  @ApiProperty({ type: [DataProductVersionPortDto] })
+  ports: DataProductVersionPortDto[];
+
+  @ApiProperty({
+    description: 'Its SQL is known, so it can be made main or available again.',
+  })
+  canServe: boolean;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'When it last became the main version.',
+  })
+  mainSince: Date | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  mainUntil: Date | null;
+
+  @ApiProperty({ type: DataProductUsageDto })
+  usage: DataProductUsageDto;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'Last read or export of this version, within a year.',
+  })
+  lastReadAt: Date | null;
 
   @ApiProperty({ type: DataProductActorDto, nullable: true })
   publishedBy: DataProductActorDto | null;
@@ -637,7 +733,7 @@ export class DataProductDto extends DataProductSummaryDto {
   @ApiProperty({ type: [DataProductAccessRequestDto] })
   accessRequests: DataProductAccessRequestDto[];
 
-  @ApiProperty({ type: [DataProductVersionDto] })
+  @ApiProperty({ type: [DataProductVersionDto], description: 'Newest first.' })
   versions: DataProductVersionDto[];
 
   @ApiProperty({ type: CertificationGateDto })
@@ -1239,6 +1335,17 @@ export class PreviewOutputPortDto {
   existingPortId?: string;
 }
 
+export class RetypedColumnDto {
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  from: string;
+
+  @ApiProperty()
+  to: string;
+}
+
 export class BreakingSchemaChangeDto {
   @ApiProperty()
   breaking: boolean;
@@ -1246,8 +1353,8 @@ export class BreakingSchemaChangeDto {
   @ApiProperty({ type: [String] })
   removedColumns: string[];
 
-  @ApiProperty({ type: [Object] })
-  typeChangedColumns: { name: string; from: string; to: string }[];
+  @ApiProperty({ type: [RetypedColumnDto] })
+  typeChangedColumns: RetypedColumnDto[];
 
   @ApiProperty({ type: [String] })
   addedColumns: string[];
@@ -1279,6 +1386,46 @@ export class OutputPortPreviewDto {
   breakingChanges?: BreakingSchemaChangeDto | null;
 }
 
+export class NextVersionPortDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  portName: string;
+
+  @ApiProperty({ description: 'Readers do not have this port yet.' })
+  isNew: boolean;
+
+  @ApiProperty({ type: BreakingSchemaChangeDto, nullable: true })
+  changes: BreakingSchemaChangeDto | null;
+
+  @ApiProperty({
+    type: [String],
+    description: 'Why it cannot be published as it is.',
+  })
+  problems: string[];
+
+  @ApiProperty({
+    type: [String],
+    description: 'Tables whose owner has to agree first.',
+  })
+  waitingFor: string[];
+}
+
+export class NextVersionDto {
+  @ApiProperty({ description: 'The number it gets unless you raise it.' })
+  version: string;
+
+  @ApiProperty({ enum: ['major', 'minor'] })
+  bump: string;
+
+  @ApiProperty({ description: 'Columns were removed or changed their type.' })
+  breaking: boolean;
+
+  @ApiProperty({ type: [NextVersionPortDto] })
+  ports: NextVersionPortDto[];
+}
+
 export class PublishOutputPortResultDto {
   @ApiProperty({
     description: 'False when owners were asked and the port stays a draft.',
@@ -1292,8 +1439,45 @@ export class PublishOutputPortResultDto {
   product: DataProductDto;
 }
 
-export class PublishDataProductVersionDto {
-  @ApiPropertyOptional({ enum: ['major', 'minor', 'patch'], default: 'minor' })
+const PREVIOUS_VERSION = {
+  enum: ['retire', 'keep'],
+  default: 'retire',
+  description:
+    'What happens to the version that stops being the main one: `retire`, or `keep` it readable at its own address.',
+};
+
+export class MakeMainVersionDto {
+  @ApiPropertyOptional(PREVIOUS_VERSION)
+  @IsOptional()
+  @IsIn(['retire', 'keep'])
+  previous?: 'retire' | 'keep';
+}
+
+export class PublishDataProductVersionDto extends MakeMainVersionDto {
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      'Ports whose draft goes into it; all changed ones if left out.',
+  })
+  @IsOptional()
+  @IsArray()
+  @IsUUID('all', { each: true })
+  portIds?: string[];
+
+  @ApiPropertyOptional({
+    default: true,
+    description:
+      'False publishes it next to the main version, at its own address.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  makeMain?: boolean;
+
+  @ApiPropertyOptional({
+    enum: ['major', 'minor', 'patch'],
+    default: 'minor',
+    description: 'Removed or retyped columns always make it a major version.',
+  })
   @IsOptional()
   @IsIn(['major', 'minor', 'patch'])
   bump?: 'major' | 'minor' | 'patch';

@@ -10,6 +10,8 @@ export const assistantContextKeySchema = z.enum([
   "inquiry.manage",
   "case.create",
   "case.manage",
+  "data-product.create",
+  "data-product.edit",
   "app.global",
 ]);
 
@@ -68,14 +70,55 @@ export type AssistantPageContext = z.infer<typeof assistantPageContextSchema>;
  */
 export const RUN_NOTEBOOK_TOOL = "run_notebook";
 
+/**
+ * Saves the Data Product form that is open, as a draft or published.
+ *
+ * Client-run for the same reason as a notebook: the form and its canvas live
+ * in the browser, and what the person sees there is what has to be saved.
+ */
+export const SAVE_DATA_PRODUCT_TOOL = "save_data_product";
+
+/** Operations the browser runs on confirm; the server never executes them. */
+export const CLIENT_RUN_TOOLS: readonly string[] = [
+  RUN_NOTEBOOK_TOOL,
+  SAVE_DATA_PRODUCT_TOOL,
+];
+
+/**
+ * Whether a message is nothing but a yes or a no to the pending proposal.
+ * "Yes, but call it Revenue" is an instruction, and must not run anything.
+ */
+export function confirmationIntent(message: string): "confirm" | "cancel" | null {
+  const text = message
+    .trim()
+    .toLowerCase()
+    .replace(/[.!\s]+$/, "")
+    .replace(/,?\s+(please|bitte)$/, "");
+  if (
+    /^(confirm(ed)?|yes|y|yep|ok|okay|do it|yes,? do it|go ahead|yes,? go ahead|continue|run it|ship it|ja|ja,? mach das|bestätigen|bestätigt|los)$/.test(
+      text,
+    )
+  ) {
+    return "confirm";
+  }
+  if (
+    /^(cancel|stop|never ?mind|no|nope|not now|nein|abbrechen|abbruch|jetzt nicht)$/.test(
+      text,
+    )
+  ) {
+    return "cancel";
+  }
+  return null;
+}
+
 export const assistantPendingConfirmationSchema = z.object({
   tool: z.string().min(1),
   input: z.record(z.string(), z.unknown()),
   title: z.string().min(1),
   detail: z.string().min(1),
   /**
-   * Who runs it on confirm. "client" is only ever RUN_NOTEBOOK_TOOL; the
-   * browser intercepts Confirm, executes it, and replies with the outcome.
+   * Who runs it on confirm. "client" is only ever one of CLIENT_RUN_TOOLS;
+   * the browser intercepts Confirm, executes it, and replies with the outcome.
    */
   runtime: z.enum(["mcp", "client"]).default("mcp"),
 });
@@ -181,6 +224,27 @@ const assistantSetDetectorsActionSchema = z.object({
   ),
 });
 
+/**
+ * Put SQL into the Data Product designer. The canvas follows it: tables,
+ * joins, columns and filters are drawn from what the SQL says.
+ */
+const assistantSetSqlActionSchema = z.object({
+  type: z.literal("set_sql"),
+  sql: z.string().min(1).max(100_000),
+  /** One line for the transcript: what the query now answers. */
+  summary: z.string().optional(),
+});
+
+/** Open the Data Product designer with what was worked out in the chat. */
+const assistantStartDataProductActionSchema = z.object({
+  type: z.literal("start_data_product"),
+  name: z.string().max(120).optional(),
+  description: z.string().max(4000).optional(),
+  domains: z.array(z.string().min(1).max(120)).max(10).optional(),
+  glossaryTerms: z.array(z.string().min(1).max(200)).max(20).optional(),
+  sql: z.string().max(100_000).optional(),
+});
+
 const assistantAttachResultActionSchema = z.object({
   type: z.literal("attach_result"),
   kind: z.enum(["source_test", "detector_train", "operation"]),
@@ -196,6 +260,8 @@ export const assistantUiActionSchema = z.discriminatedUnion("type", [
   assistantSyncDetectorActionSchema,
   assistantNotebookEditActionSchema,
   assistantSetDetectorsActionSchema,
+  assistantSetSqlActionSchema,
+  assistantStartDataProductActionSchema,
   assistantAttachResultActionSchema,
 ]);
 
@@ -288,10 +354,20 @@ export const assistantContexts = assistantContextRegistrySchema.parse({
     summary:
       "Manage this case: hypotheses, threads, evidence, and summaries of the investigation so far.",
   },
+  "data-product.create": {
+    title: "Data Product Assistant",
+    summary:
+      "Say what the data should answer. I look for tables you may use, write the SQL, draw it on the canvas and fill in the rest with you. Nothing is saved until you confirm.",
+  },
+  "data-product.edit": {
+    title: "Data Product Assistant",
+    summary:
+      "Tell me what to change: the query, the description, who it is for. I change it on the page and you decide what gets published.",
+  },
   "app.global": {
     title: "Classifyre Assistant",
     summary:
-      "Ask about anything in the workspace — sources, detectors, findings, inquiries, and cases — or jump to the right page.",
+      "Ask about anything in the workspace: data and Data Products, sources, detectors, findings, inquiries and cases. I can start a Data Product with you, or take you to the right page.",
   },
 });
 

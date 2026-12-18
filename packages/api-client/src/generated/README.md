@@ -226,16 +226,20 @@ All URIs are relative to *http://localhost*
 *DataProductsApi* | [**dataProductsControllerInputConsents**](docs/DataProductsApi.md#dataproductscontrollerinputconsents) | **GET** /data-products/input-consents | Data Products that asked to use a table or source, and the answer
 *DataProductsApi* | [**dataProductsControllerInputOptions**](docs/DataProductsApi.md#dataproductscontrollerinputoptions) | **GET** /data-products/input-options | What each visible table needs before a Data Product can use it: nothing, an approval already given, or an owner who is asked
 *DataProductsApi* | [**dataProductsControllerList**](docs/DataProductsApi.md#dataproductscontrollerlist) | **GET** /data-products | List Data Products in the workspace storefront
+*DataProductsApi* | [**dataProductsControllerMakeMainVersion**](docs/DataProductsApi.md#dataproductscontrollermakemainversion) | **POST** /data-products/{id}/versions/{versionId}/main | Make a version the one products.&lt;slug&gt;.&lt;port&gt; gives
+*DataProductsApi* | [**dataProductsControllerNextVersion**](docs/DataProductsApi.md#dataproductscontrollernextversion) | **GET** /data-products/{id}/versions/next | What the next version would be, and what it would change
 *DataProductsApi* | [**dataProductsControllerOptions**](docs/DataProductsApi.md#dataproductscontrolleroptions) | **GET** /data-products/options | Publishing capabilities, eligible owning groups, domains, and editable Data Products
 *DataProductsApi* | [**dataProductsControllerPendingDecisions**](docs/DataProductsApi.md#dataproductscontrollerpendingdecisions) | **GET** /data-products/pending-decisions | Approvals waiting for the caller, and proposals a team of theirs can claim
 *DataProductsApi* | [**dataProductsControllerPreviewPort**](docs/DataProductsApi.md#dataproductscontrollerpreviewport) | **POST** /data-products/preview-port | Pre-flight Output Port check: auto-derived Input Ports, owning-group access, strict-floor column preview, and breaking-change check
 *DataProductsApi* | [**dataProductsControllerPublishPort**](docs/DataProductsApi.md#dataproductscontrollerpublishport) | **POST** /data-products/{id}/output-ports/{portId}/publish | Publish the draft of an Output Port, or ask the owners whose approval is missing
-*DataProductsApi* | [**dataProductsControllerPublishVersion**](docs/DataProductsApi.md#dataproductscontrollerpublishversion) | **POST** /data-products/{id}/publish-version | Cut an immutable SemVer release and ODPS snapshot
+*DataProductsApi* | [**dataProductsControllerPublishVersion**](docs/DataProductsApi.md#dataproductscontrollerpublishversion) | **POST** /data-products/{id}/publish-version | Publish the changed drafts as the next version, or ask the owners whose approval is missing
 *DataProductsApi* | [**dataProductsControllerRemoveGrant**](docs/DataProductsApi.md#dataproductscontrollerremovegrant) | **DELETE** /data-products/{id}/grants/{grantId} | Revoke a group grant from a Data Product
 *DataProductsApi* | [**dataProductsControllerRemoveOutputPort**](docs/DataProductsApi.md#dataproductscontrollerremoveoutputport) | **DELETE** /data-products/{id}/output-ports/{portId} | Remove an Output Port from a Data Product
 *DataProductsApi* | [**dataProductsControllerRequestAccess**](docs/DataProductsApi.md#dataproductscontrollerrequestaccess) | **POST** /data-products/{id}/access-requests | Request Data reader access to a Data Product
 *DataProductsApi* | [**dataProductsControllerRequestConsent**](docs/DataProductsApi.md#dataproductscontrollerrequestconsent) | **POST** /data-products/{id}/input-consents/request | Ask the owners of governed inputs for approval
+*DataProductsApi* | [**dataProductsControllerRetireVersion**](docs/DataProductsApi.md#dataproductscontrollerretireversion) | **POST** /data-products/{id}/versions/{versionId}/retire | Close the own address of a version
 *DataProductsApi* | [**dataProductsControllerSaveDraft**](docs/DataProductsApi.md#dataproductscontrollersavedraft) | **PUT** /data-products/{id}/output-ports/{portId}/draft | Save the canvas and SQL of an Output Port; readers keep the published version
+*DataProductsApi* | [**dataProductsControllerServeVersion**](docs/DataProductsApi.md#dataproductscontrollerserveversion) | **POST** /data-products/{id}/versions/{versionId}/serve | Make a retired version readable again, at its own address
 *DataProductsApi* | [**dataProductsControllerSuggestInputs**](docs/DataProductsApi.md#dataproductscontrollersuggestinputs) | **POST** /data-products/suggest-inputs | Tables and Data Products a Data Product could be built from, with the reasons: its name and description, foreign keys, lineage and key columns. Only what the caller can see.
 *DataProductsApi* | [**dataProductsControllerTransitionLifecycle**](docs/DataProductsApi.md#dataproductscontrollertransitionlifecycle) | **POST** /data-products/{id}/lifecycle | Transition Data Product lifecycle or badge (runs Certification Gate for Certified)
 *DataProductsApi* | [**dataProductsControllerUnblockInput**](docs/DataProductsApi.md#dataproductscontrollerunblockinput) | **DELETE** /data-products/{id}/blocks/{inputPortId} | Lift an upstream owner block on an Input Port
@@ -831,7 +835,10 @@ All URIs are relative to *http://localhost*
 - [DataProductSummaryDto](docs/DataProductSummaryDto.md)
 - [DataProductUpstreamColumnDto](docs/DataProductUpstreamColumnDto.md)
 - [DataProductUsageDto](docs/DataProductUsageDto.md)
+- [DataProductVersionColumnDto](docs/DataProductVersionColumnDto.md)
 - [DataProductVersionDto](docs/DataProductVersionDto.md)
+- [DataProductVersionInputDto](docs/DataProductVersionInputDto.md)
+- [DataProductVersionPortDto](docs/DataProductVersionPortDto.md)
 - [DataQuerySettingsDto](docs/DataQuerySettingsDto.md)
 - [DecideDataProductAccessRequestDto](docs/DecideDataProductAccessRequestDto.md)
 - [DecideInputConsentDto](docs/DecideInputConsentDto.md)
@@ -965,6 +972,7 @@ All URIs are relative to *http://localhost*
 - [LinkThreadSupportDto](docs/LinkThreadSupportDto.md)
 - [ListRunnersResponseDto](docs/ListRunnersResponseDto.md)
 - [LocationDto](docs/LocationDto.md)
+- [MakeMainVersionDto](docs/MakeMainVersionDto.md)
 - [MarkAllReadDto](docs/MarkAllReadDto.md)
 - [MatchOptionCustomDetectorDto](docs/MatchOptionCustomDetectorDto.md)
 - [MatchOptionFindingTypeDto](docs/MatchOptionFindingTypeDto.md)
@@ -980,6 +988,8 @@ All URIs are relative to *http://localhost*
 - [MeResponseDto](docs/MeResponseDto.md)
 - [MeaningTermRefDto](docs/MeaningTermRefDto.md)
 - [MoveAssetColumnDto](docs/MoveAssetColumnDto.md)
+- [NextVersionDto](docs/NextVersionDto.md)
+- [NextVersionPortDto](docs/NextVersionPortDto.md)
 - [NotebookCellDto](docs/NotebookCellDto.md)
 - [NotebookDto](docs/NotebookDto.md)
 - [NotebookExecutionDto](docs/NotebookExecutionDto.md)
@@ -1043,6 +1053,7 @@ All URIs are relative to *http://localhost*
 - [QueryRunMaskDto](docs/QueryRunMaskDto.md)
 - [QueryRunRowFilterDto](docs/QueryRunRowFilterDto.md)
 - [QueryRunScanDto](docs/QueryRunScanDto.md)
+- [QueryTermDto](docs/QueryTermDto.md)
 - [QuickSearchAssetDto](docs/QuickSearchAssetDto.md)
 - [QuickSearchFindingDto](docs/QuickSearchFindingDto.md)
 - [QuickSearchRequestDto](docs/QuickSearchRequestDto.md)
@@ -1071,6 +1082,7 @@ All URIs are relative to *http://localhost*
 - [RequestInputConsentDto](docs/RequestInputConsentDto.md)
 - [ResolvedActorDto](docs/ResolvedActorDto.md)
 - [RetireOutOfScopeFindingsDto](docs/RetireOutOfScopeFindingsDto.md)
+- [RetypedColumnDto](docs/RetypedColumnDto.md)
 - [ReviewCaseLeadDto](docs/ReviewCaseLeadDto.md)
 - [ReviewCaseLeadsDto](docs/ReviewCaseLeadsDto.md)
 - [ReviewCaseLeadsResponseDto](docs/ReviewCaseLeadsResponseDto.md)

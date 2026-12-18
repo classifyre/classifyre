@@ -21,7 +21,9 @@ export function parseScope(items: readonly string[] | undefined): ScopeIds {
   const assetIds: string[] = [];
   const dataProductIds: string[] = [];
   for (const item of items ?? []) {
+    if (typeof item !== 'string') continue;
     const [type, id] = item.split(':');
+    if (!id) continue;
     if (type === 'source') sourceIds.push(id.toLowerCase());
     if (type === 'asset') assetIds.push(id.toLowerCase());
     if (type === 'data_product') dataProductIds.push(id.toLowerCase());

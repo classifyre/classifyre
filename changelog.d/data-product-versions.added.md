@@ -1,0 +1,1 @@
+Every version of a Data Product now keeps its SQL, columns and inputs, so you can see what was in it and make any of them the main version again. When you publish, the old version is retired unless you keep it readable at its own address, and each version shows how often and by whom it is read, so you know when it is safe to retire.

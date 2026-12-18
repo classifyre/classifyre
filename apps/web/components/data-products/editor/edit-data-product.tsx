@@ -15,11 +15,6 @@ import {
   Button,
   Input,
   Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Skeleton,
   Textarea,
   ToneBadge,
@@ -32,7 +27,7 @@ import {
 import { PageTitle } from "@/components/page-title";
 import { StickyActionToolbar } from "@/components/sticky-action-toolbar";
 import { useTranslation } from "@/hooks/use-translation";
-import { editPath } from "@/lib/data-product-paths";
+import { editPath, portsInOrder } from "@/lib/data-product-paths";
 import {
   apiErrorMessage,
   fetchDataProduct,
@@ -53,14 +48,27 @@ import {
 import { fetchCatalog, type QueryCatalog } from "@/lib/data-query";
 import { createDraftAutosave, type DraftSaveState } from "@/lib/draft-autosave";
 import { useNsPath } from "@/lib/ns-path";
+import { mainVersion } from "@/lib/product-versions";
 import { ClaimProductButton } from "../claim-product-dialog";
 import { DataProductLifecycleBadge } from "../data-product-badges";
 import { OutputPortInputsList } from "../output-port-cards";
+import { OutputPortTabs } from "../output-port-tabs";
 import { OutputPreview, useOutputPreview } from "../output-preview";
-import { DescriptionField, NameAndDomains, SqlAddress } from "./basics-fields";
+import { PublishVersionDialog } from "../publish-version-dialog";
+import {
+  DescriptionField,
+  GlossaryTermsField,
+  NameAndDomains,
+  SqlAddress,
+} from "./basics-fields";
 import { PortDesigner } from "./port-designer";
 import { StepCard, StepSection } from "./step-card";
 import { TryOutput } from "./try-output";
+import {
+  resolveDomains,
+  resolveGlossaryTerms,
+  useDataProductAssistant,
+} from "./use-data-product-assistant";
 import { usePortDesign } from "./use-port-design";
 
 interface DraftContent {
@@ -83,6 +91,7 @@ function detailsOf(product: DataProductDto) {
   return {
     name: product.name,
     domains: product.domains,
+    glossaryTerms: product.glossaryTerms,
     description: product.description,
     intendedAudience: product.intendedAudience,
     freshnessTarget: product.slaMetadata?.freshnessTarget ?? "",
@@ -108,6 +117,9 @@ function changesTo(product: DataProductDto, next: Details): UpdateDataProductDto
   return {
     ...(changed("name") ? { name: next.name.trim() } : {}),
     ...(changed("domains") ? { domainIds: next.domains.map((d) => d.id) } : {}),
+    ...(changed("glossaryTerms")
+      ? { glossaryTermIds: next.glossaryTerms.map((term) => term.id) }
+      : {}),
     ...(changed("description")
       ? { description: next.description.trim() }
       : {}),
@@ -378,10 +390,17 @@ function Editor({
     return false;
   };
 
+  /** The port the publish dialog is open for. */
+  const [publishing, setPublishing] = React.useState<string | null>(null);
   const publish = () =>
     run("publish", async () => {
       if (!port || !(await draftIsSaved())) return;
       await saveDetails();
+      // Someone reads a version already: what becomes of it is their choice.
+      if (mainVersion(product)) {
+        setPublishing(port.id);
+        return;
+      }
       const result = await publishOutputPort(product.id, port.id);
       if (result.published) {
         toast.success(
@@ -408,6 +427,102 @@ function Editor({
       );
       toast.success(t("dataProducts.builder.askedToast"));
     });
+
+  // ── Assistant bridge ──────────────────────────────────────────────────────
+  const detailsRef = React.useRef(details);
+  detailsRef.current = details;
+
+  const missingFields = [
+    ...(!details.name.trim() ? ["name"] : []),
+    ...(details.domains.length === 0 ? ["domains"] : []),
+    ...(port && !sql.trim() ? ["sql"] : []),
+  ];
+
+  useDataProductAssistant({
+    contextKey: "data-product.edit",
+    entityId: product.id,
+    canEdit,
+    values: {
+      name: details.name,
+      slug: product.slug,
+      portName: port?.portName,
+      description: details.description,
+      domains: details.domains,
+      glossaryTerms: details.glossaryTerms,
+      sql,
+      intendedAudience: details.intendedAudience,
+      freshnessTarget: details.freshnessTarget,
+      supportChannel: details.supportChannel,
+      instructions: details.instructions,
+      constraints: details.constraints,
+      tags: details.tags,
+    },
+    missingFields,
+    errors: design.errors.map((d) => d.message),
+    preview: output.preview,
+    options,
+    design,
+    onPatchField: async (path, value) => {
+      const curr = detailsRef.current;
+      const update = <K extends keyof Details>(key: K, nextVal: Details[K]) => {
+        const next = { ...curr, [key]: nextVal };
+        detailsRef.current = next;
+        onDetails(next);
+      };
+      if (path === "name" && typeof value === "string") {
+        update("name", value);
+      } else if (path === "description" && typeof value === "string") {
+        update("description", value);
+      } else if (path === "intendedAudience" && typeof value === "string") {
+        update("intendedAudience", value);
+      } else if (path === "freshnessTarget" && typeof value === "string") {
+        update("freshnessTarget", value);
+      } else if (path === "supportChannel" && typeof value === "string") {
+        update("supportChannel", value);
+      } else if (path === "instructions" && typeof value === "string") {
+        update("instructions", value);
+      } else if (path === "constraints") {
+        update(
+          "constraints",
+          Array.isArray(value) ? value.map(String).join("\n") : String(value ?? ""),
+        );
+      } else if (path === "tags") {
+        update(
+          "tags",
+          Array.isArray(value) ? value.map(String).join(", ") : String(value ?? ""),
+        );
+      } else if (path === "domains") {
+        const matched = resolveDomains(value, options?.domains ?? []);
+        if (matched) update("domains", matched);
+      } else if (path === "glossaryTerms") {
+        const matched = await resolveGlossaryTerms(value, curr.glossaryTerms);
+        if (matched) update("glossaryTerms", matched);
+      }
+    },
+    onSaveDataProduct: async ({ intent }) => {
+      if (port && !(await draftIsSaved())) {
+        return "Could not save the draft because of a conflict or save error.";
+      }
+      await saveDetails();
+      if (intent === "draft" || !port || proposed) {
+        return `Saved details and draft for "${detailsRef.current.name}".`;
+      }
+      if (mainVersion(product)) {
+        setPublishing(port.id);
+        return `Saved draft for "${detailsRef.current.name}". Opened the publish version dialog so you can choose how to release this update.`;
+      }
+      const result = await publishOutputPort(product.id, port.id);
+      if (result.published) {
+        toast.success(
+          t("dataProducts.builder.publishedToast", { name: port.sqlName }),
+        );
+        router.push(href(productHref));
+        return `Published "${port.sqlName}".`;
+      }
+      takeProduct(result.product);
+      return `Saved draft; waiting for upstream owner consent on: ${result.waitingFor.join(", ")}.`;
+    },
+  });
 
   // ── Steps ─────────────────────────────────────────────────────────────────
   const field = (
@@ -468,6 +583,11 @@ function Editor({
           <DescriptionField
             value={details.description}
             onChange={(description) => set("description", description)}
+            disabled={!canEdit}
+          />
+          <GlossaryTermsField
+            value={details.glossaryTerms}
+            onChange={(glossaryTerms) => set("glossaryTerms", glossaryTerms)}
             disabled={!canEdit}
           />
           <SqlAddress
@@ -542,36 +662,6 @@ function Editor({
                     ? t(`dataProducts.builder.save.${saveState}`)
                     : t("dataProducts.builder.readOnly")}
                 </span>
-                <Select
-                  value={port.id}
-                  onValueChange={(next) =>
-                    router.replace(
-                      href(editPath(product, { id: next })),
-                      { scroll: false },
-                    )
-                  }
-                >
-                  <SelectTrigger
-                    className="h-9 w-auto min-w-40 font-mono text-xs"
-                    aria-label={t("dataProducts.fields.portName")}
-                    data-testid="dp-builder-port"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {product.outputPorts.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.portName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {canEdit && (
-                  <Button size="sm" variant="outline" onClick={addPort}>
-                    <Plus className="mr-1.5 size-4" aria-hidden />
-                    {t("dataProducts.ports.addButton")}
-                  </Button>
-                )}
               </div>
             )
           }
@@ -591,6 +681,30 @@ function Editor({
             </div>
           ) : (
             <PortDesigner
+              header={
+                <OutputPortTabs
+                  ports={portsInOrder(product.outputPorts)}
+                  activeId={port.id}
+                  onOpen={(next) =>
+                    router.replace(href(editPath(product, next)), {
+                      scroll: false,
+                    })
+                  }
+                >
+                  {canEdit && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8"
+                      onClick={addPort}
+                      data-testid="dp-builder-add-port"
+                    >
+                      <Plus className="mr-1 size-4" aria-hidden />
+                      {t("dataProducts.ports.addButton")}
+                    </Button>
+                  )}
+                </OutputPortTabs>
+              }
               design={design}
               catalog={catalog}
               catalogFailed={catalogFailed}
@@ -788,6 +902,17 @@ function Editor({
             />
           )
         }
+      />
+
+      <PublishVersionDialog
+        product={product}
+        portIds={publishing ? [publishing] : undefined}
+        open={publishing !== null}
+        onOpenChange={(open) => !open && setPublishing(null)}
+        onPublished={(updated, published) => {
+          if (published) router.push(href(productHref));
+          else takeProduct(updated);
+        }}
       />
     </div>
   );

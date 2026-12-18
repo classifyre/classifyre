@@ -646,6 +646,9 @@ model DataProductOutputPort {
   unavailableAt       DateTime?              @map("unavailable_at")
   unavailableWhy      String?                @map("unavailable_why") @db.Text
   sampleQueries       Json                   @default("[]") @map("sample_queries") @db.JsonB
+  /// Set on the copy that serves a version at its own address,
+  /// `<port_name>_v1_0_0`; null on the port itself.
+  versionId           String?                @map("version_id")
   createdBy           String?                @map("created_by")
   createdAt           DateTime               @default(now()) @map("created_at")
   updatedBy           String?                @map("updated_by")
@@ -653,6 +656,7 @@ model DataProductOutputPort {
 
   dataProduct          DataProduct            @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
   backingAsset         Asset?                 @relation("DataProductOutputPortBacking", fields: [backingAssetId], references: [id], onDelete: Cascade)
+  version              DataProductVersion?    @relation(fields: [versionId], references: [id], onDelete: Cascade)
   inputPorts           DataProductInputPort[] @relation("OutputPortInputs")
   downstreamInputPorts DataProductInputPort[] @relation("UpstreamOutputPort")
 
@@ -660,6 +664,7 @@ model DataProductOutputPort {
   @@index([dataProductId])
   @@index([owningGroupId])
   @@index([inputs], type: Gin)
+  @@index([versionId])
   @@map("data_product_output_ports")
 }
 
@@ -754,13 +759,22 @@ model DataProductVersion {
   id            String      @id @default(uuid())
   dataProductId String      @map("data_product_id")
   version       String
+  /// `served` | `retired`. The main version is the product's `currentVersion`.
+  status        String      @default("served")
+  /// Since when, and until when, the ports themselves served this version the
+  /// last time; both null for one that only had its own address.
+  mainSince     DateTime?   @map("main_since")
+  mainUntil     DateTime?   @map("main_until")
   changeSummary String      @default("") @map("change_summary") @db.Text
+  /// Every port as it was, SQL included (`VersionPort[]`, product-versions.ts).
   portsSnapshot Json        @map("ports_snapshot") @db.JsonB
   odpsManifest  Json        @default("{}") @map("odps_manifest") @db.JsonB
   publishedBy   String?     @map("published_by")
   publishedAt   DateTime    @default(now()) @map("published_at")
 
   dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
+  /// The copies that keep it readable at its own address.
+  keptPorts   DataProductOutputPort[]
 
   @@unique([dataProductId, version], map: "data_product_versions_product_version_key")
   @@index([dataProductId, publishedAt], map: "data_product_versions_product_published_at_idx")

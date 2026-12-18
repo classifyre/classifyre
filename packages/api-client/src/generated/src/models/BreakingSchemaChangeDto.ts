@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { RetypedColumnDto } from './RetypedColumnDto';
+import {
+    RetypedColumnDtoFromJSON,
+    RetypedColumnDtoFromJSONTyped,
+    RetypedColumnDtoToJSON,
+    RetypedColumnDtoToJSONTyped,
+} from './RetypedColumnDto';
+
 /**
  * 
  * @export
@@ -33,10 +41,10 @@ export interface BreakingSchemaChangeDto {
     removedColumns: Array<string>;
     /**
      * 
-     * @type {Array<object>}
+     * @type {Array<RetypedColumnDto>}
      * @memberof BreakingSchemaChangeDto
      */
-    typeChangedColumns: Array<object>;
+    typeChangedColumns: Array<RetypedColumnDto>;
     /**
      * 
      * @type {Array<string>}
@@ -87,7 +95,7 @@ export function BreakingSchemaChangeDtoFromJSONTyped(json: any, ignoreDiscrimina
         
         'breaking': json['breaking'],
         'removedColumns': json['removedColumns'],
-        'typeChangedColumns': json['typeChangedColumns'],
+        'typeChangedColumns': ((json['typeChangedColumns'] as Array<any>).map(RetypedColumnDtoFromJSON)),
         'addedColumns': json['addedColumns'],
         'recommendedBump': json['recommendedBump'],
     };
@@ -106,7 +114,7 @@ export function BreakingSchemaChangeDtoToJSONTyped(value?: BreakingSchemaChangeD
         
         'breaking': value['breaking'],
         'removedColumns': value['removedColumns'],
-        'typeChangedColumns': value['typeChangedColumns'],
+        'typeChangedColumns': ((value['typeChangedColumns'] as Array<any>).map(RetypedColumnDtoToJSON)),
         'addedColumns': value['addedColumns'],
         'recommendedBump': value['recommendedBump'],
     };

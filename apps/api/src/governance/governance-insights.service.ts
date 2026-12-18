@@ -258,6 +258,64 @@ export class GovernanceInsightsService {
     }));
   }
 
+  /**
+   * Reads and exports of tables, each only within its own period: what a
+   * version of a Data Product was read while its port served it. Rows carry
+   * the window's `key` and the last read of that day.
+   */
+  async readsInWindows(
+    windows: readonly {
+      key: string;
+      assetId: string;
+      since: Date;
+      until: Date | null;
+    }[],
+    days: number,
+  ): Promise<
+    {
+      key: string;
+      day: Date;
+      person: string | null;
+      count: number;
+      last: Date;
+    }[]
+  > {
+    if (!windows.length) return [];
+    const since = new Date(Date.now() - days * 86_400_000);
+    const rows = await this.prisma.$queryRaw<
+      {
+        key: string;
+        day: Date;
+        person: string | null;
+        count: bigint;
+        last: Date;
+      }[]
+    >`
+      SELECT w.key, date_trunc('day', e.occurred_at) AS day,
+             split_part(e.actor, '@', 1) AS person, count(*) AS count,
+             max(e.occurred_at) AS last
+        FROM unnest(
+               ${windows.map((w) => w.key)}::text[],
+               ${windows.map((w) => w.assetId)}::text[],
+               ${windows.map((w) => w.since.toISOString())}::text[],
+               ${windows.map((w) => w.until?.toISOString() ?? '')}::text[]
+             ) AS w (key, asset_id, since, until)
+        JOIN audit_events e
+          ON e.entity_type = 'asset' AND e.entity_id = w.asset_id
+         AND e.occurred_at >= w.since::timestamp
+         AND (w.until = '' OR e.occurred_at < w.until::timestamp)
+       WHERE (e.operation = ${READ} OR e.operation LIKE ${`${EXPORT_PREFIX}%`})
+         AND e.occurred_at >= ${since}
+       GROUP BY 1, 2, 3`;
+    return rows.map((row) => ({
+      key: row.key,
+      day: row.day,
+      person: row.person || null,
+      count: Number(row.count),
+      last: row.last,
+    }));
+  }
+
   /** Who asked for *Mine* and has nothing to answer for gets *All*. */
   private async scopeSql(
     person: GovernancePerson | null,

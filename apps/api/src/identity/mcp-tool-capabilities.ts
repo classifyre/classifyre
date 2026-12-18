@@ -60,6 +60,9 @@ export const MCP_TOOL_CAPABILITY_OVERRIDES: Record<string, Capability> = {
   // propose one without a team; DataProductsService checks the publisher role
   // when an owning group is named.
   create_data_product: 'data_product.view',
+  // Its owner and stewards may edit it without the publisher role;
+  // DataProductsService decides per product.
+  update_data_product: 'data_product.view',
   request_data_product_access: 'data_product.view',
 };
 

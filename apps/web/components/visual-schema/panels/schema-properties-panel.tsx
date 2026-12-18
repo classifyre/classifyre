@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
+  BookOpen,
   EyeOff,
   KeyRound,
   LayoutGrid,
@@ -31,6 +33,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { useTranslation } from "@/hooks/use-translation";
+import { useTermHref } from "@/components/glossary/glossary-ui";
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
 import type { ColumnAction, MaskKind } from "@/lib/column-access";
 import {
@@ -57,6 +60,7 @@ export function SchemaPropertiesPanel({
   onArrangeConnected,
 }: SchemaPropertiesPanelProps) {
   const { t } = useTranslation();
+  const termHref = useTermHref();
   const { spec, catalog, capabilities } = adapter;
 
   const catalogByAsset = React.useMemo(
@@ -127,6 +131,23 @@ export function SchemaPropertiesPanel({
             <p className="truncate font-mono text-[10px] text-muted-foreground">
               {selectedTable.sqlName}
             </p>
+            {catalogTable?.terms && catalogTable.terms.length > 0 && (
+              <div
+                className="flex flex-wrap items-center gap-1 pt-1"
+                data-testid="vs-prop-terms"
+              >
+                <BookOpen className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+                {catalogTable.terms.map((term) => (
+                  <Link
+                    key={term.id}
+                    href={termHref(term.key)}
+                    className="rounded-[3px] border border-border bg-muted/40 px-1.5 py-0.5 text-[10px] font-medium hover:bg-muted"
+                  >
+                    {term.term}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Governance notices */}
@@ -285,6 +306,15 @@ export function SchemaPropertiesPanel({
                   <span className="min-w-0 flex-1 truncate font-mono text-[11px]">
                     {col.name}
                   </span>
+                  {col.term && (
+                    <Link
+                      href={termHref(col.term.key)}
+                      className="max-w-[90px] shrink-0 truncate rounded-[3px] border border-border/70 bg-muted/50 px-1 py-px text-[9px] font-medium hover:bg-muted"
+                      title={col.term.term}
+                    >
+                      {col.term.term}
+                    </Link>
+                  )}
                   {col.access && (
                     <ColumnAccessChip
                       action={col.access as ColumnAction}

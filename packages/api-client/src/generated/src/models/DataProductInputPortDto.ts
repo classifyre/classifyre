@@ -27,6 +27,13 @@ import {
     DataProductInputConsentDtoToJSON,
     DataProductInputConsentDtoToJSONTyped,
 } from './DataProductInputConsentDto';
+import type { DataProductGlossaryTermDto } from './DataProductGlossaryTermDto';
+import {
+    DataProductGlossaryTermDtoFromJSON,
+    DataProductGlossaryTermDtoFromJSONTyped,
+    DataProductGlossaryTermDtoToJSON,
+    DataProductGlossaryTermDtoToJSONTyped,
+} from './DataProductGlossaryTermDto';
 
 /**
  * 
@@ -94,6 +101,12 @@ export interface DataProductInputPortDto {
      * @memberof DataProductInputPortDto
      */
     sourceName: string;
+    /**
+     * The glossary terms the table is about.
+     * @type {Array<DataProductGlossaryTermDto>}
+     * @memberof DataProductInputPortDto
+     */
+    terms?: Array<DataProductGlossaryTermDto>;
     /**
      * 
      * @type {Array<DataProductActorDto>}
@@ -206,6 +219,7 @@ export function DataProductInputPortDtoFromJSONTyped(json: any, ignoreDiscrimina
         'name': json['name'],
         'sourceId': json['sourceId'],
         'sourceName': json['sourceName'],
+        'terms': json['terms'] == null ? undefined : ((json['terms'] as Array<any>).map(DataProductGlossaryTermDtoFromJSON)),
         'answeredBy': ((json['answeredBy'] as Array<any>).map(DataProductActorDtoFromJSON)),
         'groupCanQuery': json['groupCanQuery'],
         'groupRows': json['groupRows'],
@@ -238,6 +252,7 @@ export function DataProductInputPortDtoToJSONTyped(value?: DataProductInputPortD
         'name': value['name'],
         'sourceId': value['sourceId'],
         'sourceName': value['sourceName'],
+        'terms': value['terms'] == null ? undefined : ((value['terms'] as Array<any>).map(DataProductGlossaryTermDtoToJSON)),
         'answeredBy': ((value['answeredBy'] as Array<any>).map(DataProductActorDtoToJSON)),
         'groupCanQuery': value['groupCanQuery'],
         'groupRows': value['groupRows'],

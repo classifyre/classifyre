@@ -82,6 +82,9 @@ export interface AuditEventQuery {
    */
   resources?: string[];
   search?: string;
+  /** Only events from this moment on, and only before that one. */
+  since?: Date;
+  until?: Date;
   /** Return events older than this id's event (keyset paging). */
   before?: string;
   limit?: number;
@@ -237,7 +240,15 @@ export class AuditTrailService {
             ],
           }
         : {}),
-      ...(cursor ? { occurredAt: { lt: cursor.occurredAt } } : {}),
+      ...(query.since || query.until || cursor
+        ? {
+            AND: [
+              ...(query.since ? [{ occurredAt: { gte: query.since } }] : []),
+              ...(query.until ? [{ occurredAt: { lt: query.until } }] : []),
+              ...(cursor ? [{ occurredAt: { lt: cursor.occurredAt } }] : []),
+            ],
+          }
+        : {}),
     };
     // Sorting on the occurred-at primary path stays index-served; every other
     // column sorts client-visible values only (dense table, bounded pages).

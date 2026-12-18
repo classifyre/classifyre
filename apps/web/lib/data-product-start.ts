@@ -1,8 +1,17 @@
 import type { VisualQuerySpec } from "@workspace/schemas/visual-query";
 import { randomUuid } from "./random-uuid";
 
-/** What a new Data Product starts from, when opened from Query data. */
-export type DataProductStart = { sql: string } | { spec: VisualQuerySpec };
+/** What a new Data Product starts from: Query data or the Assistant chat. */
+export type DataProductStart =
+  | { sql: string }
+  | { spec: VisualQuerySpec }
+  | {
+      name?: string;
+      description?: string;
+      domains?: string[];
+      glossaryTerms?: string[];
+      sql?: string;
+    };
 
 const KEY = "classifyre:data-product-start:";
 /** Also kept here: a browser may refuse session storage. */

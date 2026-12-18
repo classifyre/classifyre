@@ -79,6 +79,7 @@ describe('MCP tool capabilities', () => {
       'request_data_product_access',
       'set_asset_owner',
       'update_asset_governance',
+      'update_data_product',
     ]);
     expect(restricted.search_findings?.enabled).toBe(true);
     expect(restricted.update_source?.enabled).toBe(false);

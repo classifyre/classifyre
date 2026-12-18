@@ -1618,7 +1618,7 @@
         {
           "name": "list_queryable_tables",
           "title": "List Queryable Tables",
-          "description": "The tables you may query with query_data, named as SQL needs them (`source.schema.table`), with their columns as you see them: masked columns say how, hidden ones are only counted, and a row filter says which rows you read. Tables you cannot query are left out; ask for access in the app.",
+          "description": "The tables you may query with query_data, named as SQL needs them (`source.schema.table`), with their glossary terms and their columns as you see them: masked columns say how, hidden ones are only counted, and a row filter says which rows you read. Tables you cannot query are left out; ask for access in the app. To find tables by meaning, use suggest_data_product_inputs.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
@@ -1627,7 +1627,7 @@
               "name": "search",
               "type": "string",
               "required": false,
-              "description": "Only tables whose SQL name or name contains this"
+              "description": "Words to look for in table names, column names and glossary terms; the tables with most of them first"
             }
           ]
         },
@@ -1725,6 +1725,15 @@
           ]
         },
         {
+          "name": "get_data_product_options",
+          "title": "What You May Build With",
+          "description": "Before creating a Data Product: the teams you may publish for (owningGroupId), the domains there are, whether you may start a new domain, and the products you may add a port to. canPublish false means you can only propose a product, without a team.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": []
+        },
+        {
           "name": "list_data_product_uses",
           "title": "List Consuming Data Products",
           "description": "List every Data Product and Output Port that reads a given upstream table (asset) or source, including 30-day read counts and upstream owner block status.",
@@ -1745,6 +1754,34 @@
               "name": "scopeId",
               "type": "string",
               "required": true,
+              "format": "uuid"
+            }
+          ]
+        },
+        {
+          "name": "suggest_data_product_inputs",
+          "title": "Find Tables By Meaning",
+          "description": "Find the tables and Data Products that fit what someone wants to build or ask, in their own words: by meaning, by words, by the links and key columns they share. Only tables you may see; each with its SQL name, its columns (masked ones marked), its glossary terms, why it fits, and how the tables found are linked. Use it before writing SQL.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "description",
+              "type": "string",
+              "required": true,
+              "description": "What the data should answer, e.g. \"revenue per customer and month\"."
+            },
+            {
+              "name": "pickedAssetIds",
+              "type": "string[]",
+              "required": false,
+              "description": "Tables already chosen: finds what goes with them."
+            },
+            {
+              "name": "productId",
+              "type": "string",
+              "required": false,
               "format": "uuid"
             }
           ]
@@ -1805,9 +1842,16 @@
               "required": false
             },
             {
+              "name": "glossaryTerms",
+              "type": "string[]",
+              "required": false,
+              "description": "What it is about: names or keys of terms the glossary has (lookup_glossary)."
+            },
+            {
               "name": "owningGroupId",
               "type": "string",
-              "required": false
+              "required": false,
+              "description": "A team from get_data_product_options."
             },
             {
               "name": "audienceGroupIds",
@@ -1822,6 +1866,65 @@
             {
               "name": "sqlDefinition",
               "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "update_data_product",
+          "title": "Update Data Product",
+          "description": "Change what a Data Product says about itself: name, domains, glossary terms, description, who it is for and how to use it. Only what you give changes. What its ports serve does not change here.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "description": "Data Product UUID or slug."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "domains",
+              "type": "string[]",
+              "required": false,
+              "description": "All its domains by name, the main one first."
+            },
+            {
+              "name": "glossaryTerms",
+              "type": "string[]",
+              "required": false,
+              "description": "All its glossary terms, by name or key."
+            },
+            {
+              "name": "intendedAudience",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "instructions",
+              "type": "string",
+              "required": false,
+              "description": "How to use it, read by people and by AI that query it."
+            },
+            {
+              "name": "constraints",
+              "type": "string[]",
+              "required": false
+            },
+            {
+              "name": "tags",
+              "type": "string[]",
               "required": false
             }
           ]

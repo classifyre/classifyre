@@ -20,7 +20,25 @@ import { mapValues } from '../runtime';
  */
 export interface PublishDataProductVersionDto {
     /**
-     * 
+     * What happens to the version that stops being the main one: `retire`, or `keep` it readable at its own address.
+     * @type {string}
+     * @memberof PublishDataProductVersionDto
+     */
+    previous?: PublishDataProductVersionDtoPreviousEnum;
+    /**
+     * Ports whose draft goes into it; all changed ones if left out.
+     * @type {Array<string>}
+     * @memberof PublishDataProductVersionDto
+     */
+    portIds?: Array<string>;
+    /**
+     * False publishes it next to the main version, at its own address.
+     * @type {boolean}
+     * @memberof PublishDataProductVersionDto
+     */
+    makeMain?: boolean;
+    /**
+     * Removed or retyped columns always make it a major version.
      * @type {string}
      * @memberof PublishDataProductVersionDto
      */
@@ -33,6 +51,15 @@ export interface PublishDataProductVersionDto {
     changeSummary?: string;
 }
 
+
+/**
+ * @export
+ */
+export const PublishDataProductVersionDtoPreviousEnum = {
+    Retire: 'retire',
+    Keep: 'keep'
+} as const;
+export type PublishDataProductVersionDtoPreviousEnum = typeof PublishDataProductVersionDtoPreviousEnum[keyof typeof PublishDataProductVersionDtoPreviousEnum];
 
 /**
  * @export
@@ -62,6 +89,9 @@ export function PublishDataProductVersionDtoFromJSONTyped(json: any, ignoreDiscr
     }
     return {
         
+        'previous': json['previous'] == null ? undefined : json['previous'],
+        'portIds': json['portIds'] == null ? undefined : json['portIds'],
+        'makeMain': json['makeMain'] == null ? undefined : json['makeMain'],
         'bump': json['bump'] == null ? undefined : json['bump'],
         'changeSummary': json['changeSummary'] == null ? undefined : json['changeSummary'],
     };
@@ -78,6 +108,9 @@ export function PublishDataProductVersionDtoToJSONTyped(value?: PublishDataProdu
 
     return {
         
+        'previous': value['previous'],
+        'portIds': value['portIds'],
+        'makeMain': value['makeMain'],
         'bump': value['bump'],
         'changeSummary': value['changeSummary'],
     };

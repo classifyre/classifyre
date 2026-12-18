@@ -88,6 +88,16 @@ function VisualSchemaWorkspaceInner({
     extensions?.rightTabs?.[0]?.value ??
     "properties";
   const [rightTab, setRightTab] = React.useState(defaultTab);
+  const userPickedTabRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!userPickedTabRef.current) {
+      setRightTab(defaultTab);
+    }
+  }, [defaultTab]);
+  const handleRightTabChange = React.useCallback((next: string) => {
+    userPickedTabRef.current = true;
+    setRightTab(next);
+  }, []);
 
   // Column lineage: drawn by the canvas, traced here in the inspector.
   const lineage = useLineageState(adapter.spec.tables);
@@ -261,7 +271,7 @@ function VisualSchemaWorkspaceInner({
                 <div className="flex h-full flex-col border-r border-border/50 bg-background">
                   <Tabs
                     value={rightTab}
-                    onValueChange={setRightTab}
+                    onValueChange={handleRightTabChange}
                     className="flex min-h-0 flex-1 flex-col overflow-hidden"
                   >
                     <div className="@container flex shrink-0 items-center border-b border-border/50 px-2 pt-2">

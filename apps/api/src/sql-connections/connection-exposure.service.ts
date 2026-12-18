@@ -278,7 +278,10 @@ export class ConnectionExposureService {
     id: string,
   ): Promise<void> {
     const ports = await this.prisma.dataProductOutputPort.findMany({
-      where: type === 'asset' ? { inputs: { has: id } } : undefined,
+      where: {
+        ...(type === 'asset' ? { inputs: { has: id } } : {}),
+        NOT: { version: { is: { status: 'retired' } } },
+      },
       select: {
         id: true,
         dataProductId: true,

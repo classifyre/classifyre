@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Ban,
   Code2,
-  GitBranch,
   Package,
   Pencil,
   TerminalSquare,
@@ -22,7 +21,11 @@ import {
   TableRow,
   ToneBadge,
 } from "@workspace/ui/components";
-import { PanelCard, microLabelClass } from "@/components/panel-card";
+import {
+  PanelCard,
+  microLabelClass,
+  panelHeadingClass,
+} from "@/components/panel-card";
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
 import { useTranslation } from "@/hooks/use-translation";
 import { editPath } from "@/lib/data-product-paths";
@@ -324,16 +327,41 @@ export function OutputPortInputsCard({
   return (
     <PanelCard className="space-y-3">
       <div>
-        <p className={microLabelClass}>{t("dataProducts.inputs.kicker")}</p>
-        <h3 className="mt-1 flex items-center gap-2 font-serif text-base font-black uppercase tracking-[0.06em]">
-          <GitBranch className="size-4" aria-hidden />
-          {t("dataProducts.inputs.title")} ({inputs.length})
+        <h3 className={panelHeadingClass}>
+          {t("dataProducts.inputs.title")} ({inputRows(inputs).length})
         </h3>
+        <p className="text-xs text-muted-foreground">
+          {t("dataProducts.inputs.description")}
+        </p>
       </div>
 
       <OutputPortInputsList inputs={inputs} />
     </PanelCard>
   );
+}
+
+/** One table a product reads, with every port that reads it. */
+function inputRows(inputs: readonly DataProductInputPortDto[]) {
+  const rows = new Map<
+    string,
+    { input: DataProductInputPortDto; ports: string[] }
+  >();
+  for (const input of inputs) {
+    const row = rows.get(input.assetId);
+    if (!row) {
+      rows.set(input.assetId, {
+        input,
+        ports: input.outputPortName ? [input.outputPortName] : [],
+      });
+      continue;
+    }
+    // One blocked use is what people need to see.
+    if (input.blocked && !row.input.blocked) row.input = input;
+    if (input.outputPortName && !row.ports.includes(input.outputPortName)) {
+      row.ports.push(input.outputPortName);
+    }
+  }
+  return [...rows.values()];
 }
 
 /** The tables a port reads, whether it may, and why. */
@@ -345,56 +373,79 @@ export function OutputPortInputsList({
   const { t } = useTranslation();
   const href = useNsPath();
   const why = useConsentWhy();
+  const rows = inputRows(inputs);
 
-  if (inputs.length === 0) {
+  if (rows.length === 0) {
     return (
       <p className="text-xs text-muted-foreground">
         {t("dataProducts.inputs.empty")}
       </p>
     );
   }
+  const withPorts = rows.some((row) => row.ports.length > 0);
   return (
-    <ul
-      className="divide-y divide-border rounded-[6px] border-2 border-border"
-      data-testid="dp-inputs"
-    >
-      {inputs.map((input) => (
-        <li
-          key={input.id ?? `${input.outputPortId ?? ""}:${input.assetId}`}
-          className="space-y-1 p-3 text-xs"
-          data-testid={`dp-input-${input.sqlName}`}
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href={href(`/assets/${input.assetId}?tab=governance`)}
-              className="min-w-0 break-all font-mono font-semibold underline-offset-4 hover:underline"
-            >
-              {input.sqlName}
-            </Link>
-            <ToneBadge tone="neutral">{t(inputKindKey(input.inputKind))}</ToneBadge>
-            <InputConsentBadge consent={input.consent} />
-            {input.outputPortName && (
-              <ToneBadge tone="idle">→ {input.outputPortName}</ToneBadge>
-            )}
-            {input.blocked && (
-              <ToneBadge tone="error">
-                <Ban className="mr-1 inline h-3 w-3" aria-hidden />
-                {t("dataProducts.health.blocked")}
-              </ToneBadge>
-            )}
-            {input.groupCanQuery === false &&
-              input.consent.status === "not_required" && (
-                <ToneBadge tone="error">
-                  {t("dataProducts.inputs.accessLost")}
-                </ToneBadge>
-              )}
-          </div>
-          <p className="text-muted-foreground">{why(input.consent)}</p>
-          {input.blocked && input.blockedReason && (
-            <p className="text-destructive">{input.blockedReason}</p>
+    <Table className="text-xs" data-testid="dp-inputs">
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t("dataProducts.inputs.table")}</TableHead>
+          <TableHead>{t("dataProducts.inputs.kind")}</TableHead>
+          {withPorts && (
+            <TableHead>{t("dataProducts.inputs.readBy")}</TableHead>
           )}
-        </li>
-      ))}
-    </ul>
+          <TableHead>{t("dataProducts.inputs.approval")}</TableHead>
+          <TableHead>{t("dataProducts.inputs.why")}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map(({ input, ports }) => (
+          <TableRow
+            key={input.assetId}
+            data-testid={`dp-input-${input.sqlName}`}
+          >
+            <TableCell className="min-w-48 whitespace-normal">
+              <Link
+                href={href(`/assets/${input.assetId}?tab=governance`)}
+                className="break-all font-mono font-semibold underline-offset-4 hover:underline"
+              >
+                {input.sqlName}
+              </Link>
+            </TableCell>
+            <TableCell className="text-muted-foreground">
+              {t(inputKindKey(input.inputKind))}
+            </TableCell>
+            {withPorts && (
+              <TableCell className="whitespace-normal font-mono">
+                {ports.join(", ")}
+              </TableCell>
+            )}
+            <TableCell>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <InputConsentBadge consent={input.consent} />
+                {input.blocked && (
+                  <ToneBadge tone="error">
+                    <Ban className="mr-1 inline h-3 w-3" aria-hidden />
+                    {t("dataProducts.health.blocked")}
+                  </ToneBadge>
+                )}
+                {input.groupCanQuery === false &&
+                  input.consent.status === "not_required" && (
+                    <ToneBadge tone="error">
+                      {t("dataProducts.inputs.accessLost")}
+                    </ToneBadge>
+                  )}
+              </div>
+            </TableCell>
+            <TableCell className="min-w-56 whitespace-normal text-muted-foreground">
+              {why(input.consent)}
+              {input.blocked && input.blockedReason && (
+                <span className="block text-destructive">
+                  {input.blockedReason}
+                </span>
+              )}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }

@@ -37,6 +37,8 @@ import type {
   DecideInputConsentDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
+  MakeMainVersionDto,
+  NextVersionDto,
   OdpsExportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
@@ -95,6 +97,10 @@ import {
     ImportOdpsDtoToJSON,
     ImportOdpsResultDtoFromJSON,
     ImportOdpsResultDtoToJSON,
+    MakeMainVersionDtoFromJSON,
+    MakeMainVersionDtoToJSON,
+    NextVersionDtoFromJSON,
+    NextVersionDtoToJSON,
     OdpsExportDtoFromJSON,
     OdpsExportDtoToJSON,
     OutputPortPreviewDtoFromJSON,
@@ -199,6 +205,16 @@ export interface DataProductsControllerListRequest {
     q?: string;
 }
 
+export interface DataProductsControllerMakeMainVersionRequest {
+    id: string;
+    versionId: string;
+    makeMainVersionDto: MakeMainVersionDto;
+}
+
+export interface DataProductsControllerNextVersionRequest {
+    id: string;
+}
+
 export interface DataProductsControllerPreviewPortRequest {
     previewOutputPortDto: PreviewOutputPortDto;
 }
@@ -233,10 +249,20 @@ export interface DataProductsControllerRequestConsentRequest {
     requestInputConsentDto: RequestInputConsentDto;
 }
 
+export interface DataProductsControllerRetireVersionRequest {
+    id: string;
+    versionId: string;
+}
+
 export interface DataProductsControllerSaveDraftRequest {
     id: string;
     portId: string;
     saveOutputPortDraftDto: SaveOutputPortDraftDto;
+}
+
+export interface DataProductsControllerServeVersionRequest {
+    id: string;
+    versionId: string;
 }
 
 export interface DataProductsControllerSuggestInputsRequest {
@@ -975,6 +1001,98 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Make a version the one products.<slug>.<port> gives
+     */
+    async dataProductsControllerMakeMainVersionRaw(requestParameters: DataProductsControllerMakeMainVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling dataProductsControllerMakeMainVersion().'
+            );
+        }
+
+        if (requestParameters['versionId'] == null) {
+            throw new runtime.RequiredError(
+                'versionId',
+                'Required parameter "versionId" was null or undefined when calling dataProductsControllerMakeMainVersion().'
+            );
+        }
+
+        if (requestParameters['makeMainVersionDto'] == null) {
+            throw new runtime.RequiredError(
+                'makeMainVersionDto',
+                'Required parameter "makeMainVersionDto" was null or undefined when calling dataProductsControllerMakeMainVersion().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/{id}/versions/{versionId}/main`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"versionId"}}`, encodeURIComponent(String(requestParameters['versionId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: MakeMainVersionDtoToJSON(requestParameters['makeMainVersionDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DataProductDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Make a version the one products.<slug>.<port> gives
+     */
+    async dataProductsControllerMakeMainVersion(requestParameters: DataProductsControllerMakeMainVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductDto> {
+        const response = await this.dataProductsControllerMakeMainVersionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * What the next version would be, and what it would change
+     */
+    async dataProductsControllerNextVersionRaw(requestParameters: DataProductsControllerNextVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<NextVersionDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling dataProductsControllerNextVersion().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/{id}/versions/next`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => NextVersionDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * What the next version would be, and what it would change
+     */
+    async dataProductsControllerNextVersion(requestParameters: DataProductsControllerNextVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<NextVersionDto> {
+        const response = await this.dataProductsControllerNextVersionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Publishing capabilities, eligible owning groups, domains, and editable Data Products
      */
     async dataProductsControllerOptionsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductOptionsDto>> {
@@ -1117,9 +1235,9 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Cut an immutable SemVer release and ODPS snapshot
+     * Publish the changed drafts as the next version, or ask the owners whose approval is missing
      */
-    async dataProductsControllerPublishVersionRaw(requestParameters: DataProductsControllerPublishVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductDto>> {
+    async dataProductsControllerPublishVersionRaw(requestParameters: DataProductsControllerPublishVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PublishOutputPortResultDto>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -1152,13 +1270,13 @@ export class DataProductsApi extends runtime.BaseAPI {
             body: PublishDataProductVersionDtoToJSON(requestParameters['publishDataProductVersionDto']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => DataProductDtoFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => PublishOutputPortResultDtoFromJSON(jsonValue));
     }
 
     /**
-     * Cut an immutable SemVer release and ODPS snapshot
+     * Publish the changed drafts as the next version, or ask the owners whose approval is missing
      */
-    async dataProductsControllerPublishVersion(requestParameters: DataProductsControllerPublishVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductDto> {
+    async dataProductsControllerPublishVersion(requestParameters: DataProductsControllerPublishVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PublishOutputPortResultDto> {
         const response = await this.dataProductsControllerPublishVersionRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -1348,6 +1466,51 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Close the own address of a version
+     */
+    async dataProductsControllerRetireVersionRaw(requestParameters: DataProductsControllerRetireVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling dataProductsControllerRetireVersion().'
+            );
+        }
+
+        if (requestParameters['versionId'] == null) {
+            throw new runtime.RequiredError(
+                'versionId',
+                'Required parameter "versionId" was null or undefined when calling dataProductsControllerRetireVersion().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/{id}/versions/{versionId}/retire`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"versionId"}}`, encodeURIComponent(String(requestParameters['versionId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DataProductDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Close the own address of a version
+     */
+    async dataProductsControllerRetireVersion(requestParameters: DataProductsControllerRetireVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductDto> {
+        const response = await this.dataProductsControllerRetireVersionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Save the canvas and SQL of an Output Port; readers keep the published version
      */
     async dataProductsControllerSaveDraftRaw(requestParameters: DataProductsControllerSaveDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SavedOutputPortDraftDto>> {
@@ -1399,6 +1562,51 @@ export class DataProductsApi extends runtime.BaseAPI {
      */
     async dataProductsControllerSaveDraft(requestParameters: DataProductsControllerSaveDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SavedOutputPortDraftDto> {
         const response = await this.dataProductsControllerSaveDraftRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Make a retired version readable again, at its own address
+     */
+    async dataProductsControllerServeVersionRaw(requestParameters: DataProductsControllerServeVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling dataProductsControllerServeVersion().'
+            );
+        }
+
+        if (requestParameters['versionId'] == null) {
+            throw new runtime.RequiredError(
+                'versionId',
+                'Required parameter "versionId" was null or undefined when calling dataProductsControllerServeVersion().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/{id}/versions/{versionId}/serve`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"versionId"}}`, encodeURIComponent(String(requestParameters['versionId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DataProductDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Make a retired version readable again, at its own address
+     */
+    async dataProductsControllerServeVersion(requestParameters: DataProductsControllerServeVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductDto> {
+        const response = await this.dataProductsControllerServeVersionRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

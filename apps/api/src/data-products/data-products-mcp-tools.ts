@@ -1,13 +1,18 @@
 import { z } from 'zod';
 import type { Principal } from '../identity/identity.service';
+import type { QueryCatalogService } from '../data-query/query-catalog.service';
 import type { DataProductsService } from './data-products.service';
+import type { InputSuggestionsService } from './input-suggestions.service';
 
 export const DATA_PRODUCT_MCP_TOOL_NAMES = [
   'list_data_products',
   'get_data_product',
+  'get_data_product_options',
   'list_data_product_uses',
+  'suggest_data_product_inputs',
   'preview_data_product_port',
   'create_data_product',
+  'update_data_product',
   'add_data_product_output_port',
   'request_data_product_access',
   'export_data_product_odps',
@@ -28,6 +33,27 @@ export interface DataProductsMcpServer {
     }>,
   ): void;
 }
+
+/** What finding tables for a product needs besides the products themselves. */
+export interface DataProductInputSearch {
+  suggestions?: Pick<InputSuggestionsService, 'suggest'>;
+  catalog?: Pick<QueryCatalogService, 'publicCatalog'>;
+}
+
+/** Enough to choose from without filling the caller's context. */
+const SUGGESTED_TABLES = 8;
+
+const READ_ONLY = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
+
+const strings = (value: unknown): string[] | undefined =>
+  Array.isArray(value) ? value.map(String) : undefined;
+const text = (value: unknown): string | undefined =>
+  typeof value === 'string' ? value : undefined;
 
 const ok = (payload: unknown) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(payload, null, 2) }],
@@ -51,6 +77,7 @@ export function registerDataProductMcpTools(
   server: DataProductsMcpServer,
   products: DataProductsService | undefined,
   getPrincipal: () => Principal,
+  inputs: DataProductInputSearch = {},
 ): void {
   const requireService = (): DataProductsService => {
     if (!products) {
@@ -155,6 +182,120 @@ export function registerDataProductMcpTools(
   );
 
   server.registerTool(
+    'get_data_product_options',
+    {
+      title: 'What You May Build With',
+      description:
+        'Before creating a Data Product: the teams you may publish for (owningGroupId), the domains there are, whether you may start a new domain, and the products you may add a port to. canPublish false means you can only propose a product, without a team.',
+      annotations: READ_ONLY,
+    },
+    async () => {
+      try {
+        return ok(await requireService().options());
+      } catch (err) {
+        return fail(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    'suggest_data_product_inputs',
+    {
+      title: 'Find Tables By Meaning',
+      description:
+        'Find the tables and Data Products that fit what someone wants to build or ask, in their own words: by meaning, by words, by the links and key columns they share. Only tables you may see; each with its SQL name, its columns (masked ones marked), its glossary terms, why it fits, and how the tables found are linked. Use it before writing SQL.',
+      inputSchema: {
+        description: z
+          .string()
+          .min(1)
+          .max(2000)
+          .describe(
+            'What the data should answer, e.g. "revenue per customer and month".',
+          ),
+        pickedAssetIds: z
+          .array(z.string())
+          .max(50)
+          .optional()
+          .describe('Tables already chosen: finds what goes with them.'),
+        productId: z.string().uuid().optional(),
+      },
+      annotations: READ_ONLY,
+    },
+    async (args) => {
+      try {
+        if (!inputs.suggestions || !inputs.catalog) {
+          throw new Error('Finding tables is unavailable.');
+        }
+        const [{ suggestions }, catalog] = await Promise.all([
+          inputs.suggestions.suggest({
+            description: String(args.description),
+            pickedAssetIds: strings(args.pickedAssetIds) ?? [],
+            productId: text(args.productId),
+          }),
+          inputs.catalog.publicCatalog(),
+        ]);
+        const tables = new Map(
+          catalog.sources.flatMap((source) =>
+            source.tables.map((table) => [table.assetId, table] as const),
+          ),
+        );
+        const found = suggestions.slice(0, SUGGESTED_TABLES);
+        const picked = new Set([
+          ...found.map((suggestion) => suggestion.assetId),
+          ...(strings(args.pickedAssetIds) ?? []),
+        ]);
+        return ok({
+          tables: found.map((suggestion) => {
+            const table = tables.get(suggestion.assetId);
+            return {
+              sqlName: suggestion.sqlName,
+              assetId: suggestion.assetId,
+              why: suggestion.reasons.map((reason) =>
+                [reason.kind, reason.via, reason.terms?.join(', ')]
+                  .filter(Boolean)
+                  .join(': '),
+              ),
+              ...(table?.terms?.length
+                ? { terms: table.terms.map((term) => term.term) }
+                : {}),
+              ...(table && !table.canQuery
+                ? { canQuery: false, reason: table.reason }
+                : {}),
+              columns: (table?.columns ?? []).map((column) =>
+                [
+                  column.name,
+                  column.type,
+                  column.access && !column.inClear
+                    ? `[${column.access}${column.mask ? ` ${column.mask}` : ''}]`
+                    : '',
+                  column.term ? `= ${column.term.term}` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' '),
+              ),
+            };
+          }),
+          links: (catalog.relations ?? [])
+            .filter(
+              (link) =>
+                link.fromColumn &&
+                link.toColumn &&
+                picked.has(link.fromAssetId) &&
+                picked.has(link.toAssetId),
+            )
+            .map(
+              (link) =>
+                `${tables.get(link.fromAssetId)?.sqlName}.${link.fromColumn} = ${tables.get(link.toAssetId)?.sqlName}.${link.toColumn}`,
+            ),
+          more: Math.max(0, suggestions.length - found.length),
+        });
+      } catch (err) {
+        return fail(err);
+      }
+    },
+  );
+
+  server.registerTool(
     'preview_data_product_port',
     {
       title: 'Preview Data Product Output Port',
@@ -213,7 +354,18 @@ export function registerDataProductMcpTools(
             'Names of the business domains it belongs to, the main one first. Reuse the existing ones: list_glossary_terms with scheme "domains". A name the glossary does not know starts a new domain.',
           ),
         description: z.string().max(4000).optional(),
-        owningGroupId: z.string().min(1).optional(),
+        glossaryTerms: z
+          .array(z.string().min(1).max(200))
+          .max(20)
+          .optional()
+          .describe(
+            'What it is about: names or keys of terms the glossary has (lookup_glossary).',
+          ),
+        owningGroupId: z
+          .string()
+          .min(1)
+          .optional()
+          .describe('A team from get_data_product_options.'),
         audienceGroupIds: z.array(z.string()).optional(),
         portName: z.string().max(63).optional(),
         sqlDefinition: z.string().max(100_000).optional(),
@@ -242,6 +394,13 @@ export function registerDataProductMcpTools(
           ),
           description:
             typeof args.description === 'string' ? args.description : undefined,
+          ...(args.glossaryTerms !== undefined
+            ? {
+                glossaryTermIds: await requireService().termIdsFor(
+                  strings(args.glossaryTerms) ?? [],
+                ),
+              }
+            : {}),
           owningGroupId:
             typeof args.owningGroupId === 'string'
               ? args.owningGroupId
@@ -261,6 +420,87 @@ export function registerDataProductMcpTools(
             : {}),
         });
         return ok(created);
+      } catch (err) {
+        return fail(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    'update_data_product',
+    {
+      title: 'Update Data Product',
+      description:
+        'Change what a Data Product says about itself: name, domains, glossary terms, description, who it is for and how to use it. Only what you give changes. What its ports serve does not change here.',
+      inputSchema: {
+        id: z.string().min(1).describe('Data Product UUID or slug.'),
+        name: z.string().min(1).max(120).optional(),
+        description: z.string().max(4000).optional(),
+        domains: z
+          .array(z.string().min(1).max(120))
+          .min(1)
+          .max(10)
+          .optional()
+          .describe('All its domains by name, the main one first.'),
+        glossaryTerms: z
+          .array(z.string().min(1).max(200))
+          .max(20)
+          .optional()
+          .describe('All its glossary terms, by name or key.'),
+        intendedAudience: z.string().max(1000).optional(),
+        instructions: z
+          .string()
+          .max(4000)
+          .optional()
+          .describe('How to use it, read by people and by AI that query it.'),
+        constraints: z.array(z.string().max(500)).max(50).optional(),
+        tags: z.array(z.string().max(80)).max(50).optional(),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) => {
+      try {
+        const service = requireService();
+        const current = await service.get(String(args.id));
+        const domains = strings(args.domains);
+        const terms = strings(args.glossaryTerms);
+        return ok(
+          await service.update(current.id, {
+            ...(args.name !== undefined ? { name: text(args.name) } : {}),
+            ...(args.description !== undefined
+              ? { description: text(args.description) }
+              : {}),
+            ...(domains
+              ? { domainIds: await service.domainIdsFor(domains) }
+              : {}),
+            ...(terms
+              ? { glossaryTermIds: await service.termIdsFor(terms) }
+              : {}),
+            ...(args.intendedAudience !== undefined
+              ? { intendedAudience: text(args.intendedAudience) }
+              : {}),
+            ...(args.instructions !== undefined ||
+            args.constraints !== undefined
+              ? {
+                  context: {
+                    ...current.context,
+                    ...(args.instructions !== undefined
+                      ? { instructions: text(args.instructions) }
+                      : {}),
+                    ...(args.constraints !== undefined
+                      ? { constraints: strings(args.constraints) }
+                      : {}),
+                  },
+                }
+              : {}),
+            ...(args.tags !== undefined ? { tags: strings(args.tags) } : {}),
+          }),
+        );
       } catch (err) {
         return fail(err);
       }

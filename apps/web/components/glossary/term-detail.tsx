@@ -13,10 +13,12 @@ import {
   GitMerge,
   Loader2,
   Map as MapIcon,
+  Package,
   Pencil,
   RotateCcw,
   Undo2,
 } from "lucide-react";
+import Link from "next/link";
 import {
   Badge,
   Button,
@@ -69,6 +71,7 @@ import {
 import { useStaticRouteParam } from "@/lib/use-route-id";
 import { ActorChip } from "@/components/actor-chip";
 import { ChangedBy } from "@/components/audit-history";
+import { useDataProducts } from "@/lib/data-products";
 
 // The canvas measures the DOM: client-only, loaded when the overview opens.
 const ExploreWorkspace = dynamic(
@@ -134,6 +137,34 @@ function Activity({ termKey }: { termKey: string }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+function LinkedDataProducts({ termId }: { termId: string }) {
+  const { t } = useTranslation();
+  const nsPath = useNsPath();
+  const { data: products, loading } = useDataProducts({ glossaryTermId: termId });
+  if (loading || products.length === 0) return null;
+  return (
+    <section className="space-y-2" data-testid="term-data-products">
+      <div className={MICRO_LABEL}>{t("dataProducts.storefront.title")}</div>
+      <div className="flex flex-wrap gap-2">
+        {products.map((product) => (
+          <Link
+            key={product.id}
+            href={nsPath(`/data-products/${product.id}`)}
+            className="inline-flex items-center gap-1.5 rounded-[4px] border-2 border-border bg-card px-2.5 py-1 text-xs font-medium hover:bg-muted"
+            data-testid={`term-dp-${product.slug}`}
+          >
+            <Package className="size-3.5 text-muted-foreground" aria-hidden />
+            <span>{product.name}</span>
+            <code className="font-mono text-[10px] text-muted-foreground">
+              products.{product.slug}
+            </code>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -416,6 +447,7 @@ export default function GlossaryTermDetail() {
             )}
           </section>
           <Labels term={term} />
+          <LinkedDataProducts termId={term.id} />
           {/* Where it is connected: the assets that carry it, what ties them
               together, and a way to dive into any of them. */}
           <section className="space-y-2">

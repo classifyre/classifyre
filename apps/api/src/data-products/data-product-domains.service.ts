@@ -82,6 +82,55 @@ export class DataProductDomainsService {
     });
   }
 
+  /** The terms with these ids, in the order given; unknown ones are refused. */
+  async terms(
+    ids: readonly string[] | undefined,
+  ): Promise<DataProductGlossaryTermDto[]> {
+    const wanted = [...new Set((ids ?? []).filter(Boolean))];
+    if (!wanted.length) return [];
+    const found = await this.prisma.glossaryTerm.findMany({
+      where: { id: { in: wanted } },
+      select: TERM,
+    });
+    const byId = new Map(found.map((term) => [term.id, term]));
+    return wanted.map((id) => {
+      const term = byId.get(id);
+      if (!term) {
+        throw new BadRequestException(`No glossary term has the id "${id}".`);
+      }
+      return term;
+    });
+  }
+
+  /** Terms by name or key, for callers that have no ids. */
+  async termIds(names: readonly string[]): Promise<string[]> {
+    const ids: string[] = [];
+    for (const name of names) {
+      const text = name.trim();
+      if (!text) continue;
+      const found = await this.prisma.glossaryTerm.findMany({
+        where: {
+          status: { not: 'DEPRECATED' },
+          OR: [
+            { term: { equals: text, mode: 'insensitive' } },
+            { key: text.toLowerCase() },
+          ],
+        },
+        select: { id: true, key: true, kind: true },
+      });
+      // A key names one term; a name may be a concept and an entity at once.
+      const term =
+        found.find((one) => one.key === text.toLowerCase()) ??
+        found.find((one) => one.kind === 'CONCEPT') ??
+        found[0];
+      if (!term) {
+        throw new BadRequestException(`The glossary has no term "${text}".`);
+      }
+      ids.push(term.id);
+    }
+    return [...new Set(ids)];
+  }
+
   /** A domain by its name or key, if there is one. */
   async find(nameOrKey: string): Promise<DataProductGlossaryTermDto | null> {
     const known = await this.lookup(nameOrKey);

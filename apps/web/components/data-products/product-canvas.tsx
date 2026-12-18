@@ -55,7 +55,15 @@ type InputNode = Node<
   { input: DataProductInputPortDto; onOpen: () => void },
   "product-input"
 >;
-type FrameNode = Node<{ name: string; slug: string }, "product-frame">;
+type FrameNode = Node<
+  {
+    name: string;
+    slug: string;
+    domains: readonly { id: string; key: string; term: string }[];
+    glossaryTerms: readonly { id: string; key: string; term: string }[];
+  },
+  "product-frame"
+>;
 type PortNode = Node<
   { port: DataProductOutputPortDto; onOpen: () => void },
   "product-port"
@@ -132,6 +140,7 @@ function ProductInputNode({ data }: NodeProps<InputNode>) {
 
 /** The product itself: the frame its output ports sit in. */
 function ProductFrameNode({ data, width, height }: NodeProps<FrameNode>) {
+  const tags = [...data.domains, ...data.glossaryTerms];
   return (
     <div
       className="rounded-[4px] border-2 border-border bg-muted/40"
@@ -140,6 +149,27 @@ function ProductFrameNode({ data, width, height }: NodeProps<FrameNode>) {
       <div className="flex h-9 items-center gap-2 border-b-2 border-border px-3">
         <Package className="size-4 shrink-0" aria-hidden />
         <span className="truncate text-sm font-semibold">{data.name}</span>
+        {tags.length > 0 && (
+          <span
+            className="hidden items-center gap-1 sm:inline-flex"
+            data-testid="dp-canvas-frame-terms"
+          >
+            {tags.slice(0, 3).map((tag) => (
+              <span
+                key={tag.id}
+                className="max-w-[84px] truncate rounded-[3px] border border-border bg-background px-1.5 py-px text-[10px] font-medium"
+                title={tag.term}
+              >
+                {tag.term}
+              </span>
+            ))}
+            {tags.length > 3 && (
+              <span className="font-mono text-[10px] text-muted-foreground">
+                +{tags.length - 3}
+              </span>
+            )}
+          </span>
+        )}
         <code className="ml-auto truncate font-mono text-[10px] text-muted-foreground">
           {data.slug}
         </code>
@@ -266,7 +296,12 @@ export function ProductCanvas({
         position: { x: layout.frame.x, y: layout.frame.y },
         width: layout.frame.width,
         height: layout.frame.height,
-        data: { name: product.name, slug: `products.${product.slug}` },
+        data: {
+          name: product.name,
+          slug: `products.${product.slug}`,
+          domains: product.domains,
+          glossaryTerms: product.glossaryTerms,
+        },
         focusable: false,
         zIndex: 0,
       },
@@ -298,7 +333,16 @@ export function ProductCanvas({
         }),
       ),
     ],
-    [layout, product.name, product.slug, router, href, onOpenPort],
+    [
+      layout,
+      product.name,
+      product.slug,
+      product.domains,
+      product.glossaryTerms,
+      router,
+      href,
+      onOpenPort,
+    ],
   );
 
   const edges = React.useMemo<Edge<{ blocked: boolean }>[]>(

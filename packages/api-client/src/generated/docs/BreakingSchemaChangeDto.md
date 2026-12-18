@@ -8,7 +8,7 @@ Name | Type
 ------------ | -------------
 `breaking` | boolean
 `removedColumns` | Array&lt;string&gt;
-`typeChangedColumns` | Array&lt;object&gt;
+`typeChangedColumns` | [Array&lt;RetypedColumnDto&gt;](RetypedColumnDto.md)
 `addedColumns` | Array&lt;string&gt;
 `recommendedBump` | string
 

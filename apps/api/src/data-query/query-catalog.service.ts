@@ -47,11 +47,17 @@ import {
 } from '../utils/tabular-columns';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
+import {
+  termsOfAssets,
+  termsOfColumns,
+  type TermRef,
+} from '../glossary/asset-terms';
 import { PrismaService } from '../prisma.service';
 import { ACCESS_POLICY, type AccessPolicy } from '../identity/access-policy';
 import { ActorContextService } from '../identity/actor-context.service';
 import { CLS_SCHEMA } from '../namespace/namespace.constants';
 import {
+  DATA_PRODUCT_SOURCE_TYPE,
   QUERYABLE_SOURCE_TYPES,
   assignTableNames,
   isTableShaped,
@@ -86,7 +92,9 @@ export interface CatalogTable {
   /** `<source>.<schema>.<table>`: what to type. */
   sqlName: string;
   /** As the person sees them: masked ones marked, hidden ones gone. */
-  columns: MaskedColumn[];
+  columns: (MaskedColumn & { term?: TermRef })[];
+  /** What the table is about, for people who may read the glossary. */
+  terms?: TermRef[];
   /** DuckDB can read it at all. */
   queryable: boolean;
   /** This person may query it (and the workspace answers SQL). */
@@ -925,17 +933,64 @@ export class QueryCatalogService {
    */
   async publicCatalog(): Promise<QueryCatalog> {
     const catalog = await this.catalog();
+    const meaning = await this.meaningOf(catalog);
     return {
       ...catalog,
       sources: catalog.sources.map((source) => ({
         ...source,
-        tables: source.tables.map(({ masks, ...table }) =>
-          table.rowFilter
-            ? { ...table, rowFilter: rowFilterAsSeen(table.rowFilter, masks) }
-            : table,
-        ),
+        tables: source.tables.map(({ masks, ...table }) => {
+          const terms = meaning.tables.get(table.assetId);
+          const ofColumns = meaning.columns.get(table.assetId);
+          return {
+            ...table,
+            ...(terms ? { terms } : {}),
+            ...(ofColumns
+              ? {
+                  columns: table.columns.map((column) => {
+                    const term = ofColumns.get(column.name);
+                    return term ? { ...column, term } : column;
+                  }),
+                }
+              : {}),
+            ...(table.rowFilter
+              ? { rowFilter: rowFilterAsSeen(table.rowFilter, masks) }
+              : {}),
+          };
+        }),
       })),
     };
+  }
+
+  /** The glossary terms of the listed tables and columns. */
+  private async meaningOf(catalog: QueryCatalog): Promise<{
+    tables: Map<string, TermRef[]>;
+    columns: Map<string, Map<string, TermRef>>;
+  }> {
+    const { allow } = await this.policy.check(
+      this.actors.current(),
+      'glossary.view',
+    );
+    if (!allow) return { tables: new Map(), columns: new Map() };
+    const ids = catalog.sources.flatMap((source) =>
+      source.tables.map((table) => table.assetId),
+    );
+    const [tables, columns] = await Promise.all([
+      termsOfAssets(this.prisma, ids),
+      termsOfColumns(this.prisma, ids),
+    ]);
+    return { tables, columns };
+  }
+
+  /** Tables of retired Data Products: still listed, never read. */
+  private async retiredPortAssets(): Promise<Set<string>> {
+    const rows = await this.prisma.dataProductOutputPort.findMany({
+      where: {
+        backingAssetId: { not: null },
+        dataProduct: { lifecycleStatus: 'retired' },
+      },
+      select: { backingAssetId: true },
+    });
+    return new Set(rows.flatMap((row) => row.backingAssetId ?? []));
   }
 
   /** Every table-shaped asset of the workspace, named for SQL. */
@@ -982,6 +1037,10 @@ export class QueryCatalogService {
       bySource.set(asset.sourceId, list);
     }
 
+    const retired = sourceRows.some((s) => s.type === DATA_PRODUCT_SOURCE_TYPE)
+      ? await this.retiredPortAssets()
+      : new Set<string>();
+
     const tables: Omit<CatalogTable, 'canQuery'>[] = [];
     for (const source of sourceRows) {
       const list = bySource.get(source.id) ?? [];
@@ -997,13 +1056,18 @@ export class QueryCatalogService {
       );
       const addressed = list.map((asset) => ({
         asset,
-        address: tableAddress(
-          type,
-          asset.assetType,
-          asset.name,
-          (asset.metadata ?? {}) as Record<string, unknown>,
-          joinsDatabasesInSchema(type) && databases.size > 1,
-        ),
+        address: {
+          ...tableAddress(
+            type,
+            asset.assetType,
+            asset.name,
+            (asset.metadata ?? {}) as Record<string, unknown>,
+            joinsDatabasesInSchema(type) && databases.size > 1,
+          ),
+          ...(retired.has(asset.id)
+            ? { location: null, reason: 'This Data Product is retired.' }
+            : {}),
+        },
       }));
       const names = assignTableNames(
         addressed.map(({ asset, address }) => ({

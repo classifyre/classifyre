@@ -45,6 +45,8 @@ export interface PortDesign {
   /** How the typed SQL reads on the canvas; null while the canvas writes it. */
   mapping: SqlToSpecResult | null;
   type: (sql: string) => void;
+  /** Replace SQL immediately (e.g. from the AI assistant) and update the canvas right away. */
+  applySql: (sql: string) => void;
   /** Let the canvas write the SQL again. */
   rebuild: () => void;
   setExtras: (extras: VisualQueryExtras | undefined) => void;
@@ -178,6 +180,15 @@ export function usePortDesign(
     },
     [follow],
   );
+  const applySql = React.useCallback(
+    (sql: string) => {
+      clearTimeout(timer.current);
+      standsFor.current = null;
+      setTyped(sql);
+      follow(sql, true);
+    },
+    [follow],
+  );
   const rebuild = React.useCallback(() => {
     clearTimeout(timer.current);
     standsFor.current = null;
@@ -199,6 +210,7 @@ export function usePortDesign(
     typed,
     mapping: typed === null ? null : mapping,
     type,
+    applySql,
     rebuild,
     setExtras,
   };

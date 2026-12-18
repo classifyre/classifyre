@@ -260,7 +260,10 @@ docs/DataProductSlaMetadataDto.md
 docs/DataProductSummaryDto.md
 docs/DataProductUpstreamColumnDto.md
 docs/DataProductUsageDto.md
+docs/DataProductVersionColumnDto.md
 docs/DataProductVersionDto.md
+docs/DataProductVersionInputDto.md
+docs/DataProductVersionPortDto.md
 docs/DataProductsApi.md
 docs/DataQueryApi.md
 docs/DataQuerySettingsDto.md
@@ -409,6 +412,7 @@ docs/ListRunnersResponseDto.md
 docs/LocationDto.md
 docs/MCPApi.md
 docs/MaintenanceApi.md
+docs/MakeMainVersionDto.md
 docs/MarkAllReadDto.md
 docs/MatchOptionCustomDetectorDto.md
 docs/MatchOptionFindingTypeDto.md
@@ -425,6 +429,8 @@ docs/MeResponseDto.md
 docs/MeaningTermRefDto.md
 docs/MoveAssetColumnDto.md
 docs/NamespacesApi.md
+docs/NextVersionDto.md
+docs/NextVersionPortDto.md
 docs/NotebookCellDto.md
 docs/NotebookDto.md
 docs/NotebookExecutionDto.md
@@ -491,6 +497,7 @@ docs/QueryRunErrorDto.md
 docs/QueryRunMaskDto.md
 docs/QueryRunRowFilterDto.md
 docs/QueryRunScanDto.md
+docs/QueryTermDto.md
 docs/QuickSearchAssetDto.md
 docs/QuickSearchFindingDto.md
 docs/QuickSearchRequestDto.md
@@ -519,6 +526,7 @@ docs/ReplayTenantWebhookDto.md
 docs/RequestInputConsentDto.md
 docs/ResolvedActorDto.md
 docs/RetireOutOfScopeFindingsDto.md
+docs/RetypedColumnDto.md
 docs/ReviewCaseLeadDto.md
 docs/ReviewCaseLeadsDto.md
 docs/ReviewCaseLeadsResponseDto.md
@@ -1061,7 +1069,10 @@ src/models/DataProductSlaMetadataDto.ts
 src/models/DataProductSummaryDto.ts
 src/models/DataProductUpstreamColumnDto.ts
 src/models/DataProductUsageDto.ts
+src/models/DataProductVersionColumnDto.ts
 src/models/DataProductVersionDto.ts
+src/models/DataProductVersionInputDto.ts
+src/models/DataProductVersionPortDto.ts
 src/models/DataQuerySettingsDto.ts
 src/models/DecideDataProductAccessRequestDto.ts
 src/models/DecideInputConsentDto.ts
@@ -1195,6 +1206,7 @@ src/models/LinkInquiriesDto.ts
 src/models/LinkThreadSupportDto.ts
 src/models/ListRunnersResponseDto.ts
 src/models/LocationDto.ts
+src/models/MakeMainVersionDto.ts
 src/models/MarkAllReadDto.ts
 src/models/MatchOptionCustomDetectorDto.ts
 src/models/MatchOptionFindingTypeDto.ts
@@ -1210,6 +1222,8 @@ src/models/MeActorDto.ts
 src/models/MeResponseDto.ts
 src/models/MeaningTermRefDto.ts
 src/models/MoveAssetColumnDto.ts
+src/models/NextVersionDto.ts
+src/models/NextVersionPortDto.ts
 src/models/NotebookCellDto.ts
 src/models/NotebookDto.ts
 src/models/NotebookExecutionDto.ts
@@ -1273,6 +1287,7 @@ src/models/QueryRunErrorDto.ts
 src/models/QueryRunMaskDto.ts
 src/models/QueryRunRowFilterDto.ts
 src/models/QueryRunScanDto.ts
+src/models/QueryTermDto.ts
 src/models/QuickSearchAssetDto.ts
 src/models/QuickSearchFindingDto.ts
 src/models/QuickSearchRequestDto.ts
@@ -1301,6 +1316,7 @@ src/models/ReplayTenantWebhookDto.ts
 src/models/RequestInputConsentDto.ts
 src/models/ResolvedActorDto.ts
 src/models/RetireOutOfScopeFindingsDto.ts
+src/models/RetypedColumnDto.ts
 src/models/ReviewCaseLeadDto.ts
 src/models/ReviewCaseLeadsDto.ts
 src/models/ReviewCaseLeadsResponseDto.ts

@@ -46,6 +46,8 @@ import {
   DecideInputConsentDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
+  MakeMainVersionDto,
+  NextVersionDto,
   OdpsExportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
@@ -384,14 +386,76 @@ export class DataProductsController {
   @Post(':id/publish-version')
   @Requires('workspace.view')
   @ApiOperation({
-    summary: 'Cut an immutable SemVer release and ODPS snapshot',
+    summary:
+      'Publish the changed drafts as the next version, or ask the owners whose approval is missing',
   })
-  @ApiOkResponse({ type: DataProductDto })
+  @ApiOkResponse({ type: PublishOutputPortResultDto })
   publishVersion(
     @Param('id') id: string,
     @Body() body: PublishDataProductVersionDto,
+  ): Promise<PublishOutputPortResultDto> {
+    return this.products.publishVersion(
+      this.products.currentPrincipal(),
+      id,
+      body,
+    );
+  }
+
+  @Get(':id/versions/next')
+  @Requires('workspace.view')
+  @ApiOperation({
+    summary: 'What the next version would be, and what it would change',
+  })
+  @ApiOkResponse({ type: NextVersionDto })
+  nextVersion(@Param('id') id: string): Promise<NextVersionDto> {
+    return this.products.nextVersion(id);
+  }
+
+  @Post(':id/versions/:versionId/main')
+  @Requires('workspace.view')
+  @ApiOperation({
+    summary: 'Make a version the one products.<slug>.<port> gives',
+  })
+  @ApiOkResponse({ type: DataProductDto })
+  makeMainVersion(
+    @Param('id') id: string,
+    @Param('versionId', new ParseUUIDPipe()) versionId: string,
+    @Body() body: MakeMainVersionDto,
   ): Promise<DataProductDto> {
-    return this.products.publishVersion(id, body);
+    return this.products.makeMainVersion(
+      this.products.currentPrincipal(),
+      id,
+      versionId,
+      body,
+    );
+  }
+
+  @Post(':id/versions/:versionId/serve')
+  @Requires('workspace.view')
+  @ApiOperation({
+    summary: 'Make a retired version readable again, at its own address',
+  })
+  @ApiOkResponse({ type: DataProductDto })
+  serveVersion(
+    @Param('id') id: string,
+    @Param('versionId', new ParseUUIDPipe()) versionId: string,
+  ): Promise<DataProductDto> {
+    return this.products.serveVersion(
+      this.products.currentPrincipal(),
+      id,
+      versionId,
+    );
+  }
+
+  @Post(':id/versions/:versionId/retire')
+  @Requires('workspace.view')
+  @ApiOperation({ summary: 'Close the own address of a version' })
+  @ApiOkResponse({ type: DataProductDto })
+  retireVersion(
+    @Param('id') id: string,
+    @Param('versionId', new ParseUUIDPipe()) versionId: string,
+  ): Promise<DataProductDto> {
+    return this.products.retireVersion(id, versionId);
   }
 
   @Post(':id/lifecycle')

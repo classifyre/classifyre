@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { DataProductVersionPortDto } from './DataProductVersionPortDto';
+import {
+    DataProductVersionPortDtoFromJSON,
+    DataProductVersionPortDtoFromJSONTyped,
+    DataProductVersionPortDtoToJSON,
+    DataProductVersionPortDtoToJSONTyped,
+} from './DataProductVersionPortDto';
 import type { DataProductActorDto } from './DataProductActorDto';
 import {
     DataProductActorDtoFromJSON,
@@ -20,6 +27,13 @@ import {
     DataProductActorDtoToJSON,
     DataProductActorDtoToJSONTyped,
 } from './DataProductActorDto';
+import type { DataProductUsageDto } from './DataProductUsageDto';
+import {
+    DataProductUsageDtoFromJSON,
+    DataProductUsageDtoFromJSONTyped,
+    DataProductUsageDtoToJSON,
+    DataProductUsageDtoToJSONTyped,
+} from './DataProductUsageDto';
 
 /**
  * 
@@ -40,6 +54,12 @@ export interface DataProductVersionDto {
      */
     version: string;
     /**
+     * `main`: what `products.<slug>.<port>` gives. `available`: can be read at its own address. `retired`: cannot be read.
+     * @type {string}
+     * @memberof DataProductVersionDto
+     */
+    state: DataProductVersionDtoStateEnum;
+    /**
      * 
      * @type {string}
      * @memberof DataProductVersionDto
@@ -47,10 +67,40 @@ export interface DataProductVersionDto {
     changeSummary: string;
     /**
      * 
-     * @type {object}
+     * @type {Array<DataProductVersionPortDto>}
      * @memberof DataProductVersionDto
      */
-    portsSnapshot: object;
+    ports: Array<DataProductVersionPortDto>;
+    /**
+     * Its SQL is known, so it can be made main or available again.
+     * @type {boolean}
+     * @memberof DataProductVersionDto
+     */
+    canServe: boolean;
+    /**
+     * When it last became the main version.
+     * @type {Date}
+     * @memberof DataProductVersionDto
+     */
+    mainSince: Date | null;
+    /**
+     * 
+     * @type {Date}
+     * @memberof DataProductVersionDto
+     */
+    mainUntil: Date | null;
+    /**
+     * 
+     * @type {DataProductUsageDto}
+     * @memberof DataProductVersionDto
+     */
+    usage: DataProductUsageDto;
+    /**
+     * Last read or export of this version, within a year.
+     * @type {Date}
+     * @memberof DataProductVersionDto
+     */
+    lastReadAt: Date | null;
     /**
      * 
      * @type {DataProductActorDto}
@@ -65,14 +115,32 @@ export interface DataProductVersionDto {
     publishedAt: Date;
 }
 
+
+/**
+ * @export
+ */
+export const DataProductVersionDtoStateEnum = {
+    Main: 'main',
+    Available: 'available',
+    Retired: 'retired'
+} as const;
+export type DataProductVersionDtoStateEnum = typeof DataProductVersionDtoStateEnum[keyof typeof DataProductVersionDtoStateEnum];
+
+
 /**
  * Check if a given object implements the DataProductVersionDto interface.
  */
 export function instanceOfDataProductVersionDto(value: object): value is DataProductVersionDto {
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('version' in value) || value['version'] === undefined) return false;
+    if (!('state' in value) || value['state'] === undefined) return false;
     if (!('changeSummary' in value) || value['changeSummary'] === undefined) return false;
-    if (!('portsSnapshot' in value) || value['portsSnapshot'] === undefined) return false;
+    if (!('ports' in value) || value['ports'] === undefined) return false;
+    if (!('canServe' in value) || value['canServe'] === undefined) return false;
+    if (!('mainSince' in value) || value['mainSince'] === undefined) return false;
+    if (!('mainUntil' in value) || value['mainUntil'] === undefined) return false;
+    if (!('usage' in value) || value['usage'] === undefined) return false;
+    if (!('lastReadAt' in value) || value['lastReadAt'] === undefined) return false;
     if (!('publishedBy' in value) || value['publishedBy'] === undefined) return false;
     if (!('publishedAt' in value) || value['publishedAt'] === undefined) return false;
     return true;
@@ -90,8 +158,14 @@ export function DataProductVersionDtoFromJSONTyped(json: any, ignoreDiscriminato
         
         'id': json['id'],
         'version': json['version'],
+        'state': json['state'],
         'changeSummary': json['changeSummary'],
-        'portsSnapshot': json['portsSnapshot'],
+        'ports': ((json['ports'] as Array<any>).map(DataProductVersionPortDtoFromJSON)),
+        'canServe': json['canServe'],
+        'mainSince': (json['mainSince'] == null ? null : new Date(json['mainSince'])),
+        'mainUntil': (json['mainUntil'] == null ? null : new Date(json['mainUntil'])),
+        'usage': DataProductUsageDtoFromJSON(json['usage']),
+        'lastReadAt': (json['lastReadAt'] == null ? null : new Date(json['lastReadAt'])),
         'publishedBy': DataProductActorDtoFromJSON(json['publishedBy']),
         'publishedAt': (new Date(json['publishedAt'])),
     };
@@ -110,8 +184,14 @@ export function DataProductVersionDtoToJSONTyped(value?: DataProductVersionDto |
         
         'id': value['id'],
         'version': value['version'],
+        'state': value['state'],
         'changeSummary': value['changeSummary'],
-        'portsSnapshot': value['portsSnapshot'],
+        'ports': ((value['ports'] as Array<any>).map(DataProductVersionPortDtoToJSON)),
+        'canServe': value['canServe'],
+        'mainSince': value['mainSince'] == null ? value['mainSince'] : value['mainSince'].toISOString(),
+        'mainUntil': value['mainUntil'] == null ? value['mainUntil'] : value['mainUntil'].toISOString(),
+        'usage': DataProductUsageDtoToJSON(value['usage']),
+        'lastReadAt': value['lastReadAt'] == null ? value['lastReadAt'] : value['lastReadAt'].toISOString(),
         'publishedBy': DataProductActorDtoToJSON(value['publishedBy']),
         'publishedAt': value['publishedAt'].toISOString(),
     };

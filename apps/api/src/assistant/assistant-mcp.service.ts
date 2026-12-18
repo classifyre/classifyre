@@ -54,7 +54,7 @@ export class AssistantMcpService implements OnModuleDestroy {
    */
   private async refusal(name: string): Promise<string | null> {
     if (!this.policy) return null;
-    const tool = (await this.listTools()).find((t) => t.name === name);
+    const tool = await this.getTool(name);
     const capability = mcpToolCapability(name, tool?.readOnly ?? false);
     if (!capability) return `Tool ${name} is not available.`;
     const decision = await this.policy.check(currentActor(), capability);
@@ -98,8 +98,22 @@ export class AssistantMcpService implements OnModuleDestroy {
     }
   }
 
-  /** Lists MCP tools with read/mutate classification (cached after first call). */
+  /**
+   * The tools the person asking may use. Offering the others would only have
+   * the model plan around a refusal.
+   */
   async listTools(): Promise<AssistantMcpTool[]> {
+    const tools = await this.allTools();
+    if (!this.policy) return tools;
+    const held = await this.policy.capabilities(currentActor());
+    return tools.filter((tool) => {
+      const capability = mcpToolCapability(tool.name, tool.readOnly);
+      return capability !== null && held.has(capability);
+    });
+  }
+
+  /** Every MCP tool with its read/mutate classification (cached after first call). */
+  private async allTools(): Promise<AssistantMcpTool[]> {
     if (this.toolCache) {
       return this.toolCache;
     }
@@ -124,7 +138,7 @@ export class AssistantMcpService implements OnModuleDestroy {
   }
 
   async getTool(name: string): Promise<AssistantMcpTool | undefined> {
-    const tools = await this.listTools();
+    const tools = await this.allTools();
     return tools.find((tool) => tool.name === name);
   }
 

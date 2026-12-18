@@ -25,6 +25,7 @@ describe('DataProductsService', () => {
     capabilities?: string[];
     /** Consent each input has; a table not named here needs none. */
     consents?: Record<string, string>;
+    versions?: Array<Record<string, unknown> & { id: string }>;
     blocks?: Array<{
       id: string;
       dataProductId: string;
@@ -48,8 +49,10 @@ describe('DataProductsService', () => {
     const upsertedGrants: Array<Record<string, unknown>> = [];
     const recordedEvents: Array<Record<string, unknown>> = [];
 
+    const versions = opts?.versions ?? [];
     const tx = {
       asset: {
+        delete: jest.fn(() => Promise.resolve({})),
         create: jest.fn(() => Promise.resolve({})),
         update: jest.fn(() => Promise.resolve({})),
         findUnique: jest.fn((): Promise<unknown> => Promise.resolve(null)),
@@ -69,12 +72,45 @@ describe('DataProductsService', () => {
         create: jest.fn(() => Promise.resolve({})),
         update: jest.fn(() => Promise.resolve({})),
         updateMany: jest.fn(() => Promise.resolve({ count: 1 })),
+        delete: jest.fn(() => Promise.resolve({})),
       },
       dataProductGlossaryTerm: {
         createMany: jest.fn(() => Promise.resolve({ count: 1 })),
         deleteMany: jest.fn(() => Promise.resolve({ count: 1 })),
       },
-      dataProductVersion: { create: jest.fn(() => Promise.resolve({})) },
+      dataProductVersion: {
+        create: jest.fn(({ data }: { data: Record<string, unknown> }) =>
+          Promise.resolve({ id: 'v-new', ...data }),
+        ),
+        update: jest.fn(
+          ({
+            where,
+            data,
+          }: {
+            where: { id?: string };
+            data: Record<string, unknown>;
+          }) =>
+            Promise.resolve({
+              ...versions.find((v) => v.id === where.id),
+              ...data,
+            }),
+        ),
+      },
+      assetColumnAnnotation: {
+        findMany: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
+        createMany: jest.fn(() => Promise.resolve({ count: 0 })),
+        deleteMany: jest.fn(() => Promise.resolve({ count: 0 })),
+      },
+      assetRowPolicy: {
+        deleteMany: jest.fn(() => Promise.resolve({ count: 0 })),
+        findUnique: jest.fn((): Promise<unknown> => Promise.resolve(null)),
+        create: jest.fn(() => Promise.resolve({})),
+      },
+      assetRowRule: {
+        createMany: jest.fn(() => Promise.resolve({})),
+        deleteMany: jest.fn(() => Promise.resolve({ count: 0 })),
+      },
+      edge: { deleteMany: jest.fn(() => Promise.resolve({ count: 0 })) },
       dataProductInputPort: {
         findFirst: jest.fn((): Promise<unknown> => Promise.resolve(null)),
         findMany: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
@@ -151,8 +187,11 @@ describe('DataProductsService', () => {
       },
       governanceRole: {
         create: jest.fn(() => Promise.resolve({})),
+        findMany: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
+        createMany: jest.fn(() => Promise.resolve({ count: 0 })),
       },
       assetGovernance: {
+        findUnique: jest.fn((): Promise<unknown> => Promise.resolve(null)),
         create: jest.fn(() => Promise.resolve({})),
       },
     };
@@ -211,6 +250,13 @@ describe('DataProductsService', () => {
         create: tx.dataProductOutputPort.create,
         update: tx.dataProductOutputPort.update,
         updateMany: tx.dataProductOutputPort.updateMany,
+      },
+      dataProductVersion: {
+        findMany: jest.fn(() => Promise.resolve(versions)),
+        findFirst: jest.fn(({ where }: { where: { id: string } }) =>
+          Promise.resolve(versions.find((v) => v.id === where.id) ?? null),
+        ),
+        update: jest.fn(() => Promise.resolve({})),
       },
       dataProductInputPort: tx.dataProductInputPort,
       dataProductBlock: tx.dataProductBlock,
@@ -426,6 +472,9 @@ describe('DataProductsService', () => {
       list: jest.fn(() => Promise.resolve([DOMAIN])),
       resolve: jest.fn((ids: string[]) =>
         Promise.resolve(ids.map((id) => ({ ...DOMAIN, id }))),
+      ),
+      terms: jest.fn((ids: string[] = []) =>
+        Promise.resolve(ids.map((id) => ({ id, key: id, term: id }))),
       ),
       find: jest.fn((name: string) =>
         Promise.resolve(name.toLowerCase() === 'sales' ? DOMAIN : null),
@@ -936,6 +985,334 @@ describe('DataProductsService', () => {
       await expect(
         h.service.publishPort(principal, 'dp-1', 'port-1'),
       ).rejects.toThrow(/no SQL/);
+    });
+  });
+
+  describe('versions', () => {
+    const ORDERS = 'SELECT id FROM erp.public.orders';
+    const OLDER = 'SELECT id AS order_id FROM erp.public.orders';
+    const version = (
+      id: string,
+      number: string,
+      sql: string | null,
+      over: Record<string, unknown> = {},
+    ) => ({
+      id,
+      dataProductId: 'dp-1',
+      version: number,
+      status: 'retired',
+      mainSince: new Date('2026-12-01T00:00:00Z'),
+      mainUntil: new Date('2026-12-02T00:00:00Z'),
+      changeSummary: '',
+      portsSnapshot: {
+        outputPorts: [
+          {
+            id: 'port-1',
+            portName: 'main',
+            displayName: 'Main',
+            description: '',
+            portType: 'live_sql',
+            revision: 1,
+            ...(sql === null ? {} : { sql }),
+            columns: [{ name: 'id', type: 'INTEGER' }],
+            inputs: ['asset-orders'],
+          },
+        ],
+      },
+      ...over,
+    });
+    const main = version('v-2', '1.1.0', ORDERS, {
+      status: 'served',
+      mainUntil: null,
+    });
+    const livePort = (sql = `${ORDERS} WHERE id > 1`) => ({
+      backingAssetId: 'backing-1',
+      sqlDefinition: ORDERS,
+      columns: [{ name: 'id', type: 'INTEGER' }],
+      inputs: ['asset-orders'],
+      versionId: null,
+      draft: {
+        spec: { tables: [], joins: [], groups: [] },
+        sql,
+        sqlEdited: true,
+        inputs: ['asset-orders'],
+      },
+    });
+    const liveRow = { lifecycleStatus: 'active', currentVersion: '1.1.0' };
+    const setup = (port = livePort()) => {
+      const h = createHarness({
+        versions: [version('v-1', '1.0.0', OLDER), main],
+      });
+      open(h, productRow(port, liveRow));
+      jest
+        .spyOn(h.service, 'exportOdps')
+        .mockResolvedValue({ manifest: {} } as never);
+      return h;
+    };
+
+    it('retires the version it replaces unless told otherwise', async () => {
+      const h = setup();
+      await h.service.publishVersion(principal, 'dp-1', {
+        changeSummary: 'Only real orders',
+      });
+      expect(h.tx.dataProductVersion.update).toHaveBeenCalledWith({
+        where: { id: 'v-2' },
+        data: { status: 'retired', mainUntil: expect.any(Date) },
+      });
+      expect(h.tx.dataProductVersion.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          version: '1.2.0',
+          status: 'served',
+          changeSummary: 'Only real orders',
+          portsSnapshot: {
+            outputPorts: [
+              expect.objectContaining({
+                id: 'port-1',
+                sql: `${ORDERS} WHERE id > 1`,
+              }),
+            ],
+          },
+        }),
+      });
+      // Readers keep their table; nothing new appears next to it.
+      expect(h.tx.asset.create).not.toHaveBeenCalled();
+      expect(h.tx.dataProduct.update).toHaveBeenCalledWith({
+        where: { id: 'dp-1' },
+        data: expect.objectContaining({ currentVersion: '1.2.0' }),
+      });
+    });
+
+    it('makes it a major version when a column goes away', async () => {
+      const h = setup();
+      h.runs.describe.mockResolvedValue({
+        description: {
+          columns: [{ name: 'order_id', type: 'INTEGER' }],
+          tables: ['erp.public.orders'],
+          lineage: [],
+        },
+      });
+      await h.service.publishVersion(principal, 'dp-1', { bump: 'patch' });
+      expect(h.tx.dataProductVersion.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ version: '2.0.0' }),
+      });
+    });
+
+    it('keeps the old version at its own address, masked as before', async () => {
+      const h = setup();
+      h.tx.governanceRole.findMany.mockResolvedValue([
+        { role: 'OWNER', principalRef: 'user:alice', assignedBy: null },
+      ]);
+      h.tx.assetColumnAnnotation.findMany.mockResolvedValue([
+        { assetId: 'backing-1', columnName: 'id', masked: true },
+      ]);
+      h.tx.assetRowPolicy.findUnique.mockResolvedValue({
+        assetId: 'backing-1',
+        updatedBy: 'user:alice',
+        rules: [{ principalRef: 'group:eu', conditions: [] }],
+      });
+      await h.service.publishVersion(principal, 'dp-1', { previous: 'keep' });
+      expect(h.tx.dataProductOutputPort.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          portName: 'main_v1_1_0',
+          versionId: 'v-2',
+          // What readers had, not what is published now.
+          sqlDefinition: ORDERS,
+        }),
+      });
+      expect(h.tx.dataProductVersion.update).toHaveBeenCalledWith({
+        where: { id: 'v-2' },
+        data: { status: 'served', mainUntil: expect.any(Date) },
+      });
+      const kept = (
+        h.tx.asset.create.mock.calls as unknown as [{ data: { id: string } }][]
+      )[0][0].data.id;
+      expect(h.tx.assetColumnAnnotation.createMany).toHaveBeenCalledWith({
+        data: [{ assetId: kept, columnName: 'id', masked: true }],
+      });
+      expect(h.tx.assetRowRule.createMany).toHaveBeenCalledWith({
+        data: [
+          expect.objectContaining({ assetId: kept, principalRef: 'group:eu' }),
+        ],
+      });
+    });
+
+    it('publishes next to the main version without touching it', async () => {
+      const h = setup();
+      await h.service.publishVersion(principal, 'dp-1', { makeMain: false });
+      expect(h.tx.dataProductOutputPort.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          portName: 'main_v1_2_0',
+          versionId: 'v-new',
+          sqlDefinition: `${ORDERS} WHERE id > 1`,
+        }),
+      });
+      expect(h.tx.dataProductOutputPort.update).not.toHaveBeenCalled();
+      expect(h.tx.dataProductVersion.update).not.toHaveBeenCalled();
+      const [{ data }] = (
+        h.tx.dataProduct.update.mock.calls as unknown as [
+          { data: Record<string, unknown> },
+        ][]
+      )[0];
+      expect(data).not.toHaveProperty('currentVersion');
+    });
+
+    it('has nothing to publish while the drafts are what readers have', async () => {
+      const h = setup(livePort(` ${ORDERS};`));
+      await expect(
+        h.service.publishVersion(principal, 'dp-1', {}),
+      ).rejects.toThrow(/Nothing changed/);
+    });
+
+    it('brings an earlier version back under its own number', async () => {
+      const h = setup();
+      await h.service.makeMainVersion(principal, 'dp-1', 'v-1', {});
+      expect(h.tx.dataProductVersion.create).not.toHaveBeenCalled();
+      expect(h.tx.dataProductVersion.update).toHaveBeenCalledWith({
+        where: { id: 'v-1' },
+        data: {
+          status: 'served',
+          mainSince: expect.any(Date),
+          mainUntil: null,
+        },
+      });
+      const [{ data }] = (
+        h.tx.dataProductOutputPort.update.mock.calls as unknown as [
+          { data: Record<string, unknown> },
+        ][]
+      )[0];
+      expect(data.sqlDefinition).toBe(OLDER);
+      // The unpublished work on the canvas stays.
+      expect(data).not.toHaveProperty('draft');
+      expect(h.tx.dataProduct.update).toHaveBeenCalledWith({
+        where: { id: 'dp-1' },
+        data: expect.objectContaining({ currentVersion: '1.0.0' }),
+      });
+    });
+
+    it('cannot bring back a version whose SQL was not kept', async () => {
+      const h = createHarness({
+        versions: [version('v-1', '1.0.0', null), main],
+      });
+      open(h, productRow(livePort(), liveRow));
+      await expect(
+        h.service.makeMainVersion(principal, 'dp-1', 'v-1', {}),
+      ).rejects.toThrow(/was not kept/);
+    });
+
+    it('asks again when an owner has closed a table since', async () => {
+      const h = createHarness({
+        consents: { 'asset-orders': 'pending' },
+        versions: [version('v-1', '1.0.0', OLDER), main],
+      });
+      open(h, productRow(livePort(), liveRow));
+      await expect(
+        h.service.serveVersion(principal, 'dp-1', 'v-1'),
+      ).rejects.toThrow(/owner has to agree first: erp.public.orders/);
+      expect(h.tx.asset.create).not.toHaveBeenCalled();
+    });
+
+    it('hides on a version that comes back what the port hides by now', async () => {
+      const h = createHarness({
+        versions: [version('v-1', '1.0.0', OLDER), main],
+      });
+      const row = productRow(livePort(), liveRow);
+      open(h, {
+        ...row,
+        outputPorts: [
+          ...row.outputPorts,
+          {
+            ...row.outputPorts[0],
+            id: 'kept-1',
+            portName: 'main_v1_0_0',
+            backingAssetId: 'backing-kept',
+            versionId: 'v-1',
+          },
+        ],
+      } as never);
+      const hide = (columnName: string, access: string) => ({
+        columnName,
+        access,
+      });
+      h.tx.assetColumnAnnotation.findMany
+        .mockResolvedValueOnce([
+          { assetId: 'backing-1', ...hide('id', 'hide') },
+          { assetId: 'backing-1', ...hide('mail', 'mask') },
+        ])
+        .mockResolvedValueOnce([
+          { assetId: 'backing-kept', ...hide('mail', 'hide') },
+        ]);
+      await h.service.serveVersion(principal, 'dp-1', 'v-1');
+      expect(h.tx.assetColumnAnnotation.createMany).toHaveBeenCalledWith({
+        // `mail` is hidden on the version already: a mask would show more.
+        data: [{ assetId: 'backing-kept', ...hide('id', 'hide') }],
+      });
+      expect(h.tx.asset.create).not.toHaveBeenCalled();
+    });
+
+    it('never retires the main version, and closes the address of another', async () => {
+      const h = createHarness({
+        versions: [version('v-1', '1.0.0', OLDER, { status: 'served' }), main],
+      });
+      const row = productRow(livePort(), liveRow);
+      open(h, {
+        ...row,
+        outputPorts: [
+          ...row.outputPorts,
+          {
+            ...row.outputPorts[0],
+            id: 'kept-1',
+            portName: 'main_v1_0_0',
+            backingAssetId: 'backing-kept',
+            versionId: 'v-1',
+          },
+        ],
+      } as never);
+      await expect(h.service.retireVersion('dp-1', 'v-2')).rejects.toThrow(
+        /main version/,
+      );
+      await h.service.retireVersion('dp-1', 'v-1');
+      expect(h.tx.asset.update).toHaveBeenCalledWith({
+        where: { id: 'backing-kept' },
+        data: {
+          metadata: expect.objectContaining({ retired_version: '1.0.0' }),
+        },
+      });
+      expect(h.tx.dataProductVersion.update).toHaveBeenCalledWith({
+        where: { id: 'v-1' },
+        data: { status: 'retired' },
+      });
+    });
+
+    it('is closed to people outside the team', async () => {
+      const h = createHarness({
+        capabilities: ['data_product.view'],
+        versions: [main],
+      });
+      open(
+        h,
+        productRow(livePort(), {
+          ...liveRow,
+          ownerUserRef: 'user:bob',
+          owningGroupId: 'grp-x',
+        }),
+      );
+      await expect(h.service.retireVersion('dp-1', 'v-2')).rejects.toThrow(
+        ForbiddenException,
+      );
+      await expect(h.service.nextVersion('dp-1')).rejects.toThrow(
+        ForbiddenException,
+      );
+    });
+
+    it('tells what publishing would change', async () => {
+      const h = setup();
+      const next = await h.service.nextVersion('dp-1');
+      expect(next).toMatchObject({
+        version: '1.2.0',
+        bump: 'minor',
+        breaking: false,
+        ports: [{ portName: 'main', isNew: false, waitingFor: [] }],
+      });
     });
   });
 

@@ -72,6 +72,9 @@ export interface AuditFilter {
   resource?: string | string[];
   /** Free-text search, like the table's own search box. */
   search?: string;
+  /** Only events from this time on, and only before that one (ISO 8601). */
+  since?: string;
+  until?: string;
 }
 
 type AuditSortCol = "when" | "who" | "what" | "where" | "capability" | "channel";

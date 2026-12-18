@@ -73,7 +73,7 @@ The **Review** step lists the columns with the mask each one inherits. While you
 
 ### Publish
 
-**Publish** makes the port live. If an owner still has to agree, they are asked and the port stays a draft until they do. A port that is already live keeps serving its last published version in the meantime. Every time you publish, the product gets a new version.
+**Publish** makes the port live. If an owner still has to agree, they are asked and the port stays a draft until they do. A port that is already live keeps serving its last published version in the meantime. Every time you publish, the product gets a new [version](#versions).
 
 Name, domains, description and the notes for readers are not part of the draft: **Save details** changes them right away.
 
@@ -115,13 +115,40 @@ A Data Product has these tabs:
 
 | Tab | What it shows |
 | --- | --- |
-| **Overview** | A drawing of the inputs and the Output Ports they feed. Click a port to open it. |
-| **Output ports** | Each port as a table is shown in Query data: its data, columns, definition, governance and connections |
+| **Overview** | A drawing of the inputs and the Output Ports they feed, the checks for the **Certified** badge, and the list of inputs with their approvals. Click a port to open it. |
+| **Output ports** | One tab per port, published ones first. Each shows its overview, definition, governance, connections, activity and data. The rows are only read when you open **Data**. |
 | **Access** | SQL connections, the groups that read the product, and requests |
 | **Activity** | Every event of the product and of all its ports, or of one port |
-| **Versions** | The published versions |
+| **Versions** | What readers get now, what is not published yet, and every earlier version |
 
 Access is given to the product and covers all its ports. Opening a port from the assets list leads to the same place.
+
+## Versions
+
+A new version is made every time something changes for readers: a port's SQL, a new port, or a port that is taken away. The **Versions** tab lists them with their reads in the last 30 days and when each was last read.
+
+| State | Who can read it |
+| --- | --- |
+| **Draft** | Nobody yet. These are your unpublished changes, the next version. |
+| **Main** | Everyone with access, at `products.<slug>.<port>` |
+| **Available** | Everyone with access, at its own address: `products.<slug>.<port>_v1_0_0` |
+| **Retired** | Nobody. It can be brought back. |
+
+Click a version to see its ports, columns, inputs and SQL. Its **Activity** tab shows who read it, at its own address and while it was the main version.
+
+### Publish the next version
+
+**Publish next version** shows what changes for readers and asks what happens to the version they have now:
+
+- **Retire** it (the default): everyone gets the new version at the same address.
+- **Keep it readable**: everyone gets the new version, and whoever still needs the old one adds its version to the table name.
+- **Leave it as the main version**: only people who add the new version to the table name get it. Make it the main version when it is ready.
+
+### Go back, or retire one
+
+In the menu of a version, **Make it the main version** gives it to everyone right away. Your unpublished changes stay. **Retire version** ends its own address; check its reads first. The main version can only be replaced, or retired with the whole Data Product.
+
+A version that comes back runs its old SQL on today's data. Access is the same as for the product, and columns and rows that the port hides by now are hidden on it too. Versions published before Classifyre kept their SQL can be looked at but not brought back.
 
 ## Use a Data Product
 
@@ -144,13 +171,15 @@ No access yet? Click **Request access** on the product.
 | **Deprecated** | Still readable; consumers should move on. |
 | **Retired** | No longer readable, and not in the list unless you filter for it. |
 
-Data Products are not deleted. **Retire** takes one out of use and out of the list, and keeps its history, its terms and its SQL address.
+Both the lifecycle and the badge are set with **Lifecycle & Certify** on the Data Product.
+
+Data Products are not deleted. Setting one to **Retired** takes it out of use and out of the list, and keeps its history, its terms and its SQL address.
 
 | Badge | Meaning |
 | --- | --- |
 | **Standard** | No recommendation. |
 | **Promoted** | Recommended by its owner or a steward. |
-| **Certified** | Confirmed by someone who may certify, once every check passes: active, described, all required ports healthy, no blocked inputs. |
+| **Certified** | Confirmed by someone who may certify, once every check passes: active, described, all required ports healthy, no blocked inputs. The **Overview** tab lists the checks. |
 
 ## Open standards
 

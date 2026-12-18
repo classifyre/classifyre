@@ -11,6 +11,7 @@ import {
   Copy,
   FileCode2,
   GitFork,
+  History,
   Info,
   KeyRound,
   Loader2,
@@ -52,6 +53,7 @@ import {
   useDataConnections,
   useSqlEndpoint,
 } from "@/lib/sql-connections";
+import { AssetActivity } from "@/components/asset-activity";
 import { AssetMetadataCard } from "@/components/asset-metadata-card";
 import { FindingsTable } from "@/components/findings-table";
 import { ReferencingFindingsPanel } from "@/components/referencing-findings-panel";
@@ -60,11 +62,12 @@ import { AssetGovernanceSummary } from "@/components/governance/governance-summa
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
 import { ClassificationChip } from "@/components/governance/columns-card";
 import { UsageCard } from "@/components/governance/usage-card";
-import { portPath } from "@/lib/data-product-paths";
+import { portPath, versionPath } from "@/lib/data-product-paths";
 import type {
   DataProductDto,
   DataProductOutputPortDto,
 } from "@/lib/data-products";
+import { VersionPortContents } from "@/components/data-products/version-parts";
 import { RequestProductAccessDialog } from "@/components/data-products/request-product-access-dialog";
 import { AccessOnProductNote } from "@/components/data-products/access-on-product-note";
 import { PortBadges } from "@/components/data-products/port-badges";
@@ -124,11 +127,12 @@ const ExploreWorkspace = dynamic(
 
 /**
  * A table/asset tab inside the SQL workbench (DBeaver-style):
- * - Automatically preloads the first 200 rows in its Data subtab.
+ * - Opens on Overview; the first 200 rows load when Data is opened, since
+ *   reading them runs a query.
  * - Shows the preview SQL with one-click Copy and "Edit in SQL" (which
  *   switches to the fixed main SQL Query tab with that query loaded).
  * - Exposes Overview (columns, metadata, usage, governance summary),
- *   Governance, Findings, Connections, and Access in compact subtabs by
+ *   Governance, Findings, Connections, Activity and Access in subtabs by
  *   reusing the existing asset-detail components.
  */
 export function QueryAssetTab({
@@ -168,7 +172,7 @@ export function QueryAssetTab({
   const canManageAccess = useCan("access.manage");
   const canManageSql = useCan("data.connection.manage");
 
-  const [ownSubtab, setOwnSubtab] = React.useState("data");
+  const [ownSubtab, setOwnSubtab] = React.useState("overview");
   const subtab = view ?? ownSubtab;
   const setSubtab = onViewChange ?? setOwnSubtab;
   const [requestOpen, setRequestOpen] = React.useState(false);
@@ -179,7 +183,7 @@ export function QueryAssetTab({
     [table.sqlName],
   );
 
-  // Preloaded 200-row query state — owned here so switching subtabs never
+  // 200-row query state — owned here so switching subtabs never
   // discards the fetched rows or triggers redundant queries.
   const [run, setRun] = React.useState<QueryRun | null>(null);
   const [rows, setRows] = React.useState<QueryRows | null>(null);
@@ -234,12 +238,18 @@ export function QueryAssetTab({
     }
   }, [querySql, table.canQuery]);
 
+  // Once per table, the first time Data is opened.
+  const [wantsRows, setWantsRows] = React.useState(false);
   React.useEffect(() => {
+    if (subtab === "data") setWantsRows(true);
+  }, [subtab]);
+  React.useEffect(() => {
+    if (!wantsRows) return;
     void loadPreview();
     return () => {
       abortRef.current?.abort();
     };
-  }, [loadPreview]);
+  }, [wantsRows, loadPreview]);
 
   const stopPreview = React.useCallback(async () => {
     if (!run) return;
@@ -315,6 +325,10 @@ export function QueryAssetTab({
   );
   const outputPort = inProduct ?? loadedPort;
   const product = outputPort.product;
+  /** The table serves an older version of a port, at its own address. */
+  const version = inProduct ? null : loadedPort.version;
+  const ofVersion =
+    version?.ports.find((port) => port.assetId === table.assetId) ?? null;
   // People get a port through its Data Product, so nothing here gives, asks
   // for or opens access to the port alone. Someone who may not see the
   // product keeps the plain table controls.
@@ -739,19 +753,6 @@ export function QueryAssetTab({
 
   const tabs: WorkbenchSubtabItem[] = [
     {
-      value: "data",
-      label: t("dataQuery.objectView.subtabs.data"),
-      icon: <Table2 className="h-3.5 w-3.5" />,
-      badge:
-        rows && !busy ? (
-          <span className="rounded bg-muted px-1 py-0.2 text-[10px] tabular-nums text-muted-foreground">
-            {rows.rows.length}
-          </span>
-        ) : undefined,
-      testId: `asset-subtab-data-${table.assetId}`,
-      content: dataContent,
-    },
-    {
       value: "overview",
       label: t("dataQuery.objectView.subtabs.overview"),
       icon: <Info className="h-3.5 w-3.5" />,
@@ -771,10 +772,16 @@ export function QueryAssetTab({
                   product={outputPort.product}
                   port={outputPort.port}
                 />
-              ) : (
+              ) : ofVersion ? (
+                <VersionPortContents port={ofVersion} />
+              ) : loadedPort.loading ? (
                 <div className="flex justify-center py-10">
                   <Spinner />
                 </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {t("dataProducts.definition.noSql")}
+                </p>
               ),
           } satisfies WorkbenchSubtabItem,
         ]
@@ -867,6 +874,17 @@ export function QueryAssetTab({
         <ExploreWorkspace mode="asset" assetId={table.assetId} />
       ),
     },
+    ...(canViewActivity
+      ? [
+          {
+            value: "activity",
+            label: t("dataQuery.objectView.subtabs.activity"),
+            icon: <History className="h-3.5 w-3.5" />,
+            testId: `asset-subtab-activity-${table.assetId}`,
+            content: <AssetActivity assetIds={[table.assetId]} />,
+          } satisfies WorkbenchSubtabItem,
+        ]
+      : []),
     ...(canViewAccess && !accessOnProduct
       ? [
           {
@@ -891,6 +909,20 @@ export function QueryAssetTab({
           } satisfies WorkbenchSubtabItem,
         ]
       : []),
+    // Last: opening it runs a query.
+    {
+      value: "data",
+      label: t("dataQuery.objectView.subtabs.data"),
+      icon: <Table2 className="h-3.5 w-3.5" />,
+      badge:
+        rows && !busy ? (
+          <span className="rounded bg-muted px-1 py-0.2 text-[10px] tabular-nums text-muted-foreground">
+            {rows.rows.length}
+          </span>
+        ) : undefined,
+      testId: `asset-subtab-data-${table.assetId}`,
+      content: dataContent,
+    },
   ];
 
   const headerIcon = !table.queryable ? (
@@ -912,7 +944,9 @@ export function QueryAssetTab({
           : nsHref(
               product && outputPort.port
                 ? portPath(product, outputPort.port)
-                : `/assets/${table.assetId}`,
+                : product && version
+                  ? versionPath(product, version.version)
+                  : `/assets/${table.assetId}`,
             )
       }
       titleHint={
@@ -981,7 +1015,7 @@ export function QueryAssetTab({
         </div>
       }
       tabs={tabs}
-      activeTab={tabs.some((tab) => tab.value === subtab) ? subtab : "data"}
+      activeTab={tabs.some((tab) => tab.value === subtab) ? subtab : "overview"}
       onTabChange={setSubtab}
     />
   );

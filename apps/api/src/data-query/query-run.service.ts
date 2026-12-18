@@ -488,6 +488,13 @@ export class QueryRunService {
       text,
       new Set(allowed.flatMap((entry) => entry.tables.map((t) => t.sqlName))),
       new Set(catalog.sources.map((source) => source.sqlName)),
+      new Map(
+        catalog.sources.flatMap((source) =>
+          source.tables.flatMap((t) =>
+            t.reason ? [[t.sqlName, t.reason] as const] : [],
+          ),
+        ),
+      ),
     );
     if (refusal) {
       // Refused here, as the job would: no job, but a run all the same, so

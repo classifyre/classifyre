@@ -16,6 +16,7 @@ Name | Type
 `name` | string
 `sourceId` | string
 `sourceName` | string
+`terms` | [Array&lt;DataProductGlossaryTermDto&gt;](DataProductGlossaryTermDto.md)
 `answeredBy` | [Array&lt;DataProductActorDto&gt;](DataProductActorDto.md)
 `groupCanQuery` | boolean
 `groupRows` | string
@@ -42,6 +43,7 @@ const example = {
   "name": null,
   "sourceId": null,
   "sourceName": null,
+  "terms": null,
   "answeredBy": null,
   "groupCanQuery": null,
   "groupRows": null,
