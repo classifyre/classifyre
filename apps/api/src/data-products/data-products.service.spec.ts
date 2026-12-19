@@ -516,6 +516,7 @@ describe('DataProductsService', () => {
       onEvaluationFinished: jest.fn((cb) => {
         qualityCb = cb;
       }),
+      onScanFinished: jest.fn(),
     };
 
     const service = new DataProductsService(
@@ -1705,7 +1706,7 @@ describe('DataProductsService', () => {
   });
 
   describe('moving a product to another team', () => {
-    it('moves the ports that ran as the team, and asks the owners again', async () => {
+    it('moves every port with it, and asks the owners again', async () => {
       const h = createHarness();
       open(
         h,
@@ -1726,8 +1727,9 @@ describe('DataProductsService', () => {
         Promise.resolve({ count: 1 }),
       ) as never;
       await h.service.update('dp-1', { owningGroupId: 'grp-new' });
+      // Every port runs as the product's team: all of them move.
       expect(h.tx.dataProductOutputPort.updateMany).toHaveBeenCalledWith({
-        where: { dataProductId: 'dp-1', owningGroupId: 'grp-data' },
+        where: { dataProductId: 'dp-1' },
         data: { owningGroupId: 'grp-new' },
       });
       expect(h.consents.record).toHaveBeenCalledWith(
@@ -2303,6 +2305,354 @@ describe('DataProductsService', () => {
       await expect(
         h.service.transitionLifecycle('dp-1', { badge: 'certified' }),
       ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('ports run as the product team', () => {
+    it('refuses a port given another owning group', async () => {
+      const h = createHarness();
+      open(
+        h,
+        productRow({
+          backingAssetId: 'b-1',
+          sqlDefinition: 'SELECT id FROM erp.public.orders',
+        }),
+      );
+      await expect(
+        h.service.updateOutputPort('dp-1', 'port-1', {
+          owningGroupId: 'grp-other',
+        }),
+      ).rejects.toThrow(/move the Data Product/);
+    });
+  });
+
+  describe('restricted columns anywhere in the query', () => {
+    // Described again as the team reads it (restricted columns hidden), the
+    // engine refuses every clause that names one: no list of clauses to
+    // keep up to date.
+    it.each([
+      [
+        'HAVING',
+        'SELECT region FROM erp.public.orders GROUP BY region HAVING COUNT(svnr) > 1',
+      ],
+      ['ORDER BY', 'SELECT id FROM erp.public.orders ORDER BY svnr'],
+      [
+        'a window',
+        'SELECT id, ROW_NUMBER() OVER (PARTITION BY svnr) AS n FROM erp.public.orders',
+      ],
+      [
+        'COUNT(DISTINCT)',
+        'SELECT COUNT(DISTINCT svnr) AS people FROM erp.public.orders',
+      ],
+      [
+        'a CTE',
+        'WITH t AS (SELECT id, svnr FROM erp.public.orders) SELECT id FROM t WHERE svnr IS NOT NULL',
+      ],
+    ])('refuses %s on a restricted column', async (_clause, sql) => {
+      const h = createHarness();
+      h.runs.describe
+        .mockResolvedValueOnce({
+          description: {
+            columns: [{ name: 'id', type: 'INTEGER' }],
+            tables: ['erp.public.orders'],
+            lineage: [
+              {
+                table: 'erp.public.orders',
+                fields: [
+                  { downstream: 'id', upstreams: ['id'], type: 'IDENTITY' },
+                ],
+              } as never,
+            ],
+          },
+        })
+        .mockResolvedValueOnce({
+          error: {
+            code: 'execution_error',
+            message: 'Referenced column "svnr" not found',
+          },
+        } as never);
+      (h.prisma.assetColumnAnnotation.findMany as jest.Mock).mockResolvedValue([
+        { assetId: 'asset-orders', columnName: 'svnr' },
+      ]);
+      open(
+        h,
+        productRow({
+          draft: {
+            spec: { tables: [], joins: [], groups: [] },
+            sql,
+            sqlEdited: true,
+            inputs: ['asset-orders'],
+          },
+        }),
+      );
+      await expect(
+        h.service.publishPort(principal, 'dp-1', 'port-1'),
+      ).rejects.toMatchObject({
+        response: {
+          problems: [expect.stringMatching(/filter, join or group/)],
+        },
+      });
+      const second = h.runs.describe.mock.calls[1] as unknown as [
+        string,
+        { principal: { readsRestricted?: boolean } },
+      ];
+      expect(second[0]).toBe(sql);
+      expect(second[1].principal.readsRestricted).toBe(false);
+    });
+  });
+
+  describe('external Data Products', () => {
+    const external = (h: ReturnType<typeof createHarness>) => {
+      // The target table, readable by Classifyre.
+      (h.catalog.tables as jest.Mock).mockResolvedValue({
+        sources: [{ id: 'src-erp', name: 'ERP' }],
+        tables: [
+          {
+            assetId: 'asset-orders',
+            sourceId: 'src-erp',
+            sqlName: 'erp.public.orders',
+            name: 'orders',
+            columns: [
+              { name: 'id', type: 'integer' },
+              { name: 'Total', type: 'numeric' },
+            ],
+            location: { kind: 'table' },
+            queryable: true,
+          },
+          {
+            assetId: 'asset-customers',
+            sourceId: 'src-erp',
+            sqlName: 'erp.public.customers',
+            name: 'customers',
+            columns: [{ name: 'svnr', type: 'text' }],
+            location: { kind: 'table' },
+            queryable: true,
+          },
+        ],
+      });
+      (h.prisma as unknown as { edge: Record<string, unknown> }).edge.findMany =
+        jest.fn(() => Promise.resolve([]));
+    };
+    const describedId = {
+      description: {
+        columns: [{ name: 'id', type: 'INTEGER' }],
+        tables: ['erp.public.orders'],
+        lineage: [
+          {
+            table: 'erp.public.orders',
+            fields: [{ downstream: 'id', upstreams: ['id'], type: 'IDENTITY' }],
+          },
+        ],
+      },
+    };
+    const draftOf = (columns: string[]) => ({
+      spec: { tables: [], joins: [], groups: [] },
+      sql: `SELECT ${columns.map((c) => `"${c}"`).join(', ')} FROM erp.public.orders`,
+      sqlEdited: false,
+      inputs: ['asset-orders'],
+      external: {
+        targetAssetId: 'asset-orders',
+        columns,
+        transformationUrl: 'https://git.example/dbt/models/orders.sql',
+        linkedAssetId: null,
+      },
+    });
+
+    it('writes the SQL from the table and the columns, spelled as the catalog has them', async () => {
+      const h = createHarness();
+      external(h);
+      open(h, productRow({ draft: null }, { buildKind: 'external' }));
+      await h.service.saveDraft('dp-1', 'port-1', {
+        baseVersion: 4,
+        spec: {},
+        sql: '',
+        sqlEdited: false,
+        external: {
+          targetAssetId: 'asset-orders',
+          columns: ['ID', 'total'],
+          transformationUrl: 'https://git.example/dbt/models/orders.sql',
+        },
+      });
+      expect(h.tx.dataProductOutputPort.updateMany).toHaveBeenCalledWith({
+        where: { id: 'port-1', draftVersion: 4 },
+        data: expect.objectContaining({
+          draft: expect.objectContaining({
+            sql: 'SELECT "id", "Total" FROM erp.public.orders',
+            inputs: ['asset-orders'],
+          }),
+        }),
+      });
+    });
+
+    it('refuses SQL on an external product, and a table on a live one', async () => {
+      const h = createHarness();
+      external(h);
+      open(h, productRow({}, { buildKind: 'external' }));
+      await expect(
+        h.service.saveDraft('dp-1', 'port-1', {
+          baseVersion: 4,
+          spec: {},
+          sql: 'SELECT * FROM erp.public.orders',
+          sqlEdited: true,
+        }),
+      ).rejects.toThrow(/instead of SQL/);
+      open(h, productRow());
+      await expect(
+        h.service.saveDraft('dp-1', 'port-1', {
+          baseVersion: 4,
+          spec: {},
+          sql: '',
+          sqlEdited: false,
+          external: { targetAssetId: 'asset-orders', columns: ['id'] },
+        }),
+      ).rejects.toThrow(/external Data Product/);
+    });
+
+    it('refuses a column the table does not have, and a whole row', async () => {
+      const h = createHarness();
+      external(h);
+      open(h, productRow({ draft: null }, { buildKind: 'external' }));
+      const save = (columns: string[]) =>
+        h.service.saveDraft('dp-1', 'port-1', {
+          baseVersion: 4,
+          spec: {},
+          sql: '',
+          sqlEdited: false,
+          external: { targetAssetId: 'asset-orders', columns },
+        });
+      await expect(save(['nope'])).rejects.toThrow(/no column "nope"/);
+      await expect(save([])).rejects.toThrow(/never shares a whole row/);
+    });
+
+    it('publishes with what the lineage graph knows', async () => {
+      const h = createHarness();
+      external(h);
+      h.runs.describe.mockResolvedValue(describedId as never);
+      (
+        h.prisma.edge as unknown as { findMany: jest.Mock }
+      ).findMany.mockImplementation(
+        ({ where }: { where: { toId: { in: string[] } } }) =>
+          Promise.resolve(
+            where.toId.in.includes('asset-orders')
+              ? [
+                  {
+                    fromId: 'asset-raw',
+                    toId: 'asset-orders',
+                    granularity: 'FIELD',
+                    fieldMappings: [
+                      { downstream: 'id', upstreams: ['order_id'] },
+                    ],
+                  },
+                ]
+              : [],
+          ),
+      );
+      open(
+        h,
+        productRow({ draft: draftOf(['id']) }, { buildKind: 'external' }),
+      );
+      const result = await h.service.publishPort(principal, 'dp-1', 'port-1');
+      expect(result).toMatchObject({ published: true });
+      expect(h.tx.dataProductOutputPort.updateMany).toHaveBeenCalledWith({
+        where: { id: 'port-1', backingAssetId: null },
+        data: expect.objectContaining({
+          portType: 'external_table',
+          targetAssetId: 'asset-orders',
+          transformationUrl: 'https://git.example/dbt/models/orders.sql',
+          lineageInputs: ['asset-raw'],
+          lineageCoverage: 'column',
+          targetColumns: [{ name: 'id', type: 'integer' }],
+          columns: [
+            expect.objectContaining({
+              name: 'id',
+              upstreams: [
+                { assetId: 'asset-orders', column: 'id' },
+                { assetId: 'asset-raw', column: 'order_id' },
+              ],
+            }),
+          ],
+        }),
+      });
+    });
+
+    it('refuses a column that comes from a restricted column upstream', async () => {
+      const h = createHarness();
+      external(h);
+      h.runs.describe.mockResolvedValue(describedId as never);
+      (
+        h.prisma.edge as unknown as { findMany: jest.Mock }
+      ).findMany.mockImplementation(
+        ({ where }: { where: { toId: { in: string[] } } }) =>
+          Promise.resolve(
+            where.toId.in.includes('asset-orders')
+              ? [
+                  {
+                    fromId: 'asset-customers',
+                    toId: 'asset-orders',
+                    granularity: 'FIELD',
+                    fieldMappings: [{ downstream: 'id', upstreams: ['svnr'] }],
+                  },
+                ]
+              : [],
+          ),
+      );
+      (h.prisma.assetColumnAnnotation.findMany as jest.Mock).mockResolvedValue([
+        { assetId: 'asset-customers', columnName: 'svnr' },
+      ]);
+      open(
+        h,
+        productRow({ draft: draftOf(['id']) }, { buildKind: 'external' }),
+      );
+      await expect(
+        h.service.publishPort(principal, 'dp-1', 'port-1'),
+      ).rejects.toMatchObject({
+        response: { problems: [expect.stringMatching(/restricted/)] },
+      });
+      expect(h.tx.asset.create).not.toHaveBeenCalled();
+    });
+
+    it('refuses a table built by filtering on a restricted column upstream', async () => {
+      const h = createHarness();
+      external(h);
+      h.runs.describe.mockResolvedValue(describedId as never);
+      (
+        h.prisma.edge as unknown as { findMany: jest.Mock }
+      ).findMany.mockImplementation(
+        ({ where }: { where: { toId: { in: string[] } } }) =>
+          Promise.resolve(
+            where.toId.in.includes('asset-orders')
+              ? [
+                  {
+                    fromId: 'asset-customers',
+                    toId: 'asset-orders',
+                    granularity: 'FIELD',
+                    fieldMappings: [
+                      { downstream: 'id', upstreams: ['id'] },
+                      {
+                        downstream: null,
+                        upstreams: ['svnr'],
+                        type: 'INDIRECT',
+                      },
+                    ],
+                  },
+                ]
+              : [],
+          ),
+      );
+      (h.prisma.assetColumnAnnotation.findMany as jest.Mock).mockResolvedValue([
+        { assetId: 'asset-customers', columnName: 'svnr' },
+      ]);
+      open(
+        h,
+        productRow({ draft: draftOf(['id']) }, { buildKind: 'external' }),
+      );
+      await expect(
+        h.service.publishPort(principal, 'dp-1', 'port-1'),
+      ).rejects.toMatchObject({
+        response: {
+          problems: [expect.stringMatching(/filtering, joining or grouping/)],
+        },
+      });
     });
   });
 });

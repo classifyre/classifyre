@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { ExternalPortSpecDto } from './ExternalPortSpecDto';
+import {
+    ExternalPortSpecDtoFromJSON,
+    ExternalPortSpecDtoFromJSONTyped,
+    ExternalPortSpecDtoToJSON,
+    ExternalPortSpecDtoToJSONTyped,
+} from './ExternalPortSpecDto';
+
 /**
  * 
  * @export
@@ -25,6 +33,12 @@ export interface PreviewOutputPortDto {
      * @memberof PreviewOutputPortDto
      */
     portType?: PreviewOutputPortDtoPortTypeEnum;
+    /**
+     * An external port, instead of `sqlDefinition`.
+     * @type {ExternalPortSpecDto}
+     * @memberof PreviewOutputPortDto
+     */
+    external?: ExternalPortSpecDto;
     /**
      * 
      * @type {string}
@@ -56,7 +70,8 @@ export interface PreviewOutputPortDto {
  * @export
  */
 export const PreviewOutputPortDtoPortTypeEnum = {
-    LiveSql: 'live_sql'
+    LiveSql: 'live_sql',
+    ExternalTable: 'external_table'
 } as const;
 export type PreviewOutputPortDtoPortTypeEnum = typeof PreviewOutputPortDtoPortTypeEnum[keyof typeof PreviewOutputPortDtoPortTypeEnum];
 
@@ -79,6 +94,7 @@ export function PreviewOutputPortDtoFromJSONTyped(json: any, ignoreDiscriminator
     return {
         
         'portType': json['portType'] == null ? undefined : json['portType'],
+        'external': json['external'] == null ? undefined : ExternalPortSpecDtoFromJSON(json['external']),
         'sqlDefinition': json['sqlDefinition'] == null ? undefined : json['sqlDefinition'],
         'dataProductId': json['dataProductId'] == null ? undefined : json['dataProductId'],
         'owningGroupId': json['owningGroupId'] == null ? undefined : json['owningGroupId'],
@@ -98,6 +114,7 @@ export function PreviewOutputPortDtoToJSONTyped(value?: PreviewOutputPortDto | n
     return {
         
         'portType': value['portType'],
+        'external': ExternalPortSpecDtoToJSON(value['external']),
         'sqlDefinition': value['sqlDefinition'],
         'dataProductId': value['dataProductId'],
         'owningGroupId': value['owningGroupId'],

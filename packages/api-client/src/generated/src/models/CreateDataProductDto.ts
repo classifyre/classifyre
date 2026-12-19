@@ -85,6 +85,12 @@ export interface CreateDataProductDto {
      */
     owningGroupId?: string;
     /**
+     * `live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. Cannot be changed later.
+     * @type {string}
+     * @memberof CreateDataProductDto
+     */
+    buildKind?: CreateDataProductDtoBuildKindEnum;
+    /**
      * 
      * @type {DataProductSlaMetadataDto}
      * @memberof CreateDataProductDto
@@ -122,6 +128,17 @@ export interface CreateDataProductDto {
     initialPort?: InitialOutputPortInputDto;
 }
 
+
+/**
+ * @export
+ */
+export const CreateDataProductDtoBuildKindEnum = {
+    LiveSql: 'live_sql',
+    External: 'external'
+} as const;
+export type CreateDataProductDtoBuildKindEnum = typeof CreateDataProductDtoBuildKindEnum[keyof typeof CreateDataProductDtoBuildKindEnum];
+
+
 /**
  * Check if a given object implements the CreateDataProductDto interface.
  */
@@ -147,6 +164,7 @@ export function CreateDataProductDtoFromJSONTyped(json: any, ignoreDiscriminator
         'description': json['description'] == null ? undefined : json['description'],
         'intendedAudience': json['intendedAudience'] == null ? undefined : json['intendedAudience'],
         'owningGroupId': json['owningGroupId'] == null ? undefined : json['owningGroupId'],
+        'buildKind': json['buildKind'] == null ? undefined : json['buildKind'],
         'slaMetadata': json['slaMetadata'] == null ? undefined : DataProductSlaMetadataDtoFromJSON(json['slaMetadata']),
         'context': json['context'] == null ? undefined : DataProductContextDtoFromJSON(json['context']),
         'tags': json['tags'] == null ? undefined : json['tags'],
@@ -173,6 +191,7 @@ export function CreateDataProductDtoToJSONTyped(value?: CreateDataProductDto | n
         'description': value['description'],
         'intendedAudience': value['intendedAudience'],
         'owningGroupId': value['owningGroupId'],
+        'buildKind': value['buildKind'],
         'slaMetadata': DataProductSlaMetadataDtoToJSON(value['slaMetadata']),
         'context': DataProductContextDtoToJSON(value['context']),
         'tags': value['tags'],

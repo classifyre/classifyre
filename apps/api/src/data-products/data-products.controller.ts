@@ -36,6 +36,7 @@ import {
   DataProductConsentRequestDto,
   DataProductConsumersDto,
   DataProductDto,
+  ExternalTargetDto,
   DataProductGlossaryTermDto,
   DataProductGrantDto,
   DataProductInputOptionDto,
@@ -223,6 +224,19 @@ export class DataProductsController {
   ): Promise<DataProductDto> {
     const { product } = await this.products.getByOutputPortAssetId(assetId);
     return product;
+  }
+
+  @Get('external-target/:assetId')
+  @Requires('workspace.view')
+  @ApiOperation({
+    summary:
+      'A scanned table to share as an external Data Product port: its columns with the masks they inherit, which are restricted (also through lineage), and where it comes from',
+  })
+  @ApiOkResponse({ type: ExternalTargetDto })
+  externalTarget(
+    @Param('assetId', new ParseUUIDPipe()) assetId: string,
+  ): Promise<ExternalTargetDto> {
+    return this.products.externalTarget(assetId);
   }
 
   @Post('preview-port')

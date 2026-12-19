@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { ExternalPortSpecDto } from './ExternalPortSpecDto';
+import {
+    ExternalPortSpecDtoFromJSON,
+    ExternalPortSpecDtoFromJSONTyped,
+    ExternalPortSpecDtoToJSON,
+    ExternalPortSpecDtoToJSONTyped,
+} from './ExternalPortSpecDto';
+
 /**
  * 
  * @export
@@ -38,11 +46,17 @@ export interface InitialOutputPortInputDto {
      */
     description?: string;
     /**
-     * 
+     * Follows the Data Product's build kind.
      * @type {string}
      * @memberof InitialOutputPortInputDto
      */
     portType?: InitialOutputPortInputDtoPortTypeEnum;
+    /**
+     * For an external Data Product, instead of `sqlDefinition`: the table and columns to share.
+     * @type {ExternalPortSpecDto}
+     * @memberof InitialOutputPortInputDto
+     */
+    external?: ExternalPortSpecDto;
     /**
      * Publishes the port when nobody has to approve first. Leave it out to start an empty draft.
      * @type {string}
@@ -68,7 +82,8 @@ export interface InitialOutputPortInputDto {
  * @export
  */
 export const InitialOutputPortInputDtoPortTypeEnum = {
-    LiveSql: 'live_sql'
+    LiveSql: 'live_sql',
+    ExternalTable: 'external_table'
 } as const;
 export type InitialOutputPortInputDtoPortTypeEnum = typeof InitialOutputPortInputDtoPortTypeEnum[keyof typeof InitialOutputPortInputDtoPortTypeEnum];
 
@@ -94,6 +109,7 @@ export function InitialOutputPortInputDtoFromJSONTyped(json: any, ignoreDiscrimi
         'displayName': json['displayName'] == null ? undefined : json['displayName'],
         'description': json['description'] == null ? undefined : json['description'],
         'portType': json['portType'] == null ? undefined : json['portType'],
+        'external': json['external'] == null ? undefined : ExternalPortSpecDtoFromJSON(json['external']),
         'sqlDefinition': json['sqlDefinition'] == null ? undefined : json['sqlDefinition'],
         'spec': json['spec'] == null ? undefined : json['spec'],
         'isRequiredForHealth': json['isRequiredForHealth'] == null ? undefined : json['isRequiredForHealth'],
@@ -115,6 +131,7 @@ export function InitialOutputPortInputDtoToJSONTyped(value?: InitialOutputPortIn
         'displayName': value['displayName'],
         'description': value['description'],
         'portType': value['portType'],
+        'external': ExternalPortSpecDtoToJSON(value['external']),
         'sqlDefinition': value['sqlDefinition'],
         'spec': value['spec'],
         'isRequiredForHealth': value['isRequiredForHealth'],

@@ -119,6 +119,44 @@ describe('Bitol ODPS v1.1.0', () => {
     expect(plain.supportChannel).toBe('#data-help');
   });
 
+  it('round-trips an external product: its table, columns and where it is built', () => {
+    const external = {
+      ...input(),
+      buildKind: 'external',
+      outputPorts: [
+        {
+          ...input().outputPorts[0],
+          sqlDefinition: 'SELECT "id", "total" FROM erp.public.orders',
+          external: {
+            targetTable: 'erp.public.orders',
+            columns: ['id', 'total'],
+            transformationUrl: 'https://git.example/dbt/models/orders.sql',
+          },
+        },
+      ],
+    };
+    const manifest = buildOdpsManifest(external);
+    expect(validateOdps(manifest)).toEqual([]);
+    expect(manifest.outputPorts[0]).toMatchObject({
+      authoritativeDefinitions: [
+        {
+          type: 'transformationImplementation',
+          url: 'https://git.example/dbt/models/orders.sql',
+        },
+      ],
+    });
+    const parsed = parseOdpsYaml(serializeOdpsYaml(manifest));
+    expect(parsed.buildKind).toBe('external');
+    expect(parsed.outputPorts[0]?.external).toEqual({
+      targetTable: 'erp.public.orders',
+      columns: ['id', 'total'],
+      transformationUrl: 'https://git.example/dbt/models/orders.sql',
+    });
+    expect(
+      parseOdpsYaml(serializeOdpsYaml(buildOdpsManifest(input()))).buildKind,
+    ).toBe('live_sql');
+  });
+
   it('says where a document breaks the standard', () => {
     const doc = {
       ...buildOdpsManifest(input()),

@@ -12,6 +12,7 @@ Name | Type
 `description` | string
 `intendedAudience` | string
 `owningGroupId` | string
+`buildKind` | string
 `slaMetadata` | [DataProductSlaMetadataDto](DataProductSlaMetadataDto.md)
 `context` | [DataProductContextDto](DataProductContextDto.md)
 `tags` | Array&lt;string&gt;
@@ -32,6 +33,7 @@ const example = {
   "description": null,
   "intendedAudience": null,
   "owningGroupId": null,
+  "buildKind": null,
   "slaMetadata": null,
   "context": null,
   "tags": null,

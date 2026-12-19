@@ -20,10 +20,12 @@ On **Data Products**, click **New Data Product**. The page has four steps, and t
 
 | Step | What you do |
 | --- | --- |
-| **Basics** | Name, [domains](#domains), description, SQL address and owning group |
+| **Basics** | How it is built, name, [domains](#domains), description, SQL address and owning group |
 | **Design** | Pick tables and Data Products and join them on the canvas |
 | **Access** | Choose the groups that may read the product |
 | **Review** | Check the columns, masks and missing approvals |
+
+A table that dbt, Databricks or another pipeline already builds can be shared as it is: choose **Elsewhere** under **How is it built?** ([external Data Products](/data-products/external-data-products/)).
 
 Then click **Publish Data Product**, or **Save draft** to go on later. **Edit** on a Data Product opens the same page, filled in. You can also start in the SQL workbench: **Publish as Data Product** takes the query you wrote, and **Start a Data Product** takes the diagram from [Visual Schema](/visual-schema/).
 
@@ -110,7 +112,7 @@ An owner approves for 90 days, 180 days, one or two years, or until they withdra
 
 The owner is asked again only when the product wants a column of the table it was not approved for, another team runs the product, or the approval ended. A new filter, a join, a description or a quality rule never asks again. While the owner decides about new columns, readers keep the version that was approved. Rejecting the change keeps the approval; only the draft cannot be published.
 
-An approval is for the team it was given to. When the Data Product moves to another team, its ports move with it and the owners are asked again. Until they agree, the new team reads the table only if it has access of its own; otherwise the product is **Unavailable** and says why.
+An approval is for the team it was given to. A port always runs as its Data Product's team: when the product moves to another team, all its ports move with it and the owners are asked again. Until they agree, the product is **Unavailable** and says why, even when the new team has [Data reader](/data-query/) access of its own, because Data reader access alone never approves a Data Product. Tables the new team owns, stewards or keeps are approved automatically, as for a new product.
 
 To approve routine requests for you, create an agent from the **Data Product consent reviewer** template. It approves masked use with a stated purpose and flags everything else for you to decide. Classifyre checks its decisions itself, whatever the product's description says: an agent never rejects, and approves only when the product states a purpose, names its columns, returns no personal, sensitive or secret column in clear, and its team sees rows of the table, for at most a year. Its decisions show as made by the agent on your behalf.
 

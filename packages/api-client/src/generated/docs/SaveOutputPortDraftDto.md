@@ -10,6 +10,7 @@ Name | Type
 `spec` | object
 `sql` | string
 `sqlEdited` | boolean
+`external` | [ExternalPortSpecDto](ExternalPortSpecDto.md)
 
 ## Example
 
@@ -22,6 +23,7 @@ const example = {
   "spec": null,
   "sql": null,
   "sqlEdited": null,
+  "external": null,
 } satisfies SaveOutputPortDraftDto
 
 console.log(example)

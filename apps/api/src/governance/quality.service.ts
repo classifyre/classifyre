@@ -131,6 +131,7 @@ export class QualityService {
   private readonly logger = new Logger(QualityService.name);
   private readonly evaluationListeners: QualityEvaluationFinishedListener[] =
     [];
+  private readonly scanListeners: ((sourceId: string) => Promise<void>)[] = [];
 
   constructor(
     private readonly prisma: PrismaService,
@@ -140,6 +141,11 @@ export class QualityService {
 
   onEvaluationFinished(listener: QualityEvaluationFinishedListener): void {
     this.evaluationListeners.push(listener);
+  }
+
+  /** Told after every finished scan of a source, rules or not. */
+  onScanFinished(listener: (sourceId: string) => Promise<void>): void {
+    this.scanListeners.push(listener);
   }
 
   private async notifyEvaluationFinished(
@@ -566,6 +572,15 @@ export class QualityService {
    * (`assets.runner_id`). Never fails the run; errors are logged.
    */
   async afterScan(sourceId: string, runnerId: string): Promise<void> {
+    for (const listener of this.scanListeners) {
+      try {
+        await listener(sourceId);
+      } catch (error) {
+        this.logger.warn(
+          `After run ${runnerId} of source ${sourceId}: ${String(error)}`,
+        );
+      }
+    }
     try {
       // Rules with their own schedule run on it, not after every scan.
       const rules = await this.prisma.qualityRule.findMany({

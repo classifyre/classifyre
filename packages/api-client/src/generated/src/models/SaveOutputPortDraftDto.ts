@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { ExternalPortSpecDto } from './ExternalPortSpecDto';
+import {
+    ExternalPortSpecDtoFromJSON,
+    ExternalPortSpecDtoFromJSONTyped,
+    ExternalPortSpecDtoToJSON,
+    ExternalPortSpecDtoToJSONTyped,
+} from './ExternalPortSpecDto';
+
 /**
  * 
  * @export
@@ -43,6 +51,12 @@ export interface SaveOutputPortDraftDto {
      * @memberof SaveOutputPortDraftDto
      */
     sqlEdited: boolean;
+    /**
+     * An external port: the table and columns. `spec` and `sql` are ignored then.
+     * @type {ExternalPortSpecDto}
+     * @memberof SaveOutputPortDraftDto
+     */
+    external?: ExternalPortSpecDto;
 }
 
 /**
@@ -70,6 +84,7 @@ export function SaveOutputPortDraftDtoFromJSONTyped(json: any, ignoreDiscriminat
         'spec': json['spec'],
         'sql': json['sql'],
         'sqlEdited': json['sqlEdited'],
+        'external': json['external'] == null ? undefined : ExternalPortSpecDtoFromJSON(json['external']),
     };
 }
 
@@ -88,6 +103,7 @@ export function SaveOutputPortDraftDtoToJSONTyped(value?: SaveOutputPortDraftDto
         'spec': value['spec'],
         'sql': value['sql'],
         'sqlEdited': value['sqlEdited'],
+        'external': ExternalPortSpecDtoToJSON(value['external']),
     };
 }
 

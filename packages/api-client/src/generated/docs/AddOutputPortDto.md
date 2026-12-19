@@ -10,6 +10,7 @@ Name | Type
 `displayName` | string
 `description` | string
 `portType` | string
+`external` | [ExternalPortSpecDto](ExternalPortSpecDto.md)
 `sqlDefinition` | string
 `spec` | object
 `isRequiredForHealth` | boolean
@@ -28,6 +29,7 @@ const example = {
   "displayName": null,
   "description": null,
   "portType": null,
+  "external": null,
   "sqlDefinition": null,
   "spec": null,
   "isRequiredForHealth": null,

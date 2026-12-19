@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsBoolean,
   IsDateString,
@@ -328,6 +329,109 @@ export class OutputPortDraftDto {
   inputs: DataProductInputPortDto[];
 }
 
+/** A table upstream of an external port's table, from the lineage graph. */
+export class ExternalPortUpstreamDto {
+  @ApiProperty()
+  assetId: string;
+
+  @ApiProperty({ description: 'Its SQL name, or its name when it has none.' })
+  name: string;
+}
+
+/** What an external port reads and where that table is built. */
+export class ExternalPortViewDto {
+  @ApiProperty({ description: 'The scanned table the port reads.' })
+  targetAssetId: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Its SQL name; null when the table is gone from the catalog.',
+  })
+  targetTable: string | null;
+
+  @ApiProperty({ type: [String], description: 'The contracted columns.' })
+  columns: string[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Where it is built: a repository, dbt model or job URL.',
+  })
+  transformationUrl: string | null;
+
+  @ApiProperty({
+    type: ExternalPortUpstreamDto,
+    nullable: true,
+    description: 'A scanned notebook or pipeline asset that builds it.',
+  })
+  linkedAsset: ExternalPortUpstreamDto | null;
+
+  @ApiProperty({
+    enum: ['column', 'table', 'none'],
+    description:
+      'How much of its origin the lineage graph knows: column mappings, tables only, or nothing.',
+  })
+  lineageCoverage: 'column' | 'table' | 'none';
+
+  @ApiProperty({
+    type: [ExternalPortUpstreamDto],
+    description:
+      'Tables upstream in the lineage graph. Their masks and restricted columns carry to the port; their owners are not asked.',
+  })
+  builtFrom: ExternalPortUpstreamDto[];
+}
+
+/** One column of a table offered to an external port. */
+export class ExternalTargetColumnDto {
+  @ApiProperty({ type: DataProductColumnDto })
+  column: DataProductColumnDto;
+
+  @ApiProperty({
+    description:
+      'It is restricted, here or upstream in the lineage graph: a Data Product may not share it.',
+  })
+  restricted: boolean;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'The table it is restricted on, when that is upstream.',
+  })
+  restrictedVia: string | null;
+}
+
+/** A scanned table as an external port would share it. */
+export class ExternalTargetDto {
+  @ApiProperty()
+  assetId: string;
+
+  @ApiProperty()
+  sqlName: string;
+
+  @ApiProperty({ type: [ExternalTargetColumnDto] })
+  columns: ExternalTargetColumnDto[];
+
+  @ApiProperty({ enum: ['column', 'table', 'none'] })
+  lineageCoverage: 'column' | 'table' | 'none';
+
+  @ApiProperty({ type: [ExternalPortUpstreamDto] })
+  builtFrom: ExternalPortUpstreamDto[];
+
+  @ApiProperty({
+    type: [String],
+    description: 'Worth knowing before picking columns (table-only lineage).',
+  })
+  warnings: string[];
+
+  @ApiProperty({
+    type: [ExternalPortUpstreamDto],
+    description:
+      'Scanned notebooks or pipelines that write this table, to link as where it is built.',
+  })
+  builders: ExternalPortUpstreamDto[];
+}
+
 export class DataProductOutputPortDto {
   @ApiProperty()
   id: string;
@@ -344,8 +448,15 @@ export class DataProductOutputPortDto {
   @ApiProperty()
   description: string;
 
-  @ApiProperty({ enum: ['live_sql'] })
+  @ApiProperty({ enum: ['live_sql', 'external_table'] })
   portType: string;
+
+  @ApiProperty({
+    type: ExternalPortViewDto,
+    nullable: true,
+    description: 'Set for an `external_table` port.',
+  })
+  external: ExternalPortViewDto | null;
 
   @ApiProperty({
     type: String,
@@ -582,6 +693,13 @@ export class DataProductSummaryDto {
     description: 'Null while it is only proposed.',
   })
   owningGroup: DataProductGroupDto | null;
+
+  @ApiProperty({
+    enum: ['live_sql', 'external'],
+    description:
+      '`live_sql`: Classifyre runs SQL on every read. `external`: each port reads one table a pipeline outside Classifyre builds.',
+  })
+  buildKind: 'live_sql' | 'external';
 
   @ApiProperty({
     enum: ['proposed', 'draft', 'active', 'deprecated', 'retired'],
@@ -903,6 +1021,44 @@ export class DataProductAudienceInputDto {
   expiresAt?: string;
 }
 
+/**
+ * An external port: named columns of one scanned table that a pipeline
+ * outside Classifyre (dbt, Databricks, Spark, Airflow…) builds. Classifyre
+ * writes the SQL; a whole row is never shared.
+ */
+export class ExternalPortSpecDto {
+  @ApiProperty({ description: 'The scanned catalog table to read.' })
+  @IsUUID()
+  targetAssetId: string;
+
+  @ApiProperty({
+    type: [String],
+    description: 'The columns readers get, at least one.',
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(500)
+  @IsString({ each: true })
+  @MaxLength(255, { each: true })
+  columns: string[];
+
+  @ApiPropertyOptional({
+    description:
+      'Where the table is built: a repository, dbt model or job URL.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  transformationUrl?: string;
+
+  @ApiPropertyOptional({
+    description: 'A scanned notebook or pipeline asset that builds it.',
+  })
+  @IsOptional()
+  @IsUUID()
+  linkedAssetId?: string;
+}
+
 export class InitialOutputPortInputDto {
   @ApiPropertyOptional({
     description: 'SQL-safe port name (defaults to "main" or slug).',
@@ -924,10 +1080,24 @@ export class InitialOutputPortInputDto {
   @MaxLength(4000)
   description?: string;
 
-  @ApiPropertyOptional({ enum: ['live_sql'], default: 'live_sql' })
+  @ApiPropertyOptional({
+    enum: ['live_sql', 'external_table'],
+    default: 'live_sql',
+    description: "Follows the Data Product's build kind.",
+  })
   @IsOptional()
-  @IsIn(['live_sql'])
-  portType?: 'live_sql';
+  @IsIn(['live_sql', 'external_table'])
+  portType?: 'live_sql' | 'external_table';
+
+  @ApiPropertyOptional({
+    type: ExternalPortSpecDto,
+    description:
+      'For an external Data Product, instead of `sqlDefinition`: the table and columns to share.',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ExternalPortSpecDto)
+  external?: ExternalPortSpecDto;
 
   @ApiPropertyOptional({
     description:
@@ -995,6 +1165,16 @@ export class CreateDataProductDto {
   @IsOptional()
   @IsString()
   owningGroupId?: string;
+
+  @ApiPropertyOptional({
+    enum: ['live_sql', 'external'],
+    default: 'live_sql',
+    description:
+      '`live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. Cannot be changed later.',
+  })
+  @IsOptional()
+  @IsIn(['live_sql', 'external'])
+  buildKind?: 'live_sql' | 'external';
 
   @ApiPropertyOptional({ type: DataProductSlaMetadataDto })
   @IsOptional()
@@ -1118,7 +1298,9 @@ export class AddOutputPortDto extends InitialOutputPortInputDto {
   declare portName: string;
 
   @ApiPropertyOptional({
-    description: 'Defaults to the parent Data Product owning group.',
+    deprecated: true,
+    description:
+      "Always the Data Product's owning group; another group is refused. Move the Data Product instead.",
   })
   @IsOptional()
   @IsString()
@@ -1157,7 +1339,20 @@ export class UpdateOutputPortDto {
   @MaxLength(100_000)
   sqlDefinition?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    type: ExternalPortSpecDto,
+    description: 'An external port: the table and columns, instead of SQL.',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ExternalPortSpecDto)
+  external?: ExternalPortSpecDto;
+
+  @ApiPropertyOptional({
+    deprecated: true,
+    description:
+      "Always the Data Product's owning group; another group is refused. Move the Data Product instead.",
+  })
   @IsOptional()
   @IsString()
   owningGroupId?: string;
@@ -1206,6 +1401,16 @@ export class SaveOutputPortDraftDto {
   @ApiProperty()
   @IsBoolean()
   sqlEdited: boolean;
+
+  @ApiPropertyOptional({
+    type: ExternalPortSpecDto,
+    description:
+      'An external port: the table and columns. `spec` and `sql` are ignored then.',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ExternalPortSpecDto)
+  external?: ExternalPortSpecDto;
 }
 
 export class SavedOutputPortDraftDto {
@@ -1507,10 +1712,22 @@ export class DataProductInputSuggestionsDto {
 }
 
 export class PreviewOutputPortDto {
-  @ApiPropertyOptional({ enum: ['live_sql'], default: 'live_sql' })
+  @ApiPropertyOptional({
+    enum: ['live_sql', 'external_table'],
+    default: 'live_sql',
+  })
   @IsOptional()
-  @IsIn(['live_sql'])
-  portType?: 'live_sql';
+  @IsIn(['live_sql', 'external_table'])
+  portType?: 'live_sql' | 'external_table';
+
+  @ApiPropertyOptional({
+    type: ExternalPortSpecDto,
+    description: 'An external port, instead of `sqlDefinition`.',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ExternalPortSpecDto)
+  external?: ExternalPortSpecDto;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -1878,6 +2095,9 @@ export class DataProductExistingOptionDto {
 
   @ApiProperty({ type: String, nullable: true })
   owningGroupId: string | null;
+
+  @ApiProperty({ enum: ['live_sql', 'external'] })
+  buildKind: 'live_sql' | 'external';
 }
 
 export class DataProductOptionsDto {

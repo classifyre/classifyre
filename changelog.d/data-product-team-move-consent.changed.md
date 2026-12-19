@@ -1,0 +1,1 @@
+A Data Product's Output Ports now always belong to the product's team. After a product moves to another team, it pauses on each table until the table's owner agrees to the new team, even when that team has Data reader access of its own.

@@ -247,6 +247,24 @@ describe('Data Product Health Rollup & Certification Gate', () => {
     });
   });
 
+  it('certifies an external product only when its tables have known lineage', () => {
+    const gate = (unknown: string[]) =>
+      evaluateCertificationGate({
+        ownerUserRef: 'user:a',
+        description: 'x',
+        healthStatus: 'healthy',
+        ports: [{ portName: 'p', hasVerifiedLineage: true }],
+        externalWithoutLineage: unknown,
+      });
+    expect(gate(['products.mart.orders'])).toMatchObject({ passed: false });
+    expect(
+      gate(['products.mart.orders']).checks.find(
+        (c) => c.key === 'external_lineage',
+      )?.message,
+    ).toMatch(/products\.mart\.orders/);
+    expect(gate([]).passed).toBe(true);
+  });
+
   it('checks governed inputs when the workspace asks for them', () => {
     const gate = evaluateCertificationGate({
       ownerUserRef: 'user:a',

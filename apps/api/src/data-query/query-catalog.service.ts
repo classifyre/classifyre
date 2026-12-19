@@ -495,20 +495,41 @@ export class QueryCatalogService {
   async datasetFloors(assetId: string): Promise<Map<string, ColumnFloor>> {
     const port = await this.prisma.dataProductOutputPort.findUnique({
       where: { backingAssetId: assetId },
-      select: { inputs: true, columns: true },
+      select: { inputs: true, lineageInputs: true, columns: true },
     });
     if (!port) return new Map();
-    return this.floorsOf(parseDatasetColumns(port.columns), port.inputs);
+    return this.floorsOf(parseDatasetColumns(port.columns), [
+      ...port.inputs,
+      ...(port.lineageInputs ?? []),
+    ]);
   }
 
-  /** Output Ports with a published version; a draft has no table yet. */
+  /**
+   * Output Ports with a published version; a draft has no table yet. Their
+   * `inputs` are what their columns' floor is read from: the tables they
+   * read and, for an external port, the tables upstream of it in the
+   * lineage graph (their masks carry through column lineage).
+   */
   private async publishedPorts() {
     const rows = await this.prisma.dataProductOutputPort.findMany({
       where: { backingAssetId: { not: null } },
-      select: { backingAssetId: true, inputs: true, columns: true },
+      select: {
+        backingAssetId: true,
+        inputs: true,
+        lineageInputs: true,
+        columns: true,
+      },
     });
-    return rows.flatMap(({ backingAssetId, ...row }) =>
-      backingAssetId ? [{ ...row, backingAssetId }] : [],
+    return rows.flatMap(({ backingAssetId, lineageInputs, ...row }) =>
+      backingAssetId
+        ? [
+            {
+              ...row,
+              inputs: [...new Set([...row.inputs, ...(lineageInputs ?? [])])],
+              backingAssetId,
+            },
+          ]
+        : [],
     );
   }
 

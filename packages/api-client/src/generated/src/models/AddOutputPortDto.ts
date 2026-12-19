@@ -20,6 +20,13 @@ import {
     DataProductContextDtoToJSON,
     DataProductContextDtoToJSONTyped,
 } from './DataProductContextDto';
+import type { ExternalPortSpecDto } from './ExternalPortSpecDto';
+import {
+    ExternalPortSpecDtoFromJSON,
+    ExternalPortSpecDtoFromJSONTyped,
+    ExternalPortSpecDtoToJSON,
+    ExternalPortSpecDtoToJSONTyped,
+} from './ExternalPortSpecDto';
 import type { OutputPortSampleQueryDto } from './OutputPortSampleQueryDto';
 import {
     OutputPortSampleQueryDtoFromJSON,
@@ -53,11 +60,17 @@ export interface AddOutputPortDto {
      */
     description?: string;
     /**
-     * 
+     * Follows the Data Product's build kind.
      * @type {string}
      * @memberof AddOutputPortDto
      */
     portType?: AddOutputPortDtoPortTypeEnum;
+    /**
+     * For an external Data Product, instead of `sqlDefinition`: the table and columns to share.
+     * @type {ExternalPortSpecDto}
+     * @memberof AddOutputPortDto
+     */
+    external?: ExternalPortSpecDto;
     /**
      * Publishes the port when nobody has to approve first. Leave it out to start an empty draft.
      * @type {string}
@@ -77,9 +90,10 @@ export interface AddOutputPortDto {
      */
     isRequiredForHealth?: boolean;
     /**
-     * Defaults to the parent Data Product owning group.
+     * Always the Data Product's owning group; another group is refused. Move the Data Product instead.
      * @type {string}
      * @memberof AddOutputPortDto
+     * @deprecated
      */
     owningGroupId?: string;
     /**
@@ -101,7 +115,8 @@ export interface AddOutputPortDto {
  * @export
  */
 export const AddOutputPortDtoPortTypeEnum = {
-    LiveSql: 'live_sql'
+    LiveSql: 'live_sql',
+    ExternalTable: 'external_table'
 } as const;
 export type AddOutputPortDtoPortTypeEnum = typeof AddOutputPortDtoPortTypeEnum[keyof typeof AddOutputPortDtoPortTypeEnum];
 
@@ -127,6 +142,7 @@ export function AddOutputPortDtoFromJSONTyped(json: any, ignoreDiscriminator: bo
         'displayName': json['displayName'] == null ? undefined : json['displayName'],
         'description': json['description'] == null ? undefined : json['description'],
         'portType': json['portType'] == null ? undefined : json['portType'],
+        'external': json['external'] == null ? undefined : ExternalPortSpecDtoFromJSON(json['external']),
         'sqlDefinition': json['sqlDefinition'] == null ? undefined : json['sqlDefinition'],
         'spec': json['spec'] == null ? undefined : json['spec'],
         'isRequiredForHealth': json['isRequiredForHealth'] == null ? undefined : json['isRequiredForHealth'],
@@ -151,6 +167,7 @@ export function AddOutputPortDtoToJSONTyped(value?: AddOutputPortDto | null, ign
         'displayName': value['displayName'],
         'description': value['description'],
         'portType': value['portType'],
+        'external': ExternalPortSpecDtoToJSON(value['external']),
         'sqlDefinition': value['sqlDefinition'],
         'spec': value['spec'],
         'isRequiredForHealth': value['isRequiredForHealth'],

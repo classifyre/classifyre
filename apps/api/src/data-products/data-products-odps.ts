@@ -139,6 +139,8 @@ export function buildOdpsManifest(input: {
   /** While certified: active, suspended or recertify, and why. */
   certification?: { state: string; reason: string | null } | null;
   version: string;
+  /** `live_sql` (default) or `external`. */
+  buildKind?: string;
   description: string;
   intendedAudience?: string;
   supportChannel?: string | null;
@@ -160,8 +162,15 @@ export function buildOdpsManifest(input: {
     guidance?: DataProductGuidance;
     sampleQueries: { title: string; sql: string }[];
     sqlDefinition: string;
+    /** An external port: the table it reads and where that is built. */
+    external?: {
+      targetTable: string | null;
+      columns: string[];
+      transformationUrl: string | null;
+    } | null;
   }[];
 }): OdpsManifest {
+  const external = input.buildKind === 'external';
   const channel = input.supportChannel?.trim() || null;
   const support = channel ? supportUrl(channel) : null;
   const context = contextOf(input.guidance ?? {});
@@ -177,8 +186,9 @@ export function buildOdpsManifest(input: {
     description: {
       purpose: input.description || input.name,
       ...(input.intendedAudience ? { usage: input.intendedAudience } : {}),
-      limitations:
-        'Read as live SQL within the query limits of the workspace. Sensitive columns are masked.',
+      limitations: external
+        ? 'Read live from tables built outside Classifyre, within the query limits of the workspace. Sensitive columns are masked.'
+        : 'Read as live SQL within the query limits of the workspace. Sensitive columns are masked.',
     },
     ...(input.tags.length ? { tags: input.tags } : {}),
     ...(context ? { context } : {}),
@@ -207,9 +217,33 @@ export function buildOdpsManifest(input: {
           ? { inputContracts: op.inputContracts }
           : {}),
         ...(portContext ? { context: portContext } : {}),
+        ...(op.external?.transformationUrl
+          ? {
+              authoritativeDefinitions: [
+                {
+                  type: 'transformationImplementation',
+                  url: op.external.transformationUrl,
+                  description: 'Where the table this port reads is built.',
+                },
+              ],
+            }
+          : {}),
         customProperties: [
           { property: 'classifyre.displayName', value: op.displayName },
           { property: 'classifyre.sqlDefinition', value: op.sqlDefinition },
+          ...(op.external
+            ? [
+                ...(op.external.targetTable
+                  ? [
+                      {
+                        property: 'classifyre.targetTable',
+                        value: op.external.targetTable,
+                      },
+                    ]
+                  : []),
+                { property: 'classifyre.columns', value: op.external.columns },
+              ]
+            : []),
         ],
       };
     }),
@@ -242,6 +276,10 @@ export function buildOdpsManifest(input: {
       : {}),
     customProperties: [
       { property: 'classifyre.slug', value: input.slug },
+      {
+        property: 'classifyre.buildKind',
+        value: input.buildKind ?? 'live_sql',
+      },
       { property: 'classifyre.badge', value: input.badge },
       { property: 'classifyre.healthStatus', value: input.healthStatus },
       ...(input.certification
@@ -308,6 +346,8 @@ export interface ParsedOdpsImport {
   guidance: DataProductGuidance;
   tags: string[];
   supportChannel?: string;
+  /** `classifyre.buildKind`; live SQL when not said. */
+  buildKind: 'live_sql' | 'external';
   outputPorts: {
     portName: string;
     displayName: string;
@@ -315,6 +355,12 @@ export interface ParsedOdpsImport {
     guidance: DataProductGuidance;
     sampleQueries: { title: string; sql: string }[];
     sqlDefinition?: string;
+    /** An external port: the table by SQL name, and its columns. */
+    external?: {
+      targetTable: string;
+      columns: string[];
+      transformationUrl: string | null;
+    };
   }[];
   warnings: string[];
   /** What the official schema has against the document. */
@@ -393,6 +439,17 @@ export function parseOdpsYaml(rawYaml: string): ParsedOdpsImport {
       continue;
     }
     const sqlDefinition = text(customProperty(raw, 'classifyre.sqlDefinition'));
+    const targetTable = text(customProperty(raw, 'classifyre.targetTable'));
+    const listed = customProperty(raw, 'classifyre.columns');
+    const columns = Array.isArray(listed)
+      ? listed.map(text).filter(Boolean)
+      : [];
+    const transformationUrl =
+      text(
+        mappings(raw.authoritativeDefinitions).find(
+          (d) => d.type === 'transformationImplementation',
+        )?.url,
+      ) || null;
     outputPorts.push({
       portName,
       displayName:
@@ -408,6 +465,9 @@ export function parseOdpsYaml(rawYaml: string): ParsedOdpsImport {
           : [],
       ),
       ...(sqlDefinition ? { sqlDefinition } : {}),
+      ...(targetTable && columns.length
+        ? { external: { targetTable, columns, transformationUrl } }
+        : {}),
     });
   }
 
@@ -422,6 +482,10 @@ export function parseOdpsYaml(rawYaml: string): ParsedOdpsImport {
       ? obj.tags.flatMap((t) => (text(t) ? [text(t)] : []))
       : [],
     ...(supportChannel ? { supportChannel } : {}),
+    buildKind:
+      text(customProperty(obj, 'classifyre.buildKind')) === 'external'
+        ? 'external'
+        : 'live_sql',
     outputPorts,
     warnings,
     problems: validateOdps(doc),

@@ -17850,6 +17850,37 @@
         ]
       }
     },
+    "/data-products/external-target/{assetId}": {
+      "get": {
+        "operationId": "DataProductsController_externalTarget",
+        "parameters": [
+          {
+            "name": "assetId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalTargetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A scanned table to share as an external Data Product port: its columns with the masks they inherit, which are restricted (also through lineage), and where it comes from",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
     "/data-products/preview-port": {
       "post": {
         "operationId": "DataProductsController_previewPort",
@@ -45341,6 +45372,14 @@
               }
             ]
           },
+          "buildKind": {
+            "type": "string",
+            "enum": [
+              "live_sql",
+              "external"
+            ],
+            "description": "`live_sql`: Classifyre runs SQL on every read. `external`: each port reads one table a pipeline outside Classifyre builds."
+          },
           "lifecycleStatus": {
             "type": "string",
             "enum": [
@@ -45440,6 +45479,7 @@
           "description",
           "owner",
           "owningGroup",
+          "buildKind",
           "lifecycleStatus",
           "badge",
           "currentVersion",
@@ -45480,6 +45520,13 @@
           "owningGroupId": {
             "type": "string",
             "nullable": true
+          },
+          "buildKind": {
+            "type": "string",
+            "enum": [
+              "live_sql",
+              "external"
+            ]
           }
         },
         "required": [
@@ -45487,7 +45534,8 @@
           "slug",
           "name",
           "domains",
-          "owningGroupId"
+          "owningGroupId",
+          "buildKind"
         ]
       },
       "DataProductOptionsDto": {
@@ -46216,6 +46264,83 @@
           }
         }
       },
+      "ExternalPortUpstreamDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its SQL name, or its name when it has none."
+          }
+        },
+        "required": [
+          "assetId",
+          "name"
+        ]
+      },
+      "ExternalPortViewDto": {
+        "type": "object",
+        "properties": {
+          "targetAssetId": {
+            "type": "string",
+            "description": "The scanned table the port reads."
+          },
+          "targetTable": {
+            "type": "string",
+            "nullable": true,
+            "description": "Its SQL name; null when the table is gone from the catalog."
+          },
+          "columns": {
+            "description": "The contracted columns.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "transformationUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where it is built: a repository, dbt model or job URL."
+          },
+          "linkedAsset": {
+            "nullable": true,
+            "description": "A scanned notebook or pipeline asset that builds it.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExternalPortUpstreamDto"
+              }
+            ]
+          },
+          "lineageCoverage": {
+            "type": "string",
+            "enum": [
+              "column",
+              "table",
+              "none"
+            ],
+            "description": "How much of its origin the lineage graph knows: column mappings, tables only, or nothing."
+          },
+          "builtFrom": {
+            "description": "Tables upstream in the lineage graph. Their masks and restricted columns carry to the port; their owners are not asked.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalPortUpstreamDto"
+            }
+          }
+        },
+        "required": [
+          "targetAssetId",
+          "targetTable",
+          "columns",
+          "transformationUrl",
+          "linkedAsset",
+          "lineageCoverage",
+          "builtFrom"
+        ]
+      },
       "DataProductInputPortDto": {
         "type": "object",
         "properties": {
@@ -46454,7 +46579,18 @@
           "portType": {
             "type": "string",
             "enum": [
-              "live_sql"
+              "live_sql",
+              "external_table"
+            ]
+          },
+          "external": {
+            "nullable": true,
+            "description": "Set for an `external_table` port.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExternalPortViewDto"
+              }
             ]
           },
           "backingAssetId": {
@@ -46570,6 +46706,7 @@
           "displayName",
           "description",
           "portType",
+          "external",
           "backingAssetId",
           "isPublished",
           "hasUnpublishedChanges",
@@ -46935,6 +47072,14 @@
               }
             ]
           },
+          "buildKind": {
+            "type": "string",
+            "enum": [
+              "live_sql",
+              "external"
+            ],
+            "description": "`live_sql`: Classifyre runs SQL on every read. `external`: each port reads one table a pipeline outside Classifyre builds."
+          },
           "lifecycleStatus": {
             "type": "string",
             "enum": [
@@ -47115,6 +47260,7 @@
           "description",
           "owner",
           "owningGroup",
+          "buildKind",
           "lifecycleStatus",
           "badge",
           "currentVersion",
@@ -47150,15 +47296,128 @@
           "canClaim"
         ]
       },
+      "ExternalTargetColumnDto": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "$ref": "#/components/schemas/DataProductColumnDto"
+          },
+          "restricted": {
+            "type": "boolean",
+            "description": "It is restricted, here or upstream in the lineage graph: a Data Product may not share it."
+          },
+          "restrictedVia": {
+            "type": "string",
+            "nullable": true,
+            "description": "The table it is restricted on, when that is upstream."
+          }
+        },
+        "required": [
+          "column",
+          "restricted",
+          "restrictedVia"
+        ]
+      },
+      "ExternalTargetDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "sqlName": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalTargetColumnDto"
+            }
+          },
+          "lineageCoverage": {
+            "type": "string",
+            "enum": [
+              "column",
+              "table",
+              "none"
+            ]
+          },
+          "builtFrom": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalPortUpstreamDto"
+            }
+          },
+          "warnings": {
+            "description": "Worth knowing before picking columns (table-only lineage).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "builders": {
+            "description": "Scanned notebooks or pipelines that write this table, to link as where it is built.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalPortUpstreamDto"
+            }
+          }
+        },
+        "required": [
+          "assetId",
+          "sqlName",
+          "columns",
+          "lineageCoverage",
+          "builtFrom",
+          "warnings",
+          "builders"
+        ]
+      },
+      "ExternalPortSpecDto": {
+        "type": "object",
+        "properties": {
+          "targetAssetId": {
+            "type": "string",
+            "description": "The scanned catalog table to read."
+          },
+          "columns": {
+            "description": "The columns readers get, at least one.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "transformationUrl": {
+            "type": "string",
+            "description": "Where the table is built: a repository, dbt model or job URL."
+          },
+          "linkedAssetId": {
+            "type": "string",
+            "description": "A scanned notebook or pipeline asset that builds it."
+          }
+        },
+        "required": [
+          "targetAssetId",
+          "columns"
+        ]
+      },
       "PreviewOutputPortDto": {
         "type": "object",
         "properties": {
           "portType": {
             "type": "string",
             "enum": [
-              "live_sql"
+              "live_sql",
+              "external_table"
             ],
             "default": "live_sql"
+          },
+          "external": {
+            "description": "An external port, instead of `sqlDefinition`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExternalPortSpecDto"
+              }
+            ]
           },
           "sqlDefinition": {
             "type": "string"
@@ -47416,9 +47675,19 @@
           "portType": {
             "type": "string",
             "enum": [
-              "live_sql"
+              "live_sql",
+              "external_table"
             ],
-            "default": "live_sql"
+            "default": "live_sql",
+            "description": "Follows the Data Product's build kind."
+          },
+          "external": {
+            "description": "For an external Data Product, instead of `sqlDefinition`: the table and columns to share.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExternalPortSpecDto"
+              }
+            ]
           },
           "sqlDefinition": {
             "type": "string",
@@ -47459,6 +47728,15 @@
           "owningGroupId": {
             "type": "string",
             "description": "The group that builds it. Without one the Data Product is a proposal any publishing team can claim."
+          },
+          "buildKind": {
+            "type": "string",
+            "enum": [
+              "live_sql",
+              "external"
+            ],
+            "default": "live_sql",
+            "description": "`live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. Cannot be changed later."
           },
           "slaMetadata": {
             "$ref": "#/components/schemas/DataProductSlaMetadataDto"
@@ -47568,9 +47846,19 @@
           "portType": {
             "type": "string",
             "enum": [
-              "live_sql"
+              "live_sql",
+              "external_table"
             ],
-            "default": "live_sql"
+            "default": "live_sql",
+            "description": "Follows the Data Product's build kind."
+          },
+          "external": {
+            "description": "For an external Data Product, instead of `sqlDefinition`: the table and columns to share.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExternalPortSpecDto"
+              }
+            ]
           },
           "sqlDefinition": {
             "type": "string",
@@ -47585,7 +47873,8 @@
           },
           "owningGroupId": {
             "type": "string",
-            "description": "Defaults to the parent Data Product owning group."
+            "deprecated": true,
+            "description": "Always the Data Product's owning group; another group is refused. Move the Data Product instead."
           },
           "sampleQueries": {
             "type": "array",
@@ -47610,8 +47899,18 @@
           "sqlDefinition": {
             "type": "string"
           },
+          "external": {
+            "description": "An external port: the table and columns, instead of SQL.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExternalPortSpecDto"
+              }
+            ]
+          },
           "owningGroupId": {
-            "type": "string"
+            "type": "string",
+            "deprecated": true,
+            "description": "Always the Data Product's owning group; another group is refused. Move the Data Product instead."
           },
           "isRequiredForHealth": {
             "type": "boolean"
@@ -47647,6 +47946,14 @@
           },
           "sqlEdited": {
             "type": "boolean"
+          },
+          "external": {
+            "description": "An external port: the table and columns. `spec` and `sql` are ignored then.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExternalPortSpecDto"
+              }
+            ]
           }
         },
         "required": [

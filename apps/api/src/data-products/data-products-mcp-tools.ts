@@ -4,6 +4,38 @@ import type { QueryCatalogService } from '../data-query/query-catalog.service';
 import type { DataProductsService } from './data-products.service';
 import type { InputSuggestionsService } from './input-suggestions.service';
 
+/** An external port: named columns of one scanned table built elsewhere. */
+const externalSchema = z
+  .object({
+    targetAssetId: z.string().uuid(),
+    columns: z.array(z.string().min(1).max(255)).min(1).max(500),
+    transformationUrl: z.string().max(2000).optional(),
+    linkedAssetId: z.string().uuid().optional(),
+  })
+  .optional()
+  .describe(
+    'For an external Data Product (buildKind "external") instead of SQL: the scanned table a pipeline outside Classifyre builds, and the columns readers get. Never a whole row.',
+  );
+
+const externalOf = (
+  value: unknown,
+):
+  | {
+      targetAssetId: string;
+      columns: string[];
+      transformationUrl?: string;
+      linkedAssetId?: string;
+    }
+  | undefined =>
+  value && typeof value === 'object'
+    ? (value as {
+        targetAssetId: string;
+        columns: string[];
+        transformationUrl?: string;
+        linkedAssetId?: string;
+      })
+    : undefined;
+
 export const DATA_PRODUCT_MCP_TOOL_NAMES = [
   'list_data_products',
   'get_data_product',
@@ -302,9 +334,10 @@ export function registerDataProductMcpTools(
     {
       title: 'Preview Data Product Output Port',
       description:
-        'Dry-run the SQL of an Output Port without saving: the Input Ports it reads, whether their owners have to approve first (and why not, when not), whether the owning group can read them, and the masks its columns inherit.',
+        'Dry-run an Output Port without saving (its SQL, or for an external Data Product the table and columns): the Input Ports it reads, whether their owners have to approve first (and why not, when not), whether the owning group can read them, and the masks its columns inherit.',
       inputSchema: {
-        sqlDefinition: z.string(),
+        sqlDefinition: z.string().optional(),
+        external: externalSchema,
         dataProductId: z.string().uuid().optional(),
         owningGroupId: z.string().optional(),
       },
@@ -323,6 +356,7 @@ export function registerDataProductMcpTools(
               typeof args.sqlDefinition === 'string'
                 ? args.sqlDefinition
                 : undefined,
+            external: externalOf(args.external),
             dataProductId:
               typeof args.dataProductId === 'string'
                 ? args.dataProductId
@@ -369,8 +403,15 @@ export function registerDataProductMcpTools(
           .optional()
           .describe('A team from get_data_product_options.'),
         audienceGroupIds: z.array(z.string()).optional(),
+        buildKind: z
+          .enum(['live_sql', 'external'])
+          .optional()
+          .describe(
+            '"live_sql" (default): Classifyre runs SQL on every read. "external": each port shares named columns of one scanned table a pipeline outside Classifyre (dbt, Databricks, Spark…) builds. Cannot change later.',
+          ),
         portName: z.string().max(63).optional(),
         sqlDefinition: z.string().max(100_000).optional(),
+        external: externalSchema,
       },
       annotations: {
         readOnlyHint: false,
@@ -381,7 +422,8 @@ export function registerDataProductMcpTools(
     },
     async (args) => {
       try {
-        const hasInitial = typeof args.sqlDefinition === 'string';
+        const hasInitial =
+          typeof args.sqlDefinition === 'string' || Boolean(args.external);
         const audience = Array.isArray(args.audienceGroupIds)
           ? (args.audienceGroupIds as string[]).map((groupId) => ({
               groupId,
@@ -407,6 +449,7 @@ export function registerDataProductMcpTools(
             typeof args.owningGroupId === 'string'
               ? args.owningGroupId
               : undefined,
+          buildKind: args.buildKind === 'external' ? 'external' : 'live_sql',
           audience,
           ...(hasInitial
             ? {
@@ -417,6 +460,7 @@ export function registerDataProductMcpTools(
                     typeof args.sqlDefinition === 'string'
                       ? args.sqlDefinition
                       : undefined,
+                  external: externalOf(args.external),
                 },
               }
             : {}),
@@ -521,7 +565,7 @@ export function registerDataProductMcpTools(
         displayName: z.string().max(120).optional(),
         description: z.string().max(4000).optional(),
         sqlDefinition: z.string().max(100_000).optional(),
-        owningGroupId: z.string().optional(),
+        external: externalSchema,
       },
       annotations: {
         readOnlyHint: false,
@@ -549,10 +593,7 @@ export function registerDataProductMcpTools(
               typeof args.sqlDefinition === 'string'
                 ? args.sqlDefinition
                 : undefined,
-            owningGroupId:
-              typeof args.owningGroupId === 'string'
-                ? args.owningGroupId
-                : undefined,
+            external: externalOf(args.external),
           },
         );
         return ok(updated);

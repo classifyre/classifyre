@@ -10,6 +10,7 @@ import {
   PencilRuler,
   ShieldCheck,
   Sparkles,
+  Workflow,
 } from "lucide-react";
 import {
   ToneBadge,
@@ -156,14 +157,31 @@ export function DataProductLifecycleBadge({ status }: { status: string }) {
   );
 }
 
-export function OutputPortTypeBadge() {
+/** How a port is built: SQL Classifyre runs, or a table built elsewhere. */
+export function OutputPortTypeBadge({
+  portType = "live_sql",
+}: {
+  portType?: string;
+}) {
   const { t } = useTranslation();
+  const external = portType === "external_table";
+  const Icon = external ? Workflow : Code2;
   return (
-    <ToneBadge tone="fresh">
-      <Code2 className="mr-1 inline h-3 w-3" aria-hidden />
-      {t("dataProducts.portType.live_sql")}
+    <ToneBadge tone="fresh" data-testid="dp-port-type">
+      <Icon className="mr-1 inline h-3 w-3" aria-hidden />
+      {t(
+        external
+          ? "dataProducts.portType.external_table"
+          : "dataProducts.portType.live_sql",
+      )}
     </ToneBadge>
   );
+}
+
+/** Only for a product built elsewhere: live SQL is what one expects. */
+export function DataProductBuildKindBadge({ buildKind }: { buildKind?: string }) {
+  if (buildKind !== "external") return null;
+  return <OutputPortTypeBadge portType="external_table" />;
 }
 
 export function DataProductTypeBadge() {

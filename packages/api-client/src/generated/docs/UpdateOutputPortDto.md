@@ -9,6 +9,7 @@ Name | Type
 `displayName` | string
 `description` | string
 `sqlDefinition` | string
+`external` | [ExternalPortSpecDto](ExternalPortSpecDto.md)
 `owningGroupId` | string
 `isRequiredForHealth` | boolean
 `sqlGatewayOverride` | boolean
@@ -25,6 +26,7 @@ const example = {
   "displayName": null,
   "description": null,
   "sqlDefinition": null,
+  "external": null,
   "owningGroupId": null,
   "isRequiredForHealth": null,
   "sqlGatewayOverride": null,

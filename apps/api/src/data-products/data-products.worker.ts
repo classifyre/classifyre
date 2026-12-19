@@ -8,7 +8,8 @@ const TICK_CRON = '7 * * * *';
 /**
  * End dates of Data Products, for one namespace (design 2026-12-19): every
  * hour, products past their end date retire, and readers and teams hear a
- * week before something ends.
+ * week before something ends. External ports are checked against the
+ * catalog and lineage graph too.
  */
 @Injectable()
 export class DataProductsWorker {
@@ -31,6 +32,10 @@ export class DataProductsWorker {
   }
 
   async tick(now: Date = new Date()): Promise<void> {
+    // Lineage written by another source's scan or by hand: once an hour.
+    await this.products.refreshExternalPorts().catch((error: unknown) => {
+      this.logger.warn(`External Data Products: ${String(error)}`);
+    });
     const done = await this.products.sunsetTick(now).catch((error: unknown) => {
       this.logger.warn(`Data Product end dates: ${String(error)}`);
       return null;

@@ -13,25 +13,32 @@ import { useTranslation } from "@/hooks/use-translation";
 import {
   apiErrorMessage,
   previewOutputPort,
+  type ExternalPortSpecDto,
   type OutputPortPreviewDto,
 } from "@/lib/data-products";
 import { InheritedTag } from "./inherited-tag";
 
-/** What an output port would serve for this SQL, checked as it is typed. */
+/**
+ * What an output port would serve for this SQL, or for this table and its
+ * columns (an external port), checked as it is typed.
+ */
 export function useOutputPreview(input: {
   enabled: boolean;
   sql: string;
+  external?: ExternalPortSpecDto | null;
   productId?: string;
   owningGroupId?: string;
   existingPortId?: string;
 }) {
   const { enabled, sql, productId, owningGroupId, existingPortId } = input;
+  // Compared by value: a new object with the same choice asks nothing again.
+  const externalKey = input.external ? JSON.stringify(input.external) : "";
   const [preview, setPreview] = useState<OutputPortPreviewDto | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!enabled || !sql.trim()) {
+    if (!enabled || (!sql.trim() && !externalKey)) {
       setPreview(null);
       setError(null);
       setLoading(false);
@@ -42,7 +49,9 @@ export function useOutputPreview(input: {
     setError(null);
     const timer = setTimeout(() => {
       previewOutputPort({
-        sqlDefinition: sql,
+        ...(externalKey
+          ? { external: JSON.parse(externalKey) as ExternalPortSpecDto }
+          : { sqlDefinition: sql }),
         dataProductId: productId,
         owningGroupId: owningGroupId || undefined,
         existingPortId,
@@ -64,7 +73,7 @@ export function useOutputPreview(input: {
       alive = false;
       clearTimeout(timer);
     };
-  }, [enabled, sql, productId, owningGroupId, existingPortId]);
+  }, [enabled, sql, externalKey, productId, owningGroupId, existingPortId]);
 
   return { preview, loading, error };
 }

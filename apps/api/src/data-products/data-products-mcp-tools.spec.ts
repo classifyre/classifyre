@@ -174,10 +174,12 @@ describe('data-products MCP tools', () => {
       domainIds: ['dom-sales'],
       description: undefined,
       owningGroupId: 'grp-data',
+      buildKind: 'live_sql',
       audience: [{ groupId: 'grp-analysts', role: 'data-reader' }],
       initialPort: {
         portName: 'customers',
         sqlDefinition: 'SELECT id FROM crm.public.customers',
+        external: undefined,
       },
     });
 
@@ -191,7 +193,7 @@ describe('data-products MCP tools', () => {
       displayName: undefined,
       description: undefined,
       sqlDefinition: 'SELECT id, total FROM crm.public.orders',
-      owningGroupId: undefined,
+      external: undefined,
     });
 
     await tools.get('request_data_product_access')!.run({
@@ -208,6 +210,33 @@ describe('data-products MCP tools', () => {
 
     await tools.get('export_data_product_odps')!.run({ dataProductId: 'dp-2' });
     expect(exportOdps).toHaveBeenCalledWith('dp-2');
+  });
+
+  // An agent must not take a suspended certification for an active one.
+  it('gives agents the certification state and reason, in the list and one by one', async () => {
+    const certification = {
+      state: 'suspended',
+      reason: 'erp.public.orders fails "fresh daily"',
+    };
+    const suspended = {
+      id: 'dp-1',
+      slug: 'eu_sales',
+      badge: 'certified',
+      certification,
+    };
+    const { tools } = register({
+      list: jest.fn().mockResolvedValue([suspended]),
+      get: jest.fn().mockResolvedValue(suspended),
+    });
+    const listed = JSON.parse(
+      (await tools.get('list_data_products')!.run({})).content[0].text,
+    );
+    expect(listed.dataProducts[0].certification).toEqual(certification);
+    const one = JSON.parse(
+      (await tools.get('get_data_product')!.run({ id: 'eu_sales' })).content[0]
+        .text,
+    );
+    expect(one.certification).toEqual(certification);
   });
 
   it('returns an MCP error payload when service is unavailable or rejects', async () => {

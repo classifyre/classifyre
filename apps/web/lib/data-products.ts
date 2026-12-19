@@ -36,6 +36,10 @@ import type {
   DataProductVersionPortDto,
   DecideDataProductAccessRequestDto,
   DecideInputConsentDto,
+  ExternalPortSpecDto,
+  ExternalPortViewDto,
+  ExternalTargetColumnDto,
+  ExternalTargetDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
   MakeMainVersionDto,
@@ -89,6 +93,10 @@ export type {
   DataProductVersionPortDto,
   DecideDataProductAccessRequestDto,
   DecideInputConsentDto,
+  ExternalPortSpecDto,
+  ExternalPortViewDto,
+  ExternalTargetColumnDto,
+  ExternalTargetDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
   MakeMainVersionDto,
@@ -344,6 +352,17 @@ export function useDataProductUses(
 }
 
 // ── Mutations ───────────────────────────────────────────────────────────────
+
+/**
+ * A scanned table as an external port would share it: its columns with what
+ * they inherit, which ones are restricted (also through lineage), and where
+ * the table comes from.
+ */
+export function fetchExternalTarget(
+  assetId: string,
+): Promise<ExternalTargetDto> {
+  return api.dataProducts.dataProductsControllerExternalTarget({ assetId });
+}
 
 export function previewOutputPort(
   body: PreviewOutputPortDto,

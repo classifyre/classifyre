@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Package, Plus } from "lucide-react";
+import { Code2, Loader2, Package, Plus, Workflow } from "lucide-react";
 import { toast } from "sonner";
 import {
   EMPTY_VISUAL_QUERY_SPEC,
@@ -63,6 +63,12 @@ import {
   SqlAddress,
 } from "../editor/basics-fields";
 import { PortDesigner } from "../editor/port-designer";
+import {
+  EMPTY_EXTERNAL,
+  ExternalTableDesigner,
+  externalSpecOf,
+  type ExternalDraft,
+} from "../editor/external-table-designer";
 import { StepCard, StepSection } from "../editor/step-card";
 import {
   resolveDomains,
@@ -75,6 +81,9 @@ import { usePortDesign } from "../editor/use-port-design";
 const NO_TEAM = "none";
 
 type Intent = "draft" | "publish";
+
+/** `live_sql`: Classifyre runs the SQL. `external`: a table built elsewhere. */
+type BuildKind = "live_sql" | "external";
 
 /**
  * `/data-products/new`: start or publish a Data Product, or add an output port
@@ -123,6 +132,9 @@ export function CreateDataProduct({
     givenProductId ?? "",
   );
   const [audience, setAudience] = React.useState<string[]>([]);
+  const [buildKindChoice, setBuildKind] = React.useState<BuildKind>("live_sql");
+  const [externalDraft, setExternalDraft] =
+    React.useState<ExternalDraft>(EMPTY_EXTERNAL);
   const [groups, setGroups] = React.useState<DataProductGroupDto[]>([]);
   const [saving, setSaving] = React.useState<Intent | null>(null);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
@@ -160,8 +172,20 @@ export function CreateDataProduct({
   const proposing = !addingPort && Boolean(options) && teamId === NO_TEAM;
   const targetId = targetProductId || options?.editableProducts[0]?.id || "";
   const target = options?.editableProducts.find((p) => p.id === targetId);
+  // A product's ports are built one way: a new port follows its product.
+  const buildKind: BuildKind = addingPort
+    ? target?.buildKind === "external"
+      ? "external"
+      : "live_sql"
+    : buildKindChoice;
+  const isExternal = buildKind === "external";
+  const externalSpec = React.useMemo(
+    () => (isExternal ? externalSpecOf(externalDraft) : null),
+    [isExternal, externalDraft],
+  );
 
-  const sql = canvasErrors.length === 0 ? design.sql.trim() : "";
+  const sql = !isExternal && canvasErrors.length === 0 ? design.sql.trim() : "";
+  const hasDefinition = Boolean(sql || externalSpec);
   const { data: inputOptions, reload: reloadInputOptions } =
     useDataProductInputOptions(
       addingPort ? targetId || null : undefined,
@@ -169,6 +193,7 @@ export function CreateDataProduct({
   const output = useOutputPreview({
     enabled: true,
     sql,
+    external: externalSpec,
     productId: addingPort ? targetId || undefined : undefined,
     owningGroupId: addingPort
       ? (target?.owningGroupId ?? undefined)
@@ -187,7 +212,7 @@ export function CreateDataProduct({
   // SQL that an owner still has to agree to is kept as a draft: only SQL that
   // cannot work at all stops the button.
   const sqlReady =
-    Boolean(sql) &&
+    hasDefinition &&
     !output.loading &&
     Boolean(output.preview?.canPublish || output.preview?.needsConsent);
 
@@ -238,7 +263,7 @@ export function CreateDataProduct({
       portName: sqlWord(portName) || "main",
       displayName: portName.trim(),
       description: description.trim() || undefined,
-      spec,
+      ...(isExternal ? {} : { spec }),
     };
     let product: DataProductDto;
     try {
@@ -253,6 +278,7 @@ export function CreateDataProduct({
               : undefined,
             description: description.trim() || undefined,
             owningGroupId: proposing ? undefined : teamId,
+            buildKind,
             initialPort: port,
           });
     } catch (err) {
@@ -287,15 +313,27 @@ export function CreateDataProduct({
     }
     let waitingFor: string[] = [];
     const added = findPort();
-    if (added && (sql || spec.tables.length > 0)) {
+    if (added && (isExternal ? externalSpec : sql || spec.tables.length > 0)) {
       await attempt(async () => {
-        await saveOutputPortDraft(product.id, added.id, {
-          spec,
-          sql,
-          sqlEdited: design.typed !== null,
-          baseVersion: added.draft?.version ?? 0,
-        });
-        if (intent === "publish" && !proposing && sql) {
+        await saveOutputPortDraft(
+          product.id,
+          added.id,
+          externalSpec
+            ? {
+                spec: {},
+                sql: "",
+                sqlEdited: false,
+                external: externalSpec,
+                baseVersion: added.draft?.version ?? 0,
+              }
+            : {
+                spec,
+                sql,
+                sqlEdited: design.typed !== null,
+                baseVersion: added.draft?.version ?? 0,
+              },
+        );
+        if (intent === "publish" && !proposing && hasDefinition) {
           const result = await publishOutputPort(product.id, added.id);
           product = result.product;
           waitingFor = result.waitingFor;
@@ -344,7 +382,7 @@ export function CreateDataProduct({
     ...(!addingPort && !name.trim() ? ["name"] : []),
     ...(!addingPort && domains.length === 0 ? ["domains"] : []),
     ...(!portName.trim() ? ["portName"] : []),
-    ...(!proposing && !sql ? ["sql"] : []),
+    ...(!proposing && !hasDefinition ? [isExternal ? "table" : "sql"] : []),
   ];
 
   useDataProductAssistant({
@@ -417,6 +455,45 @@ export function CreateDataProduct({
           : "dataProducts.create.basicsDesc",
       )}
     >
+      {!addingPort && (
+        <div className="space-y-1.5">
+          <Label>{t("dataProducts.external.howBuilt")}</Label>
+          <div className="grid grid-cols-2 gap-2" role="group">
+            {(
+              [
+                ["live_sql", Code2, "kindLive", "kindLiveHint", "dp-kind-live"],
+                [
+                  "external",
+                  Workflow,
+                  "kindExternal",
+                  "kindExternalHint",
+                  "dp-kind-external",
+                ],
+              ] as const
+            ).map(([value, Icon, label, hint, testId]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={buildKind === value}
+                onClick={() => setBuildKind(value)}
+                className={`cursor-pointer rounded-[4px] border-2 px-3 py-2 text-left text-xs ${
+                  buildKind === value ? tileActiveClass : tileIdleClass
+                }`}
+                data-testid={testId}
+              >
+                <Icon className="mb-1 size-4" aria-hidden />
+                <span className="block font-semibold">
+                  {t(`dataProducts.external.${label}`)}
+                </span>
+                <span className="mt-0.5 block text-[11px] opacity-70">
+                  {t(`dataProducts.external.${hint}`)}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {!givenProductId && (options?.editableProducts.length ?? 0) > 0 && (
         <div className="grid grid-cols-2 gap-2">
           {(
@@ -557,7 +634,20 @@ export function CreateDataProduct({
     </StepCard>
   );
 
-  const designStep = (
+  const designStep = isExternal ? (
+    <StepSection
+      title={t("dataProducts.create.design")}
+      description={t("dataProducts.external.designDesc")}
+    >
+      <ExternalTableDesigner
+        catalog={catalog}
+        catalogFailed={catalogFailed}
+        onRefreshCatalog={loadCatalog}
+        value={externalDraft}
+        onChange={setExternalDraft}
+      />
+    </StepSection>
+  ) : (
     <StepSection
       title={t("dataProducts.create.design")}
       description={t("dataProducts.create.designDesc")}
@@ -603,7 +693,7 @@ export function CreateDataProduct({
           </AlertDescription>
         </Alert>
       )}
-      {sql ? (
+      {hasDefinition ? (
         <OutputPreview {...output}>
           {output.preview && output.preview.inputs.length > 0 && (
             <OutputPortInputsList inputs={output.preview.inputs} />
@@ -631,7 +721,7 @@ export function CreateDataProduct({
       id: "design",
       title: t("dataProducts.create.design"),
       description: t("dataProducts.create.stepDesign"),
-      complete: Boolean(sql),
+      complete: hasDefinition,
       content: designStep,
     },
     ...(addingPort || proposing
@@ -734,6 +824,12 @@ export function CreateDataProduct({
                       ? "dataProducts.create.needsPortName"
                       : "dataProducts.create.needsName",
                   )
+                : !proposing && isExternal && !externalSpec
+                  ? t(
+                      externalDraft.targetAssetId
+                        ? "dataProducts.external.needsColumns"
+                        : "dataProducts.external.needsTable",
+                    )
                 : !proposing && !sql
                   ? spec.tables.length === 0
                     ? t("dataProducts.create.needsTables")

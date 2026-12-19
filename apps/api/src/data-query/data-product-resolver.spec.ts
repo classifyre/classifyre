@@ -154,6 +154,67 @@ describe('DataProductResolver', () => {
     }
   });
 
+  it('keeps an external port paused until a scan finds its table right again', async () => {
+    const externalPort = (unavailableAt: Date | null) => ({
+      id: 'port-1',
+      portName: 'orders',
+      portType: 'external_table',
+      backingAssetId: 'backing-1',
+      owningGroupId: 'grp-fin',
+      sqlDefinition: 'SELECT "id" FROM erp.public.orders',
+      inputs: ['asset-orders'],
+      columns: [
+        {
+          name: 'id',
+          type: 'INT',
+          upstreams: [{ assetId: 'asset-orders', column: 'id' }],
+          traced: true,
+        },
+      ],
+      runtimeStatus: unavailableAt ? 'unavailable' : 'ok',
+      unavailableAt,
+      unavailableWhy: unavailableAt
+        ? 'erp.public.orders no longer has "total".'
+        : null,
+      dataProduct: {
+        id: 'dp-1',
+        slug: 'eu_commercial',
+        name: 'EU Commercial',
+        lifecycleStatus: 'active',
+      },
+      inputPorts: [
+        {
+          id: 'ip-1',
+          inputKind: 'catalog_asset',
+          sourceAssetId: 'asset-orders',
+          upstreamOutputPortId: null,
+          isBlocked: false,
+          owningGroupHasAccess: true,
+        },
+      ],
+      backingAsset: { name: 'orders', governance: { status: 'ACTIVE' } },
+    });
+    const paused = setup({
+      ports: { 'backing-1': externalPort(new Date()) },
+      groupCatalogTables: { 'grp-fin': [ordersTable] },
+    });
+    const result = await paused.resolver.resolve(['backing-1']);
+    expect(result).toMatchObject({
+      refused: {
+        code: 'output_port_inputs_unavailable',
+        message: expect.stringContaining('no longer has "total"'),
+      },
+    });
+    // A read does not clear it: only the check after a scan does.
+    expect(paused.prisma.dataProductOutputPort.update).not.toHaveBeenCalled();
+
+    const fine = setup({
+      ports: { 'backing-1': externalPort(null) },
+      groupCatalogTables: { 'grp-fin': [ordersTable] },
+    });
+    expect('ports' in (await fine.resolver.resolve(['backing-1']))).toBe(true);
+  });
+
   it('fails closed immediately when an upstream owner blocks an Input Port', async () => {
     const { resolver } = setup({
       ports: {
@@ -449,15 +510,32 @@ describe('DataProductResolver', () => {
       });
       const result = await resolver.resolve(['backing-a']);
       expect('refused' in result && result.refused).toMatchObject({
-        code: 'output_port_inputs_unavailable',
-        message: expect.stringContaining('asked again'),
+        code: 'output_port_consent_pending',
+        message: expect.stringContaining('not yet agreed'),
       });
     });
 
-    it('keeps reading after a move when the new team may read the table on its own', async () => {
+    // Reading a table is not republishing it: a new product of that team
+    // would be asked too, so a move is no way around the owner.
+    it('pauses after a move even when the new team may read the table on its own', async () => {
       const moved = port('a', 'dp-a', ['asset-orders']);
       Object.assign(moved.dataProduct.inputConsents[0], {
         approvedOwningGroupId: 'grp-old',
+      });
+      const { resolver } = setup({
+        ports: { 'backing-a': moved },
+        groupCatalogTables: { 'grp-fin': [ordersTable] },
+      });
+      const result = await resolver.resolve(['backing-a']);
+      expect('refused' in result && result.refused.code).toBe(
+        'output_port_consent_pending',
+      );
+    });
+
+    it('reads again once the owner agreed to the new team', async () => {
+      const moved = port('a', 'dp-a', ['asset-orders']);
+      Object.assign(moved.dataProduct.inputConsents[0], {
+        approvedOwningGroupId: 'grp-fin',
       });
       const { resolver } = setup({
         ports: { 'backing-a': moved },

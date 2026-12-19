@@ -12,6 +12,7 @@ Name | Type
 `displayName` | string
 `description` | string
 `portType` | string
+`external` | [ExternalPortViewDto](ExternalPortViewDto.md)
 `backingAssetId` | string
 `isPublished` | boolean
 `hasUnpublishedChanges` | boolean
@@ -48,6 +49,7 @@ const example = {
   "displayName": null,
   "description": null,
   "portType": null,
+  "external": null,
   "backingAssetId": null,
   "isPublished": null,
   "hasUnpublishedChanges": null,

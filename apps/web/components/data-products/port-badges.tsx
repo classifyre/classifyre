@@ -3,7 +3,10 @@
 import { ToneBadge } from "@workspace/ui/components";
 import { useTranslation } from "@/hooks/use-translation";
 import type { DataProductOutputPortDto } from "@/lib/data-products";
-import { DataProductHealthPill } from "./data-product-badges";
+import {
+  DataProductHealthPill,
+  OutputPortTypeBadge,
+} from "./data-product-badges";
 
 /** How a port is doing, and whether its draft is ahead of what is live. */
 export function PortBadges({ port }: { port: DataProductOutputPortDto }) {
@@ -11,6 +14,9 @@ export function PortBadges({ port }: { port: DataProductOutputPortDto }) {
   return (
     <>
       <DataProductHealthPill status={port.runtimeStatus} />
+      {port.portType === "external_table" && (
+        <OutputPortTypeBadge portType={port.portType} />
+      )}
       {port.isPublished && port.hasUnpublishedChanges && (
         <ToneBadge tone="changed">
           {t("dataProducts.ports.unpublishedChanges")}

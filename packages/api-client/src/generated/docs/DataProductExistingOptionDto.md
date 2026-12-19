@@ -11,6 +11,7 @@ Name | Type
 `name` | string
 `domains` | [Array&lt;DataProductGlossaryTermDto&gt;](DataProductGlossaryTermDto.md)
 `owningGroupId` | string
+`buildKind` | string
 
 ## Example
 
@@ -24,6 +25,7 @@ const example = {
   "name": null,
   "domains": null,
   "owningGroupId": null,
+  "buildKind": null,
 } satisfies DataProductExistingOptionDto
 
 console.log(example)

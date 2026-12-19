@@ -169,7 +169,8 @@ export interface CertificationGateCheck {
     | 'output_ports'
     | 'health'
     | 'lineage'
-    | 'governed_inputs';
+    | 'governed_inputs'
+    | 'external_lineage';
   passed: boolean;
   message: string;
 }
@@ -191,6 +192,11 @@ export function evaluateCertificationGate(input: {
   requireGovernedInputs?: boolean;
   /** Input tables nobody governs, by SQL name. */
   ungovernedInputs?: readonly string[];
+  /**
+   * External ports whose table's origin the lineage graph does not know:
+   * usable, never certified (design 2026-12-19, external Data Products).
+   */
+  externalWithoutLineage?: readonly string[];
 }): { passed: boolean; checks: CertificationGateCheck[] } {
   const checks: CertificationGateCheck[] = [
     {
@@ -234,6 +240,16 @@ export function evaluateCertificationGate(input: {
           : 'One or more Output Ports have unresolved or missing Input Port tables.',
     },
   ];
+  if (input.externalWithoutLineage !== undefined) {
+    const unknown = input.externalWithoutLineage;
+    checks.push({
+      key: 'external_lineage',
+      passed: unknown.length === 0,
+      message: unknown.length
+        ? `Where the table of ${unknown.join(', ')} comes from is not known: scan its source with lineage, or add lineage with a custom source, before certifying.`
+        : 'Where every shared table comes from is known from lineage.',
+    });
+  }
   if (input.requireGovernedInputs) {
     const ungoverned = input.ungovernedInputs ?? [];
     checks.push({

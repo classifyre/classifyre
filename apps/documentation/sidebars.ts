@@ -153,6 +153,7 @@ const sidebars: SidebarsConfig = {
       link: { type: "doc", id: "data-products/index" },
       items: [
         "data-products/ports-and-governance",
+        "data-products/external-data-products",
         "data-products/odps-and-contracts",
       ],
     },

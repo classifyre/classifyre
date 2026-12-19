@@ -29,6 +29,7 @@ export interface OutputPortRefusal {
     | 'data_product_retired'
     | 'output_port_blocked'
     | 'output_port_consent_refused'
+    | 'output_port_consent_pending'
     | 'output_port_inputs_unavailable'
     | 'output_port_inputs_closed'
     | 'cyclic_data_product_dependency';
@@ -393,14 +394,23 @@ export class DataProductResolver {
         },
       };
     }
-    // An approval is for the team it was given to: after a move the new team
-    // reads such a table only if it may on its own, until the owner agrees
-    // again.
+    // An approval is for the team it was given to. After a move the port
+    // waits for the owner to agree to the new team, even when that team may
+    // read the table on its own: reading a table is not republishing it to
+    // the product's readers (a new product of that team would be asked too).
     const forOtherTeam = new Set(
       answers
         .filter((answer) => consentForOtherTeam(answer, owningGroupId))
         .map((answer) => answer.assetId),
     );
+    if (forOtherTeam.size) {
+      return {
+        refused: {
+          code: 'output_port_consent_pending',
+          message: `${sqlName} is paused: the owner of one of its tables has not yet agreed that the team now running it shares it.`,
+        },
+      };
+    }
     const consented = answers
       .filter((c) => c.status === 'approved' || c.status === 'auto_approved')
       .map((c) => c.assetId)
@@ -509,6 +519,18 @@ export class DataProductResolver {
         refused: {
           code: 'output_port_inputs_closed',
           message: `${sqlName} cannot be read over SQL connections: ${names} ${closed.length === 1 ? 'is' : 'are'} not open to them.`,
+        },
+      };
+    }
+
+    // An external port's table is checked against its contract after every
+    // scan (drift, a gone table, a restricted upstream): that check, not a
+    // read, says when it is right again.
+    if (row.portType === 'external_table' && row.unavailableAt) {
+      return {
+        refused: {
+          code: 'output_port_inputs_unavailable',
+          message: `${sqlName} cannot be read: ${row.unavailableWhy ?? 'its table no longer matches what it shares.'}`,
         },
       };
     }

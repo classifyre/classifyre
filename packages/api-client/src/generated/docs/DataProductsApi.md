@@ -16,6 +16,7 @@ All URIs are relative to *http://localhost*
 | [**dataProductsControllerDecideConsent**](DataProductsApi.md#dataproductscontrollerdecideconsent) | **POST** /data-products/{id}/input-consents/{assetId}/decide | An owner or steward allows or refuses the use of a table |
 | [**dataProductsControllerExportBundle**](DataProductsApi.md#dataproductscontrollerexportbundle) | **GET** /data-products/{id}/bundle | Download the ODPS document and the ODCS contract of every published port as a ZIP |
 | [**dataProductsControllerExportOdps**](DataProductsApi.md#dataproductscontrollerexportodps) | **GET** /data-products/{id}/odps | Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port |
+| [**dataProductsControllerExternalTarget**](DataProductsApi.md#dataproductscontrollerexternaltarget) | **GET** /data-products/external-target/{assetId} | A scanned table to share as an external Data Product port: its columns with the masks they inherit, which are restricted (also through lineage), and where it comes from |
 | [**dataProductsControllerGet**](DataProductsApi.md#dataproductscontrollerget) | **GET** /data-products/{id} | Get full Data Product specification and ports |
 | [**dataProductsControllerImportOdps**](DataProductsApi.md#dataproductscontrollerimportodps) | **POST** /data-products/import-odps | Dry-run or apply a Bitol ODPS v1.1.0 YAML Data Product manifest, checked against the official schema |
 | [**dataProductsControllerInputConsents**](DataProductsApi.md#dataproductscontrollerinputconsents) | **GET** /data-products/input-consents | Data Products that asked to use a table or source, and the answer |
@@ -829,6 +830,71 @@ example().catch(console.error);
 ### Return type
 
 [**OdpsExportDto**](OdpsExportDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## dataProductsControllerExternalTarget
+
+> ExternalTargetDto dataProductsControllerExternalTarget(assetId)
+
+A scanned table to share as an external Data Product port: its columns with the masks they inherit, which are restricted (also through lineage), and where it comes from
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerExternalTargetRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    assetId: assetId_example,
+  } satisfies DataProductsControllerExternalTargetRequest;
+
+  try {
+    const data = await api.dataProductsControllerExternalTarget(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **assetId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**ExternalTargetDto**](ExternalTargetDto.md)
 
 ### Authorization
 

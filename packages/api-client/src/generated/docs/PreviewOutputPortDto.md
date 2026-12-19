@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `portType` | string
+`external` | [ExternalPortSpecDto](ExternalPortSpecDto.md)
 `sqlDefinition` | string
 `dataProductId` | string
 `owningGroupId` | string
@@ -20,6 +21,7 @@ import type { PreviewOutputPortDto } from '@workspace/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "portType": null,
+  "external": null,
   "sqlDefinition": null,
   "dataProductId": null,
   "owningGroupId": null,

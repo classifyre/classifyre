@@ -1790,7 +1790,7 @@
         {
           "name": "preview_data_product_port",
           "title": "Preview Data Product Output Port",
-          "description": "Dry-run the SQL of an Output Port without saving: the Input Ports it reads, whether their owners have to approve first (and why not, when not), whether the owning group can read them, and the masks its columns inherit.",
+          "description": "Dry-run an Output Port without saving (its SQL, or for an external Data Product the table and columns): the Input Ports it reads, whether their owners have to approve first (and why not, when not), whether the owning group can read them, and the masks its columns inherit.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
@@ -1798,7 +1798,35 @@
             {
               "name": "sqlDefinition",
               "type": "string",
+              "required": false
+            },
+            {
+              "name": "external",
+              "type": "object",
+              "required": false,
+              "description": "For an external Data Product (buildKind \"external\") instead of SQL: the scanned table a pipeline outside Classifyre builds, and the columns readers get. Never a whole row."
+            },
+            {
+              "name": "external.targetAssetId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "external.columns",
+              "type": "string[]",
               "required": true
+            },
+            {
+              "name": "external.transformationUrl",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "external.linkedAssetId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
             },
             {
               "name": "dataProductId",
@@ -1860,6 +1888,16 @@
               "required": false
             },
             {
+              "name": "buildKind",
+              "type": "enum",
+              "required": false,
+              "description": "\"live_sql\" (default): Classifyre runs SQL on every read. \"external\": each port shares named columns of one scanned table a pipeline outside Classifyre (dbt, Databricks, Spark…) builds. Cannot change later.",
+              "enumValues": [
+                "live_sql",
+                "external"
+              ]
+            },
+            {
               "name": "portName",
               "type": "string",
               "required": false
@@ -1868,6 +1906,34 @@
               "name": "sqlDefinition",
               "type": "string",
               "required": false
+            },
+            {
+              "name": "external",
+              "type": "object",
+              "required": false,
+              "description": "For an external Data Product (buildKind \"external\") instead of SQL: the scanned table a pipeline outside Classifyre builds, and the columns readers get. Never a whole row."
+            },
+            {
+              "name": "external.targetAssetId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "external.columns",
+              "type": "string[]",
+              "required": true
+            },
+            {
+              "name": "external.transformationUrl",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "external.linkedAssetId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
             }
           ]
         },
@@ -1964,9 +2030,32 @@
               "required": false
             },
             {
-              "name": "owningGroupId",
+              "name": "external",
+              "type": "object",
+              "required": false,
+              "description": "For an external Data Product (buildKind \"external\") instead of SQL: the scanned table a pipeline outside Classifyre builds, and the columns readers get. Never a whole row."
+            },
+            {
+              "name": "external.targetAssetId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "external.columns",
+              "type": "string[]",
+              "required": true
+            },
+            {
+              "name": "external.transformationUrl",
               "type": "string",
               "required": false
+            },
+            {
+              "name": "external.linkedAssetId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
             }
           ]
         },

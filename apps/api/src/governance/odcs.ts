@@ -59,6 +59,8 @@ export interface ContractInput {
   members: ContractMember[];
   table: string;
   physicalName: string;
+  /** `view` for a Data Product port that runs SQL on every read. */
+  physicalType?: 'table' | 'view';
   columns: {
     name: string;
     type: string;
@@ -242,7 +244,7 @@ export function toContract(input: ContractInput): Record<string, unknown> {
       dropEmpty({
         name: input.table,
         physicalName: input.physicalName,
-        physicalType: 'table',
+        physicalType: input.physicalType ?? 'table',
         logicalType: 'object',
         quality: objectRules.map(quality),
         properties: input.columns.map((column) =>

@@ -112,6 +112,12 @@ export interface DataProductSummaryDto {
      */
     owningGroup: DataProductGroupDto | null;
     /**
+     * `live_sql`: Classifyre runs SQL on every read. `external`: each port reads one table a pipeline outside Classifyre builds.
+     * @type {string}
+     * @memberof DataProductSummaryDto
+     */
+    buildKind: DataProductSummaryDtoBuildKindEnum;
+    /**
      * 
      * @type {string}
      * @memberof DataProductSummaryDto
@@ -213,6 +219,15 @@ export interface DataProductSummaryDto {
 /**
  * @export
  */
+export const DataProductSummaryDtoBuildKindEnum = {
+    LiveSql: 'live_sql',
+    External: 'external'
+} as const;
+export type DataProductSummaryDtoBuildKindEnum = typeof DataProductSummaryDtoBuildKindEnum[keyof typeof DataProductSummaryDtoBuildKindEnum];
+
+/**
+ * @export
+ */
 export const DataProductSummaryDtoLifecycleStatusEnum = {
     Proposed: 'proposed',
     Draft: 'draft',
@@ -256,6 +271,7 @@ export function instanceOfDataProductSummaryDto(value: object): value is DataPro
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('owner' in value) || value['owner'] === undefined) return false;
     if (!('owningGroup' in value) || value['owningGroup'] === undefined) return false;
+    if (!('buildKind' in value) || value['buildKind'] === undefined) return false;
     if (!('lifecycleStatus' in value) || value['lifecycleStatus'] === undefined) return false;
     if (!('badge' in value) || value['badge'] === undefined) return false;
     if (!('currentVersion' in value) || value['currentVersion'] === undefined) return false;
@@ -292,6 +308,7 @@ export function DataProductSummaryDtoFromJSONTyped(json: any, ignoreDiscriminato
         'description': json['description'],
         'owner': DataProductActorDtoFromJSON(json['owner']),
         'owningGroup': DataProductGroupDtoFromJSON(json['owningGroup']),
+        'buildKind': json['buildKind'],
         'lifecycleStatus': json['lifecycleStatus'],
         'badge': json['badge'],
         'currentVersion': json['currentVersion'],
@@ -329,6 +346,7 @@ export function DataProductSummaryDtoToJSONTyped(value?: DataProductSummaryDto |
         'description': value['description'],
         'owner': DataProductActorDtoToJSON(value['owner']),
         'owningGroup': DataProductGroupDtoToJSON(value['owningGroup']),
+        'buildKind': value['buildKind'],
         'lifecycleStatus': value['lifecycleStatus'],
         'badge': value['badge'],
         'currentVersion': value['currentVersion'],

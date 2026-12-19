@@ -13,6 +13,7 @@ Name | Type
 `description` | string
 `owner` | [DataProductActorDto](DataProductActorDto.md)
 `owningGroup` | [DataProductGroupDto](DataProductGroupDto.md)
+`buildKind` | string
 `lifecycleStatus` | string
 `badge` | string
 `currentVersion` | string
@@ -44,6 +45,7 @@ const example = {
   "description": null,
   "owner": null,
   "owningGroup": null,
+  "buildKind": null,
   "lifecycleStatus": null,
   "badge": null,
   "currentVersion": null,

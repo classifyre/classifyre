@@ -225,6 +225,7 @@ All URIs are relative to *http://localhost*
 *DataProductsApi* | [**dataProductsControllerDecideConsent**](docs/DataProductsApi.md#dataproductscontrollerdecideconsent) | **POST** /data-products/{id}/input-consents/{assetId}/decide | An owner or steward allows or refuses the use of a table
 *DataProductsApi* | [**dataProductsControllerExportBundle**](docs/DataProductsApi.md#dataproductscontrollerexportbundle) | **GET** /data-products/{id}/bundle | Download the ODPS document and the ODCS contract of every published port as a ZIP
 *DataProductsApi* | [**dataProductsControllerExportOdps**](docs/DataProductsApi.md#dataproductscontrollerexportodps) | **GET** /data-products/{id}/odps | Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port
+*DataProductsApi* | [**dataProductsControllerExternalTarget**](docs/DataProductsApi.md#dataproductscontrollerexternaltarget) | **GET** /data-products/external-target/{assetId} | A scanned table to share as an external Data Product port: its columns with the masks they inherit, which are restricted (also through lineage), and where it comes from
 *DataProductsApi* | [**dataProductsControllerGet**](docs/DataProductsApi.md#dataproductscontrollerget) | **GET** /data-products/{id} | Get full Data Product specification and ports
 *DataProductsApi* | [**dataProductsControllerImportOdps**](docs/DataProductsApi.md#dataproductscontrollerimportodps) | **POST** /data-products/import-odps | Dry-run or apply a Bitol ODPS v1.1.0 YAML Data Product manifest, checked against the official schema
 *DataProductsApi* | [**dataProductsControllerInputConsents**](docs/DataProductsApi.md#dataproductscontrollerinputconsents) | **GET** /data-products/input-consents | Data Products that asked to use a table or source, and the answer
@@ -919,6 +920,11 @@ All URIs are relative to *http://localhost*
 - [ExploreStartersResponseDto](docs/ExploreStartersResponseDto.md)
 - [ExploreTermDto](docs/ExploreTermDto.md)
 - [ExploreViewDto](docs/ExploreViewDto.md)
+- [ExternalPortSpecDto](docs/ExternalPortSpecDto.md)
+- [ExternalPortUpstreamDto](docs/ExternalPortUpstreamDto.md)
+- [ExternalPortViewDto](docs/ExternalPortViewDto.md)
+- [ExternalTargetColumnDto](docs/ExternalTargetColumnDto.md)
+- [ExternalTargetDto](docs/ExternalTargetDto.md)
 - [FieldMappingDto](docs/FieldMappingDto.md)
 - [FinalizeIngestRunDto](docs/FinalizeIngestRunDto.md)
 - [FindingBulkOperationDto](docs/FindingBulkOperationDto.md)

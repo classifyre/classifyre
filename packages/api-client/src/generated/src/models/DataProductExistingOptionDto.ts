@@ -57,7 +57,24 @@ export interface DataProductExistingOptionDto {
      * @memberof DataProductExistingOptionDto
      */
     owningGroupId: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof DataProductExistingOptionDto
+     */
+    buildKind: DataProductExistingOptionDtoBuildKindEnum;
 }
+
+
+/**
+ * @export
+ */
+export const DataProductExistingOptionDtoBuildKindEnum = {
+    LiveSql: 'live_sql',
+    External: 'external'
+} as const;
+export type DataProductExistingOptionDtoBuildKindEnum = typeof DataProductExistingOptionDtoBuildKindEnum[keyof typeof DataProductExistingOptionDtoBuildKindEnum];
+
 
 /**
  * Check if a given object implements the DataProductExistingOptionDto interface.
@@ -68,6 +85,7 @@ export function instanceOfDataProductExistingOptionDto(value: object): value is 
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('domains' in value) || value['domains'] === undefined) return false;
     if (!('owningGroupId' in value) || value['owningGroupId'] === undefined) return false;
+    if (!('buildKind' in value) || value['buildKind'] === undefined) return false;
     return true;
 }
 
@@ -86,6 +104,7 @@ export function DataProductExistingOptionDtoFromJSONTyped(json: any, ignoreDiscr
         'name': json['name'],
         'domains': ((json['domains'] as Array<any>).map(DataProductGlossaryTermDtoFromJSON)),
         'owningGroupId': json['owningGroupId'],
+        'buildKind': json['buildKind'],
     };
 }
 
@@ -105,6 +124,7 @@ export function DataProductExistingOptionDtoToJSONTyped(value?: DataProductExist
         'name': value['name'],
         'domains': ((value['domains'] as Array<any>).map(DataProductGlossaryTermDtoToJSON)),
         'owningGroupId': value['owningGroupId'],
+        'buildKind': value['buildKind'],
     };
 }
 

@@ -1242,7 +1242,13 @@ export class GovernanceService {
         this.quality.forAsset(assetId),
         this.prisma.asset.findUnique({
           where: { id: assetId },
-          select: { name: true, urn: true, externalUrl: true },
+          select: {
+            name: true,
+            urn: true,
+            externalUrl: true,
+            sourceType: true,
+            metadata: true,
+          },
         }),
         this.quality.tableName(assetId),
         this.prisma.glossaryReference.findMany({
@@ -1297,6 +1303,7 @@ export class GovernanceService {
       ],
       table: table ?? asset.name,
       physicalName: asset.name,
+      physicalType: physicalTypeOf(asset),
       columns: columns.columns.map((column) => ({
         name: column.name,
         type: column.type,
@@ -2191,4 +2198,22 @@ function valueText(value: unknown): string | null {
     return String(value);
   }
   return JSON.stringify(value) ?? null;
+}
+
+/**
+ * A Data Product port that runs SQL on every read is a view; one that reads a
+ * table built outside Classifyre, like every scanned asset, is a table.
+ */
+function physicalTypeOf(asset: {
+  sourceType: string | null;
+  metadata: unknown;
+}): 'table' | 'view' {
+  const meta =
+    asset.metadata && typeof asset.metadata === 'object'
+      ? (asset.metadata as Record<string, unknown>)
+      : {};
+  return asset.sourceType === 'DATA_PRODUCT' &&
+    meta.port_type !== 'external_table'
+    ? 'view'
+    : 'table';
 }

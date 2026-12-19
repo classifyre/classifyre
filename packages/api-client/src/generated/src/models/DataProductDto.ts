@@ -168,6 +168,12 @@ export interface DataProductDto {
      */
     owningGroup: DataProductGroupDto | null;
     /**
+     * `live_sql`: Classifyre runs SQL on every read. `external`: each port reads one table a pipeline outside Classifyre builds.
+     * @type {string}
+     * @memberof DataProductDto
+     */
+    buildKind: DataProductDtoBuildKindEnum;
+    /**
      * 
      * @type {string}
      * @memberof DataProductDto
@@ -371,6 +377,15 @@ export interface DataProductDto {
 /**
  * @export
  */
+export const DataProductDtoBuildKindEnum = {
+    LiveSql: 'live_sql',
+    External: 'external'
+} as const;
+export type DataProductDtoBuildKindEnum = typeof DataProductDtoBuildKindEnum[keyof typeof DataProductDtoBuildKindEnum];
+
+/**
+ * @export
+ */
 export const DataProductDtoLifecycleStatusEnum = {
     Proposed: 'proposed',
     Draft: 'draft',
@@ -414,6 +429,7 @@ export function instanceOfDataProductDto(value: object): value is DataProductDto
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('owner' in value) || value['owner'] === undefined) return false;
     if (!('owningGroup' in value) || value['owningGroup'] === undefined) return false;
+    if (!('buildKind' in value) || value['buildKind'] === undefined) return false;
     if (!('lifecycleStatus' in value) || value['lifecycleStatus'] === undefined) return false;
     if (!('badge' in value) || value['badge'] === undefined) return false;
     if (!('currentVersion' in value) || value['currentVersion'] === undefined) return false;
@@ -467,6 +483,7 @@ export function DataProductDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'description': json['description'],
         'owner': DataProductActorDtoFromJSON(json['owner']),
         'owningGroup': DataProductGroupDtoFromJSON(json['owningGroup']),
+        'buildKind': json['buildKind'],
         'lifecycleStatus': json['lifecycleStatus'],
         'badge': json['badge'],
         'currentVersion': json['currentVersion'],
@@ -521,6 +538,7 @@ export function DataProductDtoToJSONTyped(value?: DataProductDto | null, ignoreD
         'description': value['description'],
         'owner': DataProductActorDtoToJSON(value['owner']),
         'owningGroup': DataProductGroupDtoToJSON(value['owningGroup']),
+        'buildKind': value['buildKind'],
         'lifecycleStatus': value['lifecycleStatus'],
         'badge': value['badge'],
         'currentVersion': value['currentVersion'],

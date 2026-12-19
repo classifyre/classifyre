@@ -36,6 +36,7 @@ import type {
   DataProductSummaryDto,
   DecideDataProductAccessRequestDto,
   DecideInputConsentDto,
+  ExternalTargetDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
   MakeMainVersionDto,
@@ -96,6 +97,8 @@ import {
     DecideDataProductAccessRequestDtoToJSON,
     DecideInputConsentDtoFromJSON,
     DecideInputConsentDtoToJSON,
+    ExternalTargetDtoFromJSON,
+    ExternalTargetDtoToJSON,
     ImportOdpsDtoFromJSON,
     ImportOdpsDtoToJSON,
     ImportOdpsResultDtoFromJSON,
@@ -184,6 +187,10 @@ export interface DataProductsControllerExportBundleRequest {
 
 export interface DataProductsControllerExportOdpsRequest {
     id: string;
+}
+
+export interface DataProductsControllerExternalTargetRequest {
+    assetId: string;
 }
 
 export interface DataProductsControllerGetRequest {
@@ -829,6 +836,43 @@ export class DataProductsApi extends runtime.BaseAPI {
      */
     async dataProductsControllerExportOdps(requestParameters: DataProductsControllerExportOdpsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OdpsExportDto> {
         const response = await this.dataProductsControllerExportOdpsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * A scanned table to share as an external Data Product port: its columns with the masks they inherit, which are restricted (also through lineage), and where it comes from
+     */
+    async dataProductsControllerExternalTargetRaw(requestParameters: DataProductsControllerExternalTargetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ExternalTargetDto>> {
+        if (requestParameters['assetId'] == null) {
+            throw new runtime.RequiredError(
+                'assetId',
+                'Required parameter "assetId" was null or undefined when calling dataProductsControllerExternalTarget().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/external-target/{assetId}`;
+        urlPath = urlPath.replace(`{${"assetId"}}`, encodeURIComponent(String(requestParameters['assetId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ExternalTargetDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * A scanned table to share as an external Data Product port: its columns with the masks they inherit, which are restricted (also through lineage), and where it comes from
+     */
+    async dataProductsControllerExternalTarget(requestParameters: DataProductsControllerExternalTargetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ExternalTargetDto> {
+        const response = await this.dataProductsControllerExternalTargetRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

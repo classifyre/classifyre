@@ -9410,7 +9410,8 @@
       "proposed": "Vorgeschlagen"
     },
     "portType": {
-      "live_sql": "Live-SQL"
+      "live_sql": "Live-SQL",
+      "external_table": "Anderswo gebaut"
     },
     "actions": {
       "newProduct": "Neues Datenprodukt",
@@ -10050,6 +10051,48 @@
       "governedInputsDesc": "Ein Data Product kann nur zertifiziert werden, wenn jede gelesene Tabelle einen Owner oder Steward hat.",
       "saved": "Gespeichert.",
       "failed": "Die Einstellung konnte nicht gespeichert werden."
+    },
+    "external": {
+      "howBuilt": "Wie entsteht es?",
+      "kindLive": "In Classifyre",
+      "kindLiveHint": "SQL über Ihre Quellen, bei jedem Lesen live ausgeführt.",
+      "kindExternal": "Anderswo",
+      "kindExternalHint": "Eine Tabelle, die dbt, Databricks, Spark oder eine andere Pipeline baut. Classifyre teilt sie und schützt jedes Lesen.",
+      "designDesc": "Wählen Sie die Tabelle, die Ihre Pipeline baut, und dann die Spalten, die Lesende erhalten. Masken und Sperren kommen von der Tabelle und von der Herkunft ihrer Daten.",
+      "searchTables": "Tabellen suchen",
+      "refresh": "Katalog neu laden",
+      "catalogFailed": "Der Katalog konnte nicht geladen werden.",
+      "loadingTables": "Tabellen werden geladen…",
+      "loadingTable": "Tabelle wird gelesen…",
+      "noTables": "Keine gescannte Tabelle passt.",
+      "pickTable": "Wählen Sie die Tabelle, die Ihre Pipeline baut. Aufgeführt sind nur gescannte Tabellen, die Classifyre lesen kann.",
+      "lineage": {
+        "column": "Spalten-Lineage",
+        "table": "Tabellen-Lineage",
+        "none": "Lineage unbekannt"
+      },
+      "lineageHint": {
+        "column": "Jede Spalte ist bis zu ihrer Herkunft verfolgt.",
+        "table": "Bekannt ist, aus welchen Tabellen sie entsteht, nicht welche Spalte woher kommt.",
+        "none": "Über die Herkunft dieser Tabelle ist nichts bekannt. Sie kann veröffentlicht, aber nicht zertifiziert werden."
+      },
+      "builtFrom": "Gebaut aus {{list}}.",
+      "builtFromLabel": "Gebaut aus",
+      "columns": "Spalten {{count}} / {{total}}",
+      "all": "Alle",
+      "none": "Keine",
+      "restricted": "Gesperrt",
+      "restrictedVia": "Gesperrt in {{table}}",
+      "transformationUrl": "Wo sie gebaut wird",
+      "transformationUrlHint": "Optional: das dbt-Modell, Repository oder der Job, für Lesende sichtbar.",
+      "builder": "Notebook oder Pipeline",
+      "noBuilder": "Keine",
+      "needsTable": "Wählen Sie die Tabelle, die Ihre Pipeline baut.",
+      "needsColumns": "Wählen Sie mindestens eine Spalte.",
+      "table": "Tabelle",
+      "gone": "Nicht mehr im Katalog",
+      "howBuiltLabel": "Wie sie entsteht",
+      "noLink": "Kein Link angegeben."
     }
   },
   "connect": {

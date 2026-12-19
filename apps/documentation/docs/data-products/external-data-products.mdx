@@ -1,0 +1,67 @@
+---
+title: External Data Products
+description: Share a table that dbt, Databricks, Spark or another pipeline builds as a governed Data Product, with masks from where its data comes from, drift checks and certification.
+---
+
+# External Data Products
+
+Most Data Products are built in Classifyre: SQL over your sources that runs live on every read. Many teams already build their tables elsewhere, with dbt, Databricks, Spark or a scheduled job. An **external Data Product** shares such a table as it is. Classifyre does not build it; it governs who reads it, which columns they get and how they are masked, and logs every read.
+
+## What you need
+
+- The table is in a source Classifyre scans, and Classifyre can read it. Ports of other Data Products cannot be picked: to build on a Data Product, use live SQL.
+- To find where the table comes from, Classifyre uses the lineage it already knows: from scans, [custom connectors](/sources/custom-connectors/) and [lineage](/sources/lineage/) you add. Nothing has to be sent from the pipeline.
+
+## Create one
+
+On **Data Products**, click **New Data Product**. In **Basics**, under **How is it built?**, choose **Elsewhere**. A product is built one way: every port you add later is built the same way, and the choice cannot be changed.
+
+In **Design**:
+
+1. Pick the table your pipeline builds. The list shows scanned tables Classifyre can read.
+2. Tick the columns readers get. There is no "all columns": a column the pipeline adds later is not shared until you add it.
+3. Optionally, say **where it is built** (a link to the dbt model, the repository or the job) and pick the **notebook or pipeline** that builds it, when Classifyre has scanned one.
+
+Next to each column you see the mask it inherits. Columns that may never reach a Data Product cannot be ticked: restricted in the table itself, or **restricted in** a table it comes from.
+
+**Review**, **Access** and publishing work as for any Data Product. Readers query the port at `products.<slug>.<port>`, like any other.
+
+## Where its data comes from
+
+The table shows how much Classifyre knows about its origin:
+
+| Badge | Meaning |
+| --- | --- |
+| **Column lineage** | Each column is traced to the columns it comes from. |
+| **Table lineage** | It is known which tables it is built from, not which column comes from where. |
+| **Lineage unknown** | Nothing is known. The product can be published, but not certified. |
+
+This lineage is followed up to five steps back, and it does the same work as a live SQL query's own columns:
+
+- **Masks**: each column gets the strictest mask of the columns it comes from. You can make it stricter on the port, never weaker.
+- **Restricted columns**: a column that comes from a restricted column is refused. So is a table built by filtering, joining or grouping on one, because its rows would give the values away.
+- **Health**: quality problems of the tables it comes from show on the product, as for its inputs.
+
+With table lineage only, a warning says that columns may come from a restricted column without Classifyre knowing which.
+
+## Who has to agree
+
+Only the owners of the table you share are asked, as for any [table a Data Product reads](/data-products/#when-an-owner-has-to-agree). The owners of the tables it comes from are not asked: the pipeline has already copied their data into the table, so their say is over that pipeline, not over the Data Product. Their masks and restrictions still apply.
+
+## When the table changes
+
+After every scan, and regularly in between, Classifyre checks the table against what the port shares:
+
+- a shared column is gone, or its type changed
+- the table is gone from the catalog
+- a column it comes from became restricted
+
+The port is then **Unavailable** and says why. Certification is suspended until it is fixed: add the column back in the pipeline, or edit the port and publish a new version. When the table is right again, the port comes back by itself.
+
+## Certification
+
+To be certified, an external Data Product has to pass the usual checks and one more: for every port, Classifyre knows where its data comes from (column or table lineage).
+
+## Export
+
+The [ODPS file](/data-products/odps-and-contracts/) marks the product as built elsewhere (`classifyre.buildKind: external`), names each port's table and columns, and links where it is built as the port's `transformationImplementation`. The port's ODCS contract says `physicalType: table` (`view` for live SQL). Importing the file into another workspace finds the table by its SQL name; when it is not there, the port is kept as a draft.

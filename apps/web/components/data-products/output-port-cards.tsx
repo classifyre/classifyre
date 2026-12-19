@@ -5,6 +5,8 @@ import {
   ArrowUpRight,
   Ban,
   Code2,
+  ExternalLink,
+  GitBranch,
   Package,
   Pencil,
   TerminalSquare,
@@ -89,7 +91,7 @@ export function OutputPortOverviewCard({
             <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs">
               {port.sqlName}
             </code>
-            <OutputPortTypeBadge />
+            <OutputPortTypeBadge portType={port.portType} />
             <DataProductBadgePill badge={product.badge} />
             <DataProductLifecycleBadge status={product.lifecycleStatus} />
             <DataProductHealthPill status={port.runtimeStatus} />
@@ -242,6 +244,96 @@ export function OutputPortColumnsTable({
   );
 }
 
+const LINEAGE_TONE = { column: "done", table: "progress", none: "idle" } as const;
+
+/**
+ * Where an external port's table comes from: the table, how it is built, and
+ * what the lineage graph knows about its origin.
+ */
+function ExternalProvenance({
+  external,
+}: {
+  external: NonNullable<DataProductOutputPortDto["external"]>;
+}) {
+  const { t } = useTranslation();
+  const href = useNsPath();
+  return (
+    <div
+      className="grid gap-3 rounded-[4px] border-2 border-border p-3 text-xs sm:grid-cols-2"
+      data-testid="dp-external-provenance"
+    >
+      <div className="space-y-1">
+        <span className={microLabelClass}>
+          {t("dataProducts.external.table")}
+        </span>
+        <p>
+          <Link
+            href={href(`/assets/${external.targetAssetId}`)}
+            className="font-mono font-semibold hover:underline"
+          >
+            {external.targetTable ?? t("dataProducts.external.gone")}
+          </Link>
+        </p>
+        <p className="flex flex-wrap items-center gap-1.5">
+          <ToneBadge tone={LINEAGE_TONE[external.lineageCoverage]}>
+            <GitBranch className="mr-1 inline size-3" aria-hidden />
+            {t(`dataProducts.external.lineage.${external.lineageCoverage}`)}
+          </ToneBadge>
+        </p>
+        {external.builtFrom.length > 0 && (
+          <p className="text-muted-foreground">
+            {t("dataProducts.external.builtFromLabel")}{" "}
+            {external.builtFrom.map((u, index) => (
+              <span key={u.assetId}>
+                {index > 0 && ", "}
+                <Link
+                  href={href(`/assets/${u.assetId}`)}
+                  className="font-mono hover:underline"
+                >
+                  {u.name}
+                </Link>
+              </span>
+            ))}
+          </p>
+        )}
+      </div>
+      <div className="space-y-1">
+        <span className={microLabelClass}>
+          {t("dataProducts.external.howBuiltLabel")}
+        </span>
+        {external.transformationUrl ? (
+          <p>
+            <a
+              href={external.transformationUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-1 break-all hover:underline"
+              data-testid="dp-external-link"
+            >
+              <ExternalLink className="size-3 shrink-0" aria-hidden />
+              {external.transformationUrl}
+            </a>
+          </p>
+        ) : (
+          <p className="text-muted-foreground">
+            {t("dataProducts.external.noLink")}
+          </p>
+        )}
+        {external.linkedAsset && (
+          <p>
+            <Link
+              href={href(`/assets/${external.linkedAsset.assetId}`)}
+              className="font-mono hover:underline"
+            >
+              {external.linkedAsset.name}
+            </Link>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function OutputPortDefinitionCard({
   product,
   port,
@@ -262,7 +354,7 @@ export function OutputPortDefinitionCard({
             <h3 className="font-serif text-base font-black uppercase tracking-[0.06em]">
               {t("dataProducts.definition.title")}
             </h3>
-            <OutputPortTypeBadge />
+            <OutputPortTypeBadge portType={port.portType} />
           </div>
           <div className="flex items-center gap-2">
             {product.canEdit && (
@@ -289,6 +381,7 @@ export function OutputPortDefinitionCard({
             )}
           </div>
         </div>
+        {port.external && <ExternalProvenance external={port.external} />}
         {sql ? (
           <pre className="overflow-x-auto rounded-[6px] border-2 border-border bg-muted/40 p-3 font-mono text-xs leading-relaxed">
             {sql}

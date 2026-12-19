@@ -34,6 +34,13 @@ import {
     DataProductGroupDtoToJSON,
     DataProductGroupDtoToJSONTyped,
 } from './DataProductGroupDto';
+import type { ExternalPortViewDto } from './ExternalPortViewDto';
+import {
+    ExternalPortViewDtoFromJSON,
+    ExternalPortViewDtoFromJSONTyped,
+    ExternalPortViewDtoToJSON,
+    ExternalPortViewDtoToJSONTyped,
+} from './ExternalPortViewDto';
 import type { DataProductInputPortDto } from './DataProductInputPortDto';
 import {
     DataProductInputPortDtoFromJSON,
@@ -98,6 +105,12 @@ export interface DataProductOutputPortDto {
      * @memberof DataProductOutputPortDto
      */
     portType: DataProductOutputPortDtoPortTypeEnum;
+    /**
+     * Set for an `external_table` port.
+     * @type {ExternalPortViewDto}
+     * @memberof DataProductOutputPortDto
+     */
+    external: ExternalPortViewDto | null;
     /**
      * 1:1 backing Asset UUID holding data-plane governance; null until the port is published.
      * @type {string}
@@ -237,7 +250,8 @@ export interface DataProductOutputPortDto {
  * @export
  */
 export const DataProductOutputPortDtoPortTypeEnum = {
-    LiveSql: 'live_sql'
+    LiveSql: 'live_sql',
+    ExternalTable: 'external_table'
 } as const;
 export type DataProductOutputPortDtoPortTypeEnum = typeof DataProductOutputPortDtoPortTypeEnum[keyof typeof DataProductOutputPortDtoPortTypeEnum];
 
@@ -265,6 +279,7 @@ export function instanceOfDataProductOutputPortDto(value: object): value is Data
     if (!('displayName' in value) || value['displayName'] === undefined) return false;
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('portType' in value) || value['portType'] === undefined) return false;
+    if (!('external' in value) || value['external'] === undefined) return false;
     if (!('backingAssetId' in value) || value['backingAssetId'] === undefined) return false;
     if (!('isPublished' in value) || value['isPublished'] === undefined) return false;
     if (!('hasUnpublishedChanges' in value) || value['hasUnpublishedChanges'] === undefined) return false;
@@ -306,6 +321,7 @@ export function DataProductOutputPortDtoFromJSONTyped(json: any, ignoreDiscrimin
         'displayName': json['displayName'],
         'description': json['description'],
         'portType': json['portType'],
+        'external': ExternalPortViewDtoFromJSON(json['external']),
         'backingAssetId': json['backingAssetId'],
         'isPublished': json['isPublished'],
         'hasUnpublishedChanges': json['hasUnpublishedChanges'],
@@ -348,6 +364,7 @@ export function DataProductOutputPortDtoToJSONTyped(value?: DataProductOutputPor
         'displayName': value['displayName'],
         'description': value['description'],
         'portType': value['portType'],
+        'external': ExternalPortViewDtoToJSON(value['external']),
         'backingAssetId': value['backingAssetId'],
         'isPublished': value['isPublished'],
         'hasUnpublishedChanges': value['hasUnpublishedChanges'],

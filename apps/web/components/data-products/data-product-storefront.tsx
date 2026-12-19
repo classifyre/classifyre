@@ -73,6 +73,7 @@ import {
 } from "@/lib/sort-data-products";
 import {
   DataProductBadgePill,
+  DataProductBuildKindBadge,
   DataProductSunsetPill,
   DataProductHealthPill,
   DataProductLifecycleBadge,
@@ -480,6 +481,7 @@ function ProductCard({ product }: { product: DataProductSummaryDto }) {
             {product.domains.map((d) => d.term).join(", ")}
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
+            <DataProductBuildKindBadge buildKind={product.buildKind} />
             <DataProductBadgePill
               badge={product.badge}
               certification={product.certification}

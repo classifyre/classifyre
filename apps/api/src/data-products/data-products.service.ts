@@ -85,6 +85,14 @@ import { DomainEventsService } from '../events/domain-events.service';
 import { groupRowsOf, rowProblems } from './data-product-input-rows';
 import { restrictedProblems } from './data-product-restricted';
 import {
+  contractDrift,
+  externalPortSql,
+  parseExternalPortSql,
+  traceLineage,
+  type LineageCoverage,
+  type LineageEdgeRow,
+} from './external-lineage';
+import {
   endsSoon,
   REMIND_DAYS,
   sunsetDue,
@@ -165,6 +173,8 @@ import type {
   DataProductInputPortDto,
   DataProductOptionsDto,
   DataProductOutputPortDto,
+  ExternalPortViewDto,
+  ExternalTargetDto,
   DataProductPendingDecisionsDto,
   DataProductSlaMetadataDto,
   DataProductSummaryDto,
@@ -214,6 +224,28 @@ interface PreparedPort {
   waitingFor: string[];
   /** The columns of each input the port returns (`columnsUsed`). */
   usage: Map<string, string[] | null>;
+  /** Set for a port of an external Data Product. */
+  external?: PreparedExternal;
+}
+
+/** An external port: one scanned table, and what the lineage graph knows. */
+interface PreparedExternal {
+  targetAssetId: string;
+  columns: string[];
+  transformationUrl: string | null;
+  linkedAssetId: string | null;
+  lineageInputs: string[];
+  lineageCoverage: LineageCoverage;
+  /** The contracted columns as the catalog typed them when published. */
+  targetColumns: { name: string; type: string | null }[];
+}
+
+/** What an external port is asked to share (`ExternalPortSpecDto`). */
+interface ExternalSpec {
+  targetAssetId: string;
+  columns: string[];
+  transformationUrl: string | null;
+  linkedAssetId: string | null;
 }
 
 /** An Output Port as a release puts it in front of readers. */
@@ -259,6 +291,8 @@ interface PortDraft {
   sqlEdited: boolean;
   /** Asset ids of the tables it would read. */
   inputs: string[];
+  /** An external port: the table and columns the SQL was written from. */
+  external?: ExternalSpec;
 }
 
 /**
@@ -357,6 +391,18 @@ export class DataProductsService implements OnModuleInit {
 
     this.quality?.onEvaluationFinished(async (assetIds) => {
       await this.recomputeHealthForBackingAssets(assetIds);
+    });
+
+    // A scan may drop or retype a column an external port shares, or bring
+    // lineage that shows where its columns come from.
+    this.quality?.onScanFinished(async () => {
+      if (
+        await this.prisma.dataProductOutputPort.count({
+          where: { portType: 'external_table', backingAssetId: { not: null } },
+        })
+      ) {
+        await this.refreshExternalPorts();
+      }
     });
 
     this.access.onGrantChanged(async (event) => {
@@ -490,6 +536,7 @@ export class DataProductsService implements OnModuleInit {
           name: true,
           glossaryTerms: TERM_LINKS,
           owningGroupId: true,
+          buildKind: true,
           ownerUserRef: true,
           stewardUserRefs: true,
         },
@@ -514,6 +561,7 @@ export class DataProductsService implements OnModuleInit {
         name: p.name,
         domains: splitTerms(p.glossaryTerms).domains,
         owningGroupId: p.owningGroupId,
+        buildKind: buildKindOf(p.buildKind),
       }));
 
     return {
@@ -722,6 +770,7 @@ export class DataProductsService implements OnModuleInit {
           name: names.get(row.ownerUserRef) ?? row.ownerUserRef,
         },
         owningGroup: groupOf(row.owningGroupId, names),
+        buildKind: buildKindOf(row.buildKind),
         lifecycleStatus: row.lifecycleStatus,
         badge: row.badge,
         currentVersion: row.currentVersion,
@@ -850,6 +899,13 @@ export class DataProductsService implements OnModuleInit {
       ...row.inputPorts.flatMap((ip) => ip.sourceAssetId ?? []),
       ...[...drafts.values()].flatMap((draft) => draft?.inputs ?? []),
     ]);
+    const assetNames = await this.assetNames([
+      ...ports.flatMap((op) => [
+        ...op.lineageInputs,
+        ...(op.linkedAssetId ? [op.linkedAssetId] : []),
+        ...(op.targetAssetId ? [op.targetAssetId] : []),
+      ]),
+    ]);
 
     for (const op of ports) {
       const floors =
@@ -885,6 +941,12 @@ export class DataProductsService implements OnModuleInit {
         displayName: op.displayName,
         description: op.description,
         portType: op.portType,
+        external: externalView(
+          op,
+          drafts.get(op.id) ?? null,
+          sqlOf,
+          assetNames,
+        ),
         backingAssetId: op.backingAssetId,
         isPublished: op.backingAssetId !== null,
         hasUnpublishedChanges: isChanged(op, row.versions),
@@ -944,6 +1006,18 @@ export class DataProductsService implements OnModuleInit {
       ungovernedInputs: liveInputs
         .filter((id) => consents.get(id)?.kind === 'catalog_asset')
         .map((id) => tableById.get(id)?.sqlName ?? id),
+      ...(row.buildKind === 'external'
+        ? {
+            externalWithoutLineage: ports
+              .filter(
+                (op) =>
+                  isLive(op) &&
+                  op.portType === 'external_table' &&
+                  (op.lineageCoverage ?? 'none') === 'none',
+              )
+              .map((op) => `products.${row.slug}.${op.portName}`),
+          }
+        : {}),
     });
 
     const canEdit = person ? await this.mayEditProduct(row, person) : false;
@@ -974,6 +1048,7 @@ export class DataProductsService implements OnModuleInit {
         name: names.get(ref) ?? ref,
       })),
       owningGroup: groupOf(row.owningGroupId, names),
+      buildKind: buildKindOf(row.buildKind),
       lifecycleStatus: row.lifecycleStatus,
       badge: row.badge,
       promotedAt: row.promotedAt,
@@ -1060,15 +1135,24 @@ export class DataProductsService implements OnModuleInit {
       : null;
     const groupId =
       input.owningGroupId?.trim() || product?.owningGroupId || null;
+    const buildKind =
+      product?.buildKind ?? (input.external ? 'external' : 'live_sql');
+    const definition = await this.portDefinition(buildKind, input);
     const { prepared, inputs, problems, warnings } = await this.inspectPort(
-      input.sqlDefinition,
-      { product, owningGroupId: groupId, person },
+      definition.sql,
+      {
+        product,
+        owningGroupId: groupId,
+        person,
+        buildKind,
+        external: definition.external,
+      },
       input.existingPortId,
     );
-    const floors = await this.catalog.floorsOf(
-      prepared.columns,
-      prepared.inputIds,
-    );
+    const floors = await this.catalog.floorsOf(prepared.columns, [
+      ...prepared.inputIds,
+      ...(prepared.external?.lineageInputs ?? []),
+    ]);
 
     let breakingChanges: SchemaBreakingChangeSummary | null = null;
     if (input.existingPortId) {
@@ -1119,6 +1203,7 @@ export class DataProductsService implements OnModuleInit {
       ? this.validateGroupId(body.owningGroupId)
       : null;
     const tags = normalizeTags(body.tags);
+    const buildKind = body.buildKind === 'external' ? 'external' : 'live_sql';
 
     if (
       await this.prisma.dataProduct.findUnique({
@@ -1169,7 +1254,8 @@ export class DataProductsService implements OnModuleInit {
       const portDescription = this.validateDescription(
         body.initialPort.description ?? description,
       );
-      const sql = body.initialPort.sqlDefinition?.trim() ?? '';
+      const definition = await this.portDefinition(buildKind, body.initialPort);
+      const sql = definition.sql;
       if (owningGroupId && !sql) await this.assertMayPublish();
       const prepared =
         owningGroupId && sql
@@ -1177,6 +1263,8 @@ export class DataProductsService implements OnModuleInit {
               product: null,
               owningGroupId,
               person,
+              buildKind,
+              external: definition.external,
             })
           : null;
       initialUsage = prepared?.usage;
@@ -1197,6 +1285,7 @@ export class DataProductsService implements OnModuleInit {
             spec: body.initialPort.spec,
             sql,
             sqlEdited: Boolean(sql),
+            external: definition.external,
           }),
         };
       }
@@ -1223,6 +1312,7 @@ export class DataProductsService implements OnModuleInit {
           ownerUserRef: person.actorRef,
           stewardUserRefs: [],
           owningGroupId,
+          buildKind,
           lifecycleStatus: !owningGroupId
             ? 'proposed'
             : preparedInitial
@@ -1521,10 +1611,9 @@ export class DataProductsService implements OnModuleInit {
         row.owningGroupId &&
         updates.owningGroupId !== row.owningGroupId
       ) {
-        // The ports that ran as the product's team follow it, older versions
-        // too; a port given a team of its own keeps it.
+        // Every port runs as the product's team, older versions too.
         await tx.dataProductOutputPort.updateMany({
-          where: { dataProductId: row.id, owningGroupId: row.owningGroupId },
+          where: { dataProductId: row.id },
           data: { owningGroupId: updates.owningGroupId as string },
         });
       }
@@ -1600,21 +1689,20 @@ export class DataProductsService implements OnModuleInit {
         `Output Port "products.${row.slug}.${portName}" already exists.`,
       );
     }
-    const sql = body.sqlDefinition?.trim() ?? '';
-    const groupInput = body.owningGroupId ?? row.owningGroupId;
-    const owningGroupId = groupInput ? this.validateGroupId(groupInput) : null;
-    if (
-      owningGroupId &&
-      owningGroupId !== row.owningGroupId &&
-      !person.groupIds.includes(owningGroupId)
-    ) {
-      throw new ForbiddenException('Pick an owning group you belong to.');
-    }
+    const definition = await this.portDefinition(row.buildKind, body);
+    const sql = definition.sql;
+    const owningGroupId = this.portTeam(row, body.owningGroupId);
     const displayName = body.displayName?.trim() || portName;
     const description = this.validateDescription(body.description);
     const prepared =
       sql && owningGroupId
-        ? await this.preparePort(sql, { product: row, owningGroupId, person })
+        ? await this.preparePort(sql, {
+            product: row,
+            owningGroupId,
+            person,
+            buildKind: row.buildKind,
+            external: definition.external,
+          })
         : null;
 
     if (!prepared || prepared.waitingFor.length || !owningGroupId) {
@@ -1622,6 +1710,7 @@ export class DataProductsService implements OnModuleInit {
         spec: body.spec,
         sql,
         sqlEdited: Boolean(sql),
+        external: definition.external,
       });
       const actorRef = this.actors.current().ref ?? person.actorRef;
       await this.prisma.dataProductOutputPort.create({
@@ -2157,6 +2246,7 @@ export class DataProductsService implements OnModuleInit {
             }
           : {}),
         inputs: prepared.inputIds,
+        ...externalPortFields(prepared),
         columns: prepared.columns as unknown as Prisma.InputJsonValue,
         lineage: prepared.lineage as unknown as Prisma.InputJsonValue,
         unavailableAt: null,
@@ -2199,6 +2289,7 @@ export class DataProductsService implements OnModuleInit {
           backingAssetId: port.backingAssetId,
           portName: port.portName,
           columns: prepared.columns,
+          portType: externalPortFields(prepared).portType,
         }),
       },
     });
@@ -2464,25 +2555,21 @@ export class DataProductsService implements OnModuleInit {
     }
 
     const live = isLive(port) ? port : null;
+    // A port runs as its product's team (older ports are moved here).
     const nextOwningGroupId =
-      body.owningGroupId === undefined
-        ? port.owningGroupId
-        : this.validateGroupId(body.owningGroupId);
-    if (nextOwningGroupId && nextOwningGroupId !== port.owningGroupId) {
-      if (!person.groupIds.includes(nextOwningGroupId)) {
-        throw new ForbiddenException('Pick an owning group you belong to.');
-      }
-      await this.consents.assertGroupChange(
-        { ...row, owningGroupId: port.owningGroupId },
-        nextOwningGroupId,
-        person,
-      );
-    }
-    const nextSql =
-      body.sqlDefinition === undefined
-        ? port.sqlDefinition
-        : this.validateSql(body.sqlDefinition);
-    if (!live && body.sqlDefinition !== undefined) {
+      this.portTeam(row, body.owningGroupId) ?? port.owningGroupId;
+    const given =
+      body.sqlDefinition !== undefined || body.external !== undefined
+        ? await this.portDefinition(row.buildKind, body)
+        : null;
+    const nextSql = given ? this.validateSql(given.sql) : port.sqlDefinition;
+    const externalChanged =
+      given?.external != null &&
+      ((given.external.transformationUrl ?? null) !==
+        (port.transformationUrl ?? null) ||
+        (given.external.linkedAssetId ?? null) !==
+          (port.linkedAssetId ?? null));
+    if (!live && given) {
       throw new BadRequestException(
         'This Output Port is a draft: save its draft, then publish it.',
       );
@@ -2496,7 +2583,13 @@ export class DataProductsService implements OnModuleInit {
     if (definitionChanged && nextOwningGroupId) {
       prepared = await this.preparePort(
         nextSql,
-        { product: row, owningGroupId: nextOwningGroupId, person },
+        {
+          product: row,
+          owningGroupId: nextOwningGroupId,
+          person,
+          buildKind: row.buildKind,
+          external: given?.external ?? null,
+        },
         port.id,
       );
       if (prepared.waitingFor.length) {
@@ -2504,8 +2597,9 @@ export class DataProductsService implements OnModuleInit {
         await this.storeDraft(port, {
           ...(parsePortDraft(port.draft) ?? { spec: EMPTY_VISUAL_QUERY_SPEC }),
           sql: prepared.sqlDefinition,
-          sqlEdited: true,
+          sqlEdited: !given?.external,
           inputs: prepared.inputIds,
+          ...(given?.external ? { external: given.external } : {}),
         });
         await this.consents.record(row, prepared.inputIds, person, {
           ask: true,
@@ -2568,6 +2662,14 @@ export class DataProductsService implements OnModuleInit {
             ? {
                 sampleQueries:
                   body.sampleQueries as unknown as Prisma.InputJsonValue,
+              }
+            : {}),
+          // Where the table is built is said about it, not part of what
+          // readers get: no version for it.
+          ...(externalChanged && given?.external
+            ? {
+                transformationUrl: given.external.transformationUrl,
+                linkedAssetId: given.external.linkedAssetId,
               }
             : {}),
           owningGroupId: nextOwningGroupId,
@@ -2674,8 +2776,29 @@ export class DataProductsService implements OnModuleInit {
     if (row.lifecycleStatus === 'retired') {
       throw new ConflictException('This Data Product is retired.');
     }
+    if (row.buildKind === 'external' && !body.external && body.sql?.trim()) {
+      throw new BadRequestException(
+        'An external Data Product shares named columns of one table: save `external` (the table and columns) instead of SQL.',
+      );
+    }
+    if (row.buildKind !== 'external' && body.external) {
+      throw new BadRequestException(
+        'This Data Product runs SQL in Classifyre. To share a table built elsewhere, create an external Data Product.',
+      );
+    }
     const draft = await this.portDraft(body);
     const version = await this.storeDraft(port, draft, body.baseVersion);
+    if (draft.external) {
+      // Where the table is built is said about it, not part of what readers
+      // get: it holds at once, without a version.
+      await this.prisma.dataProductOutputPort.update({
+        where: { id: port.id },
+        data: {
+          transformationUrl: draft.external.transformationUrl,
+          linkedAssetId: draft.external.linkedAssetId,
+        },
+      });
+    }
     if (row.owningGroupId) {
       await this.consents.record(row, draft.inputs, person);
     }
@@ -3062,7 +3185,19 @@ export class DataProductsService implements OnModuleInit {
     spec?: unknown;
     sql: string;
     sqlEdited: boolean;
+    /** An external port: the SQL is written from the table and columns. */
+    external?: unknown;
   }): Promise<PortDraft> {
+    if (input.external !== undefined && input.external !== null) {
+      const external = this.externalSpec(input.external);
+      return {
+        spec: EMPTY_VISUAL_QUERY_SPEC,
+        sql: await this.externalSql(external),
+        sqlEdited: false,
+        inputs: [external.targetAssetId],
+        external,
+      };
+    }
     const parsed = VisualQuerySpecSchema.safeParse(input.spec ?? {});
     if (!parsed.success) {
       throw new BadRequestException('The canvas could not be read.');
@@ -3094,6 +3229,287 @@ export class DataProductsService implements OnModuleInit {
   }
 
   /** Writes a draft over the version it started from, or refuses with 409. */
+  /**
+   * A port's definition as its product is built: SQL for a live product,
+   * a table and named columns for an external one. Never both.
+   */
+  private async portDefinition(
+    buildKind: string,
+    body: { sqlDefinition?: string | null; external?: unknown },
+  ): Promise<{ sql: string; external: ExternalSpec | null }> {
+    const hasExternal = body.external !== undefined && body.external !== null;
+    if (buildKind === 'external') {
+      if (body.sqlDefinition?.trim()) {
+        throw new BadRequestException(
+          'An external Data Product shares named columns of one table built outside Classifyre: send `external` (the table and columns) instead of SQL.',
+        );
+      }
+      if (!hasExternal) return { sql: '', external: null };
+      const external = this.externalSpec(body.external);
+      return { sql: await this.externalSql(external), external };
+    }
+    if (hasExternal) {
+      throw new BadRequestException(
+        'This Data Product runs SQL in Classifyre. To share a table built elsewhere, create an external Data Product.',
+      );
+    }
+    return { sql: body.sqlDefinition?.trim() ?? '', external: null };
+  }
+
+  /** Checks what an external port is asked to share; reads nothing. */
+  private externalSpec(value: unknown): ExternalSpec {
+    const input =
+      value && typeof value === 'object'
+        ? (value as Record<string, unknown>)
+        : {};
+    const targetAssetId =
+      typeof input.targetAssetId === 'string' ? input.targetAssetId.trim() : '';
+    if (!targetAssetId) {
+      throw new BadRequestException('Pick the table this port shares.');
+    }
+    const columns = Array.isArray(input.columns)
+      ? [
+          ...new Set(
+            input.columns
+              .filter((c): c is string => typeof c === 'string')
+              .map((c) => c.trim())
+              .filter(Boolean),
+          ),
+        ]
+      : [];
+    if (!columns.length) {
+      throw new BadRequestException(
+        'Pick the columns readers get: an external port never shares a whole row.',
+      );
+    }
+    const url =
+      typeof input.transformationUrl === 'string'
+        ? input.transformationUrl.trim()
+        : '';
+    if (url && !/^https?:\/\/\S+$/i.test(url)) {
+      throw new BadRequestException(
+        'The link to where the table is built must start with http:// or https://.',
+      );
+    }
+    const linked =
+      typeof input.linkedAssetId === 'string' ? input.linkedAssetId.trim() : '';
+    return {
+      targetAssetId,
+      columns,
+      transformationUrl: url || null,
+      linkedAssetId: linked || null,
+    };
+  }
+
+  /**
+   * The SQL of an external port: the named columns of one scanned table,
+   * spelled as the catalog has them. The table may not be another Data
+   * Product's port: that is a chain, built in Classifyre.
+   */
+  private async externalSql(spec: ExternalSpec): Promise<string> {
+    const { tables } = await this.catalog.tables();
+    const table = tables.find((t) => t.assetId === spec.targetAssetId);
+    if (!table) {
+      throw new BadRequestException(
+        'This table is not in the catalog: scan its source first.',
+      );
+    }
+    if (table.location?.kind === 'dataset') {
+      throw new BadRequestException(
+        `${table.sqlName} is a Data Product port. An external Data Product shares a table built outside Classifyre; to build on another product, create a live SQL Data Product.`,
+      );
+    }
+    if (!table.queryable) {
+      throw new BadRequestException(
+        `${table.sqlName} cannot be read by Classifyre${table.reason ? `: ${table.reason}` : ''}.`,
+      );
+    }
+    const byName = new Map(
+      table.columns.map((c) => [c.name.toLowerCase(), c.name] as const),
+    );
+    const unknown = spec.columns.filter((c) => !byName.has(c.toLowerCase()));
+    if (unknown.length) {
+      throw new BadRequestException(
+        `${table.sqlName} has no column ${unknown.map((c) => `"${c}"`).join(', ')}.`,
+      );
+    }
+    return externalPortSql(
+      table.sqlName,
+      spec.columns.map((c) => byName.get(c.toLowerCase())!),
+    );
+  }
+
+  /**
+   * A scanned table as an external port would share it, before any column is
+   * picked: what each column inherits (masks, also through lineage), which
+   * ones a Data Product may never share, and where the table comes from.
+   */
+  async externalTarget(assetId: string): Promise<ExternalTargetDto> {
+    const [mine, all] = await Promise.all([
+      this.catalog.catalog(),
+      this.catalog.tables(),
+    ]);
+    const table = mine.sources
+      .flatMap((source) => source.tables)
+      .find((t) => t.assetId === assetId);
+    if (!table) {
+      throw new NotFoundException(
+        'This table is not in the catalog, or you may not see it.',
+      );
+    }
+    if (table.location?.kind === 'dataset') {
+      throw new BadRequestException(
+        `${table.sqlName} is a Data Product port. An external Data Product shares a table built outside Classifyre.`,
+      );
+    }
+    const traced = await traceLineage({
+      targetAssetId: assetId,
+      columns: table.columns.map((c) => c.name),
+      edgesInto: (ids) => this.flowEdgesInto(ids),
+    });
+    const columns: DatasetColumn[] = table.columns.map((c) => ({
+      name: c.name,
+      type: c.type,
+      traced: true,
+      transform: 'IDENTITY',
+      upstreams: [
+        { assetId, column: c.name },
+        ...(traced.upstreamsOf.get(c.name.toLowerCase()) ?? []),
+      ],
+    }));
+    const lineageIds = traced.assetIds;
+    const [floors, restricted, builders] = await Promise.all([
+      this.catalog.floorsOf(columns, [assetId, ...lineageIds]),
+      this.restrictedColumns([assetId, ...lineageIds]),
+      this.prisma.edge.findMany({
+        where: {
+          relationClass: 'FLOW',
+          toType: 'asset',
+          toId: assetId,
+          viaId: { not: null },
+          NOT: { viaType: 'data_product_output' },
+        },
+        select: { viaId: true },
+        distinct: ['viaId'],
+        take: 20,
+      }),
+    ]);
+    const sqlOf = new Map(all.tables.map((t) => [t.assetId, t.sqlName]));
+    const names = await this.assetNames([
+      ...lineageIds,
+      ...builders.flatMap((b) => b.viaId ?? []),
+    ]);
+    const nameOf = (id: string) => sqlOf.get(id) ?? names.get(id) ?? id;
+    const indirectRestricted = traced.indirect.filter((u) =>
+      restricted.get(u.assetId)?.has(u.column),
+    );
+    const wholeTable = lineageIds.filter(
+      (id) =>
+        (restricted.get(id)?.size ?? 0) > 0 &&
+        !columns.some((c) => c.upstreams.some((u) => u.assetId === id)),
+    );
+    return {
+      assetId,
+      sqlName: table.sqlName,
+      lineageCoverage: traced.coverage,
+      builtFrom: lineageIds.map((id) => ({ assetId: id, name: nameOf(id) })),
+      builders: builders.flatMap((b) =>
+        b.viaId && names.has(b.viaId)
+          ? [{ assetId: b.viaId, name: names.get(b.viaId)! }]
+          : [],
+      ),
+      warnings: [
+        ...(indirectRestricted.length
+          ? [
+              `The table is built by filtering, joining or grouping on a restricted column of ${[...new Set(indirectRestricted.map((u) => nameOf(u.assetId)))].join(', ')}: a Data Product may not share it.`,
+            ]
+          : []),
+        ...(wholeTable.length
+          ? [
+              `Lineage links ${wholeTable.map(nameOf).join(', ')} to this table only as a whole, and ${wholeTable.length === 1 ? 'it has' : 'they have'} restricted columns: only this table's own classification and masks protect what it shares.`,
+            ]
+          : []),
+      ],
+      columns: columns.map((column) => {
+        const hit = column.upstreams.find((u) =>
+          restricted.get(u.assetId)?.has(u.column.toLowerCase()),
+        );
+        return {
+          column: this.columnView(column, floors.get(column.name), sqlOf),
+          restricted: Boolean(hit),
+          restrictedVia:
+            hit && hit.assetId !== assetId ? nameOf(hit.assetId) : null,
+        };
+      }),
+    };
+  }
+
+  /** Names of assets that may not be tables of the catalog (notebooks…). */
+  private async assetNames(
+    ids: readonly string[],
+  ): Promise<Map<string, string>> {
+    const wanted = [...new Set(ids)];
+    if (!wanted.length) return new Map();
+    const rows = await this.prisma.asset.findMany({
+      where: { id: { in: wanted } },
+      select: { id: true, name: true },
+    });
+    return new Map(rows.map((r) => [r.id, r.name]));
+  }
+
+  private async buildKindOf(productId?: string | null): Promise<string> {
+    if (!productId) return 'live_sql';
+    const row = await this.prisma.dataProduct.findUnique({
+      where: { id: productId },
+      select: { buildKind: true },
+    });
+    return row?.buildKind ?? 'live_sql';
+  }
+
+  /** Where an existing external port's table is built: the draft's, else live. */
+  private async provenanceOf(
+    portId?: string,
+  ): Promise<Pick<ExternalSpec, 'transformationUrl' | 'linkedAssetId'> | null> {
+    if (!portId) return null;
+    const port = await this.prisma.dataProductOutputPort.findUnique({
+      where: { id: portId },
+      select: { draft: true, transformationUrl: true, linkedAssetId: true },
+    });
+    if (!port) return null;
+    return (
+      parsePortDraft(port.draft)?.external ?? {
+        transformationUrl: port.transformationUrl,
+        linkedAssetId: port.linkedAssetId,
+      }
+    );
+  }
+
+  /** FLOW edges into these assets, from other assets (the lineage graph). */
+  private async flowEdgesInto(assetIds: string[]): Promise<LineageEdgeRow[]> {
+    if (!assetIds.length) return [];
+    const rows = await this.prisma.edge.findMany({
+      where: {
+        relationClass: 'FLOW',
+        fromType: 'asset',
+        toType: 'asset',
+        toId: { in: assetIds },
+      },
+      select: {
+        fromId: true,
+        toId: true,
+        granularity: true,
+        fieldMappings: true,
+      },
+      take: 2000,
+    });
+    return rows.map((row) => ({
+      fromId: row.fromId,
+      toId: row.toId,
+      granularity: row.granularity === 'FIELD' ? 'FIELD' : 'DATASET',
+      fieldMappings: row.fieldMappings,
+    }));
+  }
+
   private async storeDraft(
     port: { id: string; draftVersion: number },
     draft: PortDraft,
@@ -3711,7 +4127,13 @@ export class DataProductsService implements OnModuleInit {
       const owningGroupId = port.owningGroupId ?? row.owningGroupId;
       const prepared = await this.preparePort(
         draft.sql,
-        { product: row, owningGroupId, person },
+        {
+          product: row,
+          owningGroupId,
+          person,
+          buildKind: row.buildKind,
+          external: draft.external ?? null,
+        },
         port.id,
       );
       changes.push({
@@ -3788,7 +4210,7 @@ export class DataProductsService implements OnModuleInit {
       const owningGroupId = port?.owningGroupId ?? row.owningGroupId;
       const prepared = await this.preparePort(
         snapshot.sql,
-        { product: row, owningGroupId, person },
+        { product: row, owningGroupId, person, buildKind: row.buildKind },
         port?.id,
       );
       if (prepared.waitingFor.length) {
@@ -5128,6 +5550,7 @@ export class DataProductsService implements OnModuleInit {
       supportChannel: product.slaMetadata.supportChannel ?? null,
       guidance: product.context,
       tags: product.tags,
+      buildKind: product.buildKind,
       owner: product.owner,
       stewards: product.stewards,
       url: this.productUrl(product.id),
@@ -5147,6 +5570,13 @@ export class DataProductsService implements OnModuleInit {
         guidance: op.context,
         sampleQueries: op.sampleQueries,
         sqlDefinition: op.sqlDefinition ?? '',
+        external: op.external
+          ? {
+              targetTable: op.external.targetTable,
+              columns: op.external.columns,
+              transformationUrl: op.external.transformationUrl,
+            }
+          : null,
       })),
     });
 
@@ -5233,18 +5663,45 @@ export class DataProductsService implements OnModuleInit {
       problems.push(`Data Product slug "products.${slug}" already exists.`);
     }
 
+    // An external port names its table by SQL name: found in this
+    // workspace's catalog, it is read with the same columns; not found, the
+    // port arrives as an empty draft to pick the table for.
+    const { tables } = await this.catalog.tables();
+    const externalOf = (op: (typeof parsed.outputPorts)[number]) => {
+      if (parsed.buildKind !== 'external' || !op.external) return null;
+      const table = tables.find(
+        (t) => t.sqlName === op.external!.targetTable.toLowerCase(),
+      );
+      return table
+        ? {
+            targetAssetId: table.assetId,
+            columns: op.external.columns,
+            transformationUrl: op.external.transformationUrl ?? undefined,
+          }
+        : null;
+    };
     for (const op of parsed.outputPorts) {
-      if (!op.sqlDefinition) {
+      const external = externalOf(op);
+      if (parsed.buildKind === 'external' && !external) {
+        warnings.push(
+          op.external
+            ? `Output Port "${op.portName}" reads ${op.external.targetTable}, which is not in this workspace's catalog: it is added as a draft without a table.`
+            : `Output Port "${op.portName}" names no table: it is added as a draft without one.`,
+        );
+        continue;
+      }
+      if (!external && !op.sqlDefinition) {
         warnings.push(
           `Output Port "${op.portName}" has no SQL: it is added as a draft.`,
         );
         continue;
       }
       try {
-        const preview = await this.previewPort({
-          sqlDefinition: op.sqlDefinition,
-          owningGroupId,
-        });
+        const preview = await this.previewPort(
+          external
+            ? { external, owningGroupId }
+            : { sqlDefinition: op.sqlDefinition, owningGroupId },
+        );
         problems.push(
           ...preview.problems.map((p) => `Port "${op.portName}": ${p}`),
         );
@@ -5283,13 +5740,21 @@ export class DataProductsService implements OnModuleInit {
       owningGroupId,
       tags: parsed.tags,
       context: parsed.guidance,
+      buildKind: parsed.buildKind,
       slaMetadata: parsed.supportChannel
         ? { supportChannel: parsed.supportChannel }
         : undefined,
     });
-    for (const { guidance, ...port } of parsed.outputPorts) {
+    for (const parsedPort of parsed.outputPorts) {
+      const { guidance, external: _named, sqlDefinition, ...port } = parsedPort;
+      const external = externalOf(parsedPort);
       await this.addOutputPort(principal, created.id, {
         ...port,
+        ...(parsed.buildKind === 'external'
+          ? external
+            ? { external }
+            : {}
+          : { sqlDefinition }),
         owningGroupId,
         context: guidance,
       });
@@ -5426,9 +5891,12 @@ export class DataProductsService implements OnModuleInit {
 
     const failingSet = new Set(failingQualityAssets.map((f) => f.assetId));
     const existingSet = new Set(existingInputAssets.map((a) => a.id));
-    const upstreamIssues = await this.upstreamQualityIssues(
-      livePorts.flatMap((op) => op.inputs),
-    );
+    // An external port's table is also only as good as what it is built
+    // from: failing tables upstream in the lineage graph count as well.
+    const upstreamIssues = await this.upstreamQualityIssues([
+      ...livePorts.flatMap((op) => op.inputs),
+      ...livePorts.flatMap((op) => op.lineageInputs),
+    ]);
 
     const healthOf = (ports: typeof livePorts) =>
       computeProductHealth({
@@ -5455,9 +5923,9 @@ export class DataProductsService implements OnModuleInit {
           hasMissingSource:
             op.inputs.length > 0 &&
             op.inputs.some((id) => !existingSet.has(id)),
-          upstreamIssues: op.inputs.flatMap(
-            (id) => upstreamIssues.get(id) ?? [],
-          ),
+          upstreamIssues: [
+            ...new Set([...op.inputs, ...op.lineageInputs]),
+          ].flatMap((id) => upstreamIssues.get(id) ?? []),
         })),
       });
     const computed = healthOf(livePorts.filter(isPort));
@@ -5718,7 +6186,11 @@ export class DataProductsService implements OnModuleInit {
     const ids = [...new Set(backingAssetIds)];
     const ports = await this.prisma.dataProductOutputPort.findMany({
       where: {
-        OR: [{ backingAssetId: { in: ids } }, { inputs: { hasSome: ids } }],
+        OR: [
+          { backingAssetId: { in: ids } },
+          { inputs: { hasSome: ids } },
+          { lineageInputs: { hasSome: ids } },
+        ],
       },
       select: { dataProductId: true },
     });
@@ -5770,6 +6242,9 @@ export class DataProductsService implements OnModuleInit {
       },
     });
     if (!ports.length) return;
+    const externalTables = ports.some((p) => p.portType === 'external_table')
+      ? (await this.catalog.tables()).tables
+      : null;
 
     const queryableBy = new Map<string, Set<string>>();
     for (const groupId of new Set(
@@ -5794,17 +6269,23 @@ export class DataProductsService implements OnModuleInit {
       productIds.add(port.dataProductId);
       let anyMissing = false;
       const queryable = queryableBy.get(port.owningGroupId ?? '');
-      // Given to the team that ran it before a move: not this team's.
-      const consented = new Set(
-        (port.dataProduct?.inputConsents ?? [])
-          .filter((c) => !consentForOtherTeam(c, port.owningGroupId ?? ''))
+      // Given to the team that ran it before a move: the table waits for its
+      // owner to agree to this team, even if the team may read it on its own.
+      const answers = port.dataProduct?.inputConsents ?? [];
+      const waiting = new Set(
+        answers
+          .filter((c) => consentForOtherTeam(c, port.owningGroupId ?? ''))
           .map((c) => c.assetId),
+      );
+      const consented = new Set(
+        answers.filter((c) => !waiting.has(c.assetId)).map((c) => c.assetId),
       );
       for (const ip of port.inputPorts) {
         if (!ip.sourceAssetId) continue;
         const hasAccess =
-          Boolean(queryable?.has(ip.sourceAssetId)) ||
-          consented.has(ip.sourceAssetId);
+          !waiting.has(ip.sourceAssetId) &&
+          (Boolean(queryable?.has(ip.sourceAssetId)) ||
+            consented.has(ip.sourceAssetId));
         if (!hasAccess) anyMissing = true;
         if (hasAccess !== ip.owningGroupHasAccess) {
           await this.prisma.dataProductInputPort.update({
@@ -5813,16 +6294,24 @@ export class DataProductsService implements OnModuleInit {
           });
         }
       }
-      if (anyMissing && !port.unavailableAt) {
+      // An external port: its table, its contracted columns and where they
+      // come from, as the last scan left them.
+      const contractWhy =
+        port.portType === 'external_table'
+          ? await this.refreshExternalPort(port, externalTables ?? [])
+          : null;
+      const why = anyMissing
+        ? 'It may no longer read one or more of its Input Ports.'
+        : contractWhy;
+      if (why && (!port.unavailableAt || port.unavailableWhy !== why)) {
         await this.prisma.dataProductOutputPort.update({
           where: { id: port.id },
           data: {
-            unavailableAt: now,
-            unavailableWhy:
-              'It may no longer read one or more of its Input Ports.',
+            unavailableAt: port.unavailableAt ?? now,
+            unavailableWhy: why,
           },
         });
-      } else if (!anyMissing && port.unavailableAt) {
+      } else if (!why && port.unavailableAt) {
         await this.prisma.dataProductOutputPort.update({
           where: { id: port.id },
           data: {
@@ -5836,6 +6325,95 @@ export class DataProductsService implements OnModuleInit {
     for (const productId of productIds) {
       await this.recomputeHealth(productId);
     }
+  }
+
+  /** External ports, after a scan: table, columns and lineage again. */
+  async refreshExternalPorts(): Promise<void> {
+    this.catalog.invalidate();
+    await this.reconcilePorts({ portType: 'external_table' });
+  }
+
+  /**
+   * Check an external port against the catalog as scanned now: the table and
+   * every contracted column still there with the type the catalog gave it at
+   * publish, and no contracted column (nor its rows) coming from a column
+   * restricted upstream. Where the columns come from is updated, so masks
+   * follow lineage found later. Returns why it cannot serve, or null.
+   */
+  private async refreshExternalPort(
+    port: Pick<
+      PortRow,
+      | 'id'
+      | 'targetAssetId'
+      | 'targetColumns'
+      | 'columns'
+      | 'sqlDefinition'
+      | 'lineageInputs'
+      | 'lineageCoverage'
+    >,
+    tables: readonly Omit<CatalogTable, 'canQuery'>[],
+  ): Promise<string | null> {
+    const targetAssetId = port.targetAssetId;
+    if (!targetAssetId) return 'It has no table to read.';
+    const table = tables.find((t) => t.assetId === targetAssetId);
+    const written = port.sqlDefinition?.match(/ FROM (\S+)$/)?.[1];
+    if (!table) {
+      return `${written ?? 'Its table'} is gone from the catalog: the source no longer has it, or it was not scanned.`;
+    }
+    const described = parseDatasetColumns(port.columns);
+    const contracted = parseTargetColumns(port.targetColumns) ?? [
+      ...described.map((c) => ({ name: c.name, type: null })),
+    ];
+    const drift = contractDrift(contracted, table.columns);
+    if (drift.missing.length) {
+      return `${table.sqlName} no longer has ${drift.missing.map((c) => `"${c}"`).join(', ')}.`;
+    }
+    if (drift.retyped.length) {
+      return `${table.sqlName} changed the type of ${drift.retyped.map((c) => `"${c}"`).join(', ')}.`;
+    }
+
+    const traced = await traceLineage({
+      targetAssetId,
+      columns: described.map((c) => c.name),
+      edgesInto: (ids) => this.flowEdgesInto(ids),
+    });
+    const columns = described.map((column) => ({
+      ...column,
+      upstreams: [
+        ...column.upstreams.filter((u) => u.assetId === targetAssetId),
+        ...(traced.upstreamsOf.get(column.name.toLowerCase()) ?? []),
+      ],
+    }));
+    const changed =
+      JSON.stringify(columns) !== JSON.stringify(described) ||
+      JSON.stringify(traced.assetIds) !== JSON.stringify(port.lineageInputs) ||
+      traced.coverage !== (port.lineageCoverage ?? 'none');
+    if (changed) {
+      await this.prisma.dataProductOutputPort.update({
+        where: { id: port.id },
+        data: {
+          columns: columns as unknown as Prisma.InputJsonValue,
+          lineageInputs: traced.assetIds,
+          lineageCoverage: traced.coverage,
+        },
+      });
+      this.catalog.invalidate();
+    }
+
+    const restricted = await this.restrictedColumns([
+      targetAssetId,
+      ...traced.assetIds,
+    ]);
+    const isRestricted = (u: { assetId: string; column: string }) =>
+      Boolean(restricted.get(u.assetId)?.has(u.column.toLowerCase()));
+    const returned = columns.filter((c) => c.upstreams.some(isRestricted));
+    if (returned.length) {
+      return `${returned.map((c) => `"${c.name}"`).join(', ')} ${returned.length === 1 ? 'comes' : 'come'} from a restricted column: a Data Product may not share it. Publish the port again without ${returned.length === 1 ? 'it' : 'them'}.`;
+    }
+    if (traced.indirect.some(isRestricted)) {
+      return "Its table is built by filtering, joining or grouping on a restricted column upstream: its rows tell that column's values, so a Data Product may not share it.";
+    }
+    return null;
   }
 
   // ── Internal helpers ────────────────────────────────────────────────────
@@ -6002,6 +6580,7 @@ export class DataProductsService implements OnModuleInit {
           backingAssetId,
           portName: params.portName,
           columns: params.prepared.columns,
+          portType: externalPortFields(params.prepared).portType,
         }),
       },
     });
@@ -6009,7 +6588,7 @@ export class DataProductsService implements OnModuleInit {
     const portData = {
       displayName: params.displayName,
       description: params.description,
-      portType: 'live_sql',
+      ...externalPortFields(params.prepared),
       backingAssetId,
       owningGroupId: params.owningGroupId,
       sqlDefinition: params.prepared.sqlDefinition,
@@ -6097,6 +6676,10 @@ export class DataProductsService implements OnModuleInit {
       product: ConsentProduct | null;
       owningGroupId: string | null;
       person: ClsPerson;
+      /** The product's build kind; read from the product when not given. */
+      buildKind?: string;
+      /** An external port: where the table is built, when given now. */
+      external?: ExternalSpec | null;
     },
     existingPortId?: string,
   ): Promise<{
@@ -6140,13 +6723,82 @@ export class DataProductsService implements OnModuleInit {
     );
     const sqlOf = new Map(tables.tables.map((t) => [t.assetId, t.sqlName]));
     const bySql = new Map(tables.tables.map((t) => [t.sqlName, t.assetId]));
-    const columns = datasetColumns(
+    let columns = datasetColumns(
       described.description.columns,
       described.description.lineage,
       (name) => bySql.get(name),
     );
     if (!inputIds.length) {
       problems.push('An Output Port must read at least one table.');
+    }
+
+    // An external port reads named columns of one scanned table. Where that
+    // table comes from is read from the lineage graph: upstream masks and
+    // restricted columns carry to the port, nobody upstream is asked.
+    const buildKind =
+      context.buildKind ?? (await this.buildKindOf(context.product?.id));
+    let external: PreparedExternal | undefined;
+    let lineageIndirect: { assetId: string; column: string }[] = [];
+    if (buildKind === 'external') {
+      const target =
+        inputIds.length === 1
+          ? tables.tables.find((t) => t.assetId === inputIds[0])
+          : undefined;
+      const named = target
+        ? parseExternalPortSql(sqlDefinition, target.sqlName)
+        : null;
+      if (
+        !target ||
+        !named ||
+        inputKinds.get(target.assetId)?.kind !== 'catalog_asset'
+      ) {
+        problems.push(
+          'An external Data Product shares named columns of one scanned table: pick the table and its columns.',
+        );
+      } else {
+        const traced = await traceLineage({
+          targetAssetId: target.assetId,
+          columns: columns.map((c) => c.name),
+          edgesInto: (ids) => this.flowEdgesInto(ids),
+        });
+        columns = columns.map((column) => {
+          const more = (
+            traced.upstreamsOf.get(column.name.toLowerCase()) ?? []
+          ).filter(
+            (u) =>
+              !column.upstreams.some(
+                (x) =>
+                  x.assetId === u.assetId &&
+                  x.column.toLowerCase() === u.column,
+              ),
+          );
+          return more.length
+            ? { ...column, upstreams: [...column.upstreams, ...more] }
+            : column;
+        });
+        lineageIndirect = traced.indirect;
+        const provenance =
+          context.external ?? (await this.provenanceOf(existingPortId));
+        external = {
+          targetAssetId: target.assetId,
+          columns: named,
+          transformationUrl: provenance?.transformationUrl ?? null,
+          linkedAssetId: provenance?.linkedAssetId ?? null,
+          lineageInputs: traced.assetIds,
+          lineageCoverage: traced.coverage,
+          targetColumns: named.map((name) => ({
+            name,
+            type:
+              target.columns.find(
+                (c) => c.name.toLowerCase() === name.toLowerCase(),
+              )?.type ?? null,
+          })),
+        };
+      }
+    } else if (context.external) {
+      problems.push(
+        'This Data Product runs SQL in Classifyre. To share a table built elsewhere, create an external Data Product.',
+      );
     }
 
     // One answer per product and table: what the other ports return of it
@@ -6247,7 +6899,38 @@ export class DataProductsService implements OnModuleInit {
     const governed = new Set(
       inputs.filter((i) => i.youGovern).map((i) => i.assetId),
     );
-    const restricted = await this.restrictedColumns(inputIds);
+    const restricted = await this.restrictedColumns([
+      ...inputIds,
+      ...(external?.lineageInputs ?? []),
+    ]);
+    // Upstream of an external table: a restricted column that shaped its
+    // rows (a filter, join or grouping) tells its values through them.
+    const shapedBy = [
+      ...new Set(
+        lineageIndirect
+          .filter((u) => restricted.get(u.assetId)?.has(u.column))
+          .map((u) => sqlOf.get(u.assetId) ?? u.assetId),
+      ),
+    ];
+    if (shapedBy.length) {
+      problems.push(
+        `The table is built by filtering, joining or grouping on a restricted column of ${shapedBy.join(', ')}: its rows tell that column's values, so a Data Product may not share it.`,
+      );
+    }
+    // Linked only as a whole table: which column comes from a restricted
+    // one cannot be told. The table's own classification protects it; say
+    // so instead of leaving it unsaid.
+    const lineageWarnings: string[] = [];
+    const wholeTable = (external?.lineageInputs ?? []).filter(
+      (id) =>
+        (restricted.get(id)?.size ?? 0) > 0 &&
+        !columns.some((c) => c.upstreams.some((u) => u.assetId === id)),
+    );
+    if (wholeTable.length) {
+      lineageWarnings.push(
+        `Lineage links ${wholeTable.map((id) => sqlOf.get(id) ?? id).join(', ')} to this table only as a whole, and ${wholeTable.length === 1 ? 'it has' : 'they have'} restricted columns: whether a shared column comes from one cannot be told. Only this table's own classification and masks protect it.`,
+      );
+    }
     const returned = restrictedProblems({
       columns,
       inputIds,
@@ -6291,10 +6974,13 @@ export class DataProductsService implements OnModuleInit {
         sqlOf,
         waitingFor: inputIds.filter((id) => statusOf(id) === 'pending'),
         usage,
+        ...(external ? { external } : {}),
       },
       inputs,
       problems,
-      warnings: [chainWarning(depth)].filter((w): w is string => Boolean(w)),
+      warnings: [chainWarning(depth), ...lineageWarnings].filter(
+        (w): w is string => Boolean(w),
+      ),
     };
   }
 
@@ -6358,6 +7044,8 @@ export class DataProductsService implements OnModuleInit {
       product: ConsentProduct | null;
       owningGroupId: string;
       person: ClsPerson;
+      buildKind?: string;
+      external?: ExternalSpec | null;
     },
     existingPortId?: string,
   ): Promise<PreparedPort> {
@@ -6990,6 +7678,7 @@ export class DataProductsService implements OnModuleInit {
     columns: DatasetColumn[];
     /** Set when the version it serves is retired: nobody can read it then. */
     retiredVersion?: string;
+    portType?: string;
   }): Prisma.InputJsonValue {
     return {
       data_product_id: input.productId,
@@ -6997,7 +7686,7 @@ export class DataProductsService implements OnModuleInit {
       output_port_id: input.portId,
       backing_asset_id: input.backingAssetId,
       port_name: input.portName,
-      port_type: 'live_sql',
+      port_type: input.portType ?? 'live_sql',
       table_name: input.portName,
       table_type: 'DATA_PRODUCT_OUTPUT',
       columns: input.columns.map((c) => ({ name: c.name, type: c.type })),
@@ -7094,6 +7783,29 @@ export class DataProductsService implements OnModuleInit {
       );
     }
     return text;
+  }
+
+  /**
+   * A port runs as its Data Product's owning group: consent, masks and
+   * access are given to that one team, so a port never names another one.
+   * Move the Data Product instead.
+   */
+  private portTeam(
+    product: { owningGroupId: string | null },
+    requested: unknown,
+  ): string | null {
+    if (requested === undefined || requested === null || requested === '') {
+      return product.owningGroupId;
+    }
+    const groupId = this.validateGroupId(requested);
+    if (groupId !== product.owningGroupId) {
+      throw new BadRequestException(
+        product.owningGroupId
+          ? "An Output Port runs as its Data Product's owning group. To hand it to another group, move the Data Product."
+          : 'Claim the proposal for a group first.',
+      );
+    }
+    return groupId;
   }
 
   private validateGroupId(value: unknown): string {
@@ -7228,7 +7940,126 @@ function parsePortDraft(value: Prisma.JsonValue | undefined): PortDraft | null {
     inputs: Array.isArray(value.inputs)
       ? value.inputs.filter((id): id is string => typeof id === 'string')
       : [],
+    ...externalOfDraft(value.external),
   };
+}
+
+/** The table and columns an external port's draft was written from. */
+function externalOfDraft(value: Prisma.JsonValue | undefined): {
+  external?: ExternalSpec;
+} {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const targetAssetId =
+    typeof value.targetAssetId === 'string' ? value.targetAssetId : '';
+  const columns = Array.isArray(value.columns)
+    ? value.columns.filter((c): c is string => typeof c === 'string')
+    : [];
+  if (!targetAssetId || !columns.length) return {};
+  return {
+    external: {
+      targetAssetId,
+      columns,
+      transformationUrl:
+        typeof value.transformationUrl === 'string'
+          ? value.transformationUrl
+          : null,
+      linkedAssetId:
+        typeof value.linkedAssetId === 'string' ? value.linkedAssetId : null,
+    },
+  };
+}
+
+/** The contracted columns with the catalog's types, as kept at publish. */
+function parseTargetColumns(
+  value: Prisma.JsonValue | null | undefined,
+): { name: string; type: string | null }[] | null {
+  if (!Array.isArray(value)) return null;
+  const out = value.flatMap((item) =>
+    item &&
+    typeof item === 'object' &&
+    !Array.isArray(item) &&
+    typeof item.name === 'string'
+      ? [
+          {
+            name: item.name,
+            type: typeof item.type === 'string' ? item.type : null,
+          },
+        ]
+      : [],
+  );
+  return out.length ? out : null;
+}
+
+const buildKindOf = (value: string): 'live_sql' | 'external' =>
+  value === 'external' ? 'external' : 'live_sql';
+
+/** What an external port reads and where it is built; null for live SQL. */
+function externalView(
+  op: Pick<
+    PortRow,
+    | 'portType'
+    | 'targetAssetId'
+    | 'transformationUrl'
+    | 'linkedAssetId'
+    | 'lineageInputs'
+    | 'lineageCoverage'
+    | 'columns'
+    | 'sqlDefinition'
+  >,
+  draft: PortDraft | null,
+  sqlOf: ReadonlyMap<string, string>,
+  names: ReadonlyMap<string, string>,
+): ExternalPortViewDto | null {
+  const targetAssetId =
+    op.targetAssetId ?? draft?.external?.targetAssetId ?? null;
+  if (op.portType !== 'external_table' || !targetAssetId) return null;
+  const live = parseDatasetColumns(op.columns).map((c) => c.name);
+  const nameOf = (id: string) => sqlOf.get(id) ?? names.get(id) ?? id;
+  // A table gone from the catalog keeps the name its SQL was written with.
+  const writtenFrom = op.sqlDefinition?.match(/ FROM (\S+)$/)?.[1] ?? null;
+  return {
+    targetAssetId,
+    targetTable: sqlOf.get(targetAssetId) ?? writtenFrom,
+    columns: live.length ? live : (draft?.external?.columns ?? []),
+    transformationUrl:
+      op.transformationUrl ?? draft?.external?.transformationUrl ?? null,
+    linkedAsset: op.linkedAssetId
+      ? { assetId: op.linkedAssetId, name: nameOf(op.linkedAssetId) }
+      : null,
+    lineageCoverage:
+      op.lineageCoverage === 'column' || op.lineageCoverage === 'table'
+        ? op.lineageCoverage
+        : 'none',
+    builtFrom: op.lineageInputs.map((id) => ({
+      assetId: id,
+      name: nameOf(id),
+    })),
+  };
+}
+
+/** The columns an external port's definition sets; live ones clear them. */
+function externalPortFields(prepared: PreparedPort) {
+  const external = prepared.external;
+  return external
+    ? {
+        portType: 'external_table',
+        targetAssetId: external.targetAssetId,
+        transformationUrl: external.transformationUrl,
+        linkedAssetId: external.linkedAssetId,
+        lineageInputs: external.lineageInputs,
+        lineageCoverage: external.lineageCoverage,
+        targetColumns:
+          external.targetColumns as unknown as Prisma.InputJsonValue,
+      }
+    : {
+        portType: 'live_sql',
+        targetAssetId: null,
+        transformationUrl: null,
+        linkedAssetId: null,
+        lineageInputs: [],
+        lineageCoverage: null,
+        targetColumns: Prisma.DbNull,
+      };
 }
 
 function draftInputsOf(
@@ -7264,6 +8095,14 @@ function draftPortData(input: {
   const { draft, actorRef, context, sampleQueries, ...rest } = input;
   return {
     ...rest,
+    ...(draft.external
+      ? {
+          portType: 'external_table',
+          targetAssetId: draft.external.targetAssetId,
+          transformationUrl: draft.external.transformationUrl,
+          linkedAssetId: draft.external.linkedAssetId,
+        }
+      : {}),
     context: parseGuidance(context) as Prisma.InputJsonValue,
     sampleQueries: sampleQueries ?? [],
     draft: draft as unknown as Prisma.InputJsonValue,

@@ -346,6 +346,11 @@ docs/ExplorePositionDto.md
 docs/ExploreStartersResponseDto.md
 docs/ExploreTermDto.md
 docs/ExploreViewDto.md
+docs/ExternalPortSpecDto.md
+docs/ExternalPortUpstreamDto.md
+docs/ExternalPortViewDto.md
+docs/ExternalTargetColumnDto.md
+docs/ExternalTargetDto.md
 docs/FieldMappingDto.md
 docs/FinalizeIngestRunDto.md
 docs/FindingBulkOperationDto.md
@@ -1165,6 +1170,11 @@ src/models/ExplorePositionDto.ts
 src/models/ExploreStartersResponseDto.ts
 src/models/ExploreTermDto.ts
 src/models/ExploreViewDto.ts
+src/models/ExternalPortSpecDto.ts
+src/models/ExternalPortUpstreamDto.ts
+src/models/ExternalPortViewDto.ts
+src/models/ExternalTargetColumnDto.ts
+src/models/ExternalTargetDto.ts
 src/models/FieldMappingDto.ts
 src/models/FinalizeIngestRunDto.ts
 src/models/FindingBulkOperationDto.ts

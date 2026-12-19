@@ -9410,7 +9410,8 @@
       "proposed": "Proposed"
     },
     "portType": {
-      "live_sql": "Live SQL"
+      "live_sql": "Live SQL",
+      "external_table": "Built elsewhere"
     },
     "actions": {
       "newProduct": "New Data Product",
@@ -10050,6 +10051,48 @@
       "governedInputsDesc": "A Data Product can be certified only when every table it reads has an owner or steward.",
       "saved": "Saved.",
       "failed": "Could not save the setting."
+    },
+    "external": {
+      "howBuilt": "How is it built?",
+      "kindLive": "In Classifyre",
+      "kindLiveHint": "SQL over your sources, run live on every read.",
+      "kindExternal": "Elsewhere",
+      "kindExternalHint": "A table built by dbt, Databricks, Spark or another pipeline. Classifyre shares it and guards every read.",
+      "designDesc": "Pick the table your pipeline builds, then the columns readers get. Masks and restrictions come from the table and from where its data comes from.",
+      "searchTables": "Search tables",
+      "refresh": "Load the catalog again",
+      "catalogFailed": "The catalog could not be loaded.",
+      "loadingTables": "Loading tables…",
+      "loadingTable": "Reading the table…",
+      "noTables": "No scanned table matches.",
+      "pickTable": "Pick the table your pipeline builds. Only scanned tables Classifyre can read are listed.",
+      "lineage": {
+        "column": "Column lineage",
+        "table": "Table lineage",
+        "none": "Lineage unknown"
+      },
+      "lineageHint": {
+        "column": "Each column is traced to where it comes from.",
+        "table": "Which tables it is built from is known, not which column comes from where.",
+        "none": "Nothing is known about where this table comes from. It can be published, but not certified."
+      },
+      "builtFrom": "Built from {{list}}.",
+      "builtFromLabel": "Built from",
+      "columns": "Columns {{count}} / {{total}}",
+      "all": "All",
+      "none": "None",
+      "restricted": "Restricted",
+      "restrictedVia": "Restricted in {{table}}",
+      "transformationUrl": "Where it is built",
+      "transformationUrlHint": "Optional: the dbt model, repository or job, shown to readers.",
+      "builder": "Notebook or pipeline",
+      "noBuilder": "None",
+      "needsTable": "Pick the table your pipeline builds.",
+      "needsColumns": "Pick at least one column.",
+      "table": "Table",
+      "gone": "Gone from the catalog",
+      "howBuiltLabel": "How it is built",
+      "noLink": "No link given."
     }
   },
   "connect": {

@@ -82,6 +82,7 @@ import { changedPorts } from "@/lib/product-versions";
 import { CertificationCard } from "./certification-card";
 import {
   DataProductBadgePill,
+  DataProductBuildKindBadge,
   DataProductHealthPill,
   DataProductLifecycleBadge,
 } from "./data-product-badges";
@@ -271,6 +272,7 @@ export function DataProductDetail({ id }: { id: string }) {
                 v{product.currentVersion}
               </span>
               <DataProductLifecycleBadge status={product.lifecycleStatus} />
+              <DataProductBuildKindBadge buildKind={product.buildKind} />
               <DataProductBadgePill
                 badge={product.badge}
                 certification={product.certification}

@@ -20,6 +20,13 @@ import {
     DataProductContextDtoToJSON,
     DataProductContextDtoToJSONTyped,
 } from './DataProductContextDto';
+import type { ExternalPortSpecDto } from './ExternalPortSpecDto';
+import {
+    ExternalPortSpecDtoFromJSON,
+    ExternalPortSpecDtoFromJSONTyped,
+    ExternalPortSpecDtoToJSON,
+    ExternalPortSpecDtoToJSONTyped,
+} from './ExternalPortSpecDto';
 import type { OutputPortSampleQueryDto } from './OutputPortSampleQueryDto';
 import {
     OutputPortSampleQueryDtoFromJSON,
@@ -53,9 +60,16 @@ export interface UpdateOutputPortDto {
      */
     sqlDefinition?: string;
     /**
-     * 
+     * An external port: the table and columns, instead of SQL.
+     * @type {ExternalPortSpecDto}
+     * @memberof UpdateOutputPortDto
+     */
+    external?: ExternalPortSpecDto;
+    /**
+     * Always the Data Product's owning group; another group is refused. Move the Data Product instead.
      * @type {string}
      * @memberof UpdateOutputPortDto
+     * @deprecated
      */
     owningGroupId?: string;
     /**
@@ -104,6 +118,7 @@ export function UpdateOutputPortDtoFromJSONTyped(json: any, ignoreDiscriminator:
         'displayName': json['displayName'] == null ? undefined : json['displayName'],
         'description': json['description'] == null ? undefined : json['description'],
         'sqlDefinition': json['sqlDefinition'] == null ? undefined : json['sqlDefinition'],
+        'external': json['external'] == null ? undefined : ExternalPortSpecDtoFromJSON(json['external']),
         'owningGroupId': json['owningGroupId'] == null ? undefined : json['owningGroupId'],
         'isRequiredForHealth': json['isRequiredForHealth'] == null ? undefined : json['isRequiredForHealth'],
         'sqlGatewayOverride': json['sqlGatewayOverride'] == null ? undefined : json['sqlGatewayOverride'],
@@ -126,6 +141,7 @@ export function UpdateOutputPortDtoToJSONTyped(value?: UpdateOutputPortDto | nul
         'displayName': value['displayName'],
         'description': value['description'],
         'sqlDefinition': value['sqlDefinition'],
+        'external': ExternalPortSpecDtoToJSON(value['external']),
         'owningGroupId': value['owningGroupId'],
         'isRequiredForHealth': value['isRequiredForHealth'],
         'sqlGatewayOverride': value['sqlGatewayOverride'],
