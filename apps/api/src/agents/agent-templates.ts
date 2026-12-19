@@ -139,6 +139,17 @@ export const AGENT_ACTION_GROUPS: readonly AgentActionGroupDef[] = [
     writeTools: ['create_data_product', 'add_data_product_output_port'],
   },
   {
+    id: 'data_product_consents',
+    title: 'Data Product consent',
+    description:
+      'See which Data Products ask to use the tables you own or steward, with their readers, columns and masks, and approve or reject them.',
+    // Deciding is checked per table: only its owners and stewards may.
+    readCapability: 'data_product.view',
+    writeCapability: 'data_product.view',
+    readTools: ['list_data_product_consent_requests', 'get_data_product'],
+    writeTools: ['decide_data_product_consent'],
+  },
+  {
     id: 'data_query',
     title: 'Data queries',
     description:
@@ -208,6 +219,32 @@ export const AGENT_TEMPLATES: readonly AgentTemplateDef[] = [
       '   - If the request asks for masked access (data-reader) for 90 days or less with a clear business reason and sensitive columns are properly masked, approve it with a short clear note.',
       '   - If the request asks for unmasked access (data-reader-unmasked) on data containing personal or secret findings without explicit legal/compliance justification, deny it or call flag_for_human_review so I can decide.',
       '   - If the reason is vague, unusually broad, or you are unsure, do NOT approve automatically — call flag_for_human_review with a concise summary and your recommendation.',
+    ].join('\n'),
+  },
+  {
+    id: 'data-product-consent-reviewer',
+    name: 'Data Product Consent Reviewer',
+    category: 'GOVERNANCE',
+    summary:
+      'Answers when a Data Product asks to use a table you own or steward: approves masked use with a clear purpose, and leaves anything else to you.',
+    description:
+      'Reviews Data Product requests to use the tables you govern (approve by exception): who will read the product, which of your columns it returns and how they are masked, and which rows its team reads.',
+    eventTypes: ['data_product.consent_requested'],
+    defaultScopeType: 'GOVERNED',
+    defaultToolGroups: [
+      'data_product_consents:read',
+      'data_product_consents:write',
+      'assets_governance:read',
+    ],
+    instructions: [
+      'When a Data Product asks to use one of the tables you govern:',
+      '1. Call list_data_product_consent_requests and pick the request named in the event (dataProductId and inputAssetId).',
+      '2. Read its usage: purpose, owner, reader groups, the columns of your table it returns and their access (clear, mask, hide), and the rows its owning group reads.',
+      '3. Apply these rules:',
+      '   - Approve, with expiresAt 180 days ahead, when the purpose is clear and specific, every returned column that holds personal data is masked or hidden (access is not clear), and the owning group reads filtered rows or the table has no row filter.',
+      '   - If a returned column holding personal data is in clear, the purpose is vague, or the request is about whole rows (columns is null), do NOT approve: call flag_for_human_review with a short summary and your recommendation.',
+      '   - Never reject on your own: a no is for the owner to give, with a reason the team can act on.',
+      '4. The server checks these rules again and refuses an approval that breaks them (AGENT_MAY_NOT_DECIDE): then call flag_for_human_review with its message.',
     ].join('\n'),
   },
   {

@@ -62,6 +62,7 @@ import {
 import { QueryRunService } from '../data-query/query-run.service';
 import {
   DataProductResolver,
+  consentForOtherTeam,
   consentRefused,
 } from '../data-query/data-product-resolver';
 import { withConsentedAssets } from '../data-query/data-principal';
@@ -82,15 +83,32 @@ import { zipFiles } from '../standards/zip';
 import { publicAppUrl } from '../tenant-integrations/webhooks/webhook-config';
 import { DomainEventsService } from '../events/domain-events.service';
 import { groupRowsOf, rowProblems } from './data-product-input-rows';
+import { restrictedProblems } from './data-product-restricted';
+import {
+  endsSoon,
+  REMIND_DAYS,
+  sunsetDue,
+  sunsetProblem,
+} from './data-product-sunset';
+import {
+  chainDepth,
+  chainProblem,
+  chainWarning,
+  productsBelow,
+} from './data-product-chain';
 import {
   computeProductHealth,
   evaluateCertificationGate,
+  nextCertification,
+  type CertificationState,
+  type HealthCause,
   type DataProductBadge,
   type DataProductLifecycleStatus,
   type ProductHealthSummary,
 } from './data-product-health';
 import {
   DataProductConsentsService,
+  parseApprovedColumns,
   type ConsentProduct,
   type ConsentState,
 } from './data-product-consents.service';
@@ -112,7 +130,12 @@ import {
   splitTerms,
 } from './data-product-domains.service';
 import { termsOfAssets, type TermRef } from '../glossary/asset-terms';
-import { CONSENT_GIVEN, deciders } from './data-product-consent-rules';
+import {
+  CONSENT_GIVEN,
+  agentApprovalProblem,
+  columnsUsed,
+  deciders,
+} from './data-product-consent-rules';
 import {
   buildOdpsManifest,
   parseGuidance,
@@ -130,6 +153,10 @@ import type {
   DataProductAccessRequestDto,
   DataProductColumnDto,
   DataProductConsentRequestDto,
+  DataProductConsentUsageDto,
+  DataProductSunsetDto,
+  DataProductCertificationDto,
+  DataProductConsumersDto,
   DataProductDto,
   DataProductGlossaryTermDto,
   DataProductGrantDto,
@@ -185,6 +212,8 @@ interface PreparedPort {
   sqlOf: Map<string, string>;
   /** Inputs whose owner has to agree first: not ready to go live. */
   waitingFor: string[];
+  /** The columns of each input the port returns (`columnsUsed`). */
+  usage: Map<string, string[] | null>;
 }
 
 /** An Output Port as a release puts it in front of readers. */
@@ -547,8 +576,24 @@ export class DataProductsService implements OnModuleInit {
     lifecycle?: string;
     glossaryTermId?: string;
     q?: string;
+    /** Only the person's own: owner, steward, or member of the owning group. */
+    mine?: boolean;
   }): Promise<DataProductSummaryDto[]> {
     const where: Prisma.DataProductWhereInput = {};
+    const and: Prisma.DataProductWhereInput[] = [];
+    if (filters?.mine) {
+      const person = this.optionalPerson();
+      if (!person) return [];
+      and.push({
+        OR: [
+          { ownerUserRef: person.actorRef },
+          { stewardUserRefs: { has: person.actorRef } },
+          ...(person.groupIds.length
+            ? [{ owningGroupId: { in: person.groupIds } }]
+            : []),
+        ],
+      });
+    }
     const domains = (filters?.domain ?? '')
       .split(',')
       .map((d) => d.trim())
@@ -565,7 +610,8 @@ export class DataProductsService implements OnModuleInit {
           },
         }
       : null;
-    if (inDomains) where.AND = [inDomains];
+    if (inDomains) and.push(inDomains);
+    if (and.length) where.AND = and;
     if (filters?.badge?.trim()) where.badge = filters.badge.trim();
     const health = (filters?.health ?? '')
       .split(',')
@@ -632,6 +678,18 @@ export class DataProductsService implements OnModuleInit {
       this.catalog.catalog(),
     ]);
 
+    if (filters?.mine) {
+      // Their own first: what they own, then steward, then what one of their
+      // groups (or a group above them) runs. A broad group can run many.
+      const ref = this.optionalPerson()?.actorRef;
+      const rank = (row: (typeof rows)[number]) =>
+        row.ownerUserRef === ref
+          ? 0
+          : ref && row.stewardUserRefs.includes(ref)
+            ? 1
+            : 2;
+      rows.sort((a, b) => rank(a) - rank(b));
+    }
     const queryableAssets = new Set(
       catalog.sources.flatMap((s) =>
         s.tables.filter((t) => t.canQuery).map((t) => t.assetId),
@@ -639,12 +697,13 @@ export class DataProductsService implements OnModuleInit {
     );
     const portAssets = (row: (typeof rows)[number]) =>
       row.outputPorts.flatMap((op) => op.backingAssetId ?? []);
-    const [names, reads] = await Promise.all([
+    const [names, reads, replacements] = await Promise.all([
       this.names([
         ...rows.map((r) => r.ownerUserRef),
         ...rows.map((r) => (r.owningGroupId ? `group:${r.owningGroupId}` : '')),
       ]),
       this.insights?.readsOf(rows.flatMap(portAssets), USAGE_DAYS * 2) ?? [],
+      this.replacementsOf(rows),
     ]);
     const now = new Date();
 
@@ -680,6 +739,8 @@ export class DataProductsService implements OnModuleInit {
             op.backingAssetId !== null &&
             queryableAssets.has(op.backingAssetId),
         ),
+        sunset: sunsetView(row, replacements),
+        certification: certificationView(row),
         updatedAt: row.updatedAt,
       };
     });
@@ -863,6 +924,13 @@ export class DataProductsService implements OnModuleInit {
       });
     }
 
+    const liveInputs = [
+      ...new Set(ports.filter(isLive).flatMap((op) => op.inputs)),
+    ];
+    const settings = await this.prisma.instanceSettings.findUnique({
+      where: { id: 1 },
+      select: { certifiedNeedsGovernedInputs: true },
+    });
     const certificationGate = evaluateCertificationGate({
       ownerUserRef: row.ownerUserRef,
       description: row.description,
@@ -872,6 +940,10 @@ export class DataProductsService implements OnModuleInit {
         hasVerifiedLineage:
           op.inputs.length > 0 && op.inputs.every((id) => tableById.has(id)),
       })),
+      requireGovernedInputs: settings?.certifiedNeedsGovernedInputs ?? false,
+      ungovernedInputs: liveInputs
+        .filter((id) => consents.get(id)?.kind === 'catalog_asset')
+        .map((id) => tableById.get(id)?.sqlName ?? id),
     });
 
     const canEdit = person ? await this.mayEditProduct(row, person) : false;
@@ -917,6 +989,8 @@ export class DataProductsService implements OnModuleInit {
         ports,
       ),
       canQuery: outputPorts.some((op) => op.canQuery),
+      sunset: sunsetView(row, await this.replacementsOf([row])),
+      certification: certificationView(row),
       outputPorts,
       inputPorts: allInputPortDtos,
       grants: row.grants.map((g) => ({
@@ -986,7 +1060,7 @@ export class DataProductsService implements OnModuleInit {
       : null;
     const groupId =
       input.owningGroupId?.trim() || product?.owningGroupId || null;
-    const { prepared, inputs, problems } = await this.inspectPort(
+    const { prepared, inputs, problems, warnings } = await this.inspectPort(
       input.sqlDefinition,
       { product, owningGroupId: groupId, person },
       input.existingPortId,
@@ -1020,6 +1094,7 @@ export class DataProductsService implements OnModuleInit {
       canPublish: problems.length === 0 && !needsConsent,
       needsConsent,
       problems,
+      warnings,
       breakingChanges,
     };
   }
@@ -1079,6 +1154,8 @@ export class DataProductsService implements OnModuleInit {
       isRequiredForHealth: boolean;
       prepared: PreparedPort;
     } | null = null;
+    // What the owners are asked about, also when the port waits for them.
+    let initialUsage: PreparedPort['usage'] | undefined;
 
     if (body.initialPort) {
       const portName = this.validateSlug(
@@ -1102,6 +1179,7 @@ export class DataProductsService implements OnModuleInit {
               person,
             })
           : null;
+      initialUsage = prepared?.usage;
       if (prepared && !prepared.waitingFor.length) {
         preparedInitial = {
           portName,
@@ -1237,7 +1315,10 @@ export class DataProductsService implements OnModuleInit {
         consentProduct,
         preparedInitial?.prepared.inputIds ?? draftInputs,
         person,
-        { ask: Boolean(initialDraft?.draft.sql) },
+        {
+          ask: Boolean(initialDraft?.draft.sql),
+          usage: initialUsage,
+        },
       );
     }
 
@@ -1435,6 +1516,18 @@ export class DataProductsService implements OnModuleInit {
 
     await this.prisma.$transaction(async (tx) => {
       await tx.dataProduct.update({ where: { id: row.id }, data: updates });
+      if (
+        updates.owningGroupId !== undefined &&
+        row.owningGroupId &&
+        updates.owningGroupId !== row.owningGroupId
+      ) {
+        // The ports that ran as the product's team follow it, older versions
+        // too; a port given a team of its own keeps it.
+        await tx.dataProductOutputPort.updateMany({
+          where: { dataProductId: row.id, owningGroupId: row.owningGroupId },
+          data: { owningGroupId: updates.owningGroupId as string },
+        });
+      }
       if (linked) {
         await tx.dataProductGlossaryTerm.deleteMany({
           where: { dataProductId: row.id },
@@ -1454,6 +1547,25 @@ export class DataProductsService implements OnModuleInit {
       body.sqlGatewayOpen !== row.sqlGatewayOpen
     ) {
       await this.syncSqlGatewayExposure(row.id, body.sqlGatewayOpen);
+    }
+    if (
+      updates.owningGroupId !== undefined &&
+      updates.owningGroupId !== row.owningGroupId
+    ) {
+      // Approvals were given to the team before: their owners are asked
+      // about the new one, unless it may answer for the table itself.
+      const inputs = [
+        ...new Set(row.outputPorts.filter(isLive).flatMap((op) => op.inputs)),
+      ];
+      if (inputs.length) {
+        await this.consents.record(
+          { ...row, owningGroupId: updates.owningGroupId as string },
+          inputs,
+          person,
+          { ask: true },
+        );
+      }
+      await this.reconcileProductAccess(row.id);
     }
 
     if (changes.length) {
@@ -1528,6 +1640,7 @@ export class DataProductsService implements OnModuleInit {
       if (owningGroupId) {
         await this.consents.record(row, draft.inputs, person, {
           ask: Boolean(sql),
+          usage: prepared?.usage,
         });
       }
       this.recordAudit(
@@ -1559,6 +1672,39 @@ export class DataProductsService implements OnModuleInit {
     return this.get(row.id);
   }
 
+  /** Readers get another version now: they, and downstream teams, hear. */
+  private async announceMainVersion(
+    row: { id: string; name: string; slug: string },
+    version: string,
+    previous: string | null,
+    options: {
+      kept: boolean;
+      actorRef: string | null;
+      /** A port of the version before, to say where it is read now. */
+      portName: string | null;
+    },
+  ): Promise<void> {
+    await this.notifier.dataProductMainVersion({
+      dataProductId: row.id,
+      dataProductName: row.name,
+      version,
+      previous,
+      previousAddress:
+        options.kept && previous && options.portName
+          ? `products.${row.slug}.${versionPortName(options.portName, previous)}`
+          : null,
+      audienceRefs: await this.sunsetAudience(row.id),
+      actorRef: options.actorRef,
+    });
+    void this.events?.record({
+      type: 'data_product.main_version_changed',
+      actor: this.actors.current(),
+      channel: 'rest',
+      subject: { id: row.id, name: row.name },
+      data: { dataProductId: row.id, slug: row.slug, version, previous },
+    });
+  }
+
   /**
    * Give readers something else: changed or added ports, one port less, or an
    * earlier version again. Whatever `products.<slug>.<port>` returns is always
@@ -1578,7 +1724,6 @@ export class DataProductsService implements OnModuleInit {
       where: { dataProductId: row.id },
     });
     const main = versions.find((v) => v.version === row.currentVersion);
-    const makeMain = !main || input.makeMain !== false;
     const live = row.outputPorts.filter(isPort).filter(isLive);
     const changedIds = new Set(changes.map((change) => change.port?.id));
     const breaking =
@@ -1592,6 +1737,9 @@ export class DataProductsService implements OnModuleInit {
             prepared.columns,
           ).breaking,
       );
+    // A breaking change never moves readers by itself (design 2026-12-19):
+    // it is served next to the main version until the owner makes it main.
+    const makeMain = !main || (input.makeMain ?? !breaking);
     const version =
       restore?.version ??
       nextVersion(
@@ -1600,8 +1748,23 @@ export class DataProductsService implements OnModuleInit {
       );
 
     // First the answers, then the ports: a reader must never find one refused.
+    const before = new Set(live.flatMap((op) => op.inputs));
+    const newUngoverned: string[] = [];
     for (const { prepared } of changes) {
-      await this.consents.record(row, prepared.inputIds, person);
+      const states = await this.consents.record(
+        row,
+        prepared.inputIds,
+        person,
+        {
+          ask: false,
+          usage: prepared.usage,
+        },
+      );
+      for (const [id, state] of states) {
+        if (state.kind === 'catalog_asset' && !before.has(id)) {
+          newUngoverned.push(prepared.sqlOf.get(id) ?? id);
+        }
+      }
     }
     const unchanged = live.filter(
       (op) => !changedIds.has(op.id) && op.id !== removed?.id,
@@ -1754,6 +1917,20 @@ export class DataProductsService implements OnModuleInit {
       });
 
     await this.afterRelease(principal, row, source.id, tables);
+    if (makeMain && main && main.version !== version) {
+      await this.announceMainVersion(row, version, main.version, {
+        kept: input.previous === 'keep',
+        actorRef,
+        portName: live[0]?.portName ?? null,
+      });
+    }
+    await this.requireRecertification(row.id, {
+      majorVersion:
+        makeMain && main && majorOf(version) > majorOf(main.version)
+          ? version
+          : null,
+      newUngovernedInputs: [...new Set(newUngoverned)],
+    });
     if (makeMain) {
       // The release stands, whatever becomes of its description.
       await this.exportOdps(row.id, version)
@@ -1855,6 +2032,8 @@ export class DataProductsService implements OnModuleInit {
           lineage: (op.lineage ?? []) as unknown as DescribedLineage[],
           sqlOf,
           waitingFor: [],
+          // Copied as they are: nothing is asked again for them.
+          usage: new Map(),
         }),
       ]),
     );
@@ -2330,10 +2509,14 @@ export class DataProductsService implements OnModuleInit {
         });
         await this.consents.record(row, prepared.inputIds, person, {
           ask: true,
+          usage: prepared.usage,
         });
         return this.get(row.id);
       }
-      await this.consents.record(row, prepared.inputIds, person);
+      await this.consents.record(row, prepared.inputIds, person, {
+        ask: false,
+        usage: prepared.usage,
+      });
     }
     const actorRef = this.actors.current().ref ?? person.actorRef;
     const nextRevision = definitionChanged ? port.revision + 1 : port.revision;
@@ -2641,8 +2824,41 @@ export class DataProductsService implements OnModuleInit {
     await this.consents.record(row, asked, person, {
       ask: true,
       note: body.note,
+      usage: await this.portsUsage(row, person),
     });
     return this.get(row.id);
+  }
+
+  /**
+   * The columns of each table the product's ports read, drafts first, for an
+   * owner's question. A port that cannot be described tells nothing.
+   */
+  private async portsUsage(
+    row: ProductRow,
+    person: ClsPerson,
+  ): Promise<Map<string, string[] | null>> {
+    const out = new Map<string, string[] | null>();
+    for (const port of row.outputPorts) {
+      const sql =
+        parsePortDraft(port.draft)?.sql?.trim() || port.sqlDefinition?.trim();
+      const owningGroupId = port.owningGroupId ?? row.owningGroupId;
+      if (!sql || !owningGroupId) continue;
+      const inspected = await this.inspectPort(
+        sql,
+        { product: row, owningGroupId, person },
+        port.id,
+      ).catch(() => null);
+      for (const [id, columns] of inspected?.prepared.usage ?? []) {
+        const had = out.get(id);
+        out.set(
+          id,
+          had === null || columns === null
+            ? null
+            : [...new Set([...(had ?? []), ...columns])].sort(),
+        );
+      }
+    }
+    return out;
   }
 
   async decideConsent(
@@ -2652,16 +2868,60 @@ export class DataProductsService implements OnModuleInit {
   ): Promise<DataProductConsentRequestDto> {
     const row = await this.findProductOrThrow(productId);
     const person = this.person();
+    const actor = this.actors.current();
+    if (actor.via === 'agent' || actor.kind === 'agent') {
+      await this.assertAgentMayDecide(row, assetId, body);
+    }
     await this.consents.decide(
       row,
       assetId,
       person,
       body.decision,
       body.note ?? null,
+      body.expiresAt ? new Date(body.expiresAt) : null,
     );
     await this.reconcileProductAccess(row.id);
     const [view] = await this.consentRequestViews([{ product: row, assetId }]);
     return view;
+  }
+
+  /**
+   * An agent answers for an owner only within rules checked here, whatever
+   * its instructions or the product's text say: it approves masked use with
+   * a purpose, for a limited time, and never says no. The rest is a person's.
+   */
+  private async assertAgentMayDecide(
+    row: Awaited<ReturnType<DataProductsService['findProductOrThrow']>>,
+    assetId: string,
+    body: DecideInputConsentDto,
+  ): Promise<void> {
+    const refuse = (why: string) => {
+      throw new ForbiddenException({
+        statusCode: 403,
+        error: 'Forbidden',
+        code: 'AGENT_MAY_NOT_DECIDE',
+        message: `An agent may not decide this: ${why} Flag it for a person instead.`,
+      });
+    };
+    if (body.decision !== 'approve') {
+      refuse('a no is for the owner to give.');
+    }
+    const [[view], classified] = await Promise.all([
+      this.consentRequestViews([{ product: row, assetId }]),
+      this.catalog.classificationsOf([assetId]),
+    ]);
+    const problem = agentApprovalProblem({
+      purpose: view?.usage.purpose ?? '',
+      columns: view?.usage.columns ?? null,
+      rows: view?.usage.rows ?? null,
+      classified: new Map(
+        [...(classified.get(assetId) ?? new Map<string, string>())].map(
+          ([name, level]) => [name.toLowerCase(), level] as const,
+        ),
+      ),
+      expiresAt: body.expiresAt ? new Date(body.expiresAt) : null,
+    });
+    if (problem) refuse(problem);
   }
 
   /** What every Data Product asked (or was told) about a table or source. */
@@ -2893,6 +3153,7 @@ export class DataProductsService implements OnModuleInit {
         s.basisRef ?? '',
         s.row?.requestedBy ?? '',
         s.row?.decidedBy ?? '',
+        s.pendingChange?.requestedBy ?? '',
       ]),
     );
     const actor = (ref: string | null | undefined) =>
@@ -2915,6 +3176,21 @@ export class DataProductsService implements OnModuleInit {
         note: row?.note ?? null,
         canDecide:
           s.row !== null && (await this.consents.mayDecide(s.subject, person)),
+        expiresAt: s.row?.expiresAt ?? null,
+        approvedColumns: parseApprovedColumns(s.row?.approvedColumns),
+        change:
+          s.pendingChange &&
+          (s.row?.status === 'pending' || s.row?.status === 'approved')
+            ? {
+                reason: s.pendingChange.reason,
+                columns: s.pendingChange.columns,
+                requestedBy: actor(s.pendingChange.requestedBy),
+                requestedAt: s.pendingChange.requestedAt,
+                note: s.pendingChange.note,
+                refused: Boolean(s.pendingChange.refusedAt),
+                refusedNote: s.pendingChange.refusedNote ?? null,
+              }
+            : null,
       });
     }
     return out;
@@ -2939,16 +3215,24 @@ export class DataProductsService implements OnModuleInit {
       ]);
     }
     const views = new Map<string, ConsentView>();
+    const usages = new Map<string, DataProductConsentUsageDto>();
     for (const [id, group] of byProduct) {
       const found = await this.consentViews(
         group[0].product,
         group.map((i) => i.assetId),
       );
       for (const [assetId, view] of found) views.set(`${id}:${assetId}`, view);
+      const usage = await this.consentUsages(
+        group[0].product,
+        group.map((i) => i.assetId),
+        found,
+      );
+      for (const [assetId, u] of usage) usages.set(`${id}:${assetId}`, u);
     }
     return items.flatMap(({ product, assetId }) => {
       const view = views.get(`${product.id}:${assetId}`);
-      if (!view) return [];
+      const usage = usages.get(`${product.id}:${assetId}`);
+      if (!view || !usage) return [];
       return [
         {
           dataProductId: product.id,
@@ -2958,9 +3242,251 @@ export class DataProductsService implements OnModuleInit {
           assetId,
           inputName: nameOf.get(assetId) ?? assetId,
           consent: view.consent,
+          usage,
         },
       ];
     });
+  }
+
+  /**
+   * What an owner agrees to, per table of one product: its purpose and owner,
+   * the groups that read it, the columns of the table it returns as its
+   * readers get them, and the rows its owning group reads.
+   */
+  private async consentUsages(
+    product: ConsentProduct,
+    assetIds: readonly string[],
+    views: ReadonlyMap<string, ConsentView>,
+  ): Promise<Map<string, DataProductConsentUsageDto>> {
+    const [full, groupCatalog] = await Promise.all([
+      this.prisma.dataProduct.findUnique({
+        where: { id: product.id },
+        select: {
+          description: true,
+          grants: { select: { groupId: true, expiresAt: true } },
+          outputPorts: {
+            where: { versionId: null },
+            select: { columns: true, inputs: true },
+          },
+        },
+      }),
+      product.owningGroupId
+        ? this.resolver.catalogForGroup(product.owningGroupId, assetIds)
+        : Promise.resolve(null),
+    ]);
+    const now = Date.now();
+    const grants = (full?.grants ?? []).filter(
+      (g) => !g.expiresAt || g.expiresAt.getTime() > now,
+    );
+    const names = await this.names([
+      product.ownerUserRef,
+      ...grants.map((g) => `group:${g.groupId}`),
+    ]);
+    const groupTables = new Map(
+      (groupCatalog?.sources ?? []).flatMap((s) =>
+        s.tables.map((t) => [t.assetId, t] as const),
+      ),
+    );
+    // The columns the live ports return, when nothing more is asked.
+    const live = columnsUsed(
+      (full?.outputPorts ?? []).flatMap((op) =>
+        parseDatasetColumns(op.columns),
+      ),
+      [...assetIds],
+    );
+    const out = new Map<string, DataProductConsentUsageDto>();
+    for (const assetId of assetIds) {
+      const consent = views.get(assetId)?.consent;
+      const columns =
+        consent?.change?.columns !== undefined && consent.change
+          ? consent.change.columns
+          : (consent?.approvedColumns ?? live.get(assetId) ?? null);
+      const floors = columns
+        ? await this.catalog.floorsOf(
+            columns.map((name) => ({
+              name,
+              type: '',
+              traced: true,
+              upstreams: [{ assetId, column: name }],
+            })),
+            [assetId],
+          )
+        : null;
+      out.set(assetId, {
+        purpose: full?.description ?? '',
+        owner: {
+          ref: product.ownerUserRef,
+          name: names.get(product.ownerUserRef) ?? product.ownerUserRef,
+        },
+        readerGroups: grants.map((g) => ({
+          id: g.groupId,
+          name: names.get(`group:${g.groupId}`) ?? g.groupId,
+          expiresAt: g.expiresAt,
+        })),
+        columns: columns
+          ? columns.map((name) => {
+              const policy = floors?.get(name)?.policy;
+              return {
+                name,
+                access: policy?.action ?? 'clear',
+                mask: policy?.action === 'mask' ? (policy.mask ?? null) : null,
+              };
+            })
+          : null,
+        rows: product.owningGroupId
+          ? (groupRowsOf(groupTables.get(assetId)) ?? 'none')
+          : null,
+      });
+    }
+    return out;
+  }
+
+  /**
+   * Who would notice a breaking change, a deprecation or a retirement: the
+   * products built on this one, the SQL connections that read it, and MCP
+   * clients (people and agents) that read it lately.
+   */
+  async consumers(productId: string): Promise<DataProductConsumersDto> {
+    const row = await this.findProductOrThrow(productId);
+    // It names people and their connections: for those who answer for it.
+    if (!(await this.mayManageProduct(row, this.person()))) {
+      throw new ForbiddenException(
+        'Only the Data Product owner, a steward, or a workspace manager can see who uses it.',
+      );
+    }
+    const days = CONSUMER_DAYS;
+    const since = new Date(Date.now() - days * 86_400_000);
+    const [ports, downstream, scopedConnections] = await Promise.all([
+      this.prisma.dataProductOutputPort.findMany({
+        where: { dataProductId: row.id, backingAssetId: { not: null } },
+        select: { id: true, portName: true, backingAssetId: true },
+      }),
+      this.prisma.dataProductInputPort.findMany({
+        where: {
+          upstreamOutputPort: { dataProductId: row.id },
+          dataProductId: { not: row.id },
+        },
+        select: {
+          upstreamOutputPort: { select: { portName: true } },
+          dataProduct: {
+            select: {
+              id: true,
+              slug: true,
+              name: true,
+              ownerUserRef: true,
+              lifecycleStatus: true,
+            },
+          },
+        },
+      }),
+      this.prisma.dataConnection.findMany({
+        where: {
+          scopeDataProductIds: { has: row.id },
+          revokedAt: null,
+        },
+        select: {
+          id: true,
+          name: true,
+          personRef: true,
+          lastUsedAt: true,
+        },
+      }),
+    ]);
+    const assetIds = ports.flatMap((p) => p.backingAssetId ?? []);
+    const [byConnection, byMcp, total] = assetIds.length
+      ? await Promise.all([
+          this.prisma.$queryRaw<{ connection: string; count: bigint }[]>`
+            SELECT substring(r FROM 12) AS connection, count(*) AS count
+              FROM audit_events, unnest(resources) AS r
+             WHERE entity_type = 'asset'
+               AND entity_id = ANY(${assetIds}::text[])
+               AND operation = 'query-runs.read-table'
+               AND occurred_at >= ${since}
+               AND r LIKE 'connection:%'
+             GROUP BY 1`,
+          this.prisma.$queryRaw<
+            { actor: string | null; count: bigint; last: Date }[]
+          >`
+            SELECT actor, count(*) AS count, max(occurred_at) AS last
+              FROM audit_events
+             WHERE entity_type = 'asset'
+               AND entity_id = ANY(${assetIds}::text[])
+               AND operation = 'query-runs.read-table'
+               AND channel = 'mcp'
+               AND occurred_at >= ${since}
+             GROUP BY 1
+             ORDER BY 2 DESC
+             LIMIT 50`,
+          this.prisma.$queryRaw<{ count: bigint }[]>`
+            SELECT count(*) AS count
+              FROM audit_events
+             WHERE entity_type = 'asset'
+               AND entity_id = ANY(${assetIds}::text[])
+               AND operation = 'query-runs.read-table'
+               AND occurred_at >= ${since}`,
+        ])
+      : [[], [], [{ count: BigInt(0) }]];
+    const queriesOf = new Map(
+      byConnection.map((r) => [r.connection, Number(r.count)] as const),
+    );
+    // Connections that read it among others, not made for it alone.
+    const others = await this.prisma.dataConnection.findMany({
+      where: {
+        id: {
+          in: [...queriesOf.keys()].filter(
+            (id) => !scopedConnections.some((c) => c.id === id),
+          ),
+        },
+      },
+      select: { id: true, name: true, personRef: true, lastUsedAt: true },
+    });
+    const names = await this.names([
+      ...downstream.map((d) => d.dataProduct.ownerUserRef),
+      ...scopedConnections.map((c) => c.personRef),
+      ...others.map((c) => c.personRef),
+      ...byMcp.flatMap((r) => r.actor ?? []),
+    ]);
+    const actor = (ref: string) => ({ ref, name: names.get(ref) ?? ref });
+    const products = new Map<
+      string,
+      DataProductConsumersDto['downstream'][number]
+    >();
+    for (const d of downstream) {
+      const found = products.get(d.dataProduct.id) ?? {
+        id: d.dataProduct.id,
+        slug: d.dataProduct.slug,
+        name: d.dataProduct.name,
+        owner: actor(d.dataProduct.ownerUserRef),
+        lifecycleStatus: d.dataProduct.lifecycleStatus,
+        reads: [],
+      };
+      const port = d.upstreamOutputPort?.portName;
+      if (port && !found.reads.includes(port)) found.reads.push(port);
+      products.set(d.dataProduct.id, found);
+    }
+    return {
+      days,
+      downstream: [...products.values()],
+      connections: [
+        ...scopedConnections.map((c) => ({ ...c, scoped: true })),
+        ...others.map((c) => ({ ...c, scoped: false })),
+      ]
+        .map((c) => ({
+          id: c.id,
+          name: c.name,
+          person: actor(c.personRef),
+          scoped: c.scoped,
+          queries: queriesOf.get(c.id) ?? 0,
+          lastUsedAt: c.lastUsedAt,
+        }))
+        .sort((a, b) => b.queries - a.queries),
+      agents: byMcp.map((r) => ({
+        actor: actor(r.actor ?? 'unknown'),
+        reads: Number(r.count),
+        lastReadAt: r.last,
+      })),
+      reads: Number(total[0]?.count ?? 0),
+    };
   }
 
   // ── Versioning & Lifecycle / Certification Gate ─────────────────────────
@@ -3200,6 +3726,7 @@ export class DataProductsService implements OnModuleInit {
       for (const { prepared } of waiting) {
         await this.consents.record(row, prepared.inputIds, person, {
           ask: true,
+          usage: prepared.usage,
         });
       }
       return {
@@ -3267,6 +3794,7 @@ export class DataProductsService implements OnModuleInit {
       if (prepared.waitingFor.length) {
         await this.consents.record(row, prepared.inputIds, person, {
           ask: true,
+          usage: prepared.usage,
         });
         throw new ConflictException(
           `An owner has to agree first: ${prepared.waitingFor.map((id) => prepared.sqlOf.get(id) ?? id).join(', ')}. They have been asked.`,
@@ -3330,6 +3858,8 @@ export class DataProductsService implements OnModuleInit {
         })),
       restore: version,
       previous: body.previous,
+      // Asked for by name: this one becomes what readers get.
+      makeMain: true,
     });
     return this.get(row.id);
   }
@@ -3349,7 +3879,10 @@ export class DataProductsService implements OnModuleInit {
     if (version.status === 'served') return this.get(row.id);
     const releases = await this.versionReleases(row, version, person);
     for (const { prepared } of releases) {
-      await this.consents.record(row, prepared.inputIds, person);
+      await this.consents.record(row, prepared.inputIds, person, {
+        ask: false,
+        usage: prepared.usage,
+      });
     }
     const source = await this.systemSource();
     const actorRef = this.actors.current().ref ?? person.actorRef;
@@ -3414,6 +3947,271 @@ export class DataProductsService implements OnModuleInit {
     );
   }
 
+  /**
+   * The hourly look at end dates (design 2026-12-19): retire what passed its
+   * end date, remind readers a week before, and remind a product's team a
+   * week before an owner's approval of one of its tables ends. Runs without
+   * a person: the retirement is recorded as the system's.
+   */
+  async sunsetTick(now: Date = new Date()): Promise<{
+    retired: number;
+    reminded: number;
+    consentsReminded: number;
+  }> {
+    const deprecated = await this.prisma.dataProduct.findMany({
+      where: { lifecycleStatus: 'deprecated', sunsetAt: { not: null } },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        badge: true,
+        lifecycleStatus: true,
+        sunsetAt: true,
+        sunsetRemindedAt: true,
+        replacementProductId: true,
+        deprecationNote: true,
+        outputPorts: {
+          where: { backingAssetId: { not: null } },
+          select: { backingAssetId: true },
+        },
+      },
+    });
+    let retired = 0;
+    let reminded = 0;
+    for (const row of deprecated) {
+      const sunsetAt = row.sunsetAt!;
+      if (sunsetDue(row, now)) {
+        await this.prisma.$transaction(async (tx) => {
+          await tx.dataProduct.update({
+            where: { id: row.id },
+            data: {
+              lifecycleStatus: 'retired',
+              badge: 'none',
+              promotedAt: null,
+              promotedBy: null,
+              certifiedAt: null,
+              certifiedBy: null,
+              certificationState: null,
+              certificationReason: null,
+              updatedBy: SUNSET_ACTOR,
+            },
+          });
+          await tx.assetGovernance.updateMany({
+            where: {
+              assetId: {
+                in: row.outputPorts.flatMap((op) => op.backingAssetId ?? []),
+              },
+            },
+            data: { status: 'RETIRED', updatedBy: SUNSET_ACTOR },
+          });
+        });
+        await this.recomputeHealth(row.id);
+        this.catalog.invalidate();
+        this.recordAudit(
+          'data-products.retire',
+          row.id,
+          `products.${row.slug}`,
+          [
+            { field: 'lifecycleStatus', from: 'deprecated', to: 'retired' },
+            { field: 'reason', from: null, to: 'end date reached' },
+          ],
+          [],
+        );
+        await this.announceSunset(row, 'retired', null, null);
+        void this.events?.record({
+          type: 'data_product.retired',
+          actor: this.actors.current(),
+          channel: 'rest',
+          subject: { id: row.id, name: row.name },
+          data: { dataProductId: row.id, slug: row.slug },
+        });
+        retired += 1;
+        continue;
+      }
+      if (endsSoon(sunsetAt, row.sunsetRemindedAt, now)) {
+        await this.prisma.dataProduct.update({
+          where: { id: row.id },
+          data: { sunsetRemindedAt: now },
+        });
+        await this.announceSunset(
+          row,
+          'soon',
+          {
+            sunsetAt,
+            replacementProductId: row.replacementProductId,
+            deprecationNote: row.deprecationNote,
+          },
+          null,
+        );
+        reminded += 1;
+      }
+    }
+
+    const ending = await this.prisma.dataProductInputConsent.findMany({
+      where: {
+        status: 'approved',
+        expiresAt: {
+          gt: now,
+          lte: new Date(now.getTime() + REMIND_DAYS * 86_400_000),
+        },
+      },
+      select: {
+        id: true,
+        assetId: true,
+        expiresAt: true,
+        remindedAt: true,
+        dataProduct: {
+          select: {
+            id: true,
+            name: true,
+            lifecycleStatus: true,
+            ownerUserRef: true,
+            stewardUserRefs: true,
+          },
+        },
+      },
+    });
+    let consentsReminded = 0;
+    const assets = ending.length
+      ? await this.prisma.asset.findMany({
+          where: { id: { in: [...new Set(ending.map((c) => c.assetId))] } },
+          select: { id: true, name: true },
+        })
+      : [];
+    const nameOf = new Map(assets.map((a) => [a.id, a.name] as const));
+    for (const consent of ending) {
+      const product = consent.dataProduct;
+      if (product.lifecycleStatus === 'retired') continue;
+      if (!endsSoon(consent.expiresAt, consent.remindedAt, now)) continue;
+      await this.prisma.dataProductInputConsent.update({
+        where: { id: consent.id },
+        data: { remindedAt: now },
+      });
+      await this.notifier.dataProductConsentEnding({
+        dataProductId: product.id,
+        dataProductName: product.name,
+        inputName: nameOf.get(consent.assetId) ?? 'one of its tables',
+        expiresAt: consent.expiresAt!,
+        audienceRefs: [product.ownerUserRef, ...product.stewardUserRefs],
+      });
+      consentsReminded += 1;
+    }
+    return { retired, reminded, consentsReminded };
+  }
+
+  /** The end date, replacement and note a deprecation is about to have. */
+  private async sunsetOf(
+    row: {
+      id: string;
+      sunsetAt: Date | null;
+      replacementProductId: string | null;
+      deprecationNote: string | null;
+    },
+    body: TransitionDataProductLifecycleDto,
+  ): Promise<{
+    sunsetAt: Date;
+    replacementProductId: string | null;
+    deprecationNote: string | null;
+  }> {
+    const sunsetAt = body.sunsetAt ? new Date(body.sunsetAt) : row.sunsetAt;
+    const problem = sunsetProblem(sunsetAt, new Date());
+    if (problem || !sunsetAt) {
+      throw new BadRequestException(problem);
+    }
+    const replacementProductId =
+      body.replacementProductId === undefined
+        ? row.replacementProductId
+        : body.replacementProductId || null;
+    if (replacementProductId) {
+      if (replacementProductId === row.id) {
+        throw new BadRequestException(
+          'A Data Product cannot replace itself. Pick another one, or none.',
+        );
+      }
+      const replacement = await this.prisma.dataProduct.findUnique({
+        where: { id: replacementProductId },
+        select: { lifecycleStatus: true },
+      });
+      if (
+        !replacement ||
+        replacement.lifecycleStatus === 'retired' ||
+        replacement.lifecycleStatus === 'deprecated'
+      ) {
+        throw new BadRequestException(
+          'The replacement has to be a Data Product that is not deprecated or retired.',
+        );
+      }
+    }
+    const deprecationNote =
+      body.deprecationNote === undefined
+        ? row.deprecationNote
+        : body.deprecationNote?.trim().slice(0, 2000) || null;
+    return { sunsetAt, replacementProductId, deprecationNote };
+  }
+
+  /**
+   * Who hears that a product ends: its reader groups and the teams of the
+   * products built on it.
+   */
+  private async sunsetAudience(productId: string): Promise<string[]> {
+    const [grants, downstream] = await Promise.all([
+      this.prisma.dataProductGrant.findMany({
+        where: { dataProductId: productId },
+        select: { groupId: true },
+      }),
+      this.prisma.dataProductInputPort.findMany({
+        where: {
+          upstreamOutputPort: { dataProductId: productId },
+          dataProductId: { not: productId },
+        },
+        select: {
+          dataProduct: {
+            select: { ownerUserRef: true, stewardUserRefs: true },
+          },
+        },
+      }),
+    ]);
+    return [
+      ...new Set([
+        ...grants.map((g) => `group:${g.groupId}`),
+        ...downstream.flatMap((d) => [
+          d.dataProduct.ownerUserRef,
+          ...d.dataProduct.stewardUserRefs,
+        ]),
+      ]),
+    ];
+  }
+
+  private async announceSunset(
+    row: { id: string; name: string },
+    kind: 'deprecated' | 'soon' | 'retired',
+    sunset: {
+      sunsetAt: Date;
+      replacementProductId: string | null;
+      deprecationNote: string | null;
+    } | null,
+    actorRef: string | null,
+  ): Promise<void> {
+    const replacement = sunset?.replacementProductId
+      ? await this.prisma.dataProduct.findUnique({
+          where: { id: sunset.replacementProductId },
+          select: { slug: true, name: true },
+        })
+      : null;
+    await this.notifier.dataProductSunset({
+      kind,
+      dataProductId: row.id,
+      dataProductName: row.name,
+      sunsetAt: sunset?.sunsetAt ?? null,
+      replacementName: replacement
+        ? `${replacement.name} (products.${replacement.slug})`
+        : null,
+      note: sunset?.deprecationNote ?? null,
+      audienceRefs: await this.sunsetAudience(row.id),
+      actorRef,
+    });
+  }
+
   async transitionLifecycle(
     productId: string,
     body: TransitionDataProductLifecycleDto,
@@ -3447,7 +4245,23 @@ export class DataProductsService implements OnModuleInit {
         : (body.badge ?? row.badge)
     ) as DataProductBadge;
 
-    if (nextBadge === 'certified' && row.badge !== 'certified') {
+    // Deprecation says when it ends and what to use instead (design 2026-12-19).
+    const sunset =
+      nextLifecycle === 'deprecated' ? await this.sunsetOf(row, body) : null;
+    const sunsetChanged =
+      sunset !== null &&
+      (row.lifecycleStatus !== 'deprecated' ||
+        row.sunsetAt?.getTime() !== sunset.sunsetAt.getTime() ||
+        row.replacementProductId !== sunset.replacementProductId ||
+        row.deprecationNote !== sunset.deprecationNote);
+    // A certifier certifies again what needs it (a major version, an input
+    // nobody governs): that goes through the gate like a first time.
+    const certifying =
+      nextBadge === 'certified' &&
+      (row.badge !== 'certified' ||
+        (body.badge === 'certified' && row.certificationState === 'recertify'));
+
+    if (certifying) {
       if (!(await this.can('data_product.certify'))) {
         throw new ForbiddenException(
           'Certifying a Data Product requires the data_product.certify capability.',
@@ -3469,7 +4283,8 @@ export class DataProductsService implements OnModuleInit {
       }
     } else if (
       nextLifecycle !== row.lifecycleStatus ||
-      nextBadge !== row.badge
+      nextBadge !== row.badge ||
+      sunsetChanged
     ) {
       if (!(await this.mayManageProduct(row, person))) {
         throw new ForbiddenException(
@@ -3516,6 +4331,31 @@ export class DataProductsService implements OnModuleInit {
           ...(nextBadge === 'certified' && !row.certifiedAt
             ? { certifiedAt: new Date(), certifiedBy: actorRef }
             : {}),
+          ...(certifying
+            ? {
+                certifiedAt: new Date(),
+                certifiedBy: actorRef,
+                certificationState: 'active',
+                certificationReason: null,
+              }
+            : nextBadge !== 'certified'
+              ? { certificationState: null, certificationReason: null }
+              : {}),
+          ...(sunset
+            ? {
+                ...sunset,
+                ...(row.sunsetAt?.getTime() !== sunset.sunsetAt.getTime()
+                  ? { sunsetRemindedAt: null }
+                  : {}),
+              }
+            : effectiveLifecycle === 'active' || effectiveLifecycle === 'draft'
+              ? {
+                  sunsetAt: null,
+                  replacementProductId: null,
+                  deprecationNote: null,
+                  sunsetRemindedAt: null,
+                }
+              : {}),
         },
       });
       for (const op of livePorts) {
@@ -3545,7 +4385,7 @@ export class DataProductsService implements OnModuleInit {
     this.catalog.invalidate();
 
     this.recordAudit(
-      nextBadge === 'certified' && row.badge !== 'certified'
+      certifying
         ? 'data-products.certify'
         : effectiveLifecycle === 'retired' && row.lifecycleStatus !== 'retired'
           ? 'data-products.retire'
@@ -3559,11 +4399,44 @@ export class DataProductsService implements OnModuleInit {
           to: effectiveLifecycle,
         },
         { field: 'badge', from: row.badge, to: nextBadge },
+        ...(sunsetChanged && sunset
+          ? [
+              {
+                field: 'sunsetAt',
+                from: row.sunsetAt?.toISOString() ?? null,
+                to: sunset.sunsetAt.toISOString(),
+              },
+              {
+                field: 'replacementProductId',
+                from: row.replacementProductId,
+                to: sunset.replacementProductId,
+              },
+            ]
+          : []),
       ],
       [],
     );
 
-    if (nextBadge === 'certified' && row.badge !== 'certified') {
+    if (sunsetChanged && sunset) {
+      await this.announceSunset(row, 'deprecated', sunset, actorRef);
+      void this.events?.record({
+        type: 'data_product.deprecated',
+        actor: this.actors.current(),
+        channel: 'rest',
+        subject: { id: row.id, name: row.name },
+        data: {
+          dataProductId: row.id,
+          slug: row.slug,
+          sunsetAt: sunset.sunsetAt.toISOString(),
+          replacementProductId: sunset.replacementProductId,
+        },
+      });
+    }
+    if (effectiveLifecycle === 'retired' && row.lifecycleStatus !== 'retired') {
+      await this.announceSunset(row, 'retired', null, actorRef);
+    }
+
+    if (certifying) {
       void this.events?.record({
         type: 'data_product.certified',
         actor: this.actors.current(),
@@ -4247,6 +5120,8 @@ export class DataProductsService implements OnModuleInit {
       lifecycleStatus: product.lifecycleStatus,
       badge: product.badge,
       healthStatus: product.healthStatus,
+      sunset: product.sunset,
+      certification: product.certification,
       version: versionOverride ?? product.currentVersion,
       description: product.description,
       intendedAudience: product.intendedAudience,
@@ -4435,13 +5310,64 @@ export class DataProductsService implements OnModuleInit {
 
   // ── Health Rollup Computation ───────────────────────────────────────────
 
-  async recomputeHealth(productId: string): Promise<void> {
+  /** The products named as replacements, read in one go. */
+  private async replacementsOf(
+    rows: readonly { replacementProductId: string | null }[],
+  ): Promise<Map<string, { id: string; slug: string; name: string }>> {
+    const ids = [...new Set(rows.flatMap((r) => r.replacementProductId ?? []))];
+    if (!ids.length) return new Map();
+    const found = await this.prisma.dataProduct.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, slug: true, name: true },
+    });
+    return new Map(found.map((p) => [p.id, p]));
+  }
+
+  /**
+   * {@link recomputeHealth}, then for every product built on it whose
+   * health follows, down the whole chain. `seen` keeps a product from being
+   * worked out twice in one walk.
+   */
+  async recomputeHealth(
+    productId: string,
+    seen: Set<string> = new Set(),
+  ): Promise<void> {
+    if (seen.has(productId)) return;
+    seen.add(productId);
+    const changed = await this.recomputeOwnHealth(productId);
+    if (!changed?.length) return;
+    const below = await this.prisma.dataProductOutputPort.findMany({
+      where: {
+        inputs: { hasSome: changed },
+        dataProductId: { not: productId },
+      },
+      select: { dataProductId: true },
+    });
+    for (const id of new Set((below ?? []).map((p) => p.dataProductId))) {
+      await this.recomputeHealth(id, seen);
+    }
+  }
+
+  /**
+   * Works out one product's health; returns its ports' backing assets when
+   * its health or the causes changed (what products built on it read), else
+   * null.
+   */
+  private async recomputeOwnHealth(
+    productId: string,
+  ): Promise<string[] | null> {
     const product = await this.prisma.dataProduct.findUnique({
       where: { id: productId },
       include: {
         blocks: { where: { liftedAt: null } },
         inputConsents: {
-          select: { assetId: true, status: true, decidedAt: true },
+          select: {
+            assetId: true,
+            status: true,
+            decidedAt: true,
+            expiresAt: true,
+            approvedOwningGroupId: true,
+          },
         },
         outputPorts: {
           include: {
@@ -4453,7 +5379,7 @@ export class DataProductsService implements OnModuleInit {
         },
       },
     });
-    if (!product) return;
+    if (!product) return null;
 
     const activeBlocks = product.blocks ?? [];
     const blockedAssetIds = new Set(
@@ -4469,7 +5395,7 @@ export class DataProductsService implements OnModuleInit {
     const livePorts = product.outputPorts.filter(isLive);
     const refusedInputs = new Set(
       (product.inputConsents ?? [])
-        .filter(consentRefused)
+        .filter((answer) => consentRefused(answer))
         .map((c) => c.assetId),
     );
     const backingIds = livePorts.map((op) => op.backingAssetId);
@@ -4500,6 +5426,9 @@ export class DataProductsService implements OnModuleInit {
 
     const failingSet = new Set(failingQualityAssets.map((f) => f.assetId));
     const existingSet = new Set(existingInputAssets.map((a) => a.id));
+    const upstreamIssues = await this.upstreamQualityIssues(
+      livePorts.flatMap((op) => op.inputs),
+    );
 
     const healthOf = (ports: typeof livePorts) =>
       computeProductHealth({
@@ -4526,6 +5455,9 @@ export class DataProductsService implements OnModuleInit {
           hasMissingSource:
             op.inputs.length > 0 &&
             op.inputs.some((id) => !existingSet.has(id)),
+          upstreamIssues: op.inputs.flatMap(
+            (id) => upstreamIssues.get(id) ?? [],
+          ),
         })),
       });
     const computed = healthOf(livePorts.filter(isPort));
@@ -4535,6 +5467,17 @@ export class DataProductsService implements OnModuleInit {
     ).portStatuses;
 
     const previousHealth = product.healthStatus;
+    const [firstCause] = computed.healthSummary.causes;
+    const certification = nextCertification({
+      badge: product.badge,
+      state: product.certificationState,
+      reason: product.certificationReason,
+      healthStatus: computed.healthStatus,
+      healthCause: firstCause
+        ? `${firstCause.table} fails "${firstCause.rule}"`
+        : null,
+    });
+    let certified = false;
     await this.prisma.$transaction(async (tx) => {
       await tx.dataProduct.update({
         where: { id: product.id },
@@ -4544,6 +5487,23 @@ export class DataProductsService implements OnModuleInit {
             computed.healthSummary as unknown as Prisma.InputJsonValue,
         },
       });
+      if (certification) {
+        // Only from the state it was worked out from: a "certify again" that
+        // landed meanwhile is never undone by health (recertify > suspended
+        // > active).
+        const moved = await tx.dataProduct.updateMany({
+          where: {
+            id: product.id,
+            badge: 'certified',
+            certificationState: product.certificationState,
+          },
+          data: {
+            certificationState: certification.state,
+            certificationReason: certification.reason,
+          },
+        });
+        certified = moved.count > 0;
+      }
       for (const [portId, runtimeStatus] of [
         ...computed.portStatuses,
         ...ofVersions,
@@ -4555,6 +5515,9 @@ export class DataProductsService implements OnModuleInit {
       }
     });
 
+    if (certification && certified) {
+      await this.announceCertification(product, certification);
+    }
     if (previousHealth !== computed.healthStatus) {
       void this.events?.record({
         type: 'data_product.health_changed',
@@ -4570,23 +5533,199 @@ export class DataProductsService implements OnModuleInit {
         },
       });
     }
+    const causesBefore = JSON.stringify(
+      parseHealthSummary(product.healthSummary, 0).causes,
+    );
+    return previousHealth !== computed.healthStatus ||
+      causesBefore !== JSON.stringify(computed.healthSummary.causes)
+      ? product.outputPorts
+          .map((op) => op.backingAssetId)
+          .filter((id): id is string => Boolean(id))
+      : null;
+  }
+
+  /**
+   * The failing quality rules (freshness included) of these input tables, as
+   * a reader is told them: table, rule, what it measured.
+   */
+  private async upstreamQualityIssues(
+    inputIds: readonly string[],
+  ): Promise<Map<string, HealthCause[]>> {
+    const out = new Map<string, HealthCause[]>();
+    const ids = [...new Set(inputIds)];
+    if (!ids.length) return out;
+    const [failing, upstreamPorts] = await Promise.all([
+      this.prisma.finding.findMany({
+        where: {
+          assetId: { in: ids },
+          detectorType: DetectorType.QUALITY,
+          status: FindingStatus.OPEN,
+        },
+        select: { assetId: true, matchedContent: true, metadata: true },
+        take: 200,
+      }),
+      // Ports of other products read here: what is wrong up there is wrong
+      // here too, however far up the chain it started.
+      this.prisma.dataProductOutputPort.findMany({
+        where: { backingAssetId: { in: ids } },
+        select: {
+          backingAssetId: true,
+          dataProduct: {
+            select: { name: true, healthStatus: true, healthSummary: true },
+          },
+        },
+      }),
+    ]);
+    for (const port of upstreamPorts ?? []) {
+      const up = port.dataProduct;
+      if (!port.backingAssetId || !up) continue;
+      if (up.healthStatus === 'healthy') continue;
+      const { causes } = parseHealthSummary(up.healthSummary, 0);
+      out.set(port.backingAssetId, [
+        ...(out.get(port.backingAssetId) ?? []),
+        ...(causes.length
+          ? causes.map((cause) => ({
+              ...cause,
+              detail: `${cause.detail ? `${cause.detail}; ` : ''}via ${up.name}`,
+            }))
+          : [
+              {
+                kind: 'upstream_quality' as const,
+                table: up.name,
+                rule: `Data Product is ${up.healthStatus}`,
+                detail: null,
+              },
+            ]),
+      ]);
+    }
+    if (!failing.length) return out;
+    const ruleIdOf = (metadata: unknown) =>
+      metadata && typeof metadata === 'object'
+        ? (metadata as Record<string, unknown>).ruleId
+        : undefined;
+    const ruleIds = failing
+      .map((f) => ruleIdOf(f.metadata))
+      .filter((id): id is string => typeof id === 'string');
+    const [rules, tables] = await Promise.all([
+      ruleIds.length
+        ? this.prisma.qualityRule.findMany({
+            where: { id: { in: ruleIds } },
+            select: { id: true, name: true, key: true },
+          })
+        : Promise.resolve([] as { id: string; name: string; key: string }[]),
+      this.catalog.tables(),
+    ]);
+    const ruleName = new Map(
+      rules.map((r) => [r.id, r.name || r.key] as const),
+    );
+    const sqlOf = new Map(tables.tables.map((t) => [t.assetId, t.sqlName]));
+    for (const finding of failing) {
+      const ruleId = ruleIdOf(finding.metadata);
+      out.set(finding.assetId, [
+        ...(out.get(finding.assetId) ?? []),
+        {
+          kind: 'upstream_quality',
+          table: sqlOf.get(finding.assetId) ?? finding.assetId,
+          rule:
+            (typeof ruleId === 'string' ? ruleName.get(ruleId) : undefined) ??
+            'a quality rule',
+          detail: finding.matchedContent?.slice(0, 300) || null,
+        },
+      ]);
+    }
+    return out;
+  }
+
+  /** Tell the people who answer for a product where its certification went. */
+  private async announceCertification(
+    product: {
+      id: string;
+      name: string;
+      ownerUserRef: string;
+      stewardUserRefs: string[];
+    },
+    next: { state: CertificationState; reason: string | null },
+  ): Promise<void> {
+    await this.notifier.dataProductCertification({
+      dataProductId: product.id,
+      dataProductName: product.name,
+      state: next.state,
+      reason: next.reason,
+      audienceRefs: [product.ownerUserRef, ...product.stewardUserRefs],
+    });
+    void this.events?.record({
+      type: 'data_product.certification_changed',
+      actor: this.actors.current(),
+      channel: 'rest',
+      subject: { id: product.id, name: product.name },
+      data: {
+        dataProductId: product.id,
+        state: next.state,
+        reason: next.reason,
+      },
+    });
+  }
+
+  /**
+   * A certified product needs a certifier again (a major version, a table
+   * nobody governs); a no-op for one that is not certified.
+   */
+  private async requireRecertification(
+    productId: string,
+    input: { majorVersion?: string | null; newUngovernedInputs?: string[] },
+  ): Promise<void> {
+    const product = await this.prisma.dataProduct.findUnique({
+      where: { id: productId },
+      select: {
+        id: true,
+        name: true,
+        badge: true,
+        ownerUserRef: true,
+        stewardUserRefs: true,
+        healthStatus: true,
+        certificationState: true,
+        certificationReason: true,
+      },
+    });
+    if (!product) return;
+    const next = nextCertification({
+      badge: product.badge,
+      state: product.certificationState,
+      reason: product.certificationReason,
+      healthStatus: product.healthStatus,
+      ...input,
+    });
+    if (!next || next.state !== 'recertify') return;
+    await this.prisma.dataProduct.update({
+      where: { id: product.id },
+      data: {
+        certificationState: next.state,
+        certificationReason: next.reason,
+      },
+    });
+    await this.announceCertification(product, next);
   }
 
   /**
    * Recompute health for every Data Product owning any of the given Output Port
-   * backing Assets (triggered when ODCS quality runs finish or rules change).
+   * backing Assets, or reading them (triggered when ODCS quality runs finish or
+   * rules change: an upstream table failing makes its products degraded).
    */
   async recomputeHealthForBackingAssets(
     backingAssetIds: readonly string[],
   ): Promise<void> {
     if (!backingAssetIds.length) return;
+    const ids = [...new Set(backingAssetIds)];
     const ports = await this.prisma.dataProductOutputPort.findMany({
-      where: { backingAssetId: { in: [...new Set(backingAssetIds)] } },
+      where: {
+        OR: [{ backingAssetId: { in: ids } }, { inputs: { hasSome: ids } }],
+      },
       select: { dataProductId: true },
     });
     const productIds = [...new Set(ports.map((p) => p.dataProductId))];
+    const seen = new Set<string>();
     for (const productId of productIds) {
-      await this.recomputeHealth(productId);
+      await this.recomputeHealth(productId, seen);
     }
   }
 
@@ -4616,8 +5755,15 @@ export class DataProductsService implements OnModuleInit {
         dataProduct: {
           select: {
             inputConsents: {
-              where: { status: { in: [...CONSENT_GIVEN] } },
-              select: { assetId: true },
+              where: {
+                status: { in: [...CONSENT_GIVEN] },
+                OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+              },
+              select: {
+                assetId: true,
+                status: true,
+                approvedOwningGroupId: true,
+              },
             },
           },
         },
@@ -4648,8 +5794,11 @@ export class DataProductsService implements OnModuleInit {
       productIds.add(port.dataProductId);
       let anyMissing = false;
       const queryable = queryableBy.get(port.owningGroupId ?? '');
+      // Given to the team that ran it before a move: not this team's.
       const consented = new Set(
-        (port.dataProduct?.inputConsents ?? []).map((c) => c.assetId),
+        (port.dataProduct?.inputConsents ?? [])
+          .filter((c) => !consentForOtherTeam(c, port.owningGroupId ?? ''))
+          .map((c) => c.assetId),
       );
       for (const ip of port.inputPorts) {
         if (!ip.sourceAssetId) continue;
@@ -4954,6 +6103,8 @@ export class DataProductsService implements OnModuleInit {
     prepared: PreparedPort;
     inputs: DataProductInputPortDto[];
     problems: string[];
+    /** Worth knowing, but no reason to refuse it. */
+    warnings: string[];
   }> {
     const sqlDefinition = this.validateSql(sqlInput);
     const { person, owningGroupId } = context;
@@ -4977,7 +6128,12 @@ export class DataProductsService implements OnModuleInit {
         message: described.error.message,
       });
     }
-    const { inputIds, inputKinds, problems } = await this.resolveInputTables(
+    const {
+      inputIds,
+      inputKinds,
+      problems,
+      chainDepth: depth,
+    } = await this.resolveInputTables(
       described.description.tables,
       tables.tables,
       existingPortId,
@@ -4993,11 +6149,21 @@ export class DataProductsService implements OnModuleInit {
       problems.push('An Output Port must read at least one table.');
     }
 
+    // One answer per product and table: what the other ports return of it
+    // is part of what the owner agrees to, or an approval for one port would
+    // drop the columns of another.
+    const usage = await this.withOtherPorts(
+      context.product?.id ?? null,
+      existingPortId,
+      columnsUsed(columns, inputIds),
+    );
     const consents = await this.viewsOf(
       await this.consents.evaluate(
         { id: context.product?.id ?? null, owningGroupId },
         inputIds,
         person,
+        false,
+        usage,
       ),
       person,
     );
@@ -5044,9 +6210,29 @@ export class DataProductsService implements OnModuleInit {
       );
     }
     const refused = inputs.filter((i) => statusOf(i.assetId) === 'rejected');
-    if (refused.length) {
+    // A refused change keeps the approval: say which columns were refused.
+    const refusedChange = (id: string) => {
+      const consent = consents.get(id)?.consent;
+      return consent?.change?.refused ? consent : null;
+    };
+    const tableRefused = refused.filter((i) => !refusedChange(i.assetId));
+    if (tableRefused.length) {
       problems.push(
-        `The owner does not allow the use of ${refused.map((i) => i.sqlName).join(', ')}. Remove it, or ask again.`,
+        `The owner does not allow the use of ${tableRefused.map((i) => i.sqlName).join(', ')}. Remove it, or ask again.`,
+      );
+    }
+    for (const input of refused) {
+      const consent = refusedChange(input.assetId);
+      if (!consent) continue;
+      const approved = new Set(consent.approvedColumns ?? []);
+      const added = (consent.change?.columns ?? []).filter(
+        (c) => !approved.has(c),
+      );
+      const note = consent.change?.refusedNote;
+      problems.push(
+        added.length
+          ? `The owner of ${input.sqlName} did not agree to ${added.join(', ')}${note ? ` ("${note}")` : ''}. Leave ${added.length > 1 ? 'them' : 'it'} out, or ask again.`
+          : `The owner of ${input.sqlName} did not agree to this change${note ? ` ("${note}")` : ''}. Undo it, or ask again.`,
       );
     }
     if (owningGroupId && groupCatalog) {
@@ -5057,6 +6243,41 @@ export class DataProductsService implements OnModuleInit {
         );
       }
       problems.push(...rowProblems(inputs.filter((i) => i.groupCanQuery)));
+    }
+    const governed = new Set(
+      inputs.filter((i) => i.youGovern).map((i) => i.assetId),
+    );
+    const restricted = await this.restrictedColumns(inputIds);
+    const returned = restrictedProblems({
+      columns,
+      inputIds,
+      restricted,
+      sqlOf,
+      governs: (id) => governed.has(id),
+    });
+    problems.push(...returned);
+    // Not returned is not enough: filtered, joined or grouped on, a
+    // restricted column still tells its values through the rows. The
+    // product's team reads without them, so described that way the query
+    // must still work. Only those who see such columns can name them.
+    const withRestricted = inputIds.filter(
+      (id) => governed.has(id) && (restricted.get(id)?.size ?? 0) > 0,
+    );
+    if (!returned.length && withRestricted.length) {
+      const without = await this.runs.describe(sqlDefinition, {
+        principal: {
+          ...withConsentedAssets(
+            self,
+            visible.map((t) => t.assetId),
+          ),
+          readsRestricted: false,
+        },
+      });
+      if ('error' in without) {
+        problems.push(
+          `The query uses a restricted column of ${withRestricted.map((id) => sqlOf.get(id) ?? id).join(', ')} to filter, join or group: a Data Product may not read it at all, since its rows would tell the values. Leave it out. (${without.error.message})`,
+        );
+      }
     }
 
     return {
@@ -5069,10 +6290,65 @@ export class DataProductsService implements OnModuleInit {
         lineage: described.description.lineage,
         sqlOf,
         waitingFor: inputIds.filter((id) => statusOf(id) === 'pending'),
+        usage,
       },
       inputs,
       problems,
+      warnings: [chainWarning(depth)].filter((w): w is string => Boolean(w)),
     };
+  }
+
+  /** {@link columnsUsed} with what the product's other live ports return. */
+  private async withOtherPorts(
+    productId: string | null,
+    portId: string | undefined,
+    usage: Map<string, string[] | null>,
+  ): Promise<Map<string, string[] | null>> {
+    if (!productId || !usage.size) return usage;
+    const others = await this.prisma.dataProductOutputPort.findMany({
+      where: {
+        dataProductId: productId,
+        versionId: null,
+        ...(portId ? { id: { not: portId } } : {}),
+      },
+      select: { columns: true, inputs: true },
+    });
+    const out = new Map(usage);
+    for (const [assetId, mine] of usage) {
+      const readers = (others ?? []).filter((op) =>
+        (op.inputs ?? []).includes(assetId),
+      );
+      if (!readers.length) continue;
+      const theirs = columnsUsed(
+        readers.flatMap((op) => parseDatasetColumns(op.columns)),
+        [assetId],
+      ).get(assetId);
+      out.set(
+        assetId,
+        mine === null || theirs === null
+          ? null
+          : [...new Set([...mine, ...(theirs ?? [])])].sort(),
+      );
+    }
+    return out;
+  }
+
+  /** Per input, the names (lower case) of its columns a steward restricted. */
+  private async restrictedColumns(
+    inputIds: readonly string[],
+  ): Promise<Map<string, Set<string>>> {
+    const out = new Map<string, Set<string>>();
+    if (!inputIds.length) return out;
+    const rows = await this.prisma.assetColumnAnnotation.findMany({
+      where: { assetId: { in: [...inputIds] }, access: 'restrict' },
+      select: { assetId: true, columnName: true },
+    });
+    for (const row of rows) {
+      const names = out.get(row.assetId) ?? new Set<string>();
+      names.add(row.columnName.toLowerCase());
+      out.set(row.assetId, names);
+    }
+    return out;
   }
 
   /** {@link inspectPort}, refusing on any problem; missing consent is not one. */
@@ -5120,8 +6396,11 @@ export class DataProductsService implements OnModuleInit {
       }
     >;
     problems: string[];
+    /** Products on the longest chain down to tables, this one included. */
+    chainDepth: number;
   }> {
     const problems: string[] = [];
+    let depth = 1;
     const inputIds: string[] = [];
     const inputKinds = new Map<
       string,
@@ -5158,6 +6437,32 @@ export class DataProductsService implements OnModuleInit {
           ...(upId ? { upstreamPortId: upId } : {}),
         });
       }
+      if (upstreamPorts.length) {
+        const edges = await this.prisma.dataProductInputPort.findMany({
+          where: {
+            upstreamOutputPortId: { not: null },
+            outputPortId: { not: null },
+          },
+          select: { outputPortId: true, upstreamOutputPortId: true },
+        });
+        const upstreamOf = new Map<string, string[]>();
+        for (const e of edges) {
+          if (!e.outputPortId || !e.upstreamOutputPortId) continue;
+          upstreamOf.set(e.outputPortId, [
+            ...(upstreamOf.get(e.outputPortId) ?? []),
+            e.upstreamOutputPortId,
+          ]);
+        }
+        // The port's own products below count too: reading further up from
+        // the middle of a chain lengthens the chain under it as well.
+        depth =
+          chainDepth(
+            upstreamPorts.map((p) => p.id),
+            upstreamOf,
+          ) + productsBelow(existingPortId, upstreamOf);
+        const tooLong = chainProblem(depth);
+        if (tooLong) problems.push(tooLong);
+      }
       if (existingPortId) {
         const hasCycle = await this.wouldCreateCycle(
           existingPortId,
@@ -5179,6 +6484,7 @@ export class DataProductsService implements OnModuleInit {
       inputIds: [...new Set(inputIds)],
       inputKinds,
       problems,
+      chainDepth: depth,
     };
   }
 
@@ -5821,6 +7127,9 @@ const NO_CONSENT: DataProductInputConsentDto = {
   decidedAt: null,
   note: null,
   canDecide: false,
+  expiresAt: null,
+  approvedColumns: null,
+  change: null,
 };
 
 /** Published: there is a table readers query. */
@@ -6037,6 +7346,24 @@ function parseHealthSummary(
       typeof obj.updatedAt === 'string'
         ? obj.updatedAt
         : new Date().toISOString(),
+    causes: Array.isArray(obj.causes)
+      ? obj.causes.flatMap((c): HealthCause[] => {
+          if (!c || typeof c !== 'object') return [];
+          const v = c as Record<string, unknown>;
+          return v.kind === 'upstream_quality' &&
+            typeof v.table === 'string' &&
+            typeof v.rule === 'string'
+            ? [
+                {
+                  kind: 'upstream_quality',
+                  table: v.table,
+                  rule: v.rule,
+                  detail: typeof v.detail === 'string' ? v.detail : null,
+                },
+              ]
+            : [];
+        })
+      : [],
   };
 }
 
@@ -6057,4 +7384,49 @@ function emptyCatalog(): QueryCatalog {
     limits: { maxRows: 0, timeoutSeconds: 0, exportMaxRows: 0 },
     sources: [],
   };
+}
+
+/** While deprecated: when it retires and what to use instead. */
+function sunsetView(
+  row: {
+    lifecycleStatus: string;
+    sunsetAt: Date | null;
+    replacementProductId: string | null;
+    deprecationNote: string | null;
+  },
+  replacements: ReadonlyMap<string, { id: string; slug: string; name: string }>,
+): DataProductSunsetDto | null {
+  if (row.lifecycleStatus !== 'deprecated' || !row.sunsetAt) return null;
+  return {
+    at: row.sunsetAt,
+    replacement: row.replacementProductId
+      ? (replacements.get(row.replacementProductId) ?? null)
+      : null,
+    note: row.deprecationNote,
+  };
+}
+
+/** While certified: whether the certification holds right now. */
+function certificationView(row: {
+  badge: string;
+  certificationState: string | null;
+  certificationReason: string | null;
+}): DataProductCertificationDto | null {
+  if (row.badge !== 'certified') return null;
+  return {
+    state: row.certificationState ?? 'active',
+    reason: row.certificationReason,
+  };
+}
+
+/** The major number of a SemVer string (0 when unreadable). */
+/** Who retires a product at its end date. */
+const SUNSET_ACTOR = 'system:data-products';
+
+/** The period "who uses this" counts reads over. */
+const CONSUMER_DAYS = 30;
+
+function majorOf(version: string): number {
+  const match = /^(\d+)\./.exec(version.trim());
+  return match ? Number(match[1]) : 0;
 }

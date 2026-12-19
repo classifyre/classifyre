@@ -27,6 +27,13 @@ import {
     DataProductInputConsentDtoToJSON,
     DataProductInputConsentDtoToJSONTyped,
 } from './DataProductInputConsentDto';
+import type { DataProductConsentUsageDto } from './DataProductConsentUsageDto';
+import {
+    DataProductConsentUsageDtoFromJSON,
+    DataProductConsentUsageDtoFromJSONTyped,
+    DataProductConsentUsageDtoToJSON,
+    DataProductConsentUsageDtoToJSONTyped,
+} from './DataProductConsentUsageDto';
 
 /**
  * 
@@ -76,6 +83,12 @@ export interface DataProductConsentRequestDto {
      * @memberof DataProductConsentRequestDto
      */
     consent: DataProductInputConsentDto;
+    /**
+     * What the owner agrees to: who reads, which columns, which rows.
+     * @type {DataProductConsentUsageDto}
+     * @memberof DataProductConsentRequestDto
+     */
+    usage: DataProductConsentUsageDto;
 }
 
 /**
@@ -89,6 +102,7 @@ export function instanceOfDataProductConsentRequestDto(value: object): value is 
     if (!('assetId' in value) || value['assetId'] === undefined) return false;
     if (!('inputName' in value) || value['inputName'] === undefined) return false;
     if (!('consent' in value) || value['consent'] === undefined) return false;
+    if (!('usage' in value) || value['usage'] === undefined) return false;
     return true;
 }
 
@@ -109,6 +123,7 @@ export function DataProductConsentRequestDtoFromJSONTyped(json: any, ignoreDiscr
         'assetId': json['assetId'],
         'inputName': json['inputName'],
         'consent': DataProductInputConsentDtoFromJSON(json['consent']),
+        'usage': DataProductConsentUsageDtoFromJSON(json['usage']),
     };
 }
 
@@ -130,6 +145,7 @@ export function DataProductConsentRequestDtoToJSONTyped(value?: DataProductConse
         'assetId': value['assetId'],
         'inputName': value['inputName'],
         'consent': DataProductInputConsentDtoToJSON(value['consent']),
+        'usage': DataProductConsentUsageDtoToJSON(value['usage']),
     };
 }
 

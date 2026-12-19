@@ -31,6 +31,12 @@ export interface DecideInputConsentDto {
      * @memberof DecideInputConsentDto
      */
     note?: string;
+    /**
+     * For an approval: when it ends, at most two years ahead. Leave out for no end.
+     * @type {Date}
+     * @memberof DecideInputConsentDto
+     */
+    expiresAt?: Date;
 }
 
 
@@ -64,6 +70,7 @@ export function DecideInputConsentDtoFromJSONTyped(json: any, ignoreDiscriminato
         
         'decision': json['decision'],
         'note': json['note'] == null ? undefined : json['note'],
+        'expiresAt': json['expiresAt'] == null ? undefined : (new Date(json['expiresAt'])),
     };
 }
 
@@ -80,6 +87,7 @@ export function DecideInputConsentDtoToJSONTyped(value?: DecideInputConsentDto |
         
         'decision': value['decision'],
         'note': value['note'],
+        'expiresAt': value['expiresAt'] == null ? value['expiresAt'] : value['expiresAt'].toISOString(),
     };
 }
 

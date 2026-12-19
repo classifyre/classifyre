@@ -14,6 +14,7 @@ import { Database, Package, Table2 } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
 import type { DataConnectionReachableSourceDto } from "@/lib/sql-connections";
 import { useDataProducts } from "@/lib/data-products";
+import { DataProductSunsetPill } from "@/components/data-products/data-product-badges";
 
 /**
  * What a SQL connection is for (DQ §5.7): whole sources, individual tables,
@@ -68,6 +69,7 @@ export function ScopePicker({
               >
                 <Package className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
                 <span>{product.name}</span>
+                <DataProductSunsetPill sunset={product.sunset} />
                 <Badge variant="outline" className="ml-auto font-mono text-[10px]">
                   products.{product.slug}
                 </Badge>

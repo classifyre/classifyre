@@ -25,6 +25,7 @@ import {
   Textarea,
   ToneBadge,
 } from "@workspace/ui/components";
+import { ConsumersPanel } from "./consumers-panel";
 import { useTranslation } from "@/hooks/use-translation";
 import {
   apiErrorMessage,
@@ -107,6 +108,8 @@ export function PublishVersionDialog({
   const [next, setNext] = useState<NextVersionDto | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [choice, setChoice] = useState<PreviousChoice | "beside">("retire");
+  // Picked by hand: the default no longer follows what is breaking.
+  const [touched, setTouched] = useState(false);
   const [summary, setSummary] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -118,6 +121,7 @@ export function PublishVersionDialog({
     setNext(null);
     setError(null);
     setChoice("retire");
+    setTouched(false);
     setSummary("");
     fetchNextVersion(product.id)
       .then((result) => {
@@ -145,6 +149,12 @@ export function PublishVersionDialog({
   const current = mainVersion(product);
   const ports = next?.ports.filter((port) => picked.includes(port.id)) ?? [];
   const waiting = ports.some((port) => port.waitingFor.length > 0);
+  const breaking = ports.some((port) => port.changes?.breaking);
+  // A breaking version never moves readers by itself: it is served beside
+  // the main one until the owner makes it main (design 2026-12-19).
+  useEffect(() => {
+    if (!touched) setChoice(breaking ? "beside" : "retire");
+  }, [breaking, touched]);
   /** The number depends on what is in it: only a breaking port makes it major. */
   const number =
     next && (!next.breaking || ports.some((port) => port.changes?.breaking))
@@ -271,9 +281,27 @@ export function PublishVersionDialog({
                   <p className="text-xs text-muted-foreground">
                     {reads(current)}
                   </p>
+                  {breaking && (
+                    <>
+                      <p
+                        className="text-xs text-[var(--cb-amber)]"
+                        data-testid="dp-breaking-beside-note"
+                      >
+                        {t("dataProducts.versions.breakingBeside")}
+                      </p>
+                      <ConsumersPanel
+                        productId={product.id}
+                        enabled={open && product.canManage}
+                        compact
+                      />
+                    </>
+                  )}
                   <PreviousVersionChoice
                     value={choice}
-                    onChange={setChoice}
+                    onChange={(next) => {
+                      setTouched(true);
+                      setChoice(next);
+                    }}
                     current={current.version}
                     next={number ?? t("dataProducts.versions.theNext")}
                     withBeside

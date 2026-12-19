@@ -17,6 +17,9 @@ Name | Type
 `decidedAt` | Date
 `note` | string
 `canDecide` | boolean
+`expiresAt` | Date
+`approvedColumns` | Array&lt;string&gt;
+`change` | [DataProductConsentChangeDto](DataProductConsentChangeDto.md)
 
 ## Example
 
@@ -36,6 +39,9 @@ const example = {
   "decidedAt": null,
   "note": null,
   "canDecide": null,
+  "expiresAt": null,
+  "approvedColumns": null,
+  "change": null,
 } satisfies DataProductInputConsentDto
 
 console.log(example)

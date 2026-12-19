@@ -55,6 +55,8 @@ import {
 import { ConnectDetails } from "./connect-details";
 import { ExposureSwitch } from "./exposure-switch";
 import { SqlEndpointNotice } from "./endpoint-notice";
+import { DataProductSunsetPill } from "@/components/data-products/data-product-badges";
+import { useDataProducts, type DataProductSunsetDto } from "@/lib/data-products";
 import { ScopePicker } from "./scope-picker";
 
 const EXPIRY_DAYS = [30, 90, 180, 365] as const;
@@ -96,6 +98,11 @@ export function ConnectionsPanel({
   const [busy, setBusy] = useState<string | null>(null);
   const endpoint = useSqlEndpoint();
   const isMine = scope.kind === "mine";
+  // Deprecated products a connection reads: it stops working on their end date.
+  const { data: products } = useDataProducts({ lifecycle: "deprecated" });
+  const sunsets = new Map(
+    products.flatMap((p) => (p.sunset ? [[p.id, p.sunset] as const] : [])),
+  );
 
   const act = async (id: string, run: () => Promise<unknown>, done: string) => {
     setBusy(id);
@@ -187,6 +194,7 @@ export function ConnectionsPanel({
               key={connection.id}
               connection={connection}
               showPerson={!isMine}
+              sunsets={sunsets}
               busy={busy === connection.id}
               target={target}
               canGovern={Boolean(data?.canGovern || data?.canManage)}
@@ -260,6 +268,7 @@ export function ConnectionsPanel({
 function ConnectionRow({
   connection,
   showPerson,
+  sunsets,
   busy,
   target,
   canGovern,
@@ -270,6 +279,8 @@ function ConnectionRow({
 }: {
   connection: DataConnectionDto;
   showPerson: boolean;
+  /** End dates of deprecated Data Products, by id. */
+  sunsets: ReadonlyMap<string, DataProductSunsetDto>;
   busy: boolean;
   target?: { type: "asset" | "source"; id: string; name: string };
   canGovern: boolean;
@@ -307,9 +318,14 @@ function ConnectionRow({
             <span>{t("sqlConnections.scopeAll")}</span>
           ) : (
             connection.scope.map((item) => (
-              <Badge key={`${item.type}:${item.id}`} variant="outline" className="font-normal">
-                {item.sqlName ?? item.name}
-              </Badge>
+              <span key={`${item.type}:${item.id}`} className="inline-flex items-center gap-1">
+                <Badge variant="outline" className="font-normal">
+                  {item.sqlName ?? item.name}
+                </Badge>
+                {item.type === "data_product" && (
+                  <DataProductSunsetPill sunset={sunsets.get(item.id)} />
+                )}
+              </span>
             ))
           )}
           {connection.blocks.map((block) => (

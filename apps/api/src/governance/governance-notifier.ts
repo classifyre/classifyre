@@ -436,18 +436,27 @@ export class GovernanceNotifier {
     dataProductName: string;
     inputName: string;
     approved: boolean;
+    /** About a change to an approval that stays either way. */
+    change?: boolean;
     note: string | null;
     ownerRefs: string[];
     deciderRef: string | null;
   }): Promise<void> {
+    const title = input.change
+      ? input.approved
+        ? `${input.dataProductName} may use the change to ${input.inputName}`
+        : `The owner of ${input.inputName} did not agree to the change of ${input.dataProductName}`
+      : input.approved
+        ? `${input.dataProductName} may use ${input.inputName}`
+        : `${input.dataProductName} may not use ${input.inputName}`;
+    const fallback =
+      input.change && !input.approved
+        ? 'Readers keep the approved version. Undo the change, or ask again.'
+        : 'The table can be read by this Data Product once it is published.';
     await this.send(audienceOf(input.ownerRefs, input.deciderRef), {
       event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_CONSENT_DECIDED,
-      title: input.approved
-        ? `${input.dataProductName} may use ${input.inputName}`
-        : `${input.dataProductName} may not use ${input.inputName}`,
-      message:
-        input.note ??
-        'The table can be read by this Data Product once it is published.',
+      title,
+      message: input.note ?? fallback,
       actionUrl: `/data-products/${input.dataProductId}?tab=inputs`,
       triggeredBy: input.deciderRef,
       metadata: {
@@ -472,6 +481,122 @@ export class GovernanceNotifier {
       actionUrl: `/data-products/${input.dataProductId}`,
       triggeredBy: input.actorRef,
       metadata: { dataProductId: input.dataProductId },
+    });
+  }
+
+  /**
+   * A Data Product is deprecated, or retires soon or now: its reader groups
+   * and the teams of products built on it hear, with the end date and what to
+   * use instead.
+   */
+  async dataProductSunset(input: {
+    kind: 'deprecated' | 'soon' | 'retired';
+    dataProductId: string;
+    dataProductName: string;
+    sunsetAt: Date | null;
+    replacementName: string | null;
+    note: string | null;
+    audienceRefs: string[];
+    actorRef: string | null;
+  }): Promise<void> {
+    const date = input.sunsetAt?.toISOString().slice(0, 10) ?? null;
+    const instead = input.replacementName
+      ? ` Use ${input.replacementName} instead.`
+      : '';
+    await this.send(audienceOf(input.audienceRefs, input.actorRef), {
+      event:
+        input.kind === 'deprecated'
+          ? NotificationEvent.GOVERNANCE_DATA_PRODUCT_DEPRECATED
+          : input.kind === 'soon'
+            ? NotificationEvent.GOVERNANCE_DATA_PRODUCT_SUNSET_SOON
+            : NotificationEvent.GOVERNANCE_DATA_PRODUCT_RETIRED,
+      title:
+        input.kind === 'retired'
+          ? `${input.dataProductName} is retired`
+          : input.kind === 'soon'
+            ? `${input.dataProductName} retires on ${date}`
+            : `${input.dataProductName} is deprecated${date ? `: it ends on ${date}` : ''}`,
+      message:
+        (input.kind === 'retired'
+          ? 'It can no longer be read.'
+          : 'Queries and dashboards that read it stop working on that day.') +
+        instead +
+        (input.note ? ` ${input.note}` : ''),
+      actionUrl: `/data-products/${input.dataProductId}`,
+      triggeredBy: input.actorRef,
+      metadata: {
+        dataProductId: input.dataProductId,
+        sunsetAt: input.sunsetAt?.toISOString() ?? null,
+      },
+    });
+  }
+
+  /** An owner's approval for a Data Product to use their table ends soon. */
+  async dataProductConsentEnding(input: {
+    dataProductId: string;
+    dataProductName: string;
+    inputName: string;
+    expiresAt: Date;
+    audienceRefs: string[];
+  }): Promise<void> {
+    const date = input.expiresAt.toISOString().slice(0, 10);
+    await this.send(audienceOf(input.audienceRefs), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_CONSENT_ENDING,
+      title: `${input.dataProductName} may use ${input.inputName} until ${date}`,
+      message:
+        'After that day the product cannot read the table until its owner approves again. Ask for approval in time.',
+      actionUrl: `/data-products/${input.dataProductId}`,
+      triggeredBy: null,
+      metadata: { dataProductId: input.dataProductId },
+    });
+  }
+
+  /** Readers now get another version of a Data Product. */
+  async dataProductMainVersion(input: {
+    dataProductId: string;
+    dataProductName: string;
+    version: string;
+    previous: string | null;
+    previousAddress: string | null;
+    audienceRefs: string[];
+    actorRef: string | null;
+  }): Promise<void> {
+    await this.send(audienceOf(input.audienceRefs, input.actorRef), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_MAIN_VERSION,
+      title: `${input.dataProductName} now gives version ${input.version}`,
+      message: input.previousAddress
+        ? `Version ${input.previous} can still be read at ${input.previousAddress}.`
+        : 'Check the queries and dashboards that read it.',
+      actionUrl: `/data-products/${input.dataProductId}?tab=versions`,
+      triggeredBy: input.actorRef,
+      metadata: { dataProductId: input.dataProductId, version: input.version },
+    });
+  }
+
+  /** Certification was suspended, came back, or needs to be given again. */
+  async dataProductCertification(input: {
+    dataProductId: string;
+    dataProductName: string;
+    state: 'active' | 'suspended' | 'recertify';
+    reason: string | null;
+    audienceRefs: string[];
+  }): Promise<void> {
+    await this.send(audienceOf(input.audienceRefs), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_CERTIFICATION,
+      title:
+        input.state === 'active'
+          ? `${input.dataProductName} is certified again`
+          : input.state === 'suspended'
+            ? `Certification of ${input.dataProductName} is suspended`
+            : `${input.dataProductName} needs to be certified again`,
+      message:
+        input.reason ??
+        (input.state === 'active'
+          ? 'Its health is back to healthy.'
+          : 'Readers see it is not certified right now.'),
+      actionUrl: `/data-products/${input.dataProductId}`,
+      triggeredBy: null,
+      metadata: { dataProductId: input.dataProductId, state: input.state },
     });
   }
 

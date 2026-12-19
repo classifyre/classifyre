@@ -12,6 +12,7 @@ import { AiProviderConfigService } from '../ai-provider-config.service';
 import { EmbeddingModule } from '../embedding/embedding.module';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
 import { DataProductsService } from './data-products.service';
+import { DataProductsWorker } from './data-products.worker';
 
 @Module({
   imports: [DataQueryModule, GovernanceModule, GlossaryModule, EmbeddingModule],
@@ -21,6 +22,7 @@ import { DataProductsService } from './data-products.service';
     DataProductConsentsService,
     DataProductDomainsService,
     DataProductsService,
+    DataProductsWorker,
     InputSuggestionsService,
     // Leaf services, re-provided as EmbeddingModule does: importing AppModule
     // here would be a cycle.
@@ -28,6 +30,6 @@ import { DataProductsService } from './data-products.service';
     AiProviderConfigService,
     MaskedConfigCryptoService,
   ],
-  exports: [DataProductsService, InputSuggestionsService],
+  exports: [DataProductsService, DataProductsWorker, InputSuggestionsService],
 })
 export class DataProductsModule {}

@@ -9,6 +9,7 @@ All URIs are relative to *http://localhost*
 | [**dataProductsControllerBlockInput**](DataProductsApi.md#dataproductscontrollerblockinput) | **POST** /data-products/{id}/blocks | Upstream table/source owner blocks a Data Product Input Port immediately |
 | [**dataProductsControllerByPortAsset**](DataProductsApi.md#dataproductscontrollerbyportasset) | **GET** /data-products/by-port-asset/{assetId} | Look up the parent Data Product for an Output Port backing Asset |
 | [**dataProductsControllerClaim**](DataProductsApi.md#dataproductscontrollerclaim) | **POST** /data-products/{id}/claim | Take a proposed Data Product on for a group |
+| [**dataProductsControllerConsumers**](DataProductsApi.md#dataproductscontrollerconsumers) | **GET** /data-products/{id}/consumers | Who uses a Data Product: products built on it, SQL connections and MCP readers of the last 30 days |
 | [**dataProductsControllerCreate**](DataProductsApi.md#dataproductscontrollercreate) | **POST** /data-products | Create a Data Product, or propose one by leaving out the owning group |
 | [**dataProductsControllerCreateDomain**](DataProductsApi.md#dataproductscontrollercreatedomain) | **POST** /data-products/domains | Start a domain, a glossary term of the \&quot;Domains\&quot; scheme, or get the one with this name |
 | [**dataProductsControllerDecideAccessRequest**](DataProductsApi.md#dataproductscontrollerdecideaccessrequest) | **POST** /data-products/{id}/access-requests/{requestId}/decide | Approve or deny a Data Product access request |
@@ -369,6 +370,71 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## dataProductsControllerConsumers
+
+> DataProductConsumersDto dataProductsControllerConsumers(id)
+
+Who uses a Data Product: products built on it, SQL connections and MCP readers of the last 30 days
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { DataProductsControllerConsumersRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+  } satisfies DataProductsControllerConsumersRequest;
+
+  try {
+    const data = await api.dataProductsControllerConsumers(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**DataProductConsumersDto**](DataProductConsumersDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: `application/json`
 
 
@@ -1047,7 +1113,7 @@ No authorization required
 
 ## dataProductsControllerList
 
-> Array&lt;DataProductSummaryDto&gt; dataProductsControllerList(domain, badge, health, lifecycle, glossaryTermId, q)
+> Array&lt;DataProductSummaryDto&gt; dataProductsControllerList(domain, badge, health, lifecycle, glossaryTermId, q, mine)
 
 List Data Products in the workspace storefront
 
@@ -1077,6 +1143,8 @@ async function example() {
     glossaryTermId: glossaryTermId_example,
     // string (optional)
     q: q_example,
+    // string | true: only the ones the signed-in person owns or stews, or whose owning group they belong to (optional)
+    mine: mine_example,
   } satisfies DataProductsControllerListRequest;
 
   try {
@@ -1102,6 +1170,7 @@ example().catch(console.error);
 | **lifecycle** | `string` | Without it, retired Data Products are left out | [Optional] [Defaults to `undefined`] |
 | **glossaryTermId** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **q** | `string` |  | [Optional] [Defaults to `undefined`] |
+| **mine** | `string` | true: only the ones the signed-in person owns or stews, or whose owning group they belong to | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 

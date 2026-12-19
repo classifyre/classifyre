@@ -33,7 +33,7 @@ A port runs with the rights of its owning group, plus the tables whose owners ap
 
 ### Data Products as inputs
 
-A port can read another Data Product's port. Classifyre refuses circular dependencies, applies the approvals and blocks of every step, and logs a read for each table in the chain.
+A port can read another Data Product's port. Classifyre refuses circular dependencies, applies the approvals and blocks of every step, and logs a read for each table in the chain. Every query reads the whole chain, so the designer warns from a chain of three Data Products and refuses one longer than five. The products built on the one you edit count too.
 
 ### Stop a Data Product from reading a table
 
@@ -49,7 +49,7 @@ Both take effect with the next query, in the browser, over SQL connections and o
 | Health | Meaning |
 | --- | --- |
 | **Healthy** | All required ports are live and pass their quality checks. |
-| **Degraded** | A required port fails a quality check. |
+| **Degraded** | A required port fails a quality check, or a table it reads fails one (freshness included), also further up a chain of Data Products. The product page names the table and the check, and the product it came through. |
 | **Blocked** | An owner stopped an input of a required port. |
 | **Unavailable** | A required port cannot run, for example because the owning group lost access to a table. |
 | **Retired** | The product is retired. |
@@ -76,4 +76,5 @@ Agents connected with your [personal token](/settings/mcp-server/) can do what y
 | `create_data_product`, `add_data_product_output_port` | Propose or build a product |
 | `request_data_product_access` | Ask for access |
 | `list_data_product_uses` | See which products read a table |
+| `list_data_product_consent_requests`, `decide_data_product_consent` | See the products asking to use your tables, and approve (until a date) or reject |
 | `export_data_product_odps` | Get the product as an ODPS file |

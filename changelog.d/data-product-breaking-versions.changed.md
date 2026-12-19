@@ -1,0 +1,1 @@
+A version that breaks what readers use is now published beside the current one instead of replacing it, until you make it the main version. Before you publish, deprecate or retire, you see which Data Products, SQL connections and AI agents read the product, and readers are told when the main version changes.

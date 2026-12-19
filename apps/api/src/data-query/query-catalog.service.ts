@@ -842,8 +842,11 @@ export class QueryCatalogService {
         this.clearScope(p),
         this.columnMasks(),
         this.rowFilters(p),
-        // Owners and stewards also read restricted columns (DQ §5.8).
-        governedDataScope(this.prisma, p.person),
+        // Owners and stewards also read restricted columns (DQ §5.8), but a
+        // Data Product's owning group never does: its readers would see them.
+        p.readsRestricted === false
+          ? Promise.resolve({ assetIds: [], sourceIds: [] })
+          : governedDataScope(this.prisma, p.person),
       ]);
     const unmatched = await this.unmatchedSensitive(cached);
     const governs = (table: { sourceId: string; assetId: string }) =>

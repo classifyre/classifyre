@@ -425,6 +425,47 @@ describe('DataProductResolver', () => {
       expect('ports' in (await resolver.resolve(['backing-a']))).toBe(true);
     });
 
+    it('stops reading once its approval has ended', async () => {
+      const ended = port('a', 'dp-a', ['asset-orders']);
+      Object.assign(ended.dataProduct.inputConsents[0], {
+        expiresAt: new Date(Date.now() - 1000),
+      });
+      const { resolver } = setup({
+        ports: { 'backing-a': ended },
+        groupCatalogTables: { 'grp-fin': [ordersTable] },
+      });
+      const result = await resolver.resolve(['backing-a']);
+      expect('refused' in result && result.refused.message).toMatch(/ended/);
+    });
+
+    it('reads nothing through an approval given to another team', async () => {
+      const moved = port('a', 'dp-a', ['asset-orders']);
+      Object.assign(moved.dataProduct.inputConsents[0], {
+        approvedOwningGroupId: 'grp-old',
+      });
+      const { resolver } = setup({
+        ports: { 'backing-a': moved },
+        groupCatalogTables: locked,
+      });
+      const result = await resolver.resolve(['backing-a']);
+      expect('refused' in result && result.refused).toMatchObject({
+        code: 'output_port_inputs_unavailable',
+        message: expect.stringContaining('asked again'),
+      });
+    });
+
+    it('keeps reading after a move when the new team may read the table on its own', async () => {
+      const moved = port('a', 'dp-a', ['asset-orders']);
+      Object.assign(moved.dataProduct.inputConsents[0], {
+        approvedOwningGroupId: 'grp-old',
+      });
+      const { resolver } = setup({
+        ports: { 'backing-a': moved },
+        groupCatalogTables: { 'grp-fin': [ordersTable] },
+      });
+      expect('ports' in (await resolver.resolve(['backing-a']))).toBe(true);
+    });
+
     it('never outweighs a block', async () => {
       const blocked = port('a', 'dp-a', ['asset-orders']);
       blocked.dataProduct.blocks = [

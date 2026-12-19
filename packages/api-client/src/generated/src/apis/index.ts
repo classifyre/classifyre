@@ -7,6 +7,7 @@ export { AccessRequestsApi } from './AccessRequestsApi';
 export { AgentsApi } from './AgentsApi';
 export { AssetsApi } from './AssetsApi';
 export { AssistantApi } from './AssistantApi';
+export { AssistantChatsApi } from './AssistantChatsApi';
 export { CaseBoardApi } from './CaseBoardApi';
 export { CasesApi } from './CasesApi';
 export { CorrelationApi } from './CorrelationApi';

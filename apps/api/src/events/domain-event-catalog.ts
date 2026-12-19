@@ -642,8 +642,14 @@ export const DOMAIN_EVENTS = [
     viewCapability: 'data_product.view',
     subjectType: 'data_product',
     description:
-      'A Data Product asked the owner of a governed table (or of another Data Product) to use it.',
-    example: { inputName: 'erp.public.orders', status: 'pending' },
+      'A Data Product asked the owner of a governed table (or of another Data Product) to use it, or asked again for a change the approval does not cover (`change`: new_columns, owning_group_changed).',
+    example: {
+      inputName: 'erp.public.orders',
+      assetId: '5b1f0c2e-8a1d-4c55-9f0e-2b7d1e4a9c33',
+      status: 'pending',
+      reason: 'new_columns',
+      change: 'new_columns',
+    },
   },
   {
     type: 'data_product.consent_decided',
@@ -685,6 +691,40 @@ export const DOMAIN_EVENTS = [
     description:
       'A Data Product rolled-up health status changed (e.g. healthy -> degraded/blocked/unavailable).',
     example: { slug: 'eu_commercial', from: 'healthy', to: 'degraded' },
+  },
+  {
+    type: 'data_product.certification_changed',
+    category: 'governance',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description:
+      'Certification of a Data Product was suspended (health is not healthy), came back, or needs a certifier again (a major version or an input nobody governs).',
+    example: {
+      state: 'suspended',
+      reason: 'Health is degraded: erp.public.orders fails "Fresh within 24h"',
+    },
+  },
+  {
+    type: 'data_product.deprecated',
+    category: 'governance',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description:
+      'A Data Product was deprecated: it retires on its end date, and may name a replacement.',
+    example: {
+      slug: 'eu_commercial',
+      sunsetAt: '2027-03-31T00:00:00.000Z',
+      replacementProductId: '1d0c5b8e-7f2a-4e61-9b3c-5a8d2e7f4c10',
+    },
+  },
+  {
+    type: 'data_product.main_version_changed',
+    category: 'governance',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description:
+      'Readers of a Data Product now get another version; the one before may still be read at its own address.',
+    example: { slug: 'eu_commercial', version: '2.0.0', previous: '1.4.0' },
   },
   {
     type: 'data_product.access_requested',

@@ -24,6 +24,7 @@ import {
 import { GovernanceBriefCard } from "@/components/dashboard/governance-brief-card";
 import { QualityBriefCard } from "@/components/dashboard/quality-brief-card";
 import { DataProductsCard } from "@/components/dashboard/data-products-card";
+import { MyDataProductsCard } from "@/components/dashboard/my-data-products-card";
 import {
   UsageChartCard,
   type UsageSort,
@@ -300,6 +301,9 @@ function DashboardContent() {
           loading={dashboard.loading && !data}
           className="sm:col-span-2 xl:col-span-8"
         />
+        {seesProducts && signedIn && scope === "mine" && (
+          <MyDataProductsCard className="sm:col-span-2 xl:col-span-12" />
+        )}
       </div>
     </div>
   );

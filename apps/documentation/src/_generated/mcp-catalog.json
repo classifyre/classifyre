@@ -1662,13 +1662,14 @@
         "Browse and search Certified Data Products in the storefront (Search-Before-Create)",
         "Inspect Output Port schemas, strict-floor mask badges, Input Ports and health rollup",
         "Preview and publish live SQL or governed table Output Ports under products.<slug>.<port>",
-        "Export Bitol ODPS v1.0 YAML manifests linked to Output Port ODCS contracts"
+        "Export Bitol ODPS v1.1.0 YAML manifests linked to Output Port ODCS contracts",
+        "Decide, as a table owner or steward, whether a Data Product may use your table"
       ],
       "tools": [
         {
           "name": "list_data_products",
           "title": "List Data Products",
-          "description": "Browse or search governed Data Products in the workspace storefront by domain, badge (promoted/certified), health status, or search query. Use this first (Search-Before-Create) before proposing a new Data Product.",
+          "description": "Browse or search governed Data Products in the workspace storefront by domain, badge (promoted/certified), health status, or search query. Use this first (Search-Before-Create) before proposing a new Data Product. A product with `sunset` set is deprecated: it retires on `sunset.at`, so prefer `sunset.replacement`. `certification.state` other than \"active\" means the Certified badge does not hold right now.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
@@ -1711,7 +1712,7 @@
         {
           "name": "get_data_product",
           "title": "Get Data Product",
-          "description": "Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), inherited masks, what each input owner approved, health, grants, certification checks, and `context`: the instructions, constraints and verified sample queries to follow when you query it.",
+          "description": "Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), inherited masks, what each input owner approved, health and its `causes`, grants, certification checks and `certification` (state and reason), `sunset` (end date and replacement while deprecated), and `context`: the instructions, constraints and verified sample queries to follow when you query it.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
@@ -2011,6 +2012,56 @@
               "name": "dataProductId",
               "type": "string",
               "required": true
+            }
+          ]
+        },
+        {
+          "name": "list_data_product_consent_requests",
+          "title": "List Data Product Consent Requests",
+          "description": "The requests waiting for you, as an owner or steward of a table, to let a Data Product use it. Each shows the product and its purpose, its owner, the groups that read it, the columns of your table it returns with their masks, and the rows its team reads. A request may be about a change to an approval you gave already (new columns or a new owning team); the approval keeps serving the live version meanwhile.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": []
+        },
+        {
+          "name": "decide_data_product_consent",
+          "title": "Decide a Data Product Consent Request",
+          "description": "Approve or reject one Data Product using one of your tables. A rejection needs a reason the team can act on. An approval may end on a date (expiresAt, at most two years ahead); without one it holds until withdrawn. Approving lets only that product read the table, masked as for an ordinary data reader; nobody gets the table itself.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "dataProductId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "assetId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "decision",
+              "type": "enum",
+              "required": true,
+              "enumValues": [
+                "approve",
+                "reject"
+              ]
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "expiresAt",
+              "type": "string",
+              "required": false,
+              "description": "ISO date-time the approval ends; only for approve.",
+              "format": "date-time"
             }
           ]
         }

@@ -25,6 +25,7 @@ import type {
   CreateDataProductGrantDto,
   DataProductAccessRequestDto,
   DataProductConsentRequestDto,
+  DataProductConsumersDto,
   DataProductDto,
   DataProductGlossaryTermDto,
   DataProductGrantDto,
@@ -73,6 +74,8 @@ import {
     DataProductAccessRequestDtoToJSON,
     DataProductConsentRequestDtoFromJSON,
     DataProductConsentRequestDtoToJSON,
+    DataProductConsumersDtoFromJSON,
+    DataProductConsumersDtoToJSON,
     DataProductDtoFromJSON,
     DataProductDtoToJSON,
     DataProductGlossaryTermDtoFromJSON,
@@ -151,6 +154,10 @@ export interface DataProductsControllerClaimRequest {
     claimDataProductDto: ClaimDataProductDto;
 }
 
+export interface DataProductsControllerConsumersRequest {
+    id: string;
+}
+
 export interface DataProductsControllerCreateRequest {
     createDataProductDto: CreateDataProductDto;
 }
@@ -203,6 +210,7 @@ export interface DataProductsControllerListRequest {
     lifecycle?: string;
     glossaryTermId?: string;
     q?: string;
+    mine?: string;
 }
 
 export interface DataProductsControllerMakeMainVersionRequest {
@@ -522,6 +530,43 @@ export class DataProductsApi extends runtime.BaseAPI {
      */
     async dataProductsControllerClaim(requestParameters: DataProductsControllerClaimRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductDto> {
         const response = await this.dataProductsControllerClaimRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Who uses a Data Product: products built on it, SQL connections and MCP readers of the last 30 days
+     */
+    async dataProductsControllerConsumersRaw(requestParameters: DataProductsControllerConsumersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataProductConsumersDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling dataProductsControllerConsumers().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/{id}/consumers`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DataProductConsumersDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Who uses a Data Product: products built on it, SQL connections and MCP readers of the last 30 days
+     */
+    async dataProductsControllerConsumers(requestParameters: DataProductsControllerConsumersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataProductConsumersDto> {
+        const response = await this.dataProductsControllerConsumersRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -975,6 +1020,10 @@ export class DataProductsApi extends runtime.BaseAPI {
 
         if (requestParameters['q'] != null) {
             queryParameters['q'] = requestParameters['q'];
+        }
+
+        if (requestParameters['mine'] != null) {
+            queryParameters['mine'] = requestParameters['mine'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};

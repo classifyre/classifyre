@@ -73,6 +73,7 @@ import {
 } from "@/lib/sort-data-products";
 import {
   DataProductBadgePill,
+  DataProductSunsetPill,
   DataProductHealthPill,
   DataProductLifecycleBadge,
 } from "./data-product-badges";
@@ -99,6 +100,7 @@ export function DataProductStorefront() {
   const [lifecycle, setLifecycle] = useState<string>(
     () => searchParams.get("lifecycle") ?? "ALL",
   );
+  const [mine, setMine] = useState(() => searchParams.get("mine") === "true");
   const [view, setView] = useState<"grid" | "table">("grid");
   const [sort, setSort] = useState<ProductSort>(() =>
     asProductSort(searchParams.get("sort")),
@@ -112,6 +114,7 @@ export function DataProductStorefront() {
     health: health === "ALL" ? undefined : health,
     lifecycle: lifecycle === "ALL" ? undefined : lifecycle,
     q: query.trim() || undefined,
+    mine,
   });
   const { data: options } = useDataProductOptions(true);
 
@@ -238,6 +241,21 @@ export function DataProductStorefront() {
             </SelectItem>
           </SelectContent>
         </Select>
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          value={mine ? "mine" : "all"}
+          onValueChange={(v) => v && setMine(v === "mine")}
+          data-testid="dp-filter-mine"
+        >
+          <ToggleGroupItem value="all" className="px-3">
+            {t("dataProducts.filters.everyone")}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="mine" className="px-3">
+            {t("dataProducts.filters.mine")}
+          </ToggleGroupItem>
+        </ToggleGroup>
         <Select value={lifecycle} onValueChange={setLifecycle}>
           <SelectTrigger className="w-[148px]" data-testid="dp-filter-lifecycle">
             <SelectValue placeholder={t("dataProducts.filters.lifecycle")} />
@@ -368,7 +386,11 @@ export function DataProductStorefront() {
                     {p.domains.map((d) => d.term).join(", ")}
                   </TableCell>
                   <TableCell>
-                    <DataProductBadgePill badge={p.badge} />
+                    <DataProductBadgePill
+                      badge={p.badge}
+                      certification={p.certification}
+                    />
+                    <DataProductSunsetPill sunset={p.sunset} />
                   </TableCell>
                   <TableCell>
                     {isServedProduct(p) && (
@@ -458,12 +480,19 @@ function ProductCard({ product }: { product: DataProductSummaryDto }) {
             {product.domains.map((d) => d.term).join(", ")}
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
-            <DataProductBadgePill badge={product.badge} />
+            <DataProductBadgePill
+              badge={product.badge}
+              certification={product.certification}
+            />
             {isServedProduct(product) && (
               <DataProductHealthPill status={product.healthStatus} />
             )}
-            {product.lifecycleStatus !== "active" && (
-              <DataProductLifecycleBadge status={product.lifecycleStatus} />
+            {product.sunset ? (
+              <DataProductSunsetPill sunset={product.sunset} />
+            ) : (
+              product.lifecycleStatus !== "active" && (
+                <DataProductLifecycleBadge status={product.lifecycleStatus} />
+              )
             )}
           </div>
         </div>

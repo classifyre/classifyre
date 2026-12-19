@@ -1,5 +1,6 @@
 import { CLS_CONNECTION_SCOPE } from './connection-scope';
 import { CLS_PERSON } from '../identity/iam-access-policy';
+import { groupPrincipal } from './data-principal';
 import { QueryCatalogService } from './query-catalog.service';
 
 /**
@@ -130,7 +131,7 @@ function service(input: {
     prisma as never,
     cls as never,
     actors as never,
-    policy as never,
+    policy,
   );
   jest.spyOn(svc, 'settings').mockResolvedValue({
     maxRows: 10,
@@ -636,6 +637,28 @@ describe('QueryCatalogService visual schema metadata & governance-filtered relat
     });
     const cat = await svc.publicCatalog();
     expect(cat.relations).toHaveLength(3);
+  });
+
+  it("hides restricted columns from a Data Product's owning group, even on a table it owns", async () => {
+    const { svc } = multiTableService({
+      governs: [{ scopeType: 'SOURCE', scopeId: 's-1' }],
+    });
+    const owningGroup = groupPrincipal({
+      groupId: 'g-1',
+      lineage: ['g-1'],
+      capabilities: new Set(['data.query', 'data.unmask'] as const),
+      resourceGrants: {
+        'data.query': { sourceIds: ['s-1'], assetIds: [] },
+        'data.unmask': { sourceIds: ['s-1'], assetIds: [] },
+      },
+    });
+    const cat = await svc.catalog(owningGroup);
+    const orders = cat.sources[0].tables.find((t) => t.assetId === 'a-2')!;
+    expect(orders.columns.map((c) => c.name)).not.toContain('restricted_ref');
+    expect(orders.columns.map((c) => c.name)).toContain('secret_ref');
+    expect(orders.masks).toEqual([
+      { column: 'restricted_ref', action: 'hide' },
+    ]);
   });
 
   it('drops relations touching tables invisible to a data-consumer (seeLocked: false)', async () => {

@@ -3,6 +3,7 @@
 import {
   AlertTriangle,
   Ban,
+  CalendarClock,
   CheckCircle2,
   Code2,
   Package,
@@ -10,7 +11,13 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { ToneBadge } from "@workspace/ui/components";
+import {
+  ToneBadge,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components";
+import { formatDate } from "@/lib/date";
 import type { StatusTone } from "@workspace/ui/lib/status-tone";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
@@ -91,11 +98,37 @@ export function DataProductHealthPill({ status }: { status: string }) {
   );
 }
 
-export function DataProductBadgePill({ badge }: { badge: string }) {
+export function DataProductBadgePill({
+  badge,
+  certification,
+}: {
+  badge: string;
+  /** Whether a Certified badge holds right now, and why not. */
+  certification?: { state: string; reason: string | null } | null;
+}) {
   const { t } = useTranslation();
   if (badge === "certified") {
+    const state = certification?.state ?? "active";
+    if (state === "suspended" || state === "recertify") {
+      return (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span data-testid="dp-certified-badge" data-state={state}>
+              <ToneBadge tone="changed">
+                <AlertTriangle className="mr-1 inline h-3 w-3" aria-hidden />
+                {t(`dataProducts.certification.state.${state}`)}
+              </ToneBadge>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-xs">
+            {certification?.reason ??
+              t(`dataProducts.certification.hint.${state}`)}
+          </TooltipContent>
+        </Tooltip>
+      );
+    }
     return (
-      <ToneBadge tone="done" data-testid="dp-certified-badge">
+      <ToneBadge tone="done" data-testid="dp-certified-badge" data-state="active">
         <ShieldCheck className="mr-1 inline h-3 w-3" aria-hidden />
         {t("dataProducts.badge.certified")}
       </ToneBadge>
@@ -139,6 +172,30 @@ export function DataProductTypeBadge() {
     <ToneBadge tone="fresh">
       <Package className="mr-1 inline h-3 w-3" aria-hidden />
       {t("dataProducts.badge.product")}
+    </ToneBadge>
+  );
+}
+
+/** A deprecated product's end: "Ends 3 Mar · use EU Revenue". */
+export function DataProductSunsetPill({
+  sunset,
+}: {
+  sunset?: {
+    at: Date;
+    replacement: { name: string } | null;
+  } | null;
+}) {
+  const { t } = useTranslation();
+  if (!sunset) return null;
+  return (
+    <ToneBadge tone="changed" data-testid="dp-sunset-pill">
+      <CalendarClock className="mr-1 inline h-3 w-3" aria-hidden />
+      {sunset.replacement
+        ? t("dataProducts.sunset.pillWithReplacement", {
+            date: formatDate(sunset.at),
+            name: sunset.replacement.name,
+          })
+        : t("dataProducts.sunset.pill", { date: formatDate(sunset.at) })}
     </ToneBadge>
   );
 }

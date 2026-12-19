@@ -12,6 +12,11 @@ import type {
   CreateDataProductGrantDto,
   DataProductAccessRequestDto,
   DataProductConsentRequestDto,
+  DataProductConsentUsageDto,
+  DataProductSunsetDto,
+  DataProductCertificationDto,
+  DataProductHealthCauseDto,
+  DataProductConsumersDto,
   DataProductDto,
   DataProductGlossaryTermDto,
   DataProductGrantDto,
@@ -60,6 +65,11 @@ export type {
   CreateDataProductGrantDto,
   DataProductAccessRequestDto,
   DataProductConsentRequestDto,
+  DataProductConsentUsageDto,
+  DataProductSunsetDto,
+  DataProductCertificationDto,
+  DataProductHealthCauseDto,
+  DataProductConsumersDto,
   DataProductDto,
   DataProductGlossaryTermDto,
   DataProductGrantDto,
@@ -124,6 +134,8 @@ export interface DataProductListFilters {
   lifecycle?: string;
   glossaryTermId?: string;
   q?: string;
+  /** Only the signed-in person's own: owner, steward, or owning group. */
+  mine?: boolean;
 }
 
 /** Whether readers can get anything from it: not a proposal or a first draft. */
@@ -158,6 +170,7 @@ export function useDataProducts(filters?: DataProductListFilters) {
         lifecycle: parsed.lifecycle || undefined,
         glossaryTermId: parsed.glossaryTermId || undefined,
         q: parsed.q || undefined,
+        mine: parsed.mine ? "true" : undefined,
       })
       .then((rows) => {
         if (alive) setData(rows);
@@ -666,6 +679,43 @@ export function useInputConsents(
   }, [scopeType, scopeId, tick]);
 
   return { data, reload };
+}
+
+/**
+ * Who would notice a change: products built on this one, SQL connections and
+ * MCP readers of the last 30 days. Only for those who manage the product.
+ */
+export function useDataProductConsumers(
+  productId: string | null | undefined,
+  enabled = true,
+) {
+  const [data, setData] = useState<DataProductConsumersDto | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!productId || !enabled) {
+      setData(null);
+      return;
+    }
+    let alive = true;
+    setLoading(true);
+    api.dataProducts
+      .dataProductsControllerConsumers({ id: productId })
+      .then((next) => {
+        if (alive) setData(next);
+      })
+      .catch(() => {
+        if (alive) setData(null);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [productId, enabled]);
+
+  return { data, loading };
 }
 
 /** What waits for this person: tables to approve, proposals to take on. */

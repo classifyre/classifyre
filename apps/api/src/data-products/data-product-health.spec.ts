@@ -2,6 +2,7 @@ import {
   bumpSemver,
   computeProductHealth,
   evaluateCertificationGate,
+  nextCertification,
 } from './data-product-health';
 
 describe('Data Product Health Rollup & Certification Gate', () => {
@@ -128,5 +129,145 @@ describe('Data Product Health Rollup & Certification Gate', () => {
     expect(bumpSemver('1.2.3', 'patch')).toBe('1.2.4');
     expect(bumpSemver('1.2.3', 'minor')).toBe('1.3.0');
     expect(bumpSemver('1.2.3', 'major')).toBe('2.0.0');
+  });
+
+  it('turns degraded when a required upstream table fails a rule, and says which', () => {
+    const port = {
+      id: 'p1',
+      isRequiredForHealth: true,
+      hasBlockedInput: false,
+      hasUnavailableInput: false,
+      hasFailingQuality: false,
+      hasMissingSource: false,
+    };
+    const res = computeProductHealth({
+      lifecycleStatus: 'active',
+      ports: [
+        {
+          ...port,
+          upstreamIssues: [
+            {
+              kind: 'upstream_quality',
+              table: 'erp.public.orders',
+              rule: 'Fresh within 24h',
+              detail: '29 hours old',
+            },
+          ],
+        },
+        { ...port, id: 'p2' },
+      ],
+    });
+    expect(res.healthStatus).toBe('degraded');
+    expect(res.portStatuses.get('p1')).toBe('degraded');
+    expect(res.portStatuses.get('p2')).toBe('ok');
+    expect(res.healthSummary.causes).toEqual([
+      {
+        kind: 'upstream_quality',
+        table: 'erp.public.orders',
+        rule: 'Fresh within 24h',
+        detail: '29 hours old',
+      },
+    ]);
+    // A blocked port stays blocked: the worse state wins.
+    expect(
+      computeProductHealth({
+        lifecycleStatus: 'active',
+        ports: [
+          {
+            ...port,
+            hasBlockedInput: true,
+            upstreamIssues: [
+              { kind: 'upstream_quality', table: 't', rule: 'r', detail: null },
+            ],
+          },
+        ],
+      }).healthStatus,
+    ).toBe('blocked');
+  });
+
+  describe('certification that keeps itself honest', () => {
+    const certified = {
+      badge: 'certified',
+      state: 'active' as string | null,
+      reason: null as string | null,
+      healthStatus: 'healthy',
+    };
+
+    it('is suspended while health is not healthy, and comes back by itself', () => {
+      const suspended = nextCertification({
+        ...certified,
+        healthStatus: 'degraded',
+        healthCause: 'Upstream erp.public.orders: Fresh within 24h',
+      });
+      expect(suspended).toEqual({
+        state: 'suspended',
+        reason:
+          'Health is degraded: Upstream erp.public.orders: Fresh within 24h',
+      });
+      expect(
+        nextCertification({ ...certified, state: 'suspended', reason: 'x' }),
+      ).toEqual({ state: 'active', reason: null });
+    });
+
+    it('needs certifying again after a major version or a new ungoverned input', () => {
+      expect(
+        nextCertification({ ...certified, majorVersion: '2.0.0' }),
+      ).toEqual({
+        state: 'recertify',
+        reason: 'Version 2.0.0 changed what readers get.',
+      });
+      expect(
+        nextCertification({
+          ...certified,
+          newUngovernedInputs: ['raw.events'],
+        }),
+      ).toEqual({
+        state: 'recertify',
+        reason: 'It now reads raw.events, which nobody governs.',
+      });
+      // Healthy again does not clear it: a certifier has to.
+      expect(
+        nextCertification({
+          ...certified,
+          state: 'recertify',
+          reason: 'Version 2.0.0 changed what readers get.',
+        }),
+      ).toBeNull();
+    });
+
+    it('leaves products that are not certified alone', () => {
+      expect(
+        nextCertification({
+          badge: 'promoted',
+          state: null,
+          reason: null,
+          healthStatus: 'blocked',
+        }),
+      ).toBeNull();
+    });
+  });
+
+  it('checks governed inputs when the workspace asks for them', () => {
+    const gate = evaluateCertificationGate({
+      ownerUserRef: 'user:a',
+      description: 'x',
+      healthStatus: 'healthy',
+      ports: [{ portName: 'p', hasVerifiedLineage: true }],
+      requireGovernedInputs: true,
+      ungovernedInputs: ['raw.events'],
+    });
+    expect(gate.passed).toBe(false);
+    expect(gate.checks.find((c) => c.key === 'governed_inputs')).toMatchObject({
+      passed: false,
+    });
+    expect(
+      evaluateCertificationGate({
+        ownerUserRef: 'user:a',
+        description: 'x',
+        healthStatus: 'healthy',
+        ports: [{ portName: 'p', hasVerifiedLineage: true }],
+        ungovernedInputs: ['raw.events'],
+      }).passed,
+    ).toBe(true);
   });
 });

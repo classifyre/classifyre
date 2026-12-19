@@ -130,6 +130,14 @@ export function buildOdpsManifest(input: {
   lifecycleStatus: string;
   badge: string;
   healthStatus: string;
+  /** While deprecated: when it retires, and what to read instead. */
+  sunset?: {
+    at: Date;
+    replacement: { id: string; slug: string } | null;
+    note: string | null;
+  } | null;
+  /** While certified: active, suspended or recertify, and why. */
+  certification?: { state: string; reason: string | null } | null;
   version: string;
   description: string;
   intendedAudience?: string;
@@ -236,6 +244,46 @@ export function buildOdpsManifest(input: {
       { property: 'classifyre.slug', value: input.slug },
       { property: 'classifyre.badge', value: input.badge },
       { property: 'classifyre.healthStatus', value: input.healthStatus },
+      ...(input.certification
+        ? [
+            {
+              property: 'classifyre.certificationState',
+              value: input.certification.state,
+            },
+            ...(input.certification.reason
+              ? [
+                  {
+                    property: 'classifyre.certificationReason',
+                    value: input.certification.reason,
+                  },
+                ]
+              : []),
+          ]
+        : []),
+      ...(input.sunset
+        ? [
+            {
+              property: 'classifyre.sunsetAt',
+              value: input.sunset.at.toISOString(),
+            },
+            ...(input.sunset.replacement
+              ? [
+                  {
+                    property: 'classifyre.replacedBy',
+                    value: input.sunset.replacement.slug,
+                  },
+                ]
+              : []),
+            ...(input.sunset.note
+              ? [
+                  {
+                    property: 'classifyre.deprecationNote',
+                    value: input.sunset.note,
+                  },
+                ]
+              : []),
+          ]
+        : []),
       ...(input.domains.length > 1
         ? [{ property: 'classifyre.domains', value: input.domains }]
         : []),

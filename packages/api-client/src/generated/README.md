@@ -109,6 +109,9 @@ All URIs are relative to *http://localhost*
 *AssetsApi* | [**sourceAssetsControllerListSourceAssets**](docs/AssetsApi.md#sourceassetscontrollerlistsourceassets) | **GET** /sources/{sourceId}/assets | List assets for a source
 *AssistantApi* | [**assistantControllerParseUpload**](docs/AssistantApi.md#assistantcontrollerparseupload) | **POST** /assistant/parse-upload | Parse assistant chat upload
 *AssistantApi* | [**assistantControllerRespond**](docs/AssistantApi.md#assistantcontrollerrespondoperation) | **POST** /assistant/respond | Respond to a contextual assistant turn
+*AssistantChatsApi* | [**assistantChatsControllerClear**](docs/AssistantChatsApi.md#assistantchatscontrollerclear) | **DELETE** /assistant/chats | Forget your conversations
+*AssistantChatsApi* | [**assistantChatsControllerList**](docs/AssistantChatsApi.md#assistantchatscontrollerlist) | **GET** /assistant/chats | Your conversations with the assistant on one kind of page
+*AssistantChatsApi* | [**assistantChatsControllerSave**](docs/AssistantChatsApi.md#assistantchatscontrollersave) | **PUT** /assistant/chats/{id} | Keep a conversation
 *CaseBoardApi* | [**caseBoardControllerApplyOps**](docs/CaseBoardApi.md#caseboardcontrollerapplyops) | **POST** /cases/{id}/board/ops | Apply a batch of board ops in one transaction; refused ops are reported per op
 *CaseBoardApi* | [**caseBoardControllerGet**](docs/CaseBoardApi.md#caseboardcontrollerget) | **GET** /cases/{id}/board | The case board: items, links, evidence, the live graph layer, stances and thread summaries
 *CaseBoardApi* | [**caseBoardControllerGetSnapshot**](docs/CaseBoardApi.md#caseboardcontrollergetsnapshot) | **GET** /cases/{id}/board/snapshots/{snapshotId} | One board snapshot, exactly as it was captured
@@ -215,6 +218,7 @@ All URIs are relative to *http://localhost*
 *DataProductsApi* | [**dataProductsControllerBlockInput**](docs/DataProductsApi.md#dataproductscontrollerblockinput) | **POST** /data-products/{id}/blocks | Upstream table/source owner blocks a Data Product Input Port immediately
 *DataProductsApi* | [**dataProductsControllerByPortAsset**](docs/DataProductsApi.md#dataproductscontrollerbyportasset) | **GET** /data-products/by-port-asset/{assetId} | Look up the parent Data Product for an Output Port backing Asset
 *DataProductsApi* | [**dataProductsControllerClaim**](docs/DataProductsApi.md#dataproductscontrollerclaim) | **POST** /data-products/{id}/claim | Take a proposed Data Product on for a group
+*DataProductsApi* | [**dataProductsControllerConsumers**](docs/DataProductsApi.md#dataproductscontrollerconsumers) | **GET** /data-products/{id}/consumers | Who uses a Data Product: products built on it, SQL connections and MCP readers of the last 30 days
 *DataProductsApi* | [**dataProductsControllerCreate**](docs/DataProductsApi.md#dataproductscontrollercreate) | **POST** /data-products | Create a Data Product, or propose one by leaving out the owning group
 *DataProductsApi* | [**dataProductsControllerCreateDomain**](docs/DataProductsApi.md#dataproductscontrollercreatedomain) | **POST** /data-products/domains | Start a domain, a glossary term of the \&quot;Domains\&quot; scheme, or get the one with this name
 *DataProductsApi* | [**dataProductsControllerDecideAccessRequest**](docs/DataProductsApi.md#dataproductscontrollerdecideaccessrequest) | **POST** /data-products/{id}/access-requests/{requestId}/decide | Approve or deny a Data Product access request
@@ -651,6 +655,7 @@ All URIs are relative to *http://localhost*
 - [AssetsOverviewGovernanceDto](docs/AssetsOverviewGovernanceDto.md)
 - [AssetsOverviewRawDto](docs/AssetsOverviewRawDto.md)
 - [AssignGovernanceRoleDto](docs/AssignGovernanceRoleDto.md)
+- [AssistantChatDto](docs/AssistantChatDto.md)
 - [AssistantControllerRespond200Response](docs/AssistantControllerRespond200Response.md)
 - [AssistantControllerRespondRequest](docs/AssistantControllerRespondRequest.md)
 - [AssistantControllerRespondRequestMessagesInner](docs/AssistantControllerRespondRequestMessagesInner.md)
@@ -811,15 +816,25 @@ All URIs are relative to *http://localhost*
 - [DataConnectionSecretDto](docs/DataConnectionSecretDto.md)
 - [DataProductAccessRequestDto](docs/DataProductAccessRequestDto.md)
 - [DataProductActorDto](docs/DataProductActorDto.md)
+- [DataProductAgentReadDto](docs/DataProductAgentReadDto.md)
 - [DataProductAudienceInputDto](docs/DataProductAudienceInputDto.md)
+- [DataProductCertificationDto](docs/DataProductCertificationDto.md)
 - [DataProductColumnDto](docs/DataProductColumnDto.md)
+- [DataProductConnectionUseDto](docs/DataProductConnectionUseDto.md)
+- [DataProductConsentChangeDto](docs/DataProductConsentChangeDto.md)
+- [DataProductConsentColumnDto](docs/DataProductConsentColumnDto.md)
+- [DataProductConsentReaderGroupDto](docs/DataProductConsentReaderGroupDto.md)
 - [DataProductConsentRequestDto](docs/DataProductConsentRequestDto.md)
+- [DataProductConsentUsageDto](docs/DataProductConsentUsageDto.md)
+- [DataProductConsumersDto](docs/DataProductConsumersDto.md)
 - [DataProductContextDto](docs/DataProductContextDto.md)
+- [DataProductDownstreamDto](docs/DataProductDownstreamDto.md)
 - [DataProductDto](docs/DataProductDto.md)
 - [DataProductExistingOptionDto](docs/DataProductExistingOptionDto.md)
 - [DataProductGlossaryTermDto](docs/DataProductGlossaryTermDto.md)
 - [DataProductGrantDto](docs/DataProductGrantDto.md)
 - [DataProductGroupDto](docs/DataProductGroupDto.md)
+- [DataProductHealthCauseDto](docs/DataProductHealthCauseDto.md)
 - [DataProductHealthSummaryDto](docs/DataProductHealthSummaryDto.md)
 - [DataProductInputConsentDto](docs/DataProductInputConsentDto.md)
 - [DataProductInputOptionDto](docs/DataProductInputOptionDto.md)
@@ -831,8 +846,10 @@ All URIs are relative to *http://localhost*
 - [DataProductOutputPortDto](docs/DataProductOutputPortDto.md)
 - [DataProductPendingDecisionsDto](docs/DataProductPendingDecisionsDto.md)
 - [DataProductProposalDto](docs/DataProductProposalDto.md)
+- [DataProductReplacementDto](docs/DataProductReplacementDto.md)
 - [DataProductSlaMetadataDto](docs/DataProductSlaMetadataDto.md)
 - [DataProductSummaryDto](docs/DataProductSummaryDto.md)
+- [DataProductSunsetDto](docs/DataProductSunsetDto.md)
 - [DataProductUpstreamColumnDto](docs/DataProductUpstreamColumnDto.md)
 - [DataProductUsageDto](docs/DataProductUsageDto.md)
 - [DataProductVersionColumnDto](docs/DataProductVersionColumnDto.md)
@@ -1146,6 +1163,7 @@ All URIs are relative to *http://localhost*
 - [RunnersChartsTimelineBucketDto](docs/RunnersChartsTimelineBucketDto.md)
 - [RunnersChartsTopSourceDto](docs/RunnersChartsTopSourceDto.md)
 - [RunnersChartsTotalsDto](docs/RunnersChartsTotalsDto.md)
+- [SaveAssistantChatDto](docs/SaveAssistantChatDto.md)
 - [SaveExploreViewDto](docs/SaveExploreViewDto.md)
 - [SaveOutputPortDraftDto](docs/SaveOutputPortDraftDto.md)
 - [SaveQualityRuleDto](docs/SaveQualityRuleDto.md)

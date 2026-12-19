@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  AlertTriangle,
+  CalendarClock,
   Check,
   Copy,
   Download,
@@ -227,7 +229,9 @@ export function DataProductDetail({ id }: { id: string }) {
     try {
       const updated = await removeOutputPort(product.id, port.id);
       setData(updated);
-      toast.success(t("dataProducts.ports.removedToast", { name: port.sqlName }));
+      toast.success(
+        t("dataProducts.ports.removedToast", { name: port.sqlName }),
+      );
     } catch (err) {
       toast.error(await apiErrorMessage(err));
     } finally {
@@ -267,8 +271,13 @@ export function DataProductDetail({ id }: { id: string }) {
                 v{product.currentVersion}
               </span>
               <DataProductLifecycleBadge status={product.lifecycleStatus} />
-              <DataProductBadgePill badge={product.badge} />
-              {served && <DataProductHealthPill status={product.healthStatus} />}
+              <DataProductBadgePill
+                badge={product.badge}
+                certification={product.certification}
+              />
+              {served && (
+                <DataProductHealthPill status={product.healthStatus} />
+              )}
             </div>
           </div>
         </div>
@@ -342,6 +351,70 @@ export function DataProductDetail({ id }: { id: string }) {
         </Alert>
       )}
 
+      {product.sunset && (
+        <Alert data-testid="dp-sunset-banner">
+          <CalendarClock className="size-4" aria-hidden />
+          <AlertDescription>
+            {/* One sentence: the description lays out its children as rows. */}
+            <p>
+              <span className="font-semibold">
+                {t("dataProducts.sunset.banner", {
+                  date: formatDate(product.sunset.at),
+                })}
+              </span>
+              {product.sunset.replacement && (
+                <>
+                  {" "}
+                  {t("dataProducts.sunset.useInstead")}{" "}
+                  <Link
+                    href={href(
+                      `/data-products/${product.sunset.replacement.id}`,
+                    )}
+                    className="font-semibold underline underline-offset-4"
+                    data-testid="dp-sunset-replacement-link"
+                  >
+                    {product.sunset.replacement.name}
+                  </Link>
+                  .
+                </>
+              )}
+            </p>
+            {product.sunset.note && (
+              <p className="text-muted-foreground">“{product.sunset.note}”</p>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {served &&
+        product.healthStatus !== "healthy" &&
+        (product.healthSummary.causes?.length ?? 0) > 0 && (
+          <Alert data-testid="dp-health-causes">
+            <AlertTriangle className="size-4" aria-hidden />
+            <AlertDescription>
+              <p className="font-semibold">
+                {t("dataProducts.healthCauses.title")}
+              </p>
+              <ul className="mt-1 space-y-0.5 text-xs">
+                {product.healthSummary.causes!.map((cause, index) => (
+                  <li key={`${cause.table}:${cause.rule}:${index}`}>
+                    {t("dataProducts.healthCauses.upstream", {
+                      table: cause.table,
+                      rule: cause.rule,
+                    })}
+                    {cause.detail && (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {cause.detail}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        )}
+
       {unpublished.length > 0 && page.tab !== "versions" && (
         <div
           className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[4px] border-2 border-border bg-muted/40 px-4 py-2.5 text-sm"
@@ -386,7 +459,10 @@ export function DataProductDetail({ id }: { id: string }) {
           <TabsTrigger value="access" data-testid="dp-tab-access">
             {t("dataProducts.tabs.access")}
             {pendingRequests.length > 0 && (
-              <Badge variant="destructive" className="ml-1.5 px-1.5 py-0 text-[10px]">
+              <Badge
+                variant="destructive"
+                className="ml-1.5 px-1.5 py-0 text-[10px]"
+              >
                 {pendingRequests.length}
               </Badge>
             )}
@@ -421,7 +497,8 @@ export function DataProductDetail({ id }: { id: string }) {
                 </h2>
               </div>
               <p className="text-sm leading-relaxed text-foreground">
-                {product.description || t("dataProducts.overview.noDescription")}
+                {product.description ||
+                  t("dataProducts.overview.noDescription")}
               </p>
               {product.intendedAudience && (
                 <div>
@@ -526,7 +603,10 @@ export function DataProductDetail({ id }: { id: string }) {
               </dl>
             </PanelCard>
             {showsGate && (
-              <CertificationCard gate={product.certificationGate} />
+              <CertificationCard
+                gate={product.certificationGate}
+                certification={product.certification}
+              />
             )}
           </div>
 
@@ -761,7 +841,11 @@ function OdpsExportDialog({
           </pre>
         )}
         <DialogFooter className="sm:flex-wrap">
-          <Button variant="outline" onClick={() => void handleCopy()} disabled={!yaml}>
+          <Button
+            variant="outline"
+            onClick={() => void handleCopy()}
+            disabled={!yaml}
+          >
             {copied ? (
               <Check className="mr-1.5 size-4" />
             ) : (
@@ -769,11 +853,7 @@ function OdpsExportDialog({
             )}
             {t(copied ? "dataProducts.odps.copied" : "dataProducts.odps.copy")}
           </Button>
-          <Button
-            variant="outline"
-            onClick={handleDownload}
-            disabled={!yaml}
-          >
+          <Button variant="outline" onClick={handleDownload} disabled={!yaml}>
             <Download className="mr-1.5 size-4" />
             {product.slug}.odps.yaml
           </Button>
@@ -794,4 +874,3 @@ function OdpsExportDialog({
     </Dialog>
   );
 }
-

@@ -119,16 +119,46 @@ export function resolvedHasMasks(
 }
 
 /**
- * Whether an owner said no to this input. Asking again does not reopen it:
- * the earlier answer (`decidedAt`) stands until the owner gives a new one.
+ * Whether an owner said no to this input, or their approval has ended. Asking
+ * again does not reopen it: the earlier answer (`decidedAt`) stands until the
+ * owner gives a new one.
  */
-export function consentRefused(answer: {
-  status: string;
-  decidedAt?: Date | null;
-}): boolean {
+export function consentRefused(
+  answer: {
+    status: string;
+    decidedAt?: Date | null;
+    expiresAt?: Date | null;
+  },
+  now: Date = new Date(),
+): boolean {
   return (
     answer.status === 'rejected' ||
-    (answer.status === 'pending' && Boolean(answer.decidedAt))
+    (answer.status === 'pending' && Boolean(answer.decidedAt)) ||
+    consentEnded(answer, now)
+  );
+}
+
+/** An owner's approval given while another team ran the product. */
+export function consentForOtherTeam(
+  answer: { status: string; approvedOwningGroupId?: string | null },
+  owningGroupId: string,
+): boolean {
+  return (
+    answer.status === 'approved' &&
+    Boolean(answer.approvedOwningGroupId) &&
+    answer.approvedOwningGroupId !== owningGroupId
+  );
+}
+
+/** An owner's approval that ran until a date that has passed. */
+export function consentEnded(
+  answer: { status: string; expiresAt?: Date | null },
+  now: Date = new Date(),
+): boolean {
+  return (
+    answer.status === 'approved' &&
+    Boolean(answer.expiresAt) &&
+    answer.expiresAt!.getTime() <= now.getTime()
   );
 }
 
@@ -248,7 +278,13 @@ export class DataProductResolver {
               },
             },
             inputConsents: {
-              select: { assetId: true, status: true, decidedAt: true },
+              select: {
+                assetId: true,
+                status: true,
+                decidedAt: true,
+                expiresAt: true,
+                approvedOwningGroupId: true,
+              },
             },
           },
         },
@@ -347,17 +383,28 @@ export class DataProductResolver {
     const answers = (row.dataProduct.inputConsents ?? []).filter((c) =>
       inputAssetIds.includes(c.assetId),
     );
-    if (answers.some(consentRefused)) {
+    if (answers.some((answer) => consentRefused(answer))) {
       return {
         refused: {
           code: 'output_port_consent_refused',
-          message: `${sqlName} cannot be read: an owner does not allow it to use one of its tables.`,
+          message: answers.some((answer) => consentEnded(answer))
+            ? `${sqlName} cannot be read: an owner's approval to use one of its tables has ended.`
+            : `${sqlName} cannot be read: an owner does not allow it to use one of its tables.`,
         },
       };
     }
+    // An approval is for the team it was given to: after a move the new team
+    // reads such a table only if it may on its own, until the owner agrees
+    // again.
+    const forOtherTeam = new Set(
+      answers
+        .filter((answer) => consentForOtherTeam(answer, owningGroupId))
+        .map((answer) => answer.assetId),
+    );
     const consented = answers
       .filter((c) => c.status === 'approved' || c.status === 'auto_approved')
-      .map((c) => c.assetId);
+      .map((c) => c.assetId)
+      .filter((id) => !forOtherTeam.has(id));
     const catalogKey = consented.length
       ? `${owningGroupId}:${row.dataProduct.id}:${row.id}`
       : owningGroupId;
@@ -432,7 +479,9 @@ export class DataProductResolver {
     if (!catalog || missing.length) {
       const reason = !catalog
         ? 'Its owning group no longer exists in this workspace.'
-        : `It may no longer read ${missing.join(', ')}.`;
+        : forOtherTeam.size
+          ? `It may no longer read ${missing.join(', ')}: its owner approved it for the team that ran the product before, and has been asked again.`
+          : `It may no longer read ${missing.join(', ')}.`;
       await this.markUnavailable(
         row.dataProduct.id,
         row.id,

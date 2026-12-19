@@ -234,6 +234,25 @@ model SavedQuery {
   @@map("saved_queries")
 }
 
+/// One conversation with the AI assistant, kept per person by IAM actor
+/// reference so it is still there after a reload and on another device: nobody
+/// ever sees another's. `scope` is the kind of page it was held on (a Data
+/// Product, a source, the global chat); `messages` is the transcript.
+model AssistantChat {
+  id                  String   @id
+  actorRef            String   @map("actor_ref")
+  scope               String
+  title               String
+  messages            Json
+  /// Only a proposed page change is kept: it can still be answered after a reload.
+  pendingConfirmation Json?    @map("pending_confirmation")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@index([actorRef, scope, updatedAt(sort: Desc)])
+  @@map("assistant_chats")
+}
+
 /// The SQL limits of this workspace (grants decide who may query; R8).
 /// One row (`id = 'default'`).
 model DataQuerySettings {
@@ -592,6 +611,14 @@ model DataProduct {
   tags             String[]                  @default([])
   /// Guidance for people and AI agents (ODPS `context`).
   context          Json                      @default("{}") @db.JsonB
+  /// Deprecated products: when they retire, and what to use instead.
+  sunsetAt             DateTime?             @map("sunset_at")
+  replacementProductId String?               @map("replacement_product_id")
+  deprecationNote      String?               @map("deprecation_note") @db.Text
+  sunsetRemindedAt     DateTime?             @map("sunset_reminded_at")
+  /// Certified products: `active` | `suspended` | `recertify`; null otherwise.
+  certificationState   String?               @map("certification_state")
+  certificationReason  String?               @map("certification_reason") @db.Text
   createdBy        String?                   @map("created_by")
   createdAt        DateTime                  @default(now()) @map("created_at")
   updatedBy        String?                   @map("updated_by")
@@ -746,6 +773,18 @@ model DataProductInputConsent {
   decidedBy     String?   @map("decided_by")
   decidedAt     DateTime? @map("decided_at")
   note          String?   @db.Text
+  /// When an owner's approval ends; null: it does not.
+  expiresAt             DateTime? @map("expires_at")
+  /// The columns of the table the owner agreed to (lower case JSON array);
+  /// null: not tracked (approved before 2026-12-19 with no port columns).
+  approvedColumns       Json?     @map("approved_columns") @db.JsonB
+  /// The owning group the owner agreed to; null: not tracked.
+  approvedOwningGroupId String?   @map("approved_owning_group_id")
+  /// A change the approval does not cover, asked while the approval keeps
+  /// serving what is live: `{ reason, columns, owningGroupId, requestedBy, requestedAt, note }`.
+  pendingChange         Json?     @map("pending_change") @db.JsonB
+  /// When the owners were told the approval ends soon.
+  remindedAt            DateTime? @map("reminded_at")
 
   dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
   asset       Asset       @relation("DataProductInputConsentAsset", fields: [assetId], references: [id], onDelete: Cascade)
@@ -1680,6 +1719,8 @@ model NotificationAudience {
 model InstanceSettings {
   id                     Int                @id @default(1)
   mcpEnabled             Boolean            @default(true) @map("mcp_enabled")
+  /// Certify only Data Products whose inputs are all governed (design 2026-12-19).
+  certifiedNeedsGovernedInputs Boolean      @default(false) @map("certified_needs_governed_inputs")
   language               InstanceLanguage   @default(AUTOMATIC)
   timezone               String             @default("AUTOMATIC")
   timeFormat             InstanceTimeFormat @default(AUTOMATIC) @map("time_format")

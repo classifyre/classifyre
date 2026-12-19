@@ -16,6 +16,8 @@ export const DATA_PRODUCT_MCP_TOOL_NAMES = [
   'add_data_product_output_port',
   'request_data_product_access',
   'export_data_product_odps',
+  'list_data_product_consent_requests',
+  'decide_data_product_consent',
 ] as const;
 
 export interface DataProductsMcpServer {
@@ -90,7 +92,7 @@ export function registerDataProductMcpTools(
     {
       title: 'List Data Products',
       description:
-        'Browse or search governed Data Products in the workspace storefront by domain, badge (promoted/certified), health status, or search query. Use this first (Search-Before-Create) before proposing a new Data Product.',
+        'Browse or search governed Data Products in the workspace storefront by domain, badge (promoted/certified), health status, or search query. Use this first (Search-Before-Create) before proposing a new Data Product. A product with `sunset` set is deprecated: it retires on `sunset.at`, so prefer `sunset.replacement`. `certification.state` other than "active" means the Certified badge does not hold right now.',
       inputSchema: {
         domain: z
           .string()
@@ -131,7 +133,7 @@ export function registerDataProductMcpTools(
     {
       title: 'Get Data Product',
       description:
-        'Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), inherited masks, what each input owner approved, health, grants, certification checks, and `context`: the instructions, constraints and verified sample queries to follow when you query it.',
+        'Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), inherited masks, what each input owner approved, health and its `causes`, grants, certification checks and `certification` (state and reason), `sunset` (end date and replacement while deprecated), and `context`: the instructions, constraints and verified sample queries to follow when you query it.',
       inputSchema: {
         id: z.string().min(1).describe('Data Product UUID or slug.'),
       },
@@ -617,6 +619,68 @@ export function registerDataProductMcpTools(
       try {
         return ok(
           await requireService().exportOdps(String(args.dataProductId)),
+        );
+      } catch (err) {
+        return fail(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    'list_data_product_consent_requests',
+    {
+      title: 'List Data Product Consent Requests',
+      description:
+        'The requests waiting for you, as an owner or steward of a table, to let a Data Product use it. Each shows the product and its purpose, its owner, the groups that read it, the columns of your table it returns with their masks, and the rows its team reads. A request may be about a change to an approval you gave already (new columns or a new owning team); the approval keeps serving the live version meanwhile.',
+      inputSchema: {},
+      annotations: READ_ONLY,
+    },
+    async () => {
+      try {
+        const { consents } = await requireService().pendingDecisions();
+        return ok({ count: consents.length, requests: consents });
+      } catch (err) {
+        return fail(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    'decide_data_product_consent',
+    {
+      title: 'Decide a Data Product Consent Request',
+      description:
+        'Approve or reject one Data Product using one of your tables. A rejection needs a reason the team can act on. An approval may end on a date (expiresAt, at most two years ahead); without one it holds until withdrawn. Approving lets only that product read the table, masked as for an ordinary data reader; nobody gets the table itself.',
+      inputSchema: {
+        dataProductId: z.string().min(1),
+        assetId: z.string().min(1),
+        decision: z.enum(['approve', 'reject']),
+        note: z.string().max(2000).optional(),
+        expiresAt: z
+          .string()
+          .datetime()
+          .optional()
+          .describe('ISO date-time the approval ends; only for approve.'),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (args) => {
+      try {
+        return ok(
+          await requireService().decideConsent(
+            String(args.dataProductId),
+            String(args.assetId),
+            {
+              decision: args.decision === 'reject' ? 'reject' : 'approve',
+              note: text(args.note),
+              expiresAt: text(args.expiresAt),
+            },
+          ),
         );
       } catch (err) {
         return fail(err);

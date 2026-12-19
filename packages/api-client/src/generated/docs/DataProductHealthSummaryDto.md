@@ -12,6 +12,7 @@ Name | Type
 `blockedPorts` | number
 `unavailablePorts` | number
 `updatedAt` | string
+`causes` | [Array&lt;DataProductHealthCauseDto&gt;](DataProductHealthCauseDto.md)
 
 ## Example
 
@@ -26,6 +27,7 @@ const example = {
   "blockedPorts": null,
   "unavailablePorts": null,
   "updatedAt": null,
+  "causes": null,
 } satisfies DataProductHealthSummaryDto
 
 console.log(example)

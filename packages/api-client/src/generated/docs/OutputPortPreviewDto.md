@@ -12,6 +12,7 @@ Name | Type
 `canPublish` | boolean
 `needsConsent` | boolean
 `problems` | Array&lt;string&gt;
+`warnings` | Array&lt;string&gt;
 `breakingChanges` | [BreakingSchemaChangeDto](BreakingSchemaChangeDto.md)
 
 ## Example
@@ -27,6 +28,7 @@ const example = {
   "canPublish": null,
   "needsConsent": null,
   "problems": null,
+  "warnings": null,
   "breakingChanges": null,
 } satisfies OutputPortPreviewDto
 

@@ -31,6 +31,24 @@ export interface TransitionDataProductLifecycleDto {
      * @memberof TransitionDataProductLifecycleDto
      */
     badge?: TransitionDataProductLifecycleDtoBadgeEnum;
+    /**
+     * Required when deprecating: the day it retires and stops answering, at most two years ahead. May be moved while deprecated.
+     * @type {Date}
+     * @memberof TransitionDataProductLifecycleDto
+     */
+    sunsetAt?: Date;
+    /**
+     * The Data Product readers should use instead.
+     * @type {string}
+     * @memberof TransitionDataProductLifecycleDto
+     */
+    replacementProductId?: string | null;
+    /**
+     * What readers should know: how to move, what changes.
+     * @type {string}
+     * @memberof TransitionDataProductLifecycleDto
+     */
+    deprecationNote?: string | null;
 }
 
 
@@ -75,6 +93,9 @@ export function TransitionDataProductLifecycleDtoFromJSONTyped(json: any, ignore
         
         'lifecycleStatus': json['lifecycleStatus'] == null ? undefined : json['lifecycleStatus'],
         'badge': json['badge'] == null ? undefined : json['badge'],
+        'sunsetAt': json['sunsetAt'] == null ? undefined : (new Date(json['sunsetAt'])),
+        'replacementProductId': json['replacementProductId'] == null ? undefined : json['replacementProductId'],
+        'deprecationNote': json['deprecationNote'] == null ? undefined : json['deprecationNote'],
     };
 }
 
@@ -91,6 +112,9 @@ export function TransitionDataProductLifecycleDtoToJSONTyped(value?: TransitionD
         
         'lifecycleStatus': value['lifecycleStatus'],
         'badge': value['badge'],
+        'sunsetAt': value['sunsetAt'] == null ? value['sunsetAt'] : value['sunsetAt'].toISOString(),
+        'replacementProductId': value['replacementProductId'],
+        'deprecationNote': value['deprecationNote'],
     };
 }
 

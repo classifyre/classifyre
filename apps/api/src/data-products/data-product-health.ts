@@ -31,6 +31,17 @@ export const OUTPUT_PORT_RUNTIME_STATUSES = [
 export type OutputPortRuntimeStatus =
   (typeof OUTPUT_PORT_RUNTIME_STATUSES)[number];
 
+/** Why a product is not healthy, said so a reader understands it. */
+export interface HealthCause {
+  kind: 'upstream_quality';
+  /** The upstream table, by its SQL name. */
+  table: string;
+  /** The failing rule's name. */
+  rule: string;
+  /** What it measured, when it says: "29 hours old". */
+  detail: string | null;
+}
+
 export interface PortHealthInput {
   id: string;
   isRequiredForHealth: boolean;
@@ -38,6 +49,11 @@ export interface PortHealthInput {
   hasUnavailableInput: boolean;
   hasFailingQuality: boolean;
   hasMissingSource: boolean;
+  /**
+   * Failing quality rules (freshness included) of the governed tables the
+   * port reads (design 2026-12-19).
+   */
+  upstreamIssues?: readonly HealthCause[];
 }
 
 export interface ProductHealthSummary {
@@ -47,7 +63,11 @@ export interface ProductHealthSummary {
   blockedPorts: number;
   unavailablePorts: number;
   updatedAt: string;
+  /** What makes it degraded upstream, at most ten. */
+  causes: HealthCause[];
 }
+
+const MAX_CAUSES = 10;
 
 export interface ComputedProductHealth {
   healthStatus: DataProductHealthStatus;
@@ -79,6 +99,8 @@ export function computeProductHealth(input: {
   let optionalIssue = false;
 
   const isRetired = input.lifecycleStatus === 'retired';
+  const causes: HealthCause[] = [];
+  const seen = new Set<string>();
 
   for (const port of input.ports) {
     let status: OutputPortRuntimeStatus = 'ok';
@@ -94,9 +116,16 @@ export function computeProductHealth(input: {
       unavailablePorts++;
       if (port.isRequiredForHealth) requiredUnavailable = true;
       else optionalIssue = true;
-    } else if (port.hasFailingQuality) {
+    } else if (port.hasFailingQuality || port.upstreamIssues?.length) {
       status = 'degraded';
       failingQualityPorts++;
+      for (const cause of port.upstreamIssues ?? []) {
+        const key = `${cause.table}\u0000${cause.rule}`;
+        if (!seen.has(key) && causes.length < MAX_CAUSES) {
+          seen.add(key);
+          causes.push({ ...cause });
+        }
+      }
     } else {
       healthyPorts++;
     }
@@ -127,13 +156,20 @@ export function computeProductHealth(input: {
       blockedPorts,
       unavailablePorts,
       updatedAt: (input.now ?? new Date()).toISOString(),
+      causes,
     },
     portStatuses,
   };
 }
 
 export interface CertificationGateCheck {
-  key: 'owner' | 'description' | 'output_ports' | 'health' | 'lineage';
+  key:
+    | 'owner'
+    | 'description'
+    | 'output_ports'
+    | 'health'
+    | 'lineage'
+    | 'governed_inputs';
   passed: boolean;
   message: string;
 }
@@ -151,6 +187,10 @@ export function evaluateCertificationGate(input: {
   description: string | null | undefined;
   healthStatus: string;
   ports: readonly { portName: string; hasVerifiedLineage: boolean }[];
+  /** Workspace setting: certified products read governed tables only. */
+  requireGovernedInputs?: boolean;
+  /** Input tables nobody governs, by SQL name. */
+  ungovernedInputs?: readonly string[];
 }): { passed: boolean; checks: CertificationGateCheck[] } {
   const checks: CertificationGateCheck[] = [
     {
@@ -194,7 +234,66 @@ export function evaluateCertificationGate(input: {
           : 'One or more Output Ports have unresolved or missing Input Port tables.',
     },
   ];
+  if (input.requireGovernedInputs) {
+    const ungoverned = input.ungovernedInputs ?? [];
+    checks.push({
+      key: 'governed_inputs',
+      passed: ungoverned.length === 0,
+      message: ungoverned.length
+        ? `This workspace certifies products that read governed tables only. Nobody governs ${ungoverned.join(', ')}.`
+        : 'Every input table is governed.',
+    });
+  }
   return { passed: checks.every((c) => c.passed), checks };
+}
+
+export const CERTIFICATION_STATES = [
+  'active',
+  'suspended',
+  'recertify',
+] as const;
+export type CertificationState = (typeof CERTIFICATION_STATES)[number];
+
+/**
+ * Where a certified product's certification goes next (design 2026-12-19),
+ * or null when it stays as it is:
+ * - health that is not healthy suspends it; healthy again restores it;
+ * - a major version, or a table nobody governs, needs a certifier again,
+ *   which health alone never clears.
+ */
+export function nextCertification(input: {
+  badge: string;
+  state: string | null;
+  reason: string | null;
+  healthStatus: string;
+  /** A short account of why health is not healthy. */
+  healthCause?: string | null;
+  /** Set when a major version was just published. */
+  majorVersion?: string | null;
+  /** Ungoverned tables the product reads since its last version. */
+  newUngovernedInputs?: readonly string[];
+}): { state: CertificationState; reason: string | null } | null {
+  if (input.badge !== 'certified') return null;
+  if (input.majorVersion) {
+    return {
+      state: 'recertify',
+      reason: `Version ${input.majorVersion} changed what readers get.`,
+    };
+  }
+  if (input.newUngovernedInputs?.length) {
+    return {
+      state: 'recertify',
+      reason: `It now reads ${input.newUngovernedInputs.join(', ')}, which nobody governs.`,
+    };
+  }
+  if (input.state === 'recertify') return null;
+  if (input.healthStatus !== 'healthy') {
+    const reason = `Health is ${input.healthStatus}${input.healthCause ? `: ${input.healthCause}` : '.'}`;
+    return input.state === 'suspended' && input.reason === reason
+      ? null
+      : { state: 'suspended', reason };
+  }
+  return input.state === 'active' ? null : { state: 'active', reason: null };
 }
 
 /** Compute next SemVer string (`major.minor.patch`). */

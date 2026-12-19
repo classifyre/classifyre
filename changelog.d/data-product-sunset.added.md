@@ -1,0 +1,1 @@
+Deprecating a Data Product now asks until when it can be read and what to use instead. Readers and the teams of products built on it are told at once and a week before, the end date shows wherever the product does, and on that day it retires by itself.

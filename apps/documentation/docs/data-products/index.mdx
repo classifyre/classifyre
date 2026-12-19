@@ -99,6 +99,25 @@ Using a governed table in a Data Product needs the consent of the people who ans
 
 The people who can decide are notified. They decide on the table's **Governance** tab or on their dashboard, under **Waiting on you**. They can take an approval back at any time, which stops the port for its readers right away. Every request and decision is in the **Activity** of the table and of the Data Product.
 
+The request shows what the owner agrees to:
+
+- the product's purpose, its owner and its team
+- the groups that read it, with the date their access ends. These are today's readers: the team may add groups later without asking again, and they get the columns masked as now, never more.
+- the columns of this table it uses, in all of its ports, each with its mask. If the query cannot be traced to single columns, the request says so.
+- which rows of the table the team sees: all, some, or none
+
+An owner approves for 90 days, 180 days, one or two years, or until they withdraw it. The product's team is reminded a week before an approval ends. After that day the product gets nothing from the table until the owner approves again.
+
+The owner is asked again only when the product wants a column of the table it was not approved for, another team runs the product, or the approval ended. A new filter, a join, a description or a quality rule never asks again. While the owner decides about new columns, readers keep the version that was approved. Rejecting the change keeps the approval; only the draft cannot be published.
+
+An approval is for the team it was given to. When the Data Product moves to another team, its ports move with it and the owners are asked again. Until they agree, the new team reads the table only if it has access of its own; otherwise the product is **Unavailable** and says why.
+
+To approve routine requests for you, create an agent from the **Data Product consent reviewer** template. It approves masked use with a stated purpose and flags everything else for you to decide. Classifyre checks its decisions itself, whatever the product's description says: an agent never rejects, and approves only when the product states a purpose, names its columns, returns no personal, sensitive or secret column in clear, and its team sees rows of the table, for at most a year. Its decisions show as made by the agent on your behalf.
+
+### Restricted columns
+
+A column set to **Restricted** never reaches a Data Product, not even when the product's team owns the table. A port that returns one is refused. So is a port that reads whole rows (`SELECT *`, or a column that cannot be traced) of a table with restricted columns: name the columns you need instead. Filtering, joining or grouping on a restricted column is refused as well, because the rows would give its values away. Someone who does not govern the table is not told which column it was.
+
 <Callout type="info">
 An owner's approval is enough. The owning group does not need its own [Data reader](/data-query/) access to a table that its owner approved for the Data Product. Consumers never get access to the table itself, only to the Output Port.
 </Callout>
@@ -140,9 +159,11 @@ Click a version to see its ports, columns, inputs and SQL. Its **Activity** tab 
 
 **Publish next version** shows what changes for readers and asks what happens to the version they have now:
 
-- **Retire** it (the default): everyone gets the new version at the same address.
+- **Retire** it (the default for a change nobody notices): everyone gets the new version at the same address.
 - **Keep it readable**: everyone gets the new version, and whoever still needs the old one adds its version to the table name.
-- **Leave it as the main version**: only people who add the new version to the table name get it. Make it the main version when it is ready.
+- **Leave it as the main version** (the default for a breaking change, such as a removed column): only people who add the new version to the table name get it. Make it the main version when it is ready.
+
+For a breaking change the window also shows **Who uses this**: the Data Products built on this one, the SQL connections that read it and the AI agents that read it through MCP, over the last 30 days. The same list is at the bottom of the **Versions** tab, for the product's owner, stewards and workspace managers. When the main version changes, the reader groups and the teams of products built on it are notified.
 
 ### Go back, or retire one
 
@@ -168,10 +189,12 @@ No access yet? Click **Request access** on the product.
 | **Proposed** | An idea without a team. Not readable. |
 | **Draft** | A team works on it. Nothing is live yet. |
 | **Active** | At least one port was published. |
-| **Deprecated** | Still readable; consumers should move on. |
+| **Deprecated** | Still readable until its end date; consumers should move on. |
 | **Retired** | No longer readable, and not in the list unless you filter for it. |
 
 Both the lifecycle and the badge are set with **Lifecycle & Certify** on the Data Product.
+
+Deprecating asks until when the product stays readable (at most two years) and, optionally, which product to use instead and a note for readers. The reader groups and the teams of products built on it are told right away and again a week before. The end date shows on the product page, in the Data Products list, in SQL connections, to AI agents and in the ODPS file. On that day the product retires by itself.
 
 Data Products are not deleted. Setting one to **Retired** takes it out of use and out of the list, and keeps its history, its terms and its SQL address.
 
@@ -180,6 +203,15 @@ Data Products are not deleted. Setting one to **Retired** takes it out of use an
 | **Standard** | No recommendation. |
 | **Promoted** | Recommended by its owner or a steward. |
 | **Certified** | Confirmed by someone who may certify, once every check passes: active, described, all required ports healthy, no blocked inputs. The **Overview** tab lists the checks. |
+
+A Certified badge keeps checking itself:
+
+- **Certified · suspended**: the product is not healthy right now. The badge comes back by itself once it is, unless it needs a review meanwhile.
+- **Certified · needs review**: a breaking version became the main one, or the product reads a new table nobody owns. Someone who may certify has to certify it again in **Lifecycle & Certify**.
+
+In **Settings → General → Data Products**, a workspace can require that certified products read only tables with an owner or steward.
+
+The dashboard's **Mine** view lists **Your Data Products**: the ones you own, steward or whose team you are in, with their health, badge and end date. The Data Products list has the same **Mine** filter.
 
 ## Open standards
 

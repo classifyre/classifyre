@@ -47,6 +47,7 @@ import { HuggingFaceSettingsCard } from "@/components/huggingface-settings-card"
 import { VersionSettingsSection } from "@/components/version-update-notifier";
 import { RunnerLimitsCard } from "@/components/maintenance/runner-limits-card";
 import { DataQuerySettingsCard } from "@/components/data-query/data-query-settings-card";
+import { DataProductSettingsCard } from "@/components/data-products/data-product-settings-card";
 import { CleanupCard } from "@/components/maintenance/cleanup-card";
 import { FeatureSwitchesCard } from "@/components/maintenance/feature-switches-card";
 import { PauseWorkspaceCard } from "@/components/namespace/pause-workspace-card";
@@ -463,6 +464,7 @@ function WorkspaceSettings() {
           </Card>
 
           <DataQuerySettingsCard />
+          <DataProductSettingsCard />
           <RunnerLimitsCard />
           <HuggingFaceSettingsCard />
         </TabsContent>

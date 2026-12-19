@@ -33,6 +33,12 @@ export interface PortDesignStart {
   sqlEdited: boolean;
 }
 
+/** The canvas and the SQL as they were, to put back (undo) or come back to (redo). */
+export interface PortDesignSnapshot {
+  spec: VisualQuerySpec;
+  typed: string | null;
+}
+
 export interface PortDesign {
   store: QuerySchemaStoreApi;
   spec: VisualQuerySpec;
@@ -50,6 +56,10 @@ export interface PortDesign {
   /** Let the canvas write the SQL again. */
   rebuild: () => void;
   setExtras: (extras: VisualQueryExtras | undefined) => void;
+  /** What the canvas and the SQL are right now. */
+  snapshot: () => PortDesignSnapshot;
+  /** Put the canvas and the SQL back the way a snapshot had them. */
+  restore: (snapshot: PortDesignSnapshot) => void;
 }
 
 /**
@@ -163,7 +173,8 @@ export function usePortDesign(
   now.current = { typed, mapping };
   React.useEffect(() => {
     if (!catalog) return;
-    if (store.getState().catalog !== catalog) store.getState().setCatalog(catalog);
+    if (store.getState().catalog !== catalog)
+      store.getState().setCatalog(catalog);
     // The catalog arrived after the SQL, or knows a table it did not before.
     const { typed: sql, mapping: last } = now.current;
     if (sql !== null && !last?.ok) follow(sql, false);
@@ -196,8 +207,32 @@ export function usePortDesign(
     setMapping(null);
   }, []);
   const setExtras = React.useCallback(
-    (extras: VisualQueryExtras | undefined) => store.getState().setExtras(extras),
+    (extras: VisualQueryExtras | undefined) =>
+      store.getState().setExtras(extras),
     [store],
+  );
+
+  const snapshot = React.useCallback(
+    (): PortDesignSnapshot => ({
+      spec: store.getState().spec,
+      typed: now.current.typed,
+    }),
+    [store],
+  );
+  const restore = React.useCallback(
+    (previous: PortDesignSnapshot) => {
+      clearTimeout(timer.current);
+      store.getState().applySpec(previous.spec, true);
+      standsFor.current = null;
+      if (previous.typed === null) {
+        setTyped(null);
+        setMapping(null);
+      } else {
+        setTyped(previous.typed);
+        follow(previous.typed, false);
+      }
+    },
+    [store, follow],
   );
 
   return {
@@ -213,5 +248,7 @@ export function usePortDesign(
     applySql,
     rebuild,
     setExtras,
+    snapshot,
+    restore,
   };
 }

@@ -45,4 +45,11 @@ export enum NotificationEvent {
   GOVERNANCE_DATA_PRODUCT_CONSENT_REQUESTED = 'governance.data_product_consent_requested',
   GOVERNANCE_DATA_PRODUCT_CONSENT_DECIDED = 'governance.data_product_consent_decided',
   GOVERNANCE_DATA_PRODUCT_CLAIMED = 'governance.data_product_claimed',
+  // Round 2 (design 2026-12-19): readers and downstream teams hear in time.
+  GOVERNANCE_DATA_PRODUCT_DEPRECATED = 'governance.data_product_deprecated',
+  GOVERNANCE_DATA_PRODUCT_SUNSET_SOON = 'governance.data_product_sunset_soon',
+  GOVERNANCE_DATA_PRODUCT_RETIRED = 'governance.data_product_retired',
+  GOVERNANCE_DATA_PRODUCT_CONSENT_ENDING = 'governance.data_product_consent_ending',
+  GOVERNANCE_DATA_PRODUCT_MAIN_VERSION = 'governance.data_product_main_version',
+  GOVERNANCE_DATA_PRODUCT_CERTIFICATION = 'governance.data_product_certification',
 }

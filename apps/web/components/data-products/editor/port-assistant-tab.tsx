@@ -6,6 +6,7 @@ import { Settings, Sparkles } from "lucide-react";
 import { AssistantWorkflowPanel, Button } from "@workspace/ui/components";
 import { useOptionalAssistantWorkflow } from "@/components/assistant-workflow-provider";
 import { useCan } from "@/hooks/use-me";
+import { useAssistantPanelLabels } from "@/hooks/use-assistant-panel-labels";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 
@@ -15,12 +16,9 @@ import { useNsPath } from "@/lib/ns-path";
  * started in global chat continues right here. When AI is not configured yet,
  * the tab stays visible and encourages enabling it in Settings.
  */
-export function PortAssistantTab({
-  hasSql,
-}: {
-  hasSql: boolean;
-}) {
+export function PortAssistantTab({ hasSql }: { hasSql: boolean }) {
   const { t } = useTranslation();
+  const panelLabels = useAssistantPanelLabels();
   const href = useNsPath();
   const assistant = useOptionalAssistantWorkflow();
   const canEditSettings = useCan("settings.edit");
@@ -86,11 +84,9 @@ export function PortAssistantTab({
       ];
 
   return (
-    <div
-      className="flex h-full min-h-0 flex-col"
-      data-testid="dp-ai-panel"
-    >
+    <div className="flex h-full min-h-0 flex-col" data-testid="dp-ai-panel">
       <AssistantWorkflowPanel
+        labels={panelLabels}
         title={assistant.title}
         messages={assistant.messages}
         pendingConfirmation={assistant.pendingConfirmation}
@@ -108,6 +104,15 @@ export function PortAssistantTab({
         activeThreadId={assistant.activeThreadId}
         onNewThread={assistant.startThread}
         onSelectThread={assistant.setActiveThreadId}
+        onApplyProposal={(id) => void assistant.applyProposal(id)}
+        onDeclineProposal={assistant.declineProposal}
+        onUndoProposal={(id) => void assistant.undoProposal(id)}
+        history={{
+          canUndo: assistant.history.canUndo,
+          canRedo: assistant.history.canRedo,
+          onUndo: assistant.history.undo,
+          onRedo: assistant.history.redo,
+        }}
         className="h-full rounded-none border-0"
         headerClassName="px-3 py-2"
         footerNote={

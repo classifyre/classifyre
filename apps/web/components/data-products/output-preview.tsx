@@ -107,6 +107,19 @@ export function OutputPreview({
         </Alert>
       )}
 
+      {preview && (preview.warnings?.length ?? 0) > 0 && (
+        <Alert data-testid="dp-preview-warnings">
+          <AlertTriangle className="size-4" />
+          <AlertDescription>
+            <ul className="space-y-1 text-xs">
+              {preview.warnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+
       {preview && preview.problems.length > 0 && (
         <Alert variant="destructive" data-testid="dp-preview-problems">
           <AlertDescription>

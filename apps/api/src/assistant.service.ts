@@ -1,12 +1,15 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import * as path from 'path';
 import {
+  APPLY_PAGE_CHANGES_TOOL,
   assistantChatRequestSchema,
   assistantChatResponseSchema,
   assistantContexts,
   assistantUiActionSchema,
   CLIENT_RUN_TOOLS,
   confirmationIntent,
+  pageChangeFields,
+  pageChangesOf,
   RUN_NOTEBOOK_TOOL,
   SAVE_DATA_PRODUCT_TOOL,
   type AssistantChatRequest,
@@ -289,21 +292,25 @@ export class AssistantService {
 
       // Final turn: collect UI actions and an optional mutation proposal.
       this.collectUiActions(state, turn.uiActions);
-      const pendingConfirmation = this.buildPendingConfirmation(
-        state,
-        turn.proposeOperation,
-      );
+      // Changes to the page are proposals: the person says yes before the
+      // canvas or the form moves, and a "no" lets them explain what is wrong.
+      const proposedChanges = this.proposePageChanges(state);
+      const pendingConfirmation =
+        proposedChanges ??
+        this.buildPendingConfirmation(state, turn.proposeOperation);
 
       let reply =
         turn.reply?.trim() ||
-        (pendingConfirmation
-          ? `I prepared "${pendingConfirmation.title}".`
-          : // A turn that rewrote the notebook but wrote no prose is common --
-            // the model spends its output on the code. Saying "Done" there
-            // would hide the fact that four cells just changed.
-            describeActions(state.actions) ||
-            'Done — let me know what to do next.');
-      if (pendingConfirmation) {
+        (proposedChanges
+          ? `I'd ${proposedChanges.detail}. Shall I apply that?`
+          : pendingConfirmation
+            ? `I prepared "${pendingConfirmation.title}".`
+            : // A turn that rewrote the notebook but wrote no prose is common --
+              // the model spends its output on the code. Saying "Done" there
+              // would hide the fact that four cells just changed.
+              describeActions(state.actions) ||
+              'Done — let me know what to do next.');
+      if (pendingConfirmation && !proposedChanges) {
         reply = `${reply} Confirm to ${pendingConfirmation.detail}.`;
       }
 
@@ -440,6 +447,41 @@ export class AssistantService {
       }
       state.actions.push(action);
     }
+  }
+
+  /**
+   * Moves the actions that change the open page (the query on the canvas, the
+   * form fields, opening the designer with a draft) out of the response and into
+   * a pending proposal.
+   *
+   * The browser applies them only when the person says yes. Until then nothing
+   * they are looking at changes, which is what lets them say "no, join orders
+   * instead" and have the assistant start over from that.
+   */
+  private proposePageChanges(
+    state: LoopState,
+  ): AssistantPendingConfirmation | null {
+    const dataProductPage = state.context.key.startsWith('data-product.');
+    const deferred: AssistantUiAction[] = [];
+    const kept: AssistantUiAction[] = [];
+    for (const action of state.actions) {
+      const defer =
+        action.type === 'set_sql' ||
+        action.type === 'start_data_product' ||
+        (action.type === 'patch_fields' && dataProductPage);
+      (defer ? deferred : kept).push(action);
+    }
+    if (deferred.length === 0) {
+      return null;
+    }
+    state.actions = kept;
+    return {
+      tool: APPLY_PAGE_CHANGES_TOOL,
+      input: { actions: deferred },
+      runtime: 'client',
+      title: 'Apply these changes?',
+      detail: describeProposedChanges(deferred),
+    };
   }
 
   private buildPendingConfirmation(
@@ -775,7 +817,10 @@ function buildSystemPrompt(
   const uiActionDocs: string[] = [];
   if (module.uiActions.includes('patch_fields')) {
     uiActionDocs.push(
-      '  {"type":"patch_fields","patches":[{"path":"dot.notation.path","value":<any>}]} — update the form the user is looking at. Patch generously: everything you infer should land in the form.',
+      '  {"type":"patch_fields","patches":[{"path":"dot.notation.path","value":<any>}]} — update the form the user is looking at. Patch generously: everything you infer should land in the form.' +
+        (context.key.startsWith('data-product.')
+          ? ' On this page the patches are PROPOSED: they are applied only after the person says yes.'
+          : ''),
     );
   }
   if (module.uiActions.includes('navigate')) {
@@ -799,12 +844,12 @@ function buildSystemPrompt(
 
   if (module.uiActions.includes('set_sql')) {
     uiActionDocs.push(
-      '  {"type":"set_sql","sql":"SELECT ...","summary":"what it answers"} — put this query into the designer; the canvas draws it. Always the complete query.',
+      '  {"type":"set_sql","sql":"SELECT ...","summary":"what it answers"} — propose this query for the designer; once the person applies it the canvas draws it. Always the complete query.',
     );
   }
   if (module.uiActions.includes('start_data_product')) {
     uiActionDocs.push(
-      '  {"type":"start_data_product","name":"...","description":"...","domains":["..."],"glossaryTerms":["..."],"sql":"SELECT ..."} — open the Data Product designer with this draft on its canvas. This chat continues there.',
+      '  {"type":"start_data_product","name":"...","description":"...","domains":["..."],"glossaryTerms":["..."],"sql":"SELECT ..."} — propose opening the Data Product designer with this draft on its canvas; it opens when the person says yes, and this chat continues there.',
     );
   }
 
@@ -826,7 +871,9 @@ function buildSystemPrompt(
     '- Mutating tools (marked MUTATE below) can never go in toolCalls — only in proposeOperation, one at a time.',
     '- VALIDATE FIRST: when a validate_* tool is available for the thing you are about to propose, call it in toolCalls and fix every error before proposing. Never propose an operation whose input you know is invalid.',
     '- When a tool fails, read the error, fix the input, and try again (or ask the user for the one missing piece). Never repeat the identical failing call.',
+    '- ALWAYS write a reply, in every turn, even when you also send uiActions: say what you found or did, in one to three sentences. A turn that only changes things and says nothing is a failure.',
     '- Keep the form in sync: when you fix or infer values, emit patch_fields so the user sees it.',
+    '- Your own earlier messages may end with a bracketed note such as [Proposal applied], [Proposal declined — not applied] or [Proposal undone]. Believe it: a declined or undone proposal is NOT on the page.',
     '- Ask about at most 1–2 missing fields at a time, conversationally.',
     '- Never invent credentials or secrets; ask the user for them.',
     '- Never claim an operation ran unless its result is in this conversation.',
@@ -897,6 +944,38 @@ function renderToolCatalog(
     );
   }
   return sections.join('\n\n');
+}
+
+/** What approving a set of page changes would do, as a clause: "put … on the canvas". */
+function describeProposedChanges(actions: AssistantUiAction[]): string {
+  const changes = pageChangesOf(actions);
+  const { sql, sqlSummary, draft } = changes;
+  const filled = [
+    ...new Set(
+      pageChangeFields(changes)
+        .filter((field) => !field.draft)
+        .map((field) => field.path),
+    ),
+  ];
+  const parts: string[] = [];
+  if (sql) {
+    parts.push(
+      sqlSummary
+        ? `put a query on the canvas (${sqlSummary.replace(/[.!]+$/, '')})`
+        : 'put this query on the canvas',
+    );
+  }
+  if (draft) {
+    parts.push(
+      draft.name?.trim()
+        ? `open the Data Product designer with a draft called "${draft.name.trim()}"`
+        : 'open the Data Product designer with this draft',
+    );
+  }
+  if (filled.length > 0) {
+    parts.push(`fill in ${filled.join(', ')}`);
+  }
+  return parts.join(' and ') || 'change this page';
 }
 
 /**

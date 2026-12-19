@@ -50,6 +50,7 @@ import { McpServerFactoryService } from './mcp-server.factory';
 import { McpToolsCatalogService } from './mcp-tools-catalog.service';
 import { McpToolExecutorService } from './mcp-tool-executor.service';
 import { AssistantService } from './assistant.service';
+import { AssistantChatsService } from './assistant/assistant-chats.service';
 import { AssistantMcpService } from './assistant/assistant-mcp.service';
 import { CasesService } from './cases.service';
 import { CaseworkSummaryService } from './casework-summary.service';
@@ -110,6 +111,7 @@ import {
   AiProviderConfigController,
   AiController,
   AssistantController,
+  AssistantChatsController,
   CustomDetectorExtractionsController,
   CustomDetectorTestsController,
   CasesController,
@@ -180,6 +182,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     AiProviderConfigController,
     AiController,
     AssistantController,
+    AssistantChatsController,
     AgentsController,
     CasesController,
     CaseBoardController,
@@ -229,6 +232,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     McpToolsCatalogService,
     TenantMcpGatewayService,
     AssistantService,
+    AssistantChatsService,
     AssistantMcpService,
     AgentTriggerConsumer,
     AgentExecutorService,

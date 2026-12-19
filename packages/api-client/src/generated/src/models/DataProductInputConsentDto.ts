@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { DataProductConsentChangeDto } from './DataProductConsentChangeDto';
+import {
+    DataProductConsentChangeDtoFromJSON,
+    DataProductConsentChangeDtoFromJSONTyped,
+    DataProductConsentChangeDtoToJSON,
+    DataProductConsentChangeDtoToJSONTyped,
+} from './DataProductConsentChangeDto';
 import type { DataProductActorDto } from './DataProductActorDto';
 import {
     DataProductActorDtoFromJSON,
@@ -34,7 +41,7 @@ export interface DataProductInputConsentDto {
      */
     status: DataProductInputConsentDtoStatusEnum;
     /**
-     * Why the status is what it is.
+     * Why the status is what it is. `new_columns`, `owning_group_changed` and `expired` say why an owner is asked again.
      * @type {string}
      * @memberof DataProductInputConsentDto
      */
@@ -93,6 +100,24 @@ export interface DataProductInputConsentDto {
      * @memberof DataProductInputConsentDto
      */
     canDecide: boolean;
+    /**
+     * When the owner's approval ends; null: it does not.
+     * @type {Date}
+     * @memberof DataProductInputConsentDto
+     */
+    expiresAt: Date | null;
+    /**
+     * The columns of the table the owner agreed to; null: not limited to columns.
+     * @type {Array<string>}
+     * @memberof DataProductInputConsentDto
+     */
+    approvedColumns: Array<string> | null;
+    /**
+     * What the owner is asked about, or said no to. For an approved table, the approval keeps serving the live version meanwhile.
+     * @type {DataProductConsentChangeDto}
+     * @memberof DataProductInputConsentDto
+     */
+    change: DataProductConsentChangeDto | null;
 }
 
 
@@ -117,7 +142,10 @@ export const DataProductInputConsentDtoReasonEnum = {
     GroupRole: 'group_role',
     AwaitingOwner: 'awaiting_owner',
     OwnerDecision: 'owner_decision',
-    ExistingUse: 'existing_use'
+    ExistingUse: 'existing_use',
+    NewColumns: 'new_columns',
+    OwningGroupChanged: 'owning_group_changed',
+    Expired: 'expired'
 } as const;
 export type DataProductInputConsentDtoReasonEnum = typeof DataProductInputConsentDtoReasonEnum[keyof typeof DataProductInputConsentDtoReasonEnum];
 
@@ -148,6 +176,9 @@ export function instanceOfDataProductInputConsentDto(value: object): value is Da
     if (!('decidedAt' in value) || value['decidedAt'] === undefined) return false;
     if (!('note' in value) || value['note'] === undefined) return false;
     if (!('canDecide' in value) || value['canDecide'] === undefined) return false;
+    if (!('expiresAt' in value) || value['expiresAt'] === undefined) return false;
+    if (!('approvedColumns' in value) || value['approvedColumns'] === undefined) return false;
+    if (!('change' in value) || value['change'] === undefined) return false;
     return true;
 }
 
@@ -172,6 +203,9 @@ export function DataProductInputConsentDtoFromJSONTyped(json: any, ignoreDiscrim
         'decidedAt': (json['decidedAt'] == null ? null : new Date(json['decidedAt'])),
         'note': json['note'],
         'canDecide': json['canDecide'],
+        'expiresAt': (json['expiresAt'] == null ? null : new Date(json['expiresAt'])),
+        'approvedColumns': json['approvedColumns'] == null ? null : json['approvedColumns'],
+        'change': DataProductConsentChangeDtoFromJSON(json['change']),
     };
 }
 
@@ -197,6 +231,9 @@ export function DataProductInputConsentDtoToJSONTyped(value?: DataProductInputCo
         'decidedAt': value['decidedAt'] == null ? value['decidedAt'] : value['decidedAt'].toISOString(),
         'note': value['note'],
         'canDecide': value['canDecide'],
+        'expiresAt': value['expiresAt'] == null ? value['expiresAt'] : value['expiresAt'].toISOString(),
+        'approvedColumns': value['approvedColumns'],
+        'change': DataProductConsentChangeDtoToJSON(value['change']),
     };
 }
 

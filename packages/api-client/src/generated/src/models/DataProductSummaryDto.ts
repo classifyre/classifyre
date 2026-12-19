@@ -41,6 +41,20 @@ import {
     DataProductUsageDtoToJSON,
     DataProductUsageDtoToJSONTyped,
 } from './DataProductUsageDto';
+import type { DataProductCertificationDto } from './DataProductCertificationDto';
+import {
+    DataProductCertificationDtoFromJSON,
+    DataProductCertificationDtoFromJSONTyped,
+    DataProductCertificationDtoToJSON,
+    DataProductCertificationDtoToJSONTyped,
+} from './DataProductCertificationDto';
+import type { DataProductSunsetDto } from './DataProductSunsetDto';
+import {
+    DataProductSunsetDtoFromJSON,
+    DataProductSunsetDtoFromJSONTyped,
+    DataProductSunsetDtoToJSON,
+    DataProductSunsetDtoToJSONTyped,
+} from './DataProductSunsetDto';
 import type { DataProductHealthSummaryDto } from './DataProductHealthSummaryDto';
 import {
     DataProductHealthSummaryDtoFromJSON,
@@ -170,6 +184,18 @@ export interface DataProductSummaryDto {
      */
     usage: DataProductUsageDto;
     /**
+     * Set while deprecated: when it retires and what to use instead.
+     * @type {DataProductSunsetDto}
+     * @memberof DataProductSummaryDto
+     */
+    sunset: DataProductSunsetDto | null;
+    /**
+     * Set while certified: whether the certification holds right now.
+     * @type {DataProductCertificationDto}
+     * @memberof DataProductSummaryDto
+     */
+    certification: DataProductCertificationDto | null;
+    /**
      * 
      * @type {Date}
      * @memberof DataProductSummaryDto
@@ -242,6 +268,8 @@ export function instanceOfDataProductSummaryDto(value: object): value is DataPro
     if (!('canQuery' in value) || value['canQuery'] === undefined) return false;
     if (!('glossaryTerms' in value) || value['glossaryTerms'] === undefined) return false;
     if (!('usage' in value) || value['usage'] === undefined) return false;
+    if (!('sunset' in value) || value['sunset'] === undefined) return false;
+    if (!('certification' in value) || value['certification'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     return true;
@@ -276,6 +304,8 @@ export function DataProductSummaryDtoFromJSONTyped(json: any, ignoreDiscriminato
         'canQuery': json['canQuery'],
         'glossaryTerms': ((json['glossaryTerms'] as Array<any>).map(DataProductGlossaryTermDtoFromJSON)),
         'usage': DataProductUsageDtoFromJSON(json['usage']),
+        'sunset': DataProductSunsetDtoFromJSON(json['sunset']),
+        'certification': DataProductCertificationDtoFromJSON(json['certification']),
         'createdAt': (new Date(json['createdAt'])),
         'updatedAt': (new Date(json['updatedAt'])),
     };
@@ -311,6 +341,8 @@ export function DataProductSummaryDtoToJSONTyped(value?: DataProductSummaryDto |
         'canQuery': value['canQuery'],
         'glossaryTerms': ((value['glossaryTerms'] as Array<any>).map(DataProductGlossaryTermDtoToJSON)),
         'usage': DataProductUsageDtoToJSON(value['usage']),
+        'sunset': DataProductSunsetDtoToJSON(value['sunset']),
+        'certification': DataProductCertificationDtoToJSON(value['certification']),
         'createdAt': value['createdAt'].toISOString(),
         'updatedAt': value['updatedAt'].toISOString(),
     };

@@ -5,7 +5,9 @@ import { TooltipProvider } from "@workspace/ui/components";
 import { CreateDataProduct } from "@/components/data-products/create/create-data-product";
 import { DataProductDetail } from "@/components/data-products/data-product-detail";
 import { DataProductStorefront } from "@/components/data-products/data-product-storefront";
+import { ConsentRequestList } from "@/components/data-products/input-consent";
 import { NamespaceProvider } from "@/components/namespace-provider";
+import type { DataProductConsentRequestDto } from "@/lib/data-products";
 
 function Page({ children }: { children: React.ReactNode }) {
   return (
@@ -52,6 +54,18 @@ export function DataProductStorefrontHarness() {
   return (
     <Page>
       <DataProductStorefront />
+    </Page>
+  );
+}
+
+export function ConsentRequestListHarness({
+  requests,
+}: {
+  requests: DataProductConsentRequestDto[];
+}) {
+  return (
+    <Page>
+      <ConsentRequestList requests={requests} onDecided={() => undefined} />
     </Page>
   );
 }

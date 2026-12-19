@@ -18,6 +18,12 @@ export interface DataPrincipal {
   person: GovernancePerson | null;
   capabilities: ReadonlySet<Capability>;
   resourceGrants(capability: Capability): ResourceGrants;
+  /**
+   * False when restricted columns stay hidden even on tables the principal
+   * owns or stewards: a Data Product's owning group, whose reads are shared
+   * with the product's readers. Absent means true.
+   */
+  readsRestricted?: boolean;
 }
 
 const NONE: ResourceGrants = { sourceIds: [], assetIds: [] };
@@ -38,6 +44,8 @@ export function groupPrincipal(input: {
     },
     capabilities: input.capabilities,
     resourceGrants: (capability) => input.resourceGrants[capability] ?? NONE,
+    // What the group reads goes to the product's readers.
+    readsRestricted: false,
   };
 }
 

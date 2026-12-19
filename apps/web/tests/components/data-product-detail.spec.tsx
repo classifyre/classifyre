@@ -418,7 +418,7 @@ test("versions are one table: the draft, the main one, and what was in each", as
     );
 });
 
-test("publishing retires the old version unless it is kept", async ({
+test("a breaking version is served beside the main one unless told otherwise", async ({
   mount,
   page,
 }) => {
@@ -431,8 +431,10 @@ test("publishing retires the old version unless it is kept", async ({
   await expect(dialog).toContainText("Publish v2.0.0");
   await expect(dialog).toContainText("Removed columns: amount.");
   await expect(dialog).toContainText("in the last 30 days: 7. People: 2.");
+  // Nobody's dashboard breaks today: readers stay on the main version.
+  await expect(dialog.getByTestId("dp-breaking-beside-note")).toBeVisible();
   await expect(
-    dialog.getByTestId("dp-previous-retire").getByRole("radio"),
+    dialog.getByTestId("dp-previous-beside").getByRole("radio"),
   ).toBeChecked();
   await page.getByTestId("dp-publish-version-confirm").click();
   await expect
@@ -440,15 +442,15 @@ test("publishing retires the old version unless it is kept", async ({
     .toEqual([
       {
         path: "publish-version",
-        body: { portIds: ["port-1"], makeMain: true, previous: "retire" },
+        body: { portIds: ["port-1"], makeMain: false, previous: "retire" },
       },
     ]);
 
   await page.getByTestId("dp-publish-version-btn").click();
-  await dialog.getByTestId("dp-previous-beside").getByRole("radio").check();
+  await dialog.getByTestId("dp-previous-retire").getByRole("radio").check();
   await page.getByTestId("dp-publish-version-confirm").click();
   await expect.poll(() => calls.length).toBe(2);
-  expect(calls[1]!.body).toMatchObject({ makeMain: false });
+  expect(calls[1]!.body).toMatchObject({ makeMain: true, previous: "retire" });
 });
 
 test("an older version can be made main or retired; one without its SQL cannot", async ({

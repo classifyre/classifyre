@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { DataProductHealthCauseDto } from './DataProductHealthCauseDto';
+import {
+    DataProductHealthCauseDtoFromJSON,
+    DataProductHealthCauseDtoFromJSONTyped,
+    DataProductHealthCauseDtoToJSON,
+    DataProductHealthCauseDtoToJSONTyped,
+} from './DataProductHealthCauseDto';
+
 /**
  * 
  * @export
@@ -55,6 +63,12 @@ export interface DataProductHealthSummaryDto {
      * @memberof DataProductHealthSummaryDto
      */
     updatedAt: string;
+    /**
+     * Why it is degraded upstream: failing rules of the tables it reads. Missing on summaries computed before causes were recorded.
+     * @type {Array<DataProductHealthCauseDto>}
+     * @memberof DataProductHealthSummaryDto
+     */
+    causes?: Array<DataProductHealthCauseDto>;
 }
 
 /**
@@ -86,6 +100,7 @@ export function DataProductHealthSummaryDtoFromJSONTyped(json: any, ignoreDiscri
         'blockedPorts': json['blockedPorts'],
         'unavailablePorts': json['unavailablePorts'],
         'updatedAt': json['updatedAt'],
+        'causes': json['causes'] == null ? undefined : ((json['causes'] as Array<any>).map(DataProductHealthCauseDtoFromJSON)),
     };
 }
 
@@ -106,6 +121,7 @@ export function DataProductHealthSummaryDtoToJSONTyped(value?: DataProductHealth
         'blockedPorts': value['blockedPorts'],
         'unavailablePorts': value['unavailablePorts'],
         'updatedAt': value['updatedAt'],
+        'causes': value['causes'] == null ? undefined : ((value['causes'] as Array<any>).map(DataProductHealthCauseDtoToJSON)),
     };
 }
 

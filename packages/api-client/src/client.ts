@@ -8,6 +8,10 @@ import {
 } from "./generated/src/models";
 import type { TrainingExampleDto, TrainingExampleItem } from "./types";
 export type { TrainingExampleDto, TrainingExampleItem } from "./types";
+export type {
+  AssistantChatDto,
+  SaveAssistantChatDto,
+} from "./generated/src/models";
 import type {
   AiMessageDto,
   AiCompleteRequestDto,
@@ -53,6 +57,7 @@ export { SQLConnectionsApi } from "./generated/src/apis/SQLConnectionsApi";
 export { AccessRequestsApi } from "./generated/src/apis/AccessRequestsApi";
 export { DataProductsApi } from "./generated/src/apis/DataProductsApi";
 export { AIApi } from "./generated/src/apis/AIApi";
+export { AssistantChatsApi } from "./generated/src/apis/AssistantChatsApi";
 export { WorkerQueuesApi } from "./generated/src/apis/WorkerQueuesApi";
 export { IdentityApi } from "./generated/src/apis/IdentityApi";
 export { AccessApi } from "./generated/src/apis/AccessApi";
@@ -626,6 +631,18 @@ export type {
   BlockDataProductInputDto,
   ClaimDataProductDto,
   DataProductConsentRequestDto,
+  DataProductConsentChangeDto,
+  DataProductConsentColumnDto,
+  DataProductConsentReaderGroupDto,
+  DataProductConsentUsageDto,
+  DataProductConsumersDto,
+  DataProductDownstreamDto,
+  DataProductConnectionUseDto,
+  DataProductAgentReadDto,
+  DataProductSunsetDto,
+  DataProductReplacementDto,
+  DataProductCertificationDto,
+  DataProductHealthCauseDto,
   DataProductContextDto,
   DataProductInputConsentDto,
   DataProductInputOptionDto,
@@ -1085,6 +1102,7 @@ export type AssistantPendingConfirmation = {
 /** Operations the assistant proposes that the browser executes on confirm. */
 export const RUN_NOTEBOOK_TOOL = "run_notebook";
 export const SAVE_DATA_PRODUCT_TOOL = "save_data_product";
+export const APPLY_PAGE_CHANGES_TOOL = "apply_page_changes";
 
 export type AssistantFieldPatch = {
   path: string;
@@ -1119,11 +1137,6 @@ export type AssistantUiAction =
   | {
       type: "sync_detector";
       detectorId: string;
-      values: Record<string, unknown>;
-    }
-  | {
-      type: "sync_metric";
-      metricId: string;
       values: Record<string, unknown>;
     }
   | {
@@ -1511,6 +1524,7 @@ import { SQLConnectionsApi } from "./generated/src/apis/SQLConnectionsApi";
 import { AccessRequestsApi } from "./generated/src/apis/AccessRequestsApi";
 import { DataProductsApi } from "./generated/src/apis/DataProductsApi";
 import { AIApi } from "./generated/src/apis/AIApi";
+import { AssistantChatsApi } from "./generated/src/apis/AssistantChatsApi";
 import { AssetsApi } from "./generated/src/apis/AssetsApi";
 import { HealthApi } from "./generated/src/apis/HealthApi";
 import { RunnersApi } from "./generated/src/apis/RunnersApi";
@@ -2165,6 +2179,8 @@ class ApiClient {
   public accessRequests: AccessRequestsApi;
   public dataProducts: DataProductsApi;
   public ai: AIApi;
+  /** The signed-in person's kept conversations with the assistant. */
+  public assistantChats: AssistantChatsApi;
   public assets: AssetsApi;
   public health: HealthApi;
   public runners: RunnersApi;
@@ -2207,6 +2223,7 @@ class ApiClient {
     this.accessRequests = new AccessRequestsApi(this.config);
     this.dataProducts = new DataProductsApi(this.config);
     this.ai = new AIApi(this.config);
+    this.assistantChats = new AssistantChatsApi(this.config);
     this.assets = new AssetsApi(this.config);
     this.health = new HealthApi(this.config);
     this.runners = new RunnersApi(this.config);

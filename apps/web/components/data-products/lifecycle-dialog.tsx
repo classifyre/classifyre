@@ -13,7 +13,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Input,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
 } from "@workspace/ui/components";
 import {
   ToggleGroup,
@@ -23,9 +30,103 @@ import { useTranslation } from "@/hooks/use-translation";
 import {
   apiErrorMessage,
   transitionDataProductLifecycle,
+  useDataProducts,
   type DataProductDto,
   type TransitionDataProductLifecycleDto,
 } from "@/lib/data-products";
+import { ConsumersPanel } from "./consumers-panel";
+
+const DAY = 86_400_000;
+/** yyyy-mm-dd of a date, for a date input. */
+const dayOf = (date: Date) => date.toISOString().slice(0, 10);
+
+interface Sunset {
+  date: string;
+  replacement: string;
+  note: string;
+}
+
+/**
+ * What a deprecation says: until when the product can be read, what to read
+ * instead, and why. Readers and downstream teams are told all three.
+ */
+function DeprecationFields({
+  productId,
+  value,
+  onChange,
+}: {
+  productId: string;
+  value: Sunset;
+  onChange: (next: Sunset) => void;
+}) {
+  const { t } = useTranslation();
+  const { data: products } = useDataProducts();
+  const candidates = products.filter(
+    (p) =>
+      p.id !== productId &&
+      p.lifecycleStatus !== "deprecated" &&
+      p.lifecycleStatus !== "retired",
+  );
+  const now = Date.now();
+  return (
+    <div className="space-y-3 rounded-[4px] border border-border p-3" data-testid="dp-sunset">
+      <div className="space-y-1.5">
+        <Label htmlFor="dp-sunset-date" className="text-xs">
+          {t("dataProducts.lifecycleDialog.sunsetDate")}
+        </Label>
+        <Input
+          id="dp-sunset-date"
+          type="date"
+          value={value.date}
+          min={dayOf(new Date(now + DAY))}
+          max={dayOf(new Date(now + 729 * DAY))}
+          onChange={(e) => onChange({ ...value, date: e.target.value })}
+          data-testid="dp-sunset-date"
+        />
+        <p className="text-xs text-muted-foreground">
+          {t("dataProducts.lifecycleDialog.sunsetHint")}
+        </p>
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="dp-sunset-replacement" className="text-xs">
+          {t("dataProducts.lifecycleDialog.replacement")}
+        </Label>
+        <Select
+          value={value.replacement || "none"}
+          onValueChange={(next) =>
+            onChange({ ...value, replacement: next === "none" ? "" : next })
+          }
+        >
+          <SelectTrigger id="dp-sunset-replacement" data-testid="dp-sunset-replacement">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">
+              {t("dataProducts.lifecycleDialog.noReplacement")}
+            </SelectItem>
+            {candidates.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="dp-sunset-note" className="text-xs">
+          {t("dataProducts.lifecycleDialog.deprecationNote")}
+        </Label>
+        <Textarea
+          id="dp-sunset-note"
+          rows={2}
+          value={value.note}
+          onChange={(e) => onChange({ ...value, note: e.target.value })}
+          data-testid="dp-sunset-note"
+        />
+      </div>
+    </div>
+  );
+}
 
 type Stage = NonNullable<TransitionDataProductLifecycleDto["lifecycleStatus"]>;
 type TrustBadge = NonNullable<TransitionDataProductLifecycleDto["badge"]>;
@@ -116,13 +217,23 @@ export function LifecycleDialog({
   const [badge, setBadge] = useState<string>(product.badge);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const sunsetOf = (): Sunset => ({
+    date: product.sunset
+      ? dayOf(new Date(product.sunset.at))
+      : dayOf(new Date(Date.now() + 90 * DAY)),
+    replacement: product.sunset?.replacement?.id ?? "",
+    note: product.sunset?.note ?? "",
+  });
+  const [sunset, setSunset] = useState<Sunset>(sunsetOf);
 
   useEffect(() => {
     if (!open) return;
     setStage(product.lifecycleStatus);
     setBadge(product.badge);
+    setSunset(sunsetOf());
     setError(null);
-  }, [open, product.lifecycleStatus, product.badge]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, product.lifecycleStatus, product.badge, product.sunset]);
 
   const proposed = product.lifecycleStatus === "proposed";
   const live = product.outputPorts.some((port) => port.isPublished);
@@ -159,7 +270,24 @@ export function LifecycleDialog({
       : undefined;
   };
 
-  const changed = stage !== product.lifecycleStatus || badge !== product.badge;
+  const deprecating = stage === "deprecated";
+  const initialSunset = sunsetOf();
+  const sunsetChanged =
+    deprecating &&
+    (product.lifecycleStatus !== "deprecated" ||
+      sunset.date !== initialSunset.date ||
+      sunset.replacement !== initialSunset.replacement ||
+      sunset.note !== initialSunset.note);
+  // A Certified badge that asks to be certified again: picking it again does.
+  const recertify =
+    badge === "certified" &&
+    product.badge === "certified" &&
+    product.certification?.state === "recertify";
+  const changed =
+    stage !== product.lifecycleStatus ||
+    badge !== product.badge ||
+    sunsetChanged ||
+    recertify;
 
   const save = async () => {
     setSaving(true);
@@ -171,8 +299,16 @@ export function LifecycleDialog({
             ? { lifecycleStatus: stage as Stage }
             : {}),
           // Retiring takes the badge off by itself.
-          ...(badge !== product.badge && !retiring
+          ...((badge !== product.badge || recertify) && !retiring
             ? { badge: badge as TrustBadge }
+            : {}),
+          ...(deprecating
+            ? {
+                // The end of that day, wherever the reader is.
+                sunsetAt: new Date(`${sunset.date}T23:59:59Z`),
+                replacementProductId: sunset.replacement || null,
+                deprecationNote: sunset.note.trim() || null,
+              }
             : {}),
         }),
       );
@@ -213,6 +349,33 @@ export function LifecycleDialog({
             }))}
           />
 
+          {deprecating && (
+            <DeprecationFields
+              productId={product.id}
+              value={sunset}
+              onChange={setSunset}
+            />
+          )}
+
+          {(retiring ||
+            (deprecating && product.lifecycleStatus !== "deprecated")) && (
+            <ConsumersPanel
+              productId={product.id}
+              enabled={open && product.canManage}
+              compact
+            />
+          )}
+
+          {recertify && (
+            <Alert data-testid="dp-recertify-note">
+              <AlertDescription>
+                {t("dataProducts.lifecycleDialog.recertify", {
+                  reason: product.certification?.reason ?? "",
+                })}
+              </AlertDescription>
+            </Alert>
+          )}
+
           {retiring ? (
             <Alert variant="destructive" data-testid="dp-retire-note">
               <AlertDescription>
@@ -249,7 +412,7 @@ export function LifecycleDialog({
           </Button>
           <Button
             variant={retiring ? "destructive" : "default"}
-            disabled={saving || !changed}
+            disabled={saving || !changed || (deprecating && !sunset.date)}
             onClick={() => void save()}
             data-testid="dp-lifecycle-save"
           >

@@ -26,6 +26,12 @@ export interface UpdateInstanceSettingsDto {
      */
     mcpEnabled?: boolean;
     /**
+     * When true, only Data Products whose inputs are all governed tables (or other Data Products) can be certified.
+     * @type {boolean}
+     * @memberof UpdateInstanceSettingsDto
+     */
+    certifiedNeedsGovernedInputs?: boolean;
+    /**
      * 
      * @type {string}
      * @memberof UpdateInstanceSettingsDto
@@ -103,6 +109,7 @@ export function UpdateInstanceSettingsDtoFromJSONTyped(json: any, ignoreDiscrimi
     return {
         
         'mcpEnabled': json['mcpEnabled'] == null ? undefined : json['mcpEnabled'],
+        'certifiedNeedsGovernedInputs': json['certifiedNeedsGovernedInputs'] == null ? undefined : json['certifiedNeedsGovernedInputs'],
         'language': json['language'] == null ? undefined : json['language'],
         'timezone': json['timezone'] == null ? undefined : json['timezone'],
         'timeFormat': json['timeFormat'] == null ? undefined : json['timeFormat'],
@@ -124,6 +131,7 @@ export function UpdateInstanceSettingsDtoToJSONTyped(value?: UpdateInstanceSetti
     return {
         
         'mcpEnabled': value['mcpEnabled'],
+        'certifiedNeedsGovernedInputs': value['certifiedNeedsGovernedInputs'],
         'language': value['language'],
         'timezone': value['timezone'],
         'timeFormat': value['timeFormat'],

@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `decision` | string
 `note` | string
+`expiresAt` | Date
 
 ## Example
 
@@ -18,6 +19,7 @@ import type { DecideInputConsentDto } from '@workspace/api-client'
 const example = {
   "decision": null,
   "note": null,
+  "expiresAt": null,
 } satisfies DecideInputConsentDto
 
 console.log(example)

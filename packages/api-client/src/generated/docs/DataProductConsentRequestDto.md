@@ -13,6 +13,7 @@ Name | Type
 `assetId` | string
 `inputName` | string
 `consent` | [DataProductInputConsentDto](DataProductInputConsentDto.md)
+`usage` | [DataProductConsentUsageDto](DataProductConsentUsageDto.md)
 
 ## Example
 
@@ -28,6 +29,7 @@ const example = {
   "assetId": null,
   "inputName": null,
   "consent": null,
+  "usage": null,
 } satisfies DataProductConsentRequestDto
 
 console.log(example)

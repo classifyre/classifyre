@@ -78,6 +78,12 @@ export interface OutputPortPreviewDto {
      */
     problems: Array<string>;
     /**
+     * Worth knowing before publishing, but no reason to refuse it: a long chain of Data Products.
+     * @type {Array<string>}
+     * @memberof OutputPortPreviewDto
+     */
+    warnings: Array<string>;
+    /**
      * 
      * @type {BreakingSchemaChangeDto}
      * @memberof OutputPortPreviewDto
@@ -95,6 +101,7 @@ export function instanceOfOutputPortPreviewDto(value: object): value is OutputPo
     if (!('canPublish' in value) || value['canPublish'] === undefined) return false;
     if (!('needsConsent' in value) || value['needsConsent'] === undefined) return false;
     if (!('problems' in value) || value['problems'] === undefined) return false;
+    if (!('warnings' in value) || value['warnings'] === undefined) return false;
     return true;
 }
 
@@ -114,6 +121,7 @@ export function OutputPortPreviewDtoFromJSONTyped(json: any, ignoreDiscriminator
         'canPublish': json['canPublish'],
         'needsConsent': json['needsConsent'],
         'problems': json['problems'],
+        'warnings': json['warnings'],
         'breakingChanges': json['breakingChanges'] == null ? undefined : BreakingSchemaChangeDtoFromJSON(json['breakingChanges']),
     };
 }
@@ -135,6 +143,7 @@ export function OutputPortPreviewDtoToJSONTyped(value?: OutputPortPreviewDto | n
         'canPublish': value['canPublish'],
         'needsConsent': value['needsConsent'],
         'problems': value['problems'],
+        'warnings': value['warnings'],
         'breakingChanges': BreakingSchemaChangeDtoToJSON(value['breakingChanges']),
     };
 }

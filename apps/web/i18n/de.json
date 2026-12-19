@@ -5,7 +5,118 @@
   },
   "assistant": {
     "open": "Assistent fragen",
-    "close": "Assistent schließen"
+    "close": "Assistent schließen",
+    "panel": {
+      "undoLast": "Letzte angewendete Änderung rückgängig machen",
+      "redoLast": "Rückgängig gemachte Änderung wiederherstellen",
+      "newChat": "Neuer Chat",
+      "chats": "Chats ({{count}})",
+      "current": "aktuell",
+      "closeAssistant": "Assistent schließen",
+      "draftToOpen": "Entwurf zum Öffnen",
+      "proposedChange": "Vorgeschlagene Änderung",
+      "statusPending": "Vorgeschlagen – noch nicht angewendet",
+      "statusApplied": "Angewendet",
+      "statusDeclined": "Nicht angewendet",
+      "statusUndone": "Rückgängig gemacht",
+      "yesOpen": "Ja, öffnen",
+      "yesApply": "Ja, anwenden",
+      "noChange": "Nein, ändern",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "confirmationRequired": "Bestätigung erforderlich",
+      "confirm": "Bestätigen",
+      "cancel": "Abbrechen",
+      "upload": "Hochladen",
+      "uploading": "Wird hochgeladen …",
+      "send": "Senden",
+      "processing": "Wird bearbeitet"
+    },
+    "toast": {
+      "openPageToApply": "Öffnen Sie die Seite des Datenprodukts, um dies anzuwenden",
+      "openPageToApplyDetail": "Diese Änderungen gehören zu der Seite, auf der Sie waren.",
+      "applyFailed": "Die Änderungen konnten nicht angewendet werden",
+      "undoFailed": "Die Änderungen konnten nicht rückgängig gemacht werden",
+      "requestFailed": "Anfrage an den Assistenten fehlgeschlagen",
+      "cancelled": "Aktion des Assistenten abgebrochen",
+      "uploaded": "{{name}} hochgeladen",
+      "uploadFailed": "Datei-Upload fehlgeschlagen",
+      "openPageToUndo": "Öffnen Sie die Seite, auf der die Änderung gemacht wurde, um sie rückgängig zu machen",
+      "openPageToUndoDetail": "Rückgängig stellt den früheren Zustand dieser Seite wieder her und funktioniert deshalb nur dort.",
+      "uploadFailedDetail": "Die Datei konnte nicht gelesen werden.",
+      "changedSince": "Inzwischen geändert",
+      "changedSinceDetail": "Was der Assistent geändert hat, wurde danach bearbeitet. Rückgängig stellt den Stand vor dem Assistenten wieder her, über diese Änderungen hinweg.",
+      "undoAnyway": "Trotzdem rückgängig"
+    },
+    "title": "Assistent",
+    "intro": {
+      "fallback": "Mit dem Assistenten ändern Sie die aktuelle Seite und bestätigen Aktionen, die er für Sie ausführt."
+    },
+    "composer": {
+      "placeholder": "Beschreiben Sie, was entstehen soll. Mit @ verweisen Sie auf eine Zelle, eine hochgeladene Datei oder einen Detektor …",
+      "unavailable": "Der Assistent ist auf dieser Seite nicht verfügbar.",
+      "enableAi": "Wählen Sie in den Einstellungen einen KI-Anbieter, um den Assistenten zu nutzen."
+    },
+    "reply": {
+      "declined": "In Ordnung, ich habe nichts geändert. Was stimmt daran nicht, oder was soll es stattdessen tun?",
+      "requestError": "Beim Fragen des Assistenten ist etwas schiefgegangen.\n\n{{message}}",
+      "attached": "„{{name}}“ angehängt ({{size}}). {{summary}}",
+      "unknownError": "unbekannter Fehler",
+      "runNotStarted": "Der Lauf konnte nicht gestartet werden: {{error}}",
+      "runResult": "Ergebnis des Laufs, um den Sie gebeten haben:\n\n{{outcome}}",
+      "saveFailed": "Das Data Product konnte nicht gespeichert werden: {{error}}",
+      "saveResult": "Ergebnis des Speicherns des Data Products:\n\n{{outcome}}"
+    },
+    "contexts": {
+      "sourceCreate": {
+        "title": "Eigene Quellen bauen",
+        "summary": "Ich baue mit Ihnen eigene Konnektoren: Ich schreibe Notebook-Zellen und schreibe sie um, ergänze Dokumentation, setze Variablen, Geheimnisse und Pakete, wähle Detektoren und prüfe alles, bevor Sie speichern. Verweisen Sie mit @ — @cell:2, @file:name, @detector:name."
+      },
+      "sourceEdit": {
+        "title": "Eigene Quellen bauen",
+        "summary": "Ich bearbeite das Notebook dieses Konnektors mit Ihnen: Zellen umschreiben, Dokumentation ergänzen, Pakete, Variablen und Detektoren anpassen, dann die Verbindung testen. Verweisen Sie mit @ — @cell:2, @file:name, @detector:name."
+      },
+      "detectorCreate": {
+        "title": "Assistent für Detektoren",
+        "summary": "Den Aufbau eines Detektors entwerfen, seine Felder ausfüllen und das Anlegen, Testen oder Trainieren bestätigen."
+      },
+      "detectorEdit": {
+        "title": "Assistent zum Feinabstimmen von Detektoren",
+        "summary": "Einen eigenen Detektor prüfen, testen, neu trainieren und verbessern."
+      },
+      "fingerprintsTune": {
+        "title": "Assistent für Fingerabdrücke",
+        "summary": "Korrelationsergebnisse ansehen und Gewichte, Schwellen und Ausnahmen neu einstellen."
+      },
+      "inquiryCreate": {
+        "title": "Assistent für neue Anfragen",
+        "summary": "Suchkriterien für eine Anfrage über Quellen, Detektoren und Befunde bauen und vor dem Speichern ausprobieren."
+      },
+      "inquiryManage": {
+        "title": "Assistent für Anfragen",
+        "summary": "Treffer prüfen, verwandte Assets und Befunde suchen und diese Anfrage verfeinern oder neu abgleichen."
+      },
+      "caseCreate": {
+        "title": "Assistent für neue Fälle",
+        "summary": "Einen Fall anlegen und mit Belegen aus Anfragen oder Befunden füllen."
+      },
+      "caseManage": {
+        "title": "Assistent für Fälle",
+        "summary": "Diesen Fall führen: Hypothesen, Threads, Belege und Zusammenfassungen der bisherigen Untersuchung."
+      },
+      "dataProductCreate": {
+        "title": "Assistent für Datenprodukte",
+        "summary": "Sagen Sie, welche Frage die Daten beantworten sollen. Ich suche Tabellen, die Sie verwenden dürfen, schreibe das SQL, zeichne es auf die Arbeitsfläche und fülle den Rest mit Ihnen aus. Gespeichert wird erst, wenn Sie bestätigen."
+      },
+      "dataProductEdit": {
+        "title": "Assistent für Datenprodukte",
+        "summary": "Sagen Sie mir, was sich ändern soll: die Abfrage, die Beschreibung, für wen es gedacht ist. Ich ändere es auf der Seite, und Sie entscheiden, was veröffentlicht wird."
+      },
+      "appGlobal": {
+        "title": "Classifyre-Assistent",
+        "summary": "Fragen Sie zu allem in diesem Arbeitsbereich: Daten und Datenprodukte, Quellen, Detektoren, Befunde, Anfragen und Fälle. Ich kann mit Ihnen ein Datenprodukt beginnen oder Sie zur richtigen Seite bringen."
+      }
+    }
   },
   "workspaces": {
     "directory": "Arbeitsbereichsübersicht",
@@ -3786,6 +3897,10 @@
       "certified": "{{count}} zertifiziert",
       "drafts": "Entwürfe: {{count}}",
       "proposed": "Vorgeschlagen: {{count}}"
+    },
+    "myDataProducts": {
+      "title": "Ihre Data Products",
+      "all": "Alle {{count}}"
     }
   },
   "explore": {
@@ -8983,7 +9098,8 @@
       "empty": "Keine passenden Tabellen.",
       "addToCanvas": "Zum Canvas hinzufügen",
       "noColumns": "Keine Spalten verfügbar.",
-      "lockedHint": "Sie können diese Tabelle selbst noch nicht abfragen."
+      "lockedHint": "Sie können diese Tabelle selbst noch nicht abfragen.",
+      "addTable": "{{table}} hinzufügen"
     },
     "inspector": {
       "properties": "Eigenschaften",
@@ -9267,7 +9383,9 @@
       "allHealth": "Alle Zustände",
       "lifecycle": "Lebenszyklus",
       "allLifecycles": "Alle Lebenszyklen",
-      "needsAttention": "Braucht Aufmerksamkeit"
+      "needsAttention": "Braucht Aufmerksamkeit",
+      "everyone": "Alle",
+      "mine": "Meine"
     },
     "health": {
       "healthy": "Gesund",
@@ -9520,7 +9638,8 @@
         "keepHint": "Alle erhalten v{{next}}. Wer v{{current}} noch braucht, hängt {{address}} an den Tabellennamen an.",
         "beside": "v{{current}} als Hauptversion lassen",
         "besideHint": "Nur wer {{address}} an den Tabellennamen anhängt, erhält v{{next}}. Machen Sie sie zur Hauptversion, wenn sie so weit ist."
-      }
+      },
+      "breakingBeside": "Diese Version bricht, was Lesende nutzen. Sie wird neben der Hauptversion bereitgestellt, bis Sie sie zur Hauptversion machen, damit heute kein Dashboard bricht."
     },
     "lifecycleDialog": {
       "title": "Lebenszyklus & Zertifizierung",
@@ -9547,7 +9666,13 @@
       "gateCount": "{{passed}} von {{total}} Prüfungen bestanden",
       "checkPassed": "Bestanden",
       "checkOpen": "Offen",
-      "needsOwner": "Das können nur die Eigentümer ändern."
+      "needsOwner": "Das können nur die Eigentümer ändern.",
+      "sunsetDate": "Lesbar bis",
+      "sunsetHint": "An diesem Tag wird es von selbst stillgelegt. Lesegruppen und die Teams darauf aufbauender Produkte erfahren es jetzt und eine Woche vorher noch einmal.",
+      "replacement": "Stattdessen nutzen",
+      "noReplacement": "Kein Ersatz",
+      "deprecationNote": "Hinweis für Lesende (optional)",
+      "recertify": "Erneut zertifizieren: {{reason}}"
     },
     "edit": {
       "stepBasics": "Name, Domänen, Beschreibung",
@@ -9657,7 +9782,10 @@
         "approved": "{{name}} hat das {{when}} freigegeben.",
         "rejected": "{{name}} hat das {{when}} abgelehnt.",
         "waiting": "Angefragt {{when}}. Entscheiden können: {{names}}",
-        "notAsked": "Noch niemand wurde gefragt. Entscheiden können: {{names}}"
+        "notAsked": "Noch niemand wurde gefragt. Entscheiden können: {{names}}",
+        "new_columns": "Nutzt Spalten dieser Tabelle, die noch nicht freigegeben sind. Lesende behalten so lange die freigegebene Version. Entscheiden können: {{names}}",
+        "owning_group_changed": "Ein anderes Team betreibt dieses Data Product jetzt, darum wird der Owner erneut gefragt. Entscheiden können: {{names}}",
+        "expired": "Die Freigabe ist abgelaufen. Bis der Owner erneut zustimmt, bekommen Lesende nichts aus dieser Tabelle. Entscheiden können: {{names}}"
       },
       "blocked": "Die verantwortliche Person hat diese Tabelle für Datenprodukte gesperrt.",
       "problem": {
@@ -9672,7 +9800,50 @@
       "rejectedToast": "{{product}} darf {{table}} nicht nutzen.",
       "rejectTitle": "Nutzung nicht erlauben?",
       "rejectDesc": "{{product}} darf {{table}} nicht lesen. Falls es das schon tut, liefert es seinen Nutzenden nichts mehr, bis Sie es wieder freigeben.",
-      "noteLabel": "Grund (für das Team des Datenprodukts sichtbar)"
+      "noteLabel": "Grund (für das Team des Datenprodukts sichtbar)",
+      "until": "Bis {{date}}.",
+      "change": {
+        "awaiting_owner": "Bittet darum, diese Tabelle zu nutzen.",
+        "new_columns": "Fragt erneut: Die nächste Version nutzt auch {{columns}}. Lesende behalten das Freigegebene, bis Sie entscheiden.",
+        "owning_group_changed": "Fragt erneut: Ein anderes Team betreibt dieses Data Product jetzt.",
+        "expired": "Fragt erneut: Ihre Freigabe ist abgelaufen."
+      },
+      "usage": {
+        "purpose": "Zweck",
+        "noPurpose": "Noch kein Zweck beschrieben.",
+        "team": "Betrieben von",
+        "teamValue": "{{owner}}, für das Team {{team}}",
+        "readers": "Gelesen von",
+        "readerUntil": "{{name}} (bis {{date}})",
+        "noReaders": "Noch keine Lesegruppen.",
+        "columns": "Genutzte Spalten",
+        "untraced": "Nicht auf einzelne Spalten rückführbar: Die Abfrage kann ganze Zeilen lesen.",
+        "access": {
+          "clear": "Im Klartext",
+          "mask": "Maskiert",
+          "hide": "Ausgeblendet",
+          "restrict": "Eingeschränkt"
+        },
+        "rows": "Zeilen",
+        "rowsValue": {
+          "all": "Alle Zeilen: {{team}} sieht jede Zeile dieser Tabelle.",
+          "filtered": "Einige Zeilen: Es gelten die Zeilenregeln von {{team}}.",
+          "none": "Keine Zeilen: {{team}} sieht nichts aus dieser Tabelle."
+        },
+        "readersNote": "Die Lesenden von heute. Das Team kann später Lesegruppen hinzufügen, ohne Sie erneut zu fragen; sie erhalten Ihre Spalten maskiert wie jetzt, nie mehr."
+      },
+      "rejectChange": "Änderung ablehnen",
+      "approveTitle": "Diese Nutzung erlauben?",
+      "approveDesc": "{{product}} darf {{table}} lesen, mit den gezeigten Masken. Seine Lesenden sehen nie mehr als sein Team.",
+      "approveFor": "Freigeben für",
+      "approveForOption": {
+        "90": "90 Tage",
+        "180": "180 Tage",
+        "365": "Ein Jahr",
+        "730": "Zwei Jahre",
+        "none": "Bis ich sie zurückziehe"
+      },
+      "approveForHint": "Das Team wird eine Woche vor Ablauf erinnert. Eine neue Spalte oder ein anderes Team fragt Sie erneut."
     },
     "inputKind": {
       "catalog_asset": "Katalog",
@@ -9834,6 +10005,51 @@
       "kept": "Steht auch in diesem SQL und bleibt bei Änderungen auf der Arbeitsfläche erhalten:",
       "groupByKept": "GROUP BY die übrigen Spalten",
       "remove": "{{name}} entfernen"
+    },
+    "consumers": {
+      "loading": "Suche, wer es nutzt …",
+      "nobody": "In den letzten {{days}} Tagen hat es niemand gelesen, und kein Data Product baut darauf auf.",
+      "title": "Wer das nutzt",
+      "subtitle": "{{reads}} Lesezugriffe in den letzten {{days}} Tagen.",
+      "summary": "{{products}} Data Products bauen darauf auf, {{connections}} SQL-Verbindungen, {{agents}} MCP-Lesende; {{reads}} Lesezugriffe in {{days}} Tagen.",
+      "downstream": "Darauf aufbauende Data Products",
+      "downstreamLine": "von {{owner}}, liest {{ports}}",
+      "connections": "SQL-Verbindungen",
+      "connectionLine": "{{person}} · {{queries}} Abfragen · zuletzt genutzt {{when}}",
+      "never": "nie",
+      "scoped": "für dieses Produkt angelegt",
+      "agents": "Über MCP gelesen",
+      "agentLine": "{{reads}} Lesezugriffe · zuletzt {{when}}"
+    },
+    "certification": {
+      "state": {
+        "active": "Zertifiziert",
+        "suspended": "Zertifiziert · ausgesetzt",
+        "recertify": "Zertifiziert · Prüfung nötig"
+      },
+      "hint": {
+        "active": "Die Zertifizierung gilt.",
+        "suspended": "Sein Zustand ist gerade nicht gut. Das Abzeichen kehrt von selbst zurück, sobald es wieder gesund ist.",
+        "recertify": "Es hat sich so geändert, dass es jemand mit Zertifizierungsrecht erneut prüfen muss."
+      }
+    },
+    "sunset": {
+      "pill": "Endet {{date}}",
+      "pillWithReplacement": "Endet {{date}} · nutzen Sie {{name}}",
+      "banner": "Veraltet: lesbar bis {{date}}, danach wird es stillgelegt.",
+      "useInstead": "Stattdessen nutzen:"
+    },
+    "healthCauses": {
+      "title": "Warum es nicht gesund ist",
+      "upstream": "Vorgelagert {{table}}: {{rule}} schlägt fehl"
+    },
+    "settings": {
+      "title": "Data Products",
+      "description": "Was das Abzeichen „Zertifiziert“ in diesem Workspace verspricht.",
+      "governedInputs": "Zertifizierte Produkte nutzen nur verwaltete Eingaben",
+      "governedInputsDesc": "Ein Data Product kann nur zertifiziert werden, wenn jede gelesene Tabelle einen Owner oder Steward hat.",
+      "saved": "Gespeichert.",
+      "failed": "Die Einstellung konnte nicht gespeichert werden."
     }
   },
   "connect": {

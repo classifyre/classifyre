@@ -46,6 +46,7 @@ import {
 } from "@workspace/ui/components/dropdown-menu";
 import { DayBars } from "@/components/governance/day-bars";
 import { panelHeadingClass } from "@/components/panel-card";
+import { ConsumersPanel } from "./consumers-panel";
 import { useTranslation } from "@/hooks/use-translation";
 import { DRAFT_VERSION, editPath } from "@/lib/data-product-paths";
 import {
@@ -470,6 +471,10 @@ export function ProductVersionsTab({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {product.canManage && product.lifecycleStatus !== "proposed" && (
+        <ConsumersPanel productId={product.id} />
+      )}
     </div>
   );
 }

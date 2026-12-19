@@ -59,6 +59,7 @@ describe('DataProductsController', () => {
       'active',
       'term-1',
       'rev',
+      'true',
     );
     expect(service.list).toHaveBeenCalledWith({
       domain: 'sales',
@@ -67,6 +68,7 @@ describe('DataProductsController', () => {
       lifecycle: 'active',
       glossaryTermId: 'term-1',
       q: 'rev',
+      mine: true,
     });
 
     await controller.options();

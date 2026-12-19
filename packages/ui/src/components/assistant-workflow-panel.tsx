@@ -3,9 +3,12 @@
 import * as React from "react";
 import {
   Bot,
+  Check,
   Loader2,
   MessageSquarePlus,
+  Redo2,
   Send,
+  Undo2,
   Upload,
   X,
 } from "lucide-react";
@@ -26,12 +29,94 @@ export type AssistantPanelToolCall = {
   status: string;
 };
 
+/**
+ * A change to the page the assistant proposes. It is shown in full before
+ * anything happens: the person says yes to it, says no and explains, or — once
+ * it is applied — takes it back and brings it forward again.
+ */
+export type AssistantPanelProposal = {
+  status: "pending" | "applied" | "declined" | "undone";
+  sql: string | null;
+  fields: { label: string; value: string }[];
+  /** Applying it opens another page instead of changing this one. */
+  opensDesigner?: boolean;
+  /** This is the newest applied change, so it is the one Undo reaches. */
+  canUndo: boolean;
+  /** This is the next change Redo brings back. */
+  canRedo: boolean;
+};
+
 export type AssistantPanelMessage = {
   id: string;
   role: "assistant" | "user";
   content: string;
   attachments?: AssistantPanelAttachment[];
   toolCalls?: AssistantPanelToolCall[];
+  proposal?: AssistantPanelProposal;
+};
+
+export type AssistantPanelHistory = {
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+};
+
+/**
+ * Every word the panel itself says (what the assistant and the person say is
+ * passed in). English by default; a host that translates passes its own.
+ */
+export type AssistantPanelLabels = {
+  undoLast: string;
+  redoLast: string;
+  newChat: string;
+  chats: (count: number) => string;
+  current: string;
+  closeAssistant: string;
+  draftToOpen: string;
+  proposedChange: string;
+  status: Record<AssistantPanelProposal["status"], string>;
+  yesOpen: string;
+  yesApply: string;
+  noChange: string;
+  undo: string;
+  redo: string;
+  confirmationRequired: string;
+  confirm: string;
+  cancel: string;
+  upload: string;
+  uploading: string;
+  send: string;
+  processing: string;
+};
+
+export const DEFAULT_ASSISTANT_PANEL_LABELS: AssistantPanelLabels = {
+  undoLast: "Undo the last applied change",
+  redoLast: "Bring back the change you undid",
+  newChat: "New chat",
+  chats: (count) => `Chats (${count})`,
+  current: "current",
+  closeAssistant: "Close assistant",
+  draftToOpen: "Draft to open",
+  proposedChange: "Proposed change",
+  status: {
+    pending: "Proposed — not applied yet",
+    applied: "Applied",
+    declined: "Not applied",
+    undone: "Undone",
+  },
+  yesOpen: "Yes, open it",
+  yesApply: "Yes, apply",
+  noChange: "No, change it",
+  undo: "Undo",
+  redo: "Redo",
+  confirmationRequired: "Confirmation required",
+  confirm: "Confirm",
+  cancel: "Cancel",
+  upload: "Upload",
+  uploading: "Uploading...",
+  send: "Send",
+  processing: "Processing",
 };
 
 export type AssistantPanelPendingConfirmation = {
@@ -140,6 +225,15 @@ type AssistantWorkflowPanelProps = {
   activeThreadId?: string | null;
   onNewThread?: () => void;
   onSelectThread?: (id: string) => void;
+  /** Yes to a proposed change (also Redo, once it was undone). */
+  onApplyProposal?: (messageId: string) => void;
+  /** No to a proposed change: nothing is applied and the person says why. */
+  onDeclineProposal?: (messageId: string) => void;
+  onUndoProposal?: (messageId: string) => void;
+  /** Back and forward over the changes applied from this chat. */
+  history?: AssistantPanelHistory;
+  /** The panel's own words; whatever is left out stays English. */
+  labels?: Partial<AssistantPanelLabels>;
 };
 
 export function AssistantWorkflowPanel({
@@ -169,7 +263,16 @@ export function AssistantWorkflowPanel({
   activeThreadId = null,
   onNewThread,
   onSelectThread,
+  onApplyProposal,
+  onDeclineProposal,
+  onUndoProposal,
+  history,
+  labels: labelOverrides,
 }: AssistantWorkflowPanelProps) {
+  const labels = React.useMemo(
+    () => ({ ...DEFAULT_ASSISTANT_PANEL_LABELS, ...labelOverrides }),
+    [labelOverrides],
+  );
   const messagesScrollRef = React.useRef<HTMLDivElement | null>(null);
   const inputRef = React.useRef<HTMLTextAreaElement | null>(null);
   const [caret, setCaret] = React.useState(0);
@@ -182,7 +285,8 @@ export function AssistantWorkflowPanel({
       ? activeMentionQuery(input, caret)
       : null;
   const mentionMatches = React.useMemo(
-    () => (mentionQuery ? filterMentions(mentions ?? [], mentionQuery.query) : []),
+    () =>
+      mentionQuery ? filterMentions(mentions ?? [], mentionQuery.query) : [],
     [mentionQuery, mentions],
   );
   const mentionActive = mentionMatches.length > 0;
@@ -262,6 +366,36 @@ export function AssistantWorkflowPanel({
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1">
+            {history && (history.canUndo || history.canRedo) ? (
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-[4px] border border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground disabled:opacity-40"
+                  onClick={history.onUndo}
+                  disabled={!history.canUndo || submitting}
+                  title={labels.undoLast}
+                  data-testid="assistant-history-undo"
+                >
+                  <Undo2 className="h-4 w-4" />
+                  <span className="sr-only">{labels.undoLast}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-[4px] border border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground disabled:opacity-40"
+                  onClick={history.onRedo}
+                  disabled={!history.canRedo || submitting}
+                  title={labels.redoLast}
+                  data-testid="assistant-history-redo"
+                >
+                  <Redo2 className="h-4 w-4" />
+                  <span className="sr-only">{labels.redoLast}</span>
+                </Button>
+              </>
+            ) : null}
             {onNewThread ? (
               <Button
                 type="button"
@@ -272,11 +406,11 @@ export function AssistantWorkflowPanel({
                   setThreadsOpen(false);
                   onNewThread();
                 }}
-                title="New chat"
+                title={labels.newChat}
                 data-testid="assistant-new-thread"
               >
                 <MessageSquarePlus className="h-4 w-4" />
-                <span className="sr-only">New chat</span>
+                <span className="sr-only">{labels.newChat}</span>
               </Button>
             ) : null}
             {threads && threads.length > 1 && onSelectThread ? (
@@ -288,7 +422,7 @@ export function AssistantWorkflowPanel({
                 onClick={() => setThreadsOpen((open) => !open)}
                 data-testid="assistant-threads-toggle"
               >
-                {`Chats (${threads.length})`}
+                {labels.chats(threads.length)}
               </Button>
             ) : null}
             {onClose ? (
@@ -300,7 +434,7 @@ export function AssistantWorkflowPanel({
                 onClick={onClose}
               >
                 <X className="h-4 w-4" />
-                <span className="sr-only">Close assistant</span>
+                <span className="sr-only">{labels.closeAssistant}</span>
               </Button>
             ) : null}
           </div>
@@ -329,7 +463,7 @@ export function AssistantWorkflowPanel({
               <span className="truncate">{thread.title}</span>
               {thread.id === activeThreadId ? (
                 <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
-                  current
+                  {labels.current}
                 </span>
               ) : null}
             </button>
@@ -362,6 +496,117 @@ export function AssistantWorkflowPanel({
                   <div className="whitespace-pre-wrap text-sm leading-6 break-words [overflow-wrap:anywhere]">
                     {message.content}
                   </div>
+
+                  {message.proposal ? (
+                    <div
+                      className="mt-3 rounded-[4px] border-2 border-border bg-background px-3 py-2"
+                      data-testid="assistant-proposal"
+                      data-status={message.proposal.status}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                          {message.proposal.opensDesigner
+                            ? labels.draftToOpen
+                            : labels.proposedChange}
+                        </span>
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "rounded-[4px] border-black font-mono text-[10px]",
+                            message.proposal.status === "applied" &&
+                              "bg-accent text-accent-foreground",
+                          )}
+                        >
+                          {labels.status[message.proposal.status]}
+                        </Badge>
+                      </div>
+                      {message.proposal.sql ? (
+                        <pre
+                          className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-[4px] border border-border bg-muted/40 p-2 font-mono text-[11px] leading-5"
+                          data-testid="assistant-proposal-sql"
+                        >
+                          {message.proposal.sql}
+                        </pre>
+                      ) : null}
+                      {message.proposal.fields.length > 0 ? (
+                        <dl className="mt-2 space-y-1.5 text-xs">
+                          {/* Label above value: the panel can be narrow. */}
+                          {message.proposal.fields.map((field) => (
+                            <div key={field.label} className="min-w-0">
+                              <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                                {field.label}
+                              </dt>
+                              <dd className="min-w-0 break-words [overflow-wrap:anywhere]">
+                                {field.value}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : null}
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {message.proposal.status === "pending" ? (
+                          <>
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => onApplyProposal?.(message.id)}
+                              disabled={submitting || !onApplyProposal}
+                              className="h-auto min-h-8 max-w-full whitespace-normal rounded-[4px] border-2 border-black bg-foreground text-primary-foreground"
+                              data-testid="assistant-proposal-apply"
+                            >
+                              <Check className="mr-1.5 h-3.5 w-3.5" />
+                              {message.proposal.opensDesigner
+                                ? labels.yesOpen
+                                : labels.yesApply}
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                onDeclineProposal?.(message.id);
+                                inputRef.current?.focus();
+                              }}
+                              disabled={submitting || !onDeclineProposal}
+                              className="h-auto min-h-8 max-w-full whitespace-normal rounded-[4px] border-2 border-black bg-background"
+                              data-testid="assistant-proposal-decline"
+                            >
+                              <X className="mr-1.5 h-3.5 w-3.5" />
+                              {labels.noChange}
+                            </Button>
+                          </>
+                        ) : null}
+                        {message.proposal.canUndo ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => onUndoProposal?.(message.id)}
+                            disabled={submitting || !onUndoProposal}
+                            className="h-auto min-h-8 max-w-full whitespace-normal rounded-[4px] border-2 border-black bg-background"
+                            data-testid="assistant-proposal-undo"
+                          >
+                            <Undo2 className="mr-1.5 h-3.5 w-3.5" />
+                            {labels.undo}
+                          </Button>
+                        ) : null}
+                        {message.proposal.canRedo ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => onApplyProposal?.(message.id)}
+                            disabled={submitting || !onApplyProposal}
+                            className="h-auto min-h-8 max-w-full whitespace-normal rounded-[4px] border-2 border-black bg-background"
+                            data-testid="assistant-proposal-redo"
+                          >
+                            <Redo2 className="mr-1.5 h-3.5 w-3.5" />
+                            {labels.redo}
+                          </Button>
+                        ) : null}
+                      </div>
+                    </div>
+                  ) : null}
 
                   {message.attachments?.map((attachment) => (
                     <div
@@ -400,7 +645,7 @@ export function AssistantWorkflowPanel({
           <div className="shrink-0 border-t-2 border-border px-4 py-4">
             <div className="rounded-[6px] border-2 border-black bg-[var(--color-accent)] px-4 py-3 text-[var(--color-accent-foreground)]">
               <div className="text-[11px] font-mono uppercase tracking-[0.16em]">
-                Confirmation required
+                {labels.confirmationRequired}
               </div>
               <div className="mt-1 text-sm font-semibold">
                 {pendingConfirmation.title}
@@ -415,7 +660,7 @@ export function AssistantWorkflowPanel({
                   disabled={submitting || !onConfirm}
                   className="rounded-[4px] border-2 border-black bg-foreground text-primary-foreground"
                 >
-                  Confirm
+                  {labels.confirm}
                 </Button>
                 <Button
                   type="button"
@@ -424,7 +669,7 @@ export function AssistantWorkflowPanel({
                   disabled={submitting || !onCancelConfirmation}
                   className="rounded-[4px] border-2 border-black bg-background"
                 >
-                  Cancel
+                  {labels.cancel}
                 </Button>
               </div>
             </div>
@@ -452,7 +697,8 @@ export function AssistantWorkflowPanel({
                       onMouseEnter={() => setHighlighted(index)}
                       className={cn(
                         "flex w-full flex-col items-start gap-0.5 border-b border-border/60 px-3 py-1.5 text-left last:border-b-0",
-                        index === highlighted && "bg-accent text-accent-foreground",
+                        index === highlighted &&
+                          "bg-accent text-accent-foreground",
                       )}
                       data-testid={`assistant-mention-${mention.token}`}
                     >
@@ -558,7 +804,7 @@ export function AssistantWorkflowPanel({
                     ) : (
                       <Upload className="mr-2 h-4 w-4" />
                     )}
-                    {uploadingFile ? "Uploading..." : "Upload"}
+                    {uploadingFile ? labels.uploading : labels.upload}
                   </Button>
                 ) : null}
                 {submitting ? (
@@ -569,7 +815,7 @@ export function AssistantWorkflowPanel({
                     className="rounded-[4px] border-2 border-border bg-background text-muted-foreground"
                   >
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Processing
+                    {labels.processing}
                   </Button>
                 ) : null}
                 <Button
@@ -579,7 +825,7 @@ export function AssistantWorkflowPanel({
                   className="rounded-[4px] border-2 border-black bg-foreground text-primary-foreground"
                 >
                   <Send className="mr-2 h-4 w-4" />
-                  Send
+                  {labels.send}
                 </Button>
               </div>
             </div>

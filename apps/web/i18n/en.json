@@ -5,7 +5,118 @@
   },
   "assistant": {
     "open": "Ask the assistant",
-    "close": "Close the assistant"
+    "close": "Close the assistant",
+    "panel": {
+      "undoLast": "Undo the last applied change",
+      "redoLast": "Bring back the change you undid",
+      "newChat": "New chat",
+      "chats": "Chats ({{count}})",
+      "current": "current",
+      "closeAssistant": "Close assistant",
+      "draftToOpen": "Draft to open",
+      "proposedChange": "Proposed change",
+      "statusPending": "Proposed — not applied yet",
+      "statusApplied": "Applied",
+      "statusDeclined": "Not applied",
+      "statusUndone": "Undone",
+      "yesOpen": "Yes, open it",
+      "yesApply": "Yes, apply",
+      "noChange": "No, change it",
+      "undo": "Undo",
+      "redo": "Redo",
+      "confirmationRequired": "Confirmation required",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "upload": "Upload",
+      "uploading": "Uploading...",
+      "send": "Send",
+      "processing": "Processing"
+    },
+    "toast": {
+      "openPageToApply": "Open the Data Product page to apply this",
+      "openPageToApplyDetail": "These changes are for the page you were on.",
+      "applyFailed": "Could not apply the changes",
+      "undoFailed": "Could not undo the changes",
+      "requestFailed": "Assistant request failed",
+      "cancelled": "Assistant action cancelled",
+      "uploaded": "Uploaded {{name}}",
+      "uploadFailed": "File upload failed",
+      "openPageToUndo": "Open the page this change was made on to undo it",
+      "openPageToUndoDetail": "Undo puts back what that page looked like, so it works only there.",
+      "uploadFailedDetail": "The file could not be read.",
+      "changedSince": "Changed since",
+      "changedSinceDetail": "What the assistant changed was edited after it. Undo puts back what was there before the assistant, over those edits.",
+      "undoAnyway": "Undo anyway"
+    },
+    "title": "Assistant",
+    "intro": {
+      "fallback": "Use the assistant to change the current page and to confirm actions it takes for you."
+    },
+    "composer": {
+      "placeholder": "Describe what you want built. Type @ to reference a cell, an uploaded file or a detector…",
+      "unavailable": "The assistant is not available on this page.",
+      "enableAi": "Choose an AI provider in the settings to use the assistant."
+    },
+    "reply": {
+      "declined": "Okay, I changed nothing. What is wrong with it, or what should it do instead?",
+      "requestError": "Something went wrong while asking the assistant.\n\n{{message}}",
+      "attached": "Attached \"{{name}}\" ({{size}}). {{summary}}",
+      "unknownError": "unknown error",
+      "runNotStarted": "The run could not be started: {{error}}",
+      "runResult": "Result of the run you asked for:\n\n{{outcome}}",
+      "saveFailed": "Could not save the Data Product: {{error}}",
+      "saveResult": "Result of saving the Data Product:\n\n{{outcome}}"
+    },
+    "contexts": {
+      "sourceCreate": {
+        "title": "Custom Source Builder",
+        "summary": "I build custom connectors with you: I can write and rewrite notebook cells, add documentation, set variables, secrets and packages, pick detectors, and validate the whole thing before you save. Reference things with @ — @cell:2, @file:name, @detector:name."
+      },
+      "sourceEdit": {
+        "title": "Custom Source Builder",
+        "summary": "I edit this connector's notebook with you: rewrite cells, add documentation, adjust packages, variables and detectors, then test the connection. Reference things with @ — @cell:2, @file:name, @detector:name."
+      },
+      "detectorCreate": {
+        "title": "Detector Studio Assistant",
+        "summary": "Brainstorm detector structure, patch detector fields, and confirm detector creation, testing, or training."
+      },
+      "detectorEdit": {
+        "title": "Detector Tuning Assistant",
+        "summary": "Review, test, retrain, and refine an existing custom detector."
+      },
+      "fingerprintsTune": {
+        "title": "Fingerprints Tuning Assistant",
+        "summary": "Explore correlation results and retune label weights, thresholds, and exclusions."
+      },
+      "inquiryCreate": {
+        "title": "Inquiry Builder Assistant",
+        "summary": "Build and preview inquiry matchers over sources, detectors, and findings before saving."
+      },
+      "inquiryManage": {
+        "title": "Inquiry Assistant",
+        "summary": "Review matches, search related assets and findings, and refine or rematch this inquiry."
+      },
+      "caseCreate": {
+        "title": "Case Builder Assistant",
+        "summary": "Create a case and seed it with evidence from inquiries or findings."
+      },
+      "caseManage": {
+        "title": "Case Assistant",
+        "summary": "Manage this case: hypotheses, threads, evidence, and summaries of the investigation so far."
+      },
+      "dataProductCreate": {
+        "title": "Data Product Assistant",
+        "summary": "Say what the data should answer. I look for tables you may use, write the SQL, draw it on the canvas and fill in the rest with you. Nothing is saved until you confirm."
+      },
+      "dataProductEdit": {
+        "title": "Data Product Assistant",
+        "summary": "Tell me what to change: the query, the description, who it is for. I change it on the page and you decide what gets published."
+      },
+      "appGlobal": {
+        "title": "Classifyre Assistant",
+        "summary": "Ask about anything in the workspace: data and Data Products, sources, detectors, findings, inquiries and cases. I can start a Data Product with you, or take you to the right page."
+      }
+    }
   },
   "workspaces": {
     "directory": "Workspace directory",
@@ -3786,6 +3897,10 @@
       "certified": "{{count}} certified",
       "drafts": "Drafts: {{count}}",
       "proposed": "Proposed: {{count}}"
+    },
+    "myDataProducts": {
+      "title": "Your Data Products",
+      "all": "All {{count}}"
     }
   },
   "explore": {
@@ -8983,7 +9098,8 @@
       "empty": "No matching tables.",
       "addToCanvas": "Add to canvas",
       "noColumns": "No columns available.",
-      "lockedHint": "You cannot query this table yourself yet."
+      "lockedHint": "You cannot query this table yourself yet.",
+      "addTable": "Add {{table}}"
     },
     "inspector": {
       "properties": "Properties",
@@ -9267,7 +9383,9 @@
       "allHealth": "All health",
       "lifecycle": "Lifecycle",
       "allLifecycles": "All lifecycles",
-      "needsAttention": "Needs attention"
+      "needsAttention": "Needs attention",
+      "everyone": "All",
+      "mine": "Mine"
     },
     "health": {
       "healthy": "Healthy",
@@ -9520,7 +9638,8 @@
         "keepHint": "Everyone gets v{{next}}. Who still needs v{{current}} adds {{address}} to the table name.",
         "beside": "Leave v{{current}} as the main version",
         "besideHint": "Only who adds {{address}} to the table name gets v{{next}}. Make it the main version when it is ready."
-      }
+      },
+      "breakingBeside": "This version breaks what readers use. It is served next to the main version until you make it main, so nobody's dashboard breaks today."
     },
     "lifecycleDialog": {
       "title": "Lifecycle & Certification",
@@ -9547,7 +9666,13 @@
       "gateCount": "{{passed}} of {{total}} checks passed",
       "checkPassed": "Passed",
       "checkOpen": "Open",
-      "needsOwner": "Only its owners can change this."
+      "needsOwner": "Only its owners can change this.",
+      "sunsetDate": "Readable until",
+      "sunsetHint": "On that day it retires by itself. Reader groups and the teams of products built on it hear now, and again a week before.",
+      "replacement": "Use instead",
+      "noReplacement": "No replacement",
+      "deprecationNote": "Note for readers (optional)",
+      "recertify": "Certify it again: {{reason}}"
     },
     "edit": {
       "stepBasics": "Name, domains, description",
@@ -9657,7 +9782,10 @@
         "approved": "{{name}} approved this {{when}}.",
         "rejected": "{{name}} rejected this {{when}}.",
         "waiting": "Asked {{when}}. Can decide: {{names}}",
-        "notAsked": "Nobody has been asked yet. Can decide: {{names}}"
+        "notAsked": "Nobody has been asked yet. Can decide: {{names}}",
+        "new_columns": "Uses columns of this table that were not approved yet. Readers keep the approved version meanwhile. Can decide: {{names}}",
+        "owning_group_changed": "Another team runs this Data Product now, so the owner is asked again. Can decide: {{names}}",
+        "expired": "The approval ended. Until the owner approves again, readers get nothing from this table. Can decide: {{names}}"
       },
       "blocked": "The owner has blocked this table for Data Products.",
       "problem": {
@@ -9672,7 +9800,50 @@
       "rejectedToast": "{{product}} may not use {{table}}.",
       "rejectTitle": "Do not allow this use?",
       "rejectDesc": "{{product}} may not read {{table}}. If it already does, its readers get nothing from it until you approve it again.",
-      "noteLabel": "Reason (the Data Product team sees it)"
+      "noteLabel": "Reason (the Data Product team sees it)",
+      "until": "Until {{date}}.",
+      "change": {
+        "awaiting_owner": "Asks to use this table.",
+        "new_columns": "Asks again: the next version also uses {{columns}}. Readers keep what you approved until you decide.",
+        "owning_group_changed": "Asks again: another team runs this Data Product now.",
+        "expired": "Asks again: your approval ended."
+      },
+      "usage": {
+        "purpose": "Purpose",
+        "noPurpose": "No purpose written down yet.",
+        "team": "Run by",
+        "teamValue": "{{owner}}, for the team {{team}}",
+        "readers": "Read by",
+        "readerUntil": "{{name}} (until {{date}})",
+        "noReaders": "No reader groups yet.",
+        "columns": "Columns used",
+        "untraced": "Cannot be traced to single columns: the query may read whole rows.",
+        "access": {
+          "clear": "In clear",
+          "mask": "Masked",
+          "hide": "Hidden",
+          "restrict": "Restricted"
+        },
+        "rows": "Rows",
+        "rowsValue": {
+          "all": "All rows: {{team}} sees every row of this table.",
+          "filtered": "Some rows: the row rules of {{team}} apply.",
+          "none": "No rows: {{team}} sees none of this table."
+        },
+        "readersNote": "The readers today. The team may add reader groups later without asking you again; they get your columns masked as now, never more."
+      },
+      "rejectChange": "Reject change",
+      "approveTitle": "Allow this use?",
+      "approveDesc": "{{product}} may read {{table}}, with the masks shown. Its readers never see more than its team may.",
+      "approveFor": "Approve for",
+      "approveForOption": {
+        "90": "90 days",
+        "180": "180 days",
+        "365": "One year",
+        "730": "Two years",
+        "none": "Until I withdraw it"
+      },
+      "approveForHint": "The team is reminded a week before it ends. A new column or another team asks you again."
     },
     "inputKind": {
       "catalog_asset": "Catalog",
@@ -9834,6 +10005,51 @@
       "kept": "Also in this SQL, and kept when you change the canvas:",
       "groupByKept": "GROUP BY the other columns",
       "remove": "Remove {{name}}"
+    },
+    "consumers": {
+      "loading": "Looking for who uses it…",
+      "nobody": "Nobody read it in the last {{days}} days, and no Data Product is built on it.",
+      "title": "Who uses this",
+      "subtitle": "{{reads}} reads in the last {{days}} days.",
+      "summary": "{{products}} Data Products built on it, {{connections}} SQL connections, {{agents}} MCP readers; {{reads}} reads in {{days}} days.",
+      "downstream": "Data Products built on it",
+      "downstreamLine": "by {{owner}}, reads {{ports}}",
+      "connections": "SQL connections",
+      "connectionLine": "{{person}} · {{queries}} queries · last used {{when}}",
+      "never": "never",
+      "scoped": "made for this product",
+      "agents": "Read through MCP",
+      "agentLine": "{{reads}} reads · last {{when}}"
+    },
+    "certification": {
+      "state": {
+        "active": "Certified",
+        "suspended": "Certified · suspended",
+        "recertify": "Certified · needs review"
+      },
+      "hint": {
+        "active": "The certification holds.",
+        "suspended": "Its health is not good right now. The badge comes back by itself once it is healthy again.",
+        "recertify": "It changed in a way a certifier has to look at again."
+      }
+    },
+    "sunset": {
+      "pill": "Ends {{date}}",
+      "pillWithReplacement": "Ends {{date}} · use {{name}}",
+      "banner": "Deprecated: readable until {{date}}, then it retires.",
+      "useInstead": "Use instead"
+    },
+    "healthCauses": {
+      "title": "Why it is not healthy",
+      "upstream": "Upstream {{table}}: {{rule}} fails"
+    },
+    "settings": {
+      "title": "Data Products",
+      "description": "What the Certified badge promises in this workspace.",
+      "governedInputs": "Certified products use governed inputs only",
+      "governedInputsDesc": "A Data Product can be certified only when every table it reads has an owner or steward.",
+      "saved": "Saved.",
+      "failed": "Could not save the setting."
     }
   },
   "connect": {

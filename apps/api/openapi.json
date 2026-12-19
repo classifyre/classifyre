@@ -4682,6 +4682,131 @@
         ]
       }
     },
+    "/assistant/chats": {
+      "get": {
+        "operationId": "AssistantChatsController_list",
+        "parameters": [
+          {
+            "name": "scope",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "source.create",
+                "source.edit",
+                "detector.create",
+                "detector.edit",
+                "fingerprints.tune",
+                "inquiry.create",
+                "inquiry.manage",
+                "case.create",
+                "case.manage",
+                "data-product",
+                "app.global"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssistantChatDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Your conversations with the assistant on one kind of page",
+        "tags": [
+          "Assistant chats"
+        ]
+      },
+      "delete": {
+        "description": "Those of one kind of page, or all of them when no scope is given.",
+        "operationId": "AssistantChatsController_clear",
+        "parameters": [
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "source.create",
+                "source.edit",
+                "detector.create",
+                "detector.edit",
+                "fingerprints.tune",
+                "inquiry.create",
+                "inquiry.manage",
+                "case.create",
+                "case.manage",
+                "data-product",
+                "app.global"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Forget your conversations",
+        "tags": [
+          "Assistant chats"
+        ]
+      }
+    },
+    "/assistant/chats/{id}": {
+      "put": {
+        "description": "Creates the conversation under this id, or brings it up to date. The id is chosen by the caller. Beyond 12 conversations per kind of page the least recently used go.",
+        "operationId": "AssistantChatsController_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAssistantChatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantChatDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Keep a conversation",
+        "tags": [
+          "Assistant chats"
+        ]
+      }
+    },
     "/agents": {
       "get": {
         "description": "Visible to everyone in the workspace so teams can see which agents already exist and avoid duplicates. Optional sourceId/assetId filters return agents covering that resource.",
@@ -17398,6 +17523,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "mine",
+            "required": false,
+            "in": "query",
+            "description": "true: only the ones the signed-in person owns or stews, or whose owning group they belong to",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -18693,6 +18827,37 @@
           }
         },
         "summary": "Lift an upstream owner block on an Input Port",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/consumers": {
+      "get": {
+        "operationId": "DataProductsController_consumers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataProductConsumersDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Who uses a Data Product: products built on it, SQL connections and MCP readers of the last 30 days",
         "tags": [
           "data-products"
         ]
@@ -25262,6 +25427,11 @@
             "description": "When false, the MCP endpoint is disabled instance-wide.",
             "example": true
           },
+          "certifiedNeedsGovernedInputs": {
+            "type": "boolean",
+            "description": "When true, only Data Products whose inputs are all governed tables (or other Data Products) can be certified.",
+            "example": false
+          },
           "language": {
             "type": "string",
             "enum": [
@@ -25317,6 +25487,7 @@
         "required": [
           "id",
           "mcpEnabled",
+          "certifiedNeedsGovernedInputs",
           "language",
           "timezone",
           "timeFormat",
@@ -25368,6 +25539,11 @@
             "type": "boolean",
             "description": "When false, the MCP endpoint is disabled instance-wide.",
             "example": true
+          },
+          "certifiedNeedsGovernedInputs": {
+            "type": "boolean",
+            "description": "When true, only Data Products whose inputs are all governed tables (or other Data Products) can be certified.",
+            "example": false
           },
           "language": {
             "type": "string",
@@ -26512,6 +26688,112 @@
           "content",
           "model",
           "provider"
+        ]
+      },
+      "AssistantChatDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "source.create",
+              "source.edit",
+              "detector.create",
+              "detector.edit",
+              "fingerprints.tune",
+              "inquiry.create",
+              "inquiry.manage",
+              "case.create",
+              "case.manage",
+              "data-product",
+              "app.global"
+            ],
+            "description": "The kind of page the conversation was held on. Create and edit of a Data Product share `data-product`."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "The transcript, oldest first, cut to the latest 80 messages. Each message has an id, a role (user or assistant) and its content, and may carry the page changes the assistant proposed."
+          },
+          "pendingConfirmation": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "A proposed page change still waiting for the person to apply or decline it. Any other pending operation is not kept."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "scope",
+          "title",
+          "messages",
+          "pendingConfirmation",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "SaveAssistantChatDto": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "source.create",
+              "source.edit",
+              "detector.create",
+              "detector.edit",
+              "fingerprints.tune",
+              "inquiry.create",
+              "inquiry.manage",
+              "case.create",
+              "case.manage",
+              "data-product",
+              "app.global"
+            ],
+            "description": "The kind of page the conversation was held on. Create and edit of a Data Product share `data-product`."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "The transcript, oldest first, cut to the latest 80 messages. Each message has an id, a role (user or assistant) and its content, and may carry the page changes the assistant proposed. A conversation with nothing but the greeting is refused."
+          },
+          "pendingConfirmation": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "A proposed page change still waiting for the person to apply or decline it. Any other pending operation is not kept."
+          }
+        },
+        "required": [
+          "scope",
+          "title",
+          "messages",
+          "pendingConfirmation"
         ]
       },
       "AgentOwnerDto": {
@@ -44855,6 +45137,34 @@
           "name"
         ]
       },
+      "DataProductHealthCauseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "upstream_quality"
+            ]
+          },
+          "table": {
+            "type": "string",
+            "description": "The upstream table, by its SQL name."
+          },
+          "rule": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "table",
+          "rule",
+          "detail"
+        ]
+      },
       "DataProductHealthSummaryDto": {
         "type": "object",
         "properties": {
@@ -44875,6 +45185,13 @@
           },
           "updatedAt": {
             "type": "string"
+          },
+          "causes": {
+            "description": "Why it is degraded upstream: failing rules of the tables it reads. Missing on summaries computed before causes were recorded.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductHealthCauseDto"
+            }
           }
         },
         "required": [
@@ -44919,6 +45236,74 @@
           "readers",
           "previous",
           "perDay"
+        ]
+      },
+      "DataProductReplacementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ]
+      },
+      "DataProductSunsetDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "replacement": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductReplacementDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "at",
+          "replacement",
+          "note"
+        ]
+      },
+      "DataProductCertificationDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "recertify"
+            ],
+            "description": "`suspended` while health is not healthy (back by itself); `recertify` after a major version or an input nobody governs, until a certifier certifies it again."
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "state",
+          "reason"
         ]
       },
       "DataProductSummaryDto": {
@@ -45018,6 +45403,26 @@
           "usage": {
             "$ref": "#/components/schemas/DataProductUsageDto"
           },
+          "sunset": {
+            "nullable": true,
+            "description": "Set while deprecated: when it retires and what to use instead.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductSunsetDto"
+              }
+            ]
+          },
+          "certification": {
+            "nullable": true,
+            "description": "Set while certified: whether the certification holds right now.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductCertificationDto"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -45047,6 +45452,8 @@
           "canQuery",
           "glossaryTerms",
           "usage",
+          "sunset",
+          "certification",
           "createdAt",
           "updatedAt"
         ]
@@ -45228,6 +45635,62 @@
           "canBlock"
         ]
       },
+      "DataProductConsentChangeDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "awaiting_owner",
+              "new_columns",
+              "owning_group_changed",
+              "expired"
+            ]
+          },
+          "columns": {
+            "nullable": true,
+            "description": "The columns of the table the product would return; null: whole rows.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requestedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductActorDto"
+              }
+            ]
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "refused": {
+            "type": "boolean",
+            "description": "The owner said no to this change."
+          },
+          "refusedNote": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "reason",
+          "columns",
+          "requestedBy",
+          "requestedAt",
+          "note",
+          "refused",
+          "refusedNote"
+        ]
+      },
       "DataProductInputConsentDto": {
         "type": "object",
         "properties": {
@@ -45249,9 +45712,12 @@
               "group_role",
               "awaiting_owner",
               "owner_decision",
-              "existing_use"
+              "existing_use",
+              "new_columns",
+              "owning_group_changed",
+              "expired"
             ],
-            "description": "Why the status is what it is."
+            "description": "Why the status is what it is. `new_columns`, `owning_group_changed` and `expired` say why an owner is asked again."
           },
           "basisRole": {
             "type": "string",
@@ -45317,6 +45783,30 @@
           "canDecide": {
             "type": "boolean",
             "description": "The caller can approve or reject it."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the owner's approval ends; null: it does not."
+          },
+          "approvedColumns": {
+            "nullable": true,
+            "description": "The columns of the table the owner agreed to; null: not limited to columns.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "change": {
+            "nullable": true,
+            "description": "What the owner is asked about, or said no to. For an approved table, the approval keeps serving the live version meanwhile.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductConsentChangeDto"
+              }
+            ]
           }
         },
         "required": [
@@ -45330,7 +45820,10 @@
           "decidedBy",
           "decidedAt",
           "note",
-          "canDecide"
+          "canDecide",
+          "expiresAt",
+          "approvedColumns",
+          "change"
         ]
       },
       "DataProductInputOptionDto": {
@@ -45489,6 +45982,98 @@
           "byAi"
         ]
       },
+      "DataProductConsentReaderGroupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "expiresAt"
+        ]
+      },
+      "DataProductConsentColumnDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "mask",
+              "hide",
+              "restrict"
+            ],
+            "description": "How the product's readers get it: never more than the table's own readers."
+          },
+          "mask": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "access",
+          "mask"
+        ]
+      },
+      "DataProductConsentUsageDto": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "description": "The product's purpose, as its team wrote it."
+          },
+          "owner": {
+            "$ref": "#/components/schemas/DataProductActorDto"
+          },
+          "readerGroups": {
+            "description": "Groups that read the product. Nobody else does.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductConsentReaderGroupDto"
+            }
+          },
+          "columns": {
+            "nullable": true,
+            "description": "The columns of this table the product returns; null when it returns whole rows.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductConsentColumnDto"
+            }
+          },
+          "rows": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "all",
+              "filtered",
+              "none"
+            ],
+            "description": "The rows the owning group reads: every row, the rows of its row rule, or none. Null without an owning group."
+          }
+        },
+        "required": [
+          "purpose",
+          "owner",
+          "readerGroups",
+          "columns",
+          "rows"
+        ]
+      },
       "DataProductConsentRequestDto": {
         "type": "object",
         "properties": {
@@ -45518,6 +46103,14 @@
           },
           "consent": {
             "$ref": "#/components/schemas/DataProductInputConsentDto"
+          },
+          "usage": {
+            "description": "What the owner agrees to: who reads, which columns, which rows.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductConsentUsageDto"
+              }
+            ]
           }
         },
         "required": [
@@ -45527,7 +46120,8 @@
           "owningGroup",
           "assetId",
           "inputName",
-          "consent"
+          "consent",
+          "usage"
         ]
       },
       "DataProductProposalDto": {
@@ -46403,6 +46997,26 @@
           "usage": {
             "$ref": "#/components/schemas/DataProductUsageDto"
           },
+          "sunset": {
+            "nullable": true,
+            "description": "Set while deprecated: when it retires and what to use instead.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductSunsetDto"
+              }
+            ]
+          },
+          "certification": {
+            "nullable": true,
+            "description": "Set while certified: whether the certification holds right now.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataProductCertificationDto"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -46513,6 +47127,8 @@
           "canQuery",
           "glossaryTerms",
           "usage",
+          "sunset",
+          "certification",
           "createdAt",
           "updatedAt",
           "intendedAudience",
@@ -46655,6 +47271,13 @@
               "type": "string"
             }
           },
+          "warnings": {
+            "description": "Worth knowing before publishing, but no reason to refuse it: a long chain of Data Products.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "breakingChanges": {
             "nullable": true,
             "type": "object",
@@ -46671,7 +47294,8 @@
           "untraced",
           "canPublish",
           "needsConsent",
-          "problems"
+          "problems",
+          "warnings"
         ]
       },
       "ImportOdpsDto": {
@@ -47113,6 +47737,11 @@
           "note": {
             "type": "string",
             "description": "Required when rejecting."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "For an approval: when it ends, at most two years ahead. Leave out for no end."
           }
         },
         "required": [
@@ -47269,6 +47898,21 @@
               "promoted",
               "certified"
             ]
+          },
+          "sunsetAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Required when deprecating: the day it retires and stops answering, at most two years ahead. May be moved while deprecated."
+          },
+          "replacementProductId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Data Product readers should use instead."
+          },
+          "deprecationNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "What readers should know: how to move, what changes."
           }
         }
       },
@@ -47358,6 +48002,144 @@
         "required": [
           "scopeType",
           "scopeId"
+        ]
+      },
+      "DataProductDownstreamDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/DataProductActorDto"
+          },
+          "lifecycleStatus": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "draft",
+              "active",
+              "deprecated",
+              "retired"
+            ]
+          },
+          "reads": {
+            "description": "Which of this product’s Output Ports it reads.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "owner",
+          "lifecycleStatus",
+          "reads"
+        ]
+      },
+      "DataProductConnectionUseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "person": {
+            "$ref": "#/components/schemas/DataProductActorDto"
+          },
+          "scoped": {
+            "type": "boolean",
+            "description": "True when the connection is made for this product only; false when it reaches it among others."
+          },
+          "queries": {
+            "type": "number",
+            "description": "Reads of the product through it in the period."
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "person",
+          "scoped",
+          "queries",
+          "lastUsedAt"
+        ]
+      },
+      "DataProductAgentReadDto": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "$ref": "#/components/schemas/DataProductActorDto"
+          },
+          "reads": {
+            "type": "number"
+          },
+          "lastReadAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "actor",
+          "reads",
+          "lastReadAt"
+        ]
+      },
+      "DataProductConsumersDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "description": "The period the counts cover, in days."
+          },
+          "downstream": {
+            "description": "Data Products built on this one: they break with it.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductDownstreamDto"
+            }
+          },
+          "connections": {
+            "description": "SQL connections (BI tools, notebooks) that read it, or are made for it.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductConnectionUseDto"
+            }
+          },
+          "agents": {
+            "description": "People and AI agents that read it through MCP.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataProductAgentReadDto"
+            }
+          },
+          "reads": {
+            "type": "number",
+            "description": "Reads through any channel in the period."
+          }
+        },
+        "required": [
+          "days",
+          "downstream",
+          "connections",
+          "agents",
+          "reads"
         ]
       },
       "OdpsExportDto": {

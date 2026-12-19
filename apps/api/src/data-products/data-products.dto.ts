@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
+  IsDateString,
   IsIn,
   IsInt,
   IsObject,
@@ -66,6 +67,36 @@ export class DataProductColumnDto {
   transform: string | null;
 }
 
+export class DataProductConsentChangeDto {
+  @ApiProperty({
+    enum: ['awaiting_owner', 'new_columns', 'owning_group_changed', 'expired'],
+  })
+  reason: string;
+
+  @ApiProperty({
+    type: [String],
+    nullable: true,
+    description:
+      'The columns of the table the product would return; null: whole rows.',
+  })
+  columns: string[] | null;
+
+  @ApiProperty({ type: DataProductActorDto, nullable: true })
+  requestedBy: DataProductActorDto | null;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  requestedAt: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  note: string | null;
+
+  @ApiProperty({ description: 'The owner said no to this change.' })
+  refused: boolean;
+
+  @ApiProperty({ type: String, nullable: true })
+  refusedNote: string | null;
+}
+
 export class DataProductInputConsentDto {
   @ApiProperty({
     enum: ['not_required', 'auto_approved', 'pending', 'approved', 'rejected'],
@@ -80,8 +111,12 @@ export class DataProductInputConsentDto {
       'awaiting_owner',
       'owner_decision',
       'existing_use',
+      'new_columns',
+      'owning_group_changed',
+      'expired',
     ],
-    description: 'Why the status is what it is.',
+    description:
+      'Why the status is what it is. `new_columns`, `owning_group_changed` and `expired` say why an owner is asked again.',
   })
   reason: string;
 
@@ -128,6 +163,30 @@ export class DataProductInputConsentDto {
 
   @ApiProperty({ description: 'The caller can approve or reject it.' })
   canDecide: boolean;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: "When the owner's approval ends; null: it does not.",
+  })
+  expiresAt: Date | null;
+
+  @ApiProperty({
+    type: [String],
+    nullable: true,
+    description:
+      'The columns of the table the owner agreed to; null: not limited to columns.',
+  })
+  approvedColumns: string[] | null;
+
+  @ApiProperty({
+    type: DataProductConsentChangeDto,
+    nullable: true,
+    description:
+      'What the owner is asked about, or said no to. For an approved table, the approval keeps serving the live version meanwhile.',
+  })
+  change: DataProductConsentChangeDto | null;
 }
 
 export class DataProductGlossaryTermDto {
@@ -366,6 +425,20 @@ export class DataProductOutputPortDto {
   updatedAt: Date;
 }
 
+export class DataProductHealthCauseDto {
+  @ApiProperty({ enum: ['upstream_quality'] })
+  kind: 'upstream_quality';
+
+  @ApiProperty({ description: 'The upstream table, by its SQL name.' })
+  table: string;
+
+  @ApiProperty()
+  rule: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  detail: string | null;
+}
+
 export class DataProductHealthSummaryDto {
   @ApiProperty()
   totalPorts: number;
@@ -384,6 +457,13 @@ export class DataProductHealthSummaryDto {
 
   @ApiProperty()
   updatedAt: string;
+
+  @ApiPropertyOptional({
+    type: [DataProductHealthCauseDto],
+    description:
+      'Why it is degraded upstream: failing rules of the tables it reads. Missing on summaries computed before causes were recorded.',
+  })
+  causes?: DataProductHealthCauseDto[];
 }
 
 export class CreateDataProductDomainDto {
@@ -438,6 +518,40 @@ export class DataProductUsageDto {
     description: 'Reads and exports a day, oldest first.',
   })
   perDay: number[];
+}
+
+export class DataProductReplacementDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  name: string;
+}
+
+export class DataProductSunsetDto {
+  @ApiProperty({ type: String, format: 'date-time' })
+  at: Date;
+
+  @ApiProperty({ type: DataProductReplacementDto, nullable: true })
+  replacement: DataProductReplacementDto | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  note: string | null;
+}
+
+export class DataProductCertificationDto {
+  @ApiProperty({
+    enum: ['active', 'suspended', 'recertify'],
+    description:
+      '`suspended` while health is not healthy (back by itself); `recertify` after a major version or an input nobody governs, until a certifier certifies it again.',
+  })
+  state: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  reason: string | null;
 }
 
 export class DataProductSummaryDto {
@@ -510,6 +624,22 @@ export class DataProductSummaryDto {
 
   @ApiProperty({ type: DataProductUsageDto })
   usage: DataProductUsageDto;
+
+  @ApiProperty({
+    type: DataProductSunsetDto,
+    nullable: true,
+    description:
+      'Set while deprecated: when it retires and what to use instead.',
+  })
+  sunset: DataProductSunsetDto | null;
+
+  @ApiProperty({
+    type: DataProductCertificationDto,
+    nullable: true,
+    description:
+      'Set while certified: whether the certification holds right now.',
+  })
+  certification: DataProductCertificationDto | null;
 
   @ApiProperty({ type: String, format: 'date-time' })
   createdAt: Date;
@@ -1119,6 +1249,73 @@ export class DecideInputConsentDto {
   @IsString()
   @MaxLength(2000)
   note?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    description:
+      'For an approval: when it ends, at most two years ahead. Leave out for no end.',
+  })
+  @IsOptional()
+  @IsDateString()
+  expiresAt?: string;
+}
+
+export class DataProductConsentColumnDto {
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({
+    enum: ['clear', 'mask', 'hide', 'restrict'],
+    description:
+      "How the product's readers get it: never more than the table's own readers.",
+  })
+  access: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  mask: string | null;
+}
+
+export class DataProductConsentReaderGroupDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  expiresAt: Date | null;
+}
+
+export class DataProductConsentUsageDto {
+  @ApiProperty({ description: "The product's purpose, as its team wrote it." })
+  purpose: string;
+
+  @ApiProperty({ type: DataProductActorDto })
+  owner: DataProductActorDto;
+
+  @ApiProperty({
+    type: [DataProductConsentReaderGroupDto],
+    description: 'Groups that read the product. Nobody else does.',
+  })
+  readerGroups: DataProductConsentReaderGroupDto[];
+
+  @ApiProperty({
+    type: [DataProductConsentColumnDto],
+    nullable: true,
+    description:
+      'The columns of this table the product returns; null when it returns whole rows.',
+  })
+  columns: DataProductConsentColumnDto[] | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    enum: ['all', 'filtered', 'none'],
+    description:
+      'The rows the owning group reads: every row, the rows of its row rule, or none. Null without an owning group.',
+  })
+  rows: string | null;
 }
 
 export class DataProductConsentRequestDto {
@@ -1142,6 +1339,13 @@ export class DataProductConsentRequestDto {
 
   @ApiProperty({ type: DataProductInputConsentDto })
   consent: DataProductInputConsentDto;
+
+  @ApiProperty({
+    type: DataProductConsentUsageDto,
+    description:
+      'What the owner agrees to: who reads, which columns, which rows.',
+  })
+  usage: DataProductConsentUsageDto;
 }
 
 export class DataProductProposalDto {
@@ -1382,6 +1586,13 @@ export class OutputPortPreviewDto {
   @ApiProperty({ type: [String] })
   problems: string[];
 
+  @ApiProperty({
+    type: [String],
+    description:
+      'Worth knowing before publishing, but no reason to refuse it: a long chain of Data Products.',
+  })
+  warnings: string[];
+
   @ApiPropertyOptional({ type: BreakingSchemaChangeDto, nullable: true })
   breakingChanges?: BreakingSchemaChangeDto | null;
 }
@@ -1499,6 +1710,35 @@ export class TransitionDataProductLifecycleDto {
   @IsOptional()
   @IsIn(['none', 'promoted', 'certified'])
   badge?: 'none' | 'promoted' | 'certified';
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    description:
+      'Required when deprecating: the day it retires and stops answering, at most two years ahead. May be moved while deprecated.',
+  })
+  @IsOptional()
+  @IsDateString()
+  sunsetAt?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'The Data Product readers should use instead.',
+  })
+  @IsOptional()
+  @IsUUID()
+  replacementProductId?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'What readers should know: how to move, what changes.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  deprecationNote?: string | null;
 }
 
 export class CreateDataProductGrantDto {
@@ -1727,4 +1967,92 @@ export class ImportOdpsResultDto {
 
   @ApiPropertyOptional({ type: DataProductDto, nullable: true })
   product?: DataProductDto | null;
+}
+
+export class DataProductDownstreamDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ type: DataProductActorDto })
+  owner: DataProductActorDto;
+
+  @ApiProperty({
+    enum: ['proposed', 'draft', 'active', 'deprecated', 'retired'],
+  })
+  lifecycleStatus: string;
+
+  @ApiProperty({
+    type: [String],
+    description: 'Which of this product’s Output Ports it reads.',
+  })
+  reads: string[];
+}
+
+export class DataProductConnectionUseDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ type: DataProductActorDto })
+  person: DataProductActorDto;
+
+  @ApiProperty({
+    description:
+      'True when the connection is made for this product only; false when it reaches it among others.',
+  })
+  scoped: boolean;
+
+  @ApiProperty({
+    description: 'Reads of the product through it in the period.',
+  })
+  queries: number;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  lastUsedAt: Date | null;
+}
+
+export class DataProductAgentReadDto {
+  @ApiProperty({ type: DataProductActorDto })
+  actor: DataProductActorDto;
+
+  @ApiProperty()
+  reads: number;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  lastReadAt: Date;
+}
+
+export class DataProductConsumersDto {
+  @ApiProperty({ description: 'The period the counts cover, in days.' })
+  days: number;
+
+  @ApiProperty({
+    type: [DataProductDownstreamDto],
+    description: 'Data Products built on this one: they break with it.',
+  })
+  downstream: DataProductDownstreamDto[];
+
+  @ApiProperty({
+    type: [DataProductConnectionUseDto],
+    description:
+      'SQL connections (BI tools, notebooks) that read it, or are made for it.',
+  })
+  connections: DataProductConnectionUseDto[];
+
+  @ApiProperty({
+    type: [DataProductAgentReadDto],
+    description: 'People and AI agents that read it through MCP.',
+  })
+  agents: DataProductAgentReadDto[];
+
+  @ApiProperty({ description: 'Reads through any channel in the period.' })
+  reads: number;
 }

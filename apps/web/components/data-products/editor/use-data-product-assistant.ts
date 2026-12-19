@@ -12,8 +12,10 @@ import type {
   DataProductOptionsDto,
   OutputPortPreviewDto,
 } from "@/lib/data-products";
+import { useTranslation } from "@/hooks/use-translation";
+import type { TranslationKey } from "@/i18n";
 import { lookupTerms } from "@/lib/semantic-api";
-import type { PortDesign } from "./use-port-design";
+import type { PortDesign, PortDesignSnapshot } from "./use-port-design";
 
 export interface DataProductAssistantSnapshot {
   contextKey: "data-product.create" | "data-product.edit";
@@ -41,7 +43,39 @@ export interface DataProductAssistantSnapshot {
   options: DataProductOptionsDto | null | undefined;
   design: PortDesign;
   onPatchField: (path: string, value: unknown) => Promise<void> | void;
-  onSaveDataProduct?: (input: { intent: "draft" | "publish" }) => Promise<string>;
+  onSaveDataProduct?: (input: {
+    intent: "draft" | "publish";
+  }) => Promise<string>;
+}
+
+/** What an approved change touched, as it was, so the chat can put it back. */
+interface DataProductChangeSnapshot {
+  canvas: PortDesignSnapshot | null;
+  fields: { path: string; value: unknown }[];
+}
+
+/** The page's current value of a field the assistant may patch. */
+function currentFieldValue(
+  values: DataProductAssistantSnapshot["values"],
+  path: string,
+): { known: boolean; value: unknown } {
+  switch (path) {
+    case "name":
+    case "description":
+    case "intendedAudience":
+    case "freshnessTarget":
+    case "supportChannel":
+    case "instructions":
+    case "constraints":
+    case "tags":
+      return { known: true, value: values[path] ?? "" };
+    case "domains":
+      return { known: true, value: values.domains };
+    case "glossaryTerms":
+      return { known: true, value: values.glossaryTerms };
+    default:
+      return { known: false, value: undefined };
+  }
 }
 
 /** Resolve domain names, keys or ids against the loaded domain options. */
@@ -57,9 +91,13 @@ export function resolveDomains(
       typeof item === "string"
         ? item.trim().toLowerCase()
         : item && typeof item === "object" && "id" in item
-          ? String((item as { id: unknown }).id).trim().toLowerCase()
+          ? String((item as { id: unknown }).id)
+              .trim()
+              .toLowerCase()
           : item && typeof item === "object" && "term" in item
-            ? String((item as { term: unknown }).term).trim().toLowerCase()
+            ? String((item as { term: unknown }).term)
+                .trim()
+                .toLowerCase()
             : "";
     if (!needle) continue;
     const match = available.find(
@@ -85,11 +123,21 @@ export async function resolveGlossaryTerms(
   const resolved: DataProductGlossaryTermDto[] = [];
   const seen = new Set<string>();
   for (const item of raw) {
-    if (item && typeof item === "object" && "id" in item && "key" in item && "term" in item) {
+    if (
+      item &&
+      typeof item === "object" &&
+      "id" in item &&
+      "key" in item &&
+      "term" in item
+    ) {
       const candidate = item as DataProductGlossaryTermDto;
       if (!seen.has(candidate.id)) {
         seen.add(candidate.id);
-        resolved.push({ id: candidate.id, key: candidate.key, term: candidate.term });
+        resolved.push({
+          id: candidate.id,
+          key: candidate.key,
+          term: candidate.term,
+        });
       }
       continue;
     }
@@ -131,8 +179,25 @@ export async function resolveGlossaryTerms(
  * sees the current canvas SQL, form values and validation, updates the canvas
  * immediately on `set_sql`, patches fields on `patch_fields`, and saves on confirm.
  */
-export function useDataProductAssistant(snapshot: DataProductAssistantSnapshot) {
+/** The form's labels for the fields the assistant may change. */
+const FIELD_LABELS: Record<string, TranslationKey> = {
+  name: "dataProducts.fields.name",
+  description: "dataProducts.fields.description",
+  domains: "dataProducts.fields.domains",
+  glossaryTerms: "dataProducts.fields.glossaryTerms",
+  intendedAudience: "dataProducts.fields.intendedAudience",
+  tags: "dataProducts.fields.tags",
+  freshnessTarget: "dataProducts.sla.freshnessTarget",
+  supportChannel: "dataProducts.sla.supportChannel",
+  instructions: "dataProducts.context.instructions",
+  constraints: "dataProducts.context.constraints",
+};
+
+export function useDataProductAssistant(
+  snapshot: DataProductAssistantSnapshot,
+) {
   const pathname = usePathname();
+  const { t } = useTranslation();
   const ref = React.useRef(snapshot);
   ref.current = snapshot;
   const pathnameRef = React.useRef(pathname);
@@ -142,6 +207,9 @@ export function useDataProductAssistant(snapshot: DataProductAssistantSnapshot) 
     () => ({
       contextKey: snapshot.contextKey,
       canOpen: snapshot.canEdit,
+      // A saved product can be opened again: undo survives a reload there.
+      pageId: snapshot.entityId ? `data-product:${snapshot.entityId}` : null,
+      fieldLabel: (path) => (FIELD_LABELS[path] ? t(FIELD_LABELS[path]) : null),
       getContext: () => {
         const current = ref.current;
         const tablesOnCanvas = current.design.spec.tables.map((tbl) => ({
@@ -160,7 +228,9 @@ export function useDataProductAssistant(snapshot: DataProductAssistantSnapshot) 
           entityId: current.entityId,
           values: {
             name: current.values.name,
-            ...(current.values.slug !== undefined ? { slug: current.values.slug } : {}),
+            ...(current.values.slug !== undefined
+              ? { slug: current.values.slug }
+              : {}),
             ...(current.values.portName !== undefined
               ? { portName: current.values.portName }
               : {}),
@@ -183,7 +253,9 @@ export function useDataProductAssistant(snapshot: DataProductAssistantSnapshot) 
             ...(current.values.constraints !== undefined
               ? { constraints: current.values.constraints }
               : {}),
-            ...(current.values.tags !== undefined ? { tags: current.values.tags } : {}),
+            ...(current.values.tags !== undefined
+              ? { tags: current.values.tags }
+              : {}),
             ...(current.values.owningGroupId !== undefined
               ? { owningGroupId: current.values.owningGroupId }
               : {}),
@@ -239,13 +311,43 @@ export function useDataProductAssistant(snapshot: DataProductAssistantSnapshot) 
           }
         }
       },
+      snapshotFor: (
+        actions: AssistantUiAction[],
+      ): DataProductChangeSnapshot => {
+        const current = ref.current;
+        const paths = new Set<string>();
+        let touchesCanvas = false;
+        for (const action of actions) {
+          if (action.type === "set_sql") touchesCanvas = true;
+          if (action.type === "patch_fields") {
+            action.patches.forEach((patch) => paths.add(patch.path));
+          }
+        }
+        const fields: DataProductChangeSnapshot["fields"] = [];
+        for (const path of paths) {
+          const { known, value } = currentFieldValue(current.values, path);
+          if (known) fields.push({ path, value });
+        }
+        return {
+          canvas: touchesCanvas ? current.design.snapshot() : null,
+          fields,
+        };
+      },
+      restoreSnapshot: async (previous: unknown) => {
+        const { canvas, fields } = previous as DataProductChangeSnapshot;
+        const current = ref.current;
+        if (canvas) current.design.restore(canvas);
+        for (const field of fields) {
+          await current.onPatchField(field.path, field.value);
+        }
+      },
       saveDataProduct: snapshot.onSaveDataProduct
         ? (input) => ref.current.onSaveDataProduct!(input)
         : undefined,
     }),
     // Re-register only if contextKey, entityId, or editability changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [snapshot.contextKey, snapshot.entityId, snapshot.canEdit],
+    [snapshot.contextKey, snapshot.entityId, snapshot.canEdit, t],
   );
 
   useRegisterAssistantBridge(snapshot.canEdit ? bridge : null);

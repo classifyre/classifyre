@@ -34,6 +34,7 @@ import {
   CreateDataProductGrantDto,
   DataProductAccessRequestDto,
   DataProductConsentRequestDto,
+  DataProductConsumersDto,
   DataProductDto,
   DataProductGlossaryTermDto,
   DataProductGrantDto,
@@ -88,6 +89,12 @@ export class DataProductsController {
   })
   @ApiQuery({ name: 'glossaryTermId', required: false })
   @ApiQuery({ name: 'q', required: false })
+  @ApiQuery({
+    name: 'mine',
+    required: false,
+    description:
+      'true: only the ones the signed-in person owns or stews, or whose owning group they belong to',
+  })
   @ApiOkResponse({ type: [DataProductSummaryDto] })
   list(
     @Query('domain') domain?: string,
@@ -96,6 +103,7 @@ export class DataProductsController {
     @Query('lifecycle') lifecycle?: string,
     @Query('glossaryTermId') glossaryTermId?: string,
     @Query('q') q?: string,
+    @Query('mine') mine?: string,
   ): Promise<DataProductSummaryDto[]> {
     return this.products.list({
       domain,
@@ -104,6 +112,7 @@ export class DataProductsController {
       lifecycle,
       glossaryTermId,
       q,
+      mine: mine === 'true',
     });
   }
 
@@ -552,6 +561,17 @@ export class DataProductsController {
     @Param('inputPortId', new ParseUUIDPipe()) inputPortId: string,
   ): Promise<ConsumingDataProductUseDto[]> {
     return this.products.unblockInput(id, inputPortId);
+  }
+
+  @Get(':id/consumers')
+  @Requires('data_product.view')
+  @ApiOperation({
+    summary:
+      'Who uses a Data Product: products built on it, SQL connections and MCP readers of the last 30 days',
+  })
+  @ApiOkResponse({ type: DataProductConsumersDto })
+  consumers(@Param('id') id: string): Promise<DataProductConsumersDto> {
+    return this.products.consumers(id);
   }
 
   @Get(':id/odps')

@@ -25,6 +25,8 @@ Name | Type
 `canQuery` | boolean
 `glossaryTerms` | [Array&lt;DataProductGlossaryTermDto&gt;](DataProductGlossaryTermDto.md)
 `usage` | [DataProductUsageDto](DataProductUsageDto.md)
+`sunset` | [DataProductSunsetDto](DataProductSunsetDto.md)
+`certification` | [DataProductCertificationDto](DataProductCertificationDto.md)
 `createdAt` | Date
 `updatedAt` | Date
 
@@ -54,6 +56,8 @@ const example = {
   "canQuery": null,
   "glossaryTerms": null,
   "usage": null,
+  "sunset": null,
+  "certification": null,
   "createdAt": null,
   "updatedAt": null,
 } satisfies DataProductSummaryDto

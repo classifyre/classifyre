@@ -8,6 +8,9 @@ Name | Type
 ------------ | -------------
 `lifecycleStatus` | string
 `badge` | string
+`sunsetAt` | Date
+`replacementProductId` | string
+`deprecationNote` | string
 
 ## Example
 
@@ -18,6 +21,9 @@ import type { TransitionDataProductLifecycleDto } from '@workspace/api-client'
 const example = {
   "lifecycleStatus": null,
   "badge": null,
+  "sunsetAt": null,
+  "replacementProductId": null,
+  "deprecationNote": null,
 } satisfies TransitionDataProductLifecycleDto
 
 console.log(example)

@@ -52,6 +52,13 @@ function harness(options: {
           });
         },
       ),
+      update: jest.fn(
+        (args: { where: { id: string }; data: Record<string, unknown> }) => {
+          const found = rows.find((r) => r.id === args.where.id);
+          if (found) Object.assign(found, args.data);
+          return Promise.resolve({ ...found });
+        },
+      ),
       updateMany: jest.fn(
         (args: {
           where: { id: string; status: string };
@@ -314,6 +321,114 @@ describe('DataProductConsentsService', () => {
       });
       const states = await h.service.shown(PRODUCT, ['raw'], alice);
       expect(states.get('raw')?.status).toBe('not_required');
+    });
+  });
+
+  describe('what an owner agreed to (round 2)', () => {
+    const usage = (columns: string[] | null) => new Map([['orders', columns]]);
+    async function approvedFor(columns: string[], until: Date | null = null) {
+      const h = harness(owned);
+      await h.service.record(PRODUCT, ['orders'], alice, {
+        ask: true,
+        usage: usage(columns),
+      });
+      await h.service.decide(PRODUCT, 'orders', olga, 'approve', null, until);
+      return h;
+    }
+
+    it('approves the columns and the team that were asked about, until a date', async () => {
+      const until = new Date(Date.now() + 30 * 86_400_000);
+      const h = await approvedFor(['id', 'total'], until);
+      expect(h.rows[0]).toMatchObject({
+        status: 'approved',
+        approvedColumns: ['id', 'total'],
+        approvedOwningGroupId: 'grp-data',
+        expiresAt: until,
+      });
+    });
+
+    it('a new column asks about the change, and the approval keeps serving', async () => {
+      const h = await approvedFor(['id']);
+      h.notifier.dataProductConsentRequested.mockClear();
+      // A filter or a join only: nothing is asked.
+      await h.service.record(PRODUCT, ['orders'], alice, {
+        ask: true,
+        usage: usage(['id']),
+      });
+      expect(h.notifier.dataProductConsentRequested).not.toHaveBeenCalled();
+      const states = await h.service.record(PRODUCT, ['orders'], alice, {
+        ask: true,
+        usage: usage(['email', 'id']),
+      });
+      expect(states.get('orders')).toMatchObject({
+        status: 'pending',
+        reason: 'new_columns',
+      });
+      expect(h.rows[0]).toMatchObject({
+        status: 'approved',
+        pendingChange: { reason: 'new_columns', columns: ['email', 'id'] },
+      });
+      expect(h.notifier.dataProductConsentRequested).toHaveBeenCalledTimes(1);
+      expect(await h.service.pendingFor(olga)).toHaveLength(1);
+      // Approving the change widens what was agreed to.
+      await h.service.decide(PRODUCT, 'orders', olga, 'approve', null);
+      expect(h.rows[0]).toMatchObject({
+        status: 'approved',
+        approvedColumns: ['email', 'id'],
+      });
+      expect(await h.service.pendingFor(olga)).toHaveLength(0);
+    });
+
+    it('a no to a change keeps the approval and stops only the draft', async () => {
+      const h = await approvedFor(['id']);
+      await h.service.record(PRODUCT, ['orders'], alice, {
+        ask: true,
+        usage: usage(['email', 'id']),
+      });
+      await h.service.decide(
+        PRODUCT,
+        'orders',
+        olga,
+        'reject',
+        'E-mail stays with us',
+      );
+      expect(h.rows[0]).toMatchObject({ status: 'approved' });
+      const states = await h.service.evaluate(
+        PRODUCT,
+        ['orders'],
+        alice,
+        false,
+        usage(['email', 'id']),
+      );
+      expect(states.get('orders')?.status).toBe('rejected');
+      expect(await h.service.givenTo('dp-1')).toEqual(['orders']);
+      // The team hears that the change was refused, not the table.
+      expect(h.notifier.dataProductConsentDecided).toHaveBeenLastCalledWith(
+        expect.objectContaining({ approved: false, change: true }),
+      );
+    });
+
+    it('an approval ends in the future, within two years', async () => {
+      const h = harness(owned);
+      await h.service.record(PRODUCT, ['orders'], alice, { ask: true });
+      for (const until of [
+        new Date(Date.now() - 1000),
+        new Date(Date.now() + 800 * 86_400_000),
+      ]) {
+        await expect(
+          h.service.decide(PRODUCT, 'orders', olga, 'approve', null, until),
+        ).rejects.toThrow(BadRequestException);
+      }
+    });
+
+    it('asks again when the approval has ended', async () => {
+      const h = await approvedFor(['id']);
+      h.rows[0].expiresAt = new Date(Date.now() - 1000);
+      const states = await h.service.evaluate(PRODUCT, ['orders'], alice);
+      expect(states.get('orders')).toMatchObject({
+        status: 'pending',
+        reason: 'expired',
+      });
     });
   });
 });

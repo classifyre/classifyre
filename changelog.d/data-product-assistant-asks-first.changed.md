@@ -1,0 +1,1 @@
+The AI assistant in the Data Product designer now asks before it changes anything: it explains its idea in the chat, shows the SQL and the fields it would fill in, and waits for you to apply them or say no and explain what is wrong.

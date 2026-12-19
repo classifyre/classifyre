@@ -7,7 +7,7 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
-import type { DataProductInputConsent } from '@prisma/client';
+import { Prisma, type DataProductInputConsent } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { ACCESS_POLICY, type AccessPolicy } from '../identity/access-policy';
 import { ActorContextService } from '../identity/actor-context.service';
@@ -43,12 +43,69 @@ export interface ConsentProduct {
   owningGroupId: string | null;
 }
 
+/**
+ * What an owner is asked about, kept on the consent row: for a first question
+ * the columns and the owning group, for an approved table the change the
+ * approval does not cover (it keeps serving what is live). `refused*` is set
+ * when the owner said no to that change.
+ */
+export interface PendingConsentChange {
+  reason: string;
+  columns: string[] | null;
+  owningGroupId: string | null;
+  requestedBy: string | null;
+  requestedAt: string;
+  note: string | null;
+  refusedBy?: string | null;
+  refusedAt?: string | null;
+  refusedNote?: string | null;
+}
+
 /** One input's consent, as computed now, and the answer on record. */
 export interface ConsentState extends ConsentEvaluation {
   assetId: string;
   subject: ConsentSubject;
   row: DataProductInputConsent | null;
+  /** The question on record, if one is open (or was refused). */
+  pendingChange: PendingConsentChange | null;
 }
+
+/** The longest an approval may run for: two years. */
+const MAX_APPROVAL_DAYS = 730;
+
+export function parseApprovedColumns(value: unknown): string[] | null {
+  return Array.isArray(value)
+    ? value.filter((c): c is string => typeof c === 'string')
+    : null;
+}
+
+export function parsePendingChange(
+  value: unknown,
+): PendingConsentChange | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  if (typeof v.reason !== 'string') return null;
+  const text = (x: unknown) => (typeof x === 'string' ? x : null);
+  return {
+    reason: v.reason,
+    columns: parseApprovedColumns(v.columns),
+    owningGroupId: text(v.owningGroupId),
+    requestedBy: text(v.requestedBy),
+    requestedAt: text(v.requestedAt) ?? new Date(0).toISOString(),
+    note: text(v.note),
+    refusedBy: text(v.refusedBy),
+    refusedAt: text(v.refusedAt),
+    refusedNote: text(v.refusedNote),
+  };
+}
+
+const sameColumns = (
+  a: readonly string[] | null,
+  b: readonly string[] | null,
+) =>
+  a === null || b === null
+    ? a === b
+    : a.length === b.length && a.every((c, i) => c === b[i]);
 
 /**
  * Owner consent for the inputs of Data Products (design 2026-12-17): who is
@@ -144,6 +201,8 @@ export class DataProductConsentsService {
     assetIds: readonly string[],
     person: GovernancePerson | null,
     askAgain = false,
+    /** The columns of each table the SQL returns (`columnsUsed`), when known. */
+    usage?: ReadonlyMap<string, string[] | null>,
   ): Promise<Map<string, ConsentState>> {
     const [subjects, rows, group] = await Promise.all([
       this.subjects(assetIds),
@@ -159,19 +218,47 @@ export class DataProductConsentsService {
     ]);
     const rowOf = new Map(rows.map((row) => [row.assetId, row]));
     const out = new Map<string, ConsentState>();
+    const now = new Date();
     for (const [assetId, subject] of subjects) {
       const row = rowOf.get(assetId) ?? null;
+      const pendingChange = parsePendingChange(row?.pendingChange);
+      const evaluation = evaluateConsent({
+        subject,
+        person,
+        owningGroupIds: group,
+        existing: row
+          ? {
+              status: row.status,
+              reason: row.reason,
+              basisRole: row.basisRole,
+              basisRef: row.basisRef,
+              approvedColumns: parseApprovedColumns(row.approvedColumns),
+              approvedOwningGroupId: row.approvedOwningGroupId,
+              expiresAt: row.expiresAt,
+            }
+          : null,
+        askAgain,
+        columns: usage?.has(assetId) ? usage.get(assetId) : undefined,
+        owningGroupId: product.owningGroupId,
+        now,
+      });
+      // The owner said no to this very change: the draft waits for a new
+      // question, the live version keeps its approval.
+      if (
+        evaluation.change &&
+        !askAgain &&
+        pendingChange?.refusedAt &&
+        sameColumns(pendingChange.columns, evaluation.change.columns)
+      ) {
+        evaluation.status = 'rejected';
+        evaluation.reason = 'owner_decision';
+      }
       out.set(assetId, {
-        ...evaluateConsent({
-          subject,
-          person,
-          owningGroupIds: group,
-          existing: row,
-          askAgain,
-        }),
+        ...evaluation,
         assetId,
         subject,
         row,
+        pendingChange,
       });
     }
     return out;
@@ -223,11 +310,64 @@ export class DataProductConsentsService {
     product: ConsentProduct,
     assetIds: readonly string[],
     person: GovernancePerson,
-    options: { ask: boolean; note?: string | null } = { ask: false },
+    options: {
+      ask: boolean;
+      note?: string | null;
+      usage?: ReadonlyMap<string, string[] | null>;
+    } = { ask: false },
   ): Promise<Map<string, ConsentState>> {
-    const states = await this.evaluate(product, assetIds, person, options.ask);
+    const states = await this.evaluate(
+      product,
+      assetIds,
+      person,
+      options.ask,
+      options.usage,
+    );
     const actorRef = this.actors.current().ref ?? person.actorRef;
     for (const state of states.values()) {
+      if (state.change && state.row) {
+        // An approved table the change goes beyond: ask about the change, keep
+        // the approval for the live version.
+        if (!options.ask) continue;
+        const open = state.pendingChange;
+        if (
+          open &&
+          !open.refusedAt &&
+          open.reason === state.change.reason &&
+          sameColumns(open.columns, state.change.columns)
+        ) {
+          continue;
+        }
+        const note = options.note?.trim().slice(0, 2000) || null;
+        const pendingChange: PendingConsentChange = {
+          reason: state.change.reason,
+          columns: state.change.columns,
+          owningGroupId: product.owningGroupId,
+          requestedBy: actorRef,
+          requestedAt: new Date().toISOString(),
+          note,
+        };
+        state.row = await this.prisma.dataProductInputConsent.update({
+          where: { id: state.row.id },
+          data: {
+            pendingChange: pendingChange as unknown as Prisma.InputJsonValue,
+          },
+        });
+        state.pendingChange = pendingChange;
+        await this.log(product, state, actorRef, note);
+        await this.notifier.dataProductConsentRequested({
+          dataProductId: product.id,
+          dataProductName: product.name,
+          inputAssetId: state.assetId,
+          inputName: await this.nameOf(state.assetId),
+          isPort: state.kind === 'upstream_output_port',
+          ownerRefs: deciders(state.subject),
+          actorRef,
+          actorName: await this.personName(actorRef),
+          note,
+        });
+        continue;
+      }
       const automatic =
         state.status === 'auto_approved' &&
         state.row?.status !== 'auto_approved';
@@ -249,6 +389,17 @@ export class DataProductConsentsService {
         decidedBy: question ? (state.row?.decidedBy ?? null) : null,
         decidedAt: automatic ? now : (state.row?.decidedAt ?? null),
         note: question ? options.note?.trim().slice(0, 2000) || null : null,
+        // What the owner is asked about: on a yes it becomes what they agreed to.
+        pendingChange: question
+          ? ({
+              reason: state.reason,
+              columns: options.usage?.get(state.assetId) ?? null,
+              owningGroupId: product.owningGroupId,
+              requestedBy: actorRef,
+              requestedAt: now.toISOString(),
+              note: options.note?.trim().slice(0, 2000) || null,
+            } satisfies PendingConsentChange as unknown as Prisma.InputJsonValue)
+          : Prisma.DbNull,
       };
       state.row = await this.prisma.dataProductInputConsent.upsert({
         where: {
@@ -285,6 +436,8 @@ export class DataProductConsentsService {
     person: GovernancePerson,
     decision: 'approve' | 'reject',
     note: string | null,
+    /** For an approval: until when it holds (at most two years); none for no end. */
+    expiresAt: Date | null = null,
   ): Promise<void> {
     const state = (await this.evaluate(product, [assetId], person)).get(
       assetId,
@@ -310,9 +463,62 @@ export class DataProductConsentsService {
         'Say why, so the team knows what to change.',
       );
     }
+    if (decision === 'approve' && expiresAt) {
+      const days = (expiresAt.getTime() - Date.now()) / 86_400_000;
+      if (!Number.isFinite(days) || days <= 0 || days > MAX_APPROVAL_DAYS) {
+        throw new BadRequestException(
+          'An approval ends on a date in the future, at most two years from now.',
+        );
+      }
+    }
     const actorRef = this.actors.current().ref ?? person.actorRef;
+    const open = state.pendingChange;
+    // A change to a table that is approved already: the answer is about the
+    // change; the live version keeps its approval either way.
+    const aboutChange =
+      state.row.status === 'approved' && open !== null && !open.refusedAt;
+    if (aboutChange && decision === 'reject') {
+      const refused: PendingConsentChange = {
+        ...open,
+        refusedBy: actorRef,
+        refusedAt: new Date().toISOString(),
+        refusedNote: reason,
+      };
+      const changed = await this.prisma.dataProductInputConsent.updateMany({
+        where: { id: state.row.id, status: 'approved' },
+        data: { pendingChange: refused as unknown as Prisma.InputJsonValue },
+      });
+      if (!changed.count) {
+        throw new ConflictException(
+          'Someone else just decided this. Reload to see their answer.',
+        );
+      }
+      await this.log(
+        product,
+        {
+          ...state,
+          status: 'rejected',
+          reason: 'owner_decision',
+          basisRef: null,
+        },
+        actorRef,
+        reason,
+      );
+      await this.notifyDecided(
+        product,
+        assetId,
+        state,
+        false,
+        reason,
+        actorRef,
+        true,
+      );
+      return;
+    }
     state.status = decision === 'approve' ? 'approved' : 'rejected';
     state.reason = 'owner_decision';
+    const approvedColumns =
+      open?.columns ?? parseApprovedColumns(state.row.approvedColumns);
     const changed = await this.prisma.dataProductInputConsent.updateMany({
       // The row as it was shown: two owners deciding at once must not
       // silently overwrite each other.
@@ -325,6 +531,19 @@ export class DataProductConsentsService {
         decidedBy: actorRef,
         decidedAt: new Date(),
         note: reason,
+        ...(decision === 'approve'
+          ? {
+              approvedColumns:
+                approvedColumns === null
+                  ? Prisma.DbNull
+                  : (approvedColumns as Prisma.InputJsonValue),
+              approvedOwningGroupId:
+                open?.owningGroupId ?? product.owningGroupId,
+              expiresAt,
+              remindedAt: null,
+              pendingChange: Prisma.DbNull,
+            }
+          : {}),
       },
     });
     if (!changed.count) {
@@ -333,20 +552,44 @@ export class DataProductConsentsService {
       );
     }
     await this.log(product, { ...state, basisRef: null }, actorRef, reason);
+    await this.notifyDecided(
+      product,
+      assetId,
+      state,
+      decision === 'approve',
+      reason,
+      actorRef,
+      aboutChange,
+    );
+  }
+
+  private async notifyDecided(
+    product: ConsentProduct,
+    assetId: string,
+    state: ConsentState,
+    approved: boolean,
+    note: string | null,
+    deciderRef: string,
+    /** The answer is about a change to an approval that stays. */
+    change = false,
+  ): Promise<void> {
+    const requester =
+      state.pendingChange?.requestedBy ?? state.row?.requestedBy ?? null;
     await this.notifier.dataProductConsentDecided({
       dataProductId: product.id,
       dataProductName: product.name,
       inputName: await this.nameOf(assetId),
-      approved: decision === 'approve',
-      note: reason,
+      approved,
+      change,
+      note,
       ownerRefs: [
         ...new Set([
           product.ownerUserRef,
           ...product.stewardUserRefs,
-          ...(state.row.requestedBy ? [state.row.requestedBy] : []),
+          ...(requester ? [requester] : []),
         ]),
       ],
-      deciderRef: actorRef,
+      deciderRef,
     });
   }
 
@@ -362,7 +605,11 @@ export class DataProductConsentsService {
   /** The tables one product may read because their owners agreed. */
   async givenTo(productId: string): Promise<string[]> {
     const rows = await this.prisma.dataProductInputConsent.findMany({
-      where: { dataProductId: productId, status: { in: [...CONSENT_GIVEN] } },
+      where: {
+        dataProductId: productId,
+        status: { in: [...CONSENT_GIVEN] },
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
       select: { assetId: true },
     });
     return rows.map((row) => row.assetId);
@@ -374,7 +621,11 @@ export class DataProductConsentsService {
   ): Promise<(DataProductInputConsent & { dataProduct: ConsentProduct })[]> {
     const rows = await this.prisma.dataProductInputConsent.findMany({
       where: {
-        status: 'pending',
+        // A first question, or a change to an approved table.
+        OR: [
+          { status: 'pending' },
+          { status: 'approved', pendingChange: { not: Prisma.DbNull } },
+        ],
         dataProduct: { lifecycleStatus: { not: 'retired' } },
       },
       include: {
@@ -396,6 +647,10 @@ export class DataProductConsentsService {
     // Named owners and stewards only: a workspace admin may decide anything,
     // but is not waited for.
     return rows.filter((row) => {
+      if (row.status === 'approved') {
+        const open = parsePendingChange(row.pendingChange);
+        if (!open || open.refusedAt) return false;
+      }
       const subject = subjects.get(row.assetId);
       return subject ? mayDecideConsent(subject, person) : false;
     });
@@ -509,7 +764,10 @@ export class DataProductConsentsService {
       data: {
         dataProductId: product.id,
         inputAssetId: state.assetId,
+        // The governed table: a GOVERNED agent of its owner reacts to it.
+        assetId: state.assetId,
         inputName,
+        ...(state.change ? { change: state.change.reason } : {}),
         status: state.status,
         reason: state.reason,
         ...(state.basisRole ? { basisRole: state.basisRole } : {}),
