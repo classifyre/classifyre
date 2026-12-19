@@ -1,6 +1,7 @@
 import {
   contractDrift,
   externalPortSql,
+  grownLineage,
   parseExternalPortSql,
   traceLineage,
   type LineageEdgeRow,
@@ -86,6 +87,18 @@ describe('traceLineage', () => {
     expect(traced.upstreamsOf.size).toBe(0);
   });
 
+  it('says table, not column, when field mappings explain only some columns', async () => {
+    const traced = await traceLineage({
+      targetAssetId: 'mart',
+      columns: ['id', 'ssn_hash'],
+      edgesInto: graph([
+        field('people', 'mart', [{ downstream: 'id', upstreams: ['id'] }]),
+      ]),
+    });
+    expect(traced.coverage).toBe('table');
+    expect(traced.upstreamsOf.has('ssn_hash')).toBe(false);
+  });
+
   it('knows nothing without edges', async () => {
     const traced = await traceLineage({
       targetAssetId: 'mart',
@@ -161,5 +174,62 @@ describe('contractDrift', () => {
         [{ name: 'id', type: 'int' }],
       ),
     ).toEqual({ missing: [], retyped: [] });
+  });
+});
+
+describe('grownLineage', () => {
+  const traced = (
+    upstreamsOf: [string, { assetId: string; column: string }[]][],
+    assetIds: string[],
+    coverage: 'column' | 'table' | 'none',
+  ) => ({ upstreamsOf: new Map(upstreamsOf), assetIds, coverage });
+
+  it('keeps what a rescan no longer shows: lineage never takes a mask away', () => {
+    const grown = grownLineage(
+      { lineageInputs: ['crm'], lineageCoverage: 'column' },
+      [
+        {
+          name: 'email_hash',
+          upstreams: [
+            { assetId: 'mart', column: 'email_hash' },
+            { assetId: 'crm', column: 'email' },
+          ],
+        },
+      ],
+      traced([], [], 'none'),
+    );
+    expect(grown.columns[0].upstreams).toEqual([
+      { assetId: 'mart', column: 'email_hash' },
+      { assetId: 'crm', column: 'email' },
+    ]);
+    expect(grown.inputs).toEqual(['crm']);
+    expect(grown.coverage).toBe('column');
+  });
+
+  it('adds lineage found later, once', () => {
+    const grown = grownLineage(
+      { lineageInputs: [], lineageCoverage: 'none' },
+      [{ name: 'Email', upstreams: [{ assetId: 'mart', column: 'Email' }] }],
+      traced(
+        [['email', [{ assetId: 'crm', column: 'email' }]]],
+        ['crm'],
+        'column',
+      ),
+    );
+    expect(grown.columns[0].upstreams).toEqual([
+      { assetId: 'mart', column: 'Email' },
+      { assetId: 'crm', column: 'email' },
+    ]);
+    expect(grown).toMatchObject({ inputs: ['crm'], coverage: 'column' });
+    const again = grownLineage(
+      { lineageInputs: grown.inputs, lineageCoverage: grown.coverage },
+      grown.columns,
+      traced(
+        [['email', [{ assetId: 'crm', column: 'email' }]]],
+        ['crm'],
+        'column',
+      ),
+    );
+    expect(again.columns).toEqual(grown.columns);
   });
 });

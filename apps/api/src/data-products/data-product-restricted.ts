@@ -16,8 +16,17 @@ export function restrictedProblems(input: {
   sqlOf: ReadonlyMap<string, string>;
   /** Whether the person may see the table's restricted columns. */
   governs: (assetId: string) => boolean;
+  /**
+   * How the port is built: a SQL port leaves the column out of its query, an
+   * external port (built elsewhere) leaves it out of its shared columns.
+   */
+  built?: 'sql' | 'external';
 }): string[] {
   const { columns, inputIds, restricted, sqlOf, governs } = input;
+  const remedy =
+    input.built === 'external'
+      ? 'Leave it out of the shared columns.'
+      : 'Leave it out of the query.';
   const nameOf = (assetId: string) => sqlOf.get(assetId) ?? assetId;
   const problems: string[] = [];
   const withRestricted = inputIds.filter(
@@ -27,7 +36,7 @@ export function restrictedProblems(input: {
     if (!column.traced) {
       if (withRestricted.length) {
         problems.push(
-          `Where column "${column.name}" comes from cannot be traced, and ${withRestricted.map(nameOf).join(', ')} ${withRestricted.length === 1 ? 'has' : 'have'} restricted columns. Name the columns you need instead of a whole row.`,
+          `Where column "${column.name}" comes from cannot be traced, and ${withRestricted.map(nameOf).join(', ')} ${withRestricted.length === 1 ? 'has' : 'have'} restricted columns. ${input.built === 'external' ? 'Leave it out of the shared columns.' : 'Name the columns you need instead of a whole row.'}`,
         );
       }
       continue;
@@ -38,8 +47,8 @@ export function restrictedProblems(input: {
       const table = nameOf(upstream.assetId);
       problems.push(
         governs(upstream.assetId)
-          ? `Column "${column.name}" comes from ${table}.${lower}, which is restricted: only the owners and stewards of ${table} may see it, so a Data Product may not return it. Leave it out of the query.`
-          : `Column "${column.name}" comes from a restricted column of ${table}: a Data Product may not return it. Leave it out of the query.`,
+          ? `Column "${column.name}" comes from ${table}.${lower}, which is restricted: only the owners and stewards of ${table} may see it, so a Data Product may not return it. ${remedy}`
+          : `Column "${column.name}" comes from a restricted column of ${table}: a Data Product may not return it. ${remedy}`,
       );
       break;
     }

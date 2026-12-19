@@ -85,6 +85,7 @@ import { DomainEventsService } from '../events/domain-events.service';
 import { groupRowsOf, rowProblems } from './data-product-input-rows';
 import { restrictedProblems } from './data-product-restricted';
 import {
+  grownLineage,
   contractDrift,
   externalPortSql,
   parseExternalPortSql,
@@ -402,6 +403,26 @@ export class DataProductsService implements OnModuleInit {
         })
       ) {
         await this.refreshExternalPorts();
+      }
+    });
+
+    // A column restricted (or no longer) on a table an external port shares,
+    // or on one it is built from: the port pauses (or serves again) before
+    // the steward's change returns, not at the next scan.
+    this.governance.onColumnAccessChanged(async (assetId) => {
+      if (
+        await this.prisma.dataProductOutputPort.count({
+          where: {
+            portType: 'external_table',
+            backingAssetId: { not: null },
+            OR: [
+              { targetAssetId: assetId },
+              { lineageInputs: { has: assetId } },
+            ],
+          },
+        })
+      ) {
+        await this.reconcilePorts({ portType: 'external_table' });
       }
     });
 
@@ -1349,6 +1370,7 @@ export class DataProductsService implements OnModuleInit {
             dataProductId: productId,
             owningGroupId,
             actorRef,
+            buildKind,
             ...initialDraft,
           }),
         });
@@ -1587,6 +1609,15 @@ export class DataProductsService implements OnModuleInit {
       if (row.lifecycleStatus === 'proposed') {
         throw new BadRequestException('Claim the proposal for a group first.');
       }
+      // The product reads as its team: handing it to a group you are not in
+      // would lend you that group's access.
+      if (
+        next !== row.owningGroupId &&
+        !person.groupIds.includes(next) &&
+        !(await this.can('data_product.manage'))
+      ) {
+        throw new ForbiddenException('Pick an owning group you belong to.');
+      }
       await this.consents.assertGroupChange(row, next, person);
       updates.owningGroupId = next;
       changes.push({ field: 'owningGroup', from: row.owningGroupId, to: next });
@@ -1724,6 +1755,7 @@ export class DataProductsService implements OnModuleInit {
           context: body.context,
           sampleQueries: body.sampleQueries,
           actorRef,
+          buildKind: row.buildKind,
         }),
       });
       if (owningGroupId) {
@@ -2019,6 +2051,11 @@ export class DataProductsService implements OnModuleInit {
           ? version
           : null,
       newUngovernedInputs: [...new Set(newUngoverned)],
+      // The certification gate asks for known lineage: a port published
+      // without it takes the badge back until someone certifies again.
+      unknownLineagePorts: changes
+        .filter((c) => c.prepared.external?.lineageCoverage === 'none')
+        .map((c) => c.portName),
     });
     if (makeMain) {
       // The release stands, whatever becomes of its description.
@@ -3267,14 +3304,17 @@ export class DataProductsService implements OnModuleInit {
     if (!targetAssetId) {
       throw new BadRequestException('Pick the table this port shares.');
     }
+    // Column names are matched as the catalog does, case aside: "id" and
+    // "ID" are one column.
     const columns = Array.isArray(input.columns)
       ? [
-          ...new Set(
+          ...new Map(
             input.columns
               .filter((c): c is string => typeof c === 'string')
               .map((c) => c.trim())
-              .filter(Boolean),
-          ),
+              .filter(Boolean)
+              .map((c) => [c.toLowerCase(), c] as const),
+          ).values(),
         ]
       : [];
     if (!columns.length) {
@@ -3323,6 +3363,24 @@ export class DataProductsService implements OnModuleInit {
       throw new BadRequestException(
         `${table.sqlName} cannot be read by Classifyre${table.reason ? `: ${table.reason}` : ''}.`,
       );
+    }
+    if (spec.linkedAssetId) {
+      // Only an asset the lineage graph says builds this table: any other id
+      // would show its name to everyone who reads the product.
+      const builds = await this.prisma.edge.findFirst({
+        where: {
+          relationClass: 'FLOW',
+          toType: 'asset',
+          toId: spec.targetAssetId,
+          viaId: spec.linkedAssetId,
+        },
+        select: { id: true },
+      });
+      if (!builds) {
+        throw new BadRequestException(
+          `The linked asset does not build ${table.sqlName}: pick one of the jobs or notebooks lineage shows for it, or leave it out.`,
+        );
+      }
     }
     const byName = new Map(
       table.columns.map((c) => [c.name.toLowerCase(), c.name] as const),
@@ -3484,24 +3542,45 @@ export class DataProductsService implements OnModuleInit {
     );
   }
 
-  /** FLOW edges into these assets, from other assets (the lineage graph). */
+  /**
+   * FLOW edges into these assets, from other assets (the lineage graph). All
+   * of them, page by page: an edge left out would drop the masks and
+   * refusals it carries.
+   */
   private async flowEdgesInto(assetIds: string[]): Promise<LineageEdgeRow[]> {
     if (!assetIds.length) return [];
-    const rows = await this.prisma.edge.findMany({
-      where: {
-        relationClass: 'FLOW',
-        fromType: 'asset',
-        toType: 'asset',
-        toId: { in: assetIds },
-      },
-      select: {
-        fromId: true,
-        toId: true,
-        granularity: true,
-        fieldMappings: true,
-      },
-      take: 2000,
-    });
+    const PAGE = 2000;
+    const rows: {
+      id: string;
+      fromId: string;
+      toId: string;
+      granularity: string;
+      fieldMappings: Prisma.JsonValue;
+    }[] = [];
+    for (;;) {
+      const page = await this.prisma.edge.findMany({
+        where: {
+          relationClass: 'FLOW',
+          fromType: 'asset',
+          toType: 'asset',
+          toId: { in: assetIds },
+        },
+        select: {
+          id: true,
+          fromId: true,
+          toId: true,
+          granularity: true,
+          fieldMappings: true,
+        },
+        orderBy: { id: 'asc' },
+        take: PAGE,
+        ...(rows.length
+          ? { cursor: { id: rows[rows.length - 1].id }, skip: 1 }
+          : {}),
+      });
+      rows.push(...page);
+      if (page.length < PAGE) break;
+    }
     return rows.map((row) => ({
       fromId: row.fromId,
       toId: row.toId,
@@ -6140,7 +6219,11 @@ export class DataProductsService implements OnModuleInit {
    */
   private async requireRecertification(
     productId: string,
-    input: { majorVersion?: string | null; newUngovernedInputs?: string[] },
+    input: {
+      majorVersion?: string | null;
+      newUngovernedInputs?: string[];
+      unknownLineagePorts?: string[];
+    },
   ): Promise<void> {
     const product = await this.prisma.dataProduct.findUnique({
       where: { id: productId },
@@ -6377,32 +6460,32 @@ export class DataProductsService implements OnModuleInit {
       columns: described.map((c) => c.name),
       edgesInto: (ids) => this.flowEdgesInto(ids),
     });
-    const columns = described.map((column) => ({
-      ...column,
-      upstreams: [
-        ...column.upstreams.filter((u) => u.assetId === targetAssetId),
-        ...(traced.upstreamsOf.get(column.name.toLowerCase()) ?? []),
-      ],
-    }));
+    // Lineage found later adds masks and refusals; lineage the graph no
+    // longer shows (a rescan lost an edge, the walk was cut short) takes
+    // none away. Publishing the port again starts from the graph as it is.
+    const lineage = grownLineage(port, described, traced);
     const changed =
-      JSON.stringify(columns) !== JSON.stringify(described) ||
-      JSON.stringify(traced.assetIds) !== JSON.stringify(port.lineageInputs) ||
-      traced.coverage !== (port.lineageCoverage ?? 'none');
+      JSON.stringify(lineage.columns) !== JSON.stringify(described) ||
+      JSON.stringify(lineage.inputs) !==
+        JSON.stringify(port.lineageInputs ?? []) ||
+      lineage.coverage !== (port.lineageCoverage ?? 'none');
     if (changed) {
-      await this.prisma.dataProductOutputPort.update({
-        where: { id: port.id },
+      // Only the port as read: a publish in between keeps its own columns.
+      const written = await this.prisma.dataProductOutputPort.updateMany({
+        where: { id: port.id, sqlDefinition: port.sqlDefinition },
         data: {
-          columns: columns as unknown as Prisma.InputJsonValue,
-          lineageInputs: traced.assetIds,
-          lineageCoverage: traced.coverage,
+          columns: lineage.columns as unknown as Prisma.InputJsonValue,
+          lineageInputs: lineage.inputs,
+          lineageCoverage: lineage.coverage,
         },
       });
-      this.catalog.invalidate();
+      if (written.count) this.catalog.invalidate();
     }
+    const columns = lineage.columns;
 
     const restricted = await this.restrictedColumns([
       targetAssetId,
-      ...traced.assetIds,
+      ...lineage.inputs,
     ]);
     const isRestricted = (u: { assetId: string; column: string }) =>
       Boolean(restricted.get(u.assetId)?.has(u.column.toLowerCase()));
@@ -6921,14 +7004,25 @@ export class DataProductsService implements OnModuleInit {
     // one cannot be told. The table's own classification protects it; say
     // so instead of leaving it unsaid.
     const lineageWarnings: string[] = [];
-    const wholeTable = (external?.lineageInputs ?? []).filter(
-      (id) =>
-        (restricted.get(id)?.size ?? 0) > 0 &&
-        !columns.some((c) => c.upstreams.some((u) => u.assetId === id)),
+    const lineageRestricted = (external?.lineageInputs ?? []).filter(
+      (id) => (restricted.get(id)?.size ?? 0) > 0,
     );
+    const wholeTable = lineageRestricted.filter(
+      (id) => !columns.some((c) => c.upstreams.some((u) => u.assetId === id)),
+    );
+    // Column lineage for some columns says nothing about the others.
+    const unexplained = external
+      ? columns.filter(
+          (c) => !c.upstreams.some((u) => u.assetId !== external.targetAssetId),
+        )
+      : [];
     if (wholeTable.length) {
       lineageWarnings.push(
         `Lineage links ${wholeTable.map((id) => sqlOf.get(id) ?? id).join(', ')} to this table only as a whole, and ${wholeTable.length === 1 ? 'it has' : 'they have'} restricted columns: whether a shared column comes from one cannot be told. Only this table's own classification and masks protect it.`,
+      );
+    } else if (lineageRestricted.length && unexplained.length) {
+      lineageWarnings.push(
+        `Lineage does not say where ${unexplained.map((c) => `"${c.name}"`).join(', ')} ${unexplained.length === 1 ? 'comes' : 'come'} from, and ${lineageRestricted.map((id) => sqlOf.get(id) ?? id).join(', ')} ${lineageRestricted.length === 1 ? 'has' : 'have'} restricted columns: only this table's own classification and masks protect ${unexplained.length === 1 ? 'it' : 'them'}.`,
       );
     }
     const returned = restrictedProblems({
@@ -6937,6 +7031,7 @@ export class DataProductsService implements OnModuleInit {
       restricted,
       sqlOf,
       governs: (id) => governed.has(id),
+      built: external ? 'external' : 'sql',
     });
     problems.push(...returned);
     // Not returned is not enough: filtered, joined or grouped on, a
@@ -8091,8 +8186,10 @@ function draftPortData(input: {
   context?: unknown;
   sampleQueries?: { title: string; sql: string }[];
   actorRef: string;
+  /** The product's build kind: an external product's port is external even before it names a table. */
+  buildKind: string;
 }): Prisma.DataProductOutputPortUncheckedCreateInput {
-  const { draft, actorRef, context, sampleQueries, ...rest } = input;
+  const { draft, actorRef, context, sampleQueries, buildKind, ...rest } = input;
   return {
     ...rest,
     ...(draft.external
@@ -8102,7 +8199,9 @@ function draftPortData(input: {
           transformationUrl: draft.external.transformationUrl,
           linkedAssetId: draft.external.linkedAssetId,
         }
-      : {}),
+      : buildKind === 'external'
+        ? { portType: 'external_table' }
+        : {}),
     context: parseGuidance(context) as Prisma.InputJsonValue,
     sampleQueries: sampleQueries ?? [],
     draft: draft as unknown as Prisma.InputJsonValue,

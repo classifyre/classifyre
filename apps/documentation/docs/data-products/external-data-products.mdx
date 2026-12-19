@@ -32,8 +32,8 @@ The table shows how much Classifyre knows about its origin:
 
 | Badge | Meaning |
 | --- | --- |
-| **Column lineage** | Each column is traced to the columns it comes from. |
-| **Table lineage** | It is known which tables it is built from, not which column comes from where. |
+| **Column lineage** | Every shared column is traced to the columns it comes from. |
+| **Table lineage** | It is known which tables it is built from, but not for every column where it comes from. |
 | **Lineage unknown** | Nothing is known. The product can be published, but not certified. |
 
 This lineage is followed up to five steps back, and it does the same work as a live SQL query's own columns:
@@ -42,7 +42,9 @@ This lineage is followed up to five steps back, and it does the same work as a l
 - **Restricted columns**: a column that comes from a restricted column is refused. So is a table built by filtering, joining or grouping on one, because its rows would give the values away.
 - **Health**: quality problems of the tables it comes from show on the product, as for its inputs.
 
-With table lineage only, a warning says that columns may come from a restricted column without Classifyre knowing which.
+When lineage does not say where a column comes from and one of the tables it is built from has restricted columns, a warning says so: only the table's own classification and masks protect that column.
+
+Lineage found by a later scan adds masks and refusals at once. Lineage a later scan no longer shows takes none away: the port keeps them until you publish it again.
 
 ## Who has to agree
 
@@ -50,7 +52,7 @@ Only the owners of the table you share are asked, as for any [table a Data Produ
 
 ## When the table changes
 
-After every scan, and regularly in between, Classifyre checks the table against what the port shares:
+After every scan, when a steward restricts a column of the table or of one it comes from, and regularly in between, Classifyre checks the table against what the port shares:
 
 - a shared column is gone, or its type changed
 - the table is gone from the catalog
@@ -60,7 +62,7 @@ The port is then **Unavailable** and says why. Certification is suspended until 
 
 ## Certification
 
-To be certified, an external Data Product has to pass the usual checks and one more: for every port, Classifyre knows where its data comes from (column or table lineage).
+To be certified, an external Data Product has to pass the usual checks and one more: for every port, Classifyre knows where its data comes from (column or table lineage). Publishing a port whose lineage is unknown takes the certification back until someone certifies the product again.
 
 ## Export
 

@@ -46,6 +46,19 @@ describe('restricted columns never reach a Data Product', () => {
     ]);
   });
 
+  it('tells an external port to leave the column out of its shared columns', () => {
+    const [problem] = restrictedProblems({
+      columns: [column('id', [{ assetId: 'people', column: 'national_id' }])],
+      inputIds: ['people'],
+      restricted,
+      sqlOf,
+      governs: () => true,
+      built: 'external',
+    });
+    expect(problem).toMatch(/Leave it out of the shared columns\.$/);
+    expect(problem).not.toContain('query');
+  });
+
   it('does not name the restricted column to someone who cannot see it', () => {
     const [problem] = restrictedProblems({
       columns: [column('id', [{ assetId: 'people', column: 'national_id' }])],

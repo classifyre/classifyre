@@ -9861,6 +9861,14 @@
       "constraintsPlaceholder": "Not for decisions about single people",
       "hint": "Agents get this over MCP together with the columns. It is also in the exported standard file."
     },
+    "move": {
+      "button": "Move",
+      "title": "Move {{name}} to another team",
+      "desc": "The product and all its Output Ports then run as the new team. Each table it reads pauses until its owner agrees to the new team, even if the team may read the table on its own.",
+      "noOtherGroup": "You belong to no other group to move it to.",
+      "confirm": "Move",
+      "movedToast": "{{name}} now belongs to {{team}}. Its tables wait for their owners to agree."
+    },
     "proposal": {
       "proposeProduct": "Propose a Data Product",
       "propose": "Propose",

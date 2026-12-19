@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
+import { consentForOtherTeam } from '../data-query/data-product-resolver';
 import { DataProductConsentsService } from './data-product-consents.service';
 
 const PRODUCT = {
@@ -276,6 +277,71 @@ describe('DataProductConsentsService', () => {
     await expect(
       reads.service.assertGroupChange(PRODUCT, 'grp-other', alice),
     ).resolves.toBeUndefined();
+  });
+
+  it('an automatic approval is for its team too: a move asks the owner again', async () => {
+    const h = harness({
+      roles: [
+        { scopeId: 'orders', role: 'OWNER', principalRef: 'user:olga' },
+        { scopeId: 'orders', role: 'STEWARD', principalRef: 'group:grp-data' },
+      ],
+    });
+    await h.service.record(PRODUCT, ['orders'], alice, { ask: true });
+    expect(h.rows[0]).toMatchObject({
+      status: 'auto_approved',
+      approvedOwningGroupId: 'grp-data',
+    });
+
+    // Moved by someone of the new team, who answers for nothing.
+    const bob = { actorRef: 'user:bob', groupIds: ['grp-other'] };
+    const moved = { ...PRODUCT, owningGroupId: 'grp-other' };
+    await h.service.record(moved, ['orders'], bob, { ask: true });
+    // Still given to the old team: reads pause until the owner agrees.
+    expect(h.rows[0]).toMatchObject({
+      status: 'auto_approved',
+      approvedOwningGroupId: 'grp-data',
+      pendingChange: expect.objectContaining({
+        reason: 'owning_group_changed',
+        owningGroupId: 'grp-other',
+      }),
+    });
+    expect(
+      consentForOtherTeam(
+        h.rows[0] as { status: string; approvedOwningGroupId: string },
+        'grp-other',
+      ),
+    ).toBe(true);
+    expect(h.notifier.dataProductConsentRequested).toHaveBeenCalled();
+    expect(
+      (await h.service.pendingFor(olga as never)).map((r) => r.assetId),
+    ).toEqual(['orders']);
+
+    await h.service.decide(moved, 'orders', olga, 'approve', null);
+    expect(h.rows[0]).toMatchObject({
+      status: 'approved',
+      approvedOwningGroupId: 'grp-other',
+    });
+  });
+
+  it('a move to a team that answers for the table itself is approved again automatically', async () => {
+    const h = harness({
+      roles: [
+        { scopeId: 'orders', role: 'OWNER', principalRef: 'user:olga' },
+        { scopeId: 'orders', role: 'STEWARD', principalRef: 'group:grp-data' },
+        { scopeId: 'orders', role: 'STEWARD', principalRef: 'group:grp-ops' },
+      ],
+    });
+    await h.service.record(PRODUCT, ['orders'], alice, { ask: true });
+    await h.service.record(
+      { ...PRODUCT, owningGroupId: 'grp-ops' },
+      ['orders'],
+      { actorRef: 'user:bob', groupIds: ['grp-ops'] },
+      { ask: true },
+    );
+    expect(h.rows[0]).toMatchObject({
+      status: 'auto_approved',
+      approvedOwningGroupId: 'grp-ops',
+    });
   });
 
   describe('shown', () => {

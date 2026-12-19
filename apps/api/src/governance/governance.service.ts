@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { GovernanceStatus, LegalBasis, Prisma } from '@prisma/client';
@@ -123,6 +124,10 @@ export class GovernanceService {
     { at: number; members: Promise<OrgMember[]> }
   >();
 
+  private readonly columnAccessListeners: ((
+    assetId: string,
+  ) => Promise<void>)[] = [];
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly cls: ClsService,
@@ -137,6 +142,27 @@ export class GovernanceService {
     @Inject(IDENTITY) private readonly identity: IdentityService,
     private readonly catalog: QueryCatalogService,
   ) {}
+
+  /**
+   * Told, before the change returns, when a column of an asset is restricted
+   * or no longer is: what is shared from it must follow at once.
+   */
+  onColumnAccessChanged(listener: (assetId: string) => Promise<void>): void {
+    this.columnAccessListeners.push(listener);
+  }
+
+  private async columnAccessChanged(assetId: string): Promise<void> {
+    for (const listener of this.columnAccessListeners) {
+      try {
+        await listener(assetId);
+      } catch (error) {
+        Logger.warn(
+          `Column access listener failed for ${assetId}: ${error instanceof Error ? error.message : String(error)}`,
+          GovernanceService.name,
+        );
+      }
+    }
+  }
 
   // ── Who is asking ─────────────────────────────────────────────────────────
 
@@ -1834,6 +1860,9 @@ export class GovernanceService {
       },
       update: data,
     });
+    if ('access' in data && (previous?.access ?? null) !== data.access) {
+      await this.columnAccessChanged(assetId);
+    }
     const changes: AuditChange[] = [];
     for (const field of fields) {
       if (field === 'reviewClassification') {
@@ -1918,6 +1947,7 @@ export class GovernanceService {
     this.record(target, 'governance.column.move', ['columnName', 'to'], 200, [
       { field: 'column', from: columnName, to: dest.name },
     ]);
+    await this.columnAccessChanged(assetId);
     return this.assetColumns(assetId);
   }
 
@@ -1935,6 +1965,7 @@ export class GovernanceService {
       this.record(target, 'governance.column.remove', ['columnName'], 200, [
         { field: 'column', from: columnName, to: null },
       ]);
+      await this.columnAccessChanged(assetId);
     }
     return this.assetColumns(assetId);
   }

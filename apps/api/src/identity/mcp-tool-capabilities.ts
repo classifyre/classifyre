@@ -64,6 +64,9 @@ export const MCP_TOOL_CAPABILITY_OVERRIDES: Record<string, Capability> = {
   // DataProductsService decides per product.
   update_data_product: 'data_product.view',
   request_data_product_access: 'data_product.view',
+  // An owner or steward of the table answers, publisher or not (as over
+  // REST); DataProductConsentsService checks who may decide per table.
+  decide_data_product_consent: 'data_product.view',
 };
 
 const GROUP_OF_TOOL = new Map<string, string>(

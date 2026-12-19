@@ -288,6 +288,8 @@ export function nextCertification(input: {
   majorVersion?: string | null;
   /** Ungoverned tables the product reads since its last version. */
   newUngovernedInputs?: readonly string[];
+  /** External ports just published whose table's origin nobody knows. */
+  unknownLineagePorts?: readonly string[];
 }): { state: CertificationState; reason: string | null } | null {
   if (input.badge !== 'certified') return null;
   if (input.majorVersion) {
@@ -300,6 +302,12 @@ export function nextCertification(input: {
     return {
       state: 'recertify',
       reason: `It now reads ${input.newUngovernedInputs.join(', ')}, which nobody governs.`,
+    };
+  }
+  if (input.unknownLineagePorts?.length) {
+    return {
+      state: 'recertify',
+      reason: `Where ${input.unknownLineagePorts.join(', ')} ${input.unknownLineagePorts.length === 1 ? 'is' : 'are'} built is not known: a certified product needs lineage for its tables.`,
     };
   }
   if (input.state === 'recertify') return null;

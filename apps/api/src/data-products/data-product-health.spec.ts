@@ -209,6 +209,16 @@ describe('Data Product Health Rollup & Certification Gate', () => {
       ).toEqual({ state: 'active', reason: null });
     });
 
+    it('needs certifying again when an external port without known lineage is published', () => {
+      expect(
+        nextCertification({ ...certified, unknownLineagePorts: ['orders'] }),
+      ).toEqual({
+        state: 'recertify',
+        reason:
+          'Where orders is built is not known: a certified product needs lineage for its tables.',
+      });
+    });
+
     it('needs certifying again after a major version or a new ungoverned input', () => {
       expect(
         nextCertification({ ...certified, majorVersion: '2.0.0' }),

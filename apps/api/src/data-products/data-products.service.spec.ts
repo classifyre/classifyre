@@ -474,6 +474,7 @@ describe('DataProductsService', () => {
     };
     const shown = consents.evaluate;
     const governance = {
+      onColumnAccessChanged: jest.fn(),
       contractRefs: jest.fn((ids: string[]) =>
         Promise.resolve(
           new Map(
@@ -1739,6 +1740,26 @@ describe('DataProductsService', () => {
         { ask: true },
       );
       expect(reconcile).toHaveBeenCalledWith('dp-1');
+    });
+
+    it('refuses a group the person is not in: it would lend them its access', async () => {
+      const h = createHarness({ capabilities: ['data_product.publish'] });
+      open(
+        h,
+        productRow(
+          {
+            backingAssetId: 'backing-1',
+            sqlDefinition: 'SELECT id FROM erp.public.orders',
+            inputs: ['asset-orders'],
+            draft: null,
+          },
+          { lifecycleStatus: 'active', currentVersion: '1.0.0' },
+        ),
+      );
+      await expect(
+        h.service.update('dp-1', { owningGroupId: 'grp-not-mine' }),
+      ).rejects.toThrow('Pick an owning group you belong to.');
+      expect(h.consents.record).not.toHaveBeenCalled();
     });
   });
 

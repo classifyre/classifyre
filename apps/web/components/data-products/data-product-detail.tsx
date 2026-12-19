@@ -87,6 +87,7 @@ import {
   DataProductLifecycleBadge,
 } from "./data-product-badges";
 import { ClaimProductButton } from "./claim-product-dialog";
+import { MoveProductButton } from "./move-product-dialog";
 import { LifecycleDialog } from "./lifecycle-dialog";
 import { OutputPortInputsCard } from "./output-port-cards";
 import { OutputPortTabs } from "./output-port-tabs";
@@ -561,9 +562,14 @@ export function DataProductDetail({ id }: { id: string }) {
                   <dt className={microLabelClass}>
                     {t("dataProducts.fields.owningGroup")}
                   </dt>
-                  <dd className="mt-0.5 font-medium">
-                    {product.owningGroup?.name ??
-                      t("dataProducts.proposal.noTeamYet")}
+                  <dd className="mt-0.5 flex items-center justify-between gap-2 font-medium">
+                    <span>
+                      {product.owningGroup?.name ??
+                        t("dataProducts.proposal.noTeamYet")}
+                    </span>
+                    {product.canEdit && !proposed && !retired && (
+                      <MoveProductButton product={product} onMoved={setData} />
+                    )}
                   </dd>
                 </div>
                 {product.stewards.length > 0 && (

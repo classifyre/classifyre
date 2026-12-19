@@ -368,9 +368,15 @@ export class DataProductConsentsService {
         });
         continue;
       }
+      // Given automatically, or given again to a team that answers for the
+      // table itself after a move.
       const automatic =
         state.status === 'auto_approved' &&
-        state.row?.status !== 'auto_approved';
+        (state.row?.status !== 'auto_approved' ||
+          Boolean(
+            state.row.approvedOwningGroupId &&
+            state.row.approvedOwningGroupId !== product.owningGroupId,
+          ));
       const question =
         options.ask &&
         state.status === 'pending' &&
@@ -388,6 +394,10 @@ export class DataProductConsentsService {
         // refused, until there is a new answer (consentRefused).
         decidedBy: question ? (state.row?.decidedBy ?? null) : null,
         decidedAt: automatic ? now : (state.row?.decidedAt ?? null),
+        // An automatic approval is for this team: a move asks again.
+        ...(automatic
+          ? { approvedOwningGroupId: product.owningGroupId ?? null }
+          : {}),
         note: question ? options.note?.trim().slice(0, 2000) || null : null,
         // What the owner is asked about: on a yes it becomes what they agreed to.
         pendingChange: question
@@ -476,7 +486,9 @@ export class DataProductConsentsService {
     // A change to a table that is approved already: the answer is about the
     // change; the live version keeps its approval either way.
     const aboutChange =
-      state.row.status === 'approved' && open !== null && !open.refusedAt;
+      CONSENT_GIVEN.includes(state.row.status) &&
+      open !== null &&
+      !open.refusedAt;
     if (aboutChange && decision === 'reject') {
       const refused: PendingConsentChange = {
         ...open,
@@ -485,7 +497,7 @@ export class DataProductConsentsService {
         refusedNote: reason,
       };
       const changed = await this.prisma.dataProductInputConsent.updateMany({
-        where: { id: state.row.id, status: 'approved' },
+        where: { id: state.row.id, status: state.row.status },
         data: { pendingChange: refused as unknown as Prisma.InputJsonValue },
       });
       if (!changed.count) {
@@ -624,7 +636,10 @@ export class DataProductConsentsService {
         // A first question, or a change to an approved table.
         OR: [
           { status: 'pending' },
-          { status: 'approved', pendingChange: { not: Prisma.DbNull } },
+          {
+            status: { in: [...CONSENT_GIVEN] },
+            pendingChange: { not: Prisma.DbNull },
+          },
         ],
         dataProduct: { lifecycleStatus: { not: 'retired' } },
       },
@@ -647,7 +662,7 @@ export class DataProductConsentsService {
     // Named owners and stewards only: a workspace admin may decide anything,
     // but is not waited for.
     return rows.filter((row) => {
-      if (row.status === 'approved') {
+      if (CONSENT_GIVEN.includes(row.status)) {
         const open = parsePendingChange(row.pendingChange);
         if (!open || open.refusedAt) return false;
       }

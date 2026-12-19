@@ -71,10 +71,12 @@ describe('MCP tool capabilities', () => {
       .sort();
     // set_asset_owner, update_asset_governance, and access-request decisions
     // are listed like their REST routes; GovernanceService and
-    // AccessRequestsService enforce owner/steward/access.manage live per resource.
+    // AccessRequestsService enforce owner/steward/access.manage live per resource;
+    // a table's owner decides Data Product consent, checked per table.
     expect(enabledWrites).toEqual([
       'approve_access_request',
       'create_data_product',
+      'decide_data_product_consent',
       'deny_access_request',
       'request_data_product_access',
       'set_asset_owner',

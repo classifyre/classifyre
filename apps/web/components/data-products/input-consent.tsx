@@ -62,12 +62,27 @@ const ICON: Record<DataProductInputConsentDto["status"], LucideIcon> = {
   rejected: CircleX,
 };
 
+/**
+ * An approval for the team that ran the product before is asked again, and
+ * reads wait for the answer: shown as waiting, not as approved. (An approval
+ * asked again about new columns still serves the live version.)
+ */
+function shownConsent(
+  consent: DataProductInputConsentDto,
+): DataProductInputConsentDto {
+  const change = consent.change;
+  return change?.reason === "owning_group_changed" && !change.refused
+    ? { ...consent, status: "pending", reason: "owning_group_changed" }
+    : consent;
+}
+
 /** Why a Data Product may, or may not yet, use a table: one sentence. */
 export function useConsentWhy(): (
   consent: DataProductInputConsentDto,
 ) => string {
   const { t } = useTranslation();
-  return (consent) => {
+  return (given) => {
+    const consent = shownConsent(given);
     const note = consent.note ? ` “${consent.note}”` : "";
     switch (consent.reason) {
       case "ungoverned":
@@ -115,10 +130,11 @@ export function useConsentWhy(): (
 
 /** The status of an input as a pill; the reason is its tooltip. */
 export function InputConsentBadge({
-  consent,
+  consent: given,
 }: {
   consent: DataProductInputConsentDto;
 }) {
+  const consent = shownConsent(given);
   const { t } = useTranslation();
   const why = useConsentWhy();
   const Icon = ICON[consent.status];
@@ -147,7 +163,7 @@ export function InputConsentMark({
 }) {
   const { t } = useTranslation();
   const why = useConsentWhy();
-  const { consent } = option;
+  const consent = shownConsent(option.consent);
   let mark: { Icon: LucideIcon; className: string; text: string } | null = null;
   if (option.blocked) {
     mark = {

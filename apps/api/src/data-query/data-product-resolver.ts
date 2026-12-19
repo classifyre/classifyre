@@ -145,7 +145,7 @@ export function consentForOtherTeam(
   owningGroupId: string,
 ): boolean {
   return (
-    answer.status === 'approved' &&
+    (answer.status === 'approved' || answer.status === 'auto_approved') &&
     Boolean(answer.approvedOwningGroupId) &&
     answer.approvedOwningGroupId !== owningGroupId
   );
@@ -413,8 +413,7 @@ export class DataProductResolver {
     }
     const consented = answers
       .filter((c) => c.status === 'approved' || c.status === 'auto_approved')
-      .map((c) => c.assetId)
-      .filter((id) => !forOtherTeam.has(id));
+      .map((c) => c.assetId);
     const catalogKey = consented.length
       ? `${owningGroupId}:${row.dataProduct.id}:${row.id}`
       : owningGroupId;
@@ -487,11 +486,10 @@ export class DataProductResolver {
     }
 
     if (!catalog || missing.length) {
+      // An approval for another team was refused above, before this.
       const reason = !catalog
         ? 'Its owning group no longer exists in this workspace.'
-        : forOtherTeam.size
-          ? `It may no longer read ${missing.join(', ')}: its owner approved it for the team that ran the product before, and has been asked again.`
-          : `It may no longer read ${missing.join(', ')}.`;
+        : `It may no longer read ${missing.join(', ')}.`;
       await this.markUnavailable(
         row.dataProduct.id,
         row.id,

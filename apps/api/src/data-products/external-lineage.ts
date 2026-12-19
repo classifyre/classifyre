@@ -138,12 +138,60 @@ export async function traceLineage(input: {
     );
   }
 
+  // Column lineage only when it explains every contracted column: a field
+  // mapping for one column says nothing about where the others come from.
   const coverage: LineageCoverage = !assetIds.length
     ? 'none'
-    : sawField && upstreamsOf.size
+    : sawField && input.columns.every((c) => upstreamsOf.has(fold(c)))
       ? 'column'
       : 'table';
   return { upstreamsOf, indirect, assetIds, coverage };
+}
+
+const COVERAGE_RANK: Record<LineageCoverage, number> = {
+  none: 0,
+  table: 1,
+  column: 2,
+};
+
+function asCoverage(value: string | null | undefined): LineageCoverage {
+  return value === 'column' || value === 'table' ? value : 'none';
+}
+
+/**
+ * The lineage an external port keeps after a scan: what it had, plus what the
+ * graph shows now. Lineage only ever adds masks and refusals between two
+ * publishes; an edge a rescan lost, or a walk cut short, takes none away.
+ */
+export function grownLineage<
+  C extends { name: string; upstreams: readonly UpstreamColumn[] },
+>(
+  port: {
+    lineageInputs?: readonly string[] | null;
+    lineageCoverage?: string | null;
+  },
+  columns: readonly C[],
+  traced: Pick<TracedLineage, 'upstreamsOf' | 'assetIds' | 'coverage'>,
+): { columns: C[]; inputs: string[]; coverage: LineageCoverage } {
+  const merged = columns.map((column) => {
+    const upstreams = [...column.upstreams];
+    for (const found of traced.upstreamsOf.get(fold(column.name)) ?? []) {
+      const known = upstreams.some(
+        (u) => u.assetId === found.assetId && fold(u.column) === found.column,
+      );
+      if (!known) upstreams.push(found);
+    }
+    return { ...column, upstreams };
+  });
+  const before = asCoverage(port.lineageCoverage);
+  return {
+    columns: merged,
+    inputs: [...new Set([...(port.lineageInputs ?? []), ...traced.assetIds])],
+    coverage:
+      COVERAGE_RANK[traced.coverage] >= COVERAGE_RANK[before]
+        ? traced.coverage
+        : before,
+  };
 }
 
 /** A safe SQL identifier for the explicit column list of an external port. */

@@ -179,8 +179,9 @@ export function evaluateConsent(input: {
       basisRole: existing.basisRole,
       basisRef: existing.basisRef,
     } as ConsentEvaluation;
-    const change =
-      existing.status === 'approved' ? consentChange(existing, input) : null;
+    // An automatic approval holds for the team it was given to as well: a
+    // move asks again unless the new team answers for the table itself.
+    const change = consentChange(existing, input);
     if (!change) return kept;
     // The team may answer for the table by now: no question then.
     const basis = consentBasis(subject, input.person, input.owningGroupIds);

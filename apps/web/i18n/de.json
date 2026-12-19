@@ -9861,6 +9861,14 @@
       "constraintsPlaceholder": "Nicht für Entscheidungen über einzelne Personen",
       "hint": "Agenten erhalten das über MCP zusammen mit den Spalten. Es steht auch in der exportierten Standarddatei."
     },
+    "move": {
+      "button": "Verschieben",
+      "title": "{{name}} an ein anderes Team geben",
+      "desc": "Das Produkt und alle seine Output-Ports laufen dann als das neue Team. Jede Tabelle, die es liest, pausiert, bis ihr Eigentümer dem neuen Team zustimmt, auch wenn das Team die Tabelle selbst lesen darf.",
+      "noOtherGroup": "Sie gehören keiner anderen Gruppe an, an die Sie es geben könnten.",
+      "confirm": "Verschieben",
+      "movedToast": "{{name}} gehört jetzt {{team}}. Seine Tabellen warten auf die Zustimmung ihrer Eigentümer."
+    },
     "proposal": {
       "proposeProduct": "Datenprodukt vorschlagen",
       "propose": "Vorschlagen",
