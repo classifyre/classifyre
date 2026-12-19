@@ -48,6 +48,17 @@ export class QueryRunRowFilterDto extends RowFilterDto {
   table: string;
 }
 
+export class QueryTermDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  key: string;
+
+  @ApiProperty()
+  term: string;
+}
+
 export class QueryColumnDto {
   @ApiProperty()
   name: string;
@@ -80,6 +91,12 @@ export class QueryColumnDto {
       'Masked or hidden for others; you read it in clear (data.unmask, or you own or steward the table).',
   })
   inClear?: boolean;
+
+  @ApiPropertyOptional({
+    type: QueryTermDto,
+    description: 'The glossary term this column carries.',
+  })
+  term?: QueryTermDto;
 }
 
 export class QueryRunMaskDto {
@@ -124,6 +141,12 @@ export class QueryCatalogTableDto {
 
   @ApiProperty({ type: [QueryColumnDto] })
   columns: QueryColumnDto[];
+
+  @ApiPropertyOptional({
+    type: [QueryTermDto],
+    description: 'The glossary terms the table is about.',
+  })
+  terms?: QueryTermDto[];
 
   @ApiProperty({ description: 'The table can be read with SQL at all.' })
   queryable: boolean;

@@ -154,9 +154,10 @@ model DataConnection {
   scramServerKey  String?   @map("scram_server_key")
   /// Last characters of the password, to tell connections apart.
   secretPreview   String?   @map("secret_preview")
-  /// Empty both = everything the person may read.
-  scopeSourceIds  String[]  @default([]) @map("scope_source_ids")
-  scopeAssetIds   String[]  @default([]) @map("scope_asset_ids")
+  /// Empty all three = everything the person may read.
+  scopeSourceIds      String[]  @default([]) @map("scope_source_ids")
+  scopeAssetIds       String[]  @default([]) @map("scope_asset_ids")
+  scopeDataProductIds String[]  @default([]) @map("scope_data_product_ids")
   /// Who gave it, when someone else did (an admin, an owner); null = made by its person.
   issuedBy        String?   @map("issued_by")
   revealedAt      DateTime? @map("revealed_at")
@@ -231,6 +232,25 @@ model SavedQuery {
 
   @@index([actorRef, updatedAt(sort: Desc)])
   @@map("saved_queries")
+}
+
+/// One conversation with the AI assistant, kept per person by IAM actor
+/// reference so it is still there after a reload and on another device: nobody
+/// ever sees another's. `scope` is the kind of page it was held on (a Data
+/// Product, a source, the global chat); `messages` is the transcript.
+model AssistantChat {
+  id                  String   @id
+  actorRef            String   @map("actor_ref")
+  scope               String
+  title               String
+  messages            Json
+  /// Only a proposed page change is kept: it can still be answered after a reload.
+  pendingConfirmation Json?    @map("pending_confirmation")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@index([actorRef, scope, updatedAt(sort: Desc)])
+  @@map("assistant_chats")
 }
 
 /// The SQL limits of this workspace (grants decide who may query; R8).
@@ -409,7 +429,9 @@ model Asset {
   columnAnnotations         AssetColumnAnnotation[]
   rowPolicy                 AssetRowPolicy?
   qualityRules              QualityRule[]
-  sharedDataset             SharedDataset?
+  dataProductOutputPort     DataProductOutputPort?  @relation("DataProductOutputPortBacking")
+  dataProductConsents DataProductInputConsent[] @relation("DataProductInputConsentAsset")
+  dataProductInputPorts     DataProductInputPort[]  @relation("DataProductInputSource")
 
   @@unique([sourceId, hash])
   @@index([urn])
@@ -558,85 +580,325 @@ model DataAccessRequest {
   @@map("data_access_requests")
 }
 
-/// A shared dataset (docs/prd/DQ-data-query.md §5.12): a saved query that a
-/// publisher owns and shares with audience groups. Its asset (of the built-in
-/// `SHARED_DATASET` source) carries everything governance hangs on assets;
-/// this row is its definition. Not materialised: every read runs the SQL, its
-/// inputs read with the owning group's rights.
-model SharedDataset {
-  assetId        String                 @id @map("asset_id")
-  /// `shared.<domain>.<name>` in SQL.
-  domain         String
-  name           String
-  description    String?                @db.Text
-  sql            String                 @db.Text
-  /// The group whose rights read the inputs, checked on every read.
-  owningGroupId  String                 @map("owning_group_id")
-  /// `query` (v1); `materialized` and `external` are reserved (§5.13).
-  kind           String                 @default("query")
-  /// Asset ids of the tables the SQL reads.
-  inputs         String[]
-  /// The output columns: `[{name, type, upstreams: [{assetId, column}], traced}]`.
-  columns        Json                   @db.JsonB
-  /// Field mappings per input, as the job described them (lineage edges).
-  lineage        Json                   @default("[]") @db.JsonB
-  version        Int                    @default(1)
-  promotedAt     DateTime?              @map("promoted_at")
-  promotedBy     String?                @map("promoted_by")
-  /// Set when a read found the owning group without an input; cleared by the
-  /// next read that succeeds. The owner is told once per outage.
-  unavailableAt  DateTime?              @map("unavailable_at")
-  unavailableWhy String?                @map("unavailable_why") @db.Text
-  createdBy      String?                @map("created_by")
-  createdAt      DateTime               @default(now()) @map("created_at")
-  updatedBy      String?                @map("updated_by")
-  updatedAt      DateTime               @updatedAt @map("updated_at")
-  asset          Asset                  @relation(fields: [assetId], references: [id], onDelete: Cascade)
-  versions       SharedDatasetVersion[]
-  blocks         SharedDatasetBlock[]
-  dataRequests   DataRequest[]
+/// A governed Data Product (RFC-DP-001): a versioned, discoverable
+/// consumption package owned by a team, declaring Input Ports and exposing
+/// 1..N Output Ports under `products.<slug>.<port_name>`.
+model DataProduct {
+  id               String                    @id @default(uuid())
+  /// SQL-safe identifier: `products.<slug>.<port_name>`.
+  slug             String                    @unique
+  name             String
+  description      String                    @default("") @db.Text
+  intendedAudience String                    @default("") @map("intended_audience") @db.Text
+  slaMetadata      Json                      @default("{}") @map("sla_metadata") @db.JsonB
+  ownerUserRef     String                    @map("owner_user_ref")
+  stewardUserRefs  String[]                  @default([]) @map("steward_user_refs")
+  /// The team that builds it; null while it is only proposed.
+  owningGroupId    String?                   @map("owning_group_id")
+  /// `proposed` | `draft` | `active` | `deprecated` | `retired`
+  lifecycleStatus  String                    @default("draft") @map("lifecycle_status")
+  /// `none` | `promoted` | `certified`
+  badge            String                    @default("none")
+  promotedAt       DateTime?                 @map("promoted_at")
+  promotedBy       String?                   @map("promoted_by")
+  certifiedAt      DateTime?                 @map("certified_at")
+  certifiedBy      String?                   @map("certified_by")
+  currentVersion   String                    @default("1.0.0") @map("current_version")
+  /// Computed rollup: `healthy` | `degraded` | `blocked` | `unavailable` | `retired`
+  healthStatus     String                    @default("healthy") @map("health_status")
+  healthSummary    Json                      @default("{}") @map("health_summary") @db.JsonB
+  sqlGatewayOpen   Boolean                   @default(false) @map("sql_gateway_open")
+  tags             String[]                  @default([])
+  /// Guidance for people and AI agents (ODPS `context`).
+  context          Json                      @default("{}") @db.JsonB
+  /// Deprecated products: when they retire, and what to use instead.
+  sunsetAt             DateTime?             @map("sunset_at")
+  replacementProductId String?               @map("replacement_product_id")
+  deprecationNote      String?               @map("deprecation_note") @db.Text
+  sunsetRemindedAt     DateTime?             @map("sunset_reminded_at")
+  /// How its ports are built: `live_sql` (Classifyre runs the SQL on every
+  /// read) or `external` (each port reads one table that a pipeline outside
+  /// Classifyre builds). Set when it is created; ports never mix the two.
+  buildKind            String                @default("live_sql") @map("build_kind")
+  /// Certified products: `active` | `suspended` | `recertify`; null otherwise.
+  certificationState   String?               @map("certification_state")
+  certificationReason  String?               @map("certification_reason") @db.Text
+  createdBy        String?                   @map("created_by")
+  createdAt        DateTime                  @default(now()) @map("created_at")
+  updatedBy        String?                   @map("updated_by")
+  updatedAt        DateTime                  @updatedAt @map("updated_at")
 
-  @@unique([domain, name])
+  outputPorts    DataProductOutputPort[]
+  inputPorts     DataProductInputPort[]
+  blocks         DataProductBlock[]
+  versions       DataProductVersion[]
+  grants         DataProductGrant[]
+  accessRequests DataProductAccessRequest[]
+  glossaryTerms  DataProductGlossaryTerm[]
+  inputConsents  DataProductInputConsent[]
+
+  @@index([owningGroupId])
+  @@index([lifecycleStatus, badge, healthStatus], map: "data_products_lifecycle_badge_health_idx")
+  @@map("data_products")
+}
+
+/// One consumable output exposed by a Data Product (`products.<slug>.<portName>`).
+/// Holds a 1:1 backing Asset (`sourceType = DATA_PRODUCT`) where all data-plane
+/// governance (strict-floor masks, row filters, ODCS quality, lineage) attaches.
+model DataProductOutputPort {
+  id                  String                 @id @default(uuid())
+  dataProductId       String                 @map("data_product_id")
+  portName            String                 @map("port_name")
+  displayName         String                 @map("display_name")
+  description         String                 @default("") @db.Text
+  /// `live_sql` (SQL run on every read) | `external_table` (one scanned table
+  /// built outside Classifyre, read with an explicit column list).
+  portType            String                 @default("live_sql") @map("port_type")
+  /// `external_table`: the scanned table it reads. No foreign key: a rescan
+  /// that loses the table leaves the id, and the port turns unavailable.
+  targetAssetId       String?                @map("target_asset_id")
+  /// `external_table`: where it is built (repository, dbt model, job URL).
+  transformationUrl   String?                @map("transformation_url") @db.Text
+  /// `external_table`: a scanned notebook or pipeline asset that builds it.
+  linkedAssetId       String?                @map("linked_asset_id")
+  /// `external_table`: tables upstream of the target in the lineage graph.
+  /// Their masks and restricted columns carry to the port; nobody is asked.
+  lineageInputs       String[]               @default([]) @map("lineage_inputs")
+  /// `external_table`: `column` | `table` | `none`, how much lineage is known.
+  lineageCoverage     String?                @map("lineage_coverage")
+  /// `external_table`: the contracted columns as the catalog typed them when
+  /// published (`[{ name, type }]`). A rescan is compared with these, never
+  /// with the query engine's types.
+  targetColumns       Json?                  @map("target_columns") @db.JsonB
+  /// The table readers query; null until the port is first published.
+  backingAssetId      String?                @unique @map("backing_asset_id")
+  owningGroupId       String?                @map("owning_group_id")
+  sqlDefinition       String?                @map("sql_definition") @db.Text
+  /// Unpublished work: `{ spec, sql, sqlEdited, inputs }` (PortDraft).
+  draft               Json?                  @db.JsonB
+  /// Rises with every draft save: a stale save is refused.
+  draftVersion        Int                    @default(0) @map("draft_version")
+  /// Guidance for people and AI agents (ODPS `context`).
+  context             Json                   @default("{}") @db.JsonB
+  /// Upstream asset IDs feeding this port (kept in sync with auto-derived Input Ports).
+  inputs              String[]               @default([])
+  /// Output columns with lineage (`DatasetColumn[]`).
+  columns             Json                   @default("[]") @db.JsonB
+  /// Field mappings per input (`DescribedLineage[]`).
+  lineage             Json                   @default("[]") @db.JsonB
+  revision            Int                    @default(1)
+  isRequiredForHealth Boolean                @default(true) @map("is_required_for_health")
+  sqlGatewayOverride  Boolean?               @map("sql_gateway_override")
+  /// `draft` | `ok` | `degraded` | `blocked` | `unavailable` | `retired`
+  runtimeStatus       String                 @default("ok") @map("runtime_status")
+  unavailableAt       DateTime?              @map("unavailable_at")
+  unavailableWhy      String?                @map("unavailable_why") @db.Text
+  sampleQueries       Json                   @default("[]") @map("sample_queries") @db.JsonB
+  /// Set on the copy that serves a version at its own address,
+  /// `<port_name>_v1_0_0`; null on the port itself.
+  versionId           String?                @map("version_id")
+  createdBy           String?                @map("created_by")
+  createdAt           DateTime               @default(now()) @map("created_at")
+  updatedBy           String?                @map("updated_by")
+  updatedAt           DateTime               @updatedAt @map("updated_at")
+
+  dataProduct          DataProduct            @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
+  backingAsset         Asset?                 @relation("DataProductOutputPortBacking", fields: [backingAssetId], references: [id], onDelete: Cascade)
+  version              DataProductVersion?    @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  inputPorts           DataProductInputPort[] @relation("OutputPortInputs")
+  downstreamInputPorts DataProductInputPort[] @relation("UpstreamOutputPort")
+
+  @@unique([dataProductId, portName], map: "data_product_output_ports_product_port_name_key")
+  @@index([dataProductId])
   @@index([owningGroupId])
   @@index([inputs], type: Gin)
-  @@map("shared_datasets")
+  @@index([versionId])
+  @@index([targetAssetId])
+  @@map("data_product_output_ports")
 }
 
-/// One saved state of a shared dataset's definition: its history.
-model SharedDatasetVersion {
-  id            String        @id @default(uuid())
-  assetId       String        @map("asset_id")
-  version       Int
-  sql           String        @db.Text
-  owningGroupId String        @map("owning_group_id")
-  description   String?       @db.Text
-  inputs        String[]
-  changedBy     String?       @map("changed_by")
-  createdAt     DateTime      @default(now()) @map("created_at")
-  dataset       SharedDataset @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
+/// An upstream dependency of a Data Product (and specific Output Port),
+/// auto-derived from SQL AST / direct table reference or declared externally.
+model DataProductInputPort {
+  id                   String                 @id @default(uuid())
+  dataProductId        String                 @map("data_product_id")
+  outputPortId         String?                @map("output_port_id")
+  /// `catalog_asset` | `upstream_output_port` | `declared_external`
+  inputKind            String                 @default("catalog_asset") @map("input_kind")
+  sourceAssetId        String?                @map("source_asset_id")
+  upstreamOutputPortId String?                @map("upstream_output_port_id")
+  externalRefUri       String?                @map("external_ref_uri")
+  /// `auto_derived` | `manual_declared`
+  derivationMode       String                 @default("auto_derived") @map("derivation_mode")
+  isBlocked            Boolean                @default(false) @map("is_blocked")
+  blockedScopeType     String?                @map("blocked_scope_type")
+  blockedScopeId       String?                @map("blocked_scope_id")
+  blockedBy            String?                @map("blocked_by")
+  blockedAt            DateTime?              @map("blocked_at")
+  blockedReason        String?                @map("blocked_reason") @db.Text
+  owningGroupHasAccess Boolean                @default(true) @map("owning_group_has_access")
+  lastCheckedAt        DateTime               @default(now()) @map("last_checked_at")
+  createdAt            DateTime               @default(now()) @map("created_at")
 
-  @@unique([assetId, version])
-  @@map("shared_dataset_versions")
+  dataProduct        DataProduct            @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
+  outputPort         DataProductOutputPort? @relation("OutputPortInputs", fields: [outputPortId], references: [id], onDelete: Cascade)
+  sourceAsset        Asset?                 @relation("DataProductInputSource", fields: [sourceAssetId], references: [id], onDelete: SetNull)
+  upstreamOutputPort DataProductOutputPort? @relation("UpstreamOutputPort", fields: [upstreamOutputPortId], references: [id], onDelete: SetNull)
+
+  @@unique([outputPortId, sourceAssetId], map: "data_product_input_ports_output_port_source_asset_key")
+  @@index([sourceAssetId])
+  @@index([dataProductId])
+  @@index([upstreamOutputPortId])
+  @@map("data_product_input_ports")
 }
 
-/// An input (a table, or its whole source) closed to one shared dataset by
-/// the input's owner or steward. Open while `liftedAt` is null.
-model SharedDatasetBlock {
-  id        String        @id @default(uuid())
-  assetId   String        @map("asset_id")
-  /// `asset` or `source`.
-  scopeType String        @map("scope_type")
-  scopeId   String        @map("scope_id")
-  reason    String?       @db.Text
-  blockedBy String?       @map("blocked_by")
-  blockedAt DateTime      @default(now()) @map("blocked_at")
-  liftedBy  String?       @map("lifted_by")
-  liftedAt  DateTime?     @map("lifted_at")
-  dataset   SharedDataset @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
+/// Product-level upstream block imposed by an input table or source owner.
+/// Persists independently of Output Port edits or port additions so blocks
+/// survive edits and cannot be bypassed by adding or re-adding an Input Port.
+model DataProductBlock {
+  id            String      @id @default(uuid())
+  dataProductId String      @map("data_product_id")
+  /// `asset` | `source`
+  scopeType     String      @map("scope_type")
+  scopeId       String      @map("scope_id")
+  reason        String?     @db.Text
+  blockedBy     String?     @map("blocked_by")
+  blockedAt     DateTime    @default(now()) @map("blocked_at")
+  liftedBy      String?     @map("lifted_by")
+  liftedAt      DateTime?   @map("lifted_at")
 
-  @@index([assetId])
+  dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
+
+  @@index([dataProductId])
   @@index([scopeType, scopeId])
-  @@map("shared_dataset_blocks")
+  @@map("data_product_blocks")
+}
+
+/// Immutable semantic version snapshot of a Data Product and its Bitol ODPS manifest.
+/// An owner's answer to one Data Product using one governed table or another
+/// product's port. `auto_approved`: the person or the owning group answers for
+/// the table already. `approved` and `auto_approved` let the product, and
+/// nothing else, read the table.
+model DataProductInputConsent {
+  id            String    @id @default(uuid())
+  dataProductId String    @map("data_product_id")
+  assetId       String    @map("asset_id")
+  /// `auto_approved` | `pending` | `approved` | `rejected`
+  status        String
+  /// `person_role` | `group_role` | `awaiting_owner` | `owner_decision` | `existing_use`
+  reason        String
+  /// `OWNER` | `STEWARD` | `CUSTODIAN` | `OWNING_GROUP`, for an automatic approval.
+  basisRole     String?   @map("basis_role")
+  basisRef      String?   @map("basis_ref")
+  requestedBy   String?   @map("requested_by")
+  requestedAt   DateTime  @default(now()) @map("requested_at")
+  decidedBy     String?   @map("decided_by")
+  decidedAt     DateTime? @map("decided_at")
+  note          String?   @db.Text
+  /// When an owner's approval ends; null: it does not.
+  expiresAt             DateTime? @map("expires_at")
+  /// The columns of the table the owner agreed to (lower case JSON array);
+  /// null: not tracked (approved before 2026-12-19 with no port columns).
+  approvedColumns       Json?     @map("approved_columns") @db.JsonB
+  /// The owning group the owner agreed to; null: not tracked.
+  approvedOwningGroupId String?   @map("approved_owning_group_id")
+  /// A change the approval does not cover, asked while the approval keeps
+  /// serving what is live: `{ reason, columns, owningGroupId, requestedBy, requestedAt, note }`.
+  pendingChange         Json?     @map("pending_change") @db.JsonB
+  /// When the owners were told the approval ends soon.
+  remindedAt            DateTime? @map("reminded_at")
+
+  dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
+  asset       Asset       @relation("DataProductInputConsentAsset", fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([dataProductId, assetId], map: "data_product_input_consents_product_asset_key")
+  @@index([assetId, status])
+  @@map("data_product_input_consents")
+}
+
+model DataProductVersion {
+  id            String      @id @default(uuid())
+  dataProductId String      @map("data_product_id")
+  version       String
+  /// `served` | `retired`. The main version is the product's `currentVersion`.
+  status        String      @default("served")
+  /// Since when, and until when, the ports themselves served this version the
+  /// last time; both null for one that only had its own address.
+  mainSince     DateTime?   @map("main_since")
+  mainUntil     DateTime?   @map("main_until")
+  changeSummary String      @default("") @map("change_summary") @db.Text
+  /// Every port as it was, SQL included (`VersionPort[]`, product-versions.ts).
+  portsSnapshot Json        @map("ports_snapshot") @db.JsonB
+  odpsManifest  Json        @default("{}") @map("odps_manifest") @db.JsonB
+  publishedBy   String?     @map("published_by")
+  publishedAt   DateTime    @default(now()) @map("published_at")
+
+  dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
+  /// The copies that keep it readable at its own address.
+  keptPorts   DataProductOutputPort[]
+
+  @@unique([dataProductId, version], map: "data_product_versions_product_version_key")
+  @@index([dataProductId, publishedAt], map: "data_product_versions_product_published_at_idx")
+  @@map("data_product_versions")
+}
+
+/// Unified group consumption grant on a Data Product, compiled into IAM
+/// `data-reader` grants on every Output Port's backing Asset.
+model DataProductGrant {
+  id            String      @id @default(uuid())
+  dataProductId String      @map("data_product_id")
+  groupId       String      @map("group_id")
+  role          String      @default("data-reader")
+  expiresAt     DateTime?   @map("expires_at")
+  grantedBy     String?     @map("granted_by")
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
+
+  @@unique([dataProductId, groupId, role], map: "data_product_grants_product_group_role_key")
+  @@index([groupId])
+  @@map("data_product_grants")
+}
+
+/// A consumer's request for their group to read a Data Product.
+model DataProductAccessRequest {
+  id             String      @id @default(uuid())
+  dataProductId  String      @map("data_product_id")
+  requesterRef   String      @map("requester_ref")
+  groupId        String      @map("group_id")
+  reason         String      @db.Text
+  durationDays   Int         @default(90) @map("duration_days")
+  /// PENDING | APPROVED | DENIED | WITHDRAWN
+  status         String      @default("PENDING")
+  decidedBy      String?     @map("decided_by")
+  decidedAt      DateTime?   @map("decided_at")
+  decisionNote   String?     @map("decision_note") @db.Text
+  grantId        String?     @map("grant_id")
+  grantExpiresAt DateTime?   @map("grant_expires_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
+
+  @@index([dataProductId, status], map: "data_product_access_requests_product_status_idx")
+  @@index([requesterRef], map: "data_product_access_requests_requester_idx")
+  @@map("data_product_access_requests")
+}
+
+/// Glossary terms bound to a Data Product for storefront discovery and semantics.
+model DataProductGlossaryTerm {
+  dataProductId  String       @map("data_product_id")
+  glossaryTermId String       @map("glossary_term_id")
+  /// `domain` (a term of the "domains" scheme) | `term`
+  role           String       @default("term")
+  /// The order domains were picked in; the first is the main one.
+  position       Int          @default(0)
+
+  dataProduct  DataProduct  @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
+  glossaryTerm GlossaryTerm @relation(fields: [glossaryTermId], references: [id], onDelete: Cascade)
+
+  @@id([dataProductId, glossaryTermId])
+  @@index([glossaryTermId, role], map: "data_product_glossary_terms_term_role_idx")
+  @@map("data_product_glossary_terms")
 }
 
 /// A data quality rule on an asset or one of its columns, ODCS-shaped
@@ -1479,6 +1741,8 @@ model NotificationAudience {
 model InstanceSettings {
   id                     Int                @id @default(1)
   mcpEnabled             Boolean            @default(true) @map("mcp_enabled")
+  /// Certify only Data Products whose inputs are all governed (design 2026-12-19).
+  certifiedNeedsGovernedInputs Boolean      @default(false) @map("certified_needs_governed_inputs")
   language               InstanceLanguage   @default(AUTOMATIC)
   timezone               String             @default("AUTOMATIC")
   timeFormat             InstanceTimeFormat @default(AUTOMATIC) @map("time_format")
@@ -1623,9 +1887,9 @@ enum AssetType {
   DYNAMICS_365
   ATTIO
   DELTA_SHARING
-  /// The built-in source of shared datasets (docs/prd/DQ-data-query.md §5.12):
+  /// The built-in source of governed Data Products (RFC-DP-001):
   /// one per workspace, never scanned, never deleted.
-  SHARED_DATASET
+  DATA_PRODUCT
 }
 
 enum RunnerStatus {
@@ -1798,28 +2062,6 @@ enum EdgeMethod {
   MANUAL
 }
 
-enum CaseKind {
-  INVESTIGATION
-  DATA_REQUEST
-}
-
-enum DataRequestState {
-  DRAFT
-  SUBMITTED
-  IN_PROGRESS
-  CHANGES_REQUESTED
-  DELIVERED
-  DECLINED
-  WITHDRAWN
-}
-
-enum DataRequestDeliveryMode {
-  PUBLISHED
-  LINKED
-  UPDATED
-  SELF_SERVE
-}
-
 enum CaseStatus {
   OPEN
   IN_PROGRESS
@@ -1922,16 +2164,6 @@ enum CaseActivityType {
   FINDINGS_AUTO_LINKED
   // A hypothesis deleted together with the evidence that hung on it.
   THREAD_EVIDENCE_REMOVED
-  // Data request lifecycle events (docs/prd/DR-data-requests.md).
-  REQUEST_SUBMITTED
-  REQUEST_CLAIMED
-  REQUEST_REROUTED
-  REQUEST_SQL_EDITED
-  REQUEST_DELIVERED
-  REQUEST_CHANGES_REQUESTED
-  REQUEST_DECLINED
-  REQUEST_WITHDRAWN
-  REQUEST_REOPENED
 }
 
 enum EvidenceStance {
@@ -2428,7 +2660,6 @@ enum InquiryStatus {
 // relevant; evidence is pulled from those queries' matches or added manually.
 model Case {
   id          String           @id @default(uuid())
-  kind        CaseKind         @default(INVESTIGATION)
   title       String
   description String?          @db.Text
   status      CaseStatus       @default(OPEN)
@@ -2464,9 +2695,7 @@ model Case {
   board           CaseBoard?
   findingFilters  CaseFindingFilter[]
   hypothesisRules CaseHypothesisRule[]
-  dataRequest     DataRequest?
 
-  @@index([kind])
   @@index([status])
   @@index([severity])
   @@index([createdAt])
@@ -2474,63 +2703,6 @@ model Case {
   // read of either sorts the whole table.
   @@index([updatedAt])
   @@map("cases")
-}
-
-/// 1:1 extension for cases of kind DATA_REQUEST (docs/prd/DR-data-requests.md).
-/// Holds the visual join canvas spec, generated or hand-edited SQL, routing
-/// and audience groups, and link to the delivered shared dataset.
-model DataRequest {
-  caseId           String                @id @map("case_id")
-  requesterRef     String                @map("requester_ref")
-  routeGroupId     String                @map("route_group_id")
-  audienceGroupId  String                @map("audience_group_id")
-  assigneeRef      String?               @map("assignee_ref")
-  state            DataRequestState      @default(DRAFT)
-  spec             Json                  @default("{\"tables\":[],\"joins\":[],\"pins\":[]}") @db.JsonB
-  specVersion      Int                   @default(1) @map("spec_version")
-  draftSql         String                @default("") @map("draft_sql") @db.Text
-  sqlEdited        Boolean               @default(false) @map("sql_edited")
-  lastCheck        Json?                 @map("last_check") @db.JsonB
-  lastCheckSqlHash String?               @map("last_check_sql_hash")
-  datasetAssetId   String?               @map("dataset_asset_id")
-  deliveredVersion Int?                  @map("delivered_version")
-  declineReason    String?               @map("decline_reason") @db.Text
-  submittedAt      DateTime?             @map("submitted_at")
-  deliveredAt      DateTime?             @map("delivered_at")
-  closedAt         DateTime?             @map("closed_at")
-  createdAt        DateTime              @default(now()) @map("created_at")
-  updatedAt        DateTime              @updatedAt @map("updated_at")
-
-  case       Case                  @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  dataset    SharedDataset?        @relation(fields: [datasetAssetId], references: [assetId], onDelete: SetNull)
-  deliveries DataRequestDelivery[]
-
-  @@index([routeGroupId, state])
-  @@index([requesterRef])
-  @@index([datasetAssetId])
-  @@map("data_requests")
-}
-
-/// Snapshot of each delivery round on a data request, preserved even if the
-/// request is later linked to another dataset or updated to a new version.
-model DataRequestDelivery {
-  id             String                  @id @default(uuid())
-  caseId         String                  @map("case_id")
-  round          Int
-  datasetAssetId String                  @map("dataset_asset_id")
-  datasetVersion Int                     @map("dataset_version")
-  sqlSnapshot    String                  @map("sql_snapshot") @db.Text
-  specSnapshot   Json                    @map("spec_snapshot") @db.JsonB
-  mode           DataRequestDeliveryMode
-  deliveredBy    String                  @map("delivered_by")
-  note           String?                 @db.Text
-  createdAt      DateTime                @default(now()) @map("created_at")
-
-  request DataRequest @relation(fields: [caseId], references: [caseId], onDelete: Cascade)
-
-  @@unique([caseId, round])
-  @@index([caseId])
-  @@map("data_request_deliveries")
 }
 
 // ── Case leads (exploration triage) ─────────────────────────────────────────
@@ -3340,6 +3512,7 @@ model GlossaryTerm {
   // shared embedding store (hidden aliases excluded, SL1 R7).
   embedContentHash  String?                 @map("embed_content_hash")
   columnAnnotations AssetColumnAnnotation[]
+  dataProducts      DataProductGlossaryTerm[]
   createdAt         DateTime                @default(now()) @map("created_at")
   updatedAt         DateTime                @updatedAt @map("updated_at")
 

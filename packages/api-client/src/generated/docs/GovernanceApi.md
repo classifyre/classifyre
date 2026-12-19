@@ -2043,7 +2043,7 @@ async function example() {
     sort: sort_example,
     // string | 1–50, default 10 (optional)
     limit: limit_example,
-    // 'raw' | 'shared' | `raw`: scanned assets only; `shared`: shared datasets only (optional)
+    // 'raw' | 'data_product' | `raw`: scanned assets only; `data_product`: Data Product Output Ports only (optional)
     kind: kind_example,
     // 'ungoverned' | 'governed' | 'draft' | 'active' | 'deprecated' | 'retired' | 'failing' | Only assets matching this governance filter, as the asset search reads it (optional)
     governance: governance_example,
@@ -2071,7 +2071,7 @@ example().catch(console.error);
 | **sourceId** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **sort** | `used`, `rising` |  | [Optional] [Defaults to `undefined`] [Enum: used, rising] |
 | **limit** | `string` | 1–50, default 10 | [Optional] [Defaults to `undefined`] |
-| **kind** | `raw`, `shared` | &#x60;raw&#x60;: scanned assets only; &#x60;shared&#x60;: shared datasets only | [Optional] [Defaults to `undefined`] [Enum: raw, shared] |
+| **kind** | `raw`, `data_product` | &#x60;raw&#x60;: scanned assets only; &#x60;data_product&#x60;: Data Product Output Ports only | [Optional] [Defaults to `undefined`] [Enum: raw, data_product] |
 | **governance** | `ungoverned`, `governed`, `draft`, `active`, `deprecated`, `retired`, `failing` | Only assets matching this governance filter, as the asset search reads it | [Optional] [Defaults to `undefined`] [Enum: ungoverned, governed, draft, active, deprecated, retired, failing] |
 
 ### Return type

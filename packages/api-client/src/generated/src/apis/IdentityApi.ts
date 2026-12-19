@@ -42,6 +42,8 @@ export interface AuditControllerListRequest {
     skip?: number;
     sortBy?: AuditControllerListSortByEnum;
     sortOrder?: AuditControllerListSortOrderEnum;
+    since?: string;
+    until?: string;
 }
 
 export interface AuditControllerResolveRequest {
@@ -110,6 +112,14 @@ export class IdentityApi extends runtime.BaseAPI {
 
         if (requestParameters['sortOrder'] != null) {
             queryParameters['sortOrder'] = requestParameters['sortOrder'];
+        }
+
+        if (requestParameters['since'] != null) {
+            queryParameters['since'] = requestParameters['since'];
+        }
+
+        if (requestParameters['until'] != null) {
+            queryParameters['until'] = requestParameters['until'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};

@@ -96,10 +96,7 @@ export interface CommentThreadPanelProps {
   onReply: (body: string) => Promise<void>;
 }
 
-/**
- * Reusable comment-pin thread panel shared by investigation case boards and
- * data-request canvases.
- */
+/** The thread behind a comment pin on a case board. */
 export function CommentThreadPanel({
   entries,
   fallbackBody = null,

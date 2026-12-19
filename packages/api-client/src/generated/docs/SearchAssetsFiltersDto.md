@@ -23,8 +23,6 @@ Name | Type
 `schema` | Array&lt;string&gt;
 `ids` | Array&lt;string&gt;
 `quality` | string
-`datasetState` | string
-`promoted` | boolean
 
 ## Example
 
@@ -50,8 +48,6 @@ const example = {
   "schema": null,
   "ids": null,
   "quality": null,
-  "datasetState": null,
-  "promoted": null,
 } satisfies SearchAssetsFiltersDto
 
 console.log(example)

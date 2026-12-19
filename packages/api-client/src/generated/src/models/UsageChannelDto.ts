@@ -20,7 +20,7 @@ import { mapValues } from '../runtime';
  */
 export interface UsageChannelDto {
     /**
-     * `dataset`: reads that reached this table through a shared dataset (DQ §5.12).
+     * `data_product`: reads that reached this table through a Data Product Output Port (RFC-DP-001).
      * @type {string}
      * @memberof UsageChannelDto
      */
@@ -47,7 +47,7 @@ export const UsageChannelDtoChannelEnum = {
     Rest: 'rest',
     Mcp: 'mcp',
     Sql: 'sql',
-    Dataset: 'dataset'
+    DataProduct: 'data_product'
 } as const;
 export type UsageChannelDtoChannelEnum = typeof UsageChannelDtoChannelEnum[keyof typeof UsageChannelDtoChannelEnum];
 

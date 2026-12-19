@@ -11,6 +11,7 @@ import {
 
 describe('GlossaryService', () => {
   const prisma = {
+    dataProductGlossaryTerm: { count: jest.fn(() => Promise.resolve(0)) },
     glossaryTerm: {
       findFirst: jest.fn(),
       findMany: jest.fn(),

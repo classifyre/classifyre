@@ -94,7 +94,7 @@ function makeDescribeService(describePayload: unknown) {
     { current: () => actor, workspaceId: () => 'ws-1' } as never,
     { record: jest.fn(() => Promise.resolve()) } as never,
     { check: jest.fn(() => Promise.resolve({ allow: true })) } as never,
-    { resolve: jest.fn(() => Promise.resolve({ datasets: [] })) } as never,
+    { resolve: jest.fn(() => Promise.resolve({ ports: [] })) } as never,
   );
 
   return { service, catalogSpy, createdRuns };
@@ -112,7 +112,7 @@ describe('QueryRunService.describe principal forwarding', () => {
     const principal = groupPrincipal({
       groupId: 'grp-data',
       lineage: ['grp-data', 'grp-org'],
-      capabilities: new Set(['data.query', 'dataset.publish']),
+      capabilities: new Set(['data.query', 'data_product.publish']),
       resourceGrants: {
         'data.query': { sourceIds: ['s1'], assetIds: ['a1'] },
       },

@@ -12,6 +12,8 @@ jest.mock('@workspace/schemas/assistant', () => {
     'inquiry.manage',
     'case.create',
     'case.manage',
+    'data-product.create',
+    'data-product.edit',
     'app.global',
   ]);
 
@@ -91,6 +93,17 @@ jest.mock('@workspace/schemas/assistant', () => {
       ),
     }),
     z.object({
+      type: z.literal('set_sql'),
+      sql: z.string(),
+      summary: z.string().optional(),
+    }),
+    z.object({
+      type: z.literal('start_data_product'),
+      name: z.string().optional(),
+      description: z.string().optional(),
+      sql: z.string().optional(),
+    }),
+    z.object({
       type: z.literal('attach_result'),
       kind: z.enum(['source_test', 'detector_train', 'operation']),
       title: z.string(),
@@ -145,6 +158,29 @@ jest.mock('@workspace/schemas/assistant', () => {
 
   return {
     RUN_NOTEBOOK_TOOL: 'run_notebook',
+    SAVE_DATA_PRODUCT_TOOL: 'save_data_product',
+    APPLY_PAGE_CHANGES_TOOL: 'apply_page_changes',
+    CLIENT_RUN_TOOLS: [
+      'run_notebook',
+      'save_data_product',
+      'apply_page_changes',
+    ],
+    confirmationIntent: (message: string) => {
+      const text = message
+        .trim()
+        .toLowerCase()
+        .replace(/[.!\s]+$/, '');
+      if (/^(confirm|yes|ok|okay)$/.test(text)) return 'confirm';
+      if (/^(cancel|no|nope)$/.test(text)) return 'cancel';
+      return null;
+    },
+    // The real one: a copy here would test the copy.
+    pageChangesOf: jest.requireActual<
+      typeof import('@workspace/schemas/assistant')
+    >('@workspace/schemas/assistant').pageChangesOf,
+    pageChangeFields: jest.requireActual<
+      typeof import('@workspace/schemas/assistant')
+    >('@workspace/schemas/assistant').pageChangeFields,
     assistantContexts: contexts,
     assistantContextKeySchema,
     assistantFieldPatchSchema,
@@ -372,6 +408,165 @@ describe('AssistantService', () => {
     expect(response.actions).toEqual([
       expect.objectContaining({ type: 'patch_fields' }),
     ]);
+  });
+
+  describe('Data Product page changes are proposals', () => {
+    const productContext = {
+      ...baseContext,
+      key: 'data-product.create' as const,
+      route: '/data-products/new',
+      title: 'New Data Product',
+      values: { name: '', sql: '' },
+      validation: { isValid: false, missingFields: ['name'], errors: [] },
+    };
+    // Resolve the SQL check the loop runs before it shows a query.
+    beforeEach(() => {
+      callTool.mockResolvedValue({ ok: true, result: { problems: [] } });
+    });
+
+    it('holds the query and the fields back until the person applies them', async () => {
+      completeJson.mockResolvedValueOnce({
+        content: {
+          reply: 'orders joins customers on customer_id. Apply it?',
+          uiActions: [
+            {
+              type: 'set_sql',
+              sql: 'SELECT o.id FROM s.public.orders o',
+              summary: 'Orders per customer',
+            },
+            {
+              type: 'patch_fields',
+              patches: [{ path: 'name', value: 'Orders' }],
+            },
+            { type: 'show_toast', title: 'hi' },
+          ],
+          proposeOperation: null,
+        },
+        raw: '{}',
+      });
+
+      const response = await service.respond({
+        messages: [{ role: 'user', content: 'orders per customer' }],
+        context: productContext,
+      });
+
+      // Only what is not a change to the page goes out right away.
+      expect(response.actions).toEqual([
+        expect.objectContaining({ type: 'show_toast' }),
+      ]);
+      expect(response.pendingConfirmation).toMatchObject({
+        tool: 'apply_page_changes',
+        runtime: 'client',
+        input: {
+          actions: [
+            expect.objectContaining({ type: 'set_sql' }),
+            expect.objectContaining({ type: 'patch_fields' }),
+          ],
+        },
+      });
+      expect(response.pendingConfirmation?.detail).toContain(
+        'Orders per customer',
+      );
+      expect(response.pendingConfirmation?.detail).toContain('name');
+      expect(response.reply).toBe(
+        'orders joins customers on customer_id. Apply it?',
+      );
+    });
+
+    it('still answers in words when the model only changed things', async () => {
+      completeJson.mockResolvedValueOnce({
+        content: {
+          uiActions: [
+            {
+              type: 'set_sql',
+              sql: 'SELECT 1 FROM s.public.t t',
+              summary: 'All rows',
+            },
+          ],
+        },
+        raw: '{}',
+      });
+
+      const response = await service.respond({
+        messages: [{ role: 'user', content: 'everything' }],
+        context: productContext,
+      });
+
+      expect(response.reply.length).toBeGreaterThan(0);
+      expect(response.reply).toContain('Shall I apply');
+      expect(response.pendingConfirmation?.tool).toBe('apply_page_changes');
+    });
+
+    it('does not let a save proposal ride along with unapplied changes', async () => {
+      completeJson.mockResolvedValueOnce({
+        content: {
+          reply: 'Here is a draft.',
+          uiActions: [{ type: 'set_sql', sql: 'SELECT 1 FROM s.public.t t' }],
+          proposeOperation: {
+            tool: 'save_data_product',
+            input: { intent: 'draft' },
+          },
+        },
+        raw: '{}',
+      });
+
+      const response = await service.respond({
+        messages: [{ role: 'user', content: 'build it and save it' }],
+        context: productContext,
+      });
+
+      expect(response.pendingConfirmation?.tool).toBe('apply_page_changes');
+    });
+
+    it('tells the model a declined proposal is not on the page', async () => {
+      completeJson.mockResolvedValueOnce({
+        content: { reply: 'Switching to the invoices table.' },
+        raw: '{}',
+      });
+
+      await service.respond({
+        messages: [
+          { role: 'user', content: 'orders per customer' },
+          {
+            role: 'assistant',
+            content:
+              'Joins orders to customers. Apply it?\n[Proposal declined — not applied]',
+          },
+          { role: 'user', content: 'use invoices, not orders' },
+        ],
+        context: productContext,
+      });
+
+      const prompt = JSON.stringify(completeJson.mock.calls[0][0]);
+      expect(prompt).toContain('Proposal declined');
+      expect(prompt).toContain('PROPOSED');
+      expect(prompt).toContain('ALWAYS write a reply');
+    });
+
+    it('leaves form patches immediate on pages that are not a Data Product', async () => {
+      completeJson.mockResolvedValueOnce({
+        content: {
+          reply: 'Filled in the host.',
+          uiActions: [
+            {
+              type: 'patch_fields',
+              patches: [{ path: 'required.host', value: 'x' }],
+            },
+          ],
+        },
+        raw: '{}',
+      });
+
+      const response = await service.respond({
+        messages: [{ role: 'user', content: 'host x' }],
+        context: baseContext,
+      });
+
+      expect(response.actions).toEqual([
+        expect.objectContaining({ type: 'patch_fields' }),
+      ]);
+      expect(response.pendingConfirmation).toBeNull();
+    });
   });
 
   it('passes a notebook edit through and narrates it when the model wrote no prose', async () => {

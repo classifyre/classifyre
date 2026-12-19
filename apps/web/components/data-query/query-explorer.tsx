@@ -181,7 +181,7 @@ export function QueryExplorer({
             <TabsList className="grid h-8 w-full grid-cols-3 p-0.5">
               <TabsTrigger value="tables" className="h-7 gap-1.5 px-1 text-xs">
                 <Database className="h-3.5 w-3.5" />
-                {t("dataRequest.rail.title")}
+                {t("visualSchema.rail.title")}
               </TabsTrigger>
               <TabsTrigger value="history" className="h-7 gap-1.5 px-1 text-xs">
                 <History className="h-3.5 w-3.5" />
@@ -216,7 +216,7 @@ export function QueryExplorer({
             getSourceHref={(sourceId) => nsHref(`/sources/${sourceId}`)}
             getAssetHref={(assetId) => nsHref(`/assets/${assetId}`)}
             loadingFallback={
-              <TreeSkeleton label={t("dataRequest.rail.title")} />
+              <TreeSkeleton label={t("visualSchema.rail.title")} />
             }
             testId="query-catalog"
           />

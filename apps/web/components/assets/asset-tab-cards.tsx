@@ -2,18 +2,18 @@
 
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
-import { Database, Share2, ShieldCheck, Waypoints } from "lucide-react";
+import { Database, ShieldCheck, Waypoints } from "lucide-react";
 import { api } from "@workspace/api-client";
 import type { AssetsOverviewDto } from "@workspace/api-client";
 import { Skeleton, TabsList, TabsTrigger } from "@workspace/ui/components";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 
-export const ASSETS_TABS = ["explore", "raw", "governed", "shared"] as const;
+export const ASSETS_TABS = ["explore", "raw", "governed"] as const;
 export type AssetsTab = (typeof ASSETS_TABS)[number];
 
 /**
- * The four views of the assets page, as cards that are tabs: each shows
+ * The three views of the assets page, as cards that are tabs: each shows
  * what is behind it, and the URL keeps the one picked (`?tab=`). Explore,
  * the map of every asset, comes first: it is the page's entrance.
  */
@@ -41,7 +41,7 @@ export function AssetTabCards({
 
   return (
     <TabsList
-      className="grid h-auto w-full grid-cols-1 gap-3 bg-transparent p-0 group-data-[orientation=horizontal]/tabs:h-auto sm:grid-cols-2 xl:grid-cols-4"
+      className="grid h-auto w-full grid-cols-1 gap-3 bg-transparent p-0 group-data-[orientation=horizontal]/tabs:h-auto sm:grid-cols-3"
       aria-label={t("assets.tabs.label")}
     >
       <TabCard
@@ -75,19 +75,6 @@ export function AssetTabCards({
             ? t("assets.tabs.governedSub", {
                 certified: overview.governance.certified.toLocaleString(),
                 failing: overview.governance.failing.toLocaleString(),
-              })
-            : null
-        }
-      />
-      <TabCard
-        value="shared"
-        icon={Share2}
-        label={t("assets.tabs.shared")}
-        value_={n(overview?.shared.total)}
-        sub={
-          overview
-            ? t("assets.tabs.sharedSub", {
-                certified: overview.shared.certified.toLocaleString(),
               })
             : null
         }

@@ -24,7 +24,12 @@ test("QuerySchemaTab: cross-source tables, Find Links, locked table warning, Ope
   await component.getByTestId("vs-tab-properties").click();
   await expect(component.getByTestId("vs-open-in-sql-btn")).toBeVisible();
   await expect(component.getByTestId("vs-copy-sql-btn")).toBeVisible();
-  await expect(component.getByTestId("vs-request-dataset-btn")).toBeVisible();
+  await expect(component.getByTestId("vs-start-product-btn")).toBeVisible();
+  // Even with a table this person cannot query: its owner decides later.
+  await component.getByTestId("vs-start-product-btn").click();
+  await expect(component.getByTestId("harness-started-product")).toHaveText(
+    "shop.public.orders,crm.public.customers",
+  );
   await component.getByTestId("vs-tab-relations").click();
   await expect(component.getByTestId("vs-open-in-sql-btn")).toBeVisible();
 

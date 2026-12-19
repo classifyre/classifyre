@@ -5,8 +5,8 @@
  * the query job agreeing on which tables can be read.
  */
 import {
+  DATA_PRODUCT_SOURCE_TYPE,
   QUERYABLE_SOURCE_TYPES,
-  SHARED_DATASET_SOURCE_TYPE,
   TABLE_SHAPED_ASSET_KINDS,
   isTableShaped,
   joinsDatabasesInSchema,
@@ -77,9 +77,9 @@ describe('x-query declaration', () => {
     );
   });
 
-  it('makes exactly the declared types queryable, plus shared datasets', () => {
+  it('makes exactly the declared types queryable, plus Data Products', () => {
     expect(new Set(QUERYABLE_SOURCE_TYPES)).toEqual(
-      new Set([...declared.keys(), SHARED_DATASET_SOURCE_TYPE]),
+      new Set([...declared.keys(), DATA_PRODUCT_SOURCE_TYPE]),
     );
   });
 

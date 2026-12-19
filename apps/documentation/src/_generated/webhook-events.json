@@ -463,13 +463,56 @@
               "rows"
             ]
           }
+        },
+        {
+          "type": "data_product.health_changed",
+          "description": "A Data Product rolled-up health status changed (e.g. healthy -> degraded/blocked/unavailable).",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "slug": "eu_commercial",
+            "from": "healthy",
+            "to": "degraded"
+          }
+        },
+        {
+          "type": "data_product.certification_changed",
+          "description": "Certification of a Data Product was suspended (health is not healthy), came back, or needs a certifier again (a major version or an input nobody governs).",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "state": "suspended",
+            "reason": "Health is degraded: erp.public.orders fails \"Fresh within 24h\""
+          }
+        },
+        {
+          "type": "data_product.deprecated",
+          "description": "A Data Product was deprecated: it retires on its end date, and may name a replacement.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "slug": "eu_commercial",
+            "sunsetAt": "2027-03-31T00:00:00.000Z",
+            "replacementProductId": "1d0c5b8e-7f2a-4e61-9b3c-5a8d2e7f4c10"
+          }
+        },
+        {
+          "type": "data_product.main_version_changed",
+          "description": "Readers of a Data Product now get another version; the one before may still be read at its own address.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "slug": "eu_commercial",
+            "version": "2.0.0",
+            "previous": "1.4.0"
+          }
         }
       ]
     },
     {
       "id": "requests",
       "title": "Requests",
-      "description": "Access requests and data requests as they progress.",
+      "description": "Access requests as they progress.",
       "events": [
         {
           "type": "access_request.created",
@@ -536,99 +579,45 @@
           }
         },
         {
-          "type": "data_request.created",
-          "description": "A data request was drafted.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
+          "type": "data_product.proposed",
+          "description": "Someone proposed a Data Product; no team owns it yet.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
           "example": {
-            "operation": "data-requests.create",
-            "fields": [
-              "spec"
-            ]
+            "slug": "eu_commercial"
           }
         },
         {
-          "type": "data_request.submitted",
-          "description": "A data request was submitted to the data team.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
+          "type": "data_product.claimed",
+          "description": "A team took a proposed Data Product on.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
           "example": {
-            "operation": "data-requests.submit",
-            "fields": [
-              "state"
-            ]
+            "slug": "eu_commercial",
+            "owningGroupId": "finance"
           }
         },
         {
-          "type": "data_request.claimed",
-          "description": "Someone of the data team took a data request.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
+          "type": "data_product.consent_requested",
+          "description": "A Data Product asked the owner of a governed table (or of another Data Product) to use it, or asked again for a change the approval does not cover (`change`: new_columns, owning_group_changed).",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
           "example": {
-            "operation": "data-requests.claim",
-            "fields": [
-              "assigneeRef"
-            ]
+            "inputName": "erp.public.orders",
+            "assetId": "5b1f0c2e-8a1d-4c55-9f0e-2b7d1e4a9c33",
+            "status": "pending",
+            "reason": "new_columns",
+            "change": "new_columns"
           }
         },
         {
-          "type": "data_request.rerouted",
-          "description": "A data request was sent to another group.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
+          "type": "data_product.access_requested",
+          "description": "A consumer requested Data reader access to a Data Product.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
           "example": {
-            "operation": "data-requests.reroute",
-            "fields": [
-              "groupId"
-            ]
-          }
-        },
-        {
-          "type": "data_request.delivered",
-          "description": "A data request was delivered.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
-          "example": {
-            "operation": "data-requests.deliver",
-            "fields": [
-              "state"
-            ]
-          }
-        },
-        {
-          "type": "data_request.changes_requested",
-          "description": "The data team asked for changes to a data request.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
-          "example": {
-            "operation": "data-requests.request-changes",
-            "fields": [
-              "reason"
-            ]
-          }
-        },
-        {
-          "type": "data_request.declined",
-          "description": "A data request was declined.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
-          "example": {
-            "operation": "data-requests.decline",
-            "fields": [
-              "reason"
-            ]
-          }
-        },
-        {
-          "type": "data_request.withdrawn",
-          "description": "A data request was withdrawn by the requester.",
-          "viewCapability": "case.view",
-          "subjectType": "case",
-          "example": {
-            "operation": "data-requests.withdraw",
-            "fields": [
-              "state"
-            ]
+            "groupId": "finance",
+            "durationDays": 90
           }
         }
       ]
@@ -636,7 +625,7 @@
     {
       "id": "access",
       "title": "Access",
-      "description": "Grants, SQL connections and shared datasets.",
+      "description": "Grants, SQL connections and Data Products.",
       "events": [
         {
           "type": "grant.added",
@@ -684,28 +673,121 @@
           }
         },
         {
-          "type": "dataset.published",
-          "description": "A query was shared as a dataset, or its definition changed.",
-          "viewCapability": "access.view",
-          "subjectType": "asset",
+          "type": "data_product.created",
+          "description": "A governed Data Product was created.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
           "example": {
-            "operation": "shared-datasets.create",
+            "operation": "data-products.create",
             "fields": [
               "name",
-              "sql"
+              "domains"
             ]
           }
         },
         {
-          "type": "dataset.blocked",
-          "description": "A shared dataset was blocked or unblocked.",
-          "viewCapability": "access.view",
-          "subjectType": "asset",
+          "type": "data_product.version_published",
+          "description": "A semantic version release was published for a Data Product.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
           "example": {
-            "operation": "shared-datasets.block",
+            "version": "1.1.0",
+            "changeSummary": "Added customers Output Port"
+          }
+        },
+        {
+          "type": "data_product.certified",
+          "description": "A Data Product passed the Certification Gate and was certified.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "slug": "eu_commercial",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "type": "data_product.retired",
+          "description": "A Data Product was retired and is no longer queryable.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "slug": "eu_commercial"
+          }
+        },
+        {
+          "type": "data_product.output_port_added",
+          "description": "A new Output Port was added to a Data Product.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "portName": "orders",
+            "sqlName": "products.eu_commercial.orders"
+          }
+        },
+        {
+          "type": "data_product.output_port_updated",
+          "description": "An Output Port definition or metadata was updated.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "portName": "orders",
+            "revision": 2
+          }
+        },
+        {
+          "type": "data_product.input_linked",
+          "description": "An upstream table or Output Port was linked as an Input Port of a Data Product.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "outputPortSqlName": "products.eu_commercial.orders",
+            "inputName": "erp.public.orders"
+          }
+        },
+        {
+          "type": "data_product.consent_decided",
+          "description": "A Data Product may or may not use a table: an owner decided, or it was approved automatically.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "inputName": "erp.public.orders",
+            "status": "auto_approved",
+            "reason": "person_role",
+            "basisRole": "STEWARD"
+          }
+        },
+        {
+          "type": "data_product.input_blocked",
+          "description": "An upstream table or source owner blocked a Data Product Input Port.",
+          "viewCapability": "access.view",
+          "subjectType": "data_product",
+          "example": {
+            "operation": "data-products.block",
             "fields": [
-              "blocked"
+              "blockedBy"
             ]
+          }
+        },
+        {
+          "type": "data_product.input_unblocked",
+          "description": "An upstream table or source owner lifted a block on a Data Product Input Port.",
+          "viewCapability": "access.view",
+          "subjectType": "data_product",
+          "example": {
+            "operation": "data-products.unblock",
+            "fields": [
+              "blockedBy"
+            ]
+          }
+        },
+        {
+          "type": "data_product.access_granted",
+          "description": "A group was granted Data reader access to a Data Product.",
+          "viewCapability": "access.view",
+          "subjectType": "data_product",
+          "example": {
+            "groupId": "finance",
+            "role": "data-reader"
           }
         }
       ]

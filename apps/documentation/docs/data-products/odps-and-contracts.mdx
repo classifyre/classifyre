@@ -1,0 +1,41 @@
+---
+title: ODPS & Data Contracts
+description: Export and import Bitol ODPS v1.1.0 files with ODCS v3.2.0 data contracts, and see how versions and breaking changes work.
+---
+
+# ODPS & Data Contracts
+
+Classifyre writes two open formats of the Bitol project (Linux Foundation AI & Data):
+
+- **ODPS v1.1.0** (Open Data Product Standard) for the Data Product
+- **ODCS v3.2.0** (Open Data Contract Standard) for each Output Port
+
+Exported files are checked against the official schemas.
+
+## Export
+
+Open a Data Product and click **Standard files**. You can copy or download the product file alone, or **Product and contracts (ZIP)**: the product plus one contract for each published port. The product file refers to each contract by its ID.
+
+| Where | How |
+| --- | --- |
+| Product file | `GET /data-products/:id/odps`, MCP tool `export_data_product_odps` |
+| ZIP | `GET /data-products/:id/bundle` |
+| Contract of a port | **Contract** on the port's **Governance** tab |
+
+The product file has the description, owner and team, support channel, lifecycle status, input and output ports, and the instructions and limits for AI agents. Anything the standard has no field for is a custom property.
+
+## Import
+
+On **Data Products**, click **Import ODPS file**. **Validate (dry run)** checks the file against the standard and shows what would be created. A file that does not follow ODPS v1.1.0 is refused, with the place of the problem.
+
+Import never gives access: rights, masks and approvals always come from your workspace. A port whose SQL is missing, or whose tables still need an owner's approval, is created as a draft.
+
+## Versions and breaking changes
+
+A Data Product is at version `1.0.0` when it is first published. Classifyre compares each change with the main version and picks the next number:
+
+- **Patch**: descriptions, tags, support details
+- **Minor**: a new port or a new column
+- **Major**: a port or column was removed or renamed, or changed its type
+
+Each version keeps its SQL, columns, inputs and ODPS file. [Versions](/data-products/#versions) describes how to publish one, keep an older one readable, or go back.

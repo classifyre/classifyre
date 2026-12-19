@@ -27,13 +27,13 @@ import {
     AssetsOverviewRawDtoToJSON,
     AssetsOverviewRawDtoToJSONTyped,
 } from './AssetsOverviewRawDto';
-import type { AssetsOverviewSharedDto } from './AssetsOverviewSharedDto';
+import type { AssetsOverviewDataProductsDto } from './AssetsOverviewDataProductsDto';
 import {
-    AssetsOverviewSharedDtoFromJSON,
-    AssetsOverviewSharedDtoFromJSONTyped,
-    AssetsOverviewSharedDtoToJSON,
-    AssetsOverviewSharedDtoToJSONTyped,
-} from './AssetsOverviewSharedDto';
+    AssetsOverviewDataProductsDtoFromJSON,
+    AssetsOverviewDataProductsDtoFromJSONTyped,
+    AssetsOverviewDataProductsDtoToJSON,
+    AssetsOverviewDataProductsDtoToJSONTyped,
+} from './AssetsOverviewDataProductsDto';
 
 /**
  * 
@@ -55,10 +55,10 @@ export interface AssetsOverviewDto {
     governance: AssetsOverviewGovernanceDto;
     /**
      * 
-     * @type {AssetsOverviewSharedDto}
+     * @type {AssetsOverviewDataProductsDto}
      * @memberof AssetsOverviewDto
      */
-    shared: AssetsOverviewSharedDto;
+    dataProducts: AssetsOverviewDataProductsDto;
 }
 
 /**
@@ -67,7 +67,7 @@ export interface AssetsOverviewDto {
 export function instanceOfAssetsOverviewDto(value: object): value is AssetsOverviewDto {
     if (!('raw' in value) || value['raw'] === undefined) return false;
     if (!('governance' in value) || value['governance'] === undefined) return false;
-    if (!('shared' in value) || value['shared'] === undefined) return false;
+    if (!('dataProducts' in value) || value['dataProducts'] === undefined) return false;
     return true;
 }
 
@@ -83,7 +83,7 @@ export function AssetsOverviewDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         
         'raw': AssetsOverviewRawDtoFromJSON(json['raw']),
         'governance': AssetsOverviewGovernanceDtoFromJSON(json['governance']),
-        'shared': AssetsOverviewSharedDtoFromJSON(json['shared']),
+        'dataProducts': AssetsOverviewDataProductsDtoFromJSON(json['dataProducts']),
     };
 }
 
@@ -100,7 +100,7 @@ export function AssetsOverviewDtoToJSONTyped(value?: AssetsOverviewDto | null, i
         
         'raw': AssetsOverviewRawDtoToJSON(value['raw']),
         'governance': AssetsOverviewGovernanceDtoToJSON(value['governance']),
-        'shared': AssetsOverviewSharedDtoToJSON(value['shared']),
+        'dataProducts': AssetsOverviewDataProductsDtoToJSON(value['dataProducts']),
     };
 }
 

@@ -73,7 +73,7 @@ export function MeaningStep({
     let active = true;
     setSearching(true);
     const timer = setTimeout(() => {
-      lookupTerms(text, { kind: "CONCEPT", limit: 6 })
+      lookupTerms(text, { limit: 8 })
         .then((found) => active && setHits(found))
         .catch(() => active && setHits([]))
         .finally(() => active && setSearching(false));

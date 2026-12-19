@@ -151,7 +151,7 @@ export interface AssetColumnDto {
      */
     updatedBy?: string | null;
     /**
-     * Set on a shared dataset’s columns: what its inputs give it.
+     * Set on a Data Product Output Port column: what its Input Ports give it.
      * @type {InheritedColumnDto}
      * @memberof AssetColumnDto
      */

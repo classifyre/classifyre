@@ -34,9 +34,18 @@ export class ConnectionSignInService {
    * steward who steps down loses the wide connection with the role.
    */
   async stillAllowed(
-    row: Pick<ConnectionRow, 'scopeSourceIds' | 'scopeAssetIds' | 'personRef'>,
+    row: Pick<
+      ConnectionRow,
+      'scopeSourceIds' | 'scopeAssetIds' | 'personRef'
+    > & { scopeDataProductIds?: string[] },
   ): Promise<boolean> {
-    if (row.scopeSourceIds.length || row.scopeAssetIds.length) return true;
+    if (
+      row.scopeSourceIds.length ||
+      row.scopeAssetIds.length ||
+      (row.scopeDataProductIds?.length ?? 0) > 0
+    ) {
+      return true;
+    }
     return this.rights.personMayConnectAll(row.personRef);
   }
 
@@ -61,12 +70,31 @@ export class ConnectionSignInService {
     return row;
   }
 
-  /** The connection's scope, with its blocks and what is open now. */
+  /** The connection's scope, with its blocks, expanded Data Products, and what is open now. */
   async scopeFor(row: ConnectionRow): Promise<ConnectionScope> {
-    const exposures = await this.prisma.dataConnectionExposure.findMany({
-      select: { scopeType: true, scopeId: true, open: true },
-    });
-    return connectionScopeOf(row, exposures);
+    const [exposures, productPorts] = await Promise.all([
+      this.prisma.dataConnectionExposure.findMany({
+        select: { scopeType: true, scopeId: true, open: true },
+      }),
+      row.scopeDataProductIds?.length
+        ? this.prisma.dataProductOutputPort.findMany({
+            where: { dataProductId: { in: row.scopeDataProductIds } },
+            select: { backingAssetId: true },
+          })
+        : Promise.resolve([]),
+    ]);
+    const expandedRow = productPorts.length
+      ? {
+          ...row,
+          scopeAssetIds: [
+            ...new Set([
+              ...row.scopeAssetIds,
+              ...productPorts.map((p) => p.backingAssetId),
+            ]),
+          ],
+        }
+      : row;
+    return connectionScopeOf(expandedRow, exposures);
   }
 
   /**

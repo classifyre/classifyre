@@ -1,7 +1,7 @@
 ---
 title: Visual Schema
 sidebar_label: Visual Schema
-description: Explore table relationships, discover primary and foreign keys, and build cross-source SQL joins or Data Requests on an interactive ER canvas.
+description: Explore table relationships, discover primary and foreign keys, and build cross-source SQL joins or Data Products on an interactive ER canvas.
 ---
 
 import { Callout, Steps } from "@site/src/components/doc-components"
@@ -34,10 +34,10 @@ Classifyre uses the same shared Visual Schema engine in three places, each tuned
 | --- | --- | --- | --- | --- |
 | **Query data** (`/query`) | Switch to **Visual Schema** in the top switcher beside **SQL** | Up to **40** tables (up to 8 sources) | Your browser (scoped per person and workspace) | Exploring relationships across sources and generating a starter `SELECT` query |
 | **Source → Data tab** | Open a source, click **Data**, and switch to **Visual Schema** | Up to **40** tables (auto-places ≤ 25 tables, or offers **Place first 25**) | Your browser (scoped per person and workspace) | Inspecting the ER diagram of a single database or bucket source |
-| **Data Requests** (`/cases/:id`) | Create or open a [Data Request](/data-requests/) case | Up to **12** tables (up to 8 sources) | Saved on the server with the case | Specifying a governed shared dataset with filters, comment pins, and team review |
+| **Data Product builder** (`/data-products/:id/build`) | Open a [Data Product](/data-products/) and click **Open builder** | Up to **12** tables (up to 8 sources) | On the server, with the Output Port | Drafting a Data Product from tables, governed assets and other Data Products |
 
 <Callout type="info">
-You do not need query permission on a table to inspect its schema. Anyone with `asset.view` (included in the **Viewer** role) can place locked tables onto the canvas, explore their visible columns and relationships, and hand the diagram to a data team with **Request as dataset**.
+You do not need query permission on a table to inspect its schema. Anyone with `asset.view` (included in the **Viewer** role) can place locked tables onto the canvas, explore their visible columns and relationships, and start a Data Product from them with **Start a Data Product**.
 </Callout>
 
 ---
@@ -65,11 +65,11 @@ There are two ways to connect columns:
 
 Tick the columns you want in the output on each card (or right-click cards to **Select All Columns** / **Deselect All Columns**). As you tick columns and adjust joins, the right-hand **SQL** panel updates live.
 
-### Move from diagram to SQL or a Data Request
+### Move from diagram to SQL or a Data Product
 
 - **Open in SQL** — copies the generated query into the [SQL editor](/data-query/) so you can add aggregations, window functions, or `LIMIT` and run it.
 - **Copy SQL** — copies the query straight to your clipboard.
-- **Request as dataset** — opens a new [Data Request](/data-requests/) pre-filled with your current canvas tables, joins, and selected columns. This is the fastest path whenever your diagram includes **locked** tables you cannot query directly.
+- **Start a Data Product** — starts a draft [Data Product](/data-products/) from your current tables, joins, and selected columns. Use it when your diagram includes **locked** tables too: their owners decide whether the product may use them.
 
 </Steps>
 
@@ -86,6 +86,12 @@ Each table card displays the source and table name, an editable SQL alias (used 
 - **Resizable cards** — drag the edge of a table card to widen or narrow long column names and types.
 
 ---
+
+## Suggested links
+
+When two tables on the canvas look connected, Classifyre draws a dashed line between them and asks whether to link them. Choose to link them, or decline. Declined links are not asked about again, but a badge on the canvas keeps count of them and opens the **Relations** tab. Declining is saved with the diagram. If you remove a table and add it again, its links are suggested again.
+
+The suggestions come from the same checks as [Find links](#how-find-links-works).
 
 ## Joins, cardinality, and Find Links
 
@@ -116,6 +122,7 @@ Edges connect exact column rows (`from.column` → `to.column`) and stay legible
 - **Arrange** — run hierarchical **ELK Auto-Arrange** to untangle overlapping cards into a clean left-to-right flow.
 - **Find links** — discover and wire missing relationships across all tables on the canvas.
 - **Column lineage** — draw which column of one table is computed from which column of another, for the tables on the canvas; the button counts the links. On by default wherever there is any. The lines are read-only: they are never joins and never reach the SQL. Click a column with lineage to light its path both ways and read its trace (with **Show path only** and **Open in Explore**). See [Column-Level Lineage](/sources/lineage/column-level/#in-visual-schema).
+- **Data Product lineage** — shown when a [Data Product](/data-products/) is on the canvas: draws what it was built from, step by step back to the first tables. On by default. The dashed cards are read-only and never reach the SQL.
 - **Clear** — empty the canvas (with undo support).
 - **Export / Import** — export the diagram or load a previously saved JSON spec.
 - **Pan / Select dock** — switch between dragging the viewport (**Pan**) and marquee-selecting multiple cards (**Select**), plus zoom controls, fit view, and a collapsible **Minimap**.
@@ -143,7 +150,7 @@ Right-click a single card — or marquee-select several cards and right-click an
 | `⇧⌘Z` / `Ctrl+Y` | Redo |
 | `⇧1` | Fit all tables in view |
 | `⇧2` | Zoom to the current selection |
-| `Esc` | Clear selection (and exit the Comment Pin tool in Data Requests) |
+| `Esc` | Clear selection |
 | `Delete` / `Backspace` | Remove selected tables or join |
 
 ---
@@ -156,7 +163,7 @@ Open the **Export / Import** menu in the top-right toolbar to take diagrams out 
 | --- | --- |
 | **PNG** (1x, 2x, B&W) | Raster image of the current canvas — crisp 2x for slides and docs, or monochrome B&W for print. |
 | **SVG** | Scalable vector graphic that stays sharp at any zoom level. |
-| **JSON (Export & Import)** | Portable diagram spec (tables, positions, colors, joins, selected columns, filters). Importing validates the schema strictly, strips any table or column you do not have catalog access to, and respects the surface limit (up to 40 tables in Data Query, capped to 12 tables with a warning when imported into a Data Request). |
+| **JSON (Export & Import)** | Portable diagram spec (tables, positions, colors, joins, selected columns, filters). Importing validates the schema strictly, strips any table or column you do not have catalog access to, and respects the surface limit (up to 40 tables in Data Query, capped to 12 tables with a warning when imported into a Data Product). |
 | **DBML (`.dbml`)** | Standard Database Markup Language file with `Table` blocks, column types, `[pk]` markers, and `Ref:` lines for tools like dbdiagram.io or Docs-as-Code pipelines. |
 
 ---
@@ -168,5 +175,5 @@ Visual Schema enforces the exact same fail-closed governance rules as [SQL & Mas
 - **Hidden and restricted columns never leak.** Cards only display a count (for example, `2 hidden`). Hidden columns are never listed by name, never included in foreign-key relations or **Find links**, and never emitted in SQL or DBML exports.
 - **Masked columns stay visibly marked.** Columns classified as personal or sensitive show their masking chip (`Redacted`, `Hashed`, `Last 4`, `Empty`, `Identifiers removed`) right on the card and in the catalog preview.
 - **Row-filtered tables protect row counts.** Tables with active [row filters](/data-query/#filtered-rows) show a shield badge and omit estimated row counts so counts cannot reveal filtered-out rows.
-- **Locked tables never expose rows.** You can design joins involving locked tables and hand them off via **Request as dataset**, but running a query still requires a grant or a published [shared dataset](/data-query/#shared-datasets).
+- **Locked tables never expose rows.** You can design joins involving locked tables and use them in a Data Product once their owner agrees, but running a query still requires a grant or a published [Data Product](/data-products/).
 - **PK/FK metadata comes from scans.** PostgreSQL, MySQL, MSSQL, Oracle, ODBC, and Snowflake scans extract primary keys and column-level foreign keys automatically; sources without declared constraints still work via manual joins and **Find links** heuristics.

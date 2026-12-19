@@ -10,7 +10,8 @@ import {
   ClipboardList,
   Flame,
   Inbox,
-  TableProperties,
+  Package,
+  ShieldQuestion,
 } from "lucide-react";
 import type { GovernanceDashboardDto } from "@workspace/api-client";
 import { SeverityBadge, Skeleton, ToneBadge } from "@workspace/ui/components";
@@ -21,10 +22,9 @@ import type { DashboardScope } from "@/lib/governance";
 import type { AssetsLink } from "@/lib/dashboard-links";
 import type { TranslationKey } from "@/i18n";
 import { AccessRequestsList } from "@/components/access-requests/access-requests-list";
-import {
-  DataRequestsList,
-  useWaitingDataRequests,
-} from "@/components/dashboard/data-requests-list";
+import { ConsentRequestList } from "@/components/data-products/input-consent";
+import { usePendingProductDecisions } from "@/lib/data-products";
+import { formatRelative } from "@/lib/date";
 import {
   AgentReviewsList,
   useOpenAgentReviews,
@@ -62,14 +62,14 @@ export function WaitingOnYouCard({
   const assetHref = (assetId: string) =>
     nsPath(`/assets/${assetId}?tab=governance`);
 
-  const waitingDataRequests = useWaitingDataRequests();
-  const dataRequestsCount = waitingDataRequests.count;
+  const products = usePendingProductDecisions();
+  const consents = products.data?.consents ?? [];
+  const proposals = products.data?.proposals ?? [];
   const agentReviews = useOpenAgentReviews();
 
   // Only what needs someone: a section with nothing in it is not shown.
   const hasAgentReviews = agentReviews.items.length > 0;
   const hasRequests = (requestsForMe ?? 0) > 0;
-  const hasDataRequests = (dataRequestsCount ?? 0) > 0;
   const hasFailing = (dashboard?.failing.length ?? 0) > 0;
   const hasUnfinished =
     scope === "mine" && (dashboard?.incomplete.length ?? 0) > 0;
@@ -77,11 +77,12 @@ export function WaitingOnYouCard({
   const allClear =
     dashboard !== null &&
     requestsForMe !== undefined &&
-    dataRequestsCount !== undefined &&
+    products.data !== null &&
     agentReviews.loaded &&
     !hasAgentReviews &&
     !hasRequests &&
-    !hasDataRequests &&
+    consents.length === 0 &&
+    proposals.length === 0 &&
     !hasFailing &&
     !hasUnfinished &&
     !hasGovernFirst;
@@ -144,23 +145,46 @@ export function WaitingOnYouCard({
           </Section>
         )}
 
-        {hasDataRequests && (
+        {consents.length > 0 && (
           <Section
-            icon={
-              <TableProperties
-                className="size-4 text-sky-600 dark:text-sky-400"
-                aria-hidden
-              />
-            }
-            title={t("dashboard.waiting.dataRequests")}
-            count={dataRequestsCount}
-            seeAllHref={nsPath("/cases?tab=data-requests")}
+            icon={<ShieldQuestion className="size-4" aria-hidden />}
+            title={t("dashboard.waiting.consents")}
+            count={consents.length}
           >
-            <DataRequestsList
-              team={waitingDataRequests.team}
-              mine={waitingDataRequests.mine}
-              emptyText={t("dashboard.waiting.noDataRequests")}
+            <ConsentRequestList
+              requests={consents}
+              onDecided={() => {
+                products.reload();
+                onDecided();
+              }}
             />
+          </Section>
+        )}
+
+        {proposals.length > 0 && (
+          <Section
+            icon={<Package className="size-4" aria-hidden />}
+            title={t("dashboard.waiting.proposals")}
+            count={proposals.length}
+            seeAllHref={nsPath("/data-products?lifecycle=proposed")}
+          >
+            <ul
+              className="divide-y divide-border/20"
+              data-testid="waiting-proposals"
+            >
+              {proposals.map((proposal) => (
+                <li key={proposal.id} className="py-2">
+                  <AssetLine
+                    href={nsPath(`/data-products/${proposal.id}`)}
+                    name={proposal.name}
+                    source={t("dashboard.waiting.proposedBy", {
+                      name: proposal.proposedBy.name,
+                      when: formatRelative(proposal.createdAt),
+                    })}
+                  />
+                </li>
+              ))}
+            </ul>
           </Section>
         )}
 

@@ -45,7 +45,7 @@ import {
   type StatusTone,
 } from "@workspace/ui/components";
 import { useTranslation } from "@/hooks/use-translation";
-import { InheritedTag } from "@/components/shared-datasets/inherited-tag";
+import { InheritedTag } from "@/components/data-products/inherited-tag";
 import type { TranslationKey } from "@/i18n";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import type { LookupHit } from "@/lib/semantic-api";
@@ -248,7 +248,7 @@ function ColumnDialog({
           </div>
           <div className="space-y-1.5">
             <Label>{t("governance.columns.term")}</Label>
-            <TermPicker value={term} onChange={setTerm} kind="CONCEPT" />
+            <TermPicker value={term} onChange={setTerm} />
           </div>
           <div className="flex items-center justify-between gap-3">
             <div>

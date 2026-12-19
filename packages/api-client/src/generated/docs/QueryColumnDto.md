@@ -13,6 +13,7 @@ Name | Type
 `access` | string
 `mask` | string
 `inClear` | boolean
+`term` | [QueryTermDto](QueryTermDto.md)
 
 ## Example
 
@@ -28,6 +29,7 @@ const example = {
   "access": null,
   "mask": null,
   "inClear": null,
+  "term": null,
 } satisfies QueryColumnDto
 
 console.log(example)

@@ -13,10 +13,7 @@ export { canClassifyColumns, judgesWholeTable };
 export type GovernanceRoleKind = 'OWNER' | 'STEWARD' | 'CUSTODIAN';
 export type GovernanceScopeKind = 'SOURCE' | 'ASSET';
 export type GovernanceStatusKind =
-  | 'DRAFT'
-  | 'ACTIVE'
-  | 'DEPRECATED'
-  | 'RETIRED';
+  'DRAFT' | 'ACTIVE' | 'DEPRECATED' | 'RETIRED';
 
 export const GOVERNANCE_ROLES: readonly GovernanceRoleKind[] = [
   'OWNER',

@@ -10,6 +10,7 @@ import { runsBackgroundWorkers } from '../service-role';
 import { PgBossService } from '../scheduler/pg-boss.service';
 import { PrismaClientManager } from '../prisma/prisma-client-manager';
 import { QualityWorker } from '../governance/quality.worker';
+import { DataProductsWorker } from '../data-products/data-products.worker';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
 import { SchedulerService } from '../scheduler/scheduler.service';
 import { RunnerCleanupService } from '../scheduler/runner-cleanup.service';
@@ -110,6 +111,7 @@ export class NamespaceWorkerManager
     @Optional() private readonly quality?: QualityWorker,
     @Optional() private readonly domainEvents?: DomainEventsWorker,
     @Optional() private readonly agents?: AgentsWorker,
+    @Optional() private readonly dataProducts?: DataProductsWorker,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -277,6 +279,7 @@ export class NamespaceWorkerManager
         await this.caseLeads?.registerForNamespace();
         await this.domainEvents?.registerForNamespace();
         await this.agents?.registerForNamespace();
+        await this.dataProducts?.registerForNamespace();
         // Orphaned-runner recovery (non-pg-boss).
         if (typeof this.cliRunner.reconcileOnStartup === 'function') {
           await this.cliRunner
@@ -461,26 +464,24 @@ export class NamespaceWorkerManager
    * them would only keep workers warm with no work to do.
    */
   private async gatherActivitySnapshot(): Promise<NamespaceActivitySnapshot> {
-    const [
-      inFlightRunners,
-      inFlightSources,
-      plannedSources,
-      latestRunner,
-    ] = await Promise.all([
-      this.prisma.runner.count({
-        where: { status: { in: [RunnerStatus.PENDING, RunnerStatus.RUNNING] } },
-      }),
-      this.prisma.source.count({ where: SOURCES_IN_FLIGHT }),
-      // A namespace with scheduled sources must never sleep: sleeping would
-      // silently cancel its cron schedules.
-      this.prisma.source.count({
-        where: { scheduleEnabled: true },
-      }),
-      this.prisma.runner.findFirst({
-        orderBy: { triggeredAt: 'desc' },
-        select: { triggeredAt: true },
-      }),
-    ]);
+    const [inFlightRunners, inFlightSources, plannedSources, latestRunner] =
+      await Promise.all([
+        this.prisma.runner.count({
+          where: {
+            status: { in: [RunnerStatus.PENDING, RunnerStatus.RUNNING] },
+          },
+        }),
+        this.prisma.source.count({ where: SOURCES_IN_FLIGHT }),
+        // A namespace with scheduled sources must never sleep: sleeping would
+        // silently cancel its cron schedules.
+        this.prisma.source.count({
+          where: { scheduleEnabled: true },
+        }),
+        this.prisma.runner.findFirst({
+          orderBy: { triggeredAt: 'desc' },
+          select: { triggeredAt: true },
+        }),
+      ]);
     return {
       inFlightRunners,
       inFlightSources,

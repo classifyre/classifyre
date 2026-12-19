@@ -82,7 +82,7 @@ export function UndoLogDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{t("review.undo.title")}</DialogTitle>
         </DialogHeader>

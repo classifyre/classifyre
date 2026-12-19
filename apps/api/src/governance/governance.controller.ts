@@ -406,8 +406,9 @@ export class GovernanceController {
   @ApiQuery({
     name: 'kind',
     required: false,
-    enum: ['raw', 'shared'],
-    description: '`raw`: scanned assets only; `shared`: shared datasets only',
+    enum: ['raw', 'data_product'],
+    description:
+      '`raw`: scanned assets only; `data_product`: Data Product Output Ports only',
   })
   @ApiQuery({
     name: 'governance',

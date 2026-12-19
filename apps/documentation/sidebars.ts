@@ -148,6 +148,16 @@ const sidebars: SidebarsConfig = {
       ],
     },
     {
+      type: "category",
+      label: "Data Products",
+      link: { type: "doc", id: "data-products/index" },
+      items: [
+        "data-products/ports-and-governance",
+        "data-products/external-data-products",
+        "data-products/odps-and-contracts",
+      ],
+    },
+    {
       type: "doc",
       id: "data-query/index",
       label: "SQL & Masking",
@@ -167,11 +177,6 @@ const sidebars: SidebarsConfig = {
       type: "doc",
       id: "data-export",
       label: "Data Export",
-    },
-    {
-      type: "doc",
-      id: "data-requests",
-      label: "Data Requests",
     },
     {
       type: "doc",

@@ -26,7 +26,8 @@ import {
 import type { Actor } from '../identity/actor';
 import { parseActorRef, personOf } from '../identity/actor-ref';
 import {
-  datasetResource,
+  dataProductResource,
+  outputPortResource,
   tableReadResources,
 } from '../identity/audit-resources';
 import { scanStatsOf, type ScanStat } from './scan-stats';
@@ -35,11 +36,14 @@ import {
   type CatalogTable,
 } from './query-catalog.service';
 import type { DataPrincipal } from './data-principal';
-import { SHARED_DATASET_SOURCE_TYPE, mentionedSourceNames } from './sql-names';
+import { DATA_PRODUCT_SOURCE_TYPE, mentionedSourceNames } from './sql-names';
 import {
-  SharedDatasetResolver,
-  type ResolvedDataset,
-} from './shared-dataset-resolver';
+  DataProductResolver,
+  collectLeafSources,
+  resolvedHasMasks,
+  type OutputPortInput,
+  type ResolvedOutputPort,
+} from './data-product-resolver';
 import type { DescribedLineage } from './dataset-floor';
 import {
   maskSalt,
@@ -346,7 +350,7 @@ export class QueryRunService {
     private readonly actors: ActorContextService,
     private readonly audit: AuditTrailService,
     @Inject(ACCESS_POLICY) private readonly policy: AccessPolicy,
-    private readonly datasets: SharedDatasetResolver,
+    private readonly datasets: DataProductResolver,
     // Last and optional: specs construct this class positionally.
     @Optional() private readonly events?: DomainEventsService,
   ) {}
@@ -484,6 +488,13 @@ export class QueryRunService {
       text,
       new Set(allowed.flatMap((entry) => entry.tables.map((t) => t.sqlName))),
       new Set(catalog.sources.map((source) => source.sqlName)),
+      new Map(
+        catalog.sources.flatMap((source) =>
+          source.tables.flatMap((t) =>
+            t.reason ? [[t.sqlName, t.reason] as const] : [],
+          ),
+        ),
+      ),
     );
     if (refusal) {
       // Refused here, as the job would: no job, but a run all the same, so
@@ -857,35 +868,31 @@ export class QueryRunService {
       .map(({ table }) => table)
       .filter((table) => input.namedAssetIds.includes(table.assetId));
 
-    // DQ §5.12: a shared dataset the SQL names is expanded into its SQL over
-    // its inputs, read with its owning group's rights (checked now, on every
-    // read). Its built-in source has nothing to attach.
+    // RFC-DP-001: a Data Product Output Port named in SQL is expanded into its
+    // SQL over its Input Ports, read with its owning group's rights (checked
+    // live on every read). Its built-in `products` source has nothing to attach.
     const datasetIds = named
       .filter((table) => table.location?.kind === 'dataset')
       .map((table) => table.assetId);
-    let resolved: ResolvedDataset[] = [];
+    let resolved: ResolvedOutputPort[] = [];
     if (datasetIds.length) {
       const expanded = await this.datasets.resolve(datasetIds);
       if ('refused' in expanded) {
         return this.refusedRun(input, expanded.refused);
       }
-      resolved = expanded.datasets;
+      resolved = expanded.ports;
     }
     const attach = new Map<string, { id: string; sqlName: string }>();
     for (const source of input.used) {
-      if (source.type !== SHARED_DATASET_SOURCE_TYPE) {
+      if (source.type !== DATA_PRODUCT_SOURCE_TYPE) {
         attach.set(source.id, { id: source.id, sqlName: source.sqlName });
       }
     }
-    for (const dataset of resolved) {
-      for (const { source } of dataset.inputs) {
-        attach.set(source.id, { id: source.id, sqlName: source.sqlName });
-      }
-    }
+    collectLeafSources(resolved, attach);
     if (attach.size > MAX_SOURCES_PER_QUERY) {
       return this.refusedRun(input, {
         code: 'too_many_sources',
-        message: `One query can read from at most ${MAX_SOURCES_PER_QUERY} sources, shared datasets' tables included.`,
+        message: `One query can read from at most ${MAX_SOURCES_PER_QUERY} sources, Data Products' Input Ports included.`,
       });
     }
     const attached = [...attach.values()];
@@ -971,21 +978,9 @@ export class QueryRunService {
       })),
       tables: input.tables
         .map(({ entrySourceSqlName, table }) => {
-          const dataset = resolved.find((d) => d.assetId === table.assetId);
-          if (dataset) {
-            return {
-              ...tableEntry(
-                entrySourceSqlName,
-                withoutRehash(table, dataset.prehashed),
-                dataset.columns,
-              ),
-              dataset: {
-                sql: dataset.sql,
-                inputs: dataset.inputs.map((i) =>
-                  tableEntry(i.source.sqlName, i.table),
-                ),
-              },
-            };
+          const port = resolved.find((d) => d.assetId === table.assetId);
+          if (port) {
+            return buildOutputPortTableEntry(entrySourceSqlName, table, port);
           }
           if (table.location?.kind === 'dataset') {
             // Not named in the SQL: nothing to expand, nothing to read.
@@ -995,7 +990,7 @@ export class QueryRunService {
         })
         .filter((entry) => entry !== null),
       ...(input.tables.some(({ table }) => table.masks?.length) ||
-      resolved.some((d) => d.inputs.some((i) => i.table.masks?.length))
+      resolvedHasMasks(resolved)
         ? {
             maskSalt: this.maskSalt(),
           }
@@ -1078,14 +1073,14 @@ export class QueryRunService {
         busy: true,
       };
     }
-    // A shared dataset (§5.12) is measured as its owning group reads it.
-    let dataset: ResolvedDataset | null = null;
+    // A Data Product Output Port (RFC-DP-001) is measured as its owning group reads it.
+    let port: ResolvedOutputPort | null = null;
     if (table.location.kind === 'dataset') {
       const expanded = await this.datasets.resolve([table.assetId]);
       if ('refused' in expanded) return { refused: expanded.refused.message };
-      dataset = expanded.datasets[0] ?? null;
-      if (!dataset)
-        return { refused: 'This shared dataset has no definition.' };
+      port = expanded.ports[0] ?? null;
+      if (!port)
+        return { refused: 'This Data Product Output Port has no definition.' };
     }
     const settings = await this.catalog.settings();
     const token = randomBytes(32).toString('base64url');
@@ -1102,12 +1097,8 @@ export class QueryRunService {
         expiresAt: new Date(Date.now() + RESULT_TTL_MS),
       },
     });
-    const attach = dataset
-      ? [
-          ...new Map(
-            dataset.inputs.map((i) => [i.source.id, i.source.sqlName]),
-          ),
-        ].map(([id, sqlName]) => ({ id, sqlName }))
+    const attach = port
+      ? [...collectLeafSources([port]).values()]
       : [{ id: source.id, sqlName: source.sqlName }];
     const rows = await this.prisma.source.findMany({
       where: { id: { in: attach.map((a) => a.id) } },
@@ -1137,20 +1128,15 @@ export class QueryRunService {
         recipe: recipeOf(a.id),
       })),
       tables: [
-        dataset
+        port
           ? {
               source: source.sqlName,
               schema: table.schema,
               table: table.table,
               assetId: table.assetId,
               location: table.location,
-              knownColumns: dataset.columns,
-              dataset: {
-                sql: dataset.sql,
-                inputs: dataset.inputs.map((i) =>
-                  tableEntry(i.source.sqlName, i.table),
-                ),
-              },
+              knownColumns: port.columns,
+              dataset: buildDatasetPayload(port),
             }
           : {
               source: source.sqlName,
@@ -1160,7 +1146,7 @@ export class QueryRunService {
               location: table.location,
             },
       ],
-      ...(dataset?.inputs.some((i) => i.table.masks?.length)
+      ...(port && resolvedHasMasks([port])
         ? { maskSalt: this.maskSalt() }
         : {}),
     };
@@ -1487,9 +1473,10 @@ export class QueryRunService {
   }
 
   /**
-   * A read of a shared dataset reached its inputs (§5.12): one event per
-   * input, tagged with the dataset, so the input's owner sees who received
-   * their data and through which dataset.
+   * A read of a Data Product Output Port reached its Input Ports (RFC-DP-001):
+   * walks transitively across chained Data Products and records one event per
+   * upstream input tagged with every Data Product and Output Port in the chain
+   * so upstream table owners see accurate usage attribution.
    */
   private async auditDatasetInputs(
     assetIds: string[],
@@ -1501,36 +1488,108 @@ export class QueryRunService {
       connectionId: string | null;
     },
   ): Promise<void> {
-    const datasets = await this.prisma.sharedDataset.findMany({
-      where: { assetId: { in: assetIds } },
-      select: { assetId: true, inputs: true, domain: true, name: true },
-    });
-    if (!datasets.length) return;
-    const tables = await this.tablesFor(datasets.flatMap((d) => d.inputs));
-    for (const dataset of datasets) {
-      const via = `shared.${dataset.domain}.${dataset.name}`;
-      for (const inputId of dataset.inputs) {
-        void this.audit.record({
-          actor: context.actor,
-          channel: context.channel,
-          capability: context.isExport ? 'data.export' : 'data.query',
-          operation: context.isExport
-            ? `query-runs.export-table.${context.format}`
-            : 'query-runs.read-table',
-          entityType: 'asset',
-          entityId: inputId,
-          entityName: tables.get(inputId)?.sqlName ?? null,
-          resources: [
-            ...tableReadResources({
-              assetId: inputId,
-              sourceId: tables.get(inputId)?.sourceId,
-              connectionId: context.connectionId,
-            }),
-            datasetResource(dataset.assetId),
-          ],
-          fields: [],
-          changes: [{ field: 'via', to: via }],
-        });
+    type PortRow = {
+      id: string;
+      backingAssetId: string;
+      dataProductId: string;
+      portName: string;
+      inputs: string[];
+      dataProduct: { slug: string };
+    };
+
+    const portsByBacking = new Map<string, PortRow>();
+    const seen = new Set<string>(assetIds);
+    let frontier = [...seen];
+    while (frontier.length) {
+      const rows = await this.prisma.dataProductOutputPort.findMany({
+        where: { backingAssetId: { in: frontier } },
+        select: {
+          id: true,
+          backingAssetId: true,
+          dataProductId: true,
+          portName: true,
+          inputs: true,
+          dataProduct: { select: { slug: true } },
+        },
+      });
+      const next: string[] = [];
+      for (const row of rows) {
+        const { backingAssetId } = row;
+        if (!backingAssetId) continue;
+        portsByBacking.set(backingAssetId, { ...row, backingAssetId });
+        for (const inputId of row.inputs) {
+          if (!seen.has(inputId)) {
+            seen.add(inputId);
+            next.push(inputId);
+          }
+        }
+      }
+      frontier = next;
+    }
+    if (!portsByBacking.size) return;
+
+    const allInputIds = [
+      ...new Set([...portsByBacking.values()].flatMap((p) => p.inputs)),
+    ];
+    const tables = await this.tablesFor(allInputIds);
+
+    for (const rootId of new Set(assetIds)) {
+      const root = portsByBacking.get(rootId);
+      if (!root) continue;
+      const loggedForRoot = new Set<string>();
+      const queue: { port: PortRow; chain: PortRow[] }[] = [
+        { port: root, chain: [root] },
+      ];
+      while (queue.length) {
+        const current = queue.shift()!;
+        for (const inputId of current.port.inputs) {
+          if (loggedForRoot.has(inputId)) continue;
+          loggedForRoot.add(inputId);
+          const via = current.chain
+            .map((p) => `products.${p.dataProduct.slug}.${p.portName}`)
+            .join(' -> ');
+          const chainResources = [
+            ...new Set(
+              current.chain.flatMap((p) => [
+                dataProductResource(p.dataProductId),
+                outputPortResource(p.backingAssetId),
+              ]),
+            ),
+          ];
+          void this.audit.record({
+            actor: context.actor,
+            channel: context.channel,
+            capability: context.isExport ? 'data.export' : 'data.query',
+            operation: context.isExport
+              ? `query-runs.export-table.${context.format}`
+              : 'query-runs.read-table',
+            entityType: 'asset',
+            entityId: inputId,
+            entityName: tables.get(inputId)?.sqlName ?? null,
+            resources: [
+              ...tableReadResources({
+                assetId: inputId,
+                sourceId: tables.get(inputId)?.sourceId,
+                connectionId: context.connectionId,
+              }),
+              ...chainResources,
+            ],
+            fields: [],
+            changes: [{ field: 'via', to: via }],
+          });
+          const upstreamPort = portsByBacking.get(inputId);
+          if (
+            upstreamPort &&
+            !current.chain.some(
+              (p) => p.backingAssetId === upstreamPort.backingAssetId,
+            )
+          ) {
+            queue.push({
+              port: upstreamPort,
+              chain: [...current.chain, upstreamPort],
+            });
+          }
+        }
       }
     }
   }
@@ -1685,4 +1744,33 @@ export class QueryRunService {
       finishedAt: run.finishedAt,
     };
   }
+}
+
+function buildDatasetPayload(port: ResolvedOutputPort): {
+  sql: string;
+  inputs: Record<string, unknown>[];
+} {
+  return {
+    sql: port.sql,
+    inputs: port.inputs.map((inp: OutputPortInput) =>
+      inp.nested
+        ? buildOutputPortTableEntry(inp.source.sqlName, inp.table, inp.nested)
+        : tableEntry(inp.source.sqlName, inp.table),
+    ),
+  };
+}
+
+function buildOutputPortTableEntry(
+  entrySourceSqlName: string,
+  table: CatalogTable,
+  port: ResolvedOutputPort,
+): Record<string, unknown> {
+  return {
+    ...tableEntry(
+      entrySourceSqlName,
+      withoutRehash(table, port.prehashed),
+      port.columns,
+    ),
+    dataset: buildDatasetPayload(port),
+  };
 }

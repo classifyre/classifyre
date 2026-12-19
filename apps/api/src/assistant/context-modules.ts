@@ -10,7 +10,9 @@ export type AssistantEmittableAction =
   | 'navigate'
   | 'show_toast'
   | 'notebook_edit'
-  | 'set_detectors';
+  | 'set_detectors'
+  | 'set_sql'
+  | 'start_data_product';
 
 /**
  * Server-side definition of one assistant context ("module"). A module scopes
@@ -39,8 +41,9 @@ const NAVIGATION_MAP = [
   '  /detectors — custom detector list; /detectors/new — create a detector; /detectors/{id} — detector detail (test, train, tune)',
   '  /fingerprints — correlation / duplicates graph and tuning panel',
   '  /dashboard — governance dashboard: governed vs ungoverned, quality, usage, what waits on you',
-  '  /cases — case list (investigations and data requests); /cases/{id} — case detail (board or data request canvas)',
-  '  /cases/new — choose investigation or data request; /cases/new/investigation — create an investigation; /cases/new/data-request — create a data request',
+  '  /cases — case list; /cases/{id} — case detail (board); /cases/new — create a case',
+  '  /data-products — Data Products and proposals; /data-products/new — create or propose one; /data-products/{id} — a product; /data-products/{id}/edit — its details, canvas and SQL',
+  '  /glossary — Entities & glossary: domains, terms, entities; /data — query data with SQL',
   '  /cases/inquiries/new — create an inquiry; /cases/inquiries/{id} — inquiry detail and matches',
 ].join('\n');
 
@@ -207,6 +210,66 @@ const CASE_KNOWLEDGE = [
   'A case can also clean itself up (update_case removeGoneFindings / removeResolvedFindings / removeGoneAssets): switching one on removes what already qualifies, so run preview_case_cleanup first and say how much before proposing it.',
   "Watches: set_case_inquiry_auto_pull turns a linked question's auto-add on or off; unlink_case_inquiry stops the case following it (its per-watch rules go with the link).",
   'Closing or reopening a case is a significant action — always explain why before proposing it.',
+].join('\n');
+
+/** Tools for finding data and building on it, wherever the chat is. */
+const DATA_TOOLS = [
+  'suggest_data_product_inputs',
+  'list_queryable_tables',
+  'query_data',
+  'list_data_products',
+  'get_data_product',
+  'get_data_product_options',
+  'preview_data_product_port',
+  'lookup_glossary',
+];
+
+const SQL_FOR_THE_CANVAS = [
+  '## Writing the SQL',
+  'It is DuckDB SQL: exactly one SELECT, no semicolon, no comments.',
+  '  - Use only tables and columns a tool result or the page context showed you in this conversation. Never guess a column name: look the table up first.',
+  '  - Name tables in full as the tool gives them (source.schema.table), each with a short alias, and write alias.column for every column.',
+  '  - Join with JOIN ... ON a.x = b.y, along the "links" the tool returns or matching key columns.',
+  '  - List the columns: never SELECT *. Give every expression a readable snake_case name with AS.',
+  '  - The canvas draws tables, joins, picked columns and simple filters, and keeps expressions, GROUP BY, HAVING and ORDER BY beside them. It cannot draw WITH, UNION or subqueries: avoid them unless there is no other way, and then say the canvas stays as it was.',
+  '  - A column marked [mask ...] is masked for readers and stays masked in the product. Do not try to get around a mask. You may join on a hashed key, not on a redacted one.',
+].join('\n');
+
+const DATA_PRODUCT_KNOWLEDGE = [
+  '## What a Data Product is',
+  'A governed, named query other teams read at products.<slug>.<port>. It has a name, at least one domain, a description, optionally glossary terms, an owning team, and output ports: each is one SQL query. Masks and row filters of the tables it reads carry over to it.',
+  '',
+  '## How you work on this page',
+  'The person sees the form and the canvas next to this chat. Everything you send with set_sql and patch_fields is a PROPOSAL: the chat shows it with Apply and No buttons, and the canvas and the form stay exactly as they are until the person applies it. Nothing is saved until they confirm that too.',
+  '  1. If they describe data they want: find the tables with suggest_data_product_inputs (use their words), then write the SQL and send it with set_sql in the SAME reply. Your reply is what they read before deciding: name the tables you chose and why, say what one row of the result is, and end by asking whether to apply it.',
+  '  2. Propose what you can infer with patch_fields in that same reply: a short name, a one or two sentence description of what it answers and one row stands for, a domain from the existing ones, glossary terms that exist. Never overwrite something the person wrote unless they ask.',
+  '  3. If they answer no and explain what is wrong, nothing was applied. Take their reason, change the proposal (look tables up again if needed) and send the COMPLETE corrected proposal with a short reply saying what you changed. Never argue, never repeat the same proposal.',
+  '  4. Once something is applied, guide them: name the ONE next thing that is missing (validation.missingFields and metadata.review say what), and offer a sensible choice.',
+  '  5. When it is complete and they want it saved or published, propose save_data_product. Never in the same turn as a set_sql or patch_fields proposal.',
+  'To change the existing query, start from the SQL in the form values ("sql"), change only what was asked, and send the COMPLETE new query with set_sql.',
+  'If no table fits, say so plainly and say what you looked for. Never invent a table. When a table is there but the person may not query it, tell them they can ask its owner for access.',
+  'To show numbers, run query_data yourself and answer with the figures: at most a handful of rows.',
+  '',
+  '## set_sql',
+  '  {"type":"set_sql","sql":"SELECT ...","summary":"what it answers"}. The server checks the SQL before the person sees it; if it does not work you get the error back and correct it. It is only a proposal until they apply it.',
+  '',
+  '## save_data_product (proposeOperation)',
+  '  {"tool":"save_data_product","input":{"intent":"draft"},"title":"Save as draft","detail":"save what is on the page as a draft"}',
+  '  intent: "draft" keeps it unpublished; "publish" makes it readable at its address, or asks the owners of governed tables first. Use only this to save: never create_data_product or update_data_product on this page, they would leave the page behind.',
+  '',
+  SQL_FOR_THE_CANVAS,
+].join('\n');
+
+const GLOBAL_DATA_KNOWLEDGE = [
+  '## Data questions and Data Products',
+  'You can answer questions about the data itself: find tables with suggest_data_product_inputs, then run query_data and answer with the figures.',
+  'When the person wants to create a Data Product: find the tables, write the SQL, and end the turn with',
+  '  {"type":"start_data_product","name":"...","description":"...","domains":["..."],"glossaryTerms":["..."],"sql":"SELECT ..."}',
+  'The person is asked first; when they say yes it opens the designer with your draft on the canvas, and this chat continues there. Nothing is saved yet: say in your reply what you drafted, and ask if they want it opened. If they say no, they will tell you what to change. Check list_data_products first: if one already answers it, say so and offer it instead. Take domains from get_data_product_options and glossary terms from lookup_glossary.',
+  'Use create_data_product (proposeOperation) only when they explicitly want it created without opening the designer.',
+  'To work on a product that exists, navigate to /data-products/{id}/edit.',
+  '',
+  SQL_FOR_THE_CANVAS,
 ].join('\n');
 
 export const assistantContextModules: Record<
@@ -386,8 +449,21 @@ export const assistantContextModules: Record<
     uiActions: ['navigate', 'show_toast'],
     knowledge: CASE_KNOWLEDGE,
   },
+  'data-product.create': {
+    tools: DATA_TOOLS,
+    uiActions: ['patch_fields', 'set_sql', 'navigate', 'show_toast'],
+    knowledge: DATA_PRODUCT_KNOWLEDGE,
+  },
+  'data-product.edit': {
+    tools: DATA_TOOLS,
+    uiActions: ['patch_fields', 'set_sql', 'navigate', 'show_toast'],
+    knowledge: DATA_PRODUCT_KNOWLEDGE,
+  },
   'app.global': {
     tools: [
+      ...DATA_TOOLS,
+      'create_data_product',
+      'update_data_product',
       'search_sources',
       'get_source',
       'list_source_types',
@@ -406,8 +482,8 @@ export const assistantContextModules: Record<
       'get_case',
       'get_correlation_config',
     ],
-    uiActions: ['navigate', 'show_toast'],
-    knowledge: NAVIGATION_MAP,
+    uiActions: ['navigate', 'show_toast', 'start_data_product'],
+    knowledge: GLOBAL_DATA_KNOWLEDGE,
   },
 };
 
@@ -423,10 +499,7 @@ export function contextKnowledge(
   sourceType?: string | null,
 ): string {
   const module = assistantContextModules[key];
-  const parts =
-    module.knowledge === NAVIGATION_MAP
-      ? [NAVIGATION_MAP]
-      : [module.knowledge, NAVIGATION_MAP];
+  const parts = [module.knowledge, NAVIGATION_MAP];
   if (
     (key === 'source.create' || key === 'source.edit') &&
     sourceType === 'CUSTOM'

@@ -113,6 +113,10 @@ interface Measured {
   error: string | null;
 }
 
+export type QualityEvaluationFinishedListener = (
+  assetIds: readonly string[],
+) => Promise<void> | void;
+
 /**
  * Data quality rules on assets, evaluated after every scan of the asset and
  * on request (docs/prd/GOV-governed-data-assets.md §5.4, G-3). Every
@@ -125,12 +129,40 @@ interface Measured {
 @Injectable()
 export class QualityService {
   private readonly logger = new Logger(QualityService.name);
+  private readonly evaluationListeners: QualityEvaluationFinishedListener[] =
+    [];
+  private readonly scanListeners: ((sourceId: string) => Promise<void>)[] = [];
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly queries: QueryRunService,
     private readonly notifier: GovernanceNotifier,
   ) {}
+
+  onEvaluationFinished(listener: QualityEvaluationFinishedListener): void {
+    this.evaluationListeners.push(listener);
+  }
+
+  /** Told after every finished scan of a source, rules or not. */
+  onScanFinished(listener: (sourceId: string) => Promise<void>): void {
+    this.scanListeners.push(listener);
+  }
+
+  private async notifyEvaluationFinished(
+    assetIds: readonly string[],
+  ): Promise<void> {
+    if (!assetIds.length || !this.evaluationListeners.length) return;
+    const unique = [...new Set(assetIds)];
+    for (const listener of this.evaluationListeners) {
+      try {
+        await listener(unique);
+      } catch (error) {
+        this.logger.warn(
+          `Quality evaluation listener failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+  }
 
   // ── Reads ─────────────────────────────────────────────────────────────────
 
@@ -288,9 +320,10 @@ export class QualityService {
         id: 'test',
         assetId,
         asset,
-      }).catch(
-        (error: unknown): Measured => ({ value: null, error: String(error) }),
-      );
+      }).catch((error: unknown): Measured => ({
+        value: null,
+        error: String(error),
+      }));
       return done(measured);
     }
 
@@ -493,8 +526,15 @@ export class QualityService {
 
   /** Delete a rule, and resolve the finding it kept open. */
   async remove(ruleId: string): Promise<void> {
+    const existing = await this.prisma.qualityRule.findUnique({
+      where: { id: ruleId },
+      select: { assetId: true },
+    });
     await this.resolveFinding(ruleId, 'Quality rule deleted');
     await this.prisma.qualityRule.delete({ where: { id: ruleId } });
+    if (existing?.assetId) {
+      await this.notifyEvaluationFinished([existing.assetId]);
+    }
   }
 
   async rule(ruleId: string): Promise<QualityRule> {
@@ -532,6 +572,15 @@ export class QualityService {
    * (`assets.runner_id`). Never fails the run; errors are logged.
    */
   async afterScan(sourceId: string, runnerId: string): Promise<void> {
+    for (const listener of this.scanListeners) {
+      try {
+        await listener(sourceId);
+      } catch (error) {
+        this.logger.warn(
+          `After run ${runnerId} of source ${sourceId}: ${String(error)}`,
+        );
+      }
+    }
     try {
       // Rules with their own schedule run on it, not after every scan.
       const rules = await this.prisma.qualityRule.findMany({
@@ -650,6 +699,9 @@ export class QualityService {
       where: { id: evaluation.id },
       data: { rules: inline.length, failed, finishedAt: new Date() },
     });
+    if (inline.length) {
+      await this.notifyEvaluationFinished(inline.map((r) => r.assetId));
+    }
     // Whole-table rules: one query per table, one table after another, in
     // the background — a person or a scan does not wait for them.
     if (byTable.size) {
@@ -736,6 +788,7 @@ export class QualityService {
         where: { id: evaluation.id },
         data: { status, failed, queryRunId: runId, finishedAt: new Date() },
       });
+      await this.notifyEvaluationFinished([assetId]);
     };
     const allError = (message: string) =>
       new Map(rules.map((r) => [r.id, { value: null, error: message }]));

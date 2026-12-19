@@ -1,0 +1,220 @@
+---
+title: Data Products
+description: Draft a Data Product from your tables, governed assets and other Data Products, get the owners' approval, and publish it with masks, a contract and one SQL address.
+---
+
+import { Callout, Steps } from "@site/src/components/doc-components"
+import { VisualSchemaDemo } from "@/components/visual-schema/visual-schema-demo"
+
+# Data Products
+
+A **Data Product** is data that is ready to use: it has a name, an owner, a contract and one SQL address, and its masks stay on wherever it is read. Every Data Product lives on the **Data Products** page, has one or more **Output Ports** (`products.<slug>.<port>`), and reads from **Input Ports**: your tables and other Data Products.
+
+## Draft and publish one
+
+<Steps>
+
+### Start it
+
+On **Data Products**, click **New Data Product**. The page has four steps, and the list beside them shows which ones are done:
+
+| Step | What you do |
+| --- | --- |
+| **Basics** | How it is built, name, [domains](#domains), description, SQL address and owning group |
+| **Design** | Pick tables and Data Products and join them on the canvas |
+| **Access** | Choose the groups that may read the product |
+| **Review** | Check the columns, masks and missing approvals |
+
+A table that dbt, Databricks or another pipeline already builds can be shared as it is: choose **Elsewhere** under **How is it built?** ([external Data Products](/data-products/external-data-products/)).
+
+Then click **Publish Data Product**, or **Save draft** to go on later. **Edit** on a Data Product opens the same page, filled in. You can also start in the SQL workbench: **Publish as Data Product** takes the query you wrote, and **Start a Data Product** takes the diagram from [Visual Schema](/visual-schema/).
+
+### Start from suggested data
+
+The **Suggested** tab beside the canvas lists tables and Data Products that match the name and description. Drag one onto the canvas, or click **+**. From then on the tab also lists what is connected to it. Every suggestion says why it is there:
+
+- words of the name or description match the table or its columns
+- it has a similar meaning ([semantic search](/settings/embeddings/) must be on)
+- a foreign key connects it to a table on the canvas
+- it belongs to the same data flow (lineage)
+- it shares a key column with a table on the canvas
+
+This works without AI. If the workspace has an AI provider, **Ask AI** sorts the same list and explains each entry. It only lists tables you can see in the catalog.
+
+### Pull in more tables
+
+The catalog on the other side of the canvas has three groups:
+
+| Group | What it is | Approval |
+| --- | --- | --- |
+| **Catalog** | Tables without an owner | Not needed. Detected personal data stays masked. |
+| **Governed assets** | Tables that have an owner, steward or owning group | Needed, see [below](#when-an-owner-has-to-agree) |
+| **Data Products** | Output Ports of other Data Products | Needed, in the same way |
+
+Drag a table in, or click **+**. A table you only add and do not join is saved as an input too.
+
+When you add a Data Product, the canvas also draws what it was built from, step by step back to the first tables. This is on by default; the **Data Product lineage** button turns it off. These cards are only there to look at: they are not part of your query.
+
+### Join them, or write the SQL
+
+Connect columns to join tables, or accept a [suggested link](/visual-schema/#suggested-links). Tick the columns to keep, and add filters. The **SQL** tab shows the query as it is built. You can also type the SQL. The canvas follows: it shows the tables, joins, columns and filters you wrote. Parts without a place on a card, such as a sum, an `OR` condition, `GROUP BY` or `ORDER BY`, are listed under the SQL and stay in it when you go on with the canvas.
+
+Some SQL cannot be drawn: `WITH`, `UNION` and a query inside a query. The **SQL** tab then says why, and the port serves the SQL exactly as you typed it. **Rebuild from canvas** replaces it with what the canvas shows.
+
+Drafts are saved as you work. If someone else changes the same draft, you are asked to reload instead of overwriting their work.
+
+<VisualSchemaDemo
+  scene="data-product"
+  height={430}
+  caption="Two tables joined for a Data Product: orders with a filter, and customers with a masked column."
+/>
+
+### Check what consumers get
+
+The **Review** step lists the columns with the mask each one inherits. While you edit a product, **Try it** runs the query with your own rights, and the **Inputs** tab beside the canvas shows every input with its approval and the reason for it.
+
+### Publish
+
+**Publish** makes the port live. If an owner still has to agree, they are asked and the port stays a draft until they do. A port that is already live keeps serving its last published version in the meantime. Every time you publish, the product gets a new [version](#versions).
+
+Name, domains, description and the notes for readers are not part of the draft: **Save details** changes them right away.
+
+</Steps>
+
+## Domains
+
+A domain says which part of the business a Data Product belongs to. Domains are terms of the **Domains** vocabulary in your glossary, so they can have a definition, a parent and relations like any other term. A product can have several; the first is its main domain.
+
+Type a name that does not exist yet to create the domain from the picker. If you may not approve glossary terms, it starts as a draft there. A domain that a product uses cannot be deleted from the glossary.
+
+## When an owner has to agree
+
+Using a governed table in a Data Product needs the consent of the people who answer for it. Every input has a status and a reason:
+
+| Status | Why |
+| --- | --- |
+| **No approval needed** | Nobody owns the table. |
+| **Approved automatically** | You, or the Data Product's owning group, already are the table's owner, steward, custodian or owning group. |
+| **Waiting for approval** | An owner, steward or custodian has been asked, or will be asked when you publish. |
+| **Approved** | Someone who answers for the table agreed. Their name and the date are shown. |
+| **Rejected** | They did not agree, with their note. |
+
+The people who can decide are notified. They decide on the table's **Governance** tab or on their dashboard, under **Waiting on you**. They can take an approval back at any time, which stops the port for its readers right away. Every request and decision is in the **Activity** of the table and of the Data Product.
+
+The request shows what the owner agrees to:
+
+- the product's purpose, its owner and its team
+- the groups that read it, with the date their access ends. These are today's readers: the team may add groups later without asking again, and they get the columns masked as now, never more.
+- the columns of this table it uses, in all of its ports, each with its mask. If the query cannot be traced to single columns, the request says so.
+- which rows of the table the team sees: all, some, or none
+
+An owner approves for 90 days, 180 days, one or two years, or until they withdraw it. The product's team is reminded a week before an approval ends. After that day the product gets nothing from the table until the owner approves again.
+
+The owner is asked again only when the product wants a column of the table it was not approved for, another team runs the product, or the approval ended. A new filter, a join, a description or a quality rule never asks again. While the owner decides about new columns, readers keep the version that was approved. Rejecting the change keeps the approval; only the draft cannot be published.
+
+An approval is for the team it was given to, also one given automatically. A port always runs as its Data Product's team. To move a product, choose **Move** next to its team on the product page and pick another of your groups: all its ports move with it and the owners are asked again. Until they agree, the product is **Unavailable** and says why, even when the new team has [Data reader](/data-query/) access of its own, because Data reader access alone never approves a Data Product. Tables the new team owns, stewards or keeps are approved automatically, as for a new product.
+
+To approve routine requests for you, create an agent from the **Data Product consent reviewer** template. It approves masked use with a stated purpose and flags everything else for you to decide. Classifyre checks its decisions itself, whatever the product's description says: an agent never rejects, and approves only when the product states a purpose, names its columns, returns no personal, sensitive or secret column in clear, and its team sees rows of the table, for at most a year. Its decisions show as made by the agent on your behalf.
+
+### Restricted columns
+
+A column set to **Restricted** never reaches a Data Product, not even when the product's team owns the table. A port that returns one is refused. So is a port that reads whole rows (`SELECT *`, or a column that cannot be traced) of a table with restricted columns: name the columns you need instead. Filtering, joining or grouping on a restricted column is refused as well, because the rows would give its values away. Someone who does not govern the table is not told which column it was.
+
+<Callout type="info">
+An owner's approval is enough. The owning group does not need its own [Data reader](/data-query/) access to a table that its owner approved for the Data Product. Consumers never get access to the table itself, only to the Output Port.
+</Callout>
+
+## Propose one without a team
+
+Anyone who can see Data Products can propose one: choose **No team yet, propose it** as the owning group, and draft it on the canvas. A member of a publishing group can then **Claim** it, which makes them its owner, and publish it. Proposals have the **Proposed** status; filter for it on the Data Products page.
+
+## Find and open one
+
+The **Data Products** page shows on every card how often the product was read in the last 30 days, by how many readers, and the days it was read on. Sort by **Most used**, **Rising** (the biggest gain over the 30 days before), **Newest** or **Name**.
+
+A Data Product has these tabs:
+
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | A drawing of the inputs and the Output Ports they feed, the checks for the **Certified** badge, and the list of inputs with their approvals. Click a port to open it. |
+| **Output ports** | One tab per port, published ones first. Each shows its overview, definition, governance, connections, activity and data. The rows are only read when you open **Data**. |
+| **Access** | SQL connections, the groups that read the product, and requests |
+| **Activity** | Every event of the product and of all its ports, or of one port |
+| **Versions** | What readers get now, what is not published yet, and every earlier version |
+
+Access is given to the product and covers all its ports. Opening a port from the assets list leads to the same place.
+
+## Versions
+
+A new version is made every time something changes for readers: a port's SQL, a new port, or a port that is taken away. The **Versions** tab lists them with their reads in the last 30 days and when each was last read.
+
+| State | Who can read it |
+| --- | --- |
+| **Draft** | Nobody yet. These are your unpublished changes, the next version. |
+| **Main** | Everyone with access, at `products.<slug>.<port>` |
+| **Available** | Everyone with access, at its own address: `products.<slug>.<port>_v1_0_0` |
+| **Retired** | Nobody. It can be brought back. |
+
+Click a version to see its ports, columns, inputs and SQL. Its **Activity** tab shows who read it, at its own address and while it was the main version.
+
+### Publish the next version
+
+**Publish next version** shows what changes for readers and asks what happens to the version they have now:
+
+- **Retire** it (the default for a change nobody notices): everyone gets the new version at the same address.
+- **Keep it readable**: everyone gets the new version, and whoever still needs the old one adds its version to the table name.
+- **Leave it as the main version** (the default for a breaking change, such as a removed column): only people who add the new version to the table name get it. Make it the main version when it is ready.
+
+For a breaking change the window also shows **Who uses this**: the Data Products built on this one, the SQL connections that read it and the AI agents that read it through MCP, over the last 30 days. The same list is at the bottom of the **Versions** tab, for the product's owner, stewards and workspace managers. When the main version changes, the reader groups and the teams of products built on it are notified.
+
+### Go back, or retire one
+
+In the menu of a version, **Make it the main version** gives it to everyone right away. Your unpublished changes stay. **Retire version** ends its own address; check its reads first. The main version can only be replaced, or retired with the whole Data Product.
+
+A version that comes back runs its old SQL on today's data. Access is the same as for the product, and columns and rows that the port hides by now are hidden on it too. Versions published before Classifyre kept their SQL can be looked at but not brought back.
+
+## Use a Data Product
+
+**Connect** opens the same window as on a table or a source:
+
+- **SQL**: the connection details for Power BI, Excel, Tableau, DBeaver, `psql`, JDBC or ODBC. The product must be open to SQL connections (**Access** tab).
+- **AI agent (MCP)**: the address of the [MCP server](/settings/mcp-server/), a link to your personal token, and a first question to ask.
+
+Whoever edits a product can add **instructions for AI agents and consumers** and **limits** ("not for decisions about single people"). Agents receive them together with the columns.
+
+No access yet? Click **Request access** on the product.
+
+## Lifecycle and badges
+
+| Lifecycle | Meaning |
+| --- | --- |
+| **Proposed** | An idea without a team. Not readable. |
+| **Draft** | A team works on it. Nothing is live yet. |
+| **Active** | At least one port was published. |
+| **Deprecated** | Still readable until its end date; consumers should move on. |
+| **Retired** | No longer readable, and not in the list unless you filter for it. |
+
+Both the lifecycle and the badge are set with **Lifecycle & Certify** on the Data Product.
+
+Deprecating asks until when the product stays readable (at most two years) and, optionally, which product to use instead and a note for readers. The reader groups and the teams of products built on it are told right away and again a week before. The end date shows on the product page, in the Data Products list, in SQL connections, to AI agents and in the ODPS file. On that day the product retires by itself.
+
+Data Products are not deleted. Setting one to **Retired** takes it out of use and out of the list, and keeps its history, its terms and its SQL address.
+
+| Badge | Meaning |
+| --- | --- |
+| **Standard** | No recommendation. |
+| **Promoted** | Recommended by its owner or a steward. |
+| **Certified** | Confirmed by someone who may certify, once every check passes: active, described, all required ports healthy, no blocked inputs. The **Overview** tab lists the checks. |
+
+A Certified badge keeps checking itself:
+
+- **Certified · suspended**: the product is not healthy right now. The badge comes back by itself once it is, unless it needs a review meanwhile.
+- **Certified · needs review**: a breaking version became the main one, or the product reads a new table nobody owns. Someone who may certify has to certify it again in **Lifecycle & Certify**.
+
+In **Settings → General → Data Products**, a workspace can require that certified products read only tables with an owner or steward.
+
+The dashboard's **Mine** view lists **Your Data Products**: the ones you own, steward or whose team you are in, with their health, badge and end date. The Data Products list has the same **Mine** filter.
+
+## Open standards
+
+Every Data Product can be exported as a Bitol **ODPS v1.1.0** file, and every Output Port has an **ODCS v3.2.0** data contract. See [ODPS & Data Contracts](/data-products/odps-and-contracts/).

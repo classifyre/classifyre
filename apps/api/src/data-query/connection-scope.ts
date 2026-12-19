@@ -5,10 +5,11 @@
  */
 export const CLS_CONNECTION_SCOPE = 'classifyre:connectionScope';
 
-/** Sources and tables, by id: what a scope, a block list or an opening names. */
+/** Sources, tables, and Data Products, by id: what a scope, block list or opening names. */
 export interface ScopeIds {
   sourceIds: string[];
   assetIds: string[];
+  dataProductIds?: string[];
 }
 
 export interface ConnectionScope {
@@ -47,9 +48,9 @@ export function isOpenToConnections(
 
 /**
  * Whether a table is open to SQL connections and not blocked for this one,
- * whatever the connection names: what a shared dataset's input must be to be
- * read over a connection (DQ §5.12), since the reader names the dataset, not
- * its inputs.
+ * whatever the connection names: what a Data Product Output Port's Input Port
+ * must be to be read over a connection (RFC-DP-001), since the reader names
+ * the Output Port, not its Input Ports.
  */
 export function openAndUnblocked(
   scope: ConnectionScope,

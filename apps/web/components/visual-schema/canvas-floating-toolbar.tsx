@@ -14,6 +14,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  PackageSearch,
   Waypoints,
 } from "lucide-react";
 import {
@@ -61,6 +62,8 @@ export interface CanvasFloatingToolbarProps {
   onImportJson: (file: File) => void;
   /** Column lineage drawn between the tables (read-only, never a join). */
   lineage?: { on: boolean; count: number; onToggle: () => void };
+  /** What the Data Products on the canvas were built from. */
+  upstream?: { on: boolean; onToggle: () => void };
 }
 
 export function CanvasFloatingToolbar({
@@ -82,6 +85,7 @@ export function CanvasFloatingToolbar({
   onExportDbml,
   onImportJson,
   lineage,
+  upstream,
 }: CanvasFloatingToolbarProps) {
   const { t } = useTranslation();
   const [confirmClear, setConfirmClear] = React.useState(false);
@@ -127,6 +131,35 @@ export function CanvasFloatingToolbar({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+        )}
+
+        {/* Where the Data Products come from */}
+        {upstream && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={t("visualSchema.upstream.toggle")}
+                aria-pressed={upstream.on}
+                onClick={upstream.onToggle}
+                className={cn(
+                  "flex size-8 items-center justify-center rounded-[3px] transition-colors hover:bg-muted",
+                  upstream.on &&
+                    "bg-foreground text-background hover:bg-foreground",
+                )}
+                data-testid="vs-btn-upstream"
+              >
+                <PackageSearch className="size-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {t(
+                upstream.on
+                  ? "visualSchema.upstream.hide"
+                  : "visualSchema.upstream.show",
+              )}
+            </TooltipContent>
+          </Tooltip>
         )}
 
         {/* Column lineage */}

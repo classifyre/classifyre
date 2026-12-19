@@ -1,4 +1,4 @@
-import type { DataRequestSpec } from "@workspace/schemas/data-request";
+import type { VisualQuerySpec } from "@workspace/schemas/visual-query";
 import type { QueryCatalog } from "@/lib/data-query";
 import { specToDbml } from "./dbml";
 
@@ -56,7 +56,7 @@ const CATALOG: QueryCatalog = {
 
 describe("specToDbml", () => {
   it("renders visible tables, PK/not-null attributes, and typed Ref cardinality", () => {
-    const spec: DataRequestSpec = {
+    const spec: VisualQuerySpec = {
       tables: [
         {
           id: "o",
@@ -100,7 +100,6 @@ describe("specToDbml", () => {
           origin: "manual",
         },
       ],
-      pins: [],
       groups: [],
     };
 
@@ -118,7 +117,7 @@ describe("specToDbml", () => {
   });
 
   it("omits hidden tables and any join referencing them", () => {
-    const spec: DataRequestSpec = {
+    const spec: VisualQuerySpec = {
       tables: [
         {
           id: "o",
@@ -150,7 +149,6 @@ describe("specToDbml", () => {
           type: "INNER",
         },
       ],
-      pins: [],
       groups: [],
     };
 

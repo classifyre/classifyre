@@ -1,25 +1,27 @@
 import { randomUuid } from "@/lib/random-uuid";
 import { z } from "zod";
 import {
-  DATA_REQUEST_MAX_GROUPS,
-  DATA_REQUEST_MAX_JOINS,
-  DATA_REQUEST_MAX_PINS,
-  DATA_REQUEST_MAX_TABLES,
-  DataRequestGroupSchema,
-  DataRequestJoinSchema,
-  DataRequestPinSchema,
-  DataRequestTableSchema,
+  VISUAL_QUERY_MAX_GROUPS,
+  VISUAL_QUERY_MAX_JOINS,
+  VISUAL_QUERY_MAX_TABLES,
+  VisualQueryDismissedLinksSchema,
+  VisualQueryExtrasSchema,
+  VisualQueryGroupSchema,
+  VisualQueryJoinSchema,
+  VisualQueryTableSchema,
   suggestTableAlias,
-  type DataRequestFilter,
-  type DataRequestJoin,
-  type DataRequestJoinEndpoint,
-  type DataRequestPin,
-  type DataRequestSpec,
-  type DataRequestTable,
-  type RequestTableMeta,
+  type VisualQueryExtras,
+  type VisualQueryFilter,
+  type VisualQueryJoin,
+  type VisualQueryJoinEndpoint,
+  type VisualQuerySpec,
+  type VisualQueryTable,
+  type VisualQueryTableMeta,
   type SchemaTableColor,
-} from "@workspace/schemas/data-request";
+} from "@workspace/schemas/visual-query";
 import { snapSchemaCoord, type JoinPatch } from "../types";
+import { linkKeyTables } from "./link-key";
+import { mentionsAlias, renameAliasIn } from "./sql-tokens";
 
 export const VISUAL_SCHEMA_MAX_TABLES = 40;
 export const VISUAL_SCHEMA_MAX_JOINS = 160;
@@ -40,20 +42,21 @@ export function createVisualSchemaSpecSchema(
   maxTables = VISUAL_SCHEMA_MAX_TABLES,
   maxJoins = VISUAL_SCHEMA_MAX_JOINS,
 ) {
-  return z.strictObject({
+  return z.object({
     tables: z
-      .array(DataRequestTableSchema)
-      .max(Math.max(DATA_REQUEST_MAX_TABLES + 4, maxTables))
+      .array(VisualQueryTableSchema)
+      .max(Math.max(VISUAL_QUERY_MAX_TABLES + 4, maxTables))
       .default([]),
     joins: z
-      .array(DataRequestJoinSchema)
-      .max(Math.max(DATA_REQUEST_MAX_JOINS, maxJoins))
+      .array(VisualQueryJoinSchema)
+      .max(Math.max(VISUAL_QUERY_MAX_JOINS, maxJoins))
       .default([]),
-    pins: z.array(DataRequestPinSchema).max(DATA_REQUEST_MAX_PINS).default([]),
     groups: z
-      .array(DataRequestGroupSchema)
-      .max(DATA_REQUEST_MAX_GROUPS)
+      .array(VisualQueryGroupSchema)
+      .max(VISUAL_QUERY_MAX_GROUPS)
       .default([]),
+    dismissedLinks: VisualQueryDismissedLinksSchema,
+    extras: VisualQueryExtrasSchema.optional(),
   });
 }
 
@@ -65,9 +68,9 @@ export function makeSpecId(prefix: string): string {
 
 export function buildCatalogLookup(
   catalog: CatalogLike | null,
-): Map<string, RequestTableMeta> | undefined {
+): Map<string, VisualQueryTableMeta> | undefined {
   if (!catalog) return undefined;
-  const map = new Map<string, RequestTableMeta>();
+  const map = new Map<string, VisualQueryTableMeta>();
   for (const src of catalog.sources ?? []) {
     for (const tbl of src.tables) {
       map.set(tbl.assetId, {
@@ -81,7 +84,7 @@ export function buildCatalogLookup(
 }
 
 export function addTablesToSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tables: ReadonlyArray<CatalogTableLike>,
   options: {
     maxTables: number;
@@ -89,7 +92,7 @@ export function addTablesToSpec(
     colStepX?: number;
     colStepY?: number;
   },
-): { spec: DataRequestSpec; created: DataRequestTable[] } | null {
+): { spec: VisualQuerySpec; created: VisualQueryTable[] } | null {
   const remaining = Math.max(0, options.maxTables - spec.tables.length);
   if (remaining === 0 || tables.length === 0) return null;
 
@@ -98,14 +101,14 @@ export function addTablesToSpec(
   const batch = tables.slice(0, remaining);
   const taken = new Set(spec.tables.map((t) => t.alias.toLowerCase()));
   const nextTables = [...spec.tables];
-  const created: DataRequestTable[] = [];
+  const created: VisualQueryTable[] = [];
 
   batch.forEach((tbl, idx) => {
     const alias = suggestTableAlias(tbl.sqlName, taken);
     taken.add(alias.toLowerCase());
     const pos = options.positions?.[idx];
     const count = nextTables.length;
-    const entry: DataRequestTable = {
+    const entry: VisualQueryTable = {
       id: makeSpecId("tbl"),
       assetId: tbl.assetId,
       sqlName: tbl.sqlName,
@@ -125,35 +128,81 @@ export function addTablesToSpec(
   };
 }
 
+/** Without what is empty, so that a canvas without extras has none. */
+export function withExtras(
+  spec: VisualQuerySpec,
+  extras: VisualQueryExtras | undefined,
+): VisualQuerySpec {
+  const { extras: _, ...rest } = spec;
+  const kept: VisualQueryExtras = {
+    ...(extras?.distinct ? { distinct: true } : {}),
+    ...(extras?.select?.length ? { select: extras.select } : {}),
+    ...(extras?.where?.length ? { where: extras.where } : {}),
+    ...(extras?.groupByKept ? { groupByKept: true } : {}),
+    ...(extras?.tail ? { tail: extras.tail } : {}),
+  };
+  return Object.keys(kept).length ? { ...rest, extras: kept } : rest;
+}
+
+/** The kept SQL that does not read from these tables. */
+function extrasWithout(
+  extras: VisualQueryExtras | undefined,
+  aliases: readonly string[],
+): VisualQueryExtras | undefined {
+  if (!extras) return undefined;
+  const stays = (text: string) => !aliases.some((alias) => mentionsAlias(text, alias));
+  return {
+    ...extras,
+    select: extras.select?.filter(stays),
+    where: extras.where?.filter(stays),
+    tail: extras.tail && stays(extras.tail) ? extras.tail : undefined,
+  };
+}
+
 export function removeTablesFromSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableIds: readonly string[],
-  options?: { unanchorPins?: boolean },
-): DataRequestSpec | null {
+): VisualQuerySpec | null {
   const ids = new Set(tableIds);
   if (ids.size === 0) return null;
+  const left = withExtras(
+    spec,
+    extrasWithout(
+      spec.extras,
+      spec.tables.filter((t) => ids.has(t.id)).map((t) => t.alias),
+    ),
+  );
   return {
-    ...spec,
+    ...left,
     tables: spec.tables.filter((t) => !ids.has(t.id)),
     joins: spec.joins.filter(
       (j) => !ids.has(j.left.tableId) && !ids.has(j.right.tableId),
     ),
-    ...(options?.unanchorPins
+    ...(spec.dismissedLinks
       ? {
-          pins: spec.pins.map((p) =>
-            p.anchor?.tableId && ids.has(p.anchor.tableId)
-              ? { ...p, anchor: null }
-              : p,
+          dismissedLinks: spec.dismissedLinks.filter(
+            (key) => !linkKeyTables(key).some((id) => ids.has(id)),
           ),
         }
       : {}),
   };
 }
 
+/** Links that were suggested and turned down: they are not asked about again. */
+export function dismissLinksInSpec(
+  spec: VisualQuerySpec,
+  keys: readonly string[],
+): VisualQuerySpec | null {
+  const known = new Set(spec.dismissedLinks);
+  const added = keys.filter((key) => !known.has(key));
+  if (added.length === 0) return null;
+  return { ...spec, dismissedLinks: [...known, ...added] };
+}
+
 export function moveTablesInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   updates: Record<string, { x: number; y: number }>,
-): DataRequestSpec | null {
+): VisualQuerySpec | null {
   let changed = false;
   const nextTables = spec.tables.map((t) => {
     const u = updates[t.id];
@@ -169,10 +218,10 @@ export function moveTablesInSpec(
 }
 
 export function resizeTableInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableId: string,
   height: number,
-): DataRequestSpec {
+): VisualQuerySpec {
   const clamped = Math.max(120, Math.min(960, Math.round(height)));
   return {
     ...spec,
@@ -183,10 +232,10 @@ export function resizeTableInSpec(
 }
 
 export function setTableColorInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableIds: readonly string[],
   color: SchemaTableColor | undefined,
-): DataRequestSpec | null {
+): VisualQuerySpec | null {
   const ids = new Set(tableIds);
   if (ids.size === 0) return null;
   return {
@@ -202,9 +251,9 @@ export function setTableColorInSpec(
 }
 
 export function toggleTableCollapsedInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableId: string,
-): DataRequestSpec {
+): VisualQuerySpec {
   return {
     ...spec,
     tables: spec.tables.map((t) =>
@@ -214,10 +263,10 @@ export function toggleTableCollapsedInSpec(
 }
 
 export function setTablesCollapsedInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableIds: readonly string[],
   collapsed: boolean,
-): DataRequestSpec | null {
+): VisualQuerySpec | null {
   const ids = new Set(tableIds);
   if (ids.size === 0) return null;
   return {
@@ -229,10 +278,10 @@ export function setTablesCollapsedInSpec(
 }
 
 export function setTablesHiddenInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableIds: readonly string[],
   hidden: boolean,
-): DataRequestSpec | null {
+): VisualQuerySpec | null {
   const ids = new Set(tableIds);
   if (ids.size === 0) return null;
   return {
@@ -242,18 +291,30 @@ export function setTablesHiddenInSpec(
 }
 
 export function renameTableAliasInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableId: string,
   alias: string,
-): DataRequestSpec | null {
+): VisualQuerySpec | null {
   const clean = alias.trim().toLowerCase();
   if (!PLAIN_IDENT.test(clean)) return null;
   const clash = spec.tables.some(
     (t) => t.id !== tableId && t.alias.toLowerCase() === clean,
   );
   if (clash) return null;
+  const before = spec.tables.find((t) => t.id === tableId)?.alias;
+  const { extras } = spec;
+  const renamed = (text: string) =>
+    before ? renameAliasIn(text, before, clean) : text;
   return {
-    ...spec,
+    ...withExtras(
+      spec,
+      extras && {
+        ...extras,
+        select: extras.select?.map(renamed),
+        where: extras.where?.map(renamed),
+        tail: extras.tail ? renamed(extras.tail) : undefined,
+      },
+    ),
     tables: spec.tables.map((t) =>
       t.id === tableId ? { ...t, alias: clean } : t,
     ),
@@ -261,10 +322,10 @@ export function renameTableAliasInSpec(
 }
 
 export function toggleColumnInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableId: string,
   column: string,
-): DataRequestSpec {
+): VisualQuerySpec {
   return {
     ...spec,
     tables: spec.tables.map((t) => {
@@ -279,10 +340,10 @@ export function toggleColumnInSpec(
 }
 
 export function setTableColumnsInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableId: string,
   columns: readonly string[],
-): DataRequestSpec {
+): VisualQuerySpec {
   return {
     ...spec,
     tables: spec.tables.map((t) =>
@@ -292,9 +353,9 @@ export function setTableColumnsInSpec(
 }
 
 export function setTablesColumnsInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   updates: Record<string, readonly string[]>,
-): DataRequestSpec | null {
+): VisualQuerySpec | null {
   const keys = Object.keys(updates);
   if (keys.length === 0) return null;
   return {
@@ -307,11 +368,11 @@ export function setTablesColumnsInSpec(
 }
 
 export function addFilterInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableId: string,
-  filter: DataRequestFilter,
-): DataRequestSpec {
-  const withId: DataRequestFilter = {
+  filter: VisualQueryFilter,
+): VisualQuerySpec {
+  const withId: VisualQueryFilter = {
     ...filter,
     id: filter.id ?? makeSpecId("flt"),
   };
@@ -324,10 +385,10 @@ export function addFilterInSpec(
 }
 
 export function removeFilterInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableId: string,
   indexOrId: number | string,
-): DataRequestSpec {
+): VisualQuerySpec {
   return {
     ...spec,
     tables: spec.tables.map((t) => {
@@ -342,15 +403,15 @@ export function removeFilterInSpec(
 }
 
 export function addJoinsToSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   batch: ReadonlyArray<{
-    left: DataRequestJoinEndpoint;
-    right: DataRequestJoinEndpoint;
+    left: VisualQueryJoinEndpoint;
+    right: VisualQueryJoinEndpoint;
     options?: JoinPatch;
   }>,
-): { spec: DataRequestSpec; created: DataRequestJoin[] } | null {
+): { spec: VisualQuerySpec; created: VisualQueryJoin[] } | null {
   const nextJoins = [...spec.joins];
-  const created: DataRequestJoin[] = [];
+  const created: VisualQueryJoin[] = [];
 
   for (const item of batch) {
     if (item.left.tableId === item.right.tableId) continue;
@@ -366,7 +427,7 @@ export function addJoinsToSpec(
           j.right.column === item.left.column),
     );
     if (duplicate) continue;
-    const join: DataRequestJoin = {
+    const join: VisualQueryJoin = {
       id: makeSpecId("jn"),
       left: item.left,
       right: item.right,
@@ -391,15 +452,15 @@ export function addJoinsToSpec(
 }
 
 export function updateJoinInSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   joinId: string,
   patch: JoinPatch,
-): DataRequestSpec {
+): VisualQuerySpec {
   return {
     ...spec,
     joins: spec.joins.map((j) => {
       if (j.id !== joinId) return j;
-      const next: DataRequestJoin = { ...j, ...patch };
+      const next: VisualQueryJoin = { ...j, ...patch };
       if ("cardinality" in patch && patch.cardinality === undefined) {
         delete next.cardinality;
       }
@@ -409,9 +470,9 @@ export function updateJoinInSpec(
 }
 
 export function removeJoinFromSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   joinId: string,
-): DataRequestSpec {
+): VisualQuerySpec {
   return {
     ...spec,
     joins: spec.joins.filter((j) => j.id !== joinId),
@@ -419,9 +480,9 @@ export function removeJoinFromSpec(
 }
 
 export function removeTableJoinsFromSpec(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   tableIds: readonly string[],
-): DataRequestSpec | null {
+): VisualQuerySpec | null {
   const ids = new Set(tableIds);
   const nextJoins = spec.joins.filter(
     (j) => !ids.has(j.left.tableId) && !ids.has(j.right.tableId),
@@ -433,18 +494,17 @@ export function removeTableJoinsFromSpec(
 /**
  * Security sanitization: strip columns, filters, and joins referencing columns
  * not visible in the caller's governance-filtered catalog, and optionally prune
- * missing tables, cap counts, or preserve server-managed comment pins.
+ * missing tables or cap counts.
  */
 export function sanitizeSpecAgainstCatalog(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   catalog: CatalogLike | null,
   options?: {
     dropMissingTables?: boolean;
     maxTables?: number;
     maxJoins?: number;
-    preservePins?: DataRequestPin[];
   },
-): DataRequestSpec {
+): VisualQuerySpec {
   const dropMissing = options?.dropMissingTables ?? true;
   const cappedTables =
     options?.maxTables !== undefined
@@ -458,7 +518,7 @@ export function sanitizeSpecAgainstCatalog(
     }
   }
 
-  const keptTables: DataRequestTable[] = [];
+  const keptTables: VisualQueryTable[] = [];
   const validColsByTableId = new Map<string, Set<string>>();
   const keptTableIds = new Set<string>();
 
@@ -497,18 +557,25 @@ export function sanitizeSpecAgainstCatalog(
     keptJoins = keptJoins.slice(0, options.maxJoins);
   }
 
-  const pins = options?.preservePins
-    ? options.preservePins.map((p) =>
-        p.anchor?.tableId && !keptTableIds.has(p.anchor.tableId)
-          ? { ...p, anchor: null }
-          : p,
-      )
-    : spec.pins;
+  const extras = withExtras(
+    spec,
+    extrasWithout(
+      spec.extras,
+      spec.tables.filter((t) => !keptTableIds.has(t.id)).map((t) => t.alias),
+    ),
+  ).extras;
 
   return {
     tables: keptTables,
     joins: keptJoins,
-    pins,
     groups: spec.groups ?? [],
+    ...(extras ? { extras } : {}),
+    ...(spec.dismissedLinks
+      ? {
+          dismissedLinks: spec.dismissedLinks.filter((key) =>
+            linkKeyTables(key).every((id) => keptTableIds.has(id)),
+          ),
+        }
+      : {}),
   };
 }

@@ -40,8 +40,7 @@ function restRoutes(): Map<string, string | null> {
     for (const candidate of Object.values(exported)) {
       if (typeof candidate !== 'function') continue;
       const prefix = Reflect.getMetadata(PATH_METADATA, candidate) as
-        | string
-        | undefined;
+        string | undefined;
       if (prefix === undefined) continue;
       const proto = (candidate as { prototype: Record<string, unknown> })
         .prototype;
@@ -49,8 +48,7 @@ function restRoutes(): Map<string, string | null> {
         const handler = proto[name];
         if (name === 'constructor' || typeof handler !== 'function') continue;
         const verb = Reflect.getMetadata(METHOD_METADATA, handler) as
-          | RequestMethod
-          | undefined;
+          RequestMethod | undefined;
         if (verb === undefined) continue;
         const method = RequestMethod[verb];
         const route = `/${[prefix, Reflect.getMetadata(PATH_METADATA, handler)]
@@ -151,7 +149,7 @@ describe('domain event catalogue', () => {
           op.slice(0, op.lastIndexOf('.')),
           op.slice(op.lastIndexOf('.') + 1),
         ];
-        // `data-requests.${operation}` is built from the action name.
+        // Some services build the operation from the action name.
         const literal =
           sources.includes(`'${op}'`) ||
           (sources.includes(`\`${prefix}.\${`) &&

@@ -6,7 +6,7 @@ import { DataQueryController } from './data-query.controller';
 import { QueryCatalogService } from './query-catalog.service';
 import { QueryRunService } from './query-run.service';
 import { SavedQueriesService } from './saved-queries.service';
-import { SharedDatasetResolver } from './shared-dataset-resolver';
+import { DataProductResolver } from './data-product-resolver';
 
 /** SQL over the tables of a workspace (docs/prd/DQ-data-query.md). */
 @Module({
@@ -18,13 +18,13 @@ import { SharedDatasetResolver } from './shared-dataset-resolver';
     QueryCatalogService,
     QueryRunService,
     SavedQueriesService,
-    SharedDatasetResolver,
+    DataProductResolver,
   ],
   exports: [
     QueryCatalogService,
     QueryRunService,
     SavedQueriesService,
-    SharedDatasetResolver,
+    DataProductResolver,
   ],
 })
 export class DataQueryModule {}

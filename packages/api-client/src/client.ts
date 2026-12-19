@@ -8,6 +8,10 @@ import {
 } from "./generated/src/models";
 import type { TrainingExampleDto, TrainingExampleItem } from "./types";
 export type { TrainingExampleDto, TrainingExampleItem } from "./types";
+export type {
+  AssistantChatDto,
+  SaveAssistantChatDto,
+} from "./generated/src/models";
 import type {
   AiMessageDto,
   AiCompleteRequestDto,
@@ -51,41 +55,9 @@ export { DataQueryApi } from "./generated/src/apis/DataQueryApi";
 export { GovernanceApi } from "./generated/src/apis/GovernanceApi";
 export { SQLConnectionsApi } from "./generated/src/apis/SQLConnectionsApi";
 export { AccessRequestsApi } from "./generated/src/apis/AccessRequestsApi";
-export { SharedDatasetsApi } from "./generated/src/apis/SharedDatasetsApi";
-export { DataRequestsApi } from "./generated/src/apis/DataRequestsApi";
-export type {
-  AddDataRequestCommentDto,
-  AddDataRequestCommentReplyDto,
-  AddDataRequestCommentResponseDto,
-  CaseDataRequestSummaryDto,
-  CaseworkCaseKindBreakdownDto,
-  ClaimDataRequestDto,
-  CreateDataRequestDto,
-  DataRequestActorRefDto,
-  DataRequestCheckResultDto,
-  DataRequestCheckTableDto,
-  DataRequestCommentThreadDto,
-  DataRequestDeliveryDto,
-  DataRequestDescribeResultDto,
-  DataRequestDetailDto,
-  DataRequestGroupRefDto,
-  DataRequestListItemDto,
-  DataRequestListResponseDto,
-  DataRequestLiveDatasetDto,
-  DataRequestOptionsDto,
-  DataRequestPermissionsDto,
-  DataRequestPinAnchorDto,
-  DataRequestPinDto,
-  DeclineDataRequestDto,
-  DeliverDataRequestDto,
-  RequestChangesDto,
-  RerouteDataRequestDto,
-  ResolveDataRequestCommentDto,
-  ResolveDataRequestCommentResponseDto,
-  UpdateDataRequestSpecDto,
-  UpdateDataRequestSqlDto,
-} from "./generated/src/models";
+export { DataProductsApi } from "./generated/src/apis/DataProductsApi";
 export { AIApi } from "./generated/src/apis/AIApi";
+export { AssistantChatsApi } from "./generated/src/apis/AssistantChatsApi";
 export { WorkerQueuesApi } from "./generated/src/apis/WorkerQueuesApi";
 export { IdentityApi } from "./generated/src/apis/IdentityApi";
 export { AccessApi } from "./generated/src/apis/AccessApi";
@@ -654,24 +626,88 @@ export type {
   CreateAccessRequestDto,
   ApproveAccessRequestDto,
   DenyAccessRequestDto,
-  SharedDatasetActorDto,
-  SharedDatasetGroupDto,
-  SharedDatasetUpstreamDto,
-  SharedDatasetColumnDto,
-  SharedDatasetInputDto,
-  SharedDatasetSummaryDto,
-  SharedDatasetDto,
-  DescribeSharedDatasetDto,
-  SharedDatasetDescriptionDto,
-  SharedDatasetAudienceDto,
-  CreateSharedDatasetDto,
-  UpdateSharedDatasetDto,
-  PromoteSharedDatasetDto,
-  SharedDatasetVersionDto,
-  SharedDatasetBlockDto,
-  SharedDatasetUseDto,
-  BlockSharedDatasetDto,
-  SharedDatasetOptionsDto,
+  AddOutputPortDto,
+  AssetsOverviewDataProductsDto,
+  BlockDataProductInputDto,
+  ClaimDataProductDto,
+  DataProductConsentRequestDto,
+  DataProductConsentChangeDto,
+  DataProductConsentColumnDto,
+  DataProductConsentReaderGroupDto,
+  DataProductConsentUsageDto,
+  DataProductConsumersDto,
+  DataProductDownstreamDto,
+  DataProductConnectionUseDto,
+  DataProductAgentReadDto,
+  DataProductSunsetDto,
+  DataProductReplacementDto,
+  DataProductCertificationDto,
+  DataProductHealthCauseDto,
+  DataProductContextDto,
+  DataProductInputConsentDto,
+  DataProductInputOptionDto,
+  DataProductInputSuggestionDto,
+  DataProductInputSuggestionReasonDto,
+  DataProductInputSuggestionsDto,
+  DataProductPendingDecisionsDto,
+  DataProductProposalDto,
+  DecideInputConsentDto,
+  OutputPortDraftDto,
+  PublishOutputPortResultDto,
+  RequestInputConsentDto,
+  SavedOutputPortDraftDto,
+  SaveOutputPortDraftDto,
+  BreakingSchemaChangeDto,
+  CertificationGateCheckDto,
+  CertificationGateDto,
+  ConsumingDataProductUseDto,
+  CreateDataProductAccessRequestDto,
+  CreateDataProductDomainDto,
+  CreateDataProductDto,
+  CreateDataProductGrantDto,
+  DataProductAccessRequestDto,
+  DataProductActorDto,
+  DataProductAudienceInputDto,
+  DataProductColumnDto,
+  DataProductDto,
+  DataProductExistingOptionDto,
+  DataProductGlossaryTermDto,
+  DataProductGrantDto,
+  DataProductGroupDto,
+  DataProductHealthSummaryDto,
+  DataProductInputPortDto,
+  DataProductOptionsDto,
+  DataProductOutputPortDto,
+  ExternalPortSpecDto,
+  ExternalPortUpstreamDto,
+  ExternalPortViewDto,
+  ExternalTargetColumnDto,
+  ExternalTargetDto,
+  DataProductSlaMetadataDto,
+  DataProductSummaryDto,
+  DataProductUpstreamColumnDto,
+  DataProductUsageDto,
+  DataProductVersionColumnDto,
+  DataProductVersionDto,
+  DataProductVersionInputDto,
+  DataProductVersionPortDto,
+  MakeMainVersionDto,
+  NextVersionDto,
+  NextVersionPortDto,
+  RetypedColumnDto,
+  DecideDataProductAccessRequestDto,
+  ImportOdpsDto,
+  ImportOdpsResultDto,
+  InitialOutputPortInputDto,
+  OdpsExportDto,
+  OutputPortPreviewDto,
+  OutputPortSampleQueryDto,
+  PreviewOutputPortDto,
+  PublishDataProductVersionDto,
+  SuggestDataProductInputsDto,
+  TransitionDataProductLifecycleDto,
+  UpdateDataProductDto,
+  UpdateOutputPortDto,
   InheritedColumnDto,
   InheritedColumnSourceDto,
   AssetRowsDto,
@@ -755,21 +791,6 @@ export {
   CreateAiProviderConfigDtoProviderEnum,
   UpdateAiProviderConfigDtoProviderEnum,
   RunnerLogEntryDtoLevelEnum,
-  // Harness agent scheduling: the trigger mode is a runtime value, so it has
-  // to be re-exported here (not in the `export type` blocks) for the agents
-  // tab to render a Select over it.
-  AgentConfigDtoTriggerModeEnum,
-  // Chain placement: runtime values, so the agents page can group and order by
-  // them rather than duplicating the chain definition it is meant to reflect.
-  AgentConfigDtoChainEnum,
-  UpdateAgentConfigDtoTriggerModeEnum,
-  // Runtime enums (values, not types) — these must be exported as values or a
-  // consumer can name the type but never construct one.
-  SupervisorGoalDtoKindEnum,
-  SupervisorGoalDtoStatusEnum,
-  SupervisorGoalDtoOriginEnum,
-  CreateSupervisorGoalDtoKindEnum,
-  UpdateSupervisorGoalDtoStatusEnum,
   // Finding enums used by web components
   FindingResponseDtoDetectorTypeEnum,
   FindingResponseDtoSeverityEnum,
@@ -780,7 +801,6 @@ export {
   SearchAssetsFiltersDtoGovernanceEnum,
   SearchAssetsFiltersDtoKindEnum,
   SearchAssetsFiltersDtoQualityEnum,
-  SearchAssetsFiltersDtoDatasetStateEnum,
   UpdateAssetColumnDtoClassificationEnum,
   UpdateAssetColumnDtoAccessEnum,
   UpdateAssetColumnDtoMaskKindEnum,
@@ -1049,6 +1069,8 @@ export type AssistantContextKey =
   | "inquiry.manage"
   | "case.create"
   | "case.manage"
+  | "data-product.create"
+  | "data-product.edit"
   | "app.global";
 
 export type AssistantChatMessage = {
@@ -1082,8 +1104,10 @@ export type AssistantPendingConfirmation = {
   runtime?: "mcp" | "client";
 };
 
-/** The one operation the assistant proposes that the browser executes. */
+/** Operations the assistant proposes that the browser executes on confirm. */
 export const RUN_NOTEBOOK_TOOL = "run_notebook";
+export const SAVE_DATA_PRODUCT_TOOL = "save_data_product";
+export const APPLY_PAGE_CHANGES_TOOL = "apply_page_changes";
 
 export type AssistantFieldPatch = {
   path: string;
@@ -1121,11 +1145,6 @@ export type AssistantUiAction =
       values: Record<string, unknown>;
     }
   | {
-      type: "sync_metric";
-      metricId: string;
-      values: Record<string, unknown>;
-    }
-  | {
       type: "notebook_edit";
       operations: AssistantNotebookOperation[];
       summary?: string;
@@ -1137,6 +1156,19 @@ export type AssistantUiAction =
         enabled?: boolean;
         config?: Record<string, unknown>;
       }>;
+    }
+  | {
+      type: "set_sql";
+      sql: string;
+      summary?: string;
+    }
+  | {
+      type: "start_data_product";
+      name?: string;
+      description?: string;
+      domains?: string[];
+      glossaryTerms?: string[];
+      sql?: string;
     }
   | {
       type: "attach_result";
@@ -1495,9 +1527,9 @@ import { DataQueryApi } from "./generated/src/apis/DataQueryApi";
 import { GovernanceApi } from "./generated/src/apis/GovernanceApi";
 import { SQLConnectionsApi } from "./generated/src/apis/SQLConnectionsApi";
 import { AccessRequestsApi } from "./generated/src/apis/AccessRequestsApi";
-import { SharedDatasetsApi } from "./generated/src/apis/SharedDatasetsApi";
-import { DataRequestsApi } from "./generated/src/apis/DataRequestsApi";
+import { DataProductsApi } from "./generated/src/apis/DataProductsApi";
 import { AIApi } from "./generated/src/apis/AIApi";
+import { AssistantChatsApi } from "./generated/src/apis/AssistantChatsApi";
 import { AssetsApi } from "./generated/src/apis/AssetsApi";
 import { HealthApi } from "./generated/src/apis/HealthApi";
 import { RunnersApi } from "./generated/src/apis/RunnersApi";
@@ -2150,9 +2182,10 @@ class ApiClient {
   public governance: GovernanceApi;
   public sqlConnections: SQLConnectionsApi;
   public accessRequests: AccessRequestsApi;
-  public sharedDatasets: SharedDatasetsApi;
-  public dataRequests: DataRequestsApi;
+  public dataProducts: DataProductsApi;
   public ai: AIApi;
+  /** The signed-in person's kept conversations with the assistant. */
+  public assistantChats: AssistantChatsApi;
   public assets: AssetsApi;
   public health: HealthApi;
   public runners: RunnersApi;
@@ -2193,9 +2226,9 @@ class ApiClient {
     this.governance = new GovernanceApi(this.config);
     this.sqlConnections = new SQLConnectionsApi(this.config);
     this.accessRequests = new AccessRequestsApi(this.config);
-    this.sharedDatasets = new SharedDatasetsApi(this.config);
-    this.dataRequests = new DataRequestsApi(this.config);
+    this.dataProducts = new DataProductsApi(this.config);
     this.ai = new AIApi(this.config);
+    this.assistantChats = new AssistantChatsApi(this.config);
     this.assets = new AssetsApi(this.config);
     this.health = new HealthApi(this.config);
     this.runners = new RunnersApi(this.config);

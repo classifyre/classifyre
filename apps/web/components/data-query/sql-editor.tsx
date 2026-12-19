@@ -275,7 +275,7 @@ export interface SqlEditorProps {
   height?: number | string;
   /** Distinct per editor, so each keeps its own undo history. */
   path: string;
-  /** Disable edits (e.g. requester view on a data request). */
+  /** Disable edits (e.g. a Data Product draft of another team). */
   readOnly?: boolean;
   /** React 19: `ref` arrives as a prop. */
   ref?: React.Ref<SqlEditorHandle>;

@@ -1,7 +1,7 @@
 import type {
-  DataRequestCardinality,
-  DataRequestSpec,
-} from "@workspace/schemas/data-request";
+  VisualQueryCardinality,
+  VisualQuerySpec,
+} from "@workspace/schemas/visual-query";
 import type {
   QueryCatalog,
   QueryCatalogTable,
@@ -36,7 +36,7 @@ function dbmlColumnAttrs(col: QueryCatalogColumn): string {
   return attrs.length > 0 ? ` [${attrs.join(", ")}]` : "";
 }
 
-function dbmlCardinalityOp(cardinality?: DataRequestCardinality): string {
+function dbmlCardinalityOp(cardinality?: VisualQueryCardinality): string {
   switch (cardinality) {
     case "1-1":
       return "-";
@@ -59,7 +59,7 @@ function dbmlCardinalityOp(cardinality?: DataRequestCardinality): string {
  * absent from the caller's visible catalog is omitted fail-closed.
  */
 export function specToDbml(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   catalog: QueryCatalog | null,
 ): string {
   const visibleTables = spec.tables.filter((t) => !t.hidden);
@@ -121,7 +121,7 @@ export function specToDbml(
 }
 
 export function exportDiagramDbml(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   catalog: QueryCatalog | null,
   filename = "visual-schema.dbml",
 ): void {

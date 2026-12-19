@@ -1,0 +1,1 @@
+A Data Product's Output Ports now always belong to the product's team, and **Move** next to the team on the product page hands the product to another of your groups. After a move the product pauses on each table until the table's owner agrees to the new team, even when that team has Data reader access of its own or the table was approved automatically for the old team.

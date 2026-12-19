@@ -66,11 +66,15 @@ export interface AuditFilter {
   actor?: string;
   /**
    * Only events that touched this: `data` (SQL reads, data-reader grants),
-   * `source:<id>` or `asset:<id>` — the Data tabs' Activity.
+   * `source:<id>` or `asset:<id>` — the Data tabs' Activity. Several give the
+   * events of any of them: a Data Product with all its ports.
    */
-  resource?: string;
+  resource?: string | string[];
   /** Free-text search, like the table's own search box. */
   search?: string;
+  /** Only events from this time on, and only before that one (ISO 8601). */
+  since?: string;
+  until?: string;
 }
 
 type AuditSortCol = "when" | "who" | "what" | "where" | "capability" | "channel";
@@ -175,6 +179,9 @@ export function useAuditEvents(filter: AuditFilter | null) {
       const size = Number(pageSize) || PAGE_SIZE_OPTIONS[1];
       const response = await api.identity.auditControllerList({
         ...parsed,
+        resource: Array.isArray(parsed.resource)
+          ? parsed.resource.join(",")
+          : parsed.resource,
         search: search.trim() || parsed.search || undefined,
         channel: channel === "ALL" ? undefined : (channel as never),
         capability: capability === "ALL" ? undefined : capability,

@@ -20,7 +20,6 @@ import {
   Compass,
   Filter,
   Loader2,
-  Lock,
   Plus,
   X,
 } from "lucide-react";
@@ -40,8 +39,6 @@ import {
   type SearchAssetsResponseDto,
   type SearchAssetsSortBy,
   type SearchAssetsSortOrder,
-  type SearchAssetsFiltersDtoDatasetStateEnum,
-  type SharedDatasetSummaryDto,
   type SourceListItem,
 } from "@workspace/api-client";
 import {
@@ -96,7 +93,7 @@ import { AssetFilterBar } from "@/components/asset-filter-bar";
 import { GovernanceBadge } from "@/components/governance/governance-badge";
 import { QualityChip } from "@/components/governance/quality-chip";
 import { ActorChip } from "@/components/actor-chip";
-import { DatasetBadges } from "@/components/shared-datasets/dataset-cards";
+import { DataProductTypeBadge } from "@/components/data-products/data-product-badges";
 import type { ExploreViewName } from "@/lib/explore";
 import { EXPLORE_MAX_SEEDS } from "@/lib/explore";
 import type { AssetKind } from "@/lib/dashboard-links";
@@ -126,7 +123,7 @@ type AssetStatusFilterValue =
 type AssetsTableProps = {
   scope?: AssetsTableScope;
   initialPageSize?: number;
-  /** `raw`: scanned assets only; `shared`: shared datasets only. */
+  /** `raw`: scanned assets only; `data_product`: Data Product Output Port backing assets. */
   kind?: AssetKind;
   /**
    * The governance filter when the URL names none, kept out of the URL. Set,
@@ -140,14 +137,6 @@ type AssetsTableProps = {
   onExplore?: (assetIds: string[], view: ExploreViewName | null) => void;
   /** Add the picked rows to what the map already shows. */
   onAddToMap?: (assetIds: string[]) => void;
-  /**
-   * The Shared tab's own filters, sent with the others: whether a dataset can
-   * be read now, and whether it is promoted.
-   */
-  datasetFilters?: {
-    datasetState?: SearchAssetsFiltersDtoDatasetStateEnum;
-    promoted?: boolean;
-  };
   /** Assets drawn on the map right now: their rows are marked. */
   onMap?: ReadonlySet<string>;
   /** First in the filter bar. */
@@ -313,7 +302,6 @@ function buildRequest({
   kind,
   responsibleMe = false,
   qualityFailing = false,
-  datasetFilters,
 }: {
   draft: FilterDraft;
   sort: SortDraft;
@@ -327,7 +315,6 @@ function buildRequest({
   responsibleMe?: boolean;
   /** Only assets with a failing quality rule (`?quality=failing`). */
   qualityFailing?: boolean;
-  datasetFilters?: AssetsTableProps["datasetFilters"];
 }): SearchAssetsRequestInputDto {
   const assetsFilters: NonNullable<SearchAssetsRequestInputDto["assets"]> = {
     search: searchMode === "off" ? draft.search.trim() || undefined : undefined,
@@ -339,8 +326,6 @@ function buildRequest({
     kind,
     responsibleRef: responsibleMe ? "me" : undefined,
     quality: qualityFailing ? "failing" : undefined,
-    datasetState: datasetFilters?.datasetState,
-    promoted: datasetFilters?.promoted,
     ...(draft.governance === "mine"
       ? { ownerRef: "me" }
       : draft.governance === "stewarding"
@@ -559,7 +544,6 @@ export function AssetsTable({
   preset = "all",
   onExplore,
   onAddToMap,
-  datasetFilters,
   onMap,
   toolbar,
   onRequestChange,
@@ -577,8 +561,6 @@ export function AssetsTable({
     (columns as readonly string[]).includes(column);
   const has = (control: AssetsTableControl) =>
     (controls as readonly string[]).includes(control);
-  // A stable key for the dataset filters, so a new object refetches nothing.
-  const datasetKey = JSON.stringify(datasetFilters ?? {});
   // Rows picked to explore together.
   const [picked, setPicked] = useState<string[]>([]);
   const togglePicked = (id: string) =>
@@ -817,7 +799,6 @@ export function AssetsTable({
       kind,
       responsibleMe,
       qualityFailing,
-      datasetFilters: JSON.parse(datasetKey) as AssetsTableProps["datasetFilters"],
     }),
   );
   const onRequestChangeRef = useRef(onRequestChange);
@@ -839,7 +820,6 @@ export function AssetsTable({
     assetStatuses,
     responsibleMe,
     qualityFailing,
-    datasetKey,
   ]);
 
   useEffect(() => {
@@ -868,9 +848,6 @@ export function AssetsTable({
           kind,
           responsibleMe,
           qualityFailing,
-          datasetFilters: JSON.parse(
-            datasetKey,
-          ) as AssetsTableProps["datasetFilters"],
         });
 
         const response = await api.searchAssets(request);
@@ -916,36 +893,10 @@ export function AssetsTable({
     kind,
     responsibleMe,
     qualityFailing,
-    datasetKey,
   ]);
 
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
-
-  // A shared dataset's own labels (promoted, blocked, locked for you) come
-  // from the datasets list, read once the page shows one.
-  const showsShared = items.some(
-    (item) => item.asset.sourceType === "SHARED_DATASET",
-  );
-  const [datasets, setDatasets] = useState<Map<
-    string,
-    SharedDatasetSummaryDto
-  > | null>(null);
-  useEffect(() => {
-    if (!showsShared || datasets) return;
-    let active = true;
-    api.sharedDatasets
-      .sharedDatasetsControllerList()
-      .then((list) => {
-        if (active) setDatasets(new Map(list.map((row) => [row.assetId, row])));
-      })
-      .catch(() => {
-        if (active) setDatasets(new Map());
-      });
-    return () => {
-      active = false;
-    };
-  }, [showsShared, datasets]);
   const hasRows = items.length > 0;
   // The header box picks the rows shown, as many as a map holds.
   const pickable = items
@@ -1464,7 +1415,7 @@ export function AssetsTable({
                   const sourceName =
                     sourceIndex.get(asset.sourceId) || "Unknown source";
                   const SourceTypeIcon = getSourceIcon(asset.sourceType);
-                  const dataset = datasets?.get(asset.id);
+                  const isOutputPort = asset.sourceType === "DATA_PRODUCT";
                   const mapped = onMap?.has(asset.id) ?? false;
                   const isExpanded = expandedAssetId === asset.id;
                   const canExpand = canExpandFindings;
@@ -1560,14 +1511,6 @@ export function AssetsTable({
                                   }
                                   data-testid="asset-name"
                                 >
-                                  {dataset && !dataset.canQuery && (
-                                    <Lock
-                                      className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                                      aria-label={t(
-                                        "sharedDatasets.page.locked",
-                                      )}
-                                    />
-                                  )}
                                   <span className="truncate text-sm font-medium inline-block max-w-[280px]">
                                     {assetName}
                                   </span>
@@ -1593,15 +1536,12 @@ export function AssetsTable({
                                 </span>
                               </div>
                             )}
-                            {dataset && (
+                            {isOutputPort && (
                               <div
                                 className="mt-1 flex flex-wrap items-center gap-1"
-                                data-testid="asset-dataset-badges"
+                                data-testid="asset-output-port-badge"
                               >
-                                <DatasetBadges dataset={dataset} />
-                                <span className="truncate text-[11px] text-muted-foreground">
-                                  {dataset.owningGroup.name}
-                                </span>
+                                <DataProductTypeBadge />
                               </div>
                             )}
                             {item.match?.text ? (

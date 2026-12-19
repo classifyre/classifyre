@@ -51,7 +51,8 @@ export interface DataConnectionScopeItemDto {
  */
 export const DataConnectionScopeItemDtoTypeEnum = {
     Source: 'source',
-    Asset: 'asset'
+    Asset: 'asset',
+    DataProduct: 'data_product'
 } as const;
 export type DataConnectionScopeItemDtoTypeEnum = typeof DataConnectionScopeItemDtoTypeEnum[keyof typeof DataConnectionScopeItemDtoTypeEnum];
 

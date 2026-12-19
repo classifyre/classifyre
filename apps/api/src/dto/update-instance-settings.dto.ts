@@ -23,6 +23,15 @@ export class UpdateInstanceSettingsDto {
   @IsBoolean()
   mcpEnabled?: boolean;
 
+  @ApiPropertyOptional({
+    description:
+      'When true, only Data Products whose inputs are all governed tables (or other Data Products) can be certified.',
+    example: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  certifiedNeedsGovernedInputs?: boolean;
+
   @ApiPropertyOptional({ enum: INSTANCE_LANGUAGE_VALUES, example: 'ENGLISH' })
   @IsOptional()
   @IsIn(INSTANCE_LANGUAGE_VALUES)

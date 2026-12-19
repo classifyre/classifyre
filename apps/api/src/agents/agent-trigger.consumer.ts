@@ -34,9 +34,20 @@ export function extractEventTargets(event: {
   subjectType: string | null;
   subjectId: string | null;
   data: Record<string, unknown>;
-}): { sourceIds: string[]; assetIds: string[] } {
+}): { sourceIds: string[]; assetIds: string[]; dataProductIds: string[] } {
   const sourceIds = new Set<string>();
   const assetIds = new Set<string>();
+  const dataProductIds = new Set<string>();
+
+  if (event.subjectType === 'data_product' && event.subjectId) {
+    dataProductIds.add(event.subjectId);
+  }
+  if (
+    typeof event.data.dataProductId === 'string' &&
+    event.data.dataProductId
+  ) {
+    dataProductIds.add(event.data.dataProductId);
+  }
 
   if (event.subjectType === 'source' && event.subjectId) {
     sourceIds.add(event.subjectId);
@@ -55,9 +66,16 @@ export function extractEventTargets(event: {
       if (typeof res !== 'string') continue;
       if (res.startsWith('source:')) sourceIds.add(res.slice('source:'.length));
       if (res.startsWith('asset:')) assetIds.add(res.slice('asset:'.length));
+      if (res.startsWith('data_product:')) {
+        dataProductIds.add(res.slice('data_product:'.length));
+      }
     }
   }
-  return { sourceIds: [...sourceIds], assetIds: [...assetIds] };
+  return {
+    sourceIds: [...sourceIds],
+    assetIds: [...assetIds],
+    dataProductIds: [...dataProductIds],
+  };
 }
 
 /**

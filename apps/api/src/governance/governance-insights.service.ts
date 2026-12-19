@@ -100,7 +100,7 @@ export interface AssetsOverview {
     certified: number;
     failing: number;
   };
-  shared: { total: number; certified: number };
+  dataProducts: { total: number; certified: number };
 }
 
 const SEVERITY_RANK: Record<string, number> = {
@@ -149,8 +149,10 @@ export class GovernanceInsightsService {
       }[]
     >`
       SELECT date_trunc('day', occurred_at) AS day, actor, channel, operation,
-             EXISTS (SELECT 1 FROM unnest(resources) AS r WHERE r LIKE 'dataset:%')
-               AS via_dataset,
+             EXISTS (
+               SELECT 1 FROM unnest(resources) AS r
+                WHERE r LIKE 'data_product:%' OR r LIKE 'output_port:%'
+             ) AS via_dataset,
              count(*) AS count
         FROM audit_events
        WHERE resources @> ARRAY[${tag}]::text[]
@@ -172,9 +174,9 @@ export class GovernanceInsightsService {
       // A reader is a person, however they read: the app, an MCP token, a
       // SQL connection (`user:x@sql:c` counts as `user:x`).
       const actorKey = personOf(row.actor) ?? '';
-      // Reads that reached this table through a shared dataset (DQ §5.12)
-      // count as their own channel, whichever way the dataset was read.
-      const channelKey = row.via_dataset ? 'dataset' : row.channel;
+      // Reads that reached this table through a Data Product (RFC-DP-001)
+      // count as their own channel, whichever way the Data Product was read.
+      const channelKey = row.via_dataset ? 'data_product' : row.channel;
       const channelEntry = channels.get(channelKey) ?? {
         reads: 0,
         exports: 0,
@@ -223,6 +225,95 @@ export class GovernanceInsightsService {
         .map(([channel, entry]) => ({ channel, ...entry }))
         .sort((a, b) => b.reads + b.exports - (a.reads + a.exports)),
     };
+  }
+
+  /**
+   * Reads and exports of these assets, by day and person, over the last
+   * `days` days: what a Data Product adds up over its ports.
+   */
+  async readsOf(
+    assetIds: readonly string[],
+    days: number,
+  ): Promise<
+    { assetId: string; day: Date; person: string | null; count: number }[]
+  > {
+    if (!assetIds.length) return [];
+    const since = new Date(Date.now() - days * 86_400_000);
+    const rows = await this.prisma.$queryRaw<
+      { asset_id: string; day: Date; person: string | null; count: bigint }[]
+    >`
+      SELECT entity_id AS asset_id, date_trunc('day', occurred_at) AS day,
+             split_part(actor, '@', 1) AS person, count(*) AS count
+        FROM audit_events
+       WHERE entity_type = 'asset'
+         AND entity_id = ANY(${[...assetIds]}::text[])
+         AND (operation = ${READ} OR operation LIKE ${`${EXPORT_PREFIX}%`})
+         AND occurred_at >= ${since}
+       GROUP BY 1, 2, 3`;
+    return rows.map((row) => ({
+      assetId: row.asset_id,
+      day: row.day,
+      person: row.person || null,
+      count: Number(row.count),
+    }));
+  }
+
+  /**
+   * Reads and exports of tables, each only within its own period: what a
+   * version of a Data Product was read while its port served it. Rows carry
+   * the window's `key` and the last read of that day.
+   */
+  async readsInWindows(
+    windows: readonly {
+      key: string;
+      assetId: string;
+      since: Date;
+      until: Date | null;
+    }[],
+    days: number,
+  ): Promise<
+    {
+      key: string;
+      day: Date;
+      person: string | null;
+      count: number;
+      last: Date;
+    }[]
+  > {
+    if (!windows.length) return [];
+    const since = new Date(Date.now() - days * 86_400_000);
+    const rows = await this.prisma.$queryRaw<
+      {
+        key: string;
+        day: Date;
+        person: string | null;
+        count: bigint;
+        last: Date;
+      }[]
+    >`
+      SELECT w.key, date_trunc('day', e.occurred_at) AS day,
+             split_part(e.actor, '@', 1) AS person, count(*) AS count,
+             max(e.occurred_at) AS last
+        FROM unnest(
+               ${windows.map((w) => w.key)}::text[],
+               ${windows.map((w) => w.assetId)}::text[],
+               ${windows.map((w) => w.since.toISOString())}::text[],
+               ${windows.map((w) => w.until?.toISOString() ?? '')}::text[]
+             ) AS w (key, asset_id, since, until)
+        JOIN audit_events e
+          ON e.entity_type = 'asset' AND e.entity_id = w.asset_id
+         AND e.occurred_at >= w.since::timestamp
+         AND (w.until = '' OR e.occurred_at < w.until::timestamp)
+       WHERE (e.operation = ${READ} OR e.operation LIKE ${`${EXPORT_PREFIX}%`})
+         AND e.occurred_at >= ${since}
+       GROUP BY 1, 2, 3`;
+    return rows.map((row) => ({
+      key: row.key,
+      day: row.day,
+      person: row.person || null,
+      count: Number(row.count),
+      last: row.last,
+    }));
   }
 
   /** Who asked for *Mine* and has nothing to answer for gets *All*. */
@@ -524,19 +615,19 @@ export class GovernanceInsightsService {
     if (
       query.kind !== undefined &&
       query.kind !== 'raw' &&
-      query.kind !== 'shared'
+      query.kind !== 'data_product'
     ) {
       throw new BadRequestException(
-        `kind is raw or shared; got ${JSON.stringify(query.kind)}`,
+        `kind is raw or data_product; got ${JSON.stringify(query.kind)}`,
       );
     }
     const scoped = await this.scopeSql(person, query);
     const { scope } = scoped;
     const clauses: Prisma.Sql[] = [scoped.where];
-    if (query.kind === 'shared') {
-      clauses.push(Prisma.sql`a.source_type::text = 'SHARED_DATASET'`);
+    if (query.kind === 'data_product') {
+      clauses.push(Prisma.sql`a.source_type::text = 'DATA_PRODUCT'`);
     } else if (query.kind === 'raw') {
-      clauses.push(Prisma.sql`a.source_type::text <> 'SHARED_DATASET'`);
+      clauses.push(Prisma.sql`a.source_type::text <> 'DATA_PRODUCT'`);
     }
     if (typeof query.governance === 'string' && query.governance.trim()) {
       const governance = await governanceAssetSql(
@@ -648,19 +739,18 @@ export class GovernanceInsightsService {
 
   /** The three cards of the assets page: raw, governed, shared. */
   async overview(): Promise<AssetsOverview> {
-    const [row] = await this.prisma.$queryRaw<
-      {
-        raw_total: bigint;
-        raw_new: bigint;
-        raw_updated: bigint;
-        governed: bigint;
-        ungoverned: bigint;
-        certified: bigint;
-        failing: bigint;
-        shared_total: bigint;
-        shared_certified: bigint;
-      }[]
-    >`
+    const [[row], productTotals] = await Promise.all([
+      this.prisma.$queryRaw<
+        {
+          raw_total: bigint;
+          raw_new: bigint;
+          raw_updated: bigint;
+          governed: bigint;
+          ungoverned: bigint;
+          certified: bigint;
+          failing: bigint;
+        }[]
+      >`
       WITH owners AS (
         SELECT scope_type, scope_id FROM governance_roles
          WHERE role = 'OWNER' AND date_out IS NULL
@@ -668,7 +758,7 @@ export class GovernanceInsightsService {
         SELECT DISTINCT asset_id FROM findings
          WHERE detector_type = 'QUALITY' AND status = 'OPEN'
       ), live AS (
-        SELECT a.id, a.status, a.source_type::text = 'SHARED_DATASET' AS shared,
+        SELECT a.id, a.status, a.source_type::text = 'DATA_PRODUCT' AS is_product,
                (EXISTS (SELECT 1 FROM owners o WHERE o.scope_type = 'ASSET' AND o.scope_id = a.id)
                 OR EXISTS (SELECT 1 FROM owners o WHERE o.scope_type = 'SOURCE' AND o.scope_id = a.source_id)) AS owned,
                g.status::text AS lifecycle,
@@ -677,16 +767,21 @@ export class GovernanceInsightsService {
           LEFT JOIN asset_governance g ON g.asset_id = a.id
           LEFT JOIN failing f ON f.asset_id = a.id
       )
-      SELECT count(*) FILTER (WHERE NOT shared) AS raw_total,
-             count(*) FILTER (WHERE NOT shared AND status = 'NEW') AS raw_new,
-             count(*) FILTER (WHERE NOT shared AND status = 'UPDATED') AS raw_updated,
+      SELECT count(*) FILTER (WHERE NOT is_product) AS raw_total,
+             count(*) FILTER (WHERE NOT is_product AND status = 'NEW') AS raw_new,
+             count(*) FILTER (WHERE NOT is_product AND status = 'UPDATED') AS raw_updated,
              count(*) FILTER (WHERE status <> 'DELETED' AND owned) AS governed,
              count(*) FILTER (WHERE status <> 'DELETED' AND NOT owned) AS ungoverned,
              count(*) FILTER (WHERE status <> 'DELETED' AND owned AND lifecycle = 'ACTIVE') AS certified,
-             count(*) FILTER (WHERE status <> 'DELETED' AND failing) AS failing,
-             count(*) FILTER (WHERE shared AND status <> 'DELETED') AS shared_total,
-             count(*) FILTER (WHERE shared AND status <> 'DELETED' AND lifecycle = 'ACTIVE') AS shared_certified
-        FROM live`;
+             count(*) FILTER (WHERE status <> 'DELETED' AND failing) AS failing
+        FROM live`,
+      this.prisma.dataProduct
+        .findMany({
+          where: { lifecycleStatus: { not: 'retired' } },
+          select: { badge: true },
+        })
+        .catch(() => [] as { badge: string }[]),
+    ]);
     const n = (value: bigint | undefined) => Number(value ?? 0);
     return {
       raw: {
@@ -700,9 +795,9 @@ export class GovernanceInsightsService {
         certified: n(row?.certified),
         failing: n(row?.failing),
       },
-      shared: {
-        total: n(row?.shared_total),
-        certified: n(row?.shared_certified),
+      dataProducts: {
+        total: productTotals.length,
+        certified: productTotals.filter((p) => p.badge === 'certified').length,
       },
     };
   }

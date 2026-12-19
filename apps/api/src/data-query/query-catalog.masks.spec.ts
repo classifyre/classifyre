@@ -1,5 +1,6 @@
 import { CLS_CONNECTION_SCOPE } from './connection-scope';
 import { CLS_PERSON } from '../identity/iam-access-policy';
+import { groupPrincipal } from './data-principal';
 import { QueryCatalogService } from './query-catalog.service';
 
 /**
@@ -83,7 +84,7 @@ function service(input: {
     assetColumnAnnotation: {
       findMany: jest.fn().mockResolvedValue(input.notes ?? []),
     },
-    sharedDataset: { findMany: jest.fn().mockResolvedValue([]) },
+    dataProductOutputPort: { findMany: jest.fn().mockResolvedValue([]) },
     asset: { findMany: jest.fn().mockResolvedValue(input.declared ?? []) },
     assetRowPolicy: {
       findMany: jest.fn().mockResolvedValue(
@@ -117,6 +118,9 @@ function service(input: {
   const actors = { current: () => ({ ref: 'user:zephyr', id: 'user:zephyr' }) };
   const caps = new Set(input.capabilities ?? ['data.query', 'asset.view']);
   const policy = {
+    check: jest.fn((_actor: unknown, capability: string) =>
+      Promise.resolve({ allow: caps.has(capability) }),
+    ),
     capabilities: jest.fn().mockResolvedValue(caps),
     resourceGrants: (capability: string) =>
       capability === 'data.unmask'
@@ -127,7 +131,7 @@ function service(input: {
     prisma as never,
     cls as never,
     actors as never,
-    policy as never,
+    policy,
   );
   jest.spyOn(svc, 'settings').mockResolvedValue({
     maxRows: 10,
@@ -324,12 +328,12 @@ describe('QueryCatalogService row filters (DQ §5.10)', () => {
   });
 });
 
-describe('QueryCatalogService shared dataset floors (DQ §5.12)', () => {
+describe('QueryCatalogService Data Product Output Port floors (RFC-DP-001)', () => {
   function withDataset(notes: Parameters<typeof service>[0]['notes'] = []) {
     const { svc, prisma } = service({ notes });
-    prisma.sharedDataset.findMany.mockResolvedValue([
+    prisma.dataProductOutputPort.findMany.mockResolvedValue([
       {
-        assetId: 'ds-1',
+        backingAssetId: 'ds-1',
         inputs: ['a-1'],
         columns: [
           {
@@ -635,6 +639,28 @@ describe('QueryCatalogService visual schema metadata & governance-filtered relat
     expect(cat.relations).toHaveLength(3);
   });
 
+  it("hides restricted columns from a Data Product's owning group, even on a table it owns", async () => {
+    const { svc } = multiTableService({
+      governs: [{ scopeType: 'SOURCE', scopeId: 's-1' }],
+    });
+    const owningGroup = groupPrincipal({
+      groupId: 'g-1',
+      lineage: ['g-1'],
+      capabilities: new Set(['data.query', 'data.unmask'] as const),
+      resourceGrants: {
+        'data.query': { sourceIds: ['s-1'], assetIds: [] },
+        'data.unmask': { sourceIds: ['s-1'], assetIds: [] },
+      },
+    });
+    const cat = await svc.catalog(owningGroup);
+    const orders = cat.sources[0].tables.find((t) => t.assetId === 'a-2')!;
+    expect(orders.columns.map((c) => c.name)).not.toContain('restricted_ref');
+    expect(orders.columns.map((c) => c.name)).toContain('secret_ref');
+    expect(orders.masks).toEqual([
+      { column: 'restricted_ref', action: 'hide' },
+    ]);
+  });
+
   it('drops relations touching tables invisible to a data-consumer (seeLocked: false)', async () => {
     const { svc } = multiTableService({
       capabilities: [],
@@ -912,5 +938,56 @@ describe('QueryCatalogService findings about a whole table (GOV §5.1)', () => {
     const reopened = await table(svc);
     expect(reopened.canQuery).toBe(true);
     expect(masked(reopened)).toHaveLength(4);
+  });
+});
+
+describe('tables of Data Products', () => {
+  it('lists the ones of a retired product as not queryable, and says why', async () => {
+    const asset = (id: string, slug: string) => ({
+      id,
+      name: `${slug}.main`,
+      sourceId: 's-dp',
+      assetType: 'table',
+      metadata: {
+        product_slug: slug,
+        port_name: 'main',
+        output_port_id: `port-${id}`,
+        backing_asset_id: id,
+      },
+    });
+    const prisma = {
+      source: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: 's-dp',
+            name: 'Data products',
+            type: 'DATA_PRODUCT',
+            sqlName: 'products',
+          },
+        ]),
+      },
+      asset: {
+        findMany: jest
+          .fn()
+          .mockResolvedValue([asset('live', 'sales'), asset('gone', 'old')]),
+      },
+      dataProductOutputPort: {
+        findMany: jest.fn().mockResolvedValue([{ backingAssetId: 'gone' }]),
+      },
+    };
+    const svc = new QueryCatalogService(
+      prisma as never,
+      { isActive: () => false, get: () => undefined } as never,
+      {} as never,
+      {} as never,
+    );
+    const { tables } = await svc.tables();
+    const of = (id: string) => tables.find((t) => t.assetId === id);
+    expect(of('live')?.queryable).toBe(true);
+    expect(of('gone')).toMatchObject({
+      queryable: false,
+      location: null,
+      reason: 'This Data Product is retired.',
+    });
   });
 });

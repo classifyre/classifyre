@@ -26,12 +26,15 @@ export function GovernanceSteps({
   steps,
   label,
   banner,
+  footer,
   jumpTo,
 }: {
   steps: GovernanceStep[];
   label: string;
   /** Shown above the steps: the overview, "nobody owns this yet". */
   banner?: ReactNode;
+  /** Below the steps, as wide as they are: a form's action toolbar. */
+  footer?: ReactNode;
   /** A step id to scroll to (set from elsewhere, e.g. the checklist). */
   jumpTo?: { id: string; at: number } | null;
 }) {
@@ -103,6 +106,7 @@ export function GovernanceSteps({
               {step.content}
             </section>
           ))}
+          {footer}
         </div>
         <aside className="hidden self-start md:sticky md:top-6 md:block md:w-44 lg:w-52">
           <VerticalStepperNav

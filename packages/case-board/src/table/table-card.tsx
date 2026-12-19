@@ -117,7 +117,7 @@ export function shortColumnType(column: TableCardColumn): string {
  * name and where it lives, then one row per column with a handle on either
  * side, its key mark and its type. What a canvas adds (checkboxes, access
  * chips, lineage marks, buttons) goes in through the slots, so Visual Schema,
- * Data Requests and Explore draw the same card.
+ * the Data Product builder and Explore draw the same card.
  */
 function TableCardInner<C extends TableCardColumn>(props: TableCardProps<C>) {
   const {

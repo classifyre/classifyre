@@ -18,6 +18,12 @@ export interface DataPrincipal {
   person: GovernancePerson | null;
   capabilities: ReadonlySet<Capability>;
   resourceGrants(capability: Capability): ResourceGrants;
+  /**
+   * False when restricted columns stay hidden even on tables the principal
+   * owns or stewards: a Data Product's owning group, whose reads are shared
+   * with the product's readers. Absent means true.
+   */
+  readsRestricted?: boolean;
 }
 
 const NONE: ResourceGrants = { sourceIds: [], assetIds: [] };
@@ -38,5 +44,28 @@ export function groupPrincipal(input: {
     },
     capabilities: input.capabilities,
     resourceGrants: (capability) => input.resourceGrants[capability] ?? NONE,
+    // What the group reads goes to the product's readers.
+    readsRestricted: false,
+  };
+}
+
+/**
+ * The same principal, also reading `assetIds` as an ordinary Data reader: the
+ * tables whose owners agreed that one Data Product uses them (design
+ * 2026-12-17). Masks and row rules still apply; nothing is read in clear for it.
+ */
+export function withConsentedAssets(
+  principal: DataPrincipal,
+  assetIds: readonly string[],
+): DataPrincipal {
+  if (!assetIds.length) return principal;
+  return {
+    ...principal,
+    resourceGrants: (capability) => {
+      const own = principal.resourceGrants(capability);
+      return capability === 'data.query'
+        ? { ...own, assetIds: [...new Set([...own.assetIds, ...assetIds])] }
+        : own;
+    },
   };
 }

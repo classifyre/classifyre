@@ -22,6 +22,7 @@ These PRDs turn the findings of [palantir-use-case-gap-analysis.md](../../palant
 | [BIC · BI clients over SQL connections](BIC-bi-client-compatibility.md) | SQL connections were never tested with a real BI tool, and nothing stops the next driver version from breaking them | M | after DQ 4 | Metabase/driver smoke on the dev stack, client statement corpus in CI |
 | [SG · Native Postgres catalog sidecar and query-path efficiency](SG-sql-gateway-native-catalog.md) | Per-session PGlite WASM costs 150–450 MB per BI connection and the query path leaves gateway heap and worker CoW/CPU on the table | M–L | after BIC | PGlite removed; stateless native Postgres catalog sidecar (`c_<hash>` DBs), direct Arrow wire encoding, `gc.freeze()` & sticky worker reuse |
 | [GOV · Governed data assets](GOV-governed-data-assets.md) | Nobody owns an asset, its meaning is hidden in a drawer, and quality is only failures from a sample: no owner, steward, column metadata, thresholds or results | L | after DQ 0–2 | owners for access requests, column classification for masks |
+| [DQ2 · Sovereign Data Quality evolution](data_quality/README.md) | 6-phase closed-loop DQ platform (durable pg-boss eval, 24+ metrics + true freshness, zero-storage live masked inspection, `QualityIncident` + dbt/GX push, DQ lineage RCA + MCP, dimensional & OSS adaptive anomaly detection, logical suites + FK/`tableDiff` + read-path circuit breakers + AI suggester) | XL | after GOV G-5 | `QualityIncident`, Rule Library, live inspection, RCA, adaptive bounds, circuit breakers |
 | [G1 · PYTHON detector](G1-python-detector.md) | Rules and quality checks live in connector notebooks as TAG workarounds (67 of 68 GENESIS detectors) | M | M1 | C1, C2 |
 | [G3 · Domain events, webhooks, push, case export](G3-outbound-webhooks-notifications-export.md) | Domain events and tenant webhooks built (2026-12-09); push channels and case export still missing | S–M | M1 | F1 |
 | [G2 · European detection coverage and bundles](G2-eu-detection-coverage.md) | National IDs for only 6 of 27 member states, no GDPR Art. 9 detection, no way to share detectors | S–M | M2 | F5 |
@@ -47,7 +48,8 @@ These PRDs turn the findings of [palantir-use-case-gap-analysis.md](../../palant
 | [QC · Query connectors](QC-query-connectors.md) | QC0–QC3 built 2026-11-21 (interface, connector runtime, Meilisearch, Neo4j, lab joins on skaffold); QC4 built 2026-11-22 (custom sources: `tables()`/`scan()`, tried on the live Firmenbuch); QC5 proposed |
 | [BIC · BI clients over SQL connections](BIC-bi-client-compatibility.md) | BIC0–BIC2 built and run 2026-11-21 (30/30 checks); BIC3 open |
 | [SG · Native Postgres catalog sidecar and query-path efficiency](SG-sql-gateway-native-catalog.md) | Implemented (SG0–SG4 code & local tests), 2026-11-25; live k3d `bi-smoke.sh` & §8.3 benchmarks pending |
-| [DR · Data requests](DR-data-requests.md) | In progress, 2026-11-24 |
+| [DR · Data requests](DR-data-requests.md) | Removed 2026-12-17; proposing a [Data Product](DP-data-products.md) replaces it |
+| [DQ2 · Sovereign Data Quality evolution](data_quality/README.md) | Approved for implementation (6 phases: [DQ-1](data_quality/phase-1-durable-execution-and-provenance.md)–[DQ-6](data_quality/phase-6-suites-cross-table-circuit-breakers-and-ai-suggester.md)), 2026-12-16 |
 | All others | Proposed, 2026-09-30 |
 
 Update this table as PRDs move to *Accepted*, *In progress* and *Shipped*.

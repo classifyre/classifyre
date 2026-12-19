@@ -1,7 +1,7 @@
 import type {
-  DataRequestJoin,
-  DataRequestTable,
-} from "@workspace/schemas/data-request";
+  VisualQueryJoin,
+  VisualQueryTable,
+} from "@workspace/schemas/visual-query";
 import { SCHEMA_TABLE_WIDTH, VISUAL_SCHEMA_GRID_SNAP } from "../types";
 import {
   estimateTableCardHeight,
@@ -12,8 +12,8 @@ import {
 function makeTable(
   id: string,
   sqlName: string,
-  overrides: Partial<DataRequestTable> = {},
-): DataRequestTable {
+  overrides: Partial<VisualQueryTable> = {},
+): VisualQueryTable {
   return {
     id,
     assetId: `a-${id}`,
@@ -40,7 +40,7 @@ function rectsOverlap(
 }
 
 describe("visual-schema layout", () => {
-  const tables: DataRequestTable[] = [
+  const tables: VisualQueryTable[] = [
     makeTable("t1", "shop.public.customers"),
     makeTable("t2", "shop.public.orders"),
     makeTable("t3", "shop.public.order_items"),
@@ -48,7 +48,7 @@ describe("visual-schema layout", () => {
     makeTable("t5", "shop.public.hidden_tbl", { hidden: true }),
   ];
 
-  const joins: DataRequestJoin[] = [
+  const joins: VisualQueryJoin[] = [
     {
       id: "j1",
       left: { tableId: "t2", column: "customer_id" },

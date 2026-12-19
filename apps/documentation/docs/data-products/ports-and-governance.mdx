@@ -1,0 +1,80 @@
+---
+title: Ports & Governance
+description: How Output Ports, Input Ports, inherited masks, owner approval, blocking, health and product-scoped connections work.
+---
+
+# Ports & Governance
+
+## Output Ports
+
+An Output Port is a live SQL query with an address: `products.<slug>.<port>`. It runs when it is read; nothing is copied. Once published, a port is also an asset, with everything other assets have:
+
+- classifications, masks and glossary terms on its columns
+- row filters
+- data quality rules
+- an activity log
+
+You work with them on the product's **Output ports** tab. The port's entry in the assets list opens that tab.
+
+Each port has one draft. Publishing a draft makes a new [version](/data-products/#versions) of the product; until then readers keep the main one.
+
+## Inherited masks
+
+Classifyre traces every output column back to the columns it comes from, through every Data Product in between, and applies the strictest protection it finds. You can make it stricter on the port, never weaker. A column that cannot be traced is masked.
+
+## Input Ports
+
+The inputs of a port are the tables its SQL reads. In a draft, tables that are on the canvas and not joined yet count too. For each one Classifyre keeps:
+
+- **Kind**: catalog table, governed asset, or Output Port of another Data Product
+- **Approval**: the status, the reason, who asked, who decided and when ([what they mean](/data-products/#when-an-owner-has-to-agree))
+
+A port runs with the rights of its owning group, plus the tables whose owners approved the use.
+
+### Data Products as inputs
+
+A port can read another Data Product's port. Classifyre refuses circular dependencies, applies the approvals and blocks of every step, and logs a read for each table in the chain. Every query reads the whole chain, so the designer warns from a chain of three Data Products and refuses one longer than five. The products built on the one you edit count too.
+
+### Stop a Data Product from reading a table
+
+The **Governance** tab of a table or source lists the Data Products that use it, with their reads of the last 30 days. Its owner has two ways to stop one:
+
+- **Withdraw** the approval: the Data Product may not use this table until it is approved again.
+- **Block** the input, with a reason: for a pause or an incident.
+
+Both take effect with the next query, in the browser, over SQL connections and over MCP.
+
+## Health
+
+| Health | Meaning |
+| --- | --- |
+| **Healthy** | All required ports are live and pass their quality checks. |
+| **Degraded** | A required port fails a quality check, or a table it reads fails one (freshness included), also further up a chain of Data Products. The product page names the table and the check, and the product it came through. |
+| **Blocked** | An owner stopped an input of a required port. |
+| **Unavailable** | A required port cannot run, for example because the owning group lost access to a table. |
+| **Retired** | The product is retired. |
+
+## Roles
+
+| Capability | What it allows |
+| --- | --- |
+| `data_product.view` | See Data Products, propose one, and draft your own proposal |
+| `data_product.publish` | Build and publish Data Products for your group, claim proposals, import ODPS files |
+| `data_product.manage` | Manage or retire any Data Product in the workspace |
+| `data_product.certify` | Give the **Certified** badge |
+
+The built-in **Data product publisher** role gives a team `data_product.publish` without making it a workspace admin. Approving the use of a table needs no role in the workspace: its owner, stewards and custodians decide.
+
+## AI agents (MCP)
+
+Agents connected with your [personal token](/settings/mcp-server/) can do what you can do:
+
+| Tool | What it does |
+| --- | --- |
+| `list_data_products`, `get_data_product` | Find a product and read its columns, instructions and limits |
+| `preview_data_product_port` | Check a query before it becomes a port: columns, masks, approvals |
+| `create_data_product`, `add_data_product_output_port` | Propose or build a product |
+| `request_data_product_access` | Ask for access |
+| `list_data_product_uses` | See which products read a table |
+| `list_data_product_consent_requests`, `decide_data_product_consent` | See the products asking to use your tables, and approve (until a date) or reject |
+| `export_data_product_odps` | Get the product as an ODPS file |

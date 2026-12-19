@@ -8,7 +8,7 @@ Name | Type
 ------------ | -------------
 `raw` | [AssetsOverviewRawDto](AssetsOverviewRawDto.md)
 `governance` | [AssetsOverviewGovernanceDto](AssetsOverviewGovernanceDto.md)
-`shared` | [AssetsOverviewSharedDto](AssetsOverviewSharedDto.md)
+`dataProducts` | [AssetsOverviewDataProductsDto](AssetsOverviewDataProductsDto.md)
 
 ## Example
 
@@ -19,7 +19,7 @@ import type { AssetsOverviewDto } from '@workspace/api-client'
 const example = {
   "raw": null,
   "governance": null,
-  "shared": null,
+  "dataProducts": null,
 } satisfies AssetsOverviewDto
 
 console.log(example)

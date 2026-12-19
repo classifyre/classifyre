@@ -15,7 +15,6 @@ import {
 } from "@/components/assets/asset-tab-cards";
 import { RawAssetsView } from "@/components/assets/raw-assets-view";
 import { GovernedAssetsView } from "@/components/assets/governed-assets-view";
-import { SharedAssetsView } from "@/components/assets/shared-assets-view";
 import { ExploreAssetsView } from "@/components/assets/explore-assets-view";
 import { EXPLORE_URL_KEYS } from "@/components/explore/explore-workspace";
 
@@ -98,9 +97,6 @@ export default function AssetsPage() {
         </TabsContent>
         <TabsContent value="governed">
           <GovernedAssetsView />
-        </TabsContent>
-        <TabsContent value="shared">
-          <SharedAssetsView />
         </TabsContent>
         <TabsContent value="explore">
           <ExploreAssetsView />

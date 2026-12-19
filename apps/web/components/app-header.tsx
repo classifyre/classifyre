@@ -64,6 +64,7 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     scans: t("breadcrumb.scans"),
     sources: t("breadcrumb.sources"),
     assets: t("breadcrumb.assets"),
+    "data-products": t("breadcrumb.dataProducts"),
     notifications: t("breadcrumb.notifications"),
     settings: t("breadcrumb.settings"),
     detectors: t("breadcrumb.detectors"),
@@ -74,7 +75,7 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     inquiries: t("investigations.page.tabInquiries"),
     cases: t("breadcrumb.cases"),
     investigation: t("breadcrumb.investigation"),
-    "data-request": t("breadcrumb.dataRequest"),
+    build: t("breadcrumb.build"),
     evidence: t("breadcrumb.evidence"),
     add: t("breadcrumb.add"),
     duplicates: t("nav.fingerprints"),
@@ -137,7 +138,8 @@ function useRecordLabels(segments: string[], nsHref: (path: string) => string) {
   const asked = React.useRef(new Set<string>());
 
   React.useEffect(() => {
-    let alive = true;
+    // Asked once per record: the answer counts also when the path has been
+    // read again in the meantime, so nothing here is cancelled.
     segments.forEach((segment, index) => {
       const previous = segments[index - 1];
       if (!previous || !isIdSegment(segment)) return;
@@ -146,29 +148,27 @@ function useRecordLabels(segments: string[], nsHref: (path: string) => string) {
       asked.current.add(key);
       const set = (label: string | null | undefined) => {
         const value = label?.trim();
-        if (alive && value) setLabels((current) => ({ ...current, [key]: value }));
+        if (value) setLabels((current) => ({ ...current, [key]: value }));
       };
       const lookup = async () => {
         if (previous === "assets") {
           const a = await api.assets.assetsControllerGetAsset({ id: segment });
           set(a.name || a.externalUrl);
+        } else if (previous === "data-products") {
+          set((await api.dataProducts.dataProductsControllerGet({ id: segment })).name);
         } else if (previous === "sources") {
           set((await api.sources.sourcesControllerGetSource({ id: segment })).name);
         } else if (previous === "providers") {
           set((await api.aiProviderConfigs.aiProviderConfigControllerGet({ id: segment })).name);
         } else if (previous === "cases" || previous === "investigations") {
-          try {
-            set((await api.cases.casesControllerFindOne({ id: segment })).title);
-          } catch {
-            set((await api.dataRequests.dataRequestsControllerGet({ id: segment })).title);
-          }
+          set((await api.cases.casesControllerFindOne({ id: segment })).title);
         } else if (previous === "inquiries") {
           set((await api.inquiries.inquiriesControllerFindOne({ id: segment })).title);
         } else if (previous === "findings") {
           const f = await api.findings.findingsControllerFindOne({ id: segment });
           set(f.findingType || `Finding ${segment.slice(0, 8)}`);
           const assetId = f.asset?.id || f.assetId;
-          if (assetId && alive) {
+          if (assetId) {
             setFindingAssets((current) => ({
               ...current,
               [segment]: {
@@ -182,9 +182,6 @@ function useRecordLabels(segments: string[], nsHref: (path: string) => string) {
       // An unresolvable record keeps its short id.
       lookup().catch(() => undefined);
     });
-    return () => {
-      alive = false;
-    };
   }, [segments, nsHref]);
 
   return { labels, findingAssets };

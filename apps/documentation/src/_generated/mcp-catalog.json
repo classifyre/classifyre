@@ -1609,18 +1609,16 @@
     {
       "id": "data",
       "title": "Data",
-      "description": "Query the tables you may read with SQL, inspect or publish governed shared datasets, and triage or deliver data requests.",
+      "description": "Query the tables you may read with SQL.",
       "operations": [
         "List the tables you can query, with what is masked or filtered for you",
-        "Run one SELECT and read up to 500 rows",
-        "List, inspect, check, comment on, and deliver data requests for a data team",
-        "List, inspect, trace downstream usage of, describe, and create governed shared datasets"
+        "Run one SELECT and read up to 500 rows"
       ],
       "tools": [
         {
           "name": "list_queryable_tables",
           "title": "List Queryable Tables",
-          "description": "The tables you may query with query_data, named as SQL needs them (`source.schema.table`), with their columns as you see them: masked columns say how, hidden ones are only counted, and a row filter says which rows you read. Tables you cannot query are left out; ask for access in the app.",
+          "description": "The tables you may query with query_data, named as SQL needs them (`source.schema.table`), with their glossary terms and their columns as you see them: masked columns say how, hidden ones are only counted, and a row filter says which rows you read. Tables you cannot query are left out; ask for access in the app. To find tables by meaning, use suggest_data_product_inputs.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
@@ -1629,7 +1627,7 @@
               "name": "search",
               "type": "string",
               "required": false,
-              "description": "Only tables whose SQL name or name contains this"
+              "description": "Words to look for in table names, column names and glossary terms; the tables with most of them first"
             }
           ]
         },
@@ -1653,228 +1651,93 @@
               "description": "Rows to return (default 100, at most 500)"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "data_products",
+      "title": "Data Products",
+      "description": "Discover, inspect, preview, create, extend, request access to, and export Bitol ODPS v1.1.0 documents for governed Data Products.",
+      "operations": [
+        "Browse and search Certified Data Products in the storefront (Search-Before-Create)",
+        "Inspect Output Port schemas, strict-floor mask badges, Input Ports and health rollup",
+        "Preview and publish live SQL or governed table Output Ports under products.<slug>.<port>",
+        "Export Bitol ODPS v1.1.0 YAML manifests linked to Output Port ODCS contracts",
+        "Decide, as a table owner or steward, whether a Data Product may use your table"
+      ],
+      "tools": [
         {
-          "name": "list_data_requests",
-          "title": "List data requests",
-          "description": "List dataset requests in the current workspace. Use scope \"mine\" for requests you created, \"team\" for requests routed to your data-team groups, or \"all\" (requires case.view).",
+          "name": "list_data_products",
+          "title": "List Data Products",
+          "description": "Browse or search governed Data Products in the workspace storefront by domain, badge (promoted/certified), health status, or search query. Use this first (Search-Before-Create) before proposing a new Data Product. A product with `sunset` set is deprecated: it retires on `sunset.at`, so prefer `sunset.replacement`. `certification.state` other than \"active\" means the Certified badge does not hold right now.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
           "parameters": [
             {
-              "name": "scope",
+              "name": "domain",
+              "type": "string",
+              "required": false,
+              "description": "Key or id of a domain (a glossary term of the \"domains\" scheme)."
+            },
+            {
+              "name": "badge",
               "type": "enum",
               "required": false,
               "enumValues": [
-                "mine",
-                "team",
-                "all"
+                "none",
+                "promoted",
+                "certified"
               ]
-            }
-          ]
-        },
-        {
-          "name": "get_data_request",
-          "title": "Get data request",
-          "description": "Read one data request by its case id, including its visual join spec, generated or hand-edited SQL, delivery history, and live dataset status.",
-          "readOnly": true,
-          "destructive": false,
-          "idempotent": true,
-          "parameters": [
-            {
-              "name": "id",
-              "type": "string",
-              "required": true
-            }
-          ]
-        },
-        {
-          "name": "check_data_request",
-          "title": "Check data request SQL",
-          "description": "Run a fast static check of a data request SQL query against the routed group catalog, reporting whether each table exists, whether the routed group can query it, and which columns are masked or hidden.",
-          "readOnly": true,
-          "destructive": false,
-          "idempotent": true,
-          "parameters": [
-            {
-              "name": "id",
-              "type": "string",
-              "required": true
-            }
-          ]
-        },
-        {
-          "name": "describe_data_request",
-          "title": "Describe data request lineage and mask floors",
-          "description": "Describe a data request SQL query as the routed group: output columns, strict-floor inherited classifications/masks, upstream tables, and any publishing problems.",
-          "readOnly": true,
-          "destructive": false,
-          "idempotent": true,
-          "parameters": [
-            {
-              "name": "id",
-              "type": "string",
-              "required": true
-            }
-          ]
-        },
-        {
-          "name": "create_data_request",
-          "title": "Create data request",
-          "description": "Create a new draft data request asking a data-team group for a governed shared dataset. Provide a title, routeGroupId (group with dataset.publish), audienceGroupId (group that should read the dataset), and optionally a canvas spec (tables, joins, filters).",
-          "readOnly": false,
-          "destructive": false,
-          "idempotent": false,
-          "parameters": [
-            {
-              "name": "title",
-              "type": "string",
-              "required": true
             },
             {
-              "name": "description",
-              "type": "string",
-              "required": false
-            },
-            {
-              "name": "priority",
+              "name": "health",
               "type": "enum",
               "required": false,
               "enumValues": [
-                "CRITICAL",
-                "HIGH",
-                "MEDIUM",
-                "LOW"
+                "healthy",
+                "degraded",
+                "blocked",
+                "unavailable",
+                "retired"
               ]
             },
             {
-              "name": "routeGroupId",
+              "name": "q",
               "type": "string",
-              "required": true
-            },
-            {
-              "name": "audienceGroupId",
-              "type": "string",
-              "required": true
-            },
-            {
-              "name": "spec",
-              "type": "object",
-              "required": false
-            },
-            {
-              "name": "spec.tables",
-              "type": "object[]",
-              "required": false
-            },
-            {
-              "name": "spec.joins",
-              "type": "object[]",
-              "required": false
-            },
-            {
-              "name": "spec.pins",
-              "type": "object[]",
-              "required": false
-            },
-            {
-              "name": "spec.groups",
-              "type": "object[]",
               "required": false
             }
           ]
         },
         {
-          "name": "submit_data_request",
-          "title": "Submit data request",
-          "description": "Submit a draft data request to its routed data-team group so the team is notified and can claim and deliver a shared dataset.",
-          "readOnly": false,
+          "name": "get_data_product",
+          "title": "Get Data Product",
+          "description": "Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), inherited masks, what each input owner approved, health and its `causes`, grants, certification checks and `certification` (state and reason), `sunset` (end date and replacement while deprecated), and `context`: the instructions, constraints and verified sample queries to follow when you query it.",
+          "readOnly": true,
           "destructive": false,
-          "idempotent": false,
+          "idempotent": true,
           "parameters": [
             {
               "name": "id",
-              "type": "string",
-              "required": true
-            }
-          ]
-        },
-        {
-          "name": "add_data_request_comment",
-          "title": "Comment on data request",
-          "description": "Post a comment onto a data request (for example, recommending an existing Certified Shared Dataset to reuse instead of creating a duplicate, or sharing a minimization checklist).",
-          "readOnly": false,
-          "destructive": false,
-          "idempotent": false,
-          "parameters": [
-            {
-              "name": "id",
-              "type": "string",
-              "required": true
-            },
-            {
-              "name": "body",
-              "type": "string",
-              "required": true
-            }
-          ]
-        },
-        {
-          "name": "deliver_data_request",
-          "title": "Deliver shared dataset for data request",
-          "description": "Fulfil a submitted data request by linking an existing Shared Dataset (or delivering a newly created one). The dataset must already be shared with the request audience group.",
-          "readOnly": false,
-          "destructive": false,
-          "idempotent": false,
-          "parameters": [
-            {
-              "name": "id",
-              "type": "string",
-              "required": true
-            },
-            {
-              "name": "datasetAssetId",
               "type": "string",
               "required": true,
-              "format": "uuid"
-            },
-            {
-              "name": "note",
-              "type": "string",
-              "required": false
+              "description": "Data Product UUID or slug."
             }
           ]
         },
         {
-          "name": "list_shared_datasets",
-          "title": "List shared datasets",
-          "description": "List every governed shared dataset in the workspace (name, domain, sqlName, description, promoted/certified status, owning group, input tables, and block state). Use this first before creating a new dataset to avoid duplicates.",
+          "name": "get_data_product_options",
+          "title": "What You May Build With",
+          "description": "Before creating a Data Product: the teams you may publish for (owningGroupId), the domains there are, whether you may start a new domain, and the products you may add a port to. canPublish false means you can only propose a product, without a team.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
           "parameters": []
         },
         {
-          "name": "get_shared_dataset",
-          "title": "Get shared dataset",
-          "description": "Read one shared dataset by its assetId, including its live SQL definition, output columns with strict-floor inherited classifications, input tables, audience groups, and blocks.",
-          "readOnly": true,
-          "destructive": false,
-          "idempotent": true,
-          "parameters": [
-            {
-              "name": "assetId",
-              "type": "string",
-              "required": true,
-              "format": "uuid"
-            }
-          ]
-        },
-        {
-          "name": "list_shared_dataset_uses",
-          "title": "List shared datasets using a table or source",
-          "description": "List every shared dataset that reads a specific table asset or any table of a source, including owner, 30-day read count, and block status. Use this during quality or source-failure triage to identify degraded downstream shared datasets.",
+          "name": "list_data_product_uses",
+          "title": "List Consuming Data Products",
+          "description": "List every Data Product and Output Port that reads a given upstream table (asset) or source, including 30-day read counts and upstream owner block status.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
@@ -1897,17 +1760,79 @@
           ]
         },
         {
-          "name": "describe_shared_dataset",
-          "title": "Describe SQL as a shared dataset",
-          "description": "Preview a SQL query as a shared dataset: output columns, strict-floor inherited classifications/masks, input tables, and whether the caller and owning group may publish it.",
+          "name": "suggest_data_product_inputs",
+          "title": "Find Tables By Meaning",
+          "description": "Find the tables and Data Products that fit what someone wants to build or ask, in their own words: by meaning, by words, by the links and key columns they share. Only tables you may see; each with its SQL name, its columns (masked ones marked), its glossary terms, why it fits, and how the tables found are linked. Use it before writing SQL.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
           "parameters": [
             {
-              "name": "sql",
+              "name": "description",
               "type": "string",
+              "required": true,
+              "description": "What the data should answer, e.g. \"revenue per customer and month\"."
+            },
+            {
+              "name": "pickedAssetIds",
+              "type": "string[]",
+              "required": false,
+              "description": "Tables already chosen: finds what goes with them."
+            },
+            {
+              "name": "productId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
+            }
+          ]
+        },
+        {
+          "name": "preview_data_product_port",
+          "title": "Preview Data Product Output Port",
+          "description": "Dry-run an Output Port without saving (its SQL, or for an external Data Product the table and columns): the Input Ports it reads, whether their owners have to approve first (and why not, when not), whether the owning group can read them, and the masks its columns inherit.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "sqlDefinition",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "external",
+              "type": "object",
+              "required": false,
+              "description": "For an external Data Product (buildKind \"external\") instead of SQL: the scanned table a pipeline outside Classifyre builds, and the columns readers get. Never a whole row."
+            },
+            {
+              "name": "external.targetAssetId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "external.columns",
+              "type": "string[]",
               "required": true
+            },
+            {
+              "name": "external.transformationUrl",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "external.linkedAssetId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
+            },
+            {
+              "name": "dataProductId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
             },
             {
               "name": "owningGroupId",
@@ -1917,9 +1842,9 @@
           ]
         },
         {
-          "name": "create_shared_dataset",
-          "title": "Create shared dataset",
-          "description": "Publish a live zero-copy SQL query as a governed shared dataset. Always inherits strict-floor column classifications, masks, and row filters from its input tables and notifies underlying table owners.",
+          "name": "create_data_product",
+          "title": "Create Data Product",
+          "description": "Create a governed Data Product, with an optional first Output Port exposed under products.<slug>.<port_name>. Leave out owningGroupId to propose it: any publishing team can then claim and build it. With SQL the port goes live at once, unless the owner of a governed input has to approve first: then it stays a draft and the owner is asked.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -1930,9 +1855,15 @@
               "required": true
             },
             {
-              "name": "domain",
+              "name": "slug",
               "type": "string",
-              "required": true
+              "required": false
+            },
+            {
+              "name": "domains",
+              "type": "string[]",
+              "required": true,
+              "description": "Names of the business domains it belongs to, the main one first. Reuse the existing ones: list_glossary_terms with scheme \"domains\". A name the glossary does not know starts a new domain."
             },
             {
               "name": "description",
@@ -1940,19 +1871,286 @@
               "required": false
             },
             {
-              "name": "sql",
-              "type": "string",
-              "required": true
+              "name": "glossaryTerms",
+              "type": "string[]",
+              "required": false,
+              "description": "What it is about: names or keys of terms the glossary has (lookup_glossary)."
             },
             {
               "name": "owningGroupId",
               "type": "string",
+              "required": false,
+              "description": "A team from get_data_product_options."
+            },
+            {
+              "name": "audienceGroupIds",
+              "type": "string[]",
+              "required": false
+            },
+            {
+              "name": "buildKind",
+              "type": "enum",
+              "required": false,
+              "description": "\"live_sql\" (default): Classifyre runs SQL on every read. \"external\": each port shares named columns of one scanned table a pipeline outside Classifyre (dbt, Databricks, Spark…) builds. Cannot change later.",
+              "enumValues": [
+                "live_sql",
+                "external"
+              ]
+            },
+            {
+              "name": "portName",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "sqlDefinition",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "external",
+              "type": "object",
+              "required": false,
+              "description": "For an external Data Product (buildKind \"external\") instead of SQL: the scanned table a pipeline outside Classifyre builds, and the columns readers get. Never a whole row."
+            },
+            {
+              "name": "external.targetAssetId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "external.columns",
+              "type": "string[]",
               "required": true
             },
             {
-              "name": "audience",
-              "type": "object[]",
+              "name": "external.transformationUrl",
+              "type": "string",
               "required": false
+            },
+            {
+              "name": "external.linkedAssetId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
+            }
+          ]
+        },
+        {
+          "name": "update_data_product",
+          "title": "Update Data Product",
+          "description": "Change what a Data Product says about itself: name, domains, glossary terms, description, who it is for and how to use it. Only what you give changes. What its ports serve does not change here.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "description": "Data Product UUID or slug."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "domains",
+              "type": "string[]",
+              "required": false,
+              "description": "All its domains by name, the main one first."
+            },
+            {
+              "name": "glossaryTerms",
+              "type": "string[]",
+              "required": false,
+              "description": "All its glossary terms, by name or key."
+            },
+            {
+              "name": "intendedAudience",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "instructions",
+              "type": "string",
+              "required": false,
+              "description": "How to use it, read by people and by AI that query it."
+            },
+            {
+              "name": "constraints",
+              "type": "string[]",
+              "required": false
+            },
+            {
+              "name": "tags",
+              "type": "string[]",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "add_data_product_output_port",
+          "title": "Add Output Port to Data Product",
+          "description": "Add an Output Port (`products.<slug>.<portName>`) to an existing Data Product. With SQL it goes live and gets the existing consumer grants, unless an input owner has to approve first: then it stays a draft and the owner is asked.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "dataProductId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "portName",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "displayName",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "sqlDefinition",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "external",
+              "type": "object",
+              "required": false,
+              "description": "For an external Data Product (buildKind \"external\") instead of SQL: the scanned table a pipeline outside Classifyre builds, and the columns readers get. Never a whole row."
+            },
+            {
+              "name": "external.targetAssetId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "external.columns",
+              "type": "string[]",
+              "required": true
+            },
+            {
+              "name": "external.transformationUrl",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "external.linkedAssetId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
+            }
+          ]
+        },
+        {
+          "name": "request_data_product_access",
+          "title": "Request Data Product Access",
+          "description": "Submit a governed access request for one of your groups to receive Data reader access on a Data Product.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "dataProductId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "groupId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "durationDays",
+              "type": "integer",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "export_data_product_odps",
+          "title": "Export Data Product ODPS YAML",
+          "description": "Export the canonical Bitol ODPS v1.1.0 YAML document of a Data Product, linking each Output Port to its ODCS contract.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "dataProductId",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "list_data_product_consent_requests",
+          "title": "List Data Product Consent Requests",
+          "description": "The requests waiting for you, as an owner or steward of a table, to let a Data Product use it. Each shows the product and its purpose, its owner, the groups that read it, the columns of your table it returns with their masks, and the rows its team reads. A request may be about a change to an approval you gave already (new columns or a new owning team); the approval keeps serving the live version meanwhile.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": []
+        },
+        {
+          "name": "decide_data_product_consent",
+          "title": "Decide a Data Product Consent Request",
+          "description": "Approve or reject one Data Product using one of your tables. A rejection needs a reason the team can act on. An approval may end on a date (expiresAt, at most two years ahead); without one it holds until withdrawn. Approving lets only that product read the table, masked as for an ordinary data reader; nobody gets the table itself.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "dataProductId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "assetId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "decision",
+              "type": "enum",
+              "required": true,
+              "enumValues": [
+                "approve",
+                "reject"
+              ]
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "expiresAt",
+              "type": "string",
+              "required": false,
+              "description": "ISO date-time the approval ends; only for approve.",
+              "format": "date-time"
             }
           ]
         }
@@ -3804,16 +4002,7 @@
                 "HYPOTHESIS_RULE_UPDATED",
                 "HYPOTHESIS_RULE_REMOVED",
                 "FINDINGS_AUTO_LINKED",
-                "THREAD_EVIDENCE_REMOVED",
-                "REQUEST_SUBMITTED",
-                "REQUEST_CLAIMED",
-                "REQUEST_REROUTED",
-                "REQUEST_SQL_EDITED",
-                "REQUEST_DELIVERED",
-                "REQUEST_CHANGES_REQUESTED",
-                "REQUEST_DECLINED",
-                "REQUEST_WITHDRAWN",
-                "REQUEST_REOPENED"
+                "THREAD_EVIDENCE_REMOVED"
               ]
             },
             {

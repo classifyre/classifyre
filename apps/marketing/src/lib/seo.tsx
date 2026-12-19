@@ -125,7 +125,7 @@ export function generateSoftwareSchema(
           "Gruppenbasierte Zugriffssteuerung mit zeitlich begrenzten Freigaben und Zeilenfiltern",
           "Mehrstufige Datenmaskierung (geschwärzt, letzte vier, gehasht, leer, ausgeblendet) auf Tabellen und geteilten Datenprodukten",
           "Direkter SQL-, Power-BI-, Excel-, Tableau- und ODBC-Zugriff über persönliche Verbindungen",
-          "Self-Service-Datenanfragen und gesteuerte Shared Datasets mit vererbten Masken",
+          "Verwaltete Datenprodukte mit vererbten Masken",
           "Protokollierung jedes Tabellenlesezugriffs per SQL, Datenqualität und offene Datenverträge",
           "100 % Open Source unter Apache-2.0 für Docker, Kubernetes und OpenShift",
         ]

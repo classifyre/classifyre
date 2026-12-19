@@ -1,20 +1,26 @@
 import type * as React from "react";
-import type { Edge, Node, NodeTypes } from "@xyflow/react";
+import type { Edge, Node } from "@xyflow/react";
 import {
   SCHEMA_TABLE_COLOR_HEX,
   SCHEMA_TABLE_COLORS,
-  type DataRequestCardinality,
-  type DataRequestFilter,
-  type DataRequestJoin,
-  type DataRequestJoinEndpoint,
-  type DataRequestJoinOrigin,
-  type DataRequestJoinType,
-  type DataRequestSpec,
-  type DataRequestTable,
-  type RequestSqlDiagnostic,
+  type VisualQueryCardinality,
+  type VisualQueryFilter,
+  type VisualQueryJoin,
+  type VisualQueryJoinEndpoint,
+  type VisualQueryJoinOrigin,
+  type VisualQueryJoinType,
+  type VisualQuerySpec,
+  type VisualQueryTable,
+  type VisualQuerySqlDiagnostic,
   type SchemaTableColor,
-} from "@workspace/schemas/data-request";
-import type { QueryCatalog, QueryCatalogTable } from "@/lib/data-query";
+} from "@workspace/schemas/visual-query";
+import type {
+  QueryCatalog,
+  QueryCatalogSource,
+  QueryCatalogTable,
+} from "@/lib/data-query";
+
+import type { SuggestedLink } from "./lib/find-links";
 
 // The table card's measures and handle ids are shared with Explore's column
 // lineage; re-exported so existing imports keep working.
@@ -27,8 +33,6 @@ export {
 } from "@workspace/case-board/table/geometry";
 
 export const SCHEMA_DRAG_MIME = "application/x-classifyre-schema-tables";
-export const LEGACY_REQUEST_TABLE_DRAG_MIME =
-  "application/x-classifyre-request-table";
 
 export const VISUAL_SCHEMA_GRID_SNAP = 20;
 
@@ -38,13 +42,18 @@ export interface VisualSchemaCapabilities {
   canEdit: boolean;
   showColumnSelection: boolean;
   showFilters: boolean;
-  showComments: boolean;
   /** Maximum tables allowed on the canvas, or null for unlimited. */
   maxTables: number | null;
-  /** Hide `shared.*` datasets in the catalog rail (true in Data Requests). */
-  hideSharedDatasets?: boolean;
   /** Allow placing non-queryable or locked tables for schema inspection. */
   allowLockedTables?: boolean;
+}
+
+/** One named group of the catalog rail, e.g. "Governed assets". */
+export interface SchemaRailSection {
+  key: string;
+  label: string;
+  hint?: string;
+  includes: (table: QueryCatalogTable, source: QueryCatalogSource) => boolean;
 }
 
 export interface VisualSchemaRightTab {
@@ -57,18 +66,18 @@ export interface VisualSchemaRightTab {
 }
 
 export interface JoinPatch {
-  type?: DataRequestJoinType;
-  cardinality?: DataRequestCardinality;
+  type?: VisualQueryJoinType;
+  cardinality?: VisualQueryCardinality;
   constraintName?: string;
-  origin?: DataRequestJoinOrigin;
+  origin?: VisualQueryJoinOrigin;
 }
 
 export interface VisualSchemaAdapter {
   capabilities: VisualSchemaCapabilities;
-  spec: DataRequestSpec;
+  spec: VisualQuerySpec;
   catalog: QueryCatalog | null;
   catalogLoading?: boolean;
-  diagnostics: RequestSqlDiagnostic[];
+  diagnostics: VisualQuerySqlDiagnostic[];
   saving?: boolean;
   dirty?: boolean;
   canUndo: boolean;
@@ -77,7 +86,7 @@ export interface VisualSchemaAdapter {
   addTables: (
     tables: QueryCatalogTable[],
     positions?: Array<{ x: number; y: number }>,
-  ) => DataRequestTable[];
+  ) => VisualQueryTable[];
   removeTables: (tableIds: string[]) => void;
   moveTables: (updates: Record<string, { x: number; y: number }>) => void;
   resizeTable: (tableId: string, height: number) => void;
@@ -92,40 +101,41 @@ export interface VisualSchemaAdapter {
   toggleColumn: (tableId: string, column: string) => void;
   setTableColumns: (tableId: string, columns: string[]) => void;
   setTablesColumns: (updates: Record<string, string[]>) => void;
-  addFilter: (tableId: string, filter: DataRequestFilter) => void;
+  addFilter: (tableId: string, filter: VisualQueryFilter) => void;
   removeFilter: (tableId: string, indexOrId: number | string) => void;
   addJoin: (
-    left: DataRequestJoinEndpoint,
-    right: DataRequestJoinEndpoint,
+    left: VisualQueryJoinEndpoint,
+    right: VisualQueryJoinEndpoint,
     options?: JoinPatch,
-  ) => DataRequestJoin | null;
+  ) => VisualQueryJoin | null;
   addJoins?: (
     joins: Array<{
-      left: DataRequestJoinEndpoint;
-      right: DataRequestJoinEndpoint;
+      left: VisualQueryJoinEndpoint;
+      right: VisualQueryJoinEndpoint;
       options?: JoinPatch;
     }>,
-  ) => DataRequestJoin[];
+  ) => VisualQueryJoin[];
+  /** Turn suggested links down (link keys); without it none are suggested. */
+  dismissLinks?: (keys: string[]) => void;
   updateJoin: (joinId: string, patch: JoinPatch) => void;
   removeJoin: (joinId: string) => void;
   removeTableJoins: (tableIds: string[]) => void;
   applyLayout: (positions: Record<string, { x: number; y: number }>) => void;
   clearCanvas: () => void;
-  importSpec: (spec: DataRequestSpec) => DataRequestSpec | null | void;
+  importSpec: (spec: VisualQuerySpec) => VisualQuerySpec | null | void;
   undo: () => void;
   redo: () => void;
   onRefreshCatalog?: () => void;
 }
 
 export interface SchemaTableNodeData extends Record<string, unknown> {
-  table: DataRequestTable;
+  table: VisualQueryTable;
   catalogTable: QueryCatalogTable | null;
   joinedColumns: string[];
   fkColumns: string[];
   canEdit: boolean;
   showColumnSelection: boolean;
   showFilters: boolean;
-  showComments: boolean;
   hasError: boolean;
   isHiddenRevealed: boolean;
   selectedTableIds: string[];
@@ -134,7 +144,7 @@ export interface SchemaTableNodeData extends Record<string, unknown> {
 export type SchemaTableFlowNode = Node<SchemaTableNodeData, "schema-table">;
 
 export interface SchemaRelationEdgeData extends Record<string, unknown> {
-  join: DataRequestJoin;
+  join: VisualQueryJoin;
   canEdit: boolean;
   incidentToSelected: boolean;
   onToggleJoinType: (joinId: string) => void;
@@ -146,22 +156,31 @@ export type SchemaRelationFlowEdge = Edge<
   "schema-relation"
 >;
 
+/** A link the canvas found and asks about, drawn until it is answered. */
+export interface SchemaSuggestedEdgeData extends Record<string, unknown> {
+  link: SuggestedLink;
+  onAccept: (link: SuggestedLink) => void;
+  onDismiss: (link: SuggestedLink) => void;
+}
+
+export type SchemaSuggestedFlowEdge = Edge<
+  SchemaSuggestedEdgeData,
+  "schema-suggested"
+>;
+
 export interface VisualSchemaExtensions {
-  extraNodes?: Node[];
-  extraNodeTypes?: NodeTypes;
   topLeftSlot?: React.ReactNode;
   rightTabs?: VisualSchemaRightTab[];
   defaultRightTab?: string;
+  /** Start with the inspector closed, where the canvas has little room. */
+  inspectorClosed?: boolean;
   /** Fixed footer rendered below the inspector tabs, visible across all tabs. */
   inspectorFooter?: React.ReactNode;
   onInspectTableData?: (table: QueryCatalogTable) => void;
-  onPinComment?: (
-    anchor: { tableId: string; column?: string },
-    screen: { x: number; y: number },
-  ) => void;
-  onPaneClick?: (event: React.MouseEvent, flowPos: { x: number; y: number }) => void;
-  onEscape?: () => void;
-  paneClassName?: string;
+  /** Groups the catalog rail; without it the rail is one list of sources. */
+  railSections?: SchemaRailSection[];
+  /** A mark next to a table, in the rail and on its card. */
+  renderTableBadge?: (assetId: string) => React.ReactNode;
   canvasTestId?: string;
   railTestId?: string;
 }

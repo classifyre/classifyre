@@ -6,7 +6,9 @@ import {
 } from './agent-trigger.consumer';
 import { AGENTS_EXECUTE_QUEUE } from './agents.constants';
 
-function event(overrides: Partial<Parameters<AgentTriggerConsumer['consume']>[0][0]> = {}) {
+function event(
+  overrides: Partial<Parameters<AgentTriggerConsumer['consume']>[0][0]> = {},
+) {
   return {
     id: 'evt-1',
     type: 'access_request.created',
@@ -63,7 +65,20 @@ describe('AgentTriggerConsumer', () => {
       subjectId: 'req-1',
       data: { resources: ['data', 'asset:a-1', 'source:s-1'] },
     });
-    expect(targets).toEqual({ sourceIds: ['s-1'], assetIds: ['a-1'] });
+    expect(targets).toEqual({
+      sourceIds: ['s-1'],
+      assetIds: ['a-1'],
+      dataProductIds: [],
+    });
+  });
+
+  it('extracts the Data Product an event is about', () => {
+    const targets = extractEventTargets({
+      subjectType: 'data_product',
+      subjectId: 'dp-1',
+      data: { dataProductId: 'dp-2', resources: ['data_product:dp-3'] },
+    });
+    expect(targets.dataProductIds.sort()).toEqual(['dp-1', 'dp-2', 'dp-3']);
   });
 
   it('enqueues a matching active agent and skips agent.* events', async () => {
@@ -80,10 +95,7 @@ describe('AgentTriggerConsumer', () => {
     ]);
 
     await consumer.consume(
-      [
-        event(),
-        event({ id: 'evt-2', type: 'agent.run_completed' }),
-      ],
+      [event(), event({ id: 'evt-2', type: 'agent.run_completed' })],
       workspace,
     );
 

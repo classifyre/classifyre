@@ -283,14 +283,15 @@ export class GovernanceNotifier {
   }
 
   /**
-   * A shared dataset reads a table (DQ §5.12): the table's owners and
-   * stewards hear who shares its columns with whom, and can block it.
+   * A Data Product Output Port reads an Input Port table (RFC-DP-001): the
+   * table's owners and stewards hear who linked it and can block it.
    */
-  async datasetShared(input: {
+  async dataProductInputLinked(input: {
     inputAssetId: string;
     inputName: string;
-    datasetId: string;
-    datasetName: string;
+    dataProductId: string;
+    dataProductName: string;
+    outputPortSqlName: string;
     audience: string;
     actorRef: string | null;
     actorName: string;
@@ -298,58 +299,304 @@ export class GovernanceNotifier {
     await this.send(
       audienceOf(await this.answerFor(input.inputAssetId), input.actorRef),
       {
-        event: NotificationEvent.GOVERNANCE_DATASET_SHARED,
-        title: `${input.inputName} is read by the shared dataset ${input.datasetName}`,
-        message: `${input.actorName} shares columns of ${input.inputName} with ${input.audience}. Its masks and classification carry over; you can block it.`,
+        event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_INPUT_LINKED,
+        title: `${input.inputName} is linked as an Input Port of ${input.dataProductName}`,
+        message: `${input.actorName} exposes columns of ${input.inputName} via ${input.outputPortSqlName} for ${input.audience}. Strict-floor masks and classifications carry over; you can block it anytime.`,
         actionUrl: `/assets/${input.inputAssetId}?tab=governance&step=access`,
         triggeredBy: input.actorRef,
-        metadata: { datasetId: input.datasetId },
+        metadata: {
+          dataProductId: input.dataProductId,
+          outputPortSqlName: input.outputPortSqlName,
+        },
       },
     );
   }
 
-  /** An input's owner blocked or lifted a block: the dataset's owner hears. */
-  async datasetBlocked(input: {
-    datasetId: string;
-    datasetName: string;
+  /** An Input Port owner blocked or lifted a block: the Data Product's owners hear. */
+  async dataProductBlocked(input: {
+    dataProductId: string;
+    dataProductName: string;
+    outputPortSqlName: string;
     inputName: string;
+    ownerRefs: string[];
     blocked: boolean;
     reason: string | null;
     actorRef: string | null;
   }): Promise<void> {
-    await this.send(
-      audienceOf(await this.answerFor(input.datasetId), input.actorRef),
-      {
-        event: input.blocked
-          ? NotificationEvent.GOVERNANCE_DATASET_BLOCKED
-          : NotificationEvent.GOVERNANCE_DATASET_UNBLOCKED,
-        severity: input.blocked ? 'HIGH' : 'INFO',
-        title: input.blocked
-          ? `${input.datasetName} was blocked by the owner of ${input.inputName}`
-          : `${input.datasetName} is no longer blocked by ${input.inputName}`,
-        message: input.blocked
-          ? (input.reason ?? 'Nobody can read it until the block is lifted.')
-          : 'It can be read again.',
-        actionUrl: `/assets/${input.datasetId}?tab=governance`,
-        triggeredBy: input.actorRef,
-        metadata: { datasetId: input.datasetId },
-      },
-    );
+    await this.send(audienceOf(input.ownerRefs, input.actorRef), {
+      event: input.blocked
+        ? NotificationEvent.GOVERNANCE_DATA_PRODUCT_BLOCKED
+        : NotificationEvent.GOVERNANCE_DATA_PRODUCT_UNBLOCKED,
+      severity: input.blocked ? 'HIGH' : 'INFO',
+      title: input.blocked
+        ? `${input.outputPortSqlName} was blocked by the owner of ${input.inputName}`
+        : `${input.outputPortSqlName} is no longer blocked by ${input.inputName}`,
+      message: input.blocked
+        ? (input.reason ??
+          'All reads against this Output Port fail closed until the block is lifted.')
+        : 'Reads against this Output Port are allowed again.',
+      actionUrl: `/data-products/${input.dataProductId}?tab=inputs`,
+      triggeredBy: input.actorRef,
+      metadata: { dataProductId: input.dataProductId },
+    });
   }
 
-  /** The owning group lost an input: the dataset's owner hears, once. */
-  async datasetUnavailable(input: {
-    datasetId: string;
-    datasetName: string;
+  /** The owning group lost an Input Port: the Data Product's owners hear, once. */
+  async dataProductUnavailable(input: {
+    dataProductId: string;
+    outputPortSqlName: string;
+    ownerRefs: string[];
     reason: string;
   }): Promise<void> {
-    await this.send(audienceOf(await this.answerFor(input.datasetId)), {
-      event: NotificationEvent.GOVERNANCE_DATASET_UNAVAILABLE,
+    await this.send(audienceOf(input.ownerRefs), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_UNAVAILABLE,
       severity: 'HIGH',
-      title: `${input.datasetName} cannot be read`,
+      title: `${input.outputPortSqlName} cannot be read`,
       message: input.reason,
-      actionUrl: `/assets/${input.datasetId}?tab=governance`,
-      metadata: { datasetId: input.datasetId },
+      actionUrl: `/data-products/${input.dataProductId}?tab=inputs`,
+      metadata: { dataProductId: input.dataProductId },
+    });
+  }
+
+  /** A consumer requested access to a Data Product: its owner and stewards hear. */
+  async dataProductAccessRequested(input: {
+    dataProductId: string;
+    dataProductName: string;
+    requesterRef: string;
+    requesterName: string;
+    groupName: string;
+    reason: string;
+    ownerRefs: string[];
+  }): Promise<void> {
+    await this.send(audienceOf(input.ownerRefs, input.requesterRef), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_ACCESS_REQUESTED,
+      title: `${input.requesterName} requested access to ${input.dataProductName}`,
+      message: `Group ${input.groupName}: ${input.reason}`,
+      actionUrl: `/data-products/${input.dataProductId}?tab=access`,
+      triggeredBy: input.requesterRef,
+      metadata: { dataProductId: input.dataProductId },
+    });
+  }
+
+  /** A Data Product access request was approved or denied: the requester hears. */
+  async dataProductAccessDecided(input: {
+    dataProductId: string;
+    dataProductName: string;
+    requesterRef: string;
+    groupName: string;
+    approved: boolean;
+    note: string | null;
+    deciderRef: string | null;
+  }): Promise<void> {
+    await this.send(audienceOf([input.requesterRef]), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_ACCESS_DECIDED,
+      title: input.approved
+        ? `Access approved for ${input.dataProductName}`
+        : `Access request declined for ${input.dataProductName}`,
+      message: input.approved
+        ? `${input.groupName} now has Data reader access to ${input.dataProductName}.${input.note ? ` Note: ${input.note}` : ''}`
+        : (input.note ?? `Your request for ${input.groupName} was declined.`),
+      actionUrl: `/data-products/${input.dataProductId}`,
+      triggeredBy: input.deciderRef,
+      metadata: {
+        dataProductId: input.dataProductId,
+        approved: input.approved,
+      },
+    });
+  }
+
+  /** A Data Product asks to use a governed table: whoever decides hears. */
+  async dataProductConsentRequested(input: {
+    dataProductId: string;
+    dataProductName: string;
+    inputAssetId: string;
+    inputName: string;
+    isPort: boolean;
+    ownerRefs: string[];
+    actorRef: string | null;
+    actorName: string;
+    note: string | null;
+  }): Promise<void> {
+    await this.send(audienceOf(input.ownerRefs, input.actorRef), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_CONSENT_REQUESTED,
+      title: `${input.dataProductName} asks to use ${input.inputName}`,
+      message: `${input.actorName} needs your approval before the Data Product can read it. Masks stay on and nobody gets the table itself.${input.note ? ` Note: ${input.note}` : ''}`,
+      actionUrl: `/assets/${input.inputAssetId}?tab=governance&step=access`,
+      triggeredBy: input.actorRef,
+      metadata: {
+        dataProductId: input.dataProductId,
+        inputAssetId: input.inputAssetId,
+      },
+    });
+  }
+
+  /** An owner answered: the team building the Data Product hears. */
+  async dataProductConsentDecided(input: {
+    dataProductId: string;
+    dataProductName: string;
+    inputName: string;
+    approved: boolean;
+    /** About a change to an approval that stays either way. */
+    change?: boolean;
+    note: string | null;
+    ownerRefs: string[];
+    deciderRef: string | null;
+  }): Promise<void> {
+    const title = input.change
+      ? input.approved
+        ? `${input.dataProductName} may use the change to ${input.inputName}`
+        : `The owner of ${input.inputName} did not agree to the change of ${input.dataProductName}`
+      : input.approved
+        ? `${input.dataProductName} may use ${input.inputName}`
+        : `${input.dataProductName} may not use ${input.inputName}`;
+    const fallback =
+      input.change && !input.approved
+        ? 'Readers keep the approved version. Undo the change, or ask again.'
+        : 'The table can be read by this Data Product once it is published.';
+    await this.send(audienceOf(input.ownerRefs, input.deciderRef), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_CONSENT_DECIDED,
+      title,
+      message: input.note ?? fallback,
+      actionUrl: `/data-products/${input.dataProductId}?tab=inputs`,
+      triggeredBy: input.deciderRef,
+      metadata: {
+        dataProductId: input.dataProductId,
+        approved: input.approved,
+      },
+    });
+  }
+
+  /** A team took a proposal on: whoever proposed it hears. */
+  async dataProductClaimed(input: {
+    dataProductId: string;
+    dataProductName: string;
+    proposerRef: string;
+    groupName: string;
+    actorRef: string | null;
+  }): Promise<void> {
+    await this.send(audienceOf([input.proposerRef], input.actorRef), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_CLAIMED,
+      title: `${input.groupName} is building ${input.dataProductName}`,
+      message: 'Your proposal now has a team.',
+      actionUrl: `/data-products/${input.dataProductId}`,
+      triggeredBy: input.actorRef,
+      metadata: { dataProductId: input.dataProductId },
+    });
+  }
+
+  /**
+   * A Data Product is deprecated, or retires soon or now: its reader groups
+   * and the teams of products built on it hear, with the end date and what to
+   * use instead.
+   */
+  async dataProductSunset(input: {
+    kind: 'deprecated' | 'soon' | 'retired';
+    dataProductId: string;
+    dataProductName: string;
+    sunsetAt: Date | null;
+    replacementName: string | null;
+    note: string | null;
+    audienceRefs: string[];
+    actorRef: string | null;
+  }): Promise<void> {
+    const date = input.sunsetAt?.toISOString().slice(0, 10) ?? null;
+    const instead = input.replacementName
+      ? ` Use ${input.replacementName} instead.`
+      : '';
+    await this.send(audienceOf(input.audienceRefs, input.actorRef), {
+      event:
+        input.kind === 'deprecated'
+          ? NotificationEvent.GOVERNANCE_DATA_PRODUCT_DEPRECATED
+          : input.kind === 'soon'
+            ? NotificationEvent.GOVERNANCE_DATA_PRODUCT_SUNSET_SOON
+            : NotificationEvent.GOVERNANCE_DATA_PRODUCT_RETIRED,
+      title:
+        input.kind === 'retired'
+          ? `${input.dataProductName} is retired`
+          : input.kind === 'soon'
+            ? `${input.dataProductName} retires on ${date}`
+            : `${input.dataProductName} is deprecated${date ? `: it ends on ${date}` : ''}`,
+      message:
+        (input.kind === 'retired'
+          ? 'It can no longer be read.'
+          : 'Queries and dashboards that read it stop working on that day.') +
+        instead +
+        (input.note ? ` ${input.note}` : ''),
+      actionUrl: `/data-products/${input.dataProductId}`,
+      triggeredBy: input.actorRef,
+      metadata: {
+        dataProductId: input.dataProductId,
+        sunsetAt: input.sunsetAt?.toISOString() ?? null,
+      },
+    });
+  }
+
+  /** An owner's approval for a Data Product to use their table ends soon. */
+  async dataProductConsentEnding(input: {
+    dataProductId: string;
+    dataProductName: string;
+    inputName: string;
+    expiresAt: Date;
+    audienceRefs: string[];
+  }): Promise<void> {
+    const date = input.expiresAt.toISOString().slice(0, 10);
+    await this.send(audienceOf(input.audienceRefs), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_CONSENT_ENDING,
+      title: `${input.dataProductName} may use ${input.inputName} until ${date}`,
+      message:
+        'After that day the product cannot read the table until its owner approves again. Ask for approval in time.',
+      actionUrl: `/data-products/${input.dataProductId}`,
+      triggeredBy: null,
+      metadata: { dataProductId: input.dataProductId },
+    });
+  }
+
+  /** Readers now get another version of a Data Product. */
+  async dataProductMainVersion(input: {
+    dataProductId: string;
+    dataProductName: string;
+    version: string;
+    previous: string | null;
+    previousAddress: string | null;
+    audienceRefs: string[];
+    actorRef: string | null;
+  }): Promise<void> {
+    await this.send(audienceOf(input.audienceRefs, input.actorRef), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_MAIN_VERSION,
+      title: `${input.dataProductName} now gives version ${input.version}`,
+      message: input.previousAddress
+        ? `Version ${input.previous} can still be read at ${input.previousAddress}.`
+        : 'Check the queries and dashboards that read it.',
+      actionUrl: `/data-products/${input.dataProductId}?tab=versions`,
+      triggeredBy: input.actorRef,
+      metadata: { dataProductId: input.dataProductId, version: input.version },
+    });
+  }
+
+  /** Certification was suspended, came back, or needs to be given again. */
+  async dataProductCertification(input: {
+    dataProductId: string;
+    dataProductName: string;
+    state: 'active' | 'suspended' | 'recertify';
+    reason: string | null;
+    audienceRefs: string[];
+  }): Promise<void> {
+    await this.send(audienceOf(input.audienceRefs), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_CERTIFICATION,
+      title:
+        input.state === 'active'
+          ? `${input.dataProductName} is certified again`
+          : input.state === 'suspended'
+            ? `Certification of ${input.dataProductName} is suspended`
+            : `${input.dataProductName} needs to be certified again`,
+      message:
+        input.reason ??
+        (input.state === 'active'
+          ? 'Its health is back to healthy.'
+          : 'Readers see it is not certified right now.'),
+      actionUrl: `/data-products/${input.dataProductId}`,
+      triggeredBy: null,
+      metadata: { dataProductId: input.dataProductId, state: input.state },
     });
   }
 

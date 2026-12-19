@@ -792,10 +792,10 @@ const salesforce: TopicCopy = {
       linkLabel: "Visual Schema",
     },
     {
-      title: "Request a dataset from a table you cannot open",
-      body: "In the demo, a West salesperson cannot open the support cases, but can see which columns they have. They pick the ones they need, join them to accounts and send the request to a data team. The team publishes a dataset with 51 West cases. The case text was requested too, but Classifyre had found AWS keys in it, so the dataset hides that column.",
-      href: docs.dataRequests,
-      linkLabel: "Data requests",
+      title: "Propose a Data Product from a table you cannot open",
+      body: "In the demo, a West salesperson cannot open the support cases, but can see which columns they have. They pick the ones they need, join them to accounts and propose a Data Product. A data team claims it and publishes it with 51 West cases. The case text was wanted too, but Classifyre had found AWS keys in it, so that column stays hidden.",
+      href: docs.dataProducts,
+      linkLabel: "Data Products",
     },
     {
       title: "Find the copies inside Salesforce",
@@ -1438,8 +1438,8 @@ const deltaSharing: TopicCopy = {
     {
       title: "Row filters & column masking built into every read",
       body: "Delta Sharing has no row- or column-level security in its protocol; Databricks refuses to share tables with row filters or column masks directly and requires provider-paid dynamic views. Classifyre enforces automatic PII and secret masking (redacted, last four, deterministic hash, NULL, or free-text identifier scrubbing) and fail-closed row filters inside the query engine — and Shared Datasets inherit them as a strict floor that not even a tenant admin can weaken.",
-      href: docs.sharedDatasets,
-      linkLabel: "How shared datasets work",
+      href: docs.dataProducts,
+      linkLabel: "How Data Products work",
     },
     {
       title: "Self-hosted Apache-2.0 ready today — not a demo YAML server",
@@ -1814,7 +1814,7 @@ const deltaSharing: TopicCopy = {
         label: "Classifyre Dec 2026 code audit",
         href: "/blog/articles/delta-sharing-opensharing-source-code-audit/",
       },
-      { label: "Classifyre Shared Datasets docs", href: docs.sharedDatasets },
+      { label: "Classifyre Data Products docs", href: docs.dataProducts },
       { label: "Classifyre SQL Connections docs", href: docs.sqlConnections },
       {
         label: "Classifyre Delta Sharing source docs",
@@ -1905,9 +1905,9 @@ const automatedGovernance: TopicCopy = {
     },
     {
       title: "Search before create: end dataset sprawl",
-      body: "Growing data teams end up with five slightly different versions of customers and an endless ad-hoc request queue. On every incoming Data Request, your agent checks existing Certified Shared Datasets first, posts a reuse recommendation or links the existing zero-copy live dataset, and audits strict-floor column masks before anything new is published.",
-      href: docs.sharedDatasets,
-      linkLabel: "Shared Datasets & strict floors",
+      body: "Growing data teams end up with five slightly different versions of customers and an endless ad-hoc request queue. When someone proposes a Data Product, your agent checks the existing certified ones first, recommends the one that fits, and checks the inherited column masks before anything new is published.",
+      href: docs.dataProducts,
+      linkLabel: "Data Products",
     },
     {
       title:
@@ -1950,7 +1950,7 @@ const automatedGovernance: TopicCopy = {
   detail: {
     title: "How tiered rollout works in practice",
     paragraphs: [
-      "Start with zero risk in Dry-Run mode. Pick a starter template — Access Request Reviewer, Data Request Triage, Data Quality Watchdog, Failed Scan Auto-Fixer, or Finding Spike Triage — write your rules in plain language, and run a read-only test against real workspace context. Mutating tools stay disabled while you verify exactly what the agent checks and recommends.",
+      "Start with zero risk in Dry-Run mode. Pick a starter template — Access Request Reviewer, Data Product Proposal Triage, Data Quality Watchdog, Failed Scan Auto-Fixer, or Finding Spike Triage — write your rules in plain language, and run a read-only test against real workspace context. Mutating tools stay disabled while you verify exactly what the agent checks and recommends.",
       "Next, run in Read & Flag mode so every matching workspace event produces a short brief in Dashboard → Waiting on you with an urgency badge, downstream Shared Dataset impact, and direct link to the item. You keep final sign-off on every ticket while cutting investigation time from twenty minutes to ten seconds.",
       "When your team trusts the rules, turn on Act only for narrow areas you already hold permissions for — such as approving masked 90-day data-reader requests on tables you own, commenting or linking matching Certified Shared Datasets, or fixing safe scan configuration errors after a passing connection test. Every change is capped per hour, tracked by token usage and USD cost, and recorded separately in Settings → Activity.",
     ],
@@ -1971,8 +1971,8 @@ const automatedGovernance: TopicCopy = {
       a: "No. Every agent belongs strictly to the signed-in person who created it (not even a Workspace admin can create or edit an agent acting as someone else). On every run, Classifyre evaluates the owner's live IAM roles and asset ownership; if the owner loses Agent author, leaves a group, or stops owning a table, their agent stops immediately. Destructive operations such as deleting sources or purging findings are hard-blocked.",
     },
     {
-      q: "How does search-before-create stop duplicate Shared Datasets?",
-      a: "When a business user submits a Data Request, the Data Request Triage agent searches existing Shared Datasets in the workspace first. If an existing Certified Shared Dataset already covers the requested source tables and columns, the agent posts a comment naming it and recommends or links the live zero-copy dataset instead of creating another duplicate copy.",
+      q: "How does search-before-create stop duplicate Data Products?",
+      a: "When someone proposes a Data Product, the Data Product Proposal Triage agent searches the existing Data Products in the workspace first. If a certified one already covers the tables and columns, the agent puts a note naming it on the team’s dashboard, so no duplicate is built.",
     },
     {
       q: "Does quality or source triage ever modify our production source databases?",

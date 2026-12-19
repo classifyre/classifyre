@@ -98,7 +98,7 @@ export interface SearchAssetsFiltersDto {
      */
     responsibleRef?: string;
     /**
-     * `raw`: assets scanned from sources; `shared`: shared datasets (DQ §5.12). Both when omitted.
+     * `raw`: assets scanned from sources; `data_product`: Data Product Output Ports (RFC-DP-001). Both when omitted.
      * @type {string}
      * @memberof SearchAssetsFiltersDto
      */
@@ -121,18 +121,6 @@ export interface SearchAssetsFiltersDto {
      * @memberof SearchAssetsFiltersDto
      */
     quality?: SearchAssetsFiltersDtoQualityEnum;
-    /**
-     * Shared datasets that can be read now (`live`), are blocked, cannot be read (an input is missing), or are retired.
-     * @type {string}
-     * @memberof SearchAssetsFiltersDto
-     */
-    datasetState?: SearchAssetsFiltersDtoDatasetStateEnum;
-    /**
-     * Shared datasets promoted (true) or not (false).
-     * @type {boolean}
-     * @memberof SearchAssetsFiltersDto
-     */
-    promoted?: boolean;
 }
 
 
@@ -200,7 +188,7 @@ export const SearchAssetsFiltersDtoSourceTypesEnum = {
     Dynamics365: 'DYNAMICS_365',
     Attio: 'ATTIO',
     DeltaSharing: 'DELTA_SHARING',
-    SharedDataset: 'SHARED_DATASET'
+    DataProduct: 'DATA_PRODUCT'
 } as const;
 export type SearchAssetsFiltersDtoSourceTypesEnum = typeof SearchAssetsFiltersDtoSourceTypesEnum[keyof typeof SearchAssetsFiltersDtoSourceTypesEnum];
 
@@ -235,7 +223,7 @@ export type SearchAssetsFiltersDtoGovernanceEnum = typeof SearchAssetsFiltersDto
  */
 export const SearchAssetsFiltersDtoKindEnum = {
     Raw: 'raw',
-    Shared: 'shared'
+    DataProduct: 'data_product'
 } as const;
 export type SearchAssetsFiltersDtoKindEnum = typeof SearchAssetsFiltersDtoKindEnum[keyof typeof SearchAssetsFiltersDtoKindEnum];
 
@@ -246,17 +234,6 @@ export const SearchAssetsFiltersDtoQualityEnum = {
     Failing: 'failing'
 } as const;
 export type SearchAssetsFiltersDtoQualityEnum = typeof SearchAssetsFiltersDtoQualityEnum[keyof typeof SearchAssetsFiltersDtoQualityEnum];
-
-/**
- * @export
- */
-export const SearchAssetsFiltersDtoDatasetStateEnum = {
-    Live: 'live',
-    Blocked: 'blocked',
-    Unavailable: 'unavailable',
-    Retired: 'retired'
-} as const;
-export type SearchAssetsFiltersDtoDatasetStateEnum = typeof SearchAssetsFiltersDtoDatasetStateEnum[keyof typeof SearchAssetsFiltersDtoDatasetStateEnum];
 
 
 /**
@@ -293,8 +270,6 @@ export function SearchAssetsFiltersDtoFromJSONTyped(json: any, ignoreDiscriminat
         'schema': json['schema'] == null ? undefined : json['schema'],
         'ids': json['ids'] == null ? undefined : json['ids'],
         'quality': json['quality'] == null ? undefined : json['quality'],
-        'datasetState': json['datasetState'] == null ? undefined : json['datasetState'],
-        'promoted': json['promoted'] == null ? undefined : json['promoted'],
     };
 }
 
@@ -326,8 +301,6 @@ export function SearchAssetsFiltersDtoToJSONTyped(value?: SearchAssetsFiltersDto
         'schema': value['schema'],
         'ids': value['ids'],
         'quality': value['quality'],
-        'datasetState': value['datasetState'],
-        'promoted': value['promoted'],
     };
 }
 

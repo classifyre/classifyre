@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import type {
-  DataRequestFilter,
+  VisualQueryFilter,
   SchemaTableColor,
-} from "@workspace/schemas/data-request";
+} from "@workspace/schemas/visual-query";
 import type { QueryCatalogTable } from "@/lib/data-query";
 
 /**
@@ -25,7 +25,7 @@ export interface SchemaTableActions {
   onToggleColumn: (tableId: string, column: string) => void;
   onSetTableColumns: (tableId: string, columns: string[]) => void;
   onSetTablesAllColumns: (tableIds: string[], selectAll: boolean) => void;
-  onAddFilter: (tableId: string, filter: DataRequestFilter) => void;
+  onAddFilter: (tableId: string, filter: VisualQueryFilter) => void;
   onRemoveFilter: (tableId: string, indexOrId: number | string) => void;
   onResizeTable: (tableId: string, height: number) => void;
   onSetColor: (tableIds: string[], color: SchemaTableColor | undefined) => void;
@@ -34,10 +34,7 @@ export interface SchemaTableActions {
   onSetHidden: (tableIds: string[], hidden: boolean) => void;
   onRemoveTables: (tableIds: string[]) => void;
   onInspectTableData?: (table: QueryCatalogTable) => void;
-  onPinComment?: (
-    anchor: { tableId: string; column?: string },
-    screen: { x: number; y: number },
-  ) => void;
+  renderTableBadge?: (assetId: string) => React.ReactNode;
   /** Set while the Lineage overlay is on. */
   lineage?: SchemaTableLineage | null;
 }

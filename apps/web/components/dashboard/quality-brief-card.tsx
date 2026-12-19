@@ -28,9 +28,11 @@ const NOTHING = "#111827";
 export function QualityBriefCard({
   dashboard,
   link,
+  className,
 }: {
   dashboard: GovernanceDashboardDto | null;
   link: AssetsLink;
+  className?: string;
 }) {
   const { t } = useTranslation();
   const totals = dashboard?.totals;
@@ -58,7 +60,7 @@ export function QualityBriefCard({
 
   return (
     <PanelCard
-      className="flex flex-col justify-between text-white sm:col-span-2 sm:p-8 xl:col-span-4 xl:row-span-2"
+      className={`flex flex-col justify-between text-white sm:col-span-2 sm:p-8 xl:row-span-2 ${className ?? ""}`}
       style={{ backgroundColor: background }}
     >
       <div className="flex items-end justify-between gap-4">

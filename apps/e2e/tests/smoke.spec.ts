@@ -492,27 +492,21 @@ test.describe.serial("smoke with sign-in", () => {
     expect(exported.body.code).toBe("EXPORT_NOT_ALLOWED");
   });
 
-  test("a viewer requests a dataset, the data team publishes it, and the viewer queries shared.<domain>.<name>", async () => {
+  test("a viewer proposes a Data Product, a data team claims and publishes it, and the viewer queries it", async () => {
     const table = await ordersTable(admin.api);
-    const options = await viewer.api.ok<{
-      routeGroups: Array<{ id: string; name: string }>;
-      audienceGroups: Array<{ id: string; name: string }>;
-    }>("GET", `/${SLUG}/data-requests/options`);
-    const routeGroup =
-      options.routeGroups.find((g) => g.name.includes("admins")) ?? options.routeGroups[0]!;
-    const audienceGroup =
-      options.audienceGroups.find((g) => g.name.includes("smoke-viewers")) ??
-      options.audienceGroups[0]!;
 
-    // 1. smoke-viewer creates a data request with orders table and submits it.
-    const created = await viewer.api.ok<{ id: string; state: string }>(
-      "POST",
-      `/${SLUG}/data-requests`,
-      {
-        title: "Smoke orders by region",
-        priority: "HIGH",
-        routeGroupId: routeGroup.id,
-        audienceGroupId: audienceGroup.id,
+    // 1. smoke-viewer proposes a product: the orders table on the canvas, no team yet.
+    const proposal = await viewer.api.ok<{
+      id: string;
+      lifecycleStatus: string;
+      outputPorts: Array<{ id: string; portName: string; isPublished: boolean }>;
+    }>("POST", `/${SLUG}/data-products`, {
+      name: "Orders By Region",
+      slug: "orders_by_region",
+      domain: "smoke",
+      initialPort: {
+        portName: "main",
+        sqlDefinition: `SELECT order_id, region, amount FROM ${table.sqlName}`,
         spec: {
           tables: [
             {
@@ -527,36 +521,46 @@ test.describe.serial("smoke with sign-in", () => {
             },
           ],
           joins: [],
-          pins: [],
         },
       },
+    });
+    expect(proposal.lifecycleStatus).toBe("proposed");
+    expect(proposal.outputPorts[0]!.isPublished).toBe(false);
+
+    // 2. smoke-admin finds it under Waiting on you, claims it and publishes it from the builder.
+    const { page } = admin;
+    await page.goto(`/${SLUG}/dashboard/`);
+    await expect(page.getByTestId("waiting-proposals")).toBeVisible({ timeout: 60_000 });
+    await page.getByTestId("waiting-proposals").getByText("Orders By Region").click();
+    await page.getByTestId("dp-claim-btn").click({ timeout: 60_000 });
+    await page.getByTestId("dp-claim-confirm").click();
+    await page.getByTestId("dp-open-builder-main").click({ timeout: 60_000 });
+    await expect(page.getByTestId("data-product-builder")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId("schema-table-node-o")).toBeVisible({ timeout: 60_000 });
+    await page.getByTestId("dp-builder-publish").click();
+    await expect
+      .poll(
+        async () =>
+          (
+            await admin.api.ok<{ outputPorts: Array<{ isPublished: boolean }> }>(
+              "GET",
+              `/${SLUG}/data-products/${proposal.id}`,
+            )
+          ).outputPorts[0]!.isPublished,
+        { timeout: 60_000 },
+      )
+      .toBe(true);
+
+    // 3. The team gives the viewers' group access; smoke-viewer queries the port.
+    const groups = await admin.api.ok<Array<{ id: string; path: string }>>(
+      "GET",
+      `/${SLUG}/access/groups`,
     );
-    expect(created.state).toBe("DRAFT");
-    await viewer.api.ok("POST", `/${SLUG}/data-requests/${created.id}/submit`);
-
-    // 2. smoke-admin sees it in Waiting on you, opens it, and publishes through the sheet.
-    const adminPage = admin.page;
-    await adminPage.goto(`/${SLUG}/dashboard/`);
-    await expect(adminPage.getByTestId("data-requests-waiting")).toBeVisible({ timeout: 60_000 });
-    await expect(adminPage.getByTestId(`data-request-row-${created.id}`)).toBeVisible();
-    await adminPage.getByTestId(`data-request-row-${created.id}`).click();
-
-    await expect(adminPage.getByTestId("data-request-workspace")).toBeVisible({ timeout: 60_000 });
-    await adminPage.getByTestId("request-publish-btn").click();
-    await expect(adminPage.getByTestId("share-dataset-sheet")).toBeVisible();
-    await adminPage.getByTestId("share-domain").fill("smoke");
-    await adminPage.getByTestId("share-name").fill("orders_by_region");
-    await adminPage.getByTestId("share-submit").click();
-
-    await expect(adminPage.getByTestId("request-stepper")).toHaveAttribute(
-      "data-state",
-      "DELIVERED",
-      { timeout: 60_000 },
-    );
-
-    // 3. smoke-viewer queries shared.smoke.orders_by_region.
+    await admin.api.ok("POST", `/${SLUG}/data-products/${proposal.id}/grants`, {
+      groupId: groups.find((g) => g.path === VIEWERS_GROUP)!.id,
+    });
     const run = await viewer.api.ok<{ id: string }>("POST", `/${SLUG}/query-runs`, {
-      sql: "SELECT order_id, region, amount FROM shared.smoke.orders_by_region",
+      sql: "SELECT order_id, region, amount FROM products.orders_by_region.main",
     });
     const done = await finished(viewer.api, run.id);
     expect(done.status).toBe("SUCCESS");

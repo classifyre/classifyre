@@ -455,7 +455,7 @@ describe('SourceService', () => {
 
       expect(groupBy).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { type: { not: 'SHARED_DATASET' } },
+          where: { type: { not: 'DATA_PRODUCT' } },
         }),
       );
       expect(response.totals).toMatchObject({

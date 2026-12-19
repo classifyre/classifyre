@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Loader2, Lock, Plug, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
@@ -98,78 +98,45 @@ export function ExposureSwitch({
   })();
 
   return (
-    <div
-      className={`flex flex-col gap-3 rounded-[6px] border-2 border-border bg-muted/25 ${
-        compact ? "p-3" : "p-3.5"
-      }`}
-      data-testid="sql-exposure"
-      data-open={exposure.open ? "true" : "false"}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-foreground">
-              {target.type === "asset"
-                ? t("sqlConnections.exposureTable")
-                : t("sqlConnections.exposureSource")}
-            </span>
-            <Badge
-              variant={exposure.open ? "default" : "outline"}
-              className="rounded-[4px] font-mono text-[10px] uppercase tracking-[0.08em]"
-              data-testid="sql-exposure-status"
-            >
-              {statusLabel}
-            </Badge>
-          </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {hint}
+    <ExposurePanel
+      title={
+        target.type === "asset"
+          ? t("sqlConnections.exposureTable")
+          : t("sqlConnections.exposureSource")
+      }
+      open={exposure.open}
+      status={statusLabel}
+      hint={hint}
+      detail={
+        exposure.open && exposure.openedAt ? (
+          <p className="flex flex-wrap items-center gap-1 pt-0.5 text-xs text-muted-foreground">
+            {t("sqlConnections.openedAt", {
+              when: formatDate(exposure.openedAt),
+            })}
+            {exposure.openedBy && <ActorChip actorRef={exposure.openedBy} />}
           </p>
-          {exposure.open && exposure.openedAt && (
-            <p className="flex flex-wrap items-center gap-1 pt-0.5 text-xs text-muted-foreground">
-              {t("sqlConnections.openedAt", {
-                when: formatDate(exposure.openedAt),
-              })}
-              {exposure.openedBy && <ActorChip actorRef={exposure.openedBy} />}
-            </p>
-          )}
-        </div>
-        {canChange && (
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant={exposure.open ? "outline" : "default"}
-              disabled={saving}
-              onClick={() => void run(!exposure.open)}
-              data-testid="sql-exposure-toggle"
-            >
-              {saving ? (
-                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-              ) : exposure.open ? (
-                <Lock className="mr-1.5 h-3.5 w-3.5" />
-              ) : (
-                <Plug className="mr-1.5 h-3.5 w-3.5" />
-              )}
-              {exposure.open
-                ? t("sqlConnections.closeAction")
-                : t("sqlConnections.openAction")}
-            </Button>
-            {target.type === "asset" && exposure.overridden && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                disabled={saving}
-                onClick={() => void run(exposure.sourceOpen, { inherit: true })}
-                data-testid="sql-exposure-reset"
-              >
-                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-                {t("sqlConnections.resetToSource")}
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
+        ) : null
+      }
+      canChange={canChange}
+      saving={saving}
+      onToggle={() => void run(!exposure.open)}
+      compact={compact}
+      actions={
+        target.type === "asset" && exposure.overridden ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={saving}
+            onClick={() => void run(exposure.sourceOpen, { inherit: true })}
+            data-testid="sql-exposure-reset"
+          >
+            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+            {t("sqlConnections.resetToSource")}
+          </Button>
+        ) : null
+      }
+    >
       {overrides.length > 0 && (
         <div
           className="space-y-1.5 border-t-2 border-border pt-3"
@@ -208,6 +175,99 @@ export function ExposureSwitch({
           </ul>
         </div>
       )}
+    </ExposurePanel>
+  );
+}
+
+/**
+ * Open or closed to SQL connections, why, and the button that changes it: the
+ * same panel on a table, a source and a Data Product.
+ */
+export function ExposurePanel({
+  title,
+  open,
+  status,
+  hint,
+  detail,
+  canChange,
+  saving,
+  onToggle,
+  actions,
+  compact = false,
+  children,
+}: {
+  title: string;
+  open: boolean;
+  status?: string;
+  hint: string;
+  detail?: ReactNode;
+  canChange: boolean;
+  saving: boolean;
+  onToggle: () => void;
+  /** More buttons beside the toggle. */
+  actions?: ReactNode;
+  compact?: boolean;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div
+      className={`flex flex-col gap-3 rounded-[6px] border-2 border-border bg-muted/25 ${
+        compact ? "p-3" : "p-3.5"
+      }`}
+      data-testid="sql-exposure"
+      data-open={open ? "true" : "false"}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-foreground">
+              {title}
+            </span>
+            <Badge
+              variant={open ? "default" : "outline"}
+              className="rounded-[4px] font-mono text-[10px] uppercase tracking-[0.08em]"
+              data-testid="sql-exposure-status"
+            >
+              {status ??
+                t(
+                  open
+                    ? "sqlConnections.stateOpen"
+                    : "sqlConnections.stateClosed",
+                )}
+            </Badge>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {hint}
+          </p>
+          {detail}
+        </div>
+        {canChange && (
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={open ? "outline" : "default"}
+              disabled={saving}
+              onClick={onToggle}
+              data-testid="sql-exposure-toggle"
+            >
+              {saving ? (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              ) : open ? (
+                <Lock className="mr-1.5 h-3.5 w-3.5" />
+              ) : (
+                <Plug className="mr-1.5 h-3.5 w-3.5" />
+              )}
+              {open
+                ? t("sqlConnections.closeAction")
+                : t("sqlConnections.openAction")}
+            </Button>
+            {actions}
+          </div>
+        )}
+      </div>
+      {children}
     </div>
   );
 }

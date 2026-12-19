@@ -46,8 +46,9 @@ a source. It has three cards across the top:
   governed assets fail a quality rule. The card takes the colour of the most
   severe failing rule, the same scale findings use; it turns green when every
   rule passes.
-- **Incoming** — access requests waiting for you right now (whatever the period
-  or source), and how often your data was read today and over the period.
+- **Data Products** — how many are ready to use, how many of them are healthy or
+  need attention, and how many are certified or still drafts. It covers the whole
+  workspace, whatever the scope, period or source.
 
 Below them: usage over the period, with the assets read most or whose use grew
 most; what waits on you (access requests to approve or decline in place,
@@ -56,8 +57,7 @@ shown only when there is something in it); and quality results per day.
 
 Every count of assets opens those assets on the Discover Assets page, with the same
 filter: each part of the governance bar, the failing assets, the assets to
-govern first. The Incoming request count leads to the requests to decide, on
-the same page.
+govern first. Every count of Data Products opens the filtered list.
 
 Findings and scans have their own summaries: the **Findings** page opens on
 counts by priority and a trend over time, the **Scans** page on counts by
@@ -131,7 +131,7 @@ matter there. It opens on the first, **Explore**:
   they were read over the last 30 days and which were read most (for your own
   assets and one source, when the list is narrowed to them). Narrow the list to
   a lifecycle, to failing quality, or to your own.
-- **Shared assets** — saved queries shared as governed datasets: how often they
+- **[Data Products](/data-products/)** — draft, publish and find Data Products: data with an owner, a contract and one SQL address.
   were read, and where they stand (their lifecycle, and whether they can be
   read now). Each row carries its dataset labels: promoted, blocked, or locked
   for you. Filter the list by lifecycle, by whether a dataset can be read now,
@@ -250,6 +250,6 @@ Learn more: **[Settings](/settings/)**,
 ## Where to next
 
 - Set up directory groups and permissions in **[Access & Sign-in](/access/)**.
-- Configure masking, row filters, and shared datasets in **[SQL & Masking](/data-query/)** and **[SQL Connections](/sql-connections/)**.
+- Configure masking, row filters, and Data Products in **[Data Products](/data-products/)**, **[SQL & Masking](/data-query/)**, and **[SQL Connections](/sql-connections/)**.
 - Ready to connect something? Start with the **[source catalog](/sources/)**.
 - Follow detection end to end in **[From Documents to Findings](/how-it-works/documents-to-findings/)**, or explore the optional **[Investigations](/investigations/)** module for incident response.

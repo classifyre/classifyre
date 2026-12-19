@@ -51,6 +51,11 @@ export interface VisualSchemaWorkspaceProps {
   onExportDbml?: () => void;
 }
 
+const TAB_CLASS = "group/tab h-7 min-w-0 flex-none gap-1 rounded-xs px-2 text-xs data-[state=active]:shrink";
+/** Many tabs in a narrow panel: the others go by their icon. */
+const NARROW_LABEL =
+  "hidden truncate group-data-[state=active]/tab:inline @[34rem]:inline";
+
 export function VisualSchemaWorkspace(props: VisualSchemaWorkspaceProps) {
   return (
     <ReactFlowProvider>
@@ -69,15 +74,30 @@ function VisualSchemaWorkspaceInner({
   const canvasRef = React.useRef<VisualSchemaCanvasHandle>(null);
 
   const [railOpen, setRailOpen] = React.useState(true);
-  const [inspectorOpen, setInspectorOpen] = React.useState(true);
+  const [inspectorOpen, setInspectorOpen] = React.useState(
+    !extensions?.inspectorClosed,
+  );
   const [selectedTableIds, setSelectedTableIds] = React.useState<string[]>([]);
   const [selectedJoinId, setSelectedJoinId] = React.useState<string | null>(null);
+
+  const labelClass =
+    (extensions?.rightTabs?.length ?? 0) > 1 ? NARROW_LABEL : undefined;
 
   const defaultTab =
     extensions?.defaultRightTab ??
     extensions?.rightTabs?.[0]?.value ??
     "properties";
   const [rightTab, setRightTab] = React.useState(defaultTab);
+  const userPickedTabRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!userPickedTabRef.current) {
+      setRightTab(defaultTab);
+    }
+  }, [defaultTab]);
+  const handleRightTabChange = React.useCallback((next: string) => {
+    userPickedTabRef.current = true;
+    setRightTab(next);
+  }, []);
 
   // Column lineage: drawn by the canvas, traced here in the inspector.
   const lineage = useLineageState(adapter.spec.tables);
@@ -251,38 +271,48 @@ function VisualSchemaWorkspaceInner({
                 <div className="flex h-full flex-col border-r border-border/50 bg-background">
                   <Tabs
                     value={rightTab}
-                    onValueChange={setRightTab}
+                    onValueChange={handleRightTabChange}
                     className="flex min-h-0 flex-1 flex-col overflow-hidden"
                   >
-                    <div className="flex shrink-0 items-center border-b border-border/50 px-2 pt-2">
+                    <div className="@container flex shrink-0 items-center border-b border-border/50 px-2 pt-2">
                       <TabsList className="h-8 flex-1 justify-start gap-0.5 bg-transparent p-0">
                         {(extensions?.rightTabs ?? []).map((tab) => (
                           <TabsTrigger
                             key={tab.value}
                             value={tab.value}
-                            className="h-7 gap-1 rounded-xs px-2 text-xs"
+                            className={TAB_CLASS}
+                            title={tab.label}
+                            aria-label={tab.label}
                             data-testid={tab.testId ?? `vs-tab-${tab.value}`}
                           >
                             {tab.icon}
-                            <span>{tab.label}</span>
+                            <span className={labelClass}>{tab.label}</span>
                             {tab.badge}
                           </TabsTrigger>
                         ))}
                         <TabsTrigger
                           value="properties"
-                          className="h-7 gap-1 rounded-xs px-2 text-xs"
+                          className={TAB_CLASS}
+                          title={t("visualSchema.inspector.properties")}
+                          aria-label={t("visualSchema.inspector.properties")}
                           data-testid="vs-tab-properties"
                         >
                           <SlidersHorizontal className="h-3.5 w-3.5" />
-                          <span>{t("visualSchema.inspector.properties")}</span>
+                          <span className={labelClass}>
+                            {t("visualSchema.inspector.properties")}
+                          </span>
                         </TabsTrigger>
                         <TabsTrigger
                           value="relations"
-                          className="h-7 gap-1 rounded-xs px-2 text-xs"
+                          className={TAB_CLASS}
+                          title={t("visualSchema.inspector.relations")}
+                          aria-label={t("visualSchema.inspector.relations")}
                           data-testid="vs-tab-relations"
                         >
                           <GitCompareArrows className="h-3.5 w-3.5" />
-                          <span>{t("visualSchema.inspector.relations")}</span>
+                          <span className={labelClass}>
+                            {t("visualSchema.inspector.relations")}
+                          </span>
                           {adapter.spec.joins.length > 0 && (
                             <span className="ml-0.5 font-mono text-[10px] text-muted-foreground">
                               {adapter.spec.joins.length}
@@ -392,6 +422,10 @@ function VisualSchemaWorkspaceInner({
               onArrangeConnected={() => void handleArrangeConnected()}
               onArrangeGrid={handleArrangeGrid}
               onExportDbml={handleExportDbml}
+              onOpenRelations={() => {
+                setInspectorOpen(true);
+                setRightTab("relations");
+              }}
             />
           </div>
         </ResizablePanel>
@@ -409,7 +443,6 @@ function VisualSchemaWorkspaceInner({
                 catalog={adapter.catalog}
                 loading={adapter.catalogLoading}
                 canEdit={adapter.capabilities.canEdit}
-                hideSharedDatasets={adapter.capabilities.hideSharedDatasets}
                 allowLockedTables={adapter.capabilities.allowLockedTables}
                 placedAssetIds={placedAssetIds}
                 onAddTables={(tbls) => {
@@ -418,6 +451,8 @@ function VisualSchemaWorkspaceInner({
                 onGenerateSource={(src) => void handleGenerateSource(src)}
                 onRefresh={adapter.onRefreshCatalog}
                 onCollapse={() => setRailOpen(false)}
+                sections={extensions?.railSections}
+                renderTableBadge={extensions?.renderTableBadge}
                 testId={extensions?.railTestId}
               />
             </ResizablePanel>

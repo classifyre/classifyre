@@ -101,11 +101,13 @@ export function extractThreePartNames(code: string): string[] {
  * `allowed` are the full names this person may query; `sources` every
  * source name of the workspace (so `alias.column` references, which are
  * two-part, and three-part names of other things are left to the gate).
+ * `reasons` say why a table the person does see cannot be queried.
  */
 export function precheckSql(
   sql: string,
   allowed: ReadonlySet<string>,
   sources: ReadonlySet<string>,
+  reasons: ReadonlyMap<string, string> = new Map(),
 ): PrecheckRefusal | null {
   const code = stripLiteralsAndComments(sql).trim();
   if (!code) {
@@ -138,7 +140,9 @@ export function precheckSql(
     if (sources.has(source) && !allowed.has(name)) {
       return {
         code: 'table_not_available',
-        message: `The table ${name} does not exist or you cannot query it.`,
+        message: reasons.has(name)
+          ? `You cannot query ${name}. ${reasons.get(name)}`
+          : `The table ${name} does not exist or you cannot query it.`,
       };
     }
   }

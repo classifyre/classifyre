@@ -20,6 +20,13 @@ import {
     RowFilterDtoToJSON,
     RowFilterDtoToJSONTyped,
 } from './RowFilterDto';
+import type { QueryTermDto } from './QueryTermDto';
+import {
+    QueryTermDtoFromJSON,
+    QueryTermDtoFromJSONTyped,
+    QueryTermDtoToJSON,
+    QueryTermDtoToJSONTyped,
+} from './QueryTermDto';
 import type { QueryColumnDto } from './QueryColumnDto';
 import {
     QueryColumnDtoFromJSON,
@@ -76,6 +83,12 @@ export interface QueryCatalogTableDto {
      * @memberof QueryCatalogTableDto
      */
     columns: Array<QueryColumnDto>;
+    /**
+     * The glossary terms the table is about.
+     * @type {Array<QueryTermDto>}
+     * @memberof QueryCatalogTableDto
+     */
+    terms?: Array<QueryTermDto>;
     /**
      * The table can be read with SQL at all.
      * @type {boolean}
@@ -147,6 +160,7 @@ export function QueryCatalogTableDtoFromJSONTyped(json: any, ignoreDiscriminator
         'table': json['table'],
         'sqlName': json['sqlName'],
         'columns': ((json['columns'] as Array<any>).map(QueryColumnDtoFromJSON)),
+        'terms': json['terms'] == null ? undefined : ((json['terms'] as Array<any>).map(QueryTermDtoFromJSON)),
         'queryable': json['queryable'],
         'canQuery': json['canQuery'],
         'reason': json['reason'] == null ? undefined : json['reason'],
@@ -174,6 +188,7 @@ export function QueryCatalogTableDtoToJSONTyped(value?: QueryCatalogTableDto | n
         'table': value['table'],
         'sqlName': value['sqlName'],
         'columns': ((value['columns'] as Array<any>).map(QueryColumnDtoToJSON)),
+        'terms': value['terms'] == null ? undefined : ((value['terms'] as Array<any>).map(QueryTermDtoToJSON)),
         'queryable': value['queryable'],
         'canQuery': value['canQuery'],
         'reason': value['reason'],

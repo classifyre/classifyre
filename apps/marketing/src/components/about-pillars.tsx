@@ -10,7 +10,7 @@ import { Reveal } from "@site/src/components/reveal";
 /**
  * End-to-end platform pillars on the About page — aligned with the homepage
  * governance flow (Integrate & Detect → Group Access → Multi-Level Masking →
- * SQL & BI → Data Requests & Products → Audit & Quality).
+ * SQL & BI → Data Products → Audit & Quality).
  */
 
 type Pillar = {
@@ -60,10 +60,10 @@ const COPY: Record<
       },
       {
         marker: "05 · Requests & data products",
-        title: "Dataset requests and Shared Datasets",
-        body: "Business users request combined datasets on a visual join canvas or via structured workflows. Data teams review and publish governed live Shared Datasets that automatically inherit source masking as a strict floor.",
-        href: docs.sharedDatasets,
-        hrefLabel: "Shared datasets",
+        title: "Data Products",
+        body: "Join tables and other Data Products on a visual canvas, get the table owners’ approval, and publish the result live. Every source mask carries over automatically.",
+        href: docs.dataProducts,
+        hrefLabel: "Data Products",
       },
       {
         marker: "06 · Audit & quality",
@@ -108,11 +108,11 @@ const COPY: Record<
         hrefLabel: "SQL- & BI-Verbindungen",
       },
       {
-        marker: "05 · Anfragen & Datenprodukte",
-        title: "Datenanfragen und Shared Datasets",
-        body: "Fachbereiche fordern kombinierte Datensätze auf einem visuellen Join-Canvas oder strukturiert an. Datenteams prüfen und veröffentlichen gesteuerte Live-Shared-Datasets, die alle Quellmasken automatisch als Untergrenze erben.",
-        href: docs.sharedDatasets,
-        hrefLabel: "Geteilte Datasets",
+        marker: "05 · Datenprodukte",
+        title: "Datenprodukte",
+        body: "Verbinden Sie Tabellen und andere Datenprodukte auf einem visuellen Canvas, holen Sie die Freigabe der Verantwortlichen ein und veröffentlichen Sie das Ergebnis live. Alle Quellmasken werden automatisch vererbt.",
+        href: docs.dataProducts,
+        hrefLabel: "Datenprodukte",
       },
       {
         marker: "06 · Audit & Qualität",

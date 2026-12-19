@@ -21,7 +21,6 @@ import "@workspace/case-board/board.css";
 import "./visual-schema.css";
 import { TableProperties } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalogTable } from "@/lib/data-query";
 import { EdgeMarkers } from "@workspace/case-board/components/markers";
@@ -30,7 +29,12 @@ import { ExploreColumnEdge } from "@workspace/case-board/explore";
 import { CanvasFloatingToolbar } from "./canvas-floating-toolbar";
 import { CanvasZoomDock } from "./canvas-zoom-dock";
 import { SchemaRelationEdge } from "./edges/schema-relation-edge";
+import { SchemaSuggestedEdge } from "./edges/schema-suggested-edge";
+import { SuggestedLinksPrompt } from "./suggested-links-prompt";
+import { findLinks, type SuggestedLink } from "./lib/find-links";
+import { linkKey } from "./lib/link-key";
 import {
+  addSuggestedJoins,
   addTablesWithCapToast,
   indexCatalogByAsset,
   indexFkColumnsByAsset,
@@ -44,12 +48,18 @@ import {
 import { useLineageOverlay, type LineageState } from "./lineage-overlay";
 import { SchemaTableNode } from "./nodes/schema-table-node";
 import {
+  UpstreamAssetNode,
+  UpstreamEdge,
+  isUpstreamId,
+  upstreamFlow,
+  useUpstream,
+} from "./upstream-lineage";
+import {
   SchemaTableActionsProvider,
   type SchemaTableActions,
 } from "./schema-table-actions-context";
 import {
   colHandleId,
-  LEGACY_REQUEST_TABLE_DRAG_MIME,
   parseColHandleId,
   SCHEMA_DRAG_MIME,
   snapSchemaCoord,
@@ -57,6 +67,7 @@ import {
   VISUAL_SCHEMA_GRID_SNAP,
   type CanvasInteractionMode,
   type SchemaRelationFlowEdge,
+  type SchemaSuggestedFlowEdge,
   type SchemaTableFlowNode,
   type VisualSchemaAdapter,
   type VisualSchemaExtensions,
@@ -64,12 +75,16 @@ import {
 
 const BASE_NODE_TYPES: NodeTypes = {
   "schema-table": SchemaTableNode,
+  "upstream-asset": UpstreamAssetNode,
 };
 
 const EDGE_TYPES = {
   "schema-relation": SchemaRelationEdge,
+  "schema-suggested": SchemaSuggestedEdge,
   // Column lineage, read-only, drawn as Explore draws it.
   "explore-column": ExploreColumnEdge,
+  // What a Data Product was built from.
+  upstream: UpstreamEdge,
 };
 
 export interface VisualSchemaCanvasHandle {
@@ -88,6 +103,8 @@ export interface VisualSchemaCanvasProps {
   onArrangeConnected: () => void;
   onArrangeGrid: () => void;
   onExportDbml?: () => void;
+  /** Show the Relations tab: where suggested links are listed. */
+  onOpenRelations?: () => void;
   /** Column lineage over the tables (the workspace holds it for the inspector). */
   lineage: LineageState;
 }
@@ -103,6 +120,7 @@ export function VisualSchemaCanvas({
   onArrangeConnected,
   onArrangeGrid,
   onExportDbml,
+  onOpenRelations,
   lineage: lineageState,
 }: VisualSchemaCanvasProps) {
   const { t } = useTranslation();
@@ -140,14 +158,6 @@ export function VisualSchemaCanvas({
       },
     }),
     [rf, duration],
-  );
-
-  const nodeTypes = React.useMemo<NodeTypes>(
-    () => ({
-      ...BASE_NODE_TYPES,
-      ...(extensions?.extraNodeTypes ?? {}),
-    }),
-    [extensions?.extraNodeTypes],
   );
 
   const catalogByAsset = React.useMemo(
@@ -194,6 +204,37 @@ export function VisualSchemaCanvas({
     catalogByAsset,
     positions: positionOf,
   });
+
+  // Where the Data Products on the canvas come from, drawn to its left.
+  const [showUpstream, setShowUpstream] = React.useState(true);
+  const products = React.useMemo(
+    () =>
+      visibleTables.filter((table) => table.sqlName.startsWith("products.")),
+    [visibleTables],
+  );
+  const upstreamGraph = useUpstream(
+    products.map((table) => table.assetId),
+    showUpstream,
+  );
+  const upstream = React.useMemo(
+    () =>
+      upstreamFlow(
+        upstreamGraph,
+        products.map((table) => ({ assetId: table.assetId, y: table.y })),
+        Math.min(...visibleTables.map((table) => table.x)),
+        new Map(visibleTables.map((table) => [table.assetId, table.id])),
+      ),
+    [upstreamGraph, products, visibleTables],
+  );
+  // The path is drawn beside the tables, often out of view: bring it in.
+  const upstreamIds = upstream.nodes.map((node) => node.id).join(",");
+  React.useEffect(() => {
+    if (!upstreamIds) return;
+    const frame = requestAnimationFrame(
+      () => void rf.fitView({ padding: "8.3%", maxZoom: 1, duration }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [upstreamIds, rf, duration]);
 
   const joinedColsByTable = React.useMemo(() => {
     const map = new Map<string, Set<string>>();
@@ -285,7 +326,7 @@ export function VisualSchemaCanvas({
       onSetHidden: adapter.setTablesHidden,
       onRemoveTables: adapter.removeTables,
       onInspectTableData: extensions?.onInspectTableData,
-      onPinComment: extensions?.onPinComment,
+      renderTableBadge: extensions?.renderTableBadge,
       lineage: lineage.actions,
     }),
     [
@@ -294,7 +335,7 @@ export function VisualSchemaCanvas({
       handleSetTablesAllColumns,
       onFindLinks,
       extensions?.onInspectTableData,
-      extensions?.onPinComment,
+      extensions?.renderTableBadge,
     ],
   );
 
@@ -324,14 +365,13 @@ export function VisualSchemaCanvas({
           canEdit: capabilities.canEdit,
           showColumnSelection: capabilities.showColumnSelection,
           showFilters: capabilities.showFilters,
-          showComments: capabilities.showComments,
           hasError: errorTableIds.has(table.id),
           isHiddenRevealed: Boolean(table.hidden),
           selectedTableIds,
         },
       };
     });
-    return [...tableNodes, ...(extensions?.extraNodes ?? [])].map((node) => ({
+    return [...upstream.nodes, ...tableNodes].map((node) => ({
       ...node,
       measured: sizes[node.id] ?? node.measured,
     }));
@@ -347,8 +387,8 @@ export function VisualSchemaCanvas({
     joinedColsByTable,
     fkColumnsByAsset,
     errorTableIds,
-    extensions?.extraNodes,
     lineage.hiddenTableIds,
+    upstream.nodes,
   ]);
 
   const edges: SchemaRelationFlowEdge[] = React.useMemo(() => {
@@ -403,9 +443,72 @@ export function VisualSchemaCanvas({
     lineage.hiddenTableIds,
   ]);
 
+  // Links the tables could have, asked about until someone answers.
+  const suggested = React.useMemo(() => {
+    if (!capabilities.canEdit || !adapter.dismissLinks) return [];
+    return findLinks(visibleTables, spec.joins, catalog);
+  }, [
+    capabilities.canEdit,
+    adapter.dismissLinks,
+    visibleTables,
+    spec.joins,
+    catalog,
+  ]);
+  const openLinks = React.useMemo(() => {
+    const dismissed = new Set(spec.dismissedLinks);
+    return suggested.filter((link) => !dismissed.has(linkKey(link)));
+  }, [suggested, spec.dismissedLinks]);
+
+  const acceptLinks = React.useCallback(
+    (links: SuggestedLink[]) => addSuggestedJoins(adapter, links),
+    [adapter],
+  );
+  const dismissLinks = React.useCallback(
+    (links: SuggestedLink[]) => adapter.dismissLinks?.(links.map(linkKey)),
+    [adapter],
+  );
+
+  const suggestedEdges = React.useMemo<SchemaSuggestedFlowEdge[]>(() => {
+    const leftEdgeOf = (tableId: string) =>
+      dragPositions[tableId]?.x ?? visibleTableById.get(tableId)?.x ?? 0;
+    return openLinks.map((link) => {
+      const leftIsLeft =
+        leftEdgeOf(link.left.tableId) <= leftEdgeOf(link.right.tableId);
+      return {
+        id: `suggested:${linkKey(link)}`,
+        type: "schema-suggested",
+        source: link.left.tableId,
+        target: link.right.tableId,
+        sourceHandle: colHandleId(leftIsLeft ? "r" : "l", link.left.column),
+        targetHandle: colHandleId(leftIsLeft ? "l" : "r", link.right.column),
+        selectable: false,
+        hidden:
+          lineage.hiddenTableIds.has(link.left.tableId) ||
+          lineage.hiddenTableIds.has(link.right.tableId),
+        data: {
+          link,
+          onAccept: (one) => acceptLinks([one]),
+          onDismiss: (one) => dismissLinks([one]),
+        },
+      };
+    });
+  }, [
+    openLinks,
+    dragPositions,
+    visibleTableById,
+    lineage.hiddenTableIds,
+    acceptLinks,
+    dismissLinks,
+  ]);
+
   const allEdges = React.useMemo(
-    () => [...(edges as Edge[]), ...lineage.edges],
-    [edges, lineage.edges],
+    () => [
+      ...upstream.edges,
+      ...(edges as Edge[]),
+      ...suggestedEdges,
+      ...lineage.edges,
+    ],
+    [edges, suggestedEdges, lineage.edges, upstream.edges],
   );
 
   const onNodesChange = React.useCallback(
@@ -490,10 +593,7 @@ export function VisualSchemaCanvas({
   const onDragOver = React.useCallback(
     (event: React.DragEvent) => {
       if (!capabilities.canEdit) return;
-      if (
-        event.dataTransfer.types.includes(SCHEMA_DRAG_MIME) ||
-        event.dataTransfer.types.includes(LEGACY_REQUEST_TABLE_DRAG_MIME)
-      ) {
+      if (event.dataTransfer.types.includes(SCHEMA_DRAG_MIME)) {
         event.preventDefault();
         event.dataTransfer.dropEffect = "copy";
       }
@@ -504,17 +604,11 @@ export function VisualSchemaCanvas({
   const onDrop = React.useCallback(
     (event: React.DragEvent) => {
       if (!capabilities.canEdit) return;
-      const rawMulti = event.dataTransfer.getData(SCHEMA_DRAG_MIME);
-      const rawLegacy = event.dataTransfer.getData(LEGACY_REQUEST_TABLE_DRAG_MIME);
-      const raw = rawMulti || rawLegacy;
+      const raw = event.dataTransfer.getData(SCHEMA_DRAG_MIME);
       if (!raw) return;
       event.preventDefault();
       try {
-        const parsed = JSON.parse(raw) as {
-          assetIds?: string[];
-          assetId?: string;
-        };
-        const ids = parsed.assetIds ?? (parsed.assetId ? [parsed.assetId] : []);
+        const ids = (JSON.parse(raw) as { assetIds?: string[] }).assetIds ?? [];
         const picked: QueryCatalogTable[] = [];
         for (const id of ids) {
           const tbl = catalogByAsset.get(id);
@@ -547,7 +641,6 @@ export function VisualSchemaCanvas({
   );
 
   // Keyboard shortcuts
-  const onEscape = extensions?.onEscape;
   React.useEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
@@ -606,7 +699,6 @@ export function VisualSchemaCanvas({
         }
         if (key === "escape") {
           onSelectionChange([], null);
-          onEscape?.();
           return;
         }
         if ((e.key === "Delete" || e.key === "Backspace") && capabilities.canEdit) {
@@ -631,7 +723,6 @@ export function VisualSchemaCanvas({
     selectedTableIds,
     selectedJoinId,
     onSelectionChange,
-    onEscape,
     rf,
     duration,
   ]);
@@ -707,14 +798,11 @@ export function VisualSchemaCanvas({
     <div
       ref={wrapperRef}
       tabIndex={0}
-      className={cn(
-        "visual-schema relative h-full w-full bg-background outline-none",
-        extensions?.paneClassName,
-      )}
+      className="visual-schema relative h-full w-full bg-background outline-none"
       style={{ position: "relative", width: "100%", height: "100%" }}
       onDragOver={onDragOver}
       onDrop={onDrop}
-      data-testid={extensions?.canvasTestId ?? "request-canvas"}
+      data-testid={extensions?.canvasTestId ?? "schema-canvas"}
       data-interaction-mode={interactionMode}
     >
       <EdgeMarkers />
@@ -725,7 +813,7 @@ export function VisualSchemaCanvas({
         }
         nodes={nodes}
         edges={allEdges}
-        nodeTypes={nodeTypes}
+        nodeTypes={BASE_NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         connectionMode={ConnectionMode.Loose}
         snapToGrid
@@ -738,19 +826,16 @@ export function VisualSchemaCanvas({
         onNodesChange={onNodesChange}
         onConnect={onConnect}
         onEdgeClick={(_event, edge) => {
-          if (lineage.onEdgeClick(edge)) return;
+          if (
+            lineage.onEdgeClick(edge) ||
+            edge.type === "schema-suggested" ||
+            isUpstreamId(edge.id)
+          ) {
+            return;
+          }
           onSelectionChange([], edge.id);
         }}
-        onPaneClick={(event) => {
-          onSelectionChange([], null);
-          if (extensions?.onPaneClick) {
-            const flowPos = rf.screenToFlowPosition({
-              x: event.clientX,
-              y: event.clientY,
-            });
-            extensions.onPaneClick(event, flowPos);
-          }
-        }}
+        onPaneClick={() => onSelectionChange([], null)}
         fitView={visibleTables.length > 0}
         fitViewOptions={{ padding: "10%", maxZoom: 1 }}
         proOptions={{ hideAttribution: true }}
@@ -787,6 +872,14 @@ export function VisualSchemaCanvas({
             onExportDbml={onExportDbml}
             onImportJson={(f) => void handleImportJson(f)}
             lineage={lineage.toolbar}
+            upstream={
+              products.length > 0
+                ? {
+                    on: showUpstream,
+                    onToggle: () => setShowUpstream((on) => !on),
+                  }
+                : undefined
+            }
           />
         </Panel>
 
@@ -799,6 +892,20 @@ export function VisualSchemaCanvas({
             onToggleMinimap={() => setShowMinimap((v) => !v)}
           />
         </Panel>
+
+        {suggested.length > 0 && (
+          // Above the zoom dock, which is 58px from the bottom.
+          <Panel position="bottom-center" className="z-20 !mb-[4.25rem]">
+            <SuggestedLinksPrompt
+              open={openLinks}
+              total={suggested.length}
+              nameOf={(id) => visibleTableById.get(id)?.alias ?? "?"}
+              onAccept={() => acceptLinks(openLinks)}
+              onDismiss={() => dismissLinks(openLinks)}
+              onReview={() => onOpenRelations?.()}
+            />
+          </Panel>
+        )}
 
         {showMinimap && (
           <MiniMap
@@ -826,15 +933,15 @@ export function VisualSchemaCanvas({
       {spec.tables.length === 0 && (
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center p-6"
-          data-testid="request-canvas-empty"
+          data-testid="schema-canvas-empty"
         >
           <div className="max-w-sm rounded-xs border border-dashed border-border bg-card px-5 py-4 text-center">
             <TableProperties className="mx-auto mb-2 h-6 w-6 text-foreground" />
             <p className="text-sm font-medium">
-              {t("dataRequest.canvas.emptyTitle")}
+              {t("visualSchema.canvas.emptyTitle")}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {t("dataRequest.canvas.emptyHint")}
+              {t("visualSchema.canvas.emptyHint")}
             </p>
           </div>
         </div>

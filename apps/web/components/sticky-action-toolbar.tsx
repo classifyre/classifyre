@@ -39,7 +39,8 @@ type StickyActionToolbarProps = {
   onSave?: () => void;
   /** Secondary "dry run" action — omitted when a flow has none. */
   onTest?: () => void;
-  onSaveAndRun: () => void;
+  /** The primary action; omitted while a flow only saves. */
+  onSaveAndRun?: () => void;
   saveLabel?: string;
   testLabel?: string;
   saveAndRunLabel: string;
@@ -52,6 +53,8 @@ type StickyActionToolbarProps = {
   disabled?: boolean;
   /** Disables only the primary action (e.g. a required field is still empty). */
   saveAndRunDisabled?: boolean;
+  /** Disables only the secondary action (e.g. nothing changed). */
+  testDisabled?: boolean;
   className?: string;
   saveTestId?: string;
   testTestId?: string;
@@ -85,6 +88,7 @@ export function StickyActionToolbar({
   isBusy = false,
   disabled = false,
   saveAndRunDisabled = false,
+  testDisabled = false,
   className,
   saveTestId = "btn-save-source",
   testTestId = "btn-test-source",
@@ -141,22 +145,24 @@ export function StickyActionToolbar({
               type="button"
               variant="outline"
               onClick={onTest}
-              disabled={isBusy || disabled}
+              disabled={isBusy || disabled || testDisabled}
               data-testid={testTestId}
             >
               {testIcon}
               {testLabel}
             </Button>
           )}
-          <Button
-            type="submit"
-            onClick={onSaveAndRun}
-            disabled={isBusy || disabled || saveAndRunDisabled}
-            data-testid={saveAndRunTestId}
-          >
-            {runIcon}
-            {saveAndRunLabel}
-          </Button>
+          {onSaveAndRun && (
+            <Button
+              type="submit"
+              onClick={onSaveAndRun}
+              disabled={isBusy || disabled || saveAndRunDisabled}
+              data-testid={saveAndRunTestId}
+            >
+              {runIcon}
+              {saveAndRunLabel}
+            </Button>
+          )}
         </div>
       </div>
     </Card>

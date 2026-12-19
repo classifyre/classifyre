@@ -38,10 +38,10 @@ const PIPELINE: Array<{
   },
   {
     step: "05",
-    name: "Share & audit",
+    name: "Publish & audit",
     blurb:
-      "Publish governed shared datasets with inherited masks and log every read automatically.",
-    href: "/data-query/#shared-datasets",
+      "Package governed Data Products with strict-floor masks, ODPS v1.0 contracts, and full audit trails.",
+    href: "/data-products/",
   },
 ];
 
@@ -80,9 +80,10 @@ const START_HERE: Array<{
     label: "Governing data",
     title: "Use it",
     blurb:
-      "Apply group-based row filters and column masks, connect Power BI and Excel, publish shared datasets, and review the audit log.",
+      "Apply group-based row filters and column masks, connect Power BI and Excel, publish governed Data Products, and review the audit log.",
     links: [
-      { text: "SQL, masking & shared datasets", href: "/data-query/" },
+      { text: "Governed Data Products", href: "/data-products/" },
+      { text: "SQL & column masking", href: "/data-query/" },
       { text: "Power BI, Excel & ODBC connections", href: "/sql-connections/" },
       { text: "Organizing groups & roles", href: "/access/organizing/" },
       { text: "Incident response (Add-on)", href: "/investigations/" },
