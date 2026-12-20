@@ -4,7 +4,10 @@ import * as React from "react";
 import {
   ArrowUp,
   Check,
+  ChevronDown,
+  CircleHelp,
   History,
+  PencilLine,
   Plus,
   Redo2,
   Square,
@@ -23,11 +26,11 @@ import {
 } from "./dropdown-menu";
 
 /**
- * The chat embedded in a page: a working column beside what it talks about,
- * not a window over it. It has no header of its own. A one-line strip says
- * what the chat is about; the greeting and the suggestions are the first
- * thing in the transcript; while an answer is worked out, its steps appear in
- * the transcript where the answer will land.
+ * A chat about what the page shows, in the shape people know from
+ * messengers: answers in accent bubbles on the left, what the person wrote in
+ * quiet bubbles on the right, a typing bubble while an answer is worked out,
+ * and the next things to ask or change right under the latest answer. What
+ * the chat did to get to an answer folds away in a caption under it.
  *
  * It knows nothing of the page. The host passes every word (`labels`) and
  * decides what a suggestion or an Apply does.
@@ -37,6 +40,15 @@ export type AssistantChatStep = {
   id: string;
   label: string;
   status: "running" | "done" | "failed";
+  /** The call as the system knows it, such as `list_queryable_tables · sales`. */
+  technical?: string;
+};
+
+/** A step an answer took, once it is over. */
+export type AssistantChatTakenStep = {
+  label: string;
+  status: "done" | "failed";
+  technical?: string;
 };
 
 export type AssistantChatDiffLine = {
@@ -64,10 +76,10 @@ export type AssistantChatMessage = {
   id: string;
   role: "assistant" | "user";
   content: string;
-  /** Said by the chat itself (stopped, not applied): quieter. */
+  /** Said by the chat itself (stopped, not applied): a quiet line, no bubble. */
   note?: boolean;
   /** The steps it took to get to this answer. */
-  steps?: { label: string; status: "done" | "failed" }[];
+  steps?: AssistantChatTakenStep[];
   proposal?: AssistantChatProposal;
   /** The page changed between the answer before and this message. */
   pageChangedBefore?: boolean;
@@ -76,6 +88,8 @@ export type AssistantChatMessage = {
 export type AssistantChatSuggestion = {
   id: string;
   label: string;
+  /** A question to ask, or a change to ask for (it comes back as a proposal). */
+  kind: "question" | "change";
   onSelect: () => void;
 };
 
@@ -103,6 +117,8 @@ export type AssistantChatLabels = {
   thinking: string;
   steps: (count: number) => string;
   pageChanged: string;
+  askNext: string;
+  suggestChange: string;
 };
 
 export const DEFAULT_ASSISTANT_CHAT_LABELS: AssistantChatLabels = {
@@ -127,6 +143,8 @@ export const DEFAULT_ASSISTANT_CHAT_LABELS: AssistantChatLabels = {
   thinking: "Reading the page",
   steps: (count) => (count === 1 ? "1 step" : `${count} steps`),
   pageChanged: "You changed the page since this answer",
+  askNext: "Ask next",
+  suggestChange: "Ask for a change",
 };
 
 export type AssistantChatProps = {
@@ -138,12 +156,13 @@ export type AssistantChatProps = {
   onOpenEarlier?: (id: string) => void;
   /** Start over; omitted while there is nothing to start over from. */
   onNewChat?: () => void;
-  /** Shown first, and with its suggestions only until the person writes. */
-  greeting?: {
-    text: string;
-    suggestions: readonly AssistantChatSuggestion[];
-  } | null;
+  /** More buttons in the strip, such as closing the panel the chat is in. */
+  headerActions?: React.ReactNode;
+  /** The chat's first words, from what the page shows now. */
+  greeting?: string | null;
   messages: readonly AssistantChatMessage[];
+  /** What to ask or change next, shown under the latest answer. */
+  suggestions?: readonly AssistantChatSuggestion[];
   /** An answer being worked out, with the steps so far. */
   working?: { steps: readonly AssistantChatStep[] } | null;
   input: string;
@@ -161,33 +180,14 @@ export type AssistantChatProps = {
   inputRef?: React.Ref<HTMLTextAreaElement>;
 };
 
-const ROW = "grid grid-cols-[6px_minmax(0,1fr)] gap-x-2.5";
-
-/** The chat's own mark: a small square, pulsing while it works. */
-function Mark({
-  busy = false,
-  quiet = false,
-}: {
-  busy?: boolean;
-  quiet?: boolean;
-}) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "mt-[9px] block size-1.5",
-        quiet ? "bg-muted-foreground/50" : "bg-foreground",
-        busy && "animate-pulse motion-reduce:animate-none",
-      )}
-    />
-  );
-}
+/** Rounded, with the corner by the speaker kept tight. */
+const BUBBLE =
+  "rounded-[16px] px-3.5 py-2 text-sm leading-6 whitespace-pre-wrap break-words [overflow-wrap:anywhere]";
+const ANSWER_BUBBLE = "rounded-bl-[4px] bg-accent text-accent-foreground";
 
 function StepIcon({ status }: { status: AssistantChatStep["status"] }) {
   if (status === "done") {
-    return (
-      <Check aria-hidden className="size-3 shrink-0 text-muted-foreground" />
-    );
+    return <Check aria-hidden className="size-3 shrink-0" />;
   }
   if (status === "failed") {
     return <X aria-hidden className="size-3 shrink-0 text-destructive" />;
@@ -195,39 +195,147 @@ function StepIcon({ status }: { status: AssistantChatStep["status"] }) {
   return (
     <span
       aria-hidden
-      className="mx-[2px] block size-2 shrink-0 border border-foreground animate-pulse motion-reduce:animate-none"
+      className="mx-[2px] block size-2 shrink-0 rounded-full bg-current animate-pulse motion-reduce:animate-none"
     />
   );
 }
 
-function StepList({
+/** What the chat did to get to an answer: one small line, opened on demand. */
+function StepsCaption({
   steps,
+  labels,
 }: {
-  steps: readonly {
-    id?: string;
-    label: string;
-    status: AssistantChatStep["status"];
-  }[];
+  steps: readonly AssistantChatTakenStep[];
+  labels: AssistantChatLabels;
 }) {
+  const [open, setOpen] = React.useState(false);
+  const id = React.useId();
+  const failed = steps.some((step) => step.status === "failed");
   return (
-    <ol className="space-y-1">
-      {steps.map((step, index) => (
-        <li
-          key={step.id ?? index}
+    <div className="mt-1 max-w-full" data-testid="assistant-steps">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-controls={id}
+        className="inline-flex items-center gap-1 rounded-[4px] px-1 py-0.5 text-[11px] leading-4 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        data-testid="assistant-steps-toggle"
+      >
+        {labels.steps(steps.length)}
+        {failed ? <X aria-hidden className="size-3 text-destructive" /> : null}
+        <ChevronDown
+          aria-hidden
           className={cn(
-            "flex items-center gap-2 text-xs leading-5",
-            step.status === "running"
-              ? "text-foreground"
-              : "text-muted-foreground",
+            "size-3 transition-transform motion-reduce:transition-none",
+            open && "rotate-180",
           )}
-          data-testid="assistant-step"
-          data-status={step.status}
+        />
+      </button>
+      {open ? (
+        <ol
+          id={id}
+          className="ml-1.5 mt-1 space-y-1.5 border-l-2 border-border pl-2.5"
         >
-          <StepIcon status={step.status} />
-          <span className="min-w-0 truncate">{step.label}</span>
-        </li>
+          {steps.map((step, index) => (
+            <li
+              key={index}
+              className="text-[11px] leading-4 text-muted-foreground"
+              data-testid="assistant-step"
+              data-status={step.status}
+            >
+              <span className="flex items-center gap-1.5">
+                <StepIcon status={step.status} />
+                <span className="min-w-0 break-words">{step.label}</span>
+              </span>
+              {step.technical ? (
+                <code className="mt-0.5 block break-all pl-[18px] font-mono text-[10px] opacity-80">
+                  {step.technical}
+                </code>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </div>
+  );
+}
+
+/** The next things to ask or change, each kind named for what it does. */
+function Suggestions({
+  suggestions,
+  labels,
+  disabled,
+}: {
+  suggestions: readonly AssistantChatSuggestion[];
+  labels: AssistantChatLabels;
+  disabled: boolean;
+}) {
+  const groups = (["question", "change"] as const)
+    .map((kind) => ({
+      kind,
+      items: suggestions.filter((suggestion) => suggestion.kind === kind),
+    }))
+    .filter((group) => group.items.length > 0);
+  if (groups.length === 0) return null;
+  return (
+    <div className="space-y-2.5 pt-0.5" data-testid="assistant-suggestions">
+      {groups.map((group) => {
+        const Icon = group.kind === "question" ? CircleHelp : PencilLine;
+        const heading =
+          group.kind === "question" ? labels.askNext : labels.suggestChange;
+        return (
+          <div key={group.kind} data-kind={group.kind}>
+            <p className="mb-1 flex items-center gap-1 text-[11px] leading-4 text-muted-foreground">
+              <Icon aria-hidden className="size-3" />
+              {heading}
+            </p>
+            <ul className="flex flex-wrap gap-1.5">
+              {group.items.map((suggestion) => (
+                <li key={suggestion.id} className="max-w-full">
+                  <button
+                    type="button"
+                    onClick={suggestion.onSelect}
+                    disabled={disabled}
+                    className={cn(
+                      "max-w-full rounded-[14px] border-2 bg-background px-3 py-1 text-left text-xs leading-5 outline-none transition-colors",
+                      "hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50",
+                      group.kind === "question"
+                        ? "border-border"
+                        : "border-dashed border-foreground/35 hover:border-foreground/60",
+                    )}
+                    data-testid={`assistant-suggestion-${suggestion.id}`}
+                    data-kind={suggestion.kind}
+                  >
+                    {suggestion.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Three dots in an answer bubble: an answer is on its way. */
+function TypingBubble() {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "inline-flex h-10 items-center gap-1 rounded-[16px] px-4",
+        ANSWER_BUBBLE,
+      )}
+    >
+      {[0, 160, 320].map((delay) => (
+        <span
+          key={delay}
+          className="size-1.5 rounded-full bg-current opacity-70 animate-bounce motion-reduce:animate-none"
+          style={{ animationDelay: `${delay}ms` }}
+        />
       ))}
-    </ol>
+    </div>
   );
 }
 
@@ -280,7 +388,7 @@ function Proposal({
   return (
     <div
       className={cn(
-        "mt-2.5 overflow-hidden rounded-[4px] border-2 border-border bg-background",
+        "mt-1.5 w-full overflow-hidden rounded-[12px] border-2 border-border bg-background",
         settled && "opacity-70",
       )}
       data-testid="assistant-proposal"
@@ -338,7 +446,7 @@ function Proposal({
               <Button
                 type="button"
                 size="sm"
-                className="h-7 rounded-[4px] px-2.5 text-xs"
+                className="h-7 rounded-full px-3 text-xs"
                 onClick={() => onApply?.(id)}
                 disabled={disabled || !onApply}
                 data-testid="assistant-proposal-apply"
@@ -350,7 +458,7 @@ function Proposal({
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-7 rounded-[4px] px-2.5 text-xs"
+                className="h-7 rounded-full px-3 text-xs"
                 onClick={() => onDecline?.(id)}
                 disabled={disabled || !onDecline}
                 data-testid="assistant-proposal-decline"
@@ -364,7 +472,7 @@ function Proposal({
               type="button"
               size="sm"
               variant="outline"
-              className="h-7 rounded-[4px] px-2.5 text-xs"
+              className="h-7 rounded-full px-3 text-xs"
               onClick={() => onUndo?.(id)}
               disabled={disabled || !onUndo}
               data-testid="assistant-proposal-undo"
@@ -378,7 +486,7 @@ function Proposal({
               type="button"
               size="sm"
               variant="outline"
-              className="h-7 rounded-[4px] px-2.5 text-xs"
+              className="h-7 rounded-full px-3 text-xs"
               onClick={() => onApply?.(id)}
               disabled={disabled || !onApply}
               data-testid="assistant-proposal-redo"
@@ -402,8 +510,10 @@ export function AssistantChat({
   earlier = [],
   onOpenEarlier,
   onNewChat,
+  headerActions,
   greeting = null,
   messages,
+  suggestions = [],
   working = null,
   input,
   onInputChange,
@@ -436,7 +546,14 @@ export function AssistantChat({
     [inputRef],
   );
   const busy = working !== null;
-  const wrote = messages.some((message) => message.role === "user");
+  let lastAnswer: AssistantChatMessage | undefined;
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if (messages[index]!.role === "assistant") {
+      lastAnswer = messages[index];
+      break;
+    }
+  }
+  const showSuggestions = !busy && suggestions.length > 0;
 
   // Follow the conversation: a new message, a new step.
   const stepCount = working?.steps.length ?? -1;
@@ -447,7 +564,7 @@ export function AssistantChat({
       container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [messages.length, stepCount]);
+  }, [messages.length, stepCount, busy]);
 
   // The composer grows with what is typed, up to a few lines.
   React.useLayoutEffect(() => {
@@ -467,7 +584,7 @@ export function AssistantChat({
       )}
       data-testid="assistant-chat"
     >
-      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 pl-3 pr-1.5 text-xs">
+      <div className="flex h-10 shrink-0 items-center gap-1 border-b border-border pl-3 pr-1.5 text-xs">
         <span
           className="min-w-0 flex-1 truncate"
           data-testid="assistant-subject"
@@ -527,6 +644,7 @@ export function AssistantChat({
             <Plus aria-hidden className="size-3.5" />
           </Button>
         ) : null}
+        {headerActions}
       </div>
 
       <div
@@ -534,38 +652,22 @@ export function AssistantChat({
         role="log"
         aria-live="polite"
         aria-relevant="additions"
-        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-3"
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-3"
         data-testid="assistant-log"
       >
         {greeting ? (
-          <div className={ROW} data-testid="assistant-greeting">
-            <Mark />
-            <div className="min-w-0">
-              <p className="whitespace-pre-wrap text-sm leading-6">
-                {greeting.text}
-              </p>
-              {!wrote && greeting.suggestions.length > 0 ? (
-                <ul
-                  className="mt-2.5 divide-y divide-border overflow-hidden rounded-[4px] border border-border"
-                  data-testid="assistant-suggestions"
-                >
-                  {greeting.suggestions.map((suggestion) => (
-                    <li key={suggestion.id}>
-                      <button
-                        type="button"
-                        onClick={suggestion.onSelect}
-                        disabled={disabled || busy}
-                        className="block w-full px-2.5 py-2 text-left text-sm leading-5 outline-none transition-colors hover:bg-muted focus-visible:bg-muted disabled:opacity-50"
-                        data-testid={`assistant-suggestion-${suggestion.id}`}
-                      >
-                        {suggestion.label}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
+          <div className="flex" data-testid="assistant-greeting">
+            <p className={cn(BUBBLE, ANSWER_BUBBLE, "max-w-[90%]")}>
+              {greeting}
+            </p>
           </div>
+        ) : null}
+        {showSuggestions && !lastAnswer ? (
+          <Suggestions
+            suggestions={suggestions}
+            labels={labels}
+            disabled={disabled}
+          />
         ) : null}
 
         {messages.map((message) => (
@@ -576,7 +678,7 @@ export function AssistantChat({
                 data-testid="assistant-page-changed"
               >
                 <span aria-hidden className="h-px flex-1 bg-border" />
-                {labels.pageChanged}
+                <span className="shrink-0">{labels.pageChanged}</span>
                 <span aria-hidden className="h-px flex-1 bg-border" />
               </div>
             ) : null}
@@ -586,82 +688,95 @@ export function AssistantChat({
                 data-testid="assistant-message"
                 data-role="user"
               >
-                <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-[4px] bg-muted px-3 py-2 text-sm leading-6 [overflow-wrap:anywhere]">
+                <p
+                  className={cn(
+                    BUBBLE,
+                    "max-w-[85%] rounded-br-[4px] bg-muted text-foreground",
+                  )}
+                >
                   {message.content}
                 </p>
               </div>
+            ) : message.note ? (
+              <div
+                className="flex flex-col items-center px-2 text-center"
+                data-testid="assistant-message"
+                data-role="assistant"
+                data-note="true"
+              >
+                <p className="text-xs leading-5 text-muted-foreground">
+                  {message.content}
+                </p>
+                {message.steps?.length ? (
+                  <StepsCaption steps={message.steps} labels={labels} />
+                ) : null}
+              </div>
             ) : (
               <div
-                className={ROW}
+                className="flex flex-col items-start"
                 data-testid="assistant-message"
                 data-role="assistant"
               >
-                <Mark quiet={message.note} />
-                <div className="min-w-0">
-                  {message.steps?.length ? (
-                    <details className="group mb-1">
-                      <summary className="cursor-pointer list-none text-[11px] text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-                        {labels.steps(message.steps.length)}
-                      </summary>
-                      <div className="mt-1">
-                        <StepList steps={message.steps} />
-                      </div>
-                    </details>
-                  ) : null}
-                  <p
-                    className={cn(
-                      "whitespace-pre-wrap break-words leading-6 [overflow-wrap:anywhere]",
-                      message.note
-                        ? "text-xs text-muted-foreground"
-                        : "text-sm",
-                    )}
-                  >
-                    {message.content}
-                  </p>
-                  {message.proposal ? (
-                    <Proposal
-                      id={message.id}
-                      proposal={message.proposal}
-                      labels={labels}
-                      disabled={disabled || busy}
-                      onApply={onApply}
-                      onDecline={(id) => {
-                        onDecline?.(id);
-                        ownInputRef.current?.focus();
-                      }}
-                      onUndo={onUndo}
-                    />
-                  ) : null}
-                </div>
+                <p className={cn(BUBBLE, ANSWER_BUBBLE, "max-w-[90%]")}>
+                  {message.content}
+                </p>
+                {message.proposal ? (
+                  <Proposal
+                    id={message.id}
+                    proposal={message.proposal}
+                    labels={labels}
+                    disabled={disabled || busy}
+                    onApply={onApply}
+                    onDecline={(id) => {
+                      onDecline?.(id);
+                      ownInputRef.current?.focus();
+                    }}
+                    onUndo={onUndo}
+                  />
+                ) : null}
+                {message.steps?.length ? (
+                  <StepsCaption steps={message.steps} labels={labels} />
+                ) : null}
               </div>
             )}
+            {showSuggestions && message === lastAnswer ? (
+              <Suggestions
+                suggestions={suggestions}
+                labels={labels}
+                disabled={disabled}
+              />
+            ) : null}
           </React.Fragment>
         ))}
 
         {working ? (
-          <div className={ROW} data-testid="assistant-working" aria-busy="true">
-            <Mark busy />
-            <div className="min-w-0 pt-[3px]">
-              {working.steps.length > 0 ? (
-                <StepList steps={working.steps} />
-              ) : (
-                <StepList
-                  steps={[
-                    {
-                      id: "thinking",
-                      label: labels.thinking,
-                      status: "running",
-                    },
-                  ]}
-                />
-              )}
-            </div>
+          <div
+            className="flex flex-col items-start"
+            data-testid="assistant-working"
+            aria-busy="true"
+          >
+            <TypingBubble />
+            <p
+              className="mt-1 flex max-w-full items-center gap-1.5 px-1 text-[11px] leading-4 text-muted-foreground"
+              data-testid="assistant-step"
+              data-status="running"
+            >
+              <StepIcon status="running" />
+              <span className="min-w-0 truncate">
+                {working.steps.at(-1)?.label ?? labels.thinking}
+              </span>
+              {working.steps.length > 1 ? (
+                <span className="shrink-0 opacity-70">
+                  · {labels.steps(working.steps.length)}
+                </span>
+              ) : null}
+            </p>
           </div>
         ) : null}
       </div>
 
       <div className="shrink-0 border-t border-border/60 p-2">
-        <div className="flex items-end gap-1.5 rounded-[4px] border-2 border-border bg-background py-1 pl-2.5 pr-1 transition-colors focus-within:border-foreground">
+        <div className="flex items-end gap-1.5 rounded-[20px] border-2 border-border bg-background py-1 pl-3.5 pr-1 transition-colors focus-within:border-foreground">
           <textarea
             ref={setInputRef}
             rows={1}
@@ -680,7 +795,7 @@ export function AssistantChat({
             disabled={disabled}
             placeholder={placeholder}
             aria-label={placeholder}
-            className="min-h-7 flex-1 resize-none bg-transparent py-1 text-sm leading-5 outline-none placeholder:text-muted-foreground disabled:opacity-50"
+            className="min-h-8 flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 outline-none placeholder:text-muted-foreground disabled:opacity-50"
             data-testid="assistant-input"
           />
           {busy ? (
@@ -688,7 +803,7 @@ export function AssistantChat({
               type="button"
               size="icon"
               variant="outline"
-              className="size-7 shrink-0 rounded-[4px]"
+              className="size-8 shrink-0 rounded-full"
               onClick={onStop}
               disabled={!onStop}
               title={labels.stop}
@@ -701,7 +816,7 @@ export function AssistantChat({
             <Button
               type="button"
               size="icon"
-              className="size-7 shrink-0 rounded-[4px]"
+              className="size-8 shrink-0 rounded-full bg-accent text-accent-foreground hover:bg-accent/85 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
               onClick={onSend}
               disabled={!canSend}
               title={labels.send}

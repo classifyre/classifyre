@@ -10,6 +10,7 @@ import {
   LayoutGrid,
   Link2,
   Lock,
+  MessageSquare,
   Shield,
   Sparkles,
   Trash2,
@@ -40,7 +41,13 @@ import {
   indexCatalogByAsset,
   indexFkColumnsByAsset,
 } from "../lib/catalog-helpers";
-import { formatRowCount, type VisualSchemaAdapter } from "../types";
+import {
+  formatRowCount,
+  type VisualSchemaAdapter,
+  type VisualSchemaAi,
+  type VisualSchemaResultApi,
+} from "../types";
+import { ResultColumnsOverview } from "./result-columns-overview";
 import { TableColorSwatches } from "../nodes/table-color-swatches";
 import { SchemaFilterPopover } from "../nodes/schema-filter-popover";
 
@@ -50,6 +57,10 @@ export interface SchemaPropertiesPanelProps {
   selectedJoinId: string | null;
   onFindLinks: () => void;
   onArrangeConnected: () => void;
+  /** The result table, listed when nothing is selected. */
+  result?: VisualSchemaResultApi;
+  ai?: VisualSchemaAi;
+  onSelectResultColumn?: (name: string) => void;
 }
 
 export function SchemaPropertiesPanel({
@@ -58,6 +69,9 @@ export function SchemaPropertiesPanel({
   selectedJoinId,
   onFindLinks,
   onArrangeConnected,
+  result,
+  ai,
+  onSelectResultColumn,
 }: SchemaPropertiesPanelProps) {
   const { t } = useTranslation();
   const termHref = useTermHref();
@@ -209,6 +223,23 @@ export function SchemaPropertiesPanel({
               </p>
             )}
           </div>
+
+          {ai && capabilities.canEdit && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-7 w-full justify-start rounded-[4px] px-2 text-xs"
+              disabled={ai.busy}
+              onClick={() =>
+                ai.ask({ kind: "about-table", sqlName: selectedTable.sqlName })
+              }
+              data-testid="vs-prop-ask-table"
+            >
+              <MessageSquare aria-hidden className="mr-1.5 size-3.5" />
+              {t("visualSchema.properties.askAboutTable")}
+            </Button>
+          )}
 
           {/* Card Color */}
           {capabilities.canEdit && (
@@ -451,6 +482,7 @@ export function SchemaPropertiesPanel({
   ).size;
 
   return (
+    <ScrollArea className="h-full">
     <div className="space-y-4 p-3" data-testid="vs-properties-empty">
       <div className="space-y-1">
         <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -484,6 +516,15 @@ export function SchemaPropertiesPanel({
         </div>
       </div>
 
+      {result && onSelectResultColumn ? (
+        <ResultColumnsOverview
+          result={result}
+          canEdit={capabilities.canEdit}
+          ai={ai}
+          onSelect={onSelectResultColumn}
+        />
+      ) : null}
+
       <p className="text-xs text-muted-foreground">
         {t("visualSchema.properties.selectHint")}
       </p>
@@ -513,5 +554,6 @@ export function SchemaPropertiesPanel({
         </div>
       )}
     </div>
+    </ScrollArea>
   );
 }

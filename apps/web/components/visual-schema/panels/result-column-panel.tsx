@@ -1,7 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, Link2, Sigma, SquareFunction, Trash2, Unlink, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Link2,
+  Sigma,
+  Sparkles,
+  SquareFunction,
+  Trash2,
+  Unlink,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   VISUAL_QUERY_RESULT_TYPES,
@@ -25,7 +34,11 @@ import { GlossaryTermsPicker } from "@/components/data-products/glossary-terms-p
 import { useTranslation } from "@/hooks/use-translation";
 import { stripAlias } from "../lib/result-calc";
 import type { ResultRow } from "../lib/result-spec";
-import type { ResultTableChoice, VisualSchemaResultApi } from "../types";
+import type {
+  ResultTableChoice,
+  VisualSchemaAi,
+  VisualSchemaResultApi,
+} from "../types";
 
 const MAX_EXAMPLES = 5;
 const MAX_EXAMPLE_LENGTH = 200;
@@ -41,6 +54,7 @@ export function ResultColumnPanel({
   api,
   tables,
   canEdit,
+  ai,
   note,
   onOpenFormula,
   onClose,
@@ -49,6 +63,8 @@ export function ResultColumnPanel({
   api: VisualSchemaResultApi;
   tables: ResultTableChoice[];
   canEdit: boolean;
+  /** The page's chat, asked to write the description. */
+  ai?: VisualSchemaAi;
   /** Below the description, e.g. where the descriptions go. */
   note?: React.ReactNode;
   /** Write the row as a formula, in the dialog the workspace holds. */
@@ -82,9 +98,25 @@ export function ResultColumnPanel({
         <NameField row={row} api={api} disabled={!renamable} />
 
         <div className="space-y-1">
-          <Label htmlFor="vs-result-col-description" className="text-xs">
-            {t("visualSchema.result.panel.description")}
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="vs-result-col-description" className="text-xs">
+              {t("visualSchema.result.panel.description")}
+            </Label>
+            {ai && editable ? (
+              <button
+                type="button"
+                onClick={() =>
+                  ai.ask({ kind: "describe-columns", columns: [row.name] })
+                }
+                disabled={ai.busy}
+                className="inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40"
+                data-testid="vs-result-col-describe-ai"
+              >
+                <Sparkles aria-hidden className="size-3" />
+                {t("visualSchema.properties.resultColumns.describeOne")}
+              </button>
+            ) : null}
+          </div>
           <DescriptionField row={row} api={api} disabled={!editable} />
           {note && <p className="text-[11px] text-muted-foreground">{note}</p>}
         </div>

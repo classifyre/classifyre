@@ -57,7 +57,12 @@ export function toSavedChat(
     subject,
     title: thread.title,
     messages: keepUndoSnapshots(thread.messages).map(
-      ({ change, pageChangedBefore: _shownOnly, ...message }) => {
+      ({
+        change,
+        pageChangedBefore: _shownOnly,
+        steps: _shownSteps,
+        ...message
+      }: AssistantTranscriptMessage & { steps?: unknown }) => {
         if (!change) return message;
         const before = keptBefore(change.before);
         return {

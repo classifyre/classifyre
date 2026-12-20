@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
   ASSISTANT_CHECK_SQL_STEP,
+  ASSISTANT_MAX_SUGGESTIONS,
   assistantChatRequestSchema,
   assistantChatResponseSchema,
   assistantUiActionSchema,
@@ -9,6 +10,7 @@ import {
   type AssistantChatResponse,
   type AssistantPageContext,
   type AssistantStreamEvent,
+  type AssistantSuggestion,
   type AssistantToolCallSummary,
   type AssistantUiAction,
 } from '@workspace/schemas/assistant';
@@ -38,6 +40,7 @@ const loopTurnSchema = z.object({
     )
     .default([]),
   uiActions: z.array(z.unknown()).default([]),
+  suggestions: z.array(z.unknown()).default([]),
 });
 
 type LoopTurn = z.infer<typeof loopTurnSchema>;
@@ -62,6 +65,17 @@ const loopTurnJsonSchema: JsonSchema = {
       type: 'array',
       items: { type: 'object' },
     },
+    suggestions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          label: { type: 'string' },
+          kind: { type: 'string', enum: ['question', 'change'] },
+        },
+        required: ['label', 'kind'],
+      },
+    },
   },
   required: [],
   additionalProperties: true,
@@ -81,6 +95,9 @@ function repairTurn(value: unknown): unknown {
   const v = value as Record<string, unknown>;
   if (v.toolCalls && !Array.isArray(v.toolCalls)) v.toolCalls = [v.toolCalls];
   if (v.uiActions && !Array.isArray(v.uiActions)) v.uiActions = [v.uiActions];
+  if (v.suggestions && !Array.isArray(v.suggestions)) {
+    v.suggestions = [v.suggestions];
+  }
   if (typeof v.reply !== 'string' && v.reply != null) {
     v.reply = JSON.stringify(v.reply);
   }
@@ -91,6 +108,43 @@ const MAX_ITERATIONS = 8;
 const MAX_TOOL_CALLS_PER_TURN = 5;
 /** A handful of tables with all their columns fits; cut off, a model guesses. */
 const MAX_OBSERVATION_CHARS = 12_000;
+
+/**
+ * The next steps the model offers, kept only when they are well formed: a
+ * suggestion that cannot be read is left out, never guessed at.
+ */
+export function nextSteps(raw: readonly unknown[]): AssistantSuggestion[] {
+  const seen = new Set<string>();
+  const out: AssistantSuggestion[] = [];
+  for (const entry of raw) {
+    const text =
+      typeof entry === 'string'
+        ? entry
+        : entry && typeof entry === 'object'
+          ? (entry as { label?: unknown }).label
+          : null;
+    if (typeof text !== 'string') continue;
+    const label = text.replace(/\s+/g, ' ').trim().slice(0, 160);
+    const key = label.toLowerCase();
+    if (!label || seen.has(key)) continue;
+    const kind =
+      entry && typeof entry === 'object'
+        ? (entry as { kind?: unknown }).kind
+        : undefined;
+    seen.add(key);
+    out.push({
+      label,
+      kind:
+        kind === 'change' || kind === 'question'
+          ? kind
+          : label.endsWith('?')
+            ? 'question'
+            : 'change',
+    });
+    if (out.length === ASSISTANT_MAX_SUGGESTIONS) break;
+  }
+  return out;
+}
 
 /** Raised when the person stopped the answer: nothing is sent back. */
 export class AssistantStoppedError extends Error {
@@ -230,6 +284,7 @@ export class AssistantService {
         reply,
         actions,
         toolCalls: state.toolCalls,
+        suggestions: nextSteps(turn.suggestions),
       });
     }
 
@@ -395,9 +450,11 @@ export function buildSystemPrompt(
     '  toolCalls  [{"tool":"name","input":{...}}] — read tools to run NOW. Results come back next turn. Look things up before answering or proposing.',
     '  reply      string — what the person reads. Providing it (with no toolCalls) ENDS the turn.',
     `  uiActions  array — changes you PROPOSE to the page, shown with Apply and Not this; nothing changes before the person applies them:\n${surface.uiActions.map((type) => UI_ACTION_DOCS[type]).join('\n')}`,
+    `  suggestions [{"label":"...","kind":"question|change"}] — with your reply, up to ${ASSISTANT_MAX_SUGGESTIONS} next steps the person may want, shown as buttons under your answer. "question": something they could ask you next (ends with "?"). "change": something they could ask you to change on the page, in the imperative (e.g. "Add a filter on region"); clicking it asks you, and you answer with a proposal. Base them on the page and the conversation, never repeat what was just done, and write them in the person's language, as they would say them, in 3 to 9 words.`,
     '',
     '## Rules',
     '- ALWAYS write a reply, in every turn, even when you also send uiActions: say what you found or propose, in one to three sentences.',
+    '- Send suggestions with every reply. Mix both kinds when both make sense.',
     '- When a tool fails, read the error, fix the input, and try again (or ask for the one missing piece). Never repeat the identical failing call.',
     '- Your own earlier messages may end with a bracketed note such as [Proposal applied], [Proposal declined — not applied] or [Proposal undone]. Believe it: a declined or undone proposal is NOT on the page.',
     '- Ask about at most 1–2 missing things at a time, conversationally.',

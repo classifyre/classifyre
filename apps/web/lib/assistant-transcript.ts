@@ -7,6 +7,7 @@ import {
   pageChangesOf,
   pageFieldText,
   type AssistantChangeStatus,
+  type AssistantSuggestion,
   type AssistantToolCallSummary,
   type AssistantUiAction,
 } from "@workspace/schemas/assistant";
@@ -41,6 +42,8 @@ export type AssistantTranscriptMessage = {
   /** Said by the chat itself, not the model: never sent back to it. */
   note?: boolean;
   toolCalls?: AssistantToolCallSummary[];
+  /** What the answer offers to ask or change next. */
+  suggestions?: AssistantSuggestion[];
   change?: AssistantChange;
   /** The page changed between the answer before this message and this one. */
   pageChangedBefore?: boolean;

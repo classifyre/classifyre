@@ -8,11 +8,13 @@ import {
   confirmationIntent,
   hasUserMessage,
   type AssistantChatResponse,
+  type AssistantToolCallSummary,
   type AssistantUiAction,
 } from "@workspace/schemas/assistant";
 import type {
   AssistantChatMessage,
   AssistantChatStep,
+  AssistantChatTakenStep,
 } from "@workspace/ui/components";
 import { toast } from "sonner";
 import { useCan, useMe } from "@/hooks/use-me";
@@ -39,12 +41,26 @@ import {
   type AssistantThread,
   type AssistantTranscriptMessage,
 } from "@/lib/assistant-transcript";
-import type { EmbeddedSurface } from "./surface";
+import type { EmbeddedSuggestion, EmbeddedSurface } from "./surface";
 
 /** A transcript message with the steps that led to it, for the chat to show. */
 type SessionMessage = AssistantTranscriptMessage & {
-  steps?: { label: string; status: "done" | "failed" }[];
+  steps?: AssistantChatTakenStep[];
 };
+
+/** A step as the system names it: the tool, and what it looked at. */
+function technicalName(tool: string, detail?: string): string {
+  const text = detail ? `${tool} · ${detail}` : tool;
+  return text.length > 200 ? `${text.slice(0, 199)}…` : text;
+}
+
+function stepsOf(calls: readonly AssistantToolCallSummary[]) {
+  return calls.map((call) => ({
+    tool: call.name,
+    detail: call.detail,
+    failed: call.status === "error",
+  }));
+}
 type SessionThread = Omit<AssistantThread, "messages"> & {
   messages: SessionMessage[];
 };
@@ -102,6 +118,8 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
   }
 
   const [input, setInput] = React.useState("");
+  /** The chat shows over the page only when someone opened it. */
+  const [open, setOpen] = React.useState(false);
   const [working, setWorking] = React.useState<{
     steps: AssistantChatStep[];
   } | null>(null);
@@ -398,6 +416,7 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
                   id: event.id,
                   label: stepLabel(event.tool, event.detail),
                   status: "running",
+                  technical: technicalName(event.tool, event.detail),
                 });
               } else if (event.type === "step_done") {
                 const step = steps.find((entry) => entry.id === event.id);
@@ -425,10 +444,10 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
         setWorking(null);
       }
 
-      const taken = steps.map((step) => ({
+      const taken = steps.map((step): AssistantChatTakenStep => ({
         label: step.label,
-        status:
-          step.status === "failed" ? ("failed" as const) : ("done" as const),
+        status: step.status === "failed" ? "failed" : "done",
+        ...(step.technical ? { technical: step.technical } : {}),
       }));
       const answer = response as AssistantChatResponse | null;
       if (controller.signal.aborted) {
@@ -446,6 +465,9 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
           role: "assistant",
           content: answer.reply,
           toolCalls: answer.toolCalls,
+          ...(answer.suggestions?.length
+            ? { suggestions: answer.suggestions }
+            : {}),
           ...(taken.length ? { steps: taken } : {}),
           ...(actions.length
             ? { change: { actions, status: "pending" as const, before: null } }
@@ -469,8 +491,18 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
 
   const stop = React.useCallback(() => abortRef.current?.abort(), []);
 
-  /** Puts text in the composer for the person to finish. */
+  /** Opens the chat and asks it, from anywhere on the page. */
+  const ask = React.useCallback(
+    (text: string) => {
+      setOpen(true);
+      void send(text);
+    },
+    [send],
+  );
+
+  /** Opens the chat with text in the composer for the person to finish. */
   const prefill = React.useCallback((text: string) => {
+    setOpen(true);
     setInput(text);
     requestAnimationFrame(() => {
       const element = inputRef.current;
@@ -488,10 +520,10 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
       const { change, steps, toolCalls, ...rest } = message;
       const shownSteps =
         steps ??
-        toolCalls?.map((call) => ({
-          label: stepLabel(call.name),
-          status:
-            call.status === "error" ? ("failed" as const) : ("done" as const),
+        stepsOf(toolCalls ?? []).map((call): AssistantChatTakenStep => ({
+          label: stepLabel(call.tool),
+          status: call.failed ? "failed" : "done",
+          technical: technicalName(call.tool, call.detail),
         }));
       const base: AssistantChatMessage = {
         id: rest.id,
@@ -544,6 +576,41 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
     });
   }, [thread.messages, surface, stepLabel]);
 
+  // What to ask or change next: what the latest answer offers, or else what
+  // the page itself suggests now, so there is always somewhere to go.
+  const lastAnswer = [...thread.messages]
+    .reverse()
+    .find((message) => message.role === "assistant");
+  const nextMoves = React.useMemo<EmbeddedSuggestion[]>(() => {
+    const offered = lastAnswer?.suggestions ?? [];
+    // A proposal waits: Apply or Not this is the next move, unless the
+    // answer itself offers others.
+    if (offered.length === 0 && lastAnswer?.change?.status === "pending") {
+      return [];
+    }
+    if (offered.length > 0) {
+      return offered.map((suggestion, index) => ({
+        id: `${lastAnswer!.id}-${index}`,
+        label: suggestion.label,
+        kind: suggestion.kind,
+      }));
+    }
+    const asked = new Set(
+      thread.messages
+        .filter((message) => message.role === "user")
+        .map((message) => message.content.trim().toLowerCase()),
+    );
+    return surface.greeting.suggestions.filter(
+      (suggestion) => !asked.has(suggestion.label.trim().toLowerCase()),
+    );
+  }, [lastAnswer, thread.messages, surface.greeting.suggestions]);
+
+  const choose = React.useCallback(
+    (suggestion: EmbeddedSuggestion) =>
+      suggestion.prefill ? prefill(suggestion.prefill) : ask(suggestion.label),
+    [prefill, ask],
+  );
+
   const earlier = React.useMemo(
     () =>
       kept
@@ -559,10 +626,15 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
     messages,
     earlier,
     working,
+    nextMoves,
+    choose,
     input,
     setInput,
     inputRef,
+    open,
+    setOpen,
     send,
+    ask,
     stop,
     prefill,
     startNewChat,

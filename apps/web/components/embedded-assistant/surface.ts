@@ -4,18 +4,21 @@ import type {
   AssistantUiAction,
 } from "@workspace/schemas/assistant";
 
-/** A first move offered under the greeting. */
+/** A next move offered under the latest answer (or the greeting). */
 export type EmbeddedSuggestion = {
   id: string;
   label: string;
+  /** A question to ask, or a change to ask for: it is shown as one or the other. */
+  kind: "question" | "change";
   /** Put this in the composer for the person to finish, instead of sending the label. */
   prefill?: string;
 };
 
 /**
  * What a page supplies to have a chat about what it shows. The page owns the
- * chat (through `useEmbeddedAssistant`) and renders it where it fits; nothing
- * is registered globally.
+ * chat (through `useEmbeddedAssistant`) and shows it over itself with
+ * `EmbeddedAssistantOverlay`; any control on the page may open it or ask it
+ * something through the session. Nothing is registered globally.
  *
  * Values (`title`, `greeting`, `fingerprint`, …) are read on every render, so
  * they must say what the page shows right now. Functions may read the page
@@ -35,7 +38,10 @@ export interface EmbeddedSurface {
   state?: string;
   /** Whether the person may change what the chat is about. */
   canEdit: boolean;
-  /** Said first, from what the page shows now, with the first moves to offer. */
+  /**
+   * Said first, from what the page shows now, with moves to offer. The moves
+   * also stand in after an answer that offers none of its own.
+   */
   greeting: { text: string; suggestions: EmbeddedSuggestion[] };
   /** Changes when the page changes in a way the chat should notice. */
   fingerprint: string;

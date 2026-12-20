@@ -5,6 +5,7 @@ import {
   AssistantChat,
   type AssistantChatMessage,
   type AssistantChatStep,
+  type AssistantChatSuggestion,
 } from "@workspace/ui/components/assistant-chat";
 
 /**
@@ -62,8 +63,16 @@ export function AssistantChatHarness() {
             role: "assistant",
             content: "Here is revenue per month.",
             steps: [
-              { label: "Looking for tables: orders", status: "done" },
-              { label: "Checking the SQL", status: "done" },
+              {
+                label: "Looking for tables: orders",
+                status: "done",
+                technical: "suggest_data_product_inputs · orders",
+              },
+              {
+                label: "Checking the SQL",
+                status: "done",
+                technical: "check_sql",
+              },
             ],
             proposal: {
               status: "pending",
@@ -79,7 +88,7 @@ export function AssistantChatHarness() {
             },
           },
         ]);
-      }, 600),
+      }, 1500),
     );
   };
 
@@ -100,26 +109,44 @@ export function AssistantChatHarness() {
       ),
     );
 
+  const answered = messages.some((message) => message.id === "answer");
+  const suggestions: AssistantChatSuggestion[] = answered
+    ? [
+        {
+          id: "months",
+          kind: "question",
+          label: "Which months have no orders?",
+          onSelect: () => ask("Which months have no orders?"),
+        },
+        {
+          id: "sort",
+          kind: "change",
+          label: "Sort by month",
+          onSelect: () => ask("Sort by month"),
+        },
+      ]
+    : [
+        {
+          id: "find",
+          kind: "question",
+          label: "Which tables could answer this?",
+          onSelect: () => ask("Which tables could answer this?"),
+        },
+        {
+          id: "columns",
+          kind: "change",
+          label: "Start from the columns",
+          onSelect: () => setInput("I need these columns: "),
+        },
+      ];
+
   return (
     <div style={{ width: 360, height: 560 }}>
       <AssistantChat
         subject="Revenue by region"
         subjectState="draft"
-        greeting={{
-          text: "Nothing is on the canvas yet.",
-          suggestions: [
-            {
-              id: "find",
-              label: "Which tables could answer this?",
-              onSelect: () => ask("Which tables could answer this?"),
-            },
-            {
-              id: "columns",
-              label: "Start from the columns",
-              onSelect: () => setInput("I need these columns: "),
-            },
-          ],
-        }}
+        greeting="Nothing is on the canvas yet."
+        suggestions={suggestions}
         earlier={[
           { id: "old", title: "Revenue last quarter", when: "2 days ago" },
         ]}

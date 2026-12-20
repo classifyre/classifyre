@@ -60,7 +60,6 @@
       "other": "Working"
     },
     "dataProduct": {
-      "tab": "Ask",
       "placeholder": "Ask about this canvas…",
       "untitled": "New Data Product",
       "draft": "draft",
@@ -81,13 +80,25 @@
         "findTables": "Which tables could answer this?",
         "columns": "Start from the columns readers need",
         "columnsPrefill": "I need these columns: ",
-        "explain": "Explain what this query returns",
+        "explain": "What does this query return?",
         "filter": "Add a filter or a grouping",
         "combine": "How do I join these tables?",
         "describe": "Suggest a name, description and domain",
-        "fillOne": "Find a source for the column without one"
+        "fillOne": "Find a source for the column without one",
+        "describeColumns": "Write descriptions for the {{count}} columns without one",
+        "describeColumnsOne": "Write a description for the column without one"
+      },
+      "prompt": {
+        "describeColumn": "Write a short description for the result column {{column}}, from what its source holds.",
+        "describeColumns": "Write a short description for each of these result columns, from what their sources hold: {{columns}}.",
+        "aboutTable": "What is in the table {{table}}, and how could it help this Data Product?"
       }
-    }
+    },
+    "title": "AI chat",
+    "open": "Ask AI",
+    "close": "Close chat",
+    "askNext": "Ask next",
+    "suggestChange": "Ask for a change"
   },
   "workspaces": {
     "directory": "Workspace directory",
@@ -9086,7 +9097,18 @@
       "tablesCount": "Tables",
       "joinsCount": "Joins",
       "sourcesCount": "Sources",
-      "selectHint": "Select a table or join edge on the canvas to inspect and edit its properties."
+      "selectHint": "Select a table or join edge on the canvas to inspect and edit its properties.",
+      "askAboutTable": "Ask AI about this table",
+      "resultColumns": {
+        "title": "Result columns",
+        "empty": "The result has no columns yet.",
+        "noDescription": "No description yet",
+        "noSource": "No source yet",
+        "describeOne": "Describe with AI",
+        "describeAll": "Describe all with AI",
+        "describeMissing": "Describe {{count}} without a description",
+        "findSources": "Find sources for {{count}}"
+      }
     },
     "relations": {
       "filterPlaceholder": "Filter relations…",

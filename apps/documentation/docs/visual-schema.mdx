@@ -102,15 +102,20 @@ The chips under the result also hold **Filter** (rows of each table), **Sort**, 
 
 ## Ask about the canvas
 
-In the **Data Product builder**, the **Ask** tab beside the canvas is a chat about the product that is open. It needs a provider for **In-app AI** in [Settings → AI & Models](/settings/ai-providers/) and a role that may use it.
+In the **Data Product builder**, **Ask AI** at the top right of the canvas opens a chat about the product that is open. The chat opens over the canvas, below its toolbar, so the inspector and the catalog stay usable while it answers; when the canvas is narrow it also covers the inspector. **Esc** or the close button puts it away, and the conversation is still there when you open it again. It needs a provider for **In-app AI** in [Settings → AI & Models](/settings/ai-providers/) and a role that may use it.
 
-- **It reads what you see.** Each question goes along with the canvas as it is: the tables, the SQL, the result table with its descriptions and types, the form fields and what the preview reports. Its first message says what is on the canvas, such as how many columns still have no source, and offers a few questions to start from. They go away once you write.
-- **It shows its steps.** While it works, the steps it takes appear in the chat as they happen (looking for tables, reading the glossary, checking the SQL). **Stop** ends the answer, and nothing changes. When the answer arrives, the steps fold into a line such as *3 steps*.
+- **It reads what you see.** Each question goes along with the canvas as it is: the tables, the SQL, the result table with its descriptions and types, the form fields and what the preview reports. Its first message says what is on the canvas, such as how many columns still have no source.
+- **It suggests what to do next.** Under its latest answer it offers a few next steps, under **Ask next** (questions) and **Ask for a change** (changes it would propose, with a dashed outline). They come from the answer and the canvas, so there is always one to pick.
+- **It shows its steps.** While it works, the step it is on appears under the typing bubble (looking for tables, reading the glossary, checking the SQL). **Stop** ends the answer, and nothing changes. Under each answer, a small line such as *3 steps* opens the list of what it did, with the name of each call.
 - **It only reads.** It looks up tables and products with your own rights, exactly as [MCP](/settings/mcp-server/) would. It never changes the canvas or saves by itself: it proposes. A proposal shows the query line by line against the one on the canvas, the fields it would fill, and **Apply** or **Not this**. Answering *yes* or *no* in the chat does the same. An applied change has **Undo**, and an undone one **Redo**. Saving or publishing is a proposal of its own.
 - **It notices your edits.** When you change the canvas between two questions, the chat marks the place, so it is clear which answers were about an older state.
 - **One chat per product.** Opening a product starts a fresh chat about it. Earlier chats about the same product are under **Earlier**, and are never shown for another product. A new draft starts empty; when you save it, its chat moves along to the product.
 
-The **Fill with AI** button on the result table asks the chat to find sources for the columns that have none, and brings the **Ask** tab to the front.
+The same chat can be asked from elsewhere on the canvas, and it opens to answer:
+
+- **Fill with AI** on the result table asks it to find sources for the columns that have none.
+- **Properties**, with nothing selected, lists every result column with its type and description. **Describe with AI** asks for one column's description, and the button above the list for all those without one or for the missing sources.
+- A table's properties have **Ask AI about this table**, and a result column's description has **Describe with AI**.
 
 ---
 

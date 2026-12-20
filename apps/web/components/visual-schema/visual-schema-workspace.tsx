@@ -123,13 +123,6 @@ function VisualSchemaWorkspaceInner({
       setRightTab(defaultTab);
     }
   }, [defaultTab]);
-  const requestedTab = extensions?.rightTabRequest;
-  React.useEffect(() => {
-    if (requestedTab) {
-      setInspectorOpen(true);
-      setRightTab(requestedTab.tab);
-    }
-  }, [requestedTab]);
   const handleRightTabChange = React.useCallback((next: string) => {
     userPickedTabRef.current = true;
     setRightTab(next);
@@ -137,6 +130,8 @@ function VisualSchemaWorkspaceInner({
 
   // Column lineage: drawn by the canvas, traced here in the inspector.
   const lineage = useLineageState(adapter.spec.tables);
+  const workspaceRef = React.useRef<HTMLDivElement | null>(null);
+  const canvasBoxRef = React.useRef<HTMLDivElement | null>(null);
   const lineageColumn = lineage.selected
     ? `${lineage.selected.assetId}:${lineage.selected.column}`
     : null;
@@ -318,6 +313,8 @@ function VisualSchemaWorkspaceInner({
       ? (resultApi.rows.find((row) => row.name === formulaFor) ?? null)
       : null;
 
+  const chatBox = useChatBox(workspaceRef, canvasBoxRef, Boolean(extensions?.ai));
+
   const propertiesPanel = selectedResultRow && resultApi ? (
     <ResultColumnPanel
       key={selectedResultRow.name}
@@ -325,6 +322,7 @@ function VisualSchemaWorkspaceInner({
       api={resultApi}
       tables={resultTables}
       canEdit={adapter.capabilities.canEdit}
+      ai={extensions?.ai}
       note={extensions?.resultColumnNote}
       onOpenFormula={setFormulaFor}
       onClose={() => setSelectedResultColumn(null)}
@@ -338,6 +336,12 @@ function VisualSchemaWorkspaceInner({
       selectedJoinId={selectedJoinId}
       onFindLinks={() => handleFindLinks()}
       onArrangeConnected={() => void handleArrangeConnected()}
+      result={resultApi}
+      ai={extensions?.ai}
+      onSelectResultColumn={(name) => {
+        setSelectedResultColumn(name);
+        setRightTab("properties");
+      }}
     />
   );
 
@@ -359,6 +363,7 @@ function VisualSchemaWorkspaceInner({
 
   return (
     <div
+      ref={workspaceRef}
       className="relative flex h-full w-full min-h-0 overflow-hidden bg-background"
       style={{ width: "100%", height: "100%", minHeight: 0 }}
       data-testid="visual-schema-workspace"
@@ -493,6 +498,7 @@ function VisualSchemaWorkspaceInner({
           <ResizablePanelGroup orientation="vertical" className="h-full w-full">
           <ResizablePanel id="vs-canvas-main" minSize="30%">
           <div
+            ref={canvasBoxRef}
             className="relative h-full w-full"
             style={{ position: "relative", width: "100%", height: "100%" }}
           >
@@ -628,6 +634,63 @@ function VisualSchemaWorkspaceInner({
           </>
         )}
       </ResizablePanelGroup>
+      {/* The chat sits over the canvas, under its toolbars, and grows over
+          the inspector when the canvas is narrow; the catalog stays in reach. */}
+      {extensions?.ai?.overlay && chatBox ? (
+        <div
+          className="pointer-events-none absolute z-30 flex justify-end"
+          style={chatBox}
+          data-testid="vs-ai-overlay"
+        >
+          {extensions.ai.overlay}
+        </div>
+      ) : null}
     </div>
   );
+}
+
+/** Room the chat wants beside the canvas, and its gap to the canvas edges. */
+const CHAT_WIDTH = 400;
+const CHAT_GAP = 12;
+/** Below the canvas toolbars, which end 58px from the top. */
+const CHAT_TOP = 68;
+
+/**
+ * Where the chat goes in the workspace: along the canvas's right edge,
+ * below its toolbars, as wide as it wants if the canvas and the inspector
+ * left of it have the room. Measured, so it follows the panels as they are
+ * resized, opened or closed.
+ */
+function useChatBox(
+  workspaceRef: React.RefObject<HTMLDivElement | null>,
+  canvasRef: React.RefObject<HTMLDivElement | null>,
+  on: boolean,
+): React.CSSProperties | null {
+  const [box, setBox] = React.useState<React.CSSProperties | null>(null);
+  React.useLayoutEffect(() => {
+    const workspace = workspaceRef.current;
+    const canvas = canvasRef.current;
+    if (!on || !workspace || !canvas || typeof ResizeObserver === "undefined") {
+      setBox(null);
+      return;
+    }
+    const measure = () => {
+      const outer = workspace.getBoundingClientRect();
+      const inner = canvas.getBoundingClientRect();
+      const right = outer.right - inner.right + CHAT_GAP;
+      const room = inner.right - outer.left - 2 * CHAT_GAP;
+      setBox({
+        top: inner.top - outer.top + CHAT_TOP,
+        bottom: Math.max(outer.bottom - inner.bottom + CHAT_GAP, CHAT_GAP),
+        right,
+        width: Math.max(Math.min(CHAT_WIDTH, room), 0),
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(workspace);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [workspaceRef, canvasRef, on]);
+  return box;
 }

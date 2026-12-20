@@ -233,6 +233,7 @@ export function useDataProductAssistant(
   const sql = snapshot.values.sql.trim();
   const tables = spec.tables.length;
   const unsourced = rows.filter((row) => row.source.kind === "none").length;
+  const undescribed = rows.filter((row) => !row.description?.trim()).length;
   const problems = snapshot.preview?.problems.length ?? 0;
   const draft = snapshot.entityId === null;
   const unnamed = !snapshot.values.name.trim();
@@ -278,30 +279,40 @@ export function useDataProductAssistant(
       }
     }
     const suggestions: EmbeddedSurface["greeting"]["suggestions"] = [];
-    const add = (id: string, key: TranslationKey, params?: Record<string, number>) =>
-      suggestions.push({ id, label: t(key, params) });
-    if (problems > 0) add("why-failing", "embeddedAssistant.dataProduct.ask.whyFailing");
+    const ask = (id: string, key: TranslationKey, params?: Record<string, number>) =>
+      suggestions.push({ id, kind: "question", label: t(key, params) });
+    const change = (id: string, key: TranslationKey, params?: Record<string, number>) =>
+      suggestions.push({ id, kind: "change", label: t(key, params) });
+    if (problems > 0) ask("why-failing", "embeddedAssistant.dataProduct.ask.whyFailing");
     if (unsourced === 1) {
-      add("fill", "embeddedAssistant.dataProduct.ask.fillOne");
+      change("fill", "embeddedAssistant.dataProduct.ask.fillOne");
     } else if (unsourced > 1) {
-      add("fill", "embeddedAssistant.dataProduct.ask.fill", { count: unsourced });
+      change("fill", "embeddedAssistant.dataProduct.ask.fill", { count: unsourced });
     }
     if (tables === 0 && !sql) {
-      add("find-tables", "embeddedAssistant.dataProduct.ask.findTables");
+      ask("find-tables", "embeddedAssistant.dataProduct.ask.findTables");
       suggestions.push({
         id: "columns",
+        kind: "change",
         label: t("embeddedAssistant.dataProduct.ask.columns"),
         prefill: t("embeddedAssistant.dataProduct.ask.columnsPrefill"),
       });
     } else if (sql) {
-      add("explain", "embeddedAssistant.dataProduct.ask.explain");
-      add("filter", "embeddedAssistant.dataProduct.ask.filter");
+      ask("explain", "embeddedAssistant.dataProduct.ask.explain");
+      if (undescribed === 1) {
+        change("describe-columns", "embeddedAssistant.dataProduct.ask.describeColumnsOne");
+      } else if (undescribed > 1) {
+        change("describe-columns", "embeddedAssistant.dataProduct.ask.describeColumns", {
+          count: undescribed,
+        });
+      }
+      change("filter", "embeddedAssistant.dataProduct.ask.filter");
     } else {
-      add("combine", "embeddedAssistant.dataProduct.ask.combine");
+      ask("combine", "embeddedAssistant.dataProduct.ask.combine");
     }
-    if (unnamed) add("describe", "embeddedAssistant.dataProduct.ask.describe");
+    if (unnamed) change("describe", "embeddedAssistant.dataProduct.ask.describe");
     return { text: lines.join(" "), suggestions: suggestions.slice(0, 4) };
-  }, [t, tables, sql, rows.length, unsourced, problems, draft, unnamed]);
+  }, [t, tables, sql, rows.length, unsourced, undescribed, problems, draft, unnamed]);
 
   // What the chat notices as "you changed the canvas": the query and what it returns.
   const fingerprint = JSON.stringify([

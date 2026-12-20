@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Code2, Lightbulb, MessageSquare, RefreshCw, X } from "lucide-react";
+import { Code2, Lightbulb, RefreshCw, X } from "lucide-react";
 import {
   VISUAL_QUERY_MAX_TABLES,
   type VisualQueryExtras,
@@ -27,6 +27,8 @@ import {
 } from "@/components/data-query/use-query-schema-adapter";
 import type {
   SchemaRailSection,
+  VisualSchemaAi,
+  VisualSchemaAiAsk,
   VisualSchemaRightTab,
 } from "@/components/visual-schema/types";
 import { VisualSchemaWorkspace } from "@/components/visual-schema/visual-schema-workspace";
@@ -37,7 +39,10 @@ import {
 import { useTranslation } from "@/hooks/use-translation";
 import type { DataProductInputOptionDto } from "@/lib/data-products";
 import type { QueryCatalog } from "@/lib/data-query";
-import { EmbeddedAssistant } from "@/components/embedded-assistant/embedded-assistant";
+import {
+  EmbeddedAssistantLauncher,
+  EmbeddedAssistantOverlay,
+} from "@/components/embedded-assistant/embedded-assistant";
 import type { EmbeddedSurface } from "@/components/embedded-assistant/surface";
 import { useEmbeddedAssistant } from "@/components/embedded-assistant/use-embedded-assistant";
 import { InputConsentMark } from "../input-consent";
@@ -89,14 +94,10 @@ export function PortDesigner({
   const { t } = useTranslation();
   const chat = useEmbeddedAssistant(assistant);
   const aiEnabled = chat.block === null;
-  const [tabRequest, setTabRequest] = React.useState<{
-    tab: string;
-    at: number;
-  } | null>(null);
 
   const { store, spec } = design;
   const writtenInSql = Boolean(design.mapping && !design.mapping.ok);
-  const sendToChat = chat.send;
+  const askChat = chat.ask;
   // Ask the chat for what the result table still needs, where it can be seen.
   const fillWithAi = React.useCallback(() => {
     const waiting = resultRows(store.getState().spec, catalog, described, writtenInSql)
@@ -113,13 +114,53 @@ export function PortDesigner({
     // Nothing waits for a source: with no rows at all, start from what readers need.
     const rows = store.getState().spec.result?.columns.length ?? 0;
     if (!waiting.length && rows > 0) return;
-    setTabRequest({ tab: "ai", at: Date.now() });
-    void sendToChat(
+    askChat(
       waiting.length
         ? `${t("dataProducts.result.fillPrompt")} ${waiting.join("; ")}`
         : t("dataProducts.result.startPrompt"),
     );
-  }, [sendToChat, store, catalog, described, writtenInSql, t]);
+  }, [askChat, store, catalog, described, writtenInSql, t]);
+
+  // The inspector asks the same chat, about the same canvas.
+  const askFromCanvas = React.useCallback(
+    (ask: VisualSchemaAiAsk) => {
+      if (ask.kind === "describe-columns") {
+        askChat(
+          ask.columns.length === 1
+            ? t("embeddedAssistant.dataProduct.prompt.describeColumn", {
+                column: ask.columns[0] ?? "",
+              })
+            : t("embeddedAssistant.dataProduct.prompt.describeColumns", {
+                columns: ask.columns.join(", "),
+              }),
+        );
+      } else {
+        askChat(
+          t("embeddedAssistant.dataProduct.prompt.aboutTable", {
+            table: ask.sqlName,
+          }),
+        );
+      }
+    },
+    [askChat, t],
+  );
+  const canvasAi = React.useMemo<VisualSchemaAi | undefined>(
+    () =>
+      canEdit
+        ? {
+            launcher: <EmbeddedAssistantLauncher session={chat} />,
+            overlay: (
+              <EmbeddedAssistantOverlay
+                session={chat}
+                placeholder={t("embeddedAssistant.dataProduct.placeholder")}
+              />
+            ),
+            ask: askFromCanvas,
+            busy: chat.working !== null || !aiEnabled,
+          }
+        : undefined,
+    [canEdit, chat, askFromCanvas, aiEnabled, t],
+  );
   const adapter = useQuerySchemaAdapter(store, catalog, {
     canEdit,
     maxTables: VISUAL_QUERY_MAX_TABLES,
@@ -137,7 +178,6 @@ export function PortDesigner({
       ? "suggested"
       : "sql",
   );
-  const defaultTab = canEdit && aiEnabled ? "ai" : initialFallbackTab;
 
   const railSections = React.useMemo<SchemaRailSection[]>(() => {
     const kindOf = (assetId: string, sqlName: string) =>
@@ -198,27 +238,13 @@ export function PortDesigner({
               topLeftSlot: canEdit ? (
                 <QuerySchemaHistoryBar adapter={adapter} />
               ) : undefined,
-              defaultRightTab: defaultTab,
-              rightTabRequest: tabRequest,
+              defaultRightTab: initialFallbackTab,
+              ai: canvasAi,
               railSections,
               renderTableBadge,
               rightTabs: [
                 ...(canEdit
                   ? [
-                      {
-                        value: "ai",
-                        label: t("embeddedAssistant.dataProduct.tab"),
-                        icon: <MessageSquare className="size-3.5" aria-hidden />,
-                        testId: "dp-tab-ai",
-                        content: (
-                          <EmbeddedAssistant
-                            session={chat}
-                            placeholder={t(
-                              "embeddedAssistant.dataProduct.placeholder",
-                            )}
-                          />
-                        ),
-                      },
                       {
                         value: "suggested",
                         label: t("dataProducts.create.suggested"),

@@ -249,14 +249,30 @@ export type SchemaSuggestedFlowEdge = Edge<
   "schema-suggested"
 >;
 
+/** Something the inspector asks the page's AI chat about the canvas. */
+export type VisualSchemaAiAsk =
+  | { kind: "describe-columns"; columns: string[] }
+  | { kind: "about-table"; sqlName: string };
+
+export interface VisualSchemaAi {
+  /** Opens the chat; shown at the canvas's top right. */
+  launcher: React.ReactNode;
+  /** The chat, over the canvas, when it is open. */
+  overlay: React.ReactNode;
+  /** Opens the chat and asks it. */
+  ask: (ask: VisualSchemaAiAsk) => void;
+  /** An answer is on its way: nothing else can be asked meanwhile. */
+  busy: boolean;
+}
+
 export interface VisualSchemaExtensions {
   topLeftSlot?: React.ReactNode;
   /** Under a result column's description: where descriptions end up. */
   resultColumnNote?: React.ReactNode;
   rightTabs?: VisualSchemaRightTab[];
   defaultRightTab?: string;
-  /** Bring a tab to the front from outside, such as the chat when it is asked something. */
-  rightTabRequest?: { tab: string; at: number } | null;
+  /** The page's AI chat: opened from the canvas, asked from the inspector. */
+  ai?: VisualSchemaAi;
   /** Start with the inspector closed, where the canvas has little room. */
   inspectorClosed?: boolean;
   /** Fixed footer rendered below the inspector tabs, visible across all tabs. */

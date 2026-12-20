@@ -6,6 +6,7 @@ import {
   AssistantService,
   AssistantStoppedError,
   buildSystemPrompt,
+  nextSteps,
 } from './assistant.service';
 import { summarizeSchemaForPrompt } from './schema-summary';
 import { assistantSurfaces, stepDetail } from './surfaces';
@@ -46,6 +47,25 @@ describe('stepDetail', () => {
       'revenue by region',
     );
     expect(stepDetail({ sql: 'SELECT secret FROM t' })).toBeUndefined();
+  });
+});
+
+describe('nextSteps', () => {
+  it('keeps up to three readable next steps, and reads their kind', () => {
+    expect(
+      nextSteps([
+        { label: 'Which tables  have orders?', kind: 'question' },
+        { label: 'Add a filter on region', kind: 'change' },
+        'Explain this query?',
+        { label: 'add a filter on region', kind: 'change' },
+        { nope: true },
+        { label: 'Sort by revenue', kind: 'change' },
+      ]),
+    ).toEqual([
+      { label: 'Which tables have orders?', kind: 'question' },
+      { label: 'Add a filter on region', kind: 'change' },
+      { label: 'Explain this query?', kind: 'question' },
+    ]);
   });
 });
 
@@ -131,6 +151,7 @@ describe('AssistantService', () => {
     expect(response).toEqual({
       reply: 'orders has what you need.',
       actions: [],
+      suggestions: [],
       toolCalls: [
         expect.objectContaining({
           name: 'suggest_data_product_inputs',
@@ -246,6 +267,26 @@ describe('AssistantService', () => {
 
     expect(response.actions.map((action) => action.type)).toEqual([
       'patch_fields',
+    ]);
+  });
+
+  it('sends the next steps along with the answer', async () => {
+    completeJson.mockResolvedValueOnce({
+      content: {
+        reply: 'Orders are in sales.orders.',
+        suggestions: [
+          { label: 'Which columns does it have?', kind: 'question' },
+          { label: 'Put it on the canvas', kind: 'change' },
+        ],
+      },
+      raw: '{}',
+    });
+
+    const response = await ask('where are orders?');
+
+    expect(response.suggestions).toEqual([
+      { label: 'Which columns does it have?', kind: 'question' },
+      { label: 'Put it on the canvas', kind: 'change' },
     ]);
   });
 

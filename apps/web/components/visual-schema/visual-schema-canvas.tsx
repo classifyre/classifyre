@@ -1012,7 +1012,7 @@ export function VisualSchemaCanvas({
           </Panel>
         )}
 
-        <Panel position="top-right" className="z-20 m-3">
+        <Panel position="top-right" className="z-20 m-3 flex items-center gap-2">
           <CanvasFloatingToolbar
             tableCount={spec.tables.length}
             hiddenCount={hiddenCount}
@@ -1047,6 +1047,8 @@ export function VisualSchemaCanvas({
                 : undefined
             }
           />
+          {/* Last, so a narrow canvas cuts the toolbar's start, never the chat. */}
+          {extensions?.ai?.launcher}
         </Panel>
 
 

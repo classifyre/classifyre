@@ -245,10 +245,28 @@ export type AssistantChatRequest = z.infer<typeof assistantChatRequestSchema>;
  * The answer to one message. `actions` are only ever a proposal: nothing on
  * the page changes until the person applies them.
  */
+/**
+ * A next step the chat offers after an answer: a question to ask, or a
+ * change to ask for (which comes back as a proposal, never applied as is).
+ */
+export const assistantSuggestionSchema = z.object({
+  label: z.string().trim().min(1).max(160),
+  kind: z.enum(["question", "change"]),
+});
+
+export type AssistantSuggestion = z.infer<typeof assistantSuggestionSchema>;
+
+/** How many next steps an answer offers at most. */
+export const ASSISTANT_MAX_SUGGESTIONS = 3;
+
 export const assistantChatResponseSchema = z.object({
   reply: z.string().min(1),
   actions: z.array(assistantUiActionSchema),
   toolCalls: z.array(assistantToolCallSummarySchema),
+  suggestions: z
+    .array(assistantSuggestionSchema)
+    .max(ASSISTANT_MAX_SUGGESTIONS)
+    .default([]),
 });
 
 export type AssistantChatResponse = z.infer<typeof assistantChatResponseSchema>;
@@ -349,6 +367,10 @@ export const assistantStoredMessageSchema = z.object({
   /** Said by the chat itself (stopped, not applied): never sent to the model. */
   note: z.boolean().optional(),
   toolCalls: z.array(assistantToolCallSummarySchema).optional(),
+  suggestions: z
+    .array(assistantSuggestionSchema)
+    .max(ASSISTANT_MAX_SUGGESTIONS)
+    .optional(),
   change: z
     .object({
       actions: z.array(assistantUiActionSchema),

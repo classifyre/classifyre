@@ -60,7 +60,6 @@
       "other": "Arbeitet"
     },
     "dataProduct": {
-      "tab": "Fragen",
       "placeholder": "Fragen Sie zu dieser Arbeitsfläche…",
       "untitled": "Neues Data Product",
       "draft": "Entwurf",
@@ -81,13 +80,25 @@
         "findTables": "Welche Tabellen könnten das beantworten?",
         "columns": "Mit den Spalten beginnen, die Leser brauchen",
         "columnsPrefill": "Ich brauche diese Spalten: ",
-        "explain": "Erklären, was diese Abfrage liefert",
+        "explain": "Was liefert diese Abfrage?",
         "filter": "Einen Filter oder eine Gruppierung hinzufügen",
         "combine": "Wie verbinde ich diese Tabellen?",
         "describe": "Name, Beschreibung und Domäne vorschlagen",
-        "fillOne": "Eine Quelle für die Spalte ohne Quelle finden"
+        "fillOne": "Eine Quelle für die Spalte ohne Quelle finden",
+        "describeColumns": "Beschreibungen für die {{count}} Spalten ohne eine schreiben",
+        "describeColumnsOne": "Eine Beschreibung für die Spalte ohne eine schreiben"
+      },
+      "prompt": {
+        "describeColumn": "Schreibe eine kurze Beschreibung für die Ergebnisspalte {{column}}, nach dem, was ihre Quelle enthält.",
+        "describeColumns": "Schreibe für jede dieser Ergebnisspalten eine kurze Beschreibung, nach dem, was ihre Quellen enthalten: {{columns}}.",
+        "aboutTable": "Was steht in der Tabelle {{table}}, und wie könnte sie diesem Data Product helfen?"
       }
-    }
+    },
+    "title": "KI-Chat",
+    "open": "KI fragen",
+    "close": "Chat schließen",
+    "askNext": "Als Nächstes fragen",
+    "suggestChange": "Änderung erbitten"
   },
   "workspaces": {
     "directory": "Arbeitsbereichsübersicht",
@@ -9086,7 +9097,18 @@
       "tablesCount": "Tabellen",
       "joinsCount": "Joins",
       "sourcesCount": "Quellen",
-      "selectHint": "Wählen Sie eine Tabelle oder einen Join auf dem Canvas aus, um Eigenschaften zu prüfen und zu bearbeiten."
+      "selectHint": "Wählen Sie eine Tabelle oder einen Join auf dem Canvas aus, um Eigenschaften zu prüfen und zu bearbeiten.",
+      "askAboutTable": "KI zu dieser Tabelle fragen",
+      "resultColumns": {
+        "title": "Ergebnisspalten",
+        "empty": "Das Ergebnis hat noch keine Spalten.",
+        "noDescription": "Noch keine Beschreibung",
+        "noSource": "Noch keine Quelle",
+        "describeOne": "Mit KI beschreiben",
+        "describeAll": "Alle mit KI beschreiben",
+        "describeMissing": "{{count}} ohne Beschreibung beschreiben",
+        "findSources": "Quellen für {{count}} finden"
+      }
     },
     "relations": {
       "filterPlaceholder": "Beziehungen filtern…",
