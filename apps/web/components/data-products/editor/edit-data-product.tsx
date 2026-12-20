@@ -54,6 +54,10 @@ import { DataProductLifecycleBadge } from "../data-product-badges";
 import { OutputPortInputsList } from "../output-port-cards";
 import { OutputPortTabs } from "../output-port-tabs";
 import { OutputPreview, useOutputPreview } from "../output-preview";
+import {
+  resultContractOf,
+  resultDescriptionsOf,
+} from "@/components/visual-schema/lib/result-spec";
 import { PublishVersionDialog } from "../publish-version-dialog";
 import {
   DescriptionField,
@@ -341,12 +345,19 @@ function Editor({
   // Leaving the page writes what is still waiting.
   React.useEffect(() => () => void autosave.flush(), [autosave]);
 
+  const resultContract = React.useMemo(() => resultContractOf(spec), [spec]);
+  const resultDescriptions = React.useMemo(() => resultDescriptionsOf(spec), [spec]);
   const output = useOutputPreview({
     enabled: Boolean(port),
     sql: design.errors.length > 0 ? "" : sql,
     productId: product.id,
     existingPortId: port?.id,
+    result: resultContract,
   });
+  const described = React.useMemo(
+    () => output.preview?.columns.map((c) => ({ name: c.name, type: c.type })) ?? null,
+    [output.preview],
+  );
 
   const waiting = inputs.filter(
     (input) =>
@@ -681,6 +692,7 @@ function Editor({
             </div>
           ) : (
             <PortDesigner
+              described={described}
               header={
                 <OutputPortTabs
                   ports={portsInOrder(product.outputPorts)}
@@ -771,7 +783,7 @@ function Editor({
                 )}
                 {sql.trim() && design.errors.length === 0 ? (
                   <>
-                    <OutputPreview {...output}>
+                    <OutputPreview {...output} descriptions={resultDescriptions}>
                       {inputs.length > 0 && (
                         <OutputPortInputsList inputs={inputs} />
                       )}

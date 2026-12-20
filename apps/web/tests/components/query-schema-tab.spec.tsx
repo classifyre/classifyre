@@ -51,3 +51,15 @@ test("QuerySchemaTab: cross-source tables, Find Links, locked table warning, Ope
 
   expect(pageErrors).toEqual([]);
 });
+
+test("QuerySchemaTab shows the result table as a sketch", async ({ mount }) => {
+  const component = await mount(<QuerySchemaHarness />);
+  await expect(component.getByTestId("vs-result")).toHaveAttribute("data-mode", "sketch");
+  await component.getByTestId("add-table-shop.public.orders").click();
+  await expect(component.locator("[data-testid^='vs-result-row-']").first()).toBeVisible();
+  await component.locator("[data-testid^='vs-result-row-']").first().click();
+  await expect(component.getByTestId("vs-result-column-panel")).toBeVisible();
+  await expect(component.getByTestId("vs-result-column-panel")).not.toContainText(
+    "contract",
+  );
+});

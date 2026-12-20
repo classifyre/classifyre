@@ -26,9 +26,14 @@ const EMPTY_DRAFT = {
 /** The API the builder talks to; saved drafts land in the returned list. */
 async function mockApi(
   page: CtPage,
-  answer: { product: object; save?: (body: Saved, nth: number) => { status: number; body: object } },
+  answer: {
+    product: object;
+    save?: (body: Saved, nth: number) => { status: number; body: object };
+    preview?: object;
+  },
 ) {
   const saved: Saved[] = [];
+  const previews: { result?: unknown[] }[] = [];
   const published: string[] = [];
   const updates: object[] = [];
   const json = (body: unknown, status = 200) => ({
@@ -55,7 +60,10 @@ async function mockApi(
       );
     }
     if (path === "/data-products/preview-port") {
-      return route.fulfill(json({ message: "no preview here" }, 400));
+      previews.push(route.request().postDataJSON() as { result?: unknown[] });
+      return answer.preview
+        ? route.fulfill(json(answer.preview))
+        : route.fulfill(json({ message: "no preview here" }, 400));
     }
     if (path === "/data-products/suggest-inputs") {
       return route.fulfill(json({ byAi: false, suggestions: [] }));
@@ -94,7 +102,7 @@ async function mockApi(
     }
     return route.fulfill(json({ message: `not mocked: ${path}` }, 404));
   });
-  return { saved, published, updates };
+  return { saved, published, updates, previews };
 }
 
 test("pulls a table in, saves the draft and asks its owner on publish", async ({ mount, page }) => {
@@ -158,7 +166,7 @@ test("a draft someone else saved is not overwritten", async ({ mount, page }) =>
   // Reloading drops the canvas on screen and shows the stored draft.
   await page.getByTestId("dp-builder-reload").click();
   await expect(page.getByTestId("dp-builder-reload")).toHaveCount(0);
-  await expect(page.getByTestId("schema-canvas-empty")).toBeVisible();
+  await expect(page.getByTestId("vs-result-empty")).toBeVisible();
 });
 
 const ORDERS = {
@@ -285,4 +293,62 @@ test("a proposal can be drafted but not published", async ({ mount, page }) => {
   await mount(<EditDataProductHarness />);
   await expect(page.getByTestId("add-table-shop.public.orders")).toBeVisible();
   await expect(page.getByTestId("dp-builder-publish")).toHaveCount(0);
+});
+
+const ORDERS_RESULT = {
+  ...ORDERS,
+  tables: [{ ...ORDERS.tables[0]!, keep: ["id", "amount"] }],
+  result: {
+    columns: [{ name: "id", declared: true, description: "Order number" }],
+  },
+};
+
+const PREVIEW = {
+  columns: [
+    { name: "id", type: "INTEGER", floor: null, from: [], upstreams: [], traced: true, transform: null },
+    { name: "amount", type: "NUMERIC", floor: null, from: [], upstreams: [], traced: true, transform: null },
+  ],
+  inputs: [],
+  untraced: [],
+  canPublish: true,
+  needsConsent: false,
+  problems: [],
+  warnings: [],
+  breakingChanges: null,
+};
+
+test("the designer shows the result table with the port's columns", async ({ mount, page }) => {
+  await mockApi(page, {
+    product: product({
+      ...EMPTY_DRAFT,
+      spec: ORDERS_RESULT,
+      sql: "SELECT o.id, o.amount FROM shop.public.orders o",
+    }),
+    preview: PREVIEW,
+  });
+  await mount(<EditDataProductHarness />);
+  const result = page.getByTestId("vs-result");
+  await expect(result).toHaveAttribute("data-mode", "promise");
+  await expect(page.getByTestId("vs-result-row-id")).toHaveAttribute("data-state", "column");
+  await expect(page.getByTestId("vs-result-row-amount")).toBeVisible();
+  await expect(page.getByTestId("vs-result-row-id")).toContainText("Order number");
+});
+
+test("review shows a column description, and the preview carries declared columns", async ({
+  mount,
+  page,
+}) => {
+  const { previews } = await mockApi(page, {
+    product: product({
+      ...EMPTY_DRAFT,
+      spec: ORDERS_RESULT,
+      sql: "SELECT o.id, o.amount FROM shop.public.orders o",
+    }),
+    preview: PREVIEW,
+  });
+  await mount(<EditDataProductHarness />);
+  const review = page.getByTestId("dp-output-preview");
+  await expect(review.getByTestId("dp-preview-column-id")).toContainText("Order number");
+  await expect.poll(() => previews.length).toBeGreaterThan(0);
+  expect(previews.at(-1)!.result).toEqual([{ name: "id", description: "Order number" }]);
 });

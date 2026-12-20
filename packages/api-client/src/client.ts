@@ -703,6 +703,7 @@ export type {
   OutputPortPreviewDto,
   OutputPortSampleQueryDto,
   PreviewOutputPortDto,
+  ResultContractColumnDto,
   PublishDataProductVersionDto,
   SuggestDataProductInputsDto,
   TransitionDataProductLifecycleDto,

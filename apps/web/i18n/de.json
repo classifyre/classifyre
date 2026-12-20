@@ -10238,6 +10238,10 @@
       "gone": "Nicht mehr im Katalog",
       "howBuiltLabel": "Wie sie entsteht",
       "noLink": "Kein Link angegeben."
+    },
+    "result": {
+      "fillPrompt": "Finde Quellen für diese Ergebnisspalten:",
+      "contractNote": "Das steht im Vertrag, den Leser und Agenten sehen."
     }
   },
   "connect": {

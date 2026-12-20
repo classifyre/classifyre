@@ -173,7 +173,11 @@ export function QuerySchemaTab({
 
   const hasErrors = diagnostics.some((d) => d.level === "error");
 
-  const adapter = useQuerySchemaAdapter(store, catalog, { onRefreshCatalog });
+  const adapter = useQuerySchemaAdapter(store, catalog, {
+    onRefreshCatalog,
+    // Here the result table is a sketch: what the query returns, nothing promised.
+    result: { mode: "sketch" },
+  });
 
   const handleCopySql = async () => {
     if (!sql) return;

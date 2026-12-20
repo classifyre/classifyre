@@ -274,7 +274,10 @@ test("suggests data by name, then by what is connected to it, and publishes the 
   const saved = calls.find((call) => call.path.endsWith("/draft"))!.body!;
   expect(saved).toMatchObject({ baseVersion: 1, sqlEdited: false });
   expect(saved.sql).toContain("shop.public.orders");
-  expect(calls.at(-1)!.path).toMatch(/\/publish$/);
+  // Published after the draft was saved (suggestions may still refresh after).
+  const savedAt = calls.findIndex((call) => call.path.endsWith("/draft"));
+  const publishedAt = calls.findIndex((call) => /\/publish$/.test(call.path));
+  expect(publishedAt).toBeGreaterThan(savedAt);
 });
 
 test("without a team it is a proposal, and an error keeps the form", async ({

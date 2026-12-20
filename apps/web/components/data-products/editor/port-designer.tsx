@@ -30,6 +30,7 @@ import type {
   VisualSchemaRightTab,
 } from "@/components/visual-schema/types";
 import { VisualSchemaWorkspace } from "@/components/visual-schema/visual-schema-workspace";
+import { resultRows } from "@/components/visual-schema/lib/result-spec";
 import { useTranslation } from "@/hooks/use-translation";
 import type { DataProductInputOptionDto } from "@/lib/data-products";
 import type { QueryCatalog } from "@/lib/data-query";
@@ -57,6 +58,7 @@ export function PortDesigner({
   extraTabs = [],
   editorPath,
   header,
+  described = null,
 }: {
   design: PortDesign;
   catalog: QueryCatalog | null;
@@ -74,6 +76,8 @@ export function PortDesigner({
   editorPath: string;
   /** Above the canvas, in the same frame: which port is open. */
   header?: React.ReactNode;
+  /** What the port's SQL returns, from the last preview. */
+  described?: { name: string; type: string }[] | null;
 }) {
   const { t } = useTranslation();
   const assistant = useOptionalAssistantWorkflow();
@@ -86,10 +90,38 @@ export function PortDesigner({
   }, [canEdit, setDocked]);
 
   const { store, spec } = design;
+  const writtenInSql = Boolean(design.mapping && !design.mapping.ok);
+  const sendToAssistant = assistant?.sendMessage;
+  // Ask the assistant for what the result table still needs.
+  const fillWithAi = React.useCallback(() => {
+    if (!sendToAssistant) return;
+    const waiting = resultRows(store.getState().spec, catalog, described, writtenInSql)
+      .filter((row) => row.source.kind === "none")
+      .map((row) => {
+        const about = [
+          row.description,
+          row.type && row.type !== "any"
+            ? t(`visualSchema.result.types.${row.type}`)
+            : null,
+        ].filter(Boolean);
+        return about.length ? `${row.name} (${about.join("; ")})` : row.name;
+      });
+    if (!waiting.length) return;
+    void sendToAssistant(
+      `${t("dataProducts.result.fillPrompt")} ${waiting.join("; ")}`,
+    );
+  }, [sendToAssistant, store, catalog, described, writtenInSql, t]);
   const adapter = useQuerySchemaAdapter(store, catalog, {
     canEdit,
     maxTables: VISUAL_QUERY_MAX_TABLES,
     onRefreshCatalog,
+    result: {
+      mode: "promise",
+      sql: design.sql,
+      described,
+      writtenInSql,
+      fillWithAi: canEdit && aiEnabled ? fillWithAi : undefined,
+    },
   });
   const [initialFallbackTab] = React.useState(() =>
     canEdit && spec.tables.length === 0 && design.typed === null
@@ -153,6 +185,7 @@ export function PortDesigner({
           <VisualSchemaWorkspace
             adapter={adapter}
             extensions={{
+              resultColumnNote: t("dataProducts.result.contractNote"),
               topLeftSlot: canEdit ? (
                 <QuerySchemaHistoryBar adapter={adapter} />
               ) : undefined,

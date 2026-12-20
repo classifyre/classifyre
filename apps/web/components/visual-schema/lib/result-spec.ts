@@ -566,3 +566,32 @@ export function mergeDeclaredColumns(
   }
   return reconcileResult(setColumns(next, stored));
 }
+
+/** A declared column as the Data Product preview checks it. */
+export interface ResultContractInput {
+  name: string;
+  type?: VisualQueryResultType;
+  description?: string;
+  termId?: string;
+}
+
+/** The columns someone asked for, as the port's contract to check. */
+export function resultContractOf(spec: VisualQuerySpec): ResultContractInput[] {
+  return (spec.result?.columns ?? [])
+    .filter((column) => column.declared)
+    .map((column) => ({
+      name: column.name,
+      ...(column.type ? { type: column.type } : {}),
+      ...(column.description?.trim() ? { description: column.description.trim() } : {}),
+      ...(column.term?.id ? { termId: column.term.id } : {}),
+    }));
+}
+
+/** What each result column means, by name, where it was described. */
+export function resultDescriptionsOf(spec: VisualQuerySpec): Record<string, string> {
+  return Object.fromEntries(
+    (spec.result?.columns ?? []).flatMap((column) =>
+      column.description?.trim() ? [[column.name, column.description.trim()]] : [],
+    ),
+  );
+}

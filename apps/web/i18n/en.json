@@ -10238,6 +10238,10 @@
       "gone": "Gone from the catalog",
       "howBuiltLabel": "How it is built",
       "noLink": "No link given."
+    },
+    "result": {
+      "fillPrompt": "Find sources for these result columns:",
+      "contractNote": "These go into the contract readers and agents see."
     }
   },
   "connect": {

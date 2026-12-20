@@ -15,6 +15,7 @@ import {
   previewOutputPort,
   type ExternalPortSpecDto,
   type OutputPortPreviewDto,
+  type ResultContractColumnDto,
 } from "@/lib/data-products";
 import { InheritedTag } from "./inherited-tag";
 
@@ -29,8 +30,11 @@ export function useOutputPreview(input: {
   productId?: string;
   owningGroupId?: string;
   existingPortId?: string;
+  /** The columns the result table promises: checked with the SQL. */
+  result?: ResultContractColumnDto[];
 }) {
   const { enabled, sql, productId, owningGroupId, existingPortId } = input;
+  const resultKey = input.result?.length ? JSON.stringify(input.result) : "";
   // Compared by value: a new object with the same choice asks nothing again.
   const externalKey = input.external ? JSON.stringify(input.external) : "";
   const [preview, setPreview] = useState<OutputPortPreviewDto | null>(null);
@@ -55,6 +59,9 @@ export function useOutputPreview(input: {
         dataProductId: productId,
         owningGroupId: owningGroupId || undefined,
         existingPortId,
+        ...(resultKey
+          ? { result: JSON.parse(resultKey) as ResultContractColumnDto[] }
+          : {}),
       })
         .then((next) => {
           if (alive) setPreview(next);
@@ -73,7 +80,7 @@ export function useOutputPreview(input: {
       alive = false;
       clearTimeout(timer);
     };
-  }, [enabled, sql, externalKey, productId, owningGroupId, existingPortId]);
+  }, [enabled, sql, externalKey, productId, owningGroupId, existingPortId, resultKey]);
 
   return { preview, loading, error };
 }
@@ -84,8 +91,20 @@ export function OutputPreview({
   loading,
   error,
   children,
-}: ReturnType<typeof useOutputPreview> & { children?: React.ReactNode }) {
+  descriptions,
+}: ReturnType<typeof useOutputPreview> & {
+  children?: React.ReactNode;
+  /** What each column means, from the result table, by name. */
+  descriptions?: Readonly<Record<string, string>>;
+}) {
   const { t } = useTranslation();
+  const describe = (name: string) => {
+    if (!descriptions) return undefined;
+    const key = Object.keys(descriptions).find(
+      (k) => k.toLowerCase() === name.toLowerCase(),
+    );
+    return key ? descriptions[key] : undefined;
+  };
   return (
     <div className="space-y-2" data-testid="dp-output-preview">
       <div className="flex items-center justify-between">
@@ -153,8 +172,16 @@ export function OutputPreview({
               <div
                 key={col.name}
                 className="flex items-center justify-between gap-2 px-2 py-1"
+                data-testid={`dp-preview-column-${col.name}`}
               >
-                <span className="min-w-0 truncate font-mono">{col.name}</span>
+                <span className="min-w-0">
+                  <span className="block truncate font-mono">{col.name}</span>
+                  {describe(col.name) && (
+                    <span className="block truncate text-[11px] text-muted-foreground">
+                      {describe(col.name)}
+                    </span>
+                  )}
+                </span>
                 {col.floor ? (
                   <InheritedTag
                     floor={col.floor}

@@ -57,6 +57,10 @@ import { useNsPath } from "@/lib/ns-path";
 import { OutputPortInputsList } from "../output-port-cards";
 import { OutputPreview, useOutputPreview } from "../output-preview";
 import {
+  resultContractOf,
+  resultDescriptionsOf,
+} from "@/components/visual-schema/lib/result-spec";
+import {
   DescriptionField,
   GlossaryTermsField,
   NameAndDomains,
@@ -190,10 +194,13 @@ export function CreateDataProduct({
     useDataProductInputOptions(
       addingPort ? targetId || null : undefined,
     );
+  const resultContract = React.useMemo(() => resultContractOf(spec), [spec]);
+  const resultDescriptions = React.useMemo(() => resultDescriptionsOf(spec), [spec]);
   const output = useOutputPreview({
     enabled: true,
     sql,
     external: externalSpec,
+    result: resultContract,
     productId: addingPort ? targetId || undefined : undefined,
     owningGroupId: addingPort
       ? (target?.owningGroupId ?? undefined)
@@ -201,6 +208,11 @@ export function CreateDataProduct({
         ? undefined
         : teamId,
   });
+
+  const described = React.useMemo(
+    () => output.preview?.columns.map((c) => ({ name: c.name, type: c.type })) ?? null,
+    [output.preview],
+  );
 
   const sqlName = productSqlName(
     addingPort ? (target?.slug ?? "product") : slug || sqlWord(name) || "product",
@@ -653,6 +665,7 @@ export function CreateDataProduct({
       description={t("dataProducts.create.designDesc")}
     >
       <PortDesigner
+        described={described}
         design={design}
         catalog={catalog}
         catalogFailed={catalogFailed}
@@ -694,7 +707,7 @@ export function CreateDataProduct({
         </Alert>
       )}
       {hasDefinition ? (
-        <OutputPreview {...output}>
+        <OutputPreview {...output} descriptions={resultDescriptions}>
           {output.preview && output.preview.inputs.length > 0 && (
             <OutputPortInputsList inputs={output.preview.inputs} />
           )}
