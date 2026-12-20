@@ -682,7 +682,11 @@ describe('result columns', () => {
     type: 'INNER' as const,
   };
   const selectList = (sql: string) =>
-    sql.split('\nFROM')[0]!.replace(/^SELECT\n/, '').split(',\n').map((l) => l.trim());
+    sql
+      .split('\nFROM')[0]
+      .replace(/^SELECT\n/, '')
+      .split(',\n')
+      .map((l) => l.trim());
 
   it('orders the SELECT by the result columns', () => {
     const out = generateVisualQuerySql(
@@ -716,7 +720,10 @@ describe('result columns', () => {
         result: { columns: [{ name: 'revenue' }, { name: 'region' }] },
       }),
     );
-    expect(selectList(out.sql)).toEqual(['sum(o.total) AS revenue', 'o.region']);
+    expect(selectList(out.sql)).toEqual([
+      'sum(o.total) AS revenue',
+      'o.region',
+    ]);
     expect(out.sql).toContain('GROUP BY o.region');
   });
 
@@ -781,8 +788,12 @@ describe('result columns', () => {
       'count(*)',
       'revenue',
     ]);
-    expect(outputs[3]!.source).toEqual({ kind: 'column', tableId: 'c', column: 'name' });
-    expect(outputs[5]!.source).toEqual({
+    expect(outputs[3].source).toEqual({
+      kind: 'column',
+      tableId: 'c',
+      column: 'name',
+    });
+    expect(outputs[5].source).toEqual({
       kind: 'expression',
       text: 'sum(o.total) AS revenue',
     });

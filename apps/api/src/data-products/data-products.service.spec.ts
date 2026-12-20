@@ -1337,7 +1337,7 @@ describe('DataProductsService', () => {
       });
     });
 
-    it('publish writes result descriptions to the port\'s column notes', async () => {
+    it("publish writes result descriptions to the port's column notes", async () => {
       const port = livePort();
       const h = setup({
         ...port,

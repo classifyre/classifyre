@@ -18,6 +18,12 @@ You work with them on the product's **Output ports** tab. The port's entry in th
 
 Each port has one draft. Publishing a draft makes a new [version](/data-products/#versions) of the product; until then readers keep the main one.
 
+### The result is a promise
+
+In the builder, the canvas's [result table](/visual-schema#the-result-table) is what the port promises its readers. Every column you asked for there has to be in the output, with the type you expected, before you can publish. Review lists what is missing, for example "`margin_pct` has no source yet.", and publishing is refused until it is fixed or the column is removed.
+
+When you publish, the descriptions and glossary terms of those columns become the port's column notes. Readers see them in the catalog, in the [ODCS contract](/data-products/odps-and-contracts), over MCP and in SQL clients.
+
 ## Inherited masks
 
 Classifyre traces every output column back to the columns it comes from, through every Data Product in between, and applies the strictest protection it finds. You can make it stricter on the port, never weaker. A column that cannot be traced is masked.

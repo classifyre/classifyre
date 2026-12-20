@@ -75,6 +75,31 @@ Tick the columns you want in the output on each card (or right-click cards to **
 
 ---
 
+## The result table
+
+In **Query data** and the **Data Product builder**, the canvas always has one more card: **Result**, what the query returns. It can't be deleted. You can start from either end:
+
+- **Start from the result.** Type the columns you need into **Add a column** (or paste a list, one per line or separated by commas). They wait as **needs a source**. When you drop a table on the canvas, Classifyre links each column to the table column with the same or a near name (`revenue` finds `revenue_eur`). Where more than one fits, the row asks **Which one?**. Columns of that table that you didn't ask for stay unticked.
+- **Start from the data.** Drop tables in without asking for anything. The result fills with the columns you tick, and you trim it by unticking or removing rows.
+
+Each row shows where its values come from, for example `d.region`. To link a row by hand, drag a table column onto it, or right-click it and choose **Link to**. Drag the grip to reorder rows: the `SELECT` follows that order.
+
+### Describe what you expect
+
+Click a row to open it in **Properties**. You can give it a **description**, an **expected type** (Text, Whole number, Decimal number, Date, Date & time, Yes/no), up to five **examples** and a **glossary term**. A row whose linked column has another type is marked. The assistant reads all of this, so it knows what you are after. It can also declare columns for you, as a change you apply or undo.
+
+### Counts, sums and formulas
+
+Right-click a row and choose **Calculate**: **Count rows**, **Count distinct**, **Sum**, **Average**, **Minimum**, **Maximum**, or **Formula…** for any one SQL expression (for example `d.amount_eur * 0.2`). As soon as a count or sum is in the result, it is **grouped** by the other columns, and a chip under the result says by which.
+
+The chips under the result also hold **Filter** (rows of each table), **Sort**, **Limit** and **Distinct**. SQL the canvas can't show, such as a `WITH` query, keeps the result read-only: its columns are what the SQL returns (**from SQL**), and you can still describe them.
+
+### Preview 20 rows
+
+**Preview** on the result runs the query and shows its first 20 rows under the canvas, with your own rights: masked columns stay masked. It runs when you open it and when you click **Run again**. After you change something, it says **Changed since this ran** instead of running on every edit. Right-click a table and choose **Peek rows** to see that table's first rows.
+
+---
+
 ## Reading cards and governance badges
 
 Each table card displays the source and table name, an editable SQL alias (used in the generated query), its visible columns, types, and governance marks:

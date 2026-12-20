@@ -4,6 +4,7 @@
 | --- | --- |
 | **Status** | Planned, 2026-11-27 |
 | **Update** | Data requests were removed on 2026-12-17. Their canvas is now the [Data Product](../DP-data-products.md) builder, on the same engine |
+| **Update** | 2026-12-20: a permanent result table (declared columns, linking, calculations, 20-row preview) in Query data and the Data Product builder ([design](../../superpowers/specs/2026-12-20-canvas-result-table-design.md)) |
 | **Size** | L (5 phases, incremental PRs) |
 | **Depends on** | [DQ · Data query](../DQ-data-query.md) (`QueryCatalogService`, SQL IDE workbench), [DR · Data requests](../DR-data-requests.md) (`DataRequestSpec`, `generateRequestSql`, `RequestStore`), `@xyflow/react` `^12.12.0`, `elkjs` `^0.12.0`, `html-to-image` `^1.11.13`, `@workspace/ui`, `@workspace/case-board` |
 | **Inspired by** | VisuaLeaf Visual Schema / ER Diagram UX (semantic zoom, PK/FK cards, cardinality edges, auto-arrange, find links, floating action toolbar, vertical zoom/pan/select dock, minimap, collapsible Properties/Relations inspector, diagram export) — implemented natively with Classifyre's libraries and brutalist design tokens |

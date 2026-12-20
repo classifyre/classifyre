@@ -42,7 +42,10 @@ describe('result contract', () => {
 
   it('names a declared column with no source', () => {
     expect(
-      resultProblems([{ name: 'margin_pct' }], [{ name: 'region', type: 'VARCHAR' }]),
+      resultProblems(
+        [{ name: 'margin_pct' }],
+        [{ name: 'region', type: 'VARCHAR' }],
+      ),
     ).toEqual(['`margin_pct` has no source yet.']);
   });
 
@@ -66,7 +69,10 @@ describe('result contract', () => {
 
   it('matches names regardless of case', () => {
     expect(
-      resultProblems([{ name: 'Region', type: 'text' }], [{ name: 'region', type: 'VARCHAR' }]),
+      resultProblems(
+        [{ name: 'Region', type: 'text' }],
+        [{ name: 'region', type: 'VARCHAR' }],
+      ),
     ).toEqual([]);
   });
 

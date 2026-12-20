@@ -214,7 +214,7 @@ describe("calculating", () => {
   });
 
   it("replaces a linked source", () => {
-    let spec = calculateResultColumn(shopSpec(), "total", {
+    const spec = calculateResultColumn(shopSpec(), "total", {
       fn: "max",
       tableId: "o",
       column: "total",
