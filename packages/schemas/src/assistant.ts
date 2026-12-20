@@ -248,6 +248,36 @@ const assistantSetSqlActionSchema = z.object({
   summary: z.string().optional(),
 });
 
+/**
+ * Declare columns of the result table on the Data Product canvas: what the
+ * query must return. Rows link to the query's outputs by name; columns not
+ * listed in `remove` are never taken away.
+ */
+const assistantSetResultActionSchema = z.object({
+  type: z.literal("set_result"),
+  columns: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(255),
+        description: z.string().max(2000).optional(),
+        // Same values as VISUAL_QUERY_RESULT_TYPES (visual-query.ts).
+        type: z
+          .enum(["any", "text", "integer", "decimal", "date", "timestamp", "boolean"])
+          .optional(),
+        examples: z.array(z.string().min(1).max(200)).max(5).optional(),
+        /** A glossary term, by its name or key. */
+        term: z.string().min(1).max(255).optional(),
+      }),
+    )
+    .max(200),
+  remove: z.array(z.string().min(1).max(255)).max(200).optional(),
+  summary: z.string().optional(),
+});
+
+export type AssistantResultColumn = z.infer<
+  typeof assistantSetResultActionSchema
+>["columns"][number];
+
 /** Open the Data Product designer with what was worked out in the chat. */
 const assistantStartDataProductActionSchema = z.object({
   type: z.literal("start_data_product"),
@@ -274,6 +304,7 @@ export const assistantUiActionSchema = z.discriminatedUnion("type", [
   assistantNotebookEditActionSchema,
   assistantSetDetectorsActionSchema,
   assistantSetSqlActionSchema,
+  assistantSetResultActionSchema,
   assistantStartDataProductActionSchema,
   assistantAttachResultActionSchema,
 ]);
@@ -296,6 +327,8 @@ export type AssistantPageChanges = {
     glossaryTerms?: string[];
     sql?: string;
   } | null;
+  /** The result columns `set_result` would declare, and those it removes. */
+  result: { columns: AssistantResultColumn[]; remove: string[] } | null;
 };
 
 /**
@@ -311,6 +344,7 @@ export function pageChangesOf(
     sqlSummary: null,
     patches: [],
     draft: null,
+    result: null,
   };
   for (const action of actions) {
     if (action.type === "set_sql") {
@@ -318,6 +352,10 @@ export function pageChangesOf(
       changes.sqlSummary = action.summary?.trim() || null;
     } else if (action.type === "patch_fields") {
       changes.patches.push(...action.patches);
+    } else if (action.type === "set_result") {
+      changes.result ??= { columns: [], remove: [] };
+      changes.result.columns.push(...action.columns);
+      changes.result.remove.push(...(action.remove ?? []));
     } else if (action.type === "start_data_product") {
       changes.draft = {
         name: action.name,

@@ -139,7 +139,10 @@ export function useAssistantChanges({
       }
       const page = bridgeRef.current;
       const needsPage = change.actions.some(
-        (action) => action.type === "set_sql" || action.type === "patch_fields",
+        (action) =>
+          action.type === "set_sql" ||
+          action.type === "set_result" ||
+          action.type === "patch_fields",
       );
       if (needsPage && !page) {
         toast.error(t("assistant.toast.openPageToApply"), {
@@ -262,11 +265,25 @@ export function useAssistantChanges({
       if (!change) {
         return rest;
       }
-      const { sql, fields, opensDesigner } = describeChange(change.actions);
+      const { sql, fields, opensDesigner, result } = describeChange(
+        change.actions,
+      );
+      // Result columns read as fields: "Result column: region — Sales region".
+      const resultFields = [
+        ...(result?.columns ?? []).map((column) => ({
+          label: "result",
+          value: column.description
+            ? `${column.name} — ${column.description}`
+            : column.name,
+        })),
+        ...(result?.removed.length
+          ? [{ label: "resultRemove", value: result.removed.join(", ") }]
+          : []),
+      ];
       const proposal: AssistantPanelProposal = {
         status: change.status,
         sql,
-        fields: fields.map((field) => ({
+        fields: [...fields, ...resultFields].map((field) => ({
           ...field,
           label: bridge?.fieldLabel?.(field.label) ?? field.label,
         })),

@@ -3,6 +3,8 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import type { AssistantUiAction } from "@workspace/api-client";
+import { resultRows } from "@/components/visual-schema/lib/result-spec";
+import { applySetResult } from "@/lib/assistant-set-result";
 import {
   useRegisterAssistantBridge,
   type AssistantPageBridge,
@@ -191,6 +193,8 @@ const FIELD_LABELS: Record<string, TranslationKey> = {
   supportChannel: "dataProducts.sla.supportChannel",
   instructions: "dataProducts.context.instructions",
   constraints: "dataProducts.context.constraints",
+  result: "dataProducts.result.proposalColumn",
+  resultRemove: "dataProducts.result.proposalRemove",
 };
 
 export function useDataProductAssistant(
@@ -212,6 +216,16 @@ export function useDataProductAssistant(
       fieldLabel: (path) => (FIELD_LABELS[path] ? t(FIELD_LABELS[path]) : null),
       getContext: () => {
         const current = ref.current;
+        // The result table: what the person expects the query to return.
+        const result = resultRows(current.design.spec, null).map((row) => ({
+          name: row.name,
+          declared: row.declared,
+          ...(row.description ? { description: row.description } : {}),
+          ...(row.type ? { type: row.type } : {}),
+          ...(row.examples?.length ? { examples: row.examples } : {}),
+          ...(row.term ? { term: row.term.term } : {}),
+          source: row.source.kind,
+        }));
         const tablesOnCanvas = current.design.spec.tables.map((tbl) => ({
           sqlName: tbl.sqlName,
           alias: tbl.alias,
@@ -269,6 +283,10 @@ export function useDataProductAssistant(
           },
           metadata: {
             tablesOnCanvas,
+            result,
+            needsSource: result
+              .filter((row) => row.source === "none")
+              .map((row) => row.name),
             availableDomains: (current.options?.domains ?? []).map((d) => ({
               id: d.id,
               key: d.key,
@@ -305,6 +323,16 @@ export function useDataProductAssistant(
           current.design.applySql(action.sql);
           return;
         }
+        if (action.type === "set_result") {
+          await applySetResult(current.design.store, action, async (text) => {
+            const found = await resolveGlossaryTerms(
+              [text],
+              current.values.glossaryTerms,
+            );
+            return found?.[0] ?? null;
+          });
+          return;
+        }
         if (action.type === "patch_fields") {
           for (const patch of action.patches) {
             await current.onPatchField(patch.path, patch.value);
@@ -318,7 +346,9 @@ export function useDataProductAssistant(
         const paths = new Set<string>();
         let touchesCanvas = false;
         for (const action of actions) {
-          if (action.type === "set_sql") touchesCanvas = true;
+          if (action.type === "set_sql" || action.type === "set_result") {
+            touchesCanvas = true;
+          }
           if (action.type === "patch_fields") {
             action.patches.forEach((patch) => paths.add(patch.path));
           }

@@ -98,6 +98,18 @@ jest.mock('@workspace/schemas/assistant', () => {
       summary: z.string().optional(),
     }),
     z.object({
+      type: z.literal('set_result'),
+      columns: z.array(
+        z.object({
+          name: z.string(),
+          description: z.string().optional(),
+          type: z.string().optional(),
+        }),
+      ),
+      remove: z.array(z.string()).optional(),
+      summary: z.string().optional(),
+    }),
+    z.object({
       type: z.literal('start_data_product'),
       name: z.string().optional(),
       description: z.string().optional(),
@@ -410,6 +422,23 @@ describe('AssistantService', () => {
     ]);
   });
 
+  it('drops set_result outside data product contexts', async () => {
+    completeJson.mockResolvedValueOnce({
+      content: {
+        reply: 'ok',
+        uiActions: [{ type: 'set_result', columns: [{ name: 'region' }] }],
+        proposeOperation: null,
+      },
+      raw: '{}',
+    });
+    const response = await service.respond({
+      messages: [{ role: 'user', content: 'columns' }],
+      context: baseContext,
+    });
+    expect(response.actions).toEqual([]);
+    expect(response.pendingConfirmation ?? null).toBeNull();
+  });
+
   describe('Data Product page changes are proposals', () => {
     const productContext = {
       ...baseContext,
@@ -470,6 +499,39 @@ describe('AssistantService', () => {
       expect(response.pendingConfirmation?.detail).toContain('name');
       expect(response.reply).toBe(
         'orders joins customers on customer_id. Apply it?',
+      );
+    });
+
+    it('defers set_result on a data product page and describes it', async () => {
+      completeJson.mockResolvedValueOnce({
+        content: {
+          reply: 'These two columns, then.',
+          uiActions: [
+            {
+              type: 'set_result',
+              columns: [
+                { name: 'region', description: 'Sales region' },
+                { name: 'deal_count', type: 'integer' },
+              ],
+            },
+          ],
+          proposeOperation: null,
+        },
+        raw: '{}',
+      });
+
+      const response = await service.respond({
+        messages: [{ role: 'user', content: 'deals per region' }],
+        context: productContext,
+      });
+
+      expect(response.actions).toEqual([]);
+      expect(response.pendingConfirmation).toMatchObject({
+        tool: 'apply_page_changes',
+        input: { actions: [expect.objectContaining({ type: 'set_result' })] },
+      });
+      expect(response.pendingConfirmation?.detail).toContain(
+        'declare 2 result columns',
       );
     });
 

@@ -53,6 +53,25 @@ describe("describeChange", () => {
         { label: "glossary", value: "Revenue" },
       ],
       opensDesigner: false,
+      result: null,
+    });
+  });
+
+  it("lists the result columns a proposal declares", () => {
+    expect(
+      describeChange([
+        {
+          type: "set_result",
+          columns: [{ name: "region", description: "Sales region" }, { name: "deal_count" }],
+          remove: ["stage"],
+        },
+      ]).result,
+    ).toEqual({
+      columns: [
+        { name: "region", description: "Sales region" },
+        { name: "deal_count", description: null },
+      ],
+      removed: ["stage"],
     });
   });
 
@@ -73,6 +92,7 @@ describe("describeChange", () => {
         { label: "domains", value: "Finance" },
       ],
       opensDesigner: true,
+      result: null,
     });
   });
 });

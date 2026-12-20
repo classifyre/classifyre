@@ -22,6 +22,7 @@ describe('pageChangesOf', () => {
         { path: 'domains', value: ['Sales'] },
       ],
       draft: null,
+      result: null,
     });
   });
 
@@ -49,6 +50,25 @@ describe('pageChangesOf', () => {
       sqlSummary: null,
       patches: [],
       draft: null,
+      result: null,
     });
+  });
+
+  it('collects set_result columns and removals', () => {
+    const changes = pageChangesOf([
+      {
+        type: 'set_result',
+        columns: [{ name: 'region', description: 'Sales region' }],
+      },
+      { type: 'set_result', columns: [{ name: 'revenue' }], remove: ['stage'] },
+    ]);
+    expect(changes.result).toEqual({
+      columns: [
+        { name: 'region', description: 'Sales region' },
+        { name: 'revenue' },
+      ],
+      remove: ['stage'],
+    });
+    expect(pageChangesOf([]).result).toBeNull();
   });
 });

@@ -98,6 +98,11 @@ export function describeChange(actions: AssistantUiAction[]): {
   sql: string | null;
   fields: { label: string; value: string }[];
   opensDesigner: boolean;
+  /** Result columns it declares (`name — description`) and removes. */
+  result: {
+    columns: { name: string; description: string | null }[];
+    removed: string[];
+  } | null;
 } {
   const changes = pageChangesOf(actions);
   const { sql, draft } = changes;
@@ -109,6 +114,15 @@ export function describeChange(actions: AssistantUiAction[]): {
     sql: draft?.sql ?? sql,
     fields,
     opensDesigner: draft !== null,
+    result: changes.result
+      ? {
+          columns: changes.result.columns.map((column) => ({
+            name: column.name,
+            description: column.description?.trim() || null,
+          })),
+          removed: changes.result.remove,
+        }
+      : null,
   };
 }
 

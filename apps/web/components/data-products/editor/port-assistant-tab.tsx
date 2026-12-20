@@ -132,6 +132,18 @@ export function PortAssistantTab({ hasSql }: { hasSql: boolean }) {
                   {prompt}
                 </button>
               ))}
+              {!hasSql && (
+                // Starts the message; the person names the columns.
+                <button
+                  type="button"
+                  disabled={assistant.submitting}
+                  onClick={() => assistant.setInput(t("dataProducts.result.starter"))}
+                  className="cursor-pointer rounded-[4px] border border-dashed border-border px-2 py-1 text-left text-[11px] text-foreground hover:bg-muted disabled:opacity-50"
+                  data-testid="dp-ai-starter-columns"
+                >
+                  {t("dataProducts.result.starter").replace(/:\s*$/, ": …")}
+                </button>
+              )}
             </div>
           ) : undefined
         }

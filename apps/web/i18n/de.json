@@ -10241,7 +10241,10 @@
     },
     "result": {
       "fillPrompt": "Finde Quellen für diese Ergebnisspalten:",
-      "contractNote": "Das steht im Vertrag, den Leser und Agenten sehen."
+      "contractNote": "Das steht im Vertrag, den Leser und Agenten sehen.",
+      "proposalColumn": "Ergebnisspalte",
+      "proposalRemove": "Aus dem Ergebnis entfernt",
+      "starter": "Ich brauche diese Spalten: "
     }
   },
   "connect": {

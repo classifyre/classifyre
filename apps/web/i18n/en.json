@@ -10241,7 +10241,10 @@
     },
     "result": {
       "fillPrompt": "Find sources for these result columns:",
-      "contractNote": "These go into the contract readers and agents see."
+      "contractNote": "These go into the contract readers and agents see.",
+      "proposalColumn": "Result column",
+      "proposalRemove": "Removed from the result",
+      "starter": "I need these columns: "
     }
   },
   "connect": {

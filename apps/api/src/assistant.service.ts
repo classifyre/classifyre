@@ -434,6 +434,7 @@ export class AssistantService {
         'notebook_edit',
         'set_detectors',
         'set_sql',
+        'set_result',
         'start_data_product',
       ];
       if (
@@ -467,6 +468,7 @@ export class AssistantService {
     for (const action of state.actions) {
       const defer =
         action.type === 'set_sql' ||
+        action.type === 'set_result' ||
         action.type === 'start_data_product' ||
         (action.type === 'patch_fields' && dataProductPage);
       (defer ? deferred : kept).push(action);
@@ -847,6 +849,11 @@ function buildSystemPrompt(
       '  {"type":"set_sql","sql":"SELECT ...","summary":"what it answers"} — propose this query for the designer; once the person applies it the canvas draws it. Always the complete query.',
     );
   }
+  if (module.uiActions.includes('set_result')) {
+    uiActionDocs.push(
+      '  {"type":"set_result","columns":[{"name":"...","description":"...","type":"text|integer|decimal|date|timestamp|boolean","examples":["..."]}],"remove":["..."],"summary":"..."} — declare the columns the result must have; rows link by name, so a set_sql that names outputs after them fills them. Never removes a column not listed in remove.',
+    );
+  }
   if (module.uiActions.includes('start_data_product')) {
     uiActionDocs.push(
       '  {"type":"start_data_product","name":"...","description":"...","domains":["..."],"glossaryTerms":["..."],"sql":"SELECT ..."} — propose opening the Data Product designer with this draft on its canvas; it opens when the person says yes, and this chat continues there.',
@@ -949,7 +956,7 @@ function renderToolCatalog(
 /** What approving a set of page changes would do, as a clause: "put … on the canvas". */
 function describeProposedChanges(actions: AssistantUiAction[]): string {
   const changes = pageChangesOf(actions);
-  const { sql, sqlSummary, draft } = changes;
+  const { sql, sqlSummary, draft, result } = changes;
   const filled = [
     ...new Set(
       pageChangeFields(changes)
@@ -964,6 +971,20 @@ function describeProposedChanges(actions: AssistantUiAction[]): string {
         ? `put a query on the canvas (${sqlSummary.replace(/[.!]+$/, '')})`
         : 'put this query on the canvas',
     );
+  }
+  if (result) {
+    const declared = new Set(result.columns.map((c) => c.name.toLowerCase()))
+      .size;
+    if (declared > 0) {
+      parts.push(
+        `declare ${declared} result column${declared === 1 ? '' : 's'}`,
+      );
+    }
+    if (result.remove.length > 0) {
+      parts.push(
+        `remove ${result.remove.length} result column${result.remove.length === 1 ? '' : 's'}`,
+      );
+    }
   }
   if (draft) {
     parts.push(
@@ -1020,6 +1041,13 @@ function describeActions(actions: AssistantUiAction[]): string {
     if (action.type === 'patch_fields') {
       parts.push(
         `Filled in ${action.patches.map((patch) => patch.path).join(', ')}.`,
+      );
+      continue;
+    }
+    if (action.type === 'set_result') {
+      parts.push(
+        action.summary?.trim() ||
+          `The result asks for ${action.columns.map((c) => c.name).join(', ')}.`,
       );
     }
   }

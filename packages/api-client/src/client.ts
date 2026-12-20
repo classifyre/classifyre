@@ -1164,6 +1164,25 @@ export type AssistantUiAction =
       summary?: string;
     }
   | {
+      type: "set_result";
+      columns: Array<{
+        name: string;
+        description?: string;
+        type?:
+          | "any"
+          | "text"
+          | "integer"
+          | "decimal"
+          | "date"
+          | "timestamp"
+          | "boolean";
+        examples?: string[];
+        term?: string;
+      }>;
+      remove?: string[];
+      summary?: string;
+    }
+  | {
       type: "start_data_product";
       name?: string;
       description?: string;

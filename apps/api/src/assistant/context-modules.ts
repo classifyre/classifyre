@@ -12,6 +12,7 @@ export type AssistantEmittableAction =
   | 'notebook_edit'
   | 'set_detectors'
   | 'set_sql'
+  | 'set_result'
   | 'start_data_product';
 
 /**
@@ -451,12 +452,24 @@ export const assistantContextModules: Record<
   },
   'data-product.create': {
     tools: DATA_TOOLS,
-    uiActions: ['patch_fields', 'set_sql', 'navigate', 'show_toast'],
+    uiActions: [
+      'patch_fields',
+      'set_sql',
+      'set_result',
+      'navigate',
+      'show_toast',
+    ],
     knowledge: DATA_PRODUCT_KNOWLEDGE,
   },
   'data-product.edit': {
     tools: DATA_TOOLS,
-    uiActions: ['patch_fields', 'set_sql', 'navigate', 'show_toast'],
+    uiActions: [
+      'patch_fields',
+      'set_sql',
+      'set_result',
+      'navigate',
+      'show_toast',
+    ],
     knowledge: DATA_PRODUCT_KNOWLEDGE,
   },
   'app.global': {
