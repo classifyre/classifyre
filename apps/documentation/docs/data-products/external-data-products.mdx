@@ -1,69 +1,130 @@
 ---
 title: External Data Products
-description: Share a table that dbt, Databricks, Spark or another pipeline builds as a governed Data Product, with masks from where its data comes from, drift checks and certification.
+sidebar_label: External Data Products
+description: Publish tables built in dbt, Databricks, Spark, or Airflow as External Data Products at products.<slug>.<port> with explicit column selection, automatic upstream lineage masking, and schema drift checks.
+keywords:
+  - external data product
+  - dbt data product
+  - databricks data product
+  - spark data product
+  - schema drift detection
+  - lineage badges
 ---
+
+import { Callout, Steps } from "@site/src/components/doc-components";
 
 # External Data Products
 
-Most Data Products are built in Classifyre: SQL over your sources that runs live on every read. Many teams already build their tables elsewhere, with dbt, Databricks, Spark or a scheduled job. An **external Data Product** shares such a table as it is. Classifyre does not build it; it governs who reads it, which columns they get and how they are masked, and logs every read.
+An **External Data Product** packages a table already materialized in dbt, Databricks, Spark, Airflow, or another pipeline into Classifyre's governed storefront at `products.<slug>.<port>` without rebuilding its SQL in Classifyre. Classifyre governs who queries the table, restricts output to explicitly selected columns, inherits upstream masks and **Restricted** column blocks via catalog lineage, monitors for schema drift, and logs every read.
 
-## What you need
+---
 
-- The table is in a source Classifyre scans, and Classifyre can read it. Ports of other Data Products cannot be picked: to build on a Data Product, use live SQL.
-- To find where the table comes from, Classifyre uses the lineage it already knows: from scans, [custom connectors](/sources/custom-connectors/) and [lineage](/sources/lineage/) you add. Nothing has to be sent from the pipeline.
+## When to use an External Data Product
 
-## Create one
+Choose **External** (**Elsewhere**) when an external transformation job already creates a clean mart table—such as `analytics.mart.daily_revenue`—and you want analysts, Power BI, and AI agents to consume it with consistent governance:
 
-On **Data Products**, click **New Data Product**. In **Basics**, under **How is it built?**, choose **Elsewhere**. A product is built one way: every port you add later is built the same way, and the choice cannot be changed.
+- **Requirement:** The target table must belong to a scanned, queryable source in Classifyre (PostgreSQL, Databricks Delta, Snowflake, BigQuery, Iceberg, Delta Lake, S3/Azure/GCS Parquet, and so on).
+- **Fixed build kind:** Every Output Port on a Data Product shares the same build kind (**In Classifyre** vs. **Elsewhere**); you cannot mix Live SQL and External ports on the same product or switch build kind after creation.
+- **Chaining rule:** You cannot pick another Data Product's Output Port as the target of an External Data Product. However, **Live SQL Data Products can chain on top of an External Data Product**, automatically carrying its inherited upstream masks, restricted-column protections, and health degradation down the chain.
 
-In **Design**:
+---
 
-1. Pick the table your pipeline builds. The list shows scanned tables Classifyre can read.
-2. Tick the columns readers get. There is no "all columns": a column the pipeline adds later is not shared until you add it.
-3. Optionally, say **where it is built** (a link to the dbt model, the repository or the job) and pick the **notebook or pipeline** that builds it, when Classifyre has scanned one.
+## Publish a dbt, Databricks, or Spark table as an External Data Product
 
-Next to each column you see the mask it inherits. Columns that may never reach a Data Product cannot be ticked: restricted in the table itself, or **restricted in** a table it comes from.
+<Steps>
 
-**Review**, **Access** and publishing work as for any Data Product. Readers query the port at `products.<slug>.<port>`, like any other.
+### Choose Elsewhere in Basics
 
-## Where its data comes from
+Open **Data Products** and click **New Data Product**. Under **How is it built?**, select **Elsewhere**, then enter **Name**, **Domains**, **Description**, **SQL slug**, **Port name**, and **Owning group**.
 
-The table shows how much Classifyre knows about its origin:
+### Pick the materialized table
 
-| Badge | Meaning |
-| --- | --- |
-| **Column lineage** | Every shared column is traced to the columns it comes from. |
-| **Table lineage** | It is known which tables it is built from, but not for every column where it comes from. |
-| **Lineage unknown** | Nothing is known. The product can be published, but not certified. |
+In **Design**, search for and select the scanned table your pipeline builds (for example, `warehouse.mart.daily_revenue`). Only scanned, queryable non-Data Product tables appear in the picker.
 
-This lineage is followed up to five steps back, and it does the same work as a live SQL query's own columns:
+### Tick explicit columns (no `SELECT *`)
 
-- **Masks**: each column gets the strictest mask of the columns it comes from. You can make it stricter on the port, never weaker.
-- **Restricted columns**: a column that comes from a restricted column is refused. So is a table built by filtering, joining or grouping on one, because its rows would give the values away.
-- **Health**: quality problems of the tables it comes from show on the product, as for its inputs.
+Select the exact columns consumers should receive, or use **All** / **None** to toggle selectable columns:
 
-When lineage does not say where a column comes from and one of the tables it is built from has restricted columns, a warning says so: only the table's own classification and masks protect that column.
+- Every column displays its SQL type and inherited mask floor from the table and its upstream lineage.
+- Columns marked **Restricted** on the table—or **Restricted in `<table>`** further upstream—appear struck through and disabled so they can never be selected.
+- Classifyre generates an explicit column projection (`SELECT "col1", "col2" FROM ...`)—never `SELECT *`. If your dbt model adds a new column next month, it is **never** exposed until you edit the port and opt it in.
 
-Lineage found by a later scan adds masks and refusals at once. Lineage a later scan no longer shows takes none away: the port keeps them until you publish it again.
+### Link where the table is built
 
-## Who has to agree
+Optionally fill in:
 
-Only the owners of the table you share are asked, as for any [table a Data Product reads](/data-products/#when-an-owner-has-to-agree). The owners of the tables it comes from are not asked: the pipeline has already copied their data into the table, so their say is over that pipeline, not over the Data Product. Their masks and restrictions still apply.
+- **Where it is built:** A URL to the dbt model, Git repository, Databricks job, or Airflow DAG shown to consumers and exported in ODPS.
+- **Notebook or pipeline:** If Classifyre discovered a pipeline or notebook asset feeding the table through lineage, pick it from the dropdown (or leave **None**).
 
-## When the table changes
+### Configure Access, Review, and publish
 
-After every scan, when a steward restricts a column of the table or of one it comes from, and regularly in between, Classifyre checks the table against what the port shares:
+Assign **Reader groups** in **Access**, confirm the final columns, inherited masks, and lineage badge in **Review**, and click **Publish Data Product** (or **Save and ask for approval** if the shared table is a Governed Asset). The product appears in the storefront with the **Built elsewhere** badge and serves reads at `products.<slug>.<port>`.
 
-- a shared column is gone, or its type changed
-- the table is gone from the catalog
-- a column it comes from became restricted
+</Steps>
 
-The port is then **Unavailable** and says why. Certification is suspended until it is fixed: add the column back in the pipeline, or edit the port and publish a new version. When the table is right again, the port comes back by itself.
+![External Data Product designer showing table search, explicit column checkboxes with inherited masks, disabled Restricted columns, lineage coverage badge, and transformation link](./images/external-product-designer.webp)
 
-## Certification
+*The External Data Product designer lets you bind a materialized table, pick explicit columns, verify lineage coverage, and link the upstream dbt model or pipeline.*
 
-To be certified, an external Data Product has to pass the usual checks and one more: for every port, Classifyre knows where its data comes from (column or table lineage). Publishing a port whose lineage is unknown takes the certification back until someone certifies the product again.
+---
 
-## Export
+## Understand lineage badges and inherited protections
 
-The [ODPS file](/data-products/odps-and-contracts/) marks the product as built elsewhere (`classifyre.buildKind: external`), names each port's table and columns, and links where it is built as the port's `transformationImplementation`. The port's ODCS contract says `physicalType: table` (`view` for live SQL). Importing the file into another workspace finds the table by its SQL name; when it is not there, the port is kept as a draft.
+Classifyre walks your catalog's existing lineage graph—from source scans, [Custom Connectors](/sources/custom-connectors/), and [Lineage & Relationships](/sources/lineage/)—up to **5 hops** upstream. Nothing needs to be pushed from your orchestrator at runtime.
+
+![Diagram of strict-floor mask inheritance, hard-blocked Restricted columns across SQL clauses and lineage, External table lineage badges, and automatic schema drift checks](./images/masking-and-lineage-flow.webp)
+
+*External Data Products trace up to 5 hops of catalog lineage to enforce strict-floor masks, refuse restricted columns, and trigger Unavailable status on schema drift.*
+
+Every External Output Port displays one of three lineage coverage badges:
+
+| Badge | What Classifyre knows | Effect on masking & certification |
+| --- | --- | --- |
+| **Column lineage** | Every selected column is traced back to its upstream source columns | Applies column-exact strict-floor masks and restricted-column checks; **eligible for Certification** |
+| **Table lineage** | Upstream source tables are known, though not every column-to-column mapping | Applies table-level lineage checks and warns if any upstream table has restricted columns; **eligible for Certification** |
+| **Lineage unknown** | No upstream lineage edges exist for this table | Uses the table's own classifications and masks; **can be published, cannot be Certified** |
+
+### Monotonic lineage protection
+
+- **Masks carry over as a strict floor:** Each shared column inherits the strictest mask found along its lineage path. You can tighten the mask on the Output Port, never weaken it.
+- **Restricted columns are refused—directly and indirectly:** If a shared column traces to an upstream **Restricted** column, it is blocked. If indirect lineage shows the external table was built by filtering, joining, or grouping on a restricted upstream column, the table is refused because its rows would leak restricted values.
+- **Protections never silently drop between publishes:** If a later scan discovers new upstream lineage, Classifyre adds any stricter masks or restricted-column refusals immediately. If a later scan loses a lineage edge, existing protections remain locked on the port until you explicitly republish it.
+- **Upstream health flows downstream:** Quality or freshness failures on upstream tables roll up to the External Data Product's health status (`Degraded`) and pause its **Certified** badge automatically.
+
+---
+
+## Who approves an External Data Product
+
+Only the **Owner or Stewards of the shared table itself** are asked for consent (using the same approval workflow as [Governance, Consent & Trust](/data-products/governance-and-trust/)). Owners of tables further upstream are **not** asked again: the external pipeline has already copied their data into the target table, so their approval governs that pipeline rather than the Data Product. Their **masks, restricted-column refusals, and quality health alerts still apply automatically**.
+
+---
+
+## How schema drift and Unavailable checks work
+
+Classifyre continuously verifies each External Output Port against the live catalog—**after every source scan**, **whenever a steward restricts a column**, and **hourly** in the background.
+
+An External Output Port automatically switches to **Unavailable** (refusing reads fail-closed and showing the exact cause) if any of the following happen:
+
+1. **Table missing:** The target table disappeared from the catalog or source.
+2. **Column dropped:** A contracted column no longer exists on the target table (for example, `mart.daily_revenue no longer has "net_margin".`).
+3. **Column type changed:** A contracted column changed its SQL data type.
+4. **New upstream restriction:** A contracted column—or an indirect filter/join building the table—now traces to a **Restricted** column.
+
+When an External port turns **Unavailable**, a **Certified** badge automatically switches to **Certified · suspended**.
+
+- **To recover automatically:** Restore the missing column or original type in your pipeline and rescan—the port returns to **Healthy** and resumes serving on its own.
+- **To accept the schema change:** Edit the Output Port to remove or update the affected column and publish a new version.
+
+---
+
+## Certification and ODPS / ODCS export
+
+- **Certification Gate requirement:** In addition to the standard Certification checks, every External Output Port must have known lineage (**Column lineage** or **Table lineage**). Publishing a port with **Lineage unknown** on a Certified product switches the badge to **Certified · needs review** until lineage is added and a `data_product.certify` holder re-certifies it.
+- **ODPS v1.1.0 & ODCS v3.2.0 mapping:** Exported ODPS manifests set `classifyre.buildKind: external`, record `classifyre.targetTable` and `classifyre.columns`, and export **Where it is built** under `authoritativeDefinitions` (`type: transformationImplementation`). Each linked ODCS v3.2.0 port contract sets `physicalType: table` (whereas Live SQL ports set `physicalType: view`). When importing the ODPS file into another workspace, Classifyre resolves the target table by SQL name and keeps the port as a **Draft** if that table has not been scanned there yet.
+
+<Callout type="warning">
+**Honest limits to know:**
+- **No `SELECT *`:** External ports always require explicit column selection so newly added pipeline columns cannot leak unreviewed data.
+- **Governance scope:** Blocking, masking, and expiry controls govern every read **through Classifyre** (Browser SQL, SQL Gateway, MCP, and Delta Sharing bridge). They do not stop your external dbt, Databricks, or Spark batch compute jobs from running directly inside your warehouse.
+- **Unknown lineage:** Products with **Lineage unknown** can be published and queried, but cannot earn the **Certified** badge.
+</Callout>

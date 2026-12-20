@@ -23,7 +23,7 @@ flowchart LR
     IAM["Existing IAM<br/>Entra ID · AD · Okta"] --> Policy["Governance Layer<br/>groups · row filters · masks"]
     Sources["40+ & Custom Sources<br/>DBs · Iceberg · Delta · Files"] --> Detect["Detectors<br/>PII · secrets · regex · local AI · LLM"]
     Detect --> Policy
-    Policy --> Assets["Governed Tables &<br/>Shared Data Products"]
+    Policy --> Assets["Governed Assets &<br/>Data Products"]
     Assets --> Tools["SQL · Power BI · Excel · ODBC · MCP"]
     Tools --> Audit["Audit Trail & Quality"]
 ```
@@ -69,7 +69,7 @@ the exact permissions and masks of the signed-in user. See
 [SQL Connections](/sql-connections/).
 
 **6. Publish governed data products.** Teams combine data across sources into
-governed **[Data Products](/data-products/)** (multi-port live SQL views and governed tables) with named owners, audiences, and strict-floor masking. Every Output Port inherits the
+governed **[Data Products](/data-products/)** (Live SQL and external Data Products built elsewhere) with named owners, reader groups, and strict-floor masking. Every Output Port inherits the
 masking and classification rules of its underlying tables as a strict floor,
 and supports additional group-level masks and row filters. See
 [Data Products](/data-products/).

@@ -1,0 +1,234 @@
+---
+title: Governance, Consent & Trust
+sidebar_label: Governance, Consent & Trust
+description: Separate Owning teams, Owners, and Reader groups; manage upstream owner approval, Consent Reviewer agent guardrails, strict-floor masking, fail-closed Block, Health Rollup, and Certification badges.
+keywords:
+  - data product governance
+  - upstream owner consent
+  - strict-floor masking
+  - restricted columns
+  - data product certification
+  - consent reviewer agent
+  - data product permissions
+---
+
+import { Callout, Steps } from "@site/src/components/doc-components";
+
+# Governance, Consent & Trust
+
+Classifyre governs every **Data Product** at query time rather than by convention: upstream table owners approve which teams and columns may be shared, strict-floor masks and **Restricted** column blocks can never be weakened, **Block** stops reads fail-closed across every client, and **Health Rollup** automatically suspends **Certified** badges when upstream quality drops.
+
+### On this page
+
+| If you want to… | Jump to |
+| --- | --- |
+| Understand Owning team vs. Owner & Stewards vs. Reader groups | [Keep the three roles separate](#keep-the-three-roles-separate) |
+| Review, approve, or reject a Data Product using your table | [How upstream owner approval works](#how-upstream-owner-approval-works) |
+| Automate safe masked approvals with guardrails | [Automate approvals with the Consent Reviewer agent](#automate-approvals-with-the-consent-reviewer-agent) |
+| Transfer a product to another team | [Move a Data Product to another owning team](#move-a-data-product-to-another-owning-team) |
+| Stop a Data Product immediately or understand mask/restrict rules | [Security boundaries: masks, restricted columns, and Block](#security-boundaries-masks-restricted-columns-and-block) |
+| Interpret health statuses, Certification decay, and roles | [Health Rollup](#health-rollup-and-cause-messages) · [Trust badges](#trust-badges-and-self-suspending-certification) · [Permissions](#permissions-and-capabilities-reference) |
+
+---
+
+## Keep the three roles separate
+
+Every Data Product assigns three distinct roles so operational maintenance, accountability, and read access never collide:
+
+| Role | Assigned to | Responsibilities | Permissions boundary |
+| --- | --- | --- | --- |
+| **Owning team** | Directory group | Builds and edits Output Ports, receives expiry and consent alerts, and serves as the group evaluated for upstream row filters | Runs the ports; owns approvals tied to this group |
+| **Owner & Stewards** | Named people | Listed as contacts on the product, in **Dashboard → Mine**, and for Automated Agents | Naming a contact alone does not grant editing rights outside the owning team or `data_product.manage` |
+| **Reader groups** | Directory groups (optional end date) | Query published Output Ports over Browser SQL, SQL Gateway, and MCP | Strictly read-only; can never edit SQL, columns, or product settings |
+
+---
+
+## How upstream owner approval works
+
+Using any **Governed Asset** (or another Data Product's Output Port) as an input requires **Owner approval (consent)** from the people responsible for that upstream table.
+
+![Flow diagram showing governed input requests, Dashboard Waiting on you human approvals, Data Product Consent Reviewer agent with six hard API guardrails, re-approval triggers, and instant fail-closed stops](./images/upstream-consent-flow.webp)
+
+*Governed tables require explicit owner consent for the owning team, columns, and mask floor—manually or through the guarded Consent Reviewer agent.*
+
+### Input consent statuses
+
+| Status | Meaning |
+| --- | --- |
+| **No approval needed** | Ungoverned catalog table (no Owner or Steward). Baseline PII masks still apply. |
+| **Approved automatically** | You, or the product's **Owning team**, already hold **Owner**, **Steward**, or **Custodian** on the table or source. |
+| **Waiting for approval** | Table **Owner** and **Stewards** have been notified (or will be asked when you publish). |
+| **Approved** | An Owner, Steward, or `asset.govern` holder agreed—shows who decided and optional end date. |
+| **Rejected** | Declined with an actionable reason note recorded in **Activity**. |
+
+*Who can decide:* Only a table or source's **Owner** or **Steward** (for chained Data Products, the upstream product's Owner or Stewards) or a holder of `asset.govern` can approve or reject pending requests. **Custodians** trigger **Approved automatically** when they or their team build on the table, but do not decide pending requests from other teams.
+
+### What the owner sees before deciding
+
+Every consent card presents the exact exposure before anyone clicks **Approve**:
+
+- **Purpose, product owner, and Owning team**
+- **Columns & inherited mask floor** across all ports reading that table (if a query cannot be traced to single columns, the card warns explicitly)
+- **Current Reader groups** with access end dates *(note: the owning team may add new Reader groups later without re-asking, and new groups receive the exact same masked floor—never weaker)*
+- **Row coverage** for the owning team: all rows, filtered rows, or none
+
+<Callout type="info">
+**Owner approval is sufficient.** The owning team does not need a separate [Data reader](/data-query/) grant on a table whose owner approved it for the Data Product—and holding **Data reader** alone never substitutes for owner consent.
+</Callout>
+
+### Approval durations, reminders, and re-approval triggers
+
+Owners choose an expiry when approving: **90 days**, **180 days**, **One year** (default), **Two years** (hard maximum), or **Until I withdraw it**. Classifyre notifies the owning team **7 days before** an approval expires; after expiry, reads fail closed until re-approved.
+
+| Change | Re-asks owner? | What happens to live readers meanwhile? |
+| --- | --- | --- |
+| Product adds new columns from the table (`new_columns`) or becomes untraced | **Yes** | Main version keeps serving the approved columns; rejecting the change keeps the existing approval intact |
+| Product moves to a different owning team (`owning_group_changed`) | **Yes** | Reads pause immediately (**Unavailable**) until the new team is approved |
+| Approval reaches its end date (`expired`) | **Yes** | Reads stop fail-closed until re-approved |
+| New `WHERE` filter, `JOIN`, description, quality rule, or new Reader group | **No** | No interruption |
+
+### Review and approve (or reject) a Data Product request
+
+<Steps>
+
+### Open your approval queue
+
+Open **Dashboard → Waiting on you → Data Products asking to use your tables**, or open the table's **Governance** tab.
+
+![Consuming Data Products consent request card on a Governed Asset Governance tab showing business purpose, owning team, columns with inherited masks, row coverage, and Approve and Reject actions](./images/waiting-on-you-consent.webp)
+
+*Owners and stewards see this same consent card on the table's Governance tab and in Dashboard → Waiting on you before approving or rejecting.*
+
+### Inspect the column and mask exposure
+
+Check the business purpose, the **Owning team**, which columns are requested, each column's mask floor, and the row coverage. For an update to an already approved product, review the highlighted new columns.
+
+### Approve with an end date, or Reject with a reason
+
+Pick a duration in **Approve for** (for example, **One year**) and click **Approve**—or click **Reject** and enter an actionable reason (for example, *"Remove personal phone number or mask to last 4"*). Every decision is recorded in both the table's and the Data Product's **Activity** log.
+
+</Steps>
+
+---
+
+## Automate approvals with the Consent Reviewer agent
+
+To handle routine masked requests automatically, create an agent in **Settings → Agents** from the **Data Product Consent Reviewer** template (scope **Everything I govern**). It approves low-risk masked requests with a clear purpose and flags everything else to **Dashboard → Waiting on you**.
+
+Classifyre enforces **six hard API guardrails** in code regardless of what the agent's prompt or the product's description says:
+
+| Hard API guardrail | Enforced rule |
+| --- | --- |
+| **Never rejects** | Agents can only approve or escalate to you—a rejection must come from a human owner |
+| **Stated purpose required** | Product description must be at least **10 characters** |
+| **Named columns only** | Refuses untraced / whole-row queries (`SELECT *`) |
+| **No sensitive data in clear** | Refuses if any `personal`, `sensitive`, or `secret` column is returned in clear |
+| **Team must see rows** | Refuses if the owning team sees zero rows due to row filters |
+| **Max 1-year expiry** | Requires an explicit `expiresAt` capped at **365 days** |
+
+Decisions approved by the agent appear in **Activity** clearly marked as made by the agent on your behalf.
+
+---
+
+## Move a Data Product to another owning team
+
+Because every approval—including automatic approvals—is bound to the **Owning team** it was granted to, transferring ownership requires owners to confirm the new team:
+
+1. On the Data Product's **Overview** tab, click **Move** next to **Owning group** and choose another group you belong to.
+2. All Output Ports move together. Classifyre immediately asks upstream table owners to re-approve the new team (tables the new team already owns, stewards, or keeps as custodian are approved automatically).
+3. Until pending approvals clear, reads pause fail-closed and the product shows **Unavailable** with the exact cause—even if the new team holds **Data reader** access.
+
+---
+
+## Security boundaries: masks, restricted columns, and Block
+
+### Strict-floor mask inheritance
+
+Classifyre traces every output column back to its source columns—through Live SQL expressions, chained Data Products, and External lineage—and enforces the **strictest mask** it finds as an unbreakable floor. You can tighten a mask on the Output Port, never weaken it. Any column whose origin cannot be traced is masked fail-closed.
+
+### Hard-blocked Restricted columns
+
+A column classified as **Restricted** is visible only to the table's owners and stewards and can **never** enter a Data Product—even when the owning team owns the table. Classifyre refuses the port at preview, draft, and publish if a **Restricted** column appears in any of the following:
+
+- `SELECT` (direct column or expression)
+- `SELECT *` or any untraced column on a table containing restricted columns
+- `WHERE`, `JOIN`, `GROUP BY`, `HAVING`, `ORDER BY`, window functions (`PARTITION BY`), `COUNT(DISTINCT)`, or CTEs (because returned rows would leak restricted values)
+- Upstream lineage feeding an External Data Product (both direct column lineage and indirect filter/join lineage)
+
+To prevent information leakage, someone who does not govern the upstream table is told the table contains a restricted column without revealing which column name triggered the refusal.
+
+### Stop a consuming Data Product immediately
+
+Open the upstream table's (or source's) **Governance** tab and look at **Consuming Data Products**, which lists every Data Product reading it with 30-day read counts:
+
+- **Block:** Immediately pauses reads fail-closed with a recorded reason (for an incident or investigation). Click **Unblock** to restore reads once resolved.
+- **Withdraw:** Permanently revokes the owner approval; the product team must obtain a new approval to read the table again.
+
+Both take effect on the **very next query** across Browser SQL, the SQL Gateway (Power BI, Tableau, DBeaver, `psql`), MCP agents, and any downstream chained Data Products.
+
+<Callout type="warning">
+**Scope of Block:** Blocking stops every read **through Classifyre** immediately. For **Built elsewhere** External Data Products, Classifyre does not stop external dbt, Databricks, or Spark batch jobs from running inside your warehouse.
+</Callout>
+
+---
+
+## Health Rollup and cause messages
+
+Product health is evaluated continuously in strict priority order (highest severity wins) across required ports, upstream Governed Assets, External lineage, and chained Data Products:
+
+| Priority | Health | What triggers it |
+| --- | --- | --- |
+| 1 | **Retired** | Lifecycle status is **Retired** |
+| 2 | **Blocked** | An upstream owner blocked an input of a required Output Port |
+| 3 | **Unavailable** | A required port cannot run—lost owning-team access, missing table, External schema drift, or pending consent after a team move |
+| 4 | **Degraded** | A required port fails a quality rule, an upstream table fails a quality/freshness rule (directly, via lineage, or via an upstream Data Product), an optional port is blocked/unavailable, or the product is **Deprecated** |
+| 5 | **Healthy** | All required ports are live, reachable, and passing quality checks |
+
+**Concrete example:** If `erp_orders` misses its 24-hour freshness check, `regional_sales` automatically switches to **Degraded**, displays **Why it is not healthy** → `Upstream erp_orders: freshness fails · 29 hours old` (or names the intermediate product if chained), and suspends its **Certified** badge until `erp_orders` passes again.
+
+---
+
+## Trust badges and self-suspending Certification
+
+Set a product's trust badge in **Lifecycle & Certify** on the product page.
+
+![Lifecycle and Certify dialog showing lifecycle status selector, trust badges Standard, Promoted, and Certified, and automated Certification Gate checks](./images/product-certification-health.webp)
+
+*The Certification Gate validates every requirement automatically before a certifier can grant the Certified badge.*
+
+| Badge | Who sets it | Behavior |
+| --- | --- | --- |
+| **Standard** | Default | No recommendation yet |
+| **Promoted** | Owner, Steward, or publisher | Recommended by its owning team |
+| **Certified** | Holder of `data_product.certify` | All Certification Gate checks pass |
+| **Certified · suspended** | Automatic (health drop) | Product is **Degraded**, **Blocked**, or **Unavailable**. **Restores automatically** to **Certified** once health returns to **Healthy**. |
+| **Certified · needs review** | Automatic (breaking change or governance gap) | Triggered when a breaking major version becomes **Main**, a new ungoverned table is added, or an External port is published with **Lineage unknown**. **Requires a `data_product.certify` holder** to re-certify in **Lifecycle & Certify**. |
+
+### Certification Gate checklist
+
+Every check below appears live on the product's **Overview** tab and must pass to grant **Certified**:
+
+1. Named **Product Owner** assigned
+2. Non-empty business **Description**
+3. At least one **Output Port** configured
+4. Product health is **Healthy**
+5. Verified **Input Port lineage** on every Output Port
+6. **External lineage known** (**Column lineage** or **Table lineage**) for every External Output Port
+7. **Governed inputs only** *(optional workspace policy)* — toggle **Settings → General → Data Products → Certified products use governed inputs only** to require every input table to have an Owner or Steward
+
+---
+
+## Permissions and capabilities reference
+
+| Capability / Role | Scope | What it allows |
+| --- | --- | --- |
+| `data_product.view` | Workspace | Browse the storefront, inspect schemas, health, and contracts (never rows), propose a Data Product, and draft your own proposal |
+| `data_product.publish` | Workspace | Create and edit Data Products for your group, claim proposals, publish versions, and import ODPS files |
+| `data_product.manage` | Workspace | Manage Reader groups, approve access requests, toggle SQL connections, and deprecate or retire any Data Product |
+| `data_product.certify` | Workspace | Grant or renew the **Certified** badge once the Certification Gate passes |
+| **Data product publisher** (`data-product-publisher`) | Add-on role | Grants `data_product.view` + `data_product.publish` so a team can build and publish without workspace admin rights |
+| **Data consumer** (`data-consumer`) | Workspace role | Opens the workspace strictly for the Data Products and granted tables a user may read—no raw sources, findings, or activity |
+
+**Workspace admin**, **Workspace manager**, and **Tenant admin** hold all four `data_product.*` capabilities. Approving upstream input consent requires **no workspace role**—the table's **Owner** and **Stewards** decide directly.
+
+Hit a blocked query, Unavailable port, or badge change? See [Troubleshooting: "Why can't I…?"](/data-products/consuming-and-versioning/#troubleshooting-why-cant-i).

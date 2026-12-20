@@ -40,7 +40,7 @@ const PIPELINE: Array<{
     step: "05",
     name: "Publish & audit",
     blurb:
-      "Package governed Data Products with strict-floor masks, ODPS v1.0 contracts, and full audit trails.",
+      "Package governed Data Products with strict-floor masks, ODPS v1.1.0 & ODCS v3.2.0 contracts, and full audit trails.",
     href: "/data-products/",
   },
 ];
@@ -126,9 +126,15 @@ const DIRECTORY: Array<{ name: string; blurb: string; href: string }> = [
     href: "/access/",
   },
   {
+    name: "Data Products",
+    blurb:
+      "Design-first storefront for Live SQL and External Data Products with owner approval, strict-floor masking, versioning, and ODPS/ODCS contracts.",
+    href: "/data-products/",
+  },
+  {
     name: "SQL & Masking",
     blurb:
-      "Cross-source SQL, multi-level column masks, row filters, and governed shared datasets.",
+      "Cross-source SQL, multi-level column masks, row filters, and governed Data Products.",
     href: "/data-query/",
   },
   {

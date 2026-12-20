@@ -1,0 +1,164 @@
+---
+title: Visual Builder & AI Canvas
+sidebar_label: Visual Builder & AI Canvas
+description: Design Live SQL Data Products visually on the canvas using the Result table contract, Suggested tables, Find links, 20-row live Preview, and the read-only in-app AI canvas chat.
+keywords:
+  - visual SQL builder
+  - data product canvas
+  - result table contract
+  - in-app AI data product assistant
+  - visual schema data products
+---
+
+import { Callout, Steps } from "@site/src/components/doc-components";
+import { VisualSchemaDemo } from "@/components/visual-schema/visual-schema-demo";
+
+# Visual Builder & AI Canvas
+
+The **Data Product builder** turns Live SQL authoring into an interactive ER canvas where you declare the columns consumers expect, pull in suggested tables and governed Data Products, wire joins automatically, and verify real masked rows before publishing. When an **In-app AI** provider is enabled, the read-only **AI chat** overlay sits beside the canvas to find tables, write SQL, describe columns, and propose reversible edits you approve step by step.
+
+Try the interactive canvas preview below—drag cards, tick columns to update SQL, or click `INNER` on a join to cycle join types.
+
+<VisualSchemaDemo
+  scene="data-product"
+  height={430}
+  caption="Two tables joined for a Data Product: orders with a filter, and customers with a masked column."
+/>
+
+---
+
+## Start from the Result table or from your data
+
+Every Live SQL canvas includes a permanent **Result** card representing the contract your Output Port promises its readers. You can work from either direction:
+
+- **Start from the result (design-first):** Type the column names you need into **Add a column, or paste a list** (press Enter for one column, or paste a comma- or newline-separated list). Unlinked rows appear as `needs a source`. When you drag a table onto the canvas, click **Link columns** (or let auto-linking match exact and near names such as `revenue` → `revenue_eur`). If more than one column fits, the row displays **Which one?** so you can pick the right source.
+- **Start from the data:** Drag tables onto the canvas first and tick the columns you want on each card. The **Result** card populates automatically and you can rename, reorder, or trim rows there.
+
+Drag the grip handle on any row in **Result** to reorder columns—the generated `SELECT` clause follows that exact order.
+
+![Data Product visual builder canvas showing joined CRM tables, the Result table contract card with linked columns, and the Catalog rail](./images/visual-builder-canvas-result.webp)
+
+*The Data Product canvas keeps source tables, join edges, the Result table contract, and the Catalog rail visible in one workspace.*
+
+### The Result table is your port's contract
+
+Click any row in **Result** to open its **Properties** panel and define:
+
+- **Description** — published directly into the port's column notes, its **ODCS v3.2.0** contract, SQL clients, and MCP metadata.
+- **Expected type** — `Any`, `Text`, `Whole number`, `Decimal number`, `Date`, `Date & time`, or `Yes/no`. If the linked column has a different SQL type, Classifyre flags the mismatch (`Expected <expected>, is <actual>`).
+- **Examples** — up to **5** concrete example values (up to 200 characters each) that guide both human readers and the canvas AI chat.
+- **Glossary term** — binds the output column to an approved business concept.
+
+Before publishing, **Review** enforces every declared Result column. If a column has no source yet (for example, `` `margin_pct` has no source yet. ``) or mismatches its expected type, Classifyre refuses to publish until you link, fix, or remove it.
+
+---
+
+## Find tables automatically with Suggested and the Catalog rail
+
+Beside the canvas, two tabs help you discover and add inputs without hunting through schemas:
+
+### The **Suggested** tab
+
+As soon as you give the Data Product a name and description, **Suggested** automatically ranks relevant tables and Data Products—even without an AI provider—and labels why each match appears:
+
+- **Matches `<terms>`** — words from the product name or description match the table or its columns.
+- **Similar meaning** — semantic match when [Embeddings](/settings/embeddings/) are enabled.
+- **Foreign key with `<table name>`** — scanned PK/FK link to a table already on the canvas.
+- **Same data flow as `<table name>`** — connected through catalog lineage.
+- **Shares `<terms>` with `<table name>`** — matching key column names.
+
+If **In-app AI** is configured, click **Ask AI** inside **Suggested** to re-rank the same list and add plain-English explanations (`Sorted and explained by AI.`). Suggestions only ever list tables visible to you in the catalog.
+
+### The Catalog rail
+
+The catalog rail organizes every available input into three governance-aware groups:
+
+| Group | What is inside | Owner approval |
+| --- | --- | --- |
+| **Catalog** | Scanned tables without an owner | Not needed; detected personal data stays masked |
+| **Governed assets** | Tables with an owner, steward, or owning group | Required (unless auto-approved for you or your team) |
+| **Data Products** | Published Output Ports of other Data Products | Required, using the same consent rules |
+
+Each table row shows a live consent icon (approved, waiting, rejected, blocked, or access issue). Drag a table onto the canvas or click **+**. Even a table placed on the canvas without joins is tracked as an Input Port in your draft.
+
+When you drop another Data Product onto the canvas, **Data Product lineage** (on by default in the toolbar) draws dashed read-only cards showing what it was built from back to the source tables. Toggle **Column lineage** to inspect read-only column-level provenance lines between tables on the canvas.
+
+---
+
+## Connect tables, calculate columns, and sync with SQL
+
+<Steps>
+
+### Wire joins manually or with Find links
+
+Drag from any column handle to another table's column to draw a join, click **Find links** in the toolbar to auto-wire declared foreign keys and inferred joins, or accept a dashed suggested link right on the canvas. Click the join badge (such as `INNER`) to cycle `INNER`, `LEFT`, `RIGHT`, and `FULL OUTER`.
+
+### Add counts, sums, and formulas
+
+Right-click any row in the **Result** table and choose **Calculate**:
+
+- **Aggregations:** `Count rows`, `Count distinct`, `Sum`, `Average`, `Minimum`, or `Maximum`. As soon as an aggregate is added, Classifyre automatically groups by the remaining non-aggregated columns and shows a **Group by** chip under **Result**.
+- **Custom expressions:** Choose **Formula…** to enter any single SQL expression (for example, `d.amount * 0.2`).
+
+Use the chips beneath **Result** to add table **Filter** conditions, **Sort**, **Limit**, and **Distinct**.
+
+### Edit in View SQL with two-way sync
+
+Open the **View SQL** tab beside the canvas to inspect or edit the live DuckDB SQL directly:
+
+- Standard edits (`SELECT`, joins, `WHERE`, `GROUP BY`, `ORDER BY`, `LIMIT`, `DISTINCT`) sync bidirectionally—changing the SQL updates the canvas, and extra SQL clauses without a card control stay preserved under **Also in this SQL, and kept when you change the canvas**.
+- Advanced SQL constructs that cannot be drawn as cards—such as `WITH` CTEs, `UNION` set operations, or subqueries—switch the port into typed-SQL mode (**The port serves the SQL as you wrote it.**). The **Result** card stays readable as `from SQL` so you can still add column descriptions and glossary terms. Click **Rebuild from canvas** at any time to revert to the visual diagram.
+
+</Steps>
+
+<Callout type="info">
+**Builder canvas limits:** Each Live SQL Output Port canvas supports up to **12 tables**, **8 sources**, **48 joins**, **32 filters per table**, and **200 result columns**. For broader exploratory ER diagrams (up to 40 tables), use [Visual Schema](/visual-schema/) in **Query data** and then click **Start a Data Product**.
+</Callout>
+
+---
+
+## Preview 20 rows before publishing
+
+You never have to publish blindly to check data shapes or masking:
+
+- Click **Preview** on the **Result** card to run the query and display the **first 20 rows** in the dock below the canvas.
+- Right-click any table card and choose **Peek rows** to inspect the first 20 rows of that individual input table.
+- If you edit the canvas or SQL after previewing, the dock displays **Changed since this ran** rather than firing queries on every keystroke—click **Run again** when ready.
+- On the **Review** step, click **Try it** to run the port query alongside the full inherited mask table.
+
+Every preview runs strictly with **your own permissions**: masked columns stay masked, and locked tables stay unreadable until their owner approves the Data Product.
+
+![Visual builder showing the Result column properties panel and the 20-row Preview dock with live masked output](./images/visual-builder-preview-panel.webp)
+
+*Preview runs the first 20 rows right beneath the canvas with your own masks applied and flags whenever edits make the preview stale.*
+
+---
+
+## Design faster with the in-app AI chat
+
+Click **Ask AI** at the top right of the Data Product canvas to open **AI chat**—a non-modal overlay positioned over the right side of the canvas so you can watch proposals land live while keeping the catalog and inspector usable. Press **Esc** or click **Close chat** to tuck it away without losing the conversation.
+
+<Callout type="info">
+**Requirements & scope:** The in-app AI chat lives exclusively beside the Data Product canvas. It requires an **In-app AI** model assignment in [Settings → AI & Models](/settings/ai-providers/) and a role with `agent.use`.
+</Callout>
+
+### Contextual AI shortcuts across the canvas
+
+You can ask questions in plain English or trigger the chat from targeted buttons:
+
+| Where you click | What it asks AI chat to do |
+| --- | --- |
+| **Ask AI** (top right) | Open the chat with full awareness of your current tables, SQL, Result columns, descriptions, types, and preview errors |
+| **Fill with AI** (on **Result** card) | Find matching catalog tables and link columns that still show `needs a source` |
+| **Describe with AI** / **Describe all with AI** (in **Properties**) | Draft plain-English column descriptions for one Result column or all undescribed columns at once |
+| **Find sources for `<n>`** (in **Properties** overview) | Locate source columns for all remaining unlinked Result columns |
+| **Ask AI about this table** (in a table's **Properties**) | Explain what a table contains, its sensitive columns, and how it fits your product |
+
+Under every answer, the chat suggests clickable follow-ups grouped into **Ask next** (questions) and **Ask for a change** (dashed cards that trigger a concrete proposal). While working, it displays each step live (such as looking for tables, checking the glossary, or previewing SQL), and **Stop** cancels the turn with zero changes.
+
+### Read-only lookup, explicit proposals, and reload-safe Undo
+
+- **Strictly read-only tools:** Behind the scenes, the AI chat calls read-only MCP lookup tools (`suggest_data_product_inputs`, `list_queryable_tables`, `query_data`, `list_data_products`, `get_data_product`, `get_data_product_options`, `preview_data_product_port`, `lookup_glossary`) using **your exact permissions**. It can never modify data or bypass masks.
+- **Approve before anything changes:** Every edit arrives as a **Proposed change** card showing a line-by-line SQL diff or field preview with **Apply** and **Not this** buttons (typing *yes* or *no* works too). Saving or publishing is always proposed on its own separate turn (**Save as draft** / **Publish**).
+- **Reload-safe Undo & Redo:** Every applied change stores a snapshot and provides **Undo** and **Redo**—even **after you reload the page** on the same Data Product. If you or a teammate manually edited what the chat changed in between, clicking **Undo** warns **Changed since** and asks you to confirm **Undo anyway** before overwriting newer edits.
+- **One conversation per product:** Each Data Product keeps its own history under **Earlier (`<count>`)** and never leaks into another product. When you save a new draft for the first time, its chat carries over automatically to the saved product.

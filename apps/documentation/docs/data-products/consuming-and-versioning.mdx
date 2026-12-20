@@ -1,0 +1,207 @@
+---
+title: Consuming & Versioning
+sidebar_label: Consuming & Versioning
+description: Query Data Products at products.<slug>.<port> from Power BI, Tableau, DBeaver, psql, Delta Sharing, and MCP AI agents; chain products safely; ship breaking versions with blast-radius checks; and troubleshoot errors.
+keywords:
+  - query data product SQL
+  - connect Power BI data product
+  - MCP data product AI agent
+  - data product versioning
+  - breaking schema change
+  - data product deprecation
+  - restricted column error
+---
+
+import { Callout, Steps } from "@site/src/components/doc-components";
+
+# Consuming & Versioning
+
+Analysts, BI dashboards, downstream pipelines, and AI agents query published **Data Products** at one stable address (`products.<slug>.<port>`) through personal scoped SQL connections or MCP tokens with inherited masks always enforced. When schemas evolve, publishers inspect 30-day usage in **Who uses this**, launch breaking major versions side-by-side without disrupting live dashboards, and sunset retiring products on a clear schedule.
+
+---
+
+## Output Port addresses and pinned versions
+
+Every published Output Port has a clean SQL address under the reserved `products` namespace:
+
+| Address pattern | Example | What it returns |
+| --- | --- | --- |
+| `products.<slug>.<port>` | `products.regional_revenue.main` | Always points to the current **Main** version |
+| `products.<slug>.<port>_v<major>_<minor>_<patch>` | `products.regional_revenue.main_v1_0_0` | Pinned **Available** version for side-by-side testing or gradual migration |
+
+- **In the browser:** Open the Data Product's **Output ports** tab and click **Data** (queries only execute when you open **Data**), or query `products.<slug>.<port>` directly in **Query data**.
+- **Need access?** Click **Request access** on the Data Product page to ask the product's managers to add your directory group to **Reader groups**.
+
+---
+
+## Connect Power BI, Tableau, DBeaver, or psql to a Data Product
+
+Create a personal, expiring, revocable SQL connection scoped directly to one Data Product (`data_product:<id>`) so BI credentials reach only `products.<slug>.*` and never touch raw warehouse tables.
+
+<Steps>
+
+### Confirm the product is open to SQL connections
+
+On the Data Product's **Access** tab, make sure **Open to SQL connections** is switched on (managed by `data_product.manage` or admins).
+
+### Open Connect a tool
+
+Click **Connect a tool** in the top-right header of the Data Product and select the **SQL** tab.
+
+![Connect a tool dialog showing the SQL tab with Power BI, psql, JDBC, ODBC, and URI instructions plus the Create connection button and AI agent MCP tab](./images/product-connect-dialog.webp)
+
+*Connect a tool provides ready-to-copy settings for Power BI, Excel, Tableau, DBeaver, psql, JDBC, and ODBC alongside MCP agent setup.*
+
+### Create your personal scoped connection
+
+Click **Create connection** (pre-scoped to `data_product:<id>`), download the TLS root certificate (`classifyre-sql-ca.crt`), and copy the host, port, database, username, and password into your client tab (**Power BI**, **ODBC**, **JDBC**, **psql**, or **URI**).
+
+### Run your query
+
+Query `SELECT * FROM products.regional_revenue.main` in Power BI, Tableau, Excel, DBeaver, or `psql`:
+
+```sql
+SELECT region, stage, deal_count, total_revenue
+FROM products.regional_revenue.main
+WHERE stage = 'closed_won'
+ORDER BY total_revenue DESC;
+```
+
+</Steps>
+
+- **Delta Sharing consumers (Spark, pandas `delta_sharing`, Power BI Delta Sharing):** Because the self-hosted [Delta Sharing bridge](/sql-connections/delta-sharing-bridge/) executes SQL through your personal Classifyre SQL connection, you can also serve any `products.<slug>.<port>` your connection is allowed to read with identical masks, expiry, and read audit logging.
+
+---
+
+## Connect AI agents via MCP
+
+Open **Connect a tool → AI agent (MCP)** to copy your workspace's [MCP server](/settings/mcp-server/) endpoint (`https://<your-host>/mcp/`), create a personal bearer token, and paste a starter prompt into Claude, ChatGPT, Cursor, or another MCP client.
+
+When an AI assistant calls `list_data_products` or `get_data_product`, Classifyre delivers full governance context alongside the schema:
+
+- **Column notes & glossary terms** (from the published Result contract)
+- **Instructions for AI agents and consumers** and **Limits** (for example, *"Not for individual performance scoring"*)
+- **Live health status & causes** (such as `Degraded` with failing upstream freshness rules)
+- **Certification state & reason** (`Certified`, `Certified · suspended`, or `Certified · needs review`)
+- **Deprecation `sunset` metadata** (end date, replacement product, and migration note)
+
+All MCP queries run strictly with the **signed-in token owner's exact Reader group permissions and strict-floor masks**, and every read is logged in **Activity** as that person via MCP.
+
+---
+
+## Read trust badges, health warnings, and deprecation banners
+
+Before building a dashboard or report on a Data Product, check its badges on the storefront card or product header:
+
+| Signal you see | What it means | What you should do |
+| --- | --- | --- |
+| **Certified** + **Healthy** | Passed all Certification checks and upstream quality rules | Safe to build production dashboards and downstream products on |
+| **Degraded** + **Certified · suspended** | An upstream table or port quality check is failing (for example, freshness is overdue) | Inspect **Why it is not healthy** on **Overview**; wait for upstream recovery before executive sign-off—Certification restores automatically when healthy |
+| **Certified · needs review** | A breaking major version became **Main**, a new ungoverned table was added, or an External port lacks lineage | Check **Versions** and **Overview** for what changed before relying on it; ask a certifier to review |
+| **Ends `<date>` · use `<name>`** | Product is **Deprecated** and will auto-retire on `<date>` | Migrate your queries and BI connections to the named replacement product before the end date |
+| **Blocked** or **Unavailable** | Upstream owner stopped reads, consent expired, or External schema drift occurred | Queries will fail closed; contact the **Owner & Stewards** listed on **Overview** |
+
+---
+
+## Chain one Data Product on top of another
+
+Live SQL Data Products can select any published Output Port of another Data Product—including an **External Data Product** (`Built elsewhere`)—as an Input Port:
+
+- **Automatic protections:** Classifyre refuses circular dependencies (`cyclic_data_product_dependency`), requires owner consent from the upstream product's Owner/Stewards, inherits strict-floor masks and restricted-column blocks, rolls up upstream health (`via <upstream product>`), propagates fail-closed **Block** immediately, and logs reads on every table in the chain.
+- **Lineage view on the canvas:** Toggle **Data Product lineage** in the builder to see dashed cards tracing upstream Data Products back to the original tables.
+
+<Callout type="warning">
+**Chain-depth limits:** Because every Live SQL read evaluates the full chain, Classifyre **warns at depth 3** and **refuses chains longer than 5** Data Products (counting both upstream products and downstream products built on the one you edit). For deeper transformations, read tables further up directly or materialize an intermediate table and share it as an [External Data Product](/data-products/external-data-products/).
+</Callout>
+
+---
+
+## Publish a breaking schema change without breaking dashboards
+
+Every time you publish a change to a port's SQL, columns, or port list, Classifyre records a semantic version (`1.0.0` → patch/minor/major). Removing a port or column—or changing a column's type—triggers a **major** bump labeled **Breaks queries**.
+
+![Diagram showing Part 1 zero-downtime major version rollout from Who uses this to side-by-side v2_0_0 and Make it main, and Part 2 Certified badge self-checking into suspended vs needs review](./images/versioning-and-certification-flow.webp)
+
+*Breaking major versions launch side-by-side by default so live dashboards stay online while teams migrate.*
+
+### Version states
+
+| State | Who can read it | SQL address |
+| --- | --- | --- |
+| **Draft** | Nobody yet (unpublished edits) | Preview via **Preview** / **Try it** only |
+| **Main** | All Reader groups | `products.<slug>.<port>` |
+| **Available** | All Reader groups | `products.<slug>.<port>_v<major>_<minor>_<patch>` |
+| **Retired** | Nobody (can be restored via **Make it readable again**) | Disabled |
+
+### Step-by-step: Ship v2.0.0 safely
+
+<Steps>
+
+### Check blast radius in Who uses this
+
+Open the product's **Versions** tab and review **Who uses this** (also shown automatically inside **Publish next version** whenever a breaking change is detected). It lists every active consumer over the last 30 days across three buckets:
+
+- **Data Products built on it** (downstream products, owners, and ports read)
+- **SQL connections** (connection name, person, query count, last used)
+- **Read through MCP** (person, read count, last read)
+
+![Data Product Versions tab showing Main and Available versions with 30-day read counts alongside the Who uses this blast-radius list of downstream products, SQL connections, and MCP reads](./images/product-versions-blast-radius.webp)
+
+*The Versions tab pairs per-version read counts with the Who uses this blast-radius panel before you change what readers receive.*
+
+### Publish v2.0.0 side-by-side (do not move Main yet)
+
+Click **Publish `<port>`** (or **Publish next version**). For any breaking change, Classifyre defaults **What happens to `v1.0.0`?** to **Leave `v1.0.0` as the main version**:
+
+- Existing dashboards stay untouched on `products.<slug>.<port>` (`v1.0.0`).
+- Early adopters test `v2.0.0` immediately at `products.<slug>.<port>_v2_0_0`.
+
+*(For safe non-breaking additions, the default is **Retire `v1.0.0`** so everyone gets the new column at the same address, or **Keep `v1.0.0` readable** to leave the old address online.)*
+
+### Promote v2.0.0 to Main and notify readers
+
+Once downstream teams validate `_v2_0_0`, open the row menu on `v2.0.0` in **Versions** and click **Make it the main version** (optionally choosing **Keep `v1.0.0` readable** at `_v1_0_0` during a grace period). Classifyre automatically notifies all **Reader groups** and teams of downstream Data Products.
+
+### Sunset the old version
+
+Watch 30-day reads on `v1.0.0` in the **Versions** tab. Once traffic drops to zero, open its menu and click **Retire version**. If you ever need to roll back, pick **Make it the main version** (or **Make it readable again** on a retired version)—restored versions execute their saved SQL against **today's live data and today's current masks**.
+
+</Steps>
+
+---
+
+## Deprecate and sunset a Data Product
+
+When retiring an entire Data Product, give consumers a clear migration path instead of turning queries off overnight:
+
+1. Open **Lifecycle & Certify** on the Data Product and select **Deprecated**.
+2. Set **Readable until** (required; up to **2 years** from today, defaults to 90 days), optionally choose **Use instead** (a replacement Data Product), and add a **Note for readers**.
+3. Classifyre notifies **Reader groups** and downstream product teams **immediately** and again **7 days before** the end date.
+4. The sunset warning appears in **six places**: the Data Product detail banner, Storefront cards & table view (`Ends <date> · use <name>`), Dashboard **Your Data Products**, SQL Connections panels, MCP responses (`sunset`), and ODPS exports (`deprecated: true` + `classifyre.sunsetAt`).
+5. On the **Readable until** date, Classifyre automatically transitions the product to **Retired** and stops all reads.
+
+---
+
+## Troubleshooting: "Why can't I…?"
+
+### Why was my query rejected for a restricted column?
+
+**Cause:** A column marked **Restricted** on an input table (or traced through upstream lineage) cannot appear anywhere in a Data Product—not in `SELECT`, `SELECT *` / untraced expressions, `WHERE`, `JOIN`, `GROUP BY`, `HAVING`, `ORDER BY`, window functions, or CTEs.  
+**Fix:** Replace `SELECT *` with explicit non-restricted column names and remove any filter, join, or grouping referencing the restricted column. If you do not govern the upstream table, Classifyre intentionally omits the restricted column's name—contact the table's **Owner** or **Stewards** to confirm which columns are shareable.
+
+### Why did my External Data Product become Unavailable?
+
+**Cause:** Classifyre checks External Data Products after every scan, on steward restriction changes, and hourly. A port turns **Unavailable** when the target table is missing from the catalog, a contracted column was dropped or changed SQL type in dbt/Databricks/Spark, or a shared column (or indirect filter/join) now traces to a **Restricted** upstream column.  
+**Fix:** Check **Why it is not healthy** on **Overview** for the exact column name. Either restore the column/type in your external pipeline and rescan (auto-recovers automatically), or edit the port to drop/update the column and publish a new version.
+
+### Why did my Certified badge turn Certified · suspended or Certified · needs review?
+
+**Cause:** A **Certified** badge monitors itself continuously:
+- **Certified · suspended** means the product's health dropped to **Degraded**, **Blocked**, or **Unavailable** (such as an overdue upstream freshness rule or External drift).
+- **Certified · needs review** means a breaking major version became **Main**, a new ungoverned table was added, or an External port was published with **Lineage unknown**.  
+**Fix:** For **Certified · suspended**, fix the underlying health issue—the badge restores to **Certified** automatically. For **Certified · needs review**, verify all Certification Gate checks pass on **Overview** and ask a `data_product.certify` holder to re-certify the product in **Lifecycle & Certify**.
+
+### Why did reads pause after moving the Data Product to another team?
+
+**Cause:** Upstream owner approvals (including automatic approvals) are strictly tied to the **Owning team** they were granted to. Moving a product via **Move** switches it to **Unavailable** immediately until each governed input table's owner approves the new team—even if the new team already holds **Data reader** access.  
+**Fix:** Open **Overview → Input Ports** to see which upstream tables are **Waiting for approval**, and ask those table owners to approve the new team in **Dashboard → Waiting on you**. Reads resume automatically as soon as pending approvals clear.

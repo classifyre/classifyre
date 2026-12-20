@@ -34,7 +34,7 @@ Classifyre uses the same shared Visual Schema engine in three places, each tuned
 | --- | --- | --- | --- | --- |
 | **Query data** (`/query`) | Switch to **Visual Schema** in the top switcher beside **SQL** | Up to **40** tables (up to 8 sources) | Your browser (scoped per person and workspace) | Exploring relationships across sources and generating a starter `SELECT` query |
 | **Source → Data tab** | Open a source, click **Data**, and switch to **Visual Schema** | Up to **40** tables (auto-places ≤ 25 tables, or offers **Place first 25**) | Your browser (scoped per person and workspace) | Inspecting the ER diagram of a single database or bucket source |
-| **Data Product builder** (`/data-products/:id/build`) | Open a [Data Product](/data-products/) and click **Open builder** | Up to **12** tables (up to 8 sources) | On the server, with the Output Port | Drafting a Data Product from tables, governed assets and other Data Products |
+| **Data Product builder** (`/data-products/:id/edit`) | Open a [Data Product](/data-products/) and click **Edit** (see [Visual Builder & AI Canvas](/data-products/visual-builder-and-ai/)) | Up to **12** tables (up to 8 sources) | On the server, with the Output Port | Drafting a Data Product from tables, governed assets and other Data Products |
 
 <Callout type="info">
 You do not need query permission on a table to inspect its schema. Anyone with `asset.view` (included in the **Viewer** role) can place locked tables onto the canvas, explore their visible columns and relationships, and start a Data Product from them with **Start a Data Product**.
@@ -102,7 +102,7 @@ The chips under the result also hold **Filter** (rows of each table), **Sort**, 
 
 ## Ask about the canvas
 
-In the **Data Product builder**, **Ask AI** at the top right of the canvas opens a chat about the product that is open. The chat opens over the canvas, below its toolbar, so the inspector and the catalog stay usable while it answers; when the canvas is narrow it also covers the inspector. **Esc** or the close button puts it away, and the conversation is still there when you open it again. It needs a provider for **In-app AI** in [Settings → AI & Models](/settings/ai-providers/) and a role that may use it.
+In the **Data Product builder**, **Ask AI** at the top right of the canvas opens a chat about the product that is open (see [Visual Builder & AI Canvas](/data-products/visual-builder-and-ai/#design-faster-with-the-in-app-ai-chat) for full Data Product authoring workflows). The chat opens over the canvas, below its toolbar, so the inspector and the catalog stay usable while it answers; when the canvas is narrow it also covers the inspector. **Esc** or the close button puts it away, and the conversation is still there when you open it again. It needs a provider for **In-app AI** in [Settings → AI & Models](/settings/ai-providers/) and a role that may use it.
 
 - **It reads what you see.** Each question goes along with the canvas as it is: the tables, the SQL, the result table with its descriptions and types, the form fields and what the preview reports. Its first message says what is on the canvas, such as how many columns still have no source.
 - **It suggests what to do next.** Under its latest answer it offers a few next steps, under **Ask next** (questions) and **Ask for a change** (changes it would propose, with a dashed outline). They come from the answer and the canvas, so there is always one to pick.

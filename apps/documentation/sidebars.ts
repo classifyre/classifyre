@@ -152,8 +152,11 @@ const sidebars: SidebarsConfig = {
       label: "Data Products",
       link: { type: "doc", id: "data-products/index" },
       items: [
-        "data-products/ports-and-governance",
+        "data-products/creating-and-proposing",
+        "data-products/visual-builder-and-ai",
         "data-products/external-data-products",
+        "data-products/governance-and-trust",
+        "data-products/consuming-and-versioning",
         "data-products/odps-and-contracts",
       ],
     },
