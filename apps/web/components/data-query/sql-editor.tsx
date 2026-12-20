@@ -494,10 +494,12 @@ function EditorShell({
 }) {
   return (
     <div
+      // nokey: a canvas beside the editor takes Space as its pan key, and
+      // Monaco types through an element it doesn't count as an input.
       className={
         height === "100%"
-          ? "relative h-full overflow-hidden rounded-md border bg-background"
-          : "relative overflow-hidden rounded-md border bg-background"
+          ? "nokey relative h-full overflow-hidden rounded-md border bg-background"
+          : "nokey relative overflow-hidden rounded-md border bg-background"
       }
       data-testid="sql-editor"
       data-readonly={readOnly ? "true" : "false"}

@@ -256,6 +256,8 @@ export type SchemaSuggestedFlowEdge = Edge<
 
 export interface VisualSchemaExtensions {
   topLeftSlot?: React.ReactNode;
+  /** Under a result column's description: where descriptions end up. */
+  resultColumnNote?: React.ReactNode;
   rightTabs?: VisualSchemaRightTab[];
   defaultRightTab?: string;
   /** Start with the inspector closed, where the canvas has little room. */

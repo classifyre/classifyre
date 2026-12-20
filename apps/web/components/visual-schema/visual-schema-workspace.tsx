@@ -23,6 +23,9 @@ import {
 } from "@workspace/ui/components/tabs";
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalogSource } from "@/lib/data-query";
+import { ResultColumnPanel } from "./panels/result-column-panel";
+import { ResultFormulaDialog } from "./panels/result-formula-dialog";
+import { stripAlias } from "./lib/result-calc";
 import {
   addSuggestedJoins,
   addTablesWithCapToast,
@@ -223,7 +226,42 @@ function VisualSchemaWorkspaceInner({
   const selectedTableId =
     selectedTableIds.length === 1 ? selectedTableIds[0]! : null;
 
-  const propertiesPanel = lineage.selected ? (
+  const resultApi = adapter.result;
+  const resultTables = React.useMemo(() => {
+    const byAsset = new Map(
+      (adapter.catalog?.sources ?? []).flatMap((source) =>
+        source.tables.map((table) => [table.assetId, table] as const),
+      ),
+    );
+    return adapter.spec.tables.map((table) => ({
+      id: table.id,
+      alias: table.alias,
+      columns: byAsset.get(table.assetId)?.columns ?? [],
+      filters: table.filters,
+    }));
+  }, [adapter.catalog, adapter.spec.tables]);
+  const selectedResultRow =
+    resultApi && selectedResultColumn
+      ? (resultApi.rows.find((row) => row.name === selectedResultColumn) ?? null)
+      : null;
+  const [formulaFor, setFormulaFor] = React.useState<string | null>(null);
+  const formulaRow =
+    resultApi && formulaFor
+      ? (resultApi.rows.find((row) => row.name === formulaFor) ?? null)
+      : null;
+
+  const propertiesPanel = selectedResultRow && resultApi ? (
+    <ResultColumnPanel
+      key={selectedResultRow.name}
+      row={selectedResultRow}
+      api={resultApi}
+      tables={resultTables}
+      catalog={adapter.catalog}
+      canEdit={adapter.capabilities.canEdit}
+      note={extensions?.resultColumnNote}
+      onClose={() => setSelectedResultColumn(null)}
+    />
+  ) : lineage.selected ? (
     <LineageTrace state={lineage} tables={adapter.spec.tables} />
   ) : (
     <SchemaPropertiesPanel
@@ -436,9 +474,33 @@ function VisualSchemaWorkspaceInner({
                 if (name) {
                   setSelectedTableIds([]);
                   setSelectedJoinId(null);
+                  setInspectorOpen(true);
+                  setRightTab("properties");
                 }
               }}
+              onOpenFormula={setFormulaFor}
             />
+            {resultApi && (
+              <ResultFormulaDialog
+                name={formulaFor ?? ""}
+                initial={
+                  formulaRow &&
+                  (formulaRow.source.kind === "formula" ||
+                    formulaRow.source.kind === "aggregate")
+                    ? stripAlias(formulaRow.source.text)
+                    : ""
+                }
+                tables={resultTables}
+                catalog={adapter.catalog}
+                open={formulaFor !== null}
+                onOpenChange={(open) => {
+                  if (!open) setFormulaFor(null);
+                }}
+                onSave={(formula) => {
+                  if (formulaFor) resultApi.calculate(formulaFor, { formula });
+                }}
+              />
+            )}
           </div>
         </ResizablePanel>
 

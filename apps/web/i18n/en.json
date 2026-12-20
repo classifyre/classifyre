@@ -9282,7 +9282,33 @@
       },
       "writtenInSql": "Written in SQL: the columns are what the query returns. Change names in the SQL; describe them here.",
       "rowActions": "Actions for {{name}}",
-      "reorder": "Drag to reorder {{name}}"
+      "reorder": "Drag to reorder {{name}}",
+      "panel": {
+        "title": "Result column",
+        "back": "Back",
+        "name": "Name",
+        "description": "Description",
+        "descriptionPlaceholder": "What does this column mean? Readers and the assistant see this.",
+        "type": "Expected type",
+        "actualType": "The query returns {{type}}.",
+        "examples": "Examples",
+        "examplePlaceholder": "Add an example value, Enter adds it",
+        "examplesHint": "Up to 5. They help link the right column and show readers what to expect.",
+        "removeExample": "Remove example {{example}}",
+        "term": "Glossary term",
+        "source": "Values come from",
+        "fromSql": "The SQL you wrote.",
+        "needsSource": "Nothing yet. Link a column or write a formula.",
+        "noTables": "Add a table to the canvas to link a column.",
+        "linkPlaceholder": "Link a column…",
+        "writeFormula": "Write a formula…",
+        "editFormula": "Edit as formula…"
+      },
+      "formula": {
+        "title": "Formula for {{name}}",
+        "hint": "One SQL expression, e.g. d.amount_eur * 0.2 or upper(d.region). Use the tables' aliases.",
+        "aliases": "Tables:"
+      }
     }
   },
   "agents": {

@@ -110,4 +110,53 @@ test.describe("the result table", () => {
     await component.getByTestId("vs-result-fill-ai").click();
     await expect(component.getByTestId("harness-asked-ai")).toHaveText("1");
   });
+
+  test("describes a column", async ({ mount, page }) => {
+    const component = await mount(<ResultTableHarness />);
+    await component.getByTestId("vs-result-add").fill("region");
+    await page.keyboard.press("Enter");
+    await component.getByTestId("vs-result-row-region").click();
+    const panel = component.getByTestId("vs-result-column-panel");
+    await expect(panel).toBeVisible();
+    await panel.getByTestId("vs-result-col-description").fill("Sales region of the deal");
+    await panel.getByTestId("vs-result-col-description").blur();
+    await expect(component.getByTestId("vs-result-row-region")).toContainText(
+      "Sales region of the deal",
+    );
+  });
+
+  test("sets an expected type and shows a mismatch", async ({ mount, page }) => {
+    const component = await mount(<ResultTableHarness />);
+    await component.getByTestId("vs-result-add").fill("region");
+    await page.keyboard.press("Enter");
+    await component.getByTestId("add-table-shop.crm.deals").click();
+    await component.getByTestId("vs-result-row-region").click();
+    await component.getByTestId("vs-result-col-type").click();
+    await page.getByRole("option", { name: "Whole number" }).click();
+    await expect(component.getByTestId("vs-result-row-region")).toHaveAttribute(
+      "data-mismatch",
+      "true",
+    );
+  });
+
+  test("writes a formula", async ({ mount, page }) => {
+    const component = await mount(<ResultTableHarness />);
+    await component.getByTestId("vs-result-add").fill("vat");
+    await page.keyboard.press("Enter");
+    await component.getByTestId("add-table-shop.crm.deals").click();
+    await component.getByTestId("vs-result-row-vat").click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Calculate" }).hover();
+    await page.getByRole("menuitem", { name: "Formula…" }).click();
+    const dialog = page.getByTestId("vs-result-formula");
+    await expect(dialog).toBeVisible();
+    const editor = dialog.locator(".monaco-editor").first();
+    await expect(editor).toBeVisible({ timeout: 15_000 });
+    await editor.click();
+    await page.keyboard.type("d.amount_eur * 0.2");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    const row = component.getByTestId("vs-result-row-vat");
+    await expect(row).toHaveAttribute("data-state", "formula");
+    await expect(row).toContainText("formula");
+    await expect(component.getByTestId("harness-sql")).toContainText("d.amount_eur * 0.2 AS vat");
+  });
 });

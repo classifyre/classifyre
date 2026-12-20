@@ -9282,7 +9282,33 @@
       },
       "writtenInSql": "In SQL geschrieben: die Spalten sind, was die Abfrage liefert. Namen änderst du im SQL, beschreiben kannst du sie hier.",
       "rowActions": "Aktionen für {{name}}",
-      "reorder": "{{name}} verschieben"
+      "reorder": "{{name}} verschieben",
+      "panel": {
+        "title": "Ergebnisspalte",
+        "back": "Zurück",
+        "name": "Name",
+        "description": "Beschreibung",
+        "descriptionPlaceholder": "Was bedeutet diese Spalte? Leser und der Assistent sehen das.",
+        "type": "Erwarteter Typ",
+        "actualType": "Die Abfrage liefert {{type}}.",
+        "examples": "Beispiele",
+        "examplePlaceholder": "Beispielwert hinzufügen, Enter übernimmt",
+        "examplesHint": "Bis zu 5. Sie helfen, die richtige Spalte zu verknüpfen, und zeigen Lesern, was sie erwartet.",
+        "removeExample": "Beispiel {{example}} entfernen",
+        "term": "Glossarbegriff",
+        "source": "Werte kommen aus",
+        "fromSql": "Dem SQL, das du geschrieben hast.",
+        "needsSource": "Noch nichts. Verknüpfe eine Spalte oder schreib eine Formel.",
+        "noTables": "Füge eine Tabelle hinzu, um eine Spalte zu verknüpfen.",
+        "linkPlaceholder": "Spalte verknüpfen…",
+        "writeFormula": "Formel schreiben…",
+        "editFormula": "Als Formel bearbeiten…"
+      },
+      "formula": {
+        "title": "Formel für {{name}}",
+        "hint": "Ein SQL-Ausdruck, z. B. d.amount_eur * 0.2 oder upper(d.region). Verwende die Aliase der Tabellen.",
+        "aliases": "Tabellen:"
+      }
     }
   },
   "agents": {
