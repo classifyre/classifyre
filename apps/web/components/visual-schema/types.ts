@@ -21,6 +21,53 @@ import type {
 } from "@/lib/data-query";
 
 import type { SuggestedLink } from "./lib/find-links";
+import type { LinkTarget } from "./lib/link-result";
+import type { ResultCalc, ResultOrdering } from "./lib/result-calc";
+import type {
+  DeclaredColumnInput,
+  ResultColumnPatch,
+  ResultRow,
+} from "./lib/result-spec";
+
+/** Why a change to the result table was refused. */
+export type ResultEditError = "duplicate_name" | "invalid_name" | "too_many";
+
+/**
+ * The result table of a canvas: what the query returns. A promise (a Data
+ * Product's contract, checked before publishing) or a sketch (the workbench).
+ */
+export interface VisualSchemaResultApi {
+  mode: "promise" | "sketch";
+  rows: ResultRow[];
+  /** What the preview runs. */
+  sql: string;
+  /** Typed SQL the canvas cannot draw: rows are what it returns. */
+  writtenInSql: boolean;
+  choices: Record<string, LinkTarget[]>;
+  /** Null when the tail says more than sort and limit. */
+  ordering: ResultOrdering | null;
+  /** The tail as written, when `ordering` cannot stand for it. */
+  tail: string | null;
+  distinct: boolean;
+  /** Names the result is grouped by, when an aggregate groups it. */
+  groupedBy: string[];
+  position: { x: number; y: number } | null;
+  notice: { linked: number; total: number; at: number } | null;
+  addColumns: (names: string[]) => ResultEditError | null;
+  updateColumn: (name: string, patch: ResultColumnPatch) => ResultEditError | null;
+  removeColumn: (name: string) => void;
+  moveColumn: (name: string, toIndex: number) => void;
+  link: (name: string, target: LinkTarget) => void;
+  unlink: (name: string) => void;
+  calculate: (name: string, calc: ResultCalc) => void;
+  setOrdering: (ordering: ResultOrdering) => void;
+  setDistinct: (on: boolean) => void;
+  linkAll: () => { linked: number; total: number };
+  moveNode: (x: number, y: number) => void;
+  mergeDeclared: (columns: DeclaredColumnInput[], remove?: string[]) => void;
+  /** Ask the assistant to find what feeds the rows nothing feeds. */
+  fillWithAi?: () => void;
+}
 
 // The table card's measures and handle ids are shared with Explore's column
 // lineage; re-exported so existing imports keep working.
@@ -126,6 +173,8 @@ export interface VisualSchemaAdapter {
   undo: () => void;
   redo: () => void;
   onRefreshCatalog?: () => void;
+  /** The result table; without it the canvas shows none. */
+  result?: VisualSchemaResultApi;
 }
 
 export interface SchemaTableNodeData extends Record<string, unknown> {

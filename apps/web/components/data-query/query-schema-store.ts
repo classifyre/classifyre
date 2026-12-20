@@ -40,6 +40,34 @@ import {
   VisualSchemaSpecSchema,
   withExtras,
 } from "@/components/visual-schema/lib/spec-reducer";
+import {
+  addResultColumns as addResultColumnsToSpec,
+  calculateResultColumn as calculateInSpec,
+  hasDeclaredColumns,
+  linkResultColumn as linkInSpec,
+  mergeDeclaredColumns as mergeDeclaredInSpec,
+  moveResultColumn as moveColumnInSpec,
+  moveResultNode as moveNodeInSpec,
+  reconcileResult,
+  removeResultColumn as removeColumnInSpec,
+  setResultDistinct as setDistinctInSpec,
+  setResultOrdering as setOrderingInSpec,
+  unlinkResultColumn as unlinkInSpec,
+  updateResultColumn as updateColumnInSpec,
+  type DeclaredColumnInput,
+  type ResultColumnPatch,
+  type ResultEdit,
+} from "@/components/visual-schema/lib/result-spec";
+import type {
+  ResultCalc,
+  ResultOrdering,
+} from "@/components/visual-schema/lib/result-calc";
+import {
+  applyResultLinks,
+  planResultLinks,
+  type LinkCatalog,
+  type LinkTarget,
+} from "@/components/visual-schema/lib/link-result";
 
 export const QUERY_SCHEMA_MAX_TABLES = VISUAL_SCHEMA_MAX_TABLES;
 export const QUERY_SCHEMA_AUTO_PLACE_THRESHOLD = 25;
@@ -75,6 +103,10 @@ export interface QuerySchemaState {
   undoStack: VisualQuerySpec[];
   redoStack: VisualQuerySpec[];
   initialized: boolean;
+  /** Rows of the result table with several candidates: which one? */
+  resultChoices: Record<string, LinkTarget[]>;
+  /** What the last automatic linking did, for the canvas to say. */
+  resultNotice: { linked: number; total: number; at: number } | null;
 
   setCatalog: (catalog: QueryCatalog | null) => void;
   markInitialized: () => void;
@@ -123,7 +155,29 @@ export interface QuerySchemaState {
   setExtras: (extras: VisualQueryExtras | undefined) => void;
   undo: () => void;
   redo: () => void;
+
+  addResultColumns: (names: string[]) => ResultEditError | null;
+  updateResultColumn: (
+    name: string,
+    patch: ResultColumnPatch,
+  ) => ResultEditError | null;
+  removeResultColumn: (name: string) => void;
+  moveResultColumn: (name: string, toIndex: number) => void;
+  linkResultColumn: (name: string, target: LinkTarget) => void;
+  unlinkResultColumn: (name: string) => void;
+  calculateResultColumn: (name: string, calc: ResultCalc) => void;
+  setResultOrdering: (ordering: ResultOrdering) => void;
+  setResultDistinct: (on: boolean) => void;
+  moveResultNode: (x: number, y: number) => void;
+  /** Link the rows nothing feeds yet; how many of them it could. */
+  linkResultColumns: () => { linked: number; total: number };
+  mergeDeclaredColumns: (
+    columns: DeclaredColumnInput[],
+    remove?: string[],
+  ) => void;
 }
+
+export type ResultEditError = Extract<ResultEdit, { error: string }>["error"];
 
 function loadFromStorage(storageKey: string | null): VisualQuerySpec | null {
   if (!storageKey || typeof window === "undefined") return null;
@@ -174,8 +228,9 @@ export function createQuerySchemaStore(options: {
   );
 
   return createStore<QuerySchemaState>((set, get) => {
-    const commitSpec = (nextSpec: VisualQuerySpec, recordUndo = true) => {
+    const commitSpec = (rawSpec: VisualQuerySpec, recordUndo = true) => {
       const s = get();
+      const nextSpec = reconcileResult(rawSpec);
       const gen = generateVisualQuerySql(nextSpec, buildCatalogLookup(s.catalog), {
         maxTables,
       });
@@ -187,8 +242,26 @@ export function createQuerySchemaStore(options: {
           ? [...s.undoStack.slice(-(MAX_HISTORY - 1)), s.spec]
           : s.undoStack,
         redoStack: recordUndo ? [] : s.redoStack,
+        resultChoices: pruneChoices(s.resultChoices, nextSpec),
       });
       saveToStorage(storageKey, nextSpec);
+    };
+
+    /** Link what can be linked; remember the rest as choices. */
+    const planLinks = (spec: VisualQuerySpec) => {
+      const plan = planResultLinks(spec, get().catalog as LinkCatalog | null);
+      const total = plan.linked.length + plan.choices.length + plan.unmatched.length;
+      return {
+        spec: applyResultLinks(spec, plan.linked),
+        choices: Object.fromEntries(plan.choices.map((c) => [c.name, c.options])),
+        report: { linked: plan.linked.length, total },
+      };
+    };
+
+    const edited = (edit: ResultEdit): ResultEditError | null => {
+      if ("error" in edit) return edit.error;
+      commitSpec(edit.spec);
+      return null;
     };
 
     return {
@@ -199,6 +272,8 @@ export function createQuerySchemaStore(options: {
       undoStack: [],
       redoStack: [],
       initialized: restored !== null && startSpec.tables.length > 0,
+      resultChoices: {},
+      resultNotice: null,
 
       setCatalog: (catalog) => {
         const s = get();
@@ -220,15 +295,35 @@ export function createQuerySchemaStore(options: {
       markInitialized: () => set({ initialized: true }),
 
       addTables: (tables, positions) => {
-        const res = addTablesToSpec(get().spec, tables, {
+        const before = get().spec;
+        const res = addTablesToSpec(before, tables, {
           maxTables,
           positions,
           colStepX: 320,
           colStepY: 280,
         });
         if (!res) return [];
-        commitSpec(res.spec);
-        return res.created;
+        if (!hasDeclaredColumns(before)) {
+          commitSpec(res.spec);
+          return res.created;
+        }
+        // The result says what it needs: new tables only feed it.
+        const created = new Set(res.created.map((t) => t.id));
+        const bare = {
+          ...res.spec,
+          tables: res.spec.tables.map((t) =>
+            created.has(t.id) ? { ...t, keep: [] } : t,
+          ),
+        };
+        const { spec, choices, report } = planLinks(bare);
+        commitSpec(spec);
+        set({
+          resultChoices: { ...get().resultChoices, ...choices },
+          resultNotice: { ...report, at: Date.now() },
+        });
+        return res.created.map(
+          (t) => get().spec.tables.find((own) => own.id === t.id) ?? t,
+        );
       },
 
       removeTables: (tableIds) => {
@@ -354,6 +449,51 @@ export function createQuerySchemaStore(options: {
 
       setExtras: (extras) => commitSpec(withExtras(get().spec, extras)),
 
+      addResultColumns: (names) =>
+        edited(addResultColumnsToSpec(get().spec, names)),
+
+      updateResultColumn: (name, patch) =>
+        edited(updateColumnInSpec(get().spec, name, patch)),
+
+      removeResultColumn: (name) =>
+        commitSpec(removeColumnInSpec(get().spec, name)),
+
+      moveResultColumn: (name, toIndex) =>
+        commitSpec(moveColumnInSpec(get().spec, name, toIndex)),
+
+      linkResultColumn: (name, target) => {
+        commitSpec(linkInSpec(get().spec, name, target));
+        const { [name]: _done, ...rest } = get().resultChoices;
+        set({ resultChoices: rest });
+      },
+
+      unlinkResultColumn: (name) =>
+        commitSpec(unlinkInSpec(get().spec, name)),
+
+      calculateResultColumn: (name, calc) => {
+        commitSpec(calculateInSpec(get().spec, name, calc));
+        const { [name]: _done, ...rest } = get().resultChoices;
+        set({ resultChoices: rest });
+      },
+
+      setResultOrdering: (ordering) =>
+        commitSpec(setOrderingInSpec(get().spec, ordering)),
+
+      setResultDistinct: (on) =>
+        commitSpec(setDistinctInSpec(get().spec, on)),
+
+      moveResultNode: (x, y) => commitSpec(moveNodeInSpec(get().spec, x, y)),
+
+      linkResultColumns: () => {
+        const { spec, choices, report } = planLinks(get().spec);
+        if (report.linked > 0) commitSpec(spec);
+        set({ resultChoices: choices, resultNotice: { ...report, at: Date.now() } });
+        return report;
+      },
+
+      mergeDeclaredColumns: (columns, remove) =>
+        commitSpec(mergeDeclaredInSpec(get().spec, columns, remove)),
+
       undo: () => {
         const s = get();
         if (s.undoStack.length === 0) return;
@@ -389,6 +529,22 @@ export function createQuerySchemaStore(options: {
       },
     };
   });
+}
+
+/** Choices only for rows that still need a source. */
+function pruneChoices(
+  choices: Record<string, LinkTarget[]>,
+  spec: VisualQuerySpec,
+): Record<string, LinkTarget[]> {
+  const names = Object.keys(choices);
+  if (names.length === 0) return choices;
+  const waiting = new Set(
+    (spec.result?.columns ?? []).map((c) => c.name.toLowerCase()),
+  );
+  const kept = names.filter((n) => waiting.has(n.toLowerCase()));
+  return kept.length === names.length
+    ? choices
+    : Object.fromEntries(kept.map((n) => [n, choices[n]!]));
 }
 
 export type QuerySchemaStoreApi = ReturnType<typeof createQuerySchemaStore>;

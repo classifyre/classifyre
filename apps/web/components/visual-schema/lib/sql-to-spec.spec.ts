@@ -1,5 +1,6 @@
 import { generateVisualQuerySql, type VisualQuerySpec } from "@workspace/schemas/visual-query";
 import { sqlToSpec } from "./sql-to-spec";
+import { reconcileResult, resultRows } from "./result-spec";
 import {
   buildCatalogLookup,
   removeTablesFromSpec,
@@ -241,5 +242,33 @@ describe("sqlToSpec", () => {
   it("says when comments would go", () => {
     const result = sqlToSpec("-- mine\nSELECT id FROM erp.public.orders", EMPTY, catalog);
     expect(result).toMatchObject({ ok: true, hasComments: true });
+  });
+});
+
+describe("sqlToSpec and the result table", () => {
+  it("a re-read keeps the result", () => {
+    const previous = map("select o.id, o.total as revenue from erp.public.orders o");
+    const described: VisualQuerySpec = {
+      ...previous,
+      result: {
+        x: 640,
+        y: 40,
+        columns: [
+          { name: "revenue", declared: true, description: "Net, EUR" },
+          { name: "id" },
+        ],
+      },
+    };
+    const spec = reconcileResult(
+      map("select o.id, o.total as amount from erp.public.orders o", described),
+    );
+    expect(spec.result?.x).toBe(640);
+    expect(
+      resultRows(spec, catalog).map((r) => [r.name, r.source.kind, r.description]),
+    ).toEqual([
+      ["revenue", "none", "Net, EUR"],
+      ["id", "column", undefined],
+      ["amount", "column", undefined],
+    ]);
   });
 });

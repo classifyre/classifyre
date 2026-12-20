@@ -4,7 +4,12 @@ import * as React from "react";
 import { useStore } from "zustand";
 import { Redo2, Undo2 } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
-import type { VisualSchemaAdapter } from "@/components/visual-schema/types";
+import type {
+  VisualSchemaAdapter,
+  VisualSchemaResultApi,
+} from "@/components/visual-schema/types";
+import { resultRows } from "@/components/visual-schema/lib/result-spec";
+import { readTail } from "@/components/visual-schema/lib/result-calc";
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalog } from "@/lib/data-query";
 import {
@@ -23,14 +28,74 @@ export function useQuerySchemaAdapter(
     canEdit?: boolean;
     maxTables?: number;
     onRefreshCatalog?: () => void;
+    /** Show the result table: a contract to keep, or a sketch. */
+    result?: QuerySchemaResultOptions;
   } = {},
 ): VisualSchemaAdapter {
   const {
     canEdit = true,
     maxTables = QUERY_SCHEMA_MAX_TABLES,
     onRefreshCatalog,
+    result: resultOptions,
   } = options;
   const spec = useStore(store, (s) => s.spec);
+  const storeSql = useStore(store, (s) => s.sql);
+  const choices = useStore(store, (s) => s.resultChoices);
+  const notice = useStore(store, (s) => s.resultNotice);
+  const mode = resultOptions?.mode;
+  const resultSql = resultOptions?.sql ?? storeSql;
+  const described = resultOptions?.described;
+  const writtenInSql = Boolean(resultOptions?.writtenInSql);
+  const fillWithAi = resultOptions?.fillWithAi;
+
+  const result = React.useMemo<VisualSchemaResultApi | undefined>(() => {
+    if (!mode) return undefined;
+    const actions = store.getState();
+    const rows = resultRows(spec, catalog, described, writtenInSql);
+    const ordering = readTail(spec.extras?.tail);
+    return {
+      mode,
+      rows,
+      sql: resultSql,
+      writtenInSql,
+      choices,
+      ordering,
+      tail: ordering ? null : (spec.extras?.tail ?? null),
+      distinct: Boolean(spec.extras?.distinct),
+      groupedBy: spec.extras?.groupByKept
+        ? rows.filter((r) => r.source.kind === "column").map((r) => r.name)
+        : [],
+      position:
+        spec.result?.x !== undefined && spec.result?.y !== undefined
+          ? { x: spec.result.x, y: spec.result.y }
+          : null,
+      notice,
+      addColumns: actions.addResultColumns,
+      updateColumn: actions.updateResultColumn,
+      removeColumn: actions.removeResultColumn,
+      moveColumn: actions.moveResultColumn,
+      link: actions.linkResultColumn,
+      unlink: actions.unlinkResultColumn,
+      calculate: actions.calculateResultColumn,
+      setOrdering: actions.setResultOrdering,
+      setDistinct: actions.setResultDistinct,
+      linkAll: actions.linkResultColumns,
+      moveNode: actions.moveResultNode,
+      mergeDeclared: actions.mergeDeclaredColumns,
+      fillWithAi,
+    };
+  }, [
+    mode,
+    store,
+    spec,
+    catalog,
+    described,
+    writtenInSql,
+    resultSql,
+    choices,
+    notice,
+    fillWithAi,
+  ]);
   const diagnostics = useStore(store, (s) => s.diagnostics);
   const canUndo = useStore(store, (s) => s.undoStack.length > 0);
   const canRedo = useStore(store, (s) => s.redoStack.length > 0);
@@ -76,8 +141,10 @@ export function useQuerySchemaAdapter(
       undo: actions.undo,
       redo: actions.redo,
       onRefreshCatalog,
+      result,
     };
   }, [
+    result,
     store,
     canEdit,
     maxTables,
@@ -88,6 +155,16 @@ export function useQuerySchemaAdapter(
     canRedo,
     onRefreshCatalog,
   ]);
+}
+
+export interface QuerySchemaResultOptions {
+  mode: "promise" | "sketch";
+  /** What the preview runs; the canvas's own SQL when not given. */
+  sql?: string;
+  /** What the SQL returns, as the engine describes it. */
+  described?: { name: string; type: string }[] | null;
+  writtenInSql?: boolean;
+  fillWithAi?: () => void;
 }
 
 /** Undo and redo over the canvas, with room for what belongs next to them. */
