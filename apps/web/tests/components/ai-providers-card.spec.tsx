@@ -240,7 +240,7 @@ test("provider editing uses its dedicated page", async ({ mount, page }) => {
   );
 });
 
-test("provider assignments enable and disable Assistant and Automated agents independently", async ({
+test("provider assignments enable and disable in-app AI and Automated agents independently", async ({
   mount,
   page,
 }) => {
@@ -262,14 +262,14 @@ test("provider assignments enable and disable Assistant and Automated agents ind
   const component = await mount(<AiProvidersCard />);
 
   await expect(
-    component.getByRole("switch", { name: "AI Assistant", exact: true }),
+    component.getByRole("switch", { name: "In-app AI", exact: true }),
   ).toHaveCount(0);
   await expect(
     component.getByRole("switch", { name: "Automated agents", exact: true }),
   ).toHaveCount(0);
 
   const assistant = component.getByRole("switch", {
-    name: "Use for AI Assistant — Shared Claude",
+    name: "Use for in-app AI — Shared Claude",
   });
   await assistant.click();
   await component
@@ -317,10 +317,10 @@ test("assigning another provider replaces the previous role assignment", async (
 
   const component = await mount(<AiProvidersCard />);
   const primary = component.getByRole("switch", {
-    name: "Use for AI Assistant — Primary Claude",
+    name: "Use for in-app AI — Primary Claude",
   });
   const backup = component.getByRole("switch", {
-    name: "Use for AI Assistant — Backup Gemini",
+    name: "Use for in-app AI — Backup Gemini",
   });
 
   await primary.click();

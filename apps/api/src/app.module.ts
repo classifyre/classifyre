@@ -49,7 +49,7 @@ import { AiClientService } from './ai';
 import { McpServerFactoryService } from './mcp-server.factory';
 import { McpToolsCatalogService } from './mcp-tools-catalog.service';
 import { McpToolExecutorService } from './mcp-tool-executor.service';
-import { AssistantService } from './assistant.service';
+import { AssistantService } from './assistant/assistant.service';
 import { AssistantChatsService } from './assistant/assistant-chats.service';
 import { AssistantMcpService } from './assistant/assistant-mcp.service';
 import { CasesService } from './cases.service';

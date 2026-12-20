@@ -81,6 +81,9 @@ import {
   useDataProductAssistant,
 } from "../editor/use-data-product-assistant";
 import { usePortDesign } from "../editor/use-port-design";
+import { assistantChatSubject } from "@workspace/schemas/assistant";
+import { carryDraftChat } from "@/lib/assistant-chats";
+import { randomUuid } from "@/lib/random-uuid";
 
 /** Radix selects cannot hold an empty value. */
 const NO_TEAM = "none";
@@ -113,25 +116,19 @@ export function CreateDataProduct({
     start && "sql" in start && typeof start.sql === "string"
       ? start.sql.trim()
       : "";
-  const initialName =
-    start && "name" in start && typeof start.name === "string"
-      ? start.name.trim()
-      : "";
-  const initialDescription =
-    start && "description" in start && typeof start.description === "string"
-      ? start.description.trim()
-      : "";
 
   const [addingPort, setAddingPort] = React.useState(Boolean(givenProductId));
-  const [name, setName] = React.useState(initialName);
-  const [slug, setSlug] = React.useState(initialName ? sqlWord(initialName) : "");
+  const [name, setName] = React.useState("");
+  // This draft's own key: its canvas chat moves along when it is saved.
+  const [draftKey] = React.useState(() => randomUuid());
+  const [slug, setSlug] = React.useState("");
   const [slugTouched, setSlugTouched] = React.useState(false);
   const [domains, setDomains] = React.useState<DataProductGlossaryTermDto[]>([]);
   const [glossaryTerms, setGlossaryTerms] = React.useState<
     DataProductGlossaryTermDto[]
   >([]);
   const [portName, setPortName] = React.useState(givenProductId ? "" : "main");
-  const [description, setDescription] = React.useState(initialDescription);
+  const [description, setDescription] = React.useState("");
   const [owningGroupId, setOwningGroupId] = React.useState("");
   const [targetProductId, setTargetProductId] = React.useState(
     givenProductId ?? "",
@@ -232,33 +229,6 @@ export function CreateDataProduct({
       .catch(() => setGroups([]));
   }, []);
   const audienceGroups = groups.length > 0 ? groups : (options?.groups ?? []);
-
-  // Resolve domains & glossary terms handed off by global chat (`start_data_product`).
-  const appliedStartDomainsRef = React.useRef(false);
-  React.useEffect(() => {
-    if (appliedStartDomainsRef.current || !options?.domains.length) return;
-    if (start && "domains" in start && Array.isArray(start.domains) && start.domains.length) {
-      appliedStartDomainsRef.current = true;
-      const matched = resolveDomains(start.domains, options.domains);
-      if (matched?.length) setDomains(matched);
-    }
-  }, [options?.domains, start]);
-
-  const appliedStartTermsRef = React.useRef(false);
-  React.useEffect(() => {
-    if (appliedStartTermsRef.current) return;
-    if (
-      start &&
-      "glossaryTerms" in start &&
-      Array.isArray(start.glossaryTerms) &&
-      start.glossaryTerms.length
-    ) {
-      appliedStartTermsRef.current = true;
-      void resolveGlossaryTerms(start.glossaryTerms, []).then((matched) => {
-        if (matched?.length) setGlossaryTerms(matched);
-      });
-    }
-  }, [start]);
 
   // ── Saving ────────────────────────────────────────────────────────────────
   const submit = async (intent: Intent): Promise<string> => {
@@ -373,6 +343,10 @@ export function CreateDataProduct({
         ),
       );
     }
+    // The draft's chat goes along to the product it became.
+    if (!addingPort) {
+      carryDraftChat(draftKey, assistantChatSubject("data-product", product.id));
+    }
     router.push(href(productPath(product, saved)));
     if (problems.length > 0) {
       return `Saved ${saved?.sqlName ?? sqlName} with issues: ${problems.join(" ")}`;
@@ -387,7 +361,7 @@ export function CreateDataProduct({
         : `Saved Data Product "${product.name}" as draft.`;
   };
 
-  // ── Assistant bridge ──────────────────────────────────────────────────────
+  // ── Canvas chat ───────────────────────────────────────────────────────────
   const missingFields = [
     ...(!addingPort && !name.trim() ? ["name"] : []),
     ...(!addingPort && domains.length === 0 ? ["domains"] : []),
@@ -395,9 +369,9 @@ export function CreateDataProduct({
     ...(!proposing && !hasDefinition ? [isExternal ? "table" : "sql"] : []),
   ];
 
-  useDataProductAssistant({
-    contextKey: "data-product.create",
+  const assistant = useDataProductAssistant({
     entityId: addingPort ? targetId || null : null,
+    draftKey,
     canEdit: true,
     values: {
       name,
@@ -664,6 +638,7 @@ export function CreateDataProduct({
       description={t("dataProducts.create.designDesc")}
     >
       <PortDesigner
+        assistant={assistant}
         described={described}
         design={design}
         catalog={catalog}

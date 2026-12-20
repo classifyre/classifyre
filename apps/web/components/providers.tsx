@@ -3,7 +3,6 @@
 import * as React from "react";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { Toaster } from "@workspace/ui/components";
-import { AssistantWorkflowProvider } from "@/components/assistant-workflow-provider";
 import { CookieConsent } from "@/components/cookie-consent";
 import { InstanceSettingsProvider } from "@/components/instance-settings-provider";
 import { PostHogProvider } from "@/components/posthog-provider";
@@ -34,16 +33,14 @@ export function Providers({
               tabs), so it survives signing out and in. */}
           <UserScopeResolver />
           <InstanceSettingsProvider routeLocale={locale}>
-            <AssistantWorkflowProvider>
-              {children}
-              {/* Inside InstanceSettingsProvider so the redirect reads the
-                  same effective language setting the UI renders with. */}
-              <LocaleAutoRedirect />
-              {/* Inside InstanceSettingsProvider so the bar speaks the same
-                  language as the rest of the app. */}
-              <CookieConsent />
-              <Toaster />
-            </AssistantWorkflowProvider>
+            {children}
+            {/* Inside InstanceSettingsProvider so the redirect reads the
+                same effective language setting the UI renders with. */}
+            <LocaleAutoRedirect />
+            {/* Inside InstanceSettingsProvider so the bar speaks the same
+                language as the rest of the app. */}
+            <CookieConsent />
+            <Toaster />
           </InstanceSettingsProvider>
         </ActiveNamespacesProvider>
       </NextThemesProvider>

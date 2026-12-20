@@ -1,10 +1,13 @@
 import { api } from "@workspace/api-client";
 import {
+  carryDraftChat,
   createChatSaver,
   loadKeptThreads,
+  rememberDraftChat,
+  takeCarriedChat,
   toSavedChat,
-  type KeptThread,
 } from "./assistant-chats";
+import type { AssistantThread } from "./assistant-transcript";
 
 jest.mock("@workspace/api-client", () => ({
   api: {
@@ -24,16 +27,18 @@ const save = api.assistantChats
   typeof api.assistantChats.assistantChatsControllerSave
 >;
 
-const greeting = { id: "hi", role: "assistant", content: "Hi", isIntro: true };
+const SUBJECT = "data-product:11111111-1111-4111-8111-111111111111";
 
-function thread(id: string, overrides: Partial<KeptThread> = {}): KeptThread {
+function thread(
+  id: string,
+  overrides: Partial<AssistantThread> = {},
+): AssistantThread {
   return {
     id,
     title: id,
     messages: [{ id: `${id}-1`, role: "user", content: "Revenue by region" }],
-    pendingConfirmation: null,
     ...overrides,
-  } as KeptThread;
+  };
 }
 
 /** Let the saver's queue run. */
@@ -46,230 +51,205 @@ beforeEach(() => {
 });
 
 describe("toSavedChat", () => {
-  it("keeps nothing of a conversation nobody has written in", () => {
-    expect(
-      toSavedChat("data-product", thread("a", { messages: [] })),
-    ).toBeNull();
+  it("keeps nothing of a conversation the person has not written in", () => {
+    expect(toSavedChat(SUBJECT, thread("a", { messages: [] }))).toBeNull();
     expect(
       toSavedChat(
-        "data-product",
-        thread("a", { messages: [greeting] as KeptThread["messages"] }),
+        SUBJECT,
+        thread("a", {
+          messages: [{ id: "hi", role: "assistant", content: "Hi" }],
+        }),
       ),
     ).toBeNull();
   });
 
-  const applied = (before: unknown, id = "m") => ({
-    id,
-    role: "assistant",
-    content: "Here is a query",
-    change: {
-      actions: [{ type: "set_sql", sql: "SELECT 1" }],
-      status: "applied",
-      before,
-    },
-  });
-
-  it("keeps the undo snapshot of a page that names itself", () => {
+  it("sends the subject, and leaves out what only the screen shows", () => {
     const body = toSavedChat(
-      "data-product",
+      SUBJECT,
       thread("a", {
         messages: [
-          applied({ page: "data-product:p1", state: { sql: "SELECT 0" } }),
-        ] as KeptThread["messages"],
+          {
+            id: "q",
+            role: "user",
+            content: "add revenue",
+            pageChangedBefore: true,
+          },
+        ],
       }),
     );
-
-    const [message] = body!.messages as Array<{
-      change: Record<string, unknown>;
-    }>;
-    expect(message!.change).toEqual({
-      actions: [{ type: "set_sql", sql: "SELECT 1" }],
-      status: "applied",
-      before: { page: "data-product:p1", state: { sql: "SELECT 0" } },
-    });
-    expect(body!.scope).toBe("data-product");
-  });
-
-  it("leaves behind a snapshot only good for this page session", () => {
-    const body = toSavedChat(
-      "data-product",
-      thread("a", {
-        messages: [
-          applied({ page: null, state: { sql: "SELECT 0" } }),
-        ] as KeptThread["messages"],
-      }),
-    );
-    const [message] = body!.messages as Array<{
-      change: Record<string, unknown>;
-    }>;
-    expect(message!.change).toEqual({
-      actions: [{ type: "set_sql", sql: "SELECT 1" }],
-      status: "applied",
+    expect(body?.subject).toBe(SUBJECT);
+    expect(body?.messages[0]).toEqual({
+      id: "q",
+      role: "user",
+      content: "add revenue",
     });
   });
 
-  it("keeps snapshots of the newest applied changes only", () => {
-    const messages = Array.from({ length: 7 }, (_, index) =>
-      applied({ page: "data-product:p1", state: index }, `m${index}`),
-    );
+  it("keeps the undo snapshot and a save's outcome", () => {
     const body = toSavedChat(
-      "data-product",
-      thread("a", { messages: messages as KeptThread["messages"] }),
+      SUBJECT,
+      thread("a", {
+        messages: [
+          { id: "q", role: "user", content: "save it" },
+          {
+            id: "p",
+            role: "assistant",
+            content: "Here",
+            change: {
+              actions: [{ type: "set_sql", sql: "SELECT 2" }],
+              status: "applied",
+              before: {
+                state: { typed: "SELECT 1" },
+                after: { typed: "SELECT 2" },
+              },
+              outcome: "Saved.",
+            },
+          },
+        ],
+      }),
     );
-    const kept = (
-      body!.messages as Array<{ change: { before?: { state: number } } }>
-    ).map((message) => message.change.before?.state ?? null);
-    expect(kept).toEqual([null, null, 2, 3, 4, 5, 6]);
+    expect(body?.messages[1]).toMatchObject({
+      change: {
+        status: "applied",
+        before: { state: { typed: "SELECT 1" }, after: { typed: "SELECT 2" } },
+        outcome: "Saved.",
+      },
+    });
+  });
+
+  it("drops a snapshot too large to keep, but keeps the change", () => {
+    const big = "x".repeat(400_000);
+    const body = toSavedChat(
+      SUBJECT,
+      thread("a", {
+        messages: [
+          { id: "q", role: "user", content: "go" },
+          {
+            id: "p",
+            role: "assistant",
+            content: "Done",
+            change: {
+              actions: [{ type: "set_sql", sql: "SELECT 1" }],
+              status: "applied",
+              before: { state: big },
+            },
+          },
+        ],
+      }),
+    );
+    expect(body?.messages[1]).toMatchObject({ change: { status: "applied" } });
+    expect(
+      (body?.messages[1] as { change: { before?: unknown } }).change.before,
+    ).toBeUndefined();
   });
 });
 
 describe("loadKeptThreads", () => {
-  const chat = (id: string, messages: unknown) => ({
-    id,
-    scope: "data-product",
-    title: id,
-    messages,
-    pendingConfirmation: null,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  });
-
-  it("brings a kept undo snapshot back with its page", async () => {
+  it("asks for the subject's chats and reads them back", async () => {
     list.mockResolvedValue([
-      chat("a", [
-        {
-          id: "m",
-          role: "assistant",
-          content: "Here",
-          change: {
-            actions: [{ type: "set_sql", sql: "SELECT 1" }],
-            status: "applied",
-            before: { page: "data-product:p1", state: { typed: "SELECT 0" } },
-          },
-        },
-      ]),
+      {
+        id: "a",
+        subject: SUBJECT,
+        title: "Revenue",
+        messages: [{ id: "m", role: "user", content: "Revenue" }],
+        createdAt: new Date(1),
+        updatedAt: new Date(2),
+      },
     ] as never);
 
-    const [kept] = await loadKeptThreads("data-product");
+    const kept = await loadKeptThreads(SUBJECT);
 
-    expect(kept!.messages[0]!.change?.before).toEqual({
-      page: "data-product:p1",
-      state: { typed: "SELECT 0" },
-    });
-  });
-
-  it("brings the conversations back with no undo snapshot", async () => {
-    list.mockResolvedValue([
-      chat("a", [
-        {
-          id: "m",
-          role: "assistant",
-          content: "Here",
-          change: {
-            actions: [{ type: "set_sql", sql: "SELECT 1" }],
-            status: "pending",
-          },
-        },
-      ]),
-    ] as never);
-
-    const [kept] = await loadKeptThreads("data-product");
-
-    expect(list).toHaveBeenCalledWith({ scope: "data-product" });
-    expect(kept!.messages[0]!.change).toMatchObject({
-      status: "pending",
-      before: null,
-    });
-  });
-
-  it("leaves out a damaged conversation and keeps the rest", async () => {
-    list.mockResolvedValue([
-      chat("broken", [{ nonsense: true }]),
-      chat("fine", [{ id: "m", role: "user", content: "hello" }]),
-    ] as never);
-
-    expect((await loadKeptThreads("data-product")).map((t) => t.id)).toEqual([
-      "fine",
+    expect(list).toHaveBeenCalledWith({ subject: SUBJECT });
+    expect(kept).toEqual([
+      {
+        id: "a",
+        title: "Revenue",
+        updatedAt: new Date(2),
+        messages: [{ id: "m", role: "user", content: "Revenue" }],
+      },
     ]);
   });
 
-  it("keeps the chat working when the server cannot be reached", async () => {
-    list.mockRejectedValue(new Error("offline"));
+  it("leaves out a chat it cannot read, and goes on without the server", async () => {
+    list.mockResolvedValue([
+      {
+        id: "bad",
+        subject: SUBJECT,
+        title: "x",
+        messages: [{ role: "robot" }],
+        createdAt: new Date(1),
+        updatedAt: new Date(1),
+      },
+    ] as never);
+    expect(await loadKeptThreads(SUBJECT)).toEqual([]);
 
-    expect(await loadKeptThreads("data-product")).toEqual([]);
+    list.mockRejectedValue(new Error("down"));
+    expect(await loadKeptThreads(SUBJECT)).toEqual([]);
   });
 });
 
 describe("createChatSaver", () => {
-  it("sends a conversation once, and again only when it changed", async () => {
+  it("sends a chat once per change, under its own id", async () => {
     const saver = createChatSaver();
     const a = thread("a");
 
-    saver.save("data-product", [a]);
-    saver.save("data-product", [a]);
+    saver.save(SUBJECT, a);
+    saver.save(SUBJECT, a);
     await settle();
     expect(save).toHaveBeenCalledTimes(1);
-    expect(save.mock.calls[0]![0].id).toBe("a");
-
-    saver.save("data-product", [
-      { ...a, messages: [...a.messages, { ...a.messages[0]!, id: "next" }] },
-    ]);
-    await settle();
-    expect(save).toHaveBeenCalledTimes(2);
-  });
-
-  it("does not send what was just loaded, or an empty conversation", async () => {
-    const saver = createChatSaver();
-    const loaded = thread("loaded");
-
-    saver.markKept("data-product", [loaded]);
-    saver.save("data-product", [loaded, thread("empty", { messages: [] })]);
-    await settle();
-
-    expect(save).not.toHaveBeenCalled();
-  });
-
-  it("sends the changes of one conversation in the order they were made", async () => {
-    const order: string[] = [];
-    save.mockImplementation(async ({ saveAssistantChatDto }) => {
-      await new Promise((resolve) =>
-        setTimeout(resolve, order.length === 0 ? 20 : 0),
-      );
-      order.push(saveAssistantChatDto.title);
-      return {} as never;
+    expect(save.mock.calls[0]![0]).toMatchObject({
+      id: "a",
+      saveAssistantChatDto: { subject: SUBJECT },
     });
-    const saver = createChatSaver();
 
-    saver.save("data-product", [thread("a", { title: "older" })]);
-    saver.save("data-product", [thread("a", { title: "newer" })]);
-    await new Promise((resolve) => setTimeout(resolve, 60));
-
-    expect(order).toEqual(["older", "newer"]);
+    saver.save(SUBJECT, { ...a, title: "changed" });
+    await settle();
+    expect(save).toHaveBeenCalledTimes(2);
   });
 
-  it("tries again with the next change after a failed send", async () => {
+  it("does not send what was loaded, and sends again after a failure", async () => {
+    const saver = createChatSaver();
+    const a = thread("a");
+    saver.markKept(SUBJECT, a);
+    saver.save(SUBJECT, a);
+    await settle();
+    expect(save).not.toHaveBeenCalled();
+
+    const b = thread("b");
     save.mockRejectedValueOnce(new Error("offline"));
-    const saver = createChatSaver();
-    const a = thread("a");
-
-    saver.save("data-product", [a]);
+    saver.save(SUBJECT, b);
     await settle();
-    saver.save("data-product", [a]);
+    saver.save(SUBJECT, b);
     await settle();
-
     expect(save).toHaveBeenCalledTimes(2);
   });
 
-  it("starts over for another person", async () => {
+  it("starts over for someone else", async () => {
     const saver = createChatSaver();
     const a = thread("a");
-    saver.save("data-product", [a]);
+    saver.save(SUBJECT, a);
     await settle();
-
     saver.reset();
-    saver.save("data-product", [a]);
+    saver.save(SUBJECT, a);
     await settle();
-
     expect(save).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("a draft's chat", () => {
+  it("moves to the product the draft became, as it is when that page opens", () => {
+    rememberDraftChat("draft-1", thread("d", { messages: [] }));
+    carryDraftChat("draft-1", SUBJECT);
+    // The save's outcome lands after the navigation started.
+    rememberDraftChat("draft-1", thread("d"));
+
+    expect(takeCarriedChat(SUBJECT)?.id).toBe("d");
+    expect(takeCarriedChat(SUBJECT)).toBeNull();
+  });
+
+  it("carries nothing the person did not write in", () => {
+    rememberDraftChat("draft-2", thread("e", { messages: [] }));
+    carryDraftChat("draft-2", SUBJECT);
+    expect(takeCarriedChat(SUBJECT)).toBeNull();
   });
 });

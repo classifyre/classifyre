@@ -1,13 +1,12 @@
 import {
   sameState,
   describeChange,
-  mentionsInMessage,
+  lineDiff,
   modelContent,
-  newThread,
+  modelHistory,
   threadTitle,
-  withKeptThreads,
-  type AssistantMention,
-  type AssistantThread,
+  undoRedoTargets,
+  type AssistantChangeStatus,
   type AssistantTranscriptMessage,
 } from "./assistant-transcript";
 
@@ -18,17 +17,6 @@ const message = (
   role: "user",
   content: "Revenue by region",
   ...overrides,
-});
-
-const thread = (
-  id: string,
-  messages: AssistantTranscriptMessage[] = [message()],
-): AssistantThread => ({
-  id,
-  title: id,
-  messages,
-  pendingConfirmation: null,
-  uploadedFiles: [],
 });
 
 describe("describeChange", () => {
@@ -52,7 +40,7 @@ describe("describeChange", () => {
         { label: "domains", value: "Sales, Finance" },
         { label: "glossary", value: "Revenue" },
       ],
-      opensDesigner: false,
+      save: null,
       result: null,
     });
   });
@@ -62,7 +50,10 @@ describe("describeChange", () => {
       describeChange([
         {
           type: "set_result",
-          columns: [{ name: "region", description: "Sales region" }, { name: "deal_count" }],
+          columns: [
+            { name: "region", description: "Sales region" },
+            { name: "deal_count" },
+          ],
           remove: ["stage"],
         },
       ]).result,
@@ -75,25 +66,10 @@ describe("describeChange", () => {
     });
   });
 
-  it("shows a draft that opens the designer, with its own query", () => {
+  it("reads a save", () => {
     expect(
-      describeChange([
-        {
-          type: "start_data_product",
-          name: "Revenue",
-          domains: ["Finance"],
-          sql: "SELECT 2",
-        },
-      ]),
-    ).toEqual({
-      sql: "SELECT 2",
-      fields: [
-        { label: "name", value: "Revenue" },
-        { label: "domains", value: "Finance" },
-      ],
-      opensDesigner: true,
-      result: null,
-    });
+      describeChange([{ type: "save_data_product", intent: "publish" }]).save,
+    ).toBe("publish");
   });
 });
 
@@ -140,61 +116,66 @@ describe("threadTitle", () => {
   });
 });
 
-describe("mentionsInMessage", () => {
-  const mention = (token: string): AssistantMention => ({
-    token,
-    label: token,
-    group: "cells",
-    body: "",
-  });
-
-  it("does not take @cell:1 for @cell:12", () => {
-    const found = mentionsInMessage("rewrite @cell:12 now", [
-      mention("@cell:1"),
-      mention("@cell:12"),
+describe("modelHistory", () => {
+  it("leaves out what the chat said itself", () => {
+    expect(
+      modelHistory([
+        message(),
+        message({
+          id: "n",
+          role: "assistant",
+          content: "Stopped.",
+          note: true,
+        }),
+        message({ id: "a", role: "assistant", content: "Here." }),
+      ]),
+    ).toEqual([
+      { role: "user", content: "Revenue by region" },
+      { role: "assistant", content: "Here." },
     ]);
-
-    expect(found.map((entry) => entry.token)).toEqual(["@cell:12"]);
   });
 });
 
-describe("withKeptThreads", () => {
-  const kept = (id: string) => ({
-    id,
-    title: id,
-    messages: [message()],
-    pendingConfirmation: null,
-  });
-
-  it("puts the chats somebody left in place of one nobody wrote in", () => {
-    const empty = newThread();
-
-    const merged = withKeptThreads([kept("a"), kept("b")], {
-      threads: [empty],
-      activeThreadId: empty.id,
+describe("undoRedoTargets", () => {
+  const proposal = (id: string, status: AssistantChangeStatus) =>
+    message({
+      id,
+      role: "assistant",
+      change: { actions: [], status, before: null },
     });
 
-    expect(merged.threads.map((entry) => entry.id)).toEqual(["a", "b"]);
-    expect(merged.activeThreadId).toBe("b");
-  });
-
-  it("puts them in front of what was written meanwhile, and leaves that chat in view", () => {
-    const writing = thread("now");
-
-    const merged = withKeptThreads([kept("a"), kept("now")], {
-      threads: [writing],
-      activeThreadId: "now",
+  it("undoes the newest applied change and redoes the first undone after it", () => {
+    expect(
+      undoRedoTargets([
+        proposal("a", "applied"),
+        proposal("b", "applied"),
+        proposal("c", "undone"),
+        proposal("d", "undone"),
+      ]),
+    ).toEqual({ undo: 1, redo: 2 });
+    expect(undoRedoTargets([proposal("a", "declined")])).toEqual({
+      undo: -1,
+      redo: -1,
     });
+  });
+});
 
-    expect(merged.threads.map((entry) => entry.id)).toEqual(["a", "now"]);
-    expect(merged.threads[1]).toBe(writing);
-    expect(merged.activeThreadId).toBe("now");
+describe("lineDiff", () => {
+  it("marks the lines a query adds and drops", () => {
+    expect(
+      lineDiff("SELECT a\nFROM t", "SELECT a, b\nFROM t\nWHERE b > 1"),
+    ).toEqual([
+      { kind: "removed", text: "SELECT a" },
+      { kind: "added", text: "SELECT a, b" },
+      { kind: "same", text: "FROM t" },
+      { kind: "added", text: "WHERE b > 1" },
+    ]);
   });
 
-  it("changes nothing when everything kept is already here", () => {
-    const current = { threads: [thread("a")], activeThreadId: "a" };
-
-    expect(withKeptThreads([kept("a")], current)).toBe(current);
+  it("shows every line as new when there was no query", () => {
+    expect(lineDiff("", "SELECT 1")).toEqual([
+      { kind: "added", text: "SELECT 1" },
+    ]);
   });
 });
 

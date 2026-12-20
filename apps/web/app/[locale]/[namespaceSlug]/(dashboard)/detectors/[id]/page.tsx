@@ -13,7 +13,6 @@ import {
   type SearchFindingsRequestDto,
   type UpdateCustomDetectorDto,
 } from "@workspace/api-client";
-import { useRegisterAssistantBridge } from "@/components/assistant-workflow-provider";
 import { Button } from "@workspace/ui/components/button";
 import {
   Card,
@@ -245,38 +244,6 @@ export default function CustomDetectorDetailsPage() {
       setShowDeleteDialog(false);
     }
   };
-
-  const assistantBridge = useMemo(
-    () => ({
-      contextKey: "detector.edit" as const,
-      canOpen: true,
-      getContext: () => ({
-        key: "detector.edit" as const,
-        route: `/detectors/${detectorId}`,
-        title: "Detector Tuning Assistant",
-        entityId: detectorId,
-        values: detector
-          ? {
-              name: detector.name,
-              key: detector.key,
-              method: detector.method,
-              config: detector.config,
-              description: detector.description ?? "",
-              isActive: detector.isActive,
-            }
-          : {},
-        schema: null,
-        validation: { isValid: true, missingFields: [], errors: [] },
-        metadata: {},
-      }),
-      // This page renders one of several read-only-with-dialogs detector
-      // editors depending on detector kind; field patches aren't applied here.
-      applyAction: () => undefined,
-    }),
-    [detector, detectorId],
-  );
-
-  useRegisterAssistantBridge(assistantBridge);
 
   const detectorKey = detector?.key;
   const findingsFilters = useMemo<SearchFindingsRequestDto["filters"]>(

@@ -80,29 +80,7 @@ export type InquiryFormProps = {
   initial?: InquiryResponseDto;
 };
 
-export interface InquiryFormHandle {
-  getValues: () => {
-    title: string;
-    description: string;
-    matchers: {
-      matchAllSources: boolean;
-      sourceIds: string[];
-      detectorTypes: string[];
-      customDetectorKeys: string[];
-      findingTypes: string[];
-      findingTypeRegex: string[];
-      findingValueRegex: string[];
-      termKeys: string[];
-      termsIncludeNarrower: boolean;
-    };
-  };
-  applyPatches: (patches: Array<{ path: string; value: unknown }>) => void;
-}
-
-export const InquiryForm = React.forwardRef<
-  InquiryFormHandle,
-  InquiryFormProps
->(function InquiryForm({ mode, inquiryId, initial }, ref) {
+export function InquiryForm({ mode, inquiryId, initial }: InquiryFormProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const isEdit = mode === "edit";
@@ -292,68 +270,6 @@ export const InquiryForm = React.forwardRef<
       regexText,
       valueRegexText,
     ],
-  );
-
-  React.useImperativeHandle(
-    ref,
-    () => ({
-      getValues: () => ({ title, description, matchers }),
-      applyPatches: (patches) => {
-        for (const patch of patches) {
-          if (patch.path === "title") {
-            setTitle(String(patch.value ?? ""));
-          } else if (patch.path === "description") {
-            setDescription(String(patch.value ?? ""));
-          } else if (patch.path === "matchers.matchAllSources") {
-            setMatchAllSources(Boolean(patch.value));
-          } else if (patch.path === "matchers.sourceIds") {
-            setSelectedSources(
-              new Set(
-                Array.isArray(patch.value) ? patch.value.map(String) : [],
-              ),
-            );
-          } else if (patch.path === "matchers.detectorTypes") {
-            // The picker never offers CUSTOM; strip it so an assistant patch
-            // cannot sneak the supertype back in (bare CUSTOM expands to
-            // concrete keys only through the edit-load path above).
-            detectorsTouchedRef.current = true;
-            setSelectedDetectors(
-              new Set(
-                Array.isArray(patch.value)
-                  ? patch.value.map(String).filter((d) => d !== "CUSTOM")
-                  : [],
-              ),
-            );
-          } else if (patch.path === "matchers.customDetectorKeys") {
-            detectorsTouchedRef.current = true;
-            setSelectedCustomKeys(
-              new Set(
-                Array.isArray(patch.value) ? patch.value.map(String) : [],
-              ),
-            );
-          } else if (patch.path === "matchers.findingTypes") {
-            setSelectedTypes(
-              new Set(
-                Array.isArray(patch.value) ? patch.value.map(String) : [],
-              ),
-            );
-          } else if (patch.path === "matchers.findingTypeRegex") {
-            setRegexText(
-              joinList(
-                Array.isArray(patch.value) ? patch.value.map(String) : [],
-              ),
-            );
-          } else if (patch.path === "matchers.findingValueRegex") {
-            setValueRegexText(
-              joinList(
-                Array.isArray(patch.value) ? patch.value.map(String) : [],
-              ),
-            );
-          }
-        }
-      },
-    }),
-    [title, description, matchers],
   );
 
   // ─── Multi-select derivations ──────────────────────────────────────────
@@ -1104,4 +1020,4 @@ export const InquiryForm = React.forwardRef<
       </div>
     </div>
   );
-});
+}

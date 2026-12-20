@@ -74,7 +74,6 @@ export interface AugmentationEditorHandle {
   getCells: () => NotebookCell[];
   setCells: (cells: NotebookCell[]) => void;
   run: NotebookEditorHandle["run"];
-  runAndSummarize: NotebookEditorHandle["runAndSummarize"];
   cancel: () => void;
   save: () => Promise<number | null>;
 }
@@ -199,11 +198,6 @@ export function AugmentationConfig({
       },
       run: (...args) =>
         editorHandleRef.current?.run(...args) ?? Promise.resolve(null),
-      runAndSummarize: (...args) =>
-        editorHandleRef.current?.runAndSummarize(...args) ??
-        Promise.resolve(
-          "There is no augmentation notebook on this source to run.",
-        ),
       cancel: () => editorHandleRef.current?.cancel(),
       save: () => editorHandleRef.current?.save() ?? Promise.resolve(null),
     }),

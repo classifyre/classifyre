@@ -6,8 +6,6 @@ export interface AiAssistedCardProps {
   title?: string;
   description?: React.ReactNode;
   children: React.ReactNode;
-  knowledge?: unknown | null;
-  promptContext?: string;
   headerActions?: React.ReactNode;
   withShadow?: boolean;
   active?: boolean;

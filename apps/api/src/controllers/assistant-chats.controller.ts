@@ -16,7 +16,6 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { ASSISTANT_CHAT_SCOPES } from '@workspace/schemas/assistant';
 import {
   AssistantChatDto,
   SaveAssistantChatDto,
@@ -25,7 +24,7 @@ import { AssistantChatsService } from '../assistant/assistant-chats.service';
 import { Requires, SignedInOnly } from '../identity/access.decorators';
 
 /**
- * The assistant's conversations, kept for the person who held them. Never for
+ * Conversations with the embedded chat, kept for the person who held them. Never for
  * visitors of a public workspace: nothing to keep them under.
  */
 @ApiTags('Assistant chats')
@@ -37,19 +36,24 @@ export class AssistantChatsController {
 
   @Get()
   @ApiOperation({
-    summary: 'Your conversations with the assistant on one kind of page',
+    summary: 'Your conversations about one thing, most recent first',
   })
-  @ApiQuery({ name: 'scope', enum: ASSISTANT_CHAT_SCOPES, required: true })
+  @ApiQuery({
+    name: 'subject',
+    required: true,
+    description:
+      'The surface and the id of the thing, e.g. data-product:<uuid>.',
+  })
   @ApiOkResponse({ type: [AssistantChatDto] })
-  list(@Query('scope') scope: string): Promise<AssistantChatDto[]> {
-    return this.chats.list(scope);
+  list(@Query('subject') subject: string): Promise<AssistantChatDto[]> {
+    return this.chats.list(subject);
   }
 
   @Put(':id')
   @ApiOperation({
     summary: 'Keep a conversation',
     description:
-      'Creates the conversation under this id, or brings it up to date. The id is chosen by the caller. Beyond 12 conversations per kind of page the least recently used go.',
+      'Creates the conversation under this id, or brings it up to date. The id is chosen by the caller. Beyond 12 conversations about one thing the least recently used go.',
   })
   @ApiOkResponse({ type: AssistantChatDto })
   save(
@@ -64,11 +68,11 @@ export class AssistantChatsController {
   @ApiOperation({
     summary: 'Forget your conversations',
     description:
-      'Those of one kind of page, or all of them when no scope is given.',
+      'Those about one thing, or all of them when no subject is given.',
   })
-  @ApiQuery({ name: 'scope', enum: ASSISTANT_CHAT_SCOPES, required: false })
+  @ApiQuery({ name: 'subject', required: false })
   @ApiNoContentResponse()
-  clear(@Query('scope') scope?: string): Promise<void> {
-    return this.chats.clear(scope);
+  clear(@Query('subject') subject?: string): Promise<void> {
+    return this.chats.clear(subject);
   }
 }

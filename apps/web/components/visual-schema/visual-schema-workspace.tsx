@@ -123,6 +123,13 @@ function VisualSchemaWorkspaceInner({
       setRightTab(defaultTab);
     }
   }, [defaultTab]);
+  const requestedTab = extensions?.rightTabRequest;
+  React.useEffect(() => {
+    if (requestedTab) {
+      setInspectorOpen(true);
+      setRightTab(requestedTab.tab);
+    }
+  }, [requestedTab]);
   const handleRightTabChange = React.useCallback((next: string) => {
     userPickedTabRef.current = true;
     setRightTab(next);

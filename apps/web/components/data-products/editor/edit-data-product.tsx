@@ -437,7 +437,7 @@ function Editor({
       toast.success(t("dataProducts.builder.askedToast"));
     });
 
-  // ── Assistant bridge ──────────────────────────────────────────────────────
+  // ── Canvas chat ───────────────────────────────────────────────────────────
   const detailsRef = React.useRef(details);
   detailsRef.current = details;
 
@@ -447,8 +447,7 @@ function Editor({
     ...(port && !sql.trim() ? ["sql"] : []),
   ];
 
-  useDataProductAssistant({
-    contextKey: "data-product.edit",
+  const assistant = useDataProductAssistant({
     entityId: product.id,
     canEdit,
     values: {
@@ -691,6 +690,7 @@ function Editor({
             </div>
           ) : (
             <PortDesigner
+              assistant={assistant}
               described={described}
               header={
                 <OutputPortTabs

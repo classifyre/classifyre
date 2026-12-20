@@ -242,7 +242,7 @@ export const CAPABILITIES = [
   {
     id: 'agent.use',
     scope: 'workspace',
-    description: 'Ask the assistant and use AI completion.',
+    description: 'Use AI inside the app: the canvas chat and AI suggestions.',
   },
   // Data out
   {

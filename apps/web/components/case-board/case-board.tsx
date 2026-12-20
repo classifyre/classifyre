@@ -21,7 +21,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@workspace/ui/components/alert-dialog";
-import { useRegisterAssistantBridge } from "@/components/assistant-workflow-provider";
 import { useEntityDocumentTitle } from "@/components/document-title-updater";
 import { FindingFilterDialog } from "@/components/case-cleanup/finding-filter-dialog";
 import { useFullBleedHeight } from "@/hooks/use-full-bleed-height";
@@ -181,26 +180,6 @@ function BoardShell({ caseId }: { caseId: string }) {
     if (statusRef.current && status && statusRef.current !== status) store.getState().refetch();
     statusRef.current = status;
   }, [status, store]);
-
-  const assistantBridge = React.useMemo(
-    () => ({
-      contextKey: "case.manage" as const,
-      canOpen: true,
-      getContext: () => ({
-        key: "case.manage" as const,
-        route: `/cases/${caseId}`,
-        title: "Case Assistant",
-        entityId: caseId,
-        values: caseData ? { title: caseData.title, status: caseData.status } : {},
-        schema: null,
-        validation: { isValid: true, missingFields: [], errors: [] },
-        metadata: {},
-      }),
-      applyAction: () => undefined,
-    }),
-    [caseData, caseId],
-  );
-  useRegisterAssistantBridge(assistantBridge);
 
   const tidyUp = React.useCallback(async () => {
     const s = store.getState();

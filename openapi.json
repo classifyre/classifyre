@@ -4547,7 +4547,7 @@
     },
     "/assistant/respond": {
       "post": {
-        "description": "Accepts the current page context and transcript, returns assistant text plus typed UI actions.",
+        "description": "Takes what the page shows and the conversation. Streams one JSON object per line: each step while it is worked out (step, step_done), then the reply with the changes it proposes (reply), or an error. Closing the connection stops it.",
         "operationId": "AssistantController_respond",
         "parameters": [],
         "requestBody": {
@@ -4585,10 +4585,6 @@
                   },
                   "context": {
                     "type": "object"
-                  },
-                  "pendingConfirmation": {
-                    "type": "object",
-                    "nullable": true
                   }
                 }
               }
@@ -4597,86 +4593,10 @@
         },
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "reply",
-                    "actions",
-                    "pendingConfirmation",
-                    "toolCalls"
-                  ],
-                  "properties": {
-                    "reply": {
-                      "type": "string"
-                    },
-                    "actions": {
-                      "type": "array",
-                      "items": {
-                        "type": "object"
-                      }
-                    },
-                    "pendingConfirmation": {
-                      "type": "object",
-                      "nullable": true
-                    },
-                    "toolCalls": {
-                      "type": "array",
-                      "items": {
-                        "type": "object"
-                      }
-                    }
-                  }
-                }
-              }
-            }
+            "description": "Newline-delimited JSON events."
           }
         },
-        "summary": "Respond to a contextual assistant turn",
-        "tags": [
-          "Assistant"
-        ]
-      }
-    },
-    "/assistant/parse-upload": {
-      "post": {
-        "description": "Accepts csv/tsv/txt/md/log/json file and returns structured payload suitable for assistant context.",
-        "operationId": "AssistantController_parseUpload",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "file"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Parse assistant chat upload",
+        "summary": "Answer one message to the chat embedded in a page",
         "tags": [
           "Assistant"
         ]
@@ -4687,23 +4607,11 @@
         "operationId": "AssistantChatsController_list",
         "parameters": [
           {
-            "name": "scope",
+            "name": "subject",
             "required": true,
             "in": "query",
+            "description": "The surface and the id of the thing, e.g. data-product:<uuid>.",
             "schema": {
-              "enum": [
-                "source.create",
-                "source.edit",
-                "detector.create",
-                "detector.edit",
-                "fingerprints.tune",
-                "inquiry.create",
-                "inquiry.manage",
-                "case.create",
-                "case.manage",
-                "data-product",
-                "app.global"
-              ],
               "type": "string"
             }
           }
@@ -4723,33 +4631,20 @@
             }
           }
         },
-        "summary": "Your conversations with the assistant on one kind of page",
+        "summary": "Your conversations about one thing, most recent first",
         "tags": [
           "Assistant chats"
         ]
       },
       "delete": {
-        "description": "Those of one kind of page, or all of them when no scope is given.",
+        "description": "Those about one thing, or all of them when no subject is given.",
         "operationId": "AssistantChatsController_clear",
         "parameters": [
           {
-            "name": "scope",
+            "name": "subject",
             "required": false,
             "in": "query",
             "schema": {
-              "enum": [
-                "source.create",
-                "source.edit",
-                "detector.create",
-                "detector.edit",
-                "fingerprints.tune",
-                "inquiry.create",
-                "inquiry.manage",
-                "case.create",
-                "case.manage",
-                "data-product",
-                "app.global"
-              ],
               "type": "string"
             }
           }
@@ -4767,7 +4662,7 @@
     },
     "/assistant/chats/{id}": {
       "put": {
-        "description": "Creates the conversation under this id, or brings it up to date. The id is chosen by the caller. Beyond 12 conversations per kind of page the least recently used go.",
+        "description": "Creates the conversation under this id, or brings it up to date. The id is chosen by the caller. Beyond 12 conversations about one thing the least recently used go.",
         "operationId": "AssistantChatsController_save",
         "parameters": [
           {
@@ -26728,22 +26623,9 @@
             "type": "string",
             "format": "uuid"
           },
-          "scope": {
+          "subject": {
             "type": "string",
-            "enum": [
-              "source.create",
-              "source.edit",
-              "detector.create",
-              "detector.edit",
-              "fingerprints.tune",
-              "inquiry.create",
-              "inquiry.manage",
-              "case.create",
-              "case.manage",
-              "data-product",
-              "app.global"
-            ],
-            "description": "The kind of page the conversation was held on. Create and edit of a Data Product share `data-product`."
+            "description": "What the conversation is about: the surface and the id of the thing, e.g. `data-product:<uuid>`."
           },
           "title": {
             "type": "string",
@@ -26754,13 +26636,7 @@
             "items": {
               "type": "object"
             },
-            "description": "The transcript, oldest first, cut to the latest 80 messages. Each message has an id, a role (user or assistant) and its content, and may carry the page changes the assistant proposed."
-          },
-          "pendingConfirmation": {
-            "type": "object",
-            "additionalProperties": true,
-            "nullable": true,
-            "description": "A proposed page change still waiting for the person to apply or decline it. Any other pending operation is not kept."
+            "description": "The transcript, oldest first, cut to the latest 80 messages. Each message has an id, a role (user or assistant) and its content, and may carry the page changes the chat proposed and what became of them."
           },
           "createdAt": {
             "type": "string",
@@ -26773,10 +26649,9 @@
         },
         "required": [
           "id",
-          "scope",
+          "subject",
           "title",
           "messages",
-          "pendingConfirmation",
           "createdAt",
           "updatedAt"
         ]
@@ -26784,22 +26659,9 @@
       "SaveAssistantChatDto": {
         "type": "object",
         "properties": {
-          "scope": {
+          "subject": {
             "type": "string",
-            "enum": [
-              "source.create",
-              "source.edit",
-              "detector.create",
-              "detector.edit",
-              "fingerprints.tune",
-              "inquiry.create",
-              "inquiry.manage",
-              "case.create",
-              "case.manage",
-              "data-product",
-              "app.global"
-            ],
-            "description": "The kind of page the conversation was held on. Create and edit of a Data Product share `data-product`."
+            "description": "What the conversation is about: the surface and the id of the thing, e.g. `data-product:<uuid>`."
           },
           "title": {
             "type": "string",
@@ -26811,20 +26673,13 @@
             "items": {
               "type": "object"
             },
-            "description": "The transcript, oldest first, cut to the latest 80 messages. Each message has an id, a role (user or assistant) and its content, and may carry the page changes the assistant proposed. A conversation with nothing but the greeting is refused."
-          },
-          "pendingConfirmation": {
-            "type": "object",
-            "additionalProperties": true,
-            "nullable": true,
-            "description": "A proposed page change still waiting for the person to apply or decline it. Any other pending operation is not kept."
+            "description": "The transcript, oldest first, cut to the latest 80 messages. Each message has an id, a role (user or assistant) and its content, and may carry the page changes the chat proposed and what became of them. A conversation the person has not written in is refused."
           }
         },
         "required": [
-          "scope",
+          "subject",
           "title",
-          "messages",
-          "pendingConfirmation"
+          "messages"
         ]
       },
       "AgentOwnerDto": {

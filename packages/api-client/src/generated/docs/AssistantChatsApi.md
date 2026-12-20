@@ -5,18 +5,18 @@ All URIs are relative to *http://localhost*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**assistantChatsControllerClear**](AssistantChatsApi.md#assistantchatscontrollerclear) | **DELETE** /assistant/chats | Forget your conversations |
-| [**assistantChatsControllerList**](AssistantChatsApi.md#assistantchatscontrollerlist) | **GET** /assistant/chats | Your conversations with the assistant on one kind of page |
+| [**assistantChatsControllerList**](AssistantChatsApi.md#assistantchatscontrollerlist) | **GET** /assistant/chats | Your conversations about one thing, most recent first |
 | [**assistantChatsControllerSave**](AssistantChatsApi.md#assistantchatscontrollersave) | **PUT** /assistant/chats/{id} | Keep a conversation |
 
 
 
 ## assistantChatsControllerClear
 
-> assistantChatsControllerClear(scope)
+> assistantChatsControllerClear(subject)
 
 Forget your conversations
 
-Those of one kind of page, or all of them when no scope is given.
+Those about one thing, or all of them when no subject is given.
 
 ### Example
 
@@ -32,8 +32,8 @@ async function example() {
   const api = new AssistantChatsApi();
 
   const body = {
-    // 'source.create' | 'source.edit' | 'detector.create' | 'detector.edit' | 'fingerprints.tune' | 'inquiry.create' | 'inquiry.manage' | 'case.create' | 'case.manage' | 'data-product' | 'app.global' (optional)
-    scope: scope_example,
+    // string (optional)
+    subject: subject_example,
   } satisfies AssistantChatsControllerClearRequest;
 
   try {
@@ -53,7 +53,7 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **scope** | `source.create`, `source.edit`, `detector.create`, `detector.edit`, `fingerprints.tune`, `inquiry.create`, `inquiry.manage`, `case.create`, `case.manage`, `data-product`, `app.global` |  | [Optional] [Defaults to `undefined`] [Enum: source.create, source.edit, detector.create, detector.edit, fingerprints.tune, inquiry.create, inquiry.manage, case.create, case.manage, data-product, app.global] |
+| **subject** | `string` |  | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -79,9 +79,9 @@ No authorization required
 
 ## assistantChatsControllerList
 
-> Array&lt;AssistantChatDto&gt; assistantChatsControllerList(scope)
+> Array&lt;AssistantChatDto&gt; assistantChatsControllerList(subject)
 
-Your conversations with the assistant on one kind of page
+Your conversations about one thing, most recent first
 
 ### Example
 
@@ -97,8 +97,8 @@ async function example() {
   const api = new AssistantChatsApi();
 
   const body = {
-    // 'source.create' | 'source.edit' | 'detector.create' | 'detector.edit' | 'fingerprints.tune' | 'inquiry.create' | 'inquiry.manage' | 'case.create' | 'case.manage' | 'data-product' | 'app.global'
-    scope: scope_example,
+    // string | The surface and the id of the thing, e.g. data-product:<uuid>.
+    subject: subject_example,
   } satisfies AssistantChatsControllerListRequest;
 
   try {
@@ -118,7 +118,7 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **scope** | `source.create`, `source.edit`, `detector.create`, `detector.edit`, `fingerprints.tune`, `inquiry.create`, `inquiry.manage`, `case.create`, `case.manage`, `data-product`, `app.global` |  | [Defaults to `undefined`] [Enum: source.create, source.edit, detector.create, detector.edit, fingerprints.tune, inquiry.create, inquiry.manage, case.create, case.manage, data-product, app.global] |
+| **subject** | `string` | The surface and the id of the thing, e.g. data-product:&lt;uuid&gt;. | [Defaults to `undefined`] |
 
 ### Return type
 
@@ -148,7 +148,7 @@ No authorization required
 
 Keep a conversation
 
-Creates the conversation under this id, or brings it up to date. The id is chosen by the caller. Beyond 12 conversations per kind of page the least recently used go.
+Creates the conversation under this id, or brings it up to date. The id is chosen by the caller. Beyond 12 conversations about one thing the least recently used go.
 
 ### Example
 

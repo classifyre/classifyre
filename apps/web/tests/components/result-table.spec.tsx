@@ -112,7 +112,7 @@ test.describe("the result table", () => {
     await expect(component.getByTestId("harness-sql")).toContainText("d.region AS area");
   });
 
-  test("asks the assistant for what is missing", async ({ mount, page }) => {
+  test("asks the chat for what is missing", async ({ mount, page }) => {
     const component = await mount(<ResultTableHarness fillWithAi />);
     await expect(component.getByTestId("vs-result-fill-ai")).toHaveCount(0);
     await component.getByTestId("vs-result-add").fill("margin_pct");

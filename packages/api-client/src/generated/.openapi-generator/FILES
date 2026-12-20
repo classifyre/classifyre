@@ -71,7 +71,6 @@ docs/AssignGovernanceRoleDto.md
 docs/AssistantApi.md
 docs/AssistantChatDto.md
 docs/AssistantChatsApi.md
-docs/AssistantControllerRespond200Response.md
 docs/AssistantControllerRespondRequest.md
 docs/AssistantControllerRespondRequestMessagesInner.md
 docs/AttachFindingsDto.md
@@ -908,7 +907,6 @@ src/models/AssetsOverviewGovernanceDto.ts
 src/models/AssetsOverviewRawDto.ts
 src/models/AssignGovernanceRoleDto.ts
 src/models/AssistantChatDto.ts
-src/models/AssistantControllerRespond200Response.ts
 src/models/AssistantControllerRespondRequest.ts
 src/models/AssistantControllerRespondRequestMessagesInner.ts
 src/models/AttachFindingsDto.ts

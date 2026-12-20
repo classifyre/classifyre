@@ -26,11 +26,11 @@ export interface AssistantChatDto {
      */
     id: string;
     /**
-     * The kind of page the conversation was held on. Create and edit of a Data Product share `data-product`.
+     * What the conversation is about: the surface and the id of the thing, e.g. `data-product:<uuid>`.
      * @type {string}
      * @memberof AssistantChatDto
      */
-    scope: AssistantChatDtoScopeEnum;
+    subject: string;
     /**
      * 
      * @type {string}
@@ -38,17 +38,11 @@ export interface AssistantChatDto {
      */
     title: string;
     /**
-     * The transcript, oldest first, cut to the latest 80 messages. Each message has an id, a role (user or assistant) and its content, and may carry the page changes the assistant proposed.
+     * The transcript, oldest first, cut to the latest 80 messages. Each message has an id, a role (user or assistant) and its content, and may carry the page changes the chat proposed and what became of them.
      * @type {Array<object>}
      * @memberof AssistantChatDto
      */
     messages: Array<object>;
-    /**
-     * A proposed page change still waiting for the person to apply or decline it. Any other pending operation is not kept.
-     * @type {{ [key: string]: any; }}
-     * @memberof AssistantChatDto
-     */
-    pendingConfirmation: { [key: string]: any; } | null;
     /**
      * 
      * @type {Date}
@@ -63,35 +57,14 @@ export interface AssistantChatDto {
     updatedAt: Date;
 }
 
-
-/**
- * @export
- */
-export const AssistantChatDtoScopeEnum = {
-    SourceCreate: 'source.create',
-    SourceEdit: 'source.edit',
-    DetectorCreate: 'detector.create',
-    DetectorEdit: 'detector.edit',
-    FingerprintsTune: 'fingerprints.tune',
-    InquiryCreate: 'inquiry.create',
-    InquiryManage: 'inquiry.manage',
-    CaseCreate: 'case.create',
-    CaseManage: 'case.manage',
-    DataProduct: 'data-product',
-    AppGlobal: 'app.global'
-} as const;
-export type AssistantChatDtoScopeEnum = typeof AssistantChatDtoScopeEnum[keyof typeof AssistantChatDtoScopeEnum];
-
-
 /**
  * Check if a given object implements the AssistantChatDto interface.
  */
 export function instanceOfAssistantChatDto(value: object): value is AssistantChatDto {
     if (!('id' in value) || value['id'] === undefined) return false;
-    if (!('scope' in value) || value['scope'] === undefined) return false;
+    if (!('subject' in value) || value['subject'] === undefined) return false;
     if (!('title' in value) || value['title'] === undefined) return false;
     if (!('messages' in value) || value['messages'] === undefined) return false;
-    if (!('pendingConfirmation' in value) || value['pendingConfirmation'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     return true;
@@ -108,10 +81,9 @@ export function AssistantChatDtoFromJSONTyped(json: any, ignoreDiscriminator: bo
     return {
         
         'id': json['id'],
-        'scope': json['scope'],
+        'subject': json['subject'],
         'title': json['title'],
         'messages': json['messages'],
-        'pendingConfirmation': json['pendingConfirmation'],
         'createdAt': (new Date(json['createdAt'])),
         'updatedAt': (new Date(json['updatedAt'])),
     };
@@ -129,10 +101,9 @@ export function AssistantChatDtoToJSONTyped(value?: AssistantChatDto | null, ign
     return {
         
         'id': value['id'],
-        'scope': value['scope'],
+        'subject': value['subject'],
         'title': value['title'],
         'messages': value['messages'],
-        'pendingConfirmation': value['pendingConfirmation'],
         'createdAt': value['createdAt'].toISOString(),
         'updatedAt': value['updatedAt'].toISOString(),
     };

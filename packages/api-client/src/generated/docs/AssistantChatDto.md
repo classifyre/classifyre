@@ -7,10 +7,9 @@
 Name | Type
 ------------ | -------------
 `id` | string
-`scope` | string
+`subject` | string
 `title` | string
 `messages` | Array&lt;object&gt;
-`pendingConfirmation` | { [key: string]: any; }
 `createdAt` | Date
 `updatedAt` | Date
 
@@ -22,10 +21,9 @@ import type { AssistantChatDto } from '@workspace/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "id": null,
-  "scope": null,
+  "subject": null,
   "title": null,
   "messages": null,
-  "pendingConfirmation": null,
   "createdAt": null,
   "updatedAt": null,
 } satisfies AssistantChatDto

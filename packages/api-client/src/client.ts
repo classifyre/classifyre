@@ -1060,189 +1060,6 @@ export type SearchRunnerAssetsResponseDto = {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type AssistantContextKey =
-  | "source.create"
-  | "source.edit"
-  | "detector.create"
-  | "detector.edit"
-  | "fingerprints.tune"
-  | "inquiry.create"
-  | "inquiry.manage"
-  | "case.create"
-  | "case.manage"
-  | "data-product.create"
-  | "data-product.edit"
-  | "app.global";
-
-export type AssistantChatMessage = {
-  role: "user" | "assistant";
-  content: string;
-};
-
-export type AssistantValidationState = {
-  isValid: boolean;
-  missingFields: string[];
-  errors: string[];
-};
-
-export type AssistantPageContext = {
-  key: AssistantContextKey;
-  route: string;
-  title: string;
-  entityId?: string | null;
-  values: Record<string, unknown>;
-  schema?: Record<string, unknown> | null;
-  validation: AssistantValidationState;
-  metadata?: Record<string, unknown>;
-};
-
-export type AssistantPendingConfirmation = {
-  tool: string;
-  input: Record<string, unknown>;
-  title: string;
-  detail: string;
-  /** "client" means the browser executes it on confirm (a notebook run). */
-  runtime?: "mcp" | "client";
-};
-
-/** Operations the assistant proposes that the browser executes on confirm. */
-export const RUN_NOTEBOOK_TOOL = "run_notebook";
-export const SAVE_DATA_PRODUCT_TOOL = "save_data_product";
-export const APPLY_PAGE_CHANGES_TOOL = "apply_page_changes";
-
-export type AssistantFieldPatch = {
-  path: string;
-  value: unknown;
-};
-
-export type AssistantUiAction =
-  | {
-      type: "show_toast";
-      tone?: "info" | "success" | "error";
-      title: string;
-      description?: string;
-    }
-  | {
-      type: "patch_fields";
-      patches: AssistantFieldPatch[];
-    }
-  | {
-      type: "navigate";
-      route: string;
-    }
-  | {
-      type: "sync_source";
-      sourceId: string;
-      values: Record<string, unknown>;
-      schedule?: {
-        enabled: boolean;
-        cron?: string;
-        timezone?: string;
-      };
-    }
-  | {
-      type: "sync_detector";
-      detectorId: string;
-      values: Record<string, unknown>;
-    }
-  | {
-      type: "notebook_edit";
-      operations: AssistantNotebookOperation[];
-      summary?: string;
-    }
-  | {
-      type: "set_detectors";
-      detectors: Array<{
-        type: string;
-        enabled?: boolean;
-        config?: Record<string, unknown>;
-      }>;
-    }
-  | {
-      type: "set_sql";
-      sql: string;
-      summary?: string;
-    }
-  | {
-      type: "set_result";
-      columns: Array<{
-        name: string;
-        description?: string;
-        type?:
-          | "any"
-          | "text"
-          | "integer"
-          | "decimal"
-          | "date"
-          | "timestamp"
-          | "boolean";
-        examples?: string[];
-        term?: string;
-      }>;
-      remove?: string[];
-      summary?: string;
-    }
-  | {
-      type: "start_data_product";
-      name?: string;
-      description?: string;
-      domains?: string[];
-      glossaryTerms?: string[];
-      sql?: string;
-    }
-  | {
-      type: "attach_result";
-      kind: "source_test" | "detector_train" | "operation";
-      title: string;
-      payload: Record<string, unknown>;
-    };
-
-/** One edit the assistant makes to a CUSTOM source's notebook. */
-export type AssistantNotebookOperation =
-  | { op: "set_cell"; cellId: string; source: string }
-  | {
-      op: "insert_cell";
-      cellType?: "code" | "markdown";
-      source?: string;
-      afterCellId?: string | null;
-    }
-  | { op: "delete_cell"; cellId: string };
-
-export type AssistantToolCallSummary = {
-  name: string;
-  status: "success" | "error";
-  detail: string;
-};
-
-export type AssistantChatRequest = {
-  messages: AssistantChatMessage[];
-  context: AssistantPageContext;
-  pendingConfirmation?: AssistantPendingConfirmation | null;
-  confirmationDecision?: "confirm" | "cancel" | null;
-};
-
-export type AssistantChatResponse = {
-  reply: string;
-  actions: AssistantUiAction[];
-  pendingConfirmation: AssistantPendingConfirmation | null;
-  toolCalls: AssistantToolCallSummary[];
-};
-
-export type AssistantParsedUpload = {
-  fileName: string;
-  fileType: string;
-  bytes: number;
-  summary: string;
-  truncated: boolean;
-  rowCount?: number;
-  lineCount?: number;
-  columns?: string[];
-  sampleRows?: Record<string, string>[];
-  topLevelKeys?: string[];
-  jsonPreview?: string;
-  textPreview?: string;
-};
-
 export type RunnersChartsTotalsDto = {
   totalRuns: number;
   running: number;
@@ -2703,24 +2520,56 @@ class ApiClient {
     return (await response.json()) as AiCompleteResponseDto;
   }
 
-  async assistantRespond(
-    payload: AssistantChatRequest,
-  ): Promise<AssistantChatResponse> {
+  /**
+   * One message to the chat embedded in a page. The answer streams as one
+   * JSON object per line (steps while it works, then the reply); each is
+   * handed to `onEvent` as it arrives. Parsing them into their shape is the
+   * caller's: the shapes live in @workspace/schemas/assistant.
+   */
+  async assistantRespondStream(
+    payload: unknown,
+    {
+      signal,
+      onEvent,
+    }: { signal?: AbortSignal; onEvent: (event: unknown) => void },
+  ): Promise<void> {
     const basePath = this.searchBase();
     const response = await resilientFetch(`${basePath}/assistant/respond`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/x-ndjson",
+      },
       body: JSON.stringify(payload),
+      signal,
     });
 
-    if (!response.ok) {
+    if (!response.ok || !response.body) {
       const message = await response.text();
       throw new Error(
         `assistant/respond failed (${response.status}): ${message || "Unknown error"}`,
       );
     }
 
-    return (await response.json()) as AssistantChatResponse;
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffered = "";
+    const flush = (line: string) => {
+      const text = line.trim();
+      if (text) onEvent(JSON.parse(text));
+    };
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffered += decoder.decode(value, { stream: true });
+      let newline = buffered.indexOf("\n");
+      while (newline !== -1) {
+        flush(buffered.slice(0, newline));
+        buffered = buffered.slice(newline + 1);
+        newline = buffered.indexOf("\n");
+      }
+    }
+    flush(buffered + decoder.decode());
   }
 
   /**
@@ -2751,37 +2600,6 @@ class ApiClient {
       );
     }
     return (await response.json()) as import("./generated/src/models").CustomDetectorFileDto;
-  }
-
-  async assistantParseUpload(
-    file: File | Blob,
-    fileName?: string,
-  ): Promise<AssistantParsedUpload> {
-    const basePath = this.searchBase();
-    const formData = new FormData();
-    const fallbackName =
-      fileName ??
-      ("name" in file && typeof file.name === "string" && file.name.length > 0
-        ? file.name
-        : "upload.txt");
-    formData.set("file", file, fallbackName);
-
-    const response = await resilientFetch(
-      `${basePath}/assistant/parse-upload`,
-      {
-        method: "POST",
-        body: formData,
-      },
-    );
-
-    if (!response.ok) {
-      const message = await response.text();
-      throw new Error(
-        `assistant/parse-upload failed (${response.status}): ${message || "Unknown error"}`,
-      );
-    }
-
-    return (await response.json()) as AssistantParsedUpload;
   }
 
   async listTestScenarios(detectorId: string): Promise<TestScenarioDto[]> {

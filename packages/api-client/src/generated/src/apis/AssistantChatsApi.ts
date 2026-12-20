@@ -26,11 +26,11 @@ import {
 } from '../models/index';
 
 export interface AssistantChatsControllerClearRequest {
-    scope?: AssistantChatsControllerClearScopeEnum;
+    subject?: string;
 }
 
 export interface AssistantChatsControllerListRequest {
-    scope: AssistantChatsControllerListScopeEnum;
+    subject: string;
 }
 
 export interface AssistantChatsControllerSaveRequest {
@@ -44,14 +44,14 @@ export interface AssistantChatsControllerSaveRequest {
 export class AssistantChatsApi extends runtime.BaseAPI {
 
     /**
-     * Those of one kind of page, or all of them when no scope is given.
+     * Those about one thing, or all of them when no subject is given.
      * Forget your conversations
      */
     async assistantChatsControllerClearRaw(requestParameters: AssistantChatsControllerClearRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         const queryParameters: any = {};
 
-        if (requestParameters['scope'] != null) {
-            queryParameters['scope'] = requestParameters['scope'];
+        if (requestParameters['subject'] != null) {
+            queryParameters['subject'] = requestParameters['subject'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -70,7 +70,7 @@ export class AssistantChatsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Those of one kind of page, or all of them when no scope is given.
+     * Those about one thing, or all of them when no subject is given.
      * Forget your conversations
      */
     async assistantChatsControllerClear(requestParameters: AssistantChatsControllerClearRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -78,20 +78,20 @@ export class AssistantChatsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Your conversations with the assistant on one kind of page
+     * Your conversations about one thing, most recent first
      */
     async assistantChatsControllerListRaw(requestParameters: AssistantChatsControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AssistantChatDto>>> {
-        if (requestParameters['scope'] == null) {
+        if (requestParameters['subject'] == null) {
             throw new runtime.RequiredError(
-                'scope',
-                'Required parameter "scope" was null or undefined when calling assistantChatsControllerList().'
+                'subject',
+                'Required parameter "subject" was null or undefined when calling assistantChatsControllerList().'
             );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters['scope'] != null) {
-            queryParameters['scope'] = requestParameters['scope'];
+        if (requestParameters['subject'] != null) {
+            queryParameters['subject'] = requestParameters['subject'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -110,7 +110,7 @@ export class AssistantChatsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Your conversations with the assistant on one kind of page
+     * Your conversations about one thing, most recent first
      */
     async assistantChatsControllerList(requestParameters: AssistantChatsControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<AssistantChatDto>> {
         const response = await this.assistantChatsControllerListRaw(requestParameters, initOverrides);
@@ -118,7 +118,7 @@ export class AssistantChatsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Creates the conversation under this id, or brings it up to date. The id is chosen by the caller. Beyond 12 conversations per kind of page the least recently used go.
+     * Creates the conversation under this id, or brings it up to date. The id is chosen by the caller. Beyond 12 conversations about one thing the least recently used go.
      * Keep a conversation
      */
     async assistantChatsControllerSaveRaw(requestParameters: AssistantChatsControllerSaveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AssistantChatDto>> {
@@ -158,7 +158,7 @@ export class AssistantChatsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Creates the conversation under this id, or brings it up to date. The id is chosen by the caller. Beyond 12 conversations per kind of page the least recently used go.
+     * Creates the conversation under this id, or brings it up to date. The id is chosen by the caller. Beyond 12 conversations about one thing the least recently used go.
      * Keep a conversation
      */
     async assistantChatsControllerSave(requestParameters: AssistantChatsControllerSaveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AssistantChatDto> {
@@ -167,38 +167,3 @@ export class AssistantChatsApi extends runtime.BaseAPI {
     }
 
 }
-
-/**
- * @export
- */
-export const AssistantChatsControllerClearScopeEnum = {
-    SourceCreate: 'source.create',
-    SourceEdit: 'source.edit',
-    DetectorCreate: 'detector.create',
-    DetectorEdit: 'detector.edit',
-    FingerprintsTune: 'fingerprints.tune',
-    InquiryCreate: 'inquiry.create',
-    InquiryManage: 'inquiry.manage',
-    CaseCreate: 'case.create',
-    CaseManage: 'case.manage',
-    DataProduct: 'data-product',
-    AppGlobal: 'app.global'
-} as const;
-export type AssistantChatsControllerClearScopeEnum = typeof AssistantChatsControllerClearScopeEnum[keyof typeof AssistantChatsControllerClearScopeEnum];
-/**
- * @export
- */
-export const AssistantChatsControllerListScopeEnum = {
-    SourceCreate: 'source.create',
-    SourceEdit: 'source.edit',
-    DetectorCreate: 'detector.create',
-    DetectorEdit: 'detector.edit',
-    FingerprintsTune: 'fingerprints.tune',
-    InquiryCreate: 'inquiry.create',
-    InquiryManage: 'inquiry.manage',
-    CaseCreate: 'case.create',
-    CaseManage: 'case.manage',
-    DataProduct: 'data-product',
-    AppGlobal: 'app.global'
-} as const;
-export type AssistantChatsControllerListScopeEnum = typeof AssistantChatsControllerListScopeEnum[keyof typeof AssistantChatsControllerListScopeEnum];

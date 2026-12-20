@@ -3,118 +3,89 @@
     "name": "Classifyre",
     "tagline": "Souveräne Data-Governance-Plattform"
   },
-  "assistant": {
-    "open": "Assistent fragen",
-    "close": "Assistent schließen",
-    "panel": {
-      "undoLast": "Letzte angewendete Änderung rückgängig machen",
-      "redoLast": "Rückgängig gemachte Änderung wiederherstellen",
-      "newChat": "Neuer Chat",
-      "chats": "Chats ({{count}})",
-      "current": "aktuell",
-      "closeAssistant": "Assistent schließen",
-      "draftToOpen": "Entwurf zum Öffnen",
-      "proposedChange": "Vorgeschlagene Änderung",
-      "statusPending": "Vorgeschlagen – noch nicht angewendet",
-      "statusApplied": "Angewendet",
-      "statusDeclined": "Nicht angewendet",
-      "statusUndone": "Rückgängig gemacht",
-      "yesOpen": "Ja, öffnen",
-      "yesApply": "Ja, anwenden",
-      "noChange": "Nein, ändern",
+  "embeddedAssistant": {
+    "earlier": "Frühere ({{count}})",
+    "earlierHeading": "Frühere Chats hierzu",
+    "newChat": "Neuer Chat",
+    "send": "Senden",
+    "stop": "Anhalten",
+    "thinking": "Liest die Seite",
+    "stepsOne": "1 Schritt",
+    "stepsMany": "{{count}} Schritte",
+    "pageChanged": "Sie haben die Seite seit dieser Antwort geändert",
+    "noAccess": "Ihre Rolle umfasst in diesem Workspace keine KI in der App.",
+    "readOnly": "Sie können dies ansehen, aber nicht ändern, deshalb ist der Chat hier aus.",
+    "noProvider": {
+      "title": "KI in der App ist nicht eingerichtet",
+      "body": "Wählen Sie in den Einstellungen einen Anbieter für KI in der App. Der Chat liest dann diese Seite, sucht Tabellen, die Sie abfragen dürfen, und schlägt Änderungen vor, die Sie selbst übernehmen.",
+      "openSettings": "Einstellungen öffnen",
+      "askAdmin": "Bitten Sie eine Workspace- oder Instanz-Administration, einen Anbieter für KI in der App zu wählen."
+    },
+    "proposal": {
+      "title": "Vorgeschlagene Änderung",
+      "pending": "Noch nicht übernommen",
+      "applied": "Übernommen",
+      "declined": "Nicht übernommen",
+      "undone": "Rückgängig gemacht",
+      "saveDraft": "Als Entwurf speichern",
+      "publish": "Veröffentlichen",
+      "apply": "Übernehmen",
+      "notThis": "Nicht so",
       "undo": "Rückgängig",
-      "redo": "Wiederholen",
-      "confirmationRequired": "Bestätigung erforderlich",
-      "confirm": "Bestätigen",
-      "cancel": "Abbrechen",
-      "upload": "Hochladen",
-      "uploading": "Wird hochgeladen …",
-      "send": "Senden",
-      "processing": "Wird bearbeitet"
-    },
-    "toast": {
-      "openPageToApply": "Öffnen Sie die Seite des Datenprodukts, um dies anzuwenden",
-      "openPageToApplyDetail": "Diese Änderungen gehören zu der Seite, auf der Sie waren.",
-      "applyFailed": "Die Änderungen konnten nicht angewendet werden",
-      "undoFailed": "Die Änderungen konnten nicht rückgängig gemacht werden",
-      "requestFailed": "Anfrage an den Assistenten fehlgeschlagen",
-      "cancelled": "Aktion des Assistenten abgebrochen",
-      "uploaded": "{{name}} hochgeladen",
-      "uploadFailed": "Datei-Upload fehlgeschlagen",
-      "openPageToUndo": "Öffnen Sie die Seite, auf der die Änderung gemacht wurde, um sie rückgängig zu machen",
-      "openPageToUndoDetail": "Rückgängig stellt den früheren Zustand dieser Seite wieder her und funktioniert deshalb nur dort.",
-      "uploadFailedDetail": "Die Datei konnte nicht gelesen werden.",
-      "changedSince": "Inzwischen geändert",
-      "changedSinceDetail": "Was der Assistent geändert hat, wurde danach bearbeitet. Rückgängig stellt den Stand vor dem Assistenten wieder her, über diese Änderungen hinweg.",
-      "undoAnyway": "Trotzdem rückgängig"
-    },
-    "title": "Assistent",
-    "intro": {
-      "fallback": "Mit dem Assistenten ändern Sie die aktuelle Seite und bestätigen Aktionen, die er für Sie ausführt."
-    },
-    "composer": {
-      "placeholder": "Beschreiben Sie, was entstehen soll. Mit @ verweisen Sie auf eine Zelle, eine hochgeladene Datei oder einen Detektor …",
-      "unavailable": "Der Assistent ist auf dieser Seite nicht verfügbar.",
-      "enableAi": "Wählen Sie in den Einstellungen einen KI-Anbieter, um den Assistenten zu nutzen."
+      "redo": "Wiederholen"
     },
     "reply": {
-      "declined": "In Ordnung, ich habe nichts geändert. Was stimmt daran nicht, oder was soll es stattdessen tun?",
-      "requestError": "Beim Fragen des Assistenten ist etwas schiefgegangen.\n\n{{message}}",
-      "attached": "„{{name}}“ angehängt ({{size}}). {{summary}}",
-      "unknownError": "unbekannter Fehler",
-      "runNotStarted": "Der Lauf konnte nicht gestartet werden: {{error}}",
-      "runResult": "Ergebnis des Laufs, um den Sie gebeten haben:\n\n{{outcome}}",
-      "saveFailed": "Das Data Product konnte nicht gespeichert werden: {{error}}",
-      "saveResult": "Ergebnis des Speicherns des Data Products:\n\n{{outcome}}"
+      "declined": "Nichts geändert. Sagen Sie, was daran falsch ist oder was stattdessen passieren soll.",
+      "stopped": "Angehalten. Nichts wurde geändert.",
+      "error": "Keine Antwort: {{message}}",
+      "failed": "die Anfrage ist fehlgeschlagen"
     },
-    "contexts": {
-      "sourceCreate": {
-        "title": "Eigene Quellen bauen",
-        "summary": "Ich baue mit Ihnen eigene Konnektoren: Ich schreibe Notebook-Zellen und schreibe sie um, ergänze Dokumentation, setze Variablen, Geheimnisse und Pakete, wähle Detektoren und prüfe alles, bevor Sie speichern. Verweisen Sie mit @ — @cell:2, @file:name, @detector:name."
-      },
-      "sourceEdit": {
-        "title": "Eigene Quellen bauen",
-        "summary": "Ich bearbeite das Notebook dieses Konnektors mit Ihnen: Zellen umschreiben, Dokumentation ergänzen, Pakete, Variablen und Detektoren anpassen, dann die Verbindung testen. Verweisen Sie mit @ — @cell:2, @file:name, @detector:name."
-      },
-      "detectorCreate": {
-        "title": "Assistent für Detektoren",
-        "summary": "Den Aufbau eines Detektors entwerfen, seine Felder ausfüllen und das Anlegen, Testen oder Trainieren bestätigen."
-      },
-      "detectorEdit": {
-        "title": "Assistent zum Feinabstimmen von Detektoren",
-        "summary": "Einen eigenen Detektor prüfen, testen, neu trainieren und verbessern."
-      },
-      "fingerprintsTune": {
-        "title": "Assistent für Fingerabdrücke",
-        "summary": "Korrelationsergebnisse ansehen und Gewichte, Schwellen und Ausnahmen neu einstellen."
-      },
-      "inquiryCreate": {
-        "title": "Assistent für neue Anfragen",
-        "summary": "Suchkriterien für eine Anfrage über Quellen, Detektoren und Befunde bauen und vor dem Speichern ausprobieren."
-      },
-      "inquiryManage": {
-        "title": "Assistent für Anfragen",
-        "summary": "Treffer prüfen, verwandte Assets und Befunde suchen und diese Anfrage verfeinern oder neu abgleichen."
-      },
-      "caseCreate": {
-        "title": "Assistent für neue Fälle",
-        "summary": "Einen Fall anlegen und mit Belegen aus Anfragen oder Befunden füllen."
-      },
-      "caseManage": {
-        "title": "Assistent für Fälle",
-        "summary": "Diesen Fall führen: Hypothesen, Threads, Belege und Zusammenfassungen der bisherigen Untersuchung."
-      },
-      "dataProductCreate": {
-        "title": "Assistent für Datenprodukte",
-        "summary": "Sagen Sie, welche Frage die Daten beantworten sollen. Ich suche Tabellen, die Sie verwenden dürfen, schreibe das SQL, zeichne es auf die Arbeitsfläche und fülle den Rest mit Ihnen aus. Gespeichert wird erst, wenn Sie bestätigen."
-      },
-      "dataProductEdit": {
-        "title": "Assistent für Datenprodukte",
-        "summary": "Sagen Sie mir, was sich ändern soll: die Abfrage, die Beschreibung, für wen es gedacht ist. Ich ändere es auf der Seite, und Sie entscheiden, was veröffentlicht wird."
-      },
-      "appGlobal": {
-        "title": "Classifyre-Assistent",
-        "summary": "Fragen Sie zu allem in diesem Arbeitsbereich: Daten und Datenprodukte, Quellen, Detektoren, Befunde, Anfragen und Fälle. Ich kann mit Ihnen ein Datenprodukt beginnen oder Sie zur richtigen Seite bringen."
+    "toast": {
+      "applyFailed": "Die Änderung konnte nicht übernommen werden",
+      "undoFailed": "Die Änderung konnte nicht rückgängig gemacht werden",
+      "changedSince": "Seitdem geändert",
+      "changedSinceDetail": "Was der Chat geändert hat, wurde danach bearbeitet. Rückgängig stellt den Stand vor dem Chat wieder her, über diese Bearbeitungen hinweg.",
+      "undoAnyway": "Trotzdem rückgängig"
+    },
+    "steps": {
+      "suggest_data_product_inputs": "Sucht Tabellen",
+      "list_queryable_tables": "Listet abfragbare Tabellen",
+      "query_data": "Liest Daten",
+      "list_data_products": "Listet Data Products",
+      "get_data_product": "Liest ein Data Product",
+      "get_data_product_options": "Liest Domänen und Teams",
+      "preview_data_product_port": "Probiert die Abfrage aus",
+      "lookup_glossary": "Sucht im Glossar",
+      "check_sql": "Prüft das SQL",
+      "other": "Arbeitet"
+    },
+    "dataProduct": {
+      "tab": "Fragen",
+      "placeholder": "Fragen Sie zu dieser Arbeitsfläche…",
+      "untitled": "Neues Data Product",
+      "draft": "Entwurf",
+      "emptyDraft": "Auf der Arbeitsfläche ist noch nichts. Sagen Sie, was dieses Produkt beantworten soll, dann suche ich Tabellen, die Sie verwenden dürfen, und schreibe die Abfrage.",
+      "emptyPort": "Dieser Output-Port hat noch nichts auf seiner Arbeitsfläche. Sagen Sie, was er liefern soll, dann suche ich Tabellen und schreibe die Abfrage.",
+      "reads": "Diese Arbeitsfläche liest {{tables}} und liefert {{columns}}.",
+      "tableOne": "1 Tabelle",
+      "tableMany": "{{count}} Tabellen",
+      "columnOne": "1 Spalte",
+      "columnMany": "{{count}} Spalten",
+      "unsourced": "{{count}} davon haben noch keine Quelle.",
+      "unsourcedOne": "Eine davon hat noch keine Quelle.",
+      "problems": "Die Vorschau meldet {{count}} Probleme.",
+      "problemsOne": "Die Vorschau meldet ein Problem.",
+      "ask": {
+        "whyFailing": "Warum schlägt die Vorschau fehl?",
+        "fill": "Quellen für die {{count}} Spalten ohne Quelle finden",
+        "findTables": "Welche Tabellen könnten das beantworten?",
+        "columns": "Mit den Spalten beginnen, die Leser brauchen",
+        "columnsPrefill": "Ich brauche diese Spalten: ",
+        "explain": "Erklären, was diese Abfrage liefert",
+        "filter": "Einen Filter oder eine Gruppierung hinzufügen",
+        "combine": "Wie verbinde ich diese Tabellen?",
+        "describe": "Name, Beschreibung und Domäne vorschlagen",
+        "fillOne": "Eine Quelle für die Spalte ohne Quelle finden"
       }
     }
   },
@@ -1448,9 +1419,6 @@
       "connectionFailed": "Verbindung fehlgeschlagen.",
       "incompleteSettings": "Quelleinstellungen sind unvollständig. Bitte Validierungsfehler beheben.",
       "detectorsSaved": "Detector-Einstellungen gespeichert",
-      "setupAssistant": "Quellen-Einrichtungsassistent",
-      "editAssistant": "Quellen-Bearbeitungsassistent",
-      "notebookUpdated": "Der Assistent hat das Notebook aktualisiert",
       "customDraftName": "Neue benutzerdefinierte Quelle",
       "createFailed": "Die Quelle konnte nicht erstellt werden"
     },
@@ -2172,7 +2140,6 @@
     "addNew": "Neuen Detektor hinzufügen",
     "addNewDesc": "Wiederverwendbare Erkennungslogik mit Regelwerken, Klassifikatoren oder Entitätsextraktion erstellen.",
     "create": "Detektor erstellen",
-    "studioAssistant": "Detektor-Studio-Assistent",
     "backToCustom": "Zurück zu benutzerdefinierten Detektoren",
     "trainNow": "Jetzt trainieren",
     "sourcesUsing": "Quellen mit diesem Detektor",
@@ -3231,14 +3198,13 @@
   "ai": {
     "ask": "Eine Frage zu diesem Abschnitt stellen...",
     "thinking": "Wird verarbeitet",
-    "assistantFailed": "Assistentenanfrage fehlgeschlagen",
-    "assistantQuickStart": "Assistent Schnellstart",
-    "assistantQuickStartDesc": "Eine Vorlage auswählen oder leer beginnen. Alles kann später angepasst werden.",
     "start": "Start",
     "startBlank": "Leer beginnen",
     "startBlankDescription": "Beginne mit einem leeren Formular und konfiguriere die Quelle von Grund auf.",
     "template": "Vorlage",
-    "noTemplatesAvailable": "Für diese Quelle sind noch keine Vorlagen verfügbar."
+    "noTemplatesAvailable": "Für diese Quelle sind noch keine Vorlagen verfügbar.",
+    "quickStart": "Schnellstart",
+    "quickStartDesc": "Eine Vorlage auswählen oder leer beginnen. Alles kann später angepasst werden."
   },
   "mcp": {
     "tokenCreated": "MCP-Token erstellt. Kopieren Sie ihn jetzt, da er nicht erneut angezeigt wird.",
@@ -3659,7 +3625,7 @@
     "saved": "KI-Anbietereinstellungen gespeichert",
     "title": "KI-Anbieter",
     "configuration": "KI-Anbieterkonfiguration",
-    "configurationDesc": "Konfigurieren Sie, welchen KI-Anbieter und welches Modell die API für Assistant-Funktionen verwendet. Der API-Schlüssel wird verschlüsselt gespeichert und niemals im Klartext zurückgegeben.",
+    "configurationDesc": "Konfigurieren Sie, welchen KI-Anbieter und welches Modell die API für KI in der App verwendet. Der API-Schlüssel wird verschlüsselt gespeichert und niemals im Klartext zurückgegeben.",
     "loading": "KI-Anbietereinstellungen werden geladen…",
     "failedToLoad": "KI-Anbietereinstellungen konnten nicht geladen werden",
     "provider": "Anbieter",
@@ -3683,7 +3649,7 @@
     "needApiKey": "Geben Sie einen API-Schlüssel ein oder behalten Sie ihn, um den Anbieter zu testen",
     "testDescription": "Senden Sie eine Test-Code-Aufgabe an den konfigurierten KI-Anbieter",
     "sectionTitle": "KI-Anbieter",
-    "sectionDesc": "Verwalten Sie wiederverwendbare KI-Anbieter-Zugangsdaten und weisen Sie einen Anbieter dem Assistenten, der KI-Harness oder beiden zu. Schlüssel werden verschlüsselt gespeichert und niemals im Klartext zurückgegeben.",
+    "sectionDesc": "Verwalten Sie wiederverwendbare KI-Anbieter-Zugangsdaten und weisen Sie einen Anbieter der KI in der App, der KI-Harness oder beiden zu. Schlüssel werden verschlüsselt gespeichert und niemals im Klartext zurückgegeben.",
     "name": "Name",
     "namePlaceholder": "z.B. Produktion Claude",
     "nameRequired": "Name ist erforderlich",
@@ -3716,7 +3682,7 @@
     "newProvider": "Neuer Anbieter",
     "noProviders": "Noch keine KI-Anbieter. Fügen Sie einen hinzu, um zu beginnen.",
     "defaultLabel": "Standardanbieter",
-    "defaultDesc": "Wird vom KI-Assistenten und anderen KI-Funktionen verwendet.",
+    "defaultDesc": "Wird vom Chat der Arbeitsfläche und anderen KI-Funktionen der App verwendet.",
     "defaultBadge": "Standard",
     "noDefault": "Kein Standard ausgewählt",
     "setDefault": "Als Standard festlegen",
@@ -3732,22 +3698,22 @@
     "edit": "Bearbeiten",
     "test": "Testen",
     "manageTitle": "Anbieter verwalten",
-    "manageDesc": "Weisen Sie einen Anbieter zu, um den Assistenten, die KI-Harness oder beide zu aktivieren. Heben Sie die Zuweisung auf, um die Funktion zu deaktivieren. Zugangsdaten werden verschlüsselt gespeichert und nie zurückgegeben.",
+    "manageDesc": "Weisen Sie einen Anbieter zu, um KI in der App, die KI-Harness oder beide zu aktivieren. Heben Sie die Zuweisung auf, um die Funktion zu deaktivieren. Zugangsdaten werden verschlüsselt gespeichert und nie zurückgegeben.",
     "assignmentSaved": "KI-Anbieterzuweisung gespeichert",
-    "useForAssistant": "Für KI-Assistent verwenden",
-    "useForAssistantDesc": "Diesen Anbieter für interaktive Assistentenanfragen zuweisen und aktivieren.",
+    "useForAssistant": "Für KI in der App verwenden",
+    "useForAssistantDesc": "Diesen Anbieter dem Chat der Arbeitsfläche und den KI-Vorschlägen der App zuweisen.",
     "useForHarness": "Standard für automatisierte Agenten",
     "useForHarnessDesc": "Wird von automatisierten Agenten verwendet, sofern kein eigenes Modell gewählt ist.",
-    "assistantRole": "Assistent",
+    "assistantRole": "KI in der App",
     "harnessRole": "Agenten",
-    "assistantBadge": "Assistent",
+    "assistantBadge": "KI in der App",
     "harnessBadge": "Agenten-Standard",
     "detectorBadgeOne": "1 Detektor",
     "detectorsBadge": "{{count}} Detektoren",
     "usedByDetectors": "Von Detektoren verwendet",
     "deleteInUseHint": "Weisen Sie die Detektoren, die diesen Anbieter verwenden, neu zu, bevor Sie ihn löschen.",
-    "deleteAssistantHint": "Dies ist das Assistenzmodell – wählen Sie zuerst ein anderes.",
-    "deleteRoleHint": "Entfernen Sie die Assistenten- und Harness-Zuweisungen dieses Anbieters, bevor Sie ihn löschen.",
+    "deleteAssistantHint": "Dies ist das Modell für KI in der App – wählen Sie zuerst ein anderes.",
+    "deleteRoleHint": "Entfernen Sie die Zuweisungen dieses Anbieters für KI in der App und die Harness, bevor Sie ihn löschen.",
     "testType": "Testtyp",
     "testConnectionOption": "Verbindung",
     "testHarnessOption": "Harness-Fähigkeit",
@@ -3759,7 +3725,7 @@
     "runtimeAndPricing": "Laufzeit und Preise",
     "runtimeAndPricingDesc": "Beschreiben Sie Modellgrenzen und optionale Preise für Harness-Schätzungen.",
     "featureAssignments": "Funktionszuweisungen",
-    "featureAssignmentsDesc": "Ein Anbieter kann dem Assistenten, der Harness, beiden oder keinem dienen.",
+    "featureAssignmentsDesc": "Ein Anbieter kann KI in der App, der Harness, beiden oder keinem dienen.",
     "credential": "Zugangsdaten",
     "credentialDesc": "Der API-Schlüssel wird verschlüsselt gespeichert und niemals im Klartext zurückgegeben.",
     "verification": "Anbieterprüfung",
@@ -4693,7 +4659,6 @@
       "updated": "Anfrage-Beobachtung aktualisiert",
       "createFailed": "Anfrage-Beobachtung konnte nicht erstellt werden",
       "updateFailed": "Anfrage-Beobachtung konnte nicht aktualisiert werden",
-      "assistantTitle": "Assistent für Anfrage-Beobachtungen",
       "loading": "Anfrage-Beobachtung wird geladen…",
       "optionsLoading": "Optionen werden geladen…",
       "sourcesMultiselectPlaceholder": "Quellen wählen…",
@@ -9200,7 +9165,7 @@
       "emptyTitle": "Was soll das liefern?",
       "emptyAdd": "Lege die Spalten an, die du brauchst",
       "emptyOr": "oder zieh Tabellen aus dem Katalog herein und kürze, was kommt",
-      "emptyAi": "oder beschreib es dem Assistenten",
+      "emptyAi": "oder im Chat beschreiben",
       "addPlaceholder": "Spalte hinzufügen oder Liste einfügen",
       "addHint": "Enter fügt sie hinzu. Füge Namen ein, je Zeile oder mit Komma getrennt, um mehrere anzulegen.",
       "add": "Hinzufügen",
@@ -9289,7 +9254,7 @@
         "back": "Zurück",
         "name": "Name",
         "description": "Beschreibung",
-        "descriptionPlaceholder": "Was bedeutet diese Spalte? Leser und der Assistent sehen das.",
+        "descriptionPlaceholder": "Was bedeutet diese Spalte? Leser und der Chat der Arbeitsfläche sehen das.",
         "type": "Erwarteter Typ",
         "actualType": "Die Abfrage liefert {{type}}.",
         "examples": "Beispiele",
@@ -10113,23 +10078,6 @@
       "create": "„{{name}}“ anlegen",
       "created": "Begriff {{name}} steht jetzt im Glossar."
     },
-    "aiTab": {
-      "label": "KI",
-      "placeholder": "Beschreiben Sie, was dieses Datenprodukt beantworten oder ändern soll…",
-      "enableTitle": "KI-Assistenten aktivieren",
-      "enableDesc": "Verbinden Sie in den Einstellungen ein KI-Modell, um Tabellen nach Bedeutung zu finden, SQL direkt auf der Arbeitsfläche zu schreiben und Datenprodukte mit Ihren Zugriffsrechten zu erstellen.",
-      "openSettings": "KI in den Einstellungen einrichten",
-      "askAdmin": "Bitten Sie eine Administratorin oder einen Administrator, einen KI-Anbieter in den Einstellungen einzurichten.",
-      "noAccess": "Ihre Rolle enthält in diesem Arbeitsbereich keinen Zugriff auf den KI-Assistenten.",
-      "prompts": {
-        "build": "Tabellen vorschlagen und eine SQL-Abfrage für dieses Produkt entwerfen",
-        "findTables": "Welche Tabellen kann ich hier verbinden?",
-        "guide": "Führe mich Schritt für Schritt durch das Erstellen eines Datenprodukts",
-        "refine": "Verbesserungen für diese SQL-Abfrage vorschlagen",
-        "explain": "Erkläre, was diese Abfrage liefert und welche Spalten maskiert sind",
-        "addFilter": "Hilf mir, diese Ergebnisse zu filtern oder zu aggregieren"
-      }
-    },
     "sqlMap": {
       "empty": "Noch kein SQL vorhanden.",
       "syntax": "Dieses SQL ist noch unvollständig: {{detail}}.",
@@ -10244,8 +10192,7 @@
       "startPrompt": "Hilf mir, die Ergebnisspalten dieses Datenprodukts aufzusetzen: Frag, was die Lesenden brauchen, und lege diese Spalten dann an.",
       "contractNote": "Das steht im Vertrag, den Leser und Agenten sehen.",
       "proposalColumn": "Ergebnisspalte",
-      "proposalRemove": "Aus dem Ergebnis entfernt",
-      "starter": "Ich brauche diese Spalten: "
+      "proposalRemove": "Aus dem Ergebnis entfernt"
     }
   },
   "connect": {

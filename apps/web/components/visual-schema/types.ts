@@ -255,6 +255,8 @@ export interface VisualSchemaExtensions {
   resultColumnNote?: React.ReactNode;
   rightTabs?: VisualSchemaRightTab[];
   defaultRightTab?: string;
+  /** Bring a tab to the front from outside, such as the chat when it is asked something. */
+  rightTabRequest?: { tab: string; at: number } | null;
   /** Start with the inspector closed, where the canvas has little room. */
   inspectorClosed?: boolean;
   /** Fixed footer rendered below the inspector tabs, visible across all tabs. */

@@ -1,38 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Button } from "@workspace/ui/components/button";
 import { Card } from "@workspace/ui/components/card";
 import { cn } from "@workspace/ui/lib/utils";
-
-/**
- * While a sticky bottom toolbar is mounted, publish its height so floating
- * elements (the assistant FAB) can raise themselves above it instead of
- * covering Save/Test/Run.
- */
-function useAssistantFabOffset(ref: React.RefObject<HTMLDivElement | null>) {
-  useEffect(() => {
-    const element = ref.current;
-    if (!element || typeof window === "undefined") {
-      return;
-    }
-    const root = document.documentElement;
-    const update = () => {
-      root.style.setProperty(
-        "--assistant-fab-offset",
-        `${element.offsetHeight + 8}px`,
-      );
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty("--assistant-fab-offset");
-    };
-  }, [ref]);
-}
 
 type StickyActionToolbarProps = {
   /** Secondary "save without running" action — omitted when a flow has none. */
@@ -98,12 +70,9 @@ export function StickyActionToolbar({
   extraActions,
   notice,
 }: StickyActionToolbarProps) {
-  const toolbarRef = useRef<HTMLDivElement | null>(null);
-  useAssistantFabOffset(toolbarRef);
 
   return (
     <Card
-      ref={toolbarRef}
       className={cn("sticky bottom-0 z-30 p-4", className)}
     >
       {notice ? <div className="mb-1">{notice}</div> : null}

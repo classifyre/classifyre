@@ -20,11 +20,11 @@ import { mapValues } from '../runtime';
  */
 export interface SaveAssistantChatDto {
     /**
-     * The kind of page the conversation was held on. Create and edit of a Data Product share `data-product`.
+     * What the conversation is about: the surface and the id of the thing, e.g. `data-product:<uuid>`.
      * @type {string}
      * @memberof SaveAssistantChatDto
      */
-    scope: SaveAssistantChatDtoScopeEnum;
+    subject: string;
     /**
      * 
      * @type {string}
@@ -32,47 +32,20 @@ export interface SaveAssistantChatDto {
      */
     title: string;
     /**
-     * The transcript, oldest first, cut to the latest 80 messages. Each message has an id, a role (user or assistant) and its content, and may carry the page changes the assistant proposed. A conversation with nothing but the greeting is refused.
+     * The transcript, oldest first, cut to the latest 80 messages. Each message has an id, a role (user or assistant) and its content, and may carry the page changes the chat proposed and what became of them. A conversation the person has not written in is refused.
      * @type {Array<object>}
      * @memberof SaveAssistantChatDto
      */
     messages: Array<object>;
-    /**
-     * A proposed page change still waiting for the person to apply or decline it. Any other pending operation is not kept.
-     * @type {{ [key: string]: any; }}
-     * @memberof SaveAssistantChatDto
-     */
-    pendingConfirmation: { [key: string]: any; } | null;
 }
-
-
-/**
- * @export
- */
-export const SaveAssistantChatDtoScopeEnum = {
-    SourceCreate: 'source.create',
-    SourceEdit: 'source.edit',
-    DetectorCreate: 'detector.create',
-    DetectorEdit: 'detector.edit',
-    FingerprintsTune: 'fingerprints.tune',
-    InquiryCreate: 'inquiry.create',
-    InquiryManage: 'inquiry.manage',
-    CaseCreate: 'case.create',
-    CaseManage: 'case.manage',
-    DataProduct: 'data-product',
-    AppGlobal: 'app.global'
-} as const;
-export type SaveAssistantChatDtoScopeEnum = typeof SaveAssistantChatDtoScopeEnum[keyof typeof SaveAssistantChatDtoScopeEnum];
-
 
 /**
  * Check if a given object implements the SaveAssistantChatDto interface.
  */
 export function instanceOfSaveAssistantChatDto(value: object): value is SaveAssistantChatDto {
-    if (!('scope' in value) || value['scope'] === undefined) return false;
+    if (!('subject' in value) || value['subject'] === undefined) return false;
     if (!('title' in value) || value['title'] === undefined) return false;
     if (!('messages' in value) || value['messages'] === undefined) return false;
-    if (!('pendingConfirmation' in value) || value['pendingConfirmation'] === undefined) return false;
     return true;
 }
 
@@ -86,10 +59,9 @@ export function SaveAssistantChatDtoFromJSONTyped(json: any, ignoreDiscriminator
     }
     return {
         
-        'scope': json['scope'],
+        'subject': json['subject'],
         'title': json['title'],
         'messages': json['messages'],
-        'pendingConfirmation': json['pendingConfirmation'],
     };
 }
 
@@ -104,10 +76,9 @@ export function SaveAssistantChatDtoToJSONTyped(value?: SaveAssistantChatDto | n
 
     return {
         
-        'scope': value['scope'],
+        'subject': value['subject'],
         'title': value['title'],
         'messages': value['messages'],
-        'pendingConfirmation': value['pendingConfirmation'],
     };
 }
 

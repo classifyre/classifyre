@@ -7,14 +7,12 @@ import {
 } from '@nestjs/common';
 import { Prisma, type AssistantChat } from '@prisma/client';
 import {
-  APPLY_PAGE_CHANGES_TOOL,
   ASSISTANT_CHAT_MAX_MESSAGES,
-  ASSISTANT_CHAT_MAX_PER_SCOPE,
+  ASSISTANT_CHAT_MAX_PER_SUBJECT,
   ASSISTANT_CHAT_MAX_SIZE,
-  assistantChatScopeSchema,
+  assistantChatSubjectSchema,
   assistantStoredChatSchema,
   keepUndoSnapshots,
-  type AssistantChatScope,
 } from '@workspace/schemas/assistant';
 import { ActorContextService } from '../identity/actor-context.service';
 import { AuthenticationError } from '../identity/identity.service';
@@ -23,7 +21,8 @@ import { PrismaService } from '../prisma.service';
 import type { AssistantChatDto } from './assistant-chats.dto';
 
 /**
- * A person's conversations with the assistant. Kept per user by IAM actor
+ * A person's conversations with the chat embedded in a page, one list per
+ * subject (the thing they were about). Kept per user by IAM actor
  * reference, like saved queries: nobody ever sees or changes another's. A
  * foreign id answers 404 exactly like a missing one, so ids are not enumerable.
  */
@@ -36,16 +35,14 @@ export class AssistantChatsService {
     private readonly actors: ActorContextService,
   ) {}
 
-  /** The latest conversations of one kind of page, oldest first like the chat lists them. */
-  async list(scope: string): Promise<AssistantChatDto[]> {
+  /** The latest conversations about one subject, most recent first. */
+  async list(subject: string): Promise<AssistantChatDto[]> {
     const rows = await this.prisma.assistantChat.findMany({
-      where: { actorRef: this.person(), scope: parseScope(scope) },
+      where: { actorRef: this.person(), subject: parseSubject(subject) },
       orderBy: { updatedAt: 'desc' },
-      take: ASSISTANT_CHAT_MAX_PER_SCOPE,
+      take: ASSISTANT_CHAT_MAX_PER_SUBJECT,
     });
-    return rows
-      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-      .flatMap((row) => this.readable(row));
+    return rows.flatMap((row) => this.readable(row));
   }
 
   /** Create the conversation, or bring the one with this id up to date. */
@@ -66,15 +63,9 @@ export class AssistantChatsService {
       chat.messages.slice(-ASSISTANT_CHAT_MAX_MESSAGES),
     );
     const data = {
-      scope: chat.scope,
+      subject: chat.subject,
       title: chat.title,
       messages: messages as unknown as Prisma.InputJsonValue,
-      // A proposed page change can still be answered after a reload; any other
-      // pending operation is stale by then.
-      pendingConfirmation:
-        chat.pendingConfirmation?.tool === APPLY_PAGE_CHANGES_TOOL
-          ? (chat.pendingConfirmation as unknown as Prisma.InputJsonValue)
-          : Prisma.DbNull,
     };
     // Undo is the first thing to go: the conversation itself is kept.
     if (JSON.stringify(data).length > ASSISTANT_CHAT_MAX_SIZE) {
@@ -90,16 +81,16 @@ export class AssistantChatsService {
     }
 
     const row = await this.write(id, actorRef, data);
-    await this.dropOldest(actorRef, chat.scope);
+    await this.dropOldest(actorRef, chat.subject);
     return this.readable(row)[0];
   }
 
-  /** Forget the conversations of one kind of page, or all of them. */
-  async clear(scope?: string): Promise<void> {
+  /** Forget the conversations about one subject, or all of them. */
+  async clear(subject?: string): Promise<void> {
     await this.prisma.assistantChat.deleteMany({
       where: {
         actorRef: this.person(),
-        ...(scope ? { scope: parseScope(scope) } : {}),
+        ...(subject ? { subject: parseSubject(subject) } : {}),
       },
     });
   }
@@ -139,14 +130,11 @@ export class AssistantChatsService {
   }
 
   /** Beyond the newest few, the least recently used conversations go. */
-  private async dropOldest(
-    actorRef: string,
-    scope: AssistantChatScope,
-  ): Promise<void> {
+  private async dropOldest(actorRef: string, subject: string): Promise<void> {
     const stale = await this.prisma.assistantChat.findMany({
-      where: { actorRef, scope },
+      where: { actorRef, subject },
       orderBy: { updatedAt: 'desc' },
-      skip: ASSISTANT_CHAT_MAX_PER_SCOPE,
+      skip: ASSISTANT_CHAT_MAX_PER_SUBJECT,
       select: { id: true },
     });
     if (stale.length === 0) return;
@@ -194,10 +182,12 @@ export class AssistantChatsService {
   }
 }
 
-function parseScope(scope: string): AssistantChatScope {
-  const parsed = assistantChatScopeSchema.safeParse(scope);
+function parseSubject(subject: string): string {
+  const parsed = assistantChatSubjectSchema.safeParse(subject);
   if (!parsed.success) {
-    throw new BadRequestException(`Unknown kind of page "${scope}".`);
+    throw new BadRequestException(
+      `"${subject}" is not a conversation subject.`,
+    );
   }
   return parsed.data;
 }

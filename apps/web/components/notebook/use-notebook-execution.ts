@@ -183,8 +183,7 @@ export { isTerminal };
  * Watch one execution to completion, outside React.
  *
  * The hook above owns the editor's live view of a run. This is for callers that
- * simply need the answer — the assistant, which runs the notebook and then has
- * to read what happened before it can react to it.
+ * simply need the answer once the run has finished.
  */
 export async function awaitExecution(
   executionId: string,
@@ -206,95 +205,4 @@ export async function awaitExecution(
     }
   }
   return record;
-}
-
-/** Truncate a long value without hiding that it was truncated. */
-function clip(value: string, max: number): string {
-  return value.length > max ? `${value.slice(0, max)}\n…(truncated)…` : value;
-}
-
-/**
- * What a run did, as text an assistant can act on.
- *
- * The traceback matters more than anything else here: it names the cell, the
- * line and the exception, which is exactly what a fix needs and exactly what a
- * "the run failed" summary throws away.
- */
-export function summarizeExecution(
-  record: ExecutionRecord | null,
-): string {
-  if (!record) {
-    return "The run did not report a result before the client stopped waiting.";
-  }
-
-  const lines: string[] = [
-    `Execution ${record.status} (mode: ${record.mode}${
-      record.targetCellId ? `, cell: ${record.targetCellId}` : ""
-    })`,
-  ];
-
-  const contract = record.outputs?.contract;
-  if (contract && !contract.ok) {
-    lines.push(
-      `Contract violations: ${clip(JSON.stringify(contract.violations), 600)}`,
-    );
-  }
-
-  if (record.error) {
-    lines.push(
-      `Failed in cell "${record.error.cellId ?? record.failedCellId ?? "?"}"`,
-      `${record.error.type ?? "Error"}: ${record.error.message ?? ""}`,
-    );
-    if (record.error.traceback?.length) {
-      lines.push("Traceback:", clip(record.error.traceback.join("\n"), 2500));
-    }
-  }
-
-  const stdout = (record.outputs?.cells ?? [])
-    .flatMap((cell) =>
-      (cell.outputs ?? []).map((output) => {
-        const entry = (output ?? {}) as Record<string, unknown>;
-        if (typeof entry.text === "string") return entry.text;
-        const data = entry.data as Record<string, unknown> | undefined;
-        if (data && typeof data["text/plain"] === "string") {
-          return data["text/plain"];
-        }
-        return "";
-      }),
-    )
-    .filter(Boolean)
-    .join("\n");
-  if (stdout) {
-    lines.push("Cell output:", clip(stdout, 2500));
-  }
-
-  const verdict = record.outputs?.result;
-  if (verdict) {
-    lines.push(`test_connection: ${verdict.status} — ${verdict.message}`);
-  }
-
-  const assets = record.outputs?.assets;
-  if (Array.isArray(assets)) {
-    if (record.mode === "preview_augment") {
-      lines.push(`augment() ran over ${assets.length} real asset(s).`);
-      for (const sample of assets.slice(0, 5)) {
-        const entry = (sample ?? {}) as Record<string, unknown>;
-        const tags = entry.tags as Record<string, unknown> | undefined;
-        lines.push(
-          `- ${String(entry.name ?? entry.hash ?? "?")}: ` +
-            `metadata+${Object.keys((entry.metadataAdded ?? {}) as object).length}, ` +
-            `tags+${Object.keys(tags ?? {}).length}, ` +
-            `links+${((entry.linksAdded ?? []) as unknown[]).length}, ` +
-            `edges+${Number(entry.edges ?? 0)}`,
-        );
-      }
-    } else {
-      lines.push(
-        `extract() produced ${assets.length} asset(s).`,
-        assets.length > 0 ? clip(JSON.stringify(assets.slice(0, 3)), 1200) : "",
-      );
-    }
-  }
-
-  return lines.filter(Boolean).join("\n");
 }

@@ -62,7 +62,6 @@ export * from './AssetsOverviewGovernanceDto';
 export * from './AssetsOverviewRawDto';
 export * from './AssignGovernanceRoleDto';
 export * from './AssistantChatDto';
-export * from './AssistantControllerRespond200Response';
 export * from './AssistantControllerRespondRequest';
 export * from './AssistantControllerRespondRequestMessagesInner';
 export * from './AttachFindingsDto';

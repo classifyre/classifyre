@@ -48,7 +48,6 @@ import { cn } from "@workspace/ui/lib/utils";
 import { toast } from "sonner";
 import { useTranslation } from "@/hooks/use-translation";
 import { getDetectorSchemas } from "@/lib/detector-schema-loader";
-import { setValueAtPath } from "@/lib/assistant-form-utils";
 import { CustomDetectorTests } from "@/components/custom-detector-tests";
 import { StickyActionToolbar } from "@/components/sticky-action-toolbar";
 import {
@@ -89,22 +88,6 @@ export type CustomDetectorEditorProps = {
 };
 
 export type CustomDetectorEditorHandle = {
-  getAssistantSnapshot: () => {
-    name: string;
-    key: string;
-    description: string;
-    method: CustomDetectorMethod;
-    isActive: boolean;
-    config: Record<string, unknown>;
-    editorMode: EditorMode;
-    validationErrors: string[];
-  };
-  applyPatches: (patches: Array<{ path: string; value: unknown }>) => void;
-  validate: () => {
-    isValid: boolean;
-    missingFields: string[];
-    errors: string[];
-  };
   submit: () => Promise<void>;
 };
 
@@ -1311,104 +1294,7 @@ export const CustomDetectorEditor = React.forwardRef<
     });
   };
 
-  React.useImperativeHandle(
-    ref,
-    () => ({
-      getAssistantSnapshot: () => ({
-        name,
-        key,
-        description,
-        method,
-        isActive,
-        config: configDraft,
-        editorMode,
-        validationErrors,
-      }),
-      applyPatches: (patches) => {
-        let nextName = name;
-        let nextKey = key;
-        let nextDescription = description;
-        let nextMethod = method;
-        let nextIsActive = isActive;
-        let nextConfig = structuredClone(configDraft);
-
-        for (const patch of patches) {
-          switch (patch.path) {
-            case "name":
-              nextName = String(patch.value ?? "");
-              break;
-            case "key":
-              nextKey = String(patch.value ?? "");
-              break;
-            case "description":
-              nextDescription = String(patch.value ?? "");
-              break;
-            case "method":
-              if (
-                patch.value === "RULESET" ||
-                patch.value === "CLASSIFIER" ||
-                patch.value === "ENTITY"
-              ) {
-                nextMethod = patch.value;
-              }
-              break;
-            case "isActive":
-              nextIsActive = Boolean(patch.value);
-              break;
-            default: {
-              const configPath = patch.path.startsWith("config.")
-                ? patch.path.slice("config.".length)
-                : patch.path;
-              nextConfig = setValueAtPath(nextConfig, configPath, patch.value);
-              break;
-            }
-          }
-        }
-
-        setIsActive(nextIsActive);
-        syncDraftFromConfig(
-          {
-            ...nextConfig,
-            name: nextName,
-            custom_detector_key: nextKey,
-            method: nextMethod,
-            description: nextDescription,
-          },
-          { syncEditorDrafts: true },
-        );
-      },
-      validate: () => {
-        const missingFields: string[] = [];
-        const errors: string[] = [...validationErrors];
-
-        if (!name.trim()) {
-          missingFields.push("name");
-        }
-
-        if (!key.trim()) {
-          missingFields.push("key");
-        }
-
-        return {
-          isValid: missingFields.length === 0 && errors.length === 0,
-          missingFields,
-          errors,
-        };
-      },
-      submit: handleSubmit,
-    }),
-    [
-      configDraft,
-      description,
-      editorMode,
-      isActive,
-      key,
-      method,
-      name,
-      syncDraftFromConfig,
-      validationErrors,
-    ],
-  );
+  React.useImperativeHandle(ref, () => ({ submit: handleSubmit }));
 
   const stepRefs = {
     method: useRef<HTMLElement>(null),

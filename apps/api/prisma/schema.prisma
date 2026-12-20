@@ -234,22 +234,20 @@ model SavedQuery {
   @@map("saved_queries")
 }
 
-/// One conversation with the AI assistant, kept per person by IAM actor
-/// reference so it is still there after a reload and on another device: nobody
-/// ever sees another's. `scope` is the kind of page it was held on (a Data
-/// Product, a source, the global chat); `messages` is the transcript.
+/// One conversation with the chat embedded in a page, kept per person by IAM
+/// actor reference so it is still there after a reload and on another device:
+/// nobody ever sees another's. `messages` is the transcript.
 model AssistantChat {
-  id                  String   @id
-  actorRef            String   @map("actor_ref")
-  scope               String
-  title               String
-  messages            Json
-  /// Only a proposed page change is kept: it can still be answered after a reload.
-  pendingConfirmation Json?    @map("pending_confirmation")
-  createdAt           DateTime @default(now()) @map("created_at")
-  updatedAt           DateTime @updatedAt @map("updated_at")
+  id        String   @id
+  actorRef  String   @map("actor_ref")
+  /// What the conversation is about: "<surface>:<id>", e.g. "data-product:<uuid>".
+  subject   String
+  title     String
+  messages  Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
-  @@index([actorRef, scope, updatedAt(sort: Desc)])
+  @@index([actorRef, subject, updatedAt(sort: Desc)])
   @@map("assistant_chats")
 }
 

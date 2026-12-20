@@ -39,12 +39,6 @@ export interface AssistantControllerRespondRequest {
      * @memberof AssistantControllerRespondRequest
      */
     context: object;
-    /**
-     * 
-     * @type {object}
-     * @memberof AssistantControllerRespondRequest
-     */
-    pendingConfirmation?: object | null;
 }
 
 /**
@@ -68,7 +62,6 @@ export function AssistantControllerRespondRequestFromJSONTyped(json: any, ignore
         
         'messages': ((json['messages'] as Array<any>).map(AssistantControllerRespondRequestMessagesInnerFromJSON)),
         'context': json['context'],
-        'pendingConfirmation': json['pendingConfirmation'] == null ? undefined : json['pendingConfirmation'],
     };
 }
 
@@ -85,7 +78,6 @@ export function AssistantControllerRespondRequestToJSONTyped(value?: AssistantCo
         
         'messages': ((value['messages'] as Array<any>).map(AssistantControllerRespondRequestMessagesInnerToJSON)),
         'context': value['context'],
-        'pendingConfirmation': value['pendingConfirmation'],
     };
 }
 

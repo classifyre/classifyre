@@ -2,7 +2,7 @@ import { NotFoundException, PayloadTooLargeException } from '@nestjs/common';
 import { Prisma, type AssistantChat } from '@prisma/client';
 import {
   ASSISTANT_CHAT_MAX_MESSAGES,
-  ASSISTANT_CHAT_MAX_PER_SCOPE,
+  ASSISTANT_CHAT_MAX_PER_SUBJECT,
   type AssistantStoredChat,
 } from '@workspace/schemas/assistant';
 import type { ActorContextService } from '../identity/actor-context.service';
@@ -22,17 +22,8 @@ function fakePrisma() {
         ? (value.in as unknown[]).includes(actual)
         : actual === value;
     });
-  /** What the database holds: Prisma's `DbNull` marker is a SQL NULL there. */
   const stored = <T extends Partial<AssistantChat>>(data: T): T => ({
     ...data,
-    ...('pendingConfirmation' in data
-      ? {
-          pendingConfirmation:
-            (data.pendingConfirmation as unknown) === Prisma.DbNull
-              ? null
-              : data.pendingConfirmation,
-        }
-      : {}),
   });
   const model = {
     findMany: ({
@@ -80,7 +71,6 @@ function fakePrisma() {
         );
       }
       const row = {
-        pendingConfirmation: null,
         ...stored(data),
         createdAt: new Date(++tick * 1000),
         updatedAt: new Date(tick * 1000),
@@ -107,13 +97,15 @@ function chat(
   overrides: Partial<AssistantStoredChat> = {},
 ): AssistantStoredChat {
   return {
-    scope: 'data-product',
+    subject: PRODUCT_A,
     title: 'Revenue by region',
     messages: [message('m1'), message('m2', 'assistant')],
-    pendingConfirmation: null,
     ...overrides,
   };
 }
+
+const PRODUCT_A = 'data-product:11111111-1111-4111-8111-111111111111';
+const PRODUCT_B = 'data-product:22222222-2222-4222-8222-222222222222';
 
 const ids = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -131,12 +123,12 @@ describe('AssistantChatsService', () => {
     } as unknown as ActorContextService);
   });
 
-  it('keeps a conversation and brings it back, oldest first', async () => {
+  it('keeps a conversation and brings it back, most recent first', async () => {
     await service.save(ids(1), chat({ title: 'first' }));
     await service.save(ids(2), chat({ title: 'second' }));
     await service.save(ids(1), chat({ title: 'first, edited' }));
 
-    const listed = await service.list('data-product');
+    const listed = await service.list(PRODUCT_A);
     expect(listed.map((c) => c.title)).toEqual(['first, edited', 'second']);
   });
 
@@ -144,49 +136,41 @@ describe('AssistantChatsService', () => {
     await service.save(ids(1), chat({ title: 'mine' }));
     ref = 'person-b';
 
-    expect(await service.list('data-product')).toEqual([]);
+    expect(await service.list(PRODUCT_A)).toEqual([]);
     await expect(service.save(ids(1), chat())).rejects.toBeInstanceOf(
       NotFoundException,
     );
     await service.clear();
 
     ref = 'person-a';
-    expect((await service.list('data-product')).map((c) => c.title)).toEqual([
+    expect((await service.list(PRODUCT_A)).map((c) => c.title)).toEqual([
       'mine',
     ]);
   });
 
   it('keeps nothing for somebody who is not signed in', async () => {
     ref = null;
-    await expect(service.list('data-product')).rejects.toThrow();
+    await expect(service.list(PRODUCT_A)).rejects.toThrow();
     await expect(service.save(ids(1), chat())).rejects.toThrow();
     expect(store.rows).toHaveLength(0);
   });
 
-  it('keeps conversations of one kind of page apart from the others', async () => {
-    await service.save(ids(1), chat({ scope: 'data-product' }));
-    await service.save(ids(2), chat({ scope: 'app.global', title: 'global' }));
+  it('keeps the conversations about one product apart from the others', async () => {
+    await service.save(ids(1), chat({ subject: PRODUCT_A }));
+    await service.save(ids(2), chat({ subject: PRODUCT_B, title: 'other' }));
 
-    expect((await service.list('app.global')).map((c) => c.title)).toEqual([
-      'global',
+    expect((await service.list(PRODUCT_B)).map((c) => c.title)).toEqual([
+      'other',
     ]);
-    await expect(service.list('nowhere')).rejects.toThrow(/Unknown kind/);
+    await expect(service.list('data-product')).rejects.toThrow(
+      /not a conversation subject/,
+    );
+    await expect(service.list('app.global')).rejects.toThrow();
   });
 
-  it('moves a conversation to another kind of page when it is saved under it', async () => {
-    await service.save(ids(1), chat({ scope: 'app.global' }));
-    await service.save(ids(1), chat({ scope: 'data-product' }));
-
-    expect(await service.list('app.global')).toEqual([]);
-    expect(await service.list('data-product')).toHaveLength(1);
-  });
-
-  it('refuses a conversation with nothing in it but the greeting', async () => {
+  it('refuses a conversation the person has not written in', async () => {
     await expect(
-      service.save(
-        ids(1),
-        chat({ messages: [{ ...message('hi', 'assistant'), isIntro: true }] }),
-      ),
+      service.save(ids(1), chat({ messages: [message('hi', 'assistant')] })),
     ).rejects.toThrow(/not a conversation/);
     expect(store.rows).toHaveLength(0);
   });
@@ -220,23 +204,23 @@ describe('AssistantChatsService', () => {
     change: {
       actions: [{ type: 'set_sql' as const, sql: 'SELECT 1' }],
       status: 'applied' as const,
-      before: { page: 'data-product:p1', state },
+      before: { state },
     },
   });
 
-  it('keeps the undo snapshots of the newest applied changes, with their page', async () => {
-    const messages = Array.from({ length: 7 }, (_, i) =>
-      applied(`a${i}`, { typed: `SELECT ${i}` }),
-    );
+  it('keeps the undo snapshots of the newest applied changes only', async () => {
+    const messages = [
+      message('ask'),
+      ...Array.from({ length: 7 }, (_, i) =>
+        applied(`a${i}`, { typed: `SELECT ${i}` }),
+      ),
+    ];
     const saved = await service.save(ids(1), chat({ messages }));
     const befores = (
       saved.messages as Array<{ change?: { before?: unknown } }>
     ).map((m) => m.change?.before ?? null);
-    expect(befores.slice(0, 2)).toEqual([null, null]);
-    expect(befores[6]).toEqual({
-      page: 'data-product:p1',
-      state: { typed: 'SELECT 6' },
-    });
+    expect(befores.slice(1, 3)).toEqual([null, null]);
+    expect(befores[7]).toEqual({ state: { typed: 'SELECT 6' } });
   });
 
   it('drops undo snapshots before refusing a long conversation', async () => {
@@ -268,38 +252,15 @@ describe('AssistantChatsService', () => {
     ).rejects.toThrow();
   });
 
-  it('keeps a proposed page change that still waits for a yes, and nothing else pending', async () => {
-    const proposal = {
-      tool: 'apply_page_changes',
-      input: { actions: [] },
-      title: 'Apply',
-      runtime: 'client' as const,
-      detail: 'put the query on the canvas',
-    };
-    const kept = await service.save(
-      ids(1),
-      chat({ pendingConfirmation: proposal }),
-    );
-    expect(kept.pendingConfirmation).toMatchObject({
-      tool: 'apply_page_changes',
-    });
-
-    const dropped = await service.save(
-      ids(1),
-      chat({ pendingConfirmation: { ...proposal, tool: 'save_data_product' } }),
-    );
-    expect(dropped.pendingConfirmation).toBeNull();
-  });
-
-  it('lets the least recently used conversations go beyond the limit of a kind of page', async () => {
-    for (let i = 1; i <= ASSISTANT_CHAT_MAX_PER_SCOPE + 3; i += 1) {
+  it('lets the least recently used conversations go beyond the limit of a subject', async () => {
+    for (let i = 1; i <= ASSISTANT_CHAT_MAX_PER_SUBJECT + 3; i += 1) {
       await service.save(ids(i), chat({ title: `chat ${i}` }));
     }
 
-    const titles = (await service.list('data-product')).map((c) => c.title);
-    expect(titles).toHaveLength(ASSISTANT_CHAT_MAX_PER_SCOPE);
-    expect(titles[0]).toBe('chat 4');
-    expect(titles.at(-1)).toBe(`chat ${ASSISTANT_CHAT_MAX_PER_SCOPE + 3}`);
+    const titles = (await service.list(PRODUCT_A)).map((c) => c.title);
+    expect(titles).toHaveLength(ASSISTANT_CHAT_MAX_PER_SUBJECT);
+    expect(titles[0]).toBe(`chat ${ASSISTANT_CHAT_MAX_PER_SUBJECT + 3}`);
+    expect(titles.at(-1)).toBe('chat 4');
   });
 
   it('leaves out a stored conversation that is damaged', async () => {
@@ -309,17 +270,17 @@ describe('AssistantChatsService', () => {
       { nonsense: true },
     ];
 
-    expect((await service.list('data-product')).map((c) => c.title)).toEqual([
+    expect((await service.list(PRODUCT_A)).map((c) => c.title)).toEqual([
       'fine',
     ]);
   });
 
-  it('forgets the conversations of one kind of page, or all of them', async () => {
-    await service.save(ids(1), chat({ scope: 'data-product' }));
-    await service.save(ids(2), chat({ scope: 'app.global' }));
+  it('forgets the conversations about one subject, or all of them', async () => {
+    await service.save(ids(1), chat({ subject: PRODUCT_A }));
+    await service.save(ids(2), chat({ subject: PRODUCT_B }));
 
-    await service.clear('data-product');
-    expect(store.rows.map((row) => row.scope)).toEqual(['app.global']);
+    await service.clear(PRODUCT_A);
+    expect(store.rows.map((row) => row.subject)).toEqual([PRODUCT_B]);
 
     await service.clear();
     expect(store.rows).toHaveLength(0);

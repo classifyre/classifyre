@@ -1,18 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { usePathname } from "next/navigation";
-import type { AssistantUiAction } from "@workspace/api-client";
+import type { AssistantUiAction } from "@workspace/schemas/assistant";
 import {
   resultRows,
   type DescribedColumn,
   type ResultSource,
 } from "@/components/visual-schema/lib/result-spec";
+import type { EmbeddedSurface } from "@/components/embedded-assistant/surface";
 import { applySetResult } from "@/lib/assistant-set-result";
-import {
-  useRegisterAssistantBridge,
-  type AssistantPageBridge,
-} from "@/components/assistant-workflow-provider";
 import type {
   DataProductGlossaryTermDto,
   DataProductOptionsDto,
@@ -24,8 +20,10 @@ import { lookupTerms } from "@/lib/semantic-api";
 import type { PortDesign, PortDesignSnapshot } from "./use-port-design";
 
 export interface DataProductAssistantSnapshot {
-  contextKey: "data-product.create" | "data-product.edit";
+  /** The product, once it is saved; null while it is a draft. */
   entityId: string | null;
+  /** A draft's own key, so its chat moves along when it is saved. */
+  draftKey?: string;
   canEdit: boolean;
   values: {
     name: string;
@@ -51,7 +49,8 @@ export interface DataProductAssistantSnapshot {
   /** What the port's SQL returns, from the last preview. */
   described?: readonly DescribedColumn[] | null;
   onPatchField: (path: string, value: unknown) => Promise<void> | void;
-  onSaveDataProduct?: (input: {
+  /** Saves the page; says how it went. */
+  onSaveDataProduct: (input: {
     intent: "draft" | "publish";
   }) => Promise<string>;
 }
@@ -182,11 +181,6 @@ export async function resolveGlossaryTerms(
   return resolved;
 }
 
-/**
- * Registers the live Data Product create/edit page with the Assistant so it
- * sees the current canvas SQL, form values and validation, updates the canvas
- * immediately on `set_sql`, patches fields on `patch_fields`, and saves on confirm.
- */
 /** The form's labels for the fields the assistant may change. */
 const FIELD_LABELS: Record<string, TranslationKey> = {
   name: "dataProducts.fields.name",
@@ -221,23 +215,105 @@ function sourceText(
   }
 }
 
+/**
+ * The Data Product page as the canvas chat sees it: what it is told about the
+ * page, what it says first, and how its proposals land on the canvas and the
+ * form.
+ */
 export function useDataProductAssistant(
   snapshot: DataProductAssistantSnapshot,
-) {
-  const pathname = usePathname();
+): EmbeddedSurface {
   const { t } = useTranslation();
   const ref = React.useRef(snapshot);
   ref.current = snapshot;
-  const pathnameRef = React.useRef(pathname);
-  pathnameRef.current = pathname;
 
-  const bridge = React.useMemo<AssistantPageBridge>(
+  const { spec, mapping } = snapshot.design;
+  const writtenInSql = Boolean(mapping && !mapping.ok);
+  const rows = resultRows(spec, null, snapshot.described, writtenInSql);
+  const sql = snapshot.values.sql.trim();
+  const tables = spec.tables.length;
+  const unsourced = rows.filter((row) => row.source.kind === "none").length;
+  const problems = snapshot.preview?.problems.length ?? 0;
+  const draft = snapshot.entityId === null;
+  const unnamed = !snapshot.values.name.trim();
+
+  const greeting = React.useMemo(() => {
+    const lines: string[] = [];
+    if (tables === 0 && !sql) {
+      lines.push(
+        t(
+          draft
+            ? "embeddedAssistant.dataProduct.emptyDraft"
+            : "embeddedAssistant.dataProduct.emptyPort",
+        ),
+      );
+    } else {
+      lines.push(
+        t("embeddedAssistant.dataProduct.reads", {
+          tables:
+            tables === 1
+              ? t("embeddedAssistant.dataProduct.tableOne")
+              : t("embeddedAssistant.dataProduct.tableMany", { count: tables }),
+          columns:
+            rows.length === 1
+              ? t("embeddedAssistant.dataProduct.columnOne")
+              : t("embeddedAssistant.dataProduct.columnMany", {
+                  count: rows.length,
+                }),
+        }),
+      );
+      if (unsourced > 0) {
+        lines.push(
+          unsourced === 1
+            ? t("embeddedAssistant.dataProduct.unsourcedOne")
+            : t("embeddedAssistant.dataProduct.unsourced", { count: unsourced }),
+        );
+      }
+      if (problems > 0) {
+        lines.push(
+          problems === 1
+            ? t("embeddedAssistant.dataProduct.problemsOne")
+            : t("embeddedAssistant.dataProduct.problems", { count: problems }),
+        );
+      }
+    }
+    const suggestions: EmbeddedSurface["greeting"]["suggestions"] = [];
+    const add = (id: string, key: TranslationKey, params?: Record<string, number>) =>
+      suggestions.push({ id, label: t(key, params) });
+    if (problems > 0) add("why-failing", "embeddedAssistant.dataProduct.ask.whyFailing");
+    if (unsourced === 1) {
+      add("fill", "embeddedAssistant.dataProduct.ask.fillOne");
+    } else if (unsourced > 1) {
+      add("fill", "embeddedAssistant.dataProduct.ask.fill", { count: unsourced });
+    }
+    if (tables === 0 && !sql) {
+      add("find-tables", "embeddedAssistant.dataProduct.ask.findTables");
+      suggestions.push({
+        id: "columns",
+        label: t("embeddedAssistant.dataProduct.ask.columns"),
+        prefill: t("embeddedAssistant.dataProduct.ask.columnsPrefill"),
+      });
+    } else if (sql) {
+      add("explain", "embeddedAssistant.dataProduct.ask.explain");
+      add("filter", "embeddedAssistant.dataProduct.ask.filter");
+    } else {
+      add("combine", "embeddedAssistant.dataProduct.ask.combine");
+    }
+    if (unnamed) add("describe", "embeddedAssistant.dataProduct.ask.describe");
+    return { text: lines.join(" "), suggestions: suggestions.slice(0, 4) };
+  }, [t, tables, sql, rows.length, unsourced, problems, draft, unnamed]);
+
+  // What the chat notices as "you changed the canvas": the query and what it returns.
+  const fingerprint = JSON.stringify([
+    snapshot.values.sql,
+    rows.map((row) => [row.name, row.source.kind]),
+  ]);
+
+  const surface = React.useMemo(
     () => ({
-      contextKey: snapshot.contextKey,
-      canOpen: snapshot.canEdit,
-      // A saved product can be opened again: undo survives a reload there.
-      pageId: snapshot.entityId ? `data-product:${snapshot.entityId}` : null,
-      fieldLabel: (path) => (FIELD_LABELS[path] ? t(FIELD_LABELS[path]) : null),
+      surface: "data-product" as const,
+      fieldLabel: (path: string) =>
+        FIELD_LABELS[path] ? t(FIELD_LABELS[path]) : null,
       getContext: () => {
         const current = ref.current;
         // The result table: what the person expects the query to return.
@@ -255,58 +331,41 @@ export function useDataProductAssistant(
           ...(row.term ? { term: row.term.term } : {}),
           source: sourceText(row.source, tableName),
         }));
-        const tablesOnCanvas = current.design.spec.tables.map((tbl) => ({
+        const tablesOnCanvas = spec.tables.map((tbl) => ({
           sqlName: tbl.sqlName,
           alias: tbl.alias,
           keep: tbl.keep,
           filters: tbl.filters,
         }));
+        const { values } = current;
+        const optional = (
+          [
+            "slug",
+            "portName",
+            "intendedAudience",
+            "freshnessTarget",
+            "supportChannel",
+            "instructions",
+            "constraints",
+            "tags",
+            "owningGroupId",
+          ] as const
+        ).flatMap((key) =>
+          values[key] !== undefined ? [[key, values[key]] as const] : [],
+        );
         return {
-          key: current.contextKey,
-          route: pathnameRef.current || "/data-products",
-          title:
-            current.contextKey === "data-product.create"
-              ? "New Data Product"
-              : `Edit ${current.values.name || "Data Product"}`,
+          surface: "data-product" as const,
+          title: values.name || "New Data Product",
           entityId: current.entityId,
           values: {
-            name: current.values.name,
-            ...(current.values.slug !== undefined
-              ? { slug: current.values.slug }
-              : {}),
-            ...(current.values.portName !== undefined
-              ? { portName: current.values.portName }
-              : {}),
-            description: current.values.description,
-            domains: current.values.domains.map((d) => d.term),
-            glossaryTerms: current.values.glossaryTerms.map((g) => g.term),
-            sql: current.values.sql,
-            ...(current.values.intendedAudience !== undefined
-              ? { intendedAudience: current.values.intendedAudience }
-              : {}),
-            ...(current.values.freshnessTarget !== undefined
-              ? { freshnessTarget: current.values.freshnessTarget }
-              : {}),
-            ...(current.values.supportChannel !== undefined
-              ? { supportChannel: current.values.supportChannel }
-              : {}),
-            ...(current.values.instructions !== undefined
-              ? { instructions: current.values.instructions }
-              : {}),
-            ...(current.values.constraints !== undefined
-              ? { constraints: current.values.constraints }
-              : {}),
-            ...(current.values.tags !== undefined
-              ? { tags: current.values.tags }
-              : {}),
-            ...(current.values.owningGroupId !== undefined
-              ? { owningGroupId: current.values.owningGroupId }
-              : {}),
+            name: values.name,
+            description: values.description,
+            domains: values.domains.map((d) => d.term),
+            glossaryTerms: values.glossaryTerms.map((g) => g.term),
+            sql: values.sql,
+            ...Object.fromEntries(optional),
           },
-          schema: null,
           validation: {
-            isValid:
-              current.missingFields.length === 0 && current.errors.length === 0,
             missingFields: current.missingFields,
             errors: current.errors,
           },
@@ -346,7 +405,7 @@ export function useDataProductAssistant(
           },
         };
       },
-      applyAction: async (action: AssistantUiAction) => {
+      applyAction: async (action: AssistantUiAction): Promise<string | void> => {
         const current = ref.current;
         if (action.type === "set_sql") {
           current.design.applySql(action.sql);
@@ -366,11 +425,11 @@ export function useDataProductAssistant(
           for (const patch of action.patches) {
             await current.onPatchField(patch.path, patch.value);
           }
+          return;
         }
+        return current.onSaveDataProduct({ intent: action.intent });
       },
-      snapshotFor: (
-        actions: AssistantUiAction[],
-      ): DataProductChangeSnapshot => {
+      snapshotFor: (actions: AssistantUiAction[]): DataProductChangeSnapshot => {
         const current = ref.current;
         const paths = new Set<string>();
         let touchesCanvas = false;
@@ -400,14 +459,21 @@ export function useDataProductAssistant(
           await current.onPatchField(field.path, field.value);
         }
       },
-      saveDataProduct: snapshot.onSaveDataProduct
-        ? (input) => ref.current.onSaveDataProduct!(input)
-        : undefined,
     }),
-    // Re-register only if contextKey, entityId, or editability changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [snapshot.contextKey, snapshot.entityId, snapshot.canEdit, t],
+    [t],
   );
 
-  useRegisterAssistantBridge(snapshot.canEdit ? bridge : null);
+  return {
+    ...surface,
+    subject: snapshot.entityId,
+    draftKey: snapshot.draftKey,
+    title: snapshot.values.name.trim() || t("embeddedAssistant.dataProduct.untitled"),
+    state: draft
+      ? t("embeddedAssistant.dataProduct.draft")
+      : snapshot.values.portName,
+    canEdit: snapshot.canEdit,
+    greeting,
+    fingerprint,
+    currentSql: snapshot.values.sql,
+  };
 }

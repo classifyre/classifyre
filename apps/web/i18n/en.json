@@ -3,118 +3,89 @@
     "name": "Classifyre",
     "tagline": "Sovereign Data Governance Platform"
   },
-  "assistant": {
-    "open": "Ask the assistant",
-    "close": "Close the assistant",
-    "panel": {
-      "undoLast": "Undo the last applied change",
-      "redoLast": "Bring back the change you undid",
-      "newChat": "New chat",
-      "chats": "Chats ({{count}})",
-      "current": "current",
-      "closeAssistant": "Close assistant",
-      "draftToOpen": "Draft to open",
-      "proposedChange": "Proposed change",
-      "statusPending": "Proposed — not applied yet",
-      "statusApplied": "Applied",
-      "statusDeclined": "Not applied",
-      "statusUndone": "Undone",
-      "yesOpen": "Yes, open it",
-      "yesApply": "Yes, apply",
-      "noChange": "No, change it",
+  "embeddedAssistant": {
+    "earlier": "Earlier ({{count}})",
+    "earlierHeading": "Earlier chats about this",
+    "newChat": "New chat",
+    "send": "Send",
+    "stop": "Stop",
+    "thinking": "Reading the page",
+    "stepsOne": "1 step",
+    "stepsMany": "{{count}} steps",
+    "pageChanged": "You changed the page since this answer",
+    "noAccess": "Your role does not include in-app AI in this workspace.",
+    "readOnly": "You can view this, but not change it, so the chat is off here.",
+    "noProvider": {
+      "title": "In-app AI is not set up",
+      "body": "Choose a provider for in-app AI in the settings. The chat then reads this page, looks up tables you may query and proposes changes you apply yourself.",
+      "openSettings": "Open settings",
+      "askAdmin": "Ask a workspace or instance administrator to choose a provider for in-app AI."
+    },
+    "proposal": {
+      "title": "Proposed change",
+      "pending": "Not applied yet",
+      "applied": "Applied",
+      "declined": "Not applied",
+      "undone": "Undone",
+      "saveDraft": "Save as draft",
+      "publish": "Publish",
+      "apply": "Apply",
+      "notThis": "Not this",
       "undo": "Undo",
-      "redo": "Redo",
-      "confirmationRequired": "Confirmation required",
-      "confirm": "Confirm",
-      "cancel": "Cancel",
-      "upload": "Upload",
-      "uploading": "Uploading...",
-      "send": "Send",
-      "processing": "Processing"
-    },
-    "toast": {
-      "openPageToApply": "Open the Data Product page to apply this",
-      "openPageToApplyDetail": "These changes are for the page you were on.",
-      "applyFailed": "Could not apply the changes",
-      "undoFailed": "Could not undo the changes",
-      "requestFailed": "Assistant request failed",
-      "cancelled": "Assistant action cancelled",
-      "uploaded": "Uploaded {{name}}",
-      "uploadFailed": "File upload failed",
-      "openPageToUndo": "Open the page this change was made on to undo it",
-      "openPageToUndoDetail": "Undo puts back what that page looked like, so it works only there.",
-      "uploadFailedDetail": "The file could not be read.",
-      "changedSince": "Changed since",
-      "changedSinceDetail": "What the assistant changed was edited after it. Undo puts back what was there before the assistant, over those edits.",
-      "undoAnyway": "Undo anyway"
-    },
-    "title": "Assistant",
-    "intro": {
-      "fallback": "Use the assistant to change the current page and to confirm actions it takes for you."
-    },
-    "composer": {
-      "placeholder": "Describe what you want built. Type @ to reference a cell, an uploaded file or a detector…",
-      "unavailable": "The assistant is not available on this page.",
-      "enableAi": "Choose an AI provider in the settings to use the assistant."
+      "redo": "Redo"
     },
     "reply": {
-      "declined": "Okay, I changed nothing. What is wrong with it, or what should it do instead?",
-      "requestError": "Something went wrong while asking the assistant.\n\n{{message}}",
-      "attached": "Attached \"{{name}}\" ({{size}}). {{summary}}",
-      "unknownError": "unknown error",
-      "runNotStarted": "The run could not be started: {{error}}",
-      "runResult": "Result of the run you asked for:\n\n{{outcome}}",
-      "saveFailed": "Could not save the Data Product: {{error}}",
-      "saveResult": "Result of saving the Data Product:\n\n{{outcome}}"
+      "declined": "Nothing changed. Say what is wrong with it, or what it should do instead.",
+      "stopped": "Stopped. Nothing was changed.",
+      "error": "No answer: {{message}}",
+      "failed": "the request failed"
     },
-    "contexts": {
-      "sourceCreate": {
-        "title": "Custom Source Builder",
-        "summary": "I build custom connectors with you: I can write and rewrite notebook cells, add documentation, set variables, secrets and packages, pick detectors, and validate the whole thing before you save. Reference things with @ — @cell:2, @file:name, @detector:name."
-      },
-      "sourceEdit": {
-        "title": "Custom Source Builder",
-        "summary": "I edit this connector's notebook with you: rewrite cells, add documentation, adjust packages, variables and detectors, then test the connection. Reference things with @ — @cell:2, @file:name, @detector:name."
-      },
-      "detectorCreate": {
-        "title": "Detector Studio Assistant",
-        "summary": "Brainstorm detector structure, patch detector fields, and confirm detector creation, testing, or training."
-      },
-      "detectorEdit": {
-        "title": "Detector Tuning Assistant",
-        "summary": "Review, test, retrain, and refine an existing custom detector."
-      },
-      "fingerprintsTune": {
-        "title": "Fingerprints Tuning Assistant",
-        "summary": "Explore correlation results and retune label weights, thresholds, and exclusions."
-      },
-      "inquiryCreate": {
-        "title": "Inquiry Builder Assistant",
-        "summary": "Build and preview inquiry matchers over sources, detectors, and findings before saving."
-      },
-      "inquiryManage": {
-        "title": "Inquiry Assistant",
-        "summary": "Review matches, search related assets and findings, and refine or rematch this inquiry."
-      },
-      "caseCreate": {
-        "title": "Case Builder Assistant",
-        "summary": "Create a case and seed it with evidence from inquiries or findings."
-      },
-      "caseManage": {
-        "title": "Case Assistant",
-        "summary": "Manage this case: hypotheses, threads, evidence, and summaries of the investigation so far."
-      },
-      "dataProductCreate": {
-        "title": "Data Product Assistant",
-        "summary": "Say what the data should answer. I look for tables you may use, write the SQL, draw it on the canvas and fill in the rest with you. Nothing is saved until you confirm."
-      },
-      "dataProductEdit": {
-        "title": "Data Product Assistant",
-        "summary": "Tell me what to change: the query, the description, who it is for. I change it on the page and you decide what gets published."
-      },
-      "appGlobal": {
-        "title": "Classifyre Assistant",
-        "summary": "Ask about anything in the workspace: data and Data Products, sources, detectors, findings, inquiries and cases. I can start a Data Product with you, or take you to the right page."
+    "toast": {
+      "applyFailed": "Could not apply the change",
+      "undoFailed": "Could not undo the change",
+      "changedSince": "Changed since",
+      "changedSinceDetail": "What the chat changed was edited after it. Undo puts back what was there before the chat, over those edits.",
+      "undoAnyway": "Undo anyway"
+    },
+    "steps": {
+      "suggest_data_product_inputs": "Looking for tables",
+      "list_queryable_tables": "Listing tables you may query",
+      "query_data": "Reading data",
+      "list_data_products": "Listing Data Products",
+      "get_data_product": "Reading a Data Product",
+      "get_data_product_options": "Reading domains and teams",
+      "preview_data_product_port": "Trying the query",
+      "lookup_glossary": "Looking up the glossary",
+      "check_sql": "Checking the SQL",
+      "other": "Working"
+    },
+    "dataProduct": {
+      "tab": "Ask",
+      "placeholder": "Ask about this canvas…",
+      "untitled": "New Data Product",
+      "draft": "draft",
+      "emptyDraft": "Nothing is on the canvas yet. Say what this product should answer, and I'll find tables you may use and write the query.",
+      "emptyPort": "This output port has nothing on its canvas yet. Say what it should return, and I'll find tables and write the query.",
+      "reads": "This canvas reads {{tables}} and returns {{columns}}.",
+      "tableOne": "1 table",
+      "tableMany": "{{count}} tables",
+      "columnOne": "1 column",
+      "columnMany": "{{count}} columns",
+      "unsourced": "{{count}} of them have no source yet.",
+      "unsourcedOne": "One of them has no source yet.",
+      "problems": "The preview reports {{count}} problems.",
+      "problemsOne": "The preview reports a problem.",
+      "ask": {
+        "whyFailing": "Why does the preview fail?",
+        "fill": "Find sources for the {{count}} columns without one",
+        "findTables": "Which tables could answer this?",
+        "columns": "Start from the columns readers need",
+        "columnsPrefill": "I need these columns: ",
+        "explain": "Explain what this query returns",
+        "filter": "Add a filter or a grouping",
+        "combine": "How do I join these tables?",
+        "describe": "Suggest a name, description and domain",
+        "fillOne": "Find a source for the column without one"
       }
     }
   },
@@ -1448,9 +1419,6 @@
       "connectionFailed": "Connection failed.",
       "incompleteSettings": "Source settings are incomplete. Please fix validation errors and try again.",
       "detectorsSaved": "Detector settings saved",
-      "setupAssistant": "Source Setup Assistant",
-      "editAssistant": "Source Edit Assistant",
-      "notebookUpdated": "The assistant updated the notebook",
       "customDraftName": "New custom source",
       "createFailed": "Could not create the source"
     },
@@ -2172,7 +2140,6 @@
     "addNew": "Add New Detector",
     "addNewDesc": "Create reusable custom detection logic with rulesets, classifiers, or entity extraction.",
     "create": "Create Detector",
-    "studioAssistant": "Detector Studio Assistant",
     "backToCustom": "Back to Custom Detectors",
     "trainNow": "Train Now",
     "sourcesUsing": "Sources using detector",
@@ -3231,14 +3198,13 @@
   "ai": {
     "ask": "Ask a question about this section...",
     "thinking": "Thinking",
-    "assistantFailed": "Assistant request failed",
-    "assistantQuickStart": "Assistant Quick Start",
-    "assistantQuickStartDesc": "Pick a template or start from blank. You can override everything later.",
     "start": "Start",
     "startBlank": "Start Blank",
     "startBlankDescription": "Begin with an empty form and configure the source from scratch.",
     "template": "Template",
-    "noTemplatesAvailable": "No templates available for this source yet."
+    "noTemplatesAvailable": "No templates available for this source yet.",
+    "quickStart": "Quick start",
+    "quickStartDesc": "Pick a template or start from blank. You can override everything later."
   },
   "mcp": {
     "tokenCreated": "MCP token created. Copy it now because it will not be shown again.",
@@ -3659,7 +3625,7 @@
     "saved": "AI provider settings saved",
     "title": "AI Provider",
     "configuration": "AI provider configuration",
-    "configurationDesc": "Configure which AI provider and model the API uses for assistant features. The API key is stored encrypted and never returned in plaintext.",
+    "configurationDesc": "Configure which AI provider and model the API uses for in-app AI. The API key is stored encrypted and never returned in plaintext.",
     "loading": "Loading AI provider settings…",
     "failedToLoad": "Failed to load AI provider settings",
     "provider": "Provider",
@@ -3683,7 +3649,7 @@
     "needApiKey": "Enter or keep an API key to test the provider",
     "testDescription": "Send a test code task to the configured AI provider",
     "sectionTitle": "AI Providers",
-    "sectionDesc": "Manage reusable AI provider credentials and assign a provider to the Assistant, AI Harness, or both. Keys are stored encrypted and never returned in plaintext.",
+    "sectionDesc": "Manage reusable AI provider credentials and assign a provider to in-app AI, the AI Harness, or both. Keys are stored encrypted and never returned in plaintext.",
     "name": "Name",
     "namePlaceholder": "e.g. Production Claude",
     "nameRequired": "Name is required",
@@ -3716,7 +3682,7 @@
     "newProvider": "New provider",
     "noProviders": "No AI providers yet. Add one to get started.",
     "defaultLabel": "Default provider",
-    "defaultDesc": "Used by the AI assistant and other AI features.",
+    "defaultDesc": "Used by the canvas chat and other AI features in the app.",
     "defaultBadge": "Default",
     "noDefault": "No default selected",
     "setDefault": "Set as default",
@@ -3732,22 +3698,22 @@
     "edit": "Edit",
     "test": "Test",
     "manageTitle": "Manage providers",
-    "manageDesc": "Assign a provider to enable the Assistant, AI Harness, or both. Clear an assignment to disable that feature. Credentials are encrypted at rest and never returned.",
+    "manageDesc": "Assign a provider to enable in-app AI, the AI Harness, or both. Clear an assignment to disable that feature. Credentials are encrypted at rest and never returned.",
     "assignmentSaved": "AI provider assignment saved",
-    "useForAssistant": "Use for AI Assistant",
-    "useForAssistantDesc": "Assign and enable this provider for interactive Assistant requests.",
+    "useForAssistant": "Use for in-app AI",
+    "useForAssistantDesc": "Assign this provider to the canvas chat and AI suggestions in the app.",
     "useForHarness": "Default for automated agents",
     "useForHarnessDesc": "Used by automated agents unless an agent selects a specific model.",
-    "assistantRole": "Assistant",
+    "assistantRole": "In-app AI",
     "harnessRole": "Agents",
-    "assistantBadge": "Assistant",
+    "assistantBadge": "In-app AI",
     "harnessBadge": "Agents default",
     "detectorBadgeOne": "1 detector",
     "detectorsBadge": "{{count}} detectors",
     "usedByDetectors": "Used by detectors",
     "deleteInUseHint": "Reassign the detectors using this provider before deleting it.",
-    "deleteAssistantHint": "This is the assistant model — pick another first.",
-    "deleteRoleHint": "Remove this provider's Assistant and Harness assignments before deleting it.",
+    "deleteAssistantHint": "This is the in-app AI model — pick another first.",
+    "deleteRoleHint": "Remove this provider's in-app AI and Harness assignments before deleting it.",
     "testType": "Test type",
     "testConnectionOption": "Connection",
     "testHarnessOption": "Harness capability",
@@ -3759,7 +3725,7 @@
     "runtimeAndPricing": "Runtime and pricing",
     "runtimeAndPricingDesc": "Describe the model limits and optional pricing used by Harness estimates.",
     "featureAssignments": "Feature assignments",
-    "featureAssignmentsDesc": "One provider may serve the Assistant, Harness, both, or neither.",
+    "featureAssignmentsDesc": "One provider may serve in-app AI, the Harness, both, or neither.",
     "credential": "Credential",
     "credentialDesc": "The API key is encrypted at rest and is never returned in plaintext.",
     "verification": "Provider verification",
@@ -4693,7 +4659,6 @@
       "updated": "Inquiry Watch updated",
       "createFailed": "Failed to create inquiry watch",
       "updateFailed": "Failed to update inquiry watch",
-      "assistantTitle": "Inquiry Watch Builder Assistant",
       "loading": "Loading inquiry watch…",
       "optionsLoading": "Loading options…",
       "sourcesMultiselectPlaceholder": "Choose sources…",
@@ -9200,7 +9165,7 @@
       "emptyTitle": "What should this return?",
       "emptyAdd": "Add the columns you need",
       "emptyOr": "or drag tables in from the catalog, and trim what comes in",
-      "emptyAi": "or describe it to the assistant",
+      "emptyAi": "or describe it in the chat",
       "addPlaceholder": "Add a column, or paste a list",
       "addHint": "Enter adds it. Paste names, one per line or comma separated, to add many.",
       "add": "Add",
@@ -9289,7 +9254,7 @@
         "back": "Back",
         "name": "Name",
         "description": "Description",
-        "descriptionPlaceholder": "What does this column mean? Readers and the assistant see this.",
+        "descriptionPlaceholder": "What does this column mean? Readers and the canvas chat see this.",
         "type": "Expected type",
         "actualType": "The query returns {{type}}.",
         "examples": "Examples",
@@ -10113,23 +10078,6 @@
       "create": "Create “{{name}}”",
       "created": "Term {{name}} is in the glossary."
     },
-    "aiTab": {
-      "label": "AI",
-      "placeholder": "Describe what this Data Product should answer or change…",
-      "enableTitle": "Enable AI Assistant",
-      "enableDesc": "Connect an AI model in Settings to search tables by meaning, write SQL directly onto the canvas, and guide Data Product creation with your access rights.",
-      "openSettings": "Configure AI in Settings",
-      "askAdmin": "Ask a workspace or instance administrator to configure an AI provider in Settings.",
-      "noAccess": "Your role does not include access to the AI Assistant in this workspace.",
-      "prompts": {
-        "build": "Suggest tables and draft a SQL query for this product",
-        "findTables": "Which tables can I combine here?",
-        "guide": "Guide me through creating a Data Product step by step",
-        "refine": "Suggest improvements to this SQL query",
-        "explain": "Explain what this query returns and which columns are masked",
-        "addFilter": "Help me filter or aggregate these results"
-      }
-    },
     "sqlMap": {
       "empty": "There is no SQL yet.",
       "syntax": "This SQL is not complete yet: {{detail}}.",
@@ -10244,8 +10192,7 @@
       "startPrompt": "Help me set up the result columns of this Data Product: ask what its readers need, then declare those columns.",
       "contractNote": "These go into the contract readers and agents see.",
       "proposalColumn": "Result column",
-      "proposalRemove": "Removed from the result",
-      "starter": "I need these columns: "
+      "proposalRemove": "Removed from the result"
     }
   },
   "connect": {

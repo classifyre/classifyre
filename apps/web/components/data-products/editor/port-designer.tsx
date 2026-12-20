@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Code2, Lightbulb, RefreshCw, Sparkles, X } from "lucide-react";
+import { Code2, Lightbulb, MessageSquare, RefreshCw, X } from "lucide-react";
 import {
   VISUAL_QUERY_MAX_TABLES,
   type VisualQueryExtras,
@@ -37,9 +37,10 @@ import {
 import { useTranslation } from "@/hooks/use-translation";
 import type { DataProductInputOptionDto } from "@/lib/data-products";
 import type { QueryCatalog } from "@/lib/data-query";
-import { useOptionalAssistantWorkflow } from "@/components/assistant-workflow-provider";
+import { EmbeddedAssistant } from "@/components/embedded-assistant/embedded-assistant";
+import type { EmbeddedSurface } from "@/components/embedded-assistant/surface";
+import { useEmbeddedAssistant } from "@/components/embedded-assistant/use-embedded-assistant";
 import { InputConsentMark } from "../input-consent";
-import { PortAssistantTab } from "./port-assistant-tab";
 import { SuggestedTab } from "./suggested-tab";
 import type { PortDesign } from "./use-port-design";
 
@@ -62,7 +63,10 @@ export function PortDesigner({
   editorPath,
   header,
   described = null,
+  assistant,
 }: {
+  /** What the canvas chat is about: the page the canvas is on. */
+  assistant: EmbeddedSurface;
   design: PortDesign;
   catalog: QueryCatalog | null;
   catalogFailed: boolean;
@@ -83,21 +87,18 @@ export function PortDesigner({
   described?: readonly DescribedColumn[] | null;
 }) {
   const { t } = useTranslation();
-  const assistant = useOptionalAssistantWorkflow();
-  const aiEnabled = Boolean(assistant?.active);
-  const setDocked = assistant?.setDocked;
-  React.useEffect(() => {
-    if (!canEdit || !setDocked) return;
-    setDocked(true);
-    return () => setDocked(false);
-  }, [canEdit, setDocked]);
+  const chat = useEmbeddedAssistant(assistant);
+  const aiEnabled = chat.block === null;
+  const [tabRequest, setTabRequest] = React.useState<{
+    tab: string;
+    at: number;
+  } | null>(null);
 
   const { store, spec } = design;
   const writtenInSql = Boolean(design.mapping && !design.mapping.ok);
-  const sendToAssistant = assistant?.sendMessage;
-  // Ask the assistant for what the result table still needs.
+  const sendToChat = chat.send;
+  // Ask the chat for what the result table still needs, where it can be seen.
   const fillWithAi = React.useCallback(() => {
-    if (!sendToAssistant) return;
     const waiting = resultRows(store.getState().spec, catalog, described, writtenInSql)
       .filter((row) => row.source.kind === "none")
       .map((row) => {
@@ -112,12 +113,13 @@ export function PortDesigner({
     // Nothing waits for a source: with no rows at all, start from what readers need.
     const rows = store.getState().spec.result?.columns.length ?? 0;
     if (!waiting.length && rows > 0) return;
-    void sendToAssistant(
+    setTabRequest({ tab: "ai", at: Date.now() });
+    void sendToChat(
       waiting.length
         ? `${t("dataProducts.result.fillPrompt")} ${waiting.join("; ")}`
         : t("dataProducts.result.startPrompt"),
     );
-  }, [sendToAssistant, store, catalog, described, writtenInSql, t]);
+  }, [sendToChat, store, catalog, described, writtenInSql, t]);
   const adapter = useQuerySchemaAdapter(store, catalog, {
     canEdit,
     maxTables: VISUAL_QUERY_MAX_TABLES,
@@ -197,6 +199,7 @@ export function PortDesigner({
                 <QuerySchemaHistoryBar adapter={adapter} />
               ) : undefined,
               defaultRightTab: defaultTab,
+              rightTabRequest: tabRequest,
               railSections,
               renderTableBadge,
               rightTabs: [
@@ -204,11 +207,16 @@ export function PortDesigner({
                   ? [
                       {
                         value: "ai",
-                        label: t("dataProducts.aiTab.label"),
-                        icon: <Sparkles className="size-3.5" aria-hidden />,
+                        label: t("embeddedAssistant.dataProduct.tab"),
+                        icon: <MessageSquare className="size-3.5" aria-hidden />,
                         testId: "dp-tab-ai",
                         content: (
-                          <PortAssistantTab hasSql={Boolean(design.sql.trim())} />
+                          <EmbeddedAssistant
+                            session={chat}
+                            placeholder={t(
+                              "embeddedAssistant.dataProduct.placeholder",
+                            )}
+                          />
                         ),
                       },
                       {

@@ -6,10 +6,9 @@
 
 Name | Type
 ------------ | -------------
-`scope` | string
+`subject` | string
 `title` | string
 `messages` | Array&lt;object&gt;
-`pendingConfirmation` | { [key: string]: any; }
 
 ## Example
 
@@ -18,10 +17,9 @@ import type { SaveAssistantChatDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "scope": null,
+  "subject": null,
   "title": null,
   "messages": null,
-  "pendingConfirmation": null,
 } satisfies SaveAssistantChatDto
 
 console.log(example)
