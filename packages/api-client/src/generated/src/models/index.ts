@@ -509,6 +509,7 @@ export * from './ReopenDecisionsResponseDto';
 export * from './ReplayTenantWebhookDto';
 export * from './RequestInputConsentDto';
 export * from './ResolvedActorDto';
+export * from './ResultContractColumnDto';
 export * from './RetireOutOfScopeFindingsDto';
 export * from './RetypedColumnDto';
 export * from './ReviewCaseLeadDto';

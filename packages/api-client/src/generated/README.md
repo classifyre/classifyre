@@ -1104,6 +1104,7 @@ All URIs are relative to *http://localhost*
 - [ReplayTenantWebhookDto](docs/ReplayTenantWebhookDto.md)
 - [RequestInputConsentDto](docs/RequestInputConsentDto.md)
 - [ResolvedActorDto](docs/ResolvedActorDto.md)
+- [ResultContractColumnDto](docs/ResultContractColumnDto.md)
 - [RetireOutOfScopeFindingsDto](docs/RetireOutOfScopeFindingsDto.md)
 - [RetypedColumnDto](docs/RetypedColumnDto.md)
 - [ReviewCaseLeadDto](docs/ReviewCaseLeadDto.md)

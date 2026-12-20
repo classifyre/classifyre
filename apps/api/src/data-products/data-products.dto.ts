@@ -14,6 +14,7 @@ import {
   Max,
   MaxLength,
   Min,
+  MinLength,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -1711,6 +1712,42 @@ export class DataProductInputSuggestionsDto {
   byAi: boolean;
 }
 
+/** The result types a column of the canvas's result table can promise. */
+const RESULT_TYPES = [
+  'any',
+  'text',
+  'integer',
+  'decimal',
+  'date',
+  'timestamp',
+  'boolean',
+] as const;
+
+/** A column asked for on the port's result table: part of its contract. */
+export class ResultContractColumnDto {
+  @ApiProperty({ minLength: 1, maxLength: 255 })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(255)
+  name: string;
+
+  @ApiPropertyOptional({ enum: RESULT_TYPES })
+  @IsOptional()
+  @IsIn(RESULT_TYPES)
+  type?: (typeof RESULT_TYPES)[number];
+
+  @ApiPropertyOptional({ maxLength: 2000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  description?: string;
+
+  @ApiPropertyOptional({ description: 'A glossary term the column means.' })
+  @IsOptional()
+  @IsString()
+  termId?: string;
+}
+
 export class PreviewOutputPortDto {
   @ApiPropertyOptional({
     enum: ['live_sql', 'external_table'],
@@ -1754,6 +1791,18 @@ export class PreviewOutputPortDto {
   @IsOptional()
   @IsUUID()
   existingPortId?: string;
+
+  @ApiPropertyOptional({
+    type: [ResultContractColumnDto],
+    description:
+      'The columns asked for on the result table: each must be in the output, with the type asked for.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => ResultContractColumnDto)
+  result?: ResultContractColumnDto[];
 }
 
 export class RetypedColumnDto {

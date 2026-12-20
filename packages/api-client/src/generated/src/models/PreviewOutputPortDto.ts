@@ -20,6 +20,13 @@ import {
     ExternalPortSpecDtoToJSON,
     ExternalPortSpecDtoToJSONTyped,
 } from './ExternalPortSpecDto';
+import type { ResultContractColumnDto } from './ResultContractColumnDto';
+import {
+    ResultContractColumnDtoFromJSON,
+    ResultContractColumnDtoFromJSONTyped,
+    ResultContractColumnDtoToJSON,
+    ResultContractColumnDtoToJSONTyped,
+} from './ResultContractColumnDto';
 
 /**
  * 
@@ -63,6 +70,12 @@ export interface PreviewOutputPortDto {
      * @memberof PreviewOutputPortDto
      */
     existingPortId?: string;
+    /**
+     * The columns asked for on the result table: each must be in the output, with the type asked for.
+     * @type {Array<ResultContractColumnDto>}
+     * @memberof PreviewOutputPortDto
+     */
+    result?: Array<ResultContractColumnDto>;
 }
 
 
@@ -99,6 +112,7 @@ export function PreviewOutputPortDtoFromJSONTyped(json: any, ignoreDiscriminator
         'dataProductId': json['dataProductId'] == null ? undefined : json['dataProductId'],
         'owningGroupId': json['owningGroupId'] == null ? undefined : json['owningGroupId'],
         'existingPortId': json['existingPortId'] == null ? undefined : json['existingPortId'],
+        'result': json['result'] == null ? undefined : ((json['result'] as Array<any>).map(ResultContractColumnDtoFromJSON)),
     };
 }
 
@@ -119,6 +133,7 @@ export function PreviewOutputPortDtoToJSONTyped(value?: PreviewOutputPortDto | n
         'dataProductId': value['dataProductId'],
         'owningGroupId': value['owningGroupId'],
         'existingPortId': value['existingPortId'],
+        'result': value['result'] == null ? undefined : ((value['result'] as Array<any>).map(ResultContractColumnDtoToJSON)),
     };
 }
 

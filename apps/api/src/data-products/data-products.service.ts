@@ -146,6 +146,12 @@ import {
   deciders,
 } from './data-product-consent-rules';
 import {
+  declaredColumnsOf,
+  resultNotes,
+  resultProblems,
+  type ResultContractColumn,
+} from './result-contract';
+import {
   buildOdpsManifest,
   parseGuidance,
   parseOdpsYaml,
@@ -227,6 +233,8 @@ interface PreparedPort {
   usage: Map<string, string[] | null>;
   /** Set for a port of an external Data Product. */
   external?: PreparedExternal;
+  /** Descriptions and terms from the result table, for the column notes. */
+  notes?: { columnName: string; description?: string; termId?: string }[];
 }
 
 /** An external port: one scanned table, and what the lineage graph knows. */
@@ -1167,6 +1175,7 @@ export class DataProductsService implements OnModuleInit {
         person,
         buildKind,
         external: definition.external,
+        result: input.result,
       },
       input.existingPortId,
     );
@@ -2488,6 +2497,49 @@ export class DataProductsService implements OnModuleInit {
   }
 
   /** Lineage, grants and SQL connections of the tables readers got. */
+  /**
+   * The descriptions and terms of the result table go to the port's column
+   * notes, where its contract, the catalog, MCP and SQL clients read them.
+   * Only those two fields change; a term deleted meanwhile is left out.
+   */
+  private async writeResultNotes(
+    assetId: string,
+    notes: PreparedPort['notes'],
+  ): Promise<void> {
+    if (!notes?.length) return;
+    const termIds = [
+      ...new Set(notes.flatMap((n) => (n.termId ? [n.termId] : []))),
+    ];
+    const known = termIds.length
+      ? new Set(
+          (
+            await this.prisma.glossaryTerm.findMany({
+              where: { id: { in: termIds } },
+              select: { id: true },
+            })
+          ).map((t) => t.id),
+        )
+      : new Set<string>();
+    const updatedBy = this.actors.current().ref ?? null;
+    for (const note of notes) {
+      const data = {
+        ...(note.description ? { description: note.description } : {}),
+        ...(note.termId && known.has(note.termId)
+          ? { termId: note.termId }
+          : {}),
+        updatedBy,
+      };
+      if (!data.description && !data.termId) continue;
+      await this.prisma.assetColumnAnnotation.upsert({
+        where: {
+          assetId_columnName: { assetId, columnName: note.columnName },
+        },
+        create: { ...data, assetId, columnName: note.columnName },
+        update: data,
+      });
+    }
+  }
+
   private async afterRelease(
     principal: Principal,
     row: ProductRow,
@@ -2496,6 +2548,7 @@ export class DataProductsService implements OnModuleInit {
   ): Promise<void> {
     for (const table of tables) {
       await this.writeLineage(table.backingAssetId, sourceId, table.prepared);
+      await this.writeResultNotes(table.backingAssetId, table.prepared.notes);
     }
     this.catalog.invalidate();
 
@@ -4212,6 +4265,7 @@ export class DataProductsService implements OnModuleInit {
           person,
           buildKind: row.buildKind,
           external: draft.external ?? null,
+          result: declaredColumnsOf(draft.spec),
         },
         port.id,
       );
@@ -6763,6 +6817,8 @@ export class DataProductsService implements OnModuleInit {
       buildKind?: string;
       /** An external port: where the table is built, when given now. */
       external?: ExternalSpec | null;
+      /** The columns the result table promises. */
+      result?: readonly ResultContractColumn[];
     },
     existingPortId?: string,
   ): Promise<{
@@ -7058,6 +7114,10 @@ export class DataProductsService implements OnModuleInit {
       }
     }
 
+    const promised = context.result ?? [];
+    problems.push(...resultProblems(promised, columns));
+    const notes = resultNotes(promised, columns);
+
     return {
       prepared: {
         sqlDefinition,
@@ -7070,6 +7130,7 @@ export class DataProductsService implements OnModuleInit {
         waitingFor: inputIds.filter((id) => statusOf(id) === 'pending'),
         usage,
         ...(external ? { external } : {}),
+        ...(notes.length ? { notes } : {}),
       },
       inputs,
       problems,
@@ -7141,6 +7202,7 @@ export class DataProductsService implements OnModuleInit {
       person: ClsPerson;
       buildKind?: string;
       external?: ExternalSpec | null;
+      result?: readonly ResultContractColumn[];
     },
     existingPortId?: string,
   ): Promise<PreparedPort> {

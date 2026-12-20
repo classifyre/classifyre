@@ -544,6 +544,7 @@ docs/ReopenDecisionsResponseDto.md
 docs/ReplayTenantWebhookDto.md
 docs/RequestInputConsentDto.md
 docs/ResolvedActorDto.md
+docs/ResultContractColumnDto.md
 docs/RetireOutOfScopeFindingsDto.md
 docs/RetypedColumnDto.md
 docs/ReviewCaseLeadDto.md
@@ -1354,6 +1355,7 @@ src/models/ReopenDecisionsResponseDto.ts
 src/models/ReplayTenantWebhookDto.ts
 src/models/RequestInputConsentDto.ts
 src/models/ResolvedActorDto.ts
+src/models/ResultContractColumnDto.ts
 src/models/RetireOutOfScopeFindingsDto.ts
 src/models/RetypedColumnDto.ts
 src/models/ReviewCaseLeadDto.ts

@@ -202,9 +202,11 @@ describe('DataProductsService', () => {
         typeof fnOrArr === 'function' ? fnOrArr(tx) : Promise.resolve(fnOrArr),
       ),
       asset: tx.asset,
-      // Restricted input columns, read outside the transaction.
+      // Restricted input columns, read outside the transaction; the result
+      // table's descriptions, written after it.
       assetColumnAnnotation: {
         findMany: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
+        upsert: jest.fn(() => Promise.resolve({})),
       },
       source: {
         findFirst: jest.fn(() =>
@@ -916,6 +918,21 @@ describe('DataProductsService', () => {
     });
   });
 
+  describe('the result table as a promise', () => {
+    it('preview reports declared columns without a source', async () => {
+      const h = createHarness();
+      const preview = await h.service.previewPort({
+        sqlDefinition: 'SELECT id FROM erp.public.orders',
+        result: [{ name: 'margin_pct' }, { name: 'ID', type: 'text' }],
+      });
+      expect(preview.canPublish).toBe(false);
+      expect(preview.problems).toEqual([
+        '`margin_pct` has no source yet.',
+        '`ID` should be text but is INTEGER.',
+      ]);
+    });
+  });
+
   describe('publishing a draft', () => {
     it('goes live when no owner has to be asked, and releases 1.0.0', async () => {
       const h = createHarness();
@@ -1318,6 +1335,60 @@ describe('DataProductsService', () => {
         where: { id: 'dp-1' },
         data: expect.objectContaining({ currentVersion: '1.2.0' }),
       });
+    });
+
+    it('publish writes result descriptions to the port\'s column notes', async () => {
+      const port = livePort();
+      const h = setup({
+        ...port,
+        draft: {
+          ...port.draft,
+          spec: {
+            ...port.draft.spec,
+            result: {
+              columns: [
+                { name: 'ID', declared: true, description: 'Order number' },
+                { name: 'note_only_in_canvas' },
+              ],
+            },
+          },
+        },
+      } as ReturnType<typeof livePort>);
+      await h.service.publishVersion(principal, 'dp-1', {});
+      expect(h.prisma.assetColumnAnnotation.upsert).toHaveBeenCalledTimes(1);
+      expect(h.prisma.assetColumnAnnotation.upsert).toHaveBeenCalledWith({
+        where: {
+          assetId_columnName: { assetId: 'backing-1', columnName: 'id' },
+        },
+        create: expect.objectContaining({
+          assetId: 'backing-1',
+          columnName: 'id',
+          description: 'Order number',
+        }),
+        update: expect.objectContaining({ description: 'Order number' }),
+      });
+    });
+
+    it('refuses to publish while a declared column has no source', async () => {
+      const port = livePort();
+      const h = setup({
+        ...port,
+        draft: {
+          ...port.draft,
+          spec: {
+            ...port.draft.spec,
+            result: { columns: [{ name: 'margin_pct', declared: true }] },
+          },
+        },
+      } as ReturnType<typeof livePort>);
+      await expect(
+        h.service.publishVersion(principal, 'dp-1', {}),
+      ).rejects.toMatchObject({
+        response: expect.objectContaining({
+          problems: ['`margin_pct` has no source yet.'],
+        }),
+      });
+      expect(h.prisma.assetColumnAnnotation.upsert).not.toHaveBeenCalled();
     });
 
     it('makes it a major version when a column goes away', async () => {

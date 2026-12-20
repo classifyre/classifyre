@@ -12,6 +12,7 @@ Name | Type
 `dataProductId` | string
 `owningGroupId` | string
 `existingPortId` | string
+`result` | [Array&lt;ResultContractColumnDto&gt;](ResultContractColumnDto.md)
 
 ## Example
 
@@ -26,6 +27,7 @@ const example = {
   "dataProductId": null,
   "owningGroupId": null,
   "existingPortId": null,
+  "result": null,
 } satisfies PreviewOutputPortDto
 
 console.log(example)

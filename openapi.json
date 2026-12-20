@@ -47400,6 +47400,39 @@
           "columns"
         ]
       },
+      "ResultContractColumnDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "any",
+              "text",
+              "integer",
+              "decimal",
+              "date",
+              "timestamp",
+              "boolean"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "termId": {
+            "type": "string",
+            "description": "A glossary term the column means."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
       "PreviewOutputPortDto": {
         "type": "object",
         "properties": {
@@ -47432,6 +47465,13 @@
           "existingPortId": {
             "type": "string",
             "description": "When editing an existing Output Port, check for cycles and breaking changes."
+          },
+          "result": {
+            "description": "The columns asked for on the result table: each must be in the output, with the type asked for.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultContractColumnDto"
+            }
           }
         }
       },
