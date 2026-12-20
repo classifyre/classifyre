@@ -152,7 +152,7 @@ test.describe("the result table", () => {
     const editor = dialog.locator(".monaco-editor").first();
     await expect(editor).toBeVisible({ timeout: 15_000 });
     await editor.click();
-    await page.keyboard.type("d.amount_eur * 0.2");
+    await page.keyboard.type("d.amount_eur * 0.2", { delay: 40 });
     await dialog.getByRole("button", { name: "Save" }).click();
     const row = component.getByTestId("vs-result-row-vat");
     await expect(row).toHaveAttribute("data-state", "formula");
