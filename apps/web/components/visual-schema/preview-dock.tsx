@@ -86,12 +86,12 @@ export function PreviewDock({
       data-status={state.status}
     >
       <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border/60 px-2.5">
-        <span className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase">
+        <span className="shrink-0 font-mono text-[10px] font-bold tracking-[0.14em] uppercase">
           {t("visualSchema.preview.title")}
         </span>
         <Select value={target} onValueChange={onTargetChange}>
           <SelectTrigger
-            className="h-7 w-auto min-w-36 gap-1 font-mono text-[11px]"
+            className="h-7 w-auto min-w-28 shrink-0 gap-1 font-mono text-[11px]"
             data-testid="vs-preview-target"
           >
             <SelectValue />
@@ -108,11 +108,11 @@ export function PreviewDock({
             ))}
           </SelectContent>
         </Select>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="min-w-0 truncate whitespace-nowrap text-[11px] text-muted-foreground">
           {t("visualSchema.preview.firstRows", { count: PREVIEW_ROWS })}
         </span>
 
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           {stale && (
             <span
               className="inline-flex items-center gap-1 rounded-xs border border-[var(--cb-amber)] bg-[var(--cb-amber-soft)]/50 px-1.5 py-0.5 text-[10px] font-medium"
