@@ -1,5 +1,6 @@
 "use client";
 
+import { TickedText } from "@/components/ticked-text";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -153,7 +154,9 @@ export function OutputPreview({
           <AlertDescription>
             <ul className="list-disc space-y-1 pl-4 text-xs">
               {preview.problems.map((problem) => (
-                <li key={problem}>{problem}</li>
+                <li key={problem}>
+                  <TickedText text={problem} />
+                </li>
               ))}
             </ul>
           </AlertDescription>

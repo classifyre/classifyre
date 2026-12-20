@@ -1,5 +1,6 @@
 "use client";
 
+import { TickedText } from "@/components/ticked-text";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -645,7 +646,9 @@ function ImportOdpsDialog({
               {result.problems.length > 0 && (
                 <ul className="list-disc pl-4 text-destructive">
                   {result.problems.map((p, idx) => (
-                    <li key={idx}>{p}</li>
+                    <li key={idx}>
+                      <TickedText text={p} />
+                    </li>
                   ))}
                 </ul>
               )}

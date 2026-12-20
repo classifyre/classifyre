@@ -1,5 +1,6 @@
 "use client";
 
+import { TickedText } from "@/components/ticked-text";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -46,7 +47,11 @@ import {
 function PortChanges({ port }: { port: NextVersionPortDto }) {
   const { t } = useTranslation();
   if (port.problems.length > 0) {
-    return <span className="text-destructive">{port.problems.join(" ")}</span>;
+    return (
+      <span className="text-destructive">
+        <TickedText text={port.problems.join(" ")} />
+      </span>
+    );
   }
   if (port.waitingFor.length > 0) {
     return (
