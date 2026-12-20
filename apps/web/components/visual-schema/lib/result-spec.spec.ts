@@ -310,3 +310,42 @@ describe("mergeDeclaredColumns", () => {
     expect(names(mergeDeclaredColumns(spec, []))).toEqual(["id", "name"]);
   });
 });
+
+describe("grouping follows the calculations", () => {
+  it("groups by a column linked after a count", () => {
+    let spec = ok(addResultColumns(shopSpec({ tables: [ordersTable([])] }), ["region", "n"]));
+    spec = calculateResultColumn(spec, "n", { fn: "count" });
+    spec = linkResultColumn(spec, "region", { tableId: "o", column: "region" });
+    expect(sqlOf(spec)).toMatch(/GROUP BY o\.region/);
+  });
+
+  it("groups by a column ticked on the table after a count", () => {
+    let spec = ok(addResultColumns(shopSpec({ tables: [ordersTable([])] }), ["n"]));
+    spec = calculateResultColumn(spec, "n", { fn: "count" });
+    spec = reconcileResult({
+      ...spec,
+      tables: spec.tables.map((t) => ({ ...t, keep: ["region"] })),
+    });
+    expect(sqlOf(spec)).toMatch(/GROUP BY o\.region/);
+  });
+
+  it("does not group a window function", () => {
+    const spec = reconcileResult(
+      shopSpec({
+        tables: [ordersTable(["region"])],
+        extras: { select: ["sum(o.total) OVER (PARTITION BY o.region) AS running"] },
+      }),
+    );
+    expect(sqlOf(spec)).not.toMatch(/GROUP BY/);
+  });
+
+  it("leaves a GROUP BY written in SQL alone", () => {
+    const spec = reconcileResult(
+      shopSpec({
+        tables: [ordersTable(["region", "total"])],
+        extras: { select: ["count(*) AS n"], tail: "GROUP BY ALL" },
+      }),
+    );
+    expect(spec.extras?.groupByKept).toBeUndefined();
+  });
+});

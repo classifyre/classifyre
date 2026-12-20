@@ -202,8 +202,11 @@ export function hasDeclaredColumns(spec: VisualQuerySpec): boolean {
  * are added (picked), picked columns nothing returns any more are dropped,
  * declared ones always stay.
  */
-export function reconcileResult(spec: VisualQuerySpec): VisualQuerySpec {
-  if (!spec.result) return spec;
+export function reconcileResult(input: VisualQuerySpec): VisualQuerySpec {
+  if (!input.result) return input;
+  const spec = groupedWhenNeeded(input) as VisualQuerySpec & {
+    result: NonNullable<VisualQuerySpec["result"]>;
+  };
   const outputs = visualQueryOutputs(spec);
   const isOutput = (name: string) => outputs.some((o) => same(o.name, name));
   const kept: VisualQueryResultColumn[] = [];
@@ -222,6 +225,21 @@ export function reconcileResult(spec: VisualQuerySpec): VisualQuerySpec {
     ...spec,
     result: { ...spec.result, columns: kept.slice(0, VISUAL_QUERY_MAX_RESULT_COLUMNS) },
   };
+}
+
+/**
+ * A count or sum beside a plain column needs the rows grouped by that column,
+ * however the column got there (linked, ticked, dropped in). A window function
+ * does not, and a GROUP BY written in SQL is left as written.
+ */
+function groupedWhenNeeded(spec: VisualQuerySpec): VisualQuerySpec {
+  if (spec.extras?.groupByKept) return spec;
+  if (/\bgroup\s+by\b/i.test(spec.extras?.tail ?? "")) return spec;
+  const aggregates = (spec.extras?.select ?? []).some(
+    (item) => isAggregateItem(item) && !/\bover\s*\(/i.test(item),
+  );
+  if (!aggregates || !spec.tables.some((t) => t.keep.length > 0)) return spec;
+  return withExtras(spec, { ...spec.extras, groupByKept: true });
 }
 
 /** The spec with a stored result: every output as a picked column. */
