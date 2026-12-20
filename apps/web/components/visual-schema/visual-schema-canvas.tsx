@@ -21,6 +21,7 @@ import "@workspace/case-board/board.css";
 import "./visual-schema.css";
 import { TableProperties } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalogTable } from "@/lib/data-query";
 import { EdgeMarkers } from "@workspace/case-board/components/markers";
@@ -47,6 +48,7 @@ import {
 } from "./lib/export-diagram";
 import { useLineageOverlay, type LineageState } from "./lineage-overlay";
 import { SchemaTableNode } from "./nodes/schema-table-node";
+import { SchemaResultNode } from "./nodes/schema-result-node";
 import {
   UpstreamAssetNode,
   UpstreamEdge,
@@ -61,12 +63,18 @@ import {
 import {
   colHandleId,
   parseColHandleId,
+  parseResultRowHandleId,
+  RESULT_ADD_HANDLE,
+  RESULT_NODE_ID,
+  resultRowHandleId,
   SCHEMA_DRAG_MIME,
+  SCHEMA_TABLE_WIDTH,
   snapSchemaCoord,
   swatchMinimapHex,
   VISUAL_SCHEMA_GRID_SNAP,
   type CanvasInteractionMode,
   type SchemaRelationFlowEdge,
+  type SchemaResultFlowNode,
   type SchemaSuggestedFlowEdge,
   type SchemaTableFlowNode,
   type VisualSchemaAdapter,
@@ -75,6 +83,7 @@ import {
 
 const BASE_NODE_TYPES: NodeTypes = {
   "schema-table": SchemaTableNode,
+  "schema-result": SchemaResultNode,
   "upstream-asset": UpstreamAssetNode,
 };
 
@@ -86,6 +95,19 @@ const EDGE_TYPES = {
   // What a Data Product was built from.
   upstream: UpstreamEdge,
 };
+
+/** Right of the right-most table, or near the middle of an empty canvas. */
+function defaultResultPosition(
+  tables: ReadonlyArray<{ x: number; y: number }>,
+): { x: number; y: number } {
+  if (tables.length === 0) return { x: 360, y: 80 };
+  const right = Math.max(...tables.map((t) => t.x));
+  const top = Math.min(...tables.map((t) => t.y));
+  return {
+    x: snapSchemaCoord(right + SCHEMA_TABLE_WIDTH + 140),
+    y: snapSchemaCoord(top),
+  };
+}
 
 export interface VisualSchemaCanvasHandle {
   fitNodes: (nodeIds: string[]) => void;
@@ -107,6 +129,11 @@ export interface VisualSchemaCanvasProps {
   onOpenRelations?: () => void;
   /** Column lineage over the tables (the workspace holds it for the inspector). */
   lineage: LineageState;
+  /** The result column open in the inspector. */
+  selectedResultColumn?: string | null;
+  onSelectResultColumn?: (name: string | null) => void;
+  onOpenPreview?: () => void;
+  onOpenFormula?: (name: string) => void;
 }
 
 export function VisualSchemaCanvas({
@@ -122,6 +149,10 @@ export function VisualSchemaCanvas({
   onExportDbml,
   onOpenRelations,
   lineage: lineageState,
+  selectedResultColumn = null,
+  onSelectResultColumn,
+  onOpenPreview,
+  onOpenFormula,
 }: VisualSchemaCanvasProps) {
   const { t } = useTranslation();
   const rf = useReactFlow();
@@ -136,7 +167,8 @@ export function VisualSchemaCanvas({
     Record<string, { x: number; y: number }>
   >({});
 
-  const { spec, catalog, capabilities, diagnostics } = adapter;
+  const { spec, catalog, capabilities, diagnostics, result } = adapter;
+  const [connecting, setConnecting] = React.useState(false);
   const reduced =
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -371,11 +403,52 @@ export function VisualSchemaCanvas({
         },
       };
     });
-    return [...upstream.nodes, ...tableNodes].map((node) => ({
+    const resultNodes: SchemaResultFlowNode[] = result
+      ? [
+          {
+            id: RESULT_NODE_ID,
+            type: "schema-result",
+            position:
+              dragPositions[RESULT_NODE_ID] ??
+              result.position ??
+              defaultResultPosition(visibleTables),
+            draggable: capabilities.canEdit,
+            selectable: false,
+            deletable: false,
+            dragHandle: ".vs-result-drag",
+            data: {
+              api: result,
+              canEdit: capabilities.canEdit,
+              tables: visibleTables.map((table) => ({
+                id: table.id,
+                alias: table.alias,
+                columns: catalogByAsset.get(table.assetId)?.columns ?? [],
+                filters: table.filters,
+              })),
+              selectedName: selectedResultColumn,
+              onSelectColumn: (name) => onSelectResultColumn?.(name),
+              onOpenPreview,
+              onOpenFormula,
+              onAddFilter: adapter.addFilter,
+              onRemoveFilter: adapter.removeFilter,
+              connecting,
+            },
+          },
+        ]
+      : [];
+    return [...upstream.nodes, ...tableNodes, ...resultNodes].map((node) => ({
       ...node,
       measured: sizes[node.id] ?? node.measured,
     }));
   }, [
+    result,
+    selectedResultColumn,
+    onSelectResultColumn,
+    onOpenPreview,
+    onOpenFormula,
+    connecting,
+    adapter.addFilter,
+    adapter.removeFilter,
     sizes,
     visibleTables,
     dragPositions,
@@ -501,14 +574,46 @@ export function VisualSchemaCanvas({
     dismissLinks,
   ]);
 
+  // Which column feeds which result row.
+  const resultEdges = React.useMemo<Edge[]>(() => {
+    if (!result) return [];
+    const out: Edge[] = [];
+    for (const row of result.rows) {
+      const source = row.source;
+      if (
+        (source.kind !== "column" && source.kind !== "aggregate") ||
+        !source.tableId ||
+        !source.column ||
+        !visibleTableById.has(source.tableId)
+      ) {
+        continue;
+      }
+      out.push({
+        id: `result:${row.name}`,
+        source: source.tableId,
+        sourceHandle: colHandleId("r", source.column),
+        target: RESULT_NODE_ID,
+        targetHandle: resultRowHandleId(row.name),
+        selectable: false,
+        focusable: false,
+        className: cn(
+          "vs-result-edge",
+          selectedResultColumn === row.name && "vs-result-edge-active",
+        ),
+      });
+    }
+    return out;
+  }, [result, visibleTableById, selectedResultColumn]);
+
   const allEdges = React.useMemo(
     () => [
       ...upstream.edges,
       ...(edges as Edge[]),
       ...suggestedEdges,
       ...lineage.edges,
+      ...resultEdges,
     ],
-    [edges, suggestedEdges, lineage.edges, upstream.edges],
+    [edges, suggestedEdges, lineage.edges, upstream.edges, resultEdges],
   );
 
   const onNodesChange = React.useCallback(
@@ -525,6 +630,22 @@ export function VisualSchemaCanvas({
             if (change.selected) nextSelected.add(change.id);
             else nextSelected.delete(change.id);
             selectionChanged = true;
+          }
+        } else if (
+          change.type === "position" &&
+          change.position &&
+          capabilities.canEdit &&
+          change.id === RESULT_NODE_ID
+        ) {
+          if (change.dragging) {
+            liveUpdates[change.id] = change.position;
+          } else {
+            clearedDragIds.push(change.id);
+            const at = {
+              x: snapSchemaCoord(change.position.x),
+              y: snapSchemaCoord(change.position.y),
+            };
+            result?.moveNode(at.x, at.y);
           }
         } else if (
           change.type === "position" &&
@@ -567,6 +688,7 @@ export function VisualSchemaCanvas({
       capabilities.canEdit,
       visibleTableById,
       adapter,
+      result,
       selectedTableIds,
       selectedJoinId,
       onSelectionChange,
@@ -578,6 +700,30 @@ export function VisualSchemaCanvas({
     (connection: Connection) => {
       if (!capabilities.canEdit) return;
       if (!connection.source || !connection.target) return;
+      // A column dropped on the result table: link it, or add it.
+      if (
+        result &&
+        (connection.source === RESULT_NODE_ID || connection.target === RESULT_NODE_ID)
+      ) {
+        const toResult = connection.target === RESULT_NODE_ID;
+        const tableId = toResult ? connection.source : connection.target;
+        const column = parseColHandleId(
+          toResult ? connection.sourceHandle : connection.targetHandle,
+        );
+        const resultHandle = toResult ? connection.targetHandle : connection.sourceHandle;
+        const table = visibleTableById.get(tableId);
+        if (!column || !table) return;
+        const row = parseResultRowHandleId(resultHandle);
+        if (row) {
+          result.link(row, { tableId, column });
+        } else if (resultHandle === RESULT_ADD_HANDLE) {
+          const taken = result.rows.some(
+            (r) => r.name.toLowerCase() === column.toLowerCase(),
+          );
+          result.link(taken ? `${table.alias}_${column}` : column, { tableId, column });
+        }
+        return;
+      }
       const leftCol = parseColHandleId(connection.sourceHandle);
       const rightCol = parseColHandleId(connection.targetHandle);
       if (!leftCol || !rightCol) return;
@@ -587,7 +733,7 @@ export function VisualSchemaCanvas({
         { type: "INNER", origin: "manual" },
       );
     },
-    [capabilities.canEdit, adapter],
+    [capabilities.canEdit, adapter, result, visibleTableById],
   );
 
   const onDragOver = React.useCallback(
@@ -639,6 +785,19 @@ export function VisualSchemaCanvas({
       t,
     ],
   );
+
+  // The first tables next to the result table: bring both into view.
+  const tableCount = visibleTables.length;
+  const hadTables = React.useRef(tableCount > 0);
+  React.useEffect(() => {
+    const had = hadTables.current;
+    hadTables.current = tableCount > 0;
+    if (!result || had || tableCount === 0) return;
+    const frame = requestAnimationFrame(
+      () => void rf.fitView({ padding: "10%", maxZoom: 1, duration }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [tableCount, result, rf, duration]);
 
   // Keyboard shortcuts
   React.useEffect(() => {
@@ -825,6 +984,8 @@ export function VisualSchemaCanvas({
         maxZoom={2}
         onNodesChange={onNodesChange}
         onConnect={onConnect}
+        onConnectStart={() => setConnecting(true)}
+        onConnectEnd={() => setConnecting(false)}
         onEdgeClick={(_event, edge) => {
           if (
             lineage.onEdgeClick(edge) ||
@@ -836,7 +997,7 @@ export function VisualSchemaCanvas({
           onSelectionChange([], edge.id);
         }}
         onPaneClick={() => onSelectionChange([], null)}
-        fitView={visibleTables.length > 0}
+        fitView={visibleTables.length > 0 || Boolean(result)}
         fitViewOptions={{ padding: "10%", maxZoom: 1 }}
         proOptions={{ hideAttribution: true }}
       >
@@ -930,7 +1091,7 @@ export function VisualSchemaCanvas({
       </SchemaTableActionsProvider>
 
       {/* Empty state */}
-      {spec.tables.length === 0 && (
+      {spec.tables.length === 0 && !result && (
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center p-6"
           data-testid="schema-canvas-empty"

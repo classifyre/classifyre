@@ -192,6 +192,43 @@ export interface SchemaTableNodeData extends Record<string, unknown> {
 
 export type SchemaTableFlowNode = Node<SchemaTableNodeData, "schema-table">;
 
+/** The result table's node: there is one, always. */
+export const RESULT_NODE_ID = "__result__";
+/** A result row's handle, where a column dropped on it links to it. */
+export function resultRowHandleId(name: string): string {
+  return `result:row:${name}`;
+}
+/** The result table's own handle: a column dropped there becomes a row. */
+export const RESULT_ADD_HANDLE = "result:add";
+export function parseResultRowHandleId(id: string | null | undefined): string | null {
+  return id?.startsWith("result:row:") ? id.slice("result:row:".length) : null;
+}
+export const RESULT_NODE_WIDTH = 340;
+
+/** A table on the canvas, as the result table offers its columns. */
+export interface ResultTableChoice {
+  id: string;
+  alias: string;
+  columns: ReadonlyArray<{ name: string; type?: string | null }>;
+  filters: readonly VisualQueryFilter[];
+}
+
+export interface SchemaResultNodeData extends Record<string, unknown> {
+  api: VisualSchemaResultApi;
+  canEdit: boolean;
+  tables: ResultTableChoice[];
+  selectedName: string | null;
+  onSelectColumn: (name: string | null) => void;
+  onOpenPreview?: () => void;
+  onOpenFormula?: (name: string) => void;
+  onAddFilter: (tableId: string, filter: VisualQueryFilter) => void;
+  onRemoveFilter: (tableId: string, indexOrId: number | string) => void;
+  /** A connection is being dragged: show where to drop it. */
+  connecting: boolean;
+}
+
+export type SchemaResultFlowNode = Node<SchemaResultNodeData, "schema-result">;
+
 export interface SchemaRelationEdgeData extends Record<string, unknown> {
   join: VisualQueryJoin;
   canEdit: boolean;

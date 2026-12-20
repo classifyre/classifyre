@@ -79,6 +79,9 @@ function VisualSchemaWorkspaceInner({
   );
   const [selectedTableIds, setSelectedTableIds] = React.useState<string[]>([]);
   const [selectedJoinId, setSelectedJoinId] = React.useState<string | null>(null);
+  const [selectedResultColumn, setSelectedResultColumn] = React.useState<
+    string | null
+  >(null);
 
   const labelClass =
     (extensions?.rightTabs?.length ?? 0) > 1 ? NARROW_LABEL : undefined;
@@ -119,6 +122,7 @@ function VisualSchemaWorkspaceInner({
     (tableIds: string[], joinId: string | null) => {
       setSelectedTableIds(tableIds);
       setSelectedJoinId(joinId);
+      if (tableIds.length > 0 || joinId) setSelectedResultColumn(null);
     },
     [],
   );
@@ -425,6 +429,14 @@ function VisualSchemaWorkspaceInner({
               onOpenRelations={() => {
                 setInspectorOpen(true);
                 setRightTab("relations");
+              }}
+              selectedResultColumn={selectedResultColumn}
+              onSelectResultColumn={(name) => {
+                setSelectedResultColumn(name);
+                if (name) {
+                  setSelectedTableIds([]);
+                  setSelectedJoinId(null);
+                }
               }}
             />
           </div>
