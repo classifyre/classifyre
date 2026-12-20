@@ -9033,7 +9033,8 @@
       "openData": "Tabellendaten öffnen",
       "estimatedRows": "Geschätzte Zeilenanzahl vom letzten Scan",
       "rowFilterActive": "Für Ihre Ansicht gilt ein Zeilenfilter",
-      "hiddenColumns": "+{{count}} durch Governance ausgeblendet"
+      "hiddenColumns": "+{{count}} durch Governance ausgeblendet",
+      "peekRows": "Zeilen ansehen"
     },
     "context": {
       "color": "Farbe",
@@ -9309,6 +9310,20 @@
         "hint": "Ein SQL-Ausdruck, z. B. d.amount_eur * 0.2 oder upper(d.region). Verwende die Aliase der Tabellen.",
         "aliases": "Tabellen:"
       }
+    },
+    "preview": {
+      "title": "Vorschau",
+      "result": "Ergebnis",
+      "table": "Tabelle {{alias}}",
+      "firstRows": "erste {{count}} Zeilen",
+      "stale": "Seit dem Lauf geändert",
+      "running": "Läuft…",
+      "run": "Ausführen",
+      "runAgain": "Erneut ausführen",
+      "close": "Vorschau schließen",
+      "nothing": "Füge dem Ergebnis eine Spalte hinzu, um es anzusehen.",
+      "failed": "Die Vorschau lief nicht",
+      "noRows": "Die Abfrage lieferte keine Zeilen."
     }
   },
   "agents": {

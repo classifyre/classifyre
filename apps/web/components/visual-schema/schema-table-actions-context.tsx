@@ -34,6 +34,8 @@ export interface SchemaTableActions {
   onSetHidden: (tableIds: string[], hidden: boolean) => void;
   onRemoveTables: (tableIds: string[]) => void;
   onInspectTableData?: (table: QueryCatalogTable) => void;
+  /** The table's first rows in the preview dock under the canvas. */
+  onPeekRows?: (tableId: string) => void;
   renderTableBadge?: (assetId: string) => React.ReactNode;
   /** Set while the Lineage overlay is on. */
   lineage?: SchemaTableLineage | null;

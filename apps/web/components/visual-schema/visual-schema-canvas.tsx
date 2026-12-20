@@ -134,6 +134,8 @@ export interface VisualSchemaCanvasProps {
   onSelectResultColumn?: (name: string | null) => void;
   onOpenPreview?: () => void;
   onOpenFormula?: (name: string) => void;
+  /** Show a table's first rows in the preview dock. */
+  onPeekRows?: (tableId: string) => void;
 }
 
 export function VisualSchemaCanvas({
@@ -153,6 +155,7 @@ export function VisualSchemaCanvas({
   onSelectResultColumn,
   onOpenPreview,
   onOpenFormula,
+  onPeekRows,
 }: VisualSchemaCanvasProps) {
   const { t } = useTranslation();
   const rf = useReactFlow();
@@ -358,10 +361,12 @@ export function VisualSchemaCanvas({
       onSetHidden: adapter.setTablesHidden,
       onRemoveTables: adapter.removeTables,
       onInspectTableData: extensions?.onInspectTableData,
+      onPeekRows,
       renderTableBadge: extensions?.renderTableBadge,
       lineage: lineage.actions,
     }),
     [
+      onPeekRows,
       lineage.actions,
       adapter,
       handleSetTablesAllColumns,

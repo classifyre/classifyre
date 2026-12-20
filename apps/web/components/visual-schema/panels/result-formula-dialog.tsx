@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import { SqlEditor } from "@/components/data-query/sql-editor";
+import { SqlEditor, type SqlEditorHandle } from "@/components/data-query/sql-editor";
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalog } from "@/lib/data-query";
 import type { ResultTableChoice } from "../types";
@@ -38,9 +38,16 @@ export function ResultFormulaDialog({
   onSave: (formula: string) => void;
 }) {
   const { t } = useTranslation();
+  // The editor gets its text once, when the dialog opens: fed back on every
+  // keystroke, a lagging render would overwrite what was just typed.
+  const [opening, setOpening] = React.useState(initial);
   const [value, setValue] = React.useState(initial);
+  const editorRef = React.useRef<SqlEditorHandle>(null);
   React.useEffect(() => {
-    if (open) setValue(initial);
+    if (open) {
+      setOpening(initial);
+      setValue(initial);
+    }
   }, [open, initial]);
   const formula = value.trim().replace(/;+\s*$/, "");
   const save = () => {
@@ -59,7 +66,8 @@ export function ResultFormulaDialog({
           <DialogDescription>{t("visualSchema.result.formula.hint")}</DialogDescription>
         </DialogHeader>
         <SqlEditor
-          value={value}
+          ref={editorRef}
+          value={opening}
           onChange={setValue}
           onRun={save}
           catalog={catalog}
@@ -74,7 +82,7 @@ export function ResultFormulaDialog({
                 key={table.id}
                 type="button"
                 title={table.columns.map((c) => c.name).join(", ")}
-                onClick={() => setValue((v) => `${v}${v && !v.endsWith(" ") ? " " : ""}${table.alias}.`)}
+                onClick={() => editorRef.current?.insert(`${table.alias}.`)}
                 className="rounded-xs border border-border px-1.5 py-px font-mono text-[10px] text-foreground hover:bg-muted"
               >
                 {table.alias}

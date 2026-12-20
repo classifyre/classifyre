@@ -24,6 +24,7 @@ import {
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalogSource } from "@/lib/data-query";
 import { ResultColumnPanel } from "./panels/result-column-panel";
+import { PreviewDock, type PreviewTarget } from "./preview-dock";
 import { ResultFormulaDialog } from "./panels/result-formula-dialog";
 import { stripAlias } from "./lib/result-calc";
 import {
@@ -245,6 +246,44 @@ function VisualSchemaWorkspaceInner({
       ? (resultApi.rows.find((row) => row.name === selectedResultColumn) ?? null)
       : null;
   const [formulaFor, setFormulaFor] = React.useState<string | null>(null);
+  const [previewTarget, setPreviewTargetState] = React.useState<PreviewTarget | null>(
+    null,
+  );
+  // Each ask runs the preview, also for the target already showing.
+  const [previewAsk, setPreviewAsk] = React.useState(0);
+  const setPreviewTarget = React.useCallback((target: PreviewTarget | null) => {
+    setPreviewTargetState(target);
+    if (target !== null) setPreviewAsk((n) => n + 1);
+  }, []);
+  const previewTables = React.useMemo(
+    () =>
+      adapter.spec.tables.map((table) => ({
+        id: table.id,
+        alias: table.alias,
+        sqlName: table.sqlName,
+        keep: table.keep,
+      })),
+    [adapter.spec.tables],
+  );
+  const previewDescriptions = React.useMemo(
+    () =>
+      Object.fromEntries(
+        (resultApi?.rows ?? [])
+          .filter((row) => row.description)
+          .map((row) => [row.name, row.description!]),
+      ),
+    [resultApi?.rows],
+  );
+  // A table taken off the canvas can't be peeked any more.
+  React.useEffect(() => {
+    if (
+      previewTarget &&
+      previewTarget !== "result" &&
+      !adapter.spec.tables.some((table) => table.id === previewTarget)
+    ) {
+      setPreviewTarget("result");
+    }
+  }, [previewTarget, adapter.spec.tables, setPreviewTarget]);
   const formulaRow =
     resultApi && formulaFor
       ? (resultApi.rows.find((row) => row.name === formulaFor) ?? null)
@@ -422,6 +461,8 @@ function VisualSchemaWorkspaceInner({
           }
           minSize="30%"
         >
+          <ResizablePanelGroup orientation="vertical" className="h-full w-full">
+          <ResizablePanel id="vs-canvas-main" minSize="30%">
           <div
             className="relative h-full w-full"
             style={{ position: "relative", width: "100%", height: "100%" }}
@@ -479,6 +520,8 @@ function VisualSchemaWorkspaceInner({
                 }
               }}
               onOpenFormula={setFormulaFor}
+              onOpenPreview={resultApi ? () => setPreviewTarget("result") : undefined}
+              onPeekRows={resultApi ? (tableId) => setPreviewTarget(tableId) : undefined}
             />
             {resultApi && (
               <ResultFormulaDialog
@@ -502,6 +545,29 @@ function VisualSchemaWorkspaceInner({
               />
             )}
           </div>
+          </ResizablePanel>
+          {resultApi && previewTarget !== null && (
+            <>
+              <ResizableHandle withHandle />
+              <ResizablePanel
+                id="vs-preview"
+                defaultSize="240px"
+                minSize="120px"
+                maxSize="70%"
+              >
+                <PreviewDock
+                  target={previewTarget}
+                  ask={previewAsk}
+                  onTargetChange={setPreviewTarget}
+                  tables={previewTables}
+                  resultSql={resultApi.sql}
+                  descriptions={previewDescriptions}
+                  onClose={() => setPreviewTarget(null)}
+                />
+              </ResizablePanel>
+            </>
+          )}
+          </ResizablePanelGroup>
         </ResizablePanel>
 
         {railOpen && (

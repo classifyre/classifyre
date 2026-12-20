@@ -9033,7 +9033,8 @@
       "openData": "Open table data",
       "estimatedRows": "Estimated row count from last scan",
       "rowFilterActive": "Row filter applies to your view of this table",
-      "hiddenColumns": "+{{count}} hidden by governance"
+      "hiddenColumns": "+{{count}} hidden by governance",
+      "peekRows": "Peek rows"
     },
     "context": {
       "color": "Color",
@@ -9309,6 +9310,20 @@
         "hint": "One SQL expression, e.g. d.amount_eur * 0.2 or upper(d.region). Use the tables' aliases.",
         "aliases": "Tables:"
       }
+    },
+    "preview": {
+      "title": "Preview",
+      "result": "Result",
+      "table": "Table {{alias}}",
+      "firstRows": "first {{count}} rows",
+      "stale": "Changed since this ran",
+      "running": "Running…",
+      "run": "Run",
+      "runAgain": "Run again",
+      "close": "Close preview",
+      "nothing": "Add a column to the result to preview it.",
+      "failed": "The preview didn't run",
+      "noRows": "The query returned no rows."
     }
   },
   "agents": {

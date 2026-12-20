@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   BookOpen,
   ExternalLink,
+  Rows3,
   EyeOff,
   Lock,
   Shield,
@@ -81,6 +82,7 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
     onSetHidden,
     onRemoveTables,
     onInspectTableData,
+    onPeekRows,
     renderTableBadge,
     lineage,
   } = useSchemaTableActions();
@@ -493,6 +495,13 @@ export const SchemaTableNode = React.memo(function SchemaTableNode({
             {table.hidden
               ? t("visualSchema.context.unhide")
               : t("visualSchema.context.hide")}
+          </ContextMenuItem>
+        )}
+
+        {onPeekRows && catalogTable?.canQuery && (
+          <ContextMenuItem onClick={() => onPeekRows(table.id)}>
+            <Rows3 className="mr-2 h-3.5 w-3.5" />
+            {t("visualSchema.node.peekRows")}
           </ContextMenuItem>
         )}
 

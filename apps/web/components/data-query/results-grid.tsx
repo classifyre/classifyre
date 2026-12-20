@@ -75,6 +75,7 @@ export function ResultsGrid({
   onExport,
   defaultPageSize = PAGE_SIZE_OPTIONS[1],
   fill = false,
+  descriptions,
 }: {
   result: QueryRows;
   height?: number;
@@ -88,6 +89,8 @@ export function ResultsGrid({
   onExport?: (format: ExportFormat) => void;
   /** Initial rows-per-page value (must be in PAGE_SIZE_OPTIONS). */
   defaultPageSize?: number;
+  /** What a column means, by name: shown with its type. */
+  descriptions?: Readonly<Record<string, string>>;
 }) {
   const { t } = useTranslation();
   const showExport = useCan("data.export");
@@ -236,12 +239,17 @@ export function ResultsGrid({
                             )}
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent side="top" className="font-mono text-xs">
+                        <TooltipContent side="top" className="max-w-xs font-mono text-xs">
                           {col.type
                             ? `${col.name} · ${col.type}`
                             : t("dataQuery.results.sortHint", {
                                 name: col.name,
                               })}
+                          {descriptions?.[col.name] && (
+                            <span className="mt-1 block font-sans">
+                              {descriptions[col.name]}
+                            </span>
+                          )}
                         </TooltipContent>
                       </Tooltip>
                       {col.type && (

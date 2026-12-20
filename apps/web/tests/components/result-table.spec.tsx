@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/experimental-ct-react";
+import { tableFromArrays, tableToIPC } from "apache-arrow";
 import { ResultTableHarness } from "./fixtures/result-table-harness";
+
+const RUN = {
+  id: "run-1",
+  status: "SUCCESS",
+  rowCount: 2,
+  masks: [],
+  rowFilters: [],
+  scans: [],
+};
 
 test.describe("the result table", () => {
   test("is always there and cannot be deleted", async ({ mount, page }) => {
@@ -152,11 +162,60 @@ test.describe("the result table", () => {
     const editor = dialog.locator(".monaco-editor").first();
     await expect(editor).toBeVisible({ timeout: 15_000 });
     await editor.click();
-    await page.keyboard.type("d.amount_eur * 0.2", { delay: 40 });
+    await page.keyboard.type("d.amount_eur * 0.2");
     await dialog.getByRole("button", { name: "Save" }).click();
     const row = component.getByTestId("vs-result-row-vat");
     await expect(row).toHaveAttribute("data-state", "formula");
     await expect(row).toContainText("formula");
     await expect(component.getByTestId("harness-sql")).toContainText("d.amount_eur * 0.2 AS vat");
+  });
+
+  test("previews the result", async ({ mount, page }) => {
+    const started: string[] = [];
+    const arrow = Buffer.from(
+      tableToIPC(tableFromArrays({ region: ["EU", "US"] }), "stream"),
+    );
+    await page.route("**/query-runs**", async (route) => {
+      const url = new URL(route.request().url());
+      const now = new Date().toISOString();
+      if (url.pathname.endsWith("/query-runs") && route.request().method() === "POST") {
+        const body = route.request().postDataJSON() as { sql: string };
+        started.push(body.sql);
+        return route.fulfill({
+          json: { ...RUN, sql: body.sql, createdAt: now },
+        });
+      }
+      if (url.pathname.endsWith("/query-runs/run-1/result")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/vnd.apache.arrow.stream",
+          body: arrow,
+        });
+      }
+      return route.fulfill({
+        json: { ...RUN, sql: started.at(-1), createdAt: now },
+      });
+    });
+
+    const component = await mount(<ResultTableHarness />);
+    await component.getByTestId("vs-result-add").fill("region");
+    await page.keyboard.press("Enter");
+    await component.getByTestId("add-table-shop.crm.deals").click();
+    await component.getByTestId("vs-result-preview").click();
+    const dock = component.getByTestId("vs-preview-dock");
+    await expect(dock).toBeVisible();
+    await expect(dock.getByText("EU")).toBeVisible();
+    await expect(dock.getByText("US")).toBeVisible();
+    expect(started).toHaveLength(1);
+    expect(started[0]).toContain(") AS preview LIMIT 20");
+    await expect(component.getByTestId("vs-preview-stale")).toHaveCount(0);
+
+    await component.getByTestId("vs-result-add").fill("stage");
+    await page.keyboard.press("Enter");
+    await component.getByTestId("vs-result-row-stage").click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Link to" }).hover();
+    await page.getByRole("menuitem", { name: "d.stage" }).click();
+    await expect(component.getByTestId("vs-preview-stale")).toBeVisible();
+    expect(started).toHaveLength(1);
   });
 });
