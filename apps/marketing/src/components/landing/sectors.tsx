@@ -14,7 +14,8 @@ export function Sectors({ locale }: { locale: Locale }) {
   const copy = getLandingCopy(locale);
 
   return (
-    <LandingSection className="py-20 lg:py-28">
+    <section className="cl-bleed border-t-2 border-foreground/15 bg-muted/25">
+      <LandingSection className="py-20 lg:py-28">
       <div aria-labelledby="sectors-title">
         <LandingHead
           id="sectors-title"
@@ -81,6 +82,7 @@ export function Sectors({ locale }: { locale: Locale }) {
           ))}
         </nav>
       </div>
-    </LandingSection>
+      </LandingSection>
+    </section>
   );
 }

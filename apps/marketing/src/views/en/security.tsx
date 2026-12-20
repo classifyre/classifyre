@@ -46,7 +46,7 @@ const architectureCards: readonly {
   {
     marker: "What is recorded",
     title: "Every table read with SQL — not every read",
-    body: "Every table read with SQL (workbench queries, exports, Power BI/Excel/ODBC SQL connections, Shared Datasets, and MCP AI agents) is recorded with who ran it and through which tool, alongside workspace and tenant admin changes. Reading metadata or catalog pages is not logged in the read log.",
+    body: "Every table read with SQL (workbench queries, exports, Power BI/Excel/ODBC SQL connections, Data Products, and MCP AI agents) is recorded with who ran it and through which tool, alongside workspace and tenant admin changes. Reading metadata or catalog pages is not logged in the read log.",
     href: docs.access,
     label: "Access & audit docs",
     external: true,
@@ -87,9 +87,9 @@ const accessRules: readonly {
     body: "Columns marked Restricted stay hidden even from people with Data reader, unmasked. Only the table's (or its source's) owners and stewards see them.",
   },
   {
-    marker: "Shared Datasets strict floor",
-    title: "Inherited masks cannot be weakened",
-    body: "A Shared Dataset is a live saved SQL query, not a copy. It inherits classifications, masks, and row filters from its source tables as a strict floor — nobody, not even a tenant admin, can make a column show more than it inherits. Underlying table owners are notified and can Block it at any time.",
+    marker: "Data Products strict floor",
+    title: "Inherited masks and blocks cannot be weakened",
+    body: "Every Data Product — whether Live SQL or an externally built dbt/Databricks/Spark table — inherits classifications, masks, Restricted column refusals, and row filters from its upstream sources as a strict floor. Nobody, not even a tenant admin, can make a column show more than it inherits. Upstream table owners grant time-bound consent and can fail-closed Block reads immediately.",
   },
   {
     marker: "AI agents over MCP",
@@ -139,7 +139,7 @@ const boundaries: readonly {
   {
     title: "Not every read is logged — only SQL table reads",
     detail:
-      "The read log records every table read with SQL (queries, exports, SQL connections, Shared Datasets, and MCP row reads), along with admin/policy changes. Viewing metadata or catalog screens is not recorded in the read log.",
+      "The read log records every table read with SQL (queries, exports, SQL connections, Data Products, and MCP row reads), along with admin/policy changes. Viewing metadata or catalog screens is not recorded in the read log.",
   },
   {
     title: "First-scan timing on newly discovered Skipped assets",
@@ -168,7 +168,7 @@ const securityFaq: readonly { q: string; a: string }[] = [
   },
   {
     q: "Is every read recorded in the audit log?",
-    a: "No — only table rows read with SQL are recorded in the read log (including queries, exports, SQL connections such as Power BI and Excel, Shared Datasets, and MCP row reads), along with workspace and tenant admin changes. Metadata views are not recorded in the read log.",
+    a: "No — only table rows read with SQL are recorded in the read log (including queries, exports, SQL connections such as Power BI and Excel, Data Products, and MCP row reads), along with workspace and tenant admin changes. Metadata views are not recorded in the read log.",
   },
   {
     q: "How do I report a security vulnerability?",
@@ -319,7 +319,7 @@ export default function SecurityPage() {
                 id="who-sees-what-title"
                 marker="02 · Access control & masking"
                 title="Who sees what"
-                lede="Directory groups, five column masking modes, fail-closed row filters, Restricted columns, and strict-floor Shared Datasets."
+                lede="Directory groups, five column masking modes, fail-closed row filters, Restricted columns, and strict-floor Data Products."
               />
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {accessRules.map((rule, index) => (

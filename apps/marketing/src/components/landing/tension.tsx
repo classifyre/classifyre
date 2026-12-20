@@ -2,15 +2,15 @@ import * as React from "react";
 import {
   ArrowDown,
   BarChart3,
+  Bot,
   Database,
   EyeOff,
-  FileCheck2,
   HardDrive,
   KeyRound,
   Layers,
+  PackageCheck,
   Plug,
   ScanSearch,
-  Share2,
   ShieldCheck,
   Table2,
   Terminal,
@@ -22,6 +22,8 @@ import { cn } from "@workspace/ui/lib/utils";
 
 import { getLandingCopy } from "@site/src/content/landing";
 import type { Locale } from "@site/src/lib/locale";
+import { withLocalePrefix } from "@site/src/lib/locale";
+import { routes } from "@site/src/lib/site";
 import {
   LandingHead,
   LandingSection,
@@ -40,14 +42,14 @@ const PILLAR_ICONS: readonly LucideIcon[] = [
   ScanSearch,
   Users,
   EyeOff,
-  FileCheck2,
+  PackageCheck,
 ];
 
 const TOOL_ICONS: readonly LucideIcon[] = [
   BarChart3,
   Table2,
+  Bot,
   Terminal,
-  Share2,
 ];
 
 const BEAT_MS = 1800;
@@ -445,6 +447,14 @@ function ArchitectureDiagram({ locale }: { locale: Locale }) {
 
       <figcaption className="relative mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-foreground/10 pt-3 dark:border-white/10">
         <Micro className="text-muted-foreground">{figureCaption}</Micro>
+        <a
+          href={`${withLocalePrefix(locale, routes.dataProducts)}/`}
+          className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink underline-offset-4 hover:underline dark:text-accent"
+        >
+          {de
+            ? "Wie Data Products funktionieren →"
+            : "See how Data Products work →"}
+        </a>
       </figcaption>
     </figure>
   );

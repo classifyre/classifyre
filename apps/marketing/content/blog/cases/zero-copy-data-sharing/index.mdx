@@ -118,7 +118,7 @@ In this typical setup, shipments sit in a **Delta lakehouse**, delivery claims s
 
 Open [showcase.classifyre.com/zero-copy-data-sharing](https://showcase.classifyre.com/zero-copy-data-sharing) without signing in and inspect:
 
-- **The shared dataset `Partner logistics shipments (live)`:** joins Delta shipments, fulfillment orders, PostgreSQL loyalty tiers, and Iceberg delivery claims in place. Erik Solberg sees **only NordicFreight rows**, with recipient names and e-mails masked.
+- **The shared dataset `Partner logistics shipments (live)`** (now replaced by [Data Products](/data-products/) — see the [Data Products docs](https://docs.classifyre.com/data-products/)): joins Delta shipments, fulfillment orders, PostgreSQL loyalty tiers, and Iceberg delivery claims in place. Erik Solberg sees **only NordicFreight rows**, with recipient names and e-mails masked.
 - **The shared dataset `External auditor revenue extract`:** joins fulfillment orders, shipments, and returns for Ruth Keller with a clean audit scope and an expiring grant.
 - **The partner's own change request:** **“Add delivery delay for our logistics partner”** — showing how a partner requests an extra operational metric (`delay_days`) and how the data owner adds it to the shared dataset without ever lifting the masks on customer names or e-mails.
 - **The Sharing glossary:** including the definition of **Strict floor** — why no shared dataset can expose a column more openly than the underlying source tables allow.

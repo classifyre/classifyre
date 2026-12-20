@@ -19,34 +19,38 @@ import {
 
 const L = {
   en: {
-    title: "SQL connections · New connection",
+    title: "Data Product Gateway · Power BI & MCP AI",
     fields: [
-      ["Name", "Power BI"],
-      ["Tables", "crm.customers, sales.orders"],
+      ["Name", "Power BI · Revenue"],
+      ["Product", "products.customer_revenue.main"],
       ["Expires", "in 90 days"],
     ],
     create: "Create connection",
     created: "Created",
     string:
-      "Server=sql.example.com:5432;Database=finance;User=lena_power_bi;SSL=verify-full",
+      "Server=sql.example.com:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
     report:
-      "Customers report · Lena (EU BI · masked) · via SQL connection Power BI",
-    log: "09:14 · Lena read crm.customers via SQL connection Power BI",
+      "Customer Revenue v1.0.0 · Certified · Lena (EU BI · masked)",
+    mcpLabel: "Claude / ChatGPT · MCP",
+    mcpStatus: "Healthy · Certified · Context contract attached · same masks",
+    log: "09:14 · Lena read products.customer_revenue.main via Power BI & MCP",
   },
   de: {
-    title: "SQL-Verbindungen · Neue Verbindung",
+    title: "Data-Product-Gateway · Power BI & MCP-KI",
     fields: [
-      ["Name", "Power BI"],
-      ["Tabellen", "crm.customers, sales.orders"],
+      ["Name", "Power BI · Umsatz"],
+      ["Product", "products.customer_revenue.main"],
       ["Läuft ab", "in 90 Tagen"],
     ],
     create: "Verbindung anlegen",
     created: "Angelegt",
     string:
-      "Server=sql.example.at:5432;Database=finance;User=lena_power_bi;SSL=verify-full",
+      "Server=sql.example.at:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
     report:
-      "Kundenbericht · Lena (EU-BI · maskiert) · über SQL-Verbindung Power BI",
-    log: "09:14 · Lena las crm.customers über SQL-Verbindung Power BI",
+      "Kundenumsatz v1.0.0 · Certified · Lena (EU-BI · maskiert)",
+    mcpLabel: "Claude / ChatGPT · MCP",
+    mcpStatus: "Healthy · Certified · Kontextvertrag aktiv · gleiche Masken",
+    log: "09:14 · Lena las products.customer_revenue.main über Power BI & MCP",
   },
 } as const;
 
@@ -117,6 +121,17 @@ export function BiDemo({
             style={{ opacity: step(t, stringAt - 100, 200) }}
           >
             {typed(l.string, t, stringAt, 90) || " "}
+          </div>
+          <div
+            className="mt-3 border-2 border-[#0a0a0a] bg-[#0a0a0a] px-2.5 py-2 text-white"
+            style={{ opacity: step(t, reportAt + 600, 300) }}
+          >
+            <div className="font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-accent">
+              {l.mcpLabel}
+            </div>
+            <div className="mt-0.5 font-mono text-[10.5px] leading-4 text-white/80">
+              {l.mcpStatus}
+            </div>
           </div>
         </div>
 

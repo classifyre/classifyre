@@ -45,7 +45,7 @@ const L = {
     },
     access: {
       ruleStrip:
-        "Agent: Access Request Reviewer · Scope: Everything I govern · Owner: Clara Bauer",
+        "Agents: Access Request & Data Product Consent Reviewer · Scope: Everything I govern · Owner: Clara Bauer",
       safe: {
         badge: "AUTO-APPROVED · 30 DAYS",
         requester: "Lukas Weber · /bi-analysts",
@@ -146,7 +146,7 @@ const L = {
     },
     access: {
       ruleStrip:
-        "Agent: Access Request Reviewer · Bereich: Alles, was ich verwalte · Owner: Clara Bauer",
+        "Agenten: Access Request & Data Product Consent Reviewer · Bereich: Alles, was ich verwalte · Owner: Clara Bauer",
       safe: {
         badge: "AUTO-FREIGEGEBEN · 30 TAGE",
         requester: "Lukas Weber · /bi-analysts",
@@ -543,7 +543,11 @@ export function AgentsDemo({
 
             <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0a0a0a] px-3 py-1.5 font-mono text-[10px] text-white">
               <span className="text-accent">{l.reuse.auditStrip}</span>
-              <span className="text-white/65">Zero-Copy Shared Datasets</span>
+              <span className="text-white/65">
+                {locale === "de"
+                  ? "Gesteuerte Data Products"
+                  : "Governed Data Products"}
+              </span>
             </div>
           </div>
         )}

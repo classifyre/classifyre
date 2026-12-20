@@ -94,6 +94,8 @@ for (const locale of ["en", "de"] as const) {
     contentLastmod.set(`${post.route}/`, post.dateModified ?? post.date);
   }
 }
+contentLastmod.set("/data-products/", "2026-12-20");
+contentLastmod.set("/de/data-products/", "2026-12-20");
 {
   const changelog = path.resolve(__dirname, "../../CHANGELOG.md");
   const newest = fs.existsSync(changelog)
@@ -268,6 +270,8 @@ const config: Config = {
                 if (pathname === "/" || pathname === "/de/") {
                   priority = 1.0;
                 } else if (
+                  pathname === "/data-products/" ||
+                  pathname === "/de/data-products/" ||
                   pathname === "/blog/" ||
                   pathname === "/de/blog/" ||
                   pathname === "/blog/cases/" ||
@@ -404,7 +408,12 @@ const config: Config = {
     [
       "@docusaurus/plugin-client-redirects",
       {
-        redirects: [{ from: "/download", to: "/get/" }],
+        redirects: [
+          { from: "/download", to: "/get/" },
+          { from: "/shared-datasets", to: "/data-products/" },
+          { from: "/data-requests", to: "/data-products/" },
+          ...(de ? [{ from: "/datenprodukte", to: "/data-products/" }] : []),
+        ],
       },
     ],
   ],
@@ -462,6 +471,10 @@ const config: Config = {
           label: de ? "Produkt" : "Product",
           position: "right",
           items: [
+            {
+              label: "Data Products",
+              to: "/data-products/",
+            },
             {
               label: de
                 ? "Berechtigungskonzept umsetzen"

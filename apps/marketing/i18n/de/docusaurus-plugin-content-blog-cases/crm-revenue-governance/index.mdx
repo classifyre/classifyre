@@ -124,8 +124,8 @@ Dieser Live-Workspace ist diesem typischen Setup nachempfunden. Salesforce-Org, 
 - **Drei echte Quellen nebeneinander:** eine Live-Salesforce-Org mit schreibgeschütztem Login neben dem Iceberg-Abrechnungs-Lakehouse und der PostgreSQL-Nutzungsdatenbank.
 - **Befunde in Salesforce-Feldern und Support-Notizen:** eingebaute Personendaten-Erkennung plus drei eigene Detektoren — **Bank-change code**, **Competitors and discounts in deal notes** und **Data owner**. Firmennamen, die fälschlich als Personennamen erkannt wurden, sind sauber als Fehlalarm (False Positive) markiert.
 - **Derselbe Account aus Sicht zweier Rollen:** Bei einer Abfrage auf `Customer_Ref__c = 'QM-1001'` sieht Nina Vogel (Sales West) ihre West-Accounts mit E-Mail und Telefon, während David Okafor (Customer Care) die E-Mail deterministisch gehasht und die Telefonnummer als `••••0112` sieht.
-- **Der zertifizierte geteilte Datensatz `Renewal risk: 90-day watchlist`:** live über alle drei Systeme verknüpft und abgesichert durch Qualitätsregeln (jede Verlängerung genau einmal, Watchlist nie leer).
-- **Die ursprüngliche Datenanfrage und das Umsatz-Glossar:** wer die Watchlist angefordert hat und wie die Kennzahlen definiert sind.
+- **Der zertifizierte geteilte Datensatz `Renewal risk: 90-day watchlist`** (inzwischen ersetzt durch [Data Products](/de/data-products/) – siehe die [Data-Products-Dokumentation](https://docs.classifyre.com/data-products/)): live über alle drei Systeme verknüpft und abgesichert durch Qualitätsregeln (jede Verlängerung genau einmal, Watchlist nie leer).
+- **Die ursprüngliche Datenanfrage** (inzwischen ersetzt durch [Data-Product-Vorschläge](https://docs.classifyre.com/data-products/creating-and-proposing/)) **und das Umsatz-Glossar:** wer die Watchlist angefordert hat und wie die Kennzahlen definiert sind.
 
 <WorkspaceScreen
   locale="de"

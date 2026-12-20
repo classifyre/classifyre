@@ -28,6 +28,16 @@ const cards: { name: string; title: string; kicker: string }[] = [
     kicker: KICKER.de,
   },
   {
+    name: ogImageName("en", "data-products"),
+    title: "Data Products That\nEnforce Themselves.",
+    kicker: "Bitol ODPS v1.1 · ODCS v3.2 · Apache-2.0",
+  },
+  {
+    name: ogImageName("de", "data-products"),
+    title: "Data Products,\ndie sich selbst\ndurchsetzen.",
+    kicker: "Bitol ODPS v1.1 · ODCS v3.2 · Apache-2.0",
+  },
+  {
     name: ogImageName("en", "incident-response"),
     title: "When sensitive data leaks,\ntrace it fast.",
     kicker: KICKER.en,

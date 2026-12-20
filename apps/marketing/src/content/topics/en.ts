@@ -72,13 +72,13 @@ const accessGovernance: TopicCopy = {
     },
     {
       title: "Multi-level column masking",
-      body: "Mask personal and sensitive columns as redacted, last-four, deterministic hashed pseudonymisation, empty, or hidden — enforced inside the query engine on source tables and shared datasets alike.",
+      body: "Mask personal and sensitive columns as redacted, last-four, deterministic hashed pseudonymisation, empty, or hidden — enforced inside the query engine on source tables and Data Products alike.",
       href: docs.masking,
       linkLabel: "Masked and hidden columns",
     },
     {
       title: "Verifiable SQL audit trail across tools",
-      body: "Every table read with SQL records the signed-in person, table or shared dataset, timestamp, and channel: SQL workbench, export, Power BI, Excel, ODBC, or AI agent over MCP.",
+      body: "Every table read with SQL records the signed-in person, table or Data Product, timestamp, and channel: SQL workbench, export, Power BI, Excel, ODBC, or AI agent over MCP.",
       href: docs.whoMayQuery,
       linkLabel: "Who may query what",
     },
@@ -87,13 +87,13 @@ const accessGovernance: TopicCopy = {
     title: "Closing the gap between policy documents and live queries",
     paragraphs: [
       "Most organisations already maintain a formal access concept defining which departments may read which datasets and for what purpose. In practice, data sits across dozens of relational databases, Iceberg and Delta lakehouses, and file shares — each with separate credentials — so access degrades into manual tickets, untracked CSV exports, and shared BI service accounts.",
-      "Classifyre closes that gap without forcing a platform migration. Directory groups remain in your existing identity provider, classification flags sensitive and business-specific columns in place, and every query runs through the same row filters, column masks, and SQL read log — whether consumed in Power BI, Excel, SQL, or as a published Shared Dataset.",
+      "Classifyre closes that gap without forcing a platform migration. Directory groups remain in your existing identity provider, classification flags sensitive and business-specific columns in place, and every query runs through the same row filters, column masks, and SQL read log — whether consumed in Power BI, Excel, SQL, or as a published Data Product.",
       "This architecture directly supports GDPR principles of data minimisation, accountability (Art. 5), and data protection by design (Art. 25), as well as NIS2 and DORA governance expectations. No software makes an organisation compliant by itself, but technical enforcement and verifiable SQL read logs make compliance provable.",
     ],
   },
   notDo: {
     title: "Scope, boundaries & production enforcement",
-    body: "Classifyre enforces rules on reads routed through Classifyre (SQL workbench, Power BI/Excel/ODBC gateway, exports, shared datasets, and MCP). In production, organisations prevent bypass by revoking direct analyst database credentials and restricting source read ports at the network/firewall layer to Classifyre's dedicated service account — so BI, SQL, and AI tools flow exclusively through Classifyre's TLS gateway. Classifyre does not replace your identity provider or ETL tools.",
+    body: "Classifyre enforces rules on reads routed through Classifyre (SQL workbench, Power BI/Excel/ODBC gateway, exports, Data Products, and MCP). In production, organisations prevent bypass by revoking direct analyst database credentials and restricting source read ports at the network/firewall layer to Classifyre's dedicated service account — so BI, SQL, and AI tools flow exclusively through Classifyre's TLS gateway. Classifyre does not replace your identity provider or ETL tools.",
   },
   faq: [
     {
@@ -142,7 +142,7 @@ const immuta: TopicCopy = {
   points: [
     {
       title: "Cross-source query layer vs. warehouse pushdown",
-      body: "Immuta translates policies into native rules inside supported cloud platforms (Snowflake, Databricks, Redshift, BigQuery). Classifyre enforces row filters and column masks inside its own query layer across 40+ heterogeneous sources — including on-premises PostgreSQL, MySQL, ODBC databases, Parquet/Iceberg/Delta files, and shared datasets.",
+      body: "Immuta translates policies into native rules inside supported cloud platforms (Snowflake, Databricks, Redshift, BigQuery). Classifyre enforces row filters and column masks inside its own query layer across 40+ heterogeneous sources — including on-premises PostgreSQL, MySQL, ODBC databases, Parquet/Iceberg/Delta files, and Data Products.",
       href: docs.dataQuery,
       linkLabel: "How Classifyre queries work",
     },
@@ -154,12 +154,12 @@ const immuta: TopicCopy = {
     },
     {
       title: "100% Apache-2.0 open source vs. commercial SaaS licensing",
-      body: "Every Classifyre feature — SSO, roles, row filters, dynamic masking, SQL/BI gateway, dataset requests, shared data products, and audit logging — is Apache-2.0 with zero per-seat fees. Immuta requires a commercial enterprise contract.",
+      body: "Every Classifyre feature — SSO, roles, row filters, dynamic masking, SQL/BI gateway, Live SQL and External Data Products (Bitol ODPS v1.1 & ODCS v3.2), and audit logging — is Apache-2.0 with zero per-seat fees. Immuta requires a commercial enterprise contract.",
       href: docs.deployment,
       linkLabel: "Self-hosted deployment",
     },
     {
-      title: "Built-in BI gateway & dataset request workflow",
+      title: "Built-in BI gateway & governed Data Products",
       body: "Classifyre gives analysts personal, expiring PostgreSQL/ODBC connections for Power BI, Excel, and Tableau, plus a plain-language workflow for business users to request and publish governed Delta or live data products.",
       href: docs.sqlConnections,
       linkLabel: "SQL & BI connections",
@@ -221,7 +221,7 @@ const immuta: TopicCopy = {
           {
             step: "03 · Governed consumption",
             detail:
-              "Users query via SQL, Power BI, Excel, ODBC, MCP, or governed Shared Datasets with every SQL table read logged",
+              "Users query via SQL, Power BI, Excel, ODBC, MCP, or governed Data Products with every SQL table read logged",
           },
         ],
         takeaway:
@@ -268,12 +268,12 @@ const immuta: TopicCopy = {
         },
         {
           dimension:
-            "Plain-language dataset requests & governed shared data products",
+            "Design-first proposals & governed Data Products (ODPS v1.1 + ODCS v3.2)",
           them: {
             level: "supported",
             label: "Data marketplace / access workflows",
           },
-          us: { level: "native", label: "Requests + live Shared Datasets" },
+          us: { level: "native", label: "Proposals + enforced Data Products" },
         },
         {
           dimension:
@@ -338,7 +338,7 @@ const immuta: TopicCopy = {
         items: [
           "Your data spans on-premises databases, Iceberg/Delta/Parquet lakes, object storage, and SaaS tools rather than one cloud warehouse.",
           "You need 100% open-source software (Apache-2.0), zero per-seat fees, or strict data sovereignty on Kubernetes/OpenShift or air-gapped servers.",
-          "You want discovery, custom business detectors, multi-level masking, personal Power BI/Excel/ODBC access, and governed shared data products in one self-hosted platform.",
+          "You want discovery, custom business detectors, multi-level masking, personal Power BI/Excel/ODBC access, and governed Data Products (Live SQL + dbt/Databricks) in one self-hosted platform.",
         ],
       },
     },
@@ -356,7 +356,7 @@ const immuta: TopicCopy = {
       {
         aspect: "Enforcement mechanism",
         them: "Native policy pushdown into Snowflake, Databricks, Redshift, BigQuery, Starburst",
-        us: "Query-time enforcement in Classifyre across databases, Iceberg, Delta, Parquet, ODBC, and shared datasets",
+        us: "Query-time enforcement in Classifyre across databases, Iceberg, Delta, Parquet, ODBC, and Data Products",
       },
       {
         aspect: "Supported sources",
@@ -381,7 +381,7 @@ const immuta: TopicCopy = {
       {
         aspect: "Data products & sharing",
         them: "Data marketplace access workflows over connected platforms",
-        us: "Dataset requests, approval workflow, and live Shared Datasets with inherited mask floors",
+        us: "Design-first proposals, time-bound owner sign-off, and live & external Data Products with unbreakable mask floors",
       },
       {
         aspect: "Licensing & cost",
@@ -400,7 +400,7 @@ const immuta: TopicCopy = {
         href: "https://documentation.immuta.com/configure-integration/data-platforms/",
       },
       {
-        label: "Classifyre: SQL, masking & shared datasets",
+        label: "Classifyre: SQL, masking & Data Products",
         href: docs.dataQuery,
       },
       {
@@ -492,7 +492,7 @@ const unity: TopicCopy = {
     paragraphs: [
       "Unity Catalog is genuinely excellent when your entire data platform runs on Databricks. It governs Delta tables, Spark and Python notebooks, MLflow models, volumes, and SQL warehouses natively with zero extra latency, rich automatic lineage, and Delta Sharing built straight into the cloud workspace.",
       "The friction appears when an organisation's data does not live solely in Databricks — which is true for almost every European and North American enterprise and public-sector body. Operational PostgreSQL, MySQL, Oracle, and SQL Server databases, Iceberg tables on S3 or on-premises MinIO, departmental file shares, Confluence wikis, and Excel/Power BI users all sit outside Databricks compute.",
-      "Classifyre solves that wider problem without asking you to migrate everything into one commercial cloud. It connects to your existing databases, buckets, Iceberg catalogs, and Databricks Delta tables in place, classifies sensitive and business-specific data automatically, enforces group-based row filters and column masks across cross-source SQL and BI tools, and lets business users request and publish governed shared datasets — all running on your own Docker, Kubernetes, or OpenShift infrastructure.",
+      "Classifyre solves that wider problem without asking you to migrate everything into one commercial cloud. It connects to your existing databases, buckets, Iceberg catalogs, and Databricks Delta tables in place, classifies sensitive and business-specific data automatically, enforces group-based row filters and column masks across cross-source SQL and BI tools, and lets teams propose and publish versioned Data Products (Live SQL or dbt/Databricks Gold tables) — all running on your own Docker, Kubernetes, or OpenShift infrastructure.",
     ],
   },
   comparison: {
@@ -546,7 +546,7 @@ const unity: TopicCopy = {
           {
             step: "03 · Governed SQL, BI & shares",
             detail:
-              "Personal Power BI, Excel, ODBC, and SQL connections plus plain-language dataset requests & Delta data products",
+              "Personal Power BI, Excel, ODBC, and SQL connections plus governed Live SQL & External Data Products (ODPS v1.1)",
           },
         ],
         takeaway:
@@ -597,7 +597,7 @@ const unity: TopicCopy = {
           us: { level: "native", label: "Built-in TLS Postgres gateway" },
         },
         {
-          dimension: "Dataset requests & governed shared data products",
+          dimension: "Design-first proposals & governed Data Products",
           them: { level: "native", label: "Access requests & Delta Sharing" },
           us: { level: "native", label: "Plain-language requests & shares" },
         },
@@ -631,7 +631,7 @@ const unity: TopicCopy = {
       usPros: {
         heading: "Where Classifyre excels",
         items: [
-          "Vendor-neutral and 100% Apache-2.0 open source: full UI, SSO, roles, masking, SQL/BI gateway, shared datasets, and audit logs included with no commercial lock-in.",
+          "Vendor-neutral and 100% Apache-2.0 open source: full UI, SSO, roles, masking, SQL/BI gateway, Data Products (ODPS v1.1 + ODCS v3.2), and audit logs included with no commercial lock-in.",
           "Governs 40+ heterogeneous sources — on-prem PostgreSQL/MySQL/ODBC, Iceberg, Delta, Parquet, Databricks, cloud buckets, and unstructured wikis/documents — in one place.",
           "Built-in PII and secret packs plus custom business detectors (regex, Python, local CPU AI extraction, private LLMs) automatically drive multi-level column masking.",
           "Self-hosted on Docker, Kubernetes, or OpenShift — including completely offline and sovereign European or North American environments.",
@@ -684,7 +684,7 @@ const unity: TopicCopy = {
       {
         aspect: "Row-level security",
         them: "SQL row-filter functions per table or ABAC policies",
-        us: "Fail-closed group row filters applied identically across SQL, BI, exports, and shared datasets",
+        us: "Fail-closed group row filters applied identically across SQL, BI, exports, and Data Products",
       },
       {
         aspect: "Detection & classification",
@@ -694,7 +694,7 @@ const unity: TopicCopy = {
       {
         aspect: "Notebooks & ML governance",
         them: "Native Spark notebooks, volumes, feature stores, and MLflow models",
-        us: "Not governed inside Databricks compute; governs SQL, BI, MCP agents, and shared datasets",
+        us: "Not governed inside Databricks compute; governs SQL, BI, MCP agents, and Data Products",
       },
       {
         aspect: "Deployment & sovereignty",
@@ -717,7 +717,7 @@ const unity: TopicCopy = {
         href: docs.lakehouse,
       },
       {
-        label: "Classifyre: SQL, masking & shared datasets",
+        label: "Classifyre: SQL, masking & Data Products",
         href: docs.dataQuery,
       },
     ],
@@ -737,7 +737,7 @@ const unity: TopicCopy = {
     },
     {
       q: "How does Classifyre compare to the open-source Unity Catalog server?",
-      a: "The open-source Unity Catalog server focuses on open catalog APIs and interoperability across engines, whereas enterprise governance UI, automated classification, and full audit features sit in commercial Databricks. Classifyre ships the complete governance platform — web UI, SSO, detectors, masking, row filters, BI gateway, shared datasets, and audit logs — under Apache-2.0.",
+      a: "The open-source Unity Catalog server focuses on open catalog APIs and interoperability across engines, whereas enterprise governance UI, automated classification, and full audit features sit in commercial Databricks. Classifyre ships the complete governance platform — web UI, SSO, detectors, masking, row filters, BI gateway, Data Products, and audit logs — under Apache-2.0.",
     },
   ],
   related: [
@@ -762,7 +762,7 @@ const salesforce: TopicCopy = {
     "join Salesforce with PostgreSQL",
     "Salesforce object relationships",
     "Salesforce schema diagram",
-    "Salesforce dataset request",
+    "Salesforce Data Product",
   ],
   h1: "Use Salesforce data in SQL and BI, with personal data masked",
   lede: "Analysts need Salesforce next to product and billing data. Exporting it makes another copy of every name, phone number and support case, outside Salesforce's permissions. Classifyre reads Salesforce objects live, joins them with your databases and lakehouse, and applies your masks and row rules to each query it runs.",
@@ -814,7 +814,7 @@ const salesforce: TopicCopy = {
     title: "Who sees what",
     paragraphs: [
       "The revenue operations analyst sees every region. Contact names show as ****, email addresses as a hash that still joins with billing, and phone numbers as their last four digits. Case text is redacted. Discount floors and bank-change codes are left out completely.",
-      "The account executive needs to call customers, so they see contacts and deals in clear, but only for the West. Bank-change codes are Restricted, so they stay hidden even from people who can read the table in clear. The executive has no access to the case, invoice or product use tables. Through a shared dataset they requested, they can see the number, status and priority of West cases, but not the case text. The data owner and stewards see the original values in every row.",
+      "The account executive needs to call customers, so they see contacts and deals in clear, but only for the West. Bank-change codes are Restricted, so they stay hidden even from people who can read the table in clear. The executive has no access to the case, invoice or product use tables. Through a Data Product they proposed, they can see the number, status and priority of West cases, but not the case text. The data owner and stewards see the original values in every row.",
       "Each column has one mask for everyone who cannot read it in clear. What changes from person to person is which tables and rows they get, and whether they read them in clear. Admins must follow row rules too: without a rule for one of their groups, they see no rows.",
       "Connect with a Salesforce user that can only read. Salesforce applies that user's object, field and, in most cases, sharing permissions, so they set the most anyone can read through Classifyre. When it is safe, Classifyre sends filters to Salesforce so it returns fewer records. It never sends a filter on a column that is masked for the person asking.",
     ],
@@ -848,7 +848,7 @@ const salesforce: TopicCopy = {
     },
     {
       q: "How do people get data from a table they cannot open?",
-      a: "They can request access to the table, or request a shared dataset with only the columns they need. A data team checks the request and publishes the dataset, and the owners of the tables it reads are told. It uses the publishing team's access to those tables, checked on every read. A column can be stricter than in the table it comes from, but can never show more. The readers get no access to the tables themselves.",
+      a: "They can request access to the table, or propose a Data Product with only the columns they need. A publishing team claims the proposal and publishes the Data Product, and the owners of the governed tables it reads grant time-bound approval. It runs under strict-floor mask inheritance, checked on every read. A column can be stricter than in the table it comes from, but can never show more. The readers get no access to the underlying tables themselves.",
     },
     {
       q: "Can AI agents query Salesforce through Classifyre?",
@@ -1421,23 +1421,23 @@ const deltaSharing: TopicCopy = {
     "Delta Sharing and Classifyre together",
   ],
   h1: "Delta Sharing vs Classifyre — or both? Files, governed answers, and how they work together",
-  lede: "Delta Sharing (and its open-source successor OpenSharing, being submitted to LF AI & Data) is a strong open protocol for bulk, zero-copy file transfer from object storage to Spark or Python clients. Classifyre solves the other half of zero-copy sharing: governed live SQL and Shared Datasets across Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server, and CRMs — with automatic PII masking, fail-closed row filters, BI/Excel/ODBC connections, MCP AI agents, and per-table SQL read logging, 100% Apache-2.0 on your own infrastructure. It is not only versus: from v0.9.23 Classifyre reads Delta Shares as a source too, so a recipient can scan, mask, query and trace what a partner shares.",
+  lede: "Delta Sharing (and its open-source successor OpenSharing, being submitted to LF AI & Data) is a strong open protocol for bulk, zero-copy file transfer from object storage to Spark or Python clients. Classifyre solves the other half of zero-copy sharing: governed live SQL and Data Products across Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server, and CRMs — with automatic PII masking, fail-closed row filters, BI/Excel/ODBC connections, MCP AI agents, and per-table SQL read logging, 100% Apache-2.0 on your own infrastructure. It is not only versus: from v0.9.23 Classifyre reads Delta Shares as a source too, so a recipient can scan, mask, query and trace what a partner shares.",
   demo: "share",
   demoCaption:
-    "A business user requests a join of CRM customers with lakehouse orders without seeing raw rows; the data team publishes a governed Shared Dataset whose inherited masking floor cannot be weakened.",
+    "A business user proposes a join of CRM customers with lakehouse orders without seeing raw rows; the data team publishes a governed Data Product whose inherited masking floor cannot be weakened.",
   mascot: "looking-around",
   mascotAlt: "Classifyre vs Delta Sharing architectural comparison",
   pointsTitle: "Where Delta Sharing and Classifyre solve different problems",
   points: [
     {
       title: "Use both: read a Delta Share as a Classifyre source",
-      body: "From v0.9.23, paste the endpoint and bearer token from a profile file and Classifyre lists the shared tables, scans them for personal data and secrets, masks the columns it finds, and lets your people query the share live with SQL under your own row filters, shared datasets and SQL connections. When the sharing server reports where a table is stored (OpenSharing does), the shared table is linked in lineage to the Delta table in your bucket. Tested end to end with OpenSharing and the official delta-sharing client.",
+      body: "From v0.9.23, paste the endpoint and bearer token from a profile file and Classifyre lists the shared tables, scans them for personal data and secrets, masks the columns it finds, and lets your people query the share live with SQL under your own row filters, Data Products and SQL connections. When the sharing server reports where a table is stored (OpenSharing does), the shared table is linked in lineage to the Delta table in your bucket. Tested end to end with OpenSharing and the official delta-sharing client.",
       href: docs.deltaSharingSource,
       linkLabel: "Delta Sharing as a source",
     },
     {
       title: "Row filters & column masking built into every read",
-      body: "Delta Sharing has no row- or column-level security in its protocol; Databricks refuses to share tables with row filters or column masks directly and requires provider-paid dynamic views. Classifyre enforces automatic PII and secret masking (redacted, last four, deterministic hash, NULL, or free-text identifier scrubbing) and fail-closed row filters inside the query engine — and Shared Datasets inherit them as a strict floor that not even a tenant admin can weaken.",
+      body: "Delta Sharing has no row- or column-level security in its protocol; Databricks refuses to share tables with row filters or column masks directly and requires provider-paid dynamic views. Classifyre enforces automatic PII and secret masking (redacted, last four, deterministic hash, NULL, or free-text identifier scrubbing) and fail-closed row filters inside the query engine — and Data Products inherit them as a strict floor that not even a tenant admin can weaken.",
       href: docs.dataProducts,
       linkLabel: "How Data Products work",
     },
@@ -1466,7 +1466,7 @@ const deltaSharing: TopicCopy = {
     paragraphs: [
       "Every strength and limitation of both tools comes from one architectural choice. Delta Sharing keeps the server out of the data path: the server checks a bearer token, reads the Delta log, and hands back pre-signed URLs or temporary storage credentials so the recipient downloads Parquet files straight from S3, ADLS, or GCS. That makes Delta Sharing ideal when an external Spark cluster needs to ingest tens of gigabytes or terabytes and pay for its own compute.",
       "That same design creates hard governance walls for everyday analytical, BI, and cross-departmental sharing. Because the sharing server never sees the rows, it cannot mask personal columns, cannot enforce row filters without maintaining separate tables or provider-paid dynamic views, cannot join a Delta table with PostgreSQL or Salesforce, and cannot see which files a recipient actually downloaded from object storage. In open source, the legacy reference server is deprecated and OpenSharing Server 0.1.1 is still early-stage and Delta-only — so production Delta Sharing governance remains tied to commercial Databricks Unity Catalog.",
-      "Classifyre sits in the data path on purpose. Each query runs in its own short-lived DuckDB worker on your infrastructure, reading tables where they live without copying them first. Column masks and row filters apply across WHERE, JOIN, and GROUP BY, conditions on masked columns never reach the source system, and every table read with SQL is recorded with who ran it and through which tool. Underlying table owners are notified when a Shared Dataset reads their table and can block it in one click.",
+      "Classifyre sits in the data path on purpose. Each query runs in its own short-lived DuckDB worker on your infrastructure, reading tables where they live without copying them first. Column masks and row filters apply across WHERE, JOIN, and GROUP BY, conditions on masked columns never reach the source system, and every table read with SQL is recorded with who ran it and through which tool. Underlying table owners grant time-bound approval when a Data Product reads their table and can block it in one click.",
     ],
     href: "/blog/articles/delta-sharing-opensharing-source-code-audit/",
     linkLabel: "Read the commit-pinned Delta Sharing & OpenSharing code audit",
@@ -1496,7 +1496,7 @@ const deltaSharing: TopicCopy = {
           aspect: "What one login reads",
           cells: [
             "The whole share: 2,400 customers, 8 columns, 2,400 e-mails and 2,027 IBANs in clear",
-            "One shared dataset; the tables behind it answer table_not_available",
+            "One Data Product; the tables behind it answer table_not_available",
           ],
         },
         {
@@ -1629,7 +1629,7 @@ const deltaSharing: TopicCopy = {
           },
         ],
         takeaway:
-          "Enforces PII masking, strict-floor Shared Datasets, cross-source joins, and SQL read logs — bounded for analytical/BI reads, not bulk ETL.",
+          "Enforces PII masking, strict-floor Data Products, cross-source joins, and SQL read logs — bounded for analytical/BI reads, not bulk ETL.",
       },
     },
     visualExhibits: {
@@ -1640,7 +1640,7 @@ const deltaSharing: TopicCopy = {
       figures: [
         {
           src: "/blog/assets/images/delta-sharing-two-architectures.png",
-          alt: "Two-column architecture diagram comparing Out-of-Data-Path file vending in Delta Sharing and OpenSharing against In-Data-Path governed SQL Shared Datasets in Classifyre.",
+          alt: "Two-column architecture diagram comparing Out-of-Data-Path file vending in Delta Sharing and OpenSharing against In-Data-Path governed SQL Data Products in Classifyre.",
           caption:
             "Where the server sits determines who pays compute — and whether row filters or masking can exist.",
         },
@@ -1669,7 +1669,7 @@ const deltaSharing: TopicCopy = {
         {
           dimension: "Zero-copy (no table duplication)",
           them: { level: "native", label: "Direct object-store reads" },
-          us: { level: "native", label: "In-place SQL & live shared datasets" },
+          us: { level: "native", label: "In-place SQL & enforced Data Products" },
         },
         {
           dimension: "Row filters & column masking",
@@ -1723,10 +1723,10 @@ const deltaSharing: TopicCopy = {
       usPros: {
         heading: "Where Classifyre excels",
         items: [
-          "100% Apache-2.0 open source with no enterprise paywall: full UI, directory sync, automatic PII/secret detection, masking, row filters, Shared Datasets, and Kubernetes/OpenShift Helm chart.",
-          "Shared Datasets run live SQL across up to 8 sources (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) and inherit source masks as an unbreakable strict floor.",
+          "100% Apache-2.0 open source with no enterprise paywall: full UI, directory sync, automatic PII/secret detection, masking, row filters, Data Products (ODPS v1.1 + ODCS v3.2), and Kubernetes/OpenShift Helm chart.",
+          "Data Products run live SQL across up to 8 sources (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) — or bind externally built dbt/Databricks tables — inheriting source masks as an unbreakable strict floor.",
           "Personal, expiring, revocable PostgreSQL-compatible TLS connections for Power BI, Excel, Tableau, DBeaver, and ODBC, plus MCP AI agents that never read more than their signed-in user.",
-          "Every table read with SQL is logged with user, connection/tool, and Shared Dataset; underlying table owners are notified and can block a Shared Dataset in one click.",
+          "Every table read with SQL is logged with user, connection/tool, and Data Product; underlying table owners grant time-bound consent and can block a Data Product in one click.",
         ],
       },
       usCons: {
@@ -1767,7 +1767,7 @@ const deltaSharing: TopicCopy = {
       {
         aspect: "Row filters & column masking",
         them: "Not in protocol; Databricks blocks sharing masked/RLS tables (workaround: provider-paid dynamic views)",
-        us: "Automatic classification-driven masks (5 modes) + fail-closed row filters; strict-floor inheritance on Shared Datasets",
+        us: "Automatic classification-driven masks (5 modes) + fail-closed row filters; strict-floor inheritance on Data Products",
       },
       {
         aspect: "Supported sources for sharing",
@@ -1777,7 +1777,7 @@ const deltaSharing: TopicCopy = {
       {
         aspect: "Cross-source joins",
         them: "None in server (recipient joins downloaded files locally)",
-        us: "Join up to 8 heterogeneous sources in one live query or Shared Dataset",
+        us: "Join up to 8 heterogeneous sources in one live query or Data Product",
       },
       {
         aspect: "Data transfer & egress",
@@ -1792,7 +1792,7 @@ const deltaSharing: TopicCopy = {
       {
         aspect: "Audit trail",
         them: "Server logs query/metadata calls only; actual file downloads require joining object-storage logs",
-        us: "Every table read with SQL is recorded with signed-in user, connection/tool, and Shared Dataset",
+        us: "Every table read with SQL is recorded with signed-in user, connection/tool, and Data Product",
       },
       {
         aspect: "Bulk throughput & CDF",
@@ -1853,15 +1853,15 @@ const deltaSharing: TopicCopy = {
     },
     {
       q: "Can we share a dataset with an external auditor or partner in Classifyre today?",
-      a: "Yes, for known external partners, clients, or auditors. Create an isolated group (such as /partners or /auditors) in your identity server with an expiring grant on one workspace or Shared Dataset, and issue personal, expiring SQL connections or web access. Every column mask and row filter applies automatically, and disabling the account in the identity server stops access within a minute. For high-volume public data marketplaces with thousands of anonymous consumers, use a protocol built for file vending.",
+      a: "Yes, for known external partners, clients, or auditors. Create an isolated group (such as /partners or /auditors) in your identity server with an expiring grant on one workspace or Data Product, and issue personal, expiring SQL connections or web access. Every column mask and row filter applies automatically, and disabling the account in the identity server stops access within a minute. For high-volume public data marketplaces with thousands of anonymous consumers, use a protocol built for file vending.",
     },
     {
-      q: "Does Classifyre copy our tables when we create a Shared Dataset?",
-      a: "No. A Shared Dataset is a saved SQL query that runs live against your underlying tables in place whenever someone queries it — nothing is duplicated into another warehouse. Classifyre does store scan findings (which can include matched values) and query results (which expire after 24 hours) on your own infrastructure.",
+      q: "Does Classifyre copy our tables when we create a Data Product?",
+      a: "No. Live SQL Data Products execute in place against your underlying tables whenever someone queries them, and External Data Products bind tables already materialized by dbt, Databricks, or Spark — nothing is duplicated into another warehouse. Classifyre does store scan findings (which can include matched values) and query results (which expire after 24 hours) on your own infrastructure.",
     },
     {
-      q: "Can a tenant admin or dataset publisher remove a mask on a Shared Dataset?",
-      a: "No. Shared Datasets inherit column classifications, masks, and row filters from the underlying tables as a strict floor. Nobody — not even a tenant admin — can make a column of a shared dataset show more than it inherits. Table owners are also notified whenever a new shared dataset reads their table and can click Block at any time.",
+      q: "Can a tenant admin or publisher remove a mask on a Data Product?",
+      a: "No. Data Products inherit column classifications, masks, Restricted column blocks, and row filters from the underlying tables as a strict floor. Nobody — not even a tenant admin — can make a column of a Data Product show more than it inherits. Table owners grant time-bound approval when a Data Product reads their table and can click Block at any time.",
     },
   ],
   related: [
@@ -1877,7 +1877,7 @@ const automatedGovernance: TopicCopy = {
   metaTitle:
     "Approve-by-Exception Data Governance: Guarded Agents & Live Masking",
   metaDescription:
-    "Scale data governance across 300+ datasets without approval fatigue or dataset sprawl. Auto-approve masked access backed by DuckDB masks, reuse Certified Shared Datasets, and triage ODCS quality with human-in-the-loop escalation.",
+    "Scale data governance across 300+ datasets without approval fatigue or duplication. Auto-approve masked access and Data Product consent backed by DuckDB masks, reuse Certified Data Products, and triage ODCS quality with human-in-the-loop escalation.",
   keywords: [
     "automated data governance",
     "approve by exception data governance",
@@ -1888,10 +1888,10 @@ const automatedGovernance: TopicCopy = {
     "open source governance agent",
   ],
   h1: "Approve-by-exception data governance — with live masking and human sign-off.",
-  lede: "Manual ticket queues break the moment you govern hundreds of datasets and AI assistants. Classifyre lets your self-hosted governance agents auto-approve routine masked access backed by engine-enforced masks, check existing Certified Shared Datasets before creating duplicates, and triage failing sources and ODCS quality rules — escalating every unmasked, Restricted, or ambiguous call to a human owner with zero writes back to your source databases.",
+  lede: "Manual ticket queues break the moment you govern hundreds of datasets and AI assistants. Classifyre lets your self-hosted governance agents auto-approve routine masked access and safe masked Data Product owner consent backed by engine-enforced masks, check existing Certified Data Products before creating duplicates, and triage failing sources and ODCS quality rules — escalating every unmasked, Restricted, or ambiguous call to a human owner with zero writes back to your source databases.",
   demo: "agents",
   demoCaption:
-    "Switch between the three live workflows: (1) auto-approving masked access while escalating unmasked requests, (2) checking Certified Shared Datasets before creating duplicates, and (3) tracing failing ODCS quality rules and broken scans without touching source databases.",
+    "Switch between the three live workflows: (1) auto-approving masked access while escalating unmasked requests, (2) checking Certified Data Products before creating duplicates, and (3) tracing failing ODCS quality rules and broken scans without touching source databases.",
   mascot: "looking-at-you",
   mascotAlt: "Mr. Fyre reviewing an approve-by-exception governance rule sheet",
   pointsTitle:
@@ -1912,7 +1912,7 @@ const automatedGovernance: TopicCopy = {
     {
       title:
         "Guarded source & ODCS quality triage — never silent data mutation",
-      body: "Engineers rightly distrust black-box “self-healing data” that silently alters production tables or relaxes failing tests. When an ODCS quality check fails or a scan breaks, Classifyre agents inspect error logs, trace column lineage and affected downstream Shared Datasets, repair safe Classifyre scan settings (testing connectivity first), or place a reversible action brief on your Dashboard — never writing back to source databases.",
+      body: "Engineers rightly distrust black-box “self-healing data” that silently alters production tables or relaxes failing tests. When an ODCS quality check fails or a scan breaks, Classifyre agents inspect error logs, trace column lineage and affected downstream Data Products, repair safe Classifyre scan settings (testing connectivity first), or place a reversible action brief on your Dashboard — never writing back to source databases.",
       href: docs.agentsCreating,
       linkLabel: "Templates & dry-run testing",
     },
@@ -1943,7 +1943,7 @@ const automatedGovernance: TopicCopy = {
         fullWidth: true,
       },
     ],
-    note: "Verified live on Classifyre v0.10.x against Lakehouse Lab PostgreSQL and S3 tables with real automated agent runs across access approvals, Shared Dataset reuse triage, ODCS quality failures, and broken scan recovery.",
+    note: "Verified live on Classifyre v0.10.x against Lakehouse Lab PostgreSQL and S3 tables with real automated agent runs across access approvals, Data Product reuse triage, ODCS quality failures, and broken scan recovery.",
     href: docs.agents,
     linkLabel: "Read the Automated Agents guide",
   },
@@ -1951,8 +1951,8 @@ const automatedGovernance: TopicCopy = {
     title: "How tiered rollout works in practice",
     paragraphs: [
       "Start with zero risk in Dry-Run mode. Pick a starter template — Access Request Reviewer, Data Product Proposal Triage, Data Quality Watchdog, Failed Scan Auto-Fixer, or Finding Spike Triage — write your rules in plain language, and run a read-only test against real workspace context. Mutating tools stay disabled while you verify exactly what the agent checks and recommends.",
-      "Next, run in Read & Flag mode so every matching workspace event produces a short brief in Dashboard → Waiting on you with an urgency badge, downstream Shared Dataset impact, and direct link to the item. You keep final sign-off on every ticket while cutting investigation time from twenty minutes to ten seconds.",
-      "When your team trusts the rules, turn on Act only for narrow areas you already hold permissions for — such as approving masked 90-day data-reader requests on tables you own, commenting or linking matching Certified Shared Datasets, or fixing safe scan configuration errors after a passing connection test. Every change is capped per hour, tracked by token usage and USD cost, and recorded separately in Settings → Activity.",
+      "Next, run in Read & Flag mode so every matching workspace event produces a short brief in Dashboard → Waiting on you with an urgency badge, downstream Data Product impact, and direct link to the item. You keep final sign-off on every ticket while cutting investigation time from twenty minutes to ten seconds.",
+      "When your team trusts the rules, turn on Act only for narrow areas you already hold permissions for — such as approving masked 90-day data-reader requests or safe masked Data Product owner consent on tables you own, linking matching Certified Data Products, or fixing safe scan configuration errors after a passing connection test. Every change is capped per hour, tracked by token usage and USD cost, and recorded separately in Settings → Activity.",
     ],
     href: docs.agentsSafety,
     linkLabel: "Review full safety model & hard-blocked tools",
@@ -1964,7 +1964,7 @@ const automatedGovernance: TopicCopy = {
   faq: [
     {
       q: "Why is auto-approving masked access safe here when it isn't in a passive catalog?",
-      a: "Passive metadata catalogs do not sit in the query path, so approving a ticket there still depends on separate database scripts or manual grants. Classifyre enforces column masks (redacted, last-four, hashed, empty, hidden) and fail-closed row filters inside its DuckDB query engine across the SQL workbench, BI connections, Shared Datasets, and MCP — so even an auto-approved masked grant can never reveal raw personal or Restricted values.",
+      a: "Passive metadata catalogs do not sit in the query path, so approving a ticket there still depends on separate database scripts or manual grants. Classifyre enforces column masks (redacted, last-four, hashed, empty, hidden) and fail-closed row filters inside its DuckDB query engine across the SQL workbench, BI connections, Data Products, and MCP — so even an auto-approved masked grant can never reveal raw personal or Restricted values.",
     },
     {
       q: "Can an automated agent escalate privileges or act after someone leaves the team?",
@@ -1976,7 +1976,7 @@ const automatedGovernance: TopicCopy = {
     },
     {
       q: "Does quality or source triage ever modify our production source databases?",
-      a: "Never. Classifyre connects to source databases read-only. When an ODCS quality check fails, the Data Quality Watchdog inspects recent scan runs, traces column lineage and every downstream Shared Dataset reading that table, and posts a plain-English review brief on your Dashboard. Failed Scan Auto-Fixer only adjusts safe Classifyre source settings (such as a wrong port) after verifying connectivity with a test.",
+      a: "Never. Classifyre connects to source databases read-only. When an ODCS quality check fails, the Data Quality Watchdog inspects recent scan runs, traces column lineage and every downstream Data Product reading that table, and posts a plain-English review brief on your Dashboard. Failed Scan Auto-Fixer only adjusts safe Classifyre source settings (such as a wrong port) after verifying connectivity with a test.",
     },
     {
       q: "Can we run Governance Agents completely self-hosted without sending data to OpenAI or Anthropic?",

@@ -122,7 +122,7 @@ Open [showcase.classifyre.com/dach-betriebsrat-dsgvo-bi](https://showcase.classi
 
 - **Three HR-adjacent sources:** `HR core` (PostgreSQL), `HR shared drive` (Excel staff lists), and `Service desk` (PostgreSQL tickets), scanned with a custom detector for staff numbers (`Personalnummer`).
 - **Locked salaries and hashed staff numbers:** `gehalt_brutto` stays closed to BI and Controlling (`Ana Petrović` receives a hard block when querying it, while `Lena Brunner` in People & Culture retains HR owner rights), and `personalnummer` is deterministically hashed.
-- **The certified shared dataset `Betriebsrat-approved department KPIs`** and its originating data request **“Fluktuation je Abteilung für das Controlling”** — including an automated quality gate guaranteeing zero rows with fewer than 5 employees (`beschaeftigte < 5` must equal `0`).
+- **The certified shared dataset `Betriebsrat-approved department KPIs`** and its originating data request (both now replaced by [Data Products](/data-products/) and Data Product proposals — see the [Data Products docs](https://docs.classifyre.com/data-products/)) **“Fluktuation je Abteilung für das Controlling”** — including an automated quality gate guaranteeing zero rows with fewer than 5 employees (`beschaeftigte < 5` must equal `0`).
 - **Case 1 — “Betriebsvereinbarung: technischer Nachweis für Power BI”:** maps every clause of the works agreement directly to the technical setting and evidence that enforces it.
 - **Case 2 — “Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217”:** lists every table, Excel file, and ticket where employee `PNR-104217`'s data was found.
 

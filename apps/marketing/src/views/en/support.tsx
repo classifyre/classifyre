@@ -134,7 +134,7 @@ const inquiryChecklist: readonly string[] = [
 const supportFaq: readonly { q: string; a: string }[] = [
   {
     q: "Is any feature locked behind a paid edition?",
-    a: "No. Every capability — SSO, roles, row filters, dynamic column masking, the SQL/BI gateway, dataset requests, shared datasets, audit logging, and the Helm chart — is 100% Apache-2.0 open source. There is no enterprise edition.",
+    a: "No. Every capability — SSO, roles, row filters, dynamic column masking, the SQL/BI gateway, Live SQL and External Data Products, Bitol ODPS v1.1 & ODCS v3.2 contracts, MCP server, audit logging, and the Helm chart — is 100% Apache-2.0 open source. There is no enterprise edition.",
   },
   {
     q: "Is Classifyre available as SaaS?",

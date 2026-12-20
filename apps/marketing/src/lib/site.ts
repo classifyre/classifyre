@@ -82,6 +82,18 @@ export const docs = {
   dataExport: "https://docs.classifyre.com/data-export/",
   visualSchema: "https://docs.classifyre.com/visual-schema/",
   dataProducts: "https://docs.classifyre.com/data-products/",
+  dataProductsCreating:
+    "https://docs.classifyre.com/data-products/creating-and-proposing/",
+  dataProductsBuilder:
+    "https://docs.classifyre.com/data-products/visual-builder-and-ai/",
+  dataProductsExternal:
+    "https://docs.classifyre.com/data-products/external-data-products/",
+  dataProductsGovernance:
+    "https://docs.classifyre.com/data-products/governance-and-trust/",
+  dataProductsVersioning:
+    "https://docs.classifyre.com/data-products/consuming-and-versioning/",
+  dataProductsStandards:
+    "https://docs.classifyre.com/data-products/odps-and-contracts/",
   dataQuery: "https://docs.classifyre.com/data-query/",
   masking: "https://docs.classifyre.com/data-query/#masked-and-hidden-columns",
   rowFilters: "https://docs.classifyre.com/data-query/#filtered-rows",
@@ -103,6 +115,7 @@ export const docs = {
 /** Marketing routes that live on this site rather than the docs site. */
 export const routes = {
   home: "/",
+  dataProducts: "/data-products",
   get: "/get",
   sources: "/sources",
   support: "/support",

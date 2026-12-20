@@ -34,20 +34,24 @@ export default function HomePage() {
           de
             ? [
                 "souveräne Data Governance",
-                "Data-Governance-Plattform",
+                "Data Products Plattform",
+                "DSGVO-konforme Data Products",
+                "Bitol ODPS v1.1",
+                "ODCS v3.2",
                 "Berechtigungskonzept",
                 "Datenmaskierung",
-                "DSGVO",
                 "Self-Hosted",
               ]
             : [
                 "sovereign data governance",
-                "sovereign data governance platform",
+                "open source data product platform",
+                "governed data products",
+                "Bitol ODPS v1.1",
+                "ODCS v3.2 enforcement",
                 "data access governance",
                 "self-hosted data governance",
                 "row-level security",
                 "dynamic data masking",
-                "GDPR data access",
               ]
         }
         ogImagePath={img.url}

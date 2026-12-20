@@ -123,8 +123,8 @@ Open [showcase.classifyre.com/crm-revenue-governance](https://showcase.classifyr
 - **Three live sources side by side:** a live Salesforce org read through a read-only login, next to the Iceberg billing lakehouse and the PostgreSQL product-usage database.
 - **Findings inside Salesforce fields and support notes:** built-in personal data detection paired with three custom detectors — **Bank-change code**, **Competitors and discounts in deal notes**, and **Data owner** — with company names that were wrongly flagged as person names explicitly marked as false positives.
 - **The same Salesforce account seen by two roles:** when querying `account` for `Customer_Ref__c = 'QM-1001'`, Nina Vogel (Sales West) sees West accounts with e-mail and phone, while David Okafor (Customer Care) sees the e-mail deterministically hashed and the phone masked to `••••0112`.
-- **The certified shared dataset `Renewal risk: 90-day watchlist`:** joined live across all three systems, backed by automated quality rules confirming every renewal appears once and the watchlist is never empty.
-- **The original data request and revenue glossary:** the request that asked for the watchlist, plus agreed definitions for revenue terms.
+- **The certified shared dataset `Renewal risk: 90-day watchlist`** (now replaced by [Data Products](/data-products/) — see the [Data Products docs](https://docs.classifyre.com/data-products/)): joined live across all three systems, backed by automated quality rules confirming every renewal appears once and the watchlist is never empty.
+- **The original data request** (now replaced by [Data Product proposals](https://docs.classifyre.com/data-products/creating-and-proposing/)) **and revenue glossary:** the request that asked for the watchlist, plus agreed definitions for revenue terms.
 
 <WorkspaceScreen
   locale="en"

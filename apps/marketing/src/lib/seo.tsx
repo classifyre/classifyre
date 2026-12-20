@@ -116,27 +116,27 @@ export function generateSoftwareSchema(
     downloadUrl: "https://hub.docker.com/r/classifyre/all-in-one",
     codeRepository: "https://github.com/classifyre/classifyre",
     description: de
-      ? "Durchgängige souveräne Data-Governance-Plattform für Ihre bestehenden Systeme: Quellen verbinden, sensible und fachspezifische Daten erkennen, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, Datenprodukte anfordern und teilen sowie SQL, Power BI und Excel lückenlos protokollieren."
-      : "End-to-end sovereign data governance platform for the systems you already run: connect sources, classify sensitive and business-specific data, enforce row and column masking by group, request and publish governed data products, and serve SQL, Power BI, Excel, and ODBC with full audit logging.",
+      ? "Souveräne Open-Source-Plattform für Data Governance und Data Products (Apache-2.0): Live-SQL und externe Tabellen aus dbt, Databricks oder Spark als versionierte Data Products mit Bitol ODPS v1.1 & ODCS v3.2 zur Laufzeit durchsetzen – für Power BI, Excel, SQL und KI-Agenten via MCP."
+      : "Apache-2.0 open-source sovereign data governance and Data Products platform: enforces Bitol ODPS v1.1 Data Products and ODCS v3.2 Data Contracts at query time across 40+ sources, Live SQL and dbt/Databricks/Spark tables, Power BI, Excel, SQL, and AI agents over MCP.",
     featureList: de
       ? [
-          "Integration mit bestehenden Systemen (40+ Datenbanken, Iceberg, Delta, Parquet, Cloud-Speicher) und bestehendem IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
-          "Flexible Detektoren: PII, Secrets und eigene Geschäftsregeln von Regex bis zu lokalen KI-Modellen und LLMs",
-          "Gruppenbasierte Zugriffssteuerung mit zeitlich begrenzten Freigaben und Zeilenfiltern",
-          "Mehrstufige Datenmaskierung (geschwärzt, letzte vier, gehasht, leer, ausgeblendet) auf Tabellen und geteilten Datenprodukten",
-          "Direkter SQL-, Power-BI-, Excel-, Tableau- und ODBC-Zugriff über persönliche Verbindungen",
-          "Verwaltete Datenprodukte mit vererbten Masken",
-          "Protokollierung jedes Tabellenlesezugriffs per SQL, Datenqualität und offene Datenverträge",
+          "Integration mit bestehenden Systemen (40+ Datenbanken, Iceberg, Delta, Parquet, dbt/Databricks/Spark, Cloud-Speicher) und bestehendem IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
+          "Flexible Detektoren: PII, Secrets, Spalten-Lineage und eigene Geschäftsregeln von Regex bis zu lokalen KI-Modellen und LLMs",
+          "Gruppenbasierte Zugriffssteuerung mit befristeten Freigaben, Owner-Zustimmung und Zeilenfiltern",
+          "Unabschwächbare Spaltenmaskierung (geschwärzt, letzte vier, gehasht, leer, ausgeblendet) und hart gesperrte Restricted-Felder über SQL und Lineage",
+          "Live-SQL- und externe Data Products (dbt, Databricks, Spark) mit 5-Hop-Lineage, sich selbst prüfender Zertifizierung und unterbrechungsfreiem v2-Versioning",
+          "Direkter SQL-, Power-BI-, Excel-, Tableau- und ODBC-Zugriff sowie MCP-Kontextverträge für KI-Agenten (Claude, ChatGPT, Copilot)",
+          "Native Bitol ODPS v1.1.0 Data-Product-Manifeste und ODCS v3.2.0 Datenverträge sowie lückenloses SQL-Leseprotokoll",
           "100 % Open Source unter Apache-2.0 für Docker, Kubernetes und OpenShift",
         ]
       : [
-          "Integrates with existing systems (40+ databases, Iceberg, Delta, Parquet, cloud storage) and existing IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
-          "Flexible detection: built-in PII and secret packs plus custom business detectors from regex to local AI models and LLMs",
-          "Group-based access control with time-limited grants and row-level filtering",
-          "Multi-level column and row masking (redacted, last four, hashed pseudonymisation, empty, hidden) on source tables and shared datasets",
-          "Governed SQL, Power BI, Excel, Tableau, and ODBC access over personal expiring connections",
-          "Self-service dataset requests and governed live Shared Datasets with inherited masking",
-          "Audit trail of every table read with SQL, scheduled data quality checks, and open data contracts",
+          "Integrates with existing systems (40+ databases, Iceberg, Delta, Parquet, dbt/Databricks/Spark, cloud storage) and existing IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
+          "Flexible detection: built-in PII and secret packs, column-level lineage, and custom business detectors from regex to local AI models and LLMs",
+          "Group-based access control with time-bound owner sign-off, approve-by-exception agents, and row-level filtering",
+          "Unbreakable strict-floor column masking (redacted, last four, hashed pseudonymisation, empty, hidden) and hard-blocked Restricted fields across SQL and lineage",
+          "Unified Data Products storefront for Live SQL (up to 8 sources) and externally built dbt, Databricks, Spark, and Airflow tables with 5-hop lineage, self-suspending certification, and zero-downtime v2 versioning",
+          "Governed Power BI, Excel, Tableau, psql, and ODBC access plus MCP context contracts for Claude, ChatGPT, and Copilot under signed-in user permissions",
+          "Native Bitol ODPS v1.1.0 Data Product manifests and ODCS v3.2.0 Data Contracts enforced at runtime with full SQL table read audit logging",
           "100% open source under Apache-2.0 for Docker, Kubernetes, and OpenShift",
         ],
     offers: {

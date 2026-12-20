@@ -47,7 +47,7 @@ const architectureCards: readonly {
   {
     marker: "Was protokolliert wird",
     title: "Jeder Tabellenlesezugriff per SQL – nicht jeder Zugriff",
-    body: "Jeder Tabellenlesezugriff per SQL (Workbench-Abfragen, Exporte, Power-BI-/Excel-/ODBC-Verbindungen, Shared Datasets und MCP-KI-Agenten) wird mit Person und Werkzeug protokolliert, ebenso Workspace- und Mandanten-Admin-Änderungen. Metadaten- und Katalogaufrufe werden im Leseprotokoll nicht erfasst.",
+    body: "Jeder Tabellenlesezugriff per SQL (Workbench-Abfragen, Exporte, Power-BI-/Excel-/ODBC-Verbindungen, Data Products und MCP-KI-Agenten) wird mit Person und Werkzeug protokolliert, ebenso Workspace- und Mandanten-Admin-Änderungen. Metadaten- und Katalogaufrufe werden im Leseprotokoll nicht erfasst.",
     href: docs.access,
     label: "Zugriffs- & Audit-Doku",
     external: true,
@@ -88,9 +88,9 @@ const accessRules: readonly {
     body: "Als Restricted markierte Spalten bleiben selbst für Personen mit der Rolle „Data reader, unmasked“ ausgeblendet. Nur Eigentümer (Owner) und Stewards der Tabelle oder ihrer Quelle sehen sie.",
   },
   {
-    marker: "Shared Datasets mit Untergrenze",
-    title: "Vererbte Masken lassen sich nicht abschwächen",
-    body: "Ein Shared Dataset ist eine gespeicherte Live-SQL-Abfrage, keine Kopie. Es erbt Klassifizierungen, Masken und Zeilenfilter der Quelltabellen als strikte Untergrenze – niemand, nicht einmal ein Mandanten-Admin, kann eine Spalte weniger streng anzeigen. Eigentümer der Quelltabellen werden benachrichtigt und können das Shared Dataset jederzeit sperren.",
+    marker: "Data Products mit Untergrenze",
+    title: "Vererbte Masken und Sperren lassen sich nicht abschwächen",
+    body: "Jedes Data Product – ob Live-SQL oder extern gebaute dbt-/Databricks-/Spark-Tabelle – erbt Klassifizierungen, Masken, Restricted-Spaltensperren und Zeilenfilter der Quelltabellen als strikte Untergrenze. Niemand, nicht einmal ein Mandanten-Admin, kann eine Spalte weniger streng anzeigen. Eigentümer der Quelltabellen erteilen befristete Freigaben und können Lesezugriffe jederzeit Fail-Closed sperren.",
   },
   {
     marker: "KI-Agenten über MCP",
@@ -142,7 +142,7 @@ const boundaries: readonly {
     title:
       "Nicht jeder Lesezugriff wird geloggt – nur SQL-Tabellenlesezugriffe",
     detail:
-      "Das Leseprotokoll erfasst jeden Tabellenlesezugriff per SQL (Abfragen, Exporte, SQL-Verbindungen, Shared Datasets und MCP-Zeilenabfragen) sowie Admin- und Regeländerungen. Metadaten- und Katalogansichten werden im Leseprotokoll nicht protokolliert.",
+      "Das Leseprotokoll erfasst jeden Tabellenlesezugriff per SQL (Abfragen, Exporte, SQL-Verbindungen, Data Products und MCP-Zeilenabfragen) sowie Admin- und Regeländerungen. Metadaten- und Katalogansichten werden im Leseprotokoll nicht protokolliert.",
   },
   {
     title: "Erster Scan bei neu entdeckten Skipped-Assets",
@@ -171,7 +171,7 @@ const securityFaq: readonly { q: string; a: string }[] = [
   },
   {
     q: "Wird jeder einzelne Lesezugriff im Audit-Log gespeichert?",
-    a: "Nein – im Leseprotokoll wird ausschließlich das Lesen von Tabellenzeilen per SQL erfasst (inkl. Abfragen, Exporten, SQL-Verbindungen wie Power BI und Excel, Shared Datasets und MCP-Zeilenabfragen) sowie Workspace- und Mandanten-Admin-Änderungen. Metadaten-Ansichten werden im Leseprotokoll nicht erfasst.",
+    a: "Nein – im Leseprotokoll wird ausschließlich das Lesen von Tabellenzeilen per SQL erfasst (inkl. Abfragen, Exporten, SQL-Verbindungen wie Power BI und Excel, Data Products und MCP-Zeilenabfragen) sowie Workspace- und Mandanten-Admin-Änderungen. Metadaten-Ansichten werden im Leseprotokoll nicht erfasst.",
   },
   {
     q: "Wie melde ich eine Sicherheitslücke?",
@@ -322,7 +322,7 @@ export default function SecurityPageDe() {
                 id="who-sees-what-title"
                 marker="02 · Zugriffssteuerung & Maskierung"
                 title="Wer sieht was"
-                lede="Verzeichnisgruppen, fünf Spaltenmaskierungs-Modi, Fail-Closed-Zeilenfilter, Restricted-Spalten und Shared Datasets mit verbindlicher Untergrenze."
+                lede="Verzeichnisgruppen, fünf Spaltenmaskierungs-Modi, Fail-Closed-Zeilenfilter, Restricted-Spalten und Data Products mit verbindlicher Untergrenze."
               />
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {accessRules.map((rule, index) => (

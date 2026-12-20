@@ -274,7 +274,7 @@ const enWhich = {
   kubernetesHead: "Choose Kubernetes or OpenShift when",
   kubernetesPoints: [
     "Multiple departments and teams share the platform across workspaces.",
-    "Scans, quality checks, and shared datasets run continuously on a schedule.",
+    "Scans, quality checks, and Data Products run continuously on a schedule.",
     "You need elastic worker scaling across large databases and lakehouses.",
     "Production security requires HA, TLS, and your existing cluster operations.",
   ],

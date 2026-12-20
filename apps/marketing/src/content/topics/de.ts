@@ -78,7 +78,7 @@ const accessGovernance: TopicCopy = {
     },
     {
       title: "Nachvollziehbares SQL-Audit-Protokoll",
-      body: "Jeder Tabellenlesezugriff per SQL protokolliert angemeldete Person, Tabelle oder Shared Dataset, Zeitpunkt und Kanal: SQL-Editor, Export, Power BI, Excel, ODBC oder KI-Agent über MCP.",
+      body: "Jeder Tabellenlesezugriff per SQL protokolliert angemeldete Person, Tabelle oder Data Product, Zeitpunkt und Kanal: SQL-Editor, Export, Power BI, Excel, ODBC oder KI-Agent über MCP.",
       href: docs.whoMayQuery,
       linkLabel: "Wer was abfragen darf",
     },
@@ -87,7 +87,7 @@ const accessGovernance: TopicCopy = {
     title: "Die Lücke zwischen Dokument und produktiver Datenbank schließen",
     paragraphs: [
       "Fast jede Organisation besitzt ein dokumentiertes Rollen- und Rechtekonzept. In der Praxis liegen die Daten jedoch verteilt über relationale Datenbanken, Iceberg- und Delta-Lakehouses sowie Dateiablagen – jedes System mit eigenen Logins. Zugriff wird per Ticket und CSV-Export gelöst, und im Audit lässt sich kaum belegen, wer welche Daten gelesen hat.",
-      "Classifyre schließt diese Lücke ohne Systemwechsel. Gruppen bleiben in Ihrem Verzeichnisdienst, Detektoren klassifizieren sensible und fachspezifische Spalten direkt an der Quelle, und jede Abfrage in Power BI, Excel, SQL oder über ein geteiltes Shared Dataset durchläuft dieselben Zeilenfilter, Masken und SQL-Leseprotokolle.",
+      "Classifyre schließt diese Lücke ohne Systemwechsel. Gruppen bleiben in Ihrem Verzeichnisdienst, Detektoren klassifizieren sensible und fachspezifische Spalten direkt an der Quelle, und jede Abfrage in Power BI, Excel, SQL oder über ein veröffentlichtes Data Product durchläuft dieselben Zeilenfilter, Masken und SQL-Leseprotokolle.",
       "Das unterstützt die DSGVO-Grundsätze Datenminimierung, Rechenschaftspflicht (Art. 5) und Datenschutz durch Technikgestaltung (Art. 25) sowie NIS2 und DORA. Keine Software ersetzt organisatorische Verantwortung – aber technische Durchsetzung und vollständige Protokolle machen Compliance belegbar.",
     ],
   },
@@ -220,7 +220,7 @@ const immuta: TopicCopy = {
           {
             step: "03 · Kontrollierte Nutzung",
             detail:
-              "Abfragen über SQL, Power BI, Excel, ODBC, MCP oder Shared Datasets – jeder SQL-Tabellenlesezugriff protokolliert",
+              "Abfragen über SQL, Power BI, Excel, ODBC, MCP oder Data Products – jeder SQL-Tabellenlesezugriff protokolliert",
           },
         ],
         takeaway:
@@ -271,7 +271,7 @@ const immuta: TopicCopy = {
             level: "supported",
             label: "Marketplace / Zugriffs-Workflows",
           },
-          us: { level: "native", label: "Anfragen + Live-Shared-Datasets" },
+          us: { level: "native", label: "Vorschläge + Live-Data-Products" },
         },
         {
           dimension:
@@ -1435,10 +1435,10 @@ const deltaSharing: TopicCopy = {
     "Delta Sharing und Classifyre zusammen",
   ],
   h1: "Delta Sharing vs. Classifyre – oder beides? Dateien, gesteuerte Antworten und wie beide zusammenarbeiten",
-  lede: "Delta Sharing (und sein Open-Source-Nachfolger OpenSharing, der gerade bei LF AI & Data eingereicht wird) ist ein starkes offenes Protokoll für das kopierfreie Übertragen großer Datenmengen aus dem Object Storage an Spark oder Python. Classifyre löst die andere Hälfte von Zero-Copy-Sharing: gesteuerte Live-SQL-Abfragen und Shared Datasets über Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server und CRMs – mit automatischer PII-Maskierung, Fail-Closed-Zeilenfiltern, BI-/Excel-/ODBC-Verbindungen, MCP-KI-Agenten und SQL-Leseprotokoll, 100 % Apache-2.0 auf Ihrer eigenen Infrastruktur. Und es ist nicht nur ein Gegeneinander: Ab v0.9.23 liest Classifyre Delta Shares auch als Quelle, damit Empfänger prüfen, maskieren, abfragen und zurückverfolgen können, was ein Partner teilt.",
+  lede: "Delta Sharing (und sein Open-Source-Nachfolger OpenSharing, der gerade bei LF AI & Data eingereicht wird) ist ein starkes offenes Protokoll für das kopierfreie Übertragen großer Datenmengen aus dem Object Storage an Spark oder Python. Classifyre löst die andere Hälfte von Zero-Copy-Sharing: gesteuerte Live-SQL-Abfragen und Data Products über Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server und CRMs – mit automatischer PII-Maskierung, Fail-Closed-Zeilenfiltern, BI-/Excel-/ODBC-Verbindungen, MCP-KI-Agenten und SQL-Leseprotokoll, 100 % Apache-2.0 auf Ihrer eigenen Infrastruktur. Und es ist nicht nur ein Gegeneinander: Ab v0.9.23 liest Classifyre Delta Shares auch als Quelle, damit Empfänger prüfen, maskieren, abfragen und zurückverfolgen können, was ein Partner teilt.",
   demo: "share",
   demoCaption:
-    "Fachabteilungen fordern eine Verknüpfung aus CRM-Kunden und Lakehouse-Bestellungen ohne Rohdatenzugriff an; das Datenteam veröffentlicht ein gesteuertes Shared Dataset, dessen vererbte Maskierungsgrenze niemand abschwächen kann.",
+    "Fachabteilungen schlagen eine Verknüpfung aus CRM-Kunden und Lakehouse-Bestellungen ohne Rohdatenzugriff vor; das Datenteam veröffentlicht ein gesteuertes Data Product, dessen vererbte Maskierungsgrenze niemand abschwächen kann.",
   mascot: "looking-around",
   mascotAlt: "Architekturvergleich Classifyre vs. Delta Sharing",
   pointsTitle:
@@ -1446,13 +1446,13 @@ const deltaSharing: TopicCopy = {
   points: [
     {
       title: "Beides nutzen: einen Delta Share als Classifyre-Quelle lesen",
-      body: "Ab v0.9.23 tragen Sie Endpunkt und Bearer-Token aus der Profildatei ein, und Classifyre listet die geteilten Tabellen, scannt sie auf personenbezogene Daten und Secrets, maskiert die gefundenen Spalten und lässt Ihre Leute den Share live mit SQL abfragen – unter Ihren eigenen Zeilenfiltern, Shared Datasets und SQL-Verbindungen. Meldet der Sharing-Server, wo eine Tabelle liegt (OpenSharing tut das), verknüpft Classifyre die geteilte Tabelle in der Lineage mit der Delta-Tabelle in Ihrem Bucket. Durchgängig getestet mit OpenSharing und dem offiziellen delta-sharing-Client.",
+      body: "Ab v0.9.23 tragen Sie Endpunkt und Bearer-Token aus der Profildatei ein, und Classifyre listet die geteilten Tabellen, scannt sie auf personenbezogene Daten und Secrets, maskiert die gefundenen Spalten und lässt Ihre Leute den Share live mit SQL abfragen – unter Ihren eigenen Zeilenfiltern, Data Products und SQL-Verbindungen. Meldet der Sharing-Server, wo eine Tabelle liegt (OpenSharing tut das), verknüpft Classifyre die geteilte Tabelle in der Lineage mit der Delta-Tabelle in Ihrem Bucket. Durchgängig getestet mit OpenSharing und dem offiziellen delta-sharing-Client.",
       href: docs.deltaSharingSource,
       linkLabel: "Delta Sharing als Quelle",
     },
     {
       title: "Zeilenfilter und Spaltenmaskierung bei jedem Lesezugriff",
-      body: "Delta Sharing kennt im Protokoll weder Zeilen- noch Spaltensicherheit; Databricks lehnt das direkte Teilen von Tabellen mit Zeilenfiltern oder Spaltenmasken ab und verlangt dynamische Views auf Anbieterkosten. Classifyre erzwingt automatische PII- und Secret-Maskierung (geschwärzt, letzte vier Stellen, deterministischer Hash, NULL oder Freitext-Bereinigung) sowie Fail-Closed-Zeilenfilter direkt in der Abfrage-Engine – und Shared Datasets erben diese als verbindliche Untergrenze, die nicht einmal ein Mandanten-Admin abschwächen kann.",
+      body: "Delta Sharing kennt im Protokoll weder Zeilen- noch Spaltensicherheit; Databricks lehnt das direkte Teilen von Tabellen mit Zeilenfiltern oder Spaltenmasken ab und verlangt dynamische Views auf Anbieterkosten. Classifyre erzwingt automatische PII- und Secret-Maskierung (geschwärzt, letzte vier Stellen, deterministischer Hash, NULL oder Freitext-Bereinigung) sowie Fail-Closed-Zeilenfilter direkt in der Abfrage-Engine – und Data Products erben diese als verbindliche Untergrenze, die nicht einmal ein Mandanten-Admin abschwächen kann.",
       href: docs.dataProducts,
       linkLabel: "So funktionieren Datenprodukte",
     },
@@ -1482,7 +1482,7 @@ const deltaSharing: TopicCopy = {
     paragraphs: [
       "Jede Stärke und jede Grenze beider Systeme folgt aus einer einzigen Architekturentscheidung. Delta Sharing hält den Server außerhalb des Datenpfads: Der Server prüft ein Bearer-Token, liest das Delta-Log und liefert zeitlich begrenzte URLs oder temporäre Storage-Zugangsdaten zurück, sodass der Empfänger Parquet-Dateien direkt aus S3, ADLS oder GCS lädt. Das ist ideal, wenn ein externer Spark-Cluster viele Gigabyte oder Terabyte einlesen und die Rechenleistung selbst bezahlen soll.",
       "Genau diese Architektur schafft jedoch harte Governance-Lücken für alltägliche Analysen, BI und abteilungsübergreifendes Teilen. Weil der Sharing-Server keine Zeilen sieht, kann er personenbezogene Spalten nicht maskieren, Zeilenfilter nicht ohne separate Tabellen oder materialisierte Views auf Anbieterkosten durchsetzen, keine Delta-Tabelle mit PostgreSQL oder Salesforce verknüpfen und nicht protokollieren, welche Dateien ein Empfänger tatsächlich aus dem Object Storage geladen hat. Im Open-Source-Bereich ist der alte Referenzserver abgekündigt und der neue OpenSharing Server 0.1.1 noch früh im Aufbau und auf Delta beschränkt.",
-      "Classifyre steht bewusst im Datenpfad. Jede Abfrage läuft in einem kurzlebigen DuckDB-Worker auf Ihrer Infrastruktur und liest Tabellen direkt an der Quelle ohne Kopieren. Spaltenmasken und Zeilenfilter gelten für die gesamte Abfrage (WHERE, JOIN und GROUP BY), Bedingungen auf maskierte Spalten verlassen Classifyre nie in Richtung Quelle, und jeder Tabellenlesezugriff per SQL wird mit Person und Tool protokolliert. Eigentümer der zugrunde liegenden Tabellen werden bei neuen Shared Datasets benachrichtigt und können den Zugriff mit einem Klick sperren.",
+      "Classifyre steht bewusst im Datenpfad. Jede Abfrage läuft in einem kurzlebigen DuckDB-Worker auf Ihrer Infrastruktur und liest Tabellen direkt an der Quelle ohne Kopieren. Spaltenmasken und Zeilenfilter gelten für die gesamte Abfrage (WHERE, JOIN und GROUP BY), Bedingungen auf maskierte Spalten verlassen Classifyre nie in Richtung Quelle, und jeder Tabellenlesezugriff per SQL wird mit Person und Tool protokolliert. Eigentümer der zugrunde liegenden Tabellen erteilen bei neuen Data Products befristete Freigaben und können den Zugriff mit einem Klick sperren.",
     ],
     href: "/de/blog/articles/delta-sharing-opensharing-source-code-audit/",
     linkLabel: "Zum Commit-basierten Code-Audit (Delta Sharing & OpenSharing)",
@@ -1516,7 +1516,7 @@ const deltaSharing: TopicCopy = {
           aspect: "Was ein Login liest",
           cells: [
             "Den ganzen Share: 2.400 Kunden, 8 Spalten, 2.400 E-Mail-Adressen und 2.027 IBANs im Klartext",
-            "Ein Shared Dataset; die Tabellen dahinter antworten mit table_not_available",
+            "Ein Data Product; die Tabellen dahinter antworten mit table_not_available",
           ],
         },
         {
@@ -1649,7 +1649,7 @@ const deltaSharing: TopicCopy = {
           },
         ],
         takeaway:
-          "Erzwingt PII-Maskierung, verbindliche Shared-Dataset-Untergrenzen, Cross-Source-Joins und SQL-Protokolle – für Analyse/BI statt Bulk-ETL.",
+          "Erzwingt PII-Maskierung, verbindliche Masken-Untergrenzen für Data Products, Cross-Source-Joins und SQL-Protokolle – für Analyse/BI statt Bulk-ETL.",
       },
     },
     visualExhibits: {
@@ -1660,7 +1660,7 @@ const deltaSharing: TopicCopy = {
       figures: [
         {
           src: "/blog/assets/images/delta-sharing-two-architectures.png",
-          alt: "Zweispaltiges Architekturdiagramm: Datei-Auslieferung außerhalb des Datenpfads (Delta Sharing / OpenSharing) im Vergleich zu gesteuerten SQL-Shared-Datasets im Datenpfad (Classifyre).",
+          alt: "Zweispaltiges Architekturdiagramm: Datei-Auslieferung außerhalb des Datenpfads (Delta Sharing / OpenSharing) im Vergleich zu gesteuerten SQL-Data-Products im Datenpfad (Classifyre).",
           caption:
             "Die Position des Servers entscheidet, wer Compute bezahlt – und ob Maskierung und Zeilenfilter überhaupt möglich sind.",
         },
@@ -1692,7 +1692,7 @@ const deltaSharing: TopicCopy = {
             level: "native",
             label: "Direkter Object-Storage-Lesezugriff",
           },
-          us: { level: "native", label: "In-Place-SQL & Live-Shared-Datasets" },
+          us: { level: "native", label: "In-Place-SQL & Live-Data-Products" },
         },
         {
           dimension: "Zeilenfilter & Spaltenmaskierung",
@@ -1743,10 +1743,10 @@ const deltaSharing: TopicCopy = {
       usPros: {
         heading: "Wo Classifyre überzeugt",
         items: [
-          "100 % Apache-2.0 ohne Enterprise-Paywall: vollständige UI, Verzeichnis-Sync, automatische PII-/Secret-Erkennung, Maskierung, Zeilenfilter, Shared Datasets und Kubernetes-/OpenShift-Helm-Chart.",
-          "Shared Datasets führen Live-SQL über bis zu 8 Quellen (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) aus und vererben Quellmasken als unabschwächbare Untergrenze.",
+          "100 % Apache-2.0 ohne Enterprise-Paywall: vollständige UI, Verzeichnis-Sync, automatische PII-/Secret-Erkennung, Maskierung, Zeilenfilter, Data Products (ODPS v1.1 + ODCS v3.2) und Kubernetes-/OpenShift-Helm-Chart.",
+          "Data Products führen Live-SQL über bis zu 8 Quellen (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) aus – oder binden externe dbt-/Databricks-Tabellen ein – und vererben Quellmasken als unabschwächbare Untergrenze.",
           "Persönliche, befristete und widerrufbare PostgreSQL-TLS-Verbindungen für Power BI, Excel, Tableau, DBeaver und ODBC sowie MCP-KI-Agenten im Berechtigungsrahmen der angemeldeten Person.",
-          "Jeder Tabellenlesezugriff per SQL wird mit Person, Verbindung/Tool und Shared Dataset protokolliert; Tabelleneigentümer werden benachrichtigt und können mit einem Klick sperren.",
+          "Jeder Tabellenlesezugriff per SQL wird mit Person, Verbindung/Tool und Data Product protokolliert; Tabelleneigentümer erteilen befristete Freigaben und können mit einem Klick sperren.",
         ],
       },
       usCons: {
@@ -1787,7 +1787,7 @@ const deltaSharing: TopicCopy = {
       {
         aspect: "Zeilenfilter & Spaltenmaskierung",
         them: "Nicht im Protokoll; Databricks sperrt das Teilen maskierter/RLS-Tabellen (Workaround: dynamische Views auf Anbieterkosten)",
-        us: "Automatische klassifikationsbasierte Masken (5 Modi) + Fail-Closed-Zeilenfilter; strikte Vererbung in Shared Datasets",
+        us: "Automatische klassifikationsbasierte Masken (5 Modi) + Fail-Closed-Zeilenfilter; strikte Vererbung in Data Products",
       },
       {
         aspect: "Unterstützte Quellen",
@@ -1797,7 +1797,7 @@ const deltaSharing: TopicCopy = {
       {
         aspect: "Quellenübergreifende Joins",
         them: "Keine im Server (Empfänger verknüpft geladene Dateien lokal)",
-        us: "Bis zu 8 heterogene Quellen in einer Live-Abfrage oder einem Shared Dataset",
+        us: "Bis zu 8 heterogene Quellen in einer Live-Abfrage oder einem Data Product",
       },
       {
         aspect: "Datentransfer & Egress",
@@ -1812,7 +1812,7 @@ const deltaSharing: TopicCopy = {
       {
         aspect: "Audit-Protokoll",
         them: "Server loggt nur Metadaten-/Query-Aufrufe; echte Datei-Downloads erfordern Storage-Access-Logs",
-        us: "Jeder Tabellenlesezugriff per SQL wird mit angemeldetem Nutzer, Verbindung/Tool und Shared Dataset protokolliert",
+        us: "Jeder Tabellenlesezugriff per SQL wird mit angemeldetem Nutzer, Verbindung/Tool und Data Product protokolliert",
       },
       {
         aspect: "Massendurchsatz & CDF",
@@ -1873,15 +1873,15 @@ const deltaSharing: TopicCopy = {
     },
     {
       q: "Können wir einen Datensatz heute schon mit externen Prüfern oder Partnern teilen?",
-      a: "Ja, für bekannte externe Partner, Kunden oder Prüfer. Legen Sie im Identity-Server eine isolierte Gruppe (z. B. /partner oder /pruefer) mit befristeter Berechtigung für einen Workspace oder ein Shared Dataset an und geben Sie persönliche, ablaufende SQL-Verbindungen oder Web-Zugang aus. Alle Spaltenmasken und Zeilenfilter greifen automatisch; das Deaktivieren im Identity-Server stoppt den Zugriff innerhalb einer Minute. Für öffentliche Datenmarktplätze mit tausenden anonymen Empfängern ist ein Datei-Auslieferungsprotokoll die bessere Wahl.",
+      a: "Ja, für bekannte externe Partner, Kunden oder Prüfer. Legen Sie im Identity-Server eine isolierte Gruppe (z. B. /partner oder /pruefer) mit befristeter Berechtigung für einen Workspace oder ein Data Product an und geben Sie persönliche, ablaufende SQL-Verbindungen oder Web-Zugang aus. Alle Spaltenmasken und Zeilenfilter greifen automatisch; das Deaktivieren im Identity-Server stoppt den Zugriff innerhalb einer Minute. Für öffentliche Datenmarktplätze mit tausenden anonymen Empfängern ist ein Datei-Auslieferungsprotokoll die bessere Wahl.",
     },
     {
-      q: "Kopiert Classifyre unsere Tabellen, wenn wir ein Shared Dataset erstellen?",
-      a: "Nein. Ein Shared Dataset ist eine gespeicherte SQL-Abfrage, die bei jedem Lesezugriff live auf den Quelltabellen läuft – es entstehen keine Kopien in einem weiteren Warehouse. Classifyre speichert jedoch Scan-Funde (die gefundene Werte enthalten können) sowie Abfrageergebnisse (24 Stunden Aufbewahrung) auf Ihrer eigenen Infrastruktur.",
+      q: "Kopiert Classifyre unsere Tabellen, wenn wir ein Data Product erstellen?",
+      a: "Nein. Live-SQL-Data-Products laufen bei jedem Lesezugriff direkt auf den Quelltabellen, und externe Data Products binden bereits von dbt, Databricks oder Spark materialisierte Tabellen ein – es entstehen keine Kopien in einem weiteren Warehouse. Classifyre speichert jedoch Scan-Funde (die gefundene Werte enthalten können) sowie Abfrageergebnisse (24 Stunden Aufbewahrung) auf Ihrer eigenen Infrastruktur.",
     },
     {
-      q: "Kann ein Mandanten-Admin oder Publisher eine Maske in einem Shared Dataset entfernen?",
-      a: "Nein. Shared Datasets erben Spaltenklassifikationen, Masken und Zeilenfilter der zugrunde liegenden Tabellen als verbindliche Untergrenze. Niemand – nicht einmal ein Mandanten-Admin – kann eine Spalte weniger streng anzeigen als geerbt. Tabelleneigentümer werden zudem benachrichtigt und können ein Shared Dataset jederzeit sperren.",
+      q: "Kann ein Mandanten-Admin oder Publisher eine Maske in einem Data Product entfernen?",
+      a: "Nein. Data Products erben Spaltenklassifikationen, Masken, Restricted-Sperren und Zeilenfilter der zugrunde liegenden Tabellen als verbindliche Untergrenze. Niemand – nicht einmal ein Mandanten-Admin – kann eine Spalte weniger streng anzeigen als geerbt. Tabelleneigentümer erteilen zudem eine befristete Freigabe und können ein Data Product jederzeit sperren.",
     },
   ],
   related: [
@@ -1897,7 +1897,7 @@ const automatedGovernance: TopicCopy = {
   metaTitle:
     "Data Governance nach dem Ausnahmeprinzip: Kontrollierte Agenten & Live-Maskierung",
   metaDescription:
-    "Data Governance für hunderte Datasets ohne Klick-Müdigkeit und Daten-Wildwuchs: maskierte Zugriffe automatisch freigeben, zertifizierte Shared Datasets wiederverwenden und ODCS-Qualität mit Human-in-the-Loop prüfen.",
+    "Data Governance für hunderte Tabellen ohne Klick-Müdigkeit und Duplikate: maskierte Zugriffe und Data-Product-Freigaben automatisch prüfen, zertifizierte Data Products wiederverwenden und ODCS-Qualität mit Human-in-the-Loop überwachen.",
   keywords: [
     "automatisierte data governance",
     "data governance nach dem ausnahmeprinzip",
@@ -1908,10 +1908,10 @@ const automatedGovernance: TopicCopy = {
     "open source governance agent",
   ],
   h1: "Data Governance nach dem Ausnahmeprinzip — mit Live-Maskierung und menschlicher Prüfung.",
-  lede: "Manuelle Ticket-Freigaben scheitern, sobald hunderte Tabellen und KI-Assistenten auf Daten zugreifen wollen. Mit selbst gehosteten Governance-Agenten gibt Classifyre sichere, maskierte Anfragen auf Basis harter Engine-Masken automatisch frei, prüft vor neuen Datasets auf bestehende zertifizierte Shared Datasets und analysiert fehlerhafte Quellen sowie ODCS-Qualitätsregeln — während jeder Klartext-, Restricted- oder Grenzfall an einen Menschen eskaliert, ohne jemals in Quelldatenbanken zurückzuschreiben.",
+  lede: "Manuelle Ticket-Freigaben scheitern, sobald hunderte Tabellen und KI-Assistenten auf Daten zugreifen wollen. Mit selbst gehosteten Governance-Agenten gibt Classifyre sichere, maskierte Anfragen und Data-Product-Freigaben auf Basis harter Engine-Masken automatisch frei, prüft vor neuen Vorschlägen auf bestehende zertifizierte Data Products und analysiert fehlerhafte Quellen sowie ODCS-Qualitätsregeln — während jeder Klartext-, Restricted- oder Grenzfall an einen Menschen eskaliert, ohne jemals in Quelldatenbanken zurückzuschreiben.",
   demo: "agents",
   demoCaption:
-    "Wechseln Sie zwischen den drei Live-Workflows: (1) maskierte Anfragen automatisch freigeben und Klartext eskalieren, (2) bestehende Shared Datasets vor Duplikaten prüfen und (3) ODCS-Qualitätsfehler sowie defekte Scans ohne Quell-Schreibzugriffe analysieren.",
+    "Wechseln Sie zwischen den drei Live-Workflows: (1) maskierte Anfragen automatisch freigeben und Klartext eskalieren, (2) bestehende zertifizierte Data Products vor Duplikaten prüfen und (3) ODCS-Qualitätsfehler sowie defekte Scans ohne Quell-Schreibzugriffe analysieren.",
   mascot: "looking-at-you",
   mascotAlt:
     "Mr. Fyre prüft Regeln für Data Governance nach dem Ausnahmeprinzip",
@@ -1933,7 +1933,7 @@ const automatedGovernance: TopicCopy = {
     {
       title:
         "Kontrollierte Qualitäts- & Quellen-Triage — nie stilles Überschreiben",
-      body: "Datenteams misstrauen zu Recht Black-Box-KI, die still produktive Tabellen verändert oder fehlschlagende Tests abschwächt. Schlägt eine ODCS-Qualitätsregel oder ein Scan fehl, prüft der Agent Logs, Spalten-Lineage und betroffene nachgelagerte Shared Datasets, korrigiert sichere Classifyre-Scaneinstellungen nach Verbindungstest oder legt eine reversible Empfehlung im Dashboard ab – ohne je in Quelldatenbanken zu schreiben.",
+      body: "Datenteams misstrauen zu Recht Black-Box-KI, die still produktive Tabellen verändert oder fehlschlagende Tests abschwächt. Schlägt eine ODCS-Qualitätsregel oder ein Scan fehl, prüft der Agent Logs, Spalten-Lineage und betroffene nachgelagerte Data Products, korrigiert sichere Classifyre-Scaneinstellungen nach Verbindungstest oder legt eine reversible Empfehlung im Dashboard ab – ohne je in Quelldatenbanken zu schreiben.",
       href: docs.agentsCreating,
       linkLabel: "Vorlagen & Trockenlauf",
     },
@@ -1964,7 +1964,7 @@ const automatedGovernance: TopicCopy = {
         fullWidth: true,
       },
     ],
-    note: "Live verifiziert auf Classifyre v0.10.x mit Lakehouse-Lab-PostgreSQL- und S3-Tabellen über alle Workflows: Zugriffs-Freigabe, Shared-Dataset-Reuse, ODCS-Qualitätsverstöße und Scan-Wiederherstellung.",
+    note: "Live verifiziert auf Classifyre v0.10.x mit Lakehouse-Lab-PostgreSQL- und S3-Tabellen über alle Workflows: Zugriffs-Freigabe, Data-Product-Reuse, ODCS-Qualitätsverstöße und Scan-Wiederherstellung.",
     href: docs.agents,
     linkLabel: "Leitfaden Automatisierte Agenten öffnen",
   },
@@ -1973,7 +1973,7 @@ const automatedGovernance: TopicCopy = {
     paragraphs: [
       "Starten Sie ohne Risiko im Trockenlauf (Dry Run). Wählen Sie eine fertige Vorlage — Access Request Reviewer, Data Product Proposal Triage, Data Quality Watchdog, Failed Scan Auto-Fixer oder Finding Spike Triage — formulieren Sie Ihre Regeln in klarem Deutsch oder Englisch und testen Sie im Nur-Lese-Modus auf echtem Workspace-Kontext. Alle Schreib-Tools bleiben dabei deaktiviert.",
       "Im nächsten Schritt aktivieren Sie nur Lesebereiche: Bei jedem passenden Ereignis prüft der Agent Masken, bestehende Datasets, Lineage oder Scan-Logs und legt eine kompakte Empfehlung unter Dashboard → Wartet auf Sie ab. So behalten Menschen jede finale Entscheidung und verkürzen die Prüfzeit von zwanzig Minuten auf wenige Sekunden.",
-      "Sobald das Team den Regeln vertraut, schalten Sie Handeln gezielt nur für Bereiche frei, für die Sie selbst Rechte besitzen — etwa maskierte 90-Tage-Freigaben auf eigene Tabellen, Kommentare oder Verknüpfung passender zertifizierter Shared Datasets oder sichere Korrekturen an Scan-Konfigurationen nach bestandenem Verbindungstest. Jeder Lauf ist stündlich gedeckelt, nach Token und Kosten erfasst und im zentralen Aktivitätsprotokoll getrennt sichtbar.",
+      "Sobald das Team den Regeln vertraut, schalten Sie Handeln gezielt nur für Bereiche frei, für die Sie selbst Rechte besitzen — etwa maskierte 90-Tage-Freigaben oder sichere maskierte Data-Product-Freigaben auf eigene Tabellen, Verknüpfung passender zertifizierter Data Products oder sichere Korrekturen an Scan-Konfigurationen nach bestandenem Verbindungstest. Jeder Lauf ist stündlich gedeckelt, nach Token und Kosten erfasst und im zentralen Aktivitätsprotokoll getrennt sichtbar.",
     ],
     href: docs.agentsSafety,
     linkLabel: "Sicherheitsmodell & gesperrte Aktionen ansehen",
@@ -1985,7 +1985,7 @@ const automatedGovernance: TopicCopy = {
   faq: [
     {
       q: "Warum ist die automatische Freigabe maskierter Zugriffe hier sicher, in einem reinen Datenkatalog aber nicht?",
-      a: "Passive Metadaten-Kataloge sitzen nicht im Abfragepfad – eine Freigabe im Katalog muss erst über externe Skripte oder Datenbankrollen umgesetzt werden. Classifyre erzwingt Spaltenmasken (geschwärzt, letzte vier, gehasht, leer, verborgen) und Fail-Closed-Zeilenfilter direkt in der DuckDB-Engine über SQL-Editor, BI-Verbindungen, Shared Datasets und MCP. Auch eine automatisch freigegebene maskierte Rolle kann daher niemals rohe PII oder Restricted-Spalten preisgeben.",
+      a: "Passive Metadaten-Kataloge sitzen nicht im Abfragepfad – eine Freigabe im Katalog muss erst über externe Skripte oder Datenbankrollen umgesetzt werden. Classifyre erzwingt Spaltenmasken (geschwärzt, letzte vier, gehasht, leer, verborgen) und Fail-Closed-Zeilenfilter direkt in der DuckDB-Engine über SQL-Editor, BI-Verbindungen, Data Products und MCP. Auch eine automatisch freigegebene maskierte Rolle kann daher niemals rohe PII oder Restricted-Spalten preisgeben.",
     },
     {
       q: "Kann ein Agent Rechte ausweiten oder weiterlaufen, wenn jemand das Team verlässt?",
@@ -1997,7 +1997,7 @@ const automatedGovernance: TopicCopy = {
     },
     {
       q: "Verändert die Qualitäts- oder Quellen-Triage jemals unsere produktiven Quelldatenbanken?",
-      a: "Niemals. Classifyre verbindet sich rein lesend mit Quelldatenbanken. Schlägt eine ODCS-Qualitätsregel fehl, prüft der Data Quality Watchdog letzte Scans, Spalten-Lineage und alle nachgelagerten Shared Datasets und legt eine verständliche Handlungsempfehlung im Dashboard ab. Der Failed Scan Auto-Fixer korrigiert nur sichere Classifyre-Quelleneinstellungen (etwa einen falschen Port) nach erfolgreichem Verbindungstest.",
+      a: "Niemals. Classifyre verbindet sich rein lesend mit Quelldatenbanken. Schlägt eine ODCS-Qualitätsregel fehl, prüft der Data Quality Watchdog letzte Scans, Spalten-Lineage und alle nachgelagerten Data Products und legt eine verständliche Handlungsempfehlung im Dashboard ab. Der Failed Scan Auto-Fixer korrigiert nur sichere Classifyre-Quelleneinstellungen (etwa einen falschen Port) nach erfolgreichem Verbindungstest.",
     },
     {
       q: "Lassen sich Governance-Agenten komplett selbst gehostet ohne OpenAI oder Anthropic betreiben?",

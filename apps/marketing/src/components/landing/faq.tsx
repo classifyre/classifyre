@@ -1,10 +1,4 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTitle,
-  AccordionTrigger,
-} from "@workspace/ui/components/accordion";
+import { ChevronDown } from "lucide-react";
 
 import { getLandingCopy } from "@site/src/content/landing";
 import type { Locale } from "@site/src/lib/locale";
@@ -16,9 +10,12 @@ import {
 
 /**
  * FAQ, set as the last exhibit: hairline rows on the reading measure, with
- * the questions people actually type into search engines: what the thing
- * is, what it costs, where the data lives, how it differs from the incumbents.
- * The same Q&A ships as FAQPage structured data in the page's JSON-LD.
+ * the questions people actually type into search engines.
+ *
+ * Uses native `<details>` + `<summary>` (rather than JS-unmounted `<button>`
+ * accordions) so every question and answer stays 100% present in static HTML,
+ * Google indexing, and `llms-full.txt` / per-page `.md` exports alongside
+ * `FAQPage` JSON-LD.
  */
 export function FaqList({
   id,
@@ -50,19 +47,23 @@ export function FaqList({
         </div>
 
         <div className="lg:col-span-8">
-          <Accordion type="single" collapsible className="w-full">
-            {items.map((item, index) => (
-              <AccordionItem
+          <div className="w-full">
+            {items.map((item) => (
+              <details
                 key={item.q}
-                value={`faq-${index}`}
-                className="rounded-none border-0 border-t-2 border-foreground/80 bg-transparent last:border-b-2"
+                name={id}
+                className="group border-t-2 border-foreground/80 last:border-b-2"
               >
-                <AccordionTrigger className="border-0 bg-transparent px-0 py-5 text-left text-foreground hover:bg-transparent [&_.accordion-chevron]:text-accent-ink dark:[&_.accordion-chevron]:text-accent">
-                  <AccordionTitle className="font-sans text-base font-semibold leading-snug text-foreground sm:text-lg">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-foreground marker:content-none [&::-webkit-details-marker]:hidden">
+                  <span className="font-sans text-base font-semibold leading-snug text-foreground sm:text-lg">
                     {item.q}
-                  </AccordionTitle>
-                </AccordionTrigger>
-                <AccordionContent className="bg-transparent px-0 pb-6">
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-accent-ink transition-transform duration-200 group-open:rotate-180 dark:text-accent"
+                  />
+                </summary>
+                <div className="pb-6">
                   <p className="max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
                     {item.a}
                   </p>
@@ -74,10 +75,10 @@ export function FaqList({
                       {item.linkLabel} →
                     </a>
                   ) : null}
-                </AccordionContent>
-              </AccordionItem>
+                </div>
+              </details>
             ))}
-          </Accordion>
+          </div>
 
           <Micro className="mt-8 block text-muted-foreground">
             {locale === "de"

@@ -7,6 +7,7 @@ import { DiscoverDemo } from "@site/src/components/demos/discover-demo";
 import { GovernDemo } from "@site/src/components/demos/govern-demo";
 import { QueryDemo } from "@site/src/components/demos/query-demo";
 import { ShareDemo } from "@site/src/components/demos/share-demo";
+import { TrustVersioningDemo } from "@site/src/components/demos/trust-versioning-demo";
 import { RedactionSheet } from "@site/src/components/landing/redaction-sheet";
 
 /** The self-running product demos, by name. */
@@ -17,6 +18,7 @@ export type DemoId =
   | "govern"
   | "bi"
   | "share"
+  | "trust-versioning"
   | "mask"
   | "crm"
   | "agents";
@@ -43,6 +45,8 @@ export function Demo({
       return <BiDemo locale={locale} caption={caption} />;
     case "share":
       return <ShareDemo locale={locale} caption={caption} />;
+    case "trust-versioning":
+      return <TrustVersioningDemo locale={locale} caption={caption} />;
     case "crm":
       return <CrmDemo locale={locale} caption={caption} />;
     case "agents":

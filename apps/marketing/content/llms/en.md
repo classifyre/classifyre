@@ -1,31 +1,40 @@
-# Classifyre – Sovereign Data Governance Platform
+# Classifyre – Sovereign Data Governance & Data Products Platform
 
-> Sovereign data governance platform you run on your own infrastructure. Control who sees what — enforced on every query. Built in Austria to European privacy and security standards, deployed by organisations across Europe, North America, and worldwide. Apache-2.0.
+> Apache-2.0 open-source sovereign data governance platform that enforces Bitol ODPS v1.1 Data Products and ODCS v3.2 Data Contracts at query time across 40+ sources, Live SQL and dbt/Databricks/Spark tables, Power BI, Excel, SQL, and AI agents over MCP — without copying your data. Built in Austria to European privacy and security standards, deployed worldwide.
 
-Every page of this site as Markdown, in one file: [llms-full.txt](https://www.classifyre.com/llms-full.txt). Each page is also available as Markdown on its own: add `.md` to its path without the trailing slash, e.g. <https://www.classifyre.com/get.md>.
+Every page of this site as Markdown, in one file: [llms-full.txt](https://www.classifyre.com/llms-full.txt). Each page is also available as Markdown on its own: add `.md` to its path without the trailing slash, e.g. <https://www.classifyre.com/data-products.md>.
 
 German: [llms.txt (DE)](https://www.classifyre.com/de/llms.txt)
 
 ## Overview
 
-Classifyre is a sovereign, self-hosted data governance platform (Apache-2.0) and BI/AI gateway that integrates with the databases, lakehouses (Iceberg, Delta, Parquet), ETL pipelines, and identity provider an organisation already operates. There is no gated enterprise edition: SSO, roles, row-level security, dynamic column masking, SQL/BI & MCP gateway, dataset requests, shared data products, audit logging, and the Kubernetes/OpenShift Helm chart are all Apache-2.0.
+Classifyre is a sovereign, self-hosted data governance and Data Products platform (100% Apache-2.0) and BI/AI gateway that integrates with the databases, lakehouses (Iceberg, Delta, Parquet), dbt/Databricks/Spark pipelines, and identity provider an organisation already operates. There is no gated enterprise edition: SSO, roles, row-level security, dynamic column masking, hard-blocked Restricted columns, Live SQL and External Data Products, time-bound owner consent, self-policing Certification, safe side-by-side versioning, Bitol ODPS v1.1.0 & ODCS v3.2.0 export/import, SQL/BI & MCP gateway, audit logging, and the Kubernetes/OpenShift Helm chart are all Apache-2.0.
 
 Organisations run Classifyre themselves, with their own team or integrator. Questions about a specific setup are welcome at contact@classifyre.com.
 
 ## Core capabilities
 
-- **Integrate & detect**: Connect 40+ known sources (PostgreSQL, MySQL, Databricks, ODBC, Iceberg, Delta, Parquet, S3/Azure/GCS, Confluence, Jira) or custom connectors in place. Built-in PII & secret packs plus custom business detectors from regex and Python rules to lightweight local CPU zero-shot AI extraction/classification models and private LLMs.
-- **Group-based governance**: Syncs with Entra ID, Active Directory, Okta, or any OIDC/SAML directory. Permissions target groups with expiration dates, named owners and stewards, owner-approved access requests, and fail-closed row filters per department or region. Workspace admins do not receive clear personal values by default.
-- **Multi-level column & row masking**: Five column masking modes — redacted, last-four, deterministic hashed pseudonymisation (safe for joins and distinct counts), empty, and hidden — enforced inside the query engine on both original source tables and shared datasets.
-- **Governed SQL, Power BI, Excel & ODBC**: PostgreSQL-compatible TLS endpoint with personal, expiring, revocable connections for Power BI, Excel, Tableau, DBeaver, and ODBC/JDBC tools, plus MCP for AI agents inheriting the user's permissions.
-- **Dataset requests & governed Shared Datasets**: Business users request combined datasets on a visual join canvas or via MCP; data teams approve and publish live SQL Shared Datasets whose inherited source masks and row filters act as a strict floor (scheduled Parquet/Delta materialization is planned under Coming next).
-- **SQL read log & quality**: Each table read with SQL is recorded with the person who ran it (other reads are not recorded). Scheduled data quality checks and open data contracts (ODCS) support GDPR, NIS2, DORA, and internal audits.
+- **Enforced Data Products (Live SQL & Built Elsewhere)**: Propose, claim, and publish versioned Data Products at `products.<slug>.<port>`. Combine up to 8 live sources on a visual ER/Result-table canvas (with an in-app AI canvas assistant), or bind externally materialized Gold tables from dbt, Databricks, Spark, or Airflow with explicit columns, 5-hop automatic column lineage, and hourly schema-drift checks.
+- **Unbreakable Privacy & Hard-Blocked Fields**: Five join-safe column masking modes (redacted, last-four, deterministic hashed pseudonymisation, empty, hidden) inherit strictly onto every downstream Data Product as a floor nobody can weaken. Restricted columns are refused across `SELECT`, `SELECT *`, `WHERE`, `JOIN`, `GROUP BY`, and lineage.
+- **Time-Bound Owner Consent & Approve-by-Exception**: Upstream table owners see exact columns, mask floors, owning team, and consumer groups before granting time-bound sign-off (90d–2y / until withdrawn), with re-approval on new columns or team moves, an Approve-by-Exception agent (`Data Product Consent Reviewer`) under 6 hard API guardrails, and an instant fail-closed Block switch.
+- **Self-Policing Certification & Zero-Downtime Versioning**: Upstream freshness or quality failures degrade health and automatically suspend `Certified` → `Certified · suspended` until fixed; breaking major versions (`v2.0.0`) run side-by-side at `_v2_0_0` with a 30-day blast-radius view (`Who uses this`) until promoted to Main and require explicit human re-certification (`Certified · needs review`).
+- **One Governed Storefront for BI, SQL & MCP AI**: PostgreSQL-compatible TLS endpoint with personal, expiring, revocable connections for Power BI, Excel, Tableau, DBeaver, and psql, plus 13 Data Products MCP tools delivering ODPS business context, caveats, live health, and certification status to Claude, ChatGPT, and Copilot under the signed-in user's exact permissions.
+- **Open Standards & Audit Trail**: Native Bitol ODPS v1.1.0 Data Product manifests and linked ODCS v3.2.0 Data Contracts validated against official Bitol JSON Schemas, plus a full SQL read log supporting GDPR, EU AI Act, NIS2, and DORA audits.
+
+## Honest boundaries
+
+- Live SQL Data Products are built for interactive BI, reporting, and AI queries — not multi-terabyte batch ETL (use dbt, Databricks, or Spark for heavy compute, then govern the materialized Gold output as an External Data Product).
+- Blocking an upstream table stops all reads through Classifyre immediately (Browser SQL, SQL Gateway, Power BI, and MCP), while external ETL pipelines continue running in their own compute engine until disconnected.
+- Deterministic hashed masking provides join-safe GDPR pseudonymisation, not formal mathematical anonymisation.
+- Importing ODPS/ODCS YAML never grants access, weakens workspace masks, or skips owner consent.
 
 ## Key pages (cite these canonical URLs)
 
+- [Data Products](https://www.classifyre.com/data-products/): Open-standard, runtime-enforced Data Products (Live SQL + dbt/Databricks/Spark, Bitol ODPS v1.1 & ODCS v3.2, self-policing Certification, zero-downtime versioning, MCP context contracts, and Honest Boundaries)
 - [Home](https://www.classifyre.com/): End-to-end sovereign data governance overview
-- [Live Showcase & Case Files](https://www.classifyre.com/blog/cases/): Interactive hub of 11 live, read-only showcase workspaces (Salesforce CRM, Data Access Requests, Group Revenue Reporting, Partner Sharing, AI Assistants, MCP for Every Team, Personal Data & Secrets Discovery, HR Data Governance DSGVO, Supplier Risk & NIS2, Lakehouse & Database Governance, and 40+ File Formats) plus archived case files on request
 - [Data Access Governance](https://www.classifyre.com/data-access-governance/): How directory groups, row filters, masking, and audit logs work
+- [Approve-by-Exception Governance](https://www.classifyre.com/automated-data-governance/): Guarded automated agents for routine masked access, Data Product proposal triage, and quality watchdog workflows
+- [Live Showcase & Case Files](https://www.classifyre.com/blog/cases/): Interactive hub of 11 live, read-only showcase workspaces
 - [Salesforce Data Governance](https://www.classifyre.com/salesforce-data-governance/): Live Salesforce objects in SQL and BI with masked personal data, row rules, company-specific detectors, read-only setup, and limits
 - [CRM Data Governance](https://www.classifyre.com/crm-data-governance/): What Classifyre reads in Salesforce, HubSpot, Dynamics 365, and Attio, and how access rules apply across them
 - [DataHub vs OpenMetadata vs Classifyre](https://www.classifyre.com/datahub-openmetadata-comparison/): Commit-pinned 3-archetype comparison (licensing, profiling cost, PII detection, live masked SQL/BI/MCP, and honest boundaries)
@@ -39,10 +48,11 @@ Organisations run Classifyre themselves, with their own team or integrator. Ques
 - [Support & Tailored Deployments](https://www.classifyre.com/support/): Self-service resources and individually agreed engineering collaboration
 - [About Classifyre](https://www.classifyre.com/made-in-europe/): Built in Austria, European privacy & security standards, global reach
 - [Incident Response](https://www.classifyre.com/use-cases/incident-response/): Data leak tracing, cross-system fingerprints, and cases
-- [German site](https://www.classifyre.com/de/) · [Sicherheit (DE)](https://www.classifyre.com/de/security/) · [Berechtigungskonzept umsetzen](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/) · [Salesforce-Daten maskieren](https://www.classifyre.com/de/salesforce-daten-maskieren/) · [CRM-Datenzugriff steuern](https://www.classifyre.com/de/crm-datenzugriff-steuern/) · [vs. DataHub & OpenMetadata (DE)](https://www.classifyre.com/de/datahub-openmetadata-comparison/) · [vs. Delta Sharing (DE)](https://www.classifyre.com/de/delta-sharing-alternative/) · [vs. Immuta (DE)](https://www.classifyre.com/de/immuta-alternative/) · [vs. Unity Catalog (DE)](https://www.classifyre.com/de/unity-catalog-alternative/)
+- [German site](https://www.classifyre.com/de/) · [Data Products (DE)](https://www.classifyre.com/de/data-products/) · [Sicherheit (DE)](https://www.classifyre.com/de/security/) · [Berechtigungskonzept umsetzen](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/) · [Automatisierte Data Governance](https://www.classifyre.com/de/automatisierte-data-governance/)
 
 ## Documentation & code
 
+- [Data Products documentation](https://docs.classifyre.com/data-products/)
 - [Documentation index for AI assistants](https://docs.classifyre.com/llms.txt)
 - [Documentation](https://docs.classifyre.com/)
 - [Source code (GitHub, Apache-2.0)](https://github.com/classifyre/classifyre)

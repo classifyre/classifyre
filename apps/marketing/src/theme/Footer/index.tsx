@@ -44,7 +44,13 @@ export default function Footer() {
         showcaseHref={showcaseUrlFor(locale)}
         topics={{
           heading: locale === "de" ? "Governance" : "Governance",
-          links: governanceTopicLinks(locale),
+          links: [
+            {
+              label: "Data Products",
+              href: locale === "de" ? "/de/data-products/" : "/data-products/",
+            },
+            ...governanceTopicLinks(locale),
+          ],
         }}
         compare={{
           heading: locale === "de" ? "Vergleich" : "Compare",

@@ -4,7 +4,7 @@ import {
   Database,
   EyeOff,
   FileSearch,
-  GitMerge,
+  Package,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -17,7 +17,7 @@ import { Micro } from "@site/src/components/landing/motifs";
 
 /**
  * The six-stage end-to-end governance flow:
- * Integrate → Detect → Govern → Mask → Query & BI → Request & Share.
+ * Connect → Detect → Govern → Protect → Package → Consume.
  */
 
 const ICONS: readonly LucideIcon[] = [
@@ -25,8 +25,8 @@ const ICONS: readonly LucideIcon[] = [
   FileSearch,
   Users,
   EyeOff,
+  Package,
   BarChart3,
-  GitMerge,
 ];
 
 const BEAT_MS = 1200;
