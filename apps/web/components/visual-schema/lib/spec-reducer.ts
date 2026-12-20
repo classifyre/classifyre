@@ -104,19 +104,36 @@ export function addTablesToSpec(
   const taken = new Set(spec.tables.map((t) => t.alias.toLowerCase()));
   const nextTables = [...spec.tables];
   const created: VisualQueryTable[] = [];
+  // Cards already on the canvas, the result table included once it was moved.
+  const occupied: { x: number; y: number }[] = [
+    ...spec.tables,
+    ...(spec.result?.x !== undefined && spec.result?.y !== undefined
+      ? [{ x: spec.result.x, y: spec.result.y }]
+      : []),
+  ];
+  const freeSlot = (): { x: number; y: number } => {
+    for (let slot = 0; ; slot++) {
+      const x = 60 + (slot % 3) * stepX;
+      const y = 60 + Math.floor(slot / 3) * stepY;
+      const clear = occupied.every(
+        (card) => Math.abs(card.x - x) >= stepX || Math.abs(card.y - y) >= stepY,
+      );
+      if (clear) return { x, y };
+    }
+  };
 
   batch.forEach((tbl, idx) => {
     const alias = suggestTableAlias(tbl.sqlName, taken);
     taken.add(alias.toLowerCase());
-    const pos = options.positions?.[idx];
-    const count = nextTables.length;
+    const pos = options.positions?.[idx] ?? freeSlot();
+    occupied.push(pos);
     const entry: VisualQueryTable = {
       id: makeSpecId("tbl"),
       assetId: tbl.assetId,
       sqlName: tbl.sqlName,
       alias,
-      x: snapSchemaCoord(pos?.x ?? 60 + (count % 3) * stepX),
-      y: snapSchemaCoord(pos?.y ?? 60 + Math.floor(count / 3) * stepY),
+      x: snapSchemaCoord(pos.x),
+      y: snapSchemaCoord(pos.y),
       keep: tbl.columns.slice(0, 8).map((c) => c.name),
       filters: [],
     };
