@@ -23,11 +23,9 @@ import {
 import { Textarea } from "@workspace/ui/components/textarea";
 import { GlossaryTermsPicker } from "@/components/data-products/glossary-terms-picker";
 import { useTranslation } from "@/hooks/use-translation";
-import type { QueryCatalog } from "@/lib/data-query";
 import { stripAlias } from "../lib/result-calc";
 import type { ResultRow } from "../lib/result-spec";
 import type { ResultTableChoice, VisualSchemaResultApi } from "../types";
-import { ResultFormulaDialog } from "./result-formula-dialog";
 
 const MAX_EXAMPLES = 5;
 const MAX_EXAMPLE_LENGTH = 200;
@@ -42,22 +40,22 @@ export function ResultColumnPanel({
   row,
   api,
   tables,
-  catalog,
   canEdit,
   note,
+  onOpenFormula,
   onClose,
 }: {
   row: ResultRow;
   api: VisualSchemaResultApi;
   tables: ResultTableChoice[];
-  catalog: QueryCatalog | null;
   canEdit: boolean;
   /** Below the description, e.g. where the descriptions go. */
   note?: React.ReactNode;
+  /** Write the row as a formula, in the dialog the workspace holds. */
+  onOpenFormula: (name: string) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const [formulaOpen, setFormulaOpen] = React.useState(false);
   const editable = canEdit;
   const renamable = editable && !api.writtenInSql;
   const aliasOf = (tableId: string) =>
@@ -168,7 +166,7 @@ export function ResultColumnPanel({
                     variant="outline"
                     size="sm"
                     className="h-7 gap-1 text-xs"
-                    onClick={() => setFormulaOpen(true)}
+                    onClick={() => onOpenFormula(row.name)}
                   >
                     <SquareFunction className="size-3" aria-hidden />
                     {source.kind === "formula" || source.kind === "aggregate"
@@ -211,20 +209,6 @@ export function ResultColumnPanel({
           </Button>
         )}
       </div>
-
-      <ResultFormulaDialog
-        name={row.name}
-        initial={
-          source.kind === "formula" || source.kind === "aggregate"
-            ? stripAlias(source.text)
-            : ""
-        }
-        tables={tables}
-        catalog={catalog}
-        open={formulaOpen}
-        onOpenChange={setFormulaOpen}
-        onSave={(formula) => api.calculate(row.name, { formula })}
-      />
     </ScrollArea>
   );
 }

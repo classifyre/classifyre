@@ -18,21 +18,11 @@ export function splitColumnNames(text: string): string[] {
  * Where columns are added to the result table: type a name and press Enter,
  * or paste a list. What was typed stays when it is refused, with the reason.
  */
-export function ResultAddColumn({
-  api,
-  autoFocus,
-}: {
-  api: VisualSchemaResultApi;
-  autoFocus?: boolean;
-}) {
+export function ResultAddColumn({ api }: { api: VisualSchemaResultApi }) {
   const { t } = useTranslation();
   const [value, setValue] = React.useState("");
   const [problem, setProblem] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
-
-  React.useEffect(() => {
-    if (autoFocus) inputRef.current?.focus();
-  }, [autoFocus]);
 
   const explain = (error: ResultEditError, names: string[]) => {
     const taken = api.rows.map((r) => r.name.toLowerCase());

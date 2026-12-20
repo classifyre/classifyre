@@ -8,7 +8,10 @@ import type {
   VisualSchemaAdapter,
   VisualSchemaResultApi,
 } from "@/components/visual-schema/types";
-import { resultRows } from "@/components/visual-schema/lib/result-spec";
+import {
+  resultRows,
+  type DescribedColumn,
+} from "@/components/visual-schema/lib/result-spec";
 import { readTail } from "@/components/visual-schema/lib/result-calc";
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalog } from "@/lib/data-query";
@@ -81,7 +84,6 @@ export function useQuerySchemaAdapter(
       setDistinct: actions.setResultDistinct,
       linkAll: actions.linkResultColumns,
       moveNode: actions.moveResultNode,
-      mergeDeclared: actions.mergeDeclaredColumns,
       fillWithAi,
     };
   }, [
@@ -162,7 +164,7 @@ export interface QuerySchemaResultOptions {
   /** What the preview runs; the canvas's own SQL when not given. */
   sql?: string;
   /** What the SQL returns, as the engine describes it. */
-  described?: { name: string; type: string }[] | null;
+  described?: readonly DescribedColumn[] | null;
   writtenInSql?: boolean;
   fillWithAi?: () => void;
 }

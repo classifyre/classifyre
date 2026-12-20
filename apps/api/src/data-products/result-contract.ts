@@ -1,7 +1,8 @@
 import {
+  declaredResultColumns,
   resultTypeFits,
+  type VisualQueryContractColumn,
   type VisualQueryResultType,
-  type VisualQuerySpec,
 } from '@workspace/schemas/visual-query';
 
 /**
@@ -9,12 +10,7 @@ import {
  * Data Product promises its readers. Only columns typed in or described
  * count; columns that are there only because a table column is kept do not.
  */
-export interface ResultContractColumn {
-  name: string;
-  type?: VisualQueryResultType;
-  description?: string;
-  termId?: string;
-}
+export type ResultContractColumn = VisualQueryContractColumn;
 
 /** A column of the query's output, as `describe` returns it. */
 export interface DescribedColumn {
@@ -32,20 +28,7 @@ const EXPECTED: Record<Exclude<VisualQueryResultType, 'any'>, string> = {
 };
 
 /** The declared columns of a spec's result table, in its order. */
-export function declaredColumnsOf(
-  spec: VisualQuerySpec | undefined | null,
-): ResultContractColumn[] {
-  return (spec?.result?.columns ?? [])
-    .filter((column) => column.declared)
-    .map((column) => ({
-      name: column.name,
-      ...(column.type ? { type: column.type } : {}),
-      ...(column.description?.trim()
-        ? { description: column.description.trim() }
-        : {}),
-      ...(column.term?.id ? { termId: column.term.id } : {}),
-    }));
-}
+export const declaredColumnsOf = declaredResultColumns;
 
 function byName(described: readonly DescribedColumn[]) {
   return new Map(described.map((c) => [c.name.toLowerCase(), c]));

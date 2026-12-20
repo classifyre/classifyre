@@ -3,7 +3,11 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import type { AssistantUiAction } from "@workspace/api-client";
-import { resultRows } from "@/components/visual-schema/lib/result-spec";
+import {
+  resultRows,
+  type DescribedColumn,
+  type ResultSource,
+} from "@/components/visual-schema/lib/result-spec";
 import { applySetResult } from "@/lib/assistant-set-result";
 import {
   useRegisterAssistantBridge,
@@ -44,6 +48,8 @@ export interface DataProductAssistantSnapshot {
   preview: OutputPortPreviewDto | null;
   options: DataProductOptionsDto | null | undefined;
   design: PortDesign;
+  /** What the port's SQL returns, from the last preview. */
+  described?: readonly DescribedColumn[] | null;
   onPatchField: (path: string, value: unknown) => Promise<void> | void;
   onSaveDataProduct?: (input: {
     intent: "draft" | "publish";
@@ -197,6 +203,24 @@ const FIELD_LABELS: Record<string, TranslationKey> = {
   resultRemove: "dataProducts.result.proposalRemove",
 };
 
+/** What feeds a result row, as the assistant reads it: text, or "needs a source". */
+function sourceText(
+  source: ResultSource,
+  tableName: (id: string) => string,
+): string {
+  switch (source.kind) {
+    case "column":
+      return `${tableName(source.tableId)}.${source.column}`;
+    case "aggregate":
+    case "formula":
+      return source.text;
+    case "sql":
+      return "written in SQL";
+    case "none":
+      return "needs a source";
+  }
+}
+
 export function useDataProductAssistant(
   snapshot: DataProductAssistantSnapshot,
 ) {
@@ -217,14 +241,19 @@ export function useDataProductAssistant(
       getContext: () => {
         const current = ref.current;
         // The result table: what the person expects the query to return.
-        const result = resultRows(current.design.spec, null).map((row) => ({
+        const { spec, mapping } = current.design;
+        const writtenInSql = Boolean(mapping && !mapping.ok);
+        const tableName = (id: string) =>
+          spec.tables.find((tbl) => tbl.id === id)?.sqlName ?? id;
+        const rows = resultRows(spec, null, current.described, writtenInSql);
+        const result = rows.map((row) => ({
           name: row.name,
           declared: row.declared,
           ...(row.description ? { description: row.description } : {}),
           ...(row.type ? { type: row.type } : {}),
           ...(row.examples?.length ? { examples: row.examples } : {}),
           ...(row.term ? { term: row.term.term } : {}),
-          source: row.source.kind,
+          source: sourceText(row.source, tableName),
         }));
         const tablesOnCanvas = current.design.spec.tables.map((tbl) => ({
           sqlName: tbl.sqlName,
@@ -284,8 +313,8 @@ export function useDataProductAssistant(
           metadata: {
             tablesOnCanvas,
             result,
-            needsSource: result
-              .filter((row) => row.source === "none")
+            needsSource: rows
+              .filter((row) => row.source.kind === "none")
               .map((row) => row.name),
             availableDomains: (current.options?.domains ?? []).map((d) => ({
               id: d.id,

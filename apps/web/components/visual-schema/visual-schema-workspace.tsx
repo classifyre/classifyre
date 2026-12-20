@@ -27,6 +27,7 @@ import { ResultColumnPanel } from "./panels/result-column-panel";
 import { PreviewDock, type PreviewTarget } from "./preview-dock";
 import { ResultFormulaDialog } from "./panels/result-formula-dialog";
 import { stripAlias } from "./lib/result-calc";
+import type { ResultColumnPatch } from "./lib/result-spec";
 import {
   addSuggestedJoins,
   addTablesWithCapToast,
@@ -69,7 +70,7 @@ export function VisualSchemaWorkspace(props: VisualSchemaWorkspaceProps) {
 }
 
 function VisualSchemaWorkspaceInner({
-  adapter,
+  adapter: givenAdapter,
   extensions,
   customRightPanel,
   onExportDbml,
@@ -86,6 +87,27 @@ function VisualSchemaWorkspaceInner({
   const [selectedResultColumn, setSelectedResultColumn] = React.useState<
     string | null
   >(null);
+  // Renaming the selected row keeps it selected, under its new name.
+  const adapter = React.useMemo(() => {
+    const result = givenAdapter.result;
+    if (!result) return givenAdapter;
+    return {
+      ...givenAdapter,
+      result: {
+        ...result,
+        updateColumn: (name: string, patch: ResultColumnPatch) => {
+          const error = result.updateColumn(name, patch);
+          const renamed = patch.name;
+          if (!error && renamed && renamed !== name) {
+            setSelectedResultColumn((current) =>
+              current?.toLowerCase() === name.toLowerCase() ? renamed : current,
+            );
+          }
+          return error;
+        },
+      },
+    };
+  }, [givenAdapter]);
 
   const labelClass =
     (extensions?.rightTabs?.length ?? 0) > 1 ? NARROW_LABEL : undefined;
@@ -295,9 +317,9 @@ function VisualSchemaWorkspaceInner({
       row={selectedResultRow}
       api={resultApi}
       tables={resultTables}
-      catalog={adapter.catalog}
       canEdit={adapter.capabilities.canEdit}
       note={extensions?.resultColumnNote}
+      onOpenFormula={setFormulaFor}
       onClose={() => setSelectedResultColumn(null)}
     />
   ) : lineage.selected ? (

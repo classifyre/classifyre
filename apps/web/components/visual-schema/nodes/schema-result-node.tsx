@@ -314,7 +314,8 @@ function ResultRowView({
 }) {
   const { t } = useTranslation();
   const [renaming, setRenaming] = React.useState(false);
-  const [dropBefore, setDropBefore] = React.useState(false);
+  // Where a dragged row would land: above this row, or below it.
+  const [dropAt, setDropAt] = React.useState<"before" | "after" | null>(null);
   const choices = api.choices[row.name];
   const editable = canEdit;
   const source = row.source;
@@ -369,7 +370,8 @@ function ResultRowView({
           "border-l-2 border-dashed border-l-[var(--cb-amber)] bg-[var(--cb-amber-soft)]/25",
         row.typeMismatch && "bg-[var(--cb-amber-soft)]/40",
         selected && "bg-[color-mix(in_oklab,var(--cb-select)_16%,transparent)]",
-        dropBefore && "shadow-[inset_0_2px_0_var(--foreground)]",
+        dropAt === "before" && "shadow-[inset_0_2px_0_var(--foreground)]",
+        dropAt === "after" && "shadow-[inset_0_-2px_0_var(--foreground)]",
       )}
       data-testid={`vs-result-row-${row.name}`}
       data-state={source.kind}
@@ -387,16 +389,20 @@ function ResultRowView({
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes(ROW_MIME)) return;
         e.preventDefault();
-        setDropBefore(true);
+        const box = e.currentTarget.getBoundingClientRect();
+        setDropAt(e.clientY > box.top + box.height / 2 ? "after" : "before");
       }}
-      onDragLeave={() => setDropBefore(false)}
+      onDragLeave={() => setDropAt(null)}
       onDrop={(e) => {
         const name = e.dataTransfer.getData(ROW_MIME);
-        setDropBefore(false);
+        const at = dropAt;
+        setDropAt(null);
         if (!name || name === row.name) return;
         e.preventDefault();
         const from = api.rows.findIndex((r) => r.name === name);
-        api.moveColumn(name, from < index ? index - 1 : index);
+        // Where it goes in the list once it has left its old place.
+        const slot = at === "after" ? index + 1 : index;
+        api.moveColumn(name, from < slot ? slot - 1 : slot);
       }}
     >
       <Handle

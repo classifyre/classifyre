@@ -95,9 +95,12 @@ export function calcSql(
     : `${calc.fn}(${ref}) ${as}`;
 }
 
-/** Whether a SELECT item aggregates rows anywhere in it. */
+/**
+ * Whether a SELECT item aggregates rows, so that the rest is grouped. A
+ * window function (`… OVER (…)`) keeps every row and does not.
+ */
 export function isAggregateItem(item: string): boolean {
-  return /\b(count|sum|avg|min|max)\s*\(/i.test(item);
+  return /\b(count|sum|avg|min|max)\s*\(/i.test(item) && !/\bover\s*\(/i.test(item);
 }
 
 const SORT_TERM = new RegExp(

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { VisualQueryResultType } from "@workspace/schemas/visual-query";
 
 export const assistantContextKeySchema = z.enum([
   "source.create",
@@ -253,6 +254,24 @@ const assistantSetSqlActionSchema = z.object({
  * query must return. Rows link to the query's outputs by name; columns not
  * listed in `remove` are never taken away.
  */
+/**
+ * The result types of visual-query.ts, listed here because a package-internal
+ * runtime import does not resolve in every consumer; the compiler fails when
+ * the two lists drift apart.
+ */
+const RESULT_TYPES = [
+  "any",
+  "text",
+  "integer",
+  "decimal",
+  "date",
+  "timestamp",
+  "boolean",
+] as const satisfies readonly VisualQueryResultType[];
+type AllResultTypesListed = Exclude<VisualQueryResultType, (typeof RESULT_TYPES)[number]>;
+const allResultTypesListed: [AllResultTypesListed] extends [never] ? true : never = true;
+void allResultTypesListed;
+
 const assistantSetResultActionSchema = z.object({
   type: z.literal("set_result"),
   columns: z
@@ -260,10 +279,7 @@ const assistantSetResultActionSchema = z.object({
       z.object({
         name: z.string().min(1).max(255),
         description: z.string().max(2000).optional(),
-        // Same values as VISUAL_QUERY_RESULT_TYPES (visual-query.ts).
-        type: z
-          .enum(["any", "text", "integer", "decimal", "date", "timestamp", "boolean"])
-          .optional(),
+        type: z.enum(RESULT_TYPES).optional(),
         examples: z.array(z.string().min(1).max(200)).max(5).optional(),
         /** A glossary term, by its name or key. */
         term: z.string().min(1).max(255).optional(),

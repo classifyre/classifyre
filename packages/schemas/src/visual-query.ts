@@ -178,6 +178,28 @@ export const VisualQueryResultSchema = z.strictObject({
 });
 export type VisualQueryResult = z.infer<typeof VisualQueryResultSchema>;
 
+/** A declared column as a Data Product checks it: the port's contract. */
+export interface VisualQueryContractColumn {
+  name: string;
+  type?: VisualQueryResultType;
+  description?: string;
+  termId?: string;
+}
+
+/** The columns someone asked for, in the result table's order. */
+export function declaredResultColumns(
+  spec: { result?: { columns: readonly VisualQueryResultColumn[] } } | null | undefined,
+): VisualQueryContractColumn[] {
+  return (spec?.result?.columns ?? [])
+    .filter((column) => column.declared)
+    .map((column) => ({
+      name: column.name,
+      ...(column.type ? { type: column.type } : {}),
+      ...(column.description?.trim() ? { description: column.description.trim() } : {}),
+      ...(column.term?.id ? { termId: column.term.id } : {}),
+    }));
+}
+
 /** Keys it does not know (comment pins of older exports) are dropped. */
 export const VisualQuerySpecSchema = z.object({
   tables: z.array(VisualQueryTableSchema).max(VISUAL_QUERY_MAX_TABLES + 4).default([]),

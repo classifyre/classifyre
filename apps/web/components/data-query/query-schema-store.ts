@@ -2,6 +2,7 @@ import { createStore } from "zustand/vanilla";
 import {
   EMPTY_VISUAL_QUERY_SPEC,
   generateVisualQuerySql,
+  visualQueryOutputs,
   type VisualQueryExtras,
   type VisualQueryFilter,
   type VisualQueryJoin,
@@ -531,20 +532,33 @@ export function createQuerySchemaStore(options: {
   });
 }
 
-/** Choices only for rows that still need a source. */
+/**
+ * Choices only for rows that still need a source, among tables still on the
+ * canvas: a row something feeds now, or a table that left, takes its choice
+ * with it.
+ */
 function pruneChoices(
   choices: Record<string, LinkTarget[]>,
   spec: VisualQuerySpec,
 ): Record<string, LinkTarget[]> {
   const names = Object.keys(choices);
   if (names.length === 0) return choices;
-  const waiting = new Set(
+  const rows = new Set(
     (spec.result?.columns ?? []).map((c) => c.name.toLowerCase()),
   );
-  const kept = names.filter((n) => waiting.has(n.toLowerCase()));
-  return kept.length === names.length
-    ? choices
-    : Object.fromEntries(kept.map((n) => [n, choices[n]!]));
+  const fed = new Set(visualQueryOutputs(spec).map((o) => o.name.toLowerCase()));
+  const tables = new Set(spec.tables.map((t) => t.id));
+  const next: Record<string, LinkTarget[]> = {};
+  for (const name of names) {
+    const key = name.toLowerCase();
+    if (!rows.has(key) || fed.has(key)) continue;
+    const targets = choices[name]!.filter((t) => tables.has(t.tableId));
+    if (targets.length) next[name] = targets;
+  }
+  const same =
+    Object.keys(next).length === names.length &&
+    names.every((n) => next[n]?.length === choices[n]!.length);
+  return same ? choices : next;
 }
 
 export type QuerySchemaStoreApi = ReturnType<typeof createQuerySchemaStore>;

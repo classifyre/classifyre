@@ -23,11 +23,7 @@ import type {
 import type { SuggestedLink } from "./lib/find-links";
 import type { LinkTarget } from "./lib/link-result";
 import type { ResultCalc, ResultOrdering } from "./lib/result-calc";
-import type {
-  DeclaredColumnInput,
-  ResultColumnPatch,
-  ResultRow,
-} from "./lib/result-spec";
+import type { ResultColumnPatch, ResultRow } from "./lib/result-spec";
 
 /** Why a change to the result table was refused. */
 export type ResultEditError = "duplicate_name" | "invalid_name" | "too_many";
@@ -64,7 +60,6 @@ export interface VisualSchemaResultApi {
   setDistinct: (on: boolean) => void;
   linkAll: () => { linked: number; total: number };
   moveNode: (x: number, y: number) => void;
-  mergeDeclared: (columns: DeclaredColumnInput[], remove?: string[]) => void;
   /** Ask the assistant to find what feeds the rows nothing feeds. */
   fillWithAi?: () => void;
 }

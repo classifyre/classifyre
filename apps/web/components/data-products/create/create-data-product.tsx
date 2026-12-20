@@ -57,6 +57,7 @@ import { useNsPath } from "@/lib/ns-path";
 import { OutputPortInputsList } from "../output-port-cards";
 import { OutputPreview, useOutputPreview } from "../output-preview";
 import {
+  describedOf,
   resultContractOf,
   resultDescriptionsOf,
 } from "@/components/visual-schema/lib/result-spec";
@@ -209,10 +210,7 @@ export function CreateDataProduct({
         : teamId,
   });
 
-  const described = React.useMemo(
-    () => output.preview?.columns.map((c) => ({ name: c.name, type: c.type })) ?? null,
-    [output.preview],
-  );
+  const described = React.useMemo(() => describedOf(output.preview), [output.preview]);
 
   const sqlName = productSqlName(
     addingPort ? (target?.slug ?? "product") : slug || sqlWord(name) || "product",
@@ -416,6 +414,7 @@ export function CreateDataProduct({
     preview: output.preview,
     options,
     design,
+    described,
     onPatchField: async (path, value) => {
       if (path === "name" && typeof value === "string") {
         setName(value);

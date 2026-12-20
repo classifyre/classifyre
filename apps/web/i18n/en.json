@@ -10241,6 +10241,7 @@
     },
     "result": {
       "fillPrompt": "Find sources for these result columns:",
+      "startPrompt": "Help me set up the result columns of this Data Product: ask what its readers need, then declare those columns.",
       "contractNote": "These go into the contract readers and agents see.",
       "proposalColumn": "Result column",
       "proposalRemove": "Removed from the result",

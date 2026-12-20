@@ -79,6 +79,20 @@ describe("the query store's result table", () => {
     expect(store.getState().resultChoices).toEqual({});
   });
 
+  it("a choice goes when its table does", () => {
+    const store = newStore();
+    store.getState().addResultColumns(["amount"]);
+    store.getState().addTables([deals, deals2]);
+    expect(store.getState().resultChoices.amount).toHaveLength(2);
+    const [first, second] = store.getState().spec.tables;
+    store.getState().removeTables([first!.id]);
+    expect(store.getState().resultChoices.amount).toEqual([
+      { tableId: second!.id, column: "amount_eur" },
+    ]);
+    store.getState().removeTables([second!.id]);
+    expect(store.getState().resultChoices).toEqual({});
+  });
+
   it("removing a table keeps declared rows as needing a source", () => {
     const store = newStore();
     store.getState().addTables([deals]);

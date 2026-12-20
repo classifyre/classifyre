@@ -55,6 +55,7 @@ import { OutputPortInputsList } from "../output-port-cards";
 import { OutputPortTabs } from "../output-port-tabs";
 import { OutputPreview, useOutputPreview } from "../output-preview";
 import {
+  describedOf,
   resultContractOf,
   resultDescriptionsOf,
 } from "@/components/visual-schema/lib/result-spec";
@@ -354,10 +355,7 @@ function Editor({
     existingPortId: port?.id,
     result: resultContract,
   });
-  const described = React.useMemo(
-    () => output.preview?.columns.map((c) => ({ name: c.name, type: c.type })) ?? null,
-    [output.preview],
-  );
+  const described = React.useMemo(() => describedOf(output.preview), [output.preview]);
 
   const waiting = inputs.filter(
     (input) =>
@@ -473,6 +471,7 @@ function Editor({
     preview: output.preview,
     options,
     design,
+    described,
     onPatchField: async (path, value) => {
       const curr = detailsRef.current;
       const update = <K extends keyof Details>(key: K, nextVal: Details[K]) => {

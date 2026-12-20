@@ -30,7 +30,10 @@ import type {
   VisualSchemaRightTab,
 } from "@/components/visual-schema/types";
 import { VisualSchemaWorkspace } from "@/components/visual-schema/visual-schema-workspace";
-import { resultRows } from "@/components/visual-schema/lib/result-spec";
+import {
+  resultRows,
+  type DescribedColumn,
+} from "@/components/visual-schema/lib/result-spec";
 import { useTranslation } from "@/hooks/use-translation";
 import type { DataProductInputOptionDto } from "@/lib/data-products";
 import type { QueryCatalog } from "@/lib/data-query";
@@ -77,7 +80,7 @@ export function PortDesigner({
   /** Above the canvas, in the same frame: which port is open. */
   header?: React.ReactNode;
   /** What the port's SQL returns, from the last preview. */
-  described?: { name: string; type: string }[] | null;
+  described?: readonly DescribedColumn[] | null;
 }) {
   const { t } = useTranslation();
   const assistant = useOptionalAssistantWorkflow();
@@ -106,9 +109,13 @@ export function PortDesigner({
         ].filter(Boolean);
         return about.length ? `${row.name} (${about.join("; ")})` : row.name;
       });
-    if (!waiting.length) return;
+    // Nothing waits for a source: with no rows at all, start from what readers need.
+    const rows = store.getState().spec.result?.columns.length ?? 0;
+    if (!waiting.length && rows > 0) return;
     void sendToAssistant(
-      `${t("dataProducts.result.fillPrompt")} ${waiting.join("; ")}`,
+      waiting.length
+        ? `${t("dataProducts.result.fillPrompt")} ${waiting.join("; ")}`
+        : t("dataProducts.result.startPrompt"),
     );
   }, [sendToAssistant, store, catalog, described, writtenInSql, t]);
   const adapter = useQuerySchemaAdapter(store, catalog, {

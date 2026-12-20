@@ -94,6 +94,17 @@ export function ResultsGrid({
 }) {
   const { t } = useTranslation();
   const showExport = useCan("data.export");
+  // A column is described under the name it was written about, case aside.
+  const describe = React.useCallback(
+    (name: string) => {
+      if (!descriptions) return undefined;
+      const key = Object.keys(descriptions).find(
+        (k) => k.toLowerCase() === name.toLowerCase(),
+      );
+      return key ? descriptions[key] : undefined;
+    },
+    [descriptions],
+  );
   const [query, setQuery] = React.useState("");
   const [column, setColumn] = React.useState<number | null>(null);
   const [descending, setDescending] = React.useState(false);
@@ -245,9 +256,9 @@ export function ResultsGrid({
                             : t("dataQuery.results.sortHint", {
                                 name: col.name,
                               })}
-                          {descriptions?.[col.name] && (
+                          {describe(col.name) && (
                             <span className="mt-1 block font-sans">
-                              {descriptions[col.name]}
+                              {describe(col.name)}
                             </span>
                           )}
                         </TooltipContent>

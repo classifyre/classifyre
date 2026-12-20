@@ -1295,6 +1295,7 @@ export class DataProductsService implements OnModuleInit {
               person,
               buildKind,
               external: definition.external,
+              result: this.resultOf(body.initialPort.spec),
             })
           : null;
       initialUsage = prepared?.usage;
@@ -1448,6 +1449,10 @@ export class DataProductsService implements OnModuleInit {
         initialBackingAssetId,
         source.id,
         preparedInitial.prepared,
+      );
+      await this.writeResultNotes(
+        initialBackingAssetId,
+        preparedInitial.prepared.notes,
       );
     }
     this.catalog.invalidate();
@@ -1742,6 +1747,7 @@ export class DataProductsService implements OnModuleInit {
             person,
             buildKind: row.buildKind,
             external: definition.external,
+            result: this.resultOf(body.spec),
           })
         : null;
 
@@ -2496,7 +2502,6 @@ export class DataProductsService implements OnModuleInit {
     });
   }
 
-  /** Lineage, grants and SQL connections of the tables readers got. */
   /**
    * The descriptions and terms of the result table go to the port's column
    * notes, where its contract, the catalog, MCP and SQL clients read them.
@@ -2540,6 +2545,7 @@ export class DataProductsService implements OnModuleInit {
     }
   }
 
+  /** Lineage, grants and SQL connections of the tables readers got. */
   private async afterRelease(
     principal: Principal,
     row: ProductRow,
@@ -4190,6 +4196,7 @@ export class DataProductsService implements OnModuleInit {
             product: row,
             owningGroupId: port.owningGroupId ?? row.owningGroupId,
             person,
+            result: declaredColumnsOf(draft.spec),
           },
           port.id,
         );
@@ -7191,6 +7198,12 @@ export class DataProductsService implements OnModuleInit {
       out.set(row.assetId, names);
     }
     return out;
+  }
+
+  /** The columns a posted canvas promises; a canvas that cannot be read promises none. */
+  private resultOf(spec: unknown): ResultContractColumn[] {
+    const parsed = VisualQuerySpecSchema.safeParse(spec ?? {});
+    return parsed.success ? declaredColumnsOf(parsed.data) : [];
   }
 
   /** {@link inspectPort}, refusing on any problem; missing consent is not one. */

@@ -266,9 +266,31 @@ describe("sqlToSpec and the result table", () => {
     expect(
       resultRows(spec, catalog).map((r) => [r.name, r.source.kind, r.description]),
     ).toEqual([
-      ["revenue", "none", "Net, EUR"],
       ["id", "column", undefined],
       ["amount", "column", undefined],
+      ["revenue", "none", "Net, EUR"],
     ]);
+  });
+
+  it("the result follows the order of the typed SELECT", () => {
+    const previous = map("select o.id, o.status, o.total from erp.public.orders o");
+    const described: VisualQuerySpec = {
+      ...previous,
+      result: {
+        columns: [
+          { name: "id" },
+          { name: "status", declared: true, description: "Open or shipped" },
+          { name: "total" },
+        ],
+      },
+    };
+    const spec = map(
+      "select o.total, o.id, count(*) as n, o.status from erp.public.orders o group by o.total, o.id, o.status",
+      described,
+    );
+    expect(spec.result?.columns.map((c) => c.name)).toEqual(["total", "id", "n", "status"]);
+    expect(spec.result?.columns.find((c) => c.name === "status")?.description).toBe(
+      "Open or shipped",
+    );
   });
 });

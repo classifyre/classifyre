@@ -18,6 +18,10 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import {
+  VISUAL_QUERY_RESULT_TYPES,
+  type VisualQueryResultType,
+} from '@workspace/schemas/visual-query';
 
 export class DataProductActorDto {
   @ApiProperty()
@@ -1712,17 +1716,6 @@ export class DataProductInputSuggestionsDto {
   byAi: boolean;
 }
 
-/** The result types a column of the canvas's result table can promise. */
-const RESULT_TYPES = [
-  'any',
-  'text',
-  'integer',
-  'decimal',
-  'date',
-  'timestamp',
-  'boolean',
-] as const;
-
 /** A column asked for on the port's result table: part of its contract. */
 export class ResultContractColumnDto {
   @ApiProperty({ minLength: 1, maxLength: 255 })
@@ -1731,10 +1724,10 @@ export class ResultContractColumnDto {
   @MaxLength(255)
   name: string;
 
-  @ApiPropertyOptional({ enum: RESULT_TYPES })
+  @ApiPropertyOptional({ enum: [...VISUAL_QUERY_RESULT_TYPES] })
   @IsOptional()
-  @IsIn(RESULT_TYPES)
-  type?: (typeof RESULT_TYPES)[number];
+  @IsIn([...VISUAL_QUERY_RESULT_TYPES])
+  type?: VisualQueryResultType;
 
   @ApiPropertyOptional({ maxLength: 2000 })
   @IsOptional()

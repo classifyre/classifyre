@@ -1044,6 +1044,61 @@ describe('DataProductsService', () => {
       expect(options.usage?.get('asset-orders')).toEqual(['id']);
     });
 
+    it('a new port that starts published keeps the promise of its result table', async () => {
+      const h = createHarness();
+      h.runs.describe.mockResolvedValue({
+        description: {
+          columns: [{ name: 'id', type: 'INTEGER' }],
+          tables: ['erp.public.orders'],
+          lineage: [],
+        },
+      });
+      open(h, productRow());
+      await expect(
+        h.service.addOutputPort(principal, 'dp-1', {
+          portName: 'orders_v2',
+          sqlDefinition: 'SELECT id FROM erp.public.orders',
+          spec: {
+            result: { columns: [{ name: 'margin_pct', declared: true }] },
+          },
+        }),
+      ).rejects.toMatchObject({
+        response: expect.objectContaining({
+          problems: ['`margin_pct` has no source yet.'],
+        }),
+      });
+    });
+
+    it('a Data Product that starts published keeps the promise of its result table', async () => {
+      const h = createHarness();
+      h.runs.describe.mockResolvedValue({
+        description: {
+          columns: [{ name: 'id', type: 'INTEGER' }],
+          tables: ['erp.public.orders'],
+          lineage: [],
+        },
+      });
+      open(h, productRow());
+      await expect(
+        h.service.create(principal, {
+          name: 'Orders',
+          domainIds: ['dom-sales'],
+          owningGroupId: 'grp-data',
+          initialPort: {
+            portName: 'main',
+            sqlDefinition: 'SELECT id FROM erp.public.orders',
+            spec: {
+              result: { columns: [{ name: 'margin_pct', declared: true }] },
+            },
+          },
+        }),
+      ).rejects.toMatchObject({
+        response: expect.objectContaining({
+          problems: ['`margin_pct` has no source yet.'],
+        }),
+      });
+    });
+
     it("a new port asks about its columns and the other ports' together", async () => {
       const h = createHarness({ consents: { 'asset-orders': 'pending' } });
       h.runs.describe.mockResolvedValue({

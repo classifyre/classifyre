@@ -5,6 +5,7 @@ import {
   isReservedSqlWord,
   quoteSqlIdent,
   suggestTableAlias,
+  visualQueryOutputs,
   type VisualQueryExtras,
   type VisualQueryFilter,
   type VisualQueryFilterOp,
@@ -415,6 +416,8 @@ interface Picked {
 interface Selected {
   picked: Picked[];
   extra: string[];
+  /** Kept columns and calculated items in the order the SELECT names them. */
+  order: ({ kind: "column"; placed: Placed; column: string } | { kind: "expression"; item: string })[];
   /** Per item: the column it is, or what it computes; and its output name. */
   items: { ref: ColumnRef | null; text: string; name: string | null }[];
 }
@@ -424,10 +427,11 @@ function readSelect(
   columns: Columns,
   placed: readonly Placed[],
 ): Selected {
-  const out: Selected = { picked: [], extra: [], items: [] };
+  const out: Selected = { picked: [], extra: [], order: [], items: [] };
   const pick = (ref: ColumnRef, name?: string): boolean => {
     if (out.picked.some((p) => p.placed === ref.placed && p.column === ref.column)) return false;
     out.picked.push({ ...ref, ...(name && name !== ref.column ? { name } : {}) });
+    out.order.push({ kind: "column", placed: ref.placed, column: ref.column });
     return true;
   };
   for (const item of byComma(tokens)) {
@@ -460,7 +464,9 @@ function readSelect(
     const ref = columns.only(body);
     const text = textOf(body, columns);
     if (!ref || !pick(ref, name ?? undefined)) {
-      out.extra.push(name ? `${text} AS ${quoteSqlIdent(name)}` : text);
+      const written = name ? `${text} AS ${quoteSqlIdent(name)}` : text;
+      out.extra.push(written);
+      out.order.push({ kind: "expression", item: written });
     }
     out.items.push({ ref, text, name });
   }
@@ -800,15 +806,50 @@ function build(
     ...readTail(clauses.tail, selected, columns),
   };
   const { extras: _extras, ...kept } = previous;
-  return {
-    hasComments,
-    spec: {
-      ...kept,
-      tables,
-      joins,
-      ...(Object.keys(extras).length ? { extras } : {}),
-    },
+  const spec: VisualQuerySpec = {
+    ...kept,
+    tables,
+    joins,
+    ...(Object.keys(extras).length ? { extras } : {}),
   };
+  return { hasComments, spec: previous.result ? { ...spec, result: followSelect(spec, selected, placed) } : spec };
+}
+
+/**
+ * The result table in the order the typed SELECT names its items. Columns
+ * nothing feeds any more but that were written about stay, after them.
+ */
+function followSelect(
+  spec: VisualQuerySpec,
+  selected: Selected,
+  placed: readonly Placed[],
+): NonNullable<VisualQuerySpec["result"]> {
+  const result = spec.result!;
+  const outputs = visualQueryOutputs(spec);
+  const names: string[] = [];
+  for (const entry of selected.order) {
+    const output =
+      entry.kind === "expression"
+        ? outputs.find((o) => o.source.kind === "expression" && o.item === entry.item)
+        : outputs.find(
+            (o) =>
+              o.source.kind === "column" &&
+              o.source.tableId === spec.tables[placed.indexOf(entry.placed)]?.id &&
+              o.source.column === entry.column,
+          );
+    if (output && !names.some((n) => n.toLowerCase() === output.name.toLowerCase())) {
+      names.push(output.name);
+    }
+  }
+  const stored = (name: string) =>
+    result.columns.find((c) => c.name.toLowerCase() === name.toLowerCase());
+  const columns = [
+    ...names.map((name) => stored(name) ?? { name }),
+    ...result.columns.filter(
+      (c) => c.declared && !names.some((n) => n.toLowerCase() === c.name.toLowerCase()),
+    ),
+  ];
+  return { ...result, columns };
 }
 
 export function sqlToSpec(
