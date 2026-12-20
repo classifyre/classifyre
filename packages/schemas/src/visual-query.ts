@@ -135,6 +135,49 @@ export const VisualQueryExtrasSchema = z.strictObject({
 });
 export type VisualQueryExtras = z.infer<typeof VisualQueryExtrasSchema>;
 
+/** What a result column is expected to hold. */
+export const VISUAL_QUERY_RESULT_TYPES = [
+  "any",
+  "text",
+  "integer",
+  "decimal",
+  "date",
+  "timestamp",
+  "boolean",
+] as const;
+export type VisualQueryResultType = (typeof VISUAL_QUERY_RESULT_TYPES)[number];
+export const VISUAL_QUERY_MAX_RESULT_COLUMNS = 200;
+
+/**
+ * One column of what the query returns, as people describe it. It is linked
+ * to the query's output by name; `declared` columns were written about (or
+ * asked for) and stay when nothing feeds them, the others exist only because
+ * a column is picked.
+ */
+export const VisualQueryResultColumnSchema = z.strictObject({
+  name: z.string().min(1).max(255),
+  declared: z.boolean().optional(),
+  description: z.string().max(2000).optional(),
+  type: z.enum(VISUAL_QUERY_RESULT_TYPES).optional(),
+  examples: z.array(z.string().min(1).max(200)).max(5).optional(),
+  term: z
+    .strictObject({
+      id: z.string().min(1).max(64),
+      key: z.string().min(1).max(255),
+      term: z.string().min(1).max(255),
+    })
+    .optional(),
+});
+export type VisualQueryResultColumn = z.infer<typeof VisualQueryResultColumnSchema>;
+
+/** The result table: its place on the canvas and its columns, in output order. */
+export const VisualQueryResultSchema = z.strictObject({
+  x: z.number().finite().optional(),
+  y: z.number().finite().optional(),
+  columns: z.array(VisualQueryResultColumnSchema).max(VISUAL_QUERY_MAX_RESULT_COLUMNS).default([]),
+});
+export type VisualQueryResult = z.infer<typeof VisualQueryResultSchema>;
+
 /** Keys it does not know (comment pins of older exports) are dropped. */
 export const VisualQuerySpecSchema = z.object({
   tables: z.array(VisualQueryTableSchema).max(VISUAL_QUERY_MAX_TABLES + 4).default([]),
@@ -142,6 +185,7 @@ export const VisualQuerySpecSchema = z.object({
   groups: z.array(VisualQueryGroupSchema).max(VISUAL_QUERY_MAX_GROUPS).default([]),
   dismissedLinks: VisualQueryDismissedLinksSchema,
   extras: VisualQueryExtrasSchema.optional(),
+  result: VisualQueryResultSchema.optional(),
 });
 export type VisualQuerySpec = z.infer<typeof VisualQuerySpecSchema>;
 
@@ -167,7 +211,8 @@ export type VisualQuerySqlDiagnosticCode =
   | "invalid_join"
   | "disconnected_table"
   | "unknown_column"
-  | "invalid_filter_value";
+  | "invalid_filter_value"
+  | "unlinked_result_column";
 
 export interface VisualQuerySqlDiagnostic {
   level: "error" | "warning";
@@ -309,6 +354,121 @@ export function outputNameOf(table: VisualQueryTable, column: string): string | 
   const key = column.toLowerCase();
   const name = Object.entries(table.names).find(([col]) => col.toLowerCase() === key)?.[1];
   return name && name !== column ? name : undefined;
+}
+
+/**
+ * The output name of one SELECT item, from a trailing `AS name`: an unquoted
+ * name as SQL folds it (lower case), a quoted one as written. Null without one.
+ */
+export function selectItemName(item: string): string | null {
+  const quoted = /\bas\s+"((?:[^"]|"")+)"\s*$/i.exec(item);
+  if (quoted) return quoted[1]!.replace(/""/g, '"');
+  const plain = /\bas\s+([a-z_][a-z0-9_$]*)\s*$/i.exec(item);
+  return plain ? plain[1]!.toLowerCase() : null;
+}
+
+/** One SELECT item of the query and the name it goes by in the result. */
+export interface VisualQueryOutput {
+  name: string;
+  item: string;
+  source:
+    | { kind: "column"; tableId: string; column: string }
+    | { kind: "expression"; text: string };
+}
+
+/**
+ * What the query returns, in the order the canvas writes it without a result
+ * table: kept columns table by table, then the calculated ones. A column kept
+ * on two tables under the same name goes by `<alias>_<column>`.
+ */
+export function visualQueryOutputs(spec: VisualQuerySpec): VisualQueryOutput[] {
+  const counts = new Map<string, number>();
+  for (const table of spec.tables) {
+    for (const col of table.keep) {
+      const key = col.toLowerCase();
+      // A renamed column does not take its own name.
+      if (!outputNameOf(table, col)) counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  const outputs: VisualQueryOutput[] = [];
+  for (const table of spec.tables) {
+    const alias = table.alias.trim().toLowerCase();
+    for (const column of table.keep) {
+      const ref = `${alias}.${quoteSqlIdent(column)}`;
+      const source = { kind: "column" as const, tableId: table.id, column };
+      const renamed = outputNameOf(table, column);
+      if (renamed) {
+        outputs.push({ name: renamed, item: `${ref} AS ${quoteSqlIdent(renamed)}`, source });
+      } else if ((counts.get(column.toLowerCase()) ?? 0) > 1) {
+        const name = `${alias}_${column}`;
+        outputs.push({ name, item: `${ref} AS ${quoteSqlIdent(name)}`, source });
+      } else {
+        outputs.push({ name: column, item: ref, source });
+      }
+    }
+  }
+  for (const item of spec.extras?.select ?? []) {
+    outputs.push({
+      name: selectItemName(item) ?? item,
+      item,
+      source: { kind: "expression", text: item },
+    });
+  }
+  return outputs;
+}
+
+/** The SELECT items in the order the result table puts them. */
+function orderedOutputs(spec: VisualQuerySpec): VisualQueryOutput[] {
+  const outputs = visualQueryOutputs(spec);
+  const columns = spec.result?.columns ?? [];
+  if (columns.length === 0) return outputs;
+  const at = new Map<string, number>();
+  columns.forEach((c, index) => {
+    const key = c.name.toLowerCase();
+    if (!at.has(key)) at.set(key, index);
+  });
+  return outputs
+    .map((output, index) => ({ output, index, rank: at.get(output.name.toLowerCase()) }))
+    .sort((a, b) =>
+      a.rank !== undefined && b.rank !== undefined
+        ? a.rank - b.rank
+        : a.rank !== undefined
+          ? -1
+          : b.rank !== undefined
+            ? 1
+            : a.index - b.index,
+    )
+    .map(({ output }) => output);
+}
+
+type ResultTypeFamily = Exclude<VisualQueryResultType, "any">;
+
+function resultTypeFamily(rawType: string): ResultTypeFamily | null {
+  const t = rawType.trim().toLowerCase();
+  if (/^(bool|boolean)\b/.test(t)) return "boolean";
+  if (/^(timestamp|datetime|timestamptz)/.test(t)) return "timestamp";
+  if (/^date\b/.test(t)) return "date";
+  if (/^(u?(tiny|small|big|huge)?int(eger)?\d*|u?bigint|int[248])\b/.test(t)) return "integer";
+  if (/^(numeric|decimal|real|float\d*|double|number)\b/.test(t)) return "decimal";
+  if (/^(char|character|varchar|text|string|uuid|json|jsonb|enum|bpchar|name|citext)\b/.test(t))
+    return "text";
+  return null;
+}
+
+/**
+ * Whether a column of this SQL type can be what a result column is expected
+ * to hold. A whole number is a number; an unknown type is given the benefit
+ * of the doubt.
+ */
+export function resultTypeFits(
+  expected: VisualQueryResultType | undefined,
+  actual: string | null | undefined,
+): boolean {
+  if (!expected || expected === "any" || !actual) return true;
+  const family = resultTypeFamily(actual);
+  if (!family) return true;
+  if (expected === "decimal") return family === "decimal" || family === "integer";
+  return family === expected;
 }
 
 function resolveLookup(
@@ -641,15 +801,12 @@ export function generateVisualQuerySql(
     }
   }
 
-  // SELECT list + collision detection across kept columns
-  const columnCounts = new Map<string, number>();
+  // Kept columns the catalog does not know
   for (const table of spec.tables) {
     const knownCols = knownColsByTable.get(table.id);
+    if (!knownCols) continue;
     for (const col of table.keep) {
-      const key = col.toLowerCase();
-      // A renamed column does not take its own name.
-      if (!outputNameOf(table, col)) columnCounts.set(key, (columnCounts.get(key) ?? 0) + 1);
-      if (knownCols && !knownCols.has(key)) {
+      if (!knownCols.has(col.toLowerCase())) {
         diagnostics.push({
           level: "warning",
           code: "unknown_column",
@@ -661,26 +818,22 @@ export function generateVisualQuerySql(
     }
   }
 
-  const selectItems: string[] = [];
-  const keptRefs: string[] = [];
-  for (const table of spec.tables) {
-    const alias = table.alias.trim().toLowerCase();
-    for (const col of table.keep) {
-      const ref = `${alias}.${quoteSqlIdent(col)}`;
-      keptRefs.push(ref);
-      const name = outputNameOf(table, col);
-      if (name) {
-        selectItems.push(`${ref} AS ${quoteSqlIdent(name)}`);
-      } else if ((columnCounts.get(col.toLowerCase()) ?? 0) > 1) {
-        const outAlias = `${alias}_${col}`;
-        selectItems.push(`${ref} AS ${quoteSqlIdent(outAlias)}`);
-      } else {
-        selectItems.push(ref);
-      }
+  const outputs = orderedOutputs(spec);
+  const selectItems = outputs.map((o) => o.item);
+  const keptRefs = spec.tables.flatMap((table) =>
+    table.keep.map((col) => `${table.alias.trim().toLowerCase()}.${quoteSqlIdent(col)}`),
+  );
+  const outputNames = new Set(outputs.map((o) => o.name.toLowerCase()));
+  for (const column of spec.result?.columns ?? []) {
+    if (column.declared && !outputNames.has(column.name.toLowerCase())) {
+      diagnostics.push({
+        level: "warning",
+        code: "unlinked_result_column",
+        column: column.name,
+        message: `Nothing feeds the result column "${column.name}" yet.`,
+      });
     }
   }
-
-  selectItems.push(...(spec.extras?.select ?? []));
 
   if (selectItems.length === 0) {
     diagnostics.push({

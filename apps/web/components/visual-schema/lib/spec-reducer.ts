@@ -6,6 +6,7 @@ import {
   VISUAL_QUERY_MAX_TABLES,
   VisualQueryDismissedLinksSchema,
   VisualQueryExtrasSchema,
+  VisualQueryResultSchema,
   VisualQueryGroupSchema,
   VisualQueryJoinSchema,
   VisualQueryTableSchema,
@@ -57,6 +58,7 @@ export function createVisualSchemaSpecSchema(
       .default([]),
     dismissedLinks: VisualQueryDismissedLinksSchema,
     extras: VisualQueryExtrasSchema.optional(),
+    result: VisualQueryResultSchema.optional(),
   });
 }
 
@@ -570,6 +572,7 @@ export function sanitizeSpecAgainstCatalog(
     joins: keptJoins,
     groups: spec.groups ?? [],
     ...(extras ? { extras } : {}),
+    ...(spec.result ? { result: spec.result } : {}),
     ...(spec.dismissedLinks
       ? {
           dismissedLinks: spec.dismissedLinks.filter((key) =>

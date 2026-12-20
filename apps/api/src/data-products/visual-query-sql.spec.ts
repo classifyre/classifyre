@@ -4,6 +4,9 @@ import {
   VisualQuerySpecSchema,
   generateVisualQuerySql,
   quoteSqlIdent,
+  resultTypeFits,
+  selectItemName,
+  visualQueryOutputs,
   suggestTableAlias,
   type VisualQuerySpec,
   type VisualQueryTable,
@@ -664,5 +667,165 @@ describe('generateVisualQuerySql', () => {
         new Set(['lake']),
       ),
     ).toBeNull();
+  });
+});
+
+describe('result columns', () => {
+  const orders = (keep: string[]) =>
+    table({ id: 'o', sqlName: 'lake.shop.orders', alias: 'o', keep });
+  const customers = (keep: string[]) =>
+    table({ id: 'c', sqlName: 'lake.shop.customers', alias: 'c', keep });
+  const join = {
+    id: 'j1',
+    left: { tableId: 'o', column: 'customer_id' },
+    right: { tableId: 'c', column: 'id' },
+    type: 'INNER' as const,
+  };
+  const selectList = (sql: string) =>
+    sql.split('\nFROM')[0]!.replace(/^SELECT\n/, '').split(',\n').map((l) => l.trim());
+
+  it('orders the SELECT by the result columns', () => {
+    const out = generateVisualQuerySql(
+      spec({
+        tables: [orders(['id', 'total']), customers(['name'])],
+        joins: [join],
+        result: {
+          columns: [{ name: 'name' }, { name: 'total' }, { name: 'id' }],
+        },
+      }),
+    );
+    expect(selectList(out.sql)).toEqual(['c.name', 'o.total', 'o.id']);
+  });
+
+  it('keeps outputs the result does not name, after the named ones', () => {
+    const out = generateVisualQuerySql(
+      spec({
+        tables: [orders(['id', 'total']), customers(['name'])],
+        joins: [join],
+        result: { columns: [{ name: 'name' }] },
+      }),
+    );
+    expect(selectList(out.sql)).toEqual(['c.name', 'o.id', 'o.total']);
+  });
+
+  it('orders calculated columns by their output name', () => {
+    const out = generateVisualQuerySql(
+      spec({
+        tables: [orders(['region'])],
+        extras: { select: ['sum(o.total) AS revenue'], groupByKept: true },
+        result: { columns: [{ name: 'revenue' }, { name: 'region' }] },
+      }),
+    );
+    expect(selectList(out.sql)).toEqual(['sum(o.total) AS revenue', 'o.region']);
+    expect(out.sql).toContain('GROUP BY o.region');
+  });
+
+  it('warns about declared columns that nothing feeds and leaves them out', () => {
+    const out = generateVisualQuerySql(
+      spec({
+        tables: [orders(['id'])],
+        result: {
+          columns: [{ name: 'id' }, { name: 'margin_pct', declared: true }],
+        },
+      }),
+    );
+    expect(out.diagnostics).toEqual([
+      expect.objectContaining({
+        level: 'warning',
+        code: 'unlinked_result_column',
+        column: 'margin_pct',
+      }),
+    ]);
+    expect(out.sql).not.toContain('margin_pct');
+    expect(selectList(out.sql)).toEqual(['o.id']);
+  });
+
+  it('without a result the SQL is unchanged', () => {
+    const s = spec({
+      tables: [orders(['id', 'total']), customers(['id', 'name'])],
+      joins: [join],
+      extras: { select: ['count(*) AS n'], tail: 'ORDER BY n DESC' },
+    });
+    expect(generateVisualQuerySql(s).sql).toBe(
+      [
+        'SELECT',
+        '  o.id AS o_id,',
+        '  o.total,',
+        '  c.id AS c_id,',
+        '  c.name,',
+        '  count(*) AS n',
+        'FROM lake.shop.orders o',
+        'INNER JOIN lake.shop.customers c',
+        '  ON o.customer_id = c.id',
+        'ORDER BY n DESC',
+      ].join('\n'),
+    );
+  });
+
+  it('lists the outputs with their names', () => {
+    const outputs = visualQueryOutputs(
+      spec({
+        tables: [
+          orders(['id', 'total']),
+          { ...customers(['id', 'name']), names: { name: 'Customer' } },
+        ],
+        joins: [join],
+        extras: { select: ['count(*)', 'sum(o.total) AS revenue'] },
+      }),
+    );
+    expect(outputs.map((o) => o.name)).toEqual([
+      'o_id',
+      'total',
+      'c_id',
+      'Customer',
+      'count(*)',
+      'revenue',
+    ]);
+    expect(outputs[3]!.source).toEqual({ kind: 'column', tableId: 'c', column: 'name' });
+    expect(outputs[5]!.source).toEqual({
+      kind: 'expression',
+      text: 'sum(o.total) AS revenue',
+    });
+  });
+
+  it('reads output names', () => {
+    expect(selectItemName('sum(o.total) AS revenue')).toBe('revenue');
+    expect(selectItemName('o.total AS "Order Total"')).toBe('Order Total');
+    expect(selectItemName('o.total as "say ""hi"""')).toBe('say "hi"');
+    expect(selectItemName('count(*)')).toBeNull();
+    expect(selectItemName('x AS Region')).toBe('region');
+  });
+
+  it('knows which types fit an expected type', () => {
+    expect(resultTypeFits('integer', 'BIGINT')).toBe(true);
+    expect(resultTypeFits('decimal', 'INTEGER')).toBe(true);
+    expect(resultTypeFits('integer', 'NUMERIC(10,2)')).toBe(false);
+    expect(resultTypeFits('text', 'VARCHAR')).toBe(true);
+    expect(resultTypeFits('date', 'TIMESTAMP')).toBe(false);
+    expect(resultTypeFits('timestamp', 'TIMESTAMP WITH TIME ZONE')).toBe(true);
+    expect(resultTypeFits('boolean', 'BOOLEAN')).toBe(true);
+    expect(resultTypeFits('any', 'BLOB')).toBe(true);
+    expect(resultTypeFits(undefined, 'BLOB')).toBe(true);
+    expect(resultTypeFits('decimal', null)).toBe(true);
+    expect(resultTypeFits('text', 'INTEGER')).toBe(false);
+  });
+
+  it('the spec schema keeps the result and its limits', () => {
+    const parsed = VisualQuerySpecSchema.parse({
+      tables: [],
+      result: { columns: [{ name: 'a', declared: true, type: 'decimal' }] },
+    });
+    expect(parsed.result?.columns[0]).toEqual({
+      name: 'a',
+      declared: true,
+      type: 'decimal',
+    });
+    expect(
+      VisualQuerySpecSchema.safeParse({
+        result: {
+          columns: [{ name: 'a', examples: ['1', '2', '3', '4', '5', '6'] }],
+        },
+      }).success,
+    ).toBe(false);
   });
 });
