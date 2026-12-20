@@ -13,6 +13,11 @@ declare module "*.svg" {
   export default src;
 }
 
+declare module "*.webp" {
+  const src: string;
+  export default src;
+}
+
 declare module "*.css";
 
 /** Webpack's directory import, used to discover `videos/` without listing it. */

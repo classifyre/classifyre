@@ -1,9 +1,9 @@
 # Classifyre Kubernetes Deployment Guide
 
-This directory contains the production Helm chart for Classifyre:
+This directory contains the production Helm chart for Classifyre — the Apache-2.0 sovereign data governance and **Data Products** platform (Bitol ODPS v1.1 + ODCS v3.2, in-place masking & RLS, PostgreSQL-compatible SQL gateway, and MCP server):
 
-- `helm/classifyre/` deploys **frontend** and **backend** as separate stateless Deployments.
-- Backend creates namespace-scoped Kubernetes Jobs for CLI extraction/testing.
+- [`helm/classifyre/`](classifyre/README.md) deploys **frontend**, **API / MCP / SQL gateway**, and background **worker** as separate stateless Deployments.
+- Backend creates namespace-scoped Kubernetes Jobs for CLI extraction, detection, and testing.
 - PostgreSQL modes:
   - `external` (managed DB: RDS/CloudSQL/Azure PG)
   - `cnpg` (CloudNativePG operator)
@@ -11,8 +11,9 @@ This directory contains the production Helm chart for Classifyre:
 
 Additional docs:
 
-- [`production/README.md`](/unstructured/helm/production/README.md) for production deployment structure, values files, and install flow
-- [`operations/README.md`](/unstructured/helm/operations/README.md) for operational considerations, storage, RBAC, rollout guidance, and day-2 checks
+- [`production/README.md`](production/README.md) for production deployment structure, values files, and install flow
+- [`operations/README.md`](operations/README.md) for operational considerations, storage, RBAC, rollout guidance, and day-2 checks
+- Product guides: [Kubernetes Deployment](https://docs.classifyre.com/deployment/kubernetes/) · [OpenShift](https://docs.classifyre.com/deployment/openshift/) · [Data Products](https://docs.classifyre.com/data-products/) · [SQL Connections](https://docs.classifyre.com/sql-connections/)
 
 ## Prerequisites
 

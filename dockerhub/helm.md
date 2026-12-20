@@ -3,15 +3,15 @@
 
 # Classifyre Helm Chart
 
-**Production Kubernetes deployment of Classifyre, the sovereign data governance platform — web UI, API, worker, ephemeral scan jobs and PostgreSQL.**
+**Production Kubernetes & OpenShift deployment of Classifyre — enforced Data Products (ODPS v1.1 + ODCS v3.2), masking, SQL gateway, MCP server & scan jobs.**
 
 </div>
 
-Classifyre is a sovereign data governance platform you run yourself: one governed way into the systems you already run (databases, lakehouses, file shares, Confluence, Jira, SharePoint, S3, Git). Departments, roles and groups from your directory decide who sees which tables, rows and columns; personal data is **masked inside the query** until someone is cleared to see it; people use the result in SQL, Excel, Power BI and AI agents. Every read is logged; nothing leaves your servers.
+Classifyre is a 100% Apache-2.0 sovereign data governance platform you run yourself: one governed way into the systems you already run (databases, lakehouses, dbt/Databricks/Spark outputs, file shares, Confluence, Jira, SharePoint, S3, Git). Departments, roles and groups from your directory decide who sees which tables, rows and columns; personal data is **masked inside the query** until someone is cleared to see it; teams package live cross-source SQL and externally built tables into versioned, self-policing **Data Products** (`products.<slug>.<port>`) with Bitol ODPS v1.1 / ODCS v3.2 contracts; and people consume them in SQL, Excel, Power BI and AI agents over MCP. Every read is logged; nothing leaves your servers.
 
-This chart (`classifyre/classifyre-core`) deploys Classifyre on Kubernetes 1.28+ (Helm 3.12+): the web UI and API deployments, the background worker, ephemeral [`classifyre/cli`](https://hub.docker.com/r/classifyre/cli) scan Jobs with shared uv-cache, ingress/TLS, autoscaling, RBAC — and PostgreSQL (embedded for trials, external or CloudNativePG for production). It runs the same [`classifyre/api`](https://hub.docker.com/r/classifyre/api) / [`classifyre/web`](https://hub.docker.com/r/classifyre/web) / [`classifyre/cli`](https://hub.docker.com/r/classifyre/cli) images as the [all-in-one Docker image](https://hub.docker.com/r/classifyre/all-in-one), as separate, independently scalable workloads.
+This chart (`classifyre/classifyre-core`) deploys Classifyre on Kubernetes 1.28+ and OpenShift (Helm 3.12+): the web UI, API, MCP server, and PostgreSQL-compatible TLS SQL gateway deployments, the background worker, ephemeral [`classifyre/cli`](https://hub.docker.com/r/classifyre/cli) scan & query workloads with shared uv-cache, ingress/TLS, autoscaling, RBAC — and PostgreSQL (embedded for trials, external or CloudNativePG for production). It runs the same [`classifyre/api`](https://hub.docker.com/r/classifyre/api) / [`classifyre/web`](https://hub.docker.com/r/classifyre/web) / [`classifyre/cli`](https://hub.docker.com/r/classifyre/cli) images as the [all-in-one Docker image](https://hub.docker.com/r/classifyre/all-in-one), as separate, independently scalable workloads.
 
-📚 Full documentation: chart source, values reference and production guidance at **https://github.com/classifyre/classifyre/tree/develop/helm** · product docs at **https://docs.classifyre.com** ([Kubernetes guide](https://docs.classifyre.com/deployment/kubernetes/))
+📚 Full documentation: chart source, values reference and production guidance at **https://github.com/classifyre/classifyre/tree/develop/helm** · product docs at **https://docs.classifyre.com** ([Data Products](https://docs.classifyre.com/data-products/) · [Kubernetes guide](https://docs.classifyre.com/deployment/kubernetes/))
 
 ---
 

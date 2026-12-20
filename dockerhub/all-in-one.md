@@ -3,17 +3,17 @@
 
 # Classifyre All-in-One
 
-**Sovereign data governance platform in a single Docker image: your access rules, enforced on every query.**
+**Enforced Data Products & sovereign data governance in a single Docker image: ODPS v1.1 + ODCS v3.2, masking, RLS, SQL & MCP.**
 
 </div>
 
-Classifyre is a sovereign data governance platform you run yourself: one governed way into the systems you already run (databases, lakehouses, file shares, Confluence, Jira, SharePoint, S3, Git). Departments, roles and groups from your directory decide who sees which tables, rows and columns; personal data is **masked inside the query** until someone is cleared to see it; people use the result in SQL, Excel, Power BI and AI agents. Every read is logged; nothing leaves your servers. Detectors classify what is personal (PII, secrets, security misconfigurations), and when something does leak you work it like an analyst: standing inquiries, duplicate detection, cases and hypotheses, with an AI autopilot doing the legwork in between.
+Classifyre is a 100% Apache-2.0 sovereign data governance platform you run yourself: one governed way into the systems you already run (databases, lakehouses, dbt/Databricks/Spark outputs, file shares, Confluence, Jira, SharePoint, S3, Git). Departments, roles and groups from your directory decide who sees which tables, rows and columns; personal data is **masked inside the query** (with strict-floor inheritance and hard-blocked Restricted fields) until someone is cleared to see it; teams package live cross-source SQL and externally built tables into versioned, self-policing **Data Products** (`products.<slug>.<port>`) with Bitol **ODPS v1.1 / ODCS v3.2** contracts; and people consume them in SQL, Excel, Power BI and **AI agents over MCP**. Every read is logged; nothing leaves your servers. Detectors classify what is personal (PII, secrets, security misconfigurations), and when something does leak you work it like an analyst: standing inquiries, duplicate detection, cases and hypotheses, with an AI autopilot doing the legwork in between.
 
-This `classifyre/all-in-one` image is the fastest way to try Classifyre: the web UI, the API, the background worker, the Python scan workers, and a PostgreSQL database with pgvector — all in one container. One `docker run`, no dependencies to provision, nothing to connect. Ideal for local scanning, evaluations, and rapid prototyping.
+This `classifyre/all-in-one` image is the fastest way to try Classifyre: the web UI, the API & MCP server, the SQL gateway, the background worker, the Python scan & DuckDB query workers, and a PostgreSQL database with pgvector — all in one container. One `docker run`, no dependencies to provision, nothing to connect. Ideal for local scanning, evaluations, and rapid prototyping.
 
 For a team, or for anything that has to survive a machine dying, use the [Helm chart](https://github.com/classifyre/classifyre/tree/develop/helm) (`classifyre/classifyre-core`) instead — it runs the same code as separate, independently scalable workloads.
 
-📚 Full documentation: **https://docs.classifyre.com** — start with [Deployment](https://docs.classifyre.com/deployment/) · [Sources](https://docs.classifyre.com/sources/) · [Detectors](https://docs.classifyre.com/detectors/) · [Investigations](https://docs.classifyre.com/investigations/)
+📚 Full documentation: **https://docs.classifyre.com** — start with [Data Products](https://docs.classifyre.com/data-products/) · [Deployment](https://docs.classifyre.com/deployment/) · [Sources](https://docs.classifyre.com/sources/) · [Detectors](https://docs.classifyre.com/detectors/) · [MCP Server](https://docs.classifyre.com/settings/mcp-server/)
 
 ---
 
@@ -36,7 +36,7 @@ The first boot initialises the database, applies the migrations, sets up sign-in
 
 Nothing leaves your machine. Accounts live in the local identity server inside the container, there is no external signup, and no telemetry you have not opted into.
 
-**What to do next:** add a source (*Sources → New*), turn on detectors, run a scan, then work the findings into cases. See [How it works](https://docs.classifyre.com/how-it-works/) and [Flow](https://docs.classifyre.com/flow/).
+**What to do next:** add a source (*Sources → New*), turn on detectors, run a scan, publish a **Data Product** (Live SQL or an externally built dbt/Databricks table), and connect Power BI, Excel, DBeaver, or an MCP AI agent. See [How it works](https://docs.classifyre.com/how-it-works/) and [Data Products](https://docs.classifyre.com/data-products/).
 
 ## Requirements
 

@@ -1,10 +1,12 @@
 # classifyre-core
 
-Production-ready Helm chart for Classifyre, the sovereign data governance platform — web, api, SQL gateway, and Kubernetes CLI jobs
+Production-ready Helm chart for Classifyre — enforced Data Products (Bitol ODPS v1.1 + ODCS v3.2), masking, MCP server, SQL gateway, and Kubernetes CLI jobs
 
 ## Purpose
 
-This chart deploys Classifyre, the sovereign data governance platform: the API, the web app and the SQL gateway, with Kubernetes-native CLI jobs that scan your sources for personal data and secrets.
+This chart deploys Classifyre, the Apache-2.0 sovereign data governance platform: the web UI, API, MCP server, and PostgreSQL-compatible SQL gateway for governed tables and versioned **Data Products** (Live SQL and externally built dbt/Databricks/Spark tables with Bitol **ODPS v1.1 + ODCS v3.2** contracts), alongside Kubernetes-native CLI jobs that scan sources for personal data and secrets and run governed DuckDB queries.
+
+Product documentation: [Data Products](https://docs.classifyre.com/data-products/) · [SQL connections](https://docs.classifyre.com/sql-connections/) · [MCP server](https://docs.classifyre.com/settings/mcp-server/) · [Kubernetes deployment](https://docs.classifyre.com/deployment/kubernetes/).
 
 ## Installation
 
@@ -177,7 +179,7 @@ The chart uses `lookup` to reuse an existing generated key on upgrades.
 
 ## SQL Gateway TLS & Certificates
 
-The SQL gateway (`sqlGateway.enabled`, on by default) serves BI tools and drivers (Power BI, Excel, Tableau, DBeaver, `psql`, JDBC, ODBC) over the PostgreSQL protocol. **TLS 1.3 is enabled by default (`sqlGateway.tls.enabled: true`)** with three ways to manage certificates, plus the option to disable TLS entirely:
+The SQL gateway (`sqlGateway.enabled`, on by default) serves governed tables and versioned **Data Products** (`products.<slug>.<port>`) to BI tools and drivers (Power BI, Excel, Tableau, DBeaver, `psql`, JDBC, ODBC) over the PostgreSQL protocol. **TLS 1.3 is enabled by default (`sqlGateway.tls.enabled: true`)** with three ways to manage certificates, plus the option to disable TLS entirely:
 
 1. **Chart-managed CA & certificate (default):** Leave `sqlGateway.tls.existingSecret` empty and `sqlGateway.tls.certManager.enabled: false`. On first install the chart generates a CA and leaf certificate for `sqlGateway.publicHost`, keeps them in Secret `<release>-sql-tls` across upgrades, and the app offers the CA (`classifyre-sql-ca.crt`) for download so clients verify with `sslmode=verify-full`. After changing `publicHost`, delete `<release>-sql-tls` and run `helm upgrade` to re-issue.
 2. **Your own or publicly trusted certificate:** Supply a `kubernetes.io/tls` Secret via `sqlGateway.tls.existingSecret` (`tls.crt`, `tls.key`, and optionally `ca.crt` for private CAs) or enable `sqlGateway.tls.certManager.enabled: true`. When signed by a public CA (e.g. Let's Encrypt) or an enterprise CA already trusted on user machines, omit `ca.crt` — tools connect with `sslmode=verify-full` and no CA download is shown.

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="Classifyre — In-Place Data Masking, RLS, and MCP Governance Architecture">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="Classifyre — Enforced Data Products, In-Place Masking, RLS, and MCP Governance Architecture">
   <defs>
     <!-- Background & Ambient Glows -->
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -76,7 +76,7 @@
 
     <!-- Brand Name & Tagline -->
     <text x="134" y="76" class="sans" font-size="36" font-weight="800" fill="#F8FAFC" letter-spacing="-0.5">Classifyre</text>
-    <text x="134" y="102" class="sans" font-size="18" font-weight="500" fill="#94A3B8">In-Place Data Masking, RLS &amp; MCP Governance</text>
+    <text x="134" y="102" class="sans" font-size="18" font-weight="500" fill="#94A3B8">Enforced Data Products, Masking, RLS &amp; MCP Governance</text>
 
     <!-- License Pill -->
     <rect x="930" y="54" width="290" height="44" rx="22" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5" />
@@ -103,8 +103,8 @@
     <g filter="url(#cardShadow)">
       <rect x="60" y="302" width="270" height="92" rx="12" fill="#111827" stroke="#334155" stroke-width="1.5" />
       <rect x="60" y="320" width="4" height="56" rx="2" fill="#38BDF8" />
-      <text x="80" y="338" class="sans" font-size="17" font-weight="700" fill="#F1F5F9">Lakehouse &amp; Tables</text>
-      <text x="80" y="366" class="sans" font-size="15" font-weight="500" fill="#94A3B8">Iceberg • Delta • Parquet</text>
+      <text x="80" y="338" class="sans" font-size="17" font-weight="700" fill="#F1F5F9">Lakehouse &amp; Pipelines</text>
+      <text x="80" y="366" class="sans" font-size="15" font-weight="500" fill="#94A3B8">dbt • Databricks • Iceberg • Delta</text>
     </g>
 
     <!-- Source Card 3 -->
@@ -128,10 +128,10 @@
     <rect x="392" y="162" width="484" height="352" rx="16" fill="#0F172A" stroke="url(#heroBorder)" stroke-width="2" />
 
     <!-- Gateway Title & Badge -->
-    <text x="416" y="200" class="sans" font-size="21" font-weight="700" fill="#F8FAFC">Classifyre Policy Gateway</text>
+    <text x="416" y="200" class="sans" font-size="21" font-weight="700" fill="#F8FAFC">Classifyre Governance Core</text>
     <rect x="748" y="179" width="104" height="28" rx="14" fill="#064E3B" stroke="#10B981" stroke-width="1" />
     <text x="800" y="198" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#6EE7B7">IN-PLACE</text>
-    <text x="416" y="224" class="sans" font-size="15" font-weight="500" fill="#94A3B8">Dynamic Row-Level Security &amp; Column Masking</text>
+    <text x="416" y="224" class="sans" font-size="15" font-weight="500" fill="#94A3B8">Certified Data Products · RLS &amp; Column Masking</text>
 
     <!-- Live Masking Mini-Table -->
     <rect x="416" y="244" width="436" height="184" rx="10" fill="#0B1120" stroke="#1E293B" stroke-width="1.5" />
@@ -192,7 +192,7 @@
       <text x="1006" y="226" text-anchor="middle" class="sans" font-size="12" font-weight="700" letter-spacing="0.6" fill="#7DD3FC">BI &amp; SQL</text>
       <text x="958" y="262" class="sans" font-size="20" font-weight="700" fill="#F8FAFC">Power BI • Excel</text>
       <text x="958" y="288" class="sans" font-size="16" font-weight="600" fill="#CBD5E1">Tableau • ODBC / SQL</text>
-      <text x="958" y="316" class="sans" font-size="15" font-weight="500" fill="#94A3B8">Live governed datasets</text>
+      <text x="958" y="316" class="sans" font-size="15" font-weight="500" fill="#94A3B8">Certified Data Products (v2 safe)</text>
     </g>
 
     <!-- Consumer Card 2: AI Agents (MCP) -->
@@ -201,7 +201,7 @@
       <rect x="958" y="378" width="108" height="24" rx="6" fill="#3B0764" />
       <text x="1012" y="394" text-anchor="middle" class="sans" font-size="12" font-weight="700" letter-spacing="0.6" fill="#E9D5FF">MCP READY</text>
       <text x="958" y="430" class="sans" font-size="20" font-weight="700" fill="#F8FAFC">AI Agents (MCP)</text>
-      <text x="958" y="456" class="sans" font-size="16" font-weight="600" fill="#DDD6FE">Inherits user RLS &amp; masks</text>
+      <text x="958" y="456" class="sans" font-size="16" font-weight="600" fill="#DDD6FE">ODPS context • User RLS</text>
       <text x="958" y="484" class="sans" font-size="15" font-weight="500" fill="#C4B5FD">Unified SQL audit log</text>
     </g>
   </g>
@@ -216,7 +216,7 @@
     <!-- Pill 2 -->
     <rect x="495" y="546" width="240" height="40" rx="20" fill="#111827" stroke="#1E293B" stroke-width="1.5" />
     <circle cx="520" cy="566" r="4.5" fill="#38BDF8" />
-    <text x="536" y="571" class="sans" font-size="15" font-weight="600" fill="#E2E8F0">ODCS + Local PII AI</text>
+    <text x="536" y="571" class="sans" font-size="15" font-weight="600" fill="#E2E8F0">ODPS v1.1 + ODCS v3.2</text>
 
     <!-- Pill 3 -->
     <rect x="759" y="546" width="270" height="40" rx="20" fill="#111827" stroke="#1E293B" stroke-width="1.5" />
