@@ -86,7 +86,7 @@ Each row shows where its values come from, for example `d.region`. To link a row
 
 ### Describe what you expect
 
-Click a row to open it in **Properties**. You can give it a **description**, an **expected type** (Text, Whole number, Decimal number, Date, Date & time, Yes/no), up to five **examples** and a **glossary term**. A row whose linked column has another type is marked. The assistant reads all of this, so it knows what you are after. It can also declare columns for you, as a change you apply or undo.
+Click a row to open it in **Properties**. You can give it a **description**, an **expected type** (Text, Whole number, Decimal number, Date, Date & time, Yes/no), up to five **examples** and a **glossary term**. A row whose linked column has another type is marked. [The canvas chat](#ask-about-the-canvas) reads all of this, so it knows what you are after. It can also declare columns for you, as a change you apply or undo.
 
 ### Counts, sums and formulas
 
@@ -97,6 +97,20 @@ The chips under the result also hold **Filter** (rows of each table), **Sort**, 
 ### Preview 20 rows
 
 **Preview** on the result runs the query and shows its first 20 rows under the canvas, with your own rights: masked columns stay masked. It runs when you open it and when you click **Run again**. After you change something, it says **Changed since this ran** instead of running on every edit. Right-click a table and choose **Peek rows** to see that table's first rows.
+
+---
+
+## Ask about the canvas
+
+In the **Data Product builder**, the **Ask** tab beside the canvas is a chat about the product that is open. It needs a provider for **In-app AI** in [Settings → AI & Models](/settings/ai-providers/) and a role that may use it.
+
+- **It reads what you see.** Each question goes along with the canvas as it is: the tables, the SQL, the result table with its descriptions and types, the form fields and what the preview reports. Its first message says what is on the canvas, such as how many columns still have no source, and offers a few questions to start from. They go away once you write.
+- **It shows its steps.** While it works, the steps it takes appear in the chat as they happen (looking for tables, reading the glossary, checking the SQL). **Stop** ends the answer, and nothing changes. When the answer arrives, the steps fold into a line such as *3 steps*.
+- **It only reads.** It looks up tables and products with your own rights, exactly as [MCP](/settings/mcp-server/) would. It never changes the canvas or saves by itself: it proposes. A proposal shows the query line by line against the one on the canvas, the fields it would fill, and **Apply** or **Not this**. Answering *yes* or *no* in the chat does the same. An applied change has **Undo**, and an undone one **Redo**. Saving or publishing is a proposal of its own.
+- **It notices your edits.** When you change the canvas between two questions, the chat marks the place, so it is clear which answers were about an older state.
+- **One chat per product.** Opening a product starts a fresh chat about it. Earlier chats about the same product are under **Earlier**, and are never shown for another product. A new draft starts empty; when you save it, its chat moves along to the product.
+
+The **Fill with AI** button on the result table asks the chat to find sources for the columns that have none, and brings the **Ask** tab to the front.
 
 ---
 

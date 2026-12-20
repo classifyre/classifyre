@@ -1,1 +1,1 @@
-The AI assistant in the Data Product designer now asks before it changes anything: it explains its idea in the chat, shows the SQL and the fields it would fill in, and waits for you to apply them or say no and explain what is wrong.
+The chat in the Data Product builder now asks before it changes anything: it explains its idea, shows the SQL line by line against the query on the canvas and the fields it would fill in, and waits for you to apply them or say no and explain what is wrong. Saving or publishing is a proposal of its own, too.

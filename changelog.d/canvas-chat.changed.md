@@ -1,0 +1,1 @@
+The chat beside the Data Product canvas is now part of the canvas: it greets you with what is on the canvas right now and offers a few questions to start from in the conversation itself, shows the steps it takes while it works (looking up tables, checking the SQL) with a **Stop** button, and marks the place when you changed the canvas between two questions.
