@@ -43,7 +43,7 @@ export function CategorySelect({
   const { t } = useTranslation();
   const [createOpen, setCreateOpen] = React.useState(false);
 
-  if (loading) return <Skeleton className="h-9 w-full bg-muted" />;
+  if (loading) return <Skeleton className="h-9 w-full" />;
 
   return (
     <>

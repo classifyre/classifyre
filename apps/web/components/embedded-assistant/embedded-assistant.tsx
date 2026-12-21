@@ -2,13 +2,23 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { MessageSquare, Settings, X } from "lucide-react";
+import {
+  MessageSquare,
+  PanelRightClose,
+  PictureInPicture2,
+  Settings,
+  X,
+} from "lucide-react";
 import {
   AssistantChat,
   Button,
   type AssistantChatLabels,
 } from "@workspace/ui/components";
 import { cn } from "@workspace/ui/lib/utils";
+import {
+  defaultFloatingRect,
+  FloatingPanel,
+} from "@/components/floating-panel";
 import { useInstanceSettings } from "@/components/instance-settings-provider";
 import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
@@ -26,10 +36,13 @@ function formatWhen(date: Date, locale: string): string {
 
 /**
  * The chat of an embedding page, as a panel over the part of the page it
- * talks about. The page places it (an absolutely positioned box, the same in
- * every browser) and keeps the rest usable, so a change can be watched as it
- * lands while the chat stays open. It is not modal: Escape closes it and
- * gives focus back to whatever opened it.
+ * talks about, or popped out of it: floating over the whole window, where
+ * it can be dragged and resized out of the way. The page places the docked
+ * panel (an absolutely positioned box, the same in every browser) and keeps
+ * the rest usable, so a change can be watched as it lands while the chat
+ * stays open. It is not modal: Escape closes it and gives focus back to
+ * whatever opened it. Docked or floating, and where it floated, is
+ * remembered with the session.
  */
 export function EmbeddedAssistantOverlay({
   session,
@@ -41,23 +54,26 @@ export function EmbeddedAssistantOverlay({
   className?: string;
 }) {
   const { t } = useTranslation();
-  const { open, setOpen } = session;
+  const { open, setOpen, dock, setDock, floatRect, setFloatRect } = session;
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const returnFocusRef = React.useRef<HTMLElement | null>(null);
+  const floating = dock === "floating";
 
   React.useEffect(() => {
     if (!open) return;
     const active = document.activeElement;
-    returnFocusRef.current = active instanceof HTMLElement ? active : null;
+    if (!panelRef.current?.contains(active)) {
+      returnFocusRef.current = active instanceof HTMLElement ? active : null;
+    }
     const frame = requestAnimationFrame(() => {
       if (!panelRef.current?.contains(document.activeElement)) {
         (session.inputRef.current ?? panelRef.current)?.focus();
       }
     });
     return () => cancelAnimationFrame(frame);
-    // Only when it opens: later renders must not take the focus back.
+    // When it opens or moves: later renders must not take the focus back.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, floating]);
 
   const close = React.useCallback(() => {
     setOpen(false);
@@ -65,9 +81,36 @@ export function EmbeddedAssistantOverlay({
     if (back?.isConnected) requestAnimationFrame(() => back.focus());
   }, [setOpen]);
 
+  const rect = React.useMemo(
+    () => floatRect ?? (floating ? defaultFloatingRect() : null),
+    [floatRect, floating],
+  );
+
   if (!open) return null;
   const title = t("embeddedAssistant.title");
-  return (
+  const dockToggle = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="size-7 rounded-[4px] text-muted-foreground"
+      onClick={() => setDock(floating ? "docked" : "floating")}
+      title={t(
+        floating ? "embeddedAssistant.dock" : "embeddedAssistant.popOut",
+      )}
+      aria-label={t(
+        floating ? "embeddedAssistant.dock" : "embeddedAssistant.popOut",
+      )}
+      data-testid="embedded-assistant-dock-toggle"
+    >
+      {floating ? (
+        <PanelRightClose aria-hidden className="size-3.5" />
+      ) : (
+        <PictureInPicture2 aria-hidden className="size-3.5" />
+      )}
+    </Button>
+  );
+  const chat = (
     <div
       ref={panelRef}
       role="dialog"
@@ -81,21 +124,43 @@ export function EmbeddedAssistantOverlay({
         }
       }}
       className={cn(
-        "pointer-events-auto flex h-full w-[min(400px,100%)] flex-col overflow-hidden",
-        "rounded-[8px] border-2 border-border bg-background outline-none",
-        "animate-in fade-in-0 slide-in-from-right-4 duration-200 motion-reduce:animate-none",
-        className,
+        "flex min-h-0 flex-1 flex-col outline-none",
+        !floating &&
+          cn(
+            "pointer-events-auto h-full w-[min(400px,100%)] flex-none overflow-hidden",
+            "rounded-[8px] border-2 border-border bg-background",
+            "animate-in fade-in-0 slide-in-from-right-4 duration-200 motion-reduce:animate-none",
+            className,
+          ),
       )}
       data-testid="embedded-assistant-overlay"
+      data-dock={dock}
     >
       <EmbeddedAssistant
         session={session}
         placeholder={placeholder}
         className="min-h-0 flex-1"
         onClose={close}
+        extraActions={dockToggle}
       />
     </div>
   );
+
+  if (floating && rect) {
+    return (
+      <FloatingPanel
+        rect={rect}
+        onRectChange={setFloatRect}
+        title={t("embeddedAssistant.move")}
+        minWidth={320}
+        minHeight={360}
+        data-testid="embedded-assistant-floating"
+      >
+        {chat}
+      </FloatingPanel>
+    );
+  }
+  return chat;
 }
 
 /**
@@ -149,12 +214,15 @@ export function EmbeddedAssistant({
   placeholder,
   className,
   onClose,
+  extraActions,
 }: {
   session: EmbeddedAssistantSession;
   placeholder: string;
   className?: string;
   /** Shows a close button in its strip. */
   onClose?: () => void;
+  /** More buttons in its strip, before the close button. */
+  extraActions?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const { resolvedLanguage: locale } = useInstanceSettings();
@@ -191,7 +259,7 @@ export function EmbeddedAssistant({
     [t],
   );
 
-  const closeButton = onClose ? (
+  const closeOnly = onClose ? (
     <Button
       type="button"
       variant="ghost"
@@ -205,6 +273,13 @@ export function EmbeddedAssistant({
       <X aria-hidden className="size-3.5" />
     </Button>
   ) : null;
+  const closeButton =
+    extraActions || closeOnly ? (
+      <>
+        {extraActions}
+        {closeOnly}
+      </>
+    ) : null;
 
   if (session.block) {
     return (

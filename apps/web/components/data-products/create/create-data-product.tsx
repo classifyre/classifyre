@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Code2, Loader2, Package, Plus, Workflow } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   EMPTY_VISUAL_QUERY_SPEC,
@@ -11,6 +11,7 @@ import {
 import {
   Alert,
   AlertDescription,
+  Button,
   Input,
   Label,
   MultiSelect,
@@ -30,7 +31,6 @@ import {
   type GovernanceStep,
 } from "@/components/governance/governance-steps";
 import { PageTitle } from "@/components/page-title";
-import { tileActiveClass, tileIdleClass } from "@/components/panel-card";
 import { StickyActionToolbar } from "@/components/sticky-action-toolbar";
 import { useTranslation } from "@/hooks/use-translation";
 import { productPath } from "@/lib/data-product-paths";
@@ -84,19 +84,20 @@ import { usePortDesign } from "../editor/use-port-design";
 import { assistantChatSubject } from "@workspace/schemas/assistant";
 import { carryDraftChat } from "@/lib/assistant-chats";
 import { randomUuid } from "@/lib/random-uuid";
+import { useUrlParams } from "@/lib/url-filters";
+import { BuildKindChooser, type BuildKind } from "./build-kind-chooser";
 
 /** Radix selects cannot hold an empty value. */
 const NO_TEAM = "none";
 
 type Intent = "draft" | "publish";
 
-/** `live_sql`: Classifyre runs the SQL. `external`: a table built elsewhere. */
-type BuildKind = "live_sql" | "external";
-
 /**
  * `/data-products/new`: start or publish a Data Product, or add an output port
- * to one (`?product=`), on one page with the same stepper as a new source.
- * Query data opens it with its SQL or canvas (`?from=`). Someone without a
+ * to one (`?product=`, opened from the product's own page), with the same
+ * stepper as a new source. A new product first asks how it is built
+ * (`?kind=`, kept so a reload stays past the question); Query data opens it
+ * with its SQL or canvas (`?from=`), which is live SQL. Someone without a
  * publishing team proposes the product instead.
  */
 export function CreateDataProduct({
@@ -109,7 +110,8 @@ export function CreateDataProduct({
   const { t } = useTranslation();
   const router = useRouter();
   const href = useNsPath();
-  const { data: options, loading: loadingOptions } = useDataProductOptions(true);
+  const { data: options, loading: loadingOptions } =
+    useDataProductOptions(true);
 
   const [start] = React.useState(() => readDataProductStart(startId));
   const givenSql =
@@ -117,24 +119,34 @@ export function CreateDataProduct({
       ? start.sql.trim()
       : "";
 
-  const [addingPort, setAddingPort] = React.useState(Boolean(givenProductId));
+  const addingPort = Boolean(givenProductId);
+  const { searchParams, setParams } = useUrlParams();
+  // Asked first for a new product, unless Query data already said: live SQL.
+  const [buildKindChoice, setBuildKindChoice] =
+    React.useState<BuildKind | null>(() => {
+      if (start) return "live_sql";
+      const kind = searchParams.get("kind");
+      return kind === "live_sql" || kind === "external" ? kind : null;
+    });
+  const chooseBuildKind = (kind: BuildKind | null) => {
+    setBuildKindChoice(kind);
+    setParams({ kind });
+  };
   const [name, setName] = React.useState("");
   // This draft's own key: its canvas chat moves along when it is saved.
   const [draftKey] = React.useState(() => randomUuid());
   const [slug, setSlug] = React.useState("");
   const [slugTouched, setSlugTouched] = React.useState(false);
-  const [domains, setDomains] = React.useState<DataProductGlossaryTermDto[]>([]);
+  const [domains, setDomains] = React.useState<DataProductGlossaryTermDto[]>(
+    [],
+  );
   const [glossaryTerms, setGlossaryTerms] = React.useState<
     DataProductGlossaryTermDto[]
   >([]);
   const [portName, setPortName] = React.useState(givenProductId ? "" : "main");
   const [description, setDescription] = React.useState("");
   const [owningGroupId, setOwningGroupId] = React.useState("");
-  const [targetProductId, setTargetProductId] = React.useState(
-    givenProductId ?? "",
-  );
   const [audience, setAudience] = React.useState<string[]>([]);
-  const [buildKindChoice, setBuildKind] = React.useState<BuildKind>("live_sql");
   const [externalDraft, setExternalDraft] =
     React.useState<ExternalDraft>(EMPTY_EXTERNAL);
   const [groups, setGroups] = React.useState<DataProductGroupDto[]>([]);
@@ -170,16 +182,17 @@ export function CreateDataProduct({
   // ── What the choices mean ─────────────────────────────────────────────────
   const canPublish = Boolean(options?.canPublish && options.groups.length);
   // What the person has not chosen yet: their first team and first product.
-  const teamId = owningGroupId || (canPublish ? options!.groups[0]!.id : NO_TEAM);
+  const teamId =
+    owningGroupId || (canPublish ? options!.groups[0]!.id : NO_TEAM);
   const proposing = !addingPort && Boolean(options) && teamId === NO_TEAM;
-  const targetId = targetProductId || options?.editableProducts[0]?.id || "";
+  const targetId = givenProductId ?? "";
   const target = options?.editableProducts.find((p) => p.id === targetId);
   // A product's ports are built one way: a new port follows its product.
   const buildKind: BuildKind = addingPort
     ? target?.buildKind === "external"
       ? "external"
       : "live_sql"
-    : buildKindChoice;
+    : (buildKindChoice ?? "live_sql");
   const isExternal = buildKind === "external";
   const externalSpec = React.useMemo(
     () => (isExternal ? externalSpecOf(externalDraft) : null),
@@ -189,11 +202,12 @@ export function CreateDataProduct({
   const sql = !isExternal && canvasErrors.length === 0 ? design.sql.trim() : "";
   const hasDefinition = Boolean(sql || externalSpec);
   const { data: inputOptions, reload: reloadInputOptions } =
-    useDataProductInputOptions(
-      addingPort ? targetId || null : undefined,
-    );
+    useDataProductInputOptions(addingPort ? targetId || null : undefined);
   const resultContract = React.useMemo(() => resultContractOf(spec), [spec]);
-  const resultDescriptions = React.useMemo(() => resultDescriptionsOf(spec), [spec]);
+  const resultDescriptions = React.useMemo(
+    () => resultDescriptionsOf(spec),
+    [spec],
+  );
   const output = useOutputPreview({
     enabled: true,
     sql,
@@ -207,10 +221,15 @@ export function CreateDataProduct({
         : teamId,
   });
 
-  const described = React.useMemo(() => describedOf(output.preview), [output.preview]);
+  const described = React.useMemo(
+    () => describedOf(output.preview),
+    [output.preview],
+  );
 
   const sqlName = productSqlName(
-    addingPort ? (target?.slug ?? "product") : slug || sqlWord(name) || "product",
+    addingPort
+      ? (target?.slug ?? "product")
+      : slug || sqlWord(name) || "product",
     portName || "main",
   );
   const named = addingPort
@@ -345,7 +364,10 @@ export function CreateDataProduct({
     }
     // The draft's chat goes along to the product it became.
     if (!addingPort) {
-      carryDraftChat(draftKey, assistantChatSubject("data-product", product.id));
+      carryDraftChat(
+        draftKey,
+        assistantChatSubject("data-product", product.id),
+      );
     }
     router.push(href(productPath(product, saved)));
     if (problems.length > 0) {
@@ -416,7 +438,9 @@ export function CreateDataProduct({
   // ── Steps ─────────────────────────────────────────────────────────────────
   const portNameField = (
     <div className="space-y-1.5">
-      <Label htmlFor="dp-port-name">{t("dataProducts.fields.portName")} *</Label>
+      <Label htmlFor="dp-port-name">
+        {t("dataProducts.fields.portName")} *
+      </Label>
       <Input
         id="dp-port-name"
         data-testid="dp-port-name"
@@ -441,91 +465,46 @@ export function CreateDataProduct({
       )}
     >
       {!addingPort && (
-        <div className="space-y-1.5">
-          <Label>{t("dataProducts.external.howBuilt")}</Label>
-          <div className="grid grid-cols-2 gap-2" role="group">
-            {(
-              [
-                ["live_sql", Code2, "kindLive", "kindLiveHint", "dp-kind-live"],
-                [
-                  "external",
-                  Workflow,
-                  "kindExternal",
-                  "kindExternalHint",
-                  "dp-kind-external",
-                ],
-              ] as const
-            ).map(([value, Icon, label, hint, testId]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={buildKind === value}
-                onClick={() => setBuildKind(value)}
-                className={`cursor-pointer rounded-[4px] border-2 px-3 py-2 text-left text-xs ${
-                  buildKind === value ? tileActiveClass : tileIdleClass
-                }`}
-                data-testid={testId}
-              >
-                <Icon className="mb-1 size-4" aria-hidden />
-                <span className="block font-semibold">
-                  {t(`dataProducts.external.${label}`)}
-                </span>
-                <span className="mt-0.5 block text-[11px] opacity-70">
-                  {t(`dataProducts.external.${hint}`)}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {!givenProductId && (options?.editableProducts.length ?? 0) > 0 && (
-        <div className="grid grid-cols-2 gap-2">
-          {(
-            [
-              [false, Package, "modeNew", "dp-mode-new"],
-              [true, Plus, "modeAddPort", "dp-mode-add-port"],
-            ] as const
-          ).map(([value, Icon, label, testId]) => (
-            <button
-              key={label}
+        <div
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[4px] border-2 border-border bg-muted/40 px-3 py-2 text-sm"
+          data-testid="dp-kind-chosen"
+        >
+          <span className="text-muted-foreground">
+            {t("dataProducts.external.howBuiltLabel")}
+          </span>
+          <span className="font-semibold">
+            {t(
+              isExternal
+                ? "dataProducts.external.kindExternal"
+                : "dataProducts.external.kindLive",
+            )}
+          </span>
+          {!start && (
+            <Button
               type="button"
-              aria-pressed={addingPort === value}
-              onClick={() => setAddingPort(value)}
-              className={`cursor-pointer rounded-[4px] border-2 px-3 py-2 text-left text-xs font-semibold ${
-                addingPort === value ? tileActiveClass : tileIdleClass
-              }`}
-              data-testid={testId}
+              variant="link"
+              size="sm"
+              className="ml-auto h-auto p-0"
+              onClick={() => chooseBuildKind(null)}
+              data-testid="dp-kind-change"
             >
-              <Icon className="mb-1 size-4" aria-hidden />
-              {t(`dataProducts.publish.${label}`)}
-            </button>
-          ))}
+              {t("dataProducts.chooser.change")}
+            </Button>
+          )}
         </div>
       )}
 
       {addingPort ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          {!givenProductId && (
+          {target && (
             <div className="space-y-1.5">
-              <Label htmlFor="dp-target-product">
-                {t("dataProducts.publish.selectProduct")}
-              </Label>
-              <Select value={targetId} onValueChange={setTargetProductId}>
-                <SelectTrigger
-                  id="dp-target-product"
-                  data-testid="dp-target-product"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(options?.editableProducts ?? []).map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name} ({p.domains.map((d) => d.term).join(", ")})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label>{t("dataProducts.publish.selectProduct")}</Label>
+              <p
+                className="flex h-9 items-center truncate rounded-[4px] border-2 border-border bg-muted/40 px-3 text-sm font-medium"
+                data-testid="dp-target-product"
+              >
+                {target.name}
+              </p>
             </div>
           )}
           {portNameField}
@@ -550,10 +529,7 @@ export function CreateDataProduct({
       />
 
       {!addingPort && (
-        <GlossaryTermsField
-          value={glossaryTerms}
-          onChange={setGlossaryTerms}
-        />
+        <GlossaryTermsField value={glossaryTerms} onChange={setGlossaryTerms} />
       )}
 
       {!addingPort && (
@@ -729,7 +705,9 @@ export function CreateDataProduct({
                   <MultiSelect values={audience} onValuesChange={setAudience}>
                     <MultiSelectTrigger className="w-full">
                       <MultiSelectValue
-                        placeholder={t("dataProducts.publish.audiencePlaceholder")}
+                        placeholder={t(
+                          "dataProducts.publish.audiencePlaceholder",
+                        )}
                       />
                     </MultiSelectTrigger>
                     <MultiSelectContent>
@@ -780,61 +758,67 @@ export function CreateDataProduct({
           description={t("dataProducts.create.subtitle")}
         />
       </div>
-      <GovernanceSteps
-        steps={steps}
-        label={t("dataProducts.create.stepsLabel")}
-        footer={
-          <StickyActionToolbar
-            onTest={proposing ? undefined : () => void submit("draft")}
-            testLabel={t("dataProducts.create.saveDraft")}
-            testIcon={spinner("draft")}
-            testTestId="dp-save-draft"
-            onSaveAndRun={() => void submit("publish")}
-            saveAndRunLabel={t(
-              proposing
-                ? "dataProducts.proposal.propose"
-                : output.preview?.needsConsent
-                  ? "dataProducts.publish.askApproval"
-                  : addingPort
-                    ? "dataProducts.publish.addPort"
-                    : "dataProducts.publish.publishButton",
-            )}
-            runIcon={spinner("publish")}
-            saveAndRunTestId="dp-submit"
-            isBusy={saving !== null}
-            disabled={!named || !options}
-            saveAndRunDisabled={!proposing && !sqlReady}
-            hint={
-              !named
-                ? t(
-                    addingPort
-                      ? "dataProducts.create.needsPortName"
-                      : "dataProducts.create.needsName",
-                  )
-                : !proposing && isExternal && !externalSpec
+      {!addingPort && buildKindChoice === null ? (
+        <BuildKindChooser onChoose={chooseBuildKind} />
+      ) : (
+        <GovernanceSteps
+          steps={steps}
+          label={t("dataProducts.create.stepsLabel")}
+          footer={
+            <StickyActionToolbar
+              onTest={proposing ? undefined : () => void submit("draft")}
+              testLabel={t("dataProducts.create.saveDraft")}
+              testIcon={spinner("draft")}
+              testTestId="dp-save-draft"
+              onSaveAndRun={() => void submit("publish")}
+              saveAndRunLabel={t(
+                proposing
+                  ? "dataProducts.proposal.propose"
+                  : output.preview?.needsConsent
+                    ? "dataProducts.publish.askApproval"
+                    : addingPort
+                      ? "dataProducts.publish.addPort"
+                      : "dataProducts.publish.publishButton",
+              )}
+              runIcon={spinner("publish")}
+              saveAndRunTestId="dp-submit"
+              isBusy={saving !== null}
+              disabled={!named || !options}
+              saveAndRunDisabled={!proposing && !sqlReady}
+              hint={
+                !named
                   ? t(
-                      externalDraft.targetAssetId
-                        ? "dataProducts.external.needsColumns"
-                        : "dataProducts.external.needsTable",
+                      addingPort
+                        ? "dataProducts.create.needsPortName"
+                        : "dataProducts.create.needsName",
                     )
-                : !proposing && !sql
-                  ? spec.tables.length === 0
-                    ? t("dataProducts.create.needsTables")
-                    : canvasErrors.some((d) => d.code === "disconnected_table")
-                      ? t("dataProducts.create.needsLinks")
-                      : canvasErrors[0]?.message
-                  : undefined
-            }
-            notice={
-              submitError ? (
-                <Alert variant="destructive">
-                  <AlertDescription>{submitError}</AlertDescription>
-                </Alert>
-              ) : undefined
-            }
-          />
-        }
-      />
+                  : !proposing && isExternal && !externalSpec
+                    ? t(
+                        externalDraft.targetAssetId
+                          ? "dataProducts.external.needsColumns"
+                          : "dataProducts.external.needsTable",
+                      )
+                    : !proposing && !sql
+                      ? spec.tables.length === 0
+                        ? t("dataProducts.create.needsTables")
+                        : canvasErrors.some(
+                              (d) => d.code === "disconnected_table",
+                            )
+                          ? t("dataProducts.create.needsLinks")
+                          : canvasErrors[0]?.message
+                      : undefined
+              }
+              notice={
+                submitError ? (
+                  <Alert variant="destructive">
+                    <AlertDescription>{submitError}</AlertDescription>
+                  </Alert>
+                ) : undefined
+              }
+            />
+          }
+        />
+      )}
     </div>
   );
 }

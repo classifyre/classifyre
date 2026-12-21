@@ -12,11 +12,22 @@ trap 'kill 0' EXIT INT TERM
 # Always start from a clean Next.js cache.
 rm -rf apps/web/.next
 
+# The docs site is served at the root of port 3004 here. `docusaurus serve` runs with
+# NODE_ENV=production, which would default the base path to /docs/ (how the web app
+# bundles it) and show "Your Docusaurus site did not load properly". Override it.
+export DOCS_BASE_PATH=/
+
 DOCUSAURUS_CMD="${DOCUSAURUS_MODE:-serve}"
 if [ "${DOCUSAURUS_CMD}" = "serve" ]; then
+  # A build/ made for another base path (e.g. `bun run docs:bundle`) is unusable here.
+  if [ -d apps/documentation/build ] && [ ! -f apps/documentation/build/.lan-base-root ]; then
+    echo "apps/documentation/build was not built for baseUrl=/, rebuilding..."
+    rm -rf apps/documentation/build
+  fi
   if [ ! -d apps/documentation/build ]; then
     echo "Building apps/documentation first..."
-    DOCS_BASE_PATH=/ bun run --cwd apps/documentation build
+    bun run --cwd apps/documentation build
+    touch apps/documentation/build/.lan-base-root
   fi
   if [ ! -d apps/marketing/build ]; then
     echo "Building apps/marketing first..."

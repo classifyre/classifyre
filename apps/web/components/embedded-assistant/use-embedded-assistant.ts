@@ -41,6 +41,16 @@ import {
   type AssistantThread,
   type AssistantTranscriptMessage,
 } from "@/lib/assistant-transcript";
+import {
+  assistantUiCookieName,
+  EMPTY_ASSISTANT_UI,
+  readAssistantUi,
+  rememberThread,
+  writeAssistantUi,
+  type AssistantDock,
+  type AssistantUiState,
+  type FloatingRect,
+} from "@/lib/assistant-ui-cookie";
 import type { EmbeddedSuggestion, EmbeddedSurface } from "./surface";
 
 /** A transcript message with the steps that led to it, for the chat to show. */
@@ -79,9 +89,11 @@ const nextFrame = () =>
 
 /**
  * One chat, owned by the page it is embedded in and always about what that
- * page shows. A saved subject gets a fresh conversation on opening, with its
- * earlier ones a click away; a draft's chat lives on the page and moves along
- * when the draft is saved.
+ * page shows. A saved subject opens on the conversation that was in front
+ * the last time (a fresh one the first time), with its earlier ones a click
+ * away; a draft's chat lives on the page and moves along when the draft is
+ * saved. Whether the chat was open, docked in the page or floating, and
+ * where it floated, is remembered too (`assistant-ui-cookie.ts`).
  */
 export function useEmbeddedAssistant(surface: EmbeddedSurface) {
   const { t } = useTranslation();
@@ -186,22 +198,83 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
     }
   }, [identity, saver, replaceThread]);
 
+  // ── How it was left: open or not, docked or floating, which chat ─────────
+  const [dock, setDock] = React.useState<AssistantDock>("docked");
+  const [floatRect, setFloatRect] = React.useState<FloatingRect | null>(null);
+  const cookieName = me?.actor.id
+    ? assistantUiCookieName(me.actor.id, getActiveNamespaceSlug() ?? "-")
+    : null;
+  const uiRef = React.useRef<AssistantUiState>(EMPTY_ASSISTANT_UI);
+  // The cookie that was read: nothing is written before it, so a first
+  // render never overwrites what the last visit left.
+  const [uiReadFrom, setUiReadFrom] = React.useState<string | null>(null);
   React.useEffect(() => {
-    if (!identity || !subjectKey || block) return;
+    if (!cookieName) return;
+    const saved = readAssistantUi(cookieName);
+    uiRef.current = saved;
+    setOpen(saved.open);
+    setDock(saved.dock);
+    setFloatRect(saved.rect);
+    setUiReadFrom(cookieName);
+  }, [cookieName]);
+  const uiReady = cookieName !== null && uiReadFrom === cookieName;
+  const writeUi = React.useCallback(
+    (patch: Partial<AssistantUiState>) => {
+      if (!cookieName) return;
+      uiRef.current = { ...uiRef.current, ...patch };
+      writeAssistantUi(cookieName, uiRef.current);
+    },
+    [cookieName],
+  );
+  React.useEffect(() => {
+    if (uiReady) writeUi({ open, dock, rect: floatRect });
+  }, [uiReady, writeUi, open, dock, floatRect]);
+
+  /** The subject whose last conversation was looked for (and put in front). */
+  const [restoredFor, setRestoredFor] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!identity || !subjectKey || block || !uiReady) return;
     let current = true;
     void loadKeptThreads(subjectKey).then((threads) => {
       if (!current) return;
       threads.forEach((entry) => saver.markKept(subjectKey, entry));
       setKept(threads);
+      // The conversation that was in front last time, unless one has been
+      // started (or carried over from the draft) since.
+      const wanted = uiRef.current.threads[subjectKey];
+      const chosen = wanted
+        ? threads.find((entry) => entry.id === wanted)
+        : undefined;
+      if (chosen && !hasUserMessage(threadRef.current.messages)) {
+        replaceThread({
+          id: chosen.id,
+          title: chosen.title,
+          messages: chosen.messages,
+        });
+      }
+      setRestoredFor(subjectKey);
     });
     return () => {
       current = false;
     };
-  }, [identity, subjectKey, block, saver]);
+  }, [identity, subjectKey, block, saver, uiReady, replaceThread]);
 
   React.useEffect(() => {
     if (subjectKey && identity) saver.save(subjectKey, thread);
   }, [thread, subjectKey, identity, saver]);
+
+  // Which conversation is in front, for the next visit: a new chat that
+  // has nothing in it yet is a fresh start then too.
+  React.useEffect(() => {
+    if (!uiReady || !subjectKey || restoredFor !== subjectKey) return;
+    const threads = { ...uiRef.current.threads };
+    if (hasUserMessage(thread.messages)) {
+      writeUi({ threads: rememberThread(threads, subjectKey, thread.id) });
+    } else if (threads[subjectKey]) {
+      delete threads[subjectKey];
+      writeUi({ threads });
+    }
+  }, [uiReady, subjectKey, restoredFor, thread, writeUi]);
 
   // Leaving the page stops an answer nobody is waiting for.
   React.useEffect(() => () => abortRef.current?.abort(), []);
@@ -633,6 +706,10 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
     inputRef,
     open,
     setOpen,
+    dock,
+    setDock,
+    floatRect,
+    setFloatRect,
     send,
     ask,
     stop,

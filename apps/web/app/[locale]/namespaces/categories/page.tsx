@@ -138,9 +138,9 @@ export default function CategoriesPage() {
           <div className="space-y-8" aria-label={t("common.loading")}>
             {Array.from({ length: 3 }, (_, index) => (
               <div key={index} className="space-y-3 border-t pt-5">
-                <Skeleton className="h-6 w-48 bg-muted" />
-                <Skeleton className="h-4 w-full max-w-md bg-muted" />
-                <Skeleton className="h-4 w-32 bg-muted" />
+                <Skeleton className="h-6 w-48" />
+                <Skeleton className="h-4 w-full max-w-md" />
+                <Skeleton className="h-4 w-32" />
               </div>
             ))}
           </div>

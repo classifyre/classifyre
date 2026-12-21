@@ -221,16 +221,16 @@ function SketchPlaceholder({
 export function CaseCardSkeleton() {
   return (
     <Card aria-hidden="true" className="h-full gap-0 overflow-hidden py-0 shadow-none">
-      <Skeleton className="aspect-[16/9] w-full rounded-none border-b-2 border-border bg-muted" />
+      <Skeleton className="aspect-[16/9] w-full rounded-none border-b-2 border-border" />
       <CardContent className="space-y-3 p-4">
         <div className="flex justify-between">
-          <Skeleton className="h-5 w-16 bg-muted" />
-          <Skeleton className="h-5 w-20 bg-muted" />
+          <Skeleton className="h-5 w-16" />
+          <Skeleton className="h-5 w-20" />
         </div>
-        <Skeleton className="h-5 w-3/4 bg-muted" />
-        <Skeleton className="h-10 w-full bg-muted" />
-        <Skeleton className="h-12 w-full bg-muted" />
-        <Skeleton className="h-4 w-1/2 bg-muted" />
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-4 w-1/2" />
       </CardContent>
     </Card>
   );

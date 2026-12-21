@@ -104,6 +104,12 @@ export const tileActiveClass =
 /** The same card, not chosen. */
 export const tileIdleClass =
   "border-border bg-card text-foreground transition-colors hover:bg-secondary/40";
+/**
+ * A loading placeholder on a chosen (inverted) tile: the same grey as
+ * anywhere else, as a veil of white over the dark tile, never the accent.
+ */
+export const invertedSkeletonClass =
+  "[--skeleton:rgb(255_255_255/0.08)] [--skeleton-highlight:rgb(255_255_255/0.16)]";
 /** The quieter text on a tile (its label, a line under the number). */
 export const tileMutedText = (active: boolean) =>
   active ? "text-accent/70" : "text-muted-foreground";

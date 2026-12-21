@@ -323,6 +323,14 @@ export function DataProductDetail({ id }: { id: string }) {
               {t("dataProducts.actions.lifecycleCertify")}
             </Button>
           )}
+          {product.canEdit && !retired && !proposed && (
+            <Button size="sm" variant="outline" asChild>
+              <Link href={addPortHref} data-testid="dp-header-add-port-btn">
+                <Plus className="mr-1.5 size-4" aria-hidden />
+                {t("dataProducts.ports.addButton")}
+              </Link>
+            </Button>
+          )}
           {product.canEdit && !retired && (
             <Button size="sm" variant="outline" asChild>
               <Link href={href(editPath(product))} data-testid="dp-edit-btn">

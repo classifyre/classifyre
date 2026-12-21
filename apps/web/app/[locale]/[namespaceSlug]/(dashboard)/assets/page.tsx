@@ -40,11 +40,10 @@ const TABLE_PARAMS = [
 ] as const;
 
 /**
- * Discover Assets, four ways (`?tab=`): Explore — the entrance: the map of
- * every asset the list under it matches, clusters that open in place, with
- * lineage between them; Raw — everything scanned; Governed — what someone
- * owns, scanned or shared, with its usage; Shared — saved queries shared as
- * governed datasets. Each is the same asset list; the dashboard's numbers
+ * Discover Assets, three ways (`?tab=`): Raw — the entrance: everything
+ * scanned; Governed — what someone owns, scanned or shared, with its usage;
+ * Explore — the map of every asset the list under it matches, clusters that
+ * open in place, with lineage between them. Each is the same asset list; the dashboard's numbers
  * open them with the same filter (`?governance=`, `?responsible=me`).
  *
  * The tab follows the URL rather than leading it, so the list of the tab
@@ -62,7 +61,7 @@ export default function AssetsPage() {
     param ?? "",
   )
     ? (param as AssetsTab)
-    : "explore";
+    : "raw";
 
   const switchTab = (next: string) => {
     if (next === tab) return;

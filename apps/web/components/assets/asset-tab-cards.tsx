@@ -9,13 +9,14 @@ import { Skeleton, TabsList, TabsTrigger } from "@workspace/ui/components";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 
-export const ASSETS_TABS = ["explore", "raw", "governed"] as const;
+export const ASSETS_TABS = ["raw", "governed", "explore"] as const;
 export type AssetsTab = (typeof ASSETS_TABS)[number];
 
 /**
  * The three views of the assets page, as cards that are tabs: each shows
- * what is behind it, and the URL keeps the one picked (`?tab=`). Explore,
- * the map of every asset, comes first: it is the page's entrance.
+ * what is behind it, and the URL keeps the one picked (`?tab=`). Raw, the
+ * list of everything scanned, comes first: it is the page's entrance; the
+ * Explore map comes last.
  */
 export function AssetTabCards({
   overview,
@@ -45,13 +46,6 @@ export function AssetTabCards({
       aria-label={t("assets.tabs.label")}
     >
       <TabCard
-        value="explore"
-        icon={Waypoints}
-        label={t("assets.explore.tab")}
-        value_={n(savedViews)}
-        sub={t("assets.explore.tabSub")}
-      />
-      <TabCard
         value="raw"
         icon={Database}
         label={t("assets.tabs.raw")}
@@ -79,9 +73,20 @@ export function AssetTabCards({
             : null
         }
       />
+      <TabCard
+        value="explore"
+        icon={Waypoints}
+        label={t("assets.explore.tab")}
+        value_={n(savedViews)}
+        sub={t("assets.explore.tabSub")}
+      />
     </TabsList>
   );
 }
+
+/** On the chosen (inverted) card the placeholders are a white veil. */
+const activeSkeleton =
+  "group-data-[state=active]:[--skeleton:rgb(255_255_255/0.08)] group-data-[state=active]:[--skeleton-highlight:rgb(255_255_255/0.16)]";
 
 function TabCard({
   value,
@@ -126,7 +131,7 @@ function TabCard({
             {label}
           </span>
           {value_ === null ? (
-            <Skeleton className="mt-1 h-[30px] w-20 bg-muted group-data-[state=active]:bg-accent/20" />
+            <Skeleton className={cn("mt-1 h-[30px] w-20", activeSkeleton)} />
           ) : (
             <span
               className="mt-1 block text-3xl font-black leading-none"
@@ -136,7 +141,7 @@ function TabCard({
             </span>
           )}
           {sub === null ? (
-            <Skeleton className="mt-1.5 h-4 w-36 bg-muted group-data-[state=active]:bg-accent/20" />
+            <Skeleton className={cn("mt-1.5 h-4 w-36", activeSkeleton)} />
           ) : (
             <span className="mt-1.5 block truncate text-xs text-muted-foreground group-data-[state=active]:text-accent/70">
               {sub}

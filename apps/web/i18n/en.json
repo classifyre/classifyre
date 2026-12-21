@@ -98,7 +98,10 @@
     "open": "Ask AI",
     "close": "Close chat",
     "askNext": "Ask next",
-    "suggestChange": "Ask for a change"
+    "suggestChange": "Ask for a change",
+    "popOut": "Pop out: float the chat over the page",
+    "dock": "Dock the chat back in the page",
+    "move": "Move the chat. Arrow keys move it, Shift and arrow keys resize it."
   },
   "workspaces": {
     "directory": "Workspace directory",
@@ -8552,7 +8555,7 @@
     },
     "contract": {
       "title": "Data contract",
-      "description": "This asset as an Open Data Contract Standard (ODCS v3.2) contract: description, team, columns with their access (clear, masked, hidden) and quality rules. Apply one to fill them in.",
+      "description": "This asset as a Linux Foundation / Bitol Open Data Contract Standard (ODCS v3.2) contract: description, team, columns with their access (clear, masked, hidden) and quality rules. Apply one to fill them in.",
       "yaml": "Download YAML",
       "json": "Download JSON",
       "import": "Apply a contract",
@@ -9477,7 +9480,11 @@
       "gridView": "Card grid view",
       "tableView": "Table view",
       "emptyTitle": "No Data Products yet",
-      "emptyDescription": "Start one here and draft it on the canvas, or start from a query in the SQL workbench."
+      "emptyDescription": "Start one here and draft it on the canvas, or start from a query in the SQL workbench.",
+      "noMatchTitle": "No Data Product matches",
+      "noMatchDescription": "Clear a filter or search for something else.",
+      "updating": "Updating…",
+      "count": "{{count}} Data Products"
     },
     "fields": {
       "name": "Name",
@@ -9509,7 +9516,8 @@
       "allLifecycles": "All lifecycles",
       "needsAttention": "Needs attention",
       "everyone": "All",
-      "mine": "Mine"
+      "mine": "Mine",
+      "allBuilt": "Built anywhere"
     },
     "health": {
       "healthy": "Healthy",
@@ -9811,7 +9819,7 @@
       "versionNote": "People read version {{version}} now. Your draft replaces it once you publish, as a new version."
     },
     "odps": {
-      "exportDesc": "Bitol Open Data Product Standard v1.1.0. Each output port has its own data contract (ODCS v3.2.0), in the ZIP with the product.",
+      "exportDesc": "Linux Foundation / Bitol Open Data Product Standard (ODPS v1.1.0). Each output port has its own data contract (ODCS v3.2.0), in the ZIP with the product.",
       "importTitle": "Import an ODPS file",
       "importDesc": "Checks the file against ODPS v1.1.0 and creates the Data Product. Ports that still need SQL or an approval start as drafts.",
       "validateDryRun": "Validate (dry run)",
@@ -10215,6 +10223,62 @@
       "contractNote": "These go into the contract readers and agents see.",
       "proposalColumn": "Result column",
       "proposalRemove": "Removed from the result"
+    },
+    "summary": {
+      "products": "Data Products",
+      "productsSub": "{{live}} in Classifyre, {{external}} elsewhere",
+      "reads": "Reads, {{days}} days",
+      "readsNone": "Nothing read yet",
+      "readsNew": "None in the days before",
+      "readsChange": "{{change}} on the days before ({{previous}})",
+      "attention": "Needs attention",
+      "attentionNone": "Every published one is healthy",
+      "attentionSub": "{{degraded}} degraded, {{blocked}} blocked, {{unavailable}} unavailable",
+      "certified": "Certified",
+      "certifiedSub": "{{promoted}} promoted, {{unpublished}} not published yet"
+    },
+    "list": {
+      "product": "Data Product",
+      "reads": "Reads",
+      "status": "Status",
+      "domains": "Domains",
+      "built": "Built",
+      "ports": "Ports",
+      "portsValue": "{{out}} out, {{in}} in",
+      "owner": "Owner",
+      "version": "Version",
+      "updated": "Updated"
+    },
+    "chooser": {
+      "intro": "This decides where the data is made. Everything after it, the name, the masks and who may read it, works the same way for both.",
+      "fresh": "How fresh",
+      "youDo": "What you do",
+      "bestFor": "Best for",
+      "liveFresh": "As fresh as the sources: the SQL runs on every read.",
+      "liveYouDo": "Pick and join scanned tables on the canvas, or write SQL.",
+      "liveBestFor": "Views and joins over data Classifyre already scans.",
+      "liveCta": "Build it in Classifyre",
+      "externalFresh": "As fresh as your pipeline's last run.",
+      "externalYouDo": "Pick the table your pipeline builds and the columns readers get.",
+      "externalBestFor": "Heavy transforms already modeled in dbt, Databricks, Snowflake or Spark.",
+      "externalCta": "Use a table built elsewhere",
+      "liveFlowLabel": "Your scanned sources are joined by the SQL on every read. Masks, row rules and the read log apply before anything reaches the SQL workbench, DBeaver, psql, Power BI, Excel, Tableau or AI agents.",
+      "externalFlowLabel": "Your pipeline, such as dbt, Databricks, Snowflake, Spark or Airflow, builds one table on its own schedule. Classifyre guards every read of that table with masks, row rules and the read log, for the same readers.",
+      "change": "Change",
+      "sourcesYours": "Your sources",
+      "sourcesExamples": "Sources you scan",
+      "liveCore": "Live SQL",
+      "liveCoreSub": "Joins your tables on every read",
+      "guardCore": "Classifyre",
+      "guardCoreSub": "Guards every read of the table",
+      "guardMasks": "Masks stay on",
+      "guardRows": "Row rules",
+      "guardLog": "Every read logged",
+      "readers": "Who reads it",
+      "readerWorkbench": "SQL workbench",
+      "readerAgents": "AI agents (MCP)",
+      "pipeline": "Your pipeline",
+      "pipelineTable": "The table it builds"
     }
   },
   "connect": {

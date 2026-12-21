@@ -98,7 +98,10 @@
     "open": "KI fragen",
     "close": "Chat schließen",
     "askNext": "Als Nächstes fragen",
-    "suggestChange": "Änderung erbitten"
+    "suggestChange": "Änderung erbitten",
+    "popOut": "Herauslösen: Chat über der Seite schweben lassen",
+    "dock": "Chat wieder in die Seite andocken",
+    "move": "Chat verschieben. Pfeiltasten verschieben, Umschalt und Pfeiltasten ändern die Größe."
   },
   "workspaces": {
     "directory": "Arbeitsbereichsübersicht",
@@ -8552,7 +8555,7 @@
     },
     "contract": {
       "title": "Datenvertrag",
-      "description": "Dieses Asset als Open-Data-Contract-Standard-Vertrag (ODCS v3.2): Beschreibung, Team, Spalten mit ihrem Zugriff (lesbar, maskiert, ausgeblendet) und Qualitätsregeln. Einen anwenden, um sie auszufüllen.",
+      "description": "Dieses Asset als Linux-Foundation-/Bitol-Open-Data-Contract-Standard-Vertrag (ODCS v3.2): Beschreibung, Team, Spalten mit ihrem Zugriff (lesbar, maskiert, ausgeblendet) und Qualitätsregeln. Einen anwenden, um sie auszufüllen.",
       "yaml": "YAML herunterladen",
       "json": "JSON herunterladen",
       "import": "Vertrag anwenden",
@@ -9477,7 +9480,11 @@
       "gridView": "Kartenansicht",
       "tableView": "Tabellenansicht",
       "emptyTitle": "Noch keine Datenprodukte",
-      "emptyDescription": "Beginnen Sie hier und entwerfen Sie es auf dem Canvas, oder starten Sie mit einer Abfrage in der SQL-Workbench."
+      "emptyDescription": "Beginnen Sie hier und entwerfen Sie es auf dem Canvas, oder starten Sie mit einer Abfrage in der SQL-Workbench.",
+      "noMatchTitle": "Kein Datenprodukt passt",
+      "noMatchDescription": "Entferne einen Filter oder suche nach etwas anderem.",
+      "updating": "Wird aktualisiert…",
+      "count": "{{count}} Datenprodukte"
     },
     "fields": {
       "name": "Name",
@@ -9509,7 +9516,8 @@
       "allLifecycles": "Alle Lebenszyklen",
       "needsAttention": "Braucht Aufmerksamkeit",
       "everyone": "Alle",
-      "mine": "Meine"
+      "mine": "Meine",
+      "allBuilt": "Überall gebaut"
     },
     "health": {
       "healthy": "Gesund",
@@ -9811,7 +9819,7 @@
       "versionNote": "Gelesen wird derzeit Version {{version}}. Der Entwurf ersetzt sie beim Veröffentlichen als neue Version."
     },
     "odps": {
-      "exportDesc": "Bitol Open Data Product Standard v1.1.0. Jeder Output-Port hat einen eigenen Datenvertrag (ODCS v3.2.0), im ZIP zusammen mit dem Produkt.",
+      "exportDesc": "Linux Foundation / Bitol Open Data Product Standard (ODPS v1.1.0). Jeder Output-Port hat einen eigenen Datenvertrag (ODCS v3.2.0), im ZIP zusammen mit dem Produkt.",
       "importTitle": "ODPS-Datei importieren",
       "importDesc": "Prüft die Datei gegen ODPS v1.1.0 und legt das Datenprodukt an. Ports, denen SQL oder eine Freigabe fehlt, beginnen als Entwurf.",
       "validateDryRun": "Prüfen (Testlauf)",
@@ -10215,6 +10223,62 @@
       "contractNote": "Das steht im Vertrag, den Leser und Agenten sehen.",
       "proposalColumn": "Ergebnisspalte",
       "proposalRemove": "Aus dem Ergebnis entfernt"
+    },
+    "summary": {
+      "products": "Datenprodukte",
+      "productsSub": "{{live}} in Classifyre, {{external}} anderswo",
+      "reads": "Lesezugriffe, {{days}} Tage",
+      "readsNone": "Noch nichts gelesen",
+      "readsNew": "Keine in den Tagen davor",
+      "readsChange": "{{change}} gegenüber den Tagen davor ({{previous}})",
+      "attention": "Braucht Aufmerksamkeit",
+      "attentionNone": "Alle veröffentlichten sind gesund",
+      "attentionSub": "{{degraded}} eingeschränkt, {{blocked}} gesperrt, {{unavailable}} nicht verfügbar",
+      "certified": "Zertifiziert",
+      "certifiedSub": "{{promoted}} empfohlen, {{unpublished}} noch nicht veröffentlicht"
+    },
+    "list": {
+      "product": "Datenprodukt",
+      "reads": "Lesezugriffe",
+      "status": "Status",
+      "domains": "Domänen",
+      "built": "Gebaut",
+      "ports": "Ports",
+      "portsValue": "{{out}} aus, {{in}} ein",
+      "owner": "Verantwortlich",
+      "version": "Version",
+      "updated": "Aktualisiert"
+    },
+    "chooser": {
+      "intro": "Das entscheidet, wo die Daten entstehen. Alles danach – der Name, die Masken und wer lesen darf – funktioniert für beide gleich.",
+      "fresh": "Wie aktuell",
+      "youDo": "Was Sie tun",
+      "bestFor": "Gut für",
+      "liveFresh": "So aktuell wie die Quellen: das SQL läuft bei jedem Lesen.",
+      "liveYouDo": "Gescannte Tabellen auf dem Canvas wählen und verknüpfen, oder SQL schreiben.",
+      "liveBestFor": "Sichten und Joins über Daten, die Classifyre bereits scannt.",
+      "liveCta": "In Classifyre bauen",
+      "externalFresh": "So aktuell wie der letzte Lauf Ihrer Pipeline.",
+      "externalYouDo": "Die Tabelle wählen, die Ihre Pipeline baut, und die Spalten, die Lesende bekommen.",
+      "externalBestFor": "Aufwendige Transformationen, die bereits in dbt, Databricks, Snowflake oder Spark modelliert sind.",
+      "externalCta": "Anderswo gebaute Tabelle nutzen",
+      "liveFlowLabel": "Das SQL verknüpft Ihre gescannten Quellen bei jedem Lesen. Masken, Zeilenregeln und das Lese-Protokoll greifen, bevor etwas die SQL-Workbench, DBeaver, psql, Power BI, Excel, Tableau oder KI-Agenten erreicht.",
+      "externalFlowLabel": "Ihre Pipeline – etwa dbt, Databricks, Snowflake, Spark oder Airflow – baut eine Tabelle nach eigenem Zeitplan. Classifyre schützt jedes Lesen dieser Tabelle mit Masken, Zeilenregeln und dem Lese-Protokoll, für dieselben Lesenden.",
+      "change": "Ändern",
+      "sourcesYours": "Ihre Quellen",
+      "sourcesExamples": "Quellen, die Sie scannen",
+      "liveCore": "Live-SQL",
+      "liveCoreSub": "Verknüpft Ihre Tabellen bei jedem Lesen",
+      "guardCore": "Classifyre",
+      "guardCoreSub": "Schützt jedes Lesen der Tabelle",
+      "guardMasks": "Masken bleiben an",
+      "guardRows": "Zeilenregeln",
+      "guardLog": "Jedes Lesen protokolliert",
+      "readers": "Wer liest",
+      "readerWorkbench": "SQL-Workbench",
+      "readerAgents": "KI-Agenten (MCP)",
+      "pipeline": "Ihre Pipeline",
+      "pipelineTable": "Die Tabelle, die sie baut"
     }
   },
   "connect": {

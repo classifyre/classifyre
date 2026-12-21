@@ -54,4 +54,43 @@ describe("sortDataProducts", () => {
     expect(asProductSort("price")).toBe("used");
     expect(asProductSort(null)).toBe("used");
   });
+
+  it("turns any order around, and knows the list's columns", () => {
+    expect(sortDataProducts(list, "used", "asc").map((p) => p.name)).toEqual([
+      "Churn",
+      "Alerts",
+      "Revenue",
+    ]);
+    expect(sortDataProducts(list, "name", "desc").map((p) => p.name)).toEqual([
+      "Revenue",
+      "Churn",
+      "Alerts",
+    ]);
+    expect(asProductSort("owner")).toBe("owner");
+  });
+
+  it("sorts versions as numbers and the worst health first", () => {
+    const versions = [
+      {
+        name: "A",
+        createdAt: new Date(0),
+        currentVersion: "1.10.0",
+        healthStatus: "healthy" as const,
+      },
+      {
+        name: "B",
+        createdAt: new Date(0),
+        currentVersion: "1.9.0",
+        healthStatus: "blocked" as const,
+      },
+    ];
+    expect(sortDataProducts(versions, "version").map((p) => p.name)).toEqual([
+      "A",
+      "B",
+    ]);
+    expect(sortDataProducts(versions, "health").map((p) => p.name)).toEqual([
+      "B",
+      "A",
+    ]);
+  });
 });

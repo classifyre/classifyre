@@ -139,9 +139,9 @@ export default function CategoryDetailPage() {
         ) : loading || !categoryId ? (
           <div className="space-y-8" aria-label={t("common.loading")}>
             <div className="space-y-3">
-              <Skeleton className="h-4 w-24 bg-muted" />
-              <Skeleton className="h-10 w-80 max-w-full bg-muted" />
-              <Skeleton className="h-4 w-full max-w-md bg-muted" />
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-10 w-80 max-w-full" />
+              <Skeleton className="h-4 w-full max-w-md" />
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 3 }, (_, index) => (

@@ -219,6 +219,7 @@ test("a domain that does not exist yet is created in the picker", async ({
 }) => {
   const { to } = await mockApi(page);
   await mount(<CreateDataProductHarness />);
+  await page.getByTestId("dp-kind-live").click();
   await page.getByTestId("dp-domain").click();
   await page.getByTestId("dp-domain-search").fill("Finance");
   await expect(page.getByTestId("dp-domain-create")).toHaveCount(0);
@@ -236,6 +237,7 @@ test("suggests data by name, then by what is connected to it, and publishes the 
 }) => {
   const { calls, to } = await mockApi(page);
   await mount(<CreateDataProductHarness />);
+  await page.getByTestId("dp-kind-live").click();
   await expect(page.getByTestId("dp-suggestions-empty")).toBeVisible();
   await expect(page.getByTestId("dp-submit")).toBeDisabled();
 
@@ -294,6 +296,7 @@ test("without a team it is a proposal, and an error keeps the form", async ({
     },
   });
   await mount(<CreateDataProductHarness />);
+  await page.getByTestId("dp-kind-live").click();
   await page.getByTestId("dp-name").fill("Churn");
   await pickDomain(page, "Sales");
   // A team decides who reads it once it claims the product.
@@ -329,6 +332,7 @@ test("a failed access grant opens the product instead of asking to try again", a
     },
   });
   await mount(<CreateDataProductHarness />);
+  await page.getByTestId("dp-kind-live").click();
   await page.getByTestId("dp-name").fill("Revenue");
   await pickDomain(page, "Finance");
   await page.getByTestId("governance-step-access").getByRole("combobox").click();
@@ -366,4 +370,23 @@ test("adds an output port to the product it was opened from", async ({
   expect(to("/data-products/dp-1/output-ports")[0]!.body).toMatchObject({
     portName: "by_month",
   });
+});
+
+test("asks how a new product is built before the form, and can be asked again", async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page);
+  await mount(<CreateDataProductHarness />);
+  await expect(page.getByTestId("dp-kind-chooser")).toBeVisible();
+  await expect(page.getByTestId("dp-name")).toHaveCount(0);
+
+  await page.getByTestId("dp-kind-external").click();
+  await expect(page.getByTestId("dp-kind-chosen")).toContainText("Elsewhere");
+  await page.getByTestId("dp-kind-change").click();
+  await expect(page.getByTestId("dp-kind-chooser")).toBeVisible();
+  await page.getByTestId("dp-kind-live").click();
+  await expect(page.getByTestId("dp-kind-chosen")).toContainText("In Classifyre");
+  // Adding to an existing product lives on that product's page now.
+  await expect(page.getByTestId("dp-mode-add-port")).toHaveCount(0);
 });

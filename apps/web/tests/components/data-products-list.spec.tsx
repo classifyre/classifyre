@@ -51,10 +51,17 @@ test("cards show how much each product is read and sort by it", async ({
     ),
   );
   await mount(<DataProductStorefrontHarness />);
+  // The list is the default; the cards are one click away.
+  await expect(page.getByTestId("dp-table")).toBeVisible();
+  await page.getByTestId("dp-view-grid").click();
 
-  const cards = page.getByTestId("dp-card-grid").locator('[data-testid^="dp-card-"]');
+  const cards = page
+    .getByTestId("dp-card-grid")
+    .locator('[data-testid^="dp-card-"]');
   const order = () =>
-    cards.evaluateAll((list) => list.map((card) => card.getAttribute("data-testid")));
+    cards.evaluateAll((list) =>
+      list.map((card) => card.getAttribute("data-testid")),
+    );
   await expect(cards).toHaveCount(3);
   expect(await order()).toEqual([
     "dp-card-revenue",
@@ -77,6 +84,61 @@ test("cards show how much each product is read and sort by it", async ({
   await page.getByTestId("dp-sort").click();
   await page.getByRole("option", { name: "Newest" }).click();
   expect((await order())[0]).toBe("dp-card-churn");
+});
+
+test("the list sorts by its columns, and the strip counts what the filters leave", async ({
+  mount,
+  page,
+}) => {
+  await page.route(/\/data-products(\/|$|\?)/, (route) =>
+    route.fulfill(
+      route.request().url().includes("/options")
+        ? json({
+            canPublish: true,
+            canPropose: true,
+            viaRole: true,
+            groups: [TEAM],
+            domains: DOMAINS,
+            canCreateDomain: true,
+            editableProducts: [],
+          })
+        : json([
+            summary("Churn", 0, 4, "2026-12-03T00:00:00Z"),
+            summary("Alerts", 12, 1, "2026-12-01T00:00:00Z"),
+            summary("Revenue", 25, 24, "2026-12-02T00:00:00Z"),
+          ]),
+    ),
+  );
+  await mount(<DataProductStorefrontHarness />);
+
+  const rows = page.getByTestId("dp-table").locator('[data-testid^="dp-row-"]');
+  const order = () =>
+    rows.evaluateAll((list) =>
+      list.map((row) => row.getAttribute("data-testid")),
+    );
+  await expect(rows).toHaveCount(3);
+  expect(await order()).toEqual([
+    "dp-row-revenue",
+    "dp-row-alerts",
+    "dp-row-churn",
+  ]);
+
+  await page.getByTestId("dp-sort-name").click();
+  expect(await order()).toEqual([
+    "dp-row-alerts",
+    "dp-row-churn",
+    "dp-row-revenue",
+  ]);
+  await page.getByTestId("dp-sort-name").click();
+  expect(await order()).toEqual([
+    "dp-row-revenue",
+    "dp-row-churn",
+    "dp-row-alerts",
+  ]);
+
+  await expect(page.getByTestId("dp-summary-products")).toContainText("3");
+  await expect(page.getByTestId("dp-summary-reads")).toContainText("37");
+  await expect(page.getByTestId("dp-summary-reads")).toContainText("+28%");
 });
 
 test("the list is filtered by several domains at once", async ({
