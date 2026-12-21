@@ -2058,10 +2058,12 @@ describe('DataProductsService', () => {
       } as never);
       const { manifest } = await h.service.exportOdps('dp-1');
       expect(validateOdps(manifest)).toEqual([]);
+      // A port is read at the release that serves it (products.<slug>.main_v1_1_0),
+      // so that is its version, whatever its revision count.
       expect(manifest.outputPorts).toEqual([
         expect.objectContaining({
           name: 'main',
-          version: '1.2.0',
+          version: '1.1.0',
           contractId: 'asset:backing-1',
           inputContracts: [{ id: 'asset:asset-orders', version: '1.2.0' }],
         }),

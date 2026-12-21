@@ -5,6 +5,7 @@ import { GovernanceInsightsService } from '../governance/governance-insights.ser
 import { AssetsOverviewDto } from '../governance/governance.dto';
 import { AccessRequestsService } from '../access-requests/access-requests.service';
 import { QualityService } from '../governance/quality.service';
+import { QueryCatalogService } from '../data-query/query-catalog.service';
 import {
   Controller,
   Get,
@@ -392,6 +393,7 @@ export class SourceAssetsController {
     private readonly validationService: ValidationService,
     @Optional() private readonly cohortWeights?: CohortWeightsService,
     @Optional() private readonly quality?: QualityService,
+    @Optional() private readonly catalog?: QueryCatalogService,
   ) {}
 
   @Get()
@@ -696,6 +698,10 @@ export class SourceAssetsController {
         .recordYield(runnerId, sourceId, cohortStats)
         .catch(() => undefined);
     }
+
+    // The run's tables are in: the SQL catalog lists them now, not when its
+    // cache runs out, and the checks below see them too.
+    this.catalog?.invalidate();
 
     // Quality rules of the assets this run wrote (GOV §5.4): after the
     // findings are reconciled, since detector rules count them. Never fails

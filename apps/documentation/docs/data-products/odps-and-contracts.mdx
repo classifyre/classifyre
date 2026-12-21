@@ -59,10 +59,10 @@ check-jsonschema --schemafile https://raw.githubusercontent.com/bitol-io/open-da
 | Name, main domain, version, lifecycle | `name`, `domain`, `version`, `status`, `deprecated` | Multi-domain products also list all domains in `classifyre.domains` |
 | Description, audience, limits | `description.purpose`, `description.usage`, `description.limitations` | Plain-text guidance for humans and catalogs |
 | Owner & Stewards | `team.members[]` (`username`, `name`, `role: owner \| steward`) | Named accountability contacts |
-| Support channel | `support[]` (`url`, `tool: slack \| teams \| email \| other`) | Plain-text channel names (e.g. `#revenue-data`) go in `classifyre.supportChannel` |
+| Support channel | `support[]` (`channel`, `url`, `tool: slack \| teams \| email \| other`) | Plain-text channel names (e.g. `#revenue-data`) go in `classifyre.supportChannel` |
 | AI instructions & limits | `context.instructions`, `context.constraints[]` | Also per-port `context.verifiedStatements[]` for sample questions |
 | Input Ports | `inputPorts[]` (`id`, `name`, `contractId`) | References every upstream table or Data Product port |
-| Output Ports | `outputPorts[]` (`id`, `name`, `type: sql`, `version`, `contractId`, `inputContracts[]`) | Links each port to its ODCS v3.2.0 contract; external URLs export under `authoritativeDefinitions` (`type: transformationImplementation`) |
+| Output Ports | `outputPorts[]` (`id`, `name`, `type: sql`, `version` — the release that serves the port, the same as in `products.<slug>.<port>_v<version>`, `contractId`, `inputContracts[]`) | Links each port to its ODCS v3.2.0 contract; external URLs export under `authoritativeDefinitions` (`type: transformationImplementation`) |
 | Discovery, health & access URLs | `managementPorts[]` (`catalog`, `health`, `access`) | Standard discoverability, observability, and control endpoints |
 | Classifyre extensions | `customProperties[]` | `classifyre.slug`, `classifyre.buildKind` (`live_sql` \| `external`), `classifyre.badge`, `classifyre.healthStatus`, `classifyre.certificationState`, `classifyre.certificationReason`, `classifyre.sunsetAt`, `classifyre.replacedBy`, `classifyre.deprecationNote`, plus per-port `classifyre.sqlDefinition`, `classifyre.targetTable`, `classifyre.columns` |
 
@@ -96,7 +96,7 @@ outputPorts:
   - id: port-main
     name: main
     type: sql
-    version: 1.2.0
+    version: 2.0.0
     contractId: asset:regional-revenue-main-id
     inputContracts:
       - id: asset:crm-deals-id

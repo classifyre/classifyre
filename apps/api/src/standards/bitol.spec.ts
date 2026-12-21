@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { validateOdcs, validateOdps } from './bitol';
+import { parse } from 'yaml';
+import { portableYaml, validateOdcs, validateOdps } from './bitol';
 import { zipFiles } from './zip';
 
 describe('official Bitol schemas', () => {
@@ -53,5 +54,21 @@ describe('zipFiles', () => {
     expect(files['a.yaml']).toBe('name: Größe\n');
     expect(files['contracts/größe.yaml']).toHaveLength(5000);
     expect(readFileSync(file).subarray(0, 2).toString()).toBe('PK');
+  });
+});
+
+describe('portableYaml', () => {
+  it('reads the same in a YAML 1.1 parser (PyYAML) as in YAML 1.2', () => {
+    const doc = {
+      team: { members: [{ username: 'clara', dateIn: '2026-12-21' }] },
+      flags: ['yes', 'no', 'on', 'off'],
+      version: '1.10',
+      updated: '2026-12-21T10:00:00Z',
+      rows: 3,
+      active: true,
+    };
+    const text = portableYaml(doc);
+    expect(parse(text, { version: '1.1' })).toEqual(doc);
+    expect(parse(text)).toEqual(doc);
   });
 });

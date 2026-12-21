@@ -24,6 +24,7 @@ import {
   READING_KEYWORDS,
   firstKeyword,
   quoteLiteral,
+  productAddresses,
   splitStatements,
   substituteParams,
   parseCursorStatement,
@@ -509,7 +510,8 @@ export class PgSession {
       await this.forward(frontend.query(sql));
       return;
     }
-    for (const statement of statements) {
+    for (const written of statements) {
+      const statement = productAddresses(written);
       const cursor = parseCursorStatement(statement);
       if (cursor && this.status !== 'E') {
         // In a failed transaction PostgreSQL refuses everything (25P02):
@@ -734,7 +736,13 @@ export class PgSession {
 
   private async parse(message: Message): Promise<void> {
     if (this.skipping) return;
-    const parsed = parseParse(message.body);
+    const asWritten = parseParse(message.body);
+    const parsed = { ...asWritten, sql: productAddresses(asWritten.sql) };
+    // products.<slug>.<port> as written: PostgreSQL gets the schema it serves.
+    const raw =
+      parsed.sql === asWritten.sql
+        ? message.raw
+        : frontend.parse(parsed.name, parsed.sql, parsed.paramTypes);
     const refusal =
       (await this.extendedCursorRefusal(parsed.sql)) ??
       (READING_KEYWORDS.has(firstKeyword(parsed.sql))
@@ -746,7 +754,7 @@ export class PgSession {
       await this.failExtended(refusal);
       return;
     }
-    if (await this.forward(message.raw)) return;
+    if (await this.forward(raw)) return;
     let tables: string[] = [];
     try {
       tables = await this.classify(parsed.sql);

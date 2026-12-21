@@ -438,9 +438,14 @@ export function failureText(
     : String(rule.threshold);
   const where = rule.columnName ? `${rule.columnName}: ` : '';
   const shown = Number.isInteger(value) ? String(value) : value.toFixed(1);
+  // A SQL rule's number is whatever its query returns: it has no unit to name.
   const unit =
-    value === 1 && rule.unit.endsWith('s') ? rule.unit.slice(0, -1) : rule.unit;
-  return `${where}${shown} ${unit} (${OPERATOR_TEXT[rule.operator]} ${bound}) — ${rule.name}`;
+    rule.unit === 'value'
+      ? ''
+      : value === 1 && rule.unit.endsWith('s')
+        ? ` ${rule.unit.slice(0, -1)}`
+        : ` ${rule.unit}`;
+  return `${where}${shown}${unit} (${OPERATOR_TEXT[rule.operator]} ${bound}) — ${rule.name}`;
 }
 
 /** The detection identity of a rule's finding: one per rule, ever (R9). */

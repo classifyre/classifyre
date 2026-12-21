@@ -99,6 +99,19 @@ describe('quality rules (GOV §5.4)', () => {
     expect(failureText(fresh, 30.25)).toBe(
       '30.3 hours (must be between 0 and 24) — Fresh',
     );
+    // A SQL rule's query returns a number of its own: no unit to name.
+    expect(
+      failureText(
+        {
+          columnName: null,
+          operator: 'mustBe',
+          threshold: 0,
+          unit: 'value',
+          name: 'No negative stock',
+        },
+        2,
+      ),
+    ).toBe('2 (must be 0) — No negative stock');
   });
 
   it('scores by severity and ignores rules without results', () => {

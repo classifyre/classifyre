@@ -3,6 +3,7 @@ import Ajv2019, {
   type ValidateFunction,
 } from 'ajv/dist/2019';
 import addFormats from 'ajv-formats';
+import { stringify } from 'yaml';
 import odcsSchema from './odcs-v3.2.0.schema.json';
 import odpsSchema from './odps-v1.1.0.schema.json';
 
@@ -47,3 +48,14 @@ export const validateOdps = (document: unknown): string[] =>
 /** What the official ODCS v3.2.0 schema has against a document; [] when valid. */
 export const validateOdcs = (document: unknown): string[] =>
   errorsOf(odcsSchema, document);
+
+/**
+ * YAML every reader takes the same way. Written as YAML 1.1, strings such as
+ * `2026-12-21`, `yes` or `off` are quoted: a YAML 1.1 parser (such as
+ * Python's PyYAML) would otherwise read a date or a boolean where ODPS and
+ * ODCS require a string, and refuse the file. A YAML 1.2 parser reads it the
+ * same.
+ */
+export function portableYaml(value: unknown, lineWidth = 120): string {
+  return stringify(value, { lineWidth, version: '1.1' });
+}

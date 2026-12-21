@@ -42,6 +42,20 @@ export interface HealthCause {
   detail: string | null;
 }
 
+/**
+ * What a failing quality rule measured, for a cause that already names the
+ * rule: its finding ends in `— <rule name>`, which would say it twice.
+ */
+export function causeDetail(
+  matched: string | null | undefined,
+  rule: string,
+): string | null {
+  const text = matched?.slice(0, 300).trim();
+  if (!text) return null;
+  const suffix = ` — ${rule}`;
+  return text.endsWith(suffix) ? text.slice(0, -suffix.length) : text;
+}
+
 export interface PortHealthInput {
   id: string;
   isRequiredForHealth: boolean;

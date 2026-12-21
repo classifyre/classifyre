@@ -77,4 +77,39 @@ describe('SourceAssetsController.finalizeIngest cursor persistence order', () =>
       callOrder.indexOf('finalizeIngestRun'),
     );
   });
+
+  it('forgets the cached SQL catalog once the run is in, before the post-scan checks', async () => {
+    const { assetService, sourceService, callOrder } = buildController(false);
+    const catalog = {
+      invalidate: jest.fn(() => callOrder.push('invalidate')),
+    };
+    const quality = {
+      afterScan: jest.fn(() => {
+        callOrder.push('afterScan');
+        return Promise.resolve();
+      }),
+    };
+    const controller = new SourceAssetsController(
+      assetService,
+      sourceService,
+      {} as any,
+      undefined,
+      quality as any,
+      catalog as any,
+    );
+
+    await controller.finalizeIngest('src-1', {
+      runnerId: 'run-1',
+      seenHashes: [],
+    });
+
+    // A table the scan just found is in the catalog at once, not 30 s later.
+    expect(catalog.invalidate).toHaveBeenCalledTimes(1);
+    expect(callOrder.indexOf('invalidate')).toBeGreaterThan(
+      callOrder.indexOf('finalizeIngestRun'),
+    );
+    expect(callOrder.indexOf('invalidate')).toBeLessThan(
+      callOrder.indexOf('afterScan'),
+    );
+  });
 });

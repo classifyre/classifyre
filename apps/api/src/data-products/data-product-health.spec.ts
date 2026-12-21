@@ -1,5 +1,6 @@
 import {
   bumpSemver,
+  causeDetail,
   computeProductHealth,
   evaluateCertificationGate,
   nextCertification,
@@ -297,5 +298,18 @@ describe('Data Product Health Rollup & Certification Gate', () => {
         ungovernedInputs: ['raw.events'],
       }).passed,
     ).toBe(true);
+  });
+});
+
+describe('causeDetail', () => {
+  it('drops the rule name the cause already names', () => {
+    expect(
+      causeDetail('2 (must be 0) — No negative stock', 'No negative stock'),
+    ).toBe('2 (must be 0)');
+    expect(causeDetail('email: 3 findings (must be 0)', 'PII')).toBe(
+      'email: 3 findings (must be 0)',
+    );
+    expect(causeDetail(null, 'x')).toBeNull();
+    expect(causeDetail('', 'x')).toBeNull();
   });
 });

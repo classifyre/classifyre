@@ -1,0 +1,1 @@
+Over SQL connections, a Data Product can be queried at the address the product page shows, `products.<slug>.<port>`, without quoting: BI tools and psql no longer answer "cross-database references are not implemented".

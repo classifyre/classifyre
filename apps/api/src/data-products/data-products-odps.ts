@@ -1,5 +1,7 @@
-import { parse, stringify } from 'yaml';
-import { ODPS_VERSION, validateOdps } from '../standards/bitol';
+import { parse } from 'yaml';
+import { ODPS_VERSION, portableYaml, validateOdps } from '../standards/bitol';
+
+const SEMVER = /^\d+\.\d+\.\d+$/;
 
 /**
  * A Data Product as a Bitol Open Data Product Standard v1.1.0 document, and
@@ -211,7 +213,11 @@ export function buildOdpsManifest(input: {
         name: op.portName,
         ...(op.description ? { description: op.description } : {}),
         type: 'sql' as const,
-        version: `1.${op.revision}.0`,
+        // The release that serves the port: products.<slug>.<port>_v<version>
+        // is how readers pin it, and a breaking change makes it a new major.
+        version: SEMVER.test(input.version)
+          ? input.version
+          : `1.${op.revision}.0`,
         contractId: op.contractId,
         ...(op.inputContracts.length
           ? { inputContracts: op.inputContracts }
@@ -333,7 +339,7 @@ export function buildOdpsManifest(input: {
 }
 
 export function serializeOdpsYaml(manifest: OdpsManifest): string {
-  return stringify(manifest, { lineWidth: 120 });
+  return portableYaml(manifest);
 }
 
 export interface ParsedOdpsImport {

@@ -18,7 +18,6 @@ import {
 } from '@workspace/schemas/visual-query';
 import { ClsService } from 'nestjs-cls';
 import { CLS_SLUG } from '../namespace/namespace.constants';
-import { stringify as toYaml } from 'yaml';
 import { PrismaService } from '../prisma.service';
 import { ActorContextService } from '../identity/actor-context.service';
 import { ActorDirectoryService } from '../identity/actor-directory.service';
@@ -106,6 +105,7 @@ import {
   productsBelow,
 } from './data-product-chain';
 import {
+  causeDetail,
   computeProductHealth,
   evaluateCertificationGate,
   nextCertification,
@@ -157,6 +157,7 @@ import {
   parseOdpsYaml,
   serializeOdpsYaml,
 } from './data-products-odps';
+import { portableYaml } from '../standards/bitol';
 import type {
   AddOutputPortDto,
   BlockDataProductInputDto,
@@ -5748,7 +5749,7 @@ export class DataProductsService implements OnModuleInit {
       );
       files.push({
         name: `contracts/${port.portName}.odcs.yaml`,
-        content: toYaml(contract, { lineWidth: 0 }),
+        content: portableYaml(contract, 0),
       });
     }
     return { fileName: `${product.slug}.zip`, content: zipFiles(files) };
@@ -6229,15 +6230,16 @@ export class DataProductsService implements OnModuleInit {
     const sqlOf = new Map(tables.tables.map((t) => [t.assetId, t.sqlName]));
     for (const finding of failing) {
       const ruleId = ruleIdOf(finding.metadata);
+      const rule =
+        (typeof ruleId === 'string' ? ruleName.get(ruleId) : undefined) ??
+        'a quality rule';
       out.set(finding.assetId, [
         ...(out.get(finding.assetId) ?? []),
         {
           kind: 'upstream_quality',
           table: sqlOf.get(finding.assetId) ?? finding.assetId,
-          rule:
-            (typeof ruleId === 'string' ? ruleName.get(ruleId) : undefined) ??
-            'a quality rule',
-          detail: finding.matchedContent?.slice(0, 300) || null,
+          rule,
+          detail: causeDetail(finding.matchedContent, rule),
         },
       ]);
     }

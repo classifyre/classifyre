@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AccessManagementService } from '../identity/access-management.service';
-import { stringify as toYaml } from 'yaml';
+import { portableYaml } from '../standards/bitol';
 import {
   ApiOkResponse,
   ApiOperation,
@@ -149,7 +149,7 @@ export class GovernanceController {
       .header('content-disposition', `attachment; filename="${file}"`)
       .send(
         kind === 'yaml'
-          ? toYaml(contract, { lineWidth: 0 })
+          ? portableYaml(contract, 0)
           : JSON.stringify(contract, null, 2),
       );
   }
