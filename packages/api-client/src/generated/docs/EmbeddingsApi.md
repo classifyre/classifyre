@@ -41,9 +41,9 @@ async function example() {
     // string
     sourceId: sourceId_example,
     // object (optional)
-    threshold: ...,
+    threshold: Object,
     // object (optional)
-    limit: ...,
+    limit: Object,
   } satisfies EmbeddingControllerBoilerplateRequest;
 
   try {
@@ -110,9 +110,9 @@ async function example() {
 
   const body = {
     // object (optional)
-    threshold: ...,
+    threshold: Object,
     // object (optional)
-    limit: ...,
+    limit: Object,
     // Array<string> | Restrict clusters to findings from these sources; omit for the whole corpus (optional)
     sourceIds: ...,
   } satisfies EmbeddingControllerBoilerplateGlobalRequest;
@@ -539,7 +539,7 @@ async function example() {
     // string
     findingId: findingId_example,
     // object (optional)
-    limit: ...,
+    limit: Object,
   } satisfies EmbeddingControllerSimilarRequest;
 
   try {
