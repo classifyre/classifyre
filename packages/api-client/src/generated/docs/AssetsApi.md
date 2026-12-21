@@ -1018,7 +1018,7 @@ No authorization required
 
 ## sourceAssetsControllerListSourceAssets
 
-> AssetListResponseDto sourceAssetsControllerListSourceAssets(sourceId, search, sourceId2, runnerId, status, sourceTypes, skip, limit)
+> AssetListResponseDto sourceAssetsControllerListSourceAssets(sourceId, search, runnerId, status, sourceTypes, skip, limit)
 
 List assets for a source
 
@@ -1042,8 +1042,6 @@ async function example() {
     sourceId: a1b2c3d4-e5f6-7890-abcd-ef1234567890,
     // string | Search by asset name (optional)
     search: search_example,
-    // string | Filter by source ID (optional)
-    sourceId2: sourceId_example,
     // string | Filter by runner ID (optional)
     runnerId: runnerId_example,
     // Array<'NEW' | 'UPDATED' | 'UNCHANGED' | 'DELETED'> | Filter by one or more asset statuses (optional)
@@ -1075,7 +1073,6 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **sourceId** | `string` | Source unique identifier | [Defaults to `undefined`] |
 | **search** | `string` | Search by asset name | [Optional] [Defaults to `undefined`] |
-| **sourceId2** | `string` | Filter by source ID | [Optional] [Defaults to `undefined`] |
 | **runnerId** | `string` | Filter by runner ID | [Optional] [Defaults to `undefined`] |
 | **status** | `NEW`, `UPDATED`, `UNCHANGED`, `DELETED` | Filter by one or more asset statuses | [Optional] [Enum: NEW, UPDATED, UNCHANGED, DELETED] |
 | **sourceTypes** | `JIRA`, `CONFLUENCE`, `CROWD`, `BITBUCKET`, `SERVICEDESK`, `XRAY`, `GOOGLE_DRIVE`, `GOOGLE_SHEETS`, `GOOGLE_DOCS`, `GOOGLE_SLIDES`, `S3_COMPATIBLE_STORAGE`, `AZURE_BLOB_STORAGE`, `GOOGLE_CLOUD_STORAGE`, `POSTGRESQL`, `MYSQL`, `MSSQL`, `ORACLE`, `HIVE`, `DATABRICKS`, `SNOWFLAKE`, `DREMIO`, `MONGODB`, `NEO4J`, `POWERBI`, `TABLEAU`, `KAFKA`, `ELASTICSEARCH`, `OPENSEARCH`, `MEILISEARCH`, `LOCAL_FOLDER`, `MICROSOFT_365`, `GOOGLE_WORKSPACE`, `DROPBOX`, `HUGGING_FACE`, `GIT`, `SANDBOX`, `ICEBERG_REST`, `DUCKLAKE`, `TRINO`, `ODBC`, `ATHENA`, `BIGQUERY`, `REDSHIFT`, `CUSTOM`, `SALESFORCE`, `HUBSPOT`, `DYNAMICS_365`, `ATTIO`, `DELTA_SHARING`, `DATA_PRODUCT` | Filter by one or more source types | [Optional] [Enum: JIRA, CONFLUENCE, CROWD, BITBUCKET, SERVICEDESK, XRAY, GOOGLE_DRIVE, GOOGLE_SHEETS, GOOGLE_DOCS, GOOGLE_SLIDES, S3_COMPATIBLE_STORAGE, AZURE_BLOB_STORAGE, GOOGLE_CLOUD_STORAGE, POSTGRESQL, MYSQL, MSSQL, ORACLE, HIVE, DATABRICKS, SNOWFLAKE, DREMIO, MONGODB, NEO4J, POWERBI, TABLEAU, KAFKA, ELASTICSEARCH, OPENSEARCH, MEILISEARCH, LOCAL_FOLDER, MICROSOFT_365, GOOGLE_WORKSPACE, DROPBOX, HUGGING_FACE, GIT, SANDBOX, ICEBERG_REST, DUCKLAKE, TRINO, ODBC, ATHENA, BIGQUERY, REDSHIFT, CUSTOM, SALESFORCE, HUBSPOT, DYNAMICS_365, ATTIO, DELTA_SHARING, DATA_PRODUCT] |

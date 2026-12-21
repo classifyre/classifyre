@@ -1432,7 +1432,7 @@ export class InquiryMatchingService {
         },
         take: DIAGNOSTIC_SCAN_CAP,
       });
-      return rows.filter((r) => matcher.matches(r as FindingCandidate)).length;
+      return rows.filter((r) => matcher.matches(r)).length;
     };
 
     const corpus = await this.prisma.finding.count({

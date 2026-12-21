@@ -1680,8 +1680,7 @@ export class CorrelationReviewService {
     // silently emptied this panel on every newly scored pair.
     const shared = (meta.sharedByLabel ?? {}) as Record<string, number>;
     const storedContrib = meta.contribByLabel as
-      | Record<string, number>
-      | undefined;
+      Record<string, number> | undefined;
     const weightOf = (label: string): number =>
       config.labels.find((l) => l.label === label)?.weight ??
       config.defaultWeight;

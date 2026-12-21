@@ -83,7 +83,7 @@ export class CustomDetectorExtractionsService {
       this.prisma.customDetectorExtraction.count({ where }),
     ]);
 
-    return { items: items.map((r) => this.toDto(r as any)), total };
+    return { items: items.map((r) => this.toDto(r)), total };
   }
 
   async getCoverage(customDetectorId: string): Promise<{

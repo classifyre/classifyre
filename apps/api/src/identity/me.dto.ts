@@ -30,12 +30,7 @@ export class MeActorDto {
     description: 'How the actor was identified.',
   })
   via:
-    | 'oidc'
-    | 'mcp-token'
-    | 'sql-connection'
-    | 'internal-key'
-    | 'agent'
-    | 'none';
+    'oidc' | 'mcp-token' | 'sql-connection' | 'internal-key' | 'agent' | 'none';
 }
 
 export class MeResponseDto {

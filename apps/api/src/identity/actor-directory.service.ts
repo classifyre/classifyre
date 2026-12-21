@@ -156,7 +156,9 @@ export class ActorDirectoryService {
         actor.kind === 'mcp'
           ? nameOfToken(actor.id)
           : actor.kind === 'agent'
-            ? (agentName.get(actor.id) ?? AGENT_NAMES[actor.id] ?? 'Deleted agent')
+            ? (agentName.get(actor.id) ??
+              AGENT_NAMES[actor.id] ??
+              'Deleted agent')
             : actor.kind === 'system'
               ? 'System'
               : actor.kind === 'user'

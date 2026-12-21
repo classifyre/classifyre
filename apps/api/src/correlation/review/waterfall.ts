@@ -47,8 +47,7 @@ export function buildWaterfall(input: {
   // Present on phonetic edges, and on every edge written before the exact
   // pass stopped storing what it could derive. Absent means "derive it".
   const storedContrib = metadata.contribByLabel as
-    | Record<string, number>
-    | undefined;
+    Record<string, number> | undefined;
   const contrib: Record<string, number> =
     storedContrib && typeof storedContrib === 'object'
       ? storedContrib

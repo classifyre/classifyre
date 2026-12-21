@@ -165,17 +165,13 @@ export class ExploreNodeDto {
   type!: string;
   @ApiProperty() label!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) assetType!:
-    | string
-    | null;
+    string | null;
   @ApiPropertyOptional({ type: String, nullable: true }) sourceType!:
-    | string
-    | null;
+    string | null;
   @ApiPropertyOptional({ type: String, nullable: true }) sourceName!:
-    | string
-    | null;
+    string | null;
   @ApiPropertyOptional({ type: String, nullable: true }) sourceId!:
-    | string
-    | null;
+    string | null;
   @ApiProperty({
     description:
       "From a source other than the one explored, or than the starting points' own",
@@ -234,8 +230,7 @@ export class ExploreEdgeDto {
   kind!: ExploreKind;
   @ApiProperty() relationType!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) relationClass!:
-    | string
-    | null;
+    string | null;
   @ApiPropertyOptional({
     type: Number,
     nullable: true,
@@ -321,8 +316,7 @@ export class ExploreAssetRefDto {
   @ApiProperty() id!: string;
   @ApiProperty() name!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) sourceName!:
-    | string
-    | null;
+    string | null;
 }
 
 export class ExplorePatternStarterDto {
@@ -441,8 +435,7 @@ export class ExploreViewDto {
   @ApiProperty() id!: string;
   @ApiProperty() name!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) description!:
-    | string
-    | null;
+    string | null;
   @ApiProperty({ type: [String] }) seedIds!: string[];
   @ApiProperty({
     type: [ExploreAssetRefDto],
@@ -461,8 +454,7 @@ export class ExploreViewDto {
   })
   positions!: Record<string, ExplorePositionDto>;
   @ApiPropertyOptional({ type: String, nullable: true }) createdBy!:
-    | string
-    | null;
+    string | null;
   @ApiProperty() createdAt!: Date;
   @ApiProperty() updatedAt!: Date;
 }

@@ -15,11 +15,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import {
-  DetectorType,
-  InquiryStatus,
-  Severity,
-} from '@prisma/client';
+import { DetectorType, InquiryStatus, Severity } from '@prisma/client';
 import { FindingSearchRankingDto } from './finding-response.dto';
 
 /** Matcher fields shared by create/update/preview — what findings a query selects. */

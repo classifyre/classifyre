@@ -43,9 +43,11 @@ function makeService(opts: {
           updatedAt: new Date(),
         }),
       ),
-      update: jest.fn().mockImplementation(({ data }) =>
-        Promise.resolve({ ...opts.existingAgent, ...data }),
-      ),
+      update: jest
+        .fn()
+        .mockImplementation(({ data }) =>
+          Promise.resolve({ ...opts.existingAgent, ...data }),
+        ),
     },
     aiProviderConfig: {
       findUnique: jest.fn().mockResolvedValue({ id: 'prov-1' }),
@@ -70,14 +72,28 @@ function makeService(opts: {
   const svc = new AgentsService(
     prisma as never,
     cls as never,
-    { current: () => ({ id: `user:${opts.callerSub}`, kind: 'person', via: 'oidc', displayName: opts.callerSub, ref: `user:${opts.callerSub}` }) } as never,
     {
-      resolve: jest.fn().mockImplementation((refs: string[]) =>
-        Promise.resolve(refs.map((ref) => ({ ref, kind: 'user', displayName: ref }))),
-      ),
+      current: () => ({
+        id: `user:${opts.callerSub}`,
+        kind: 'person',
+        via: 'oidc',
+        displayName: opts.callerSub,
+        ref: `user:${opts.callerSub}`,
+      }),
+    } as never,
+    {
+      resolve: jest
+        .fn()
+        .mockImplementation((refs: string[]) =>
+          Promise.resolve(
+            refs.map((ref) => ({ ref, kind: 'user', displayName: ref })),
+          ),
+        ),
     } as never,
     executor as never,
-    { capabilities: jest.fn().mockResolvedValue(new Set(opts.capabilities)) } as never,
+    {
+      capabilities: jest.fn().mockResolvedValue(new Set(opts.capabilities)),
+    } as never,
     identity as never,
   );
   return { svc, prisma, executor };
@@ -113,13 +129,18 @@ describe('AgentsService ownership & RBAC', () => {
   it('forbids a Workspace admin from editing another user’s agent', async () => {
     const { svc } = makeService({
       callerSub: 'admin',
-      capabilities: ['workspace.view', 'agent.view', 'agent.automate', 'agent.configure'],
+      capabilities: [
+        'workspace.view',
+        'agent.view',
+        'agent.automate',
+        'agent.configure',
+      ],
       existingAgent: hannahAgent,
     });
 
-    await expect(
-      svc.update('agent-1', { name: 'Hijacked' }),
-    ).rejects.toThrow(ForbiddenException);
+    await expect(svc.update('agent-1', { name: 'Hijacked' })).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 
   it('allows a Workspace admin to pause another user’s agent', async () => {
@@ -183,7 +204,9 @@ describe('AgentsService ownership & RBAC', () => {
       callerSub: 'admin',
       capabilities: ['workspace.view', 'agent.view', 'agent.configure'],
       existingAgent: { ...hannahAgent, status: AgentStatus.PAUSED },
-      ownerRolesIn: { capabilities: new Set(['workspace.view', 'agent.automate']) },
+      ownerRolesIn: {
+        capabilities: new Set(['workspace.view', 'agent.automate']),
+      },
     });
 
     const resumed = await svc.setStatus('agent-1', AgentStatus.ACTIVE);

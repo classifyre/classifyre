@@ -53,7 +53,7 @@ describe('SourceAssetsController.finalizeIngest cursor persistence order', () =>
         seenHashes: ['h-1'],
         samplingCursor: { objects: { head: { rank: 10, id: 'a' } } },
         samplingFingerprint: 'fp-1',
-      } as any),
+      }),
     ).rejects.toThrow('DB finalize failed');
 
     expect(sourceService.updateSamplingCursor).not.toHaveBeenCalled();

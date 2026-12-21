@@ -14,11 +14,7 @@
  */
 
 export type EdgeClassName =
-  | 'FLOW'
-  | 'CONTAINMENT'
-  | 'IDENTITY'
-  | 'REFERENCE'
-  | 'USAGE';
+  'FLOW' | 'CONTAINMENT' | 'IDENTITY' | 'REFERENCE' | 'USAGE';
 
 export const EDGE_CLASSES: readonly EdgeClassName[] = [
   'FLOW',

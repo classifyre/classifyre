@@ -45,12 +45,7 @@ export interface QueryWorkerRun {
  * are what only the worker saw.
  */
 export type WorkerOutcome =
-  | 'done'
-  | 'timeout'
-  | 'cancelled'
-  | 'crashed'
-  | 'memory'
-  | 'stopped';
+  'done' | 'timeout' | 'cancelled' | 'crashed' | 'memory' | 'stopped';
 
 /** What the worker answers when it ran (or tried to run) the query. */
 interface WorkerAnswer {

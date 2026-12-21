@@ -8,11 +8,7 @@ import {
   NotificationType,
 } from '../types/notification.types';
 import { parseActorRef } from '../identity/actor-ref';
-import {
-  effectiveRoles,
-  type GovernanceRoleKind,
-  type RoleRow,
-} from './governance-rules';
+import { effectiveRoles, type GovernanceRoleKind } from './governance-rules';
 
 const ROLE_WORD: Record<GovernanceRoleKind, string> = {
   OWNER: 'owner',
@@ -108,7 +104,7 @@ export class GovernanceNotifier {
         where: { scopeType: 'SOURCE', scopeId: asset.sourceId },
       }),
     ]);
-    return effectiveRoles(own as RoleRow[], source as RoleRow[])
+    return effectiveRoles(own, source)
       .filter((role) => role.role === 'OWNER' || role.role === 'STEWARD')
       .map((role) => role.principalRef);
   }

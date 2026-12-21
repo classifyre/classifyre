@@ -177,7 +177,7 @@ describe('NotificationsService audiences', () => {
 
   it('answers only signed-in people', async () => {
     const { service } = build(null, null);
-    await expect(service.findAll({} as any)).rejects.toThrow(/signed-in/);
+    await expect(service.findAll({})).rejects.toThrow(/signed-in/);
   });
 
   it('refuses to mark what the person cannot see', async () => {

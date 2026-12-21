@@ -51,8 +51,7 @@ export interface GlossaryActivityEntry {
 }
 
 type ActivityWriter =
-  | Pick<PrismaService, 'glossaryActivity'>
-  | Prisma.TransactionClient;
+  Pick<PrismaService, 'glossaryActivity'> | Prisma.TransactionClient;
 
 /**
  * Append to `glossary_activities` (SL1 R11): every change to a term, scheme,

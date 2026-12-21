@@ -235,8 +235,7 @@ export function lastEntryOfType(
   const code = EVENT_CODES[eventType];
   for (let i = stored.length - 1; i >= 0; i--) {
     const row = stored[i] as
-      | (Partial<StoredHistoryEntry> & { eventType?: unknown })
-      | null;
+      (Partial<StoredHistoryEntry> & { eventType?: unknown }) | null;
     if (!row || typeof row !== 'object') continue;
     if (row.eventType === eventType || row.e === code) {
       return renderOne(row) ?? undefined;

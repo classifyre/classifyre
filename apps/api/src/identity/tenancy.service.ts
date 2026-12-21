@@ -55,11 +55,7 @@ export interface TenantSummary extends Tenant {
 }
 
 export type GrantScopeType =
-  | 'tenant'
-  | 'group'
-  | 'workspace'
-  | 'source'
-  | 'asset';
+  'tenant' | 'group' | 'workspace' | 'source' | 'asset';
 
 /** The scopes a grant on one resource inside a workspace uses (data access). */
 export const RESOURCE_SCOPE_TYPES = ['source', 'asset'] as const;

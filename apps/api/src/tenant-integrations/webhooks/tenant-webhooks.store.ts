@@ -13,11 +13,7 @@ import { WEBHOOK_NOTIFY_CHANNEL } from './webhooks.sql';
 
 export type WebhookEndpointStatus = 'active' | 'paused' | 'disabled';
 export type WebhookDeliveryStatus =
-  | 'pending'
-  | 'sending'
-  | 'succeeded'
-  | 'failed'
-  | 'gave_up';
+  'pending' | 'sending' | 'succeeded' | 'failed' | 'gave_up';
 
 /** A stored endpoint; the secrets stay encrypted. */
 export interface WebhookEndpoint {

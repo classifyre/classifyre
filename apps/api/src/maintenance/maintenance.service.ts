@@ -530,7 +530,9 @@ export class MaintenanceService {
           },
           skipped: {
             ...usageWiped.skipped,
-            ...(openReviews > 0 ? { open_agent_review_items: openReviews } : {}),
+            ...(openReviews > 0
+              ? { open_agent_review_items: openReviews }
+              : {}),
           },
         };
         touched = [...dataset.tables];

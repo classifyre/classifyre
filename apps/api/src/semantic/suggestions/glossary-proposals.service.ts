@@ -41,11 +41,7 @@ export const PROPOSAL_KINDS = [
 ] as const;
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
 export type ProposalDecision =
-  | 'accept'
-  | 'edit'
-  | 'dismiss'
-  | 'dismiss_forever'
-  | 'skip';
+  'accept' | 'edit' | 'dismiss' | 'dismiss_forever' | 'skip';
 export const DISMISS_REASONS = ['wrong concept', 'too broad', 'noise', 'other'];
 
 export interface ProposalItem {

@@ -128,12 +128,10 @@ export class SitemapService {
       type,
       chunk: safeChunk,
       chunkSize,
-      entries: rows.map(
-        (row): SitemapEntryDto => ({
-          id: row.id,
-          lastModified: toIso(row.last_modified),
-        }),
-      ),
+      entries: rows.map((row): SitemapEntryDto => ({
+        id: row.id,
+        lastModified: toIso(row.last_modified),
+      })),
     };
   }
 

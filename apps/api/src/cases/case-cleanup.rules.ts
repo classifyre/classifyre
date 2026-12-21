@@ -53,9 +53,7 @@ export function newlyEnabled(
  * entry says which switch (or which filter) did it.
  */
 export type FindingRemovalReason =
-  | 'FINDING_GONE'
-  | 'FINDING_RESOLVED'
-  | 'FILTER';
+  'FINDING_GONE' | 'FINDING_RESOLVED' | 'FILTER';
 
 /** What happened to a finding that is gone: retired by a scan, or deleted. */
 export type GoneState = 'RETIRED' | 'DELETED';
