@@ -1,0 +1,45 @@
+# The supply chain team keeps its product definition in Git, as an open standard
+# file (Bitol ODPS v1.1.0), and imports it into Classifyre (setup/dataproducts.py odps).
+apiVersion: v1.1.0
+kind: DataProduct
+id: urn:bergfeld:data-product:supplier_on_time_delivery
+name: Supplier On-Time Delivery
+status: active
+domain: Supply chain
+version: 1.0.0
+description:
+  purpose: How many purchase orders each supplier delivered on time, late or not yet, per month.
+  usage: Procurement and supply chain, for the quarterly supplier review.
+  limitations: Counts purchase orders, not pieces. A partial delivery counts as delivered.
+context:
+  instructions: on_time_rate is between 0 and 1. Open orders are not late until their promised date has passed.
+  constraints:
+    - constraint: Not for supplier contract penalties; those use the signed delivery notes.
+support:
+  - channel: supply-chain
+    url: https://bergfeld.example.com/chat/supply-chain
+    tool: other
+outputPorts:
+  - id: port-main
+    name: main
+    type: sql
+    version: 1.0.0
+    contractId: supplier-on-time-delivery-main
+    customProperties:
+      - property: classifyre.displayName
+        value: Suppliers per month
+      - property: classifyre.sqlDefinition
+        value: >-
+          SELECT po.supplier, date_trunc('month', po.ordered_on) AS month, count(*) AS purchase_orders,
+          count(*) FILTER (WHERE po.delivered_on <= po.promised_on) AS on_time,
+          count(*) FILTER (WHERE po.delivered_on > po.promised_on) AS late,
+          count(*) FILTER (WHERE po.delivered_on IS NULL) AS open,
+          round(count(*) FILTER (WHERE po.delivered_on <= po.promised_on) / count(*), 3) AS on_time_rate
+          FROM supply_chain.dp_supply.purchase_orders AS po GROUP BY ALL
+customProperties:
+  - property: classifyre.slug
+    value: supplier_on_time_delivery
+  - property: classifyre.buildKind
+    value: live_sql
+  - property: classifyre.supportChannel
+    value: "#supply-chain"

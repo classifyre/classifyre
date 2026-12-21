@@ -12,7 +12,7 @@ import type { BlogPostSummary } from "@site/src/lib/posts";
 /**
  * Custom editorial list views:
  * - `/blog/cases/` & `/de/blog/cases/`: the interactive Showcase Cases Hub
- *   (11 live workspaces on top with topic filters + 6 retired on-demand cases below).
+ *   (12 live workspaces on top with topic filters + 6 retired on-demand cases below).
  * - `/blog/articles/` & `/de/blog/articles/`: the editorial card grid.
  *
  * Preserves Docusaurus SEO metadata, JSON-LD structured data, and search tags.
@@ -79,11 +79,11 @@ export default function BlogListPage(props: Props) {
 
   if (isCases) {
     const pageTitle = de
-      ? "Live-Showcase & Fallakten – 11 Governance-Workspaces"
-      : "Live Showcase & Case Files – 11 Governance Workspaces";
+      ? "Live-Showcase & Fallakten – 12 Governance-Workspaces"
+      : "Live Showcase & Case Files – 12 Governance Workspaces";
     const pageDescription = de
-      ? "Elf live prüfbare Data-Governance-Workspaces auf showcase.classifyre.com (Salesforce, Konzernreporting, Partner-Sharing, KI & MCP, DSGVO, NIS2, Lakehouses, 40+ Dateiformate) sowie frühere Fallakten auf Anfrage."
-      : "Eleven live, read-only data governance workspaces on showcase.classifyre.com (Salesforce, group reporting, partner sharing, AI & MCP, GDPR, NIS2, lakehouses, 40+ file types), plus archived case files on request.";
+      ? "Zwölf live prüfbare Data-Governance-Workspaces auf showcase.classifyre.com (Salesforce, Konzernreporting, Partner-Sharing, KI & MCP, DSGVO, NIS2, Lakehouses, 40+ Dateiformate, Datenprodukte) sowie frühere Fallakten auf Anfrage."
+      : "Twelve live, read-only data governance workspaces on showcase.classifyre.com (Salesforce, group reporting, partner sharing, AI & MCP, GDPR, NIS2, lakehouses, 40+ file types, data products), plus archived case files on request.";
 
     return (
       <>

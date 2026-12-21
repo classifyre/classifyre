@@ -1,6 +1,6 @@
 # Showcase
 
-Eleven workspaces that show what Classifyre does. Their databases, the Iceberg
+Twelve workspaces that show what Classifyre does. Their databases, the Iceberg
 catalog, Azure blob and a small API run in a side namespace (`showcase-sources`,
 about 250 MB of memory); files and table data are in one Backblaze B2 bucket, a
 folder per data set. People, companies and identifiers are generated
@@ -20,6 +20,7 @@ are real services with test data.
 | Supplier Risk & NIS2 | `suppliers.py` | payments, contracts and register notices in one list |
 | Lakehouse & Database Governance | `lakehouse.py` | one catalog over table formats, databases and cloud |
 | Personal Data in Every File Type | `formats.py` | one file share in over forty formats, findings and SQL |
+| Data Products | `dataproducts.py` | a retailer's Data Products, simple to complex: consent, dbt, versions, health, BI and AI agents ([DATA-PRODUCTS.md](DATA-PRODUCTS.md)) |
 
 ## Made to grow
 
@@ -34,6 +35,8 @@ configures the workspace. Both can be rerun, so a workspace grows by editing the
 - **A system** (Lakehouse): one entry in `_bodies()` of `setup/lakehouse.py`, its data
   in `seed/lakehouse.py`.
 - **A table in a database**: a list of rows under `postgres` in the seed's `build()`.
+- **A Data Product** (Data Products): a step in `setup/dataproducts.py` and its assertions in
+  `check`; see [DATA-PRODUCTS.md](DATA-PRODUCTS.md). Its dbt project is `seed/dbt/bergfeld`.
 - Then `./seed.sh <name>` and `./run.sh <name>.py sources govern`.
 
 An S3 source reads one folder of the bucket (`scope.prefix`). SQL names a file's

@@ -84,6 +84,10 @@ PARTNEROPS=$(group "" partner-operations)
 PARTNER=$(group "" partner-nordicfreight)
 AUDIT=$(group "" external-audit)
 AI=$(group "" ai-enablement)
+COMMERCE=$(group "" commerce-analytics)
+MARKETING=$(group "" marketing-analytics)
+SUPPLY=$(group "" supply-chain)
+EXEC=$(group "" executive-office)
 
 echo "organization $ORG_ALIAS: $ORG"
 user helena.brandt Helena Brandt "$ADMINS" "$GOVERNANCE"
@@ -109,4 +113,8 @@ user yusuf.demir Yusuf Demir "$AI"
 user petr.novotny Petr Novotny "$IT"
 user manon.girard Manon Girard "$SALES_FR"
 user karin.schubert Karin Schubert "$OWNERS"
+user felix.auer Felix Auer "$COMMERCE"
+user maja.lindqvist Maja Lindqvist "$MARKETING"
+user tobias.hagen Tobias Hagen "$SUPPLY"
+user vera.holzer Vera Holzer "$EXEC"
 EOF

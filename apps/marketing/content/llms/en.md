@@ -35,7 +35,7 @@ Organisations run Classifyre themselves, with their own team or integrator. Ques
 - [Home](https://www.classifyre.com/): End-to-end sovereign data governance overview
 - [Data Access Governance](https://www.classifyre.com/data-access-governance/): How directory groups, row filters, masking, and audit logs work
 - [Approve-by-Exception Governance](https://www.classifyre.com/automated-data-governance/): Guarded automated agents for routine masked access, Data Product proposal triage, and quality watchdog workflows
-- [Live Showcase & Case Files](https://www.classifyre.com/blog/cases/): Interactive hub of 11 live, read-only showcase workspaces
+- [Live Showcase & Case Files](https://www.classifyre.com/blog/cases/): Interactive hub of 12 live, read-only showcase workspaces
 - [Salesforce Data Governance](https://www.classifyre.com/salesforce-data-governance/): Live Salesforce objects in SQL and BI with masked personal data, row rules, company-specific detectors, read-only setup, and limits
 - [CRM Data Governance](https://www.classifyre.com/crm-data-governance/): What Classifyre reads in Salesforce, HubSpot, Dynamics 365, and Attio, and how access rules apply across them
 - [DataHub vs OpenMetadata vs Classifyre](https://www.classifyre.com/datahub-openmetadata-comparison/): Commit-pinned 3-archetype comparison (licensing, profiling cost, PII detection, live masked SQL/BI/MCP, and honest boundaries)

@@ -1,0 +1,21 @@
+version: 2
+models:
+  - name: daily_revenue
+    description: Net revenue per day, store and channel.
+    columns:
+      - name: order_date
+        tests: [not_null]
+      - name: net_revenue
+        tests: [not_null]
+  - name: customer_lifetime_value
+    description: Lifetime revenue and value band per customer.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+  - name: store_scorecard
+    description: Last 90 days per store.
+    columns:
+      - name: store_id
+        tests: [unique, not_null]
+  - name: weekly_category_sales
+    description: Units, revenue and margin per week and category.

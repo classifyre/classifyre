@@ -35,7 +35,7 @@ Organisationen betreiben Classifyre selbst, mit dem eigenen Team oder einem Inte
 - [Startseite](https://www.classifyre.com/de/): Überblick über souveräne Data Governance
 - [Berechtigungskonzept umsetzen](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/): Verzeichnisgruppen, Zeilenfilter, Maskierung und Audit-Protokolle
 - [Automatisierte Data Governance](https://www.classifyre.com/de/automatisierte-data-governance/): Kontrollierte Agenten nach dem Ausnahmeprinzip für maskierte Freigaben, Data-Product-Wiederverwendung und Qualitäts-Triage
-- [Live-Showcase & Fallakten](https://www.classifyre.com/de/blog/cases/): Übersicht über elf live prüfbare, schreibgeschützte Showcase-Workspaces
+- [Live-Showcase & Fallakten](https://www.classifyre.com/de/blog/cases/): Übersicht über zwölf live prüfbare, schreibgeschützte Showcase-Workspaces
 - [Salesforce-Daten maskieren](https://www.classifyre.com/de/salesforce-daten-maskieren/): Live-Salesforce-Objekte in SQL und BI, mit maskierten personenbezogenen Daten und Zeilenregeln
 - [CRM-Datenzugriff steuern](https://www.classifyre.com/de/crm-datenzugriff-steuern/): Was Classifyre aus Salesforce, HubSpot, Dynamics 365 und Attio liest und wie Zugriffsregeln darüber gelten
 - [DataHub vs. OpenMetadata vs. Classifyre](https://www.classifyre.com/de/datahub-openmetadata-comparison/): Vergleich anhand festgehaltener Commits

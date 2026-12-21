@@ -366,8 +366,8 @@ export function ShowcaseCasesHub({
 
               <p className="max-w-xl text-base leading-7 text-white/82 sm:text-lg sm:leading-8">
                 {de
-                  ? "Echte Server, echte Abfragen, echte Maskierung — ohne Konto und ohne Vertriebsgespräch. Jeder der elf Live-Workspaces spielt eine typische Governance-Situation durch: von Salesforce und Konzernberichten bis zu KI-Assistenten über MCP, Betriebsrat-DSGVO und über 40 Dateiformaten."
-                  : "Real servers, real queries, real masking — nothing to sign up for. Each of the eleven live workspaces plays through a typical business governance setup from start to finish: from Salesforce and group finance to AI assistants over MCP, works-council DSGVO, and over forty file formats."}
+                  ? "Echte Server, echte Abfragen, echte Maskierung — ohne Konto und ohne Vertriebsgespräch. Jeder der zwölf Live-Workspaces spielt eine typische Governance-Situation durch: von Salesforce und Konzernberichten bis zu KI-Assistenten über MCP, Betriebsrat-DSGVO, über 40 Dateiformaten und Datenprodukten mit Versionen und dbt."
+                  : "Real servers, real queries, real masking — nothing to sign up for. Each of the twelve live workspaces plays through a typical business governance setup from start to finish: from Salesforce and group finance to AI assistants over MCP, works-council DSGVO, over forty file formats, and data products with versions and dbt."}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -401,8 +401,8 @@ export function ShowcaseCasesHub({
                 eager
                 alt={
                   de
-                    ? "Mr. Fyre zeigt auf die elf Live-Workspaces der Classifyre-Showcase"
-                    : "Mr. Fyre presenting the eleven live Classifyre showcase workspaces"
+                    ? "Mr. Fyre zeigt auf die zwölf Live-Workspaces der Classifyre-Showcase"
+                    : "Mr. Fyre presenting the twelve live Classifyre showcase workspaces"
                 }
                 className="h-64 w-64 drop-shadow-[0_12px_24px_rgba(0,0,0,0.85)] xl:h-72 xl:w-72"
               />
@@ -416,7 +416,7 @@ export function ShowcaseCasesHub({
                 {de ? "Live-Workspaces" : "Live workspaces"}
               </dt>
               <dd className="mt-0.5 font-mono text-sm font-bold text-white">
-                {de ? "11 vollständige Setups" : "11 complete setups"}
+                {de ? "12 vollständige Setups" : "12 complete setups"}
               </dd>
             </div>
             <div className="border-l-2 border-white/25 pl-3">
@@ -460,8 +460,8 @@ export function ShowcaseCasesHub({
               className="font-serif text-2xl font-black uppercase tracking-[0.03em] text-foreground sm:text-4xl"
             >
               {de
-                ? "Elf typische Governance-Szenarien — live prüfbar"
-                : "Eleven typical governance setups — open to inspect"}
+                ? "Zwölf typische Governance-Szenarien — live prüfbar"
+                : "Twelve typical governance setups — open to inspect"}
             </h2>
           </div>
 
@@ -592,7 +592,7 @@ export function ShowcaseCasesHub({
               }}
               className="mt-4 inline-flex items-center gap-1.5 border-2 border-black bg-[#b7ff00] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-black"
             >
-              {de ? "Alle anzeigen" : "Show all eleven"}
+              {de ? "Alle anzeigen" : "Show all twelve"}
             </button>
           </div>
         )}

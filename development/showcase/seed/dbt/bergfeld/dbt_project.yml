@@ -1,0 +1,28 @@
+# Bergfeld Outdoor's analytics models. dbt builds them in the shop database
+# (dp_commerce) after seeding; Classifyre scans the result like any warehouse.
+#
+#   staging  views over the shop tables
+#   marts    what the External Data Products share:
+#            materialized views (Postgres keeps their SQL, so Classifyre reads
+#            column lineage) and plain tables (no lineage: "Lineage unknown")
+name: bergfeld
+version: "1.0.0"
+config-version: 2
+profile: bergfeld
+model-paths: ["models"]
+macro-paths: ["macros"]
+clean-targets: ["target"]
+vars:
+  # true: the next release of weekly_category_sales renames units_sold to units,
+  # which is the schema drift the showcase shows (setup/dataproducts.py drift).
+  drift: false
+models:
+  bergfeld:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+on-run-end:
+  - "GRANT USAGE ON SCHEMA staging, marts TO classifyre_reader"
+  - "GRANT SELECT ON ALL TABLES IN SCHEMA staging, marts TO classifyre_reader"
