@@ -73,7 +73,7 @@
     "ipaddr.js": "^2.5.0",
     "natural": "^8.2.6",
     "nestjs-cls": "^7.1.0",
-    "openai": "^6.49.0",
+    "openai": "^7.77.0",
     "pg": "8.23.1",
     "pg-boss": "^12.41.0",
     "pg-copy-streams": "7.0.0",
